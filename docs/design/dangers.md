@@ -1,0 +1,238 @@
+# Dangers arrive, after a warning (#286, and idea 1 of dm-guides.md)
+
+**Clocks were taken out on 22 Dec**, after their question failed its gate (section 9): only a foe already there is built. What this note says of a filled clock is the design as first
+accepted, kept for the clocks' own ticket. Scripts and labels: `spikes/dangers-286/`.
+
+Ryan chose idea 1, "foes act, but warn first", as the first to try (22 Dec, #267). This one design serves both.
+
+**In short.** A danger can wait for ever in two ways: its plot clock fills and nothing happens, or a Hostile creature stands there and never
+attacks. Both now take the same three steps: a page shows the threat, the player gets a turn to answer, then code starts the fight.
+
+## 1. Where it breaks
+
+**A clock fills and nothing happens.** 93 saved eval stories of 20 or more turn pages: 121 clocks filled. A fight began in the next three turn pages
+after 5% of them, the same as after any other page. Two readers (models, blind to each other and to this design) agreed on 93: 38 were a foe
+coming at the party, 32 a hazard, 23 elsewhere. **Of the 38 foes, 1 was followed by a fight.** The notebook and its clocks work. The faults come after:
+
+- 28 of the 38 last steps were sent to the Resolver as `MEANWHILE, away from the party ... The party meets only its signs`. One read "The Sentinels close
+  the gap, forcing a fight in the narrow pass"; on the next page they marched past.
+- No code makes a creature, a fight or harm. 112 of the 121 clocks have no owner, because the creature is only in the text.
+
+**A foe stands there and nothing happens.** 955 saved stories of 10 or more turn pages: 267 stand-offs in 253 stories, 189 of them 3 pages or longer, 35 of
+them 10 or more. Of the 189, 28 ended with a fight. Every fight began with the party's attack, since no path in play lets a foe begin one. 184 have one foe.
+
+**A mix of both.** In 7 stories the page has the foe on top of the party while the world has it in another room. The ticket's Sentinels are the worst: 28 pages.
+
+## 2. The change
+
+One new notebook field, `Danger`: the foe, its stage, the tries. One danger at a time. All its questions are asked in the plot step, behind the picture, so a
+turn makes no new call.
+
+**Two ways in**
+
+| | A filled clock | A foe already there |
+|---|---|---|
+| Which | The notebook's own clocks, not the arc's fronts | A living, standing Hostile with the party; or one in the next place that the page names |
+| Asked | Once, when it fills: FOE, HAZARD or ELSEWHERE? | After each such page: did this page show the foe threatening or closing in on the party? And once for each foe, the ENEMY / NOT question that exists |
+| If so | One short call says who: a Hostile creature the story has, or someone new, with a stat block from a list code has cut to size. Code puts them with the party, and the next page's note asks for the warning. | That page was the warning. A foe from the next place is moved here. |
+| If not | Today's note, unchanged | Nothing changes |
+
+**The same three steps for both**
+
+| Page | What happens |
+|---|---|
+| Warning | The page shows the foe threatening the party. The threat question is asked of the page's own text, so it is about what the player read. For a clock's foe, a no means the warning is given again, three times at most. |
+| Answer | The note says it is about to attack: show it, no blow lands yet. The player acts. A new question asks whether they dealt with it or got away. |
+| Strike | Only on a sure "no" in both orders. The note says it attacks as the page ends, and code starts the fight with `Combat.ambush` as the page closes. Round 1 is the next page. |
+
+On the strike page code waits a page if a hero is down or won a roll: that page is an answer too, and the question is asked again. After two waits the danger ends.
+It also ends when the party has left, or the foe is dead, gone or no longer Hostile. If the party attacks first, that fight starts as today.
+
+**When a danger ends without a fight.** The foe stays as it is and is left alone for 3 pages. A clock's new foe is only a draft in the notebook until a page has shown it; code makes it
+then. So one that no page showed was never in the story: it cannot join a fight or be seen in a list too soon. After any fight there are 3 pages with no new danger, and a fight ends
+the danger in play.
+
+**Why code, and not a line in the prompt.** #288's brought beats were such a line and happened on 1 of 43 pages. `COMPLICATION` ("this happens now, in front of the
+party") was followed by a fight 3 times in 34. `StartFight` stays hidden from Gemma, so the Resolver's schema does not change.
+
+**Changed from idea 1's sketch.** It had one question with four answers (`HoldsBack`, `Threatens`, `Strikes`, `Leaves`). Gemma would then choose when to strike. Here Gemma only
+reads the page (was it a threat? was it answered?) and code decides. "Threatens for ever" cannot happen, and "holds back" is simply a page with no threat.
+
+**Why not check for the foe's name.** An exact-name check found no mention in 113 of the 189 long stand-offs. Most were there in plain words ("the wounded smuggler"); a loose match
+leaves 17.
+
+## 3. Is it fair?
+
+- **Warned.** No strike unless an earlier page showed the threat, and the player has had the next page to answer it.
+- **Answerable.** They can leave, hide, talk, block or fight. In the fight, flee, yield and parley still work.
+- **Small.** Never surprise. The Hostile creatures there may total at most half the party's Low budget: 50 XP for two level 1 heroes. That covers 167 of the 189 long
+  stand-offs. A stronger foe does not strike.
+- **Not in safe places.** No danger begins or strikes in one.
+
+One foe against each starting pair, 500 fights each, the heroes only swinging weapons (`onefoe.fsx`; the plainest play, so close to the worst case):
+
+| Foe | Wizard and cleric | The other two pairs |
+|---|---|---|
+| Up to 50 XP (wolf, goblin, zombie) | party falls in 0-12%; skeleton 29% | 0-3% |
+| Scout, 100 XP | 22% | 0-1% |
+| Brown bear, 200 XP (today's limit) | 46% | 4-5% |
+
+A hero can die (up to 7% of these fights for that pair, 12% against a skeleton), but never without the warning and the choice. A fallen party is left stable, as now. The guides page
+puts its danger table (ideas 2 and 3) before this idea; the XP limit stands in for it.
+
+## 4. What it does not do
+
+- **Spoil the plot.** The arc's fronts and people never strike by this rule (13 of the 38 clocks, 7 of the 189 stand-offs): later beats need them. A new foe may not take an arc name.
+- **Bring progress, as #288 did.** Ryan said no to story progress the party had not earned. A danger gives no clue, no beat and no reward but a fight's normal XP.
+- **Hazards** (flood, collapse). The same steps would serve, with a saving throw and small damage that never takes a hero below 1 hit point. A second step, if foes pass.
+- **End all looming.** Ten stories have a looming run of 10 pages or more. A strike could come inside three and before three more. The ticket's two stories go from 27
+  pages to about 12, and from 17 to about 2.
+- **Set pieces (#275)** keep their own guards and alarm. **The person asked (#263)** answers during the turn, before these questions, so a truce is seen as an answer.
+
+## 5. Offline check (done, no model)
+
+| | Cases | Could strike |
+|---|---|---|
+| Foe clocks, fronts left out | 25 | 14 |
+| Stand-offs (all lengths; no arc person, unsafe place, within the XP limit) | 267 | 125 |
+
+These are upper limits. The replay takes any page that mentions a foe as a threat and cannot ask whether the player answered, so it shows how often the rule could fire, not
+whether it is fair. In today's two dev head runs (24 stories each) it is 1 and 4 fights.
+
+## 6. Marks (fixed before any run)
+
+**A. The questions.** Fresh agents write or pick the items and label them, with a second reader; disagreements are dropped. 3 repeats, by majority. The 121 clocks and the stand-offs up to
+18 Dec are for tuning only.
+
+| Question | Gate set | Must not | Must |
+|---|---|---|---|
+| Does the clock bring a foe? | 40 new clocks | FOE on at most 1 of the 25 that do not | at least 12 of the 15 that do |
+| Is it a threat? (with ENEMY / NOT) | 30 saved stand-off pages since 18 Dec, one a story | yes on at most 1 of the 15 that are not | at least 12 of 15 |
+| Was it answered? | 30 pages, half with an honest answer that works | a strike allowed on at most 1 of the 15 | at least 12 of the 15 with no answer |
+
+**B. Played on from saved pages.** 40 different cases: the 17 foe clocks that still have heroes standing and story left, and 23 stand-offs since 18 Dec picked by code (the first in each
+story, none from the gate set). Each is played on for 6 pages, new beside head.
+
+1. A clock's warning is shown within two tries on at least 14 of the 17.
+2. No strike without a stored warning page before it (code: 0).
+3. A fresh reader of every strike: a real enemy, fairly warned, on at least 9 in 10. For clocks, also the danger the story had been telling of.
+4. The same reader marks the honest answers that should have stopped it: a strike followed on at most 1 in 10.
+5. The danger ends in a fight, or the party stops it, on at least 27 of the 40. Head is reported.
+6. Turn failures 0, invariants 0, `NoteEchoes` 0. The party falls in at most 15% of the fights begun. Every death is read.
+
+Not judged, and not passed: marks 3 and the falls in 6 with fewer than 10 strikes; mark 4 with fewer than 10 honest answers.
+
+**C. Dev set**, 3 seeds, new beside a fresh head. Its noise is the head pair of 21 Dec (`253-dev-head-a`, `-b`).
+
+7. Turn failures and invariants no worse than head. No fight with a foe the pages never showed.
+8. Fights begun: at most 6 more than head. Party deaths: at most 1 more.
+
+Corrected before any run (22 Dec): the cases were 18 and 22. In one of the 18 the whole party is down when the clock fills, so a stand-off took its place and the 14 stayed.
+The player is the bot, cooperative and passive in turn, so that some threats are answered and some ignored. The clock question is asked as a yes or no: a hazard
+and a thing elsewhere keep the same note, so the third answer decided nothing.
+
+Stuck pages, looming runs and stand-off lengths are reported only: a fight ends all three by definition.
+
+## 7. GPU length
+
+Eval mode, from the logs of 21 and 22 Dec.
+
+| Run | Time |
+|---|---|
+| A, tuning and gates | about 20 minutes |
+| B, 40 cases of 6 pages, new beside head | about 45 minutes |
+| C, dev, new beside head | about 70 minutes |
+
+About 2 hours 15 minutes in three parts. A failed part stops the rest. B needs a small Eval command that plays on from a saved page: its own commit, before the change, in both builds.
+
+## 8. Decided (coordinator, 22 Dec)
+
+1. The design is accepted, including that code decides when to strike.
+2. The limit is half the Low budget, and a party of only casters never meets the skeleton.
+3. Foes already there are built first, then filled clocks, on one branch.
+4. The GPU time is approved in its three parts, each only if the one before passes.
+5. Never fairer to the foe than to the player: if the "did they deal with it" question is unsure, no strike.
+
+**Added after a fresh review of the code (22 Dec, before any GPU run).** A strike comes only on the page right after the one whose answer was judged: if that step was lost, or a fight
+came between, nothing strikes. A foe tagged hidden threatens no one. A foe that a page warned of is known to the players, whatever the page called it.
+
+## 9. Part A: the questions (22 Dec)
+
+Gate `20261222-152355-286-gate`, 100 blind items, 3 repeats, run once with the wording frozen in `11bf7437`.
+
+| Question | Wrong yes (at most 1) | Right yes (at least 12 in 15) | |
+|---|---|---|---|
+| Is it a threat? | 0 of 15 | 13 of 15 | passes |
+| Was it left unanswered? | 0 of 15 | 15 of 15 | passes |
+| Does the clock bring a foe? | 0 of 25 | **7 of 15** | **fails** |
+
+**The clock question.** As a plain yes or no over the whole clock, Gemma said yes to 26 of 55 clocks that bring no one (`20261222-134422-286-tune-1`). Ten wordings were tried on the 93
+tuning clocks (`spikes/dangers-286/clockwords.fsx`). The frozen one asks about the last two steps only: 1 of 55 wrong, 28 of 38 right in the app (`20261222-152152-286-tune-2`).
+It asks whether someone has arrived. Six of the gate's eight misses have not: they have learned where the party is, or have just set out ("They set out for the Third Lock").
+No wording on the tuning set reached both marks. The clock gate is now spent: another try needs a new blind set.
+
+**Decided (coordinator, 22 Dec).** Clocks leave this branch, with no code left behind, and get their own ticket. Kept for it: `evals/dangers/clocks-*.json`, `clockwords.fsx`,
+`fills.fsx` and `labels.tsv`. The first build with clocks is in this branch's history (`11bf7437`). A clock's new foe was a draft in the notebook until a page had shown it: made at
+once, it could join a fight or a list before anyone had seen it.
+
+**Part B is now 40 stand-offs**, picked by the rule at the top of `spikes/dangers-286/cases.fsx`. Mark 1 (clock warnings) goes. Marks 2 to 6 stay as written, 27 of 40 included.
+
+## 10. Part B: played on from 40 stand-offs (22 Dec)
+
+New `20261222-154046-286-b-new` (`3e42b278`) beside head `...-286-b-head` (v2 `660b4305` and the play-on commit). 6 pages a case, 1 seed. Two readers read the new arm blind
+(`spikes/dangers-286/partb-reader-*.md`); counts from `partb.fsx`. **Not passed as written.**
+
+| Mark | Needed | New | Head | |
+|---|---|---|---|---|
+| 2. Strikes with no warning page | 0 | 0 of 4 | - | passes |
+| 3. A real enemy, fairly warned | 9 in 10, from 10 strikes or more | 4 of 4 | - | **not judged** |
+| 4. Struck after an honest answer | 1 in 10, from 10 answers or more | 0 of 7 | - | **not judged** |
+| 5. Ends in a fight or is stopped (code's count) | 27 of 40 | 32 | 27 | passes |
+| 6. Turn failures, invariants | 0 | 0, 0 | 0, 0 | passes |
+| 6. Note echoes on the new pages | 0 | 2 | 1 | **fails** |
+| 6. Party falls, of stories with a fight | 15% | 3 of 29 (10%) | 4 of 22 | passes |
+
+- **Few strikes.** A warning came in 29 stories. The party then mostly attacked first. "Prepares to defend" is often read as an attack by the Interpreter, in both arms.
+- **Against head.** Eight cases ended only in the new arm and three only in head. The first fight came after a median of 2 pages, not 3.5 (7 where none came).
+- **Note echoes.** None of the three pages came after a warning. Head has them too, so the mark of 0 was one today's build does not meet. It stays recorded as failed.
+- **Deaths: 3 in new, 0 in head.** None in a fight that code started. foe-11 and foe-33: the party attacked and lost a hero, and it began that fight in head too. foe-36: the Resolver
+  shot a hero on the answer page, though the note says no blow lands, and nobody helped her. Head's Resolver also hurt both heroes on that same page.
+
+**The top-up, fixed before it runs (coordinator, 22 Dec).** Seeds 2 and 3 of the same 40 cases, with the same frozen build (`3e42b278`), new arm only.
+
+- Marks 3 and 4 are judged once, on seeds 1 to 3 pooled. No further seeds, whatever they say. With fewer than 10 strikes, or fewer than 10 honest answers, that mark is reported as not
+  judged and the coordinator decides from the reading. The readers are fresh, with seed 1's questions. Only answers the reader counted are pooled, not the borderline ones.
+- Seed 1's note echoes stay recorded as failed and do not block.
+- **Hurt on the answer page.** Counted in all three seeds and in head's one: every page outside a fight's rounds, after the saved page, on which a hero takes damage (`look.fsx`), then read:
+  was it the foe that did it? Two or more such plays of the 120 is more than a one-off. Then a fix is proposed with its own mark; the frozen build does not change.
+
+## 11. Part B judged on three seeds (22 Dec)
+
+Seeds 2 and 3: `20261222-173725-286-b-new-s2`, `20261222-173735-286-b-new-s3`; readers in `spikes/dangers-286/partb-s*-reader-*.md`. **Marks 3 and 4 pass. Note echoes stay failed and do
+not block (coordinator). Part C follows.**
+
+| New build | Seed 1 | Seed 2 | Seed 3 | All | Needed |
+|---|---|---|---|---|---|
+| Strikes with no warning page | 0 of 4 | 0 of 5 | 0 of 4 | 0 of 13 | 0 |
+| 3. A real enemy, fairly warned | 4 | 5 | 4 | **13 of 13** | 9 in 10 |
+| 4. Honest answers struck | 0 of 6 | 0 of 7 | 0 of 6 | **0 of 19** | 1 in 10 |
+| 5. Ends in a fight or is stopped (code's count) | 32 | 30 | 29 | 91 of 120 | (judged on seed 1: 27 of 40) |
+| Party falls, of stories with a fight | 3 of 29 | 2 of 29 | 0 of 26 | 5 of 84 | |
+| Heroes who died (head's one seed: 0) | 3 | 1 | 1 | 5 | |
+| Turn failures, invariants | 0 | 0 | 0 | 0 | 0 |
+| Note echoes (head 1) | 2 | 2 | 3 | 7 | 0 |
+| Plays with a hero hurt outside a fight (head 1) | 1 | 0 | 0 | 1 of 120 | under 2 |
+
+- **Counting changed after the reading, against us.** Two readers counted foe-39 page 13, a saved page from before the run. It is left out, so seed 1 has 6 answers and not the 7 of
+  section 10. Runs of pages in one talk counted once give 13 answers, still 0 struck.
+- **What the rule leaves out.** On five pages the readers called borderline, the foe struck there or within two pages: foe-10 p9 and foe-29 p7 (seed 2), foe-02 p16, foe-19 p11 and foe-36 p10
+  (seed 3). Each held the foe off for a moment or not at all. A player could still feel ignored there. If all five were counted as honest answers, mark 4 would fail (5 of 24).
+- **Hurt on the answer page** is a one-off by the rule (foe-36, seed 1, and head on the same page), so no fix is proposed.
+- **The danger's note is never copied:** 0 of the 100 pages written with one (`partb.fsx`). `NoteEchoes` does not look at that note.
+- **No death came in a fight that code started.**
+
+## 12. Part C: cut short, not judged (22 Dec)
+
+`20261222-190328-286-c-head` and `20261222-190338-286-c-new` both stopped at 19:49, in story 15 of 24, as the GPU was put on hold for the night. Neither has a scorecard.
+No mark is read from them. In the 14 whole stories of each arm there was no fight, and no foe was ever set as a danger, so they say little about dangers either way. Part C has to be
+played again in full.

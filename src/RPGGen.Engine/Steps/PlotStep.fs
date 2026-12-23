@@ -78,6 +78,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 ///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
 ///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
+///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
 ///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
 ///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
@@ -234,7 +235,21 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc revised pages
-            let arcEvents = arcBefore @ arcAfter @ revised
+
+            // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
+            // was, and then it does not strike: nobody judged the page (Dangers.strikes).
+            let! danger, dangerEvents, dangerProblem =
+                task {
+                    try
+                        let! danger, events = DangerStep.step ask pages advanced
+                        return danger, events, None
+                    with error ->
+                        return advanced.Danger, [], Some $"the danger failed: {error.Message}"
+                }
+
+            let advanced = { advanced with Danger = danger }
+            let pages = withArc dangerEvents pages
+            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -295,7 +310,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                         | Error error -> return advanced, Some error
                     }
 
-            let problems = arcProblems @ Option.toList reviseProblem @ Option.toList problem
+            let problems =
+                arcProblems @ Option.toList reviseProblem @ Option.toList dangerProblem @ Option.toList problem
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

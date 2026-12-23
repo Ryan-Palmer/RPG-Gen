@@ -78,6 +78,8 @@ let documented =
       "jobs agree --set smoke"
       "jobs drafts --repeats 3 --label L"
       "jobs compare head new"
+      "dangers --set gate --repeats 3 --label 286-gate"
+      "dangers --set tune --check"
       "cast --label 183-base"
       "cast --set confirm"
       "cast --tiebreak --repeats 2 --label 183-tie"

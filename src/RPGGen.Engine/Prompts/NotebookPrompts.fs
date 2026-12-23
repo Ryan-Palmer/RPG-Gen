@@ -129,6 +129,13 @@ let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastSce
           yield "WRITE NOW:"
           yield! asks ]
 
+/// A yes/no question with what each answer means, in `order`.
+let private yesNo (question: string) (yes: string) (no: string) (order: string list) =
+    let options = Map [ "YES", yes; "NO", no ]
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
+    let words = String.Join(", ", order)
+    String.concat "\n" (question :: lines @ [ $"Answer with one word: {words}." ])
+
 /// One side question of the plot step, read from odds like the quest check: the fact asked about, the player's words
 /// and the beat of the page just written, then YES or NO in `order`.
 let private pageQuestion
@@ -140,18 +147,7 @@ let private pageQuestion
     (no: string)
     (order: string list)
     =
-    let options = Map [ "YES", yes; "NO", no ]
-    let lines = order |> List.map (fun word -> $"{word}: {options[word]}")
-    let words = String.Join(", ", order)
-
-    String.concat
-        "\n"
-        [ yield fact
-          yield $"The player wrote: {input}"
-          yield $"What happened: {beat}"
-          yield question
-          yield! lines
-          yield $"Answer with one word: {words}." ]
+    $"{fact}\nThe player wrote: {input}\nWhat happened: {beat}\n" + yesNo question yes no order
 
 /// The scene check: is the scene's question settled by the page? Asked after each turn page while a scene is open.
 /// Three rewordings were tried on 12 Dec and all lost to this one on 71 real scene pages
@@ -203,14 +199,65 @@ let hinderQuestion (clock: ProgressClock) (input: string) (beat: string) (order:
         "the plan goes on as before"
         order
 
+// ---------- Dangers (#286, docs/design/dangers.md): the plot step's questions about one ----------
+
+/// Was the page a warning? Asked of the page's own text, so it is about what the player read.
+let threatRule =
+    "You help run a D&D storybook game. A creature or person threatens the party only when the page plainly shows them as an enemy facing the party or closing in on it. One who is far off, busy with something else, hiding, fleeing, only heard, or only wary or rude does not threaten them."
+
+let threatQuestion (name: string) (concept: string) (narration: string) (order: string list) =
+    $"Page: {narration}\nCharacter: {name} ({concept})\n"
+    + yesNo
+        $"Does this page show {name} threatening the party?"
+        $"the page plainly shows {name} as an enemy facing the party or closing in, who may attack soon"
+        $"{name} is not on the page, or does not threaten the party there"
+        order
+
+/// Is it an enemy at all? The hostile check's rule and options (QuestionPrompts.hostileQuestion), for one the world
+/// has long had as Hostile.
+let enemyQuestion (name: string) (concept: string) (beat: string) (order: string list) =
+    $"Scene: {beat}\nCharacter: {name} ({concept})\n"
+    + yesNo
+        $"Is {name} an enemy of the party?"
+        $"{name} would fight or harm the party"
+        $"{name} would not fight the party, even if wary, rude or unhelpful"
+        order
+
+/// Did the party deal with it? Only a sure NO lets it strike (Dangers.unanswered).
+let answerRule =
+    "You help run a D&D storybook game. The party has dealt with a danger when what happened leaves the foe unable or unwilling to attack them now: they got away, hid, blocked it, trapped it, calmed it, paid it, talked it down or drove it off. An act that plainly failed, a boast, or doing something else is not enough."
+
+let answerQuestion (name: string) (input: string) (beat: string) (order: string list) =
+    pageQuestion
+        $"Danger: {name} threatens the party and is about to attack."
+        input
+        beat
+        "Has the party dealt with this danger for now?"
+        $"what happened stops {name} from attacking them now"
+        $"nothing that happened stops {name}"
+        order
+
+/// The danger's line in the Resolver's note (#286): the page the player answers on, and the page that ends with the
+/// attack (`strikes`, Dangers.strikes: code starts that fight as the page closes).
+let private dangerLines (world: World) (pages: Page list) (strikes: bool) =
+    match Dangers.live pages world with
+    | None -> []
+    | Some danger ->
+        let foe = $"{Slice.name world danger.Foe} [{Id.character danger.Foe}]"
+
+        if strikes then
+            [ $"DANGER: {foe} attacks as this page ends. First let the party's action happen, then end the beat with {foe} coming at them. No blow lands and nobody is hurt on this page: the fight is played from the next page. If what the party did truly stops {foe} (they got away, or won it over), say so instead, with the op that shows it." ]
+        else
+            [ $"DANGER: {foe} is about to attack the party. Show it in the beat, close and ready. No blow lands on this page: this is the party's moment to answer. If what they do works against {foe}, let it work, and say so plainly." ]
+
 /// The Resolver's note from the DM's notebook, appended after its request on a turn page (never in a fight, never in
 /// the state slice, which the Interpreter and Narrator also read). `world` and `pages`: before the page being written.
 /// Code decides every line: the scene and whether it has run long, the clues on offer (Notebook.cluesOnOffer: one for
 /// each open secret, its site present, none on the page after a find), the truths
 /// already earned (an unearned truth is in no prompt but the plotter's, so the Resolver cannot tell it), what the
 /// people present want, and what the step after the last page left pending. Empty with an empty notebook: the request
-/// is then byte-identical.
-let notebookNote (world: World) (pages: Page list) =
+/// is then byte-identical. `strikes`: the page ends with a danger's attack (#286).
+let notebookNote (world: World) (pages: Page list) (strikes: bool) =
     let notebook = world.Notebook
     let number = pages.Length
 
@@ -268,7 +315,7 @@ let notebookNote (world: World) (pages: Page list) =
                 "WHAT THEY WANT:"
                 :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
 
-        match sceneLines @ pending @ clues @ earned @ wants @ arcLines with
+        match sceneLines @ pending @ dangerLines world pages strikes @ clues @ earned @ wants @ arcLines with
         | [] -> ""
         | lines ->
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"
