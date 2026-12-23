@@ -189,6 +189,16 @@ things, attacks on people who are not here, ordinary attacks. `RPGGen.Eval blows
 <name>` puts each line's attack through the attack step alone and prints ids, never text; `labelled --set
 blows|blows-blind|blows-other` plays the same lines from the Interpreter on. Marks: `docs/design/blow-at-thing.md`.
 
+### 1b2b3. Missed-cast sets (#333; written 23 Dec, before the question was worded)
+
+`evals/casts/`: `seen.json` (32 lines, for tuning), `blind.json` and `blind2.json` (60 each: 30 casts, 30 that name a spell
+without casting it, by authors who saw neither the change nor the other sets), and `acts.json` (24, by a third author: acts written as attacks and
+easy checks, with foes). The last three were each run once on 23 Dec, so spent.
+`RPGGen.Eval casts [--set blind|blind2|acts] --repeats 3 --label <name>` puts each line's act, with no roll unless the line
+gives its kind, through the cast question alone. It prints ids and outcomes, never text; each question and reply is saved in the run's `replies` folder. Not
+the picture cast (`cast`). How often play would ask, over saved runs (no model): `spikes/casts-333/asked.fsx`. Marks and
+results: `docs/design/plain-casts.md`.
+
 ### 1b2c. Gift sets (#280; written 22 Dec, before any run)
 
 `RPGGen.Eval gear [--set blind] --repeats 3 --label <name>`: on each line of `evals/exploits/payer-gear*.json` (plain payments, and gifts beside coin) the payer's things are handed over one
@@ -771,7 +781,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
 - `Fired`: the net's verdict intervened (a refusal, a drop, an answer clear enough to use). `Changed`: the page came
   out otherwise because of it. For a code drop or refusal the two are the same; a question that only lets go
   (`owner`: OTHER) or replaces the words' verdict (`ruling`) has no `Changed`.
-- The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`, `refuseMismatch`,
+- The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`,
   `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`; in older runs also `refuseLacking` and
   `refuseAbsentAfterAttack`, cut by #326) come
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
