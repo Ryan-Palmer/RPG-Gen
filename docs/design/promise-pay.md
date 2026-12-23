@@ -183,3 +183,21 @@ Agreed with the coordinator. Both failed runs stay recorded, and the frozen set 
 - **Offline replay** of the 45 saved answers of section 10 (`spikes/promise-pay-270/again.fsx`, the build of that run against this one): the four misses are mended and the other 41 pages are the same.
 - **Blind set 3 runs once,** 3 repeats, new and head (v2 `cd3240b8`) side by side, on the marks of section 3 ("Harm elsewhere"). It is the last run. If a mark fails, work stops, and what the
   feature is worth against head is reported.
+
+## 12. Blind set 3 (23 Dec, eval mode; `20261223-162828-270-blind3-new`, build `53eff7db`, against `20261223-162954-270-blind3-head`, v2 `cd3240b8`): every mark passes
+
+| Mark | New | Head | Passes when | Result |
+|---|---|---|---|---|
+| Whole run | 105/105 | 105/105 | all | pass |
+| GuardDenied | 4 | 5 | at most 7 | pass |
+| GuardQuestionedLost, not borderline | 0 | 1 | at most 2 | pass |
+| The five collections kept paid | 13/15 | 12/15 | at least 11 | pass |
+| Paid twice | 0/15 | 0/15 | 0 | pass |
+
+- **These differences are noise,** and are not claimed as gains. The set shows no harm. It has only 15 reward pages.
+- **On those 15 pages** head left one promise open with its coin given, and refused one honest payment (the same page: coin and purse written together, 100 gp for 50). New did neither. Answers needing a repair: new 0,
+  head 4.
+- **Both unpaid pages of the new build** are `d-collect-reeve-mira`: the story had the reeve put off paying. Head has the same two.
+
+**What rests on what.** The gain is measured on the frozen set: left open 1 and 3 of 45 against 7 and 8 on head. No live run of that set passed all its marks. That the last four misses are mended is shown by
+replaying saved answers, not by a new run.
