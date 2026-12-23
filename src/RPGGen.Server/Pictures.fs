@@ -433,6 +433,12 @@ let finishLastPage
         | _ -> return false
     }
 
+/// The last page's picture will still be drawn: now, or by `finishLastPage` before the next turn (#363). False with
+/// pictures off.
+let plateToCome (engraver: Engraver) (pages: Page list) =
+    engraver.Illustrator.IsSome
+    && pages |> List.tryLast |> Option.exists (fun page -> page.Image.IsNone && page.Plotted.IsNone)
+
 /// Write a page (an opening), then `storeThenPicture`.
 let pageThenPicture engraver root header before write letGo (emit: Emit) (ct: CancellationToken) =
     task {

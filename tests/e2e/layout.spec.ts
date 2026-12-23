@@ -95,10 +95,11 @@ test("a volume's cover sits squarely beside its spine", async ({ page }) => {
   const gap = () =>
     volume.evaluate((book) => {
       const [spine, cover] = [book.querySelector<HTMLElement>(".spine")!, book.querySelector<HTMLElement>(".cover")!];
-      const beside = cover.offsetLeft - spine.offsetLeft - spine.offsetWidth;
+      // Whole pixels, each rounded on its own: a book in the middle of the shelf can stand on a part of one.
+      const beside = Math.abs(cover.offsetLeft - spine.offsetLeft - spine.offsetWidth) <= 1;
       return { drawn: spine.offsetHeight > 0, beside, top: cover.offsetTop - spine.offsetTop, height: cover.offsetHeight - spine.offsetHeight };
     });
-  await expect.poll(gap).toEqual({ drawn: true, beside: 0, top: 0, height: 0 });
+  await expect.poll(gap).toEqual({ drawn: true, beside: true, top: 0, height: 0 });
 });
 
 test("on a phone a new page is read from its top, not from the quill", async ({ page, request }) => {

@@ -32,8 +32,8 @@ export class TableTalk {
   /** The DM is thinking about `question`: a pending line at the top. */
   pending(question: string): void {
     this.list.querySelector(".pending")?.remove();
+    this.card.hidden = false; // before its words, so that they are told
     this.list.prepend(el("li", { class: "table-talk-item pending" }, el("p", { class: "table-talk-question", text: question }), el("p", { class: "table-talk-answer", text: "…" })));
-    this.card.hidden = false;
   }
 
   /** Show an answer (replacing the pending line). */
@@ -65,7 +65,7 @@ export class TableTalk {
   asks(typed: string, question: string, choices: Choice[]): void {
     this.answered();
     const buttons = choices.map(({ label, choose }) => {
-      const button = el("button", { class: "table-talk-check plain-button", type: "button", text: label });
+      const button = el("button", { class: "table-talk-check plain-button", type: "button", "aria-describedby": "dm-asks-question", text: label });
       button.addEventListener("click", choose);
       return button;
     });
@@ -74,7 +74,7 @@ export class TableTalk {
         "li",
         { class: "table-talk-item dm-asks" },
         el("p", { class: "table-talk-question", text: typed }),
-        el("p", { class: "table-talk-answer", text: question }),
+        el("p", { id: "dm-asks-question", class: "table-talk-answer", text: question }),
         el("div", { class: "table-talk-choices" }, ...buttons),
       ),
     );
