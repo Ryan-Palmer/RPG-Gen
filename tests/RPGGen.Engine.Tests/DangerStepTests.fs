@@ -121,6 +121,7 @@ let private turn (plotted: DmNotebook) ops =
             { Beat = "Bram waits."
               Time = Moments 6
               Ops = ops
+              Reply = None
               Illustration = { Shot = "Bram waits"; Mood = "grim" }
               Summary = "Bram waits." }
 

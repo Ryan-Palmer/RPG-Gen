@@ -455,6 +455,10 @@ let private closeStage
     let events = mechanics.Events @ resolverStep.Events @ closing
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
+/// The Resolver's words that a page is told from: what they name, the players may know.
+let private writing (resolution: Resolution) =
+    String.concat "\n" [ resolution.Beat; resolution.Summary; resolution.Illustration.Shot ]
+
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
 /// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it.
 let private narrationRequest
@@ -467,8 +471,7 @@ let private narrationRequest
     (play: RoundPlay option)
     =
     let beat = resolution.Beat
-    let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
-    let seen = PlayersView.seenOn pages allEvents writing after
+    let seen = PlayersView.seenOn pages allEvents (writing resolution) after
 
     // The next round's start is the next page's business, not a fact of this one.
     let facts =
@@ -626,25 +629,37 @@ let private writeTurn
         // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
         let died = Deaths.between before after
 
+        let allEvents = mechanics.Events @ resolverStep.Events @ closing
+
+        // The words of the person spoken to (#379), checked against what the page tells without them.
+        let line =
+            Replies.line after (PlayersView.seenOn pages allEvents (writing answered) after) answered.Reply
+
         let resolution =
             { answered with
-                Beat = Deaths.toldAfter died answered.Beat
+                Beat = answered.Beat |> Replies.toldAfter line |> Deaths.toldAfter died
                 Summary = Deaths.toldAfter died answered.Summary }
 
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
         // 4. Narrate
         emit (Stage "narrating")
-        let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
         let! narration, narrateCall =
             narrate
                 engine
                 (narrationRequest before after pages said resolution allEvents play
-                 + CompanionPrompts.joinNote after joinAnswer)
+                 + CompanionPrompts.joinNote after joinAnswer
+                 + Prompts.lineNote line)
                 emit
                 ct
             |> TaskResult.mapError Broke
+
+        // A line the storyteller left out follows the page's text.
+        let missing = line |> Option.filter (Replies.isOnPage narration >> not) |> Option.map Replies.paragraph
+
+        missing |> Option.iter (NarrationDelta >> emit)
+        let narration = narration + Option.defaultValue "" missing
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
@@ -664,6 +679,14 @@ let private writeTurn
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
             |> Map.add "tiebreakoverturned" (float castCounts.Overturned)
+            // The reply (#379): told, dropped by code's check, and added by code.
+            |> Map.add "replied" (if line.IsSome then 1.0 else 0.0)
+            |> Map.add
+                "replydropped"
+                (match answered.Reply, line with
+                 | Some { Who = ReplierId who }, None when who <> Replies.nobody -> 1.0
+                 | _ -> 0.0)
+            |> Map.add "replyadded" (if missing.IsSome then 1.0 else 0.0)
 
         let page =
             { Number = number

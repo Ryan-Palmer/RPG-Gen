@@ -120,6 +120,7 @@ let judgedFor
         { Beat = ""
           Time = Moments 30
           Ops = ops
+          Reply = None
           Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 

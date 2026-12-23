@@ -24,6 +24,7 @@ let resolution: Resolution =
     { Beat = "beat"
       Time = Moments 6
       Ops = []
+      Reply = None
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 

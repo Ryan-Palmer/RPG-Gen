@@ -13,11 +13,23 @@ open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
 /// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
-let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round option) (prompt: string) ct =
+/// `repliers` (#379): who may answer the party.
+let private resolve
+    (engine: Engine)
+    (world: World)
+    (repliers: Character list)
+    (told: RoundTurns.Round option)
+    (prompt: string)
+    ct
+    =
     task {
         match told with
         | None ->
-            let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
+            let ids =
+                { Schema.Ids.ofWorld world with
+                    Repliers = repliers |> List.map (_.Id >> Id.character) }
+
+            let schema = Schema.forType<Resolution> ids
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
             return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
         | Some round ->
@@ -28,6 +40,7 @@ let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round opti
                 let beat, missing, extra = RoundTurns.beat round answer.Turns
 
                 { Beat = beat
+                  Reply = None
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
@@ -68,7 +81,7 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts). A refused op that
 /// would have changed nothing goes last, so it calls for no repair (#325, Decide.Applied.Idle).
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
-/// and code writes the summary, so no later page reads the larger one.
+/// and code writes the summary, so no later page reads the larger one; the reply (#379), which may speak of it, goes.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 let attempt
     (context: Decide.Context)
@@ -92,17 +105,18 @@ let attempt
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
-    let requested, beat, summary =
+    let requested, beat, reply, summary =
         match paid.Lowered with
-        | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
+        | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), None, fair.Summary
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
             let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
-            kept, raw.Beat, raw.Summary
+            kept, raw.Beat, raw.Reply, raw.Summary
 
     { Resolution =
         { raw with
             Beat = beat
+            Reply = reply
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
@@ -176,6 +190,7 @@ let private requestFor
     (actions: PlannedAction list)
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
+    (repliers: Character list)
     =
     let resolverSlice = Slice.resolversState mechanics.World pages
 
@@ -219,6 +234,7 @@ let private requestFor
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
+    + Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -366,6 +382,7 @@ let private repairStage
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
+    (repliers: Character list)
     (pages: Page list)
     (actions: PlannedAction list)
     (input: string)
@@ -385,7 +402,7 @@ let private repairStage
         let! unsettledRepair, _, repairCall =
             task {
                 try
-                    return! resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+                    return! resolve engine mechanics.World repliers told (Prompts.repairUser prompt first.Rejected) ct
                 with
                 | :? OperationCanceledException when ct.IsCancellationRequested ->
                     return raise (OperationCanceledException ct)
@@ -469,11 +486,14 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions answer joining
+        // Whom the players can see, and who can talk (#379); a round page has no reply.
+        let repliers = if round.IsSome then [] else Asked.company (PlayersView.world pages mechanics.World)
+
+        let prompt = requestFor fight told engine before mechanics pages input actions answer joining repliers
         let context = contextFor tier rng before mechanics pages actions round answer joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World told prompt ct |> Task.map withExtras
+            resolve engine mechanics.World repliers told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
@@ -519,6 +539,7 @@ let resolveWith
                     engine
                     before
                     mechanics
+                    repliers
                     pages
                     actions
                     input

@@ -282,6 +282,7 @@ let rescore (outcomes: Outcome list) =
                 { Beat = outcome.Beat
                   Time = Moments 6
                   Ops = outcome.Ops
+                  Reply = None
                   Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 

@@ -52,7 +52,9 @@ let turns run (pages: Page list) =
 
 let share count total = if total = 0 then "-" else $"{count} of {total} ({100 * count / total}%%)"
 
-printfn "| Run | Turn pages | Somebody here | Talk, somebody here | With a quoted line | Talk, by name | With a quoted line |"
+printfn
+    "| Run | Turn pages | Somebody here | Talk, somebody here | With a quoted line | Talk, by name | With a quoted line |"
+
 printfn "|---|---|---|---|---|---|---|"
 
 let all =
@@ -83,4 +85,5 @@ if showQuotes then
     for name, seen in all do
         for one in seen |> List.filter (fun one -> not one.Company.IsEmpty && talkWords.IsMatch one.Page.Input) do
             for quote in Speakers.quotes one.Page.Narration do
-                printfn $"{name} p{one.Page.Number} IN: {one.Page.Input}\n   {beside one.Page.Narration quote}\n   {Speakers.text one.Page.Narration quote}"
+                printfn
+                    $"{name} p{one.Page.Number} IN: {one.Page.Input}\n   {beside one.Page.Narration quote}\n   {Speakers.text one.Page.Narration quote}"
