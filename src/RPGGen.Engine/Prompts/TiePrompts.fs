@@ -15,7 +15,7 @@ let rule =
 
 /// Each order the answers are listed in.
 let orders =
-    let words = (Ties.kinds |> List.map fst) @ [ Ties.none ]
+    let words = (Ties.kinds |> List.map fst) @ [ Ties.group; Ties.none ]
     [ words; List.rev words ]
 
 let private about (role: string) (wants: string option) =
@@ -29,8 +29,9 @@ let question (world: World) (person: Character) (other: CastEntry) (order: strin
         Map
             [ for word, kind in Ties.kinds do
                   word, words kind person.Name other.Name
-              Ties.none,
-              "no such tie: one of them is a group, a dead or mindless thing or a beast, or who they are speaks against every tie above" ]
+              Ties.group,
+              $"{person.Name} or {other.Name} is not one living person: a group of people, the dead, a spirit, a machine or a beast"
+              Ties.none, "each is one living person, but who they are speaks against every such tie" ]
 
     String.concat
         "\n"

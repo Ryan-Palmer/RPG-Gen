@@ -66,16 +66,19 @@ let others (world: World) (person: Character) : CastEntry list =
 /// The answers to the question of how two people know each other, and what each means.
 let kinds = [ "FAMILY", TieKind.Family; "FRIENDS", TieKind.Friends; "NEIGHBOURS", TieKind.Neighbours ]
 
+/// The answers that mean no tie: one of the two is not one living person, or no kind suits them.
+let group = "GROUP"
+
 let none = "NONE"
 
-/// The largest share NONE may have in any order: a doubtful tie is no tie.
+/// The largest share those two may have together in any order: a doubtful tie is no tie.
 let private doubt = 0.2
 
 /// The kind of tie two people have, by the odds in each order: the likeliest kind over the orders. None when any order
 /// has no odds, or doubts that they have one.
 let kindOf (odds: Map<string, float> option list) : TieKind option =
-    Odds.sharesInEveryOrder (none :: List.map fst kinds) odds
-    |> Option.filter (List.forall (fun share -> share none <= doubt))
+    Odds.sharesInEveryOrder (group :: none :: List.map fst kinds) odds
+    |> Option.filter (List.forall (fun share -> share group + share none <= doubt))
     |> Option.map (fun orders ->
         kinds |> List.maxBy (fun (word, _) -> orders |> List.sumBy (fun share -> share word)) |> snd)
 

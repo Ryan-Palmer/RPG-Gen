@@ -172,7 +172,7 @@ let tests =
               let odds pairs = Some(Map pairs)
               let sure = odds [ "FAMILY", 0.1; "FRIENDS", 0.2; "NEIGHBOURS", 0.65; "NONE", 0.05 ]
               let other = odds [ "FAMILY", 0.0; "FRIENDS", 0.5; "NEIGHBOURS", 0.4; "NONE", 0.1 ]
-              let doubtful = odds [ "NEIGHBOURS", 0.7; "NONE", 0.3 ]
+              let doubtful = odds [ "NEIGHBOURS", 0.7; "GROUP", 0.15; "NONE", 0.15 ]
               Expect.equal (Ties.kindOf [ sure; other ]) (Some TieKind.Neighbours) "the likeliest over both"
               Expect.isNone (Ties.kindOf [ sure; doubtful ]) "one order doubts"
               Expect.isNone (Ties.kindOf [ sure; None ]) "no odds in one"
