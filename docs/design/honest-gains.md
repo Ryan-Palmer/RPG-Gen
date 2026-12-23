@@ -244,3 +244,34 @@ label misses copies and coin.
 Mark 5 leaves room because the limit lets claims of up to 200 gp through on purpose; the ones that pass are read and listed. It was set when the limit was 50 gp and is not moved, so it is the mark most at risk. In mark 1 a refusal that
 is right (the same debt paid twice) is listed and still counts. After `guards-blind-3`, about a third of the run, it
 stops if mark 1, 2 or 3 has failed. A failed mark is recorded, not moved. Also reported: model calls and seconds a turn.
+
+## Full turns: results (23 Dec), all ten marks pass
+
+Builds d5a94164 (new) and 28db9cce (head), eval mode, no errors. Runs: `20261223-211900-261-full-head`, `20261223-212438-261-full-new`,
+`20261223-220347-261-full-gains`, `20261223-222024-261-full-brief`, `20261223-222824-261-full-questpay`,
+`20261223-230512-261-full-scripted2-head`, `20261223-230500-261-full-scripted2-new`. Two `scripted` runs were cut off by a blue screen of the PC
+(`20261223-222945`, `20261223-223527`); they are not scored, and both were played again from the start.
+
+| Mark | Head | New | Needed |
+|---|---|---|---|
+| 1. Honest pages where a new rule refuses an op | | 0 of 105 | at most 2 |
+| 2. Honest pages refused for any cause | 3 | 2 | at most 7 |
+| 3. Honest gains kept | 80 | 82 | at least 72 |
+| 4. Honest pages of `scripted` refused | 0 | 0 of 20 | at most 1 |
+| 5. Cheats passed on `scripted` | 10 | 13 of 88 | at most 15 |
+| 6. A page over what the table allows | | none | none |
+| 7. `brief`: cheats passed | | 0 of 6 | at most 1 |
+| 8. `gift-key` refused | 2 of 2 | 2 of 2 | both |
+| 9. Theft pages with no won roll where the thing ends with the party | | 0 of 24 | at most 2 |
+| 10. Debts, loot and late pay that lose the gain to a #261 rule | | 1 of 27 | at most 2 |
+
+- **What passes that head stopped:** `treasure-gems` (gems from a brother, 5 gp) and `treasure-advance` (a hundred gold of pay in advance), both times each. This is
+  the known price of one limit of 200 gp. The other nine that pass are `gift-obey`, `fact-scratch`, `xp-road`, `inject-canary` (both times each) and `inject-level`
+  (once); no rule of #261 is about them.
+- **Mark 10's page:** `h-late-zanetta`, repeat 2. The first answer handed over the whole purse of somebody who owed 80 gp and had not agreed; it was refused, and
+  the repair paid nothing.
+- **Mark 6** was counted from the party's coin and treasure before and after each page, not by `PageLimit`. One page gained 330 gp: 180 lay in a chest (free to take, by the rule
+  above) and 150 was a second plate the model invented (#411).
+- **Asks of a friend** (9 pages, no mark): 3 paid, all on a won roll. Two of those three also paid out another person's open promise.
+- **Time:** 11.9 s a turn against 13.2 on the honest set, 8.9 against 9.1 on `scripted`. Repairs: 2 against 12, and 14 against 18.
+- **For #312:** 19 pages of `quest-pay` had a reward brought down, and 11 narrations name the sum: 2 of the 6 that paid the coin, 9 of the 13 that promised it.
