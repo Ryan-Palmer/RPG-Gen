@@ -3,7 +3,7 @@ import * as api from "./api.js";
 import type { Page, StoryHeader, StoryView, Tale, TurnEvent } from "./api.js";
 import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
-import { byId, focusUnlessMoved } from "./dom.js";
+import { byId, focusUnlessMoved, keepFocus } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
@@ -40,6 +40,7 @@ const previous = byId<HTMLButtonElement>("previous");
 const next = byId<HTMLButtonElement>("next");
 const panel = byId("panel");
 const panelBody = byId("panel-body");
+const panelNote = byId("panel-note");
 // The narration read aloud (#14): live as it is spoken, and again from its saved audio.
 const voice = new Voice(byId("voice"), byId<HTMLButtonElement>("voice-mute"), byId<HTMLButtonElement>("voice-replay"));
 // Music for the mood of the page on view (#47), if the reader turned it on.
@@ -243,6 +244,7 @@ function readHash(): { id?: string; page?: number } {
 function say(text: string, error = false): void {
   statusLine.textContent = text;
   statusLine.classList.toggle("error", error);
+  panelNote.textContent = state.panel ? text : "";
 }
 
 // ---------- Paging ----------
@@ -262,18 +264,21 @@ async function goTo(index: number): Promise<void> {
   updateControls();
   // A corner that went at the first or last page hands the focus on: to the quill on the latest page, else across.
   if ((focused === previous || focused === next) && (focused as HTMLButtonElement).disabled) {
-    if (state.index === latest() && !input.disabled) input.focus({ preventScroll: true });
+    if (state.index === latest() && !(input.disabled && taleEnd.hidden)) quillOrEnd().focus({ preventScroll: true });
     else (focused === previous ? next : previous).focus({ preventScroll: true });
   }
 }
 
-/** Put the focus back on the quill, unless the reader has moved it somewhere else meanwhile. */
-const focusQuill = () => focusUnlessMoved(input);
+/** Where the reader goes on from: the quill, or once the tale has ended the first of the buttons in its place. */
+const quillOrEnd = (): HTMLElement => (taleEnd.hidden ? undefined : taleEnd.querySelector<HTMLElement>("button:not([hidden])")) ?? input;
+
+/** Put the focus back there, unless the reader has moved it somewhere else meanwhile. */
+const focusQuill = () => focusUnlessMoved(quillOrEnd());
 
 previous.addEventListener("click", () => void goTo(state.index - 1));
 next.addEventListener("click", () => void goTo(state.index + 1));
 // The button goes once the latest page is reached: the quill takes the focus.
-latestButton.addEventListener("click", () => void goTo(latest()).then(() => state.index === latest() && input.focus({ preventScroll: true })));
+latestButton.addEventListener("click", () => void goTo(latest()).then(() => state.index === latest() && quillOrEnd().focus({ preventScroll: true })));
 
 document.addEventListener("keydown", (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -291,7 +296,15 @@ document.addEventListener("keydown", (event) => {
   }
   // The page keys rest while a panel is open (it has the focus, and its own lists and fields), and in any field.
   const target = event.target as HTMLElement | null;
-  if (state.panel) return;
+  if (state.panel) {
+    // An open panel scrolls by the keys at once, before Tab has gone into it.
+    const page = panelBody.clientHeight * 0.9;
+    const by = { ArrowDown: 40, ArrowUp: -40, PageDown: page, PageUp: -page, " ": page, Home: -panelBody.scrollHeight, End: panelBody.scrollHeight }[event.key];
+    if (by === undefined || target !== panel) return;
+    event.preventDefault();
+    panelBody.scrollBy({ top: event.key === " " && event.shiftKey ? -by : by });
+    return;
+  }
   if (target && (["TEXTAREA", "INPUT", "SELECT"].includes(target.tagName) || target.isContentEditable)) return;
   const moves: Record<string, () => number> = {
     ArrowLeft: () => state.index - 1,
@@ -828,7 +841,7 @@ tearOutButton.addEventListener("click", async () => {
   const id = view.Header.Id;
   try {
     await api.tearOut(id, view.Pages.at(-1)!);
-    if (await refresh(id, true)) input.focus(); // the button may be gone (no page left to tear out)
+    if (await refresh(id, true)) quillOrEnd().focus(); // the button may be gone (no page left to tear out)
   } catch (error) {
     say((error as Error).message, true);
     await refresh(id, true).catch(() => undefined); // another tab may have moved the story on (#324): show it
@@ -917,18 +930,17 @@ function renderPanel(): void {
     const current = screenState();
     if (current && !state.writing && current.readAt !== state.view?.Pages.length) void loadScreen();
     const scroll = panelBody.scrollTop;
-    panelBody.replaceChildren(
-      ...screenContent(screenState(), {
-        toggleSpoilers: () => {
-          const screen = screenState();
-          if (!screen) return;
-          screen.spoilers = !screen.spoilers;
-          renderPanel();
-          void loadScreen();
-        },
-        setOpen: (number, open) => state.screen?.open.set(number, open),
-      }),
-    );
+    const content = screenContent(screenState(), {
+      toggleSpoilers: () => {
+        const screen = screenState();
+        if (!screen) return;
+        screen.spoilers = !screen.spoilers;
+        renderPanel();
+        void loadScreen();
+      },
+      setOpen: (number, open) => state.screen?.open.set(number, open),
+    });
+    keepFocus(panelBody, () => panelBody.replaceChildren(...content), panel);
     panelBody.scrollTop = scroll;
     return;
   }
@@ -970,13 +982,11 @@ function renderPanel(): void {
   // What the reader has chosen in a card's form stays through a redraw, and the focus with it (#341).
   const choices = () => new Map([...panelBody.querySelectorAll("select")].map((select) => [`${select.closest<HTMLElement>("[data-id]")?.dataset.id} ${select.getAttribute("aria-label")}`, select]));
   const before = choices();
-  const focused = document.activeElement;
-  panelBody.replaceChildren(...content);
+  keepFocus(panelBody, () => panelBody.replaceChildren(...content), panel);
   for (const [key, select] of choices()) {
     const old = before.get(key);
     if (!old) continue;
     if ([...select.options].some((option) => option.value === old.value)) select.value = old.value;
-    if (old === focused) select.focus();
   }
   panelBody.scrollTop = scroll;
 }
@@ -984,11 +994,23 @@ function renderPanel(): void {
 /** What had the focus before a panel opened, to give it back when the panel closes. */
 let beforePanel: HTMLElement | undefined;
 
+/** What an open panel lies over is out of the keyboard's reach: the pages, and on a narrow screen all the rest. The
+ *  status line stays, for it is still read aloud. */
+const narrow = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
+function coverUnderPanel(): void {
+  const open = state.panel !== undefined;
+  for (const part of [byId("spread"), previous, next]) part.inert = open;
+  document.querySelectorAll<HTMLElement>(".masthead, .ribbons, #where, #quill-row, #tale-end, #table-talk").forEach((part) => (part.inert = open && narrow.matches));
+}
+narrow.addEventListener("change", coverUnderPanel);
+
 function openPanel(name: PanelName): void {
   const focused = document.activeElement;
   if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused)) beforePanel = focused;
   previously.hide(); // it would stick out from under the panel
+  if (!state.panel) panelNote.textContent = "";
   state.panel = name;
+  coverUnderPanel();
   panel.hidden = false;
   panel.dataset.panel = name;
   panelBody.scrollTop = 0;
@@ -1010,6 +1032,7 @@ function openPanel(name: PanelName): void {
 function closePanel(): void {
   const hadFocus = panel.contains(document.activeElement) || document.activeElement === document.body;
   state.panel = undefined;
+  coverUnderPanel();
   panel.hidden = true;
   delete panel.dataset.panel;
   ribbons.forEach((ribbon) => {
@@ -1018,7 +1041,7 @@ function closePanel(): void {
   });
   const giveBack = beforePanel;
   beforePanel = undefined;
-  if (hadFocus) (giveBack?.isConnected && !giveBack.closest("[hidden]") ? giveBack : input).focus();
+  if (hadFocus) (giveBack?.isConnected && !giveBack.closest("[hidden]") && !giveBack.matches(":disabled") ? giveBack : quillOrEnd()).focus();
 }
 
 ribbons.forEach((ribbon) =>
