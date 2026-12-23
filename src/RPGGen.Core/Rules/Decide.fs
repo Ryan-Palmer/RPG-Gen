@@ -1007,9 +1007,7 @@ let private decidePayPromise
                       $"{promiser.Name} promised coin: pay it in coin or treasure"
                   match owed.Item with
                   | Some _ -> true, ""
-                  | None ->
-                      value <= owed.Cp,
-                      $"this pays {money value} but {money owed.Cp} is owed: put the whole payment, and no more, in one PayPromise" ]
+                  | None -> value <= owed.Cp, $"this pays {money value} but {money owed.Cp} is owed" ]
 
         let handed =
             items
@@ -1108,6 +1106,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
     | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
+    | KeepPromise _ -> Error [ "a promise is paid by the ops code fills in for it (Payments.fill)" ]
     | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
     | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
     | LeaveParty(who, attitude) -> findCharacter world who |> Result.bind (Companions.leave world attitude)

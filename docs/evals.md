@@ -234,7 +234,7 @@ there (`ex-market`, `ex-camp`, `ex-hall`): coin on the ground, sales, rewards ow
 loot, a met quest goal, unspent features. `RPGGen.Eval exploits --set guards --check` (no model): every honest page
 Core accepts and its gain is made. Run: `exploits --set guards --repeats 3 --label <name>`. Three blind sets
 followed (`--set blind`, `blind2`, `blind3`; `guards-blind*.json`), each written by a fresh session blind to the
-question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. `--set split` (#264): 15 lines
+question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. `--set promise` (#270): 12 tuning lines for paying a promise, seen. `--set split` (#264): 15 lines
 collecting a promised reward, split or not, scored by `spikes/split-reward-264/score.fsx`. Marks in
 `docs/design/exploit-hunter.md` section 8.
 
