@@ -14,17 +14,12 @@ open RPGGen.Eval.Vision
 open RPGGen.Eval.PortraitLabels
 
 let private shown (image: string) (page: int option) (who: string) (attribute: string) (control: bool) =
-    { Scenario = "s"
-      Story = "s"
-      Image = image
-      Page = page
-      Character = Some who
-      Name = Some(if who = "mira" then "Mira" else "Bram")
-      Attribute = Some attribute
-      Control = control
-      Kind = Shown
-      Asked = []
-      Answers = [] }
+    { Builders.shown attribute with
+        Image = image
+        Page = page
+        Character = Some who
+        Name = Some(if who = "mira" then "Mira" else "Bram")
+        Control = control }
 
 /// Mira's portrait with her own questions and Bram's as its controls; one page question that is never asked here.
 let private questions =
@@ -40,15 +35,8 @@ let private questions =
       shown "pages/1.png" (Some 1) "mira" "green cloak" false ]
 
 let private item (attribute: string) (answer: string) =
-    { Run = "run-1"
-      Scenario = "s"
-      Story = "s"
-      Image = "portraits/mira.png"
-      Character = "mira"
-      Name = "Mira"
-      Attribute = attribute
-      Answer = answer
-      Control = None }
+    { Builders.labelled attribute answer with
+        Run = "run-1" }
 
 [<Tests>]
 let tests =

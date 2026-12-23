@@ -42,7 +42,7 @@ let private setDc =
 let private story (later: Page list) =
     let opening =
         { blank 0 "" with
-            Events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}") }
+            Events = Builders.compass.Value }
 
     let world = Evolve.fold Evolve.empty opening.Events
 

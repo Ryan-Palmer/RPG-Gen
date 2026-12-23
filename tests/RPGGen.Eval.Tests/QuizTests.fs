@@ -14,8 +14,7 @@ let private page number summary events : Page =
         Events = events
         Summary = summary }
 
-let private openingEvents =
-    lazy (Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}"))
+let private openingEvents = lazy (Builders.compass.Value)
 
 let private world = lazy (Evolve.fold Evolve.empty openingEvents.Value)
 

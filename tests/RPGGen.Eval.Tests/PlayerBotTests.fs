@@ -111,10 +111,7 @@ let tests =
           }
 
           test "the bot sees the party, the people here, the summaries and the latest page, never hidden state" {
-              let opening =
-                  Setup.opening Samples.compass
-                  |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
-                  |> fun events -> page 0 events "" "Waves break on the shingle."
+              let opening = Builders.compass.Value |> fun events -> page 0 events "" "Waves break on the shingle."
 
               let world = Evolve.fold Evolve.empty opening.Events
 

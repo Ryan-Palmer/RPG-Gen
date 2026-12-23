@@ -92,7 +92,7 @@ let tests =
           } ]
 
 let private worldWith () =
-    let compass = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+    let compass = Builders.compass.Value
     Evolve.fold Evolve.empty compass
 
 /// A thing made after the opening, where the party stands.

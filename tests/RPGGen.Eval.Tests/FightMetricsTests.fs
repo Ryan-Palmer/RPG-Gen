@@ -40,11 +40,7 @@ let private d20 face : D20 =
 let private story =
     lazy
         (let opening =
-            Setup.opening Samples.compass
-            |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
-            |> page 0
-            |> Runner.withSetup [ wolf ]
-            |> Result.defaultWith failtest
+            Builders.compass.Value |> page 0 |> Runner.withSetup [ wolf ] |> Result.defaultWith failtest
 
          let bite = Damage(miraId, "the wolf bites", Nuisance, Piercing)
          let refusedBite = Damage(bramId, "the wolf bites again", Nuisance, Slashing)

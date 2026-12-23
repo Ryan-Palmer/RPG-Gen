@@ -14,7 +14,7 @@ let private page number narration (plotted: DmNotebook option) : Page =
         Narration = narration }
 
 let private opening (plotted: DmNotebook option) =
-    let events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+    let events = Builders.compass.Value
 
     { page 0 "The tide hisses over cold sand below the cliffs." plotted with
         Events = events }

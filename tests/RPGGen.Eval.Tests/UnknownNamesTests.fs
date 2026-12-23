@@ -16,8 +16,7 @@ let private page number events summary narration : Page =
 
 let private opening =
     lazy
-        (Setup.opening Samples.compass
-         |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+        (Builders.compass.Value
          |> fun events -> page 0 events "" "The tide hisses over cold sand below the cliffs.")
 
 [<Tests>]

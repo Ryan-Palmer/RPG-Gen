@@ -48,7 +48,7 @@ let heldOps =
                       { Op = turn
                         Errors = [ CompanionCheck.stayed ] } ] }
 
-        let start = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+        let start = Builders.compass.Value
 
         let metrics = Metrics.ofStory [ opening start; page ] 0 0
         Expect.equal (metrics.OpsRequested, metrics.OpsRejected) (2, 1) "neither requested nor rejected"
@@ -77,7 +77,7 @@ let tests =
           }
 
           testTask "a story stops at the page where its last hero dies, as on the Server (#279)" {
-              let events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+              let events = Builders.compass.Value
 
               let first = opening events
               let party = (Evolve.ofPages [ first ]).Party
@@ -270,9 +270,7 @@ let tests =
           }
 
           test "a scenario's setup ops land on page 0's events; a refused op fails the opening (#105)" {
-              let events =
-                  RPGGen.Core.Setup.opening Samples.compass
-                  |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+              let events = Builders.compass.Value
 
               let opening: RPGGen.Core.Page = { Blank.page 0 with Events = events }
 
@@ -357,7 +355,7 @@ let tests =
           test "rescore keeps a story whose opening failed (#140)" {
               let folder = Capture.tempFolder "rescore"
 
-              let events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+              let events = Builders.compass.Value
 
               // One story with its opening page; a second whose opening failed has no line, as playOne records it.
               File.WriteAllText(

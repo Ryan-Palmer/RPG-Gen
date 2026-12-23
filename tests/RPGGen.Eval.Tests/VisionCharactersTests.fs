@@ -6,20 +6,16 @@ open RPGGen.Eval
 open RPGGen.Eval.Vision
 
 let private question (kind: Kind) (character: string) (page: int option) (attribute: string option) =
-    { Scenario = "s"
-      Story = "s"
-      Image =
-        match page with
-        | Some number -> $"pages/{number}.png"
-        | None -> $"portraits/{character}.png"
-      Page = page
-      Character = Some character
-      Name = Some(if character = "mira" then "Mira" else "Bram")
-      Attribute = attribute
-      Control = false
-      Kind = kind
-      Asked = []
-      Answers = [] }
+    { Builders.shown "" with
+        Image =
+            match page with
+            | Some number -> $"pages/{number}.png"
+            | None -> $"portraits/{character}.png"
+        Page = page
+        Character = Some character
+        Name = Some(if character = "mira" then "Mira" else "Bram")
+        Attribute = attribute
+        Kind = kind }
 
 let private yes = { P = Some 0.9; Count = None }
 let private no = { P = Some 0.1; Count = None }

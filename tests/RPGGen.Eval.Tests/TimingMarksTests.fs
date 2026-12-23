@@ -16,7 +16,7 @@ let private page number repaired (timings: (string * float) list) : Page =
 
 let private opening =
     { page 0 false [] with
-        Events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}") }
+        Events = Builders.compass.Value }
 
 [<Tests>]
 let tests =

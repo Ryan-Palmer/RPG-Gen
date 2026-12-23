@@ -164,10 +164,4 @@ let tests =
                   Expect.isEmpty
                       (items |> List.countBy _.Input |> List.filter (snd >> (<) 1))
                       $"{set}: no repeated input"
-          }
-
-          test "the Resolver's sets" {
-              Expect.equal (ResolverSet.setName None) (Ok "resolver") "main"
-              Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
-              Expect.isError (ResolverSet.setName (Some "owner")) "the Resolver has no owner set"
           } ]

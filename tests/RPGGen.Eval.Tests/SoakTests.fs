@@ -28,8 +28,7 @@ let private loop =
 let private story =
     lazy
         (let opening =
-            Setup.opening Samples.compass
-            |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+            Builders.compass.Value
             |> fun events -> page 0 events "the tide hisses over cold sand below the cliffs"
 
          let world = Evolve.fold Evolve.empty opening.Events

@@ -15,10 +15,7 @@ open RPGGen.Eval
 open RPGGen.Eval.Vision
 
 let private character (id: string) (name: string) (visual: string) =
-    let world =
-        match Setup.opening Samples.compass with
-        | Ok events -> Evolve.fold Evolve.empty events
-        | Error errors -> failwithf "%A" errors
+    let world = Evolve.fold Evolve.empty Builders.compass.Value
 
     { (World.tryCharacter (CharacterId "mira") world |> Option.get) with
         Id = CharacterId id
@@ -26,26 +23,19 @@ let private character (id: string) (name: string) (visual: string) =
         Visual = visual }
 
 let private present (index: int) =
-    { Scenario = "s"
-      Story = "s"
-      Image = $"pages/{index}.png"
-      Page = Some index
-      Character = Some "mira"
-      Name = Some "Mira"
-      Attribute = None
-      Control = false
-      Kind = Present
-      Asked = [ "a"; "b" ]
-      Answers = [ "YES"; "NO" ] }
+    { Builders.shown "" with
+        Image = $"pages/{index}.png"
+        Page = Some index
+        Attribute = None
+        Kind = Present
+        Asked = [ "a"; "b" ]
+        Answers = [ "YES"; "NO" ] }
 
 let private answered (repeat: int) (question: Question) (p: float option) (errors: string list) =
-    { Repeat = repeat
-      Question = question
-      P = p
-      Count = None
-      Odds = []
-      Errors = errors
-      Seconds = 0.0 }
+    { Builders.judged question 0.0 with
+        Repeat = repeat
+        P = p
+        Errors = errors }
 
 /// Answers every call with this HTTP status and body.
 type private Refusing(status: HttpStatusCode, body: string) =
