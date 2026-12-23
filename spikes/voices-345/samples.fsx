@@ -1,8 +1,10 @@
 // The listening test of #345: eight made-up people, each with a voice from the words sent before and from the words sent
 // now, saying the same line as play speaks it (from the designed clip).
-//   dotnet fsi spikes/voices-345/samples.fsx I:/Repos/RPGGen/.run/345-samples [fake]
+//   dotnet fsi spikes/voices-345/samples.fsx I:/Repos/RPGGen/.run/345-samples [takes] [fake]
 // Needs the voice sidecar on 8766 (GPU: about 6 GB); `fake` uses the fake speaker. Build RPGGen.slnx first. Writes
-// <n>-<who>-old.wav and <n>-<who>-new.wav, and index.txt with the words each was made from.
+// <n>-<who>-old.wav and <n>-<who>-new.wav, and index.txt with the words each was made from. `takes` instead designs each
+// child's voice 8 times from each words, old and new in turn, and saves the designed clips (<n>-<who>-old-<take>.wav): one
+// voice of each says nothing about the words, since the same words twice differ as much (docs/design/npc-voices.md, 11).
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
@@ -99,40 +101,60 @@ let save (name: string) (words: string) clip =
 
 let clock = Stopwatch.StartNew()
 let index = Path.Combine(folder, "index.txt")
-File.WriteAllLines(index, [ $"Every file says: {line}" ])
+File.WriteAllLines(index, [ $"""Every file says: {if List.contains "takes" args then Clips.words else line}""" ])
+
+/// The words sent now for this person.
+let wordsNow name pronouns look =
+    { anyone with
+        Id = CharacterId(Slug.ofName name)
+        Name = name
+        Pronouns = Some pronouns
+        Class = None
+        StatBlock = None
+        Concept = ""
+        Visual = look }
+    |> Clips.description None
+    |> Option.get
+
+/// Each child's voice designed 8 times from the old words and from the new, in turn.
+let takes () =
+    for file, name, pronouns, look, before in List.truncate 4 people do
+        for take in 1..8 do
+            for which, words in [ "old", $"{before}, {look}"; "new", wordsNow name pronouns look ] do
+                let said =
+                    match design words with
+                    | Error error -> $"{file}-{which}-{take}: REFUSED ({error}); {words}"
+                    | Ok clip ->
+                        File.WriteAllBytes(Path.Combine(folder, $"{file}-{which}-{take}.wav"), clip.Wav)
+                        $"{file}-{which}-{take}.wav: {words}"
+
+                printfn "%s" said
+                File.AppendAllLines(index, [ said ])
 
 /// Before #345 the second guard spoke in the first one's voice, so the first's old clip is carried along.
-people
-|> List.fold
-    (fun (firstGuard: (string * Result<Speech.Clip, string>) option) (file, name, pronouns, look, before) ->
-        let person =
-            { anyone with
-                Id = CharacterId(Slug.ofName name)
-                Name = name
-                Pronouns = Some pronouns
-                Class = None
-                StatBlock = None
-                Concept = ""
-                Visual = look }
+let pairs () =
+    people
+    |> List.fold
+        (fun (firstGuard: (string * Result<Speech.Clip, string>) option) (file, name, pronouns, look, before) ->
+            let newWords = wordsNow name pronouns look
+            let ownWords = $"{before}, {look}"
 
-        let newWords = Clips.description None person |> Option.get
-        let ownWords = $"{before}, {look}"
+            let oldWords, oldClip =
+                match firstGuard with
+                | Some(words, clip) -> $"the voice of 7-guard-he-old ({words})", clip
+                | None -> ownWords, design ownWords
 
-        let oldWords, oldClip =
-            match firstGuard with
-            | Some(words, clip) -> $"the voice of 7-guard-he-old ({words})", clip
-            | None -> ownWords, design ownWords
+            let lines =
+                [ save $"{file}-old" oldWords oldClip
+                  save $"{file}-new" newWords (design newWords)
+                  if firstGuard.IsNone && ownWords = newWords then
+                      "  (the same words twice: any difference is chance)" ]
 
-        let lines =
-            [ save $"{file}-old" oldWords oldClip
-              save $"{file}-new" newWords (design newWords)
-              if firstGuard.IsNone && ownWords = newWords then
-                  "  (the same words twice: any difference is chance)" ]
+            lines |> List.iter (printfn "%s")
+            File.AppendAllLines(index, lines)
+            if name = "Guard" then Some(ownWords, oldClip) else None)
+        None
+    |> ignore
 
-        lines |> List.iter (printfn "%s")
-        File.AppendAllLines(index, lines)
-        if name = "Guard" then Some(ownWords, oldClip) else None)
-    None
-|> ignore
-
+if List.contains "takes" args then takes () else pairs ()
 printfn "done in %.0f s" clock.Elapsed.TotalSeconds

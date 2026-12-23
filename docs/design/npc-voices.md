@@ -200,3 +200,28 @@ characters and clips of at most 20 s.
 
 - The Narrator quoting an NPC's answer when it speaks (§1). Without it the voices are seldom heard.
 - A `/voice` command to make someone's voice again (the issue's open question).
+
+## 11. Do the child's words give a child's voice? Not shown yet (#345, 23 Dec)
+
+Eight made-up people, one voice from the words before #345 and one from the words now, each saying the same line
+(`spikes/voices-345/samples.fsx`; 300 s on the GPU; none refused). Median pitch in Hz, by librosa's pYIN; a second method
+(autocorrelation) gives every pair the same direction:
+
+| | Old words | New words | |
+|---|---|---|---|
+| Boy | 239 | 155 | lower |
+| Girl | 239 | 224 | lower |
+| Dwarf boy | 208 | 133 | lower |
+| Child, "they" | 273 | 320 | higher |
+| Guard 2, she (old: the first guard's voice) | 150 | 250 | higher |
+| Old woman, same words twice | 159 | 247 | chance |
+| Old man, same words twice | 146 | 232 | chance |
+| Guard, he, same words twice | 151 | 113 | chance |
+
+The same words twice differ by 38 to 88 Hz, as much as old and new do. So one voice of each says nothing about the words:
+the new ones are neither shown to help nor to harm. A guard who is a she no longer has the man's voice, by design.
+
+**Next, before the child's words are called a fix:** `samples.fsx <folder> takes` designs each child's voice 8 times from
+each words. Marks, set before the run, on the median pitch of each clip: pooled over the four children, the new words'
+mean is not lower than the old words' by more than 20 Hz (no harm), and is at least 20 Hz higher (a gain). Between the two,
+Ryan's ear decides. If they do harm, the words go back to what they were for children, and the naming by pronouns stays.
