@@ -1244,17 +1244,20 @@ let holderProperties =
 
 // ---------- the spell check on the player's words (#125) ----------
 
-let private check (input: string) (actors: string list) =
-    actors
-    |> List.map (fun actor ->
+let private checkActs (input: string) (acts: (string * string) list) =
+    acts
+    |> List.map (fun (actor, intent) ->
         { Actor = CharacterId actor
-          Intent = input
+          Intent = intent
           Kind = Check("casting", SkillCheck Religion, Medium, Normal, None) })
     |> Spellcasting.refuseUnknown casters input
     |> List.map (fun action ->
         match action.Kind with
         | Impossible reason -> Id.character action.Actor, Some reason
         | _ -> Id.character action.Actor, None)
+
+let private check (input: string) (actors: string list) =
+    actors |> List.map (fun actor -> actor, input) |> checkActs input
 
 [<Tests>]
 let spellCheck =
@@ -1285,9 +1288,34 @@ let spellCheck =
               Expect.equal (check "Bram sleeps by the fire." [ "bram" ]) [ "bram", None ] "a spell name, no cast"
           }
 
-          test "the caster is the member named first before cast; only their actions are refused" {
+          test "with several members named before cast, only those whose own act is the cast are refused (#390)" {
               Expect.equal
-                  (check "Bram lays a hand on Wren and casts cure wounds." [ "bram"; "wren" ])
+                  (checkActs
+                      "Bram moves toward the shouting while Wren attempts to cast a cure wounds spell."
+                      [ "bram", "Bram moves toward the shouting"; "wren", "Wren attempts to cast a cure wounds spell" ])
+                  [ "bram", None; "wren", Some "Wren does not know Cure Wounds" ]
+                  "Bram keeps their act"
+
+              Expect.equal
+                  (checkActs
+                      "Bram and Wren cast sanctuary."
+                      [ "bram", "Bram casts sanctuary"; "wren", "Wren casts sanctuary" ])
+                  [ "bram", Some "Bram casts no spells"; "wren", Some "Wren does not know Sanctuary" ]
+                  "both cast"
+
+              Expect.equal
+                  (checkActs
+                      "Bram moves up while Wren prepares to cast cure wounds."
+                      [ "bram", "Bram moves up"; "wren", "Wren gets ready" ])
+                  [ "bram", None; "wren", None ]
+                  "nobody's act is the cast: the Interpreter decides"
+          }
+
+          test "a member the cast is on keeps their act; a lone actor is the caster" {
+              Expect.equal
+                  (checkActs
+                      "Bram lays a hand on Wren and casts cure wounds."
+                      [ "bram", "Bram casts cure wounds on Wren"; "wren", "Wren holds still" ])
                   [ "bram", Some "Bram casts no spells"; "wren", None ]
                   "Bram, not Wren (neither knows it)"
 
