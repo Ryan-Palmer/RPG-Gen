@@ -426,7 +426,8 @@ as a first reading, not a baseline.
 ### Sameness (#381, #387, #388; written 23 Dec, before any change it scores)
 
 `RPGGen.Eval sameness <run>[,<run>...]` (no model; `SamenessMetrics`), over the turn pages of a saved run. The sets hold unlike
-worlds (a coast, a canal city, a dwarf hold), so a word at home in all of them is the writer's habit, not the world's.
+worlds (a coast, a canal city, a dwarf hold), so a word at home in all of them is more likely the writer's habit than the world's. All three are cold, wet or dark, so
+"dark", "wet" and "stone" may be shared setting; "heavy" and "rhythmic" are in none of our own texts.
 
 - **House words:** the ten image words (grammar left out) with the highest *lowest share of pages* over the worlds. They
   are chosen from the run itself, so a new favourite takes its place by itself.
@@ -435,18 +436,20 @@ worlds (a coast, a canal city, a dwarf hold), so a word at home in all of them i
 - `DarkEndings`: last sentences about dark, waiting or something nearing (#358's words).
 - `words quiet`, `words busy`: mean page length, spoken lines left out, with no event that moves the story on (`Pacing.substantive`), and with
   two or more.
-- Guard `BeatKept`: the share of the beat's image words that are on its page.
+- Guard `BeatKept`: the share of the beat's image words that are on its page, today's ten house words left out.
 
-The ten are picked for being high, so a set with fewer pages reads a little higher: compare runs of the same set and size.
+`HouseShare` depends a little on size (random samples of the saved pages: 46.3 at 20 pages a world, 49.1 at 200), so compare runs of the same
+set and size. It falls when pages are only cut shorter, and all of it falls when a word is swapped for another with the same sense, so it is never
+read without `HouseRate` and blind readers (`docs/design/same-pages.md` section 3).
 
 **Noise** (dev set, 3 seeds, about 288 pages; saved runs, no new GPU time):
 
 | Run | HouseShare | HouseRate | DarkEndings | quiet / busy | BeatKept |
 |---|---|---|---|---|---|
-| `232-dev-head-a`, `-b` (one commit) | 51.6, 51.4 | 51.2, 49.0 | 53, 49 | 144/144, 146/144 | 54, 55 |
-| `253-dev-head-a`, `-b` (one commit) | 50.4, 51.2 | 50.9, 50.0 | 53, 51 | 146/145, 146/145 | 55, 54 |
-| `281-dev-head` | 49.6 | 48.7 | 63 | 145/146 | 54 |
-| `325-dev-new` | 50.7 | 48.9 | 59 | 145/145 | 54 |
+| `232-dev-head-a`, `-b` (one commit) | 51.6, 51.4 | 51.2, 49.0 | 52, 49 | 144/144, 146/144 | 51, 52 |
+| `253-dev-head-a`, `-b` (one commit) | 50.4, 51.2 | 50.9, 50.0 | 53, 50 | 146/145, 146/145 | 52, 51 |
+| `281-dev-head` | 49.6 | 48.7 | 62 | 145/146 | 51 |
+| `325-dev-new` | 50.7 | 48.9 | 58 | 145/145 | 51 |
 
 So over six runs and four builds the spread is 2.0 points of share, 2.5 of rate, 14 of dark endings (4 at one commit) and 1 of
 `BeatKept`. The long set (6 stories) is much noisier: `288-head1` 56.5 and `288-head2` 44.2.

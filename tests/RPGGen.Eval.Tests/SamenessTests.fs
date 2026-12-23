@@ -53,6 +53,21 @@ let tests =
               Expect.equal found.BeatKept 0.75 "the mean of a half and all"
           }
 
+          test "a dark ending: the last sentence after a spoken line, and whole words only" {
+              let dark narration = (SamenessMetrics.sameness [ "Coast", page "" narration [] ]).DarkEndings
+
+              Expect.equal (dark "Something waits. \"Go.\" Tam smiled.") 0.0 "the spoken line ends a sentence"
+              Expect.equal (dark "Tam smiled. The mist closed in.") 1.0 "mist"
+              Expect.equal (dark "It was an unmistakable bloom, hard to avoid.") 0.0 "words inside other words"
+              Expect.equal (dark "He was mistaken.") 0.0 "not mist"
+          }
+
+          test "a house word dropped from the beat is not the beat dropped" {
+              let found = SamenessMetrics.sameness [ "Coast", page "A heavy key falls." "The key falls." [] ]
+
+              Expect.equal found.BeatKept 1.0 "key and falls are kept"
+          }
+
           test "a spoken line does not count for length" {
               let found =
                   SamenessMetrics.sameness

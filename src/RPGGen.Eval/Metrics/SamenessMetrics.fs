@@ -38,15 +38,16 @@ type Sameness =
         /// Mean words outside quotation marks on pages with no event that moves the story on (`Pacing.substantive`), and on pages with two or more.
         QuietWords: float
         BusyWords: float
-        /// Guard: the share of the beat's image words found on its page.
+        /// Guard: the share of the beat's image words found on its page, today's house words left out.
         BeatKept: float
     }
 
-let houseCount = 10
+let private houseCount = 10
 
+/// Words that begin so ("shadows", "waiting"), but not "avoid", "bloom" or "unmistakable".
 let private menace =
     Regex(
-        "shadow|dark|silence|loom|wait|closer|approach|depths|gloom|void|unseen|lurk|hungry|fog|mist",
+        @"\b(shadow|dark|silence|loom|wait|closer|approach|depths|gloom|void|unseen|lurk|hungry|fog|mist(?!ake|ook|er|ress|rust))",
         RegexOptions.IgnoreCase
     )
 
@@ -56,6 +57,11 @@ let private spoken = Regex("[\"\u201c][^\"\u201c\u201d]*[\"\u201d]")
 let private lastSentence (text: string) = Regex.Split(text.Trim(), @"(?<=[.!?])\s+") |> Array.last
 
 let private mean (values: float list) = if values.IsEmpty then 0.0 else List.average values
+
+/// The house words of the six noise runs (docs/evals.md "Sameness"), frozen. `BeatKept` leaves them out, or a page that drops
+/// them would count as one that drops the beat.
+let private worn =
+    set [ "heavy"; "stone"; "rhythmic"; "shadow"; "eye"; "air"; "wet"; "dark"; "sound"; "gloom" ]
 
 /// `pages`: each scored page with its world's title.
 let sameness (pages: (string * Page) list) : Sameness =
@@ -105,7 +111,7 @@ let sameness (pages: (string * Page) list) : Sameness =
         read
         |> List.choose (fun (_, page, words) ->
             let told = Set.ofArray words
-            let beat = imageWords page.Beat |> Array.distinct
+            let beat = imageWords page.Beat |> Array.distinct |> Array.filter (worn.Contains >> not)
 
             if beat.Length = 0 then
                 None
