@@ -267,6 +267,10 @@ the same labels on all 24.
   job it names first, and the page says plainly that the others wait here. The question asks which job it begins with. The
   others stay on offer, and the note lists them again when the first job is over.
 
+**Its first try** (`20261223-124957-272-choose-smoke2`, 12 lines of our own, 4 of them with the page in reverse order): no
+wrong job, and 7 of 9 agreeing lines take the right one. On both misses the page told something else, and the question held
+back. Nothing was changed, so the wording is **frozen** as it was tried. J1 and J2 run once on it.
+
 - H3 again, with its first mark and reader: the job writer now reads only what the players know, so its request changed.
 
 **Slice 4. One job in play, and paid.** About 2 h 5 min. One job and the main story can already be here together, so the
