@@ -16,55 +16,13 @@ let private jumpVerb =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// Number words a distance may be written in.
-let private numberWords =
-    Map
-        [ "one", 1
-          "two", 2
-          "three", 3
-          "four", 4
-          "five", 5
-          "six", 6
-          "seven", 7
-          "eight", 8
-          "nine", 9
-          "ten", 10
-          "eleven", 11
-          "twelve", 12
-          "fifteen", 15
-          "twenty", 20
-          "thirty", 30
-          "forty", 40
-          "fifty", 50
-          "sixty", 60
-          "seventy", 70
-          "eighty", 80
-          "ninety", 90
-          "hundred", 100 ]
-
 /// A distance in feet: "forty-foot", "40 feet", "twenty-five ft", "a hundred feet". The word after it says what the
 /// number measures: "twenty feet above the flagstones" is how far a fall would be, not how far the jump goes.
 let private distance =
-    let number =
-        @"(\d+|(?:"
-        + String.concat "|" numberWords.Keys
-        + @")(?:[- ](?:"
-        + String.concat "|" numberWords.Keys
-        + @"))?)"
-
     Regex(
-        @"\b" + number + @"[- ](?:foot|feet|ft)\b\.?(?:\s+([a-z]+))?",
+        @"\b(" + Text.number + @")[- ](?:foot|feet|ft)\b\.?(?:\s+([a-z]+))?",
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
-
-/// "forty-five" is 45, "a hundred" is 100.
-let private feet (written: string) =
-    match System.Int32.TryParse written with
-    | true, value -> Some value
-    | _ ->
-        written.ToLowerInvariant().Split([| '-'; ' ' |], System.StringSplitOptions.RemoveEmptyEntries)
-        |> Array.map numberWords.TryFind
-        |> Array.fold (fun total part -> Option.map2 (+) total part) (Some 0)
 
 /// Words just after a distance that make it a height to fall from, a depth or how far off something is ("the wolf
 /// sixty feet away"), not the jump's length.
@@ -118,7 +76,7 @@ let private jumpsIn (sentence: string) =
             |> Seq.choose (fun found ->
                 let next = found.Groups[2].Value.ToLowerInvariant()
 
-                if notTheJump.Contains next then None else feet found.Groups[1].Value)
+                if notTheJump.Contains next then None else Text.numberOf found.Groups[1].Value)
             |> Seq.tryHead
             |> Option.map (fun length -> sentence.Substring(0, verb.Index), length, upward.IsMatch after))
 

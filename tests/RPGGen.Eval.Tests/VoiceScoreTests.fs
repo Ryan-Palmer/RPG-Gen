@@ -32,6 +32,7 @@ let private page number narration audio : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None

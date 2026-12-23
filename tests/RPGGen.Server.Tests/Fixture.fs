@@ -13,6 +13,9 @@ let story: Store.Story =
     | Ok story -> story
     | Error error -> failwith error
 
+/// A character library with nobody in it (#330): a folder that is never made.
+let noCharacters = CharacterStore.LibraryRoot(Path.Combine(Program.repoRoot, ".run", "no-characters"))
+
 /// A DM's notebook (#30) whose every line of text holds `mark`, with those lines: the leak tests look for them.
 let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
     let line (name: string) = $"{mark}-{name}"

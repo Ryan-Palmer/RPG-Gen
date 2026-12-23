@@ -18,6 +18,7 @@ let private page number events : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -41,6 +42,7 @@ let private miraId, bramId, wolfId = CharacterId "mira", CharacterId "bram", Cha
 let private wolf: Op =
     CreateCharacter
         { Name = "Wolf"
+          Pronouns = None
           Concept = "wolf"
           Visual = "a grey wolf"
           Description = ""
@@ -270,6 +272,13 @@ let private metricTests =
                       Rolls = [ Contested(wolfId, d20 15, bramId, d20 3, true) ] }
 
               Expect.equal (FightMetrics.proneOnStanding worlds[2] combat shoved) 0 "lost a shove"
+
+              let attacked line =
+                  { knocked with
+                      Rolls = [ Attacked(wolfId, bramId, line, d20 15, 10, true, false, 3) ] }
+
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat (attacked "Bite")) 0 "a wolf's bite"
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat (attacked "Kick")) 1 "another hit"
 
               // Down and up again on a natural 20 in one round: Alive at the end, Prone kept by the rules (#128).
               let rose =

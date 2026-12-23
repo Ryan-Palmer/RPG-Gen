@@ -168,17 +168,3 @@ let attackWithLine
             max 0 (snd (Rng.roll rng dice))
 
     Attacked(attacker.Id, target.Id, line.Name, roll, ac, hit, critical, damage), line.DamageType
-
-/// `attack` with extra advantage sources from outside both sheets (on a round page: a Dodge, a zone).
-let attackWithSources
-    (rng: Rng)
-    (world: World)
-    (attacker: Character)
-    (target: Character)
-    (weapon: ItemId option)
-    (extra: Advantage list)
-    =
-    attackWithLine rng world attacker target (Sheet.attackWith world attacker weapon) extra
-
-let attack (rng: Rng) (world: World) (attacker: Character) (target: Character) (weapon: ItemId option) =
-    attackWithSources rng world attacker target weapon []

@@ -26,6 +26,8 @@ type private State =
         Stood: Set<CharacterId>
         /// The rulings' focused questions' answers for this round's orders (#181).
         Answers: RulingAnswers
+        /// Whether foes play Multiattack, Pack Tactics and Undead Fortitude (#346: `StoryDifficulty.foesPressHome`).
+        PressHome: bool
     }
 
 let private add (state: State) roll events =
@@ -59,14 +61,14 @@ let private foeOf (attacker: Combatant) (target: CharacterId) =
 
 /// The attack itself, once the target is settled: zones (melee moves in from Near; from Far the turn is spent
 /// closing to Near), then the roll with Disadvantage for a dodging target, a ranged attack at Far, or a ranged
-/// attack with a standing enemy Close.
-let private attackTarget
-    (rng: Rng)
+/// attack with a standing enemy Close, and Advantage for Pack Tactics with another able foe Close (#346).
+let private attackWithLine
     (start: Combat)
     (state: State)
     (attacker: Combatant)
     (targetId: CharacterId)
-    weapon
+    (line: AttackProfile)
+    (strikeWith: World -> Character -> Character -> Advantage list -> Result<RollResult * Event list, string>)
     =
     let world = state.Outcome.World
     let combat = currentCombat state start
@@ -74,7 +76,6 @@ let private attackTarget
     let attacker = combatantOf combat attacker.Id |> Option.defaultValue attacker
     let actor = world.Characters[attacker.Id]
     let target = world.Characters[targetId]
-    let line = Sheet.attackWith world actor weapon
     let zone = zoneBetween combat attacker targetId
     let foe = foeOf attacker targetId
     let inOrder = (combatantOf combat foe).IsSome
@@ -86,11 +87,18 @@ let private attackTarget
 
     let dodging = state.Dodgers.Contains targetId && Sheet.canAct target
 
+    let pack =
+        state.PressHome
+        && actor.StatBlock |> Srd.hasTrait Srd.PackTactics
+        && standingOn world combat attacker.Side
+           |> List.exists (fun ally ->
+               ally.Id <> attacker.Id && ally.Zone = Some Close && Sheet.canAct world.Characters[ally.Id])
+
     let strike (state: State) moved sources =
         // The world once the attacker has moved in: Sneak Attack's "ally beside the target" reads the zone (#27).
         let world = Evolve.fold state.Outcome.World moved
 
-        match Mechanics.strike rng world world.Characters[attacker.Id] world.Characters[targetId] weapon sources with
+        match strikeWith world world.Characters[attacker.Id] world.Characters[targetId] sources with
         | Error reason -> add state (Refused(attacker.Id, reason)) []
         | Ok(roll, events) -> add state roll (moved @ events)
 
@@ -100,7 +108,9 @@ let private attackTarget
           if line.Ranged && zone = Far then
               Disadvantage
           if line.Ranged && closeEnemy then
-              Disadvantage ]
+              Disadvantage
+          if pack then
+              Advantage ]
 
     match line.Ranged, zone with
     | false, Far when inOrder -> add state (Closed(attacker.Id, targetId, Near)) [ ZoneChanged(foe, Near) ]
@@ -109,6 +119,47 @@ let private attackTarget
         add state (Closed(attacker.Id, targetId, Close)) [ ZoneChanged(foe, Close) ]
     | false, Near when inOrder -> strike state [ ZoneChanged(foe, Close) ] sources
     | _ -> strike state [] sources
+
+/// `attackWithLine` with a weapon, or with None the attacker's first line or an Unarmed Strike.
+let private attackTarget (rng: Rng) start (state: State) (attacker: Combatant) targetId weapon =
+    let world = state.Outcome.World
+
+    attackWithLine
+        start
+        state
+        attacker
+        targetId
+        (Sheet.attackWith world world.Characters[attacker.Id] weapon)
+        (fun world actor target -> Mechanics.strike rng world actor target weapon)
+
+/// A foe's attacks on its turn (#346), all at one target: at Hard its whole Multiattack (`Sheet.turnAttacks`), else one.
+/// The next is made only after an attack that left the target standing: a foe that spent the turn closing in has no
+/// more, and nobody who fell is struck twice.
+let private foeAttacks (rng: Rng) start (state: State) (attacker: Combatant) targetId weapon =
+    let world = state.Outcome.World
+    let actor = world.Characters[attacker.Id]
+
+    let lines =
+        if state.PressHome && weapon = None then
+            Sheet.turnAttacks world actor
+        else
+            [ Sheet.attackWith world actor weapon ]
+
+    lines
+    |> List.fold
+        (fun (state: State, goesOn) line ->
+            if goesOn then
+                let struck =
+                    attackWithLine start state attacker targetId line (fun world actor target sources ->
+                        Ok(Mechanics.strikeLine rng world actor target line sources))
+
+                struck,
+                struck.Outcome.Rolls |> List.tryLast |> Option.exists _.IsAttacked
+                && standing struck.Outcome.World targetId
+            else
+                state, false)
+        (state, true)
+    |> fst
 
 let private attackTurn
     (rng: Rng)
@@ -135,10 +186,10 @@ let private attackTurn
                    && fallen world combat |> List.exists (fun partyMember -> partyMember.Id = targetId))
 
         if valid then
-            attackTarget rng start state attacker targetId weapon
+            foeAttacks rng start state attacker targetId weapon
         else
             match foeTarget world combat with
-            | Some other -> attackTarget rng start (fallback state attacker.Id) attacker other weapon
+            | Some other -> foeAttacks rng start (fallback state attacker.Id) attacker other weapon
             | None ->
                 let state = fallback state attacker.Id
 
@@ -477,7 +528,8 @@ let private turn
 /// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
 /// `streams` in play, fixed rolls per id in tests). `dodging`: who dodged last round (`lastDodgers`), still
 /// protected until their own turn. Round end is `endRound`.
-/// `round` with or without death saves (#154): without them (Gentle), anyone dying is made Stable before each
+/// The story's `difficulty` says whether foes play all their abilities (#346, `foesPressHome`), and whether there are
+/// death saves (#154): without them (Gentle), anyone dying is made Stable before each
 /// turn and at the round's end (`Harm.stabiliseDying`), so a downed party member's turn is Skipped "stable".
 /// What one round starts from, shared by its stages.
 type private Plan =
@@ -508,7 +560,7 @@ let private stabilised (deathSaves: bool) (state: State) =
                     World = Evolve.fold state.Outcome.World events
                     Events = state.Outcome.Events @ events } }
 
-let private emptyState (answers: RulingAnswers) (world: World) =
+let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty option) (world: World) =
     { Outcome =
         { World = world
           Rolls = []
@@ -517,7 +569,8 @@ let private emptyState (answers: RulingAnswers) (world: World) =
           Turns = [] }
       Dodgers = Set.empty
       Stood = Set.empty
-      Answers = answers }
+      Answers = answers
+      PressHome = StoryDifficulty.foesPressHome difficulty }
 
 /// The Bonus Action played beside a combatant's action.
 let private bonusOf (orders: PlannedAction list) id =
@@ -584,6 +637,21 @@ let private refuseFallen (plan: Plan) (combatant: Combatant) (state: State) =
         add state (Refused(combatant.Id, Mechanics.fallenReason atStart)) []
     | _ -> state
 
+/// What an order did, after the Undead Fortitude of whoever it felled (#346, at Hard): the state with those wounds told anew.
+let private fortitude (rng: Rng) (before: State) (after: State) =
+    if not after.PressHome then
+        after
+    else
+        let rolls = after.Outcome.Rolls |> List.skip before.Outcome.Rolls.Length
+        let events = after.Outcome.Events |> List.skip before.Outcome.Events.Length
+        let told = Harm.fortitude rng before.Outcome.World rolls events
+
+        { after with
+            Outcome =
+                { after.Outcome with
+                    World = Evolve.fold before.Outcome.World told
+                    Events = before.Outcome.Events @ told } }
+
 /// A combatant who can act plays its orders: a Bonus Action feature, then the action; Flurry of Blows after the
 /// action, so its strikes land on the foe the action closed with (#27).
 let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
@@ -596,7 +664,8 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         plays
         |> List.fold
             (fun state order ->
-                turn plan.StreamOf plan.Start plan.StandingAtStart plan.Leaving plan.Surrender state combatant order)
+                turn plan.StreamOf plan.Start plan.StandingAtStart plan.Leaving plan.Surrender state combatant order
+                |> fortitude (plan.StreamOf combatant.Id) state)
             state
 
 /// The combatant's turn: a death save, a skip, or its orders.
@@ -671,13 +740,14 @@ let private refuseOutsiders (plan: Plan) (played: State) =
 
 let roundAnswered
     (answers: RulingAnswers)
-    (deathSaves: bool)
+    (difficulty: StoryDifficulty option)
     (streamOf: CharacterId -> Rng)
     (dodging: Set<CharacterId>)
     (world: World)
     (orders: PlannedAction list)
     =
-    let empty = emptyState answers world
+    let empty = emptyState answers difficulty world
+    let deathSaves = StoryDifficulty.rollsDeathSaves difficulty
 
     match world.Combat with
     | None -> refuseNoFight orders empty
@@ -694,27 +764,20 @@ let roundAnswered
         |> stabilised deathSaves
         |> _.Outcome
 
-/// `roundWith` death saves: the SRD's rule, and every difficulty's but Gentle.
-let roundWith deathSaves streamOf dodging world orders =
-    roundAnswered RulingAnswers.none deathSaves streamOf dodging world orders
+/// `roundAnswered` with no answers.
+let roundWith difficulty streamOf dodging world orders =
+    roundAnswered RulingAnswers.none difficulty streamOf dodging world orders
 
-let round streamOf dodging world orders = roundWith true streamOf dodging world orders
+/// `roundWith` a story that has no difficulty.
+let round streamOf dodging world orders = roundWith None streamOf dodging world orders
 
 /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
-/// the condition goes (if the character still has it; a downed character's Unconscious and Prone stay,
-/// as in `Clock.expiries`) and the timer is cleared.
+/// the condition goes (if the character still has it and nothing else keeps it, `Clock.timerEnd`) and the timer is
+/// cleared.
 let private timerExpiries (world: World) (combat: Combat) =
     [ for timer in combat.Timers do
           if timer.EndsAfterRound <= combat.Round then
-              let stillHeld =
-                  world.Characters.TryFind timer.Who
-                  |> Option.exists (fun character ->
-                      character.Conditions.ContainsKey timer.Condition
-                      && not ((timer.Condition = Unconscious || timer.Condition = Prone) && character.Life = Down))
-
-              if stillHeld then
-                  ConditionRemoved(timer.Who, timer.Condition)
-
+              yield! Clock.timerEnd world timer
               RoundTimerCleared(timer.Who, timer.Condition) ]
 
 /// Concentration and class features started in the fight whose rounds are up when `combat.Round` ends. The clock
@@ -722,19 +785,25 @@ let private timerExpiries (world: World) (combat: Combat) =
 let private durationExpiries (world: World) (combat: Combat) =
     let upBy (endsAfter: int option) = endsAfter |> Option.exists (fun round -> round <= combat.Round)
 
-    [ for character in world.Characters.Values do
-          match character.Concentration with
-          | Some held when upBy held.EndsAfterRound ->
-              yield! Spellcasting.endConcentration world character "its duration ended"
-          | _ -> ()
+    let spells =
+        world.Characters.Values
+        |> Seq.toList
+        |> List.filter (fun character -> character.Concentration |> Option.bind _.EndsAfterRound |> upBy)
+        |> List.map (fun character -> character, "its duration ended")
+        |> Spellcasting.endConcentrations world
 
-          for held in Active.all character do
-              if upBy held.EndsAfterRound then
-                  FeatureEnded(character.Id, held.Feature, "its time ran out") ]
+    spells
+    @ [ for character in world.Characters.Values do
+            for held in Active.all character do
+                if upBy held.EndsAfterRound then
+                    FeatureEnded(character.Id, held.Feature, "its time ran out") ]
 
 /// The round's end: timers, spells and features that are up expire, then the next page plays the next round.
 /// Fight endings (ticket 6) join here.
 let endRound (world: World) =
     match world.Combat with
-    | Some combat -> timerExpiries world combat @ durationExpiries world combat @ [ RoundBegan(combat.Round + 1) ]
+    | Some combat ->
+        let timers = timerExpiries world combat
+
+        timers @ durationExpiries (Evolve.fold world timers) combat @ [ RoundBegan(combat.Round + 1) ]
     | None -> []

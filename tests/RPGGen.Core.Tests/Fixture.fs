@@ -15,6 +15,7 @@ let bible: WorldBible =
 
 let mira: Setup.PcSpec =
     { Name = "Mira"
+      Pronouns = Some Pronouns.She
       Concept = "halfling rogue"
       Visual = "small halfling woman, copper-red hair, green hooded cloak"
       Description = "quick and wary"
@@ -42,6 +43,7 @@ let mira: Setup.PcSpec =
 
 let bram: Setup.PcSpec =
     { Name = "Bram"
+      Pronouns = Some Pronouns.He
       Concept = "human fighter"
       Visual = "tall grey-bearded man, steel breastplate, round shield"
       Description = "steady"
@@ -99,9 +101,10 @@ let apply (before: World) ops =
     | [] -> after, events
     | rejected -> failwithf "rejected: %A" rejected
 
-let npc name statBlock : Op =
+let npcAs pronouns name statBlock : Op =
     CreateCharacter
         { Name = name
+          Pronouns = pronouns
           Concept = name
           Visual = name
           Description = name
@@ -109,6 +112,9 @@ let npc name statBlock : Op =
           Attitude = Indifferent
           Place = Place "here"
           Carrying = [] }
+
+/// One whose pronouns nobody recorded, as in a log before #311.
+let npc name statBlock = npcAs None name statBlock
 
 /// Opening + a cave connected above + Old Tam + a wolf.
 let world, setupEvents =
@@ -125,8 +131,8 @@ let world, setupEvents =
                     WayThere = "up the slick rock"
                     WayBack = "down to the beach"
                     PartyEntersNow = false }
-              npc "Old Tam" None
-              npc "Wolf" (Some "wolf") ]
+              npcAs (Some Pronouns.He) "Old Tam" None
+              npcAs (Some Pronouns.It) "Wolf" (Some "wolf") ]
 
     built, openingEvents @ events
 

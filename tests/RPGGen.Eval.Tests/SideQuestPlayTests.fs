@@ -31,6 +31,7 @@ let private page number events arced : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -135,6 +136,7 @@ let private made (world: World) : Event list =
             | CastCreature ->
                 CreateCharacter
                     { Name = entry.Name
+                      Pronouns = None
                       Concept = entry.Role
                       Visual = entry.Role
                       Description = entry.Role

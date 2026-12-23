@@ -46,6 +46,8 @@ here (companions marked) and the actor's weapons. It never sees the state slice.
 Then the named-target check (`Targets.refuseAbsent`, #132) runs again on the actions. Before the question, a forced
 self-target passes that check whenever the words name the attacker ("Mira stabs the goblin lookout", with no lookout
 here). The question may move such an attack onto someone the words do not name, and the second check refuses it.
+The second run was removed on 23 Dec (#326): it never fired, and in 34 of 34 saved forced self-targets, 6 of them on
+this line, the question answered NOBODY. If it ever chose a hostile creature in view instead, that attack would now play.
 
 Code also refuses a self-target outright (`Mechanics.act`: "Mira has no one here to attack"). The question never
 offers the actor, so this is the backstop for a failed call.

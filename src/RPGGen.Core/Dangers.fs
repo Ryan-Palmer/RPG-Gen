@@ -27,7 +27,7 @@ let suits (world: World) (statBlock: string option) =
     not (casters && statBlock = Some "skeleton")
 
 /// The story's own people (the arc's and the side quests' cast): never a danger, their part is written.
-let private isCast (world: World) (id: CharacterId) =
+let isCast (world: World) (id: CharacterId) =
     (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
     |> List.exists (fun entry -> StoryArc.entityOf entry = Some(Character id))
 
@@ -64,7 +64,7 @@ let private helpless =
 
 /// A foe a danger may be about, and that may join its fight: able to attack, and not hidden, since the players could
 /// not answer that one.
-let private mayThreaten (character: Character) =
+let mayThreaten (character: Character) =
     isFoe character
     && Sheet.canAct character
     && not (character.Conditions.ContainsKey Restrained || character.Conditions.ContainsKey Charmed)
@@ -241,14 +241,22 @@ let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
     | _ -> false
 
 /// What the page did to the foe, or gave it, that may be the party's answer though no dice were rolled: a condition or
-/// a tag on it, an item it now holds, coin it got or a member paid. A tag on the place is not one: saved strike pages
+/// a tag on it, an item it now holds, coin it got or a member paid (not to another member, #324). A tag on the place is not one: saved strike pages
 /// had only scenery there ("slippery"; spikes/dangers-286/held.fsx).
-let private mayAnswer (world: World) (foe: CharacterId) (event: Event) =
+let private mayAnswer (world: World) (foe: CharacterId) (events: Event list) (event: Event) =
+    let inParty who = List.contains who world.Party
+
+    let gotByMember paid =
+        events
+        |> List.exists (function
+            | GoldChanged(who, cp) -> inParty who && cp >= paid
+            | _ -> false)
+
     match event with
     | ConditionAdded(who, _, _)
     | TagSet(Character who, _)
     | ItemTransferred(_, HeldBy who) -> who = foe
-    | GoldChanged(who, cp) -> (who = foe && cp > 0) || (cp < 0 && List.contains who world.Party)
+    | GoldChanged(who, cp) -> (who = foe && cp > 0) || (cp < 0 && inParty who && not (gotByMember -cp))
     | _ -> false
 
 /// The fight a striking danger starts as its page closes (`Combat.ambush`), never by surprise: every foe there that can
@@ -259,7 +267,7 @@ let attack (world: World) (events: Event list) : Op list =
     | Some danger when
         stands world danger
         && not (heroDown world)
-        && not (events |> List.exists (mayAnswer world danger.Foe))
+        && not (events |> List.exists (mayAnswer world danger.Foe events))
         ->
         let foes = Encounter.foesAt world world.PartyLocation |> List.filter mayThreaten |> List.map _.Id
 

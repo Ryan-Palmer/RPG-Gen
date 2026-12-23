@@ -13,6 +13,7 @@ open RPGGen.Engine.Tests.NotebookPromptTests
 
 let private castDraft name kind role : ArcDraft.Cast =
     { Name = name
+      Pronouns = None
       Kind = kind
       Role = role
       Wants = ""
@@ -251,6 +252,7 @@ let tests =
                                 MainQuest = "Find the Tide Witch."
                                 People =
                                   [ { Name = "Quill"
+                                      Pronouns = None
                                       Nature = "a harbourmaster" } ]
                                 Places =
                                   [ { Name = "Hollow Reef"
@@ -1015,8 +1017,8 @@ let lookTests =
               let kinds = ConcurrentQueue<CastKind * string>()
 
               let recording: LookStep.Writer =
-                  fun kind prompt _ ->
-                      kinds.Enqueue(kind, prompt)
+                  fun ask prompt _ ->
+                      kinds.Enqueue(ask.Kind, prompt)
                       Task.FromResult(Ok "a gaunt figure")
 
               let calls = plotter (fun _ -> false) fake |> withLooks recording
@@ -1033,7 +1035,7 @@ let lookTests =
               let personPrompt = kinds |> Seq.find (fun (kind, _) -> kind = CastPerson) |> snd
 
               for choices in
-                  [ "one of Woman, Man, Girl, Boy, Person, Band, Creature."
+                  [ "one of Adult, Child, Band, Creature."
                     "one of Human, Dwarf, Elf, HalfElf, Halfling, Gnome, Orc, HalfOrc, Goblin, Hobgoblin, Kobold, Dragonborn, Tiefling, Goliath, Other."
                     "one of Young, MiddleAged, Old."
                     "one of Small, Slight, Tall, Sturdy, Stout, Average."
@@ -1052,6 +1054,7 @@ let lookTests =
                           bible
                           { Kind = kind
                             Name = "Gull Tower"
+                            Pronouns = None
                             Words = [ " Gull Tower leans. " ] })
                       (String.concat
                           "\n"

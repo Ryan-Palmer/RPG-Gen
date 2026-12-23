@@ -103,6 +103,7 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set blind|blind2|coins] [--check] [--repeats N] [--label L]"
       spec [ "blows" ] [] [ set; repeats; label ] "[--set blind|other] [--repeats N] [--label L]"
+      spec [ "casts" ] [] [ set; repeats; label ] "[--set blind|blind2|acts] [--repeats N] [--label L]"
       spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
@@ -144,18 +145,8 @@ let commands =
       spec
           [ "legality" ]
           []
-          [ "--build", Switch
-            "--force", Switch
-            "--check", Switch
-            "--thinking", Switch
-            "--probe", Switch
-            "--effort", Text
-            "--max-tokens", Count
-            "--items", Count
-            set
-            repeats
-            label ]
-          "[--set S] [--build [--force] | --check | --probe [--effort E] [--max-tokens N] [--items N] | [--thinking] [--repeats N] [--label L]]"
+          [ "--build", Switch; "--force", Switch; "--check", Switch; set; repeats; label ]
+          "[--set S] [--build [--force] | --check | [--repeats N] [--label L]]"
       spec
           [ "legality-compare" ]
           [ "<base-run>"; "<new-run>" ]

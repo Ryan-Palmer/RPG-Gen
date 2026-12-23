@@ -158,6 +158,7 @@ let private openingFrom
               Rejected = []
               Repaired = false
               Asides = None
+              Counter = None
               ChapterTitle = None
               Chronicle = None
               Plotted = None
@@ -208,7 +209,7 @@ let private openingFrom
         let! narration, call =
             narrate
                 engine
-                (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world + brief)
+                (Prompts.openingUser (Slice.narratorsState seen []) + ArcPrompts.openingBrief world + brief)
                 emit
                 ct
 
@@ -369,6 +370,20 @@ let private playStage
 
     Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastRound actions
 
+/// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
+let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
+    { World = play.Outcome.World
+      Rolls = play.Outcome.Rolls
+      Events = play.Outcome.Events
+      Attacked =
+        play.Outcome.Rolls
+        |> List.choose (function
+            | Attacked(_, target, _, _, _, _, _, _) -> Some target
+            | _ -> None)
+        |> Set.ofList
+      Rested = false
+      Played = [] }
+
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
 /// (each from its own dice stream).
 let private mechanicsStage
@@ -384,18 +399,7 @@ let private mechanicsStage
     let mechanics: Mechanics.Outcome =
         match play with
         | None -> Mechanics.runAnswered header.Difficulty answers rng before actions
-        | Some play ->
-            { World = play.Outcome.World
-              Rolls = play.Outcome.Rolls
-              Events = play.Outcome.Events
-              Attacked =
-                play.Outcome.Rolls
-                |> List.choose (function
-                    | Attacked(_, target, _, _, _, _, _, _) -> Some target
-                    | _ -> None)
-                |> Set.ofList
-              Rested = false
-              Played = [] }
+        | Some play -> roundMechanics play
 
     let rollText = Slice.rolls mechanics.World mechanics.Rolls
     mechanicsSpan.Tag("rpggen.rolls", rollText)
@@ -470,7 +474,7 @@ let private narrationRequest
     let facts =
         Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
 
-    let narratorSlice = Slice.playersSlice seen pages
+    let narratorSlice = Slice.narratorsState seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
     let roundNote =
@@ -497,14 +501,16 @@ let private timingsStage
         pageTimings interpretCall extraCalls resolverStep narrateCall totalSeconds
         |> Map.add "cast" castSeconds
 
+    let dropped name = float (Nets.droppedAs name resolverStep.Dropped).Length
+
     match play with
     | None -> timings
     | Some play ->
         timings
         |> Map.add "foefallbacks" (float play.FoeFallbacks)
-        |> Map.add "harmdropped" (float resolverStep.HarmDropped.Length)
-        |> Map.add "xpdropped" (float resolverStep.XpDropped.Length)
-        |> Map.add "pronedropped" (float resolverStep.ProneDropped.Length)
+        |> Map.add Nets.harmDropped (dropped Nets.harmDropped)
+        |> Map.add Nets.xpDropped (dropped Nets.xpDropped)
+        |> Map.add Nets.proneDropped (dropped Nets.proneDropped)
         |> Map.add "turnmissing" (float (fst resolverStep.TurnGaps))
         |> Map.add "turnextra" (float (snd resolverStep.TurnGaps))
 
@@ -670,6 +676,7 @@ let private writeTurn
               Rejected = rejected
               Repaired = repaired
               Asides = None
+              Counter = None
               ChapterTitle = None
               Chronicle = None
               Plotted = None

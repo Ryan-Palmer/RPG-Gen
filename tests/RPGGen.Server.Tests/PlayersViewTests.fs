@@ -83,6 +83,7 @@ let private arc: Arc =
             Lost = None } ]
       Cast =
         [ { Key = CastKey "k1"
+            Pronouns = None
             Kind = CastPerson
             Name = "arc-cast-name-hidden"
             Role = "arc-role-hidden"
@@ -224,6 +225,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"
@@ -253,9 +255,9 @@ let tests =
                                   Arced = Some made } ] }
 
               let shows (view: StoryView.StoryView) =
-                  view.Places |> List.exists (fun place -> place.Name = "Tallow Foundry"),
-                  view.Places
-                  |> List.exists (fun place -> place.Exits |> List.exists (fun exit -> exit.ToName = "Tallow Foundry")),
+                  view.Map.Places |> List.exists (fun place -> place.Name = "Tallow Foundry"),
+                  view.Map.Places
+                  |> List.exists (fun place -> place.Ways |> List.exists (fun exit -> exit.ToName = "Tallow Foundry")),
                   view.People |> List.exists (fun person -> person.Name = "Wenna Saltgrave")
 
               Expect.equal (shows (StoryView.ofStory (withPage "The rain goes on."))) (false, false, false) "hidden"
@@ -283,6 +285,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a corrupt customs official"
                               Visual = PlayersView.publicLook
                               Description = PlayersView.publicLook
@@ -338,6 +341,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"
@@ -478,6 +482,7 @@ let tests =
                       world
                       [ CreateCharacter
                             { Name = "Wenna Saltgrave"
+                              Pronouns = None
                               Concept = "a smuggler"
                               Visual = "a smuggler"
                               Description = "a smuggler"
@@ -531,6 +536,7 @@ let tests =
                       Summary = "It rains."
                       Shot = None
                       Asides = None
+                      Counter = None
                       Arced = Some made }
 
               let hiddenAfter (page: Page) (events: Event list) (changeWorld: World -> World) =
@@ -659,9 +665,28 @@ let tests =
 
           test "the suggester's prompt holds nothing hidden (#43)" {
               let prompt = Suggest.prompt (StoryView.ofStory story)
-              Expect.stringContains prompt "Mira" "a member"
+              Expect.stringContains prompt "- Mira, " "a member, in a log before #311"
               Expect.stringContains prompt (List.last story.Pages).Narration.[0..40] "the latest page's words"
               Expect.equal (leaks prompt) [] "nothing hidden"
+
+              let named (event: Event) =
+                  match event with
+                  | CharacterCreated who ->
+                      CharacterCreated
+                          { who with
+                              Pronouns = Some Pronouns.They }
+                  | other -> other
+
+              let they =
+                  { story with
+                      Pages =
+                          story.Pages
+                          |> List.map (fun page ->
+                              { page with
+                                  Events = page.Events |> List.map named }) }
+
+              let view = StoryView.ofStory they
+              Expect.stringContains (Suggest.prompt view) "- Mira (they/them), " "a member's pronouns (#311)"
           }
 
           testTask "the suggestions route sends the model nothing hidden (#43)" {
@@ -760,8 +785,72 @@ let tests =
                                   Number = last.Number + 1
                                   Events = [ PartyMoved(vault, story.World.Party) ] } ] }
 
-              let names = (StoryView.ofStory visited).Places |> List.map _.Name
+              let names = (StoryView.ofStory visited).Map.Places |> List.map _.Name
               Expect.contains names "secret-vault-name" "reached, so known"
+          }
+
+          test "the map sends nothing of what is under the shroud, nor how much there is (#340)" {
+              let last = List.last Fixture.story.Pages
+              let here = Fixture.story.World.PartyLocation
+
+              let place id exits =
+                  LocationCreated
+                      { Id = LocationId id
+                        Name = $"{id}-name"
+                        Description = $"{id}-told"
+                        Visual = $"{id}-look"
+                        Exits =
+                          [ for toward in exits ->
+                                { To = LocationId toward
+                                  Label = $"{id}-way"
+                                  Tags = Set.empty } ]
+                        Tags = Set.empty }
+
+              let way id tags =
+                  ExitAdded(
+                      here,
+                      { To = LocationId id
+                        Label = $"open-to-{id}"
+                        Tags = Set.ofList tags }
+                  )
+
+              let after events =
+                  let page =
+                      { last with
+                          Number = last.Number + 1
+                          Events = events }
+
+                  let before = Fixture.story.Pages
+
+                  let page =
+                      { page with
+                          Events = page.Events @ (Chart.drawn (before @ [ page ]) |> Option.toList) }
+
+                  let story =
+                      { Fixture.story with
+                          Pages = before @ [ page ] }
+
+                  StoryView.ofStory story,
+                  [ Json.serialize (StoryView.ofStory story)
+                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ]
+
+              let few, _ = after [ place "zsight" []; way "zsight" [] ]
+
+              let many, sent =
+                  after
+                      [ place "zsight" [ "zbeyond" ]
+                        place "zbeyond" [ "zfar" ]
+                        place "zfar" []
+                        place "zhidden" []
+                        way "zsight" []
+                        way "zhidden" [ "hidden" ] ]
+
+              for text in sent do
+                  for hidden in [ "zbeyond"; "zfar"; "zhidden"; "zsight-told"; "zsight-look"; "zsight-way" ] do
+                      Expect.isFalse (text.Contains hidden) $"{hidden} is not sent"
+
+              Expect.stringContains sent.Head "zsight-name" "the place in sight is"
+              Expect.equal many.Map few.Map "the map is the same whatever else there is"
           }
 
           test "only the party and the people met are named (#91)" {
@@ -838,17 +927,18 @@ let tests =
                                         )
                                         PartyMoved(vault, story.World.Party) ] } ] }
 
-              let places = (StoryView.ofStory moved).Places
+              let places = (StoryView.ofStory moved).Map.Places
               let find id = places |> List.find (fun place -> place.Id = Id.location id)
               Expect.isTrue (find vault).Here "the party is in the vault"
-              Expect.isTrue (find vault).Visited "here is visited"
+              Expect.equal (find vault).State "visited" "here is visited"
               Expect.isFalse (find start).Here "left the old place"
-              Expect.isTrue (find start).Visited "but it was visited"
-              Expect.isFalse (find rumoured).Visited "only heard of"
+              Expect.equal (find start).State "visited" "but it was visited"
+              Expect.equal (find rumoured).State "sight" "a way leads there"
+              Expect.equal (find rumoured).Description "" "nothing told of it but its name"
 
-              Expect.isFalse
-                  ((find start).Exits |> List.exists (fun exit -> exit.To = Id.location vault))
-                  "the hidden exit to a visited place stays hidden"
+              Expect.isTrue
+                  ((find start).Ways |> List.exists (fun exit -> exit.To = Id.location vault))
+                  "the party went by the hidden way, so they know it"
           }
 
           testTask "the story list sends no seed" {
@@ -860,6 +950,7 @@ let tests =
                   let! _ =
                       Program.listStories
                           { Stories = stories
+                            Characters = Fixture.noCharacters
                             Backend =
                               { Tales = []
                                 Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used"))
@@ -917,6 +1008,7 @@ let tests =
                   let! _ =
                       Program.takeTurn
                           { Stories = stories
+                            Characters = Fixture.noCharacters
                             Backend = backend
                             Pictures = Pictures.none ()
                             Voice = Voice.silent () }

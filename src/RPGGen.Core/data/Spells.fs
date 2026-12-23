@@ -1614,9 +1614,6 @@ let spells: SpellData list =
                 Scaling = scaling }
         | None -> row)
 
-/// The keys of `effects` (for tests: each names a real spell).
-let resolvedKeys = effects |> List.map (fun (key, _, _, _) -> key)
-
 let tryFind (key: string) = spells |> List.tryFind (fun spell -> spell.Key = key)
 
 /// The spell is aimed against its targets (#119): a spell attack, a forced save or darts. Healing and narrated spells
