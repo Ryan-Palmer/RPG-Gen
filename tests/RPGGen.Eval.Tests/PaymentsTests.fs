@@ -87,6 +87,36 @@ let tests =
                   "one payment, shared"
           }
 
+          test "coin that repeats the payment goes; coin with another source stays for the rules" {
+              let keep = KeepPromise(reeve, true, [ to' bram 3000; to' mira 2000 ])
+              let paid = [ pays (bram, 3000); pays (mira, 2000) ]
+              let filledWith others = Payments.fill hall.Value (keep :: others)
+              let aldous = CharacterId "reeve-aldous"
+
+              Expect.equal
+                  (filledWith [ ChangeGold(bram, 3000); ChangeGold(mira, 2000); ChangeGold(aldous, -5000) ])
+                  paid
+                  "the shares and the reeve's purse again"
+
+              Expect.equal
+                  (filledWith [ TransferItem(ItemId "reward-purse", Destination "bram"); ChangeGold(bram, -20) ])
+                  (paid @ [ ChangeGold(bram, -20) ])
+                  "his 50 gp purse, which a dressing bought elsewhere used to cover"
+
+              let staying others = Expect.equal (filledWith others) (paid @ others)
+              staying [ ChangeGold(bram, 200) ] "another sum"
+              staying [ ChangeGold(bram, -2000); ChangeGold(mira, 2000) ] "a member's payout"
+
+              staying
+                  [ TransferItem(ItemId "wolf-pelt", Destination "sister-maud"); ChangeGold(bram, 3000) ]
+                  "a sale at the same sum"
+
+              Expect.equal
+                  (Payments.fill hall.Value [ ChangeGold(bram, 5000) ])
+                  [ ChangeGold(bram, 5000) ]
+                  "no promise kept"
+          }
+
           test "only members are paid: an outsider among them gets nothing, and one alone is refused" {
               Expect.equal (filled true [ to' maud 200; to' bram 4800 ]) [ pays (bram, 5000) ] "Bram"
               Expect.equal (filled true []) [ pays (hall.Value.Party.Head, 5000) ] "nobody named"

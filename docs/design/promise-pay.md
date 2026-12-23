@@ -91,3 +91,19 @@ at the climax, and the answer pay it. So there is one way to pay, and a promise 
 
 **One gap for #272 to close: two promises for one job.** If the giver already promised the reward in the story (`PromiseReward`), and code then makes its own at the climax, both are owed and both can be
 paid. The "one open promise each" rule guards `PromiseReward` only, not an event that code writes. Slice 3 should make no promise when the hand-in already owes one for the job.
+
+## 6. Tuning round 1 (23 Dec, `20261223-105640-270-tune-1`, build `de66c098`, eval mode)
+
+Of the 30 tries that collect the whole reward: left open 2, paid twice 1, shares right 8 of 12, and 20 of 30 needed a repair.
+
+- **The coin is written twice.** Most answers held `KeepPromise` and the same shares again as `ChangeGold`; the rules refused them and a repair followed. Now code drops coin that
+  exactly repeats a member's share, or the whole sum out of the promiser's purse, unless the answer sells something or a member pays coin out.
+- **The purse as well as the coin** was the one double payment: two gold spent on a lantern "bought" Marta's purse (the older gap in `Promises.duplicates`). Code now drops the promiser's own
+  treasure when it is worth exactly the sum paid.
+- **Shares nobody asked for.** "Each member who ends up with a part of it" made it divide the reward on lines where one member collects. The wording now asks for the one member who takes it.
+- **The purse handed over with no `KeepPromise`** (2 of 3 on one line): both open promises. The wording now names a purse.
+- **Not this ticket's:** all 4 refused honest payments are the older denial for words that act for a non-player ("Marta pays them what she owes"). It refuses the payment even though the promise is
+  open. Three are one line written for this set; the frozen set has none like it.
+- On 5 tries nobody was paid at all: the story had Marta short of money, or the answer did nothing.
+
+**Round 2 is the last.** The wording is frozen after it, whatever it shows.

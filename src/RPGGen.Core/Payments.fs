@@ -50,8 +50,47 @@ let private pay (world: World) (id: PromiseId) (inFull: bool) (shares: PromiseSh
         (if whole then divide promise.Cp taking else taking)
         |> List.map (fun share -> PayPromise(id, share.Member, share.Cp, []))
 
+/// The payment written a second time as loose coin: each paid member's share again, or the whole sum out of the
+/// promiser's purse; or as the purse itself, treasure of the promiser's worth exactly that sum. Coin may have another source when the answer sells something or a member pays coin out, so then
+/// no share is taken for a repeat and the rules judge it (`Promises.duplicates`).
+let private repeats (world: World) (payments: Op list) (ops: Op list) : Op list =
+    let paid =
+        payments
+        |> List.choose (function
+            | PayPromise(id, who, cp, []) when cp > 0 ->
+                world.Promises
+                |> List.tryFind (fun promise -> promise.Id = id)
+                |> Option.map (fun promise -> promise.From, who, cp)
+            | _ -> None)
+
+    let promisers = paid |> List.map (fun (from, _, _) -> from) |> List.distinct
+
+    let otherSource =
+        ops
+        |> List.exists (fun op ->
+            Promises.sells world promisers op
+            || Op.payer op |> Option.exists (fun who -> List.contains who world.Party))
+
+    let shares = if otherSource then [] else paid |> List.map (fun (_, who, cp) -> ChangeGold(who, cp))
+
+    let sums =
+        paid
+        |> List.groupBy (fun (from, _, _) -> from)
+        |> List.map (fun (from, own) -> from, own |> List.sumBy (fun (_, _, cp) -> cp))
+
+    let purses =
+        ops
+        |> List.filter (function
+            | TransferItem(id, _) ->
+                sums
+                |> List.exists (fun (from, sum) -> Promises.holds world from id && Promises.worth world.Items[id] = sum)
+            | _ -> false)
+
+    shares @ (sums |> List.map (fun (from, sum) -> ChangeGold(from, -sum))) @ purses
+
 /// The answer with each promise's payment filled in, where the answer first pays it. A promise kept by two ops is one
 /// payment, with the shares of both. With no shares, the party's first member takes it all.
+/// Coin or a purse that only repeats the payment goes.
 let fill (world: World) (ops: Op list) : Op list =
     let kept =
         ops
@@ -64,7 +103,10 @@ let fill (world: World) (ops: Op list) : Op list =
             id, pay world id (parts |> List.exists fst) (parts |> List.collect snd))
         |> Map.ofList
 
+    let repeated = repeats world (kept.Values |> List.concat) ops
+
     ops
+    |> List.filter (fun op -> not (List.contains op repeated))
     |> List.mapFold
         (fun (paid: Set<PromiseId>) op ->
             match op with
