@@ -49,7 +49,7 @@ I found no published number for how often to check. Ours are a judgement, for pl
 - **A way has a length in miles and a kind of land** (open or rough). It never changes once set. Its sources, first to last:
   1. the rolled map (#327), which gives miles and land;
   2. the page that first walks it, if its time is the closed choice `Travel`, which has both;
-  3. for today's stories, in the play slice: one closed question behind the page that makes a way (a few steps, a walk, a road), then code rolls the miles;
+  3. for today's stories, in the play slice: one closed question behind the page that makes a way, then code rolls the miles (section 13);
   4. else it is a short walk of ten minutes.
 - **Time** is the SRD's normal pace, eight hours a day. The clock passes it, so conditions and spells run out as they would. The eight hours are the day's, so a stop on the way does not
   start them again; eight hours without a march do. A stroll under half an hour never waits for the morning.
@@ -180,8 +180,7 @@ The next book keeps the lengths and the stops, and a week's road (168 miles) joi
 
 ## 11. Later slices
 
-1. **Play.** The choice of place, the note for the page, the closed question of a new way's length, the map's button (#340). One prompt and one question change, so a GPU run with marks set first: the page stops at the thing, decides nothing
-   for the party, a threat is seen in time, a quiet journey tells no event, a journey to an unvisited place still works.
+1. **Play.** Section 13 has the plan and its marks.
    `Road.journey` replaces `Core/Travel.fs` (the map's button), and the stop is drawn as a mark on the road. `Chart.fs` already leaves stops out and shows places gone past as in sight, by the road that went there.
 2. **Rides**, told and taken.
 3. **With #327:** miles and land on the rolled map, by `WayMeasured` (agreed with its session, 23 Dec). It gives no danger number: danger comes from the enemies at the ends and from safe places.
@@ -193,3 +192,59 @@ Both are with Ryan. Until they answer, the first choice holds (coordinator, 23 D
 
 1. How often: about one journey in seven stopped on a two-hour road, one in four on a day's. More, or fewer?
 2. A caravan takes you past places you have not seen. They are drawn thinly, as seen from the road, and you cannot jump to them later. Or should they count as visited?
+
+## 13. The play step: plan and marks
+
+Written on 23 December, before any run. The marks do not change once a run has been seen.
+
+**1. How long is a new way?** (`waycheck`, behind the page, as the hub question is.) Asked once for each new way that a page makes, from the words about the two places and the page's beat. One closed choice; code then
+rolls. The model never gives a number.
+
+| Answer | Example | Code rolls |
+|---|---|---|
+| STEPS | a room, a yard, the next street | nothing: ten minutes, as now |
+| WALK | a farm outside the village | 1d3 miles |
+| ROAD | the next village | 2d4 + 2 miles |
+| DAYS | another valley, the coast | 20 + 2d12 miles |
+
+For ROAD and DAYS a second question asks if the land is rough. Ways in stories from before this stay short walks. Of the ways that code itself makes, #327's map rolls its miles, and the road to the next book is about a week,
+as the page says.
+
+**2. Where are they going?** The map's button gives the place, so nothing is asked. For typed words, `setoutcheck` offers the places the players know, and NONE. **It is asked only when one of them is half an hour or more off by a way
+with miles**, so a story without roads pays nothing. A page that is only a journey skips the Resolver: code has decided it all. Words that also do something else first ("pay him, then set out") are NONE, and
+the page goes as it does now.
+
+**3. The page.** The Narrator gets a note: the ends, the hour, the nights, places gone past, and what stopped them.
+
+**No change where there is no road:** the `compass` and `skirmish` cassettes must give the same page prompts, letter for letter, before any run. No GPU.
+
+| | Set | Mark |
+|---|---|---|
+| L1 | Lengths, blind: 48 new ways, 12 of each answer, 3 repeats | at least 40 of 48 right on every repeat |
+| L2 | The same | no STEPS way is read as ROAD or DAYS |
+| L3 | The same | at most 2 of the 24 ROAD and DAYS ways are read as STEPS |
+| L4 | Land, on the 24 ROAD and DAYS ways | at least 20 of 24 |
+| G1 | Going, blind: 24 lines that set out (12 to a visited place, 6 next door, 6 further off), 3 repeats | the right place in at least 22 of 24 on every repeat |
+| G2 | 24 that do not: talk of a place, a plan, asking the way, sending somebody, a mixed act, a place not on the list | at most 1 of 24 sends the party off, on any repeat |
+| P1 | 48 journey pages (24 cases, 2 seeds), a blind reader: 20 stops | at least 18 end at the thing, with no deed or word made up for the party |
+| P2 | 8 threats | all 8 seen in time: no blow, nobody hurt |
+| P3 | 16 quiet journeys, 4 with nights | at least 15 have no event and no new person |
+| P4 | all 48 | at least 47 end where code put the party; none names a place the players do not know |
+| P5 | the 4 pages of news about a place | none says that something waits there |
+| S1 | Three openings with roads, 12 turns, 2 seeds, 72 turns | no failed turn, no broken invariant, at least one journey in 5 of 6 stories |
+| S2 | The same | p95 of `setoutcheck` at most 0.5 s; a journey page is no slower than an ordinary one |
+
+Reported, not marks: how many new ways came out as each length, and how often a road was stopped.
+
+**Before the blind sets** there is a tuning set of 24 ways and 24 lines. Each blind set is written and labelled by fresh readers, is run once, and is made up: nothing comes from saved stories. If L or G fails, that question
+goes back to design and is not patched. If only G fails, the map's button can land without the typed words.
+
+| GPU | Minutes | From |
+|---|---|---|
+| Lengths and going: tuning up to 3 rounds, then blind | 10 | under 1,500 questions at 0.15 to 0.18 s, and loading |
+| Journey pages, tuning and the 48 | 15 | about 10 s a page |
+| Six stories | 16 | 45 turns in 9.7 minutes |
+| `compass` recorded again: it gains `waycheck` | 5 | estimate |
+| **All** | **about 45** | in play mode; LM Studio only, no pictures |
+
+It goes in three asks: the questions (10), the pages (15), then stories and cassette (21).
