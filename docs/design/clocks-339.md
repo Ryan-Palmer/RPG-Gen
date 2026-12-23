@@ -50,6 +50,7 @@ Done, no prompt changed: rows 1 to 7. Offline proof, no model:
 | `folds.fsx`: a hash of the world after every page, before and after the deletions | 3,059 saved stories, all the same (15 files could not be read before either) |
 | `goon.fsx`: 12 quiet pages added to each, the real plot step after every page, a fake model that says NO to all, then YES | 3,042 stories go on (953 with an arc, 1,318 with a clock still running): no clock moves, no beat is pushed, no invariant breaks. The other 17 are saved without their opening page |
 | `compass` and `skirmish` cassettes | replay unchanged |
+| Full gate at `db1dcf5b` | build, four test projects and Fantomas pass; browser tests 144 of 146. The other two ran out of time with five gates side by side, and pass 3 times out of 3 on their own |
 
 `goon.fsx` leaves the arc's writer and the plotter out, so a reviser's or plotter's answer on an old story is not covered.
 
