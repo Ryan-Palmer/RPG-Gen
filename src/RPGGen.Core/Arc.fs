@@ -460,7 +460,7 @@ module StoryArc =
             |> Option.bind (fun act ->
                 world.Happenings
                 |> List.tryFind (fun happening ->
-                    happening.Act = act.Number
+                    happening.Of = OfAct act.Number
                     && happening.Told.IsNone
                     && (tryCast happening.Place arc
                         |> Option.exists (fun place -> cameTo pages world (defaultArg act.Began 0) (Some place)))
@@ -1026,7 +1026,7 @@ module StoryArc =
                     |> Option.defaultValue []
 
                 { Key = HappeningKey $"h{number}-{index + 1}"
-                  Act = number
+                  Of = OfAct number
                   Place = placeKey
                   What = words world cast drafted.What
                   Needs = needs
@@ -1181,7 +1181,7 @@ module StoryArc =
                     [ yield!
                           turnOf act.Number arc |> Option.filter waiting |> Option.bind (placeOf arc) |> Option.toList
                       for happening in world.Happenings do
-                          if happening.Act = act.Number && happening.Told.IsNone then
+                          if happening.Of = OfAct act.Number && happening.Told.IsNone then
                               yield! tryCast happening.Place arc |> Option.toList ])
                 |> Option.defaultValue [])
             |> Option.defaultValue []

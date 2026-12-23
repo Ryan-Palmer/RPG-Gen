@@ -616,7 +616,7 @@ let private arrivalTests =
 
               let happening: Happening =
                   { Key = HappeningKey "h1-1"
-                    Act = 1
+                    Of = OfAct 1
                     Place = foundry
                     What = "A crate splits."
                     Needs = []

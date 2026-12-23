@@ -414,12 +414,15 @@ type Beat =
 
 type HappeningKey = HappeningKey of string
 
+/// Whose a waiting event is. A side job's (#272) may join an act's.
+type Occasion = OfAct of act: int
+
 /// Something that happens at a real place when the party comes there, and never if they do not (#336,
 /// docs/design/player-paced.md). No page knows of it until it is told.
 type Happening =
     {
         Key: HappeningKey
-        Act: int
+        Of: Occasion
         Place: CastKey
         /// What happens: one visible thing that the party must answer.
         What: string
