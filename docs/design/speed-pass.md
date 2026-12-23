@@ -103,7 +103,7 @@ tokens a page. The two-token figure is a careful guess and needs a probe.
 
 Marks are set here, before any run. Each step needs the coordinator's yes.
 
-**A. Encoder probe** (candidate 1; ~15 min; ComfyUI, with Gemma loaded and idle). A spike, no change to the app. Eight
+**A. Encoder probe** (candidate 1; ~15 min; ComfyUI, with Gemma loaded and idle and the voice parked). A spike, no change to the app. Eight
 saved pages, one with four references and two with new portraits. Each is drawn three ways, same seed: CPU as now, CPU
 again (the noise), and GPU then unload. Record seconds and the peak from `nvidia-smi`. Stop at once above 30.5 GB.
 - Peak at most 30.5 GB on every picture.
@@ -113,19 +113,44 @@ again (the noise), and GPU then unload. Record seconds and the peak from `nvidia
 If it passes: build it, then `images draw` and `images judge` on the dev set, head against new (~45 min). No check may
 be worse than the spread between two head runs.
 
-**B. Place descriptions** (candidate 2). First offline: replay the saved first answers through the new rule (no GPU)
-and read every fact it would store. At most 1 in 10 may be a passing moment or contradict the page. Then `run dev
---seeds 3`, two head and two new, eval mode (~1 h).
-- Repaired pages at most 6% (now 20%).
-- No turn failures or invariant violations, and other first refusals no higher than head's spread.
-- Continuity quiz no worse than the spread between the head runs.
-- Then one play-mode dev run each for the times (~25 min): p95 to first words at least .5 s lower.
+**B. Place descriptions** (candidate 2): built by #325, see below. Nothing more to run here.
 
-**C. Compact JSON probe** (candidate 3; ~5 min), only after A and B: 20 saved requests, as they are and compact. Go on
-only if it saves at least .4 s a page.
+**C. Barred line breaks** (candidate 3; ~5 min), only on a new yes: see below.
+
+## After the coordinator's answer (23 Dec)
+
+**A is ready:** `spikes/speed-34/encoder.fsx`. Rehearsed against a pretend ComfyUI (`--rehearse`), also with a reading over
+the limit (`--rehearse --spike`): it stops, interrupts and frees. `--go` needs ComfyUI up, Gemma loaded alone and the
+voice up and parked, as in play, and refuses otherwise. ComfyUI 0.47.0 keeps an encoding after `unload_models`; only
+`free_memory` clears it (read in its code). The probe checks for each picture that the encoding was reused. This ComfyUI
+also moves models by itself when memory is short (dynamic VRAM), so the peak of 7 Dec may no longer hold.
+
+**B is covered by #325** (branch `claude/place-look-325-8d8920`): a place's new look is dropped, with no repair. Its replay of
+7,269 pages takes repairs from 1,610 to 224. What that saves, from the 192 play-mode pages (`without.fsx`: the
+seconds of the 33 repairs that ran for a place alone taken off):
+
+| First words | Mean | p50 | p95 |
+|---|---|---|---|
+| As saved | 4.30 | 4.17 | 6.46 |
+| Without those repairs | 4.02 | 3.95 | 5.35 |
+
+What it gives up: those repairs also stored facts. On 1,056 pages they wrote 90. I read each one: about 45 say something
+that lasts (a rune broken, a crate lost, a clue) and about 45 a passing moment or a failed try. One reader, no second
+opinion, and not checked against the page's beat. So up to 4 pages in 100 lose a lasting fact the beat may still tell.
+#325's mark 4 (no-news pages) is the one that would show harm.
+
+**C, JSON on one line: possible without a prompt change, not run.** Read from LM Studio's files (runtime 2.89.0):
+- The engine makes the grammar from our schema with a fixed rule for space: nothing, one space, or one or two line breaks
+  with up to 20 spaces or tabs. So one line is already allowed; the model chooses to indent. No setting changes the rule.
+- The engine can take a grammar of our own, but the chat endpoint accepts only `text` or `json_schema`. Its own SDK can send
+  a grammar over another connection: too big a change for this.
+- The endpoint does take `logit_bias` and hands it to the engine. In this model's vocabulary the line breaks are tokens 107
+  to 137 (`newlines.fsx`). Inside a JSON string a line break is written `\n`, so these tokens are layout only. A bias of
+  -100 on them would bar the indents, with no word of the prompt changed.
+- Not known until it runs: whether the bias takes effect together with a schema, and whether answers stay the same.
+  Barring the model's usual layout can still shift them, so the labelled and Resolver sets would have to pass.
 
 ## Found on the way
 
-- `Latency.firstText` is too high by the cast question's seconds (.1 s mean, .4 s p95): `total` now includes them. A
-  metric fix, so it needs its own commit.
+- `Latency.firstText` was too high by the cast question's seconds (.1 s mean, .4 s p95). Fixed in fdf37bd9.
 - PLAN's claim of a shared prompt prefix is not true.
