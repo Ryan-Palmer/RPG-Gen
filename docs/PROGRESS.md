@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#362 simpler Core and Engine, first groups (23 Dec, branch `claude/friendly-cerf-a4b898`, not merged). Only files no other branch changes; no prompt, schema or cassette changed. `spikes/simplify-362/run.sh` plays saved pages through two builds with a fake model and compares hashes: old and new are the same on all 1,605 turns and 5,060 table results of 14 run folders. **Next:** the files other branches still change (Decide, Resolve, PageLimit, the plot steps, prompts), when the coordinator says so; seven nets and rules that hardly ever fire wait for an answer.
+
 #370 a real find is kept when the party leaves on the same page (23 Dec, branch `claude/loving-zhukovsky-bf7d86`, not merged; DECISIONS 23 Dec). A member may take a thing that was where they stood when the page began. Offline: 4 of 39,550 saved pages come out differently, 3 of them lost finds; Core only, both cassettes replay as they are, full gate passes.
 
 #321, #355 a later page believes what the rules refused (23 Dec, branch `claude/loving-zhukovsky-bf7d86`, not merged; `docs/design/believed-prose.md`). Counted offline: 2 refused gains were paid on the next line, both by the cheating bot (9 pages refused), none on about 39,500 other pages; no companion case. #321 is closed, nothing built. **Next:** the approved #355 probe (`spikes/believed-prose-321/probe.fsx`) waits in the GPU queue; it decides between closing #355 and asking the coordinator.

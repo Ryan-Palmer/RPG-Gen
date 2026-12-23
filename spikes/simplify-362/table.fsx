@@ -240,6 +240,41 @@ let counters (world: World) =
                   |> String.concat "\n") ]
     |> String.concat "\n"
 
+/// The object check on the player's line, and on lines that throw gear or name a weapon, for each member.
+let objects (world: World) (input: string) =
+    attempt (fun () ->
+        let members = world.Party |> List.choose world.Characters.TryFind
+        let names = members |> List.map _.Name
+
+        let lines =
+            [ input
+              for name in names do
+                  $"{name} throws a flask of alchemist’s fire at the guard"
+                  $"{names[0]} pours his flask of oil out while {name} scatters caltrops"
+                  $"{name} asks the smith for a flask of oil and then throws her knife"
+                  $"{name} parries its sword and fires his crossbow, then ducks his axe"
+                  $"{name} swings the blade he carries" ]
+
+        let copies =
+            [ None; Some ""; Some "null"; Some "his weapon"; Some "her enchanted blade"; Some "the two arrows"; Some "her cloak" ]
+            @ (world.Items.Values |> Seq.truncate 8 |> Seq.map (fun item -> Some("the " + item.Name)) |> List.ofSeq)
+
+        [ for line in lines do
+              $"%A{Objects.gearNamed line} %A{Objects.gearThrown line} {Objects.mayCue line}"
+
+              for actor in members do
+                  for kind in
+                      [ Attack(actor.Id, None)
+                        Check("why", SkillCheck Persuasion, Medium, Normal, None)
+                        Contest(SkillCheck Athletics, actor.Id, SkillCheck Athletics) ] do
+                      for copied in copies do
+                          let action = { Actor = actor.Id; Intent = line; Kind = kind }
+                          $"%A{Objects.checkAction world actor line action copied}"
+
+                  for copied in copies |> List.choose id do
+                      string (Objects.otherOwnerNamed world actor.Id line copied) ]
+        |> String.concat "\n")
+
 /// The table calls' requests, and how their answers are tidied (a page's own words stand in for an answer).
 let tableCalls (pages: Page list) (page: Page) =
     attempt (fun () ->
@@ -313,6 +348,7 @@ for run in File.ReadAllLines((argument "--runs").Value) do
                 part $"{key}/{index}/questions" (fun () -> questions world)
                 part $"{key}/{index}/pictures" (fun () -> pictures told pages[index])
                 part $"{key}/{index}/reads" (fun () -> reads told pages[index] world)
+                part $"{key}/{index}/objects" (fun () -> objects world pages[min (index + 1) (pages.Length - 1)].Input)
                 part $"{key}/{index}/table" (fun () -> tableCalls told pages[index])
                 part $"{key}/{index}/counters" (fun () -> counters world)
 
