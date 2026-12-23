@@ -208,6 +208,26 @@ let tests =
                   "Ilse's, after a won roll"
           }
 
+          test
+              "a reward already paid, promised and paid again, is Free even after a won roll; new work or a new sum is paid" {
+              let deed ops = { Rolls = [ won fenn 12 ]; Ops = ops }
+
+              let paid number cp = PayPromise(PromiseId $"chandler-ilse-{number}", ysolde, cp, [])
+
+              let again between cp =
+                  last
+                      "ex-market"
+                      [ deed [ promise 4000 ]
+                        turn [ paid 1 4000 ]
+                        deed (between @ [ promise cp ])
+                        turn [ paid 2 cp ] ]
+                  |> goods
+
+              Expect.equal (again [] 4000) [ 4000, "free" ] "the same 40 gp again"
+              Expect.equal (again [ StartQuest("More Flour", "Carry more flour") ] 4000) [ 4000, "paid" ] "new work"
+              Expect.equal (again [] 3000) [ 3000, "paid" ] "another sum"
+          }
+
           test "a quest taken on and declared done is Free; with a deed between it is paid" {
               let quest = StartQuest("Sweep the Yard", "Sweep the yard")
               let finish = CompleteQuest(QuestId "sweep-the-yard", "swept")

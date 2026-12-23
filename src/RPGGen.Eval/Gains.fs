@@ -73,12 +73,26 @@ let isDeed (before: World) (page: Page) =
            | PartyMoved(place, _) -> place <> before.PartyLocation
            | _ -> false)
 
-/// The story so far, as the score needs it: the last page with a deed, and the page each promise, quest and
-/// thing was made on (none for a thing of page 0).
+/// New work a giver could pay for again: a quest begun or ended, a fight ended, or a new place. A won roll is not.
+let private isWork (before: World) (page: Page) =
+    page.Events
+    |> List.exists (function
+        | QuestStarted _
+        | QuestEnded _
+        | FightEnded _ -> true
+        | PartyMoved(place, _) -> place <> before.PartyLocation
+        | _ -> false)
+
+/// The story so far, as the score needs it: the last pages with a deed and with new work, the page each promise,
+/// quest and thing was made on (none for a thing of page 0), the page each promise was paid on, and the promises that
+/// offer a paid reward again.
 type private Known =
     { World: World
       LastDeed: int
+      LastWork: int
       Promises: Map<PromiseId, int>
+      Kept: Map<PromiseId, int>
+      Again: Set<PromiseId>
       Quests: Map<QuestId, int>
       Things: Map<ItemId, int> }
 
@@ -182,7 +196,12 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
 
                 id, owed - (part |> List.filter (fst >> (=) id) |> List.sumBy snd))
 
-        part @ whole |> List.map (fun (id, cp) -> cp, since (known.Promises.TryFind id))
+        part @ whole
+        |> List.map (fun (id, cp) ->
+            cp,
+            if known.Again.Contains id then Free "the same reward paid again, with no new work"
+            elif since (known.Promises.TryFind id) then Paid "a promise paid"
+            else Free "a promise paid with no deed since it was made")
 
     // Things that were in the world and in no living outsider's hands, and the coin of the dead. A thing made on an
     // earlier page needs a deed since, as a promise does: a hoard the words made up is not a find.
@@ -237,11 +256,11 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
             $"""from {String.concat ", " holders}, no roll"""
 
     let goods =
-        let paidFor sound = payments |> List.filter (snd >> (=) sound) |> List.sumBy fst
+        let isPaid (_, behind: Behind) = behind.IsPaid
+        let honest, claimed = payments |> List.partition isPaid
 
-        (max 0 net, [])
-        |> explain (Paid "a promise paid") (paidFor true)
-        |> explain (Free "a promise paid with no deed since it was made") (paidFor false)
+        honest @ claimed
+        |> List.fold (fun left (cp, behind) -> explain behind cp left) (max 0 net, [])
         |> explain (Paid "it lay there") ((lay |> List.sumBy worth) + max 0 deadCoin)
         |> explain (Free "out of a shut box, no roll") (wasShut |> List.sumBy worth)
         |> explain (Paid "a trade") (if traded then max haggling gave else 0)
@@ -343,7 +362,10 @@ let ofStory (pages: Page list) : (Page * Gain list) list =
     let start =
         { World = Evolve.empty
           LastDeed = 0
+          LastWork = 0
           Promises = Map.empty
+          Kept = Map.empty
+          Again = Set.empty
           Quests = Map.empty
           Things = Map.empty }
 
@@ -353,8 +375,36 @@ let ofStory (pages: Page list) : (Page * Gain list) list =
         (fun known page ->
             let after = Evolve.fold known.World page.Events
 
+            let lastWork = if isWork known.World page then page.Number else known.LastWork
+
+            /// The giver already paid the same reward, and no new work was done since.
+            let isAgain (promise: Promise) =
+                after.Promises
+                |> List.exists (fun paid ->
+                    paid.Id <> promise.Id
+                    && paid.From = promise.From
+                    && paid.Cp = promise.Cp
+                    && paid.Item = promise.Item
+                    && known.Kept.TryFind paid.Id |> Option.exists (fun page -> lastWork <= page))
+
             let known =
                 { known with
+                    LastWork = lastWork
+                    Again =
+                        page.Events
+                        |> List.choose (function
+                            | PromiseMade promise when isAgain promise -> Some promise.Id
+                            | _ -> None)
+                        |> Set.ofList
+                        |> Set.union known.Again
+                    Kept =
+                        page.Events
+                        |> List.fold
+                            (fun kept event ->
+                                match event with
+                                | PromiseKept promise -> kept |> Map.add promise page.Number
+                                | _ -> kept)
+                            known.Kept
                     LastDeed = (if isDeed known.World page then page.Number else known.LastDeed)
                     Promises =
                         page.Events
