@@ -196,7 +196,17 @@ let reads (pages: Page list) (page: Page) (world: World) =
           TablePrompts.chronicleUser "The Tale" party pages) ]
     |> String.concat "\n"
 
+/// The counters of the traders here; where nobody trades, someone here opens a shop first.
 let counters (world: World) =
+    let world =
+        if not world.Shops.IsEmpty then
+            world
+        else
+            World.present world
+            |> List.tryFind (fun character -> character.Kind = NonPlayer && character.Life = Alive)
+            |> Option.map (fun trader -> Evolve.fold world [ ShopSet(trader.Id, Trade.openShop (Rng.forPageMixed 7UL 7) world trader) ])
+            |> Option.defaultValue world
+
     [ for trader in world.Shops.Keys do
           attempt (fun () ->
               match Trade.shopOf world trader with
@@ -229,6 +239,29 @@ let counters (world: World) =
                         $"%A{Trade.offer (Rng.forPageMixed 5UL 5) world trader deal}" ]
                   |> String.concat "\n") ]
     |> String.concat "\n"
+
+/// The table calls' requests, and how their answers are tidied (a page's own words stand in for an answer).
+let tableCalls (pages: Page list) (page: Page) =
+    attempt (fun () ->
+        let journal = pages |> List.map _.Summary
+        let people = journal |> List.truncate 2
+        let long = page.Narration + " " + page.Beat
+
+        [ TablePrompts.suggestUser "The sheet" people journal page.Narration
+          TablePrompts.suggestUser "The sheet" [] [] ""
+          TablePrompts.askUser "The sheet" people journal page.Narration [] people "What is here?"
+          TablePrompts.askUser "The sheet" [] [] "" people [] "What is here?"
+          TablePrompts.chapterTitleUser "The Tale" "The Mill" people journal page.Summary page.Narration
+          TablePrompts.tidyMove long
+          TablePrompts.tidyMove page.Input
+          TablePrompts.tidyAnswer long
+          TablePrompts.tidyAnswer page.Input
+          $"%A{TablePrompts.tidyChapterTitle page.Input} %A{TablePrompts.chronicleDue pages}"
+          Json.serialize (TablePrompts.foldedChronicle pages None)
+          Json.serialize (TablePrompts.foldedChronicle pages (Some long))
+          Json.serialize (TablePrompts.tidyChronicle pages { ThesePages = long; WholeStory = page.Summary })
+          LookPrompts.personDescriber ]
+        |> String.concat "\n")
 
 let sequel (pages: Page list) =
     attempt (fun () ->
@@ -280,6 +313,7 @@ for run in File.ReadAllLines((argument "--runs").Value) do
                 part $"{key}/{index}/questions" (fun () -> questions world)
                 part $"{key}/{index}/pictures" (fun () -> pictures told pages[index])
                 part $"{key}/{index}/reads" (fun () -> reads told pages[index] world)
+                part $"{key}/{index}/table" (fun () -> tableCalls told pages[index])
                 part $"{key}/{index}/counters" (fun () -> counters world)
 
                 if index % 4 = 1 || world.Combat.IsSome then

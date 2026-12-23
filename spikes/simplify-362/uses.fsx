@@ -4,6 +4,7 @@
 //     -p:SkipCompilerExecution=true -p:DesignTimeBuild=true -getItem:FscCommandLineArgs
 //   dotnet fsi spikes/simplify-362/uses.fsx > .run/s362/uses.tsv
 // One line a definition: file, line, kind, name, private or public, uses in its own file, in other src files, in tests.
+// `--opens` prints the `open`s nothing needs instead.
 #r "C:/Program Files/dotnet/sdk/11.0.101/FSharp/FSharp.Compiler.Service.dll"
 
 open System
@@ -45,6 +46,23 @@ let options (project: string) =
 
     Environment.CurrentDirectory <- folder
     checker.GetProjectOptionsFromCommandLineArgs(Path.Combine(folder, Path.GetFileName project + ".fsproj"), settled)
+
+if fsi.CommandLineArgs |> Array.contains "--opens" then
+    for project in projects do
+        let given = options project
+        let sources, rest = given.OtherOptions |> Array.partition (fun argument -> argument.EndsWith ".fs" && not (argument.StartsWith "-"))
+        let options = { given with SourceFiles = Array.append given.SourceFiles sources; OtherOptions = rest }
+
+        for file in options.SourceFiles |> Array.filter (fun file -> not (file.Contains "obj")) do
+            let text = File.ReadAllText file
+            let _, answer = checker.ParseAndCheckFileInProject(file, 0, FSharp.Compiler.Text.SourceText.ofString text, options) |> Async.RunSynchronously
+            match answer with
+            | FSharpCheckFileAnswer.Succeeded results ->
+                let lines = text.Split '\n'
+                for unused in FSharp.Compiler.EditorServices.UnusedOpens.getUnusedOpens (results, (fun line -> lines[line - 1])) |> Async.RunSynchronously do
+                    printfn $"{Path.GetRelativePath(root, file)}:{unused.StartLine}: {lines[unused.StartLine - 1].Trim()}"
+            | FSharpCheckFileAnswer.Aborted -> eprintfn $"{file}: not checked"
+    exit 0
 
 /// Every use: the place of the symbol's declaration, the symbol, and where it is used.
 let uses =
