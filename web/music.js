@@ -78,14 +78,14 @@ class Track {
             this.ended(take);
         };
         source.start(from);
-        this.playing.push({ source, take, heardFrom: from + fade / 2 });
+        this.playing.push({ source, take, heardFrom: from + (fadeIn ?? fade) / 2 });
         this.nextAt = end - fade;
     }
-    /** The clip heard now, and the one set up to follow it. */
+    /** The clip heard now, if the first has faded in far enough, and the one set up to follow it. */
     heard() {
         const now = this.context.currentTime;
-        const at = Math.max(0, this.playing.findLastIndex((clip) => clip.heardFrom <= now));
-        return [this.playing[at].take, this.playing[at + 1]?.take];
+        const at = this.playing.findLastIndex((clip) => clip.heardFrom <= now);
+        return [this.playing[at]?.take, this.playing[Math.max(0, at) + 1]?.take];
     }
     leave(fade = moodFade) {
         const now = this.context.currentTime;
@@ -170,6 +170,10 @@ export class Music {
         this.run();
     }
     stop(state) {
+        // The clip set up to follow was not heard, so it has not played.
+        const following = this.track?.heard()[1];
+        if (following)
+            this.turns.delete(following.clip.Url);
         this.track?.leave();
         this.track = undefined;
         this.setState(state);
@@ -198,15 +202,16 @@ export class Music {
         buffer.catch(() => this.decoded.delete(url)); // asked for again the next time the mood plays
         return buffer;
     }
-    /** The playing mood's next clip, drawn by liking. The one set up last cannot follow itself, and the others count for
-     * less until as many clips have played since. */
+    /** The playing mood's next clip, drawn by liking (squared, so that a few votes are felt). The one set up last cannot
+     * follow itself, and the others count for less, down to half, until as many clips have played since. */
     draw() {
         const shares = this.takes.map(({ clip }) => {
             const last = this.turns.get(clip.Url);
+            const liking = clip.Liking ** 2;
             if (last === undefined)
-                return clip.Liking;
+                return liking;
             const since = this.takes.filter((other) => (this.turns.get(other.clip.Url) ?? 0) > last).length;
-            return (clip.Liking * since) / Math.max(1, this.takes.length - 1);
+            return since && (liking * (1 + since / (this.takes.length - 1))) / 2;
         });
         let left = Math.random() * shares.reduce((sum, share) => sum + share, 0);
         return this.takes.find((_, index) => (left -= shares[index]) < 0) ?? this.takes[0];
@@ -222,7 +227,8 @@ export class Music {
         };
         this.track = new Track(context, duck, next, (take) => this.vote(take, "ended"), firstFade);
     }
-    /** Another tune of the same mood, at once: the one set up to follow, which was drawn already. */
+    /** Another tune of the same mood, at once: the one set up to follow, which was drawn already. A clip that nobody has
+     * heard yet (a second quick press) gets no vote. */
     another() {
         if (!this.track || this.takes.length < 2)
             return;
@@ -230,7 +236,8 @@ export class Music {
         const [heard, following] = this.track.heard();
         this.track.leave(refreshFade);
         this.begin(context, duck, following, refreshFade);
-        this.vote(heard, "refreshed");
+        if (heard)
+            this.vote(heard, "refreshed");
     }
     /** Tell the library how a clip was received. A vote that is lost costs nothing. */
     vote({ clip }, vote) {

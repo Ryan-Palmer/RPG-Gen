@@ -133,28 +133,32 @@ let recordOf (folder: string) (file: string) : Result<ClipRecord, string> =
               Ended = 0
               Refreshed = 0 }
 
+let private keep (folder: string) (file: string) (record: ClipRecord) : Result<ClipRecord, string> =
+    try
+        Store.writeWhole
+            (Path.Combine(folder, Path.ChangeExtension(file, ".json")))
+            (Text.Encoding.UTF8.GetBytes(Json.serialize record))
+
+        Ok record
+    with _ ->
+        Error "the clip's record could not be kept"
+
+/// Keep the record of a clip just made, while the words it was made from are today's.
+let keepNew (folder: string) (file: string) = recordOf folder file |> Result.bind (keep folder file)
+
 let private voting = obj ()
 
 /// Count a vote for a library file, one vote at a time. A record that does not read is left as it is.
 let vote (folder: string) (file: string) (vote: Vote) : Result<ClipRecord, string> =
     lock voting (fun () ->
         recordOf folder file
-        |> Result.bind (fun record ->
-            let counted =
-                match vote with
-                | Ended -> { record with Ended = record.Ended + 1 }
-                | Refreshed ->
-                    { record with
-                        Refreshed = record.Refreshed + 1 }
-
-            try
-                Store.writeWhole
-                    (Path.Combine(folder, Path.ChangeExtension(file, ".json")))
-                    (Text.Encoding.UTF8.GetBytes(Json.serialize counted))
-
-                Ok counted
-            with _ ->
-                Error "the vote could not be kept"))
+        |> Result.map (fun record ->
+            match vote with
+            | Ended -> { record with Ended = record.Ended + 1 }
+            | Refreshed ->
+                { record with
+                    Refreshed = record.Refreshed + 1 })
+        |> Result.bind (keep folder file))
 
 /// One reading of the card's memory (MiB), if it is at or under `limit`. No reading is an Error too: a clip never runs
 /// unwatched.

@@ -91,6 +91,8 @@ let tests =
               let kept = Path.Combine(folder, "calm-1.json")
 
               try
+                  Music.keepNew folder "calm-1.mp3" |> ignore
+                  Expect.isTrue (File.Exists kept) "a new clip's record"
                   Music.vote folder "calm-1.mp3" Music.Refreshed |> ignore
                   let last = Music.vote folder "calm-1.mp3" Music.Ended
                   let read = Music.recordOf folder "calm-1.mp3"

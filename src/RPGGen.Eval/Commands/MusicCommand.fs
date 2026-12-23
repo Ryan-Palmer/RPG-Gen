@@ -82,7 +82,12 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
                             Music.make client Gpu.used targetMiB (Path.Combine(folder, job.File)) job.Graph ct
 
                         match outcome with
-                        | Ok clip -> printfn "%s: %.1f s, peak %d MiB" job.File clip.Seconds clip.PeakMiB
+                        | Ok clip ->
+                            printfn "%s: %.1f s, peak %d MiB" job.File clip.Seconds clip.PeakMiB
+
+                            Music.keepNew folder job.File
+                            |> FsToolkit.ErrorHandling.Result.teeError (eprintfn "%s: %s" job.File)
+                            |> ignore
                         | Error error -> eprintfn "%s failed: %s" job.File error
 
                         return outcome

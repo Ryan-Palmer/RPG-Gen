@@ -96,8 +96,10 @@ test("another tune plays at once, and votes are sent for a refresh and an end", 
   const begun = Number(await music.getAttribute("data-clips"));
   await another.click();
   await expect.poll(async () => Number(await music.getAttribute("data-clips")), { timeout: 1_000 }).toBeGreaterThanOrEqual(begun + 2);
-  await another.click();
-  await expect.poll(() => refreshed.length).toBe(2);
+  await page.waitForTimeout(400); // the new clip is heard
+  // Twice at once: the clip the second press skips was not heard, so it gets no vote.
+  await another.evaluate((button: HTMLElement) => [1, 2].forEach(() => button.click()));
+  await page.waitForTimeout(400);
   expect([...refreshed].sort()).toEqual([1, 2].map((take) => `/api/music/${opening}-${take}.mp3/refreshed`));
   await expect(music).toHaveAttribute("data-mood", opening!);
 
@@ -136,7 +138,10 @@ test("a disliked tune is passed over, and no tune follows itself", async ({ page
   await choose(page, "Soft");
   await expect(page.locator("#music")).toHaveAttribute("data-state", "playing");
   await page.getByRole("button", { name: "Settings" }).click();
-  for (let press = 0; press < 6; press++) await page.locator(".another-tune").click();
+  for (let press = 0; press < 6; press++) {
+    await page.waitForTimeout(600); // the clip is heard
+    await page.locator(".another-tune").click();
+  }
   await expect.poll(() => refreshed.length).toBe(6);
   expect(refreshed.filter((url) => url.includes("calm-1"))).toEqual([]);
   expect(refreshed.filter((url, index) => url === refreshed[index - 1])).toEqual([]);
