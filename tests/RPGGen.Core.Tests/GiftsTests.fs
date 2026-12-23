@@ -137,6 +137,20 @@ let tests =
               Expect.isEmpty (refused (after (SkillCheck Insight) (Some tam) false) [ hand ]) "he was only misread"
               Expect.isEmpty (refused failed [ ChangeGold(mira, -5); hand ]) "caught, then paid for"
               Expect.isEmpty (refused failed [ promise ]) "a promise is his to make"
+              Expect.isEmpty (refused failed [ TransferItem(lamp, Destination "here") ]) "he may put it down"
+
+              let dead =
+                  { beach with
+                      Characters =
+                          beach.Characters.Add(
+                              tam,
+                              { beach.Characters[tam] with
+                                  Life = Dead }
+                          ) }
+
+              Expect.isEmpty
+                  (refusedOn dead (fun _ -> Denials.ofPage dead (rolling theft (Some tam) false)) [ hand; copy ])
+                  "nor do the dead keep it"
 
               let yes: Asked.Answer =
                   { Ask =

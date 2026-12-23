@@ -165,19 +165,16 @@ let over (won: bool) (accepted: (int * Op * World) list) (after: World) : (int *
                 changes
                 |> List.sumBy (fun (_, op, change) -> if op.IsChangeGold && change < 0L then -change else 0L)
 
-            /// A promise paid as loose coin or a cup is within no limit until it is written as the promise.
-            let asPromise =
-                match Promises.opened start with
-                | [] -> ""
-                | promises ->
-                    let who =
-                        promises
-                        |> List.map _.From
-                        |> List.distinct
-                        |> List.map (fun who -> start.Characters[who].Name)
-                        |> String.concat " or "
-
-                    $" (if this is what {who} promised, write a KeepPromise instead)"
+            /// The promise this gain looks like, to be written as one: a thing its promiser holds, or the very sum owed.
+            let asPromise (op: Op) (change: int64) =
+                Promises.opened start
+                |> List.tryFind (fun promise ->
+                    match op with
+                    | TransferItem(item, _) when start.Items.ContainsKey item -> Promises.holds start promise.From item
+                    | _ -> change = int64 promise.Cp)
+                |> Option.map (fun promise ->
+                    $" (if this is what {start.Characters[promise.From].Name} promised, write a KeepPromise instead)")
+                |> Option.defaultValue ""
 
             let _, gains =
                 changes
@@ -191,7 +188,7 @@ let over (won: bool) (accepted: (int * Op * World) list) (after: World) : (int *
                             left,
                             refused
                             @ [ index,
-                                $"with no payment, promise paid or quest completed behind it, the party gains at most {Text.money limit} in coin and treasure on one page, all members together{asPromise}; leave the {Denials.opName op} out" ])
+                                $"with no payment, promise paid or quest completed behind it, the party gains at most {Text.money limit} in coin and treasure on one page, all members together{asPromise op change}; leave the {Denials.opName op} out" ])
                     (int64 limit + paidOut, [])
 
             promises @ gains

@@ -537,5 +537,7 @@ let bareGains =
               let loose = quietly world [ ChangeGold(mira, limit) ]
               Expect.equal (refused loose) [ ChangeGold(mira, limit) ] "loose"
               Expect.stringContains loose.Rejected[0].Errors[0] "write a KeepPromise instead" "the way to pay it"
+              let other = (quietly world [ ChangeGold(mira, limit + 1) ]).Rejected[0].Errors[0]
+              Expect.isFalse (other.Contains "KeepPromise") "another sum is no sign of his promise"
               Expect.isEmpty (quietly world [ PayPromise(owed.Id, mira, limit, []) ]).Rejected "as the promise"
           } ]

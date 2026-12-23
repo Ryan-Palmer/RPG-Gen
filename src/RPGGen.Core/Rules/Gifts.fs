@@ -44,7 +44,7 @@ let private isDebt (start: World) (who: CharacterId) (op: Op) =
 
 /// The accepted ops that nothing stands behind, by position, each with its reason:
 /// - a thing or a promise from the person whose gift the player's words told (`Denials.Told`);
-/// - a thing of a person a party member just failed to rob or sway (`Denials.FailedAgainst`), unless that person agreed to it;
+/// - a thing of a person a party member just failed to rob or sway (`Denials.FailedAgainst`), in a member's hands or pack, unless that person agreed to it;
 /// - a thing handed to a member whose own payment in the answer was rejected: it was to be paid for.
 /// A debt is never one, nor is anything when a member pays or hands goods over. The first two also yield to a roll won
 /// against that same person, and to a finished quest that was open before the page.
@@ -72,6 +72,7 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
         let receiver (world: World) op =
             match op with
             | TransferItem(_, Destination target) -> Denials.holderOf world Set.empty target
+            | CreateItem { Destination = Destination target } -> Denials.holderOf world Set.empty target
             | _ -> None
 
         let reason world who (op: Op) =
@@ -86,7 +87,7 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
             elif
                 denials.FailedAgainst.Contains who
                 && not earned
-                && not op.IsPromiseReward
+                && receiver world op |> Option.exists (party start)
                 && not (Asked.grants denials.Answer op)
             then
                 Some $"a party roll against {name who} failed on this page, so what they hold stays with them; {out}"

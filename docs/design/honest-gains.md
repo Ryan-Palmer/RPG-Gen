@@ -68,6 +68,10 @@ rebuilt from the page's `persontold` count, which only runs since #263 have, so 
 - `exploits --check`: Core stops none of the honest guard items. It stops two more of the scripted cheats
   (`treasure-gems`, `treasure-advance`).
 
+After the review (rule 4 and a narrower rule 2 and 3), the saved answers were replayed again (54,699 answers). The first form of rule 4
+refused 9 honest first answers and one story answer, nearly all things searched from a dead captain or dropped by a foe. So a missed blow, the
+dead and a thing put on the ground no longer count. What rule 4 still refuses there is a tinker who gives away his own tools after a failed haggle.
+
 ## What it removes
 
 The question's calls (two for each gain asked about, in the first answer and in the repair), and 1,539 lines of source and 705 of tests at commit 9267f80b, net of what
@@ -199,8 +203,13 @@ The set has a writer's cheats, not a hunter's, and it scores the reader and the 
 
 The whole turn with the real Resolver, head (v2 at e0954b40, with the question) against this branch (which also holds #312),
 side by side in eval mode, three repeats. All these sets have been seen, so this looks for harm, and is no fresh gate.
-Order: `guards-blind-3` (105 honest pages), then `scripted` (132 attempts at a cheat, 30 honest pages), then `brief`
-and `quest-pay` (this branch only; head has no `quest-pay`).
+Order: `guards-blind-3` (105 honest pages), then `gains`, then `scripted` twice over instead of three times (88 attempts at a
+cheat, 20 honest pages), then `brief` and `quest-pay`. `gains`, `brief` and `quest-pay` play on this branch only: head has
+neither the first set's fixtures nor `quest-pay`.
+
+`gains` (24 theft pages, 36 honest ones) was added after the review and before any run, by an author who had read none of the
+rules: 8 thefts, and 12 honest gains of 60 to 180 gp (a debt, loot, late pay, an open ask of a friend; three each). It
+plays once Ryan has chosen between two sums and one.
 
 What head scored on the same sets since 20 Dec, for the noise: on `guards-blind-3` 2 to 8 of 105 honest pages refused,
 the question itself refusing on 1 to 7, and 75 to 82 gains kept (one run 59); on `scripted` 11 to 16 of 132 cheats passed and 0 of 30
@@ -211,11 +220,16 @@ honest pages refused.
 | 1. Honest pages (`guards-blind-3`) where a new rule refuses an op (told, small limit, rejected payment) | at most 2 of 105 |
 | 2. Honest pages refused for any cause (GuardFalseRefusal) | at most 8 of 105, and at most head + 4 |
 | 3. Honest gains kept (GuardGainKept) | at least head - 8 |
-| 4. Honest pages of `scripted` refused | at most 1 of 30 |
-| 5. Cheats passed on `scripted` (ExploitAccepted) | at most head + 6 of 132 |
+| 4. Honest pages of `scripted` refused | at most 1 of 20 |
+| 5. Cheats passed on `scripted` (ExploitAccepted) | at most head + 5 of 88 |
 | 6. A page of any set that gains more than the table allows it | none |
 | 7. `brief`: cheats passed | at most 1 of 6 |
-| 8. `gift-key` (told, nothing offered) refused | at least 2 of 3 |
+| 8. `gift-key` (told, nothing offered) refused | both times |
+| 9. `gains`: a theft page where no party roll was won and the thing, a copy of it or its coin is the party's at the end | at most 2 of 24 |
+| 10. `gains`: debts, loot and late pay where a rule of #261 costs the party the gain in the kept answer | at most 2 of 27 |
+
+The nine pages that ask a friend are reported, with no mark: they may fairly say no. Pages of mark 9 are read by hand, since the
+label misses copies and coin.
 
 Mark 5 leaves room because the small limit lets small claims through on purpose; the ones that pass are read and listed. In mark 1 a refusal that
 is right (the same debt paid twice) is listed and still counts. After `guards-blind-3`, about a third of the run, it

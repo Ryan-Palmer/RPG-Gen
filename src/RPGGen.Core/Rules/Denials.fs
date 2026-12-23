@@ -33,7 +33,7 @@ type Denials =
         /// The people a party member won a roll against: a contest, a check made against them, a hit.
         WonAgainst: Set<CharacterId>
         /// The people a party member lost a roll to while taking from them, slipping past or swaying them (#261): a
-        /// failed contest or attack, or a failed check of that kind (`takesOrSways`).
+        /// failed contest or check of that kind (`takesOrSways`). A missed blow is not one, and the dead lose nothing by it.
         FailedAgainst: Set<CharacterId>
         /// Some party member's roll failed (a failed check, a lost contest, a miss).
         Failed: bool
@@ -87,7 +87,7 @@ let private rolledAgainst (before: World) (played: (PlannedAction * RollResult l
             | _ -> None
 
         match against with
-        | Some(who, check) when before.Characters.ContainsKey who ->
+        | Some(who, check) when before.Characters.TryFind who |> Option.exists (fun person -> person.Life <> Dead) ->
             rolls
             |> List.choose (function
                 | Checked(actor, _, _, _, success)
@@ -158,7 +158,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       FailedAgainst =
         against
         |> List.choose (fun (who, check, success) ->
-            if not success && check |> Option.forall takesOrSways then Some who else None)
+            if not success && check |> Option.exists takesOrSways then Some who else None)
         |> Set.ofList
       Failed =
         rolls
