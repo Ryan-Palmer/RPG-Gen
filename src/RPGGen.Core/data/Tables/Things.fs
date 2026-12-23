@@ -46,12 +46,6 @@ let things: Thing list =
           "The dead man had asked for it to pay for his burial, and the undertaker cannot find a way to mention it to the widow."
         Settings = []
         Needs = [] }
-      { Kind = ThingKind.Gear "leather-armor"
-        Nature = "a leather armour coat, half brown and half black"
-        Past =
-          "Two tanners on one street made a half each for a bet, and both still want to know which side is wearing better."
-        Settings = []
-        Needs = [] }
       { Kind = ThingKind.Plain
         Nature = "a brick with a dog's paw print baked into it"
         Past =
@@ -188,12 +182,6 @@ let things: Thing list =
           "The cook wrote it while the officers were not speaking, and two owners now need it to prove how long the voyage lasted."
         Settings = []
         Needs = [] }
-      { Kind = ThingKind.Gear "light-hammer"
-        Nature = "a light hammer with its head wrapped in organ leather"
-        Past =
-          "The organ builder hides in the loft and frees stuck pipes with it, and the priest has paid her three times to drive out woodworm."
-        Settings = []
-        Needs = [] }
       { Kind = ThingKind.Plain
         Nature = "a hollow wooden fish with a hinge in its belly"
         Past =
@@ -294,18 +282,6 @@ let things: Thing list =
         Past =
           "The owner won it for a year in which two deaths were written down as holidays, and one of the widows wants it taken back."
         Settings = [ Setting.Under; Setting.Mountain ]
-        Needs = [] }
-      { Kind = ThingKind.Treasure
-        Nature = "a pair of garnets that were a stuffed pike's eyes"
-        Past =
-          "An angler set them in a pike he swore he had landed himself, and the friend who did land it has the blind head at home."
-        Settings = []
-        Needs = [] }
-      { Kind = ThingKind.Plain
-        Nature = "a house receipt that smells of cheese"
-        Past =
-          "A widower paid for his house in full and wrapped his lunch in the proof, and now the seller's children want paying again."
-        Settings = []
         Needs = [] }
       { Kind = ThingKind.Plain
         Nature = "a grocer's slate with one debt scratched in by nail"
@@ -487,22 +463,10 @@ let things: Thing list =
           "It is the sixth button of a sailmaker's wedding dress, and her granddaughter means to be married in that dress."
         Settings = []
         Needs = [] }
-      { Kind = ThingKind.Plain
-        Nature = "a red oar painted blue on one side"
-        Past =
-          "Two brothers could not agree on a colour for their father's boat, and now that it is sold neither will throw the oar away."
-        Settings = []
-        Needs = [] }
       { Kind = ThingKind.Treasure
         Nature = "a silver button from a burial coat"
         Past =
           "The tailor kept it back because the family had not paid, and only he knows that the dead man was buttoned up with a bean."
-        Settings = []
-        Needs = [] }
-      { Kind = ThingKind.Gear "shield"
-        Nature = "a shield marked by rings from hot cups"
-        Past =
-          "A guard carried it as a young man and his wife has served tea on it ever since he retired, and she wants her tray back."
         Settings = []
         Needs = [] }
       { Kind = ThingKind.Gear "light-hammer"
@@ -522,12 +486,6 @@ let things: Thing list =
         Past =
           "Two neighbours measured their boundary with it, and one of them swears that the other had sawn a piece off the end."
         Settings = [ Setting.Farm; Setting.Wild; Setting.Mountain ]
-        Needs = [] }
-      { Kind = ThingKind.Gear "quarterstaff"
-        Nature = "a quarterstaff cut from a bedpost"
-        Past =
-          "A father cut it for his son to go travelling with, and has slept with a stack of bricks under one corner ever since."
-        Settings = []
         Needs = [] }
       { Kind = ThingKind.Plain
         Nature = "a recipe for mourning cake that stops at the eggs"

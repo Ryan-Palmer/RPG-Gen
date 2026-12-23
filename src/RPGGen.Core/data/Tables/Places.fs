@@ -5,18 +5,7 @@ open RPGGen.Core
 open RPGGen.Core.Tables.Rows
 
 let places: Place list =
-    [ { Name = "crooked oak wood"
-        Map = PlaceKind.Wood
-        Land = Terrain.Rough
-        Safe = true
-        Hub = false
-        Settings = [ Setting.Wild; Setting.Farm ]
-        Trades = [ "shipyard buyer"; "forester"; "rope maker" ]
-        See =
-          "Every straight oak may be taken for the crown's ships, so the cottagers have tied theirs into loops and elbows."
-        Ask = "A shipyard buyer has now offered good money for bent timber, and nobody will admit to having bent any."
-        Needs = [] }
-      { Name = "joined mine workings"
+    [ { Name = "joined mine workings"
         Map = PlaceKind.Under
         Land = Terrain.Rough
         Safe = false
@@ -152,18 +141,6 @@ let places: Place list =
         See = "The pits are shaped like bells, narrow at the top, and the diggers ride down with one foot in a bucket."
         Ask =
           "The best white seam runs under the high road, and the road mender comes down each week to see how much road is left."
-        Needs = [] }
-      { Name = "sea bank farms"
-        Map = PlaceKind.Town
-        Land = Terrain.Rough
-        Safe = true
-        Hub = false
-        Settings = [ Setting.Water; Setting.Coast; Setting.Farm ]
-        Trades = [ "dyke reeve"; "digger"; "dairy farmer" ]
-        See =
-          "A spade stands upright in the bank, and whoever pulls it out owns the farm behind it and must keep the sea off."
-        Ask =
-          "The farm behind the spade has the best grass on the marsh, and its last three owners all put the spade back."
         Needs = [] }
       { Name = "cliff edge row"
         Map = PlaceKind.Town
@@ -315,17 +292,6 @@ let places: Place list =
         Ask =
           "The best horse has not gone into the water since its rider gave up work, and the rider lives in sight of the beach."
         Needs = [] }
-      { Name = "hawk trapper's hide"
-        Map = PlaceKind.Height
-        Land = Terrain.Rough
-        Safe = true
-        Hub = false
-        Settings = [ Setting.Mountain; Setting.Wild ]
-        Trades = [ "hawk trapper"; "falconer"; "pigeon keeper" ]
-        See =
-          "The trapper sits under a turf roof with a pigeon on a string and a small tied bird that screams when a hawk comes over."
-        Ask = "The trapper let the finest hawk of the year go, and a dealer who had paid for it would like to know why."
-        Needs = [] }
       { Name = "hot spring laundry"
         Map = PlaceKind.Water
         Land = Terrain.Open
@@ -392,18 +358,6 @@ let places: Place list =
         See = "Raw bricks dry in long rows between the clay holes, and a cat has walked across about forty of them."
         Ask =
           "Somebody stamped a rude rhyme about the owner on one brick in each load, and the last load went into the new courthouse."
-        Needs = [] }
-      { Name = "fulling mill"
-        Map = PlaceKind.Building
-        Land = Terrain.Open
-        Safe = true
-        Hub = false
-        Settings = [ Setting.Water; Setting.City ]
-        Trades = [ "fuller"; "weaver"; "fuller's earth carter" ]
-        See =
-          "The hammers are so loud that the miller's whole family talk by hand signs, and visitors get discussed in front of their faces."
-        Ask =
-          "The youngest will translate for a biscuit, and is sorely tempted to say what her aunts just signed about the weaver."
         Needs = [] }
       { Name = "cliff water channel"
         Map = PlaceKind.Water
@@ -473,29 +427,6 @@ let places: Place list =
         See = "Whole trees, gates and hen houses dragged from the river bend stand in rows with prices chalked on them."
         Ask = "A farmer has recognised his own gate in the second row, and is refusing on principle to pay for it."
         Needs = [] }
-      { Name = "pit pony stables"
-        Map = PlaceKind.Under
-        Land = Terrain.Rough
-        Safe = true
-        Hub = false
-        Settings = [ Setting.Under ]
-        Trades = [ "pony keeper"; "miner"; "farrier" ]
-        See =
-          "The stalls are cut in the rock and whitewashed, and each pony has its name on a board and its own tin cup."
-        Ask = "A retired miner rides the cage down each week with an apple for the pony that broke his leg."
-        Needs = [] }
-      { Name = "river stairs"
-        Map = PlaceKind.Other
-        Land = Terrain.Open
-        Safe = true
-        Hub = true
-        Settings = [ Setting.City; Setting.Water ]
-        Trades = [ "waterman"; "porter"; "oar maker" ]
-        See =
-          "Watermen sit on the wet steps in the order they will be hired, and shuffle down one step each time a boat leaves."
-        Ask =
-          "One waterman always sits on the top step and lets everybody go ahead of him, and he is never short of money."
-        Needs = [] }
       { Name = "river source"
         Map = PlaceKind.Water
         Land = Terrain.Rough
@@ -529,17 +460,6 @@ let places: Place list =
           "Six polished lamps hang beside the rockfall, one for each miner behind it, and all six are kept full of oil."
         Ask =
           "The families want the rock cleared so that they can have six graves, and the miners who would dig are split."
-        Needs = [] }
-      { Name = "gravestone quarry"
-        Map = PlaceKind.Open
-        Land = Terrain.Rough
-        Safe = true
-        Hub = true
-        Settings = [ Setting.Mountain ]
-        Trades = [ "quarryman"; "letter cutter"; "carter" ]
-        See =
-          "The path to the cutting shed is paved with spoilt headstones, so visitors walk in over other people's spelling mistakes."
-        Ask = "Families pay the letter cutter by the word, and she remembers what each of them decided to leave out."
         Needs = [] }
       { Name = "bell foundry"
         Map = PlaceKind.Building
@@ -694,17 +614,6 @@ let places: Place list =
         See = "A steep grass mound stands in the flat fields with a barn, a well and a rowing boat on top."
         Ask =
           "Each farm has its own place on the mound for its cattle in a flood, and one farm has sold its place to a dancing teacher."
-        Needs = [] }
-      { Name = "summer pasture huts"
-        Map = PlaceKind.Town
-        Land = Terrain.Rough
-        Safe = true
-        Hub = false
-        Settings = [ Setting.Mountain ]
-        Trades = [ "herder"; "cheese maker"; "bell mender" ]
-        See = "Crowns of paper flowers hang in the loft, for the cows to wear home if none of the herd has died."
-        Ask =
-          "A calf lived for one afternoon, and the herders cannot agree on whether the cows may still wear their flowers."
         Needs = [] }
       { Name = "stone-making spring"
         Map = PlaceKind.Under
@@ -1077,16 +986,6 @@ let places: Place list =
         See =
           "Mended kettles that no owner has come back for hang from one tree, each with a village scratched on its base."
         Ask = "The menders charge nothing at one farm down the road, and the farmer has stopped asking them why."
-        Needs = [] }
-      { Name = "leech pond"
-        Map = PlaceKind.Water
-        Land = Terrain.Rough
-        Safe = false
-        Hub = false
-        Settings = [ Setting.Water; Setting.Wild ]
-        Trades = [ "leech gatherer"; "barber surgeon"; "horse dealer" ]
-        See = "An old horse stands in the pond up to its knees as bait, wearing a blanket with a wage number sewn on."
-        Ask = "The horse is on the wage list as a cousin, and somebody signs for its money every month."
         Needs = [] }
       { Name = "locked weaving mill"
         Map = PlaceKind.Building
@@ -1583,4 +1482,229 @@ let places: Place list =
           "The top terrace is one row wide and was left to four brothers in equal parts, so each has nine vines and his own gate."
         Ask =
           "One brother presses his nine vines apart from the rest, and sends the only jug it makes to a house in the valley."
+        Needs = [] }
+      { Name = "winter bear's gallery"
+        Map = PlaceKind.Under
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Under; Setting.Mountain ]
+        Trades = [ "silver miner"; "prop setter"; "mine owner" ]
+        See = "Claw marks run down the pit props from a height that no miner can reach."
+        Ask =
+          "A bear sleeps each winter in the richest gallery, and the owner pays double to anybody who will dig quietly beside her."
+        Needs = [] }
+      { Name = "underwater crawl"
+        Map = PlaceKind.Under
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Under; Setting.Water ]
+        Trades = [ "cave swimmer"; "lamp seller" ]
+        See =
+          "The passage dips under water, and a rope goes in with knots tied along it to tell a swimmer how far is left."
+        Ask =
+          "Five knots bring a swimmer up in a dry hall, and the woman who found it has refused to take her own brother."
+        Needs = [] }
+      { Name = "great slate cavern"
+        Map = PlaceKind.Under
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Under; Setting.Mountain ]
+        Trades = [ "roof tapper"; "slate blaster"; "quarry owner" ]
+        See = "A quarryman hangs from a chain eighty feet up and knocks on the roof to hear whether it is sound."
+        Ask =
+          "He has chalked a cross on a slab as big as a barn, and the owner has told the crew that it means nothing."
+        Needs = [] }
+      { Name = "siege tunnel"
+        Map = PlaceKind.Under
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Under ]
+        Trades = [ "garrison cook"; "sapper"; "castle steward" ]
+        See =
+          "Besiegers dug under the castle wall, which still stands on their props, packed round with dry brushwood and lard."
+        Ask =
+          "The garrison wants the brushwood carried out by hand, without a lamp, and so far the only volunteer is the cook."
+        Needs = [] }
+      { Name = "bat dung pit"
+        Map = PlaceKind.Under
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Under; Setting.Wild ]
+        Trades = [ "dung digger"; "ladder hand"; "garden supplier" ]
+        See = "Bats pour out of the pit in a column so thick that newcomers shout fire."
+        Ask =
+          "The dung at the bottom sells well, but a snake as long as a cart lives on the bats and likes to lie along the ladder."
+        Needs = [] }
+      { Name = "hanging house pit"
+        Map = PlaceKind.Under
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Under; Setting.City ]
+        Trades = [ "roofer"; "street paver"; "householder" ]
+        See =
+          "The ground has opened under a street, and one house hangs over the hole by its back wall with the table still laid."
+        Ask = "The family's savings are in the upstairs cupboard, and the roofers have been weighing one another."
+        Needs = [] }
+      { Name = "echo river landing"
+        Map = PlaceKind.Under
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Under; Setting.Water ]
+        Trades = [ "cave boat pilot"; "torch maker" ]
+        See =
+          "The river runs on through black caves, and the pilot steers by barking like a dog and listening to what comes back."
+        Ask =
+          "The echo has changed at the third bend, and the pilot has stopped barking there in case it is something that answers."
+        Needs = [] }
+      { Name = "great beaver dam"
+        Map = PlaceKind.Water
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Water; Setting.Wild ]
+        Trades = [ "beaver trapper"; "ditch clearer"; "village elder" ]
+        See = "A dam of sticks as long as a street holds back a whole lake, with a village sitting in the valley below."
+        Ask =
+          "The village pulls out a few sticks each day to let the lake down gently, and each night the beavers put back more."
+        Needs = [] }
+      { Name = "ice road"
+        Map = PlaceKind.Road
+        Land = Terrain.Rough
+        Safe = false
+        Hub = true
+        Settings = [ Setting.Water; Setting.Mountain ]
+        Trades = [ "sledge driver"; "ice tester"; "soup seller" ]
+        See = "Sledge drivers cross the frozen lake standing up with the reins loose, ready to jump."
+        Ask =
+          "The ice tester has moved the road a mile north, and one driver still brings the heaviest loads along the old line."
+        Needs = [] }
+      { Name = "cracked dam"
+        Map = PlaceKind.Building
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Water; Setting.Mountain ]
+        Trades = [ "dam keeper"; "estate agent"; "plasterer" ]
+        See = "Ferns grow in a crack that runs down the dam from top to bottom, with slips of glass glued across it."
+        Ask =
+          "A slip of glass breaks whenever the crack widens, and the landowner has ordered the dam keeper to use something that bends."
+        Needs = [] }
+      { Name = "gorge rope slide"
+        Map = PlaceKind.Water
+        Land = Terrain.Rough
+        Safe = false
+        Hub = true
+        Settings = [ Setting.Water; Setting.Mountain ]
+        Trades = [ "rope keeper"; "pedlar"; "hook carver" ]
+        See =
+          "People cross high above the river hanging from a wooden hook, one at a time and mostly with their eyes shut."
+        Ask =
+          "The post on the far side has begun to lean, and the rope keeper slides over with his lunch every day to show that it has not."
+        Needs = [] }
+      { Name = "lake prison"
+        Map = PlaceKind.Building
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Water ]
+        Trades = [ "prison governor"; "warder"; "goose keeper" ]
+        See = "The prison fills its island to the edge, and geese on the shore scream at every boat that comes near."
+        Ask = "A prisoner escaped by swimming the lake, then swam back and asked for a stronger door."
+        Needs = [] }
+      { Name = "wave-washed lighthouse"
+        Map = PlaceKind.Building
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Coast ]
+        Trades = [ "lighthouse keeper"; "engineer"; "supply rower" ]
+        See = "The door is thirty feet up the tower, and winter waves still leave seaweed on the knocker."
+        Ask =
+          "The old keeper says that the rock moves in a gale, and an engineer has come to stay through the storms and prove him wrong."
+        Needs = [] }
+      { Name = "lifeboat house"
+        Map = PlaceKind.Building
+        Land = Terrain.Open
+        Safe = true
+        Hub = false
+        Settings = [ Setting.Coast ]
+        Trades = [ "lifeboat rower"; "coxswain"; "ship owner" ]
+        See = "The lifeboat sits at the top of a greased slope, pointing at the worst of the waves."
+        Ask =
+          "A captain saved in the last storm has sent the crew a bill for his cargo, and half of them say his ships can swim."
+        Needs = [] }
+      { Name = "pearl divers' raft"
+        Map = PlaceKind.Camp
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Coast ]
+        Trades = [ "pearl diver"; "shell opener"; "knife seller" ]
+        See =
+          "Divers sink with a heavy stone in their arms, and an old woman on the raft hums one long note until each is back."
+        Ask =
+          "The best shells lie under a ledge where a huge octopus has moved in, and it has taken eleven knives and hurt nobody."
+        Needs = [] }
+      { Name = "ship breakers' beach"
+        Map = PlaceKind.Open
+        Land = Terrain.Rough
+        Safe = false
+        Hub = true
+        Settings = [ Setting.Coast ]
+        Trades = [ "ship breaker"; "nail sorter"; "customs sailor" ]
+        See = "Old ships are sailed on to the sand at full speed and taken apart, down to the door handles."
+        Ask =
+          "The next to be broken is a ship that no customs boat ever caught, and somebody has offered double to sail her once more."
+        Needs = [] }
+      { Name = "lamp oil hulk"
+        Map = PlaceKind.Building
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Coast; Setting.City ]
+        Trades = [ "oil keeper"; "anchor smith"; "harbour watchman" ]
+        See =
+          "The ship that stores the town's lamp oil is moored far out by itself, and the crew go barefoot and eat cold dinners."
+        Ask =
+          "She has dragged her anchor in two gales, both times towards the town, and a new watchman has been caught with a pipe."
+        Needs = [] }
+      { Name = "upright wreck"
+        Map = PlaceKind.Ruin
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Coast ]
+        Trades = [ "naval paymaster"; "wreck climber"; "boat owner" ]
+        See =
+          "A tall ship stands upright on the reef with her sails still set, and leans a little further after each gale."
+        Ask = "The wages of a whole fleet are bolted to her cabin floor, and the paymaster on the beach cannot swim."
+        Needs = [] }
+      { Name = "eagle's sea tower"
+        Map = PlaceKind.Height
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Coast ]
+        Trades = [ "steeplejack"; "ship's navigator"; "harbour painter" ]
+        See = "Sea eagles have built a nest as big as a hay cart over the white mark that ships steer by."
+        Ask =
+          "Every steeplejack sent up to shift the nest has come down without his ladder, and the next one is asking about armour."
+        Needs = [] }
+      { Name = "drift ice camp"
+        Map = PlaceKind.Camp
+        Land = Terrain.Rough
+        Safe = false
+        Hub = false
+        Settings = [ Setting.Coast ]
+        Trades = [ "ice fisher"; "camp cook"; "sled builder" ]
+        See =
+          "Fishers camp where the frozen sea meets the open water, with a boat tied beside every tent in case the ice parts."
+        Ask = "A white bear keeps pace with the camp at a distance, and the cook has just admitted to feeding it."
         Needs = [] } ]

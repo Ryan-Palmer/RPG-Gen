@@ -28,6 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+- 23 Dec, #364: roll tables for building a world (`docs/design/roll-tables.md`), 834 rows in ten tables and names in eight sounds. Data and tests only. Next: Ryan reads the twenty samples; #348, #327, #338 and #272 wire in what they need, each with its own run.
 #325 a place's new look is no longer refused (23 Dec, branch `claude/place-look-325-8d8920`, not merged; DECISIONS 23 Dec). Refused ops that would change nothing are dropped and counted, not repaired. Offline over 7,269 saved pages: repairs 1,610 to 224, and no accepted op differs. The dev A/B passes all six marks (`20261223-172227-325-dev-new`); stuck pages were at the top of the range, so watch them. v2 (04d83b8e) is merged in; `skirmish` is recorded again in play mode and `compass` replays as it is.
 #345 voices (23 Dec, branch `claude/voices-345-03c1ee`, not merged; `docs/design/npc-voices.md` sections 4 and 5). A child's voice is asked for as a boy's, a girl's or a child's; a he and a she of one name have a voice each; people from before #311 keep theirs. The child's words do not raise the pitch (section 11): boys still often sound grown up. **Next:** Ryan listens to `.run/345-takes`; then choose whether a child gets the highest of three takes.
 
