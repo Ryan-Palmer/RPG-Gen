@@ -15,6 +15,15 @@ let private created (event: Event) =
     | ItemCreated item -> Some(EntityRef.Item item.Id, item.Name)
     | _ -> None
 
+/// Whoever a long rest brought from the arc's cast (#338, Night.rest), among a page's own events.
+let private visitors (events: Event list) =
+    events
+    |> List.pairwise
+    |> List.choose (fun (event, next) ->
+        match event with
+        | NightTold _ -> created next
+        | _ -> None)
+
 /// What the DM's arc made, with names: everything its events created (a page's `Arced`: `ArcStep.siteRoutes`), and the
 /// opening's people (`ArcStep.openingPeople`): page 0's own events after `ArcDrafted` that the arc binds on page 0. A
 /// scenario's setup ops also land after it (`Samples.withSetup`), but nothing binds them, so they stay the players'.
@@ -50,16 +59,7 @@ let private arcMadeOn (page: Page) =
             (page.Events |> List.choose created |> List.filter (fst >> carried.Contains))
             @ (afterDraft |> List.choose created |> List.filter (fun (entity, _) -> bound.Contains entity))
 
-    // Whoever a long rest brought from the arc's cast (#338, Night.rest).
-    let visitors =
-        page.Events
-        |> List.pairwise
-        |> List.choose (fun (event, next) ->
-            match event with
-            | NightTold _ -> created next
-            | _ -> None)
-
-    opening @ visitors @ (page.Arced |> Option.defaultValue [] |> List.choose created)
+    opening @ visitors page.Events @ (page.Arced |> Option.defaultValue [] |> List.choose created)
 
 let private arcMade (pages: Page list) = pages |> List.collect arcMadeOn
 
@@ -121,11 +121,13 @@ let rec private held (world: World) (seen: Set<ItemId>) (id: ItemId) =
 /// What the arc made that the players do not know yet: no page's words name it (`writing`: the words of a page being
 /// written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the
 /// party has never been there.
-let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityRef> =
+///
+/// `events`: that page's own.
+let private unrevealedOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Set<EntityRef> =
     let texts = writing :: (pages |> List.collect shown)
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
-    arcMade pages
+    arcMade pages @ visitors events
     |> List.filter (fun (entity, name) ->
         let seen =
             match entity with
@@ -138,13 +140,16 @@ let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityR
     |> List.map fst
     |> Set.ofList
 
+/// `unrevealedOn` with no events of the page's own.
+let unrevealed (pages: Page list) (writing: string) (world: World) = unrevealedOn pages [] writing world
+
 let private hidden (tags: Set<string>) = Set.add "hidden" tags
 
-/// The world as the players may see it, with the words of a page being written (`writing`; "" if none): what the arc
+/// The world as the players may see it, with the events and words of a page being written ([] and "" if none): what the arc
 /// made and no page named is tagged hidden, as are the ways to such places, so every reader that skips hidden things
 /// skips it too. Only to read choices and names from: never fold or decide against it.
-let worldWith (pages: Page list) (writing: string) (world: World) : World =
-    let unknown = unrevealed pages writing world
+let worldWith (pages: Page list) (events: Event list) (writing: string) (world: World) : World =
+    let unknown = unrevealedOn pages events writing world
 
     if unknown.IsEmpty then
         world
@@ -175,7 +180,7 @@ let worldWith (pages: Page list) (writing: string) (world: World) : World =
                                     exit) }) }
 
 /// The world after `pages` as the players may see it (`worldWith` with no page being written).
-let world (pages: Page list) (world: World) = worldWith pages "" world
+let world (pages: Page list) (world: World) = worldWith pages [] "" world
 
 /// The people with the party whom the players can see: present (World.present), the party itself always (as
 /// Ask.visible: a member hiding is still theirs), anyone else not hidden.
@@ -253,12 +258,12 @@ let private usedWays (events: Event seq) =
 /// `Seen` for a page being written: `pages` stored before it, `events` its own (not stored yet: a place entered or a
 /// way gone on this page counts), `writing` its words, `world` the world it is told in.
 let seenOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Seen =
-    let players = worldWith pages writing world
+    let players = worldWith pages events writing world
     let all = Seq.append (pages |> Seq.collect _.Events) events
     let visited = Evolve.visited all |> Set.add world.PartyLocation
 
     let unnamedPlaces =
-        unrevealed pages writing world
+        unrevealedOn pages events writing world
         |> Seq.choose (fun entity ->
             match entity with
             | EntityRef.Location place when not (visited.Contains place) -> Some place
@@ -266,7 +271,7 @@ let seenOn (pages: Page list) (events: Event list) (writing: string) (world: Wor
         |> Set.ofSeq
 
     { World = players
-      ArcMade = arcMade pages |> List.map fst |> Set.ofList
+      ArcMade = arcMade pages @ visitors events |> List.map fst |> Set.ofList
       Unknown = Set.union unnamedPlaces (unfound players visited)
       Used = usedWays all }
 

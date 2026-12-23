@@ -20,6 +20,8 @@ let nightsUser (world: World) (pages: Page list) (arc: Arc) (act: Act) (afters: 
           yield
               "- Kind: Person for somebody who comes to where they sleep, or for one of the party who has something to tell; Dream for a dream; Sign for something to be seen or heard where they sleep, or news of what they did."
           yield "- Who: for a Person, the one who comes or speaks, from this list. For a Dream or a Sign, nobody."
+          if people.IsEmpty then
+              yield "  - nobody can come in this act: write a Dream or a Sign"
           yield! people |> List.map (fun entry -> $"  - {entry.Name}")
           yield
               "- Moment: InTheNight if it wakes them in the dark; OnWaking if it is there when they wake. A Dream is InTheNight."
@@ -35,7 +37,7 @@ let resolverNote (world: World) (events: Event list) =
             match night.Moment with
             | InTheNight ->
                 "The party's sleep is broken in the dark, hours before morning. It is still night when the page ends."
-            | OnWaking -> "The party has slept the whole night. It is there as they wake."
+            | OnWaking -> "The party has slept its fill, whatever the hour is now. It is there as they wake."
 
         let who =
             match night.Kind with

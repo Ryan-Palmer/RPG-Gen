@@ -1,5 +1,5 @@
 /// Events in the night (#338, docs/design/night-events.md), in the plot step after a turn page: the act's are written once,
-/// and those the party has done enough for are marked ready.
+/// those the party has done enough for are marked ready, and a visitor goes home once the party has gone on.
 module RPGGen.Engine.NightStep
 
 open System.Threading
@@ -36,5 +36,5 @@ let step (writer: ArcStep.ArcWriter) (pages: Page list) (ct: CancellationToken) 
                         | Error error -> [ NightsWritten(act.Number, []) ], Some $"the events in the night: {error}"
                 }
 
-        return written @ Night.ready pages (Evolve.fold world written), problem
+        return written @ Night.ready pages (Evolve.fold world written) @ Night.home pages world, problem
     }

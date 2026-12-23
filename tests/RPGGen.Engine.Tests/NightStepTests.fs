@@ -70,11 +70,23 @@ let private pages =
                 Detailed = true
                 Began = Some 0
                 Ended = None } ]
-          Beats = []
+          Beats =
+            [ { Key = BeatKey "a2"
+                Act = 1
+                What = "something is learned"
+                Lead = "a lead"
+                Turn = false
+                Needs = [ CastKey "k2"; CastKey "k3" ]
+                Routes = []
+                Opened = None
+                Pushed = None
+                Reached = None
+                Lost = None } ]
           Cast =
             [ cast "k1" "Start" CastPlace (Some(Location world.PartyLocation, 0))
               cast "k2" "Wenna Reed" CastPerson None
-              cast "k3" "The Salt Mill" CastPlace None ]
+              cast "k3" "The Salt Mill" CastPlace None
+              cast "k4" "Pell" CastPerson None ]
           Closed = None }
 
     [ { blank 0 with
@@ -106,7 +118,7 @@ let tests =
 
               let afters, people, prompt = Array.exactlyOne asked
               Expect.equal afters [ "the party has met Wenna Reed"; "the party has been to The Salt Mill" ] "afters"
-              Expect.equal people [ "Wenna Reed" ] "people"
+              Expect.equal people [ "Pell" ] "people: not one a waiting beat brings"
 
               for word in afters @ people do
                   Expect.stringContains prompt $"  - {word}\n" "shown"
@@ -157,4 +169,85 @@ let tests =
               let facts = String.concat "\n" (Slice.facts world after told)
               Expect.isFalse (facts.Contains secret) "the Narrator has it from the beat"
               Expect.stringContains facts "still night" "but knows the hour"
+          }
+          test "a stranger's secret role is not in the Narrator's request on the page that brings them" {
+              let visit =
+                  { Key = NightKey "n1"
+                    Kind = Comes(CastKey "k4")
+                    After = Met(CastKey "k2")
+                    Moment = InTheNight
+                    What = secret
+                    Ready = Some 1
+                    Told = None }
+
+              let world = Evolve.fold (Evolve.ofPages pages) [ NightsWritten(1, [ visit ]) ]
+              let told = Night.rest (Rng.fixedRolls [ 5; 5 ]) world LongRest
+              let after = Evolve.fold world told
+
+              let request (beat: string) = Slice.narratorsState (PlayersView.seenOn pages told beat after) pages
+
+              Expect.stringContains (request "Pell is at the fire.") "Pell" "shown, once the beat names them"
+              Expect.isFalse ((request "Pell is at the fire.").Contains "the role of Pell") "not their role"
+              Expect.isFalse ((request "A stranger is at the fire.").Contains "Pell") "nor their name before that"
+          }
+          test "a server stopped between the night's page and the morning goes on from the same night" {
+              let root =
+                  Store.StoriesRoot(
+                      System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"rpggen-night-{System.Guid.NewGuid():N}")
+                  )
+
+              let night =
+                  { Key = NightKey "n1"
+                    Kind = Sign
+                    After = Met(CastKey "k2")
+                    Moment = InTheNight
+                    What = secret
+                    Ready = Some 1
+                    Told = None }
+
+              let rest (pages: Page list) = Night.rest (Rng.fixedRolls [ 5; 5 ]) (Evolve.ofPages pages) LongRest
+
+              let start =
+                  [ pages[0]
+                    { pages[1] with
+                        Events = [ NightsWritten(1, [ night ]) ] } ]
+
+              let woken = start @ [ { blank 2 with Events = rest start } ]
+
+              try
+                  let header: StoryHeader =
+                      { LogVersion = 1
+                        Id = "night"
+                        Title = "A night"
+                        Seed = 7UL
+                        Created = System.DateTimeOffset.UnixEpoch
+                        Parent = None
+                        Style = None
+                        Difficulty = None
+                        Follows = None }
+
+                  Expect.isOk (Store.create root header) "created"
+
+                  for page in woken do
+                      Expect.isOk (Store.append root "night" page) "stored"
+
+                  let loaded = (Expect.wantOk (Store.load root "night") "loads").Pages
+                  let world = Evolve.ofPages loaded
+                  Expect.equal (World.nightLeft world) 240 "half the night left"
+                  Expect.equal (rest loaded) (rest woken) "the same sleep"
+
+                  let morning = Evolve.fold world (rest loaded)
+
+                  Expect.equal
+                      (World.minutes morning.Clock)
+                      (World.minutes (Evolve.ofPages start).Clock + 480)
+                      "the morning"
+
+                  Expect.equal (World.nightLeft morning) 0 "slept out"
+                  Expect.isFalse (rest loaded |> List.exists _.IsNightTold) "told once"
+              finally
+                  let (Store.StoriesRoot folder) = root
+
+                  if System.IO.Directory.Exists folder then
+                      System.IO.Directory.Delete(folder, true)
           } ]

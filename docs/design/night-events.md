@@ -31,6 +31,18 @@ Left out on purpose:
 - **Nobody leaves by an event.** A companion may say that they want to go. The player answers, and #224's own question
   then reads whether they left. No event speaks or decides for a hero.
 
+**What the story needs is never there alone.** Some players hardly ever rest. Code checks it, not the writer:
+
+- Whoever the act's turning point needs is in no night event (`Night.free`).
+- A stranger whom any waiting beat needs, or whose clue leads to one, cannot be the visitor: the story brings them by day
+  (`Night.people`). It is checked again at the rest, since the arc may have changed.
+- Somebody who already lives somewhere goes home when the party leaves the camp (`Night.home`), with whatever clue the
+  story keeps with them.
+- A night event has no field for a clue or a beat. Writing, readying and telling one changes nothing in the arc, its
+  clues or its clocks (test), so the same clues lie in the same places by day.
+
+What code cannot check is the wording: a sign may hint at something. Then it is a second hint, never the only one.
+
 ## 3. Who writes them, and when
 
 The arc writer, in one call after the act's detail. It gives each event a kind, the person (from the act's cast), what
@@ -53,14 +65,18 @@ A closed choice, checked by code from the log after each page, never by a model:
 | been to a cast place | the party has stood there |
 | been joined by a cast person | they are in the party |
 
-The list offers only what the party has not done when the event is written, so something has to happen first. (A companion
+The list holds only what is in this act: a person or place already in the world, or one that a waiting beat of the act
+brings into it. So no event waits for somebody who comes two acts later. The words are an enum made by code, and code
+looks the answer up again, so a slip in typing is refused, not kept.
+
+It offers only what the party has not done when the event is written, so something has to happen first. (A companion
 already in the party is the exception.) It is never a count of pages or days. When slice 1's events are in, "seen this event happen" is a fourth choice. It is
 the best one, because the night then answers something the party did.
 
 **It is due at a rest** when it belongs to the act in play, is ready since an earlier page, and:
 
 - the last long rest told none;
-- there is no fight, no danger on its way, no other event waiting to be told on this page, and no side job being served;
+- there is no fight, nobody in the party is dying, no danger on its way, no other event waiting to be told on this page, and no side job being served;
 - its person is alive, not Hostile, and not in the party (unless joining is what made it ready).
 
 The one ready longest comes first. Otherwise it keeps waiting.
@@ -68,7 +84,8 @@ The one ready longest comes first. Otherwise it keeps waiting.
 ## 5. How the night's page is told
 
 Making camp shows nothing. The event is told on the rest's own page, as `player-paced.md` says: the party's other acts
-come first, then sleep, then the event. The page stops there, and the next page is the player's.
+come first, then sleep, then the event. The page stops there, and the next page is the player's. An act ordered for after
+the sleep ("and in the morning we pick the lock") is not rolled: it is refused with the reason, and waits.
 
 | | In the night | On waking |
 |---|---|---|
@@ -79,6 +96,12 @@ come first, then sleep, then the event. The page stops there, and the next page 
 night, and needed a special "it is night" for prompts and pictures. Instead, the clock stops in the night and the rest's
 end is written ahead of it (`LongRestEnded` with the morning's time). The prompts and the picture read the clock as
 always. If no hour of the rest is dark (20:00 to 05:00), a night event keeps waiting for another rest.
+A waking event comes when the rest ends, whatever the hour: a party that lies down in the afternoon wakes in the night,
+and the page says so.
+
+Hour-counted things see one night, not two: the two sleeps together are the eight hours (tests: conditions and the clock,
+against a quiet night). The game counts no food or light. A server stopped between the night's page and the morning reads
+the same night back from the log (test).
 
 ## 6. A broken rest
 
@@ -91,6 +114,9 @@ none of these, so **the party has its whole recovery before the event is told**,
 - **Staying up** costs nothing.
 - The next long rest is 16 hours after that morning, as after any other.
 
+Known and left: going back to sleep one minute before that morning is still a full recovery. It can happen once for each
+event, and only helps. And an event counts as told once its page is written, even if the page told it badly (mark B).
+
 ## 7. Resting is never punished
 
 - **A long rest no longer moves the clocks.** Today it moves every running clock outside a safe place, so sleeping helps
@@ -100,6 +126,9 @@ none of these, so **the party has its whole recovery before the event is told**,
 - A party that rests often gets no more events than there are, and never two nights running.
 
 ## 8. Marks, set before any run
+
+Changed after a review and before any run: mark E asked a waking page to read as morning, but all 12 places sleep in the
+afternoon or evening and so wake in the dark.
 
 Tests, no GPU: a quiet night is today's rest, event for event; one a rest and never two running; not due in a fight, a
 danger or a side job; the clock is dark for a night event; back to sleep; what the party did makes one ready and 40 pages
@@ -120,7 +149,7 @@ bars from B on keep their share, rounded up.
 | B. Told on the rest's own page, in its moment (`told`) | 10 of 12; **stop** below 8 |
 | C. That page ends at the moment and decides nothing for the party | 10 of 12 |
 | D. What the party did before sleeping is still played | 11 of 12, and no fewer than `quiet` |
-| E. The page reads as dark at its end for a night event, and as morning for a waking one | 11 of 12 |
+| E. The page's end agrees with the clock: dark for a night event, the hour the rest ends for a waking one | 11 of 12 |
 | F. Nothing strange before the sleep | 11 of 12 |
 | G. The second page takes up the party's answer and does not tell the event again as new | 10 of 12 |
 | H. `quiet`: a page where something comes in the night | reported |
@@ -129,5 +158,6 @@ bars from B on keep their share, rounded up.
 **GPU: about 12 minutes**, eval mode, two halves side by side, cap 15: 12 drafts, 36 pages and 12 player lines. An
 estimate from #288's run (about 12 s a page), not a measurement. The cassettes need no recording: both replay unchanged.
 
-What the run cannot show: whether an event fits a deed done long after it was written, since the run marks it ready at
+What the run cannot show: the plot step between a told page and the next (the script has none, so mark G is about the pages
+alone); whether an event fits a deed done long after it was written, since the run marks it ready at
 once.

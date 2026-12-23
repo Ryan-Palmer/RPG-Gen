@@ -45,7 +45,14 @@ let private free (world: World) (arc: Arc) (act: Act) =
     arc.Cast
     |> List.filter (fun entry -> not (List.contains entry.Key needed) && not (StoryArc.gone world entry))
 
-/// Who may come in the night: free, and no enemy.
+/// The beats that still wait and need this one, or lead there by them.
+let private waitingFor (arc: Arc) (entry: CastEntry) =
+    arc.Beats
+    |> List.filter (fun beat ->
+        StoryArc.waiting beat && List.contains entry.Key (beat.Needs @ (beat.Routes |> List.choose _.Via)))
+
+/// Who may come in the night: free, no enemy, and no stranger whom a waiting beat brings in by day: made at a camp, they
+/// would stay there when the party goes. (Someone who is in the world goes home: `home`.)
 let people (world: World) (arc: Arc) (act: Act) =
     free world arc act
     |> List.filter (fun entry ->
@@ -54,7 +61,7 @@ let people (world: World) (arc: Arc) (act: Act) =
             | Some(Character id) -> world.Characters.TryFind id |> Option.exists (fun one -> one.Attitude = Hostile)
             | _ -> false
 
-        StoryArc.canAct entry.Kind && not hostile)
+        StoryArc.canAct entry.Kind && not hostile && (entry.Bound.IsSome || (waitingFor arc entry).IsEmpty))
 
 /// The party has stood with this person on a page whose words name them.
 let private met (pages: Page list) (entry: CastEntry) =
@@ -83,12 +90,17 @@ let private holds (pages: Page list) (world: World) (arc: Arc) (after: NightAfte
     | Been key -> entry key (been pages)
     | Joined key -> entry key (inParty world)
 
-/// What an event of this act may wait for, each with its words: what the party has not done yet, and whoever has joined
-/// them already.
+/// In the world already, or brought into it by a beat of this act that still waits: the party can come upon it.
+let private within (arc: Arc) (act: Act) (entry: CastEntry) =
+    entry.Bound.IsSome || waitingFor arc entry |> List.exists (fun beat -> beat.Act = act.Number)
+
+/// What an event of this act may wait for, each with its words: what the party has not done yet but can in this act, and
+/// whoever has joined them already.
 let afters (pages: Page list) (world: World) (arc: Arc) (act: Act) : (string * NightAfter) list =
     let undone = holds pages world arc >> not
 
     free world arc act
+    |> List.filter (within arc act)
     |> List.collect (fun entry ->
         match entry.Kind with
         | _ when inParty world entry -> [ $"{entry.Name} is in the party", Joined entry.Key ]
@@ -150,13 +162,12 @@ let private inPlay (world: World) =
     |> Option.filter _.Closed.IsNone
     |> Option.bind (fun arc ->
         StoryArc.current arc
-        |> Option.bind (fun act -> world.Nights.TryFind act.Number)
-        |> Option.map (fun nights -> arc, nights))
+        |> Option.bind (fun act -> world.Nights.TryFind act.Number |> Option.map (fun nights -> arc, act, nights)))
 
 /// The events the last of `pages` made ready.
 let ready (pages: Page list) (world: World) : Event list =
     match inPlay world, List.tryLast pages with
-    | Some(arc, nights), Some last ->
+    | Some(arc, _, nights), Some last ->
         nights
         |> List.filter (fun night -> night.Ready.IsNone && holds pages world arc night.After)
         |> List.map (fun night -> NightReady(night.Key, last.Number))
@@ -171,14 +182,14 @@ let private untilDark (world: World) =
         let hour = (World.minutes world.Clock + slept) % 1440 / 60
         hour >= 20 || hour < 5)
 
-/// Whoever comes can: alive, able, no enemy, and not in the party unless that is what the event waited for. Someone not in
-/// the world yet can too.
-let private canCome (world: World) (arc: Arc) (night: NightEvent) =
+/// Whoever comes can, by the arc as it is now (`people`): alive, able, no enemy, and not in the party unless that is what
+/// the event waited for. Someone not in the world yet can too.
+let private canCome (world: World) (arc: Arc) (act: Act) (night: NightEvent) =
     match night.Kind with
     | Dream
     | Sign -> true
     | Comes key ->
-        match StoryArc.tryCast key arc with
+        match people world arc act |> List.tryFind (fun entry -> entry.Key = key) with
         | None -> false
         | Some entry ->
             match StoryArc.entityOf entry |> Option.orElse (StoryArc.namesake world entry) with
@@ -193,22 +204,29 @@ let private canCome (world: World) (arc: Arc) (night: NightEvent) =
 
 /// The event a long rest that starts now tells, and the minutes slept first when it comes in the night. None on most
 /// nights: none is ready, the last rest told one, or something else has the party's attention (a fight, a danger on its
-/// way, a job, an event about to be told or being told here).
+/// way, somebody dying, a job, an event about to be told or being told here).
 let due (world: World) : (NightEvent * int option) option =
     let busy =
         world.Combat.IsSome
         || (World.servedSide world).IsSome
+        || world.Party
+           |> List.exists (fun id -> world.Characters.TryFind id |> Option.exists (fun hero -> hero.Life = Down))
         || world.Notebook.Danger |> Option.exists (_.Stage.IsOver >> not)
         || world.Notebook.Pending |> List.exists _.IsComplication
         || StoryArc.nextTurn world |> Option.exists _.Turn
 
     match inPlay world with
-    | Some(arc, nights) when not busy && World.nightLeft world = 0 ->
-        if nights |> List.exists (fun night -> night.Told.IsSome && night.Told = world.LastLongRest) then
+    | Some(arc, act, nights) when not busy && World.nightLeft world = 0 ->
+        // Of any act: the last night's may have been the act before's.
+        if
+            world.Nights.Values
+            |> Seq.collect id
+            |> Seq.exists (fun night -> night.Told.IsSome && night.Told = world.LastLongRest)
+        then
             None
         else
             nights
-            |> List.filter (fun night -> night.Ready.IsSome && night.Told.IsNone && canCome world arc night)
+            |> List.filter (fun night -> night.Ready.IsSome && night.Told.IsNone && canCome world arc act night)
             |> List.sortBy _.Ready
             |> List.tryPick (fun night ->
                 match night.Moment with
@@ -244,6 +262,39 @@ let rest (rng: Rng) (world: World) (kind: RestKind) : Event list =
 
         events @ NightTold(night.Key, Rest.morning world) :: arrival (Evolve.fold world events) night
     | _ -> Rest.rest rng world kind
+
+/// Whoever an earlier night brought from elsewhere and left where the party slept goes home once the party has gone on, so
+/// that a visit never moves what the story keeps with them. Not one who joined, or whom the story has moved since.
+let home (pages: Page list) (world: World) : Event list =
+    let befores = Evolve.empty :: Pacing.worldsOf pages |> List.truncate pages.Length
+
+    let movesLater (number: int) (id: CharacterId) =
+        pages
+        |> List.filter (fun page -> page.Number > number)
+        |> List.collect Evolve.pageEvents
+        |> List.exists (function
+            | CharacterMoved(moved, _) -> moved = id
+            | _ -> false)
+
+    List.zip pages befores
+    |> List.collect (fun (page, before) ->
+        page.Events
+        |> List.pairwise
+        |> List.choose (function
+            | NightTold _, CharacterMoved(id, camp) ->
+                let someone = world.Characters[id]
+
+                if
+                    world.PartyLocation <> camp
+                    && someone.Location = camp
+                    && Sheet.canAct someone
+                    && not (List.contains id world.Party)
+                    && not (movesLater page.Number id)
+                then
+                    Some(CharacterMoved(id, before.Characters[id].Location))
+                else
+                    None
+            | _ -> None))
 
 /// The event told among these events, a page's own.
 let told (world: World) (events: Event list) : NightEvent option =

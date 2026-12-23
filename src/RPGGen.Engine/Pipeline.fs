@@ -648,6 +648,7 @@ let private writeTurn
         let seen =
             PlayersView.worldWith
                 pages
+                allEvents
                 (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
                 after
 

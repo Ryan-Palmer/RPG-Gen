@@ -12,11 +12,26 @@ let private tam = CharacterId "old-tam"
 let private here = LocationId "cliff-foot"
 let private cave = LocationId "ledge-cave"
 
-/// The arc tests' story, with the act detailed and the cave the inn of the cast.
+/// The arc tests' story, with the act detailed, a beat of it that needs Oriel, the cave the inn of the cast, and Pell, whom
+/// no beat needs.
 let private arc =
     let drafted = Expect.wantOk (StoryArc.ofSpine world here 0 ArcTests.spine) "the spine passes"
 
+    let oriel = drafted.Cast |> List.find (fun entry -> entry.Name = "Oriel")
+
     { drafted with
+        Cast =
+            drafted.Cast
+            @ [ { oriel with
+                    Key = CastKey "k9"
+                    Name = "Pell"
+                    Role = "a clerk who sold the guild's secrets" } ]
+        Beats =
+            { drafted.Beats.Head with
+                Key = BeatKey "a2"
+                Turn = false
+                Needs = [ oriel.Key ] }
+            :: drafted.Beats
         Acts = drafted.Acts |> List.map (fun act -> { act with Detailed = act.Number = 1 }) }
 
 let private keyOf name = arc.Cast |> List.find (fun entry -> entry.Name = name) |> _.Key
@@ -127,10 +142,92 @@ let private restTests =
               Expect.isSome (Night.due (having [ sign ])) "another night"
           }
 
+          test "a night in two parts is one night to everything counted in hours" {
+              let ends hours = Some(GameTime(World.minutes start.Clock + hours * 60))
+
+              let timed =
+                  Evolve.fold
+                      (having [ sign ])
+                      [ ConditionAdded(mira, Poisoned, ends 3)
+                        ConditionAdded(mira, Charmed, ends 6)
+                        ConditionAdded(mira, Invisible, ends 9) ]
+
+              let held (world: World) = world.Characters[mira].Conditions.Keys |> Set.ofSeq
+
+              let woken = sleep timed
+              let morning = sleep woken.World
+              Expect.equal (held woken.World) (set [ Charmed; Invisible ]) "four hours gone"
+              Expect.equal (held morning.World) (set [ Invisible ]) "eight hours gone"
+
+              Expect.equal
+                  (World.minutes morning.World.Clock - World.minutes start.Clock)
+                  480
+                  "the clock a page shows: eight hours in all"
+
+              let quiet = (sleep (Evolve.fold timed [ NightTold(NightKey "n1", GameTime 0) ])).World
+              Expect.equal (held quiet) (held morning.World) "as a quiet night leaves them"
+              Expect.equal quiet.Clock morning.World.Clock "and the same morning"
+          }
+
+          test "what is ordered for after the sleep waits for the next page; what came before it is played" {
+              let order kind : PlannedAction =
+                  { Actor = mira
+                    Intent = "an act"
+                    Kind = kind }
+
+              let search = Check("searching", SkillCheck Investigation, Medium, Normal, None)
+              let orders = [ order search; order (TakeRest LongRest); order search ]
+              let run world = Mechanics.run (Rng.fixedRolls (List.replicate 9 5)) world orders
+
+              let refused (outcome: Mechanics.Outcome) = outcome.Rolls |> List.map _.IsRefused
+
+              Expect.equal (refused (run (having [ sign ]))) [ false; false; true ] "an event ends the page"
+              Expect.equal (refused (run start)) [ false; false; false ] "a quiet night does not"
+          }
+
           test "a short rest tells nothing" {
               Expect.isFalse
                   (Night.rest (Rng.fixedRolls [ 5; 5 ]) (having [ sign ]) ShortRest |> List.exists _.IsNightTold)
                   "none"
+          } ]
+
+let private storyTests =
+    testList
+        "the story needs no rest"
+        [ test "writing, readying and telling one changes nothing of the arc, its clues or the clocks" {
+              let events =
+                  [ NightsWritten(1, [ sign ]); NightReady(NightKey "n1", 1); NightTold(NightKey "n1", start.Clock) ]
+
+              Expect.equal
+                  { Evolve.fold start events with
+                      Nights = start.Nights }
+                  start
+                  "only the events' own record"
+          }
+
+          test "whoever the turning point needs is in no event, and whoever else the act needs still waits outside it" {
+              let needing =
+                  { arc with
+                      Beats =
+                          arc.Beats
+                          |> List.map (fun beat ->
+                              if beat.Turn && beat.Act = 1 then { beat with Needs = [ keyOf "Oriel" ] } else beat) }
+
+              Expect.isFalse
+                  (Night.people start needing arc.Acts.Head |> List.exists (fun entry -> entry.Name = "Oriel"))
+                  "not a visitor"
+
+              Expect.isFalse
+                  (Night.afters [] start needing arc.Acts.Head |> List.exists (snd >> (=) (Met(keyOf "Oriel"))))
+                  "nor waited for"
+
+              Expect.isFalse
+                  (Night.people start arc arc.Acts.Head |> List.exists (fun entry -> entry.Name = "Oriel"))
+                  "nor a stranger whom a waiting beat brings by day"
+
+              let visit = having [ night (Comes(keyOf "Pell")) (Met(keyOf "Old Tam")) InTheNight ]
+              Expect.equal (StoryArc.due visit) (StoryArc.due start) "offered by day as before"
+              Expect.equal (StoryArc.unsited visit) (StoryArc.unsited start) "and made by day as before"
           } ]
 
 let private dueTests =
@@ -150,6 +247,52 @@ let private dueTests =
               let third = sleep (later 20 next.World)
               Expect.equal (tellings third) [ "n1" ] "then the other"
               Expect.isNone (Night.due (later 40 third.World)) "each once"
+          }
+
+          test "never two rests running, though a new act has begun" {
+              let told = (sleep (having [ sign ])).World
+              let next = { sign with Key = NightKey "n2" }
+
+              let second =
+                  Evolve.fold (sleep told).World [ ActEnded(1, 2); ActBegan(2, 2); NightsWritten(2, [ next ]) ]
+
+              let quiet = sleep (later 16 second)
+              Expect.isEmpty (tellings quiet) "a quiet night first"
+              Expect.equal (tellings (sleep (later 16 quiet.World))) [ "n2" ] "then the new act's"
+          }
+
+          test "not in a fight, on a side job, or while a hero is dying" {
+              let ready = having [ sign ]
+
+              let fight =
+                  { Round = 1
+                    Order = []
+                    Timers = []
+                    StartedOnPage = 1
+                    Fled = None }
+
+              Expect.isNone (Night.due { ready with Combat = Some fight }) "a fight"
+
+              let job =
+                  { Key = SideKey "s1"
+                    Hook = HookKey "h1"
+                    Quest = QuestId "a-job"
+                    Shape = Hunt
+                    Stakes = { Who = keyOf "Pell"; Loses = "a name" }
+                    HandIn = None
+                    Cast = []
+                    Beats = []
+                    Drafted = 1
+                    Stage = SideRunning }
+
+              Expect.isNone
+                  (Night.due
+                      { ready with
+                          Sides = [ job ]
+                          Serving = Some job.Key })
+                  "a side job"
+
+              Expect.isNone (Night.due (Evolve.fold ready [ LifeChanged(mira, Down) ])) "a dying hero"
           }
 
           test "not while something else has the party's attention" {
@@ -211,23 +354,58 @@ let private dueTests =
               Expect.equal (sleep away).World.Characters[tam].Location here "here"
           }
 
+          test "and goes home once the party has gone on" {
+              let before =
+                  page
+                      0
+                      ""
+                      (setupEvents
+                       @ [ ArcDrafted arc
+                           CastBound(keyOf "Old Tam", Character tam, 0)
+                           NightsWritten(1, [ night (Comes(keyOf "Old Tam")) (Met(keyOf "Old Tam")) InTheNight ])
+                           CharacterMoved(tam, cave) ])
+
+              let told = page 1 "Old Tam is at the fire." (sleep (Evolve.ofPages [ before ])).Events
+              let home pages = Night.home pages (Evolve.ofPages pages)
+              Expect.isEmpty (home [ before; told ]) "not while the party is there"
+
+              let gone events =
+                  [ before
+                    told
+                    page 2 "On the road." (events @ [ PartyMoved(LocationId "elsewhere", world.Party) ]) ]
+
+              Expect.equal (home (gone [])) [ CharacterMoved(tam, cave) ] "back where they were"
+              Expect.isEmpty (home (gone [ CharacterMoved(tam, here) ])) "not once the story has moved them"
+
+              let after = gone [] @ [ page 3 "" (home (gone [])) ]
+              Expect.isEmpty (home after) "once"
+          }
+
           test "a stranger is made there, and stays the arc's secret until a page names them" {
-              let visit = having [ night (Comes(keyOf "Oriel")) (Met(keyOf "Old Tam")) InTheNight ]
+              let visit = having [ night (Comes(keyOf "Pell")) (Met(keyOf "Old Tam")) InTheNight ]
               let outcome = sleep visit
 
-              let oriel = outcome.World.Characters.Values |> Seq.find (fun someone -> someone.Name = "Oriel")
+              let pell = outcome.World.Characters.Values |> Seq.find (fun someone -> someone.Name = "Pell")
 
-              Expect.equal oriel.Location here "with the party"
+              Expect.equal pell.Location here "with the party"
 
               let pages narration = [ page 0 "" setupEvents; page 1 narration outcome.Events ]
-              let entity = EntityRef.Character oriel.Id
+
+              // The page that tells it, before it is stored: its own events count (the Narrator's request, the picture).
+              let seen beat = PlayersView.seenOn [ page 0 "" setupEvents ] outcome.Events beat outcome.World
+
+              let entityNow = EntityRef.Character pell.Id
+              Expect.isTrue ((seen "It is dark.").ArcMade.Contains entityNow) "their role is known to be the arc's"
+              Expect.isFalse (PlayersView.showsCharacter (seen "It is dark.") pell.Id) "unnamed, not shown"
+              Expect.isTrue (PlayersView.showsCharacter (seen "Pell is here.") pell.Id) "named, shown"
+              let entity = EntityRef.Character pell.Id
 
               Expect.isTrue ((PlayersView.unrevealed (pages "It is dark.") "" outcome.World).Contains entity) "secret"
-              Expect.isFalse ((PlayersView.unrevealed (pages "Oriel is here.") "" outcome.World).Contains entity) "met"
+              Expect.isFalse ((PlayersView.unrevealed (pages "Pell is here.") "" outcome.World).Contains entity) "met"
 
               Expect.notEqual
-                  (PlayersView.roleless (pages "Oriel is here.") outcome.World).Characters[oriel.Id].Concept
-                  oriel.Concept
+                  (PlayersView.roleless (pages "Pell is here.") outcome.World).Characters[pell.Id].Concept
+                  pell.Concept
                   "the role is never shown"
           } ]
 
@@ -278,7 +456,7 @@ let private draftTests =
               { pages[1] with
                   Events = [ ArcDrafted arc; CastBound(keyOf "Old Tam", Character tam, 0) ] } ]
             world
-            arc
+            start.Arc.Value
             act
 
     let draft after kind who : NightDraft.Night =
@@ -305,6 +483,25 @@ let private draftTests =
                    |> List.map fst)
                   "Old Tam is in the party"
                   "a companion"
+          }
+
+          test "an event waits only for what is in this act" {
+              let without =
+                  { arc with
+                      Beats = arc.Beats |> List.filter (fun beat -> beat.Key <> BeatKey "a2") }
+
+              let named (arc: Arc) = Night.afters [] start arc act |> List.map snd
+              Expect.contains (named arc) (Met(keyOf "Oriel")) "a waiting beat of the act needs them"
+              Expect.isFalse (named without |> List.contains (Met(keyOf "Oriel"))) "only the next act does"
+
+              let lost =
+                  { arc with
+                      Beats =
+                          arc.Beats
+                          |> List.map (fun beat ->
+                              if beat.Key = BeatKey "a2" then { beat with Lost = Some 1 } else beat) }
+
+              Expect.isFalse (named lost |> List.contains (Met(keyOf "Oriel"))) "a lost beat brings nobody"
           }
 
           test "code keeps what it can use, with its own keys; a dream comes in the night" {
@@ -352,4 +549,5 @@ let private draftTests =
           } ]
 
 [<Tests>]
-let tests = testList "events in the night (#338)" [ restTests; dueTests; readyTests; draftTests ]
+let tests =
+    testList "events in the night (#338)" [ restTests; storyTests; dueTests; readyTests; draftTests ]

@@ -69,10 +69,12 @@ let arced (events: Event list) (pages: Page list) =
 let reply (scenario: Runner.Scenario) (pages: Page list) =
     task {
         let persona =
-            match scenario.Player, scenarios[$"{scenario.Opening}-cooperative"].Player with
-            | Runner.Bot(persona, _), _
-            | Runner.Scripted _, Runner.Bot(persona, _) -> persona
-            | _ -> failwith "no player"
+            match scenario.Player with
+            | Runner.Bot(persona, _) -> persona
+            | Runner.Scripted _ ->
+                match scenarios[$"{scenario.Opening}-cooperative"].Player with
+                | Runner.Bot(persona, _) -> persona
+                | _ -> failwith "no player"
 
         let bot = Llm.agent (Llm.chatClient engine.Http engine.Settings) "playerbot" (EvalPrompts.playerBot persona) 0.9f
         let! result, _, _ = Llm.runJson<Schema.PlayerMove> bot "playermove" Schema.playerMove (Runner.botPrompt pages) none
