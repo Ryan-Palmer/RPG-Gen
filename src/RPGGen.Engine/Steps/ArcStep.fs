@@ -604,7 +604,8 @@ let private arriving (calls: Calls) (pages: Page list) (world: World) (ct: Cance
                     calls.Ask "beatcheck" ArcPrompts.beatRule (ArcPrompts.beatQuestion beat page.Input page.Beat))
 
             match happened with
-            | Some _ -> return StoryArc.reached arc (List.last pages).Number beat
+            // The act ends on the next turn page (`StoryArc.actOver`).
+            | Some _ -> return [ BeatReached(beat.Key, (List.last pages).Number) ]
             | None ->
                 let number = (List.last pages).Number
 
@@ -615,7 +616,7 @@ let private arriving (calls: Calls) (pages: Page list) (world: World) (ct: Cance
                 let world = Evolve.fold world made
 
                 return made @ StoryArc.gathered world arc.Cast beat @ [ BeatOpened(beat.Key, number) ]
-        | _ -> return StoryArc.leftBehind world
+        | _ -> return []
     }
 
 /// The arc's events after the last of `pages`, before the notebook moves (§7, steps 1 to 3): the arc drafted if
@@ -676,23 +677,23 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 | Some arc, Some beat when turnPage last ->
                     task {
                         let! happened =
-                            StoryArc.judged pages shown beat
-                            |> TaskSeq.ofList
-                            |> TaskSeq.tryFindAsync (fun page ->
-                                calls.Ask
-                                    "beatcheck"
-                                    ArcPrompts.beatRule
-                                    (ArcPrompts.beatQuestion beat page.Input page.Beat))
+                            calls.Ask
+                                "beatcheck"
+                                ArcPrompts.beatRule
+                                (ArcPrompts.beatQuestion beat last.Input last.Beat)
 
                         return
                             match World.servedSide shown with
-                            | _ when happened.IsNone -> []
+                            | _ when not happened -> []
                             | Some side -> SideQuests.reached side last.Number beat
+                            | None when beat.Turn -> [ BeatReached(beat.Key, last.Number) ]
                             | None -> StoryArc.reached arc last.Number beat
                     }
                 | _ -> Task.FromResult []
 
             let world = Evolve.fold world reached
+            let ended = if turnPage last then StoryArc.actOver shown last.Number else []
+            let world = Evolve.fold world ended
             let! arrived = if turnPage last then arriving calls pages world ct else Task.FromResult []
             let world = Evolve.fold world arrived
 
@@ -734,7 +735,18 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 | _ -> Task.FromResult([], [])
 
             let events =
-                drafted @ bound @ judged @ reached @ arrived @ closed @ lost @ detailed @ settled @ taken @ seeded
+                drafted
+                @ bound
+                @ judged
+                @ reached
+                @ ended
+                @ arrived
+                @ closed
+                @ lost
+                @ detailed
+                @ settled
+                @ taken
+                @ seeded
 
             let served =
                 if turnPage last && not world.Sides.IsEmpty then
@@ -826,8 +838,10 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             let pushed =
                 match arrived with
                 | Some beat ->
+                    let place = world.Arc |> Option.bind (fun arc -> StoryArc.placeOf arc beat) |> Option.map _.Name
+
                     { pushed with
-                        Pending = pushed.Pending @ [ Complication(Some beat.What) ] }
+                        Pending = pushed.Pending @ [ Arrival(beat.What, place) ] }
                 | None -> pushed
 
             opened, pushed

@@ -257,6 +257,8 @@ type DmNote =
     | Meanwhile of step: string
     /// The scene stalled: this is to happen in front of the party (None: no clock runs, so any complication).
     | Complication of step: string option
+    /// The party has come to where a waiting event is (#335). `place`: where it waits if their action takes them away.
+    | Arrival of what: string * place: string option
     /// The scene's question was answered: move on.
     | SceneOver of question: string
 

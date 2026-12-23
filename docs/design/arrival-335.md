@@ -116,3 +116,17 @@ second adds the check: arrival must not tell a thing whose way is shut.
   (the model did not accept that it had happened), and in the seventh the cap came first.
 - **"It had already happened" records:** none, so that check is still untested in play.
 
+## After the review, 23 December (these replace "The fix for the missed mark" above)
+
+- **The telling page is asked about at once; only the act's end waits.** A yes records the turning point as reached, and
+  the act ends on the next turn page (`StoryArc.actOver`). So the party has one reply, the reply's page is not told the
+  event again, and somebody dying after it loses nothing (`StoryArc.lost` leaves a told turning point alone).
+- **Nobody is brought back.** `leftBehind` is gone: everyone is brought when the party arrives.
+- **Somebody brought is not in the players' view until a page follows** (`PlayersView.world`).
+- **The note names the place** (`DmNote.Arrival`): if the party's action takes them away, it waits there.
+- **A party already at the place** when an act begins meets it on the next turn page.
+- **Old logs:** `MakeTurn` now clears `Opened`, so an old log in which an opened beat was made the turning point replays
+  with it untold. None was found in `stories/` or the saved runs, and the two cannot be told apart, so it stays.
+
+The play run for these is slice 1's (#336), with this file's "told once, none twice, no early end" repeated in its marks.
+

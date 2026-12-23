@@ -600,15 +600,75 @@ let private arrivalTests =
               Expect.isNone (StoryArc.arrival pages serving) "the job's page"
           }
 
-          test "an open turning point waits at its place, and whoever was left behind is brought on return" {
+          test "an open turning point waits at its place" {
               let pages = arrivalPages true
 
               let opened = Evolve.fold (Evolve.ofPages pages) [ BeatOpened(BeatKey "a1", 1) ]
 
               let gone = Evolve.fold opened [ PartyMoved(here, opened.Party) ]
               Expect.isNone (StoryArc.nextTurn gone) "not away from its place"
-              Expect.isEmpty (StoryArc.leftBehind gone) "nobody is dragged about"
               Expect.equal (StoryArc.nextTurn opened |> Option.map _.Key) (Some(BeatKey "a1")) "there again"
+          }
+
+          test "a party already at the place when the act begins meets it on the next turn page" {
+              let opening =
+                  match arrivalPages true with
+                  | [ start; moved ] ->
+                      { start with
+                          Events = start.Events @ moved.Events }
+                  | pages -> List.head pages
+
+              let onIt = Evolve.ofPages [ opening ]
+              Expect.isNone (StoryArc.arrival [ opening ] onIt) "not on the page the act begins on"
+              let next = [ opening; pageAt 1 [] ]
+
+              Expect.equal
+                  (StoryArc.arrival next (Evolve.ofPages next) |> Option.map _.Key)
+                  (Some(BeatKey "a1"))
+                  "on the next"
+          }
+
+          test "somebody brought to the event is not the players' to see until a page follows" {
+              let pages = arrivalPages true
+              let world = Evolve.ofPages pages
+              let netta = CharacterId "netta"
+
+              let person =
+                  { world.Characters[tam] with
+                      Id = netta
+                      Name = "Netta"
+                      Tags = Set.empty
+                      Location = LocationId "elsewhere" }
+
+              let brought =
+                  [ List.head pages
+                    { (List.last pages) with
+                        Events = (List.last pages).Events @ [ CharacterCreated person ]
+                        Arced = Some [ CharacterMoved(netta, world.PartyLocation); BeatOpened(BeatKey "a1", 1) ] } ]
+
+              let hidden (pages: Page list) =
+                  (PlayersView.world pages (Evolve.ofPages pages)).Characters[netta].Tags.Contains "hidden"
+
+              Expect.isTrue (hidden brought) "not yet"
+              Expect.isFalse (hidden (brought @ [ pageAt 2 [] ])) "after the next page"
+          }
+
+          test "a told turning point is not lost by a death after it" {
+              // a2, which needs Old Tam, made the turning point.
+              let made =
+                  Evolve.fold (arcWorld ()) [ ArcEdited(MakeTurn(BeatKey "a2"), Revision.BeatLost(BeatKey "a1")) ]
+
+              let dead = Evolve.fold made [ LifeChanged(tam, Dead) ]
+              Expect.equal (StoryArc.lost dead |> List.map _.Key) [ BeatKey "a2" ] "lost while untold"
+              let told = Evolve.fold made [ BeatOpened(BeatKey "a2", 1); LifeChanged(tam, Dead) ]
+              Expect.isEmpty (StoryArc.lost told) "told: it happened to them"
+          }
+
+          test "the act ends on the page after its turning point is reached" {
+              let start = arcWorld ()
+              Expect.isEmpty (StoryArc.actOver start 2) "not reached"
+              let reached = Evolve.fold start [ BeatReached(BeatKey "a1", 2) ]
+              Expect.equal (StoryArc.actOver reached 3) [ ActEnded(1, 3); ActBegan(2, 3) ] "ended"
           }
 
           test "a node beat made the turning point has not been told" {

@@ -165,8 +165,28 @@ let worldWith (pages: Page list) (writing: string) (world: World) : World =
                                 else
                                     exit) }) }
 
+/// The people and things the arc has just brought to where an event waits (#335): no page has shown them yet.
+let private justBrought (pages: Page list) : Event list =
+    let arced = pages |> List.tryLast |> Option.bind _.Arced |> Option.defaultValue []
+
+    if arced |> List.exists (fun event -> event.IsBeatOpened) then arced else []
+
 /// The world after `pages` as the players may see it (`worldWith` with no page being written).
-let world (pages: Page list) (world: World) = worldWith pages "" world
+let world (pages: Page list) (world: World) =
+    justBrought pages
+    |> List.fold
+        (fun (seen: World) event ->
+            match event with
+            | CharacterMoved(id, _) ->
+                { seen with
+                    Characters =
+                        seen.Characters |> Map.change id (Option.map (fun who -> { who with Tags = hidden who.Tags })) }
+            | ItemTransferred(id, _) ->
+                { seen with
+                    Items =
+                        seen.Items |> Map.change id (Option.map (fun item -> { item with Tags = hidden item.Tags })) }
+            | _ -> seen)
+        (worldWith pages "" world)
 
 /// The people with the party whom the players can see: present (World.present), the party itself always (as
 /// Ask.visible: a member hiding is still theirs), anyone else not hidden.
