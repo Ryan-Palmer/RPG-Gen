@@ -28,6 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#359 a simpler Eval and Server (23 Dec, branch `claude/festive-gould-b79049`, not merged). About 2,900 fewer lines, no change in play. Twelve labelled-set commands share `Commands/SetRun.fs`; the server routes that wait on the model share `Server/Asking.fs`; the tests share `Blank`, `Fixture`, `Http` and `Builders`; `probe`, the spent probe sets and the round order mark are gone; `rescore` prints every mark, one a line. Not run: a live labelled set on the new helper (no GPU). **Next:** one `sales --repeats 1` when the card is free; web/src waits for #361, #363 and #328.
 #356 the arc's own person is not made twice (23 Dec, branch `claude/quirky-blackwell-95ee78`, not merged; DECISIONS 23 Dec). When the Resolver makes a living, named person of the arc's cast again, the one who exists comes to the scene, as themselves. Core only: no prompt or schema change, no GPU used. On 33,270 saved pages it changes 48 and makes none of their 45 copies. Not shown: a live run.
 #370 a real find is kept when the party leaves on the same page (23 Dec, branch `claude/loving-zhukovsky-bf7d86`, not merged; DECISIONS 23 Dec). A member may take a thing that was where they stood when the page began. Offline: 4 of 39,550 saved pages come out differently, 3 of them lost finds; Core only, both cassettes replay as they are, full gate passes.
 
