@@ -95,7 +95,7 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
   and he sits` that is the listener, and a voice is made once. Nor does a new sentence (`"Who goes there?" She drew her blade.`). Otherwise the look alone decides. Never the name (no voice
   is to sound like a real person), and never the concept's words (for arc-made people it is their secret role); it only says
   child or grown-up when the look does not.
-- **One bounded try.** The sidecar designs a clip piece by piece and refuses it (422) if it runs past 20 s, is silent or is
+- **One bounded try**, three for a child (section 12). The sidecar designs a clip piece by piece and refuses it (422) if it runs past 20 s, is silent or is
   too short for its words, because a bad clip would be kept. When the server gives up, the design stops, so the
   narrator's next sentence or a park does not wait for it.
 - **Not yet** while an arc-made person still wears the plain look (#243): the narrator speaks for them until the plot
@@ -248,3 +248,36 @@ dwarf boy in 9, so **the fault that is left is boys who sound grown up**, by cha
 **What could help (not built):** the highest of three takes, for children only. From the same clips (old and new words
 together, every three of the 12), the boy goes from 190 to 231 Hz and the dwarf boy from 191 to 227; below 200 Hz falls from
 7 and 9 of 12 to about 16% and 38%. This is worked out from the clips, not tested. It costs two more designs, about 22 s at this run's 11 s each, once a child.
+
+## 12. The highest of three, for a child (#345, 23 Dec)
+
+Ryan heard a boy's low and high take of the same words and chose: "Yes, use the higher".
+
+- **What:** a child's clip is made three times and the highest is kept, in `clips/` as any other, so it is chosen once. A take that fails or
+  is silent (the sidecar refuses it) is skipped; if all three fail, the narrator speaks and the next page tries again. Grown-ups have one
+  take. A child who already has a clip keeps it.
+- **Who is a child:** `Portraits.isChild`, the one place that says so for pictures and voices. **No age or kind is stored
+  on a character**, so it reads the word in their look. For the arc's people that word is written by code from the look writer's typed
+  choice (`PersonLook.Who.Child`); for the rest it is the model's own word. A stored field would need a new choice in the Resolver's schema
+  (new cassettes and an eval run): not built.
+- **The pitch** (`Engine/Pitch.fs`) is measured by the server: each 40 ms that has a voice, the period it repeats at, then the middle one.
+  - *An octave too low*: twice the period fits as well as the period, so the shortest that fits nearly as well is taken.
+  - *An octave too high*: "nearly" is 93% of the best, which an overtone seldom reaches.
+  - *Then a bound*: a take read over 400 Hz is not believed to be a child, and is kept only if no other has a reading.
+  - *Checked* against pYIN on 84 saved clips, men included: none an octave off, the furthest 0.36 of an octave. Over every three of each child's 12
+    takes it keeps clips as high as pYIN's own pick (boy 231 and 231 Hz, girl 295 and 295, dwarf boy 227 and 227, "they" 368 and 379).
+    Fifteen husky clips and very short lines had no reading; none of them was a child's.
+- **No turn waits for the extra takes.** They run behind the page, before it is read, about 22 s once a child, and that page is heard that much later. A turn, or
+  a question to the DM, ends them the moment it arrives (`Voice.hurried`): the take being made stops, no other begins, and the best of what there is is kept. The first take is
+  finished, as any new voice's is. The page's own requests (suggested moves) do wait for them.
+
+**The confirming run, marks set before it** (`spikes/voices-345/boys.fsx <new folder>`, then `pitch.py` on `kept` and `takes`): the app's own code gives the
+boy and the dwarf boy 8 new voices each, 48 designs. Measured by pYIN, not by the measure that chose:
+
+| Mark | |
+|---|---|
+| Boys kept below 200 Hz | at most 7 of 16 (44% if fewer were made) |
+| None kept an octave off: read by code and by pYIN | within half an octave, all |
+
+One take was below 200 Hz 16 times in 24, so chance alone passes the first about 1 time in 20; the 16% and 42% of the saved clips would pass it about 15 times in 16.
+Cost: at most 10 minutes; the sidecar's 6 GB and no other model.

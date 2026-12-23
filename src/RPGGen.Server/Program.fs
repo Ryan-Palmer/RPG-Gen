@@ -480,7 +480,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                 let scribe = Scribe.forStory id
                 // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
                 // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).
-                do! Pictures.settled services.Pictures
+                do! Pictures.settledSoon services.Pictures
 
                 // Claim before loading, so the pages this turn builds on cannot change under it.
                 match! Scribe.claim scribe with

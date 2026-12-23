@@ -198,7 +198,7 @@ let ask
                                     ctx
                         | None ->
                             try
-                                do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
+                                do! (Pictures.settledSoon pictures).WaitAsync(ctx.RequestAborted)
                                 let scribe = Scribe.forStory id
 
                                 match! Scribe.claim scribe with

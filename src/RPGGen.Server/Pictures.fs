@@ -209,6 +209,10 @@ let none () =
 /// turn holds the pen); across stories a picture does not wait for another story's turn already running.
 let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 
+/// `settled` for a player who has sent something: the extra takes of a child's voice give way (Voice.hurried). Not for
+/// what the page asks for on its own.
+let settledSoon (engraver: Engraver) : Task = Voice.hurried engraver.Voice (settled engraver)
+
 /// The engraver, also writing each story's chronicle entry when one is due (#29), after the page's picture and cover.
 let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
     { engraver with
