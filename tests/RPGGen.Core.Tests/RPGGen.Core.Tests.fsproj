@@ -45,6 +45,7 @@
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
     <Compile Include="SrdKeyTests.fs" />
+    <Compile Include="GoldPricesTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />
     <Compile Include="PartyMoveTests.fs" />
     <Compile Include="MundaneTests.fs" />

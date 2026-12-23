@@ -1,6 +1,6 @@
 # Gold only (#329)
 
-23 December 2026. A design note. Nothing is built. No GPU was used.
+23 December 2026. Approved by the coordinator, all four points of section 11. Built so far: the price table, the sale price and the reader for old logs (section 10). No GPU was used.
 
 Ryan: "I think gold everywhere with 1 being smallest just makes it all easier".
 
@@ -47,13 +47,12 @@ The names change with the unit, and no new name is the same as an old one:
 |---|---|---|
 | `Character` | `Gold` | `Purse` |
 | `ChangeGold`, `PromiseReward`, `PayPromise`, `GoldChanged`, `PromisePaid` | `cp` | `gold` |
-| `Promise` | `Cp` | `Owed` |
-| `PromiseShare` (#270) | `Cp` | `Amount` |
+| `Promise`, and `PromiseShare` (#270) | `Cp` | `Amount` |
 | `TendWound` | `priceCp` | `price` |
 | `NewItem`, the web's item | `ValueCp` | `Worth` |
 | `ItemKind.Treasure` | `valueCp` | `worth` |
 
-`Json.deserialize` is the one reader for pages, side files and frozen eval sets. Before it reads, it looks for the old names and turns `"cp":-420` into `"gold":-4`. It is one regular expression.
+`Json.deserialize` is the one reader for pages, side files and frozen eval sets. Before it reads, `CopperLogs.read` looks for the old names and turns `"cp":-420` into `"gold":-4`. It is one regular expression.
 It cannot match a story's words, because a quote inside a JSON string is always escaped.
 
 - **Rounding is always up, on the signed number.** A gain of 4.2 is 5, and a payment of 4.2 is 4. So the purse is never below the exact one, and never below 0.
@@ -67,7 +66,7 @@ Tests: the frozen `old-logs/pre-combat` still loads, and gets a new companion lo
 
 ## 5. Prices
 
-**This section is agreed with #328, but for the last paragraph, which needs a yes.** It is one table in `Srd.fs`: a price in gold, and how many pieces it buys (the lot). What the SRD prices at 1 gp or more stays as it is. The rest costs 1 gold:
+**This section is agreed with #328.** It is one table in `Srd.fs`: a price in gold, and how many pieces it buys (the lot). What the SRD prices at 1 gp or more stays as it is. The rest costs 1 gold:
 
 | For 1 gold | Things |
 |---|---|
@@ -91,7 +90,7 @@ No bundle holds more than 1 gp of goods at SRD prices. A test pins it. One torch
 - It is counted for each thing, so splitting or joining sales changes nothing.
 - **Haggling leaves 1-gold things alone, both ways,** at the counter and in words. Without that rule 25,884 of the 102,500 ways make a profit.
 
-**A sale in words** needs one more change, or the rule does not hold there. #312 lets it bring the SRD price *plus 50 gp* at level 1, and #328 found the same hole. **Proposed:** a thing with a known price brings at most that price, and `OverWorth` is deleted.
+**A sale in words** needs one more change, or the rule does not hold there. #312 lets it bring the SRD price *plus 50 gp* at level 1, and #328 found the same hole. **Decided:** a thing with a known price brings at most that price, and `OverWorth` is deleted.
 #312 already brings a larger sum down to the most and never refuses it, so no honest sale is lost. It means that rope sold in words can bring its full price, and not a profit. A won haggle when buying still leaves a small gap.
 
 ## 6. A treasure's worth is for the whole stack
@@ -154,7 +153,18 @@ Marks, to be frozen before the run:
 
 ## 10. Order
 
-After #312, #261, #270 and #324. All four change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
+After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
+
+**Ready now, on this branch, not used by the app yet:**
+
+- `Srd.goldPrices`, `listed`, `buyPrice` and `salePrice`, beside the copper ones, which go with the rename. Tests: every thing in the twelve starting kits has a price; no lot holds more than 1 gp of goods at SRD prices; no profit however a thing is bought and sold in parts.
+- `CopperLogs.read`. Tests: generated pages and events against a second reading that walks the JSON; typed words such as `"cp":-420`; the frozen old log.
+- `spikes/gold-only-329/read.fsx` read the main checkout's `evals/runs`: 49,000 amounts, in files of about 92,000 lines, a story with its side files among them. None came out wrong, and all 1,351 lines that are plain pages still load.
+- Not tested yet: loading into the renamed types. That test comes with the rename.
+
+A spellbook has no price of its own in the SRD 5.2.1 text that was checked, so it costs what a book does, 25. A kit's "Arrows" are one item with no count, so by the sale rule they bring nothing until the kit gives them a count of 20.
+
+**Then:**
 
 1. Core: types, reading old logs, prices, limits, tests.
 2. Page, book and DM screen.
@@ -163,14 +173,13 @@ After #312, #261, #270 and #324. All four change these same lines (`PageLimit`, 
 
 Steps 1 to 4 merge together: a prompt that says copper over types in gold would be wrong by a hundred.
 
-## 11. To decide
+## 11. Decided (coordinator, 23 December: yes to all four)
 
 1. Whole gold inside, with old lines converted on reading (section 3)?
 2. A treasure's worth for the whole stack (section 6)?
 3. A sale in words brings at most the listed price, and #312's extra 50 gp goes (section 5)?
 4. "46 gold" on the sheet, not "46 gp"?
 
-I recommend yes to all four.
 
 ## 12. Least sure of
 
