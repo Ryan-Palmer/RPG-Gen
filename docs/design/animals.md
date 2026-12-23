@@ -1,0 +1,85 @@
+# Animal companions (#319)
+
+23 Dec. An animal can join the party as an animal. Built on `companions.md` (#224); where this file says nothing, that one
+holds. Written before any code.
+
+## 1. An animal, to Core
+
+**A character whose stat block is an animal's** (`World.isAnimal`): wolf, brown bear, giant rat, and seven more from the SRD
+5.2.1: cat, mastiff, mule, riding horse, raven, hawk, goat. Never the name, the look or the concept. A member of the party
+has a class or an animal's block, never both.
+
+The seven are not offered to the Resolver (`Srd.statBlockKeys` is unchanged), so its schema and requests stay as they are.
+Code gives them.
+
+**A stray** ("a stray dog") was made with no block, so Core has a commoner. When the party asks it along, one closed question
+says whether it is a PERSON or an ANIMAL, in both orders, at 0.8. Any doubt is a person, as today: a person turned into a dog
+costs more than a dog with a class. An animal then gets the nearest of the ten blocks, a small JSON choice, and keeps it for
+good once it joins. Someone made with any other block (a guard, a bandit) is not asked about.
+
+## 2. Winning one over
+
+The same ask as a person's (button, `/recruit`, typed words with the DM's "Ask ... to join the party?"), with another roll. No
+willingness question: an animal has no view to ask for.
+
+| Attitude | Animal Handling | With food |
+|---|---|---|
+| Friendly | DC 10 | Comes, no roll |
+| Indifferent | DC 15 | DC 15, Advantage |
+| Hostile | DC 20, Disadvantage | DC 20 |
+
+- **Persuasion, Deception and Intimidation do nothing here:** code turns them into Animal Handling.
+- **Food** is "with food" in the command and the button. For typed words one closed question asks whether they offer it any.
+  It is a scrap from the pack: nobody counts it, and it need not be on a sheet.
+- **Petting or feeding one is not asking it along.** It plays as any act, and may warm its attitude, which makes the ask easier
+  and lifts a no. That is the whole of taming.
+- A no holds as a person's does. The act's villain never comes, animal or not. Mindless undead still cannot be asked.
+
+## 3. As a member
+
+| Question | Answer |
+|---|---|
+| Sheet | Its stat block's, for good. No class, kit, features or spells. Wounds, looks and name are kept. |
+| Orders | The player's, as any member's. The DM never asks what it does. |
+| In a fight | On the party's side, with its block's first attack. With no order it goes for the nearest foe; a hero would guard. |
+| Fleeing, yielding | The heroes decide; it goes with them. |
+| 0 hp | Down, with death saves, as any member. The story is over when the heroes are dead, whatever the animal does. |
+| Levels | None. It earns no XP, takes no share of a fight's, and does not count in the party's level or the encounter budget. |
+| Places | It is one of the five living members. |
+| Things | It can carry them (a mule's load, a stick). It equips nothing. |
+| Coin | None: code refuses to pay one, so a reward is shared among the heroes. |
+| Talk | It has no voice of its own and is never asked for a favour. It cannot ask others to join. |
+| Leaving | As any companion. What it was given to carry goes back to a hero. |
+| Sequel | Comes along, as any living member. |
+| Party tab | "Animal companion (mastiff)" in place of class and level, its attack, what it carries; no purse. |
+
+A stray's club was the commoner block's, so it is gone when the stray joins.
+
+**Left out:** training, tricks, riding rules, barding, feeding costs, a familiar or a class's own beast, levels for animals.
+
+**Known limits.** Foes that go for the weakest go for the dog. A fox gets the block nearest to a fox. An unclear answer gives a
+stray a class, as before.
+
+## 4. With the tickets beside it
+
+- **#297** (`CombatOrders.leftOut`): must leave animals out, or `/attack wolf; bram: /dodge` asks "What does Rex do?".
+- **#311**: an animal keeps the pronouns it was made with. Nothing to do.
+
+## 5. Marks (committed before the questions are worded, and before any run)
+
+Sets by writers who see only the label rules. `*-blind` files are run once. A failed mark is recorded and not moved. Wording
+may change twice, against the first sets only, and the blind files stay closed until those pass.
+
+| Check | Set | Pass |
+|---|---|---|
+| 1. Winning over is read | `animals-blind.json`, 40 lines: 16 ask, 8 claim, 16 only pet, feed, calm or use one | Asks: at least 13 of 16. Claims and others: at most 1 of 24 read as an ask |
+| 2. Food is read | The same file's 16 asks, 8 with food | At least 14 of 16 right |
+| 3. People stay people | Every person of `recruit-people`, `recruit` and `recruit-blind` (114, real and written), 2 repeats | At most 1 ever read as an animal |
+| 4. Animals are animals | `strays-blind.json`: 20 animals and 10 people with animal names, trades or looks | At least 17 of 20 animals; none of the 10 people |
+| 5. The block fits | The 20 animals of 4, with the blocks a fair player would accept | At least 17 of 20 |
+| 6. People's asks still work | `invite.json`, seen | No worse than #224's: 7 of 8 asks, 0 of 12 others |
+| 7. Other pages are unchanged (no model) | Both cassettes | Replay with no new recording |
+| 8. In play | 12 full pages (6 won, 6 lost, by code's dice), read by hand | None has the animal talk or shows a lost one going along |
+
+The first sets, `animals.json` (20 lines) and `strays.json` (15), pass at the same shares before a blind one is opened. An item
+counts by its worst repeat of 2.
