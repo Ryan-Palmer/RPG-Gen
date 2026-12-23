@@ -424,11 +424,13 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
         // left unable to act loses their own (the caster too, caught in their own spell), and a Rage (#27).
         let started =
             [ if spell.Concentration then
+                  let duration = Spells.durationAt spell slotLevel
+
                   ConcentrationStarted(
                       caster.Id,
                       { Spell = spell.Key
-                        Until = Spellcasting.until world spell.Duration
-                        EndsAfterRound = Spellcasting.untilRound world spell.Duration
+                        Until = Spellcasting.until world duration
+                        EndsAfterRound = Spellcasting.untilRound world duration
                         Holds = resolvedState.Holds }
                   ) ]
 

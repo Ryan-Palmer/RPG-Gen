@@ -3,7 +3,7 @@
 /// Every spell of levels 0 to 3 on the eight SRD class spell lists (183 spells), with the class tables' spell slots,
 /// cantrips and prepared spells. The rows were drafted by a script from the SRD text (its class spell lists and the
 /// spell descriptions' Casting Time, Range and Duration lines) and the effects added by hand from the descriptions;
-/// a spell's classes are those whose list has it and those its description names (the 5.2.1 lists omit False Life and
+/// a spell's classes are those whose list has it and those its description names (the 5.2.1 lists omit
 /// Phantasmal Force, and Mind Spike from the Sorcerer list, though their descriptions name those classes);
 /// tests in Core.Tests pin figures against the text. F# data like Srd.fs: typed, no IO in Core.
 ///
@@ -1625,6 +1625,16 @@ let harms (spell: SpellData) =
     | AutoHit _ -> true
     | Healing _
     | Narrated -> false
+
+/// How long a spell lasts from a slot of this level. Hex and Hunter's Mark hold longer from a higher one (#360): "a
+/// spell slot of level 2 (up to 4 hours), 3-4 (up to 8 hours), or 5+ (24 hours)", and for the Mark from level 3. The
+/// other spells of levels 0 to 3 whose time grows (Bestow Curse, Major Image) are in nobody's picks.
+let durationAt (spell: SpellData) (slotLevel: int) =
+    match spell.Key, slotLevel with
+    | ("hex" | "hunters-mark"), level when level >= 5 -> For(Hours 24)
+    | ("hex" | "hunters-mark"), (3 | 4) -> For(Hours 8)
+    | "hex", 2 -> For(Hours 4)
+    | _ -> spell.Duration
 
 // ---------- class spellcasting (the class features tables) ----------
 

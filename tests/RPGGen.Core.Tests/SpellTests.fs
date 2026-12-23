@@ -505,6 +505,33 @@ let casting =
                   "one minute of Concentration"
           }
 
+          test "Hex and Hunter's Mark hold longer from a higher slot (#360)" {
+              let vale level =
+                  let slot = Spellcasting.pactSlotLevel level
+
+                  let ready =
+                      Evolve.fold
+                          casters
+                          [ LevelGained(CharacterId "vale", level, (who "vale" casters).Hp)
+                            SpellsSet(CharacterId "vale", Set.ofList [ "hex" ]) ]
+
+                  let outcome, after = castOk [ 1 ] ready "vale" "hex" None [ "wolf" ]
+                  Expect.equal outcome.SlotLevel slot "the pact slot"
+
+                  match (who "vale" after).Concentration |> Option.bind _.Until with
+                  | Some(GameTime ends) -> (ends - World.startMinute ready) / 60
+                  | None -> failtest "no end"
+
+              Expect.equal ([ 1; 3; 5; 7; 9 ] |> List.map vale) [ 1; 4; 8; 8; 24 ] "hours of Hex by warlock level"
+
+              Expect.equal
+                  ([ 1..5 ] |> List.map (Spells.durationAt (spell "hunters-mark")))
+                  ([ 1; 1; 8; 8; 24 ] |> List.map (Spells.Hours >> Spells.For))
+                  "Hunter's Mark by slot"
+
+              Expect.equal (Spells.durationAt (spell "bless") 5) (spell "bless").Duration "others keep theirs"
+          }
+
           test "refusals: unknown, not known, no slot, wrong slot, targets, armour, unable to act" {
               refused [ 1 ] casters "wren" "wish" None [] "not an SRD spell"
               refused [ 1 ] casters "bram" "fire-bolt" None [ "wolf" ] "casts no spells"
