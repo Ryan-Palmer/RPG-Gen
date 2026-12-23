@@ -41,7 +41,13 @@ let empty: World =
       Sides = []
       Factions = Map.empty
       Links = []
-      Shops = Map.empty }
+      Shops = Map.empty
+      Ways = []
+      Stops = []
+      Ride = None
+      Going = None
+      Passed = Set.empty
+      March = None }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -271,6 +277,8 @@ let evolve (world: World) (event: Event) : World =
 
         { moved with
             PartyLocation = toward
+            Ride = None
+            Going = None
             PaidHere =
                 world.PaidHere
                 |> Map.filter (fun id _ ->
@@ -615,6 +623,21 @@ let evolve (world: World) (event: Event) : World =
         |> fun ended ->
             { ended with
                 Serving = ended.Serving |> Option.filter ((<>) key) }
+    | WayMeasured way ->
+        { world with
+            Ways = world.Ways @ [ way ] }
+    | RoadStopped stop ->
+        { world with
+            Stops = world.Stops @ [ stop ]
+            Going = if stop.Place = world.PartyLocation then Some stop.Goal else None }
+    | RoadTaken(through, marched) ->
+        { world with
+            Passed = Set.union world.Passed (Set.ofList through)
+            March =
+                Some
+                    { Minutes = marched
+                      Until = world.Clock } }
+    | RideOffered ride -> { world with Ride = Some ride }
     | FactionFounded faction ->
         { world with
             Factions = world.Factions.Add(faction.Id, faction) }

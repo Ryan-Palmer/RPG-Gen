@@ -20,63 +20,22 @@ const far = (one, other) => Math.hypot(one[0] - other[0], one[1] - other[1]);
 const path = (name, d, more = "") => `<path class="${name}" d="${d}"${more}/>`;
 /** Ink on paper, then its colour a little off the line, as a hand-coloured print has it. */
 const inked = (d, colour, strength) => path("map-shape", d) + path("map-wash", d, ` fill="${colour}" fill-opacity="${strength}" transform="translate(1 .8)"`);
-const RED = "#b4482c";
-const STRAW = "#d3a545";
-const LEAF = "#6f8a4e";
-const MOSS = "#8d9a55";
 // ---------- What an engraver draws ----------
-function tree(x, y, size, random) {
-    const lobe = short(size * 0.33);
-    const rim = Array.from({ length: 8 }, (_, index) => {
-        const angle = Math.PI * (1.08 + (index % 7) / 3.5);
-        return `${short(x + Math.cos(angle) * size * 0.62)} ${short(y - size * 1.05 + Math.sin(angle) * size * 0.58)}`;
-    });
-    const hatch = [0, 1, 2, 3]
-        .map((row) => `M${short(x + size * (0.12 + row * 0.13))} ${short(y - size * (0.62 + row * 0.06))}q${short(size * 0.16)} ${short(-size * 0.22)} ${short(size * 0.1)} ${short(-size * (0.5 - row * 0.07))}`)
+/** Stones and pen strokes: ground of any kind, above or below it. */
+function ground(x, y, random) {
+    if (random() < 0.55)
+        return path("map-ink fine soft", [0, 1, 2].map((row) => `M${short(x - 9 + row * 3 + random() * 4)} ${short(y - 6 + row * 4)}h${short(9 + random() * 9)}`).join(""));
+    return [0, 1, 2]
+        .slice(random() < 0.4 ? 1 : 0)
+        .map((index) => {
+        const [wide, high] = [4 + random() * 4, 3 + random() * 2.5];
+        const left = x - 12 + index * 9;
+        return path("map-shape map-stone", `M${short(left)} ${short(y)}q${short(wide * 0.1)} ${short(-high * 1.5)} ${short(wide)} ${short(-high * 1.4)}t${short(wide)} ${short(high * 1.4)}Z`);
+    })
         .join("");
-    return (path("map-ink fine", `M${short(x - size * 0.1)} ${short(y)}h${short(size * 1.1)}M${short(x + size * 0.2)} ${short(y + 2)}h${short(size * 0.6)}`) +
-        path("map-solid", `M${short(x - size * 0.09)} ${short(y - size * 0.5)}h${short(size * 0.17)}l${short(size * 0.04)} ${short(size * 0.52)}h${short(-size * 0.26)}Z`) +
-        inked(`M${rim.join(`A${lobe} ${lobe} 0 0 1 `)}Z`, random() < 0.8 ? LEAF : MOSS, 0.55) +
-        path("map-ink fine", hatch));
 }
-function hill(x, y, width, height, random) {
-    const up = (across) => height * Math.max(0, Math.cos((across * Math.PI) / 2)) ** 1.25 * (1 + 0.05 * Math.sin(across * 9 + x));
-    const ridge = Array.from({ length: 17 }, (_, index) => [x + width * (index / 8 - 1), y - up(index / 8 - 1)]);
-    const strokes = Math.round(width / 5);
-    const hatch = Array.from({ length: strokes }, (_, index) => {
-        const across = 0.02 + (index / strokes) * 0.9;
-        const long = up(across) * (0.34 + random() * 0.3);
-        return `M${short(x + width * across)} ${short(y - up(across) + 1.5)}q${short(width * 0.03)} ${short(long * 0.4)} ${short(width * 0.1)} ${short(long)}`;
-    }).join("");
-    return (path("map-ground", line(ridge, true)) +
-        path("map-wash", line(ridge, true), ` fill="${MOSS}" fill-opacity=".34"`) +
-        path("map-ink", line(ridge)) +
-        path("map-ink fine", hatch));
-}
-const tuft = (x, y) => path("map-ink fine", `M${short(x)} ${short(y)}l-4-6M${short(x + 1)} ${short(y)}l-1-9M${short(x + 2)} ${short(y)}l2.500-8M${short(x + 3)} ${short(y)}l5-5`);
-/** A house seen from its gable end; `long` is how far it runs to the right. */
-function house(x, y, width, height, long, roof) {
-    const top = height + width * 0.62;
-    const slant = long * 0.16;
-    const at = (across, up) => [x + across, y - up];
-    const gable = [at(0, 0), at(width, 0), at(width, height), at(width / 2, top), at(0, height)];
-    const side = [at(width, 0), at(width + long, slant), at(width + long, slant + height), at(width, height)];
-    const tiles = [at(width / 2, top), at(width / 2 + long, top + slant), at(width + long + 1.5, slant + height - 1.5), at(width + 1.5, height - 1.5)];
-    const count = Math.max(2, Math.round(long / 4));
-    const rows = Array.from({ length: count }, (_, index) => {
-        const part = (index + 0.5) / count;
-        return line([at(width / 2 + long * part, top + slant * part), at(width + long * part, height + slant * part)]);
-    }).join("");
-    const shade = Array.from({ length: Math.round(long / 3) }, (_, index) => `M${short(x + width + index * 3 + 2)} ${short(y - (index * 3 + 2) * 0.16)}v${short(-height * 0.85)}`).join("");
-    return (inked(line(gable, true), "#e9d3a0", 0.4) +
-        inked(line(side, true), "#8a6c4a", 0.3) +
-        path("map-ink fine", shade, ' opacity=".55"') +
-        inked(line(tiles, true), roof, 0.72) +
-        path("map-ink fine", rows) +
-        path("map-solid", `M${short(x + width * 0.36)} ${short(y)}v${short(-height * 0.55)}h${short(width * 0.28)}v${short(height * 0.55)}Z`));
-}
-/** Every place is a plain pair of roofs until the log says what kind of place it is (map.md, section 6). */
-const roofs = `<g transform="translate(-10 0) scale(1.2)">${house(-26, 6, 18, 15, 20, RED)}${house(8, 10, 17, 14, 18, STRAW)}</g>`;
+/** The mark of a place whose kind the log does not tell (map.md, section 6): old maps use it for any place. */
+const mark = '<circle class="map-shape map-mark" cy="4" r="15"/><circle class="map-mark-heart" cy="4" r="7.500"/>';
 /** The party: two travellers, one with a staff. They stand in the room of Layout.figures. */
 const travellers = path("map-ink fine", "M-20 15h42M-10 18h26") +
     inked("M4 14q-2-26 7-30q10 4 9 30Z", "#3f6076", 0.95) +
@@ -103,7 +62,7 @@ function roadsOf(view, places) {
         return [{ points, walked: from.State === "visited" && to.State === "visited" }];
     });
 }
-/** Trees, grass and low hills round a place, from its own name: they say nothing about it. */
+/** The ground round a place, from its own name: it says nothing about it. */
 function land(place, places, roads) {
     const random = seeded(seedOf(place.Id));
     const wanted = place.State === "visited" ? 20 : 9;
@@ -122,9 +81,9 @@ function land(place, places, roads) {
             put.push(at);
     }
     const thin = place.State === "visited" ? "" : " thin";
-    return put.map(([x, y], index) => ({
+    return put.map(([x, y]) => ({
         y,
-        drawing: `<g class="map-lot${thin}">${index % 6 === 0 ? hill(x, y, 32, 17, random) : index % 6 < 4 ? tree(x, y, 16 + random() * 5, random) : tuft(x, y)}</g>`,
+        drawing: `<g class="map-lot${thin}">${ground(x, y, random)}</g>`,
     }));
 }
 /** One bank of cloud: humps along the top, a few curls, and lines in its shadow. */
@@ -190,7 +149,7 @@ const scroll = path("map-shape map-scroll", "M14 0H352q-9 10-9 24V152q0 14 9 24H
     path("map-shape map-scroll-end", "M14 0q-16 2-14 15 3 11 14 9h9Q23 10 14 0ZM14 176q-16-2-14-15 3-11 14-9h9q0 14-9 24ZM352 0q16 2 14 15-3 11-14 9h-9q0-14 9-24ZM352 176q16-2 14-15-3-11-14-9h-9q0 14 9 24Z") +
     path("map-ink fine", "M30 7H336M30 169H336M62 84h112M192 84h112") +
     path("map-solid", "M183 78l5 6-5 6-5-6Z") +
-    `<g transform="translate(112 132) scale(.62)">${roofs}</g><g transform="translate(254 132) scale(.62)" class="map-lot thin">${roofs}</g>` +
+    `<g transform="translate(112 121) scale(.7)">${mark}</g><g transform="translate(254 121) scale(.7)" class="map-lot thin">${mark}</g>` +
     '<text class="map-title" x="183" y="46" text-anchor="middle"></text><text x="183" y="70" class="map-note">as far as we have come</text>' +
     '<text x="112" y="157" class="map-note small">we have been</text><text x="254" y="157" class="map-note small">in sight</text>';
 function compass() {
@@ -211,7 +170,7 @@ function sheet(view, places, party, title) {
     const drawings = uncovered
         .flatMap((place) => [
         ...land(place, places, roads),
-        { y: place.At.Y + 12, drawing: `<g class="map-lot${place.State === "visited" ? "" : " thin"}" transform="translate(${place.At.X} ${place.At.Y})">${roofs}</g>` },
+        { y: place.At.Y + 12, drawing: `<g class="map-lot${place.State === "visited" ? "" : " thin"}" transform="translate(${place.At.X} ${place.At.Y})">${mark}</g>` },
     ])
         .sort((one, other) => one.y - other.y);
     const map = svg(`<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" class="map-sheet" role="group" aria-label="The map, as far as the party knows it">

@@ -118,7 +118,7 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
         |> fun events -> if members.IsEmpty then events else events @ [ LongRestEnded (Evolve.fold world events).Clock ]
 
 /// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
-let private longRestGap = 16 * 60
+let longRestGap = 16 * 60
 
 /// "11 hours", "1 hour 30 minutes", "1 minute".
 let private duration (minutes: int) =
