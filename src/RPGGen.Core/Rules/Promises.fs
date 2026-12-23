@@ -117,3 +117,13 @@ let worth (item: Item) =
     match item.Kind with
     | Treasure value -> value * max 1 item.Quantity
     | _ -> 0
+
+/// The SRD price of a thing, all its pieces together, in cp; None for anything the tables do not list.
+let price (item: Item) =
+    let each =
+        match item.Kind with
+        | Weapon key
+        | Armor key -> Srd.priceOfKey key
+        | _ -> Srd.priceOf item.Name
+
+    each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity)

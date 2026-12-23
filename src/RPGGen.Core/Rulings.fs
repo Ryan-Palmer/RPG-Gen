@@ -355,14 +355,7 @@ let private acquired (world: World) (ops: Op list) =
                 buyer, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
-            | Some buyer, Some item when heldByNpc item ->
-                let each =
-                    match item.Kind with
-                    | Weapon key
-                    | Armor key -> Srd.priceOfKey key
-                    | _ -> Srd.priceOf item.Name
-
-                Some(buyer, each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity))
+            | Some buyer, Some item when heldByNpc item -> Some(buyer, Promises.price item)
             | _ -> None
         | _ -> None)
 

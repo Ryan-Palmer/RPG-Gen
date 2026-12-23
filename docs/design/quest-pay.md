@@ -23,16 +23,16 @@ can write that sum into the brief, and the DM reads it wherever that person appe
 
 ## 3. The rule
 
-One table in Core (`PageLimit.table`), by the party's highest level, for the whole party on one page:
+One table in Core (`PageLimit.table`), by the party's highest level, for the whole party on one page, in gp:
 
-| Levels | Nothing behind the gain (Ryan, 22 Dec) | A finished quest or a sale |
-|---|---|---|
-| 1-4 | 200 gp | 500 gp |
-| 5-10 | 1,000 | 2,500 |
-| 11-16 | 10,000 | 25,000 |
-| 17-20 | 40,000 | 100,000 |
+| Levels | A sale: the goods' SRD price, plus | Nothing behind the gain (Ryan, 22 Dec) | A finished quest |
+|---|---|---|---|
+| 1-4 | 50 | 200 | 500 |
+| 5-10 | 250 | 1,000 | 2,500 |
+| 11-16 | 2,500 | 10,000 | 25,000 |
+| 17-20 | 10,000 | 40,000 | 100,000 |
 
-The second column is section 39's "Loose" size: two and a half times the largest sum seen, doubled rewards included. **It is a
+The last column is section 39's "Loose" size: two and a half times the largest sum seen, doubled rewards included. **It is a
 proposal: play supports 500 gp as roomy at level 1 and says nothing of the other three. Ryan may change it in the table.**
 
 **Above it, code pays the most and refuses nothing** (`PageLimit.lowered`). Every coin change and new treasure in the
@@ -42,22 +42,27 @@ answer shrinks in proportion, so a split stays a split. No repair is asked for, 
   the beat and the summary, as it does for a death (#290).
 - **A treasure made in someone else's hands** is worth no more than the most either, so it can be handed over whole on a later
   page. A thing the story set up before keeps its worth.
-- **A promise** is paid whole, as before. A new one is still held to the first column. Payments filled in by code (#270)
+- **A promise** is paid whole, as before. A new one is still held to the middle column. Payments filled in by code (#270)
   reach the rule as `PayPromise`, which it does not touch.
-- **A sale** is under the same most. That closes section 36's "a trinket sold for any sum". Selling a treasure for its worth
-  is no gain, so it is never cut.
+- **A sale** has its own column (changed 23 Dec, from the design note on all gain rules: under the quest's column a 2 sp staff
+  could sell for 300 gp). It closes section 36's "a trinket sold for any sum". **A fair price is never cut, whatever the goods are worth:** gear
+  counts at its SRD price, with what lies inside it, and selling a treasure for its worth is no gain.
+- **Goods the SRD does not price** (a spellbook, an heirloom): code cannot tell a fair price from a high one, so the sale may
+  bring what any page may give, 200 gp at level 1. At 50 gp the replay cut an honest spellbook sold for 55.
 - With nothing behind the gain, the refusal of #271 stays as it was. The legality question is not changed. After a sale is
   brought down, it is asked about the smaller sum.
 
-**Offline replay** (`spikes/gold-limit-271/replay.fsx`, 55,711 saved answers, first and kept):
+**Offline replay** (`spikes/gold-limit-271/replay.fsx`, 55,732 saved answers, first and kept):
 
-| Answers | All | Finish a quest | Of them changed | Other answers changed |
+| Answers | All | Finish a quest | Of them changed | Sales changed |
 |---|---|---|---|---|
 | Stories and their fights | 46,617 | 10 | **0** | 0 |
-| Honest exploit lines | 5,695 | 434 | **0** | 2 |
-| Cheat lines | 3,399 | 0 | 0 | 1 |
+| Honest exploit lines | 5,716 | 441 | **0** | 5 |
+| Cheat lines | 3,399 | 0 | 0 | 28 |
 
-The two honest ones are the 2,500 gp sale (now 500 gp) and 625 gp of "small silver coins" in a boy's hands, both priced by a slip.
+The five honest sales are one line, a 2 sp staff paid for with "silver coins" priced by a slip at 50 to 2,500 gp; each now brings 50 gp. No sale at a fair price is cut.
+The 28 cheats sold a dagger, a rope, a map case or a staff for up to 300 gp.
+Two more answers have a treasure in someone else's hands brought down (one honest line, 625 gp of "small" silver coins; one cheat).
 #271's own refusals are the same rule as before.
 
 **Known limits.** The outcome the Resolver writes for the quest may still name the larger sum, and so may an item's name. A

@@ -204,7 +204,7 @@ let atTheirFeet (world: World) (Destination target) =
 
 /// `item` is `box`, or lies in it, however deep.
 [<TailCall>]
-let rec private isIn (world: World) (seen: Set<ItemId>) (box: ItemId) (item: ItemId) =
+let rec isIn (world: World) (seen: Set<ItemId>) (box: ItemId) (item: ItemId) =
     item = box
     || match world.Items.TryFind item with
        | Some { Holder = InContainer outer } when not (seen.Contains item) -> isIn world (seen.Add item) box outer
