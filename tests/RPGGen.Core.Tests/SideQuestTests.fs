@@ -204,11 +204,12 @@ let private withHandIn = Expect.wantOk (sideOf [] draft) "the draft passes"
 let private noHandIn =
     Expect.wantOk (sideOf [] { draft with HandIn = StoryArc.nobody }) "passes with no hand-in"
 
-/// The story up to the draft after page 2, in an unsafe place unless `safe`.
+/// The story up to the draft after page 2, whose step ran, in an unsafe place unless `safe`.
 let private story safe (side: SideQuest) =
     [ page 0 (setupEvents @ [ ArcDrafted arc; PlaceJudged(here, safe) ])
       page 1 [ HooksSeeded(here, 1, hooks) ]
-      page 2 (taking @ SideQuests.drafted side 2) ]
+      { page 2 (taking @ SideQuests.drafted side 2) with
+          Arced = Some [] } ]
 
 let private worldOf (pages: Page list) = Evolve.ofPages pages
 let private sideIn (world: World) = world.Sides.Head
@@ -832,10 +833,55 @@ let private arrivalTests =
               let found = story false side @ [ page 3 toMill ]
               Expect.equal (keys (opens found)) [ "past s1b1"; "past s1b2"; "open s1b3" ] "the climax, found first"
 
-              let back =
-                  found @ [ page 4 [ PartyMoved(here, opened.Party) ]; page 5 [ PartyMoved(mill, opened.Party) ] ]
+              // `ran`: whether the step after the page that found the mill ran.
+              let back ran =
+                  let found =
+                      { page 3 toMill with
+                          Arced = if ran then Some [] else None }
 
-              Expect.isEmpty (opens back) "a place they have been to is no find"
+                  story false side
+                  @ [ found
+                      { page 4 [ PartyMoved(here, opened.Party) ] with
+                          Arced = found.Arced }
+                      page 5 [ PartyMoved(mill, opened.Party) ] ]
+
+              Expect.isEmpty (opens (back true)) "a place they have been to is no find"
+
+              Expect.equal
+                  (keys (opens (back false)))
+                  [ "past s1b1"; "past s1b2"; "open s1b3" ]
+                  "but it is when the steps since were lost"
+          }
+
+          test "an open part's absent people are brought to its place once the party is there, not before" {
+              let away = LocationId "far-barn"
+
+              let side =
+                  { binding "Pell" (Character tam) atMill with
+                      Beats =
+                          atMill.Beats
+                          |> List.map (fun beat ->
+                              if beat.Turn then { beat with Opened = Some 3 }
+                              elif beat.Key = (reward atMill).Key then beat
+                              else { beat with Reached = Some 3 }) }
+
+              let at place =
+                  Evolve.fold
+                      (worldOf (story false side @ [ page 3 toMill ]))
+                      [ LocationCreated
+                            { opened.Locations[here] with
+                                Id = away
+                                Name = "Far Barn" }
+                        CharacterMoved(tam, away)
+                        PartyMoved(place, opened.Party) ]
+
+              Expect.isEmpty (SideQuests.gathered (at here)) "elsewhere"
+              let there = at mill
+              Expect.isNone (line there) "someone is missing"
+              Expect.equal (SideQuests.gathered there) [ CharacterMoved(tam, mill) ] "brought"
+              let together = Evolve.fold there (SideQuests.gathered there)
+              Expect.equal (line together) (Some "s1b3") "so its line is due"
+              Expect.isEmpty (SideQuests.gathered together) "once"
           }
 
           test "a part with no place waits with whom it needs, not with the one who offered the job" {
@@ -851,10 +897,20 @@ let private arrivalTests =
               let withPell = withHandIn |> needing [ tamKey; pell ]
               Expect.isEmpty (opens (story false withPell)) "Tam is here, Pell is not"
 
-              // Someone who is here stands in for Pell.
+              // Tam stands in for Pell.
               let met = withPell |> binding "Pell" (Character tam)
-              Expect.equal (keys (opens (story false met))) [ "open s1b1" ] "whoever it needs is here"
-              Expect.equal (keys (opens (story false (withHandIn |> needing [ tamKey ])))) [ "open s1b1" ] "Tam alone"
+              let start = story false met
+              let onward = page 3 []
+              Expect.isEmpty (opens (start @ [ onward ])) "they stood by when the job was taken"
+
+              let left = { page 3 away with Arced = Some [] }
+
+              let home = page 4 [ PartyMoved(here, opened.Party) ]
+              Expect.equal (keys (opens (start @ [ left; home ]))) [ "open s1b1" ] "the party came upon them"
+
+              let alone = story false (withHandIn |> needing [ tamKey ])
+              Expect.isEmpty (opens (alone @ [ onward ])) "nor the giver alone"
+              Expect.equal (keys (opens (alone @ [ left; home ]))) [ "open s1b1" ] "back with them"
           } ]
 
 let private servedTests =

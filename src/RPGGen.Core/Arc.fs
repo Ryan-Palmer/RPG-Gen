@@ -383,7 +383,7 @@ module StoryArc =
         | _ -> false
 
     /// Whether this person or thing travels with the party: a member, or something a member carries.
-    let private travels (world: World) (entry: CastEntry) =
+    let travels (world: World) (entry: CastEntry) =
         let joined (id: CharacterId) = world.Party |> Seq.contains id
 
         match entityOf entry with

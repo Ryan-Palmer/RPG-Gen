@@ -379,7 +379,8 @@ module SideQuests =
             let climax = List.last found
             let handInKey = handIn |> Option.map fst |> Option.toList
 
-            // The reward waits for the hand-in, whatever the draft says; with none, it is where the climax was.
+            // The reward waits for the hand-in, whatever the draft says, so at no other place; with none, it is where the
+            // climax was.
             let reward =
                 let drafted = beatOf (parts.Length + 1) draft.Reward.What "" draft.Reward.Needs
 
@@ -392,7 +393,11 @@ module SideQuests =
                         handInKey
 
                 { drafted with
-                    Needs = List.distinct (drafted.Needs @ there) }
+                    Needs =
+                        drafted.Needs
+                        |> List.filter (fun key ->
+                            cast |> List.exists (fun entry -> entry.Key = key && entry.Kind <> CastPlace))
+                        |> fun needs -> List.distinct (needs @ there) }
 
             let rewardProblems =
                 line "the reward" draft.Reward.What @ StoryArc.beatLength "the reward" draft.Reward.What
@@ -498,34 +503,94 @@ module SideQuests =
             elif beat.Key = (List.last side.Beats).Key then [ SideQuestEnded(side.Key, Rewarded, page) ]
             else [])
 
+    let private needsOf (side: SideQuest) (part: Beat) =
+        side.Cast |> List.filter (fun entry -> List.contains entry.Key part.Needs)
+
+    let private atPlace (world: World) (side: SideQuest) (part: Beat) =
+        needsOf side part
+        |> List.exists (fun entry -> entry.Kind = CastPlace && StoryArc.present world entry)
+
+    /// The party is where this part waits (#334, §4b): at a place it needs; if it needs none, with whom or what it needs
+    /// besides the one who offered the job.
+    let private waitsHere (world: World) (side: SideQuest) (part: Beat) =
+        let giver = side.Cast |> List.tryHead |> Option.map _.Key
+        let needed = needsOf side part
+
+        if needed |> List.exists _.Kind.IsCastPlace then
+            atPlace world side part
+        else
+            match needed |> List.filter (fun entry -> Some entry.Key <> giver) with
+            | [] -> needed |> List.exists (StoryArc.present world)
+            | others -> others |> List.exists (StoryArc.present world)
+
+    /// Where someone or something of a job is before the party meets them: at the place of the first part left that needs
+    /// them, or at a place of its clues when that part needs none. None: no such place, or no part needs them.
+    let homeOf (side: SideQuest) (entry: CastEntry) : CastEntry option =
+        let giver = side.Cast |> List.tryHead |> Option.map _.Key
+
+        side.Beats
+        |> List.tryFind (fun part -> part.Reached.IsNone && List.contains entry.Key part.Needs)
+        |> Option.bind (fun part ->
+            part.Needs @ (part.Routes |> List.choose _.Via |> List.filter (fun via -> Some via <> giver))
+            |> List.tryPick (fun key ->
+                side.Cast |> List.tryFind (fun place -> place.Key = key && place.Kind = CastPlace)))
+
+    /// The rest of an open part's people and things, brought to where the party has come upon it: its next turn needs all
+    /// of them, and nothing else would bring them together (#334). The reward's: to whom or where the party returns.
+    /// `world`: after the page and this step's events so far.
+    let gathered (world: World) : Event list =
+        let met (side: SideQuest) (part: Beat) =
+            match side.Stage, side.HandIn with
+            | SideReturning _, Some(ContactPerson who) ->
+                World.present world |> List.exists (fun person -> person.Id = who)
+            | _ -> waitsHere world side part
+
+        if world.Combat.IsSome then
+            []
+        else
+            openSides world
+            |> List.collect (fun side ->
+                match World.sideAim side with
+                | Some part when part.Opened.IsSome && met side part ->
+                    needsOf side part
+                    |> List.filter (fun entry ->
+                        not (
+                            StoryArc.present world entry || StoryArc.gone world entry || StoryArc.travels world entry
+                        ))
+                    |> List.choose (fun entry ->
+                        match StoryArc.entityOf entry with
+                        | Some(Character id) -> Some(CharacterMoved(id, world.PartyLocation))
+                        | Some(Item id) -> Some(ItemTransferred(id, InLocation world.PartyLocation))
+                        | _ -> None)
+                | _ -> [])
+
     /// The parts that open after the last of `pages`, a turn page, because the party came to where they wait (#334, §4b):
-    /// nothing else brings a job on when its clues are missed. A part waits at the places it needs; with none, with whom
-    /// or what it needs besides the one who offered the job. The job's next part opens whenever the party is there; a later
-    /// one only in a place the party has never been, and the parts before it are then behind them. `world`: after the page
-    /// and this step's events so far.
+    /// nothing else brings a job on when its clues are missed. The job's next part opens whenever the party is there. If
+    /// it waits with somebody and at no place, the party must come upon them, or travel with them: whoever stood by when the
+    /// job was taken is no arrival. A later part opens only in a place the party has never been, and the parts before it
+    /// are then behind them. `world`: after the page and this step's events so far.
     let arrived (pages: Page list) (world: World) : Event list =
         let page = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
 
-        let newPlace =
-            let earlier = pages |> List.truncate (pages.Length - 1) |> List.collect _.Events
-            not ((Evolve.visited earlier).Contains world.PartyLocation)
+        // Up to the newest page whose step ran, so what the party found on a fight's page or a lost step's is still new.
+        let known =
+            pages
+            |> List.truncate (pages.Length - 1)
+            |> List.rev
+            |> List.skipWhile (fun page -> page.Round.IsSome || page.Arced.IsNone)
+            |> List.rev
 
-        let needs (side: SideQuest) (part: Beat) =
-            side.Cast |> List.filter (fun entry -> List.contains entry.Key part.Needs)
+        let before = Evolve.ofPages known
 
-        let atPlace (side: SideQuest) (part: Beat) =
-            needs side part |> List.exists (fun entry -> entry.Kind = CastPlace && StoryArc.present world entry)
+        let newPlace = not ((Evolve.visited (known |> List.collect _.Events)).Contains world.PartyLocation)
 
-        let waitsHere (side: SideQuest) (part: Beat) =
-            let giver = side.Cast |> List.tryHead |> Option.map _.Key
-            let needed = needs side part
-
-            if needed |> List.exists _.Kind.IsCastPlace then
-                atPlace side part
-            else
-                match needed |> List.filter (fun entry -> Some entry.Key <> giver) with
-                | [] -> needed |> List.exists (StoryArc.present world)
-                | others -> others |> List.exists (StoryArc.present world)
+        let cameUpon (side: SideQuest) (part: Beat) =
+            waitsHere world side part
+            && (atPlace world side part
+                || needsOf side part
+                   |> List.exists (fun entry ->
+                       StoryArc.present world entry
+                       && (StoryArc.travels world entry || not (StoryArc.present before entry))))
 
         openSides world
         |> List.filter _.Stage.IsSideRunning
@@ -533,9 +598,9 @@ module SideQuests =
             // The reward, the last beat, opens when the job is settled.
             let left = side.Beats |> List.truncate (side.Beats.Length - 1) |> List.filter _.Reached.IsNone
 
-            let found = if newPlace then left |> List.tryFind (atPlace side) else None
+            let found = if newPlace then left |> List.tryFind (atPlace world side) else None
 
-            let next = found |> Option.orElse (left |> List.tryHead |> Option.filter (waitsHere side))
+            let next = found |> Option.orElse (left |> List.tryHead |> Option.filter (cameUpon side))
 
             match next with
             | Some part when part.Opened.IsNone ->
@@ -551,9 +616,7 @@ module SideQuests =
     /// fight's page is asked no beat question). A climax whose cast is gone waits: only the Resolver knows whether a dead
     /// beast is the job done or a dead captive the job failed.
     let after (world: World) (page: int) : Event list =
-        let gone (side: SideQuest) (beat: Beat) =
-            side.Cast
-            |> List.exists (fun entry -> List.contains entry.Key beat.Needs && StoryArc.gone world entry)
+        let gone (side: SideQuest) (beat: Beat) = needsOf side beat |> List.exists (StoryArc.gone world)
 
         let unpayable (side: SideQuest) =
             let handInDead =

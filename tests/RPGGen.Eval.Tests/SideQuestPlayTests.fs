@@ -551,7 +551,8 @@ let tests =
               let aim = (World.sideAim (sideIn 0 start)).Value
               let learned = earn aim start
               Expect.isTrue (tells aim learned) "one"
-              let other = serve None learned
+              // Where nothing of either story is, so only what is served counts.
+              let other = play never learned (QuestServed(None, learned.Length) :: faraway (Evolve.ofPages learned))
               Expect.isFalse (tells aim other) "not in the main story's note"
               let back = other |> quiet 5 |> serve (Some first)
               Expect.isTrue (tells aim back) "two: it was not lost"

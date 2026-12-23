@@ -475,7 +475,7 @@ let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : A
 /// and its look, is built from what is safe to show: its name, and for a person a plain look (PlayersView.publicLook),
 /// until the plot step writes its look (#243, LookStep). A creature's look is its name and is not asked for (#258): the
 /// writer, never told the role, gave a fog and a haunted armour the looks of party members.
-let private creation (entry: CastEntry) : Op =
+let private creationAt (place: string) (entry: CastEntry) : Op =
     let character look =
         CreateCharacter
             { Name = entry.Name
@@ -485,7 +485,7 @@ let private creation (entry: CastEntry) : Op =
               Description = look
               StatBlock = None
               Attitude = Indifferent
-              Place = Place "here"
+              Place = Place place
               Carrying = [] }
 
     match entry.Kind with
@@ -507,8 +507,10 @@ let private creation (entry: CastEntry) : Op =
               Category = ItemCategory.Gear
               SrdKey = None
               ValueCp = None
-              Destination = Destination "here"
+              Destination = Destination place
               Quantity = 1 }
+
+let private creation = creationAt "here"
 
 /// The people of the arc's opening who are in the world already but somewhere else (a sequel's, #223), brought to where
 /// the story starts, and no longer hidden.
@@ -555,12 +557,9 @@ let openingPeople (world: World) : Event list =
             let after, events, _ = Decide.applyOps context world ops
             events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
-/// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
-/// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
-/// exit from it. Decided like the setup's ops. Page `page`.
-let siteRoutes (world: World) (page: int) : Event list =
-    let entries = StoryArc.unsited world
-
+/// These entries made or picked, with their binds: an entry whose namesake is in the world is bound to it; the others are
+/// made by `create`, decided like the setup's ops.
+let private sited (create: CastEntry -> Op) (world: World) (page: int) (entries: CastEntry list) : Event list =
     let picked =
         entries
         |> List.choose (fun entry -> StoryArc.namesake world entry |> Option.map (fun entity -> entry, entity))
@@ -569,7 +568,7 @@ let siteRoutes (world: World) (page: int) : Event list =
         entries
         |> List.filter (fun entry -> not (picked |> List.exists (fun (held, _) -> held.Key = entry.Key)))
 
-    let ops = made |> List.map creation
+    let ops = made |> List.map create
 
     let created =
         if ops.IsEmpty then
@@ -596,6 +595,33 @@ let siteRoutes (world: World) (page: int) : Event list =
 
     let afterMade = Evolve.fold world created
     pickedBinds @ created @ StoryArc.bind afterMade page created
+
+/// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"): a place with an exit from the
+/// party's, a person or thing where the party is. But a job's are made where its part waits (`SideQuests.homeOf`), and
+/// that place with them: at the party's feet they would open the part where the job was taken (#334). Page `page`.
+let siteRoutes (world: World) (page: int) : Event list =
+    let entries = StoryArc.unsited world
+
+    match World.servedSide world with
+    | None -> sited creation world page entries
+    | Some side ->
+        let places, others = entries |> List.partition _.Kind.IsCastPlace
+        let homes = others |> List.choose (SideQuests.homeOf side)
+
+        let made = places @ (homes |> List.filter _.Bound.IsNone) |> List.distinct |> sited creation world page
+
+        let world = Evolve.fold world made
+
+        let home (entry: CastEntry) =
+            match
+                World.servedSide world
+                |> Option.bind (fun side -> SideQuests.homeOf side entry)
+                |> Option.bind StoryArc.entityOf
+            with
+            | Some(Location place) -> Id.location place
+            | _ -> "here"
+
+        made @ sited (fun entry -> creationAt (home entry) entry) world page others
 
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
@@ -892,6 +918,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world paid
             let arrived = if turnPage last then SideQuests.arrived pages world else []
             let world = Evolve.fold world arrived
+            let gathered = if turnPage last then SideQuests.gathered world else []
+            let world = Evolve.fold world gathered
 
             let! taken =
                 match calls.Writer.Jobs with
@@ -932,6 +960,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 @ settled
                 @ paid
                 @ arrived
+                @ gathered
                 @ taken
                 @ seeded
 

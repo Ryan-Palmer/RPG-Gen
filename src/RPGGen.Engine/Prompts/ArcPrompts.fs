@@ -705,6 +705,8 @@ let plotLines (world: World) (pages: Page list) =
           if tension.Safe then
               yield
                   "- The party is somewhere safe: the scene is a calm one (rest, talk, trade, a meeting), with no push to leave."
+          elif (World.servedSide world).IsSome then
+              yield "- The party may follow this or leave it: let the scene grow from what they do, with no push."
           else
               yield "- Let the scene move toward the story's direction or the act's question." ]
     | _ -> []
