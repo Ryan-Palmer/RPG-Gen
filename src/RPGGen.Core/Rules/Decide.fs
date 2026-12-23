@@ -495,15 +495,53 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Tags = Set.empty } ]
     }
 
+/// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
+/// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
+/// none) or one right beside that; farther off the description must be word for word the same too. Numbers count: "Vault
+/// 2" is not "Vault".
+let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId option) =
+    let key (name: string) =
+        (Slug.ofName name).Split '-'
+        |> Array.filter (fun word -> word <> "the" && word <> "")
+        |> String.concat "-"
+
+    let joint = connect |> Option.defaultValue world.PartyLocation
+
+    let leadsTo toward (location: Location) = location.Exits |> List.exists (fun way -> way.To = toward)
+
+    let beside (location: Location) =
+        leadsTo joint location || world.Locations.TryFind joint |> Option.exists (leadsTo location.Id)
+
+    let toldTheSame (location: Location) =
+        spec.Description.Trim() <> "" && location.Description.Trim() = spec.Description.Trim()
+
+    let named =
+        world.Locations.Values
+        |> Seq.filter (fun location -> key spec.Name <> "" && key location.Name = key spec.Name)
+        |> Seq.toList
+
+    [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
+    |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
+
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
-        let! id = newId world spec.Name
+        let joint = spec.ConnectTo |> Option.traverseResult (place world)
+        let known = joint |> Result.toOption |> Option.bind (placeNamed world spec)
 
-        and! connect = spec.ConnectTo |> Option.traverseResult (place world)
+        let! id =
+            match known with
+            | Some place -> Ok place.Id
+            | None -> newId world spec.Name |> Result.map LocationId
+
+        and! connect = joint
 
         and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
 
-        let here = LocationId id
+        let enters = spec.PartyEntersNow && id <> world.PartyLocation
+
+        let routed =
+            (connect |> Option.exists (reachable world world.PartyLocation))
+            || (known.IsSome && reachable world world.PartyLocation id)
 
         // Entering needs a route from the party's place (#83): the new place must join one the party can reach
         // by exits, here included. That is MoveParty's rule, so it allows exactly what CreateLocation (not
@@ -511,39 +549,42 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
         // than the two.
         let! () =
             require
-                [ not spec.PartyEntersNow || world.Combat.IsNone,
-                  "the party is in a fight; it leaves only by a Flee order (#99)"
-                  not spec.PartyEntersNow || connect.IsSome,
+                [ not enters || world.Combat.IsNone, "the party is in a fight; it leaves only by a Flee order (#99)"
+                  not enters || connect.IsSome || routed,
                   "the party can only enter a new place connected to a known one"
-                  not spec.PartyEntersNow || connect |> Option.forall (reachable world world.PartyLocation),
+                  not enters || connect.IsNone || routed,
                   "the party can only enter a new place joined to here or to a place it can reach from here" ]
 
-        return
-            [ LocationCreated
-                  { Id = here
-                    Name = spec.Name
-                    Description = spec.Description
-                    Visual = spec.Visual
-                    Exits = []
-                    Tags = Set.empty }
-              match connect with
-              | Some from ->
-                  ExitAdded(
-                      from,
-                      { To = here
-                        Label = spec.WayThere
-                        Tags = Set.empty }
-                  )
+        let way from toward label =
+            let there =
+                world.Locations.TryFind from |> Option.exists (_.Exits >> List.exists (fun way -> way.To = toward))
 
-                  ExitAdded(
-                      here,
-                      { To = from
-                        Label = spec.WayBack
+            if there then
+                []
+            else
+                [ ExitAdded(
+                      from,
+                      { To = toward
+                        Label = label
                         Tags = Set.empty }
-                  )
-              | None -> ()
-              if spec.PartyEntersNow then
-                  PartyMoved(here, world.Party) ]
+                  ) ]
+
+        return
+            [ if known.IsNone then
+                  LocationCreated
+                      { Id = id
+                        Name = spec.Name
+                        Description = spec.Description
+                        Visual = spec.Visual
+                        Exits = []
+                        Tags = Set.empty }
+              match connect with
+              | Some from when from <> id ->
+                  yield! way from id spec.WayThere
+                  yield! way id from spec.WayBack
+              | _ -> ()
+              if enters then
+                  PartyMoved(id, world.Party) ]
     }
 
 let private decideAddExit (world: World) (from, toward, label) : Checked<Event list> =
