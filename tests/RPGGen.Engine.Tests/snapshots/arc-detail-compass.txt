@@ -1,7 +1,6 @@
 WORLD: The Silver Compass. Genre: low fantasy on a cold northern coast. Tone: warm and wry, with real danger. Magic: rare, old and feared; folk charms work, spells are whispered about. Never: no gods walk the earth; no flying ships; the dead stay dead.
 TIME: day 1, 17:40. WEATHER: cold rain off the sea.
 
-Use the pronouns after a name for them, always; a hero who is they/them is one person.
 PARTY:
 - Mira [mira] (she/her): a quick, wary halfling rogue who owes the thieves' guild of Saltmarsh; Rogue 1; HP 9/9; AC 14; conditions: none
   Str 8 Dex 16 Con 12 Int 13 Wis 12 Cha 14; skilled: Acrobatics +5, Athletics +1, Perception +5, Stealth +7; 8 gp

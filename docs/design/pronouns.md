@@ -44,7 +44,7 @@ The three records are stored in logs, so the field is an option there. A model i
 | `Mechanics.dropUnasked` | an order is kept only if its hero is named | also when "she", "he" or "it" opens a clause of its own ("and she shoots it"), fits that hero, and cannot be anyone named (section 6) | as today |
 | `Cues.group` ("they", "them") | always the whole party | not when a named hero is "they": then it is them | as today |
 | `ClassFeatures.lacking` | "it", "they", "them" is always someone else | someone else unless it fits the member; "she" and "he" count too | as today |
-| The slice (`Slice.fs`) | says nothing: the models guess | `Wren [wren] (they/them): ...` for the party and everyone here, and one line that says what the brackets mean | left out |
+| The slice (`Slice.fs`) | says nothing: the models guess | `Wren [wren] (they/them): ...` for the party and everyone here; the Resolver and the Narrator are told how to use them (section 7) | left out |
 
 Left alone, because they are lists of English words and give nobody a pronoun: the stop words (`Objects`, `Pacing`, `Spellcasting`,
 `AskSet`, `Checklist`), `Cues.ownership`, `Rulings`, `Targets`, `Names`. `FightMetrics` reads he and she in prose; it is a metric, and
@@ -122,3 +122,38 @@ Head is d9b3a589. No model was called.
 4. **Pass.** 133 prompts: the same text, but for Fenn's lead.
 
 An old story's new pictures lose the "a woman" that was read from the look. The look itself still says it.
+
+## 7. Result, live (23 Dec): mark 6 fails
+
+Runs `20261223-11*-311-*`, eval mode, new f303750b against head d9b3a589.
+
+| Mark | Result |
+|---|---|
+| 5 the page | **Pass**: 0 of 24 pages call the lone hero he or she (every he and she read; all are other people) |
+| 6 the Interpreter | **Fail**. The marks of `docs/evals.md` are met (errors 0, missed roll 0%, false roll 6%, refuse 96%, skill 88%), but two lines that head almost never misses are lost: the tax collector's lie 3/3 -> 0/3 (26 of 27 in nine saved runs) and "Pip asks Hilde about her grandmother" 3/3 -> 1/3 (27 of 27). In all 166 of 180 against 169 |
+| 7 the Resolver | **Pass**: 176 of 195 against 171. The one label lost (a quest ended, 2/3 -> 1/3) is one answer |
+| 8 people made in play | **Pass, on few people**: 6 made, all with pronouns, and no page disagrees. All six are "he" |
+| 9 the arc | **Pass**: 6 of 6 drafted; no Role or Wants with another pronoun |
+| 10 the brief | **Pass**: every mark the command scores (`docs/design/quest-builder.md` 0 to 6) |
+| 11 the look | **Pass**: the right noun in 12 of 12 |
+
+**Why mark 6 fails.** The state text told every step "Use the pronouns after a name for them, always". The Interpreter obeyed: 54 of
+its 201 orders open with "she" or "he" where head's open with a name (2 of 203). The Interpreter writes orders, not prose, so the rule
+is not for it.
+
+**Nearly everyone made up is a man.** The Resolver made 13 he, 9 it, 2 they and no she in its set; head's looks there read as 11 men and
+2 women. So the leaning is older than this ticket; the field only makes it easy to count. Left for a ticket of its own.
+
+## 8. Second version, and its marks (written before its runs)
+
+The rule is out of the state text. The Resolver (its Beat) and the Narrator have it in their own instructions; the Interpreter and the
+arc writer see only the brackets. Nothing else changes.
+
+12. **Orders open with a name**: at most 6 of about 200 in `labelled --repeats 3` open with he, she, they or it (head 2).
+13. **Mark 6 again**: the marks of `docs/evals.md`; the two lost lines right in at least 2 of 3 each; at least 167 of 180, the lowest
+    of the saved head runs of this set in eval mode.
+14. **The confirm set** (`labelled --set confirm --repeats 3`), head beside it: no line that is 3/3 on head falls to 0/3.
+15. **Marks 5 and 7 again**, as written, since the Narrator's and the Resolver's instructions change. Mark 8 and 9 are read again from
+    the `lone` stories only.
+
+Marks 10 and 11 stand: their requests do not change.

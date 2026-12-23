@@ -62,11 +62,9 @@ let tests =
 
               for slice in slices (miraAs (Some Pronouns.They) hidden) do
                   Expect.stringContains slice "- Mira [mira] (they/them): " "after the name"
-                  Expect.stringContains slice "a hero who is they/them is one person." "and what it means"
 
               for slice in slices (miraAs None hidden) do
                   Expect.stringContains slice "- Mira [mira]: " "nothing after the name"
-                  Expect.isFalse (slice.Contains "pronouns after a name") "no line about them"
           }
 
           test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {

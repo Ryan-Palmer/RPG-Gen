@@ -24,7 +24,9 @@ let private conditions (character: Character) =
         | [] -> "none"
         | parts -> String.Join(", ", parts)
 
-/// After a name, so every reader of the slice has the same pronouns (#311); nothing in a log before #311.
+/// After a name, so every reader of the slice has the same pronouns (#311); nothing in a log before #311. How to use them is
+/// said only to the steps that write prose (the Resolver and the Narrator): told so, the
+/// Interpreter wrote "she" where a name belongs.
 let private pronouns (character: Character) =
     character.Pronouns
     |> Option.map (fun known -> $" ({Pronouns.written known})")
@@ -192,8 +194,6 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
     [ yield $"WORLD: {bible.Title}. Genre: {bible.Genre}.{worldLine}"
       yield $"TIME: {clock world.Clock}. WEATHER: {world.Weather}."
       yield ""
-      if world.Party |> List.exists (fun id -> world.Characters[id].Pronouns.IsSome) then
-          yield "Use the pronouns after a name for them, always; a hero who is they/them is one person."
       yield "PARTY:"
       for id in world.Party -> sheet showsItem world world.Characters[id]
       yield ""
