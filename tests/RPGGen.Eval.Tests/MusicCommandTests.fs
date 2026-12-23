@@ -32,13 +32,13 @@ let tests =
               Expect.isFalse (List.contains (MusicMoods.Triumph, 1) kept) "triumph-1"
           }
 
-          test "the sound test has each piece in all five arms, and the letter does not follow the arm" {
+          test "the sound test has each piece in all four arms, and the letter does not follow the arm" {
               let entries = MusicListenCommand.entries
-              Expect.equal entries.Length 20 "clips"
-              Expect.equal (entries |> List.map _.Id |> List.distinct |> List.length) 20 "each its own id"
+              Expect.equal entries.Length 16 "clips"
+              Expect.equal (entries |> List.map _.Id |> List.distinct |> List.length) 16 "each its own id"
 
               for _, own in entries |> List.groupBy _.Clip do
-                  Expect.hasLength (own |> List.map _.Arm |> List.distinct) 5 "arms"
+                  Expect.hasLength (own |> List.map _.Arm |> List.distinct) 4 "arms"
 
               let firsts = entries |> List.filter _.Id.EndsWith("-a") |> List.map _.Arm |> List.distinct
               Expect.isGreaterThan firsts.Length 1 "letters"

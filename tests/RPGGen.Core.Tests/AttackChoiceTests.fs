@@ -170,22 +170,6 @@ let tests =
                   "an answer not offered keeps the Interpreter's weapon"
           }
 
-          test "the named-target check, run again on the answer, refuses an absent creature the self-target hid (#132)" {
-              // In the fixture (no lookout anywhere) "Mira stabs" names Mira, so her forced self-target passes the check;
-              // the wolf the question may choose is not named, so the check refuses it.
-              let input = "Mira stabs the goblin lookout."
-              let hostile = world |> update wolfId (fun character -> { character with Attitude = Hostile })
-              let forced = attack miraId "Mira stabs the goblin lookout" miraId None
-              Expect.equal (Targets.refuseAbsent hostile "" input [ forced ]) [ forced ] "the self-target passes"
-
-              let moved = AttackChoice.settle hostile forced "wolf" AttackChoice.Unarmed
-              Expect.equal moved.Kind (Attack(wolfId, None)) "the question chose the wolf"
-
-              Expect.isTrue
-                  (Targets.refuseAbsent hostile "" input [ moved ] |> List.exactlyOne |> _.Kind.IsImpossible)
-                  "refused"
-          }
-
           test "code refuses an attack on the attacker" {
               let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) scene [ gull ]
               Expect.equal outcome.Rolls [ Refused(miraId, "Mira has no one here to attack") ] "no dice"

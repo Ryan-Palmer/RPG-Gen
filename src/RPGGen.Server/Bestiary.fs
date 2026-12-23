@@ -19,6 +19,8 @@ type PersonView =
         Id: string
         Name: string
         Visual: string
+        /// "they/them" (#311); None for someone made before that.
+        Pronouns: string option
         /// As last seen.
         Description: string
         /// hostile | indifferent | friendly, as last seen
@@ -40,6 +42,8 @@ type PersonView =
         Portrait: string option
         /// None for someone who is not here, or cannot answer.
         Ask: AskView option
+        /// The party can trade with them now (#328).
+        Trades: bool
     }
 
 let private placeName (world: World) =
@@ -68,7 +72,7 @@ type private Step =
       Moments: Moment list }
 
 let private step (before: World) (page: Page) =
-    // The page's events, then its asides' (#120: a description told at the table).
+    // The page's events, its asides' among them (#120: a description told at the table).
     let events = Evolve.pageEvents page
     let worlds = events |> List.scan Evolve.evolve before
 
@@ -228,6 +232,7 @@ let private personView
     { Id = Id.character id
       Name = character.Name
       Visual = character.Visual
+      Pronouns = character.Pronouns |> Option.map Pronouns.written
       Description = character.Description
       Attitude = attitude character.Attitude
       Befriended = character.Attitude = Friendly && seen |> List.exists (turnedFriendly id)
@@ -247,7 +252,8 @@ let private personView
       Ask =
         now.Characters.TryFind id
         |> Option.filter (Recruit.mayBeMeant now)
-        |> Option.map (fun person -> { Barred = Recruit.problems now person |> List.tryHead }) }
+        |> Option.map (fun person -> { Barred = Recruit.problems now person |> List.tryHead })
+      Trades = Trade.shopOf now id |> Result.isOk }
 
 /// Everyone the party has met, in the order they were met.
 let people (portraitOf: CharacterId -> string option) (pages: Page list) : PersonView list =

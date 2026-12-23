@@ -746,6 +746,7 @@ let private roundPage (rolls: RollResult list) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -858,6 +859,16 @@ let private timerTests =
               let over = endRounds 11 started
               Expect.equal (holding over) (false, false) "ended after round 11"
               Expect.equal over.Clock timerFight.Clock "the clock is not touched"
+
+              // The fight ends in round 7 and another begins at round 1: four rounds are left, not eleven (#324).
+              let seventh = endRounds 6 started
+
+              let again =
+                  Evolve.fold seventh (Clock.endFight seventh FightEnd.Won)
+                  |> fighting [ party miraId 20; foe wolfId 10 Near ]
+
+              Expect.equal (holding (endRounds 3 again)) (true, true) "the rounds left go into the next fight"
+              Expect.equal (holding (endRounds 4 again)) (false, false) "and no more"
           }
 
           test "a 1-minute stun ends after 10 rounds" {
@@ -966,6 +977,7 @@ let private timerTests =
                     Rejected = []
                     Repaired = false
                     Asides = None
+                    Counter = None
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None
@@ -1037,6 +1049,13 @@ let private invariantTests =
                   (Invariants.checkPage current (roundPage [ bite; swing ]))
                   [ "page 4: Bram takes a turn while Down" ]
                   "downed by the bite"
+
+              // Healed during the round, so the hits alone do not say who has fallen (#341).
+              let healed =
+                  { roundPage [ bite; swing ] with
+                      Events = [ Healed(bramId, 7, { Current = 10; Max = 10; Temp = 0 }) ] }
+
+              Expect.isEmpty (Invariants.checkPage current healed) "healed before the bite"
 
               Expect.equal
                   (Invariants.checkPage current (roundPage [ swing; bite ]))

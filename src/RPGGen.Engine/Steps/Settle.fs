@@ -10,149 +10,128 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
+/// A closed question about one op, and what a clear answer makes of it.
+type private OpCheck =
+    {
+        /// "hostile": its calls are "hostilecheck", and it is counted as "hostileasked" and as `Changed` (#259).
+        Name: string
+        Changed: string
+        Rule: string
+        Words: string list
+        Orders: string list list
+        Wording: string list -> string
+        /// The odds change the op. Needs every order (`untilShort`), so any failure keeps the op.
+        Changes: Map<string, float> option list -> bool
+        /// What the op becomes; None: dropped.
+        Becomes: Op option
+    }
+
+/// Each op a check asks about, in answer order. Returns the ops after it, each op asked about with its odds and whether
+/// it changed, and the calls and counts.
+let private settleOps (engine: Engine) (check: Op -> OpCheck option) (ops: Op list) ct =
+    task {
+        let! settled =
+            ops
+            |> inOrder (fun op ->
+                task {
+                    match check op with
+                    | None -> return Some op, None, []
+                    | Some check ->
+                        let! answers =
+                            askClosed
+                                engine
+                                $"{check.Name}check"
+                                check.Rule
+                                check.Words
+                                check.Changes
+                                check.Wording
+                                check.Orders
+                                ct
+
+                        let odds = answers |> List.map fst
+                        let changed = check.Changes odds
+
+                        return
+                            (if changed then check.Becomes else Some op),
+                            Some(op, odds, changed),
+                            (answers |> List.map snd)
+                            @ [ marker $"{check.Name}asked" ]
+                            @ markers check.Changed (if changed then 1 else 0)
+                })
+
+        return
+            settled |> List.choose (fun (op, _, _) -> op),
+            settled |> List.choose (fun (_, asked, _) -> asked),
+            settled |> List.collect (fun (_, _, calls) -> calls)
+    }
 
 /// The hostile check (Core/Hostility.fs): on a calm page, each character the Resolver creates Hostile is asked
-/// about from the beat; a confident NOT makes them Indifferent. Any failure keeps them Hostile.
-let private settleHostile (engine: Engine) (actions: PlannedAction list) (resolution: Resolution) ct =
-    task {
-        if not (Hostility.calm actions) then
-            return resolution, []
-        else
-            let! settled =
-                resolution.Ops
-                |> inOrder (fun op ->
-                    task {
-                        match Hostility.createdHostile op with
-                        | None -> return op, []
-                        | Some created ->
-                            let! answers =
-                                QuestionPrompts.hostileOrders
-                                |> inOrder (fun order ->
-                                    askOdds
-                                        engine
-                                        "hostilecheck"
-                                        QuestionPrompts.hostileRule
-                                        (QuestionPrompts.hostileQuestion
-                                            created.Name
-                                            created.Concept
-                                            resolution.Beat
-                                            order)
-                                        [ "ENEMY"; "NOT" ]
-                                        ct)
-
-                            let demoted = Hostility.notEnemy (answers |> List.map fst)
-
-                            // Counted in the page timings (#259): asked, and made Indifferent.
-                            let calls =
-                                (answers |> List.map snd)
-                                @ [ marker "hostileasked" ]
-                                @ markers "hostiledemoted" (if demoted then 1 else 0)
-
-                            return (if demoted then Hostility.calmDown op else op), calls
-                    })
-
-            return
-                { resolution with
-                    Ops = settled |> List.map fst },
-                settled |> List.collect snd
-    }
+/// about from the beat; a confident NOT makes them Indifferent.
+let private hostileCheck (actions: PlannedAction list) (beat: string) (op: Op) =
+    (if Hostility.calm actions then Hostility.createdHostile op else None)
+    |> Option.map (fun created ->
+        { Name = "hostile"
+          Changed = "hostiledemoted"
+          Rule = QuestionPrompts.hostileRule
+          Words = [ "ENEMY"; "NOT" ]
+          Orders = QuestionPrompts.hostileOrders
+          Wording = QuestionPrompts.hostileQuestion created.Name created.Concept beat
+          Changes = Hostility.notEnemy
+          Becomes = Some(Hostility.calmDown op) })
 
 /// The quest check (Core/Completion.fs): before each CompleteQuest, ask whether the goal is met from the goal, the
-/// player's words and the beat; a confident NO keeps the quest open (the outcome becomes a progress note). Any failure,
-/// or a quest the world does not hold, lets the completion stand (Decide judges it as before).
-let private settleQuests (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
-    task {
-        let! settled =
-            resolution.Ops
-            |> inOrder (fun op ->
-                task {
-                    match Completion.completes op |> Option.bind (fun (quest, _) -> World.tryQuest quest world) with
-                    | None -> return op, []
-                    | Some quest ->
-                        let! answers =
-                            QuestionPrompts.questOrders
-                            |> inOrder (fun order ->
-                                askOdds
-                                    engine
-                                    "questcheck"
-                                    QuestionPrompts.questRule
-                                    (QuestionPrompts.questQuestion quest.Goal input resolution.Beat order)
-                                    [ "YES"; "NO" ]
-                                    ct)
-
-                        let held = Completion.notMet (answers |> List.map fst)
-
-                        // Counted in the page timings (#259): asked, and kept open.
-                        let calls =
-                            (answers |> List.map snd)
-                            @ [ marker "questasked" ]
-                            @ markers "questheld" (if held then 1 else 0)
-
-                        return (if held then Completion.keepOpen op else op), calls
-                })
-
-        return
-            { resolution with
-                Ops = settled |> List.map fst },
-            settled |> List.collect snd
-    }
+/// player's words and the beat; a confident NO keeps the quest open (the outcome becomes a progress note). A quest the
+/// world does not hold is not asked about (Decide judges it).
+let private questCheck (world: World) (input: string) (beat: string) (op: Op) =
+    Completion.completes op
+    |> Option.bind (fun (quest, _) -> World.tryQuest quest world)
+    |> Option.map (fun quest ->
+        { Name = "quest"
+          Changed = "questheld"
+          Rule = QuestionPrompts.questRule
+          Words = [ "YES"; "NO" ]
+          Orders = QuestionPrompts.questOrders
+          Wording = QuestionPrompts.questQuestion quest.Goal input beat
+          Changes = Completion.notMet
+          Becomes = Some(Completion.keepOpen op) })
 
 /// The slip check (Core/Slips.fs): for each bludgeoning Damage on someone no damaging Fall covers, ask how they were
-/// hurt from the player's words and the beat; a confident SLIP drops the op. Returns the answer without the dropped
-/// ops, and the dropped ops. Any failure keeps the Damage.
-let private settleSlips (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
-    task {
-        let askedAbout = Slips.askedAbout resolution.Ops
+/// hurt from the player's words and the beat; a confident SLIP drops the op. "slipchanged" counts this answer's drops,
+/// "slipdropped" the page's (`Resolved.SlipDropped`).
+let private slipCheck (world: World) (input: string) (beat: string) (ops: Op list) (op: Op) =
+    Slips.askedAbout ops op
+    |> Option.map (fun who ->
+        let name = world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
 
-        let! settled =
-            resolution.Ops
-            |> inOrder (fun op ->
-                task {
-                    match askedAbout op with
-                    | None -> return op, true, []
-                    | Some who ->
-                        let name =
-                            world.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
+        { Name = "slip"
+          Changed = "slipchanged"
+          Rule = QuestionPrompts.slipRule
+          Words = Slips.answers
+          Orders = QuestionPrompts.slipOrders
+          Wording = QuestionPrompts.slipQuestion name (Some input) beat
+          Changes = Slips.onlySlipped
+          Becomes = None })
 
-                        let! answers =
-                            QuestionPrompts.slipOrders
-                            |> inOrder (fun order ->
-                                askOdds
-                                    engine
-                                    "slipcheck"
-                                    QuestionPrompts.slipRule
-                                    (QuestionPrompts.slipQuestion name (Some input) resolution.Beat order)
-                                    Slips.answers
-                                    ct)
+/// The payer's gear check (Core/PayerGear.fs, #280): each thing of a paying member's own that the answer hands to someone
+/// outside the party, and the player's words do not name, is asked about from those words; a clear KEEP drops the
+/// handover.
+let private gearCheck (world: World) (input: string) (ops: Op list) (op: Op) =
+    PayerGear.asked world input ops op
+    |> Option.map (fun handover ->
+        { Name = "gear"
+          Changed = "geardropped"
+          Rule = QuestionPrompts.gearRule
+          Words = PayerGear.answers
+          Orders = QuestionPrompts.gearOrders
+          Wording =
+            QuestionPrompts.gearQuestion handover (World.itemsHeldBy handover.Giver.Id world |> List.map _.Name) input
+          Changes = PayerGear.isKept
+          Becomes = None })
 
-                        // Counted in the page timings as "slipasked" (#259); the drops are "slipdropped".
-                        return
-                            op,
-                            not (Slips.onlySlipped (answers |> List.map fst)),
-                            (answers |> List.map snd) @ [ marker "slipasked" ]
-                })
-
-        let kept, dropped = settled |> List.partition (fun (_, keep, _) -> keep)
-        let ops (entries: (Op * bool * Llm.CallRecord list) list) = entries |> List.map (fun (op, _, _) -> op)
-
-        // "slipchanged" (#259): this answer's drops, counted on the kept answer only (`Resolved.KeptSettleCalls`).
-        return
-            { resolution with Ops = ops kept },
-            ops dropped,
-            (settled |> List.collect (fun (_, _, calls) -> calls)) @ markers "slipchanged" dropped.Length
-    }
-
-/// The sale question on one thing (Core/Sales.fs, #274), in both option orders: each order's odds and call.
-let private askSale (engine: Engine) (input: string) (sale: Sales.Sale) ct =
-    QuestionPrompts.saleOrders
-    |> inOrder (fun order ->
-        askOdds
-            engine
-            "salecheck"
-            QuestionPrompts.saleRule
-            (QuestionPrompts.saleQuestion sale input order)
-            Sales.answers
-            ct)
+/// The gear check on an answer's ops: the ops kept, each question's op, odds and whether it was dropped, and the calls.
+/// Public for the gear sets (Eval GearCommand), so they measure this code.
+let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
+    settleOps engine (gearCheck world input ops) ops ct
 
 /// The sale check (Core/Sales.fs, #274): when the answer is a plain exchange that charges a member for their own named
 /// thing, ask from the player's words whether they are selling or paying; a clear SELL turns the coin round. The same
@@ -175,7 +154,17 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
         match found with
         | None -> return ops, None, repeated
         | Some(sale, settled) ->
-            let! answers = askSale engine input sale ct
+            let! answers =
+                askClosed
+                    engine
+                    "salecheck"
+                    QuestionPrompts.saleRule
+                    Sales.answers
+                    Sales.isSale
+                    (QuestionPrompts.saleQuestion sale input)
+                    QuestionPrompts.saleOrders
+                    ct
+
             let odds = answers |> List.map fst
             let sold = Sales.isSale odds
 
@@ -184,62 +173,6 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
                 (if sold then settled else ops),
                 Some odds,
                 (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
-    }
-
-let private settleSale (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
-    task {
-        let! ops, _, calls = judgeSale engine world input resolution.Ops ct
-        return { resolution with Ops = ops }, calls
-    }
-
-/// The payer's gear check (Core/PayerGear.fs, #280): each thing of a paying member's own that the answer hands to someone
-/// outside the party, and the player's words do not name, is asked about from those words; a clear KEEP drops the
-/// handover. Anything else, or any failure, leaves it. Returns the ops kept, each question's thing and odds, and the
-/// calls. Public for the gear sets (Eval GearCommand), so they measure this code.
-let judgeGear (engine: Engine) (world: World) (input: string) (ops: Op list) ct =
-    task {
-        let! settled =
-            ops
-            |> inOrder (fun op ->
-                task {
-                    match PayerGear.asked world input ops op with
-                    | None -> return Some op, None, []
-                    | Some handover ->
-                        let holds = World.itemsHeldBy handover.Giver.Id world |> List.map _.Name
-
-                        let! answers =
-                            QuestionPrompts.gearOrders
-                            |> inOrder (fun order ->
-                                askOdds
-                                    engine
-                                    "gearcheck"
-                                    QuestionPrompts.gearRule
-                                    (QuestionPrompts.gearQuestion handover holds input order)
-                                    PayerGear.answers
-                                    ct)
-
-                        let odds = answers |> List.map fst
-                        let kept = PayerGear.isKept odds
-
-                        // Counted in the page timings: asked, and dropped.
-                        return
-                            (if kept then None else Some op),
-                            Some(handover.Item.Id, odds),
-                            (answers |> List.map snd)
-                            @ [ marker "gearasked" ]
-                            @ markers "geardropped" (if kept then 1 else 0)
-                })
-
-        return
-            settled |> List.choose (fun (op, _, _) -> op),
-            settled |> List.choose (fun (_, asked, _) -> asked),
-            settled |> List.collect (fun (_, _, calls) -> calls)
-    }
-
-let private settleGear (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
-    task {
-        let! ops, _, calls = judgeGear engine world input resolution.Ops ct
-        return { resolution with Ops = ops }, calls
     }
 
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
@@ -277,8 +210,7 @@ let private newPlace (engine: Engine) (here: Location) (input: string) (beat: st
 /// One party-move question in both option orders (QuestionPrompts.moveOrders): each order's odds and call. Public for the move
 /// set's probe.
 let moveOdds (engine: Engine) agent (words: string list) (prompt: string list -> string) ct =
-    QuestionPrompts.moveOrders words
-    |> inOrder (fun order -> askOdds engine agent QuestionPrompts.moveRule (prompt order) words ct)
+    askClosed engine agent QuestionPrompts.moveRule words everyOrder prompt (QuestionPrompts.moveOrders words) ct
 
 /// The party-move questions for an asked Question (Core/PartyMove.fs, #182, #188): is any member still at
 /// `hereName`; when none is, have they gone or only planned; then, when gone with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
@@ -356,32 +288,43 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
                 calls @ placeCalls
     }
 
-/// The side questions on a Resolver answer, in order, once a price written twice beside paid care is dropped (`Care.once`,
+/// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
+/// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
 /// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the slip check, the payer's
 /// gear check (#280), the sale check (#274), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
     task {
-        let written = resolution.Ops
+        let written = Payments.fill world resolution.Ops
 
-        let resolution =
-            { resolution with
-                Ops = Care.once written }
+        let parts =
+            resolution.Ops
+            |> List.filter (function
+                | KeepPromise(_, inFull, _) -> not inFull
+                | _ -> false)
+            |> List.length
+            |> markers "promisepart"
 
-        let repeated = markers "caredropped" (written.Length - resolution.Ops.Length)
-        let! afterHostile, hostileCalls = settleHostile engine actions resolution ct
-        let! afterQuests, questCalls = settleQuests engine world input afterHostile ct
-        let! afterSlips, slipDropped, slipCalls = settleSlips engine world input afterQuests ct
+        let beat = resolution.Beat
+        let once = Care.once written
+        let repeated = markers "caredropped" (written.Length - once.Length)
+        let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
+        let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat) afterHostile ct
+
+        let! afterSlips, slips, slipCalls =
+            settleOps engine (slipCheck world input beat afterQuests) afterQuests ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
-        let! afterGear, gearCalls = settleGear engine world input afterSlips ct
-        let! afterSales, saleCalls = settleSale engine world input afterGear ct
-        let! afterMove, moveCheck, moveCalls = settleMove engine world input afterSales ct
+        let! afterGear, _, gearCalls = judgeGear engine world input afterSlips ct
+        let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
+
+        let! afterMove, moveCheck, moveCalls =
+            settleMove engine world input { resolution with Ops = afterSales } ct
 
         return
             afterMove,
-            slipDropped,
+            slips |> List.filter (fun (_, _, dropped) -> dropped) |> List.map (fun (op, _, _) -> op),
             moveCheck,
-            repeated @ hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
+            parts @ repeated @ hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
     }
 
 /// The legality question against the engine's model, in one order.

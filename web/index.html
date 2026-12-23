@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RPGGen — the storybook</title>
   <link rel="stylesheet" href="book.css">
+  <link rel="stylesheet" href="trade.css">
 </head>
 <body>
   <header class="masthead">
@@ -80,7 +81,7 @@
         <p id="tale-end-note" class="tale-end-note"></p>
         <div class="tale-end-buttons">
           <button id="end-next" class="seal-button" type="button" hidden>Begin the next book</button>
-          <button id="end-fork" class="plain-button" type="button">Tell it another way from the page before</button>
+          <button id="end-fork" class="plain-button" type="button" title="A new story from the page before this one">Tell it another way</button>
           <button id="end-undo" class="plain-button" type="button">Tear out the last page</button>
         </div>
       </div>
@@ -96,6 +97,8 @@
       <p id="status" class="status" role="status"></p>
     </form>
   </footer>
+
+  <section id="trade" class="trade" hidden role="dialog" aria-modal="true" aria-label="At the counter" tabindex="-1"></section>
 
   <script type="module" src="main.js"></script>
   <script type="module" src="settings.js"></script>

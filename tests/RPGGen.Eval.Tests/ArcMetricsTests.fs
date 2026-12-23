@@ -16,6 +16,7 @@ let private page number narration (events: Event list) (arced: Event list) : Pag
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -46,6 +47,7 @@ let private place: Location =
 
 let private entry key name kind bound : CastEntry =
     { Key = CastKey key
+      Pronouns = None
       Kind = kind
       Name = name
       Role = $"{name} moves stolen bells for the canal guild"
@@ -111,6 +113,7 @@ let private person (name: string) : Character =
 
     let made: NewCharacter =
         { Name = name
+          Pronouns = None
           Concept = name
           Visual = name
           Description = name

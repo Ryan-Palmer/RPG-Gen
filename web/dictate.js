@@ -251,7 +251,7 @@ document.addEventListener("keydown", (event) => {
     if (event.key !== talkKey || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return;
     // Not behind an open panel (the wizard's fields, the library).
-    if (!byId("panel").hidden)
+    if (!byId("panel").hidden || input.closest("[inert]"))
         return;
     event.preventDefault();
     if (!event.repeat)

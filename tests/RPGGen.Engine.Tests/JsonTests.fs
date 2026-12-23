@@ -31,6 +31,24 @@ let tests =
               Expect.equal (Json.deserialize<Event> json) (Ok created) "and missing reads as None"
           }
 
+          test "a character saved before #311 reads as one whose pronouns nobody recorded, never as they" {
+              let of' pronouns =
+                  Setup.newPc
+                      Evolve.empty
+                      { Samples.compass.Party.Head with
+                          Pronouns = pronouns }
+                      (LocationId "here")
+                  |> Result.defaultValue []
+                  |> List.head
+
+              let older = of' None
+              Expect.isFalse ((Json.serialize older).Contains "Pronouns") "no field: the line is an older log's"
+              Expect.equal (Json.deserialize<Event>(Json.serialize older)) (Ok older) "missing reads as None"
+              let they = of' (Some Pronouns.They)
+              Expect.stringContains (Json.serialize they) "\"Pronouns\":\"They\"" "a choice is written"
+              Expect.equal (Json.deserialize<Event>(Json.serialize they)) (Ok they) "and read back"
+          }
+
           test "fieldless cases are plain strings, ids are plain strings" {
               let json = Json.serialize (AddCondition(CharacterId "mira", Prone, None))
               Expect.equal json """{"AddCondition":{"who":"mira","condition":"Prone"}}""" ""
@@ -193,6 +211,7 @@ let tests =
                     Rejected = []
                     Repaired = false
                     Asides = None
+                    Counter = None
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None

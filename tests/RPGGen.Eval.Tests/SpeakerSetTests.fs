@@ -50,7 +50,7 @@ let tests =
           }
 
           testTask "always the narrator: no wrong voice and none right, over the lines judged" {
-              let unanswered _ _ _ _ = Task.FromResult None
+              let unanswered _ _ _ _ = Task.FromResult(None, RPGGen.Engine.Shared.marker "speakercheck")
               let! outcomes = SpeakerSet.run unanswered items.Value 2
 
               for tally in SpeakerSet.tallies outcomes do

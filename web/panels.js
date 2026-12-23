@@ -42,10 +42,10 @@ function inventory(character) {
     return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Gold))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty("The pack is empty."));
 }
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
-function portrait(character, storyId) {
-    if (!character.Portrait)
+const portrait = (character, storyId) => cameo(character, character.Portrait && storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`));
+export function cameo(character, url) {
+    if (!url)
         return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
-    const url = storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`);
     return el("a", { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` }, el("img", { class: "portrait-image", src: url, alt: `Portrait of ${character.Name}` }));
 }
 /** How the character looked before (#44): their earlier portraits, oldest first, as small cameos. */
@@ -55,20 +55,31 @@ function likenesses(character, storyId) {
         return null;
     return el("div", { class: "likenesses" }, el("span", { class: "likenesses-label", text: earlier.length === 1 ? "Earlier likeness" : "Earlier likenesses" }), el("ul", { class: "likenesses-list" }, ...earlier.map((path) => el("li", { class: "likeness" }, portrait({ Name: character.Name, Visual: character.Visual, Portrait: path }, storyId)))));
 }
-function memberCard(character, storyId) {
-    const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
+/** Keep this hero for other stories (#330). */
+function keepButton(character, actions) {
+    if (!character.ClassName)
+        return null;
+    const keep = el("button", { type: "button", class: "plain-button quiet member-keep", text: "Keep in the character library" });
+    keep.addEventListener("click", () => {
+        keep.disabled = true;
+        void actions.keep(character.Id).then(() => (keep.textContent = "Kept in the character library"), () => (keep.disabled = false));
+    });
+    return keep;
+}
+function memberCard(character, storyId, actions) {
+    const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
     return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, character.Joined ? el("p", { class: "member-joined", text: `Companion, joined ${character.Joined}` }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), abilities(character), character.Skills.length
         ? el("p", { class: "skills" }, el("span", { class: "skills-label", text: "Skilled in " }), ...character.Skills.flatMap((skill, index) => [
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
         ]))
-        : null, inventory(character));
+        : null, inventory(character), keepButton(character, actions));
 }
-function party(view) {
+function party(view, actions) {
     return [
         title("The Party", icons.people),
         el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-        view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id))) : empty("No one has joined the tale yet."),
+        view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id, actions))) : empty("No one has joined the tale yet."),
     ];
 }
 // ---------- Quests, places, journal ----------
@@ -221,7 +232,7 @@ function journal(view, actions, current) {
             // Asked at the table on this page (#120): kept with it, torn out with it.
             entry.Asides?.length
                 ? el("ul", { class: "entry-asides", "aria-label": "Asked at the table" }, ...entry.Asides.map((aside) => el("li", { class: "entry-aside" }, el("span", { class: "entry-aside-question", text: aside.Question }), el("span", { class: "entry-aside-answer", text: aside.Answer }))))
-                : null);
+                : null, entry.Deals.length ? el("ul", { class: "entry-asides", "aria-label": "Bought and sold" }, ...entry.Deals.map((deal) => el("li", { text: deal.Line }))) : null);
             // The chronicle entry written after this page (#29): what happened on its pages, in short.
             const brief = entry.Chronicle
                 ? el("li", { class: "journal-chronicle", "data-through": entry.Chronicle.Through }, el("span", { class: "journal-chronicle-heading", text: chronicleHeading(entry.Chronicle) }), el("p", { class: "journal-chronicle-text", text: entry.Chronicle.Text }))
@@ -283,18 +294,20 @@ function pageLink(number, actions, text = number === 0 ? "opening" : `p. ${numbe
     return link;
 }
 /** Ask someone here to join the party (#224): how, and by whom. Greyed with the reason while they cannot be asked. */
-function askToJoin(person, party, actions) {
+function askToJoin(person, view, actions) {
     if (!person.Ask)
         return null;
     const barred = person.Ask.Barred;
     const choice = (label, options) => el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
     const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
-    const by = choice("Who asks", party.filter((member) => member.Life === "alive").map((member) => member.Name));
+    const by = choice("Who asks", view.Party.filter((member) => member.Life === "alive").map((member) => member.Name));
     const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
+    // Two people of one name are told apart by id (#341).
+    const who = view.People.some((other) => other.Id !== person.Id && other.Name === person.Name) ? person.Id : person.Name;
     const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-        actions.command(`/recruit ${person.Name} with ${skill.value.toLowerCase()} by ${by.value}`);
+        actions.command(`/recruit ${who} with ${skill.value.toLowerCase()} by ${by.value}`);
     });
     return form;
 }
@@ -303,11 +316,11 @@ function personCard(person, view, actions) {
     const mood = person.Befriended ? "Befriended" : person.Attitude.charAt(0).toUpperCase() + person.Attitude.slice(1);
     const fate = fates[person.Fate] ?? person.Fate;
     const fatePage = person.FatePage;
-    return el("article", { class: `person fate-${person.Fate} attitude-${person.Attitude}${person.Befriended ? " befriended" : ""}`, "data-id": person.Id }, el("div", { class: "person-head" }, portrait(person, storyId), el("div", { class: "person-names" }, el("h3", { class: "person-name", text: person.Name }), el("ul", { class: "tags", "aria-label": "Attitude and fate" }, el("li", { class: "tag attitude", text: mood }), el("li", { class: "tag fate", title: fatePage !== undefined ? `On page ${fatePage}` : "" }, fate, fatePage !== undefined ? ` · p. ${fatePage}` : "")), el("p", { class: "person-description", text: person.Description }))), el("p", { class: "person-met" }, "Met ", pageLink(person.Met, actions, person.Met === 0 ? "at the opening" : `on page ${person.Met}`), person.MetAt ? ` at ${person.MetAt}` : "", person.LastSeen !== person.Met
+    return el("article", { class: `person fate-${person.Fate} attitude-${person.Attitude}${person.Befriended ? " befriended" : ""}`, "data-id": person.Id }, el("div", { class: "person-head" }, portrait(person, storyId), el("div", { class: "person-names" }, el("h3", { class: "person-name", text: person.Name }), person.Pronouns ? el("p", { class: "member-class", text: person.Pronouns }) : null, el("ul", { class: "tags", "aria-label": "Attitude and fate" }, el("li", { class: "tag attitude", text: mood }), el("li", { class: "tag fate", title: fatePage !== undefined ? `On page ${fatePage}` : "" }, fate, fatePage !== undefined ? ` · p. ${fatePage}` : "")), el("p", { class: "person-description", text: person.Description }))), el("p", { class: "person-met" }, "Met ", pageLink(person.Met, actions, person.Met === 0 ? "at the opening" : `on page ${person.Met}`), person.MetAt ? ` at ${person.MetAt}` : "", person.LastSeen !== person.Met
         ? el("span", {}, "; last seen ", pageLink(person.LastSeen, actions, `on page ${person.LastSeen}`), person.LastSeenAt && person.LastSeenAt !== person.MetAt ? ` at ${person.LastSeenAt}` : "")
         : null, "."), person.Notes.length > 1
         ? el("ol", { class: "person-notes", "aria-label": "What the party saw" }, ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))))
-        : null, view.Ended ? null : askToJoin(person, view.Party, actions));
+        : null, view.Ended ? null : askToJoin(person, view, actions));
 }
 function bestiary(view, actions) {
     return [
@@ -377,10 +390,14 @@ function library(stories, tales, currentId, actions) {
         next?.addEventListener("click", () => actions.sequel(story.Id));
         return el("li", {}, button, next);
     }));
+    const characters = el("button", { type: "button", class: "plain-button", "data-characters": "", text: "Open the character library" });
+    characters.addEventListener("click", () => actions.characters());
     return [
         title("The Library", icons.book),
         el("h4", { class: "library-heading", text: "Begin a new tale" }),
         el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions)), ownTaleCard(actions)),
+        el("h4", { class: "library-heading", text: "Your characters" }),
+        el("p", { class: "library-characters" }, characters),
         el("h4", { class: "library-heading", text: "On the shelves" }),
         stories.length ? shelf : empty("The shelves are bare."),
     ];
@@ -393,7 +410,7 @@ export function panelContent(name, view, stories, tales, current, actions) {
         return [empty("Open a story from the library first.")];
     switch (name) {
         case "party":
-            return party(view);
+            return party(view, actions);
         case "quests":
             return [
                 title("Quests", icons.quill),

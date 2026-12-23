@@ -11,6 +11,7 @@
     <Compile Include="FakeEngineTests.fs" />
     <Compile Include="PicturesTests.fs" />
     <Compile Include="BeginningTests.fs" />
+    <Compile Include="CharactersTests.fs" />
     <Compile Include="StoryViewTests.fs" />
     <Compile Include="BoundTests.fs" />
     <Compile Include="ChaptersTests.fs" />
@@ -38,8 +39,10 @@
     <Compile Include="BriefsTests.fs" />
     <Compile Include="QuestionsTests.fs" />
     <Compile Include="AsideStoreTests.fs" />
+    <Compile Include="CounterTests.fs" />
     <Compile Include="ChronicleTests.fs" />
     <Compile Include="NotebookStoreTests.fs" />
+    <Compile Include="LastPageTests.fs" />
     <Compile Include="DmScreenTests.fs" />
     <Compile Include="VoiceTests.fs" />
     <Compile Include="SequelTests.fs" />

@@ -106,6 +106,8 @@ let words (world: World) (event: Event) : string =
     | CompanionJoined joined ->
         $"""{joined.Name} joins the party ({joined.Class |> Option.defaultValue "no class"}, level {joined.Level}, {hp joined.Hp})"""
     | CompanionLeft(who, attitude, _) -> $"{character who} leaves the party, now {plain attitude}"
+    | BroughtGiven(who, things) ->
+        $"""{character who} gives up {String.Join(", ", things |> List.map item)} for good: sold, or a promised reward"""
     | JoinRefused(who, _) -> $"{character who} will not join the party"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"
@@ -206,6 +208,8 @@ let words (world: World) (event: Event) : string =
     | FeatureEnded(who, feature, reason) -> $"{character who}'s {effect feature} ends ({reason})"
     | TemporaryHpGained(who, amount, after) -> $"{character who} gains {amount} temporary HP: {hp after}"
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
+    | QuantitySet(what, count) -> $"there are now {count} of {item what}"
+    | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
     | DcsForgotten against -> $"the DCs set against {obstacle against} are forgotten"
 
 // ---------- Screens ----------
@@ -235,23 +239,27 @@ type AsideScreen =
 
 /// One page on the DM screen.
 type PageScreen =
-    { Number: int
-      Input: string
-      Round: int option
-      Actions: string list
-      Dice: string list
-      Refused: string list
-      Ops: string list
-      Rejected: Rejected list
-      Repaired: bool
-      FirstOps: string list
-      FirstRejected: Rejected list
-      Events: string list
-      Asides: AsideScreen list
-      Beat: string
-      Summary: string
-      Timings: Map<string, float>
-      Calls: Call list }
+    {
+        Number: int
+        Input: string
+        Round: int option
+        Actions: string list
+        Dice: string list
+        Refused: string list
+        Ops: string list
+        Rejected: Rejected list
+        Repaired: bool
+        FirstOps: string list
+        FirstRejected: Rejected list
+        Events: string list
+        Asides: AsideScreen list
+        /// Each offer at a trader's counter (#328): what it set, in plain words.
+        Counter: string list list
+        Beat: string
+        Summary: string
+        Timings: Map<string, float>
+        Calls: Call list
+    }
 
 /// The latest run after the last stored page that left no page: a turn that failed, or a page torn out since.
 type Unwritten = { Number: int; Calls: Call list }
@@ -364,6 +372,13 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
               Answer = aside.Answer
               Events = aside.Events |> List.map (words after)
               Rejected = rejected aside.Rejected })
+      Counter =
+        page.Counter
+        |> Option.defaultValue []
+        |> List.map (fun entry ->
+            [ if entry.TakesBack then
+                  "the last deal is taken back"
+              yield! entry.Events |> List.map (words after) ])
       Beat = page.Beat
       Summary = page.Summary
       Timings = page.Timings |> Map.filter (fun name _ -> spoilers || not (companionStage name))

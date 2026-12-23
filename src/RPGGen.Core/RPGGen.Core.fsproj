@@ -5,6 +5,7 @@
     <Compile Include="Ids.fs" />
     <Compile Include="Dice.fs" />
     <Compile Include="Rules.fs" />
+    <Compile Include="Pronouns.fs" />
     <Compile Include="World.fs" />
     <Compile Include="Srd.fs" />
     <Compile Include="Names.fs" />
@@ -49,13 +50,16 @@
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Payments.fs" />
     <Compile Include="Rules/Legality.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
+    <Compile Include="CharacterLibrary.fs" />
     <Compile Include="Rules/Companions.fs" />
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/Trade.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />

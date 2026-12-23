@@ -60,6 +60,7 @@ let tests =
 
                   let services: Program.Services =
                       { Stories = stories
+                        Characters = Fixture.noCharacters
                         Backend = unused
                         Pictures = Pictures.none ()
                         Voice = Voice.silent () }

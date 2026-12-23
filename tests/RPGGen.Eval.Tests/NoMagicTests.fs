@@ -21,7 +21,8 @@ let private fake (yes: float) (no: float) =
 
     let odds (rule: string) (question: string list -> string) (_: CancellationToken) =
         QuestionPrompts.yesNoOrders |> List.iter (fun order -> asked.Enqueue(rule, question order))
-        Task.FromResult [ Some(Map [ "YES", yes; "NO", no ]); Some(Map [ "YES", yes; "NO", no ]) ]
+        let answer = Some(Map [ "YES", yes; "NO", no ]), Shared.marker "magiccheck"
+        Task.FromResult [ answer; answer ]
 
     odds, asked
 
@@ -74,7 +75,7 @@ let tests =
                       .Result
 
               Expect.equal (answered |> List.map fst) actions "YES keeps every action"
-              Expect.equal (answered |> List.map (snd >> Option.isSome)) [ true; false; false ] "only the check asked"
+              Expect.equal (answered |> List.map (snd >> List.isEmpty)) [ false; true; true ] "only the check asked"
               Expect.stringContains (snd (asked.ToArray()[0])) "Action: Hilde shoves the door" "the intent"
           }
 

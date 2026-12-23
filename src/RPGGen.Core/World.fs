@@ -83,8 +83,12 @@ type Character =
         /// everyone outside the party, and in logs written before #224.
         Joined: GameTime option
         /// What a companion had when they joined, their class's kit included: what the party still has of it goes with
-        /// them when they leave. None wherever `Joined` is.
+        /// them when they leave. Without what they sold to a member or paid as a promised reward (#324). None wherever
+        /// `Joined` is.
         Brought: Set<ItemId> option
+        /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
+        /// only in logs written before #311.
+        Pronouns: Pronouns option
     }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
@@ -107,7 +111,8 @@ and ActiveFeature =
       Ends: GameTime option
       EndsAfterRound: int option }
 
-/// A condition a Concentration spell imposed, which ends when the Concentration does.
+/// A condition a Concentration spell holds on someone. Several casters can hold the same one, each with their own
+/// spell: it stays until the last of them lets go (`Spellcasting.stands`, #344).
 and HeldCondition =
     { Bearer: CharacterId
       Effect: Condition }
@@ -314,6 +319,8 @@ type BriefPerson =
         Name: string
         /// One line: who they are and what they are like.
         Nature: string
+        /// None in a brief written before #311.
+        Pronouns: Pronouns option
     }
 
 type BriefPlace =
@@ -369,6 +376,8 @@ type CastEntry =
         Safe: bool
         /// Places only: the arc writer's choice of hub (#272). None for people, things and every older log.
         Hub: bool option
+        /// People and creatures only: the arc writer's choice (#311). None for the rest and every older log.
+        Pronouns: Pronouns option
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.
@@ -736,6 +745,28 @@ type LinkCause =
 /// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
 type Refusal = { Attitude: Attitude; ActsEnded: int }
 
+/// How a trader feels about the party's trade (#328). It moves their prices and nothing else: never their `Attitude`.
+type TradeMood =
+    /// Marked prices and no bargaining, on the day it began; Plain again the day after.
+    | Cool of day: int
+    | Plain
+    /// A tenth off gear.
+    | Warm
+
+/// What a trader has at the counter (#328, docs/design/trade-screen.md). A person without one keeps no shop.
+type Shop =
+    {
+        /// Plain goods by their name in `Srd.goldPrices`, with how many lots are left. They become items when bought.
+        Stock: Map<string, int>
+        /// The things they hold that are for sale. The rest of what they hold is private.
+        Goods: ItemId list
+        /// The gold they trade with, in whole gold. It is not their own purse (`Character.Gold`), which a companion keeps.
+        Till: int
+        Mood: TradeMood
+        /// The day of the last bargaining roll: one a day for the whole party.
+        Haggled: int option
+    }
+
 type World =
     {
         Bible: WorldBible
@@ -767,6 +798,9 @@ type World =
         Hubs: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
+        /// reward is not promised again at once.
+        PaidHere: Map<PromiseId, int>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
@@ -785,6 +819,8 @@ type World =
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
         Links: LinkRecord list
+        /// The shops people keep (#328).
+        Shops: Map<CharacterId, Shop>
     }
 
 module World =
@@ -812,6 +848,13 @@ module World =
 
     let tryCharacter id (world: World) = world.Characters |> Map.tryFind id
     let tryItem id (world: World) = world.Items |> Map.tryFind id
+
+    /// A character's pronouns; None for a place, a thing or someone from a log before #311.
+    let pronounsOf (world: World) (entity: EntityRef) =
+        match entity with
+        | EntityRef.Character id -> tryCharacter id world |> Option.bind _.Pronouns
+        | _ -> None
+
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id
     let tryQuest id (world: World) = world.Quests |> Map.tryFind id
 

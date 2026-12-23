@@ -15,6 +15,9 @@ type Event =
     /// A companion left the party and is a non-player again (#224), with this attitude and the attack lines they fight
     /// by as one.
     | CompanionLeft of who: CharacterId * attitude: Attitude * attacks: AttackProfile list
+    /// What a companion brought is the party's for good (#324): paid as a promised reward, or sold to a member. It no
+    /// longer goes with them when they leave (`Character.Brought`).
+    | BroughtGiven of who: CharacterId * items: ItemId list
     /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
     | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)
@@ -59,6 +62,10 @@ type Event =
     | ResourceSet of who: CharacterId * resource: string * current: int
     | HitDiceSet of who: CharacterId * remaining: int
     | GoldChanged of who: CharacterId * cp: int
+    /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
+    | QuantitySet of item: ItemId * count: int
+    /// A trader's shop as it is now (#328).
+    | ShopSet of trader: CharacterId * shop: Shop
     | DescriptionUpdated of target: EntityRef * text: string
     /// The look written for something the DM's arc made (#243, docs/design/revealed-look.md): it replaces the plain
     /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a
