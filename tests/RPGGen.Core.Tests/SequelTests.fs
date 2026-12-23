@@ -295,16 +295,38 @@ let tests =
                   "the place is itself again"
           }
 
-          test "a hero's line is reworded by the player; a blank one, or one for somebody else, changes nothing" {
+          test "the player sets a hero's line and pronouns; a blank one, or one for somebody else, changes nothing" {
               let sequel = sequelOf (closedBook [] "" [])
               let mira, bram = CharacterId "mira", CharacterId "bram"
 
-              let next = Sequel.withLines [ mira, " keeper of the ford "; bram, "  "; tam, "a king" ] sequel
+              // A book from before #311: nobody in it has pronouns.
+              let older =
+                  { sequel with
+                      World =
+                          { sequel.World with
+                              Characters =
+                                  sequel.World.Characters |> Map.map (fun _ who -> { who with Pronouns = None }) } }
+
+              let line id concept pronouns : Sequel.HeroLine =
+                  { Id = id
+                    Concept = concept
+                    Pronouns = pronouns }
+
+              let next =
+                  older
+                  |> Sequel.withLines
+                      [ line mira (Some " keeper of the ford ") (Some Pronouns.They)
+                        line bram (Some "  ") None
+                        line tam (Some "a king") (Some Pronouns.He) ]
 
               let line id = next.World.Characters[id].Concept
+              let pronouns id = next.World.Characters[id].Pronouns
               Expect.equal (line mira) "keeper of the ford" "reworded"
               Expect.equal (line bram) world.Characters[bram].Concept "as it was"
               Expect.equal (line tam) sequel.World.Characters[tam].Concept "not the party's"
+              Expect.equal (pronouns mira) (Some Pronouns.They) "chosen"
+              Expect.isNone (pronouns bram) "not chosen"
+              Expect.isNone (pronouns tam) "nor for somebody else"
               Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
           }
 

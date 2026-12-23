@@ -41,7 +41,9 @@ let private askedFor (world: World) =
               $"- The main quest: {brief.MainQuest} The Throughline keeps this quest, and the Ending asks whether it is done."
           yield
               "- Already in the cast, so do not list them under Cast again. Give each a part in the story, and use these exact names in Present, Owner and Needs:"
-          yield! brief.People |> List.map (fun person -> $"  - {person.Name} (person): {person.Nature}")
+          yield!
+              brief.People
+              |> List.map (fun person -> $"  - {person.Name} (person){Slice.bracket person.Pronouns}: {person.Nature}")
           yield!
               brief.Places
               |> List.map (fun place ->
@@ -103,7 +105,7 @@ let sequelAbout (picks: Sequel.Picks) (world: World) =
 
     let hero (character: Character) =
         let kind = character.Class |> Option.map string |> Option.defaultValue "adventurer"
-        $"- {character.Name}: {kind}. {character.Visual}"
+        $"- {character.Name}{Slice.bracket character.Pronouns}: {kind}. {character.Visual}"
 
     String.concat
         "\n"
@@ -120,7 +122,7 @@ let sequelAbout (picks: Sequel.Picks) (world: World) =
           match picks.Thread with
           | Some(Sequel.Person(id, known)) ->
               yield
-                  $"- One person from the party's past is there as the book opens, and has a small part: {world.Characters[id].Name}, {known}. Everyone else is new."
+                  $"- One person from the party's past is there as the book opens, and has a small part: {world.Characters[id].Name}{Slice.bracket world.Characters[id].Pronouns}, {known}. Everyone else is new."
           | Some(Sequel.Errand quest) ->
               yield
                   $"- One matter from the party's past comes back in a small part: an open quest, {quest.Title}: {quest.Goal} Everyone in the story is new."

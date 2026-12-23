@@ -27,10 +27,8 @@ let private conditions (character: Character) =
 /// After a name, so every reader of the slice has the same pronouns (#311); nothing in a log before #311. How to use them is
 /// said only to the steps that write prose (the Resolver and the Narrator): told so, the
 /// Interpreter wrote "she" where a name belongs.
-let private pronouns (character: Character) =
-    character.Pronouns
-    |> Option.map (fun known -> $" ({Pronouns.written known})")
-    |> Option.defaultValue ""
+let bracket (pronouns: Pronouns option) =
+    pronouns |> Option.map (fun known -> $" ({Pronouns.written known})") |> Option.defaultValue ""
 
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
@@ -85,7 +83,7 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
         | Alive
         | Down -> conditions character, character.Description
 
-    $"""- {character.Name} [{Id.character character.Id}]{pronouns character}: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
+    $"""- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
   Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Gold}
   Looks: {character.Visual}. Now: {now}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
@@ -101,7 +99,7 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
 
-    $"- {character.Name} [{Id.character character.Id}]{pronouns character}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
+    $"- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
 /// The latest page with a chronicle entry (#29), and the entry.
 let latestChronicle (pages: Page list) : (Page * Chronicle) option =

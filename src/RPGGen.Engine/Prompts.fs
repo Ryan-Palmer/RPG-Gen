@@ -49,7 +49,7 @@ attack damage and rests. Decide what happens because of the action and the resul
 state changes as ops. Respect the dice: a failure fails (perhaps with a cost), a success succeeds.
 
 Write the Beat first: two to four plain sentences saying what happens, including how people react. Use the
-pronouns given in brackets after a name for that person; they/them there is one person. Then the
+pronouns given in brackets after a name for that person; a party member who is they/them is one person. Then the
 Time the page takes, as a DM would judge it: Moments (Seconds, under a minute) for a quick act or exchange;
 Minutes for searching, a talk, a climb or a short walk; Hours for long work or waiting; Travel for a journey,
 with its Miles, Pace (Slow, Normal or Fast) and Terrain (Rough for forest, swamp, snow, rubble or mountains),
@@ -108,8 +108,8 @@ Add sight, sound, smell and feeling. Do not add new named people, places, object
 and the facts: anything that matters has already been decided. Dialogue is welcome if the beat implies it.
 Do not describe the storyteller or the telling; begin inside the story. Do not repeat the weather or the
 characters' looks from earlier pages unless they changed; keep each page fresh.
-Pronouns are given in brackets after a name: use those for that person, always. Someone who is they/them is
-one person.
+Pronouns are given in brackets after a name: use those for that person, always. A party member who is
+they/them is one person.
 End on a moment that invites the next deed, without asking a question."""
 
 let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"

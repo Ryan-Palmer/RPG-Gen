@@ -796,10 +796,11 @@ export async function checkCommand(id: string, input: string): Promise<string | 
 export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
   streamPost("/api/stories", beginning, onEvent, onOpen);
 
-/** A hero's own line, reworded for the next book. */
+/** What the player changes of a hero for the next book: their own line, and the pronouns a hero from an older story lacks (#311). */
 export interface HeroLine {
   Id: string;
-  Concept: string;
+  Concept?: string;
+  Pronouns?: Pronouns;
 }
 
 /** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */

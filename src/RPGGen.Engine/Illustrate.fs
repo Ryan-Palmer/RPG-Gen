@@ -208,10 +208,6 @@ let looks = Portraits.looks
 
 let private sentence = Portraits.sentence
 
-/// A look that says it is a child's: not someone's ("a dead child's cloak"), not part of a compound.
-let private childWords =
-    Regex(@"\b(girl|boy|child)\b(?!['’-])", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
 /// Peoples a character may belong to, longest first so "half-elf" wins over "elf". Human is left out: it is what
 /// FLUX draws anyway. "dwarven" and "elven" count only before a person: "a dwarven warhammer" says nothing of who
 /// holds it.
@@ -229,49 +225,42 @@ let private conceptKindWords =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// A character's frozen `Visual`, without a look's update.
-let private frozen (character: Character) = character.Visual.Split(Portraits.updateMark) |> Array.head
-
 /// Is the look only the name, as a creature of the arc's has (#258)? Then nothing more is known of what it is.
-let private nameAlone (character: Character) = (frozen character).TrimEnd '.' = character.Name
+let private nameAlone (character: Character) = (Portraits.frozen character).TrimEnd '.' = character.Name
 
 /// How a cast member is cited: a creature known only by its name is not called a person.
 let private citation (index: int) (character: Character) =
     let what = if nameAlone character then "figure" else "person"
     $"{character.Name} is the {what} in <ref_image_{index}>"
 
-/// The first match in the character's `Visual` (by `visualWords`), else in their `Concept`. A look's update is not
-/// read: it says what happened to them, and often names others.
-let private firstIn (visualWords: Regex) (conceptWords: Regex) (character: Character) =
-    [ visualWords, frozen character; conceptWords, character.Concept ]
-    |> List.tryPick (fun (words, text) ->
-        let found = words.Match text
-        if found.Success then Some(found.Value.ToLowerInvariant()) else None)
-
-/// Who a character is before what they wear (#112): a woman, a man or a person by their pronouns (#311; nothing for an
-/// "it" or in a log before #311), then their people, read from their own words ("a woman, a dwarf"). FLUX drew "stocky dwarf woman with braided auburn beard-locks" as a bearded man: the features
-/// outweighed the one word "woman" in the middle. None when neither is known, and the prompt is the look alone.
+/// Who a character is before what they wear (#112): a woman, a man or a person by their pronouns when they are one person
+/// (`Portraits.personNoun`, #311), else "female" or "male", true of a dragon too; then their people, read from their own
+/// words ("a woman, a dwarf"). FLUX drew "stocky dwarf woman with braided auburn beard-locks" as a bearded man: the
+/// features outweighed the one word "woman" in the middle. None when neither is known, and the prompt is the look alone.
 let lead (character: Character) =
     let article (word: string) = if "aeiou".Contains word[0] then $"an {word}" else $"a {word}"
 
     let kind =
-        firstIn kindWords conceptKindWords character
+        Portraits.firstIn kindWords conceptKindWords character
         |> Option.map (function
             | "dwarven" -> "dwarf"
             | "elven" -> "elf"
             | word -> word)
 
-    let noun =
-        character.Pronouns
-        |> Option.filter (fun pronouns -> not pronouns.IsIt)
-        |> Option.map (fun known -> PersonLook.noun (Some known) (childWords.IsMatch(frozen character)))
+    let who =
+        match character.Pronouns, Portraits.personNoun character with
+        | None, _ -> Portraits.olderNoun character |> Option.map article
+        | _, Some noun -> Some(article noun)
+        | Some Pronouns.She, None -> Some "female"
+        | Some Pronouns.He, None -> Some "male"
+        | Some(Pronouns.They | Pronouns.It), None -> None
 
-    match noun, kind with
-    | _ when nameAlone character -> None
-    | Some noun, Some kind -> Some $"{article noun}, {article kind}"
-    | Some noun, None -> Some(article noun)
-    | None, Some kind -> Some(article kind)
-    | None, None -> None
+    if nameAlone character then
+        None
+    else
+        match Option.toList who @ (kind |> Option.map article |> Option.toList) with
+        | [] -> None
+        | parts -> Some(String.concat ", " parts)
 
 /// A character's name and look, with their `lead` first when they have one: "Hilde, a woman, a dwarf. Stocky dwarf
 /// woman with ..." (`separator` is ", " on a portrait, ": " in a page's cast).

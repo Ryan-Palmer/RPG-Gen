@@ -262,14 +262,30 @@ let private othersPossessive =
         @"(\b(duck|dodg|parr|block|avoid|evad|sidestep|deflect|weav|wrest|kick|knock|disarm)\w*\s+((under|beneath|below|past|around|aside)\s+)?|\b(under|beneath|below|past|around)\s+)(his|her|their|its)\s+([a-z'-]+\s+)?$"
     )
 
-/// The words that can say a thing is the actor's own (#311): "his boat" is not hers.
-let private ownWords (actor: Character) = "my" :: Pronouns.possessivesOf actor.Pronouns
+/// The words of `all` that can mean the actor (#311): their own, and a his or her (he, she) that nobody else could be, neither
+/// here nor named. "His boat" is Old Tam's with him by, but alone Mira has no "his obsidian key" either. An "its" is a
+/// thing's ("the chest with its key").
+let private actorsWords (world: World) (actor: Character) (input: string) (all: string list) wordsOf =
+    let others =
+        world.Characters.Values
+        |> Seq.filter (fun other ->
+            other.Id <> actor.Id
+            && (other.Location = actor.Location || Cues.namesSomeone other.Name (Id.character other.Id) input))
+        |> Seq.collect (fun other -> wordsOf other.Pronouns)
+        |> Set.ofSeq
+
+    let nobodys = all |> List.filter (fun word -> not (others.Contains word || word.StartsWith "it"))
+    List.distinct (wordsOf actor.Pronouns @ nobodys)
+
+/// The words that can say a thing is the actor's own.
+let private ownWords (world: World) (actor: Character) (input: string) =
+    "my" :: actorsWords world actor input Pronouns.possessives Pronouns.possessivesOf
 
 /// The player marked the object at `at` in `text` (both lower case) as the actor's own.
-let private cuedAt (actor: Character) (text: string) (thing: string) (at: int) =
-    let own = ownWords actor
+let private cuedAt (world: World) (actor: Character) (text: string) (thing: string) (at: int) =
+    let own = ownWords world actor text
     let whose = String.concat "|" own
-    let who = String.concat "|" (Pronouns.subjectsOf actor.Pronouns)
+    let who = String.concat "|" (actorsWords world actor text Pronouns.subjects Pronouns.subjectsOf)
 
     // "her potion": a possessive is the word just before the object; not "ducks his axe" (#147).
     let (|PossessiveBefore|_|) (before: string) =
@@ -303,14 +319,14 @@ let private cuedAt (actor: Character) (text: string) (thing: string) (at: int) =
 
 /// The player marked the object as the actor's own: "her potion", "with the key", "the horn he carries",
 /// "the antidote from his pouch". Objects named without such a cue are usually what the actor acts on.
-let cued (actor: Character) (input: string) (objectWords: string) =
+let private cued (world: World) (actor: Character) (input: string) (objectWords: string) =
     let text = input.ToLowerInvariant()
     let thing = (bare objectWords).ToLowerInvariant()
 
     match indexOfWord text thing with
     | -1 -> false // not copied from the player's words: never refuse on it
     | _ when thing.Length = 0 -> false
-    | at -> cuedAt actor text thing at
+    | at -> cuedAt world actor text thing at
 
 /// Words that are ammunition only when something is shot: a door's bolt, a stone, a sewing needle (#147).
 let private ammunitionOrNot = set [ "bolt"; "stone"; "needle" ]
@@ -398,7 +414,7 @@ let private checkCued
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them.
 let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
-    checkCued (cued actor input) world actor input objectWords
+    checkCued (cued world actor input) world actor input objectWords
 
 /// SRD gear thrown as an attack (#125): "Pip throws a flask of alchemist's fire" names no possessive, but an attack
 /// with it can only use one the attacker holds, so it is checked without a cue. Not "acid" alone (Acid Splash).
@@ -463,11 +479,11 @@ let private weaponWords =
 
 /// The first weapon word in the player's text that could be the attacker's: not a foe's weapon they avoid ("ducks
 /// his axe", "parries its sword"; #147), and not behind a possessive that cannot be the attacker's (#311).
-let private weaponMatch (actor: Character) (input: string) =
+let private weaponMatch (world: World) (actor: Character) (input: string) =
     let text = input.ToLowerInvariant()
 
     let others =
-        match Pronouns.possessives |> List.except (ownWords actor) with
+        match Pronouns.possessives |> List.except (ownWords world actor input) with
         | [] -> [ "its" ] // an older log: nearly every attacker is a person
         | words -> words
 
@@ -493,9 +509,9 @@ let checkAction (world: World) (actor: Character) (input: string) (action: Plann
         checkCued (fun _ -> true) world actor input (gearThrown input)
         |> Option.orElse (check world actor input copied)
     | (None | Some ""), Attack _ ->
-        match weaponMatch actor input with
+        match weaponMatch world actor input with
         | Some weapon ->
-            let isCued _ = cuedAt actor (input.ToLowerInvariant()) weapon.Value weapon.Index
+            let isCued _ = cuedAt world actor (input.ToLowerInvariant()) weapon.Value weapon.Index
 
             checkCued isCued world actor input (Some weapon.Value)
         | None -> None

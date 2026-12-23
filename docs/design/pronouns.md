@@ -35,14 +35,14 @@ The three records are stored in logs, so the field is an option there. A model i
 
 | Place | Today | Now | None (old log) |
 |---|---|---|---|
-| `Speakers.sounds`, `Clips.description` | reads "he muttered" after a quote; "A man" or "A woman", nothing else | from the field: a woman, a man, a person with an androgynous voice; `It` is the look alone. `sounds` and its pattern are deleted | the look alone |
-| `Illustrate.lead` | looks for woman, man, girl, boy, female, male, lady in the look, then the concept | from the field: a woman, a man, a person; `It` says only the people. The word list is deleted. A look that says it is a child gives girl, boy or child | the people only |
+| `Speakers.sounds`, `Clips.description` | reads "he muttered" after a quote; "A man" or "A woman", nothing else | from the field: a woman, a man, a person with an androgynous voice; only "a female voice" and so on when nothing says it is one person; `It` is the look alone | as today: `sounds` is read only here |
+| `Illustrate.lead` | looks for woman, man, girl, boy, female, male, lady in the look, then the concept | from the field: a woman, a man, a person (a girl, a boy, a child when that is the first such word), but only for one person: someone with a class, or whose look or concept says so. Else "female" or "male", and nothing for they; `It` says only the people | as today |
 | `PersonLook.Who`, `LookPrompts` | the look writer picks Woman, Man, Girl, Boy or Person from the page's he and she | it picks Adult, Child, Band or Creature; the noun comes from the field | "person", "child" |
-| `Objects.cued`, "whose thing" | any his, her, their or its is the actor's own | only a possessive the actor's pronouns allow. "Their" may always be theirs: it can be the party's | as today |
+| `Objects.cued`, "whose thing" | any his, her, their or its is the actor's own | a possessive the actor's pronouns allow, and a his or her that nobody else here or named could be. "Their" may always be theirs: it can be the party's | as today |
 | `Objects.otherOwnerNamed` | asks the owner question whenever anyone else is named before the possessive | asks only when the word fits the actor and also someone else named | as today |
 | `Objects.weaponMatch` | "never behind an its" | never behind a possessive that is not the attacker's | as today |
-| `Mechanics.dropUnasked` | an order is kept only if its hero is named | also when "she", "he" or "it" opens a clause of its own ("and she shoots it"), fits that hero, and cannot be anyone named (section 6) | as today |
-| `Cues.group` ("they", "them") | always the whole party | not when a named hero is "they": then it is them | as today |
+| `Mechanics.dropUnasked` | an order is kept only if its hero is named | also when "she" or "he" opens a clause of its own ("and she shoots it"), fits that hero, and cannot be anyone named (section 6). Never "it": "kicks the door and it falls" | as today |
+| `Cues.group` ("they", "them") | always the whole party | the same, a named hero who is they or not (section 9) | as today |
 | `ClassFeatures.lacking` | "it", "they", "them" is always someone else | someone else unless it fits the member; "she" and "he" count too | as today |
 | The slice (`Slice.fs`) | says nothing: the models guess | `Wren [wren] (they/them): ...` for the party and everyone here; the Resolver and the Narrator are told how to use them (section 7) | left out |
 
@@ -147,7 +147,7 @@ is not for it.
 ## 8. Second version, and its marks (written before its runs)
 
 The rule is out of the state text. The Resolver (its Beat) and the Narrator have it in their own instructions; the Interpreter and the
-arc writer see only the brackets. Nothing else changes.
+arc writer see only the brackets.
 
 12. **Orders open with a name**: at most 6 of about 200 in `labelled --repeats 3` open with he, she, they or it (head 2).
 13. **Mark 6 again**: the marks of `docs/evals.md`; the two lost lines right in at least 2 of 3 each; at least 167 of 180, the lowest
@@ -157,3 +157,27 @@ arc writer see only the brackets. Nothing else changes.
     the `lone` stories only.
 
 Marks 10 and 11 stand: their requests do not change.
+
+This version was reviewed before it was run, and never run: section 9 changes it.
+
+## 9. Third version, after the review of 0e43bda1 (23 Dec)
+
+- **The noun is only for one person.** "A band of goblins" was drawn as "a person" and a he-dragon as "a man". Nothing records a band or
+  a creature, and the stat block does not say: in the saved stories a suit of armour is a "commoner" and a hooded watcher a
+  "brown-bear". So the noun needs a class, or a word for one person in the look or concept. Without one, "female" and "male" are said:
+  they are true of a dragon too. The first such word decides who is a child, as before #311.
+- **Prompts.** Only a party member who is they/them "is one person"; a band may be they. The arc writer is told the pronouns of the
+  brief's people, of a sequel's heroes and of the one who comes back; the suggester and Ask the DM those of the party and of who is there.
+- **Whose thing.** A his or her that nobody else could be is the actor's, so "with her obsidian key" is refused for a lone they hero.
+  Somebody named but not here counts too ("looks for Old Tam's boat and his lantern").
+- **"They" keeps every order.** Before, a named hero who is they took the word from the party, and the others' orders were dropped without
+  a word. Which way to fail was a choice: an unasked order costs a needless roll, a lost one costs a player their turn. So "they" is
+  the party again, and "Wren climbs until they reach the ledge" may keep an order for Bram that nobody asked for.
+- **Older stories** read the words of the look and of the page again, for a character with no pronouns only: Hilde is "a woman, a dwarf"
+  (#112). The next book of an older one asks for each hero's pronouns before it begins; its other people keep none.
+
+Offline, again: the 16,062 saved answers and the 303 lines give the same as in section 6, and the picture prompts are the same.
+
+Marks 12 to 15 stand as written, for this version. And, since the arc's request changes:
+
+16. **Marks 7 to 9 of `docs/design/quest-builder.md`** (`briefs --arcs --repeats 3`), and its marks 0 to 6 again.

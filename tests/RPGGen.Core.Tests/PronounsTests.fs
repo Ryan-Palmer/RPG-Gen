@@ -48,6 +48,34 @@ let tests =
 
               Expect.isTrue (refusedIn world "Mira fires their crossbow." "crossbow") "the party's own is hers too"
 
+              // A his or her that nobody else could be is still the actor's: no escape from the object check.
+              let alone pronouns =
+                  { with' [ miraId, pronouns ] with
+                      Characters = (with' [ miraId, pronouns ]).Characters |> Map.filter (fun id _ -> id = miraId) }
+
+              let theirs, hers = alone (Some Pronouns.They), alone (Some Pronouns.She)
+              Expect.isTrue (refusedIn theirs "Mira opens the gate with her obsidian key." "key") "they, and 'her'"
+              Expect.isTrue (refusedIn hers "Mira opens the gate with his obsidian key." "key") "she, and 'his'"
+              Expect.isTrue (refusedIn hers "Mira sounds the horn he carries." "horn") "'he carries'"
+              Expect.isFalse (refusedIn hers "Mira opens the chest with its key." "key") "its is still the chest's"
+
+              let away =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.map (fun id who ->
+                              if id = miraId then
+                                  who
+                              else
+                                  { who with
+                                      Location = LocationId "elsewhere" }) }
+
+              Expect.isTrue (refusedIn away "Mira opens the gate with his obsidian key." "key") "no he is here"
+
+              Expect.isFalse
+                  (refusedIn away "Mira looks for Old Tam's boat and his lantern." "lantern")
+                  "but he is named"
+
               Expect.isTrue (refusedIn older boat "his boat") "an older log: every word may be hers, as before"
               Expect.isTrue (Objects.otherOwnerNamed older miraId boat "boat") "and the owner question is asked"
           }
@@ -73,7 +101,12 @@ let tests =
               let shoots = "Bram swings at the wolf and she shoots it."
               Expect.equal (ids world shoots) [ bramId; miraId ] "the ticket's line"
               Expect.equal (ids world "Bram swings at the wolf and he shoots it.") [ bramId ] "he is Bram"
-              Expect.equal (ids world "Bram swings at the wolf.") [ bramId ] "it is the wolf: nobody else asked"
+              Expect.equal (ids world "Bram swings at the wolf.") [ bramId ] "nobody else asked"
+
+              Expect.equal
+                  (ids (with' [ miraId, Some Pronouns.It ]) "Bram kicks the door and it falls.")
+                  [ bramId ]
+                  "it is the door, whoever is it"
 
               Expect.equal
                   (ids world "Bram says \"she shoots it\" and swings.")
@@ -103,20 +136,15 @@ let tests =
               Expect.equal (ids older shoots) [ bramId ] "an older log: only names count, as before"
           }
 
-          test "a named hero who is they does not speak for the group" {
+          test "they speaks for the group, a named hero who is they or not: no hero's order is lost" {
               let ids world input =
                   Mechanics.dropUnasked world input [ act bramId "Bram climbs"; act miraId "Mira climbs" ]
                   |> List.map _.Actor
 
               let climbs = "Bram climbs until they reach the ledge."
-              Expect.equal (ids (with' [ bramId, Some Pronouns.They ]) climbs) [ bramId ] "they is Bram"
-              Expect.equal (ids world climbs) [ bramId; miraId ] "Bram is he: they is the party"
-              Expect.equal (ids older climbs) [ bramId; miraId ] "an older log: they is the party, as before"
 
-              Expect.equal
-                  (ids (with' [ bramId, Some Pronouns.They ]) "Bram climbs and we follow.")
-                  [ bramId; miraId ]
-                  "we is always the party"
+              for party in [ with' [ bramId, Some Pronouns.They ]; world; older ] do
+                  Expect.equal (ids party climbs) [ bramId; miraId ] "Mira's order is kept"
           }
 
           test "whoever is made keeps the pronouns they are made with, and the arc's win" {

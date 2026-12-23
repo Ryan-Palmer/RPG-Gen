@@ -607,6 +607,10 @@ let private unnamedArcMade (pages: Page list) (world: World) =
         | EntityRef.Item id -> Id.item id
         | EntityRef.Quest id -> Id.quest id)
 
+/// After a name in what a model reads (#311, as Slice.bracket): " (they/them)".
+let bracket (written: string option) =
+    written |> Option.map (fun pronouns -> $" ({pronouns})") |> Option.defaultValue ""
+
 /// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
 let playersSheet
@@ -648,7 +652,7 @@ let playersSheet
                 $"{item.Name}{count}{worn}{inside}")
             |> String.concat ", "
 
-        [ $"- {character.Name}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
+        [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
           $"  {abilities}"
           if skills <> "" then
               $"  Skills: {skills}"

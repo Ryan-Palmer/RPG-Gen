@@ -510,13 +510,6 @@ let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedA
             Kind = Check(reason, kind, StoryDifficulty.biasDc difficulty dc, advantage, against) }
     | _ -> action
 
-/// The player's own words (not a character's quoted line) speak for the group: "we", "everyone", or "they" unless a
-/// member of `named` is "they" (#311): then it is them.
-let private forTheGroup (named: Character list) (voice: string) =
-    Cues.group.IsMatch voice
-    || (Cues.they.IsMatch voice
-        && not (named |> List.exists (fun character -> character.Pronouns = Some Pronouns.They)))
-
 /// Keep only the actions of characters the player's text names, unless it speaks for the group ("we", "they",
 /// "everyone"...). The Interpreter adds unasked actions for the other party member, nearly always a Perception
 /// roll ("Bram watches the treeline"): 3 to 9 per 288-page story run on 8 Dec, and never one the player asked
@@ -524,8 +517,10 @@ let private forTheGroup (named: Character list) (voice: string) =
 /// A text in the first person ("I climb while Bram holds the rope") also speaks for one member it does not name:
 /// the first unnamed member with an action, in the Interpreter's order, keeps theirs (in a party of two, exactly
 /// the speaker). No frozen eval input is in the first person, so this changes no eval result (9 Dec, issue #6).
-/// "She", "he" or "it" doing something also speaks for an unnamed member it fits, unless it may be someone the text names
-/// (#311): "Bram swings at the wolf and she shoots it" asks Mira too, "Bram asks Netta if she shoots" does not.
+/// "She" or "he" doing something also speaks for an unnamed member it fits, unless it may be someone the text names (#311):
+/// "Bram swings at the wolf and she shoots it" asks Mira too, "Bram asks Netta if she shoots" does not. Never "it", which is
+/// nearly always a thing ("kicks the door and it falls"). "They" always speaks for the group, though it may be one named
+/// hero who is they: an unasked order is a smaller harm than a hero's order lost.
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     // The player's own voice, not a character's quoted line: `Bram says "I will hold it"` has no speaker, and "Everyone,
     // down!" is not the player's party.
@@ -546,9 +541,7 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
         |> Seq.filter (fun character -> character.Location = world.PartyLocation && names character input)
         |> List.ofSeq
 
-    let namedMembers = everyoneNamed |> List.filter (fun character -> namedParty.Contains character.Id)
-
-    if forTheGroup namedMembers voice || not namedActs then
+    if Cues.group.IsMatch voice || not namedActs then
         actions
     else
         let inParty (action: PlannedAction) = List.contains action.Actor world.Party
@@ -573,7 +566,8 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
             world.Characters.TryFind id
             |> Option.bind _.Pronouns
             |> Option.exists (fun pronouns ->
-                (Cues.doer (Pronouns.subject pronouns)).IsMatch voice
+                not pronouns.IsIt
+                && (Cues.doer (Pronouns.subject pronouns)).IsMatch voice
                 && everyoneNamed |> List.exists (_.Pronouns >> Option.forall ((=) pronouns)) |> not)
 
         // Drop only unnamed party members other than the speaker; anyone else is left for the party-only rule.
@@ -614,7 +608,7 @@ let dropForTheFallen (world: World) (input: string) (actions: PlannedAction list
         named.IsEmpty
         || named |> List.exists Sheet.canAct
         || not (named |> List.exists opensWith)
-        || forTheGroup named voice
+        || Cues.group.IsMatch voice
         || Cues.firstPerson.IsMatch voice
     then
         actions

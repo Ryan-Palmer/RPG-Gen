@@ -50,7 +50,7 @@ let private brief: QuestBrief =
       MainQuest = "Find the Tide Witch."
       People =
         [ { Name = "Quill"
-            Pronouns = None
+            Pronouns = Some Pronouns.They
             Nature = "a frightened harbourmaster" } ]
       Places =
         [ { Name = "Hollow Reef"
@@ -120,7 +120,8 @@ let tests =
               let after = ArcPrompts.spineUser None world [] (place world)
               Expect.stringStarts after before "nothing before it changes"
 
-              for words in [ brief.Premise; brief.MainQuest; "Quill (person)"; "Hollow Reef (a dangerous place)" ] do
+              for words in
+                  [ brief.Premise; brief.MainQuest; "Quill (person) (they/them)"; "Hollow Reef (a dangerous place)" ] do
                   Expect.stringContains (after.Substring before.Length) words "asked for"
 
               let arc = arcOf world

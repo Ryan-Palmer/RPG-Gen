@@ -248,13 +248,13 @@ let private save (root: Store.StoriesRoot) story page (recording: Recording) =
 
 /// A person's frozen voice (#46): their clip in the story folder, designed from their look and kept the first time they
 /// speak. Error: they have none, and the narrator speaks for them on this page (the next page tries again).
-let private clipOf (voice: Voice) (reader: Reader) story (person: Character) =
+let private clipOf (voice: Voice) (reader: Reader) story (sounds: string option) (person: Character) =
     task {
         let path = fileOf reader.Root story (Clips.path person)
         let clip wav : Speech.Clip = { Text = Clips.words; Wav = wav }
 
         try
-            match Clips.description person with
+            match Clips.description sounds person with
             | _ when File.Exists path -> return Ok(clip (File.ReadAllBytes path))
             | None -> return Error "no look to make a voice from yet"
             | Some description ->
@@ -309,8 +309,9 @@ let private linesOf (voice: Voice) (reader: Reader) story (narration: string) sp
             |> TaskSeq.mapAsync (fun (path, lines) ->
                 task {
                     let person = snd lines.Head
+                    let sounds = lines |> List.tryPick (fst >> Speakers.sounds narration)
 
-                    match! clipOf voice reader story person with
+                    match! clipOf voice reader story sounds person with
                     | Ok clip -> return Some(path, (path, clip))
                     | Error error ->
                         reader.Log $"story {story}: the narrator speaks for {Id.character person.Id} ({error})"

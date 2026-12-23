@@ -196,7 +196,16 @@ let tests =
                   1
                   "not made twice"
 
-              Expect.stringContains (planned asked |> List.head |> snd) "Netta Crane, whom the party has met" "the pick"
+              Expect.stringContains
+                  (planned asked |> List.head |> snd)
+                  "Netta Crane (she/her), whom the party has met"
+                  "the pick"
+
+              Expect.stringContains
+                  (planned asked |> List.head |> snd)
+                  "- Mira (she/her): "
+                  "the heroes' pronouns (#311)"
+
               Expect.stringContains heard "Netta Crane" "shown to the storyteller"
 
               Expect.isFalse

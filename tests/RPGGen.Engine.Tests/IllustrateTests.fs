@@ -278,10 +278,36 @@ let tests =
 
               let she, he, they, it = Some Pronouns.She, Some Pronouns.He, Some Pronouns.They, Some Pronouns.It
               let leadOf = leadAs None
-              Expect.equal (leadAs they "slender elf with long hair" "") (Some "a person, an elf") "they"
+              Expect.equal (leadAs they "a slender person, an elf" "") (Some "a person, an elf") "they"
+
+              // Nothing records a band or a creature: no noun without a word for one person, or a class.
+              Expect.isNone (leadAs they "A band of goblins" "") "a band"
+              Expect.equal (leadAs he "A vast red dragon" "") (Some "male") "a dragon"
+              Expect.equal (leadAs she "A grey she-wolf" "") (Some "female") "a wolf"
+
+              Expect.equal
+                  (lead
+                      { tam with
+                          Pronouns = they
+                          Class = Some "rogue"
+                          Visual = "cropped hair, a grey cloak" })
+                  (Some "a person")
+                  "a hero is one person, whatever the look says"
+
+              Expect.equal
+                  (leadAs she "a tired woman in grey, a child on her hip" "")
+                  (Some "a woman")
+                  "the first word that says who"
+
               Expect.equal (leadAs they "a tall man in grey" "") (Some "a person") "the field, not a word of the look"
               Expect.equal (leadAs it "a suit of rusted armour" "") None "it: the look says what it is"
-              Expect.equal (leadAs None "a weathered woman" "") None "a log before #311 names nobody's sex"
+              Expect.equal (leadAs None "a weathered woman" "") (Some "a woman") "a log before #311: the look's word"
+
+              Expect.equal
+                  (leadAs None "stocky dwarf woman with braided auburn beard-locks" "a dwarf paladin")
+                  (Some "a woman, a dwarf")
+                  "Hilde in an older story (#112)"
+
               Expect.equal (leadAs they "a freckled child in grey" "") (Some "a child") "a child"
 
               Expect.equal
