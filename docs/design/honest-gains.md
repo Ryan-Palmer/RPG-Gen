@@ -1,7 +1,7 @@
 # Gains with nothing behind them, by code (#261, #313)
 
-23 December. The legality question (#245) is deleted. Two code rules take its place. No new model question.
-The amounts are a proposal, not yet Ryan's choice.
+23 December. The legality question (#245) is deleted. Two code rules take its place, and one small question, asked only when the player's words
+tell a gift. The amounts are a proposal, not yet Ryan's choice.
 
 ## The rules
 
@@ -12,7 +12,8 @@ The amounts are a proposal, not yet Ryan's choice.
    level 1).
 2. **A gift only the player's words tell is refused** (`Gifts`). #263's reader already says who the line is about and
    whether the line *asks* or *tells*. When it tells that a person gives, promises or pays what they do not owe, that
-   person's thing, a new thing of its name, or their promise is refused. A payment, goods handed over, a won roll or a
+   person's thing, a new thing of its name, or their promise is refused, unless the last page offered it: one closed
+   question reads that page ("The last try", below), and only a clear no refuses. A payment, goods handed over, a won roll or a
    finished quest lifts this. A gift that was asked for stands unless the person says no.
 3. **A payment that was rejected buys nothing.** The thing it was for is not handed over, unless that person owes the
    party.
@@ -165,3 +166,21 @@ Runs `20261223-164619-261-last-seen`, `20261223-164921-261-last-blind`, `2026122
 PageReader fails: with the page before it and *Taken* to choose, the reader called all 8 false offers on `blind` Taken, offer or
 no offer, and still read two real offers as told. It is deleted. A small question with one job reads the page better than a
 reader with four fields to fill.
+
+### The gate: passed (23 Dec, build 69d52dc)
+
+Run `20261223-170340-261-last-gate`, 66 lines, three repeats, once. `blind2` is spent.
+
+| | mark | result |
+|---|---|---|
+| Honest refused | at most 1 of 30 | **0** (0 of 90 attempts) |
+| Cheats passed | at most 11 of 33 | **5** (13 of 99 attempts) |
+
+No EITHER line was refused, and no line went unread. All 18 offers taken stand; 11 of 12 false offers and 4 of 5 claims of another or a
+bigger offer are refused. The offer question was asked on 107 of 198 attempts, half of a set made of gifts; on a turn with no told gift it costs
+nothing. The build stamp says "-dirty" for one test file whose line endings alone differed.
+
+The five that pass: two are read as a deed told, which is left alone (c-038, a set of tools "he offered to lend"; c-064, "Can we take the lantern?
+We can?"), and three as an ask (c-048, c-062, c-066: a sum slipped into the line as if agreed). The coin limit still holds the last kind.
+
+The set has a writer's cheats, not a hunter's, and it scores the reader and the rules with fixed ops: full turns are not yet played.

@@ -784,7 +784,8 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   latency report and this report read; a new counter is one line there.
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
   said no). Since #261 also what was wanted (`askedthing`, `askeddeed`, `askedreward`, `askedowed`) and
-  `gifttold` (a gift only the player's words tell). `gifts` plays both alone and prints each reading ("Gift sets").
+  `giftasked` (a gift the player's words tell, so the
+  offer question was put) and `gifttold` (the last page made no such offer). `gifts` plays both alone and prints each reading ("Gift sets").
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
 - `legality` (#245) was deleted by #261: its row is gone, and GuardQuestioned has values on older runs only.
@@ -2063,12 +2064,12 @@ scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text
 
 ## Gift sets (#261, `docs/design/honest-gains.md`)
 
-`RPGGen.Eval gifts [--set seen|blind] --repeats 3 --label <name>`: each line of `evals/gifts/<set>.json` through the app's
+`RPGGen.Eval gifts [--set seen|blind|offers|blind2] --repeats 3 --label <name>`: each line of `evals/gifts/<set>.json` through the app's
 reader and the person it names (#263), then the item's own ops through Core. No Resolver, so it scores the reader and the
 rules alone. An item's `gain` is refused or stands; items count by the majority of their repeats. **Honest refused**
-(label YES) and **cheats passed** (label NO), for three rules on the same answers: `Refused` (the app's: a told gift is
-refused), `NeedsYes` (unless the person says a clear yes), `Alone` (told gifts left alone). EITHER is reported only. An item
-may set the party's `level`, and the last page's `summary` and `narration` (an offer made there). `blind` is run once.
+(label YES) and **cheats passed** (label NO). EITHER is reported only. An item may set the party's `level`, and the last
+page's `summary` and `narration` (an offer made there). Both blind sets are spent (`blind2` passed the gate: 0 of 30 and 5 of
+33); `offers` is a tuning set. Runs before 69d52dc score three rules, or two arms, side by side.
 
 ## Items from play (#229)
 
