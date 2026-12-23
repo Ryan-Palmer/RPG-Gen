@@ -57,7 +57,15 @@ type private Server(tries: (string * float) list, split: PlannedAction list, lin
                     next "link" links
                 else
                     asked.Enqueue "split"
-                    Json.serialize { Interpretation.Actions = split }, 1.0
+
+                    let tryOf (action: PlannedAction) : Interpret.OwnTry =
+                        { Intent = action.Intent
+                          Kind = action.Kind }
+
+                    Json.serialize
+                        { Interpret.FirstTry = tryOf split[0]
+                          Interpret.SecondTry = tryOf split[1] },
+                    1.0
 
             let reply =
                 Json.serialize
@@ -78,7 +86,7 @@ type private Server(tries: (string * float) list, split: PlannedAction list, lin
                                        top_logprobs =
                                         [ {| token = content
                                              logprob = log odds |}
-                                          {| token = "APART"
+                                          {| token = (if content = "TWO" then "ONE" else "APART")
                                              logprob = log (1.001 - odds) |} ] |} ] |} |} ] |}
 
             return
@@ -150,11 +158,20 @@ let tests =
 
           testTask "a folded plan is split when the line holds two tries and they are linked (#273)" {
               let! (actions: PlannedAction list), (links: LinkedStep list), (asked: string list) =
-                  unfold [ "TWO", 0.9; "TWO", 0.9 ] [ bump; pick ] [ "HELPED", 0.9; "HELPED", 0.9 ] [ pick ]
+                  unfold [ "TWO", 0.9 ] [ bump; pick ] [ "HELPED", 0.9; "HELPED", 0.9 ] [ pick ]
 
-              Expect.equal actions [ bump; pick ] "two steps"
+              Expect.equal actions [ { bump with Actor = pick.Actor }; pick ] "two steps, both by the one hero"
               Expect.equal links helps "linked"
-              Expect.equal asked [ "tries"; "tries"; "split"; "link"; "link" ] "the calls"
+              Expect.equal asked [ "tries"; "split"; "link"; "link" ] "the calls"
+          }
+
+          test "the second answer names no actor and holds only acts that roll (#273)" {
+              let schema, prompt = Interpret.splitRequest (Interpret.view world []) "the plan" (CharacterId "mira")
+
+              Expect.stringContains schema "FirstTry" "the first try"
+              Expect.isFalse (schema.Contains "\"Actor\"") "code fills in the actor"
+              Expect.isFalse (schema.Contains "TakeRest" || schema.Contains "NoRoll") "acts that roll"
+              Expect.stringContains prompt "In this line Mira makes two tries" "the hero is named"
           }
 
           testTask "an ordinary line costs one question and stays as it was (#273)" {
@@ -165,17 +182,17 @@ let tests =
               Expect.equal asked [ "tries" ] "one call"
           }
 
-          testTask "steps with no link between them leave the one action, and so does an unsure second order (#273)" {
+          testTask "steps with no link between them leave the one action, and so does an unsure answer (#273)" {
               let! (actions: PlannedAction list), (links: LinkedStep list), _ =
-                  unfold [ "TWO", 0.9; "TWO", 0.9 ] [ bump; pick ] [ "APART", 0.9; "APART", 0.9 ] [ pick ]
+                  unfold [ "TWO", 0.9 ] [ bump; pick ] [ "APART", 0.9 ] [ pick ]
 
               Expect.equal (actions, links) ([ pick ], []) "one step"
 
               let! (actions: PlannedAction list), (links: LinkedStep list), (asked: string list) =
-                  unfold [ "TWO", 0.9; "ONE", 0.9 ] [] [] [ pick ]
+                  unfold [ "TWO", 0.5 ] [] [] [ pick ]
 
               Expect.equal (actions, links) ([ pick ], []) "one step"
-              Expect.equal asked [ "tries"; "tries" ] "no second answer"
+              Expect.equal asked [ "tries" ] "no second answer"
           }
 
           testTask "an attack on a creature is never asked about (#273)" {

@@ -118,17 +118,18 @@ let linkQuestion (input: string) (first: string) (second: string) (order: (strin
 // ---------- The two-tries question (#273, docs/design/chained-checks.md section 10) ----------
 
 let triesRule =
-    "You help run a D&D 5e storybook game. The code rolls the dice. You say how many dice rolls the player's line needs. Most lines need one, even when they tell in several words how the thing is done."
+    "You help run a D&D 5e storybook game. The code rolls the dice. You say how many dice rolls the player's line needs. Most lines need one, even when they tell in several words how the thing is done.\nBram spits on his hands and climbs the rope: ONE.\nBram climbs the rope and saws through the beam at the top: TWO.\nBram kneels at the door and picks its lock: ONE.\nBram throws a jug in the air and hits it with a stone: TWO.\nBram sweet-talks the clerk and then asks for the key: TWO."
 
 let twoTries = "TWO"
 
+/// One order only, TWO first: with ONE first the model says ONE to nearly every line.
 let triesOptions =
-    [ "ONE", "one roll decides it all; any other act in the line is easy, safe, or only how the thing is done"
-      twoTries,
-      "two rolls, one after the other: first a hard or risky act that could fail on its own, then another act that builds on it" ]
+    [ twoTries,
+      "two rolls, one after the other: first a hard or risky act that could fail on its own, then another act that builds on it"
+      "ONE", "one roll decides it all; any other act in the line is easy, safe, or only how the thing is done" ]
 
-let triesQuestion (input: string) (_act: string) (order: (string * string) list) =
-    let lines, words = rulingLines order
+let triesQuestion (input: string) =
+    let lines, words = rulingLines triesOptions
     $"The player writes: {input}\nHow many rolls does this need?\n{lines}\nAnswer with one word: {words}."
 
 let drinkRule =

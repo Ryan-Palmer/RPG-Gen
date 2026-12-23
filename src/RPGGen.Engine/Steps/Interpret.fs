@@ -177,8 +177,15 @@ let private prepare (engine: Engine) (world: World) (view: View) (input: string)
               Calls = (asked |> List.collect snd) @ markers "attackchanged" attackChanged }
     }
 
-/// The Interpreter's request for a plan of two tries: its own prompt, and a schema of exactly two actions that roll.
-let splitRequest (view: View) (input: string) =
+/// One try of a folded plan (#273). It has no actor: code knows whose plan it splits, and with an actor field the model gave
+/// the second try to the hero standing by.
+type OwnTry = { Intent: string; Kind: ActionKind }
+
+/// A folded plan told again as its two tries.
+type OwnTries = { FirstTry: OwnTry; SecondTry: OwnTry }
+
+/// The Interpreter's request for this actor's two tries: its own prompt with a note, and a schema of two acts that roll.
+let splitRequest (view: View) (input: string) (actor: CharacterId) =
     let hidden =
         FSharpType.GetUnionCases typeof<ActionKind>
         |> Array.toList
@@ -186,30 +193,37 @@ let splitRequest (view: View) (input: string) =
         |> List.except [ "Check"; "Contest"; "Attack" ]
         |> List.map (fun name -> typeof<ActionKind>, name)
 
-    Schema.forTypeHiding<Interpretation> hidden (Schema.Ids.ofSeen view.Seen)
-    |> Schema.exactTopList "Actions" 2,
+    Schema.forTypeHiding<OwnTries> hidden (Schema.Ids.ofSeen view.Seen),
     Prompts.interpretUser view.Slice input
+    + $"\n\nIn this line {Slice.name view.Seen.World actor} makes two tries, one after the other, and each can fail. Write both, in order, each with its own intent and its own kind."
 
 /// A plan of two tries that the Interpreter folded into one action (#273, docs/design/chained-checks.md section 10). Asked
 /// only when the whole turn is one check or contest: does the line hold two tries? If so the Interpreter is asked again
-/// for two actions, and they stand only when the link question links them. Any doubt or failure keeps the one action.
+/// for that hero's two tries, and they stand only when the link question links them. Any doubt or failure keeps the one action.
 let unfold (engine: Engine) (world: World) (view: View) (input: string) (folded: Prepared) ct =
     task {
         match folded.Actions with
         | [ only ] when Chains.isStep only.Kind ->
-            let! holdsTwo, gateCalls = askTwoTries engine view.Seen.World input only ct
+            let! holdsTwo, gateCalls = askTwoTries engine input ct
 
             if not holdsTwo then
                 return folded, [], gateCalls
             else
-                let schema, prompt = splitRequest view input
-                let! result, call = tryJson<Interpretation> engine.Interpreter "Interpretation" schema prompt ct
+                let schema, prompt = splitRequest view input only.Actor
+                let! result, call = tryJson<OwnTries> engine.Interpreter "OwnTries" schema prompt ct
                 let calls = gateCalls @ [ { call with Agent = "splitter" } ]
 
                 match result with
                 | Error _ -> return folded, [], calls
-                | Ok split ->
-                    let! steps = prepare engine world view input split.Actions ct
+                | Ok tries ->
+                    let answer =
+                        [ tries.FirstTry; tries.SecondTry ]
+                        |> List.map (fun one ->
+                            { Actor = only.Actor
+                              Intent = one.Intent
+                              Kind = one.Kind })
+
+                    let! steps = prepare engine world view input answer ct
                     let! links, linkCalls = askLinks engine view.Seen.World input steps.Actions ct
                     let calls = calls @ steps.Calls @ linkCalls
 

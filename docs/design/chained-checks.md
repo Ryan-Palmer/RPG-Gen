@@ -225,10 +225,11 @@ split, so no lawful attack can become something else here: the code has no path 
 
 **A folded plan is split.** Asked only when the whole turn is one check or contest:
 
-1. The two-tries question (agent `triescheck`, first-word odds): does the line need one roll or two? If the first option order
-   does not say two, that is the end: an ordinary line costs one short call. Otherwise the second order is asked.
-2. If both say two, the Interpreter is asked again with the same prompt, and a schema of exactly two actions that roll. The
-   code checks and the attack step run on them as on any answer.
+1. The two-tries question (agent `triescheck`, first-word odds, one call): does the line need two rolls or one? At 0.6 or more
+   for two, the plan is split. "TWO" is listed first, and the rule has five examples.
+2. The Interpreter is asked again (agent `splitter`) with the same prompt and a note that names the hero. The schema has a first
+   and a second try, each a check, a contest or an attack, and **no actor**: code fills in the hero whose plan it is. The code
+   checks and the attack step run on both as on any answer.
 3. The link question reads the two steps. Only if it links them do they replace the one action. Any other answer, any
    failure and any doubt keeps the action as it was.
 
@@ -280,3 +281,26 @@ chance that a folded plan scores above an ordinary line.
 So the question stays, in one order. It leans on position, so its threshold is set on the seen lines, and the link question
 is the second check. Asked again for two actions, the Interpreter mostly gave the second to the hero standing by; the link
 question turned most of those down, and 5 of 21 plans were linked.
+
+### The second probe (23 Dec, `evals/runs/20261223-273-probe-2`, the same seen lines, eval mode)
+
+Four wordings of the question, one call each, "TWO" first. Of 21 folded plans and 81 ordinary lines, those at or above:
+
+| Wording | AUC | At 0.15 | At 0.6 |
+|---|---|---|---|
+| 1. "How many rolls does this need?" | 0.976 | 18 and 1 | 7 and 0 |
+| **2. The same, with five examples in the rule** | **0.991** | 20 and 9 | **20 and 2** |
+| 3. "How many acts in this line could go wrong?" | 0.975 | 21 and 36 | 19 and 14 |
+| 4. The same, with the examples | 0.989 | 21 and 36 | 21 and 16 |
+
+Wording 2 at 0.6 is chosen. Its two ordinary lines ("bids the guard good evening and then tries ...") are not linked later. The
+nearest others are 0.56 (ordinary) and 0.65 (folded), so the threshold sits in a narrow gap.
+
+Two ways to ask for the tries, on all 21 folded plans and on 35 one-try lines split by force:
+
+| Way | Folded plans linked | One-try lines linked |
+|---|---|---|
+| **No actor, code fills it in** | **21** (20 with the right link) | 14 of 35 |
+| An actor on each try | 16 | 14 of 35 |
+
+So the link question is a weak guard: once a line is told as two steps, it often links them. Mark 2 rests on the first question.

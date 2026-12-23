@@ -253,21 +253,28 @@ let askRulings (engine: Engine) (world: World) (actions: PlannedAction list) (ct
 /// How sure the link question must be, in both option orders, for a link to count (the rulings' threshold).
 let linkThreshold = 0.7
 
-/// The link question for two steps (#262, docs/design/chained-checks.md), in both option orders: the odds, the answer
-/// word if it is clear, and the calls.
+/// The link question for two steps (#262, docs/design/chained-checks.md), in both option orders until one shows no link:
+/// the odds, the link's word if it is clear, and the calls.
 let askLink (engine: Engine) (world: World) (input: string) (first: PlannedAction) (second: PlannedAction) ct =
     task {
         let step (action: PlannedAction) = $"{Slice.name world action.Actor}: {action.Intent}"
         let words = QuestionPrompts.linkOptions |> List.map fst
 
+        let link = Odds.verdict linkThreshold words >> Option.filter (fun word -> word <> "APART")
+
         let! answers =
-            QuestionPrompts.rulingOrders QuestionPrompts.linkOptions
-            |> inOrder (fun order ->
-                let question = QuestionPrompts.linkQuestion input (step first) (step second) order
-                askOdds engine "linkcheck" QuestionPrompts.linkRule question words ct)
+            askClosed
+                engine
+                "linkcheck"
+                QuestionPrompts.linkRule
+                words
+                (link >> Option.isSome)
+                (QuestionPrompts.linkQuestion input (step first) (step second))
+                (QuestionPrompts.rulingOrders QuestionPrompts.linkOptions)
+                ct
 
         let odds = answers |> List.map fst
-        return odds, Odds.verdict linkThreshold words odds, answers |> List.map snd
+        return odds, link odds, answers |> List.map snd
     }
 
 /// The link question for each step and the one before it (`Chains.pairs`; no call with fewer than two): the links and the
@@ -297,30 +304,19 @@ let askLinks (engine: Engine) (world: World) (input: string) (actions: PlannedAc
         return asked |> List.choose fst, asked |> List.collect snd
     }
 
-/// How sure both orders of the two-tries question must be before the Interpreter is asked again.
-let triesThreshold = 0.5
+/// How sure the two-tries question must be before the Interpreter is asked again. Set on the seen lines of #273: 20 of 21
+/// folded plans and 2 of 81 ordinary lines are at or above it.
+let triesThreshold = 0.6
 
-/// The two-tries question (#273): does the player's line hold two tries, one building on the other? The second order is
-/// asked only when the first says two, so an ordinary line costs one call.
-let askTwoTries (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
+/// The two-tries question (#273): does the player's line hold two tries, one building on the other?
+let askTwoTries (engine: Engine) (input: string) (ct: CancellationToken) =
     task {
         let words = QuestionPrompts.triesOptions |> List.map fst
-        let act = $"{Slice.name world action.Actor}: {action.Intent}"
 
-        let ask options =
-            task {
-                let question = QuestionPrompts.triesQuestion input act options
-                let! odds, call = askOdds engine "triescheck" QuestionPrompts.triesRule question words ct
-                return Odds.allAtLeast triesThreshold words QuestionPrompts.twoTries [ odds ], call
-            }
+        let! odds, call =
+            askOdds engine "triescheck" QuestionPrompts.triesRule (QuestionPrompts.triesQuestion input) words ct
 
-        let! first, firstCall = ask QuestionPrompts.triesOptions
-
-        if not first then
-            return false, [ firstCall; marker "triesasked" ]
-        else
-            let! second, secondCall = ask (List.rev QuestionPrompts.triesOptions)
-            return second, [ firstCall; secondCall; marker "triesasked" ]
+        return Odds.allAtLeast triesThreshold words QuestionPrompts.twoTries [ odds ], [ call; marker "triesasked" ]
     }
 
 /// The object copier's schema over these ids (#247: the Interpreter's view, `Schema.Ids.ofSeen`, so no hidden person's
