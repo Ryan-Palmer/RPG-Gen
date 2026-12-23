@@ -100,8 +100,6 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                 | Some found when found.Life = Dead -> Error [ $"{found.Name} is dead" ]
                 | Some found -> Ok(Some found)
 
-        let other = targetCharacter |> Option.forall (fun found -> found.Id <> user.Id)
-
         // Lay on Hands spends only what it heals.
         let cost =
             match request.Use, targetCharacter with
@@ -113,33 +111,23 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                 [ asked > 0, "the amount must be positive"
                   cost > 0, $"""{targetCharacter |> Option.map _.Name |> Option.defaultValue user.Name} is not hurt"""
                   left >= cost, $"{user.Name} has only {left} {pool} left"
-                  (match request.Use with
-                   | FeatureUse.BardicInspiration _
-                   | FeatureUse.DivineSpark _ -> other
-                   | _ -> true),
-                  "it must be given to another creature"
-                  (match request.Use, targetCharacter with
-                   | FeatureUse.BardicInspiration _, Some found -> not (Active.has (Inspired(0, user.Id)) found)
-                   | _ -> true),
-                  "a creature can have only one Bardic Inspiration die at a time"
-                  // "who can see or hear you": the Unconscious are "unaware of [their] surroundings" (#360).
-                  (match request.Use, targetCharacter with
-                   | FeatureUse.BardicInspiration _, Some found -> not (found.Conditions.ContainsKey Unconscious)
-                   | _ -> true),
-                  "an unconscious creature hears no inspiration"
-                  (match request.Use, targetCharacter with
-                   | FeatureUse.LayOnHandsCure _, Some found -> found.Conditions.ContainsKey Poisoned
-                   | _ -> true),
-                  "only the Poisoned condition is cured"
-                  (match request.Use with
-                   | FeatureUse.Rage ->
-                       not (Sheet.raging user)
-                       && not (
-                           Sheet.bodyArmor world user
-                           |> Option.exists (fun armor -> armor.Category = Srd.ArmorCategory.Heavy)
-                       )
-                   | _ -> true),
-                  $"{user.Name} cannot use {request.Use} now (already in effect, or in heavy armour)" ]
+                  match request.Use, targetCharacter with
+                  | FeatureUse.BardicInspiration _, Some found ->
+                      found.Id <> user.Id, "it must be given to another creature"
+
+                      not (Active.has (Inspired(0, user.Id)) found),
+                      "a creature can have only one Bardic Inspiration die at a time"
+                      // "who can see or hear you": the Unconscious are "unaware of [their] surroundings" (#360).
+                      not (found.Conditions.ContainsKey Unconscious), "an unconscious creature hears no inspiration"
+                  | FeatureUse.DivineSpark _, Some found -> found.Id <> user.Id, "it must be given to another creature"
+                  | FeatureUse.LayOnHandsCure _, Some found ->
+                      found.Conditions.ContainsKey Poisoned, "only the Poisoned condition is cured"
+                  | FeatureUse.Rage, _ ->
+                      not (Sheet.raging user)
+                      && Sheet.bodyArmor world user
+                         |> Option.forall (fun armor -> armor.Category <> Srd.ArmorCategory.Heavy),
+                      $"{user.Name} cannot use {request.Use} now (already in effect, or in heavy armour)"
+                  | _ -> () ]
 
         let spend = ResourceSet(user.Id, pool, left - cost)
 
@@ -256,14 +244,16 @@ let sneakAttack (rng: Rng) (world: World) (attacker: Character) (weapon: ItemId 
         | _ -> 0
     | _ -> 0
 
+let private raisedBy (bonus: int) (roll: D20) =
+    { roll with
+        Modifier = roll.Modifier + bonus
+        Total = roll.Total + bonus }
+
 /// The d20 of a failed check with `bonus` added, and whether it now succeeds (an automatic failure stays failed).
 let private boosted (world: World) (roll: RollResult) (bonus: int) =
     match roll with
     | Checked(actor, kind, dc, d20, false) ->
-        let raised =
-            { d20 with
-                Modifier = d20.Modifier + bonus
-                Total = d20.Total + bonus }
+        let raised = raisedBy bonus d20
 
         let success =
             raised.Total >= dc
@@ -305,10 +295,7 @@ let inspireContest (rng: Rng) (world: World) (kind: CheckKind) (contest: RollRes
             | Inspired(sides, _) ->
                 let _, rolled = Rng.roll rng (Dice.d 1 sides)
 
-                let raised =
-                    { actorRoll with
-                        Modifier = actorRoll.Modifier + rolled
-                        Total = actorRoll.Total + rolled }
+                let raised = raisedBy rolled actorRoll
 
                 Some(
                     Contested(actor, raised, opponent, opposingRoll, raised.Total > opposingRoll.Total),
@@ -356,10 +343,7 @@ let tacticalMindContest (rng: Rng) (world: World) (kind: CheckKind) (contest: Ro
             | Some uses when uses.Current > 0 && actorRoll.Total <= opposingRoll.Total ->
                 let _, rolled = Rng.roll rng (Dice.d 1 10)
 
-                let raised =
-                    { actorRoll with
-                        Modifier = actorRoll.Modifier + rolled
-                        Total = actorRoll.Total + rolled }
+                let raised = raisedBy rolled actorRoll
 
                 if raised.Total > opposingRoll.Total then
                     Some(
