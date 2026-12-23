@@ -242,11 +242,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "brief" -> Ok "brief.json"
             | Some "quest-pay" -> Ok "quest-pay.json"
             | Some "quest-pay-2" -> Ok "quest-pay-2.json"
+            | Some "hand-in" -> Ok "hand-in.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay or quest-pay-2)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2 or hand-in)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
