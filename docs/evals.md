@@ -1282,7 +1282,8 @@ nine sets of dice seen five times, not a rate of one half.
 says a Low fight ends "with no casualties". The set's foes come from the scenario's setup, which no budget checks.
 
 **Difficulty is not the cause.** With no `--difficulty` a story takes Hard's budget tier but Normal's morale and
-the plain DCs. The budget never touched these foes, and Gentle fell in the same five stories.
+the plain DCs. The budget never touched these foes, and Gentle fell in the same five stories. (Since #346 the same holds for Multiattack and
+Pack Tactics: only a run with `--difficulty hard` plays them.)
 
 **The rules alone, many seeds.** An offline script plays the same openings through `Combat.playRoundWith` and
 `Combat.close`: no model, no Resolver ops, 2,000 dice seeds a row, no difficulty set. On page 1 it rolls exactly what

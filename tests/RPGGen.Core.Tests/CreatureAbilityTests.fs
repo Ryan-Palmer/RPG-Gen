@@ -203,6 +203,17 @@ let pressHome =
 
               Expect.isTrue (prone bramId mauled.World) "the claw"
 
+              let missed =
+                  arena
+                  |> withHp bramId 40
+                  |> against [ bearId, Near ]
+                  |> roundOf hard [ bearId, [ 2; 18; 2 ] ] [ strikes bearId bramId ]
+
+              Expect.equal
+                  (attacks missed |> List.map (fun (_, line, _, hit) -> line, hit))
+                  [ "Bite", false; "Claw", true ]
+                  "a miss does not lose the second, nor does moving in"
+
               let normal = roundOf (Some StoryDifficulty.Normal) [ bearId, [ 18; 3 ] ] [ strikes bearId bramId ] fight
               Expect.hasLength (attacks normal) 1 "one attack at Normal"
           }

@@ -426,7 +426,7 @@ let private act
             let sneaked =
                 outcome.Events
                 |> List.exists (function
-                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.EndsWith sneakMark
+                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
                     | _ -> false)
 
             match strikeWith (not sneaked) rng world actor target weapon [] with

@@ -794,6 +794,32 @@ let sneakAttack =
                   "the first only"
           }
 
+          test "nor when the first wound's reason goes on after the Sneak Attack (#346: Undead Fortitude)" {
+              let undead =
+                  { party with
+                      Characters =
+                          party.Characters.Change(
+                              wolfId,
+                              Option.map (fun wolf ->
+                                  { wolf with
+                                      StatBlock = Some "zombie"
+                                      Hp = { wolf.Hp with Current = 6 } })
+                          ) }
+
+              // 1 + 3 + Sneak Attack 2 = 6 fells it; its save (19) holds; then 1 + 3 alone.
+              let outcome =
+                  run
+                      [ 15; 1; 2; 19; 15; 1; 6 ]
+                      undead
+                      [ act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword))
+                        act miraId "Mira stabs the wolf again" (Attack(wolfId, Some sword)) ]
+
+              Expect.equal
+                  (attacks outcome.Rolls |> List.map (fun (_, _, _, damage) -> damage))
+                  [ 6; 4 ]
+                  "the first only"
+          }
+
           test "in a round the rogue who moves in beside a companion gets it; alone in the fight she does not" {
               let together = fighting [ member' miraId 18; member' bramId 12; foe wolfId 10 Near ] party
               let stab = act miraId "Mira stabs the wolf" (Attack(wolfId, Some sword))

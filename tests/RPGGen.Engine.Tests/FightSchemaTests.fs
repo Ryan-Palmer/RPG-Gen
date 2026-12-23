@@ -412,6 +412,25 @@ let tests =
                       [ Damaged(wolfId, 0, DamageType.Poison, "Mira's Poison Spray", hp) ])
                   [ "Wolf is not hurt by Mira's Poison Spray" ]
                   "no harm is not told as a wound"
+
+              Expect.equal
+                  (Slice.facts
+                      fightWorld
+                      fightWorld
+                      [ Damaged(
+                            wolfId,
+                            9,
+                            Piercing,
+                            "Mira's Dagger, which should have felled it",
+                            { hp with Current = 1 }
+                        )
+                        ConditionAdded(bramId, Prone, None)
+                        ConditionRemoved(bramId, Prone)
+                        ConditionAdded(bramId, Prone, None) ])
+                  [ "Wolf takes Piercing damage from Mira's Dagger, which should have felled it, and is badly hurt"
+                    "Bram is no longer Prone"
+                    "Bram is now Prone" ]
+                  "a clause is closed, and a repeated fact stands where it last came true"
           }
 
           test "the Narrator gets the round's dice in words, misses included, in turn order (#210)" {

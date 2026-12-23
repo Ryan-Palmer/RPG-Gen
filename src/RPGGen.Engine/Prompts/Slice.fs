@@ -389,7 +389,9 @@ let facts (before: World) (after: World) (events: Event list) =
                   elif hp.Current * 2 < hp.Max then "and is badly hurt"
                   else "and is hurt"
 
-              $"{characterName who} takes {damageType} damage from {why} {state}"
+              // A reason with a clause of its own ("a blade, which should have felled it") is closed before the state.
+              let pause = if why.Contains ',' then "," else ""
+              $"{characterName who} takes {damageType} damage from {why}{pause} {state}"
           | Healed(who, 0, _) -> $"{characterName who} is already unhurt, and nothing heals"
           | Healed(who, _, _) -> $"{characterName who} recovers some strength"
           | LifeChanged(who, Down) -> $"{characterName who} is down, unconscious"
@@ -454,7 +456,10 @@ let facts (before: World) (after: World) (events: Event list) =
           | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
               $"{characterName who}'s breath steadies and focus returns"
           | _ -> () ]
+    // A repeated fact is told where it last came true: knocked down, up again, down again ends on "is now Prone" (#346).
+    |> List.rev
     |> List.distinct
+    |> List.rev
 
 /// Whether the Narrator may be told an event (#239): not one about a person or thing the players may not see, nor one
 /// that names a place they do not know (`PlayersView.seen`).
