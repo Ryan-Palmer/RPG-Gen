@@ -100,6 +100,11 @@ against the mean of the two heads:
 | G6 the beat is told | `BeatKept` at most 6 points lower; game words on at most 5% of pages |
 | G7 faithful | two blind Opus readers, 60 pairs (head or new, sides shuffled, beat and facts shown): pages that leave out something that matters, and pages that add an event, each at most 5 points more than head |
 | G8 better | the same readers would rather read the new page in 55% or more of the pairs where they choose |
+| G9 the place | asked of each page "could you picture the place?", the readers say yes for new at least as often as for head |
+
+G9 was added on 23 December, before any run (the coordinator): Ryan wants rich worlds, so a page that is only shorter and plainer is no
+win. Length is counted without the words in quotation marks, so a line that #379 has somebody say counts against neither change. Whichever of #379 and
+this lands second runs its gate again on top of the first.
 
 **Run 3, in play:** the dev set, 3 seeds, head and new. G1 to G6 hold on it, no turn fails, and first op rejections stay within
 the spread of the saved dev runs. `LengthOk` (90 to 160 words) cannot be read for the new build: its mark becomes "within 10 words of

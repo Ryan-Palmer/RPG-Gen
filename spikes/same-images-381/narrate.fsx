@@ -144,7 +144,6 @@ else
         Path.Combine(runs, DateTime.Now.ToString "yyyyMMdd-HHmmss" + "-" + fsi.CommandLineArgs[4]) |> Directory.CreateDirectory
 
     let mode = (ModelGuard.detect "before the probe").Result
-    let slots = if mode = ModelGuard.Eval then 2 else 1
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)
     let client = Llm.chatClient http Llm.defaults
 
@@ -163,7 +162,8 @@ else
         }
 
     // Arms interleaved page by page, so a change in the machine falls on all of them alike.
-    let gate = new SemaphoreSlim(slots)
+    // One request at a time: in eval mode the queue gives the model's other place to another run.
+    let gate = new SemaphoreSlim 1
 
     let told =
         [ for turn in chosen do
