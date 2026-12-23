@@ -29,8 +29,8 @@ If the draft fails twice, the job stays an ordinary quest, as today. Code then p
 ## 3. One record with #336
 
 #336 already has the record, the arrival test (`cameTo`), the gathering of people (`gathered`), the telling
-(`HappeningTold`) and the draft type. A job uses all of them. I have asked #336's
-session to agree the shape below; no answer yet.
+(`HappeningTold`) and the draft type. A job uses all of them. The shape below is
+agreed with #336's session, and its part is in `events-336` at `25506ce0`.
 
 | | An act's event (#336) | A job's event |
 |---|---|---|
@@ -42,7 +42,8 @@ session to agree the shape below; no answer yet.
 | Not allowed | the turning point's place and people | where the party stands now; anyone the main story still needs |
 | How many | two an act | one a job |
 
-- In #336's code: `Act: int` becomes `Of: Occasion`; `happeningDue` takes each owner's page and cast; `ofHappenings` takes the
+- Already in #336's code: `Of: Occasion` in place of the act's number, and `When: Trigger` (`OnArrival of place`) in place of the place.
+- For the job, when it is built: the case `OfJob`; keys with a prefix of their own (an act's are `h<act>-<n>`); `happeningDue` takes each owner's page and cast; `ofHappenings` takes the
   count and what is not allowed as arguments.
 - If a job and an act's event wait at one place, the job's is told first. The other waits for the next arrival.
 
