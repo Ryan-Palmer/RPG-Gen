@@ -172,36 +172,30 @@ let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
         return chosen, seconds
     }
 
-/// Where the picture is set (#373, #374): the setting question about the shot, and the look question about the place's look
-/// (a place without one has nothing to disagree). YES on a mean share of at least 0.5 over the two orders; None when either
-/// has no answer: the prompt then says no more than the look.
-let settingOf odds (world: World) (shot: string) (ct: CancellationToken) =
-    task {
-        let place = World.tryLocation world.PartyLocation world
+/// Where the picture is set (#373, #374): the setting question about the shot, then the look question about the place's
+/// look (a place without one has nothing to disagree). YES on a mean share of at least 0.5 over the two orders; None when
+/// either has no answer: the prompt then says no more than the look.
+let askSetting odds (world: World) (shot: string) (ct: CancellationToken) =
+    let place = World.tryLocation world.PartyLocation world
 
-        let ask question =
-            task {
-                let! answers = odds QuestionPrompts.settingRule question ct
+    let ask question =
+        odds QuestionPrompts.settingRule question ct
+        |> Task.map (
+            Odds.sharesInEveryOrder [ "YES"; "NO" ]
+            >> Option.map (fun orders -> orders |> List.averageBy (fun order -> order "YES") >= 0.5)
+        )
 
-                return
-                    Odds.sharesInEveryOrder [ "YES"; "NO" ] answers
-                    |> Option.map (fun orders -> orders |> List.averageBy (fun order -> order "YES") >= 0.5)
-            }
-
+    taskOption {
         let! underSky = ask (QuestionPrompts.settingQuestion place shot)
 
         let! lookUnderSky =
             match place |> Option.map _.Visual |> Option.filter (String.IsNullOrWhiteSpace >> not) with
             | Some look -> ask (QuestionPrompts.lookQuestion look)
-            | None -> Threading.Tasks.Task.FromResult underSky
+            | None -> TaskOption.some underSky
 
         return
-            Option.map2
-                (fun underSky lookUnderSky ->
-                    { UnderSky = underSky
-                      LookUnderSky = lookUnderSky })
-                underSky
-                lookUnderSky
+            { UnderSky = underSky
+              LookFits = (lookUnderSky = underSky) }
     }
 
 /// The setting questions against the engine's model.

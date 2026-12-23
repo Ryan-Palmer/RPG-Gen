@@ -1,6 +1,6 @@
 // The setting questions (#373, #374) as play asks them, by Gemma. LM Studio only.
-// `setting.fsx check <out.jsonl>`: texts.json against labels-1.json and labels-2.json, and the frozen pages against sky.json.
-// `setting.fsx freeze <out pages.jsonl>`: evals/images/dev.jsonl with each page's `Setting`, for the redraw.
+// `setting.fsx check`: texts.json and more.json against their two readers' labels, twelve openings, the frozen pages (sky.json).
+// `setting.fsx freeze <out pages.jsonl>`: evals/images/dev.jsonl with each page's `Setting` and `Cast` as play gives them.
 #load "../refs.fsx"
 
 open System
@@ -58,16 +58,17 @@ let score title (rows: (string * string * float option) list) =
 
 match fsi.CommandLineArgs |> List.ofArray with
 | [ _; "check" ] ->
-    let texts, one, two = read "texts.json", read "labels-1.json", read "labels-2.json"
-
-    let label (kind: string) (id: string) =
+    let label (one: JsonElement) (two: JsonElement) (kind: string) (id: string) =
         let of' (labels: JsonElement) = labels.GetProperty(kind).GetProperty(id).GetString()
         if of' one = of' two then of' one else "E"
 
     let items (kind: string) (ask: JsonElement -> float option) =
-        [ for item in texts.GetProperty(kind).EnumerateArray() do
-              let id = string (item.GetProperty("Id").GetInt32())
-              $"{kind} {id}", label kind id, ask item ]
+        [ for name in [ "texts"; "more" ] do
+              let labels = label (read $"{name}-1.json") (read $"{name}-2.json")
+
+              for item in (read $"{name}.json").GetProperty(kind).EnumerateArray() do
+                  let id = string (item.GetProperty("Id").GetInt32())
+                  $"{name} {kind} {id}", labels kind id, ask item ]
 
     let clock = Diagnostics.Stopwatch.StartNew()
 
@@ -80,6 +81,23 @@ match fsi.CommandLineArgs |> List.ofArray with
     |> score "looks"
 
     printfn "%.0f s" clock.Elapsed.TotalSeconds
+
+    [ "O", "The Salt Quay", "A long stone quay lined with fishing boats, gulls wheeling over the nets."
+      "O", "Harrow Green", "A village green with a crooked maypole, thatched cottages on every side."
+      "O", "The Old Toll Road", "A rutted road between hedges, a broken toll gate lying across it."
+      "O", "Thornwick Market", "Crowded stalls under striped awnings fill the square before the guildhall."
+      "O", "Raven Tor", "A bare hilltop crowned with standing stones, wind tearing at the heather."
+      "O", "The Abbey Gate", "A tall gate in a weathered wall; beyond it, the abbey's towers."
+      "C", "The Gilded Eel", "A low-beamed taproom, thick with pipe smoke, where a fire roars in the hearth."
+      "C", "The Drowned Archive", "Shelves of swollen books stand ankle-deep in water beneath a vaulted ceiling."
+      "C", "Captain's Cabin", "A cramped cabin with charts pinned to every wall and a swinging lantern."
+      "C", "The Undercroft", "Squat pillars hold up a cellar of stacked coffins and dripping stone."
+      "C", "Maren's Forge", "Hot, dim and loud: an anvil, a glowing furnace, tools hung from the rafters."
+      "C", "The Glass Mine", "A tunnel propped with black timber, its walls glittering in the lamplight." ]
+    |> List.map (fun (label, name, description) ->
+        let shot = $"A wide shot: Mira and Bram arrive at {name}."
+        name, label, share (QuestionPrompts.settingQuestion (Some(place name description)) shot))
+    |> score "openings"
 
     let sky = read "sky.json"
 
@@ -98,12 +116,21 @@ match fsi.CommandLineArgs |> List.ofArray with
               let world = Illustrate.worldAt pages page.Number
 
               let setting =
-                  (SideQuestions.settingOf odds world (Illustrate.shotOf page world).Shot CancellationToken.None).Result
+                  (SideQuestions.askSetting odds world (Illustrate.shotOf page world).Shot CancellationToken.None).Result
+
+              // The set is from before the cast question (#183); play has asked it since.
+              let cast =
+                  page.Shot
+                  |> Option.bind (fun shot ->
+                      (SideQuestions.castChoice odds world shot.Shot CancellationToken.None).Result |> fst)
 
               let line: Scorecard.SavedPage =
                   { Scenario = scenario
                     Seed = seed
-                    Page = { page with Setting = setting } }
+                    Page =
+                      { page with
+                          Setting = setting
+                          Cast = cast } }
 
               Json.serialize line ]
     |> fun lines -> File.WriteAllText(out, String.concat "\n" lines + "\n")

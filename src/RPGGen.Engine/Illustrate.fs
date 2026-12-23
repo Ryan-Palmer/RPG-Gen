@@ -287,38 +287,36 @@ let private partOfDay (GameTime minutes) =
     | 19 -> "at dusk"
     | _ -> "at night"
 
-/// Where the page's picture is set, for `pagePrompt`: the place's look, unless it describes the outside of a place the
-/// people are inside, or the other way round (#374); then under the open sky the time of day and the weather (#373).
-/// Without a `PictureSetting` (older pages, no answer): the look alone.
-let settingOf (world: World) (setting: PictureSetting option) =
-    let place = World.tryLocation world.PartyLocation world
+/// Words that say what light a picture has: the shot's own light stands, whatever the clock says.
+let private ownLight =
+    Regex(
+        @"\b(dawn|dusk|daybreak|sunrise|sunset|twilight|noon|midday|midnight|morning|afternoon|evening|night|nighttime|daylight|sunlight|sunlit|moon|moonlight|moonlit|starlight)\b",
+        RegexOptions.IgnoreCase
+    )
 
-    let look =
-        place
-        |> Option.filter (_.Visual >> String.IsNullOrWhiteSpace >> not)
-        |> Option.map (fun place -> $"The place: {sentence place.Visual}")
+/// Where the page's picture is set, for `pagePrompt`: the place's look, unless it shows the outside of a place the people
+/// are inside, or the other way round (#374); then, under the open sky, the time of day and the weather (#373). Without
+/// a `PictureSetting` (older pages, no answer): the look alone.
+let settingOf (world: World) (shot: Shot) (setting: PictureSetting option) =
+    [ match World.tryLocation world.PartyLocation world with
+      | Some place when not (String.IsNullOrWhiteSpace place.Visual) && setting |> Option.forall _.LookFits ->
+          $"The place: {sentence place.Visual}"
+      | _ -> ()
 
-    let outdoors =
-        let weather =
-            if String.IsNullOrWhiteSpace world.Weather then "" else $" The weather: {sentence world.Weather}"
+      match setting with
+      | Some setting when setting.UnderSky ->
+          if ownLight.IsMatch $"{shot.Shot} {shot.Mood}" then
+              "Outdoors."
+          else
+              $"Outdoors, {partOfDay world.Clock}."
 
-        $"Outdoors, {partOfDay world.Clock}.{weather}"
-
-    match setting with
-    | None -> Option.toList look
-    | Some setting ->
-        let fitting = if setting.LookUnderSky = setting.UnderSky then look else None
-
-        match setting.UnderSky, fitting, place with
-        | true, _, _ -> Option.toList fitting @ [ outdoors ]
-        | false, None, Some place -> [ $"The place: inside {place.Name}, with walls and a ceiling around them." ]
-        | false, _, _ -> Option.toList fitting
-    |> function
-        | [] -> None
-        | sentences -> Some(String.concat " " sentences)
+          if not (String.IsNullOrWhiteSpace world.Weather) then
+              $"The weather: {sentence world.Weather}"
+      | Some setting when not setting.LookFits -> "Indoors, with a roof or rock overhead."
+      | _ -> () ]
 
 /// The page image's prompt; `setting` is `settingOf`. The cast is in reference order: the first is <ref_image_0>.
-let pagePrompt (style: string) (shot: Shot) (setting: string option) (cast: Character list) =
+let pagePrompt (style: string) (shot: Shot) (setting: string list) (cast: Character list) =
 
     let mood =
         Some shot.Mood
@@ -334,8 +332,7 @@ let pagePrompt (style: string) (shot: Shot) (setting: string option) (cast: Char
             let described = cast |> List.map (named ": ")
             [ $"{cited}; keep their faces, hair, clothes and equipment." ] @ described
 
-    [ Some(sentence shot.Shot); setting; mood; Some staging ]
-    |> List.choose id
+    [ sentence shot.Shot ] @ setting @ Option.toList mood @ [ staging ]
     |> fun parts -> parts @ who @ [ "Clear, natural anatomy."; $"Style: {sentence style}"; noText ]
     |> String.concat " "
 
@@ -418,14 +415,14 @@ let namedOutside (world: World) (shot: string) = outsideParty world |> List.filt
 
 /// Words for the party as a whole: a shot with one shows also the members it does not name.
 let private wholeParty =
-    Regex(@"\b(party|companions?|heroes|adventurers|others)\b", RegexOptions.IgnoreCase)
+    Regex(@"\b(party|companions?|heroes|adventurers|travell?ers|others)\b", RegexOptions.IgnoreCase)
 
 /// The party members the picture shows: all who stand, but a shot that names some of them and not the whole party shows
 /// only those (#375: a hero whom the shot left out was drawn as the stranger in it, or twice).
 let private partyShown (world: World) (shot: string) =
     let party = presentInOrder world |> List.filter (standing world)
 
-    match party |> List.filter (namedInShot shot) with
+    match party |> List.filter (fun hero -> PlayersView.named hero.Name shot) with
     | [] -> party
     | _ when wholeParty.IsMatch shot -> party
     | named -> named
@@ -454,9 +451,9 @@ let cast (world: World) (shot: string) (chosen: CharacterId list option) =
         (party |> List.filter (fun character -> List.contains character.Id drawn)) @ others
     | None ->
         let named, unnamed = presentInOrder world |> List.partition (namedInShot shot)
-        let shown = partyShown world shot |> List.map _.Id
+        let shown = partyShown world shot
 
-        named @ (unnamed |> List.filter (fun character -> List.contains character.Id shown))
+        named @ (unnamed |> List.filter (fun character -> List.contains character shown))
         |> List.truncate maxCast
 
 /// The cast question's answer from each person's odds in every order (#183): a person is chosen when the mean YES
@@ -732,7 +729,7 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
         let width, height = pageSize
 
         let picture: Picture =
-            { Prompt = pagePrompt style shot (settingOf world page.Setting) cast
+            { Prompt = pagePrompt style shot (settingOf world shot page.Setting) cast
               Seed = pageSeed story.Header.Id number
               Width = width
               Height = height

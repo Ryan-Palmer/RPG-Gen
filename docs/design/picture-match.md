@@ -25,6 +25,7 @@ from the words alone. E pages are left out.
   of the pages whose place both readers call sound.
 
 Noted before the first run of section 1: Gemma runs in eval mode (24576, parallel 2) beside another text run, one call at a time from here.
+A reviewer found my label of `bell-canals` page 6 wrong (it is in the customs house); it was put right before any answer came.
 
 ## 2. What changes
 
@@ -32,23 +33,29 @@ Noted before the first run of section 1: Gemma runs in eval mode (24576, paralle
 
 - **Is it inside? (#374)** The world does not know: a place has a look and no more. So two closed questions are asked with the
   cast question, after the text is on the page: are the people in this shot under the open sky, and does the place's look
-  show the open air? The answers are kept on the page (`Page.Setting`). When they differ, the look is left out: a shot inside the
-  customs house gets "inside Customs House, with walls and a ceiling around them", and no grey building over a canal.
+  show the open air? The page keeps the answers (`Page.Setting`). When they differ, the look is left out, and a shot inside the
+  customs house gets "Indoors, with a roof or rock overhead." and no grey building over a canal. It names no place: the
+  shot may be somewhere else than the party.
 - **Weather and light (#373)** come from the state: under the open sky the prompt says "Outdoors, at dusk. The weather: cold rain off
-  the sea." Never under a roof.
-- **Heroes (#375)**: a shot that names a hero shows only the heroes it names. It keeps all of them when it names none, or
-  speaks of "the party", "the others", "the heroes", "companions". In 378 recent shots, 77 name one hero and leave another out;
-  I read 43 of them, and all but one ("from behind the party") are about that one hero.
+  the sea." Never under a roof. The time is left out when the shot speaks of its own light ("at dawn"): the clock is the page's end.
+- **Heroes (#375)**: a shot that names a hero shows only the heroes it names, by a word written as in their name. It keeps all of them
+  when it names none, or speaks of "the party", "the others", "the heroes", "companions", "travellers". In 378 recent shots, 77 name
+  one hero and leave another out; I read 43 of them, and all but one ("from behind the party") are about that one hero.
 - No answer, or a page from before: the prompt has the look alone, as before.
 
-**Marks for the two questions, fixed before any run.** `texts.json`: 90 shots and 32 looks from five runs of 22 and 23 Dec, labelled
-by two blind readers; items they differ on are left out. Shots right on at least 90%; looks right on at least 90%; the open air given to
-at most 5% of the covered shots (that is rain in a room). One change of wording is allowed on the frozen pages (`sky.json`) only, and then
-`texts.json` counts once more, said to be seen.
+**Not mended.** A shot inside one covered place while the party's place is another keeps the wrong look (`bell-canals` 5 and 6: the
+customs house gets the chapel's bell). A hero told of only by looks ("a small, soaked halfling") is left out when another is
+named: about 6 in 1,700 such shots.
+
+**Marks for the two questions, fixed before any run.** Two sets of saved texts, each labelled by two blind readers; items they differ on are
+left out. `texts.json`: 90 shots, 32 looks. It has only 14 covered shots, so `more.json` was added before any run: 115 shots and
+60 looks from eight other runs, at places the story made. Together: shots right on at least 90%; looks right on at least 90%; the open
+air given to at most 5% of the covered shots (that is rain in a room). Twelve openings that I wrote, half of them indoors: at least 11
+right. One change of wording is allowed on the frozen pages (`sky.json`) only, and then the sets count once more, said to be seen.
 
 ## 3. The redraw (marks fixed before any drawing)
 
-**Pages.** The frozen set (`evals/images/dev.jsonl`), each page with its `Setting` as Gemma answers it once; the same file for both arms.
+**Pages.** The frozen set (`evals/images/dev.jsonl`), each page with its `Setting` and its `Cast` as Gemma answers them once, by the rules of play; the same file for both arms.
 Drawn: the pages whose prompt or cast differs between the arms. **Head** is v2 with #34 in it; **new** is the same with this change. Same seeds.
 
 **Marks.** By the judge's questions that pass section 1, over all drawn pages. And by two blind readers on at most 40 pages: every page

@@ -128,7 +128,7 @@ let private pageFigure (sheet: StorySheet) (page: Page) =
         | None ->
             let style = Illustrate.styleFor sheet.Style world.Bible
 
-            Illustrate.pagePrompt style shot (Illustrate.settingOf world page.Setting) cast,
+            Illustrate.pagePrompt style shot (Illustrate.settingOf world shot page.Setting) cast,
             Illustrate.pageSeed sheet.Story page.Number,
             "",
             "<div class=note>prompt and seed recomputed (no drawn.jsonl)</div>"

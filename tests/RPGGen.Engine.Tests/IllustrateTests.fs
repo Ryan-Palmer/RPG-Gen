@@ -225,7 +225,7 @@ let tests =
                     Mood = "Somber" }
 
               let place = World.tryLocation opened.PartyLocation opened
-              let prompt = pagePrompt engraving shot (settingOf opened None) [ mira; tam; bram ]
+              let prompt = pagePrompt engraving shot (settingOf opened shot None) [ mira; tam; bram ]
               Expect.stringStarts prompt "Mira leans toward Old Tam on the pier, Bram behind her." "shot first"
               Expect.stringContains prompt $"The place: {place.Value.Visual}." "place visual"
               Expect.stringContains prompt "Mood: Somber." "mood"
@@ -245,7 +245,7 @@ let tests =
           }
 
           test "page prompt with nobody present cites no reference" {
-              let prompt = pagePrompt engraving { Shot = "An empty beach"; Mood = "" } None []
+              let prompt = pagePrompt engraving { Shot = "An empty beach"; Mood = "" } [] []
               Expect.isFalse (prompt.Contains "<ref_image") "no references"
               Expect.isFalse (prompt.Contains "Mood:") "no empty mood"
           }
@@ -470,7 +470,7 @@ let tests =
 
               snapshot
                   "prompt-page-greyhollow.txt"
-                  (pagePrompt engraving shot (settingOf greyhollow None) (party greyhollow))
+                  (pagePrompt engraving shot (settingOf greyhollow shot None) (party greyhollow))
 
               snapshot "prompt-cover-greyhollow.txt" (coverPrompt engraving "Under Greyhollow" place (party greyhollow))
           }
@@ -578,7 +578,7 @@ let tests =
               let drawn = cast world shot chosen
               Expect.isFalse (drawn |> List.exists (fun character -> character.Id = lurker.Id)) "not drawn"
               Expect.isTrue (drawn |> List.exists (fun character -> character.Id = bram.Id)) "a hiding member is drawn"
-              let prompt = pagePrompt "engraving" { Shot = shot; Mood = "" } None drawn
+              let prompt = pagePrompt "engraving" { Shot = shot; Mood = "" } [] drawn
               Expect.isFalse (prompt.Contains "soot-black") "their looks are not in the prompt"
           }
 
@@ -750,8 +750,8 @@ let tests =
                   "the fifth, in sheet order"
 
               Expect.equal
-                  (drawn "Corwin and Hilde face a burly man" [ CharacterId "guard" ])
-                  [ "Hilde"; "Corwin Ash"; "Customs Guard" ]
+                  (drawn "Corwin and Hilde face a burly man with the others" [ CharacterId "guard" ])
+                  [ "Mira"; "Hilde"; "Corwin Ash"; "Customs Guard" ]
                   "and beside one chosen"
           }
 
@@ -768,6 +768,10 @@ let tests =
                       (drawn "Seen from behind the party, Mira points at the cave" chosen)
                       [ "Mira"; "Bram" ]
                       "the whole party is in it"
+
+              let ash = opened |> withCharacters [ { bram with Name = "Bram Ash" } ]
+              let drift = cast ash "A drift of ash on the pier" (Some []) |> List.map _.Name
+              Expect.equal drift [ "Mira"; "Bram Ash" ] "a common word names no hero"
 
               Expect.equal
                   (drawn "Mira leans over the counter; a clerk frowns" (Some [ guard.Id ]))
@@ -788,23 +792,32 @@ let tests =
 
               let place = (World.tryLocation world.PartyLocation world).Value
 
-              let setting underSky lookUnderSky =
+              let shot words = { Shot = words; Mood = "" }
+
+              let setting words underSky lookFits =
                   settingOf
                       world
+                      (shot words)
                       (Some
                           { UnderSky = underSky
-                            LookUnderSky = lookUnderSky })
+                            LookFits = lookFits })
 
               let look = $"The place: {place.Visual}."
-              let outdoors = "Outdoors, at dusk. The weather: cold rain off the sea."
-              Expect.equal (settingOf world None) (Some look) "no answer: the look alone"
-              Expect.equal (setting true true) (Some $"{look} {outdoors}") "outdoors"
-              Expect.equal (setting true false) (Some outdoors) "a room's look is left out of an outdoor shot"
-              Expect.equal (setting false false) (Some look) "indoors: no weather"
+              let weather = "The weather: cold rain off the sea."
+              Expect.equal (settingOf world (shot "Mira runs") None) [ look ] "no answer: the look alone"
+              Expect.equal (setting "Mira runs" true true) [ look; "Outdoors, at dusk."; weather ] "outdoors"
+              Expect.equal (setting "Mira runs" true false) [ "Outdoors, at dusk."; weather ] "not a room's look"
 
               Expect.equal
-                  (setting false true)
-                  (Some $"The place: inside {place.Name}, with walls and a ceiling around them.")
+                  (setting "Mira at dawn" true true)
+                  [ look; "Outdoors."; weather ]
+                  "the shot has its own light"
+
+              Expect.equal (setting "Mira runs" false true) [ look ] "indoors: no weather"
+
+              Expect.equal
+                  (setting "Mira runs" false false)
+                  [ "Indoors, with a roof or rock overhead." ]
                   "a building's outside is left out of a shot inside it"
           }
 
@@ -813,7 +826,7 @@ let tests =
                   let odds _ (question: string list -> string) _ =
                       Threading.Tasks.Task.FromResult(answer (question [ "YES"; "NO" ]))
 
-                  (SideQuestions.settingOf odds world "Mira on the shore" CancellationToken.None)
+                  (SideQuestions.askSetting odds world "Mira on the shore" CancellationToken.None)
                       .GetAwaiter()
                       .GetResult()
 
@@ -823,9 +836,7 @@ let tests =
 
               Expect.equal
                   (ask opened (fun question -> if ofLook question then [ no; no ] else [ yes; yes ]))
-                  (Some
-                      { UnderSky = true
-                        LookUnderSky = false })
+                  (Some { UnderSky = true; LookFits = false })
                   "each its own answer"
 
               Expect.isNone
@@ -838,9 +849,7 @@ let tests =
 
               Expect.equal
                   (ask bare (fun question -> if ofLook question then [ None ] else [ no; no ]))
-                  (Some
-                      { UnderSky = false
-                        LookUnderSky = false })
+                  (Some { UnderSky = false; LookFits = true })
                   "nothing to disagree"
           }
 
@@ -945,7 +954,7 @@ let tests =
                   "its name alone"
 
               Expect.stringContains
-                  (pagePrompt engraving { Shot = "A hall"; Mood = "" } None [ drawn "knight"; drawn "spy" ])
+                  (pagePrompt engraving { Shot = "A hall"; Mood = "" } [] [ drawn "knight"; drawn "spy" ])
                   "The Hollow Knight is the figure in <ref_image_0>; Pell is the person in <ref_image_1>;"
                   "nor called a person"
           }

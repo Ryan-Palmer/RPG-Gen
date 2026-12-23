@@ -95,6 +95,7 @@ let wording (asked: Asked) (options: (string * string) list) =
     String.concat "\n" (asked.Text :: lines @ [ $"Answer with one word: {words}." ])
 
 let http = new HttpClient(Timeout = TimeSpan.FromMinutes 2.0)
+File.Delete out
 let clock = Diagnostics.Stopwatch.StartNew()
 
 for folder in folders do
@@ -142,6 +143,7 @@ for folder in folders do
                    Page = page.Number
                    Sky = string (sky[scenario][page.Number])
                    Weather = (Illustrate.worldAt pages page.Number).Weather
+                   Mass = orders |> List.map (Map.toSeq >> Seq.sumBy snd) |> List.min
                    Question = asked.Name
                    Shares = words |> List.map (fun word -> word, share word) |> Map.ofList |}
                 |> fun line -> File.AppendAllText(out, JsonSerializer.Serialize(line, Json.options) + "\n")

@@ -73,6 +73,7 @@ let wrong (line: JsonElement) =
 
 let all =
     read judged
+    |> List.filter (fun line -> line.GetProperty("Mass").GetDouble() >= 0.5)
     |> List.map (fun line ->
         let folder = line.GetProperty("Folder").GetString()
 

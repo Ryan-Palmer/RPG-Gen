@@ -215,7 +215,7 @@ let private openingFrom
                 ct
 
         // The shot of an opening page is code's (Illustrate.shotOf).
-        let! setting = settingOf (settingOdds engine) world (Illustrate.shotOf draft world).Shot ct
+        let! setting = askSetting (settingOdds engine) world (Illustrate.shotOf draft world).Shot ct
 
         let page =
             { draft with
@@ -665,7 +665,7 @@ let private writeTurn
 
         // Where the picture is set (#373, #374), for its weather and its walls.
         let settingClock = Diagnostics.Stopwatch.StartNew()
-        let! setting = settingOf (settingOdds engine) seen resolution.Illustration.Shot ct
+        let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
 
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
