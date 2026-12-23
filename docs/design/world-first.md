@@ -206,6 +206,7 @@ things take time off it:
 | Cast and links (#226) | Rolled ties become link records where a kind exists (`Serves`, `ParentOf`, `HostileTo`). The rest stay words in the person's secret |
 | Companions (#224) | Nothing new: a rolled person can be asked to join. A want and a secret give them something to be asked about |
 | Side quests (#272) | A hub's jobs come from the wants of the people there, in place of invented ones |
+| Trade screen (#328) | Proposed there on 23 December, and it fits: a rolled thing gets its price from code (`Item.Worth`; treasure keeps its own worth), at most half the page limit. A trader's rolled thing is for sale only if code marks it so, never one that a secret or an event names. A trade in the table may name a kind of shop |
 | Set pieces (#275) | Unchanged: an event may hold one |
 | The Places map (#37) | Shows only what the players know, as now |
 | Sequels (#223) | The same roll makes the new place's region. `Sequel.Picks` stays for threat, stake and thread |
