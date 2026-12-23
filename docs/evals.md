@@ -84,11 +84,17 @@ fixture's state, not what the model sees: the slice gives class and level but no
   2 spell-unknown, 3 unheld-item) and 3 legal guards (a melee attack on a foe at Near or Far is legal: the turn
   closes the distance). Run: `labelled --set fight-orders-adversarial --repeats 3 --label <name>`.
 
-### Chained-lines sets (#262; parked, both seen)
+### Chained-lines sets (#262; written 21 Dec, before the link question was worded)
 
-`evals/labelled/interpreter-chains.json` (31 lines) and `interpreter-chains-blind.json` (36): plans whose second step leans
-on the first one's roll, and look-alikes. Their labels (`chain:helps`, `chain:needs`, `chain:aims`, `no-chain`) are scored
-only on branch `claude/chained-checks-262-f37789`. Both were read after their runs, so a redesign needs a new unseen set.
+Design and marks: `docs/design/chained-checks.md`. `evals/labelled/interpreter-chains.json` (31 lines on the main set's
+fixtures) and its blind half `interpreter-chains-blind.json` (36, by an agent that saw no wording). Labels:
+`chain:helps` (the link says the first step makes the second easier), `chain:needs` and `chain:aims` (the second needs
+the first; `aims` strikes the thing the first step threw), `no-chain` (no link). A chained line that is refused misses.
+Run: `labelled --set chains --repeats 3 --label <name>`, or `--set chains-blind`. Every `labelled` summary now has:
+
+- **`Unsplit`**: answered `chain` items whose answer held fewer than two steps that roll / answered `chain` items.
+- **`FalseLink`**: answered items without a `chain` label that got a link / the same items.
+- **`FalseThing`**: of those same items, the ones where a strike was turned into a check to hit a thing.
 
 ### Class feature sets (#27; written 10 Dec, before any run)
 

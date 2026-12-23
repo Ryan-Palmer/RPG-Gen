@@ -121,7 +121,7 @@ type RollView =
         Total: int
         /// "DC 15", "AC 13", "vs 12"; "" when nothing was rolled
         Against: string
-        /// success | failure | hit | critical | miss | win | loss | refused; on round pages also initiative | skipped | closed
+        /// success | failure | hit | critical | miss | win | loss | refused | chained | dropped; on round pages also initiative | skipped | closed
         Outcome: string
         Damage: int option
         Reason: string option // why a refused or skipped turn could not be taken, or what a closed one was spent on
@@ -375,7 +375,8 @@ let private rollerOf =
     | Refused(who, _)
     | DeathSave(who, _, _)
     | Skipped(who, _)
-    | Closed(who, _, _) -> Some who
+    | Closed(who, _, _)
+    | Chained(who, _, _) -> Some who
     | Initiative(who, _, _) -> List.tryHead who
     | Unrolled _ -> None
 
@@ -487,6 +488,10 @@ let private rollViewsIn
         | Skipped(who, reason) -> [ unrolled (name who) "loses the turn" "skipped" reason ]
         | Closed(who, toward, _) ->
             [ unrolled (name who) $"closes on {name toward}" "closed" "the turn spent closing the distance" ]
+        // The link between two steps (#262), before the linked step's own dice; "dropped" when it was not tried.
+        | Chained(who, link, before) ->
+            let outcome = if (Chains.effect link before).IsNone then "dropped" else "chained"
+            [ unrolled (name who) "next step" outcome (Chains.words link before) ]
         |> List.map (onRound result turn))
 
 /// One page's rolls for the dice badge, off a round page; actions that needed no roll are left out.

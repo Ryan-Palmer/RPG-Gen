@@ -132,7 +132,10 @@ let tests =
           }
 
           test "the Interpreter's checks are summed from the pages' traces, in the order they ran" {
-              let traced guards : InterpreterTrace = { Answer = []; Guards = guards }
+              let traced guards : InterpreterTrace =
+                  { Answer = []
+                    Guards = guards
+                    Links = None }
 
               let pages =
                   [ { page 1 [] with

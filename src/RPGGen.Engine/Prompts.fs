@@ -383,7 +383,8 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
         else
             Some $"{name who} is dying (death saving throw: {tally.Successes} successes, {tally.Failures} failures)"
     | Closed(who, toward, _) -> Some $"{name who} spends the turn closing on {name toward}"
-    | Initiative _ -> None
+    | Initiative _
+    | Chained _ -> None // round pages have no links (#262)
 
 /// A turn's acts in order, ending "<name> does not attack" when its dice struck nothing.
 let private turnActs (world: World) (forNarrator: bool) (turn: RoundTurns.Told) =

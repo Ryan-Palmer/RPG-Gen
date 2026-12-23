@@ -296,6 +296,7 @@ let rollLine (world: World) (result: RollResult) =
     | Skipped(who, why) -> $"{name world who}: loses the turn ({why})"
     | Closed(who, toward, zone) ->
         $"{name world who} spends the turn closing on {name world toward} (now {Zone.words zone})"
+    | Chained(who, link, before) -> $"{name world who}: {Chains.words link before}"
 
 /// The dice results, plainly, for the Resolver.
 let rolls (world: World) (results: RollResult list) =

@@ -185,7 +185,12 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
         | Error error ->
             span.Fail error
             return Error error, call, []
-        | Ok(answer, guards, shadow, interpreted) ->
+        | Ok(answer, guards, shadow, checkedAnswer) ->
+            // The link question (#262), before the attack question: a strike at the thing an earlier step threw is no
+            // attack on anyone. From here on no action is dropped or moved, so the links' places hold.
+            let! interpreted, links, linkCalls = askLinks engine view.Seen.World input checkedAnswer ct
+            let isLinked index = links |> List.exists (fun link -> link.Step = index || link.After = index)
+
             // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
             // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
             // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
@@ -204,10 +209,15 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let attackCalls =
                 (asked |> List.choose snd) @ markers "attackchanged" attackChanged @ markers "absentshadow" shadow
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
-            // difficulty that stands; then very easy checks need no roll (settleTrivial).
+            // difficulty that stands; then very easy checks need no roll (settleTrivial). A linked step keeps its roll.
             let! targeted, targetCalls = askTargets engine view.Seen.World input attacked ct
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
-            let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
+
+            let actions =
+                settledDcs
+                |> List.mapi (fun index action ->
+                    if isLinked index then action else Mechanics.settleTrivial world action)
+
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
             span.Tag("rpggen.dckept", dcKept)
             span.Tag("rpggen.dcchanged", dcChanged)
@@ -217,7 +227,8 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
             let trace =
                 { Answer = answer
-                  Guards = guards @ [ verdict absentAfterAttackGuard answeredAttacks attacked ] }
+                  Guards = guards @ [ verdict absentAfterAttackGuard answeredAttacks attacked ]
+                  Links = if links.IsEmpty then None else Some links }
 
             let odds agent rule question answers = askOdds engine agent rule question answers ct
 
@@ -225,10 +236,15 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             // the player's words for a single action, otherwise the action's intent (as in the spike).
             let! rolled =
                 checkedActions
-                |> inOrder (fun action ->
+                |> List.indexed
+                |> inOrder (fun (index, action) ->
                     task {
-                        // Not for a check on a DC that stands (#135): it always rolls.
-                        if Mechanics.rollCheckCandidate world action && not (Obstacles.holdsDc world action) then
+                        // Not for a check on a DC that stands (#135) or a linked step (#262): it always rolls.
+                        if
+                            Mechanics.rollCheckCandidate world action
+                            && not (Obstacles.holdsDc world action)
+                            && not (isLinked index)
+                        then
                             let text = if checkedActions.Length = 1 then input else action.Intent
 
                             let! answers =
@@ -315,7 +331,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             return
                 Ok(final, trace),
                 call,
-                (attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls @ magicCalls)
+                (linkCalls @ attackCalls @ targetCalls @ objectCalls @ rollCalls @ restCalls @ dcCalls @ magicCalls)
     }
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
@@ -350,7 +366,10 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
-                let trace = { Answer = raw; Guards = guards }
+                let trace =
+                    { Answer = raw
+                      Guards = guards
+                      Links = None }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
                 return Ok(checkedActions, Some trace), Some call, objectCalls

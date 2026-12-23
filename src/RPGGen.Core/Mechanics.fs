@@ -329,9 +329,11 @@ let standUp (actor: Character) (kind: ActionKind) =
     [ if acts && actor.Life = Alive && Sheet.canAct actor && actor.Conditions.ContainsKey Prone then
           ConditionRemoved(actor.Id, Prone) ]
 
+/// `chained`: what an earlier step's roll does to this one's (#262, `Chains.effect`); Normal with no link.
 let private act
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
+    (chained: Advantage)
     (rng: Rng)
     (outcome: Outcome)
     (actor: Character)
@@ -356,7 +358,8 @@ let private act
         let pick, setting = Obstacles.rolling world kind asked against
 
         let difficulty = if Obstacles.sticks world kind against then StoryDifficulty.biasDc story pick else pick
-        let roll, inspired = rollCheck rng world actor kind difficulty advantage
+
+        let roll, inspired = rollCheck rng world actor kind difficulty (Rules.combine [ advantage; chained ])
         // A Medicine check can stabilise a dying companion (#26).
         // A Strength or Dexterity check frees a Grappled or Restrained actor (#138).
         commit
@@ -370,7 +373,8 @@ let private act
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
             // A won shove knocks the loser Prone, a won grapple holds them (#133).
-            let roll, spent = rollContest rng world actor kind opponent opposing Normal
+            // A link's help or hindrance falls on the opponent's roll (#262).
+            let roll, spent = rollContest rng world actor kind opponent opposing (Chains.opposite chained)
             commit outcome roll (spent @ Rulings.contestWonWith answer world action.Intent kind roll)
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | UseFeature(feature, target) ->
@@ -441,6 +445,7 @@ let private act
 let private step
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
+    (chained: Advantage)
     (rng: Rng)
     (outcome: Outcome)
     (action: PlannedAction)
@@ -456,7 +461,7 @@ let private step
             (if actor.Life = Dead then $"{actor.Name} is dead" else $"{actor.Name} cannot act right now")
     | Some actor ->
         match standUp actor action.Kind with
-        | [] -> act story answers rng outcome actor action
+        | [] -> act story answers chained rng outcome actor action
         | standing ->
             // Up first, then the act. An act the guards refuse (no dice rolled yet) leaves them where they were.
             let stood =
@@ -464,7 +469,7 @@ let private step
                     World = Evolve.fold outcome.World standing
                     Events = outcome.Events @ standing }
 
-            let acted = act story answers rng stood stood.World.Characters[actor.Id] action
+            let acted = act story answers chained rng stood stood.World.Characters[actor.Id] action
 
             match List.tryLast acted.Rolls with
             | Some(Refused(_, reason)) -> refuse outcome actor.Id reason
@@ -802,18 +807,32 @@ let fallDamage (ops: Op list) =
 
 /// Roll every planned action in order, each against the world the previous ones left, at the story's difficulty
 /// (#154: a check against something that holds a DC takes its bias here, `Obstacles.sticks`). `answers`: the
-/// rulings' focused questions (#181); with none, the words decide.
-let runAnswered
+/// rulings' focused questions (#181); with none, the words decide. `links` (#262): a step linked to an earlier one rolls
+/// as that one's roll leaves it, after a `Chained` result that says so, or is not tried at all.
+let runLinked
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
+    (links: LinkedStep list)
     (rng: Rng)
     (world: World)
     (actions: PlannedAction list)
     =
     actions
+    |> List.indexed
     |> List.fold
-        (fun (outcome: Outcome) action ->
-            let after = step story answers rng outcome action
+        (fun (outcome: Outcome) (index, action) ->
+            let after =
+                match Chains.bearing links (outcome.Played |> List.map snd) index action with
+                | None -> step story answers Normal rng outcome action
+                | Some(link, before) ->
+                    let marked =
+                        { outcome with
+                            Rolls = outcome.Rolls @ [ Chained(action.Actor, link, before) ] }
+
+                    match Chains.effect link before with
+                    | None -> marked
+                    | Some chained -> step story answers chained rng marked (Chains.withoutHelp link action)
+
             // Rolls are only ever appended, so this action's are the ones after the earlier actions'.
             let own = after.Rolls |> List.skip (min outcome.Rolls.Length after.Rolls.Length)
 
@@ -825,6 +844,9 @@ let runAnswered
           Attacked = Set.empty
           Rested = false
           Played = [] }
+
+/// `runLinked` with no links between the actions.
+let runAnswered story answers rng world actions = runLinked story answers [] rng world actions
 
 /// `runAnswered` with no ruling answers.
 let runWith (story: StoryDifficulty option) (rng: Rng) (world: World) (actions: PlannedAction list) =

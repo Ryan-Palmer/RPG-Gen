@@ -175,6 +175,9 @@ export type RollOutcome =
   | "win"
   | "loss"
   | "refused"
+  // The link between two steps of a plan (#262): what the step before did to the next, or that it was not tried
+  | "chained"
+  | "dropped"
   // Round pages (#102)
   | "initiative"
   | "skipped"

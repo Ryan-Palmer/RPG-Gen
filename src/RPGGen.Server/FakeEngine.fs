@@ -190,6 +190,36 @@ let sequelOpening (canned: Page list) (sequel: Sequel.Sequel) : Page =
         Summary = $"The new book began at {place} with {party}."
         Narration = $"{recall}\n\n{party} came rested to {place}, and a new story was about to find them." }
 
+/// A page with a chain of steps (#262), for a turn whose words mention a commotion: the canned page's words, with Core's
+/// own dice for a bump that works, a theft it makes easier (and that fails), and a getaway that needed the theft.
+let chainedPage (world: World) (page: Page) : Page =
+    let step actor intent skill =
+        { Actor = actor
+          Intent = intent
+          Kind = Check("a try", SkillCheck skill, Medium, Normal, None) }
+
+    let first, second = world.Party.Head, List.last world.Party
+
+    let actions =
+        [ step first "makes a commotion" Athletics
+          step second "picks a pocket" SleightOfHand
+          step second "slips away with the purse" Stealth ]
+
+    let links =
+        [ { Step = 1
+            After = 0
+            Link = StepLink.Helps }
+          { Step = 2
+            After = 1
+            Link = StepLink.Needs } ]
+
+    let played =
+        Mechanics.runLinked None RulingAnswers.none links (Rng.fixedRolls [ 19; 1; 2 ]) world actions
+
+    { page with
+        Actions = actions
+        Rolls = played.Rolls }
+
 /// The fake engine's suggested moves (#43): the same three every time, so Playwright can find them.
 let suggestions: Schema.Suggestions =
     { Bold = "Climb down the cliff face to the ledge"
@@ -424,6 +454,8 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                             | _, Some(Ok actions) ->
                                 { nextPage canned pages input with
                                     Actions = actions }
+                            | _ when input.Contains("commotion", StringComparison.OrdinalIgnoreCase) ->
+                                nextPage canned pages input |> chainedPage world
                             | _ -> nextPage canned pages input
 
                         // Wren joins or parts when the words say so (#224), after the page's own events; the command asks

@@ -90,7 +90,8 @@ let private actorOf roll =
     | Refused(actor, _)
     | DeathSave(actor, _, _)
     | Skipped(actor, _)
-    | Closed(actor, _, _) -> Some actor
+    | Closed(actor, _, _)
+    | Chained(actor, _, _) -> Some actor
     | Initiative _ -> None
 
 let private d20Of roll =

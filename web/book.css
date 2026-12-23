@@ -456,8 +456,8 @@ button { font: inherit; color: inherit; }
 /* ---------- A round of a fight (#102) ---------- */
 
 /* Turns with no die: a pale seal with a mark (never a "0"). Foes' seals are a darker wax. */
-.outcome-skipped .seal, .outcome-closed .seal { --wax: #7d6a52; --wax-dark: #3e3124; }
-.outcome-skipped .badge-verdict, .outcome-closed .badge-verdict { color: var(--faded); }
+.outcome-skipped .seal, .outcome-closed .seal, .outcome-chained .seal, .outcome-dropped .seal { --wax: #7d6a52; --wax-dark: #3e3124; }
+.outcome-skipped .badge-verdict, .outcome-closed .badge-verdict, .outcome-chained .badge-verdict, .outcome-dropped .badge-verdict { color: var(--faded); }
 .outcome-initiative .seal { --wax: #8a6a2a; --wax-dark: #4a3510; }
 .outcome-initiative .badge-verdict { color: var(--ochre); }
 .side-foe .seal { --wax: #4a1810; --wax-dark: #1e0804; }

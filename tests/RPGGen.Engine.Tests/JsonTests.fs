@@ -83,10 +83,15 @@ let tests =
                     Guards =
                       [ { Guard = "refuseAbsent"
                           Asked = 1
-                          Fired = 1 } ] }
+                          Fired = 1 } ]
+                    Links =
+                      Some
+                          [ { Step = 1
+                              After = 0
+                              Link = StepLink.Helps } ] }
 
               let json =
-                  """{"Answer":[{"Actor":"mira","Intent":"Mira attacks","Kind":{"Attack":{"target":"old-tam"}}}],"Guards":[{"Guard":"refuseAbsent","Asked":1,"Fired":1}]}"""
+                  """{"Answer":[{"Actor":"mira","Intent":"Mira attacks","Kind":{"Attack":{"target":"old-tam"}}}],"Guards":[{"Guard":"refuseAbsent","Asked":1,"Fired":1}],"Links":[{"Step":1,"After":0,"Link":"Helps"}]}"""
 
               Expect.equal (Json.serialize trace) json "the trace's shape"
               Expect.equal (Json.deserialize<InterpreterTrace> json) (Ok trace) "reads back"

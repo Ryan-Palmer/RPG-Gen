@@ -72,7 +72,8 @@ let private refusedPage number =
                   Guards =
                     [ { Guard = "refuseAbsent"
                         Asked = 1
-                        Fired = 1 } ] } }
+                        Fired = 1 } ]
+                  Links = None } }
 
 let private quiet number = blank number "We look around." []
 

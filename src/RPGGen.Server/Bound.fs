@@ -237,6 +237,13 @@ let private note (roll: RollView) =
             $"note outcome-{roll.Outcome}"
             [ block "span" "note-who" [ Text roll.Who ]
               Text $""" {roll.What}{roll.Reason |> Option.map (sprintf " (%s)") |> Option.defaultValue ""}. """ ]
+    elif roll.Outcome = "chained" || roll.Outcome = "dropped" then
+        // The link between two steps of a plan (#262): no dice.
+        block
+            "p"
+            $"note outcome-{roll.Outcome}"
+            [ block "span" "note-who" [ Text roll.Who ]
+              Text $""", {roll.What}: {roll.Reason |> Option.defaultValue "it was not tried"}. """ ]
     elif roll.Outcome = "initiative" then
         block
             "p"

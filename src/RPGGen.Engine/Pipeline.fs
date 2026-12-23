@@ -374,6 +374,7 @@ let private playStage
 let private mechanicsStage
     (header: StoryHeader)
     (answers: RulingAnswers)
+    (links: LinkedStep list)
     (rng: Rng)
     (before: World)
     (actions: PlannedAction list)
@@ -383,7 +384,7 @@ let private mechanicsStage
 
     let mechanics: Mechanics.Outcome =
         match play with
-        | None -> Mechanics.runAnswered header.Difficulty answers rng before actions
+        | None -> Mechanics.runLinked header.Difficulty answers links rng before actions
         | Some play ->
             { World = play.Outcome.World
               Rolls = play.Outcome.Rolls
@@ -556,7 +557,9 @@ let private writeTurn
 
         // 2. Mechanics
         emit (Stage "rolling")
-        let mechanics, rollText = mechanicsStage header answers rng before actions play
+        // The links between the steps (#262); a round page has none.
+        let links = interpreted |> Option.bind _.Links |> Option.defaultValue []
+        let mechanics, rollText = mechanicsStage header answers links rng before actions play
         emit (Rolled rollText)
         let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
         let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ joinCalls

@@ -62,6 +62,7 @@
     <Compile Include="SetPieceTests.fs" />
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />
+    <Compile Include="ChainsTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

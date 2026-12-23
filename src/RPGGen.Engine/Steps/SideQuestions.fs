@@ -235,6 +235,65 @@ let askRulings (engine: Engine) (world: World) (actions: PlannedAction list) (ct
         return answers, (asked |> List.collect snd) @ markers "rulingasked" asks @ markers "rulingused" answers.Count
     }
 
+/// How sure the link question must be, in both option orders, for a link to count (the rulings' threshold).
+let linkThreshold = 0.7
+
+/// The link question for two steps (#262, docs/design/chained-checks.md), in both option orders: the odds, the answer
+/// word if it is clear, and the calls.
+let askLink (engine: Engine) (world: World) (input: string) (first: PlannedAction) (second: PlannedAction) ct =
+    task {
+        let step (action: PlannedAction) = $"{Slice.name world action.Actor}: {action.Intent}"
+        let options = QuestionPrompts.linkOptions second.Kind.IsAttack
+        let words = options |> List.map fst
+
+        let! answers =
+            QuestionPrompts.rulingOrders options
+            |> inOrder (fun order ->
+                let question = QuestionPrompts.linkQuestion input (step first) (step second) order
+                askOdds engine "linkcheck" QuestionPrompts.linkRule question words ct)
+
+        let odds = answers |> List.map fst
+        return odds, Odds.verdict linkThreshold words odds, answers |> List.map snd
+    }
+
+/// The link question for each step and the one before it (`Chains.pairs`; no call with fewer than two). Returns the
+/// actions, with a strike at the earlier step's thing made a check to hit it (`Chains.atThing`), the links and the calls.
+/// Unclear or missing odds make no link.
+let askLinks (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
+    task {
+        let! asked =
+            Chains.pairs actions
+            |> inOrder (fun (after, step) ->
+                task {
+                    let! _, answer, calls = askLink engine world input actions[after] actions[step] ct
+
+                    return
+                        { Step = step
+                          After = after
+                          Link = StepLink.Needs },
+                        answer,
+                        calls
+                })
+
+        let links =
+            asked
+            |> List.choose (fun (link, answer, _) ->
+                match answer with
+                | Some "HELPED" -> Some { link with Link = StepLink.Helps }
+                | Some("REQUIRES" | "THING") -> Some link
+                | _ -> None)
+
+        let aimed =
+            asked
+            |> List.choose (fun (link, answer, _) -> if answer = Some "THING" then Some link.Step else None)
+
+        let settled =
+            actions
+            |> List.mapi (fun index action -> if List.contains index aimed then Chains.atThing world action else action)
+
+        return settled, links, asked |> List.collect (fun (_, _, calls) -> calls)
+    }
+
 /// The object copier's schema over these ids (#247: the Interpreter's view, `Schema.Ids.ofSeen`, so no hidden person's
 /// id is an enum value).
 let copierSchema (ids: Schema.Ids) = Schema.forType<CopiedObjects> ids

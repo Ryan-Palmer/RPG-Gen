@@ -1,4 +1,3 @@
-// Runs only on branch claude/chained-checks-262-f37789 (parked): it calls SideQuestions.askLink.
 // #262 run 0: the link question on fourteen lines that are in neither chained set, with the two steps written by hand. Prints
 // each option order's odds, what they add up to (how much of the first token the answer words take) and the answer.
 // NEEDS THE GPU (Gemma in LM Studio): ask first. Usage, after `dotnet build RPGGen.slnx`:

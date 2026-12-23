@@ -94,6 +94,30 @@ type PlannedAction =
 /// One typed message can drive several party members; usually it is one action.
 type Interpretation = { Actions: PlannedAction list }
 
+/// How a step of the party's plan depends on an earlier step of the same turn (#262, docs/design/chained-checks.md).
+[<RequireQualifiedAccess>]
+type StepLink =
+    /// The earlier step makes this one easier; it can still be tried if the earlier one fails.
+    | Helps
+    /// This step can only be tried if the earlier one works.
+    | Needs
+
+/// How an earlier step of the turn went, for the step linked to it (#262).
+[<RequireQualifiedAccess>]
+type StepOutcome =
+    | Worked
+    /// Missed by a little (`Chains.nearMargin`).
+    | NearlyWorked
+    | Failed
+    /// The rules refused it, or the step it needed failed.
+    | NotTried
+
+/// One link between two of the turn's actions, by their places in the list (#262).
+type LinkedStep =
+    { Step: int
+      After: int
+      Link: StepLink }
+
 /// What a won Athletics contest does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
 /// that pushes it away, or none of these (a race, an escape, a friendly match).
 type ContestEffect =
@@ -220,6 +244,9 @@ type RollResult =
     | Skipped of who: CharacterId * reason: string
     /// A turn spent closing the distance on a target (§8.4).
     | Closed of who: CharacterId * toward: CharacterId * zone: Zone
+    /// The link that bore on this actor's next roll (#262), and how the step before it went. With no roll of theirs after
+    /// it, the step was not tried (`Chains.effect`).
+    | Chained of actor: CharacterId * link: StepLink * before: StepOutcome
 
 // ---------- Resolver output (model) ----------
 
@@ -291,8 +318,12 @@ type GuardVerdict =
 /// The Interpreter's answer as the model gave it, before code's checks, and each check's verdict in the order they ran
 /// (#259), so a check can be switched off offline and the page replayed without it.
 type InterpreterTrace =
-    { Answer: PlannedAction list
-      Guards: GuardVerdict list }
+    {
+        Answer: PlannedAction list
+        Guards: GuardVerdict list
+        /// The links the link question found between the page's actions (#262). Missing = None.
+        Links: LinkedStep list option
+    }
 
 type Page =
     {

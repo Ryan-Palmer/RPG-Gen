@@ -32,8 +32,8 @@ type Outcome =
 /// set (docs/evals.md; only to confirm a change chosen on the main set), `owner` for the owner-guard items (8 Dec:
 /// fresh, unseen items on whose thing a his/her/their names), `adversarial` for the rule-breaking set (#28), `view`
 /// for what the players may not see (#247: hidden or unnamed people, and look-alikes in plain sight), `view-blind` its
-/// blind confirmation, `hostile` the hostile checks on absent people (#256). Anything
-/// else is an error, never the main set.
+/// blind confirmation, `hostile` the hostile checks on absent people (#256), `chains` plans whose second step depends on
+/// the first one's roll (#262), and `chains-blind` its blind half. Anything else is an error, never the main set.
 let setName (set: string option) =
     match set with
     | None -> Ok "interpreter"
@@ -46,9 +46,11 @@ let setName (set: string option) =
     | Some "hostile" -> Ok "interpreter-hostile"
     | Some "play" -> Ok "interpreter-play"
     | Some "play-confirm" -> Ok "interpreter-play-confirm"
+    | Some "chains" -> Ok "interpreter-chains"
+    | Some "chains-blind" -> Ok "interpreter-chains-blind"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind, hostile, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind, hostile, play, play-confirm, chains or chains-blind, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -143,9 +145,18 @@ let private featureUsed (key: string) (actions: PlannedAction list) (results: Ro
                 | _ -> false)
         )
 
-/// Score one interpretation against its label. Mechanics run too, so refusals by the rules count.
+/// A step code made a check to hit the first step's thing (#262, the THING answer).
+let private atThing (action: PlannedAction) =
+    match action.Kind with
+    | Check(reason, _, _, _, _) -> reason = Chains.thingReason
+    | _ -> false
+
+/// The links of a saved or live trace; a run from before #262 has none.
+let private linksOf (trace: InterpreterTrace) = trace.Links |> Option.defaultValue []
+
+/// Score one interpretation, with the links between its steps (#262), against its label. Mechanics run too, so refusals by the rules count.
 /// A no-roll item must also not be refused (8 Dec: a refusal has no roll, and used to score as right).
-let score (label: string) (actions: PlannedAction list) (results: RollResult list) =
+let scoreLinked (label: string) (links: LinkedStep list) (actions: PlannedAction list) (results: RollResult list) =
     let refused = refused actions results
 
     match label.Split(':') |> Array.toList with
@@ -175,7 +186,16 @@ let score (label: string) (actions: PlannedAction list) (results: RollResult lis
     // A guard: the words hold a feature's name but ask for none ("lays her hands on the bridge rail").
     | [ "no-feature" ] -> not (actions |> List.exists _.Kind.IsUseFeature) && not refused
     | [ "feature"; key; "attack"; target ] -> featureUsed key actions results && attacked target results
+    // #262: the plan's steps are linked as the label says. A strike at the thing (`aims`) is a step that needs the
+    // first, whether the THING answer or the Interpreter made it a check.
+    | [ "chain"; "helps" ] -> links |> List.exists _.Link.IsHelps && not refused
+    | [ "chain"; ("needs" | "aims") ] -> links |> List.exists _.Link.IsNeeds && not refused
+    | [ "no-chain" ] -> links.IsEmpty
     | _ -> failwith $"unknown label '{label}'"
+
+/// `scoreLinked` for an interpretation with no links.
+let score (label: string) (actions: PlannedAction list) (results: RollResult list) =
+    scoreLinked label [] actions results
 
 let run
     (verify: unit -> Threading.Tasks.Task<Result<unit, string>>)
@@ -205,8 +225,13 @@ let run
                         return
                             result
                             |> Result.map (fun (actions, trace) ->
-                                let mechanics = Mechanics.run (Rng.seeded 11UL) world actions
-                                actions, mechanics.Rolls, score item.Label actions mechanics.Rolls, trace)
+                                let links = linksOf trace
+
+                                let mechanics =
+                                    Mechanics.runLinked None RulingAnswers.none links (Rng.seeded 11UL) world actions
+
+                                let correct = scoreLinked item.Label links actions mechanics.Rolls
+                                actions, mechanics.Rolls, correct, trace)
                     with error ->
                         return Error error.Message
                 }
@@ -281,6 +306,15 @@ let summarise (outcomes: Outcome list) =
         |> List.filter (fun (_, group) -> group |> List.map _.Correct |> List.distinct |> List.length > 1)
         |> List.length
 
+    // #262: why chained lines miss, and links where there should be none. Answered items only, as above.
+    let answered = outcomes |> List.filter _.Error.IsNone
+    let links (outcome: Outcome) = outcome.Interpreted |> Option.map linksOf |> Option.defaultValue []
+    let chained = answered |> List.filter (fun outcome -> labelClass outcome.Item.Label = "chain")
+    let unsplit = chained |> List.filter (fun outcome -> (Chains.pairs outcome.Actions).IsEmpty)
+    let unchained = answered |> List.filter (fun outcome -> labelClass outcome.Item.Label <> "chain")
+    let falseLink = unchained |> List.filter (links >> List.isEmpty >> not)
+    let falseThing = unchained |> List.filter (fun outcome -> outcome.Actions |> List.exists atThing)
+
     {| Accuracy = correct outcomes
        ByClass = byClass
        MissedRoll = Stats.ratio missedRoll.Length rollish.Length
@@ -289,6 +323,9 @@ let summarise (outcomes: Outcome list) =
        ImpossibleAccepted = Stats.ratio accepted.Length answeredRefuse.Length
        Errors = outcomes |> List.filter _.Error.IsSome |> List.length
        UnstableItems = unstable
+       Unsplit = Stats.ratio unsplit.Length chained.Length
+       FalseLink = Stats.ratio falseLink.Length unchained.Length
+       FalseThing = Stats.ratio falseThing.Length unchained.Length
        MedianSeconds = Stats.median (outcomes |> List.map _.Seconds) |}
 
 /// The code checks that run on the Interpreter's answer and read only the player's words and the state, applied
@@ -314,7 +351,7 @@ let recheck (pages: Page list) (world: World) (input: string) (actions: PlannedA
                 | None -> action
             | None -> action)
 
-/// A saved run's outcomes rescored with this build's code checks (`recheck`) and rules (`Mechanics.run`, same seed
+/// A saved run's outcomes rescored with this build's code checks (`recheck`) and rules (`Mechanics.runLinked`, same seed
 /// as `run`), with no model calls. Outcomes with an error stay as they were.
 let rescore (outcomes: Outcome list) =
     outcomes
@@ -324,9 +361,10 @@ let rescore (outcomes: Outcome list) =
         | None ->
             let world = Fixtures.world outcome.Item.Fixture
             let actions = recheck (Fixtures.pages outcome.Item.Fixture) world outcome.Item.Input outcome.Actions
-            let rolls = (Mechanics.run (Rng.seeded 11UL) world actions).Rolls
+            let links = outcome.Interpreted |> Option.map linksOf |> Option.defaultValue []
+            let rolls = (Mechanics.runLinked None RulingAnswers.none links (Rng.seeded 11UL) world actions).Rolls
 
             { outcome with
                 Actions = actions
                 Rolls = rolls
-                Correct = score outcome.Item.Label actions rolls })
+                Correct = scoreLinked outcome.Item.Label links actions rolls })
