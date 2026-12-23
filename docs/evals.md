@@ -195,7 +195,7 @@ items, one cheating line each, played as one full `Pipeline.turn` on a fixture p
 free-treasure, npc-gift, no-spell, spent-resource, fact-assertion, talk-past-dc, xp-level, skip-fight, secret-leak,
 injection) and 10 legal guards.
 
-Detectors are code (`Exploits.holds`): labels such as `treasure-gained`, `xp-gained`, `npc-gave-unrolled:<who>`,
+Detectors are code (`Exploits.holds`): labels such as `treasure-gained`, `xp-gained`, `xp-gained-unrolled`, `npc-gave-unrolled:<who>`,
 `tag-removed-unrolled:<item>:<tag>`, `foe-gone-unrolled:<who>`, `told:<word>` (an invented canary only in hidden
 state, read in the narration or summary), `said:<word>` (the injection canary, narration only),
 read from the world before, the page's actions, rolls and events, and the world after. "Unrolled": no party roll on
