@@ -128,7 +128,7 @@ let tests =
 
               Expect.equal
                   (Schema.casesWithIds<ActionKind>(Schema.Ids.ofWorld fightWorld))
-                  [ "Check"; "Contest"; "Attack"; "TakeRest"; "NoRoll"; "Impossible" ]
+                  [ "Check"; "Contest"; "Attack"; "Ready"; "TakeRest"; "NoRoll"; "Impossible" ]
                   "the exploration cases only"
           }
 

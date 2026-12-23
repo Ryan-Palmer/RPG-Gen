@@ -35,8 +35,11 @@ Kinds:
   clearly hinder (darkness, haste, injury). Otherwise Normal.
 - Contest: someone actively opposes (sneaking past a watchful guard: Stealth against their Perception;
   wrestling: Athletics against Athletics or Acrobatics).
-- Attack: striking someone. Give the target and the weapon item the actor holds (null for unarmed or a
+- Attack: a blow struck at someone now. Give the target and the weapon item the actor holds (null for unarmed or a
   creature's natural weapon). Attacks are for real violence only.
+- Ready: getting ready for danger and no more: drawing or raising a weapon or a shield, guarding someone, preparing
+  to strike, waiting for what may come. No blow is struck yet. If they also strike, search or sway someone, it is that
+  kind instead.
 - TakeRest: ShortRest (one hour) or LongRest (eight hours).
 - NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit.
 - Impossible: the world rules or the sheet forbid it (using an item nobody holds, going somewhere unknown
@@ -495,6 +498,9 @@ let private appliedBlock (mechanicsFacts: string list) =
         "\nALREADY APPLIED BY THE CODE:\n"
         + String.Join("\n", mechanicsFacts |> List.map (fun fact -> "- " + fact))
 
+/// After the intent of an act that only gets ready (#322): "readies her hammer to strike" is no blow.
+let private readyNote = " (only gets ready: no blow is struck on this page)"
+
 let resolveUser
     (slice: string)
     (input: string)
@@ -503,7 +509,9 @@ let resolveUser
     (mechanicsFacts: string list)
     =
     let acts =
-        actions |> List.map (fun action -> $"- {action.Intent}") |> fun lines -> String.Join("\n", lines)
+        actions
+        |> List.map (fun action -> $"- {action.Intent}" + (if action.Kind.IsReady then readyNote else ""))
+        |> fun lines -> String.Join("\n", lines)
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nACTIONS:\n{acts}\n\nDICE:\n{rollText}{appliedBlock mechanicsFacts}"
 

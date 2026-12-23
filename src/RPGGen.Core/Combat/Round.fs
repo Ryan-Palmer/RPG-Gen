@@ -276,7 +276,9 @@ let private takeTurn
             ))
             []
     // A Dodge starts on the dodger's turn and lasts until the start of its next (SRD 5.2.1).
-    | Dodge _ ->
+    // Getting ready is a Dodge too; `Combat` makes it one as the fight begins.
+    | Dodge _
+    | Ready _ ->
         { add state (Unrolled actor.Id) [] with
             Dodgers = state.Dodgers.Add actor.Id }
     | NoRoll _ -> add state (Unrolled actor.Id) []

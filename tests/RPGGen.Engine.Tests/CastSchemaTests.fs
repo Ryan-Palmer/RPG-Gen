@@ -91,7 +91,7 @@ let tests =
 
               Expect.equal
                   (Schema.casesWithIds<ActionKind> ids)
-                  [ "Check"; "Contest"; "Attack"; "Cast"; "TakeRest"; "NoRoll"; "Impossible" ]
+                  [ "Check"; "Contest"; "Attack"; "Ready"; "Cast"; "TakeRest"; "NoRoll"; "Impossible" ]
                   "Cast after Attack"
           }
 

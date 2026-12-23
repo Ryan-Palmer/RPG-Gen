@@ -127,6 +127,64 @@ let startTests =
               Expect.isEmpty (Combat.startingFoes arena []) "attitude alone starts no fight"
           }
 
+          test "getting ready before a hostile foe starts no fight, rolls nothing and is not refused (#317, #322)" {
+              let ready = act miraId "Mira draws her shortsword to strike the wolf" (Ready "for the wolf")
+              Expect.isEmpty (Combat.partyAttacks 7UL 3 arena [ ready ]) "no fight"
+              let played = Mechanics.run (Rng.seeded 1UL) arena [ ready ]
+              Expect.equal played.Rolls [ Unrolled miraId ] "no roll and no refusal"
+              Expect.isEmpty played.Events "nothing changes"
+          }
+
+          test "as another member starts the fight, getting ready is a Dodge, unless the member also acts (#322)" {
+              let ready who = act who "gets ready" (Ready "for the wolf")
+
+              let kinds actions =
+                  (roundOne 11UL arena actions |> Option.get).Orders
+                  |> List.filter (fun order -> order.Actor = bramId || order.Actor = miraId)
+                  |> List.map (fun order -> order.Actor, order.Kind)
+                  |> Map.ofList
+
+              let guarded = kinds [ ready bramId; miraStrikes wolfId "wolf" ]
+              Expect.equal guarded[bramId] (Dodge "for the wolf") "Bram guards"
+              Expect.isTrue guarded[miraId].IsAttack "Mira strikes"
+              let struck = kinds [ ready miraId; miraStrikes wolfId "wolf" ]
+              Expect.isTrue struck[miraId].IsAttack "one member: the blow is the order"
+          }
+
+          test "who got ready on the page before the fight has Advantage on Initiative (#322)" {
+              let ready = act bramId "Bram raises his shield" (Ready "for the wolves")
+
+              let advantage lastPage =
+                  let play =
+                      Combat.playRoundWith None 11UL 3 arena [ wolfId, Close ] lastPage [ miraStrikes wolfId "wolf" ]
+                      |> Option.get
+
+                  play.Outcome.Rolls
+                  |> List.pick (function
+                      | Initiative([ who ], roll, _) when who = bramId -> Some roll.Advantage
+                      | _ -> None)
+
+              Expect.equal (advantage [ ready ]) Advantage "ready"
+              Expect.equal (advantage []) Normal "not ready"
+              // The page before is no round: an attack on it is not repeated as a default order.
+              let struck = act bramId "Bram strikes" (Attack(greyId, None))
+
+              let play =
+                  Combat.playRoundWith
+                      None
+                      11UL
+                      3
+                      arena
+                      [ wolfId, Close; greyId, Near ]
+                      [ struck ]
+                      [ miraStrikes wolfId "wolf" ]
+                  |> Option.get
+
+              Expect.isTrue
+                  (play.Orders |> List.exists (fun order -> order.Actor = bramId && order.Kind.IsDodge))
+                  "on guard by default"
+          }
+
           test "a named bystander can be attacked, and joins alone with the hostiles" {
               Expect.equal
                   (Combat.partyAttacks 7UL 3 arena [ act miraId "Mira strikes Old Tam" (Attack(tamId, None)) ])
@@ -569,7 +627,8 @@ let ambushTests =
           }
 
           test "at commit the fight begins with the foes Near; the surprised party rolls at Disadvantage" {
-              let events, rolls = Combat.ambush 11UL 5 arena [ StartFight([ wolfId; greyId ], true, "ambush") ]
+              let events, rolls =
+                  Combat.ambush 11UL 5 arena Set.empty [ StartFight([ wolfId; greyId ], true, "ambush") ]
 
               match events with
               | [ FightBegan fight ] ->
@@ -597,7 +656,7 @@ let ambushTests =
                   | Initiative(_, d20, _) -> Expect.equal d20.Advantage Normal "the foes are not"
                   | other -> failtestf "only initiative: %A" other
 
-              let _, calm = Combat.ambush 11UL 5 arena [ StartFight([ wolfId ], false, "they attack") ]
+              let _, calm = Combat.ambush 11UL 5 arena Set.empty [ StartFight([ wolfId ], false, "they attack") ]
 
               for roll in calm do
                   match roll with
@@ -607,9 +666,13 @@ let ambushTests =
 
           test "foes that are no longer Hostile after the page's ops start nothing; a running fight is not restarted" {
               let calmed = Evolve.fold arena [ AttitudeChanged(wolfId, Indifferent) ]
-              Expect.equal (Combat.ambush 11UL 5 calmed [ StartFight([ wolfId ], false, "x") ]) ([], []) "none left"
 
-              let started, _ = Combat.ambush 11UL 5 calmed [ StartFight([ wolfId; greyId ], false, "x") ]
+              Expect.equal
+                  (Combat.ambush 11UL 5 calmed Set.empty [ StartFight([ wolfId ], false, "x") ])
+                  ([], [])
+                  "none left"
+
+              let started, _ = Combat.ambush 11UL 5 calmed Set.empty [ StartFight([ wolfId; greyId ], false, "x") ]
 
               match started with
               | [ FightBegan fight ] ->
@@ -621,15 +684,15 @@ let ambushTests =
               let fighting = (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Outcome.World
 
               Expect.equal
-                  (Combat.ambush 11UL 5 fighting [ StartFight([ greyId ], false, "x") ])
+                  (Combat.ambush 11UL 5 fighting Set.empty [ StartFight([ greyId ], false, "x") ])
                   ([], [])
                   "one fight at a time"
 
-              Expect.equal (Combat.ambush 11UL 5 arena []) ([], []) "no op, no fight"
+              Expect.equal (Combat.ambush 11UL 5 arena Set.empty []) ([], []) "no op, no fight"
           }
 
           test "the next page plays round 1 of the ambush" {
-              let events, _ = Combat.ambush 11UL 5 arena [ StartFight([ wolfId; greyId ], true, "ambush") ]
+              let events, _ = Combat.ambush 11UL 5 arena Set.empty [ StartFight([ wolfId; greyId ], true, "ambush") ]
               let begun = Evolve.fold arena events
               let one = Combat.playRoundWith None 11UL 6 begun [] [] [] |> Option.get
               Expect.equal one.Round 1 "round 1"

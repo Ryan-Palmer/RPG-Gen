@@ -156,7 +156,7 @@ let private initiativeTests =
     testList
         "initiative"
         [ test "ties go to the higher Dexterity, then the party, then the id; one roll for foes of one stat block" {
-              let order, rolls = Initiative.rollInitiative (tiedDice ()) nimbleBram false everyone
+              let order, rolls = Initiative.rollInitiative (tiedDice ()) nimbleBram false Set.empty everyone
 
               Expect.equal
                   (order |> List.map _.Id)
@@ -179,8 +179,21 @@ let private initiativeTests =
                   "zones carried over"
           }
 
+          test "a member who got ready rolls with Advantage, and surprise cancels it (#322)" {
+              let advantages surprised =
+                  Initiative.rollInitiative (tiedDice ()) nimbleBram surprised (Set [ miraId ]) everyone
+                  |> snd
+                  |> List.choose (function
+                      | Initiative([ who ], roll, _) when who = miraId || who = bramId -> Some(who, roll.Advantage)
+                      | _ -> None)
+                  |> Map.ofList
+
+              Expect.equal (advantages false) (Map [ miraId, Advantage; bramId, Normal ]) "only Mira was ready"
+              Expect.equal (advantages true) (Map [ miraId, Normal; bramId, Disadvantage ]) "ready, though surprised"
+          }
+
           test "a surprised party rolls with Disadvantage; the foes do not" {
-              let order, rolls = Initiative.rollInitiative (tiedDice ()) nimbleBram true everyone
+              let order, rolls = Initiative.rollInitiative (tiedDice ()) nimbleBram true Set.empty everyone
               let totals = totalsBy order
               Expect.equal totals[miraId] 7 "Mira keeps the 4"
               Expect.equal totals[bramId] 5 "Bram keeps the 3"
@@ -196,7 +209,7 @@ let private initiativeTests =
 
           test "a fight starts with the present, living party (the downed too) and the foes at their zones" {
               let downed = Evolve.fold arena (Harm.damage (bram' arena) 12 Slashing "a fall")
-              let began, rolls = Initiative.start 7UL 3 downed false [ wolfId, Near; greyId, Near ]
+              let began, rolls = Initiative.start 7UL 3 downed false Set.empty [ wolfId, Near; greyId, Near ]
 
               match began with
               | FightBegan combat ->
@@ -213,7 +226,7 @@ let private initiativeTests =
 
               let dead = Evolve.fold arena [ LifeChanged(bramId, Dead) ]
 
-              match fst (Initiative.start 7UL 3 dead false [ wolfId, Near ]) with
+              match fst (Initiative.start 7UL 3 dead false Set.empty [ wolfId, Near ]) with
               | FightBegan combat ->
                   Expect.isFalse (combat.Order |> List.exists (fun one -> one.Id = bramId)) "the dead do not fight"
               | other -> failtestf "%A" other
@@ -241,7 +254,7 @@ let private initiativeTests =
 
           property "the order is the existing entrants, each once, highest first" (Gen.zip genSeed genEntrants)
           <| fun (seed, entrants) ->
-              let order, rolls = Initiative.rollInitiative (Rng.forKey seed 3) arena false entrants
+              let order, rolls = Initiative.rollInitiative (Rng.forKey seed 3) arena false Set.empty entrants
               let expected = entrants |> List.map _.Id |> List.filter arena.Characters.ContainsKey |> Set.ofList
               Expect.equal (order |> List.map _.Id |> Set.ofList) expected "the existing entrants"
               Expect.equal order.Length expected.Count "each once"
@@ -264,7 +277,7 @@ let private initiativeTests =
               let rngFor = Rng.forKey seed 3
 
               let totals entrants surprised =
-                  Initiative.rollInitiative rngFor arena surprised entrants |> fst |> totalsBy
+                  Initiative.rollInitiative rngFor arena surprised Set.empty entrants |> fst |> totalsBy
 
               let plain = totals everyone false
               let withTam = totals (entrant tamId FoeSide (Some Near) :: everyone) false

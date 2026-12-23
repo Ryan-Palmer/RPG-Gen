@@ -75,9 +75,26 @@ module Combat =
         |> List.map _.Actor
         |> Set.ofList
 
+    /// Who got ready on a page (its actions), and so has Advantage on Initiative if a fight then begins (#322).
+    let readied (actions: PlannedAction list) = actions |> List.filter _.Kind.IsReady |> List.map _.Actor |> Set.ofList
+
+    /// The page's actions as round 1's orders: getting ready is a Dodge, unless the member also does something else
+    /// (one order each, and the deed is theirs).
+    let private openingOrders (actions: PlannedAction list) =
+        let busy =
+            actions |> List.filter (fun action -> not action.Kind.IsReady) |> List.map _.Actor |> Set.ofList
+
+        actions
+        |> List.choose (fun action ->
+            match action.Kind with
+            | Ready _ when busy.Contains action.Actor -> None
+            | Ready reason -> Some { action with Kind = Dodge reason }
+            | _ -> Some action)
+
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
-    /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
-    /// previous round page's Actions) and the round runs. None if there is no fight to play.
+    /// initiative; then every combatant without an order gets code's default (`withDefaults`) and the round runs.
+    /// `lastPage`: the previous page's Actions; in a fight they are the last round's orders, before one they say who got
+    /// ready. None if there is no fight to play.
     let playRoundAnswered
         (answers: RulingAnswers)
         (difficulty: StoryDifficulty option)
@@ -85,9 +102,11 @@ module Combat =
         (page: int)
         (world: World)
         (foes: (CharacterId * Zone) list)
-        (lastRound: PlannedAction list)
+        (lastPage: PlannedAction list)
         (orders: PlannedAction list)
         =
+        let lastRound, orders = if world.Combat.IsSome then lastPage, orders else [], openingOrders orders
+
         let started =
             match world.Combat, foes with
             | Some _, _ -> Some([], [])
@@ -101,7 +120,7 @@ module Combat =
                     |> List.map (fun foe -> AttitudeChanged(foe.Id, Hostile))
 
                 let angered = Evolve.fold world hostile
-                let began, rolls = start storySeed page angered false foes
+                let began, rolls = start storySeed page angered false (readied lastPage) foes
                 Some(hostile @ began :: atInitiative storySeed page angered, rolls)
 
         started
@@ -142,8 +161,8 @@ module Combat =
                         Events = startEvents @ outcome.Events } }))
 
     /// `playRoundAnswered` with no answers: the rulings' words decide (#181).
-    let playRoundWith difficulty storySeed page world foes lastRound orders =
-        playRoundAnswered RulingAnswers.none difficulty storySeed page world foes lastRound orders
+    let playRoundWith difficulty storySeed page world foes lastPage orders =
+        playRoundAnswered RulingAnswers.none difficulty storySeed page world foes lastPage orders
 
     /// The Resolver's ops a round page does not take (§7), each dropped and counted, never rejected: Damage to a
     /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards
@@ -270,8 +289,9 @@ module Combat =
     /// A fight the Resolver starts on a page that has none (§3.1, `StartFight`, accepted ops only): the foes it names
     /// that are still present, alive, Hostile NPCs after the page's ops, Near, cut to `maxCombatants` with the party;
     /// the party is surprised if any StartFight says so. The FightBegan event (then `atInitiative`'s) and the initiative
-    /// rolls, rolled at commit; round 1 is the next page. Nothing when a fight runs or no foe qualifies.
-    let ambush (storySeed: uint64) (page: int) (world: World) (ops: Op list) =
+    /// rolls, rolled at commit; round 1 is the next page. `ready`: who got ready on this page (`readied`). Nothing when a
+    /// fight runs or no foe qualifies.
+    let ambush (storySeed: uint64) (page: int) (world: World) (ready: Set<CharacterId>) (ops: Op list) =
         let starts =
             ops
             |> List.choose (function
@@ -297,6 +317,6 @@ module Combat =
             [], []
         else
             let began, rolls =
-                start storySeed page world (starts |> List.exists snd) (foes |> List.map (fun id -> id, Near))
+                start storySeed page world (starts |> List.exists snd) ready (foes |> List.map (fun id -> id, Near))
 
             began :: atInitiative storySeed page world, rolls

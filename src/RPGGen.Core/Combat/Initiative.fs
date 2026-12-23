@@ -43,9 +43,16 @@ let sortOrder (world: World) (order: Combatant list) =
 
 /// Roll initiative for the entrants (a Dexterity check, so the roller's conditions and armour count), one roll per
 /// group (`rollGroup`) from the group's own stream (`rngFor` takes its key). The surprised party rolls with
-/// Disadvantage (SRD 5.2.1: no surprise round). Entrants who do not exist are left out. Returns the order and the
+/// Disadvantage (SRD 5.2.1: no surprise round); a member who got ready (#322) rolls with Advantage, and the two cancel.
+/// Entrants who do not exist are left out. Returns the order and the
 /// rolls, both highest first.
-let rollInitiative (rngFor: string -> Rng) (world: World) (partySurprised: bool) (entrants: Entrant list) =
+let rollInitiative
+    (rngFor: string -> Rng)
+    (world: World)
+    (partySurprised: bool)
+    (ready: Set<CharacterId>)
+    (entrants: Entrant list)
+    =
     let groups =
         entrants
         |> List.distinctBy _.Id
@@ -58,7 +65,12 @@ let rollInitiative (rngFor: string -> Rng) (world: World) (partySurprised: bool)
         |> List.map (fun (group, members) ->
             let members = members |> List.sortBy (fun entrant -> Id.character entrant.Id)
             let leader = members.Head
-            let asked = if partySurprised && leader.Side = PartySide then Disadvantage else Normal
+
+            let asked =
+                match partySurprised && leader.Side = PartySide, ready.Contains leader.Id with
+                | true, false -> Disadvantage
+                | false, true -> Advantage
+                | _ -> Normal
 
             let roll =
                 Checks.test
@@ -100,8 +112,16 @@ let partyEntrants (world: World) =
           Side = PartySide
           Zone = None })
 
-/// A fight begins: initiative rolled for the party and the given foes. Round 1 is the page that plays it.
-let start (storySeed: uint64) (page: int) (world: World) (partySurprised: bool) (foes: (CharacterId * Zone) list) =
+/// A fight begins: initiative rolled for the party (`ready`: the members who got ready for it) and the given foes.
+/// Round 1 is the page that plays it.
+let start
+    (storySeed: uint64)
+    (page: int)
+    (world: World)
+    (partySurprised: bool)
+    (ready: Set<CharacterId>)
+    (foes: (CharacterId * Zone) list)
+    =
     let entrants =
         partyEntrants world
         @ (foes
@@ -110,7 +130,7 @@ let start (storySeed: uint64) (page: int) (world: World) (partySurprised: bool) 
                  Side = FoeSide
                  Zone = Some zone }))
 
-    let order, rolls = rollInitiative (Rng.forKey storySeed page) world partySurprised entrants
+    let order, rolls = rollInitiative (Rng.forKey storySeed page) world partySurprised ready entrants
 
     FightBegan
         { Round = 1
@@ -135,6 +155,6 @@ let join (storySeed: uint64) (page: int) (world: World) (combat: Combat) (entran
     if combat.Order |> List.exists (fun combatant -> combatant.Id = entrant.Id) then
         None
     else
-        match rollInitiative (Rng.forKey storySeed page) world false [ entrant ] with
+        match rollInitiative (Rng.forKey storySeed page) world false Set.empty [ entrant ] with
         | [ joiner ], [ roll ] -> Some(CombatantJoined joiner, roll)
         | _ -> None

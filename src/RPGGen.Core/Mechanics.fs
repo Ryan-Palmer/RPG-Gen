@@ -320,6 +320,7 @@ let standUp (actor: Character) (kind: ActionKind) =
         | Attack _
         | UseFeature _
         | Cast _
+        | Ready _
         | Dodge _
         | Flee _
         | Yield _ -> true
@@ -344,6 +345,8 @@ let private act
     match action.Kind with
     // A drunk SRD healing potion heals by its dice and is used up (#133).
     | NoRoll _ -> commit outcome (Unrolled actor.Id) (Rulings.drinkWith answer rng world actor action.Intent)
+    // Getting ready strikes nobody and rolls nothing (#322); what it is worth comes when a fight begins (`Combat`).
+    | Ready _ -> commit outcome (Unrolled actor.Id) []
     | Impossible reason -> refuse outcome actor.Id reason
     // Fight orders (model-hidden; Round.round plays them). Outside a fight they mean nothing.
     | Dodge _

@@ -356,10 +356,12 @@ let private playStage
     (answers: RulingAnswers)
     (actions: PlannedAction list)
     =
-    let lastRound =
+    // In a fight the last round's orders (the page that began it by ambush had none); before one, who got ready.
+    let lastPage =
         match before.Combat, List.tryLast pages with
-        | Some _, Some last when last.Round.IsSome -> last.Actions
-        | _ -> []
+        | Some _, Some last when last.Round.IsNone -> []
+        | _, Some last -> last.Actions
+        | _, None -> []
 
     let foes =
         if before.Combat.IsSome then
@@ -367,7 +369,7 @@ let private playStage
         else
             Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
 
-    Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastRound actions
+    Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastPage actions
 
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
 /// (each from its own dice stream).
@@ -411,6 +413,7 @@ let private closeStage
     (before: World)
     (resolved: World)
     (resolverStep: Resolved)
+    (actions: PlannedAction list)
     (mechanics: Mechanics.Outcome)
     (play: RoundPlay option)
     =
@@ -423,7 +426,7 @@ let private closeStage
             let accepted =
                 resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
 
-            Combat.ambush header.Seed number resolved accepted
+            Combat.ambush header.Seed number resolved (Combat.readied actions) accepted
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
@@ -605,7 +608,7 @@ let private writeTurn
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
-        let closing, ambushRolls = closeStage header number before resolved resolverStep mechanics play
+        let closing, ambushRolls = closeStage header number before resolved resolverStep actions mechanics play
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds

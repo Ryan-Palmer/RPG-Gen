@@ -614,7 +614,9 @@ let pages =
 
           test "Uncanny Metabolism: a Monk 2 who spent Focus regains it and heals as a fight begins" {
               let ambush current =
-                  let events, _ = Combat.ambush 11UL 5 current [ StartFight([ wolfId ], false, "the wolf leaps") ]
+                  let events, _ =
+                      Combat.ambush 11UL 5 current Set.empty [ StartFight([ wolfId ], false, "the wolf leaps") ]
+
                   events, Evolve.fold current events
 
               let focus = uses kai Features.Pools.focusPoints

@@ -23,6 +23,10 @@ type ActionKind =
     /// Opposed roll, e.g. Stealth against a guard's Perception, Athletics against Athletics to grapple.
     | Contest of check: CheckKind * opponent: CharacterId * opposing: CheckKind
     | Attack of target: CharacterId * weapon: ItemId option // None = unarmed strike or natural weapon
+    /// Getting ready for danger, with no blow yet (#322, #317, docs/design/ready.md): a weapon drawn or raised, a friend
+    /// guarded, a blow held back until something comes. No dice, and it never starts a fight. A hero who got ready has
+    /// Advantage on Initiative if a fight then begins; when it begins on this very page, they Dodge (`Combat`).
+    | Ready of reason: string
     /// A class feature the actor has (#27, docs/design/class-features.md), by its key; code checks the uses and rolls
     /// it (`Mechanics.useFeature`). The target is whom it is used on; none for the actor's own. Only in the schema
     /// when the player's words name a feature a member has (an empty enum drops it).

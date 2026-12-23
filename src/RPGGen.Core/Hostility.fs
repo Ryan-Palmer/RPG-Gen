@@ -8,10 +8,11 @@ open FsToolkit.ErrorHandling
 
 let private socialSkills = set [ Persuasion; Deception; Insight; Intimidation; Performance ]
 
-/// Talk or a trivial act: no roll, or a check of a social skill.
+/// Talk, getting ready or a trivial act: no roll, or a check of a social skill.
 let private calmAction (action: PlannedAction) =
     match action.Kind with
-    | NoRoll _ -> true
+    | NoRoll _
+    | Ready _ -> true
     | AbilityOrSkillCheck(_, SkillCheck skill, _) -> socialSkills.Contains skill
     | _ -> false
 

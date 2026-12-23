@@ -79,7 +79,7 @@ let private story =
                  Narration = "The wolf circles." }
 
          let calm = Evolve.fold Evolve.empty (opening.Events @ hazard.Events)
-         let began, initiative = Initiative.start seed 2 calm false [ wolfId, Close ]
+         let began, initiative = Initiative.start seed 2 calm false Set.empty [ wolfId, Close ]
          let fighting = Evolve.evolve calm began
 
          let roundOn (number: int) (world: World) (orders: PlannedAction list) =
