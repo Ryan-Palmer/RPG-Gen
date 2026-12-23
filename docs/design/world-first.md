@@ -1,6 +1,6 @@
 # World first: make the world, then weave the story through it (#327)
 
-23 December 2026. Design and offline counts only: no GPU, no model calls, nothing built. The idea is Ryan's: places and
+23 December 2026. Design, offline counts and one run (section 9); nothing is built in the app. The idea is Ryan's: places and
 terrain first, then people with pasts, then items, and only then a story woven around them, "a fractal of detail, from
 macro to micro".
 
@@ -16,7 +16,8 @@ macro to micro".
   2. **The layers,** Ryan's idea in full: places, people, things and the ties between them, made before the story. It must beat step 1.
 - **Wait at the start:** about 18 s today; the same with step 1; about 24 s with step 2, by estimate. If #288 removes the beats,
   step 2 takes about 16 s.
-- **First experiment:** today's plan against the short roll, 96 plans, no app code, about 15 GPU minutes.
+- **First experiment (run 1, 23 December): the short roll makes different stories, but it did not pass.** Plans that are the same story fell from 63% to 1%, and both
+  readers would rather play them. But fewer hang together: 36 of 48, against 43 today; 42 was the mark. By the rule fixed before the run: one round of tuning, then one more test.
 - **Also proposed:** a character library in local files (section 8). It is worth building whatever the experiment says.
 
 ## 2. How alike the plans are
@@ -437,6 +438,35 @@ The first line that fits is what happens:
 no change at all passes 6% of the time, a true fall of 31 points passes 82%, and one of 43 points 98%. A small gain of 17 points passes only 41%. So the run finds a
 large effect and can miss a small one. With 4 plans a world it would be too weak.
 
+**Run 1, result** (`20261223-185618-327-run1`; eval mode; 102 plans, all usable; 26 minutes, not 15)
+
+| # | Mark | H | S | Pass at | |
+|---|---|---|---|---|---|
+| 1 | Same story, mean of the readers | 63% | 1% | 20 points lower | **met** (62 points) |
+| 2 | Hangs together, both readers | 43 of 48 | 36 of 48 | 42, and 3 fewer than H at most | **not met** |
+| 3 | Suits | 46 of 48 | 47 of 48 | 44 | **met** |
+| 3 | Keeps what was asked | | 6 of 6 | 6 | **met** |
+| 4 | Rather play S (reader 1, reader 2) | | 36, 35 of 48 | 31 | **met** |
+| 5 | Exact names | | 46 of 48 | 42 | **met** |
+| 6 | Shares a person's name word | 50% | 1.8% | 10% | **met** |
+
+So line 2 of the list holds. A plan took 16.2 s against 15.2 s in this run.
+
+**Why do 12 of S's plans not hang together?** Read by hand and counted after the run, so this is a clue and not a proof:
+
+- **Each act gets a villain of its own.** The roll settles the owner of act 1's danger only. The model then hands acts 2 and 3 to other people on the list, and each brings a
+  trouble that has nothing to do with the first: a trapper's debts, an apothecary's false relic, a map maker's plan. Where three people own the three acts, 6 of S's 11 plans fail;
+  with one or two, 6 of 37. In H three owners do no such harm (2 of 15), since the model made those people for the story.
+- **The list is copied whole.** The request says "each one the story needs", and nearly all six are put in every plan. 57% of S's named people are in no act; 11% of H's.
+  This is as common in the plans that passed, so it is untidy but not the cause.
+
+**What this result does not say.** Both readers are the same model. They agreed on 92 of 96 plans and 47 of 48 pairs, so count them as little more than one reader. The rolled trades are in
+the text, so a reader could tell that one kind of plan is different, though not told of arms. Eight plans of a world got eight different threats on purpose: the 1% is what the table does while its rows last.
+
+**The tuning round (proposed, not run).** One change to the request: the rolled danger and its owner run through the whole story, and the danger of a later act is the next step of that
+plan, or is done by someone who serves it or was set moving by it. The list, tables, marks and readers' tasks stay. Tune S alone on the six worlds of run 1, which are now seen (48 plans, about 13 minutes).
+Then S against H once on six new worlds (96 plans, about 26 minutes), with the same marks. If any fails, it stops.
+
 **Run 2: L against S** (S's plans are used again if its request has not changed). The tables of the layers are written before it, not before run 1.
 
 - Marks 2, 3, 5 and 6 for L, as above. Mark 1: L at most 10 points *above* S.
@@ -451,7 +481,7 @@ having for exploring alone, run 2 cannot see that. Then it is Ryan's call after 
 
 ## 10. The order of work
 
-1. Run 1. If it passes: the short roll, with names and pronouns.
+1. Run 1: done, one mark not met. One round of tuning and one more test. If that passes: the short roll, with names and pronouns.
 2. The character library, at any time.
 3. #288's first step (option D). It needs nothing from here, and the layers need it.
 4. The tables, then run 2. If it passes: the layers, real on page 0, with `Within`.
