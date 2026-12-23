@@ -745,6 +745,7 @@ let private roundPage (rolls: RollResult list) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -975,6 +976,7 @@ let private timerTests =
                     Rejected = []
                     Repaired = false
                     Asides = None
+                    Counter = None
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None
@@ -1046,6 +1048,13 @@ let private invariantTests =
                   (Invariants.checkPage current (roundPage [ bite; swing ]))
                   [ "page 4: Bram takes a turn while Down" ]
                   "downed by the bite"
+
+              // Healed during the round, so the hits alone do not say who has fallen (#341).
+              let healed =
+                  { roundPage [ bite; swing ] with
+                      Events = [ Healed(bramId, 7, { Current = 10; Max = 10; Temp = 0 }) ] }
+
+              Expect.isEmpty (Invariants.checkPage current healed) "healed before the bite"
 
               Expect.equal
                   (Invariants.checkPage current (roundPage [ swing; bite ]))

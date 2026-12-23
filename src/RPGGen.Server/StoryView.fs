@@ -94,6 +94,9 @@ type PlaceView =
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
 
+/// A deal made at a trader's counter (#328), in the ledger's words.
+type DealView = { Trader: string; Line: string }
+
 /// A chronicle entry (#29) as the Journal shows it: what happened on pages From to Through.
 type ChronicleView =
     { From: int
@@ -107,6 +110,8 @@ type JournalEntry =
         Summary: string
         /// The questions asked at the table while this was the latest page (#120), oldest first.
         Asides: AsideView list
+        /// The deals made at traders' counters on it (#328), oldest first.
+        Deals: DealView list
         /// The chronicle entry written after this page (#29), if one was.
         Chronicle: ChronicleView option
     }
@@ -229,7 +234,7 @@ let private abilityKeys =
 
 let private alive (item: Item) = not (item.Tags.Contains "destroyed")
 
-let private category (item: Item) =
+let category (item: Item) =
     match item with
     | Sheet.ShieldItem _ -> "shield"
     | _ ->
@@ -583,6 +588,8 @@ let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
 /// screen reads them.
 let forPlayers (page: Page) : Page =
     { page with
+        // The page shows its deals from the journal (`JournalEntry.Deals`).
+        Counter = None
         Events = []
         Requested = []
         Rejected = []
@@ -754,6 +761,15 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 |> List.map (fun aside ->
                     { Question = aside.Question
                       Answer = aside.Answer })
+              Deals =
+                page.Counter
+                |> Option.defaultValue []
+                |> CounterEntry.standing
+                |> List.choose (fun entry ->
+                    entry.Line
+                    |> Option.map (fun line ->
+                        { Trader = world.Characters[entry.Trader].Name
+                          Line = line }))
               Chronicle =
                 page.Chronicle
                 |> Option.map (fun chronicle ->

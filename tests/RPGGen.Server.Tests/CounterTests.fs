@@ -1,0 +1,220 @@
+/// The trade screen's requests (#328): a deal is kept through a reload, a fork, a tear-out and an undo; an offer from a
+/// tab that is behind, a second click, a trader who has gone or a page still being written changes nothing; and the
+/// players' view shows the deal and nothing behind it.
+module RPGGen.Server.Tests.CounterTests
+
+open System
+open System.IO
+open System.Text
+open System.Threading.Tasks
+open Expecto
+open Microsoft.AspNetCore.Http
+open Microsoft.Extensions.DependencyInjection
+open Giraffe
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Server
+
+let private hesper = CharacterId "hesper-pell"
+
+let private requestServices =
+    ServiceCollection()
+        .AddGiraffe()
+        .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
+        .BuildServiceProvider()
+
+let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
+
+/// The answer's status and body.
+let private post (handler: HttpHandler) (body: string) =
+    task {
+        let context = DefaultHttpContext()
+        context.RequestServices <- requestServices
+        context.Request.Method <- "POST"
+        context.Request.ContentType <- "application/json"
+        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
+        context.Response.Body <- new MemoryStream()
+        let! _ = handler finish context
+        context.Response.Body.Position <- 0L
+        use reader = new StreamReader(context.Response.Body)
+        let! text = reader.ReadToEndAsync()
+        return context.Response.StatusCode, text
+    }
+
+/// The canned story with Hesper and her shop come in on its last page.
+let private pages =
+    let last = List.last Fixture.story.Pages
+    let world = Fixture.story.World
+
+    Fixture.story.Pages
+    |> List.map (fun page ->
+        if page.Number = last.Number then
+            { page with
+                Events = page.Events @ FakeTrader.events world "We go to Hesper Pell's shop" }
+        else
+            page)
+
+let private latest = pages.Length - 1
+
+let private withStory (test: Store.StoriesRoot -> string -> Task<unit>) =
+    task {
+        let root = Path.Combine(Path.GetTempPath(), $"rpggen-counter-{Guid.NewGuid():N}")
+        let stories = Store.StoriesRoot root
+        let id = $"counter-{Guid.NewGuid():N}"
+
+        try
+            Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+
+            for page in pages do
+                Expect.isOk (Store.append stories id page) $"page {page.Number}"
+
+            do! test stories id
+        finally
+            if Directory.Exists root then
+                Directory.Delete(root, true)
+    }
+
+let private load stories id = Expect.wantOk (Store.load stories id) "loads"
+
+let private request (deal: Trade.Deal option) page seen =
+    ({ Trader = hesper
+       Deal = deal
+       Page = Some page
+       Seen = Some seen }
+    : Counter.Request)
+    |> Json.serialize
+
+let private receiver = Fixture.story.World.Party.Head
+
+let private ropes coin : Trade.Deal =
+    { Receiver = receiver
+      Stock = Map [ "rope", 2 ]
+      Goods = Map.empty
+      Sold = Map.empty
+      Coin = coin }
+
+let private replied (body: string) = Expect.wantOk (Json.deserialize<Counter.Reply> body) "a reply"
+
+[<Tests>]
+let tests =
+    testList
+        "the trade screen (#328)"
+        [ testTask "look, terms, a deal, a second click and an undo" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let before = load stories id
+                          let! status, body = post (Counter.look stories id) (request None latest 0)
+                          Expect.equal status 200 body
+                          let counter = Expect.wantOk (Json.deserialize<Counter.CounterView> body) "both sides"
+
+                          Expect.equal
+                              (counter.Page, counter.Seen, counter.MayUndo)
+                              (latest, 0, false)
+                              "nothing done yet"
+
+                          Expect.equal counter.Goods.Length 2 "her own two things"
+                          Expect.equal counter.Packs.Length before.World.Party.Length "everyone's pack"
+
+                          let! status, body = post (Counter.terms stories id) (request (Some(ropes 0)) latest 0)
+                          Expect.equal status 200 body
+                          let terms = Expect.wantOk (Json.deserialize<Counter.TermsView> body) "terms"
+                          Expect.equal (terms.Gets, terms.Fair) (2, 2) "1 gold a rope"
+                          Expect.equal (load stories id) before "looking changes nothing"
+
+                          let! status, body = post (Counter.offer stories id) (request (Some(ropes 2)) latest 0)
+                          Expect.equal status 200 body
+                          let reply = replied body
+                          Expect.equal reply.Answer (Some "agreed") "done"
+                          Expect.equal (reply.Counter.Seen, reply.Counter.MayUndo) (1, true) "and may be undone"
+                          let after = load stories id
+                          Expect.equal after.World.Shops[hesper].Till (before.World.Shops[hesper].Till + 2) "paid"
+
+                          let! status, _ = post (Counter.offer stories id) (request (Some(ropes 2)) latest 0)
+                          Expect.equal status 409 "a second click buys nothing"
+                          let! status, _ = post (Counter.offer stories id) (request (Some(ropes 2)) (latest - 1) 1)
+                          Expect.equal status 409 "nor a tab on an older page"
+                          Expect.equal (load stories id) after "nothing changed"
+
+                          let view = StoryView.ofStory after
+
+                          match (List.last view.Journal).Deals with
+                          | [ deal ] ->
+                              Expect.equal deal.Trader "Hesper Pell" "whose counter"
+                              Expect.stringContains deal.Line "You paid 2 gold" "the ledger"
+                          | other -> failtest $"{other}"
+
+                          Expect.isTrue (view.Pages |> List.forall _.Counter.IsNone) "no events in the page"
+                          Expect.isTrue (view.People |> List.exists _.Trades) "the page can offer to trade"
+
+                          let! status, body = post (Counter.undo stories id) (request None latest 1)
+                          Expect.equal status 200 body
+                          let undone = load stories id
+                          Expect.equal undone.World before.World "as it was"
+                          Expect.isEmpty (List.last (StoryView.ofStory undone).Journal).Deals "and out of the ledger"
+                          let! status, _ = post (Counter.undo stories id) (request None latest 2)
+                          Expect.equal status 409 "nothing left to undo"
+                      })
+          }
+
+          testTask "a deal reloads, forks and tears out with its page" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let! _ = post (Counter.offer stories id) (request (Some(ropes 2)) latest 0)
+                          let story = load stories id
+                          Expect.isSome (List.last story.Pages).Counter "kept"
+
+                          let fork at = Expect.wantOk (Store.fork stories id at 2UL DateTimeOffset.UtcNow) "forked"
+                          Expect.equal (load stories (fork latest).Id).World story.World "a fork here has it"
+
+                          Expect.equal
+                              (load stories (fork (latest - 1)).Id).World
+                              (Evolve.ofPages (List.take latest story.Pages))
+                              "a fork before it does not"
+
+                          let next =
+                              { List.last Fixture.story.Pages with
+                                  Number = latest + 1
+                                  Events = [] }
+
+                          Expect.isOk (Store.append stories id next) "the story goes on"
+                          Expect.equal (load stories id).World story.World "with what was bought"
+                          Expect.isOk (Store.tearOut stories id) "back"
+                          Expect.equal (load stories id) story "to the deal's page"
+                          Expect.isOk (Store.tearOut stories id) "and that page out"
+                          let torn = load stories id
+                          Expect.isTrue torn.World.Shops.IsEmpty "the deal went with it"
+                          Expect.isTrue (torn.Pages |> List.forall _.Counter.IsNone) "off the disk"
+                      })
+          }
+
+          testTask "refused while the page is written, and when the trader has gone; both change nothing" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let before = load stories id
+                          let scribe = Scribe.forStory id
+                          let! claimed = Scribe.claim scribe
+                          let claim = Expect.wantOk claimed "the pen"
+                          let! status, body = post (Counter.offer stories id) (request (Some(ropes 2)) latest 0)
+                          Expect.equal status 409 "refused"
+                          Expect.stringContains body "still drying" "and why"
+                          let! status, _ = post (Counter.look stories id) (request None latest 0)
+                          Expect.equal status 200 "but looking is free"
+                          Scribe.release scribe claim
+                          Expect.equal (load stories id) before "nothing changed"
+
+                          let gone =
+                              { List.last Fixture.story.Pages with
+                                  Number = latest + 1
+                                  Events = [ AttitudeChanged(hesper, Hostile) ] }
+
+                          Expect.isOk (Store.append stories id gone) "she will not see them"
+                          let! status, _ = post (Counter.offer stories id) (request (Some(ropes 2)) (latest + 1) 0)
+                          Expect.equal status 409 "no trade"
+                          let! status, _ = post (Counter.look stories id) (request None latest 0)
+                          Expect.equal status 409 "nor a look"
+                          Expect.isNone (List.last (load stories id).Pages).Counter "nothing recorded"
+                      })
+          } ]
