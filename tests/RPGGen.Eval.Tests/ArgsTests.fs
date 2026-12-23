@@ -71,6 +71,8 @@ let documented =
       "speakers --set talk --repeats 3 --label 46-talk"
       "setpieces --set dev --repeats 3 --label 254-dev"
       "setpieces --set blind --check"
+      "dangers --set gate --repeats 3 --label 286-gate"
+      "dangers --set tune --check"
       "jobs check"
       "jobs hubs --set confirm --repeats 3 --label L"
       "jobs taken --set confirm --repeats 3"

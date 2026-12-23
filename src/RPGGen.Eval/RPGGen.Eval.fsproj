@@ -25,6 +25,7 @@
     <Compile Include="RulingsSet.fs" />
     <Compile Include="SetPieceFixtures.fs" />
     <Compile Include="SetPieceSet.fs" />
+    <Compile Include="DangerSet.fs" />
     <Compile Include="SideQuestSet.fs" />
     <Compile Include="Metrics\ProseMetrics.fs" />
     <Compile Include="Metrics\FightMetrics.fs" />
@@ -72,6 +73,7 @@
     <Compile Include="Commands\GearCommand.fs" />
     <Compile Include="Commands\RulingsCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
+    <Compile Include="Commands\DangersCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
     <Compile Include="Commands\LegalityCommand.fs" />
     <Compile Include="Commands\ResolverCommand.fs" />
