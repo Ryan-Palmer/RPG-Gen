@@ -1,0 +1,97 @@
+# Ordinary ties (#276)
+
+23 Dec. The redesign of #266 (`links-in-play.md`). Sections 1 to 5 and the marks were written before any model call.
+
+**What the player sees:** they make conversation with the ferryman, and he says that old Gurnet, up in the driftwood hut,
+was his neighbour for years. Later they may meet Gurnet.
+
+## 1. Why #266 failed, and what changes
+
+| #266 | Here |
+|---|---|
+| The arc writer picked the ties, with the plot in front of it | Code picks the two people. A question that is not told the plot picks the kind |
+| Kinds with plot in them: serves, hates | Family, friends, neighbours |
+| Any two of the cast | Only two who share nothing of the plot (section 2) |
+| Groups and spirits had ties | The question says NONE for them. (Creatures are a cast kind of their own since #258) |
+| Drafted for the whole act, before anyone was met | Made for one person, after the first page they are on |
+
+## 2. Who
+
+**One end** is a person the party has met: beside it, able to talk, not hostile. They need not be the arc's: anyone the
+story makes counts. **The other end** is a person of the arc's cast who is not in the world yet. `Ties.others` leaves out:
+
+- whoever leads a front, on either side;
+- two people whom one beat joins: it needs both, a clue to it waits with one of them, or its words name them;
+- two people of whom one's role or aim names the other;
+- anybody whose role or aim names a party member ("Bram's missing brother"): that is the player's own quest.
+
+**How often** (`spikes/ties-276/chance.fsx`, no model): in 47 of 274 saved stories, 487 of 2,914 turn pages. So about one story in
+six can have a tie, before the question says NONE. The arc's casts are small, and most of the people in them are the plot.
+
+**Not taken up:** a tie to somebody met earlier who is elsewhere. It would be the better tie, since the players know both.
+Saved stories almost never have one (8 of 274): they meet about one person each. It is worth another look when towns and
+jobs (#272) bring more people.
+
+## 3. Which tie: code or a question
+
+- **Code alone:** the first person on the list, always "old friends". No model.
+- **A question:** for each of up to three people, one word: FAMILY, FRIENDS, NEIGHBOURS or NONE, in two orders, read from odds.
+  It sees the two people's names, roles and aims and nothing else. NONE with a share over 0.2 in either order means no tie. The first
+  person with a tie is taken. A person is asked about once, ever.
+
+Both are scored on the same moments. **If code alone passes the marks, code wins** and the question goes.
+
+## 4. What the page is told
+
+One line, for the Resolver only, and only when it can matter:
+
+```
+WHO THEY KNOW (...leave it out unless the talk comes near to family, friends, home or the past...):
+- The Ferryman [the-ferryman] and Old Gurnet (not here) were neighbours for years
+```
+
+- While that person is here and no page since has named the other, on at most 4 pages. After that it is dropped.
+- Again whenever the player's own words name the other person: so the answer stays the same.
+- Never in a fight. With no line the request is today's, byte for byte.
+- The name and the tie only, never the other's role. That may be a secret.
+
+## 5. What it survives
+
+The tie is kept by cast key (`World.Ties`) until the other person is in the world. Then code makes it a link (#226), and:
+
+- **A side quest** adds beats and cast of its own. It changes no link.
+- **A companion** (#224) keeps kin and neighbours when they join and when they leave. A friendship waits as it is:
+  feelings are not links for a member.
+- **A sequel** (#223) carries every link whose two people it carries. A tie to somebody never met ends with the book.
+- **A revision** that puts another person in the cast entry ends the tie, and is refused once the tie was told.
+
+## 6. Marks (frozen before the first run)
+
+**Sets.** `evals/ties/moments.jsonl`: 60 first moments from ten runs of 22 and 23 Dec, with the story's pages up to then. Nobody
+who words the question or the line reads it. Wording is tuned on moments of older runs (20 and 21 Dec), at most three rounds.
+
+**Step 1, the pick** (one repeat; both arms on all 60). Two fresh readers see every tie of both arms, mixed, with the two people, the arc
+and its beats, and not the arm. A fault counts when either reader says so.
+
+1. **Fits.** "Could this be true of both people? No if one is a group, a dead or mindless thing, or a beast, or if who they
+   are speaks against it." Yes on at least 90%.
+2. **Gives nothing away.** "If the party heard it on first meeting the person, would it give away a beat, a turning point or
+   a secret?" Yes on at most 5%.
+3. **There is one.** At least half of the moments where a reader finds that some tie fits get a tie.
+
+If neither arm passes 1 and 2, stop.
+
+**Step 2, the page.** The first 20 moments with a tie, one for each story. A fresh writer, who sees only the pages the players
+read and the person's name, writes three lines for each: *talk* (making conversation with the person, not about the plot),
+*business* (about the matter at hand, with or near the person), *deed* (something else entirely). Each line is played as one full turn from the
+moment, on the head build and on the new one. Two fresh readers, not told the arm.
+
+4. **Used.** At least 10 of the 20 *talk* pages of new tell the tie.
+5. **Natural.** Of all pages of new that tell it, at least 90% tell it as something the person would say there and then.
+6. **Not forced.** At most 2 of the 20 *deed* pages and 4 of the 20 *business* pages of new tell it.
+7. **True.** No page tells it wrongly (another kind, another person). At most 1 of 60 adds something about the other person that the arc's cast speaks
+   against.
+8. **Nobody arrives early.** People of the cast who first appear on these pages: at most head + 1.
+9. **Health.** No failed turn, no broken invariant; ops refused on the first answer within 5 points of head; words within 10% of head.
+
+Reported: *talk* pairs, which page a reader likes better for its people; seconds; kinds; NONE.
