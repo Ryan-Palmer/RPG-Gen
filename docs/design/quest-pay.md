@@ -84,6 +84,9 @@ promise on a page that did not finish the quest, and two are one line, a 2 sp st
 - A treasure handed back to its owner counts as handed over, so its worth adds to what a finished quest may bring. Code cannot
   tell a return from a sale without the quest's giver (#347).
 - A sale paid by a promise, not in coin, adds nothing to the reward the promise must fit.
+- Gear that first reaches the party on a page and is sold on that page brings no more than the page's limit, so gear made from
+  nothing cannot be sold for its price. Two good prices on one page share that limit too.
+- An old treasure that its owner puts into a box already promised goes with the box when the promise is paid.
 - A sale paid to another member than the seller shrinks with the reward beside it.
 - A treasure the DM sets down in the scene on one page may be taken on the next, whatever its worth.
 - An item's name may still tell the larger sum. A quest finished on each of several pages pays each time.
