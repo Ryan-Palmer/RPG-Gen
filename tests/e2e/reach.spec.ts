@@ -137,3 +137,23 @@ test("the text page fits a phone", async ({ page }) => {
   await page.locator("#sheet-toggle").click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(phone.width);
 });
+
+test("only a plate that is still to be drawn says so", async ({ page }) => {
+  // The canned pages have no pictures and their last steps are done: none will ever come.
+  await open(page, "/#/silver-compass/3");
+  await expect(page.locator("#left-page .plate-shot")).toBeVisible();
+  await expect(page.locator("#left-page .plate-note")).toHaveCount(0);
+  await ribbon(page, "gallery").click();
+  await expect(page.locator(".gallery-empty").first()).toBeVisible();
+  await expect(page.locator(".gallery-note")).toHaveCount(0);
+
+  // A story the server stopped in before its last page's picture: that page's plate alone.
+  await page.route("**/api/stories/cliff-climb", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), PlateToCome: true } });
+  });
+  await open(page, "/#/cliff-climb");
+  await expect(page.locator("#left-page .plate-note")).toHaveText("Plate to be drawn");
+  await ribbon(page, "gallery").click();
+  await expect(page.locator(".gallery-note")).toHaveCount(1);
+});

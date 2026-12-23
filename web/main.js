@@ -105,6 +105,7 @@ function context(page) {
         round: dice?.Round,
         order: dice?.Order,
         engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
+        toCome: state.view?.PlateToCome === true && page.Number === latest(),
         chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
         // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: state.view?.Ended === true && !state.writing && page.Number === latest(),
@@ -479,6 +480,8 @@ function pictureDone(storyId, number) {
     if (state.engraving?.storyId !== storyId || state.engraving.number !== number)
         return;
     state.engraving = undefined;
+    if (state.view?.Header.Id === storyId)
+        state.view = { ...state.view, PlateToCome: false }; // drawn, or never will be
     if (!state.writing && statusLine.textContent === stageText("illustrating"))
         say("");
     showPlate(storyId, number);
