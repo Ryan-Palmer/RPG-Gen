@@ -143,8 +143,7 @@ let tests =
           }
 
           test "places: exactly one is here, and hidden exits stay hidden" {
-              Expect.equal (view.Places |> List.filter _.Here |> List.length) 1 "one place is here"
-              Expect.isTrue view.Places.Head.Here "here comes first"
+              Expect.equal (view.Map.Places |> List.filter _.Here |> List.length) 1 "one place is here"
 
               let story =
                   StoryView.ofStory (
@@ -157,7 +156,7 @@ let tests =
                             ) ]
                   )
 
-              let labels = story.Places |> List.collect _.Exits |> List.map _.Label
+              let labels = story.Map.Places |> List.collect _.Ways |> List.map _.Label
               Expect.isFalse (labels |> List.contains "a secret stair") "hidden exit not shown"
               Expect.contains labels "walk along the shore" "open exits shown"
           }

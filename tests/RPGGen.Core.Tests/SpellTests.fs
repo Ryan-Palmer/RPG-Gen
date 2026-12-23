@@ -193,6 +193,13 @@ let data =
                   if spell.Concentration then
                       Expect.isTrue spell.Duration.IsFor $"{spell.Key} lasts a while"
 
+                      // Damage could end another caster's hold before this spell's own is recorded (#344).
+                      match spell.Effect with
+                      | Spells.SpellAttack attack -> Expect.isEmpty attack.OnHit $"{spell.Key} hurts and holds"
+                      | Spells.ForcedSave { Damage = Some _; OnFail = held } ->
+                          Expect.isEmpty held $"{spell.Key} hurts and holds"
+                      | _ -> ()
+
                   // Extra dice are the spell's own kind of die.
                   let dice =
                       match spell.Effect with
@@ -862,6 +869,379 @@ let properties =
               Expect.isGreaterThan casts 100 $"{casts} accepted casts in 2000 steps"
           } ]
 
+// ---------- one condition, several holders (#344) ----------
+
+/// The casters with the spells and slots the tests need. Vale has Wren's and Cora's level too, by a slot of their own.
+let private holders =
+    let ready name spells pools =
+        SpellsSet(CharacterId name, Set.ofList spells)
+        :: [ for pool in pools ->
+                 ResourceGranted(
+                     CharacterId name,
+                     pool,
+                     { Current = 9
+                       Max = 9
+                       Recharge = OnLongRest }
+                 ) ]
+
+    let slots = [ 1..3 ] |> List.map Spellcasting.slotPool
+
+    Evolve.fold
+        casters
+        (ready "wren" [ "sleep"; "hideous-laughter"; "hypnotic-pattern"; "charm-person"; "ray-of-sickness" ] slots
+         @ ready "cora" [ "sleep"; "hypnotic-pattern"; "stinking-cloud"; "charm-person" ] slots
+         @ ready "vale" [ "hideous-laughter"; "charm-person" ] [ Spellcasting.pactPool ])
+
+let private holding rolls name spell targets current = snd (castOk rolls current name spell None targets)
+
+let private letsGo name (current: World) =
+    Evolve.fold current (Spellcasting.endConcentration current (who name current) "a test")
+
+let private has condition name (current: World) = (who name current).Conditions.ContainsKey condition
+
+/// Wren's Sleep, then Vale's Hideous Laughter, on the wolf.
+let private twice () =
+    holders
+    |> holding [ 1 ] "wren" "sleep" [ "wolf" ]
+    |> holding [ 1 ] "vale" "hideous-laughter" [ "wolf" ]
+
+let private inFight round (current: World) =
+    Evolve.fold
+        current
+        [ FightBegan
+              { Round = round
+                Order = []
+                Timers = []
+                StartedOnPage = 1
+                Fled = None } ]
+
+let private endRound (current: World) = Evolve.fold current (Round.endRound current)
+
+let private rounds count current = Seq.init count id |> Seq.fold (fun current _ -> endRound current) current
+
+[<Tests>]
+let severalHolders =
+    testList
+        "one condition, several holders (#344)"
+        [ test "the wolf is held until the last caster lets go, in each order" {
+              for first, second in [ "wren", "vale"; "vale", "wren" ] do
+                  let one = twice () |> letsGo first
+                  Expect.isTrue (has Incapacitated "wolf" one) $"{second} still holds it after {first} lets go"
+                  let none = one |> letsGo second
+                  Expect.isFalse (has Incapacitated "wolf" none) "free"
+                  Expect.isFalse (has Prone "wolf" none) "and not Prone"
+          }
+
+          test "a spell that lets go ends only what no other spell holds" {
+              let slept = twice () |> letsGo "vale"
+              Expect.isFalse (has Prone "wolf" slept) "Prone was the laughter's alone"
+              Expect.isTrue (has Incapacitated "wolf" slept) "Sleep holds on"
+          }
+
+          test "two casters who fall at once let go, in one step" {
+              let after, _ =
+                  apply
+                      (twice ())
+                      [ AddCondition(CharacterId "wren", Stunned, Some 1)
+                        AddCondition(CharacterId "vale", Stunned, Some 1) ]
+
+              Expect.isFalse (has Incapacitated "wolf" after) "one after the other"
+
+              let felled =
+                  Evolve.fold
+                      (twice ())
+                      [ ConditionAdded(CharacterId "wren", Stunned, None)
+                        ConditionAdded(CharacterId "vale", Stunned, None) ]
+
+              let lapses = Spellcasting.lapses felled
+
+              Expect.equal
+                  (lapses |> List.filter _.IsConditionRemoved)
+                  [ ConditionRemoved(CharacterId "wolf", Prone); ConditionRemoved(CharacterId "wolf", Incapacitated) ]
+                  "each goes once"
+          }
+
+          test "two spells whose time is up together let go, on the clock and in rounds" {
+              let later = Evolve.fold (twice ()) (Clock.advanceTime (twice ()) 1)
+              Expect.isFalse (has Incapacitated "wolf" later) "a minute later"
+
+              let fighting =
+                  holders
+                  |> inFight 1
+                  |> holding [ 1 ] "wren" "sleep" [ "wolf" ]
+                  |> holding [ 1 ] "vale" "hideous-laughter" [ "wolf" ]
+                  |> rounds 10
+
+              Expect.isTrue (has Incapacitated "wolf" fighting) "rounds left"
+              Expect.isFalse (has Incapacitated "wolf" (endRound fighting)) "their rounds are up"
+          }
+
+          test "the same caster casting again holds with the new spell only" {
+              let again = twice () |> holding [ 1 ] "wren" "sleep" [ "wolf" ]
+              Expect.isTrue (has Incapacitated "wolf" (letsGo "vale" again)) "the new Sleep holds it"
+
+              // The wolf saves against the second Sleep: only the laughter is left.
+              let missed = twice () |> holding [ 20 ] "wren" "sleep" [ "wolf" ]
+              Expect.isTrue (has Incapacitated "wolf" missed) "the laughter holds it"
+              Expect.isFalse (has Incapacitated "wolf" (letsGo "vale" missed)) "free"
+          }
+
+          test "a caster whose spell stops another caster keeps what both held" {
+              let both =
+                  holders
+                  |> holding [ 1 ] "wren" "sleep" [ "wolf" ]
+                  |> holding [ 1 ] "cora" "sleep" [ "wolf"; "wren" ]
+
+              Expect.isNone (who "wren" both).Concentration "Wren sleeps"
+              Expect.isTrue (has Incapacitated "wolf" both) "Cora holds the wolf"
+              Expect.isFalse (has Incapacitated "wolf" (letsGo "cora" both)) "free"
+          }
+
+          test "a caster caught in their own spell holds no one" {
+              let caught = holders |> holding [ 1 ] "wren" "sleep" [ "wren"; "wolf" ]
+              Expect.isNone (who "wren" caught).Concentration "over at once"
+              Expect.isFalse (has Incapacitated "wolf" caught) "no one is left asleep for good"
+              Expect.isFalse (has Incapacitated "wren" caught) "nor the caster"
+          }
+
+          test "a condition with its own clock outlasts the spell, and the spell outlasts the clock" {
+              // Charm Person is an hour, Hypnotic Pattern a minute.
+              for spells in
+                  [ [ "vale", "charm-person"; "wren", "hypnotic-pattern" ]
+                    [ "wren", "hypnotic-pattern"; "vale", "charm-person" ] ] do
+                  let charmed =
+                      spells
+                      |> List.fold (fun current (name, spell) -> holding [ 1 ] name spell [ "bandit" ] current) holders
+
+                  let released = letsGo "wren" charmed
+                  Expect.isTrue (has Charmed "bandit" released) $"%A{spells}: the hour is left"
+                  Expect.isFalse (has Incapacitated "bandit" released) "the pattern's own is gone"
+                  let later = Evolve.fold released (Clock.advanceTime released 60)
+                  Expect.isFalse (has Charmed "bandit" later) "the hour is up"
+
+              let timed, _ = apply holders [ AddCondition(CharacterId "wolf", Incapacitated, Some 1) ]
+
+              let slept =
+                  Evolve.fold
+                      timed
+                      [ ConcentrationStarted(
+                            CharacterId "wren",
+                            { Spell = "sleep"
+                              Until = Some(GameTime(World.startMinute timed + 5))
+                              EndsAfterRound = None
+                              Holds =
+                                [ { Bearer = CharacterId "wolf"
+                                    Effect = Incapacitated } ] }
+                        ) ]
+
+              let later = Evolve.fold slept (Clock.advanceTime slept 2)
+              Expect.isTrue (has Incapacitated "wolf" later) "its minute is over, Sleep is not"
+              Expect.isFalse (has Incapacitated "wolf" (letsGo "wren" later)) "and Sleep's end ends it"
+          }
+
+          test "a round timer and a spell each keep the condition, in a fight and after it" {
+              // Ray of Sickness poisons for one round (code's span), Stinking Cloud for a minute.
+              let poisoned =
+                  holders
+                  |> inFight 1
+                  |> holding [ 1 ] "cora" "stinking-cloud" [ "bandit" ]
+                  |> holding [ 19; 1; 1 ] "wren" "ray-of-sickness" [ "bandit" ]
+
+              Expect.equal poisoned.Combat.Value.Timers.Length 1 "a timer beside the spell"
+              Expect.isTrue (has Poisoned "bandit" (letsGo "cora" poisoned)) "the ray's round is left"
+              let played = rounds 2 poisoned
+              Expect.isEmpty played.Combat.Value.Timers "the round is over"
+              Expect.isTrue (has Poisoned "bandit" played) "the cloud is not"
+              let over = Evolve.fold poisoned (Clock.endFight poisoned FightEnd.Won)
+              Expect.isTrue (has Poisoned "bandit" over) "nor when the fight ends"
+              Expect.isFalse (has Poisoned "bandit" (letsGo "cora" played)) "free"
+          }
+
+          test "a condition that no spell brought stays when a spell on it ends" {
+              let down = Evolve.fold holders [ ConditionAdded(CharacterId "wolf", Prone, None) ]
+              let laughed = down |> holding [ 1 ] "vale" "hideous-laughter" [ "wolf" ]
+              let after = letsGo "vale" laughed
+              Expect.isTrue (has Prone "wolf" after) "it lay there before"
+              Expect.isFalse (has Incapacitated "wolf" after) "the laughter's own goes"
+          }
+
+          test "a condition ended by other means is held by no one" {
+              let freed, _ = apply (twice ()) [ RemoveCondition(CharacterId "wolf", Incapacitated) ]
+              let struck, _ = apply freed [ AddCondition(CharacterId "wolf", Incapacitated, Some 5) ]
+              let after = struck |> letsGo "wren" |> letsGo "vale"
+              Expect.isTrue (has Incapacitated "wolf" after) "the new one is not the spells'"
+          } ]
+
+type private HoldStep =
+    | Hold of caster: string * spell: string * targets: string list
+    | LetGo of string
+    | Struck of string
+    | Later
+
+let private genHolds: Gen<HoldStep list * bool * int> =
+    let casters = Gen.elements [ "wren"; "cora"; "vale" ]
+
+    let step =
+        Gen.frequency
+            [ 6,
+              gen {
+                  let! caster = casters
+
+                  let! spell =
+                      Gen.elements (
+                          match caster with
+                          | "wren" -> [ "sleep"; "hideous-laughter"; "hypnotic-pattern" ]
+                          | "cora" -> [ "sleep"; "hypnotic-pattern" ]
+                          | _ -> [ "hideous-laughter" ]
+                      )
+
+                  let! shuffled = Gen.shuffle [ "wolf"; "wolf"; "bandit"; "bram"; "wren"; "cora"; "vale" ]
+                  let! count = Gen.choose (1, 4)
+
+                  let targets =
+                      shuffled
+                      |> Array.toList
+                      |> List.distinct
+                      |> List.truncate (if spell = "hideous-laughter" then 1 else count)
+
+                  return Hold(caster, spell, targets)
+              }
+              2, Gen.map LetGo casters
+              1, Gen.map Struck casters
+              1, Gen.constant Later ]
+
+    Gen.zip3 (Gen.listOfLength 15 step) (Gen.elements [ true; false ]) (Gen.choose (0, 1_000_000))
+
+type private HoldsArb =
+    static member Holds() = Arb.fromGen genHolds
+
+/// Who holds whom with what, worked out from the saves that failed and the Concentrations that ended, never from
+/// `Concentration.Holds`.
+let private track (held: Map<CharacterId, (CharacterId * Condition) list>) caught events =
+    events
+    |> List.fold
+        (fun (held: Map<CharacterId, _>) event ->
+            match event with
+            | ConcentrationStarted(caster, _) -> held.Add(caster, caught)
+            | ConcentrationEnded(caster, _, _) -> held.Remove caster
+            | _ -> held)
+        held
+
+[<Tests>]
+let holderProperties =
+    testList
+        "holder properties (#344)"
+        [ testPropertyWithConfig
+              { FsCheckConfig.defaultConfig with
+                  arbitrary = [ typeof<HoldsArb> ]
+                  maxTest = 150 }
+              "a condition from spells is there exactly while at least one of them holds"
+              (fun (steps: HoldStep list, fighting: bool, seed: int) ->
+                  let rng = Rng.seeded (uint64 seed)
+                  let start = if fighting then inFight 1 holders else holders
+
+                  let play (current: World, held) step =
+                      // Slots never run out here.
+                      let current =
+                          Evolve.fold
+                              current
+                              [ for name in [ "wren"; "cora"; "vale" ] do
+                                    for KeyValue(pool, resource) in (who name current).Resources do
+                                        ResourceSet(CharacterId name, pool, resource.Max) ]
+
+                      let caught, events =
+                          match step with
+                          | Hold(caster, key, targets) ->
+                              let request: CastSpell.Cast =
+                                  { Caster = CharacterId caster
+                                    Spell = key
+                                    SlotLevel = None
+                                    Targets = targets |> List.map CharacterId }
+
+                              match CastSpell.cast rng current request, (spell key).Effect with
+                              | Ok outcome, Spells.ForcedSave save ->
+                                  [ for roll in outcome.Rolls do
+                                        match roll with
+                                        | Checked(target, _, _, _, false) ->
+                                            for condition in save.OnFail do
+                                                target, condition
+                                        | _ -> () ],
+                                  outcome.Events
+                              | _ -> [], []
+                          | LetGo caster -> [], Spellcasting.endConcentration current (who caster current) "a test"
+                          | Struck caster ->
+                              [], Harm.damageRolled rng current false (who caster current) 2 Piercing "an arrow"
+                          | Later when fighting ->
+                              [],
+                              [ 1..5 ]
+                              |> List.fold
+                                  (fun (world, events) _ ->
+                                      let ended = Round.endRound world in Evolve.fold world ended, events @ ended)
+                                  (current, [])
+                              |> snd
+                          | Later -> [], Clock.advanceTime current 1
+
+                      let after = Evolve.fold current events
+                      let held = track held caught events
+
+                      let expected =
+                          held.Values
+                          |> Seq.collect id
+                          |> Set.ofSeq
+                          |> Set.filter (fun (_, condition) -> condition <> Prone)
+
+                      let there =
+                          set
+                              [ for character in after.Characters.Values do
+                                    for condition in [ Incapacitated; Charmed ] do
+                                        if character.Conditions.ContainsKey condition then
+                                            character.Id, condition ]
+
+                      Expect.equal there expected $"after %A{step} of %A{steps}"
+                      Expect.isEmpty (Invariants.check holders after) "invariants"
+                      after, held
+
+                  steps |> List.fold play (start, Map.empty) |> ignore)
+
+          test "the generator puts two spells on one creature often enough to matter" {
+              let doubled =
+                  sampled 100 genHolds
+                  |> Array.sumBy (fun (steps, _, seed) ->
+                      let rng = Rng.seeded (uint64 seed)
+
+                      steps
+                      |> List.fold
+                          (fun (current, count) step ->
+                              match step with
+                              | Hold(caster, key, targets) ->
+                                  match
+                                      CastSpell.cast
+                                          rng
+                                          current
+                                          { Caster = CharacterId caster
+                                            Spell = key
+                                            SlotLevel = None
+                                            Targets = targets |> List.map CharacterId }
+                                  with
+                                  | Ok outcome ->
+                                      let after = Evolve.fold current outcome.Events
+
+                                      let twice =
+                                          after.Characters.Values
+                                          |> Seq.collect (fun caster ->
+                                              caster.Concentration |> Option.map _.Holds |> Option.defaultValue [])
+                                          |> Seq.countBy id
+                                          |> Seq.exists (fun (_, holders) -> holders > 1)
+
+                                      after, (if twice then count + 1 else count)
+                                  | Error _ -> current, count
+                              | _ -> current, count)
+                          (holders, 0)
+                      |> snd)
+
+              Expect.isGreaterThan doubled 40 $"{doubled} steps with a creature held twice, in 1500"
+          } ]
+
 // ---------- the spell check on the player's words (#125) ----------
 
 let private check (input: string) (actors: string list) =
@@ -1208,157 +1588,6 @@ let castKind =
               Expect.equal rejected.Length 1 "refused"
           } ]
 
-// ---------- the words ask for another spell (#119) ----------
-
-let private chosen input spell =
-    [ cast "wren" input spell [ "wolf" ] ]
-    |> Spellcasting.refuseMismatch casters input
-    |> List.map (fun action ->
-        match action.Kind with
-        | Impossible reason -> Some reason
-        | _ -> None)
-    |> List.head
-
-[<Tests>]
-let mismatch =
-    testList
-        "the cast mismatch check (#119)"
-        [ test "a spell the words name by another name is refused" {
-              Expect.equal
-                  (chosen "Wren casts magic missile at the wolf." "fire-bolt")
-                  (Some "the words ask for Magic Missile, not Fire Bolt")
-                  "an SRD spell"
-
-              Expect.equal
-                  (chosen "Wren casts cone of cold on the wolf." "fire-bolt")
-                  (Some "the words ask for a spell other than Fire Bolt")
-                  "a spell code does not know"
-
-              Expect.equal
-                  (chosen "Wren casts lightning bolt at the door." "light")
-                  (Some "the words ask for Lightning Bolt, not Light")
-                  "a known name inside another's is not named"
-
-              Expect.equal
-                  (chosen "Wren casts frost at the wolf." "fire-bolt")
-                  (Some "the words ask for a spell other than Fire Bolt")
-                  "loose words for another spell"
-          }
-
-          test "loose words for the chosen spell are kept" {
-              Expect.isNone (chosen "Wren casts mage armour on herself." "mage-armor") "British spelling"
-              Expect.isNone (chosen "Cora casts a blessing on Bram." "bless") "a blessing"
-              Expect.isNone (chosen "Wren casts fire at the wolf." "fire-bolt") "fire"
-              Expect.isNone (chosen "Cora casts healing on Bram." "cure-wounds") "healing names no spell"
-          }
-
-          test "the named spell, words that name none, or no cast at all are kept" {
-              Expect.isNone (chosen "Wren casts fire bolt at the wolf." "fire-bolt") "named"
-              Expect.isNone (chosen "Wren casts firebolt at the wolf." "fire-bolt") "run together"
-
-              Expect.isNone
-                  (chosen "Wren casts magic missile at the bandit and then fire bolt at the wolf." "fire-bolt")
-                  "named second"
-
-              Expect.isNone (chosen "Wren casts a spell at the wolf." "fire-bolt") "a spell"
-              Expect.isNone (chosen "Wren casts her strongest magic at the wolf." "fire-bolt") "her magic"
-              Expect.isNone (chosen "Wren casts at the wolf." "fire-bolt") "at"
-              Expect.isNone (chosen "Wren hurls fire at the wolf." "fire-bolt") "no cast"
-              Expect.isNone (chosen "Wren shouts \"cast cone of cold!\" at the wolf." "fire-bolt") "quoted"
-          }
-
-          test "only casts are checked" {
-              let attack =
-                  { Actor = wrenId
-                    Intent = "Wren stabs the wolf"
-                    Kind = Attack(wolfId, None) }
-
-              Expect.equal (Spellcasting.refuseMismatch casters "Wren casts cone of cold." [ attack ]) [ attack ] ""
-          }
-
-          test "one character's spell words do not refuse another's cast (#162)" {
-              let cora input spell =
-                  [ cast "cora" input spell [ "bram" ] ]
-                  |> Spellcasting.refuseMismatch casters input
-                  |> List.map _.Kind
-
-              let cure = [ ActionKind.Cast(SpellId "cure-wounds", [ CharacterId "bram" ]) ]
-
-              Expect.equal (cora "Wren casts fire bolt at the wolf and Cora heals Bram." "cure-wounds") cure "fire bolt"
-              Expect.equal (cora "Bram casts the net; Cora heals Bram." "cure-wounds") cure "the net"
-
-              Expect.equal
-                  (cora "Wren sneaks to Bram's side and casts sleep. Cora heals Bram." "cure-wounds")
-                  cure
-                  "Wren's"
-
-              // A member addressed by name is the subject of what follows (#167).
-              Expect.equal (cora "Cora, heal Bram! Wren, cast fire bolt at the wolf." "cure-wounds") cure "addressed"
-
-              Expect.isNone
-                  (chosen "Cora, heal Bram! Wren, cast fire bolt at the wolf." "fire-bolt")
-                  "Wren's own cast, addressed"
-
-              Expect.equal
-                  (chosen "Cora, heal Bram! Wren, cast magic missile at the wolf." "fire-bolt")
-                  (Some "the words ask for Magic Missile, not Fire Bolt")
-                  "an addressed caster is still held to their own cast"
-
-              // The caster's own words still count, and a "cast" that names nobody counts for everyone.
-              Expect.equal
-                  (chosen "Wren casts magic missile at the wolf and Cora heals Bram." "fire-bolt")
-                  (Some "the words ask for Magic Missile, not Fire Bolt")
-                  "Wren's own"
-
-              Expect.equal
-                  (chosen "Cora heals Bram while Wren casts magic missile at the wolf." "fire-bolt")
-                  (Some "the words ask for Magic Missile, not Fire Bolt")
-                  "named after another"
-
-              Expect.equal
-                  (chosen "Then casts magic missile at the wolf." "fire-bolt")
-                  (Some "the words ask for Magic Missile, not Fire Bolt")
-                  "nobody named"
-
-              // A member the words only act on, or do not name, is held to every "cast".
-              Expect.equal
-                  (chosen "Cora casts bless on Wren." "fire-bolt")
-                  (Some "the words ask for Bless, not Fire Bolt")
-                  "Wren is only blessed"
-
-              Expect.equal
-                  (chosen "Cora casts bless on Bram." "fire-bolt")
-                  (Some "the words ask for Bless, not Fire Bolt")
-                  "Wren is not named"
-
-              Expect.equal
-                  (chosen "Cora casts bless on Bram and Wren." "fire-bolt")
-                  (Some "the words ask for Bless, not Fire Bolt")
-                  "Wren is blessed too"
-          }
-
-          test "a shorter spell name inside a longer one is not named (#162)" {
-              let cora input spell =
-                  [ cast "cora" input spell [ "bram" ] ]
-                  |> Spellcasting.refuseMismatch casters input
-                  |> List.map _.Kind
-
-              Expect.equal
-                  (cora "Cora casts shield of faith on Bram." "shield")
-                  [ Impossible "the words ask for Shield of Faith, not Shield" ]
-                  "Shield"
-
-              Expect.equal
-                  (cora "Cora casts mass healing word." "healing-word")
-                  [ Impossible "the words ask for Mass Healing Word, not Healing Word" ]
-                  "Healing Word"
-
-              Expect.equal
-                  (cora "Cora casts shield of faith on Bram." "shield-of-faith")
-                  [ ActionKind.Cast(SpellId "shield-of-faith", [ CharacterId "bram" ]) ]
-                  "the named spell"
-          } ]
-
 // ---------- a cast on a round page (#119) ----------
 
 let private castRound =
@@ -1556,4 +1785,214 @@ let offered =
 
           test "quoted words are a character speaking, not an order" {
               Expect.isEmpty (offeredFor "Bram shouts \"cast something, Wren!\"") "only Bram, outside the quote"
+          } ]
+
+// ---------- a cast the Interpreter missed (#333) ----------
+
+/// The party of casters with the bandit's feelings about them.
+let private bandits attitude = Evolve.fold casters [ AttitudeChanged(CharacterId "bandit", attitude) ]
+
+/// The spells the cast question asks about for one act.
+let private askedFor world input (action: PlannedAction) =
+    CastChoice.missedCasts world input [ action ] |> List.map (fun (_, spell) -> spell.Key)
+
+let private easy actor intent =
+    { Actor = CharacterId actor
+      Intent = intent
+      Kind = Check("making things better", SkillCheck Religion, Easy, Normal, None) }
+
+[<Tests>]
+let missedCasts =
+    testList
+        "a cast the Interpreter missed (#333)"
+        [ test "asked when the words name a spell the acting member knows, in any wording" {
+              let asked input actor = askedFor casters input (easy actor "acts")
+
+              for input, actor, expected in
+                  [ "Cora casts cure wounds on Bram.", "cora", [ "cure-wounds" ]
+                    "Cora kneels and, humming, does her Cure Wounds.", "cora", [ "cure-wounds" ]
+                    "Wren flicks a firebolt at the wolf.", "wren", [ "fire-bolt" ]
+                    "Cora searches by the light of a lantern.", "cora", [ "light" ]
+                    "Bram casts cure wounds on Cora.", "bram", []
+                    "Cora casts sanctuary on Bram.", "cora", []
+                    "Cora prays over Bram and heals him.", "cora", []
+                    "Cora says \"I will cast cure wounds on you.\"", "cora", [] ] do
+                  Expect.equal (asked input actor) expected input
+          }
+
+          test "not asked for a cast, a feature, a rest or a refusal, nor for a spell already cast on the page" {
+              let input = "Cora casts cure wounds on Bram."
+              let act kind = { easy "cora" "acts" with Kind = kind }
+
+              for kind in
+                  [ ActionKind.Cast(SpellId "bless", [])
+                    UseFeature(FeatureId "divine-spark", None)
+                    TakeRest ShortRest
+                    Impossible "no" ] do
+                  Expect.isEmpty (askedFor casters input (act kind)) $"%A{kind}"
+
+              let cure = ActionKind.Cast(SpellId "cure-wounds", [ CharacterId "bram" ])
+              let both first = CastChoice.missedCasts casters input [ first; act (NoRoll "easy") ]
+              Expect.isEmpty (both (act cure)) "already cast"
+
+              Expect.isNonEmpty
+                  (both
+                      { act cure with
+                          Actor = CharacterId "wren" })
+                  "by somebody else"
+          }
+
+          test "settled: a slot is spent and the spell's dice heal; its second Heal is dropped; no slot, no heal" {
+              let hurt = hurtBy 6 "bram" casters
+              let bram = CharacterId "bram"
+
+              let play current =
+                  [ CastChoice.settle current "" "" (spell "cure-wounds") [ bram ] (easy "cora" "Cora mends him") ]
+                  |> Mechanics.run (Rng.fixedRolls [ 1; 1 ]) current
+
+              let played = play hurt
+              Expect.equal (slots "cora" "spell-slots-1" played.World) (slots "cora" "spell-slots-1" hurt - 1) "slot"
+              Expect.equal (who "bram" played.World).Hp.Current ((who "bram" hurt).Hp.Current + 4) "2d8 (1, 1) + Wis 2"
+
+              let anselm = Heal(bram, "Brother Anselm binds the cut", Light)
+
+              let kept, dropped =
+                  Rulings.dropApplied played.World played.Events [ Heal(bram, "Cora's Cure Wounds", Light); anselm ]
+
+              Expect.equal kept [ anselm ] "only the spell's own heal goes"
+              Expect.equal dropped.Length 1 "dropped"
+
+              let spent = Evolve.fold hurt [ ResourceSet(CharacterId "cora", "spell-slots-1", 0) ] |> play
+              Expect.equal (who "bram" spent.World).Hp (who "bram" hurt).Hp "nobody is healed"
+
+              match spent.Rolls with
+              | [ Refused(_, reason) ] -> Expect.stringContains reason "no level 1 spell slot left" ""
+              | other -> failtestf "expected a refusal, got %A" other
+          }
+
+          test "a cast stands in only for the acts a missed cast is written as" {
+              let asked input kind =
+                  askedFor
+                      casters
+                      input
+                      { easy "cora" "Cora acts" with
+                          Kind = kind }
+
+              let check skill difficulty = Check("ordinary", SkillCheck skill, difficulty, Normal, None)
+              let blow = Attack(CharacterId "bandit", None)
+              let light, cure = "Cora casts light.", "Cora casts cure wounds on Bram."
+
+              for input, kind, expected in
+                  [ light, check Arcana Easy, [ "light" ]
+                    light, check Religion VeryEasy, [ "light" ]
+                    light, check Medicine Easy, []
+                    cure, check Medicine Easy, [ "cure-wounds" ]
+                    light, check Perception Easy, []
+                    light, check Religion Medium, []
+                    "Cora casts sacred flame at him.", blow, [ "sacred-flame" ]
+                    light, blow, [] ] do
+                  Expect.equal (asked input kind) expected $"{input} %A{kind}"
+          }
+
+          test "not asked about an act that drinks a potion, unless the spell heals; nor about stabilising" {
+              let potion: Item =
+                  { Id = ItemId "potion-of-healing"
+                    Name = "Potion of Healing"
+                    Kind = Gear
+                    Description = ""
+                    Holder = HeldBy(CharacterId "cora")
+                    Tags = Set.empty
+                    Quantity = 1 }
+
+              let holding = Evolve.fold casters [ ItemCreated potion ]
+
+              let drinks =
+                  { easy "cora" "Cora drinks her potion and prays" with
+                      Kind = NoRoll "easy" }
+
+              Expect.isSome (Rulings.drinkAsked holding drinks) "the drink question's act"
+              let asked = askedFor holding
+              Expect.isEmpty (asked "Cora drinks her potion of healing and casts bless on herself." drinks) "kept"
+              Expect.isNonEmpty (askedFor casters "Cora prays and casts bless on herself." drinks) "no potion held"
+              Expect.isNonEmpty (asked "Cora casts cure wounds, not the potion." drinks) "a spell that heals"
+          }
+
+          test "not asked for a spell the member holds already" {
+              let holding =
+                  { casters with
+                      Characters =
+                          casters.Characters
+                          |> Map.change
+                              (CharacterId "cora")
+                              (Option.map (fun cora ->
+                                  { cora with
+                                      Concentration =
+                                          Some
+                                              { Spell = "bless"
+                                                Until = None
+                                                EndsAfterRound = None
+                                                Holds = [] } })) }
+
+              let asked world = askedFor world "With bless still on them, Cora leads on." (easy "cora" "leads")
+
+              Expect.isNonEmpty (asked casters) "not held"
+              Expect.isEmpty (asked holding) "held"
+          }
+
+          test "settled: in doubt the act stays as it was" {
+              let bandit = CharacterId "bandit"
+
+              let peaceful = bandits Indifferent
+
+              let settled world input key targets =
+                  CastChoice.settle world "" input (spell key) targets (easy "cora" "Cora prays")
+
+              let stays world input key targets =
+                  Expect.equal (settled world input key targets) (easy "cora" "Cora prays") $"{key}: {input}"
+
+              stays casters "Cora casts cure wounds on the boy." "cure-wounds" []
+              stays peaceful "Cora casts fire bolt at the thief." "fire-bolt" [ bandit ]
+
+              Expect.equal
+                  (settled casters "Cora casts light on her shield." "light" []).Kind
+                  (ActionKind.Cast(SpellId "light", []))
+                  "a cantrip on a thing"
+
+              Expect.equal
+                  (settled casters "Cora casts magic missile at the pots." "magic-missile" []).Kind
+                  (ActionKind.Cast(SpellId "magic-missile", []))
+                  "a slot spent on a thing"
+
+              let named = "Cora casts fire bolt at " + (who "bandit" casters).Name
+              Expect.isTrue (settled peaceful named "fire-bolt" [ bandit ]).Kind.IsCast "somebody the words name"
+
+              // The named-target check: a foe here, but the words aim at a goblin that is not.
+              stays (bandits Hostile) "Cora casts fire bolt at the goblin." "fire-bolt" [ bandit ]
+
+              Expect.isTrue
+                  (settled (bandits Hostile) "Cora casts fire bolt at him." "fire-bolt" [ bandit ]).Kind.IsCast
+                  "a foe, with nobody else named"
+
+              let asleep = "Cora casts sleep on " + (who "bandit" casters).Name
+              stays (bandits Friendly) asleep "sleep" [ bandit ]
+              stays casters "Cora casts sleep on Bram." "sleep" [ CharacterId "bram" ]
+
+              Expect.isTrue
+                  (settled (bandits Hostile) asleep "sleep" [ bandit ]).Kind.IsCast
+                  "a foe may be put to sleep"
+          }
+
+          test "settled: an attack on a foe stays, unless the cast is on a foe" {
+              let bandit = CharacterId "bandit"
+
+              let blow =
+                  { easy "wren" "Wren attacks" with
+                      Kind = Attack(bandit, None) }
+
+              let settled targets =
+                  (CastChoice.settle (bandits Hostile) "" "Wren casts fire bolt." (spell "fire-bolt") targets blow).Kind
+
+              Expect.equal (settled []) blow.Kind "on a thing"
+              Expect.equal (settled [ CharacterId "wren" ]) blow.Kind "on herself"
+              Expect.equal (settled [ bandit ]) (ActionKind.Cast(SpellId "fire-bolt", [ bandit ])) "on the foe"
           } ]

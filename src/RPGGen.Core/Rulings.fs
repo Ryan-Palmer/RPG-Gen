@@ -256,7 +256,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        healing @ [ ItemDestroyed(item.Id, drunkReason) ]
+        healing @ Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
 
 // ---------- the focused questions' verdicts (#181) ----------
 
@@ -558,7 +558,7 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 
 /// The Resolver's ops for results code already applied on this page (#133), from the mechanics' events and the world
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
-/// Heal for someone who drank a potion, a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
+/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
 /// each with the reason.
 let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let added =
@@ -583,15 +583,41 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
             | _ -> None)
         |> Set.ofSeq
 
+    // Everyone healed after a spell slot was spent (#333): the spell that spent it rolled its own dice.
+    let spellHealed =
+        mechanics
+        |> List.skipWhile (function
+            | ResourceSet(_, pool, _) -> not (Spellcasting.isSlotPool pool)
+            | _ -> true)
+        |> List.choose (function
+            | Healed(who, _, _) -> Some who
+            | _ -> None)
+        |> Set.ofList
+
     let reason op =
         match op with
         | AddCondition(who, condition, _) when added.Contains(who, condition) -> Some "the dice already did this"
         | Heal(who, _, _) when drinkers.Contains who -> Some "the potion already healed them"
+        | Heal(who, why, _) when spellHealed.Contains who && Spellcasting.namesHealing why ->
+            Some "the spell already healed them"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"
         | _ -> None
 
     let drop, keep = ops |> List.partition (reason >> Option.isSome)
     keep, drop |> List.map (fun op -> dropped (reason op |> Option.defaultValue "") op)
+
+/// The Resolver's conditions on heroes (#281, #293, docs/design/condition-sources.md): a hero's condition comes only from
+/// what code plays (a fall that hurts, 0 hp, a spell, a won shove or grapple). Asked for the state a failure leaves, the
+/// model names one whether or not anything on the page causes it. Anyone else keeps theirs: a foe tied up or knocked
+/// out is the players' doing. Returns the ops to apply and the dropped ones, each with the reason.
+let dropHeroConditions (world: World) (ops: Op list) =
+    let drop, keep =
+        ops
+        |> List.partition (function
+            | AddCondition(who, _, _) -> List.contains who world.Party
+            | _ -> false)
+
+    keep, drop |> List.map (dropped "a hero's conditions come from what code plays")
 
 /// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
 /// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A
@@ -621,7 +647,7 @@ type Paid =
         Rejected: Rejection list
         XpDropped: Rejection list
         OvercomeXp: Event list
-        /// The ops as applied, when their rewards were brought down (#312, `Decide.Applied`).
+        /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
         Lowered: PageLimit.Lowered option
     }
 

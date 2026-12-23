@@ -20,7 +20,7 @@ let private present (view: StoryView.StoryView) =
 /// facts, lore, hidden places, the Resolver's beat or the dice seed, so a suggestion cannot give a secret away.
 let prompt (view: StoryView.StoryView) =
     let latestPage = view.Pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
-    TablePrompts.suggestUser view.Sheet (present view) (view.Journal |> List.map _.Summary) latestPage
+    TablePrompts.suggestUser view.TableSheet (present view) (view.Journal |> List.map _.Summary) latestPage
 
 /// What the page gets: the three moves, and the page they were made for (a reply for an older page is dropped).
 type Reply =

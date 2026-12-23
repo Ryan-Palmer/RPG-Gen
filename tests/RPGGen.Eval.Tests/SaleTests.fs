@@ -215,11 +215,8 @@ let tests =
               let right = [ dagger; ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ]
               Expect.equal (judge backwards) (judge right) "the same as the sale written the right way round"
 
-              // A dagger's 2 gp and a little over (#312, #261).
-              let most = 200 + (PageLimit.limits world).Bare
-
               Expect.equal
                   (judge backwards)
-                  ([ ChangeGold(ilse, -1000000) ], most)
-                  "Ilse has no coin; Fenn gets the most a sale brings: the page's bare limit and the dagger's 2 gp (#261)"
+                  ([ ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ], 0)
+                  "Ilse has no coin, and 10,000 gp for a dagger is over what a page may bring (#312)"
           } ]

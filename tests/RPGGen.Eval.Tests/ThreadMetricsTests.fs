@@ -17,6 +17,7 @@ let private page number narration (plotted: DmNotebook option) (events: Event li
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = plotted

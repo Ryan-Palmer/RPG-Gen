@@ -36,6 +36,7 @@ function pageBody(page, notebook) {
         page.Rejected.length > 0 && section("Rejected", rejections(page.Rejected)),
         section("Events", page.Events.length ? lines(page.Events, "screen-lines screen-events") : el("p", { class: "screen-none", text: "No events." })),
         ...page.Asides.map((aside) => section(`At the table: ${aside.Question}`, el("p", { text: aside.Answer }), aside.Events.length > 0 && lines(aside.Events, "screen-lines screen-events"), aside.Rejected.length > 0 && rejections(aside.Rejected))),
+        ...page.Counter.map((events) => section("At the counter", lines(events, "screen-lines screen-events"))),
         (page.Beat || page.Summary) &&
             section("Beat and summary", page.Beat ? el("p", { class: "screen-beat", text: page.Beat }) : undefined, el("p", { text: page.Summary })),
         timings.length > 0 && section("Stage times", el("p", { class: "screen-timings", text: timings.join(" · ") })),

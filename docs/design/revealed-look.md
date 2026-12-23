@@ -58,8 +58,8 @@ written look.
 
 ### Portraits and pictures
 
-`Portraits.looksOf` folds each page in two parts: its own events and asides (what its first picture is drawn after),
-then the DM's step (`Arced`, `Plotted`). A look written in page N's step is a new look on page N, so its portrait is a
+`Portraits.looksOf` folds each page in two parts: its own events (what its first picture is drawn after),
+then the DM's step (`Arced`, `Plotted`) and the asides, which the player asks for after it (#341). A look written in page N's step is a new look on page N, so its portrait is a
 file of its own (`portraits/<id>/<hash>.png`) and the plain portrait drawn for page N's first picture is never taken for
 it. A redraw of page N uses the look from page N's step. No existing story changes: before #243 nothing in `Arced`
 changed an existing character's look. A place's `Visual` is a picture's setting line.

@@ -38,6 +38,7 @@ let private stored (page: Page) =
         Image = None
         ImagePrompt = None
         Asides = None
+        Counter = None
         Chronicle = None
         Arced = None
         Plotted = None }

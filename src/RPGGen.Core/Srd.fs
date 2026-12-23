@@ -546,7 +546,7 @@ let private bundleTable = Map.ofList [ "iron spikes", 10 ]
 /// A table's entry for a thing by its name: exact, without a leading article or count, without a bundle word
 /// ("Bundle of Torches", "Torch Bundle", "a pack of candles": #186; the Resolver writes the count as the quantity),
 /// or singular.
-let private lookup (table: Map<string, int>) (name: string) =
+let private lookup (table: Map<string, 'entry>) (name: string) =
     let replace (pattern: string) (text: string) = System.Text.RegularExpressions.Regex.Replace(text, pattern, "")
 
     let whole = name.Trim().ToLowerInvariant().Replace('’', '\'') |> replace @"^(?:a|an|the|some|\d+)\s+"
@@ -589,6 +589,187 @@ let bundleOf (name: string) = lookup bundleTable (name.Replace('-', ' ')) |> Opt
 
 /// The SRD price of `quantity` pieces of a thing whose one-bundle price is `each`: whole bundles, rounded up (#168).
 let lotPrice (bundle: int) (quantity: int) (each: int) = each * ((max 1 quantity + bundle - 1) / bundle)
+
+// ---------- prices in whole gold (#329, docs/design/gold-only.md section 5) ----------
+
+/// What a thing costs: `Gold` buys a lot of so many pieces. Nothing costs less than 1 gold.
+type Price = { Gold: int; Lot: int }
+
+/// The prices in gold, by lower-case name. What the SRD prices at 1 GP or more keeps its price; the rest costs 1 gold,
+/// alone or for a lot. Agreed with the trade screen (#328). They take the place of the copper `prices`, `bundleOf` and
+/// `lotPrice` above when the amounts in play become gold.
+let goldPrices: (string * Price) list =
+    let each gold = { Gold = gold; Lot = 1 }
+    let lot pieces = { Gold = 1; Lot = pieces }
+
+    [ // Weapons (p. 91)
+      "club", each 1
+      "dagger", each 2
+      "greatclub", each 1
+      "handaxe", each 5
+      "javelin", lot 2
+      "light hammer", each 2
+      "mace", each 5
+      "quarterstaff", each 1
+      "sickle", each 1
+      "spear", each 1
+      "dart", lot 10
+      "light crossbow", each 25
+      "shortbow", each 25
+      "sling", each 1
+      "battleaxe", each 10
+      "flail", each 10
+      "glaive", each 20
+      "greataxe", each 30
+      "greatsword", each 50
+      "halberd", each 20
+      "lance", each 10
+      "longsword", each 15
+      "maul", each 10
+      "morningstar", each 15
+      "pike", each 5
+      "rapier", each 25
+      "scimitar", each 25
+      "shortsword", each 10
+      "trident", each 5
+      "warhammer", each 15
+      "war pick", each 5
+      "whip", each 2
+      "blowgun", each 10
+      "hand crossbow", each 75
+      "heavy crossbow", each 50
+      "longbow", each 50
+      "musket", each 500
+      "pistol", each 250
+      // Armor (p. 92)
+      "padded armor", each 5
+      "leather armor", each 10
+      "studded leather armor", each 45
+      "hide armor", each 10
+      "chain shirt", each 50
+      "scale mail", each 50
+      "breastplate", each 400
+      "half plate armor", each 750
+      "ring mail", each 30
+      "chain mail", each 75
+      "splint armor", each 200
+      "plate armor", each 1500
+      "shield", each 10
+      // Adventuring Gear (p. 95)
+      "acid", each 25
+      "alchemist's fire", each 50
+      "antitoxin", each 50
+      "backpack", each 2
+      "ball bearings", each 1
+      "barrel", each 2
+      "basket", each 1
+      "bedroll", each 1
+      "bell", each 1
+      "blanket", each 1
+      "block and tackle", each 1
+      "book", each 25
+      "glass bottle", each 2
+      "bucket", each 1
+      "caltrops", each 1
+      "candle", lot 10
+      "crossbow bolt case", each 1
+      "map case", each 1
+      "scroll case", each 1
+      "chain", each 5
+      "chest", each 5
+      "climber's kit", each 25
+      "fine clothes", each 15
+      "traveler's clothes", each 2
+      "component pouch", each 25
+      "costume", each 5
+      "crowbar", each 2
+      "flask", lot 10
+      "grappling hook", each 2
+      "healer's kit", each 5
+      "holy water", each 25
+      "hunting trap", each 5
+      "ink", each 10
+      "ink pen", each 1
+      "jug", each 1
+      "ladder", each 1
+      "lamp", each 1
+      "bullseye lantern", each 10
+      "hooded lantern", each 5
+      "lock", each 10
+      "magnifying glass", each 100
+      "manacles", each 2
+      "map", each 1
+      "mirror", each 5
+      "net", each 1
+      "oil", lot 10
+      "paper", lot 5
+      "parchment", lot 10
+      "perfume", each 5
+      "basic poison", each 100
+      "pole", each 1
+      "iron pot", each 2
+      "potion of healing", each 50
+      "pouch", each 1
+      "quiver", each 1
+      "portable ram", each 4
+      "rations", lot 2
+      "robe", each 1
+      "rope", each 1
+      "sack", lot 10
+      "shovel", each 2
+      "signal whistle", each 1
+      "iron spikes", lot 10
+      "spyglass", each 1000
+      "string", lot 10
+      "tent", each 2
+      "tinderbox", each 1
+      "torch", lot 10
+      "vial", each 1
+      "waterskin", each 1
+      // Food, Drink, and Lodging (p. 101)
+      "ale", lot 10
+      "bread", lot 10
+      "cheese", lot 10
+      "wine", lot 5
+      // The starting kits' own things (SRD 5.2.1 packs, tools, foci and ammunition; a spellbook as a book)
+      "arrow", lot 20
+      "crossbow bolt", lot 20
+      "sling bullet", lot 20
+      "burglar's pack", each 16
+      "dungeoneer's pack", each 12
+      "entertainer's pack", each 40
+      "explorer's pack", each 10
+      "priest's pack", each 33
+      "scholar's pack", each 40
+      "herbalism kit", each 5
+      "thieves' tools", each 25
+      "flute", each 2
+      "lute", each 35
+      "holy symbol", each 5
+      "crystal", each 10
+      "orb", each 20
+      "sprig of mistletoe", each 1
+      "spellbook", each 25
+      "book of occult lore", each 25 ]
+
+let private goldTable = Map.ofList goldPrices
+
+/// A thing's price by its name, read as `priceOf` reads it. None for anything the table does not list.
+let listed (name: string) = lookup goldTable name
+
+/// The price of a weapon or armour by its key ("chain-mail"): its name's price.
+let listedKey (key: string) =
+    match tryWeapon key, tryArmor key with
+    | Some weapon, _ -> listed weapon.Name
+    | None, Some armour -> listed armour.Name
+    | None, None -> listed (key.Replace('-', ' '))
+
+/// What `quantity` pieces cost: whole lots, rounded up.
+let buyPrice (quantity: int) (price: Price) = price.Gold * ((max 1 quantity + price.Lot - 1) / price.Lot)
+
+/// What a trader gives for `quantity` pieces of gear: half its price for each whole lot, rounded down, and at least 1 gold
+/// for each. A broken lot brings nothing, so buying and selling again never makes a profit.
+let salePrice (quantity: int) (price: Price) = quantity / price.Lot * max 1 (price.Gold / 2)
 
 // ---------- travel (#1) ----------
 
@@ -638,6 +819,19 @@ type Temperament =
     /// Enjoys it (cultists, ogres): goes for the weakest and may strike a downed member (#107); breaks and runs.
     | Cruel
 
+/// What a stat block gives its creature beyond its attack lines (#346, docs/design/creature-abilities.md): rules about an
+/// attack or a wound, so code applies them whenever they fit and nobody chooses.
+type Trait =
+    /// Advantage on an attack while another able foe is beside the target.
+    | PackTactics
+    /// "If the target is a Medium or smaller creature, it has the Prone condition": a hit with this line.
+    | KnocksProne of line: string
+    /// "If damage reduces the zombie to 0 Hit Points, it makes a Constitution saving throw (DC 5 plus the damage taken)
+    /// unless the damage is Radiant or from a Critical Hit. On a successful save, the zombie drops to 1 Hit Point instead."
+    | UndeadFortitude
+    | Vulnerable of DamageType
+    | Immune of DamageType
+
 type StatBlock =
     { Key: string
       Name: string
@@ -650,6 +844,7 @@ type StatBlock =
       Attacks: AttackProfile list
       Gear: string list // SRD weapon/armour keys
       Multiattack: Multiattack option // None: one attack per turn
+      Traits: Trait list
       Xp: int
       Temperament: Temperament }
 
@@ -684,6 +879,7 @@ let private statBlock
       Attacks = attacks
       Gear = gear
       Multiattack = None
+      Traits = []
       Xp = xp
       Temperament = temperament }
 
@@ -697,6 +893,8 @@ let private attack name toHit dice damageType ranged =
 let private withMultiattack multiattack (block: StatBlock) =
     { block with
         Multiattack = Some multiattack }
+
+let private withTraits traits (block: StatBlock) = { block with Traits = traits }
 
 let statBlocks: StatBlock list =
     [ statBlock
@@ -837,6 +1035,7 @@ let statBlocks: StatBlock list =
           [ "shortbow"; "shortsword" ]
           50
           Mindless
+      |> withTraits [ Vulnerable Bludgeoning; Immune DamageType.Poison ]
       statBlock
           "zombie"
           "Zombie"
@@ -850,6 +1049,7 @@ let statBlocks: StatBlock list =
           []
           50
           Mindless
+      |> withTraits [ UndeadFortitude; Immune DamageType.Poison ]
       statBlock
           "ogre"
           "Ogre"
@@ -879,6 +1079,7 @@ let statBlocks: StatBlock list =
           200
           Pack
       |> withMultiattack (Sequence [ "Bite"; "Claw" ]) // "one Bite attack and one Claw attack"
+      |> withTraits [ KnocksProne "Claw" ]
       statBlock
           "giant-rat"
           "Giant Rat"
@@ -892,6 +1093,7 @@ let statBlocks: StatBlock list =
           []
           25
           Pack
+      |> withTraits [ PackTactics ]
       statBlock
           "wolf"
           "Wolf"
@@ -904,7 +1106,8 @@ let statBlocks: StatBlock list =
           [ attack "Bite" 4 (Dice.d 1 6 |> Dice.plus 2) Piercing false ]
           []
           50
-          Pack ]
+          Pack
+      |> withTraits [ PackTactics; KnocksProne "Bite" ] ]
 
 let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
 
@@ -912,6 +1115,11 @@ let tryStatBlock key = statBlocks |> List.tryFind (fun block -> block.Key = key)
 /// which is code's plain spread of attacks (#118).
 let temperament (key: string option) =
     key |> Option.bind tryStatBlock |> Option.map _.Temperament |> Option.defaultValue Disciplined
+
+/// Whether a character's stat block has this trait (#346). Read by key, so a creature in a saved story has it too; a
+/// hero, who has no stat block, has none.
+let hasTrait (it: Trait) (key: string option) =
+    key |> Option.bind tryStatBlock |> Option.exists (fun block -> List.contains it block.Traits)
 
 /// The default for a person with no stat block of their own.
 let commoner =

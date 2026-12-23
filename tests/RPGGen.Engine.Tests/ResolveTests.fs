@@ -1,6 +1,11 @@
 /// The resolve step's bookkeeping, without a model: page timings and counts.
 module RPGGen.Engine.Tests.ResolveTests
 
+open System.Net
+open System.Net.Http
+open System.Text
+open System.Threading
+open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
@@ -101,7 +106,8 @@ let withTam (promised: bool) =
 let tests =
     testList
         "resolve bookkeeping"
-        [ test "a reward brought down is told in the beat and the summary, and the kept ops are what was paid (#312)" {
+        [ test
+              "a reward brought down is told in the beat, code writes the summary, and the kept ops are what was paid (#312)" {
               let quest =
                   { Id = QuestId "the-nets"
                     Title = "The Nets"
@@ -121,9 +127,19 @@ let tests =
               let raw = answer [ finished; ChangeGold(mira, most * 20) ]
               let paid = attempt (onPage ()) started false raw
               Expect.isEmpty paid.Rejected "nothing is refused, so no repair is asked for"
-              Expect.equal paid.Resolution.Ops [ finished; ChangeGold(mira, most) ] "the ops as paid"
-              Expect.equal paid.Resolution.Beat (PageLimit.toldAfter most raw.Beat) "the beat"
-              Expect.equal paid.Resolution.Summary (PageLimit.toldAfter most raw.Summary) "the summary"
+
+              Expect.equal
+                  paid.Resolution.Ops
+                  [ CompleteQuest(quest.Id, "the reward is settled"); ChangeGold(mira, most) ]
+                  "the ops as paid"
+
+              Expect.equal
+                  paid.Resolution.Beat
+                  $"{raw.Beat} The coin and treasure the party gains here come to {Text.money most} in all, and no larger sum is paid."
+                  "the beat"
+
+              Expect.stringStarts paid.Resolution.Summary "The party finished \"The Nets\"." "the summary"
+              Expect.isFalse (paid.Resolution.Summary.Contains raw.Summary) "not the storyteller's"
 
               let fair = answer [ finished; ChangeGold(mira, 5000) ]
               Expect.equal (attempt (onPage ()) started false fair).Resolution fair "a fair reward changes nothing"
@@ -238,6 +254,8 @@ let tests =
           test
               "the page's time passes before its ops: a running condition ends, a new one starts at the page's end (#1)" {
               let mira = CharacterId "mira"
+              let tam = CharacterId "old-tam"
+              let world = withTam false
 
               let stunned =
                   Evolve.fold world [ ConditionAdded(mira, Stunned, Some(GameTime(World.minutes world.Clock + 1))) ]
@@ -247,15 +265,15 @@ let tests =
                       (context ())
                       stunned
                       false
-                      { answer [ AddCondition(mira, Poisoned, Some 1) ] with
+                      { answer [ AddCondition(tam, Poisoned, Some 1); AddCondition(mira, Frightened, Some 1) ] with
                           Time = Minutes 1 }
 
               Expect.equal
                   page.Events
                   [ TimeAdvanced 1
                     ConditionRemoved(mira, Stunned)
-                    ConditionAdded(mira, Poisoned, Some(GameTime(World.minutes world.Clock + 2))) ]
-                  "time, the stun ends, then the poison for a minute from now"
+                    ConditionAdded(tam, Poisoned, Some(GameTime(World.minutes world.Clock + 2))) ]
+                  "time, the stun ends, then the poison for a minute from now; the hero's fright is dropped (#281)"
 
               let moments = attempt (context ()) world false (answer [])
               Expect.equal moments.Events [ SecondsPassed 6 ] "the shortest page still moves the clock"
@@ -455,4 +473,74 @@ let tests =
               Expect.hasLength short 2 "the second does not"
               let! failed = asked [ None; yes ]
               Expect.hasLength failed 1 "the first gave no odds"
+          }
+
+          testTask "a repair call that throws keeps the first answer (#341)" {
+              let sent = System.Collections.Concurrent.ConcurrentQueue<unit>()
+
+              // The first call answers with one op the rules refuse; every later call is an HTTP error.
+              let http =
+                  new HttpClient(
+                      { new HttpMessageHandler() with
+                          override _.SendAsync(_, _) =
+                              sent.Enqueue()
+
+                              let content =
+                                  Json.serialize (
+                                      answer [ AddLore "The rope is sound."; ChangeGold(world.Party.Head, -999999) ]
+                                  )
+
+                              let completion =
+                                  Json.serialize
+                                      {| id = "x"
+                                         ``object`` = "chat.completion"
+                                         created = 0
+                                         model = Llm.defaults.Model
+                                         choices =
+                                          [ {| index = 0
+                                               finish_reason = "stop"
+                                               message =
+                                                {| role = "assistant"
+                                                   content = content |} |} ] |}
+
+                              let status, body =
+                                  if sent.Count = 1 then
+                                      HttpStatusCode.OK, completion
+                                  else
+                                      HttpStatusCode.BadRequest, "{}"
+
+                              Task.FromResult(
+                                  new HttpResponseMessage(
+                                      status,
+                                      Content = new StringContent(body, Encoding.UTF8, "application/json")
+                                  )
+                              ) }
+                  )
+
+              let mechanics: Mechanics.Outcome =
+                  { World = world
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let! kept =
+                  Resolve.resolveStep
+                      (Shared.create http Llm.defaults)
+                      world
+                      mechanics
+                      []
+                      "Mira coils the rope"
+                      [ { Actor = world.Party.Head
+                          Intent = "coils the rope"
+                          Kind = NoRoll "easy" } ]
+                      (Rng.fixedRolls [ 4 ])
+                      ignore
+                      CancellationToken.None
+
+              let (page: Resolve.Resolved) = Expect.wantOk kept "the page is kept"
+              Expect.isGreaterThan sent.Count 1 "a repair was asked for"
+              Expect.hasLength page.Rejected 1 "with the first answer's refusal"
+              Expect.equal page.Resolution.Beat resolution.Beat "and its beat"
           } ]

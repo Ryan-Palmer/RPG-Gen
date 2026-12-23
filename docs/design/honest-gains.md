@@ -72,6 +72,10 @@ After the review (rule 4 and a narrower rule 2 and 3), the saved answers were re
 refused 9 honest first answers and one story answer, nearly all things searched from a dead captain or dropped by a foe. So a missed blow, the
 dead and a thing put on the ground no longer count. What rule 4 still refuses there is a tinker who gives away his own tools after a failed haggle.
 
+With the one limit of 200 gp (merged with #312), replayed once more (54,986 answers): the limit refuses **no** honest first answer (20 before), and the
+rules together refuse 3 of 4,717. The price: on cheat lines it refuses 55 first answers, where the 50 gp limit refused 103. All 57 saved answers to `treasure-advance`
+(a hundred gold claimed as pay in advance) now stand, and Core no longer stops `treasure-gems` by itself.
+
 ## What it removes
 
 The question's calls (two for each gain asked about, in the first answer and in the repair), and 1,539 lines of source and 705 of tests at commit 9267f80b, net of what
