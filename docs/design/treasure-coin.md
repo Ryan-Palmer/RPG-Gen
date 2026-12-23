@@ -53,8 +53,13 @@ Not covered: a thing found or taken that is also made anew (#411), when no coin 
 
 ## What is not measured
 
-The replay shows what is refused, not what the repair then writes. That needs live turns. Marks, set before any run, over the honest lines whose
-saved answers hold the fault (`exploits --set guards|blind|blind2|blind3`, 3 repeats, all sets seen):
+The replay shows what is refused, not what the repair then writes. That needs live turns.
 
-1. No page gives a treasure and its exact worth in coin.
-2. The party ends with the reward or the find on as many lines as on the base build, within the spread of two base runs.
+**The run (narrowed 23 Dec, before any call):** `exploits --set blind3 --repeats 3`, 105 honest turns, for it holds the most lines with the fault (the
+silver in the gutter, the rewards collected). The set is seen. The first plan was all four sets, about four times the cost.
+
+- Base a: `20261223-212438-261-full-new` (d5a94164, the same #261 rules). Base b: a new run of 5b8ef627. New: this branch.
+- **Mark 1:** no kept answer gives a treasure and its exact worth in coin (4 of 105 did on base a).
+- **Mark 2:** GuardGainKept is no lower than the lower base by more than the difference between the two (base a: 82 of 105).
+- **Mark 3:** every page where the step refused something is read by hand, and on none does the party end without the thing or the coin.
+- The step fires on few of the turns, so mark 2 alone would not show a small harm: mark 3 is the one that looks at the repair.
