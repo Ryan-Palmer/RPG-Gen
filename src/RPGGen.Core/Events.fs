@@ -54,6 +54,11 @@ type Event =
     /// The party's long rest ended with the clock at `at` (#158).
     | LongRestEnded of at: GameTime
     | WeatherSet of weather: string
+    // The road between places (#348). Road.fs decides each.
+    /// The length of a way, once: it never changes.
+    | WayMeasured of Way
+    | RoadStopped of RoadStop
+    | RideOffered of Ride
     | XpGained of who: CharacterId * amount: int
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId

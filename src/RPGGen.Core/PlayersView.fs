@@ -228,7 +228,7 @@ type Seen =
       Used: Set<LocationId * LocationId> }
 
 /// The ways the party went, both directions, from the start and every move.
-let private usedWays (events: Event seq) =
+let usedWays (events: Event seq) =
     events
     |> Seq.fold
         (fun (here: LocationId option, used: Set<LocationId * LocationId>) event ->
