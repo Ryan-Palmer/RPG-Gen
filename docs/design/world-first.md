@@ -203,9 +203,9 @@ things take time off it:
 | Feature | How it fits |
 |---|---|
 | The player's premise and brief (#222) | First, always. The brief's people and places are put in before the roll, which only fills the seats left. With a main quest from the player no threat is rolled |
-| Cast and links (#226) | Rolled ties become link records where a kind exists (`Serves`, `ParentOf`, `HostileTo`). The rest stay words in the person's secret |
+| Cast and links (#226) | Rolled ties become link records where a kind exists (`Serves`, `ParentOf`, `HostileTo`). The rest are kept as a kind with the ids it names ("hid", the thing, the place) beside the words, so code can read them |
 | Companions (#224) | Nothing new: a rolled person can be asked to join. A want and a secret give them something to be asked about |
-| Side jobs (#272) | They will no longer be drafted plots. A job is a reason to go somewhere and meet somebody, made of the world's own things: bring this to X, fetch that from Y, get into place Z and learn of event K. So wants, secrets and places with a history are worth more than before. #272 writes the design |
+| Side jobs (#272) | They will no longer be drafted plots. A job is a reason to go somewhere and meet somebody, made of the world's own things: bring this to X, fetch that from Y, get into place Z and learn of event K. So wants, secrets and places with a history are worth more than before. Code reads a job from a **want** (its kind and ids) with no model call. A **secret** is never offered as a job; it may be the twist, or what is found out. A job never moves or uses up a person or thing that an event names. #272 writes the design |
 | Trade screen (#328) | Proposed there on 23 December, and it fits: a rolled thing gets its price from code (`Item.Worth`; treasure keeps its own worth), at most half the page limit. A trader's rolled thing is for sale only if code marks it so, never one that a secret or an event names. A trade in the table may name a kind of shop |
 | Set pieces (#275) | Unchanged: an event may hold one |
 | The Places map (#37) | The whole map is fixed; it starts under a shroud. See below |
