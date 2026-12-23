@@ -129,6 +129,23 @@ export async function checkBeginning(beginning) {
     const body = (await response.json().catch(() => ({})));
     return body.reasons ?? [body.error ?? response.statusText];
 }
+export const getCharacters = () => getJson("/api/characters");
+/** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
+export async function saveCharacter(character, id) {
+    const response = await fetch(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(character),
+    });
+    if (response.ok)
+        return [];
+    const body = (await response.json().catch(() => ({})));
+    return body.reasons ?? [body.error ?? response.statusText];
+}
+export const changeLibrary = (id, what) => getJson(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });
+/** Keep a hero of a story in the library, as they stand there. */
+export const keepCharacter = (story, who) => getJson(`/api/stories/${encodeURIComponent(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });
+export const characterFile = (file, drawnFrom) => `/character-files/${encodeURIComponent(file)}?v=${versionOf(drawnFrom)}`;
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
 export async function rollWorld(line, signal) {
     const response = await fetch("/api/creation/roll", {

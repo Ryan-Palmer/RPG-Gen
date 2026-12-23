@@ -186,7 +186,7 @@ let tests =
               let beaten = fightWorld |> down miraId |> down bramId
 
               Expect.isNone
-                  (Schema.tryForType<Orders.RoundOrders>(Schema.Ids.forFight PartySide beaten (combat beaten)))
+                  (Schema.tryForTypeHiding<Orders.RoundOrders> [] (Schema.Ids.forFight PartySide beaten (combat beaten)))
                   "no members"
           }
 

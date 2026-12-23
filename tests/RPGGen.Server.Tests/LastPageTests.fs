@@ -82,6 +82,7 @@ let private withStopped
             do!
                 test
                     { Stories = stories
+                      Characters = Fixture.noCharacters
                       Backend = backend
                       Pictures = Pictures.engraver illustrator ignore |> Pictures.withPlotter plotter
                       Voice = Voice.silent () }

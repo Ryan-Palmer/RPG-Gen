@@ -92,6 +92,16 @@ let writer (engine: Engine) : ArcWriter =
             use span = Telemetry.span "arccheck"
             span.Tag("rpggen.check", line) }
 
+/// A question answered by one of `words`, the last of them none, in both option orders; no second order when the first
+/// has no clear choice, since that settles it.
+let private closedOdds (engine: Engine) agent rule (words: string list) (question: string list -> string) ct =
+    task {
+        let holds odds = Odds.verdict Notebook.threshold words odds |> Option.exists ((<>) (List.last words))
+
+        let! answers = askClosed engine agent rule words holds question [ words; List.rev words ] ct
+        return List.map fst answers
+    }
+
 /// `ArcWriter.Jobs` against the model.
 let jobWriter (engine: Engine) : JobWriter =
     { Which =
@@ -99,7 +109,7 @@ let jobWriter (engine: Engine) : JobWriter =
             task {
                 // A failed question has no odds in either order, so no job is taken.
                 try
-                    return! wordOdds engine "takencheck" ArcPrompts.takenRule words question ct
+                    return! closedOdds engine "takencheck" ArcPrompts.takenRule words question ct
                 with _ ->
                     return []
             }
