@@ -28,6 +28,12 @@ story makes counts. **The other end** is a person of the arc's cast who is not i
 **How often** (`spikes/ties-276/chance.fsx`, no model): in 47 of 274 saved stories, 487 of 2,914 turn pages. So about one story in
 six can have a tie, before the question says NONE. The arc's casts are small, and most of the people in them are the plot.
 
+**How often it could matter** (`spikes/ties-276/matter.fsx`, no model, the arc stories saved 20 to 23 Dec: 679 stories, 7,902 turn
+pages outside fights; repeats of one scenario count each time). Somebody who could have a tie is beside the party in 161
+stories (1,307 pages). The player's turn is about that person in 59 (373 pages), and is talk in 45 (266 pages). That is about
+one story in fifteen, before NONE. The eval's scripted players seldom make conversation, so real play may have more; nothing
+saved says how much. So step 2 forks only from moments where the pair is there, with lines written to talk.
+
 **Not taken up:** a tie to somebody met earlier who is elsewhere. It would be the better tie, since the players know both.
 Saved stories almost never have one (8 of 274): they meet about one person each. It is worth another look when towns and
 jobs (#272) bring more people.
@@ -59,7 +65,7 @@ WHO THEY KNOW (...leave it out unless the talk comes near to family, friends, ho
 
 The tie is kept by cast key (`World.Ties`) until the other person is in the world. Then code makes it a link (#226), and:
 
-- **A side quest** adds beats and cast of its own. It changes no link.
+- **A side quest** adds beats and cast of its own. It changes no link. Its beats keep two people apart as the arc's do.
 - **A companion** (#224) keeps kin and neighbours when they join and when they leave. A friendship waits as it is:
   feelings are not links for a member.
 - **A sequel** (#223) carries every link whose two people it carries. A tie to somebody never met ends with the book.
