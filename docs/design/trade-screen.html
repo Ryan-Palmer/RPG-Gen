@@ -233,8 +233,8 @@ const I = {
 const svg = (name) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
 const g = (id, n, icon, p, q, more = {}) => ({ id, n, icon, p, q, kind: "gear", ...more });
 const freshShop = () => [
-  g("rope", "Rope", "rope", 100, 3), g("lantern", "Hooded lantern", "lantern", 500, 2), g("oil", "Flask of oil", "potion", 10, 8), g("candle", "Candle", "candle", 1, 20),
-  g("hook", "Grappling hook", "tools", 200, 1), g("rations", "Rations", "food", 50, 10), g("tinder", "Tinderbox", "gear", 50, 4), g("kit", "Healer\u2019s kit", "gear", 500, 1),
+  g("rope", "Rope", "rope", 100, 3), g("lantern", "Hooded lantern", "lantern", 500, 2), g("oil", "Flask of oil", "potion", 10, 30, { lot: 10 }), g("candle", "Candle", "candle", 1, 40, { lot: 10 }),
+  g("hook", "Grappling hook", "tools", 200, 1), g("rations", "Rations", "food", 50, 10, { lot: 2 }), g("tinder", "Tinderbox", "gear", 50, 4), g("kit", "Healer\u2019s kit", "gear", 500, 1),
   g("heal", "Potion of healing", "potion", 5000, 1, { does: "heals 2d4 + 2" }),
   g("glass", "The pilot\u2019s glass", "glass", 3000, 1, { fine: true, tale: "One lens is cracked. The pilot who pawned it said he had seen enough." }),
   g("compass", "A stubborn compass", "compass", 1200, 1, { fine: true, tale: "It points a little west of north, always, and nobody has gone to see why." })
@@ -250,21 +250,27 @@ const freshHeroes = () => ({
 });
 
 // ---------- money and the rules of the counter ----------
-const coin = (cp) => { cp = Math.abs(cp); const parts = [[100, "gp"], [10, "sp"], [1, "cp"]].map(([v, u]) => { const k = Math.floor(cp / v); cp -= k * v; return k ? `${k} ${u}` : ""; }).filter(Boolean); return parts.join(" ") || "nothing"; };
+// The purses keep copper inside, as Core does. The player sees whole gold only.
+const whole = (cp) => Math.floor(cp / 100) * 100;
+const coin = (cp) => { const gold = Math.floor(Math.abs(cp) / 100); return gold ? `${gold} gp` : "nothing"; };
 let s, undo = null;
 const start = () => { undo = null; s = { at: "page", side: "hers", hero: "jorla", shop: freshShop(), heroes: freshHeroes(), purse: 6200, regard: document.getElementById("regard").value, talked: false, buy: {}, sell: {}, coin: 0, held: false, wait: null, die: null, line: "", deals: [], tale: "" }; };
 const hero = () => s.heroes[s.hero];
 const packs = () => Object.values(s.heroes).flatMap((h) => h.goods), purses = () => Object.values(s.heroes).reduce((t, h) => t + h.cp, 0);
 const tongue = () => Object.values(s.heroes).reduce((a, b) => b.persuasion > a.persuasion ? b : a);
-const sum = (tray, from, f) => Object.entries(tray).reduce((t, [id, q]) => t + f(from.find((x) => x.id === id)) * q, 0);
+const sum = (tray, from, f) => Object.entries(tray).reduce((t, [id, q]) => t + f(from.find((x) => x.id === id), q), 0);
+// Buying: whole gold for each lot, rounded up. Cheap things that are used up come several to a lot.
+const lot = (x) => x.lot ?? 1, asks = (x) => Math.ceil(x.p * lot(x) / 100) * 100, costs = (x, q) => Math.ceil(q / lot(x)) * asks(x);
 // Gear sells for half its price; a treasure is worth the same on both sides (SRD).
-const sells = (x) => x.kind === "treasure" ? x.p : Math.floor(x.p / 2);
+const sells = (x) => x.kind === "treasure" ? x.p : x.odd ? 10 : x.p / 2;
+const gearOnly = (f) => (x, q) => x.kind === "treasure" ? 0 : f(x, q), brings = (x, q) => sells(x) * q;
+const HAGGLES = 500;   // she bargains only over this much gear, or more
 function count() {
-  const take = sum(s.buy, s.shop, (x) => x.p), give = sum(s.sell, packs(), sells);
-  const gear = sum(s.buy, s.shop, (x) => x.kind === "treasure" ? 0 : x.p) + sum(s.sell, packs(), (x) => x.kind === "treasure" ? 0 : sells(x));
-  const kind = s.regard === "warm" ? Math.floor(gear / 10) : 0;   // someone she likes: a tenth off
+  const take = sum(s.buy, s.shop, costs), raw = sum(s.sell, packs(), brings), give = whole(raw);   // small things count together, rounded down once
+  const gear = sum(s.buy, s.shop, gearOnly(costs)) + sum(s.sell, packs(), gearOnly(brings));
+  const kind = s.regard === "warm" ? whole(gear / 10) : 0;   // someone she likes: a tenth off
   const ask = take - give - kind;                                  // coin the hero must add (below 0: she pays)
-  return { take, give, gear, kind, ask, all: Math.max(take, give), empty: !take && !give, short: ask - s.coin };
+  return { take, give, gear, kind, ask, all: Math.max(take, give), empty: !take && !raw, idle: packs().find((x) => s.sell[x.id] && whole(raw - sells(x)) === give), trifle: raw > 0 && !take && !give, short: ask - s.coin };
 }
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const say = {
@@ -284,12 +290,12 @@ const settle = () => { const c = count(); if (!s.held) s.coin = c.ask; s.wait = 
 
 function move(side, id, by) {
   const from = side === "buy" ? s.shop : packs(), tray = s[side], thing = from.find((x) => x.id === id), now = tray[id] || 0;
-  const next = Math.max(0, Math.min(thing.q, now + by)); if (next) tray[id] = next; else delete tray[id];
+  const next = Math.max(0, Math.min(thing.q, side === "buy" ? (Math.ceil(now / lot(thing)) + by) * lot(thing) : now + by)); if (next) tray[id] = next; else delete tray[id];
   s.held = false; s.die = null; settle(); if (thing.tale) s.tale = thing.tale; draw(side + id);
 }
-function change(cp) { const c = Math.max(-s.purse, Math.min(purses(), s.coin + cp)); s.coin = c; s.held = true; s.wait = null; s.die = null; draw(); }
+function change(cp) { const c = Math.max(-whole(s.purse), Math.min(whole(purses()), s.coin + cp)); s.coin = c; s.held = true; s.wait = null; s.die = null; draw(); }
 // Talk can move the price of gear by a fifth, never that of treasure: so nothing is ever worth buying to sell again.
-function level(c) { if (c.short <= 0) return "take"; if (c.short <= c.gear / 10) return "haggle"; return c.short <= c.gear / 5 ? "cheeky" : "rude"; }
+function level(c) { if (c.short <= 0) return "take"; if (c.gear < HAGGLES) return "fixed"; if (c.short <= c.gear / 10) return "haggle"; return c.short <= c.gear / 5 ? "cheeky" : "rude"; }
 const colder = () => { s.regard = s.regard === "warm" ? "plain" : "cool"; document.getElementById("regard").value = s.regard; };
 function offer() {
   const c = count(); if (c.empty) return;
@@ -363,9 +369,9 @@ ${[92, 108, 124, 140].map((x, i) => `<path d="M${x} 236v${-34 + (i % 2) * 9}h10v
 
 const moodWord = () => s.mood === "cross" ? (s.regard === "cool" ? "put out: marked prices only" : "stung") : s.regard === "warm" ? "thinks well of you: a tenth off" : s.regard === "cool" ? "cool towards you" : "civil, and counting";
 const card = (x, side) => {
-  const left = x.q - (s[side][x.id] || 0), price = side === "buy" ? x.p : sells(x), no = x.no || (price < 1 ? "worth no coin alone" : "");
-  return `<li><button type="button" class="good ${x.kind}${x.fine ? " fine" : ""}${left ? "" : " gone"}" data-side="${side}" data-id="${x.id}" ${no || !left ? "disabled" : ""} title="${x.tale || x.n}" aria-label="${x.n}, ${left} left, ${no || coin(price)}. Lay on the counter">
-  ${x.q > 1 ? `<span class="q">×${left}</span>` : ""}${x.worn ? `<span class="worn">${x.worn}</span>` : ""}${svg(x.icon)}<span class="n">${x.n}</span>${x.does ? `<span class="does">${x.does}</span>` : ""}${no ? `<span class="why">${no}</span>` : `<span class="p">${coin(price)}</span>`}</button></li>`;
+  const left = x.q - (s[side][x.id] || 0), each = sells(x), many = side === "buy" ? lot(x) : each < 100 ? Math.ceil(100 / each) : 1, no = x.no || (side === "sell" && many > 10 ? "worth too little" : ""), price = (many > 1 ? many + " for " : "") + coin(side === "buy" ? asks(x) : many > 1 ? 100 : each);
+  return `<li><button type="button" class="good ${x.kind}${x.fine ? " fine" : ""}${left ? "" : " gone"}" data-side="${side}" data-id="${x.id}" ${no || !left ? "disabled" : ""} title="${x.tale || x.n}" aria-label="${x.n}, ${left} left, ${no || price}. Lay on the counter">
+  ${x.q > 1 ? `<span class="q">×${left}</span>` : ""}${x.worn ? `<span class="worn">${x.worn}</span>` : ""}${svg(x.icon)}<span class="n">${x.n}</span>${x.does ? `<span class="does">${x.does}</span>` : ""}${no ? `<span class="why">${no}</span>` : `<span class="p">${price}</span>`}</button></li>`;
 };
 const chips = (side, from) => Object.entries(s[side]).map(([id, q]) => { const x = from.find((y) => y.id === id); return `<button type="button" class="chip${side + id === laid ? " fresh" : ""}" data-back="${side}" data-id="${id}" aria-label="Take back one ${x.n}">${svg(x.icon)}${q > 1 ? q + " × " : ""}${x.n} <i>×</i></button>`; }).join("");
 
@@ -379,7 +385,7 @@ function drawPage() {
 }
 function drawShop() {
   const c = count(), h = hero(), mood = s.mood || "plain", even = c.short === 0;
-  const verdict = c.empty ? "Nothing on the scales yet" : even ? (c.kind ? `Level, with ${coin(c.kind)} off for a friend` : "Level: her price exactly") : c.short > 0 ? `${coin(c.short)} under her price: ${{ haggle: "a fair try", cheeky: "cheeky", rude: "an insult" }[level(c)]}` : `${coin(c.short)} over her price${generous(c) ? ": generous" : ""}`;
+  const verdict = c.empty ? "Nothing on the scales yet" : c.trifle && !s.coin ? "Worth less than one gold: add something" : even ? (c.kind ? `Level, with ${coin(c.kind)} off for a friend` : c.idle ? `Level, but the ${c.idle.n.toLowerCase()} adds nothing yet` : "Level: her price exactly") : c.short > 0 ? `${coin(c.short)} under her price: ${{ haggle: "a fair try", cheeky: "cheeky", rude: "an insult", fixed: "she bargains only over 5 gp of gear or more" }[level(c)]}` : `${coin(c.short)} over her price${generous(c) ? ": generous" : ""}`;
   const pays = s.coin > 0 ? `<span class="chip coin">${coin(s.coin)}</span>` : "", gets = s.coin < 0 ? `<span class="chip coin">${coin(s.coin)}</span>` : "";
   const broke = s.coin > purses(), skint = -s.coin > s.purse;
   return `<div class="shop" data-side="${s.side}" data-mood="${mood}">
@@ -388,15 +394,15 @@ function drawShop() {
   <section class="page left" aria-label="Hesper Pell\u2019s shelves"><div class="keeper"><div class="cameo">${face(mood)}</div><div><h2 class="name">Hesper Pell</h2><p class="trade">chandler of Tallow Lane</p><span class="mood">${moodWord()}</span></div><p class="purse">in her till<b>${coin(s.purse)}</b></p></div>
   <p class="speech">\u201C${s.line}\u201D</p><div class="stock"><p class="rule">On her shelves</p><ul class="goods">${s.shop.filter((x) => x.q).map((x) => card(x, "buy")).join("")}</ul><p class="tale">${s.tale || "The things in a double frame are the only ones of their kind."}</p></div></section>
   <section class="page right" aria-label="${h.name}\u2019s pack"><div class="keeper" style="grid-template-columns:1fr auto"><div class="heroes" role="group" aria-label="Who trades">${Object.entries(s.heroes).map(([id, x]) => `<button type="button" class="hero" data-hero="${id}" aria-pressed="${id === s.hero}"><div class="cameo">${bust(x.seed)}</div><span>${x.name}</span></button>`).join("")}</div><p class="purse">in the party\u2019s purses<b>${coin(purses())}</b></p></div>
-  <div class="stock"><p class="rule">In ${h.name}\u2019s pack</p><ul class="goods">${h.goods.map((x) => card(x, "sell")).join("")}</ul><p class="tale">Gear sells for half its price. Treasure keeps its worth. An odd thing with no known price fetches a silver piece.</p></div></section></div>
+  <div class="stock"><p class="rule">In ${h.name}\u2019s pack</p><ul class="goods">${h.goods.map((x) => card(x, "sell")).join("")}</ul><p class="tale">Gear sells for half its price, treasure for all of its worth. Small things count together until they make a gold.</p></div></section></div>
   <section class="counter${s.wait ? " waiting" : ""}" aria-label="The counter">${s.line ? `<p class="speech">\u201C${s.line}\u201D</p>` : ""}
   <div class="side"><h3>${h.name} takes <b>${c.take ? coin(c.take) : ""}</b></h3><div class="tray">${chips("buy", s.shop) + gets || `<span class="hint">Pick from her shelves</span>`}</div></div>
   <div class="middle">${scales(c)}<p class="verdict ${c.short > 0 ? "short" : c.short < 0 ? "over" : ""}">${verdict}</p></div>
-  <div class="side"><h3>The party gives <b>${c.give ? coin(c.give) : ""}</b></h3><div class="tray">${chips("sell", packs()) + pays || `<span class="hint">Pick from ${h.name}\u2019s pack</span>`}</div></div>
-  <div class="purser"><div class="coins" role="group" aria-label="Fewer coins"><button class="gp" type="button" data-coin="-100" aria-label="One gold less">\u22121g</button><button class="sp" type="button" data-coin="-10" aria-label="One silver less">\u22121s</button><button class="cp" type="button" data-coin="-1" aria-label="One copper less">\u22121c</button></div>
+  <div class="side"><h3>The party gives <b>${c.give ? coin(c.give) : c.trifle ? "under 1 gp" : ""}</b></h3><div class="tray">${chips("sell", packs()) + pays || `<span class="hint">Pick from ${h.name}\u2019s pack</span>`}</div></div>
+  <div class="purser"><div class="coins" role="group" aria-label="Fewer coins"><button class="gp" type="button" data-coin="-1000" aria-label="Ten gold less">\u221210</button><button class="gp" type="button" data-coin="-500" aria-label="Five gold less">\u22125</button><button class="gp" type="button" data-coin="-100" aria-label="One gold less">\u22121</button></div>
   <p class="sum">${s.coin < 0 ? "Hesper pays" : "The party pays"} <b>${coin(s.coin)}</b></p>
-  <div class="coins" role="group" aria-label="More coins"><button class="cp" type="button" data-coin="1" aria-label="One copper more">+1c</button><button class="sp" type="button" data-coin="10" aria-label="One silver more">+1s</button><button class="gp" type="button" data-coin="100" aria-label="One gold more">+1g</button></div>
-  ${s.held && !even ? `<button class="act" type="button" id="level">Her price</button>` : ""}<button class="act seal" type="button" id="offer" ${c.empty || broke || skint ? "disabled" : ""}>${broke ? "Not enough coin" : skint ? "More than her till holds" : c.short > 0 ? "Make the offer" : "Shake on it"}</button><button class="act" type="button" id="leave">Leave<span class="long"> the counter</span></button></div>
+  <div class="coins" role="group" aria-label="More coins"><button class="gp" type="button" data-coin="100" aria-label="One gold more">+1</button><button class="gp" type="button" data-coin="500" aria-label="Five gold more">+5</button><button class="gp" type="button" data-coin="1000" aria-label="Ten gold more">+10</button></div>
+  ${s.held && !even ? `<button class="act" type="button" id="level">Her price</button>` : ""}<button class="act seal" type="button" id="offer" ${c.empty || broke || skint || (c.trifle && !s.coin) || level(c) === "fixed" ? "disabled" : ""}>${broke ? "Not enough coin" : skint ? "More than her till holds" : c.short > 0 ? "Make the offer" : "Shake on it"}</button><button class="act" type="button" id="leave">Leave<span class="long"> the counter</span></button></div>
   ${undo && c.empty && !s.wait ? `<div class="talk"><button class="act" type="button" id="undo">Undo the last deal</button></div>` : ""}
   ${s.wait ? `<div class="talk"><span>Persuasion, against ${s.wait}. One try a day.</span><button class="act seal" type="button" id="talk">${s.wait === 20 ? "Try it anyway" : "Talk her round"} (${tongue().name}, +${tongue().persuasion})</button><button class="act" type="button" id="think">Think again</button></div>` : ""}
   ${s.die ? `<div class="talk"><span class="die roll"><svg viewBox="0 0 64 64"><path d="M32 3 57 17.500v29L32 61 7 46.500v-29Z" fill="${s.die.won ? "#9b2a1b" : "#44505a"}" stroke="#f0cf80"/><path d="M32 3 19 25h26ZM19 25 7 17.500M45 25l12-7.500M19 25 32 48 45 25M19 25 7 46.500M45 25l12 21.500M32 48v13" fill="none" stroke="rgba(255,230,190,.35)"/></svg><span>${s.die.face}</span></span><span>${s.die.face} ${s.die.bonus < 0 ? "\u2212" : "+"} ${Math.abs(s.die.bonus)} = ${s.die.face + s.die.bonus} against ${s.die.dc}: ${s.die.won ? "she gives way" : "she does not budge"}</span></div>` : ""}
