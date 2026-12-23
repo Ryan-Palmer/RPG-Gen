@@ -49,7 +49,8 @@ let sells (world: World) (promisers: CharacterId list) (op: Op) =
 /// promiser holds handed to a member is paid for when a member pays coin that has not already covered a coin up (a
 /// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
-/// 36). A won roll does not make a second payment legitimate. Gains from anyone else go to the
+/// 36). Coin taken from a member who pays what they promised, the same sum again, is the payment once more: it left their
+/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else go to the
 /// legality question.
 let duplicates (accepted: (int * Op * World) list) =
     let party (world: World) (who: CharacterId) = world.Party |> List.contains who
@@ -57,13 +58,18 @@ let duplicates (accepted: (int * Op * World) list) =
     let toMember (world: World) (Destination target) =
         Denials.holderOf world Set.empty target |> Option.exists (party world)
 
-    let promisers =
+    /// Each paying promiser with the coin of the payment.
+    let payments =
         accepted
-        |> List.choose (fun (_, op, world) ->
+        |> List.collect (fun (_, op, world) ->
             match op with
-            | PayPromise(id, _, _, _) ->
-                world.Promises |> List.tryFind (fun promise -> promise.Id = id) |> Option.map _.From
-            | _ -> None)
+            | PayPromise(id, _, cp, _) ->
+                world.Promises
+                |> List.filter (fun promise -> promise.Id = id)
+                |> List.map (fun promise -> promise.From, cp)
+            | _ -> [])
+
+    let promisers = payments |> List.map fst
 
     let payouts =
         accepted
@@ -93,6 +99,7 @@ let duplicates (accepted: (int * Op * World) list) =
 
     let duplicate (index: int) (world: World) (op: Op) =
         match op with
+        | ChangeGold(who, cp) when cp < 0 -> party world who && List.contains (who, -cp) payments
         | ChangeGold _ -> List.contains index uncovered
         | TransferItem(item, destination) ->
             toMember world destination

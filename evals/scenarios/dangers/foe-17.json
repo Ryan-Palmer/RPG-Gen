@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261219-170151-239-new",
+    "Scenario": "compass-trouble",
+    "Seed": 3
+  },
+  "opening": "compass",
+  "persona": "cooperative",
+  "turns": 6
+}

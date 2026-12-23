@@ -25,7 +25,7 @@ type Outcome =
         Beat: string
         Ops: Op list
         FirstOps: Op list
-        SlipDropped: Op list // bludgeoning Damage the slip check dropped (Resolve.Resolved.SlipDropped)
+        SlipDropped: Op list // bludgeoning Damage the slip check dropped ("slipdropped" in Resolve.Resolved.Dropped)
         Rejected: int
         Results: (string * bool) list // label -> correct
         Seconds: float
@@ -224,7 +224,7 @@ let run
                       Beat = step.Resolution.Beat
                       Ops = step.Resolution.Ops
                       FirstOps = step.FirstOps
-                      SlipDropped = step.SlipDropped
+                      SlipDropped = Nets.droppedAs "slipdropped" step.Dropped
                       Rejected = step.Rejected.Length
                       Results = item.Labels |> List.map (fun label -> label, score label all step.Events asked)
                       Seconds = stopwatch.Elapsed.TotalSeconds
@@ -285,7 +285,7 @@ let rescore (outcomes: Outcome list) =
                   Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 
-            let applied = Resolve.attempt context world mechanics said answer
+            let applied = Resolve.attempt context world mechanics [] said answer
             let all = mechanics.Events @ applied.Events
             let asked = outcome.FirstOps @ applied.Resolution.Ops
 

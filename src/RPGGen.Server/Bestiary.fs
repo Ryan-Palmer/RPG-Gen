@@ -19,6 +19,8 @@ type PersonView =
         Id: string
         Name: string
         Visual: string
+        /// "they/them" (#311); None for someone made before that.
+        Pronouns: string option
         /// As last seen.
         Description: string
         /// hostile | indifferent | friendly, as last seen
@@ -228,6 +230,7 @@ let private personView
     { Id = Id.character id
       Name = character.Name
       Visual = character.Visual
+      Pronouns = character.Pronouns |> Option.map Pronouns.written
       Description = character.Description
       Attitude = attitude character.Attitude
       Befriended = character.Attitude = Friendly && seen |> List.exists (turnedFriendly id)

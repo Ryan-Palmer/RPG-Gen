@@ -18,12 +18,20 @@ open RPGGen.Engine
 open RPGGen.Server.Backend
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
+/// The last page that the reader's tab shows (#324): its number and its words, since another tab can tear a page out and
+/// write its number again.
+type ShownPage = { Number: int; Narration: string }
+
 /// A turn's body; Input missing or null reads as None (a 400, like empty words). Answering and Invites: the player's
-/// answer to the DM's question about these words (#224; `Shared.PlayerTurn`).
+/// answer to the DM's question about these words (#224; `Shared.PlayerTurn`). LastPage missing (a script): not checked.
 type TurnRequest =
     { Input: string option
       Answering: bool option
-      Invites: CharacterId option }
+      Invites: CharacterId option
+      LastPage: ShownPage option }
+
+/// A tear-out's body: the page the reader means to tear out. Missing (a script): whatever page is the last.
+type UndoRequest = { LastPage: ShownPage option }
 
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
@@ -47,6 +55,7 @@ type NewStoryRequest =
 /// holds the same voice: it speaks around each picture).
 type Services =
     { Stories: Store.StoriesRoot
+      Characters: CharacterStore.LibraryRoot
       Backend: Backend
       Pictures: Pictures.Engraver
       Voice: Voice.Voice }
@@ -343,19 +352,26 @@ let createStory (services: Services) : HttpHandler =
                           Beginning = beginning
                           Difficulty = difficulty
                           Follows = None }
-                        ignore
+                        (fun header ->
+                            match beginning with
+                            | Written(spec, _) ->
+                                Setup.opening spec
+                                |> Result.defaultValue []
+                                |> CharacterStore.carryPortraits
+                                    (eprintfn "Characters: %s")
+                                    services.Characters
+                                    services.Stories
+                                    header.Id
+                            | _ -> ())
                         next
                         ctx
         }
 
-/// A hero's own line, reworded for the next book.
-type HeroLine = { Id: CharacterId; Concept: string }
-
 /// The body of a request for the next book; none of it is needed.
-type SequelRequest = { Lines: HeroLine list option }
+type SequelRequest = { Lines: Sequel.HeroLine list option }
 
-/// The heroes' lines a next book's body rewords; an Error with the reason for unreadable JSON or a line that is too long.
-let heroLines (body: string) : Result<(CharacterId * string) list, string> =
+/// What a next book's body says of the heroes; an Error with the reason for unreadable JSON or a line that is too long.
+let heroLines (body: string) : Result<Sequel.HeroLine list, string> =
     result {
         let! request =
             if String.IsNullOrWhiteSpace body then
@@ -368,10 +384,11 @@ let heroLines (body: string) : Result<(CharacterId * string) list, string> =
 
         do!
             lines
-            |> List.forall (fun line -> line.Concept.Length <= Creation.maxLine)
+            |> List.forall (fun line ->
+                line.Concept |> Option.forall (fun concept -> concept.Length <= Creation.maxLine))
             |> Result.requireTrue $"a hero's line is longer than {Creation.maxLine} characters"
 
-        return lines |> List.map (fun line -> line.Id, line.Concept)
+        return lines
     }
 
 /// Begin the book after a closed one (#223): a new story with its world and party, its opening streamed as a new
@@ -409,37 +426,60 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                             ctx
         }
 
-/// What the player sent in a turn's body, the words trimmed; an Error with the reason for a body that is not JSON with
+/// A tab showing `shown` as the last page is behind the story (#324): another tab wrote or tore out pages meanwhile.
+let private isBehind (pages: Page list) (shown: ShownPage option) =
+    match shown, List.tryLast pages with
+    | Some shown, Some last -> shown.Number <> last.Number || shown.Narration <> last.Narration
+    | _ -> false
+
+/// The request's JSON body, or None when it is missing or does not read.
+let private bodyOf<'Body> (ctx: HttpContext) =
+    task {
+        try
+            let! body = ctx.BindJsonAsync<'Body>()
+
+            return
+                match box body with
+                | null -> None
+                | _ -> Some body
+        with _ ->
+            return None
+    }
+
+/// What the player sent in a turn's body, with the last page their tab shows: the words trimmed; an Error with the reason for a body that is not JSON with
 /// some words in Input, or words longer than `maxInput`.
 let private turnInput (ctx: HttpContext) =
     task {
-        let! words =
-            task {
-                try
-                    let! request = ctx.BindJsonAsync<TurnRequest>()
+        let! request = bodyOf<TurnRequest> ctx
 
-                    return
-                        match box request with
-                        | null -> None
-                        | _ ->
-                            request.Input
-                            |> Option.map _.Trim()
-                            |> Option.filter (fun input -> input <> "")
-                            |> Option.map (fun input ->
-                                { Input = input
-                                  Answering = request.Answering |> Option.defaultValue false
-                                  Invites = request.Invites }
-                                : Shared.PlayerTurn)
-                with _ ->
-                    return None
-            }
+        let words =
+            request
+            |> Option.bind (fun request ->
+                request.Input
+                |> Option.map _.Trim()
+                |> Option.filter (fun input -> input <> "")
+                |> Option.map (fun input ->
+                    ({ Input = input
+                       Answering = request.Answering |> Option.defaultValue false
+                       Invites = request.Invites }
+                    : Shared.PlayerTurn),
+                    request.LastPage))
 
         return
             match words with
             | None -> Error "say what the party does"
-            | Some sent when sent.Input.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
-            | Some sent -> Ok sent
+            | Some(sent, _) when sent.Input.Length > maxInput ->
+                Error $"the words are longer than {maxInput} characters"
+            | Some words -> Ok words
     }
+
+/// The story when it can take a turn, or why not. The tale is over when every player character is dead (#126): no new
+/// page, no model call; tear-out and fork are not refused, so the reader can go back. The book closed after the story's
+/// ending (#211 §6): no more turns.
+let private playable (story: Store.Story) =
+    if World.partyDead story.World then Error tellEnded
+    elif StoryArc.closed story.World then Error tellClosed
+    else Ok story
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
@@ -450,7 +490,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
             | Error reason -> return! problem 400 reason next ctx
             // A scribe only for a story on disk.
             | Ok _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
-            | Ok sent ->
+            | Ok(sent, lastPage) ->
                 let scribe = Scribe.forStory id
                 // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
                 // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).
@@ -463,16 +503,14 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                     try
                         match loadOpened services id with
                         | Error error -> return! problem 404 error next ctx
-                        // The tale is over when every player character is dead (#126): no new page, no model call.
-                        // Tear-out and fork are not refused, so the reader can go back.
-                        | Ok story when World.partyDead story.World -> return! problem 409 tellEnded next ctx
-                        // The book closed after the story's ending (#211 §6): no more turns.
-                        | Ok story when StoryArc.closed story.World -> return! problem 409 tellClosed next ctx
+                        | Ok story when isBehind story.Pages lastPage -> return! problem 409 tellMovedOn next ctx
                         | Ok story ->
-                            let watched = screenWanted ctx
+                            match playable story with
+                            | Error ended -> return! problem 409 ended next ctx
+                            | Ok story ->
+                                let watched = screenWanted ctx
 
-                            do!
-                                Sse.streamWith ctx (fun emit show ->
+                                let turn emit show (story: Store.Story) =
                                     underScreen watched id story.Pages.Length show (fun () ->
                                         Pictures.turnThenPicture
                                             services.Pictures
@@ -482,9 +520,30 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                                             (services.Backend.Turn story.Header story.Pages sent)
                                             (fun () -> Scribe.release scribe claim)
                                             (forPlayersAndScreen watched story.Pages emit show)
-                                            ctx.RequestAborted))
+                                            ctx.RequestAborted)
 
-                            return Some ctx
+                                do!
+                                    Sse.streamWith ctx (fun emit show ->
+                                        taskResult {
+                                            let! finished =
+                                                Pictures.finishLastPage
+                                                    services.Pictures
+                                                    services.Stories
+                                                    story.Header
+                                                    story.Pages
+                                                    (forPlayers emit)
+
+                                            // Its plot step may have moved the world, or closed the book.
+                                            let! story =
+                                                if finished then
+                                                    loadOpened services id |> Result.bind playable
+                                                else
+                                                    Ok story
+
+                                            return! turn emit show story
+                                        })
+
+                                return Some ctx
                     finally
                         Scribe.release scribe claim
         }
@@ -525,7 +584,18 @@ let private pruneAfterTearOut (services: Services) (id: string) =
 let undo (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let tearOut () = Store.tearOut services.Stories id |> Result.map (fun () -> pruneAfterTearOut services id)
+            let! request = bodyOf<UndoRequest> ctx
+            let lastPage = request |> Option.bind _.LastPage
+
+            let tearOut () =
+                result {
+                    if lastPage.IsSome then
+                        let! story = Store.load services.Stories id
+                        do! isBehind story.Pages lastPage |> not |> Result.requireTrue tellMovedOn
+
+                    do! Store.tearOut services.Stories id
+                    pruneAfterTearOut services id
+                }
 
             // A scribe only for a story on disk.
             if not (Store.exists services.Stories id) then
@@ -536,6 +606,7 @@ let undo (services: Services) (id: string) : HttpHandler =
 
                 match! Scribe.tearOut (Scribe.forStory id) tearOut with
                 | Ok() -> return! getStory services id next ctx
+                | Error(Scribe.Failed reason) when reason = tellMovedOn -> return! problem 409 reason next ctx
                 | Error refusal -> return! refused refusal next ctx
         }
 
@@ -544,20 +615,9 @@ let undo (services: Services) (id: string) : HttpHandler =
 let fork (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let! page =
-                task {
-                    try
-                        let! request = ctx.BindJsonAsync<ForkRequest>()
+            let! request = bodyOf<ForkRequest> ctx
 
-                        return
-                            match box request with
-                            | null -> None
-                            | _ -> request.Page
-                    with _ ->
-                        return None
-                }
-
-            match page with
+            match request |> Option.bind _.Page with
             | None -> return! problem 400 "say which page to fork from" next ctx
             | Some _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
             | Some page ->
@@ -646,12 +706,14 @@ type VoiceSource =
     | FakeVoice
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
-/// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
+/// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_CHARACTERS, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
 /// RPGGEN_VOICE).
 type Settings =
     {
         Urls: string
         StoriesFolder: string
+        /// The character library's files (#330).
+        CharactersFolder: string
         /// The canned story folder, when the fake engine writes the pages.
         Fake: string option
         FakePace: float
@@ -683,6 +745,15 @@ let settings (args: string array) (configuration: IConfiguration) =
         setting "stories" "RPGGEN_STORIES"
         |> Option.defaultValue (
             if fake then Path.Combine(repoRoot, ".run", "fake-stories") else Path.Combine(repoRoot, "stories")
+        )
+        |> Path.GetFullPath
+      CharactersFolder =
+        setting "characters" "RPGGEN_CHARACTERS"
+        |> Option.defaultValue (
+            if fake then
+                Path.Combine(repoRoot, ".run", "fake-characters")
+            else
+                Path.Combine(repoRoot, "characters")
         )
         |> Path.GetFullPath
       Fake =
@@ -734,6 +805,8 @@ let main args =
 
     Directory.CreateDirectory settings.StoriesFolder |> ignore
     let stories = Store.StoriesRoot settings.StoriesFolder
+    Directory.CreateDirectory settings.CharactersFolder |> ignore
+    let characters = CharacterStore.LibraryRoot settings.CharactersFolder
 
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
     use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
@@ -805,6 +878,7 @@ let main args =
 
     let services =
         { Stories = stories
+          Characters = characters
           Backend = written
           Pictures = pictures |> Pictures.withVoice voice
           Voice = voice }
@@ -842,6 +916,17 @@ let main args =
     )
     |> ignore
 
+    // The library's portraits (#330): pictures only, never a character's file.
+    app.UseStaticFiles(
+        StaticFileOptions(
+            FileProvider = new PhysicalFileProvider(settings.CharactersFolder),
+            RequestPath = PathString "/character-files",
+            ContentTypeProvider = storyFileTypes,
+            OnPrepareResponse = fun context -> context.Context.Response.Headers.CacheControl <- "no-cache"
+        )
+    )
+    |> ignore
+
     // The shared music library (#47): made once by `RPGGen.Eval music draw`; the fake engine has placeholder tones.
     let music =
         match settings.Fake with
@@ -850,7 +935,12 @@ let main args =
 
     app
         .UseRouting()
-        .UseGiraffe(endpoints services @ Dictation.endpoints ears (eprintfn "Dictation: %s") @ Music.endpoints music)
+        .UseGiraffe(
+            endpoints services
+            @ Characters.endpoints characters stories
+            @ Dictation.endpoints ears (eprintfn "Dictation: %s")
+            @ Music.endpoints music
+        )
     |> ignore
 
     app.Run(settings.Urls)

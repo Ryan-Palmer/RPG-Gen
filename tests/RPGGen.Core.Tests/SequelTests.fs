@@ -215,6 +215,24 @@ let tests =
               Expect.equal (World.minutes next.Clock % 1440) (8 * 60) "in the morning"
           }
 
+          test "a sequel to a book older than #311 opens, and still nobody's pronouns are guessed" {
+              let older =
+                  closedBook [] "" []
+                  |> List.map (fun page ->
+                      { page with
+                          Events =
+                              page.Events
+                              |> List.map (function
+                                  | CharacterCreated who -> CharacterCreated { who with Pronouns = None }
+                                  | other -> other) })
+
+              let next = (sequelOf older).World
+              Expect.equal next.Party world.Party "the same party"
+              Expect.all next.Characters.Values _.Pronouns.IsNone "none, as before"
+              let kept = (sequelOf (closedBook [] "" [])).World
+              Expect.equal (mira' kept).Pronouns (Some Pronouns.She) "a hero who has them keeps them"
+          }
+
           test "the finished book's arc stays behind, and its story is a tale apart from the world" {
               let sequel = sequelOf (closedBook [] "" [])
               Expect.isNone sequel.World.Arc "no arc"
@@ -277,16 +295,38 @@ let tests =
                   "the place is itself again"
           }
 
-          test "a hero's line is reworded by the player; a blank one, or one for somebody else, changes nothing" {
+          test "the player sets a hero's line and pronouns; a blank one, or one for somebody else, changes nothing" {
               let sequel = sequelOf (closedBook [] "" [])
               let mira, bram = CharacterId "mira", CharacterId "bram"
 
-              let next = Sequel.withLines [ mira, " keeper of the ford "; bram, "  "; tam, "a king" ] sequel
+              // A book from before #311: nobody in it has pronouns.
+              let older =
+                  { sequel with
+                      World =
+                          { sequel.World with
+                              Characters =
+                                  sequel.World.Characters |> Map.map (fun _ who -> { who with Pronouns = None }) } }
+
+              let line id concept pronouns : Sequel.HeroLine =
+                  { Id = id
+                    Concept = concept
+                    Pronouns = pronouns }
+
+              let next =
+                  older
+                  |> Sequel.withLines
+                      [ line mira (Some " keeper of the ford ") (Some Pronouns.They)
+                        line bram (Some "  ") None
+                        line tam (Some "a king") (Some Pronouns.He) ]
 
               let line id = next.World.Characters[id].Concept
+              let pronouns id = next.World.Characters[id].Pronouns
               Expect.equal (line mira) "keeper of the ford" "reworded"
               Expect.equal (line bram) world.Characters[bram].Concept "as it was"
               Expect.equal (line tam) sequel.World.Characters[tam].Concept "not the party's"
+              Expect.equal (pronouns mira) (Some Pronouns.They) "chosen"
+              Expect.isNone (pronouns bram) "not chosen"
+              Expect.isNone (pronouns tam) "nor for somebody else"
               Expect.equal (Evolve.fold Evolve.empty next.Setup) next.World "fold is state"
           }
 
@@ -449,6 +489,12 @@ let tests =
                   | _ -> None
 
               Expect.equal (comesBack (quest @ [ promise ]) []) (Some tam) "the promise"
+
+              // A companion who owes is no one from the past: they stand in the party (#324).
+              Expect.isTrue
+                  (thread (quest @ [ promise ] @ played [ JoinParty(tam, "fighter") ]) []).Value.IsErrand
+                  "a companion's promise"
+
               Expect.isTrue (thread quest []).Value.IsErrand "the quest"
 
               let foes =
@@ -514,6 +560,7 @@ let tests =
 
               let entry name kind : ArcDraft.Cast =
                   { Name = name
+                    Pronouns = None
                     Kind = kind
                     Role = "somebody"
                     Wants = ""

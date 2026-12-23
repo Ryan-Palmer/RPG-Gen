@@ -282,26 +282,27 @@ let objects =
           test "another person's thing needs that person named before the his, her or their" {
               let other who input words = Objects.otherOwnerNamed world (CharacterId who) input words
 
+              // Where one word fits both (#311; PronounsTests has the rest).
               Expect.isTrue
-                  (other "mira" "Mira asks Old Tam if she can borrow his oilskin coat." "oilskin coat")
+                  (other "bram" "Bram asks Old Tam if he can borrow his oilskin coat." "oilskin coat")
                   "Old Tam's coat"
 
               Expect.isTrue
-                  (other "mira" "Mira asks Tam to lend her his boat hook." "his boat hook")
+                  (other "bram" "Bram asks Tam to lend him his boat hook." "his boat hook")
                   "last word of the name"
 
-              Expect.isTrue
-                  (other "bram" "Bram asks Mira about her grandmother's old ring." "old ring")
-                  "a party member's"
+              Expect.isFalse
+                  (other "mira" "Mira asks Old Tam if she can borrow his oilskin coat." "oilskin coat")
+                  "his is never hers: nothing to ask"
 
-              Expect.isFalse (other "mira" "Mira unlocks the chest with its key." "key") "its: nobody named"
+              Expect.isFalse (other "mira" "Mira unlocks the chest with its key." "key") "its: never hers"
               Expect.isFalse (other "mira" "Mira drinks from her flask." "flask") "nobody else named"
               Expect.isFalse (other "bram" "Bram fires his crossbow at the wolf." "crossbow") "the wolf comes after"
               Expect.isFalse (other "mira" "Mira uses her healing potion on Bram." "healing potion") "Bram comes after"
               Expect.isFalse (other "mira" "Mira asks Old Tam for the master key." "master key") "no possessive"
               Expect.isFalse (other "mira" "Mira asks Old Tam about his boat." "lantern") "words not in the text"
               Expect.isFalse (other "mira" "Mira asks Old Tam about his boat." "") "empty"
-              Expect.isTrue (other "bram" "Bram tells the wolf to drop its bone." "bone") "its, after a creature"
+              Expect.isFalse (other "bram" "Bram tells the wolf to drop its bone." "bone") "its: never his (#311)"
               Expect.isFalse (other "bram" "Bram opens the chest with its key while Old Tam watches." "key") "Tam after"
           }
 

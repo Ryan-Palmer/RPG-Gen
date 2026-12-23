@@ -591,6 +591,7 @@ test.describe("the new-story wizard", () => {
 
     await card(page, 0).locator("[name=name]").fill("Wren");
     await card(page, 0).locator("[name=looks]").fill("a thin young woman in a grey hooded cloak");
+    await card(page, 0).getByLabel("Pronouns").selectOption({ label: "they/them" });
     await card(page, 0).locator("select[name=class]").selectOption("fighter");
     await card(page, 0).locator(".skills-choice input").nth(0).check();
     await card(page, 0).locator(".skills-choice input").nth(1).check();
@@ -601,6 +602,7 @@ test.describe("the new-story wizard", () => {
     await form.getByRole("button", { name: "Add a character" }).click();
     await card(page, 1).locator("[name=name]").fill("Odo");
     await card(page, 1).locator("[name=looks]").fill("a stout old man with a white beard and a patched blue robe");
+    await card(page, 1).getByLabel("Pronouns").selectOption("He");
     await card(page, 1).locator("select[name=class]").selectOption("wizard");
     await card(page, 1).locator(".skills-choice input").nth(0).check();
     await card(page, 1).locator(".skills-choice input").nth(1).check();
@@ -610,12 +612,12 @@ test.describe("the new-story wizard", () => {
     const body = (await begun).postDataJSON() as {
       Style: string;
       Difficulty: string;
-      World: { Title: string; StartHour: number; Party: { Name: string; Class: string; Array: Record<string, number>; Plus2: string; Plus1: string; Skills: string[] }[] };
+      World: { Title: string; StartHour: number; Party: { Name: string; Pronouns: string; Class: string; Array: Record<string, number>; Plus2: string; Plus1: string; Skills: string[] }[] };
     };
     expect(body.Style).toBe("watercolour");
     expect(body.Difficulty).toBe("Gentle");
     expect(body.World.Title).toBe("The Lantern Road");
-    expect(body.World.Party.map((pc) => [pc.Name, pc.Class])).toEqual([["Wren", "fighter"], ["Odo", "wizard"]]);
+    expect(body.World.Party.map((pc) => [pc.Name, pc.Pronouns, pc.Class])).toEqual([["Wren", "They", "fighter"], ["Odo", "He", "wizard"]]);
     for (const pc of body.World.Party) {
       expect(Object.values(pc.Array).sort((first, second) => first - second)).toEqual([8, 10, 12, 13, 14, 15]);
       expect(pc.Plus2).not.toBe(pc.Plus1);

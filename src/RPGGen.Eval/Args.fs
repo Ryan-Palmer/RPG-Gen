@@ -102,6 +102,7 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set blind|blind2|coins] [--check] [--repeats N] [--label L]"
+      spec [ "blows" ] [] [ set; repeats; label ] "[--set blind|other] [--repeats N] [--label L]"
       spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
@@ -131,6 +132,11 @@ let commands =
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
       spec
+          [ "dangers" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set tune|gate] [--check | [--repeats N] [--label L]]"
+      spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
@@ -138,18 +144,8 @@ let commands =
       spec
           [ "legality" ]
           []
-          [ "--build", Switch
-            "--force", Switch
-            "--check", Switch
-            "--thinking", Switch
-            "--probe", Switch
-            "--effort", Text
-            "--max-tokens", Count
-            "--items", Count
-            set
-            repeats
-            label ]
-          "[--set S] [--build [--force] | --check | --probe [--effort E] [--max-tokens N] [--items N] | [--thinking] [--repeats N] [--label L]]"
+          [ "--build", Switch; "--force", Switch; "--check", Switch; set; repeats; label ]
+          "[--set S] [--build [--force] | --check | [--repeats N] [--label L]]"
       spec
           [ "legality-compare" ]
           [ "<base-run>"; "<new-run>" ]
@@ -193,6 +189,7 @@ let commands =
           []
           [ "--moods", Text; "--takes", Count; "--seconds", Count; out ]
           "[--moods calm,battle] [--takes 3] [--seconds 60] [--out <folder>]"
+      spec [ "music"; "listen" ] [] [ out ] "[--out <folder>]"
       spec [ "music"; "graph" ] [] [ out ] "[--out <file>]"
       spec [ "music"; "moods" ] [ "<run or stories folder>" ] [] ""
       spec [ "illustrate" ] [ "<story folder>" ] [ pages ] "[--pages 0,2,5-6]"

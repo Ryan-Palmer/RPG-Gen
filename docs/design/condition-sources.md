@@ -1,6 +1,6 @@
 # A hero's condition needs a source that code knows (#281, #293)
 
-Status: step 1 passed, 23 Dec; Ryan said yes to the fear part. Not merged: new stories (section 5) have not been played.
+Status: step 1 and step 2 (new stories, section 5) passed, 23 Dec; Ryan said yes to the fear part. Not merged yet.
 
 The parked question (`no-cause-conditions.md`) asked what caused a condition after the Resolver had given it. This asks less: the Resolver is asked which state
 a hero is in, not what happened, so it names a state for nearly every failure. **A condition on a hero then comes only from what code plays:** a fall that

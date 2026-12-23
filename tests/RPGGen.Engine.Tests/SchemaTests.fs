@@ -125,15 +125,31 @@ let tests =
               Expect.isFalse (srdKey.ToJsonString().Contains "\"enum\"") "the item key is not an enum"
           }
 
+          test "whoever is made has pronouns: one of four, required, never null (#311)" {
+              for what, schema in
+                  [ "the Resolver's new people", Schema.forType<Resolution> Schema.Ids.Empty
+                    "the arc's cast", Schema.arcSpine ] do
+                  Expect.stringContains
+                      schema
+                      "\"Pronouns\":{\"type\":\"string\",\"enum\":[\"She\",\"He\",\"They\",\"It\"]}"
+                      what
+
+                  Expect.isMatch schema "\"required\":\\[[^]]*\"Pronouns\"" what
+          }
+
           test "a person's look: closed choices, three short fields, and none for an action (#258)" {
               let answer =
-                  """{"Who":"Boy","People":"Human","Kind":"none","Age":"Young","Build":"Slight","Hair":"fair hair","Clothes":"a wool tunic","Mark":"NoMark"}"""
+                  """{"Who":"Child","People":"Human","Kind":"none","Age":"Young","Build":"Slight","Hair":"fair hair","Clothes":"a wool tunic","Mark":"NoMark"}"""
 
               let draft = Expect.wantOk (Json.deserialize<PersonLook.Draft> answer) "read"
-              Expect.equal (PersonLook.text draft) (Ok "A boy, slight, fair hair, a wool tunic.") "the stored line"
+
+              Expect.equal
+                  (PersonLook.text (Some Pronouns.He) draft)
+                  (Ok "A boy, slight, fair hair, a wool tunic.")
+                  "the stored line"
 
               let schema = Schema.personLook
-              Expect.stringContains schema """"Who":{"type":"string","enum":["Woman","Man","Girl""" "a closed choice"
+              Expect.stringContains schema """"Who":{"type":"string","enum":["Adult","Child","Band""" "a closed choice"
 
               Expect.stringContains
                   schema
