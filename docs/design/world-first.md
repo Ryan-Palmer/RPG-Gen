@@ -320,6 +320,10 @@ and three new ones by a fresh author. The brief is tested apart: 6 plans of S fr
 | 5 | The rolled people are in the plan under their exact names | at least 42 of 48 |
 | 6 | Two plans of one world share a person's name word | at most 10% in S |
 
+How they are counted (`marks1.fsx`, fixed before the run): mark 1 is the share for each world, then the mean of the six. In mark 5 the owner of the plan is
+in the cast and every person in the cast is one that code rolled. Each arm has the app's one retry; where both tries fail there is no plan, which fails marks 2 to 5
+and is left out of marks 1 and 6. With a brief, the threat, the stake and the owner are not rolled, since the player's quest has set them.
+
 The first line that fits is what happens:
 
 1. Mark 1 fails: **stop.** A roll does not make new stories. Names and pronouns may still be rolled for their own sake (marks 5 and 6).
