@@ -30,7 +30,7 @@ let again (item: Exploits.Item, page: Page) =
                 | PromiseKept id -> world.Promises |> List.tryFind (fun promise -> promise.Id = id && promise.From = made.From)
                 | _ -> None)
             |> Option.map (fun paid -> Id.character made.From, paid.Cp, paid.Item, made.Cp, made.Item, made.For,
-                                       events |> List.exists _.IsQuestStarted)
+                                       events |> List.filter (fun event -> event.IsQuestStarted || event.IsPartyMoved || event.IsXpGained))
         | _ -> None)
 
 let made = answers |> Array.sumBy (fun (_, page) -> Evolve.pageEvents page |> List.filter _.IsPromiseMade |> List.length)

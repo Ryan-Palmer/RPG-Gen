@@ -17,7 +17,7 @@ Status: counts and a proposal (23 Dec). Nothing is built.
 | A. a quest has started since | 3/3 | 1 | 42 |
 | B. the sum or item is not one they have paid | 3/3 | 0 | only at the same sum |
 | C. it is not the same answer | 1/3 | 1 | 0 |
-| D. a quest has started, the party has moved, or XP was gained since | 3/3 | 1 | 42 |
+| D. a quest has started, the party has moved, or XP was gained since | 2 or 3 of 3 (the XP for the same wolf can let one through) | 1 | 42 |
 | **E. the sum or item is different, or the party has moved since** | **3/3** | **0** | **only at the same sum, before the party moves** |
 
 ## The pick: E
