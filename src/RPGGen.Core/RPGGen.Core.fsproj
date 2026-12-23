@@ -17,7 +17,6 @@
     <Compile Include="Cues.fs" />
     <Compile Include="Objects.fs" />
     <Compile Include="Targets.fs" />
-    <Compile Include="AttackChoice.fs" />
     <Compile Include="Obstacles.fs" />
     <Compile Include="Evolve.fs" />
     <Compile Include="Deaths.fs" />
@@ -33,6 +32,8 @@
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Sheet.fs" />
+    <Compile Include="Dangers.fs" />
+    <Compile Include="AttackChoice.fs" />
     <Compile Include="Checks.fs" />
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
