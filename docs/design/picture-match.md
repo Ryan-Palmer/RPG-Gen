@@ -70,6 +70,10 @@ left out. `texts.json`: 90 shots, 32 looks. It has only 14 covered shots, so `mo
 air given to at most 5% of the covered shots (that is rain in a room). Twelve openings that I wrote, half of them indoors: at least 11
 right. One change of wording is allowed on the frozen pages (`sky.json`) only, and then the sets count once more, said to be seen.
 
+**Result** (`20261223-220351-373-setting-check`, eval mode): **all four pass**, with the first wording. Shots 180/194 (93%); looks 82/84 (98%);
+the open air given to 4 of 86 covered shots (4.7%, just under the mark); openings 12/12. The other ten misses go the safe way: an
+outdoor shot called covered gets no weather, as today. The frozen pages: 98/99.
+
 ## 3. The redraw (marks fixed before any drawing)
 
 **Pages.** The frozen set (`evals/images/dev.jsonl`), each page with its `Setting` and its `Cast` as Gemma answers them once, by the rules of play; the same file for both arms.
