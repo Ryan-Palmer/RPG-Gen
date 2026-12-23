@@ -27,21 +27,21 @@ Code asks one closed question before the dice, as the rulings' questions do (#18
 
 | Answer | What the dice use | Ends |
 |---|---|---|
-| OPENING | The party's next attack on that foe has Advantage | When used, or after the next round |
-| HINDER | That foe's attacks have Disadvantage | After the next round |
-| GIVEUP | A foe at half health or less, or the last one left of several, makes the morale save we have (DC 10); if it fails, it runs or yields by its nature. Any other foe, or one that holds: HINDER | The save is at the round's end with the other morale saves; the foe is hindered until then (changed from "at once" while building, before any run) |
+| OPENING | The party's attacks on that foe have Advantage | After three more rounds |
+| HINDER | That foe's attacks have Disadvantage | After three more rounds |
+| GIVEUP | A foe at half health or less, or the last one left of several, makes the morale save we have (DC 10); if it fails, it runs or yields by its nature. Any foe told so has Disadvantage on its next attack. One that held is not asked again | The save is at the round's end; the Disadvantage goes when used, or after the next round |
 | OTHER | Nothing; the Resolver tells it, as now | |
 
 - **No question** where the rules already say what is won: tending, breaking free, a hold, a knock-down. A won **Stealth** roll is the SRD's Hide: attacks on the hero have Disadvantage and their next attack has Advantage, until they attack or the next round ends.
-- **A shove away** (the contest question's PUSH): the foe goes from Close to Near and is hindered for its next attack. Our zones are too coarse for the SRD's five feet, so this is a house rule. Contests of plain Strength are read like Athletics.
-- **Unclear odds:** HINDER. **Which foe:** the contest's opponent, else the one the act names, else the nearest.
+- **A shove away** (the contest question's PUSH): the foe goes from Close to Near and is left open, as by OPENING. Our zones are too coarse for the SRD's five feet, so this is a house rule. Contests of plain Strength are read like Athletics.
+- **Unclear odds:** HINDER; a failed call or a typed command gives nothing. **Which foe:** the contest's opponent, else the one whose name the act says most of, else the nearest. The Resolver may not add a condition to a foe that an act gave an edge on this page.
 - **Edges do not add up:** one of each kind on a foe, and a new one only renews it.
 - **Knocking a foe down stays the SRD's shove.** A plain check cannot do it, since an easy check would beat the contest.
 - **Told:** as a fact in the act's own turn, to the Resolver and the Narrator. Stored as events, so tearing out a page works. The DM screen shows it.
 
 ## 3. A won fight ends on the page it is won (#401)
 
-At a round's end code plays the fight on 60 times from its own dice stream, with every hero attacking. The fight is won when 9 in 10 tries are won with no more heroes down, **and** the foes together have half their hit points or fewer. Then each foe left does, at once, what its broken morale would make it do: run or yield. One that cannot (the undead, a beast with no way out) falls. XP is paid as now. No dice are shown for it: the page is told "the fight is won: X falls".
+At a round's end code plays the fight on 60 times from its own dice stream, with every hero attacking. The fight is won when 9 in 10 tries are won with no more heroes down, **and** the foes together have half their hit points or fewer. Then each foe left does, at once, what its broken morale would make it do: run or yield. One held or helpless is taken (it yields). One that cannot run or yield (the undead, a beast with no way out) falls. XP is paid as now. No dice are shown for it: the page is told "the fight is won: X falls".
 
 - **A fight the party is losing is not ended by code.** The player can still run, yield or try something clever, and of 109 fights that looked 90% lost with code's own orders, 5 were won and 13 got away. Those endings belong to #396, #397 and #389.
 - **A round that changed nothing** is flagged by Core (`Combat.stale`). What the next page then brings is text, so it belongs to #400's session.

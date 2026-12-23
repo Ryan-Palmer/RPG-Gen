@@ -1,5 +1,6 @@
 // #398 and #401: the simulation marks S1 to S4 of docs/design/clever-acts.md. No model; Core alone at fixed seeds.
-// Usage, after a build: dotnet fsi spikes/clever-acts-398/marks.fsx <fights a cell> [first seed]
+// Usage, after a build: dotnet fsi spikes/clever-acts-398/marks.fsx <fights a cell> [first seed] [medium]
+// "medium": the marks' difficulty alone, without S4 (for tuning).
 // One hero (the first who can act) does the arm's act; the others attack. The edge answers are given, so this measures
 // the edges and not the question. The hero rolls their best skill. A won fight is played on to its end, so that ending it
 // early (S4) cannot colour S1 to S3.
@@ -8,10 +9,11 @@
 open RPGGen.Core
 open Play
 
-let fights, first =
+let fights, first, mediumOnly =
     match fsi.CommandLineArgs |> Array.toList |> List.tail with
-    | [ fights ] -> int fights, 1
-    | [ fights; first ] -> int fights, int first
+    | [ fights ] -> int fights, 1, false
+    | [ fights; first ] -> int fights, int first, false
+    | [ fights; first; "medium" ] -> int fights, int first, true
     | _ -> failwith "fights a cell, first seed"
 
 type Act =
@@ -161,7 +163,7 @@ let grapple = row (always "grapple every round" (Strength Grapple))
 let wasted = row (once "round 1 wasted" Wait)
 
 // Very easy: nearly every act is won, so round 1 shows what a won edge is worth. The marks are Medium's.
-for difficulty in [ Medium; Easy; VeryEasy ] do
+for difficulty in (if mediumOnly then [ Medium ] else [ Medium; Easy; VeryEasy ]) do
     let every = [ for name, act in edges difficulty -> name, row (always $"{name} every round, {difficulty}" act) ]
     let opened = [ for name, act in edges difficulty -> name, row (once $"{name} in round 1, {difficulty}" act) ]
     let known = List.map2 min shove grapple
@@ -176,6 +178,9 @@ for difficulty in [ Medium; Easy; VeryEasy ] do
         printfn $"S3 {name}: {(List.average wasted) - (List.average shares):F1} points fewer lost than a wasted round"
     let mean = opened |> List.averageBy (snd >> List.average)
     printfn $"S3 all edges: {(List.average wasted) - mean:F1} (mark: 3 or more)\n"
+
+if mediumOnly then
+    exit 0
 
 printfn "| Cell | Fights ended early | Won if played on, %% |"
 printfn "|---|---|---|"

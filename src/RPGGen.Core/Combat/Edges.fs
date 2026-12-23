@@ -73,6 +73,16 @@ let asked (answer: RulingAnswer option) (world: World) (foes: CharacterId list) 
     | Asks foe -> Some(world.Characters[action.Actor], world.Characters[foe])
     | _ -> None
 
+/// Whether this foe has already held its nerve when told to give up: it is not asked again this fight.
+let steeled (combat: Combat) id =
+    combat.Edges
+    |> Option.defaultValue []
+    |> List.exists (fun edge -> edge.On = id && edge.Kind = EdgeKind.Steeled)
+
+/// How many rounds after its own an opening or a hindrance lasts. Tuned on the simulation marks (design, section 4): a
+/// shorter one made a won act worth much less than the blow it cost.
+let private lasting = 3
+
 /// The events of a hero's won act, and the foe told to give up, if one was. The edge falls on the foe
 /// the question was about, if it still stands; an act nothing was asked about (a command's) wins none.
 /// `before`: the world and fight as the turn began (a held hero who has just broken free did only that); `combat`: the
@@ -95,7 +105,12 @@ let won
             { On = who
               Kind = kind
               By = action.Actor
-              EndsAfterRound = combat.Round + (if kind = EdgeKind.Hindered then 2 else 1) }
+              EndsAfterRound =
+                combat.Round
+                + (match kind with
+                   | EdgeKind.Hidden
+                   | EdgeKind.Unbalanced -> 1
+                   | _ -> lasting) }
 
     if not success then
         [], None
@@ -109,7 +124,7 @@ let won
 
             [ if close then
                   ZoneChanged(foe, Near)
-              edge foe EdgeKind.Unbalanced ],
+              edge foe EdgeKind.Open ],
             None
         | Asks _, Some(EdgeAnswer(foe, given)) when List.contains foe standing ->
             match given with
@@ -129,12 +144,6 @@ let spent (world: World) (roll: RollResult) =
             edge.On = attacker && (edge.Kind = EdgeKind.Unbalanced || edge.Kind = EdgeKind.Hidden))
         |> List.map (fun edge -> EdgeEnded(edge.On, edge.Kind))
     | _ -> []
-
-/// Whether this foe has already held its nerve when told to give up: it is not asked again this fight.
-let steeled (combat: Combat) id =
-    combat.Edges
-    |> Option.defaultValue []
-    |> List.exists (fun edge -> edge.On = id && edge.Kind = EdgeKind.Steeled)
 
 /// The edges that are over when this round ends.
 let ending (combat: Combat) =

@@ -120,7 +120,7 @@ let wonActs =
         "won acts in a fight (#398)"
         [ let trick = order miraId "throws sand in the bandit's eyes" (check (SkillCheck SleightOfHand))
 
-          test "each answer gives its edge, until the end of the next round" {
+          test "each answer gives its edge, for three rounds more" {
               let edge answer =
                   (play
                       (answered trick (EdgeAnswer(banditId, answer)))
@@ -130,8 +130,8 @@ let wonActs =
                       .Events
                   |> won
 
-              Expect.equal (edge Opening) [ banditId, EdgeKind.Open, miraId, 2 ] "an opening"
-              Expect.equal (edge Hinder) [ banditId, EdgeKind.Hindered, miraId, 3 ] "hindered"
+              Expect.equal (edge Opening) [ banditId, EdgeKind.Open, miraId, 4 ] "an opening"
+              Expect.equal (edge Hinder) [ banditId, EdgeKind.Hindered, miraId, 4 ] "hindered"
               Expect.equal (edge NoEdge) [] "nothing to do with the fight"
           }
 
@@ -321,15 +321,15 @@ let wonActs =
                         Expect.equal (won events) [] "no edge as well"
                     }
 
-                    test $"{skill}: a push moves him back and unbalances him" {
+                    test $"{skill}: a push moves him back and leaves him open" {
                         let events = (outcome (Some(ContestAnswer PushAway)) "barges him").Events
                         Expect.contains events (ZoneChanged(banditId, Near)) "back a zone"
-                        Expect.equal (won events) [ banditId, EdgeKind.Unbalanced, miraId, 2 ] "off balance"
+                        Expect.equal (won events) [ banditId, EdgeKind.Open, miraId, 4 ] "open to the party"
                     }
 
                     test $"{skill}: a contest that is no hold or shove takes the edge answer" {
                         let events = (outcome (Some(EdgeAnswer(banditId, Opening))) "wrestles his shield aside").Events
-                        Expect.equal (won events) [ banditId, EdgeKind.Open, miraId, 2 ] "an opening"
+                        Expect.equal (won events) [ banditId, EdgeKind.Open, miraId, 4 ] "an opening"
                     } ]
 
           test "an edge ends with the round it lasts through" {
