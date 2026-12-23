@@ -176,6 +176,8 @@ section 10.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 
+`RPGGen.Eval handin [--set share-blind|finish-blind|claim-blind] --repeats 3 --label <name>`: the two questions on a quest's hand-in (#350, `docs/design/quest-handin.md`): is a sum given to every hero one reward or one each, and is the goal met when the answer ends no quest. `--check` counts the lines play would ask about (no model). `exploits --set hand-in` plays whole hand-ins; `spikes/quest-handin-350/score.fsx` scores them. The blind sets are run once each.
+
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
 neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about
 (no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds

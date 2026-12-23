@@ -32,6 +32,13 @@ let justPaid (world: World) (who: CharacterId) (cp: int) (item: ItemId option) =
            | Some paid, None -> item.IsNone && cp = paid
            | None, _ -> false)
 
+/// The id of `who`'s next promise: the next number not taken, for a sequel's world holds only the promises still open (#223).
+let nextId (world: World) (who: CharacterId) =
+    let made = world.Promises |> List.filter (fun promise -> promise.From = who)
+
+    Seq.initInfinite (fun index -> PromiseId $"{Id.character who}-{made.Length + 1 + index}")
+    |> Seq.find (fun id -> made |> List.forall (fun promise -> promise.Id <> id))
+
 /// The `PromiseLapsed` events the world now calls for (#251): each promise still marked open that can no longer be
 /// kept. Recorded once, so a lapsed promise stays closed if its item later comes back. Only `Decide.applyInOrder` records
 /// it, after an accepted op: a promiser killed by a round page's dice is recorded at the next accepted op, and `opened`

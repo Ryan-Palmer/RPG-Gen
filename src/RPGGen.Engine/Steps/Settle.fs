@@ -175,6 +175,75 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
                 (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
     }
 
+/// The finish check (Core/HandIn.fs, #347): goods are handed over for a reward and the answer ends no quest, so each open
+/// quest is asked about with the quest check's own words; the first whose goal is clearly met is finished. Returns the ops, the odds of
+/// each quest asked about, and the calls. Public for the hand-in sets (Eval HandInSet), so they measure this code.
+let judgeFinish (engine: Engine) (world: World) (input: string) (beat: string) (ops: Op list) ct =
+    task {
+        let! asked =
+            HandIn.unfinished world ops
+            |> TaskSeq.ofList
+            |> TaskSeq.mapAsync (fun quest ->
+                task {
+                    let! answers =
+                        askClosed
+                            engine
+                            "finishcheck"
+                            QuestionPrompts.questRule
+                            [ "YES"; "NO" ]
+                            HandIn.isMet
+                            (QuestionPrompts.questQuestion quest.Goal input beat)
+                            QuestionPrompts.questOrders
+                            ct
+
+                    return quest, answers |> List.map fst, answers |> List.map snd
+                })
+            |> TaskSeq.takeWhileInclusive (fun (_, odds, _) -> not (HandIn.isMet odds))
+            |> TaskSeq.toListAsync
+
+        let met = asked |> List.tryFind (fun (_, odds, _) -> HandIn.isMet odds)
+
+        return
+            (match met with
+             | Some(quest, _, _) -> HandIn.finish quest ops
+             | None -> ops),
+            asked |> List.map (fun (_, odds, _) -> odds),
+            (asked |> List.collect (fun (_, _, calls) -> calls))
+            @ markers "finishasked" asked.Length
+            @ markers "questfinished" (if met.IsSome then 1 else 0)
+    }
+
+/// The reward check (Core/HandIn.fs, #350): a finished quest gives several members the same sum. One Core holds as a promise is
+/// shared without a question; else a clear TOTAL shares it. Returns the ops, the odds when asked, and the calls. Public
+/// for the hand-in sets.
+let judgeReward (engine: Engine) (world: World) (input: string) (beat: string) (ops: Op list) ct =
+    task {
+        match HandIn.sameSum world ops with
+        | None -> return ops, None, []
+        | Some same when same.Promised -> return HandIn.share same ops, None, [ marker "rewardshared" ]
+        | Some same ->
+            let! answers =
+                askClosed
+                    engine
+                    "rewardcheck"
+                    QuestionPrompts.rewardRule
+                    HandIn.answers
+                    HandIn.isTotal
+                    (QuestionPrompts.rewardQuestion same input beat)
+                    QuestionPrompts.rewardOrders
+                    ct
+
+            let odds = answers |> List.map fst
+            let total = HandIn.isTotal odds
+
+            return
+                (if total then HandIn.share same ops else ops),
+                Some odds,
+                (answers |> List.map snd)
+                @ [ marker "rewardasked" ]
+                @ markers "rewardshared" (if total then 1 else 0)
+    }
+
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
 /// None where there were none), the gone question's odds and the where question's when they were asked, what code
 /// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
@@ -290,7 +359,7 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
 
 /// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
 /// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
-/// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the slip check, the payer's
+/// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the finish and reward checks (#347, #350), the slip check, the payer's
 /// gear check (#280), the sale check (#274), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
@@ -311,8 +380,17 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
         let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat) afterHostile ct
 
+        // An answer that ended a quest is not asked about again, though the quest check may have kept that quest open.
+        let! finished, _, finishCalls =
+            if once |> List.exists (Completion.completes >> Option.isSome) then
+                Threading.Tasks.Task.FromResult(afterQuests, [], [])
+            else
+                judgeFinish engine world input beat afterQuests ct
+
+        let! afterReward, _, rewardCalls = judgeReward engine world input beat finished ct
+
         let! afterSlips, slips, slipCalls =
-            settleOps engine (slipCheck world input beat afterQuests) afterQuests ct
+            settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
         let! afterGear, _, gearCalls = judgeGear engine world input afterSlips ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
@@ -324,7 +402,16 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
             afterMove,
             slips |> List.filter (fun (_, _, dropped) -> dropped) |> List.map (fun (op, _, _) -> op),
             moveCheck,
-            parts @ repeated @ hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
+            parts
+            @ repeated
+            @ hostileCalls
+            @ questCalls
+            @ finishCalls
+            @ rewardCalls
+            @ slipCalls
+            @ gearCalls
+            @ saleCalls
+            @ moveCalls
     }
 
 /// The legality question against the engine's model, in one order.

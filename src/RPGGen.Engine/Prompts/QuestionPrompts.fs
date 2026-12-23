@@ -507,6 +507,36 @@ let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: str
           yield oneWord order ]
     )
 
+/// The reward question (#350, Core/HandIn.fs): a finished quest gives every member the same sum. Is that sum the whole reward,
+/// or does each of them get it?
+let rewardRule =
+    "You help run a D&D storybook game. You read what a quest pays and say whether a sum is the reward for the whole party together, or what each hero gets."
+
+let rewardOrders = [ HandIn.answers; [ "EACH"; "TOTAL"; "UNCLEAR" ] ]
+
+let rewardQuestion (same: HandIn.SameSum) (input: string) (beat: string) (order: string list) =
+    let sum = Legality.money same.Cp
+    let all = Legality.money (same.Cp * same.Members.Length)
+    let heroes = same.Members |> List.map _.Name |> String.concat ", "
+
+    let options =
+        Map
+            [ "TOTAL", $"{sum} is all the reward there is, one sum for the party to share"
+              "EACH", $"every hero gets {sum}, so the party gets {all} in all"
+              "UNCLEAR", "the words do not say" ]
+
+    String.Join(
+        "\n",
+        [ yield $"Quest: {same.Quest.Title}. {same.Quest.Goal}"
+          yield! same.Quest.Notes |> List.map (fun note -> $"Note: {note}")
+          yield $"The heroes: {heroes}."
+          yield $"The player wrote: {input}"
+          yield $"What happened: {beat}"
+          yield $"The quest is done and its reward is paid. What is {sum}?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 /// The speaker question (#46, docs/design/npc-voices.md): who speaks one quoted line of a finished page, so the voice
 /// can read it as that person. Asked of each quote in both option orders.
 let speakerRule =

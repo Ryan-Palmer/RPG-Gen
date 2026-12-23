@@ -102,6 +102,11 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set blind|blind2|coins] [--check] [--repeats N] [--label L]"
+      spec
+          [ "handin" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set share-blind|finish-blind|claim-blind] [--check] [--repeats N] [--label L]"
       spec [ "blows" ] [] [ set; repeats; label ] "[--set blind|other] [--repeats N] [--label L]"
       spec [ "casts" ] [] [ set; repeats; label ] "[--set blind|blind2|acts] [--repeats N] [--label L]"
       spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"

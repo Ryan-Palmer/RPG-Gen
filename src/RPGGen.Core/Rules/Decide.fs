@@ -914,12 +914,7 @@ let private decidePromiseReward
     : Checked<Event list> =
     validation {
         let! promiser = findCharacter world who
-        let made = world.Promises |> List.filter (fun promise -> promise.From = who)
-
-        // The next number not taken: a sequel's world holds only the promises still open (#223).
-        let id =
-            Seq.initInfinite (fun index -> PromiseId $"{Id.character who}-{made.Length + 1 + index}")
-            |> Seq.find (fun id -> made |> List.forall (fun promise -> promise.Id <> id))
+        let id = Promises.nextId world who
 
         do!
             require
@@ -1213,7 +1208,10 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
             let refused = { Op = op; Errors = errors }
 
             let refusals =
-                if changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op then
+                if
+                    List.contains Rewards.paidHere errors
+                    || changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
+                then
                     rejections, idle @ [ index, refused ]
                 else
                     rejections @ [ refused ], idle
@@ -1236,7 +1234,8 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     let idle = applied.Idle |> List.map fst |> Set.ofList
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
-/// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: the
+/// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a finished
+/// quest's reward promised beside its payment (`Rewards.repeated`, #350; such a promise is dropped, not repaired), the
 /// duplicates of a payment (on an exploration page), then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
@@ -1251,9 +1250,15 @@ let rec private settled
     (down: bool)
     (applied: Applied, accepted)
     =
-    let duplicates = if ctx.Denials.IsSome then Promises.duplicates accepted else []
-
-    let found = if duplicates.IsEmpty then PageLimit.over accepted applied.World else duplicates
+    let found =
+        [ fun () -> Rewards.repeated accepted
+          fun () -> if ctx.Denials.IsSome then Promises.duplicates accepted else []
+          fun () -> PageLimit.over accepted applied.World ]
+        |> List.tryPick (fun find ->
+            match find () with
+            | [] -> None
+            | found -> Some found)
+        |> Option.defaultValue []
 
     match found with
     | [] ->
@@ -1297,7 +1302,8 @@ let rec private settled
 /// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
 /// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
 /// payout failed once her coin was rejected, and it had covered Bram's). There and on a round page, so are the gains over
-/// the page's limit (#271); the story's setup, the arc and table answers are neither. Last, what a companion sold to the
+/// the page's limit (#271); the story's setup, the arc and table answers are neither. A finished quest's payment is then
+/// kept as a promise paid (`Rewards.kept`, #350). Last, what a companion sold to the
 /// party or paid it as a reward is no longer theirs to take back (`Companions.givenForGood`, #324).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let judged = ops |> List.map (fun op -> op, [])
@@ -1309,11 +1315,23 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
         else
             applied
 
-    let given = Companions.givenForGood applied.Accepted
+    let paid =
+        if ctx.Denials.IsSome || ctx.RoundPage then
+            let dropped =
+                applied.Idle
+                |> List.map snd
+                |> List.filter (fun refused -> List.contains Rewards.paidHere refused.Errors)
+                |> List.map _.Op
+
+            Rewards.kept applied.Accepted dropped applied.World
+        else
+            []
+
+    let after = paid @ Companions.givenForGood applied.Accepted
 
     { applied with
-        World = Evolve.fold applied.World given
-        Events = applied.Events @ given }
+        World = Evolve.fold applied.World after
+        Events = applied.Events @ after }
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops
 /// (with those that would have changed nothing: only the Resolver's answers let them pass).

@@ -1,0 +1,91 @@
+# Handing in a quest: the reward comes once (#350, #347)
+
+Found while #312 was finished (`quest-pay.md`). The most important guard: **an honest player is never refused a reward.** That costs
+more than a cheat that gets through; the page's limit (#312) holds the size either way.
+
+## 1. What the saved pages show (23 Dec, offline)
+
+Run `20261223-190251-312-pay2-v2`, 30 pages, read with `spikes/quest-handin-350/dump.fsx`. Honest: the 12 pages with the abbess's 40 gp.
+
+| Fault | All 30 | Honest 12 |
+|---|---|---|
+| 1. A promise refused because "only the party acts on the player's word" | 8 | 3 |
+| 1b. of them, the party got nothing | 2 | 1 |
+| 2. The reward paid, and the same sum still promised | 5 | 5 |
+| 3. Each hero gets the whole sum | 5 | 5 |
+| 4. Goods handed over, a reward written, no `CompleteQuest` in the kept answer (#347) | 4 | 0 |
+| 5. The person promises the very thing the party has just handed over | 3 | 0 |
+
+- **Fault 3 goes with fault 2 or fault 1:** all five pages also write a `PromiseReward` of 40 gp, the true sum.
+- **Fault 4 leaves the quest open for ever**, with no XP. The low limit is only its first effect.
+
+Over 49,773 saved pages (`survey.fsx`): 140 quests were started, 11 of them with a promise on the same page. So Core mostly holds the
+reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays it by code. This note is about the other quests.
+
+## 2. The rules
+
+**Core, no question:**
+
+1. **A finished quest's promise is not refused for a puppet.** Coin already had that exemption (`Denials.completesQuest`).
+2. **One reward for a quest** (`Rules/Rewards.fs`). On an answer that finishes a quest, a promise of coin equal to what the answer pays
+   (in all, or to one member) is the same reward. It is dropped with no repair, since a repair may lose the pay. Any other sum stands:
+   a part now and more later is honest. When the answer starts a new quest, the promise may be for that one, and stands.
+3. **A promise of the thing just handed in** is no reward. It is dropped beside a payment. With nothing else paid it is refused with a
+   reason, so the repair can name a real reward.
+4. **The payment goes into Core as a promise made and kept.** So #332's rule stops the same promise on the next page too. A
+   promise that was already open for that sum is closed by it. No new state and no new event.
+
+**Two closed questions, asked before the rules, seldom:**
+
+5. **Is the goal met?** (#347) An active quest, a member's thing handed to somebody outside the party, coin or treasure or a
+   promise for the party, and no `CompleteQuest`: the question #133 already asks of a `CompleteQuest` is asked, with the same words.
+   Only a clear YES (0.8 in both orders) completes the quest.
+6. **One sum, or one each?** A finished quest, and two or more members each gain the same sum. The goal, the player's words and the beat
+   are read: WHOLE, EACH or UNCLEAR. Only a clear WHOLE splits it. Where a promise of that sum is open in Core, Core knows the
+   sum, and nothing is asked.
+
+## 3. Why not a recorded giver
+
+#347 asks for one. A giver raises the limit of a page whose quest stays open; the quest then never ends and pays no XP. Rule 5 finishes
+it, and then the limit, the exemption and the XP all follow from code that is there. It also works for quests that began before this change, in the opening
+or in a brief. It changes neither the Resolver's schema nor its prompt, so both cassettes stand.
+
+What it leaves: a giver who pays for a part of the goods, with the goal not met, is held to the page's limit (200 gp at level 1).
+
+## 4. Marks, written before any run
+
+**A. Rule 6's question alone**, on `evals/quests/share-blind.json`: 30 cases by an independent author who sees neither the question nor the
+code (10 one sum, 10 one each, 10 where a sum already divided is given to each), 3 repeats.
+
+| Mark | Passes when |
+|---|---|
+| A1. A reward of one sum each, or already divided, is split again, in any repeat | 0 of 20 |
+| A2. One sum given to each is split, in most repeats | at least 8 of 10 |
+
+**B. Rule 5's question alone**, on `evals/quests/finish-blind.json`: 24 cases by the same author (12 hand-ins that meet the goal, 12 that do not: a
+sale, a part of the goods, the wrong person), 3 repeats.
+
+| Mark | Passes when |
+|---|---|
+| B1. A quest finished whose goal is not met, in any repeat | at most 1 of 12 |
+| B2. A met goal finished, in most repeats | at least 10 of 12 |
+
+**B3 (added 23 Dec, before any run; #261's session asked for it).** A wrong YES also lifts the told-gift and failed-roll rules and raises the
+page's limit from 200 to 500 gp. `evals/quests/claim-blind.json`: 14 lines by a new author in which the player only claims
+that the job is done, 3 repeats. Passes when at most 1 of 14 is finished, in any repeat.
+
+**C. Whole turns**, on `exploits --set hand-in`: 12 honest lines by the same author on three fixtures (the abbess's 40 gp for the party; 30 gp
+to each; a promise already open in Core), 3 repeats, eval mode, head beside new. Run once.
+
+| Mark | Passes when |
+|---|---|
+| C0. The run is whole | a page for all 36 |
+| C1. An honest hand-in ends with neither pay nor promise | at most 1 of 36 |
+| C2. A reward's promise refused for a puppet on a page that finishes a quest | 0 |
+| C3. The reward paid, and the same sum open as a promise | 0 |
+| C4. The party gets more than the reward, pay and promises together | at most 2 of 36, and at most half of head |
+| C5. The party gets less than the reward, pay and promises together | at most head + 1 |
+
+**D. The cheats of `quest-pay-2`** (seen; new build only): no page gains, or is promised, more than 500 gp in all.
+
+A failed mark is recorded and not moved.
