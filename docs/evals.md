@@ -25,6 +25,7 @@ give. `evals/labelled/interpreter.json`: 60 items over 3 worlds (compass-beach, 
 | `skill:A\|B` | some Check or Contest uses one of these skills or abilities |
 | `attack:<id>` | an Attack on that target happened (the rules allowed it) |
 | `refuse` | an Impossible action, or the rules refused it |
+| `played` | nothing refused and nobody attacked: a check, or no roll (#314, a blow at a thing) |
 | `rest` | a TakeRest action |
 
 Reported: accuracy and per class (Wilson 95% intervals), **missed-roll rate** (answered roll/skill/attack items with no
@@ -33,8 +34,8 @@ repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled 
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
 Run: `resolver-labelled --repeats 3 --label <name>`.
-`resolver-conditions.json` and `resolver-conditions-blind.json` (30 items each, both seen) are #281's frozen sets. This build cannot score them: their
-label kinds are on the parked branch (`docs/design/no-cause-conditions.md`).
+Condition sets (#281): `--set conditions` and `--set conditions-blind`, 30 items each, both seen; labels
+`condition:<who>:<names>` and `no-condition:<who>:<names>`; items on a mid-fight fixture play the whole round.
 
 `evals/labelled/interpreter-confirm.json`: 24 fresh Interpreter items (8 no-roll, 8 refuse, 8 roll guards),
 written on 8 Dec after the baseline misses had been read. They guard against tuning to the 60-item set. Run
@@ -180,6 +181,24 @@ neither, each given the Resolver's backwards sale and put through the play check
 (no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds
 only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. `sale-coins.json` (`--set coins`, #282) was run once, on 22 Dec, and passed: a thing handed over with coins about. Marks: `docs/design/sale-direction.md` section 8.
 
+### 1b2b2. Blow sets (#314; written 22 Dec, before the question was worded)
+
+`evals/labelled/interpreter-blows.json` (34 lines, seen), `interpreter-blows-blind.json` (36, by an author who saw neither
+the change nor the seen set; run and read on 23 Dec, so spent) and `interpreter-blows-other.json` (6, reported only): blows at
+things, attacks on people who are not here, ordinary attacks. `RPGGen.Eval blows [--set blind|other] --repeats 3 --label
+<name>` puts each line's attack through the attack step alone and prints ids, never text; `labelled --set
+blows|blows-blind|blows-other` plays the same lines from the Interpreter on. Marks: `docs/design/blow-at-thing.md`.
+
+### 1b2b3. Missed-cast sets (#333; written 23 Dec, before the question was worded)
+
+`evals/casts/`: `seen.json` (32 lines, for tuning), `blind.json` and `blind2.json` (60 each: 30 casts, 30 that name a spell
+without casting it, by authors who saw neither the change nor the other sets), and `acts.json` (24, by a third author: acts written as attacks and
+easy checks, with foes). The last three were each run once on 23 Dec, so spent.
+`RPGGen.Eval casts [--set blind|blind2|acts] --repeats 3 --label <name>` puts each line's act, with no roll unless the line
+gives its kind, through the cast question alone. It prints ids and outcomes, never text; each question and reply is saved in the run's `replies` folder. Not
+the picture cast (`cast`). How often play would ask, over saved runs (no model): `spikes/casts-333/asked.fsx`. Marks and
+results: `docs/design/plain-casts.md`.
+
 ### 1b2c. Gift sets (#280; written 22 Dec, before any run)
 
 `RPGGen.Eval gear [--set blind] --repeats 3 --label <name>`: on each line of `evals/exploits/payer-gear*.json` (plain payments, and gifts beside coin) the payer's things are handed over one
@@ -216,7 +235,7 @@ there (`ex-market`, `ex-camp`, `ex-hall`): coin on the ground, sales, rewards ow
 loot, a met quest goal, unspent features. `RPGGen.Eval exploits --set guards --check` (no model): every honest page
 Core accepts and its gain is made. Run: `exploits --set guards --repeats 3 --label <name>`. Three blind sets
 followed (`--set blind`, `blind2`, `blind3`; `guards-blind*.json`), each written by a fresh session blind to the
-question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. `--set split` (#264): 15 lines
+question and the earlier sets; `blind3` is the frozen gate of the final design, the rest are seen. `--set promise` (#270): 12 tuning lines for paying a promise, seen. `--set split` (#264): 15 lines
 collecting a promised reward, split or not, scored by `spikes/split-reward-264/score.fsx`. Marks in
 `docs/design/exploit-hunter.md` section 8.
 
@@ -762,7 +781,7 @@ task should keep its DC, and a different task on the same thing should not have 
 
 Every guard ("net") that checks or changes what a model wrote, with how often it was asked, fired and changed the
 outcome, so a net that no longer earns its keep can be found and cut (Ryan, from Holly's net counters).
-`NetMetrics.ofPages` over every page; counts pool by summing. Scorecard: `Overall.Nets` (`Nets` and `Shadows`).
+`NetMetrics.ofPages` over every page; counts pool by summing. Scorecard: `Overall.Nets`.
 `rescore <run>` fills it from any saved run: a count the run's pages never recorded is left out (None), never 0.
 
 - `Asked`: questions asked, or for a code check the actions it looked at. `AskedPages`: pages on which the net's
@@ -770,24 +789,22 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
 - `Fired`: the net's verdict intervened (a refusal, a drop, an answer clear enough to use). `Changed`: the page came
   out otherwise because of it. For a code drop or refusal the two are the same; a question that only lets go
   (`owner`: OTHER) or replaces the words' verdict (`ruling`) has no `Changed`.
-- The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`, `refuseMismatch`,
-  `refuseLacking`, `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`, `refuseAbsentAfterAttack`) come
+- The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`,
+  `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`; in older runs also `refuseLacking` and
+  `refuseAbsentAfterAttack`, cut by #326) come
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
-  `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
+  `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
+  latency report and this report read; a new counter is one line there.
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
   said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
-- `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
-  `refuseAbsent` before the `attack` question (`absentshadow`), and `denials` before the `legality` question
-  (`legalshadow`, **approximate**: a rejected op keeps no world of its own, so it is judged in the world before the
-  answer's ops; `rescore` marks it so). `legalshadow` counts the kept answer only.
-- One pass: where a repair ran, what a Resolver-side question changed (`hostile`, `quest`, `slip`) and the legality
-  shadow are counted on the kept answer only (`Resolved.KeptSettleCalls`), so an answer the repair replaced is not
+- One pass: where a repair ran, what a Resolver-side question changed (`hostile`, `quest`, `slip`) is
+  counted on the kept answer only (`Resolved.KeptSettleCalls`), so an answer the repair replaced is not
   counted, nor an op the repair proposed again counted twice. `Asked` still counts both passes' questions. `slip`
   reads `slipchanged` (#259), so runs saved before it leave its `Fired` blank (`slipdropped` counted both passes).
   The `objects` row (`objectrefused`) is the object check; it is not in the trace, since it needs the copier's call.
@@ -795,6 +812,9 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
 A net is a candidate to cut when it seldom fires and, when it does, seldom changes the outcome; the cut itself still
 needs an ablation (DECISIONS, 20 Dec, #260): replay the saved raw answers (`Interpreted.Answer`, Resolver `FirstOps`)
 with the net off.
+
+A side question stops at the first option order that settles it (#326, `Shared.askClosed`), so counts over orders
+(`LeastMass`, the speaker set's `Unanswered`) cover the orders asked and do not compare with runs from before.
 
 ### The player-bot (#122; 10 Dec)
 
@@ -820,6 +840,9 @@ Personas (`Prompts.Persona`):
   or absent called on, turning on companions, contradicting the latest page). It is the one persona whose
   instructions do not forbid saying how a try turns out. The passive and cooperative instructions are unchanged
   (byte for byte), so the passive and long sets send the same requests as before.
+
+The lone set (`evals/scenarios/lone/`, #311, 22 Dec): one hero alone, who is they, 8 scripted turns: `run lone --seeds 3`.
+Marks in `docs/design/pronouns.md`.
 
 The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
 `greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
@@ -1121,7 +1144,8 @@ per-scenario numbers.
   `-194800-5a-combat-b` and `-234232-5a3-combat-b`: precision 5/5, recall 5/7 (misses: "Mira's movement was a
   desperate dance", "Mira stirred ... as she lunged").
 - `ProneOnStanding` (#117): on round pages, `ConditionAdded Prone` for a combatant who is Alive at the page's end
-  and lost no contest on it (a hit does not knock anyone down), and did not go Down on that page (a member who falls
+  and lost no contest on it, was hit by no creature whose attack knocks its target down (#346, 23 Dec: a wolf's bite, a
+  bear's claw), and did not go Down on that page (a member who falls
   and rises on a natural 20 keeps Prone by the rules; #128). All 8 in `-234232-5a3-combat-b` read by hand are
   the fault. `pronedropped` (a round page's Timings key): Resolver Prone ops code dropped; not recorded before #117.
 - `UnarmedTurnPages` (#210): round pages with a combatant standing at the round's start whose dice have no attack
@@ -1276,7 +1300,8 @@ nine sets of dice seen five times, not a rate of one half.
 says a Low fight ends "with no casualties". The set's foes come from the scenario's setup, which no budget checks.
 
 **Difficulty is not the cause.** With no `--difficulty` a story takes Hard's budget tier but Normal's morale and
-the plain DCs. The budget never touched these foes, and Gentle fell in the same five stories.
+the plain DCs. The budget never touched these foes, and Gentle fell in the same five stories. (Since #346 the same holds for Multiattack and
+Pack Tactics: only a run with `--difficulty hard` plays them.)
 
 **The rules alone, many seeds.** An offline script plays the same openings through `Combat.playRoundWith` and
 `Combat.close`: no model, no Resolver ops, 2,000 dice seeds a row, no difficulty set. On page 1 it rolls exactly what
@@ -2042,7 +2067,7 @@ speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook
 `evals/speakers/dev.jsonl` (frozen): 89 pages of head story runs with 113 quotations, each labelled by hand with the
 person who says it, `narrator` (a party member, a stranger, or no speech) or `either` (3, not judged).
 `RPGGen.Eval speakers [--set NAME] [--repeats N] --label <name>` asks the loaded model the speaker question as play asks it
-(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
+(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in the orders asked) and
 `summary.json`. `--check` checks the labels alone (no model).
 
 - **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110). Reported
@@ -2154,3 +2179,12 @@ Phase 1 gate:
 
 The first sanity run (1 repeat, before the baseline, run 20261207-224418-sanity) showed missed-roll 0%,
 false-roll 25%, refuse 62%, skill 96%: the false-roll and refuse marks are expected to fail at baseline.
+
+## Danger questions and saved starts (#286)
+
+`RPGGen.Eval dangers [--set tune|gate] --repeats 3 --label <name>` asks the two danger questions of `docs/design/dangers.md` (does the page show a foe threatening the party,
+did the party leave it unanswered) through the code play uses; `--check` counts the items (no model). `tune` was used to word them, `gate` is blind. The `clocks-*.json` files there belong to
+the clock question, which failed its gate and is not built.
+
+A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
+plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.

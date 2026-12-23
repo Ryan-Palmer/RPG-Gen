@@ -323,7 +323,7 @@ let worldRoller =
       "  StartHour: the hour of day, 0 to 23."
       $"Party: 1 to {Creation.maxParty} characters (3 unless the line says otherwise), each with a different name"
       "  and a different class unless the line asks for more of one kind. For each character:"
-      "  Concept: who they are, in one line. Looks: only what a painter needs, the same every time they are drawn:"
+      "  Pronouns: She, He, They or It. Concept: who they are, in one line. Looks: only what a painter needs, the same every time they are drawn:"
       "  age, build, face and hair, clothes, one thing they carry or a mark that sets them apart."
       $"  Array: the Standard Array ({array}) placed on the six abilities, each number used exactly once."
       "  Start from the class's suggested array below; you may swap two numbers to fit the concept."

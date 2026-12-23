@@ -102,12 +102,12 @@ let asker (engine: Engine) =
       // Their agenda, their aim in the arc and an arc person's role are in the question: the DM's secrets.
       Answer = fun rule question ct -> askSecretOdds engine "personcheck" rule question Asked.words ct }
 
-/// The person's answer to one question, in both orders.
+/// The person's answer to one question; no clear word in one order is no answer.
 let private put (asker: Asker) (world: World) (pages: Page list) (input: string) (ask: Asked.Ask) ct =
     let known = view world pages world.Characters[ask.Person]
 
     QuestionPrompts.yesNoOrders
-    |> inOrder (fun order ->
+    |> untilShort (Asked.verdict >> Option.isSome) (fun order ->
         asker.Answer AskedPrompts.personRule (AskedPrompts.personQuestion world known input ask.Favour order) ct)
 
 /// Who is asked for what: the reader's reply and the question it calls for. `world`: before the page; `actions`: the

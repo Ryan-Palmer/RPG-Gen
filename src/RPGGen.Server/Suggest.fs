@@ -12,14 +12,15 @@ open RPGGen.Server.Replies // after Giraffe: its json is ours
 let private present (view: StoryView.StoryView) =
     view.People
     |> List.filter (fun person -> person.Fate = "here")
-    |> List.map (fun person -> $"- {person.Name} ({person.Attitude}): {person.Description}")
+    |> List.map (fun person ->
+        $"- {person.Name}{StoryView.bracket person.Pronouns} ({person.Attitude}): {person.Description}")
 
 /// The suggester's prompt, built only from the players' view (StoryView): the players' sheet, the people with the
 /// party, the journal's summaries and the latest page's words. Never the model's state slice, the DM's notebook,
 /// facts, lore, hidden places, the Resolver's beat or the dice seed, so a suggestion cannot give a secret away.
 let prompt (view: StoryView.StoryView) =
     let latestPage = view.Pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
-    TablePrompts.suggestUser view.Sheet (present view) (view.Journal |> List.map _.Summary) latestPage
+    TablePrompts.suggestUser view.TableSheet (present view) (view.Journal |> List.map _.Summary) latestPage
 
 /// What the page gets: the three moves, and the page they were made for (a reply for an older page is dropped).
 type Reply =

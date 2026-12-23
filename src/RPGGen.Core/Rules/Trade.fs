@@ -1,0 +1,616 @@
+/// A trader's counter (#328, docs/design/trade-screen.md): what is for sale and for how much, what an offer brings, and
+/// the events of a deal. Pure. The page only shows what these say. Everything here is in whole gold.
+module RPGGen.Core.Trade
+
+open System
+open System.Text.RegularExpressions
+open FsToolkit.ErrorHandling
+
+/// `Character.Gold` and a treasure's worth are still in copper; both go to gold with #329, and this goes with them.
+let private copper = 100
+
+let private day (world: World) = World.minutes world.Clock / 1440
+
+/// How the trader feels today: a cool one is civil again the next day.
+let mood (world: World) (shop: Shop) =
+    match shop.Mood with
+    | Cool since when since < day world -> Plain
+    | mood -> mood
+
+let private warmer (world: World) (shop: Shop) =
+    match mood world shop with
+    | Cool _ -> Plain
+    | Plain
+    | Warm -> Warm
+
+let private colder (world: World) (shop: Shop) =
+    match mood world shop with
+    | Warm -> Plain
+    | Plain
+    | Cool _ -> Cool(day world)
+
+// ---------- What is on each side ----------
+
+/// Something that may change hands, by the lot.
+type Good =
+    {
+        Item: Item
+        /// How many pieces go together.
+        Lot: int
+        /// How many lots there are.
+        Lots: int
+        /// What the party pays for a lot, and what the trader gives for one.
+        Asked: int
+        Given: int
+        /// Gear that costs more than 1 gold: only its price can be bargained over (or nothing bought is safe to sell).
+        Dear: bool
+        /// Why it cannot be laid on the counter.
+        Barred: string option
+    }
+
+let private good (item: Item) =
+    let whole worth =
+        { Item = item
+          Lot = item.Quantity
+          Lots = 1
+          Asked = worth
+          Given = worth
+          Dear = false
+          Barred = None }
+
+    let price =
+        match item.Kind with
+        | Weapon key
+        | Armor key -> Srd.listedKey key
+        | Gear -> Srd.listed item.Name
+        | Treasure _ -> None
+
+    match item.Kind, price with
+    // One worth for the stack, however many pieces.
+    | Treasure cp, _ -> whole (max 1 ((cp + copper - 1) / copper))
+    | _, Some price ->
+        { Item = item
+          Lot = price.Lot
+          Lots = item.Quantity / price.Lot
+          Asked = Srd.buyPrice price.Lot price
+          Given = Srd.salePrice price.Lot price
+          Dear = price.Gold > 1
+          Barred = if item.Quantity < price.Lot then Some $"sells by {price.Lot}" else None }
+    // Nobody knows what it is worth: 1 gold for all of it.
+    | _, None -> whole 1
+
+/// `lots` of a plain thing as the item it becomes when bought.
+let private stocked (name: string) (lots: int) =
+    let titled =
+        name.Split ' '
+        |> Array.map (fun word ->
+            if word = "of" || word = "and" then
+                word
+            else
+                word.Substring(0, 1).ToUpperInvariant() + word.Substring 1)
+        |> String.concat " "
+
+    let kind =
+        let called (listed: string) = listed.Equals(name, StringComparison.OrdinalIgnoreCase)
+
+        match Srd.weapons |> List.tryFind (_.Name >> called), Srd.armor |> List.tryFind (_.Name >> called) with
+        | Some weapon, _ -> Weapon weapon.Key
+        | None, Some armor -> Armor armor.Key
+        | None, None -> Gear
+
+    { Id = ItemId(Slug.ofName name)
+      Name = titled
+      Kind = kind
+      Description = ""
+      Holder = InLocation(LocationId "")
+      Quantity = lots * (Srd.listed name |> Option.map _.Lot |> Option.defaultValue 1)
+      Tags = Set.empty }
+
+let private inSight (item: Item) = not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
+
+/// The plain goods on the shelf, each with its name in the stock.
+let stock (shop: Shop) = shop.Stock |> Map.toList |> List.map (fun (name, lots) -> name, good (stocked name lots))
+
+let private emptyFirst (world: World) (good: Good) =
+    let full =
+        world.Items.Values
+        |> Seq.exists (fun inside -> inside.Holder = InContainer good.Item.Id && inSight inside)
+
+    if full then
+        { good with
+            Barred = Some "empty it first" }
+    else
+        good
+
+/// The things of the trader's own that are for sale. What has left their hands in the story is not.
+let shelf (world: World) (trader: CharacterId) (shop: Shop) =
+    shop.Goods
+    |> List.choose world.Items.TryFind
+    |> List.filter (fun item -> item.Holder = HeldBy trader && inSight item)
+    |> List.map (good >> emptyFirst world)
+
+/// What a member of the party carries, packs and pouches included.
+let pack (world: World) (member': Character) =
+    let brought = member'.Brought |> Option.defaultValue Set.empty
+
+    /// An open quest names it, and it is no plain thing that any shop has.
+    let wanted (item: Item) =
+        let named = Cues.wholeWords [ Regex.Escape item.Name ]
+
+        (Srd.listed item.Name).IsNone
+        && world.Quests.Values
+           |> Seq.exists (fun quest -> quest.Status = Active && named.IsMatch $"{quest.Title} {quest.Goal}")
+
+    world.Items.Values
+    |> Seq.filter (fun item -> inSight item && World.keeperOf world item = Some member'.Id)
+    |> Seq.map (fun item ->
+        let good = good item |> emptyFirst world
+
+        { good with
+            Barred =
+                if brought.Contains item.Id then Some $"it is {member'.Name}'s own"
+                elif wanted item then Some "a quest needs it"
+                else good.Barred })
+    |> Seq.toList
+
+let party (world: World) = world.Party |> List.choose world.Characters.TryFind
+
+/// Whether what the party gets can go to them.
+let mayCarry (member': Character) = member'.Life <> Dead
+
+/// The whole gold in a purse.
+let purse (character: Character) = character.Gold / copper
+
+// ---------- The offer ----------
+
+/// Goods laid on the counter, by the lot, and the gold beside them: from the party, or below 0 from the till.
+type Deal =
+    {
+        /// Who carries what is bought, and pays first.
+        Receiver: CharacterId
+        Stock: Map<string, int>
+        Goods: Map<ItemId, int>
+        Sold: Map<ItemId, int>
+        Coin: int
+    }
+
+/// What an offer is to the trader.
+type Offer =
+    /// Their price, or a little over it: done.
+    | Fair
+    /// Well over it: done, and they think better of the party.
+    | Generous
+    /// Under it: a roll against this DC, and their price stands if it is lost.
+    | Hopeful of dc: int
+    /// The same, and they think less of the party if it is lost.
+    | Cheeky of dc: int
+    /// Too far under it: no roll, and they think less of the party.
+    | Insult
+
+/// What the trader makes of the goods on the counter, whatever the gold.
+type Terms =
+    {
+        /// What each side is worth to the trader, without the gold.
+        Gets: int
+        Gives: int
+        /// Off for a friend.
+        Kindness: int
+        /// The gold that makes it fair (as `Deal.Coin`), and what is asked for in fact: a till can run short.
+        Price: int
+        Fair: int
+        Till: int
+        Purse: int
+        /// Why they will not bargain.
+        Firm: string option
+        /// The offers from the least the slider reaches to the most, each up to where the next begins.
+        Offers: (int * Offer) list
+    }
+
+/// Whoever talks best does the talking.
+let talker (world: World) =
+    party world
+    |> List.filter Sheet.canAct
+    |> List.sortByDescending (fun member' -> Sheet.skillBonus member' Persuasion + Checks.exhaustionPenalty member')
+    |> List.tryHead
+
+/// Why nobody can trade with them now, or their shop.
+let shopOf (world: World) (trader: CharacterId) : Result<Character * Shop, string> =
+    let person = world.Characters.TryFind trader
+    let name = person |> Option.map _.Name |> Option.defaultValue "That person"
+
+    match person, world.Shops.TryFind trader with
+    | Some person, Some shop when
+        world.Combat.IsNone
+        && person.Attitude <> Hostile
+        && List.contains person (Asked.company world)
+        && (talker world).IsSome
+        ->
+        Ok(person, shop)
+    | _, None -> Error $"{name} keeps no shop."
+    | _ -> Error $"{name} cannot trade with you now."
+
+/// The goods the deal names, each with its count of lots, or why one of them cannot be had.
+let private laid (goods: ('key * Good) list) (wanted: Map<'key, int>) =
+    wanted
+    |> Map.toList
+    |> List.traverseResultM (fun (key, lots) ->
+        match goods |> List.tryFind (fun (known, _) -> known = key) with
+        | Some(_, { Barred = Some why; Item = item }) -> Error $"{item.Name}: {why}."
+        | Some(_, good) when lots >= 1 && lots <= good.Lots -> Ok(key, good, lots)
+        | _ -> Error "Something on the counter is not there any more.")
+
+let private byItem goods = goods |> List.map (fun good -> good.Item.Id, good)
+
+let private laidDeal (world: World) (trader: CharacterId) (shop: Shop) (deal: Deal) =
+    result {
+        let! stock = laid (stock shop) deal.Stock
+        let! goods = laid (byItem (shelf world trader shop)) deal.Goods
+        let! sold = laid (party world |> List.collect (pack world) |> byItem) deal.Sold
+        return stock, goods, sold
+    }
+
+let private worth price goods = goods |> List.sumBy (fun (_, good, lots) -> lots * price good)
+
+/// The least gear, in gold, that is bargained over.
+let private worthTalk = 5
+
+let private termsOf (world: World) (shop: Shop) (stock, goods, sold) =
+    let dear price good = if good.Dear then price good else 0
+    let got = worth _.Asked stock + worth _.Asked goods
+    let given = worth _.Given sold
+    let gear = worth (dear _.Asked) stock + worth (dear _.Asked) goods + worth (dear _.Given) sold
+    let kindness = if mood world shop = Warm then gear / 10 else 0
+    let price = got - given - kindness
+    let fair = max -shop.Till price
+    let purse = party world |> List.sumBy purse
+
+    let firm =
+        if (mood world shop).IsCool then Some "marked prices only today"
+        elif shop.Haggled = Some(day world) then Some "no more bargaining today"
+        elif gear < worthTalk then Some "too little here to bargain over"
+        else None
+
+    let much = max 5 ((max got given + 4) / 5)
+
+    { Gets = got
+      Gives = given
+      Kindness = kindness
+      Price = price
+      Fair = fair
+      Till = shop.Till
+      Purse = purse
+      Firm = firm
+      Offers =
+        [ if firm.IsNone then
+              fair - gear / 5, Cheeky 20
+              fair - gear / 10, Hopeful 15
+              fair - gear / 20, Hopeful 10
+          fair, Fair
+          // No thanks for gold that only fills a short till.
+          if fair = price then
+              fair + much, Generous ]
+        // The till holds no more than this, and an offer that no gold falls in is not one.
+        |> List.map (fun (from, offer) -> max -shop.Till from, offer)
+        |> List.rev
+        |> List.distinctBy fst
+        |> List.rev }
+
+/// Gear can come into a story for next to nothing, and the page limits count only coin and treasure.
+let private noGearForTreasure coin goods sold =
+    let treasure goods = goods |> List.filter (fun (_, good, _) -> good.Item.Kind.IsTreasure) |> worth _.Asked
+
+    (treasure goods <= max 0 coin + treasure sold)
+    |> Result.requireTrue "Treasure is sold for gold or for treasure, not for gear."
+
+/// The trader's terms for the goods, or why the counter cannot take them.
+let terms (world: World) (trader: CharacterId) (deal: Deal) =
+    result {
+        let! _, shop = shopOf world trader
+        let! stock, goods, sold = laidDeal world trader shop deal
+        let terms = termsOf world shop (stock, goods, sold)
+        do! noGearForTreasure terms.Price goods sold
+        return terms
+    }
+
+/// What `coin` is to the trader; None when it is under a price they do not bargain over.
+let weigh (terms: Terms) (coin: int) =
+    match terms.Offers |> List.tryFindBack (fun (from, _) -> coin >= from), terms.Firm with
+    | Some(_, offer), _ -> Some offer
+    | None, None -> Some Insult
+    | None, Some _ -> None
+
+// ---------- The deal ----------
+
+/// Words with no plural and no "a".
+let private uncounted =
+    set
+        [ "acid"
+          "alchemist's fire"
+          "holy water"
+          "ink"
+          "oil"
+          "paper"
+          "parchment"
+          "perfume"
+          "basic poison"
+          "rope"
+          "string"
+          "ale"
+          "bread"
+          "cheese"
+          "wine" ]
+
+/// "a rope", "10 candles", "a suit of chain mail", "Fenn's Quarterstaff".
+let private counted (item: Item) (count: int) =
+    let name = item.Name.ToLowerInvariant()
+    let plain = item.Kind.IsTreasure |> not && (Srd.listed item.Name).IsSome
+
+    let plural (noun: string) =
+        if noun.EndsWith 's' then noun
+        elif noun.EndsWith 'x' || noun.EndsWith "ch" then noun + "es"
+        else noun + "s"
+
+    let a (noun: string) = if "aeiou".Contains noun[0] then $"an {noun}" else $"a {noun}"
+
+    match item.Kind with
+    | _ when not plain -> if count > 1 then $"{count} × {item.Name}" else item.Name
+    | Armor key when key <> "shield" -> if count > 1 then $"{count} suits of {name}" else $"a suit of {name}"
+    | _ when uncounted.Contains name -> if count > 1 then $"{count} measures of {name}" else $"some {name}"
+    | _ when count = 1 -> if name.EndsWith 's' then $"some {name}" else a name
+    | _ ->
+        match name.Split(" of ", 2) with
+        | [| head; rest |] -> $"{count} {plural head} of {rest}"
+        | _ -> $"{count} {plural name}"
+
+let private listed (parts: string list) =
+    match List.rev parts with
+    | last :: (_ :: _ as others) -> String.Join(", ", List.rev others) + " and " + last
+    | _ -> String.concat "" parts
+
+let private ledger (receiver: Character) (deal: Deal) got given =
+    let words goods = goods |> List.map (fun (good: Good, lots) -> counted good.Item (lots * good.Lot))
+
+    let gave =
+        [ if not (List.isEmpty given) then
+              "gave " + listed (words given)
+          if deal.Coin > 0 then
+              $"paid {deal.Coin} gold" ]
+
+    let took =
+        [ yield! words got
+          if deal.Coin < 0 then
+              $"{-deal.Coin} gold" ]
+
+    let first = if gave.IsEmpty then "You gave nothing" else "You " + listed gave
+    if took.IsEmpty then $"{first}." else $"{first}, and {receiver.Name} came away with {listed took}."
+
+/// `pieces` of a thing for `toward`: more of the same thing there (one that it `joins`), or a stack of its own.
+let private add (world: World) (toward: CharacterId) (joins: ItemId -> bool) (item: Item) (pieces: int) =
+    World.itemsHeldBy toward world
+    |> List.tryFind (fun other -> inSight other && other.Name = item.Name && other.Kind = item.Kind && joins other.Id)
+    |> Option.map (fun other -> QuantitySet(other.Id, other.Quantity + pieces))
+    |> Option.defaultWith (fun () ->
+        ItemCreated
+            { item with
+                Id = ItemId(Slug.unique (World.idTaken world) (Slug.ofName item.Name))
+                Holder = HeldBy toward
+                Quantity = pieces })
+
+/// Moves `pieces` of an item to `toward`: the whole of it, or a part.
+let private hand (pieces: int) (toward: CharacterId) (joins: ItemId -> bool) (world: World) (id: ItemId) =
+    let item = world.Items[id]
+
+    if pieces = item.Quantity then
+        let wearers = world.Characters.Values |> Seq.filter _.Equipped.Contains(id) |> Seq.toList
+
+        wearers
+        |> List.fold
+            (fun events wearer -> Decide.acAfter world wearer events)
+            ((wearers |> List.map (fun wearer -> Unequipped(wearer.Id, id)))
+             @ [ ItemTransferred(id, HeldBy toward) ])
+    else
+        [ QuantitySet(id, item.Quantity - pieces); add world toward joins item pieces ]
+
+/// The receiver's purse first, then the others'.
+let private pay (world: World) (receiver: CharacterId) (coin: int) =
+    if coin < 0 then
+        [ GoldChanged(receiver, -coin * copper) ]
+    else
+        party world
+        |> List.sortBy (fun member' -> member'.Id <> receiver)
+        |> List.mapFold
+            (fun due member' ->
+                let part = min due (purse member')
+                (member'.Id, part), due - part)
+            coin
+        |> fst
+        |> List.filter (fun (_, part) -> part > 0)
+        |> List.map (fun (who, part) -> GoldChanged(who, -part * copper))
+
+let private close (world: World) (trader: CharacterId) (shop: Shop) (deal: Deal) goods sold =
+    let step change (world: World, events: Event list) =
+        let made: Event list = change world
+        Evolve.fold world made, events @ made
+
+    // Nothing bought joins what is a companion's own, and nothing sold what the trader keeps.
+    let joins (id: ItemId) =
+        world.Characters[deal.Receiver].Brought |> Option.forall (fun brought -> not (brought.Contains id))
+
+    let onShelf (id: ItemId) = List.contains id shop.Goods
+
+    let after, events =
+        [ for KeyValue(name, lots) in deal.Stock do
+              fun world ->
+                  let item = stocked name lots
+                  [ add world deal.Receiver joins item item.Quantity ]
+          for id, good: Good, lots in goods do
+              fun world -> hand (lots * good.Lot) deal.Receiver joins world id
+          for id, good: Good, lots in sold do
+              fun world -> hand (lots * good.Lot) trader onShelf world id
+          fun world -> pay world deal.Receiver deal.Coin ]
+        |> List.fold (fun soFar change -> step change soFar) (world, [])
+
+    let before = World.itemsHeldBy trader world |> List.map _.Id |> Set.ofList
+    let now = World.itemsHeldBy trader after |> List.map _.Id
+
+    let stocked =
+        deal.Stock
+        |> Map.fold
+            (fun (left: Map<string, int>) name lots ->
+                if left[name] = lots then left.Remove name else left.Add(name, left[name] - lots))
+            shop.Stock
+
+    events,
+    { shop with
+        Stock = stocked
+        Goods = now |> List.filter (fun id -> List.contains id shop.Goods || not (before.Contains id))
+        Till = shop.Till + deal.Coin }
+
+/// How the trader takes an offer, for the words they say.
+type Answer =
+    | Agreed
+    | Delighted
+    | GaveWay
+    | Unmoved
+    | Soured
+    | Insulted
+
+/// The party's offer: what it brings, or why the counter cannot take it. A refused offer changes nothing.
+let offer (rng: Rng) (world: World) (trader: CharacterId) (deal: Deal) : Result<Answer * CounterEntry, string> =
+    result {
+        let! person, shop = shopOf world trader
+        let! stock, goods, sold = laidDeal world trader shop deal
+        let terms = termsOf world shop (stock, goods, sold)
+
+        do!
+            (deal.Stock.IsEmpty && deal.Goods.IsEmpty && deal.Sold.IsEmpty)
+            |> Result.requireFalse "Nothing is on the counter."
+
+        let! receiver =
+            party world
+            |> List.tryFind (fun member' -> member'.Id = deal.Receiver && mayCarry member')
+            |> Result.requireSome "Nobody is there to carry it."
+
+        do! (deal.Coin <= terms.Purse) |> Result.requireTrue $"You have only {terms.Purse} gold."
+        do! (deal.Coin >= -shop.Till) |> Result.requireTrue $"{person.Name} has only {shop.Till} gold."
+
+        do! noGearForTreasure deal.Coin goods sold
+
+        let! weighed =
+            weigh terms deal.Coin
+            |> Result.requireSome $"""{person.Name} will not bargain: {terms.Firm |> Option.defaultValue ""}."""
+
+        let entry line roll events (shop: Shop) =
+            { Trader = trader
+              Line = line
+              Roll = roll
+              TakesBack = false
+              Events = events @ [ ShopSet(trader, shop) ] }
+
+        let closed roll change =
+            let events, after = close world trader shop deal goods sold
+
+            let line =
+                ledger
+                    receiver
+                    deal
+                    (List.map (fun (_, good, lots) -> good, lots) stock
+                     @ List.map (fun (_, good, lots) -> good, lots) goods)
+                    (List.map (fun (_, good, lots) -> good, lots) sold)
+
+            entry (Some line) roll events (change after)
+
+        let soured (shop: Shop) = { shop with Mood = colder world shop }
+        let haggled (shop: Shop) = { shop with Haggled = Some(day world) }
+
+        let talk dc cheeky =
+            let roll = Checks.checkDc rng world (talker world).Value (SkillCheck Persuasion) dc Normal
+
+            match roll with
+            | Checked(_, _, _, _, true) -> GaveWay, closed (Some roll) haggled
+            | _ when cheeky -> Soured, entry None (Some roll) [] (shop |> haggled |> soured)
+            | _ -> Unmoved, entry None (Some roll) [] (haggled shop)
+
+        return
+            match weighed with
+            | Fair -> Agreed, closed None id
+            | Generous -> Delighted, closed None (fun (after: Shop) -> { after with Mood = warmer world shop })
+            | Hopeful dc -> talk dc false
+            | Cheeky dc -> talk dc true
+            | Insult -> Insulted, entry None None [] (soured shop)
+    }
+
+/// The page's last deal, if it was with this trader and nothing else has happened at a counter since: it can be taken back.
+let lastDeal (trader: CharacterId) (page: Page) =
+    page.Counter
+    |> Option.defaultValue []
+    |> CounterEntry.standing
+    |> List.tryLast
+    |> Option.filter (fun entry -> entry.Line.IsSome && entry.Trader = trader)
+
+/// Takes the last deal back: goods, gold and mood are as they were before it, but a roll that was made stays made.
+/// `before`: the world without that deal.
+let takeBack (before: World) (deal: CounterEntry) : CounterEntry =
+    { Trader = deal.Trader
+      Line = None
+      Roll = None
+      TakesBack = true
+      Events =
+        [ match deal.Roll, before.Shops.TryFind deal.Trader with
+          | Some _, Some shop -> ShopSet(deal.Trader, { shop with Haggled = Some(day before) })
+          | _ -> () ] }
+
+// ---------- A new shop ----------
+
+/// What a keeper of general goods always has, and what they may have, with the lots of each.
+let private always =
+    [ "rope", 3; "torch", 2; "rations", 5; "oil", 2; "tinderbox", 2; "waterskin", 2; "backpack", 2 ]
+
+let private sometimes =
+    [ "candle", 2
+      "hooded lantern", 1
+      "crowbar", 1
+      "grappling hook", 1
+      "blanket", 3
+      "bedroll", 2
+      "iron spikes", 2
+      "sack", 1
+      "shovel", 1
+      "tent", 1
+      "lock", 1
+      "hunting trap", 1
+      "chain", 1
+      "map case", 1
+      "healer's kit", 1 ]
+
+let private finer =
+    [ "potion of healing"
+      "mirror"
+      "magnifying glass"
+      "climber's kit"
+      "bullseye lantern"
+      "perfume" ]
+
+/// `count` of `choices`, drawn without putting back.
+let private draw (rng: Rng) (count: int) (choices: 'a list) =
+    choices
+    |> List.map (fun choice -> rng.Next 1000, choice)
+    |> List.sortBy fst
+    |> List.truncate count
+    |> List.map snd
+
+/// A shop of general goods, with a till for the party's level. Someone who is already a friend starts warm.
+let openShop (rng: Rng) (world: World) (trader: Character) : Shop =
+    let level = party world |> List.map _.Level |> List.fold max 1
+
+    let least, most =
+        if level <= 4 then 50, 100
+        elif level <= 10 then 250, 500
+        elif level <= 16 then 2500, 5000
+        else 10000, 20000
+
+    { Stock = always @ draw rng 4 sometimes @ (draw rng 2 finer |> List.map (fun name -> name, 1)) |> Map.ofList
+      Goods = []
+      Till = least - 1 + rng.Next(most - least + 1)
+      Mood = (if trader.Attitude = Friendly then Warm else Plain)
+      Haggled = None }

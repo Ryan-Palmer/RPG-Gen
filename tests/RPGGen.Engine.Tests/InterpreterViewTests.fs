@@ -316,7 +316,7 @@ let tests =
               Expect.isFalse (offers schema (Id.character lurker.Id)) "the lurker's id is in no enum"
           }
 
-          test "net counters: each check's verdict on the answer, and attacks refused before the attack question (#259)" {
+          test "net counters: each check's verdict on the answer (#259)" {
               let view = Interpret.view hidden pages
 
               let answer =
@@ -327,7 +327,7 @@ let tests =
                       Intent = "Old Tam waves"
                       Kind = NoRoll "waving" } ]
 
-              let checkedActions, guards, shadow =
+              let checkedActions, guards =
                   Interpret.tracedAnswerChecks hidden view "Mira attacks the Grey Lurker." answer
 
               Expect.equal
@@ -341,18 +341,12 @@ let tests =
                   fired
                   [ "dropUnasked", 0
                     "refuseUnknown", 0
-                    "refuseMismatch", 0
-                    "refuseLacking", 0
                     "refuseBeyond", 0
                     Interpret.absentGuard, 1
                     "partyOnly", 1 ]
                   "the hidden lurker is absent; Old Tam is not the party's to move"
 
               Expect.isTrue (guards |> List.forall (fun verdict -> verdict.Asked = 2)) "each saw both actions"
-              Expect.equal shadow 1 "the attack question would have asked about Mira's attack"
-
-              let _, _, plain = Interpret.tracedAnswerChecks hidden view "Mira attacks Old Tam." answer
-              Expect.equal plain 0 "an attack that stands is asked, so nothing is hidden"
           }
 
           test "net counters: a check that drops actions fired once for each one dropped (#259)" {

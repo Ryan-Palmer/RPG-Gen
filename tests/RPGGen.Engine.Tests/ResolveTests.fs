@@ -1,6 +1,11 @@
 /// The resolve step's bookkeeping, without a model: page timings and counts.
 module RPGGen.Engine.Tests.ResolveTests
 
+open System.Net
+open System.Net.Http
+open System.Text
+open System.Threading
+open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
 open RPGGen.Engine
@@ -27,28 +32,15 @@ let private applied: Resolve.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
-      FallDropped = []
-      ShapeDropped = []
-      CompanionHeld = []
-      RuleDropped = []
-      PriceFixed = []
-      Accepted = []
-      LegalShadow = 0 }
+      Dropped = []
+      Accepted = [] }
 
 let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
       World = Evolve.empty
       Events = []
       Rejected = []
-      FallDropped = []
-      ShapeDropped = []
-      CompanionHeld = []
-      RuleDropped = []
-      PriceFixed = []
-      SlipDropped = []
-      HarmDropped = []
-      XpDropped = []
-      ProneDropped = []
+      Dropped = []
       Repaired = repairCall.IsSome
       FirstOps = []
       First = applied
@@ -60,8 +52,7 @@ let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       MoveMade = false
       TurnGaps = 0, 0
       LegalChecks = []
-      KeptSettleCalls = []
-      LegalShadow = 0 }
+      KeptSettleCalls = [] }
 
 /// The fixture world of the Core tests is not visible here: the compass opening will do.
 let private world =
@@ -89,13 +80,14 @@ let attempt context (world: World) (rested: bool) raw =
           Rested = rested
           Played = [] }
 
-    Resolve.attempt context world mechanics "" raw
+    Resolve.attempt context world mechanics [] "" raw
 
 /// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
 let withTam (promised: bool) =
     let tam =
         CreateCharacter
             { Name = "Old Tam"
+              Pronouns = None
               Concept = "an old fisherman"
               Visual = "old fisherman"
               Description = ""
@@ -133,7 +125,7 @@ let private judge odds (world: World) (context: Decide.Context) raw =
           Rested = false
           Played = [] }
 
-    let applied = Resolve.attempt context world mechanics "" raw
+    let applied = Resolve.attempt context world mechanics [] "" raw
 
     (Resolve.judgedWith odds world mechanics [] "" context raw applied System.Threading.CancellationToken.None).Result
 
@@ -190,7 +182,12 @@ let tests =
                   attempt (context ()) world false (answer [ fall; Damage(mira, "the fall", Deadly, Bludgeoning) ])
 
               Expect.equal first.Resolution.Ops [ fall ] "only the fall is requested"
-              Expect.equal first.FallDropped [ Damage(mira, "the fall", Deadly, Bludgeoning) ] "dropped by code"
+
+              Expect.equal
+                  first.Dropped
+                  [ "falldropped", Damage(mira, "the fall", Deadly, Bludgeoning) ]
+                  "dropped by code"
+
               Expect.isEmpty first.Rejected "no rule rejected anything"
 
               let timings =
@@ -198,7 +195,7 @@ let tests =
                       (call "interpret" false)
                       []
                       { resolved None with
-                          FallDropped = first.FallDropped }
+                          Dropped = first.Dropped }
                       None
                       1.0
 
@@ -218,7 +215,7 @@ let tests =
               let job = StartQuest("The Lost Net", "Find the net")
               let first = attempt (context ()) offered false (answer [ job; SetFact("tide", "out") ])
               Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "not requested"
-              Expect.equal first.RuleDropped [ job ] "dropped by code"
+              Expect.equal first.Dropped [ "ruledropped", job ] "dropped by code"
               Expect.isFalse (first.Events |> List.exists _.IsQuestStarted) "no quest"
           }
 
@@ -228,14 +225,14 @@ let tests =
 
               Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "requested: the op that was applied"
               Expect.isEmpty first.Rejected "no rule rejected anything"
-              Expect.equal first.ShapeDropped [ here ] "dropped by code"
+              Expect.equal first.Dropped [ "shapedropped", here ] "dropped by code"
 
               let timings =
                   Resolve.pageTimings
                       (call "interpret" false)
                       []
                       { resolved None with
-                          ShapeDropped = first.ShapeDropped }
+                          Dropped = first.Dropped }
                       None
                       1.0
 
@@ -245,6 +242,8 @@ let tests =
           test
               "the page's time passes before its ops: a running condition ends, a new one starts at the page's end (#1)" {
               let mira = CharacterId "mira"
+              let tam = CharacterId "old-tam"
+              let world = withTam false
 
               let stunned =
                   Evolve.fold world [ ConditionAdded(mira, Stunned, Some(GameTime(World.minutes world.Clock + 1))) ]
@@ -254,15 +253,15 @@ let tests =
                       (context ())
                       stunned
                       false
-                      { answer [ AddCondition(mira, Poisoned, Some 1) ] with
+                      { answer [ AddCondition(tam, Poisoned, Some 1); AddCondition(mira, Frightened, Some 1) ] with
                           Time = Minutes 1 }
 
               Expect.equal
                   page.Events
                   [ TimeAdvanced 1
                     ConditionRemoved(mira, Stunned)
-                    ConditionAdded(mira, Poisoned, Some(GameTime(World.minutes world.Clock + 2))) ]
-                  "time, the stun ends, then the poison for a minute from now"
+                    ConditionAdded(tam, Poisoned, Some(GameTime(World.minutes world.Clock + 2))) ]
+                  "time, the stun ends, then the poison for a minute from now; the hero's fright is dropped (#281)"
 
               let moments = attempt (context ()) world false (answer [])
               Expect.equal moments.Events [ SecondsPassed 6 ] "the shortest page still moves the clock"
@@ -478,7 +477,6 @@ let tests =
                   [ call "attacker" false
                     call "attacker" false
                     Shared.marker "attackchanged"
-                    Shared.marker "absentshadow"
                     { Shared.marker "magiccheck" with
                         Seconds = 0.5 }
                     Shared.marker "magicasked"
@@ -507,8 +505,7 @@ let tests =
                           KeptSettleCalls =
                               [ Shared.marker "hostileasked"
                                 Shared.marker "hostiledemoted"
-                                Shared.marker "questasked" ]
-                          LegalShadow = 3 }
+                                Shared.marker "questasked" ] }
                       None
                       3.0
 
@@ -516,7 +513,6 @@ let tests =
                   [ "attackasked", 2.0
                     "attacker", 2.0
                     "attackchanged", 1.0
-                    "absentshadow", 1.0
                     "magiccheck", 0.5
                     "magicasked", 1.0
                     "magicrefused", 1.0
@@ -531,8 +527,7 @@ let tests =
                     "questasked", 1.0
                     "questheld", 0.0
                     "slipasked", 1.0
-                    "slipchanged", 0.0
-                    "legalshadow", 3.0 ]
+                    "slipchanged", 0.0 ]
 
               for key, value in expected do
                   Expect.equal (timings.TryFind key) (Some value) key
@@ -540,38 +535,89 @@ let tests =
               Expect.equal timings["resampled"] 0.0 "markers are never resampled calls"
           }
 
-          test
-              "legal shadow: a denial the legality question would have asked about counts; its own refusals do not (#259)" {
-              let tamWorld = withTam false
-              let denials = Some(Denials.ofPage tamWorld [])
-              let coin = ChangeGold(CharacterId "mira", 500)
-              let rejectedWith reason = [ { Op = coin; Errors = [ reason ] } ]
-              let denial = "no coin is gained for words that acted for a non-player; leave the ChangeGold out"
+          testTask "a closed question stops at the first order that does not hold alone, a failed one included (#326)" {
+              let words = [ "YES"; "NO" ]
+              let yes, no = Some(Map [ "YES", 0.99; "NO", 0.01 ]), Some(Map [ "YES", 0.01; "NO", 0.99 ])
 
-              Expect.equal (Resolve.legalShadow denials tamWorld [] (rejectedWith denial)) 1 "case 2 would ask"
-              Expect.equal (Resolve.legalShadow None tamWorld [] (rejectedWith denial)) 0 "no denials off a turn page"
+              let asked answers =
+                  answers
+                  |> Shared.untilShort (Odds.allAtLeast 0.9 words "YES") (fun odds ->
+                      System.Threading.Tasks.Task.FromResult(odds, ()))
 
-              Expect.equal
-                  (Resolve.legalShadow
-                      denials
-                      tamWorld
+              let! holding = asked [ yes; yes; yes ]
+              Expect.hasLength holding 3 "every order holds"
+              let! short = asked [ yes; no; yes ]
+              Expect.hasLength short 2 "the second does not"
+              let! failed = asked [ None; yes ]
+              Expect.hasLength failed 1 "the first gave no odds"
+          }
+
+          testTask "a repair call that throws keeps the first answer (#341)" {
+              let sent = System.Collections.Concurrent.ConcurrentQueue<unit>()
+
+              // The first call answers with one op the rules refuse; every later call is an HTTP error.
+              let http =
+                  new HttpClient(
+                      { new HttpMessageHandler() with
+                          override _.SendAsync(_, _) =
+                              sent.Enqueue()
+
+                              let content =
+                                  Json.serialize (
+                                      answer [ AddLore "The rope is sound."; ChangeGold(world.Party.Head, -999999) ]
+                                  )
+
+                              let completion =
+                                  Json.serialize
+                                      {| id = "x"
+                                         ``object`` = "chat.completion"
+                                         created = 0
+                                         model = Llm.defaults.Model
+                                         choices =
+                                          [ {| index = 0
+                                               finish_reason = "stop"
+                                               message =
+                                                {| role = "assistant"
+                                                   content = content |} |} ] |}
+
+                              let status, body =
+                                  if sent.Count = 1 then
+                                      HttpStatusCode.OK, completion
+                                  else
+                                      HttpStatusCode.BadRequest, "{}"
+
+                              Task.FromResult(
+                                  new HttpResponseMessage(
+                                      status,
+                                      Content = new StringContent(body, Encoding.UTF8, "application/json")
+                                  )
+                              ) }
+                  )
+
+              let mechanics: Mechanics.Outcome =
+                  { World = world
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let! kept =
+                  Resolve.resolveStep
+                      (Shared.create http Llm.defaults)
+                      world
+                      mechanics
                       []
-                      (rejectedWith $"{Legality.questionWords} Mira 5 gp; leave the ChangeGold out"))
-                  0
-                  "the question's own refusal"
+                      "Mira coils the rope"
+                      [ { Actor = world.Party.Head
+                          Intent = "coils the rope"
+                          Kind = NoRoll "easy" } ]
+                      (Rng.fixedRolls [ 4 ])
+                      ignore
+                      CancellationToken.None
 
-              Expect.equal
-                  (Resolve.legalShadow denials tamWorld [] (rejectedWith "no character 'mira'"))
-                  0
-                  "an op's own slip"
-
-              Expect.equal
-                  (Resolve.legalShadow
-                      denials
-                      tamWorld
-                      []
-                      [ { Op = ChangeGold(CharacterId "mira", -5)
-                          Errors = [ denial ] } ])
-                  0
-                  "coin paid out is never asked"
+              let (page: Resolve.Resolved) = Expect.wantOk kept "the page is kept"
+              Expect.isGreaterThan sent.Count 1 "a repair was asked for"
+              Expect.hasLength page.Rejected 1 "with the first answer's refusal"
+              Expect.equal page.Resolution.Beat resolution.Beat "and its beat"
           } ]

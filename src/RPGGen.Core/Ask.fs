@@ -89,8 +89,6 @@ let private conditionWords =
 /// A pool's name as words ("second-wind" -> "second wind").
 let private poolWords (name: string) = lower (name.Replace('-', ' '))
 
-let private isSlotPool (name: string) = name = Spellcasting.pactPool || name.StartsWith "spell-slots-"
-
 /// The SRD spell the question asks about: its name stands in the question, and the question is about a spell
 /// ("what does Fire Bolt do?", "can I cast Light?"), so "is there any light?" stays with the DM.
 let private spellAsked (text: string) =
@@ -143,7 +141,7 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     let pool =
         party
         |> List.collect (fun character -> character.Resources |> Map.toList |> List.map fst)
-        |> List.filter (fun name -> not (isSlotPool name) && name <> "hit-dice")
+        |> List.filter (fun name -> not (Spellcasting.isSlotPool name) && name <> "hit-dice")
         |> List.distinct
         |> List.tryFind (fun name -> mentions text (poolWords name))
 
@@ -257,7 +255,8 @@ let private spellText (party: Character list) (key: string) =
             $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effectText spell.Effect} {who}"
 
 let private slotsText (character: Character) =
-    let pools = character.Resources |> Map.toList |> List.filter (fst >> isSlotPool) |> List.sortBy fst
+    let pools =
+        character.Resources |> Map.toList |> List.filter (fst >> Spellcasting.isSlotPool) |> List.sortBy fst
 
     if pools.IsEmpty then
         $"{character.Name} casts no spells."
@@ -371,7 +370,8 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
             // Asked of the whole party, only the casters answer (unless nobody casts).
             let casters =
                 speakers
-                |> List.filter (fun character -> character.Resources |> Map.exists (fun name _ -> isSlotPool name))
+                |> List.filter (fun character ->
+                    character.Resources |> Map.exists (fun name _ -> Spellcasting.isSlotPool name))
 
             let asked = if speakers = party && not casters.IsEmpty then casters else speakers
             eachOf asked slotsText

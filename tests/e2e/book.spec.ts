@@ -216,7 +216,7 @@ test.describe("the book", () => {
     // Answered at once: the server holds the turn until the plate is done, and the page says so.
     await page.locator("#input").fill("We climb to the lighthouse.");
     await page.locator("#input").press("Enter");
-    await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate…");
+    await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate");
     await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
     await settledOn(page, pictured + 1);
     expect((await pages(request)).length).toBe(before.length + 2);
@@ -252,17 +252,7 @@ test.describe("the book", () => {
     await snap(page, "quests");
 
     await page.getByRole("button", { name: "Places" }).click();
-    await expect(panel.locator(".place.here")).toHaveCount(1);
-    await expect(panel.locator(".place")).toHaveCount(2);
-    // the atlas: a dot per place, the party's place marked, a road, a compass; a click scrolls to the entry
-    await expect(panel.locator(".atlas .map-place")).toHaveCount(2);
-    await expect(panel.locator(".atlas .map-place.here")).toHaveCount(1);
-    await expect(panel.locator(".atlas .map-road")).toHaveCount(1);
-    await expect(panel.locator(".atlas .map-compass")).toHaveCount(1);
-    const dot = panel.locator(".atlas .map-place:not(.here)");
-    const target = await dot.getAttribute("data-place");
-    await dot.click();
-    await expect(panel.locator(`.place[data-place="${target}"]`)).toHaveClass(/flash/);
+    await expect(panel.locator(".map-spot")).toHaveCount(2); // the rest: map.spec.ts
     await snap(page, "places");
 
     await page.getByRole("button", { name: "Journal" }).click();
@@ -591,6 +581,7 @@ test.describe("the new-story wizard", () => {
 
     await card(page, 0).locator("[name=name]").fill("Wren");
     await card(page, 0).locator("[name=looks]").fill("a thin young woman in a grey hooded cloak");
+    await card(page, 0).getByLabel("Pronouns").selectOption({ label: "they/them" });
     await card(page, 0).locator("select[name=class]").selectOption("fighter");
     await card(page, 0).locator(".skills-choice input").nth(0).check();
     await card(page, 0).locator(".skills-choice input").nth(1).check();
@@ -601,6 +592,7 @@ test.describe("the new-story wizard", () => {
     await form.getByRole("button", { name: "Add a character" }).click();
     await card(page, 1).locator("[name=name]").fill("Odo");
     await card(page, 1).locator("[name=looks]").fill("a stout old man with a white beard and a patched blue robe");
+    await card(page, 1).getByLabel("Pronouns").selectOption("He");
     await card(page, 1).locator("select[name=class]").selectOption("wizard");
     await card(page, 1).locator(".skills-choice input").nth(0).check();
     await card(page, 1).locator(".skills-choice input").nth(1).check();
@@ -610,12 +602,12 @@ test.describe("the new-story wizard", () => {
     const body = (await begun).postDataJSON() as {
       Style: string;
       Difficulty: string;
-      World: { Title: string; StartHour: number; Party: { Name: string; Class: string; Array: Record<string, number>; Plus2: string; Plus1: string; Skills: string[] }[] };
+      World: { Title: string; StartHour: number; Party: { Name: string; Pronouns: string; Class: string; Array: Record<string, number>; Plus2: string; Plus1: string; Skills: string[] }[] };
     };
     expect(body.Style).toBe("watercolour");
     expect(body.Difficulty).toBe("Gentle");
     expect(body.World.Title).toBe("The Lantern Road");
-    expect(body.World.Party.map((pc) => [pc.Name, pc.Class])).toEqual([["Wren", "fighter"], ["Odo", "wizard"]]);
+    expect(body.World.Party.map((pc) => [pc.Name, pc.Pronouns, pc.Class])).toEqual([["Wren", "They", "fighter"], ["Odo", "He", "wizard"]]);
     for (const pc of body.World.Party) {
       expect(Object.values(pc.Array).sort((first, second) => first - second)).toEqual([8, 10, 12, 13, 14, 15]);
       expect(pc.Plus2).not.toBe(pc.Plus1);

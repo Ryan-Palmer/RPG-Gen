@@ -10,10 +10,16 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// (Mundane.settle), with the odds in each order; None for an action not asked.
+/// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
+/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
+/// Magic line. `put` asks one question (noMagicOdds, or a fake in tests). Each action after its verdict
+/// (Mundane.settle), with the odds and call of each order asked; none for an action not asked.
 let noMagicCheck
-    (odds:
-        string -> (string list -> string) -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option list>)
+    (put:
+        string
+            -> (string list -> string)
+            -> CancellationToken
+            -> Threading.Tasks.Task<(Map<string, float> option * Llm.CallRecord) list>)
     (world: World)
     (input: string)
     (actions: PlannedAction list)
@@ -26,20 +32,22 @@ let noMagicCheck
         task {
             if Mundane.asked input action then
                 let text = if actions.Length = 1 then input else action.Intent
-                let! answers = odds rule (QuestionPrompts.noMagicQuestion text) ct
+                let! answers = put rule (QuestionPrompts.noMagicQuestion text) ct
 
                 let name =
                     world.Characters.TryFind action.Actor
                     |> Option.map _.Name
                     |> Option.defaultValue (Id.character action.Actor)
 
-                return Mundane.settle name action answers, Some answers
+                return Mundane.settle name action (List.map fst answers), answers
             else
-                return action, None
+                return action, []
         })
 
 /// The no-magic question against the engine's model.
-let noMagicOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "magiccheck" rule question ct
+let noMagicOdds (engine: Engine) =
+    fun rule question ct ->
+        askClosed engine "magiccheck" rule Mundane.words Mundane.needsMagic question QuestionPrompts.yesNoOrders ct
 
 /// The cast question (#183, docs/design/picture-cast.md): for each person present outside the standing party (sheet
 /// order), "is this person in the picture?" in both orders. `odds` asks one question (yesNoOdds, or a fake in tests).
@@ -194,7 +202,7 @@ let rulingQuestion (world: World) (action: PlannedAction) =
         )
     | _ -> None
 
-/// One ruling question asked (#181): the odds in each option order ("rulingcheck", Rulings verdicts), the answer if
+/// One ruling question asked (#181): the odds in each option order asked ("rulingcheck", Rulings verdicts), the answer if
 /// they are clear in both, and the calls. None when no ruling reads this action.
 let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: CancellationToken) =
     task {
@@ -202,8 +210,15 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
         | None -> return None
         | Some(rule, options, wording, read) ->
             let! answers =
-                QuestionPrompts.rulingOrders options
-                |> inOrder (fun order -> askOdds engine "rulingcheck" rule (wording order) (List.map fst options) ct)
+                askClosed
+                    engine
+                    "rulingcheck"
+                    rule
+                    (List.map fst options)
+                    (read >> Option.isSome)
+                    wording
+                    (QuestionPrompts.rulingOrders options)
+                    ct
 
             let odds = answers |> List.map fst
             return Some(odds, read odds, answers |> List.map snd)
@@ -287,8 +302,6 @@ let checkObjects
                     return words, Some copyCall
                 }
 
-        let odds agent rule question answers = askOdds engine agent rule question answers ct
-
         // The owner question (8 Dec): when another character is named before the his/her/their/its in front of
         // the copied object, ask whose it is; someone else's thing ("borrow his oilskin coat") is not checked.
         // Every other copy is checked as before. Any failure keeps the check.
@@ -299,17 +312,15 @@ let checkObjects
             |> inOrder (fun (actor, words) ->
                 task {
                     let! answers =
-                        QuestionPrompts.ownerOrders
-                        |> inOrder (fun order ->
-                            odds
-                                "ownercheck"
-                                QuestionPrompts.ownerRule
-                                (QuestionPrompts.ownerQuestion
-                                    world.Characters[actor].Name
-                                    (Objects.bare words)
-                                    input
-                                    order)
-                                [ "OWN"; "OTHER" ])
+                        askClosed
+                            engine
+                            "ownercheck"
+                            QuestionPrompts.ownerRule
+                            [ "OWN"; "OTHER" ]
+                            Objects.someoneElses
+                            (QuestionPrompts.ownerQuestion world.Characters[actor].Name (Objects.bare words) input)
+                            QuestionPrompts.ownerOrders
+                            ct
 
                     return actor, answers
                 })
@@ -414,11 +425,12 @@ let partyOnly (world: World) (action: PlannedAction) =
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
 /// answer. Any other action is returned as it is, with no call. A failed call keeps the Interpreter's attack, and
-/// code's guards decide as before #180.
+/// code's guards decide as before #180. After a NOBODY, the blow question (#314) in both orders says whether the blow is
+/// meant for a thing; `AttackChoice.settleBlow` applies it.
 let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
         if not (AttackChoice.asks world action) then
-            return action, None
+            return action, []
         else
             use span = Telemetry.span "attacker"
             let actor = world.Characters[action.Actor]
@@ -438,17 +450,126 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 let (WieldId weapon) = reply.Weapon
                 span.Tag("rpggen.attack.target", target)
                 span.Tag("rpggen.attack.weapon", weapon)
-                return AttackChoice.settle world action target weapon, Some call
+                let settled = AttackChoice.settle world action target weapon
+
+                if target <> AttackChoice.Nobody then
+                    return settled, [ call ]
+                else
+                    let! answers =
+                        askClosed
+                            engine
+                            "blowcheck"
+                            QuestionPrompts.blowRule
+                            AttackChoice.blowWords
+                            everyOrder
+                            (QuestionPrompts.blowQuestion input actor.Name action.Intent)
+                            QuestionPrompts.blowOrders
+                            ct
+
+                    let final = AttackChoice.settleBlow world action weapon settled (answers |> List.map fst)
+
+                    // Counted in the page timings (#259): asked, and the act the answer changed.
+                    return
+                        final,
+                        call :: (answers |> List.map snd)
+                        @ [ marker "blowasked" ]
+                        @ markers "blowplayed" (if final <> settled then 1 else 0)
             | Error error ->
                 span.Fail error
-                return action, Some call
+                return action, [ call ]
     }
 
-/// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in both option orders
+/// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
+/// on whom, asked again in the other order when the first says it is. Some people when both say so and name the same ones
+/// (none for a thing or a place); None otherwise: somebody who is not here, or a failed call, included.
+let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
+    task {
+        use span = Telemetry.span "caster"
+        let actor = world.Characters[action.Actor]
+
+        let schema =
+            Schema.forType<CastReply>
+                { Schema.Ids.Empty with
+                    AttackTargets = actor :: AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character) }
+
+        let ask flipped =
+            task {
+                let prompt = Prompts.casterUser world input action spell flipped
+                let! reply, call = tryJson<CastReply> engine.Caster "CastReply" schema prompt ct
+
+                let targets =
+                    match reply with
+                    | Ok { Answer = OnThing } -> Some []
+                    | Ok { Answer = OnPeople; People = ids } ->
+                        ids
+                        |> List.map (fun (AttackTargetId id) -> id)
+                        |> List.filter ((<>) AttackChoice.Nobody)
+                        |> List.distinct
+                        |> List.sort
+                        |> Some
+                        |> Option.filter (List.isEmpty >> not)
+                    | _ -> None
+
+                return targets, call
+            }
+
+        let! answers = [ false; true ] |> untilShort (List.forall Option.isSome) ask
+
+        let targets =
+            match answers |> List.map fst with
+            | [ Some first; Some second ] when first = second -> Some first
+            | _ -> None
+
+        span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
+        return targets |> Option.map (List.map CharacterId), answers |> List.map snd
+    }
+
+/// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
+/// could be the cast is asked about, and the act becomes a `Cast` when it alone says yes and `CastChoice.settle` has no
+/// doubt. `story` is the slice the named-target check reads. Returns the actions and the calls.
+let askCasts
+    engine
+    (world: World)
+    (story: string)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    let ask (current: PlannedAction list, calls) (actor, spell) =
+        task {
+            let! answers =
+                current
+                |> List.indexed
+                |> List.filter (fun (_, action) -> action.Actor = actor && CastChoice.canBeCast world spell action)
+                |> inOrder (fun (index, action) ->
+                    task {
+                        let! targets, asked = askCast engine world input action spell ct
+                        return (index, action, targets), asked @ [ marker "spellasked" ]
+                    })
+
+            let next =
+                match answers |> List.map fst |> List.filter (fun (_, _, targets) -> targets.IsSome) with
+                | [ index, action, Some targets ] ->
+                    List.updateAt index (CastChoice.settle world story input spell targets action) current
+                | _ -> current
+
+            // Counted in the page timings (#259): asked, and the casts made.
+            let made = markers "spellmade" (if next <> current then 1 else 0)
+            return next, calls @ (answers |> List.collect snd) @ made
+        }
+
+    CastChoice.missedCasts world input actions |> TaskSeq.ofList |> TaskSeq.foldAsync ask (actions, [])
+
+/// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in the option orders asked
 /// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a
 /// fake in tests). Nothing is asked when nobody outside the party could have spoken (Speakers.words).
 let askSpeakers
-    (odds: string -> string -> string list -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option>)
+    (odds:
+        string
+            -> string
+            -> string list
+            -> CancellationToken
+            -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
     (party: CharacterId list)
     (people: Character list)
     (narration: string)
@@ -460,25 +581,24 @@ let askSpeakers
         Speakers.quotes narration
         |> inOrder (fun quote ->
             task {
+                let verdict = Speakers.verdict party words
+
                 let! answers =
                     QuestionPrompts.rulingOrders (QuestionPrompts.speakerOptions words)
-                    |> inOrder (fun order ->
+                    |> untilShort (verdict >> Option.isSome) (fun order ->
                         odds
                             QuestionPrompts.speakerRule
                             (QuestionPrompts.speakerQuestion narration (Speakers.text narration quote) order)
                             (List.map fst words)
                             ct)
 
-                return quote, answers, Speakers.verdict party words answers
+                let odds = answers |> List.map fst
+                return quote, odds, verdict odds
             })
 
 /// The speaker question against the engine's model.
 let speakerOdds (engine: Engine) =
-    fun rule question answers ct ->
-        task {
-            let! found, _ = askOdds engine "speakercheck" rule question answers ct
-            return found
-        }
+    fun rule question answers ct -> askOdds engine "speakercheck" rule question answers ct
 
 /// The quotes of the last of `pages` that a person outside the party speaks, each with that person.
 let voicedQuotes odds (pages: Page list) (ct: CancellationToken) =

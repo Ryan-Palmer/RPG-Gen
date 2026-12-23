@@ -1,11 +1,12 @@
 // The ribbon panels: Party (sheets and packs), Quests, Places, Journal, Bestiary, Gallery, and the Library.
-import type { ChapterView, ChronicleView, ItemView, MemberView, Page, PersonView, PlaceView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
+import type { ChapterView, ChronicleView, ItemView, MemberView, Page, PersonView, QuestView, StoryHeader, StoryView, Tale } from "./api.js";
 import { storyFile } from "./api.js";
 import { coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 import { bindLink } from "./bind.js";
+import { mapPanel } from "./map.js";
 
-export type PanelName = "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "wizard" | "next-book" | "screen";
+export type PanelName = "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "characters" | "wizard" | "next-book" | "screen";
 
 export interface PanelActions {
   goToPage: (number: number) => void;
@@ -14,9 +15,13 @@ export interface PanelActions {
   /** Begin the book after a closed one (#223). */
   sequel: (id: string) => void;
   writeOwn: () => void;
+  /** Open the character library (#330). */
+  characters: () => void;
+  /** Keep a party member in the character library. */
+  keep: (id: string) => Promise<void>;
   /** Fork the open story at a page and open the new story there. */
   fork: (page: number) => void;
-  /** Send a slash command, as if it was written in the quill. */
+  /** Send words or a slash command, as if they were written in the quill. */
   command: (typed: string) => void;
 }
 
@@ -116,10 +121,12 @@ function inventory(character: MemberView): HTMLElement {
 type Sitter = Pick<MemberView, "Name" | "Visual" | "Portrait">;
 
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
-function portrait(character: Sitter, storyId: string): HTMLElement {
-  if (!character.Portrait)
+const portrait = (character: Sitter, storyId: string) =>
+  cameo(character, character.Portrait && storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`));
+
+export function cameo(character: Omit<Sitter, "Portrait">, url: string | undefined): HTMLElement {
+  if (!url)
     return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
-  const url = storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`);
   return el(
     "a",
     { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` },
@@ -143,8 +150,22 @@ function likenesses(character: MemberView, storyId: string): HTMLElement | null 
   );
 }
 
-function memberCard(character: MemberView, storyId: string): HTMLElement {
-  const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
+/** Keep this hero for other stories (#330). */
+function keepButton(character: MemberView, actions: PanelActions): HTMLElement | null {
+  if (!character.ClassName) return null;
+  const keep = el("button", { type: "button", class: "plain-button quiet member-keep", text: "Keep in the character library" });
+  keep.addEventListener("click", () => {
+    keep.disabled = true;
+    void actions.keep(character.Id).then(
+      () => (keep.textContent = "Kept in the character library"),
+      () => (keep.disabled = false),
+    );
+  });
+  return keep;
+}
+
+function memberCard(character: MemberView, storyId: string, actions: PanelActions): HTMLElement {
+  const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
   return el(
     "article",
     { class: `member life-${character.Life}`, "data-id": character.Id },
@@ -185,18 +206,19 @@ function memberCard(character: MemberView, storyId: string): HTMLElement {
         )
       : null,
     inventory(character),
+    keepButton(character, actions),
   );
 }
 
-function party(view: StoryView): HTMLElement[] {
+function party(view: StoryView, actions: PanelActions): HTMLElement[] {
   return [
     title("The Party", icons.people),
     el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-    view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id))) : empty("No one has joined the tale yet."),
+    view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id, actions))) : empty("No one has joined the tale yet."),
   ];
 }
 
-// ---------- Quests, places, journal ----------
+// ---------- Quests, journal ----------
 
 function questCard(quest: QuestView): HTMLElement {
   const mark = quest.Status === "completed" ? icons.check : quest.Status === "failed" ? icons.cross : icons.quill;
@@ -214,140 +236,6 @@ function questCard(quest: QuestView): HTMLElement {
       quest.Notes.length ? el("ul", { class: "quest-notes" }, ...quest.Notes.map((note) => el("li", { text: note }))) : null,
     ),
   );
-}
-
-function placeCard(place: PlaceView): HTMLElement {
-  return el(
-    "li",
-    { "data-place": place.Id, class: `place${place.Here ? " here" : ""}${place.Visited ? " visited" : ""}` },
-    el("span", { class: "place-mark" }, svg(place.Here ? icons.compass : icons.map)),
-    el(
-      "div",
-      { class: "place-body" },
-      el("h3", { class: "place-name" }, place.Name, place.Here ? el("span", { class: "place-here", text: "You are here" }) : null),
-      el("p", { class: "place-description", text: place.Description }),
-      place.Exits.length
-        ? el(
-            "ul",
-            { class: "exits" },
-            ...place.Exits.map((exit) => el("li", {}, el("span", { class: "exit-label", text: exit.Label }), ` → ${exit.ToName}`)),
-          )
-        : null,
-    ),
-  );
-}
-
-// ---------- The atlas: places and exits drawn as an old map ----------
-
-const SVG_NS = "http://www.w3.org/2000/svg";
-const MAP_WIDTH = 600;
-const MAP_HEIGHT = 360;
-
-function inkElement(tag: string, attributes: Record<string, string | number>, text?: string): SVGElement {
-  const element = document.createElementNS(SVG_NS, tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  if (text !== undefined) element.textContent = text;
-  return element;
-}
-
-/** A small stable number from a string, so the hand-drawn wobble never changes between renders. */
-function wobble(text: string): number {
-  return [...text].reduce((hash, character) => (hash * 31 + character.charCodeAt(0)) % 1000, 7) / 1000 - 0.5;
-}
-
-/** Breadth-first rings outward from the party's place (or the first one); unreached places start new rings. */
-function rings(places: PlaceView[]): PlaceView[][] {
-  const known = new Map(places.map((place) => [place.Id, place]));
-  const neighbours = (place: PlaceView) =>
-    places.filter((other) => other.Id !== place.Id && (place.Exits.some((exit) => exit.To === other.Id) || other.Exits.some((exit) => exit.To === place.Id)));
-  const root = places.find((place) => place.Here) ?? places[0];
-  const levels: PlaceView[][] = [];
-  const seen = new Set<string>();
-  let frontier: PlaceView[] = root ? [root] : [];
-  while (frontier.length || seen.size < known.size) {
-    if (!frontier.length) frontier = [places.find((place) => !seen.has(place.Id))!];
-    frontier.forEach((place) => seen.add(place.Id));
-    levels.push(frontier);
-    frontier = [...new Set(frontier.flatMap(neighbours))].filter((place) => !seen.has(place.Id));
-  }
-  return levels;
-}
-
-function compassRose(x: number, y: number): SVGElement {
-  const group = inkElement("g", { class: "map-compass", transform: `translate(${x} ${y})` });
-  group.append(
-    inkElement("circle", { r: 20, class: "map-ring" }),
-    inkElement("path", { d: "M0-30 6-6 0 0-6-6ZM0 30 6 6 0 0-6 6ZM-30 0-6-6 0 0-6 6ZM30 0 6-6 0 0 6 6Z", class: "map-rose" }),
-    inkElement("text", { y: -34, "text-anchor": "middle", class: "map-north" }, "N"),
-  );
-  return group;
-}
-
-function atlas(places: PlaceView[], onPick: (place: PlaceView) => void): SVGElement {
-  const map = inkElement("svg", { viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`, class: "atlas", role: "img", "aria-label": "Map of the places the party knows" });
-  const positions = new Map<string, { x: number; y: number }>();
-  rings(places).forEach((level, depth) =>
-    level.forEach((place, index) => {
-      const angle = (2 * Math.PI * (index + 0.5)) / level.length + depth * 0.9 - Math.PI / 2;
-      positions.set(place.Id, depth === 0 && level.length === 1
-        ? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 }
-        : { x: MAP_WIDTH / 2 + Math.cos(angle) * depth * 150, y: MAP_HEIGHT / 2 + Math.sin(angle) * depth * 95 });
-    }),
-  );
-  map.append(inkElement("rect", { x: 6, y: 6, width: MAP_WIDTH - 12, height: MAP_HEIGHT - 12, class: "map-frame", rx: 4 }));
-  const byId = new Map(places.map((place) => [place.Id, place]));
-  const roads = new Set<string>();
-  places.forEach((place) =>
-    place.Exits.forEach((exit) => {
-      const from = positions.get(place.Id);
-      const to = positions.get(exit.To);
-      const key = [place.Id, exit.To].sort().join("|");
-      if (!from || !to || roads.has(key) || place.Id === exit.To) return;
-      roads.add(key);
-      const both = place.Visited && byId.get(exit.To)?.Visited;
-      const bend = wobble(key) * 60;
-      const middleX = (from.x + to.x) / 2 - (to.y - from.y) * 0.12 + bend * 0.3;
-      const middleY = (from.y + to.y) / 2 + (to.x - from.x) * 0.12 + bend;
-      map.append(inkElement("path", { d: `M${from.x} ${from.y}Q${middleX} ${middleY} ${to.x} ${to.y}`, class: `map-road${both ? "" : " unvisited"}` }));
-    }),
-  );
-  places.forEach((place) => {
-    const at = positions.get(place.Id)!;
-    const group = inkElement("g", {
-      class: `map-place${place.Here ? " here" : ""}${place.Visited ? " visited" : " unvisited"}`,
-      transform: `translate(${at.x} ${at.y})`,
-      "data-place": place.Id,
-      tabindex: 0,
-      role: "link",
-      "aria-label": place.Name,
-    });
-    group.append(
-      // An unseen hit area over the dot and its name, so a click between them still picks the place.
-      inkElement("rect", { x: -48, y: -32, width: 96, height: 66, class: "map-hit" }),
-      inkElement("circle", { r: place.Here ? 11 : 8, class: "map-dot" }),
-      inkElement("text", { y: 26, "text-anchor": "middle", class: "map-label" }, place.Name),
-    );
-    if (place.Here) group.append(inkElement("path", { d: "M0-30 5-20h-10Z", class: "map-here-mark" }));
-    group.addEventListener("click", () => onPick(place));
-    group.addEventListener("keydown", (event) => {
-      if ((event as KeyboardEvent).key === "Enter") onPick(place);
-    });
-    map.append(group);
-  });
-  map.append(compassRose(MAP_WIDTH - 56, 58));
-  return map;
-}
-
-function placesPanel(places: PlaceView[]): HTMLElement[] {
-  if (!places.length) return [empty("Nowhere yet.")];
-  const list = el("ul", { class: "places" }, ...places.map(placeCard));
-  const pick = (place: PlaceView) => {
-    const entry = list.querySelector<HTMLElement>(`[data-place="${CSS.escape(place.Id)}"]`);
-    entry?.scrollIntoView({ behavior: "smooth", block: "center" });
-    entry?.classList.add("flash");
-    setTimeout(() => entry?.classList.remove("flash"), 1400);
-  };
-  return [el("div", { class: "atlas-wrap" }, atlas(places, pick) as unknown as Node), list];
 }
 
 /** "the opening", "page 7", "the opening to page 6", "pages 7 to 12" (as the bound book's contents). */
@@ -442,6 +330,7 @@ function journal(view: StoryView, actions: PanelActions, current: number): HTMLE
                 ),
               )
             : null,
+          entry.Deals.length ? el("ul", { class: "entry-asides", "aria-label": "Bought and sold" }, ...entry.Deals.map((deal) => el("li", { text: deal.Line }))) : null,
         );
         // The chronicle entry written after this page (#29): what happened on its pages, in short.
         const brief = entry.Chronicle
@@ -547,7 +436,7 @@ function pageLink(number: number, actions: PanelActions, text = number === 0 ? "
 }
 
 /** Ask someone here to join the party (#224): how, and by whom. Greyed with the reason while they cannot be asked. */
-function askToJoin(person: PersonView, party: MemberView[], actions: PanelActions): HTMLElement | null {
+function askToJoin(person: PersonView, view: StoryView, actions: PanelActions): HTMLElement | null {
   if (!person.Ask) return null;
   const barred = person.Ask.Barred;
   const choice = (label: string, options: string[]) =>
@@ -555,13 +444,15 @@ function askToJoin(person: PersonView, party: MemberView[], actions: PanelAction
   const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
   const by = choice(
     "Who asks",
-    party.filter((member) => member.Life === "alive").map((member) => member.Name),
+    view.Party.filter((member) => member.Life === "alive").map((member) => member.Name),
   );
   const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
+  // Two people of one name are told apart by id (#341).
+  const who = view.People.some((other) => other.Id !== person.Id && other.Name === person.Name) ? person.Id : person.Name;
   const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    actions.command(`/recruit ${person.Name} with ${skill.value.toLowerCase()} by ${by.value}`);
+    actions.command(`/recruit ${who} with ${skill.value.toLowerCase()} by ${by.value}`);
   });
   return form;
 }
@@ -582,6 +473,7 @@ function personCard(person: PersonView, view: StoryView, actions: PanelActions):
         "div",
         { class: "person-names" },
         el("h3", { class: "person-name", text: person.Name }),
+        person.Pronouns ? el("p", { class: "member-class", text: person.Pronouns }) : null,
         el(
           "ul",
           { class: "tags", "aria-label": "Attitude and fate" },
@@ -609,7 +501,7 @@ function personCard(person: PersonView, view: StoryView, actions: PanelActions):
           ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))),
         )
       : null,
-    view.Ended ? null : askToJoin(person, view.Party, actions),
+    view.Ended ? null : askToJoin(person, view, actions),
   );
 }
 
@@ -723,10 +615,14 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
       return el("li", {}, button, next);
     }),
   );
+  const characters = el("button", { type: "button", class: "plain-button", "data-characters": "", text: "Open the character library" });
+  characters.addEventListener("click", () => actions.characters());
   return [
     title("The Library", icons.book),
     el("h4", { class: "library-heading", text: "Begin a new tale" }),
     el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions)), ownTaleCard(actions)),
+    el("h4", { class: "library-heading", text: "Your characters" }),
+    el("p", { class: "library-characters" }, characters),
     el("h4", { class: "library-heading", text: "On the shelves" }),
     stories.length ? shelf : empty("The shelves are bare."),
   ];
@@ -734,7 +630,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
 
 /** The contents of a panel (not the wizard's: main keeps its one form). */
 export function panelContent(
-  name: Exclude<PanelName, "wizard" | "next-book" | "screen">,
+  name: Exclude<PanelName, "characters" | "wizard" | "next-book" | "screen">,
   view: StoryView | undefined,
   stories: StoryHeader[],
   tales: Tale[],
@@ -745,17 +641,14 @@ export function panelContent(
   if (!view) return [empty("Open a story from the library first.")];
   switch (name) {
     case "party":
-      return party(view);
+      return party(view, actions);
     case "quests":
       return [
         title("Quests", icons.quill),
         view.Quests.length ? el("ul", { class: "quests" }, ...view.Quests.map(questCard)) : empty("No quest has been taken up yet."),
       ];
     case "places":
-      return [
-        title("Places Known", icons.map),
-        ...placesPanel(view.Places),
-      ];
+      return mapPanel(view, actions);
     case "journal":
       return journal(view, actions, current);
     case "gallery":

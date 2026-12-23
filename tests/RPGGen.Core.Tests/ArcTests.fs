@@ -23,6 +23,7 @@ let private blank: Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -43,6 +44,7 @@ let private blank: Page =
 
 let private cast name kind role : ArcDraft.Cast =
     { Name = name
+      Pronouns = None
       Kind = kind
       Role = role
       Wants = ""
@@ -62,7 +64,7 @@ let private act question front owner what needs : ArcDraft.Act =
           Lead = $"the way to: {what}"
           Needs = needs } }
 
-let private spine: ArcDraft.Spine =
+let spine: ArcDraft.Spine =
     { Throughline = "A fence ships the drowned bell out of Cliff Foot."
       Ending = "Will the bell ring again?"
       Cast =

@@ -5,6 +5,7 @@
 module RPGGen.Server.StoryView
 
 open System
+open System.Text.Json.Serialization
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -40,6 +41,8 @@ type MemberView =
         Concept: string
         Description: string
         Visual: string
+        /// "they/them" (#311); None in a story older than that.
+        Pronouns: string option
         ClassName: string option // "Rogue"
         Level: int
         Xp: int
@@ -81,6 +84,7 @@ type ExitView =
       To: string
       ToName: string }
 
+/// A place as the sheets below tell it; the page has the map (`MapView`) instead.
 type PlaceView =
     { Id: string
       Name: string
@@ -89,8 +93,40 @@ type PlaceView =
       Visited: bool
       Exits: ExitView list }
 
+/// A spot on one of the map's sheets, numbered from 1.
+type SpotView = { Sheet: int; X: float; Y: float }
+
+/// A place on the book's map (#340; Chart.Place).
+type MapPlace =
+    {
+        Id: string
+        Name: string
+        State: string // "visited", "sight" or "heard"
+        Here: bool
+        At: SpotView option
+        Description: string // "" until visited
+        Ways: ExitView list // none until visited
+        Pages: int list
+        /// Whether the party may set out for it now (Travel.maySetOut).
+        SetOut: bool
+    }
+
+type RoadView =
+    { From: string
+      To: string
+      Bend: float }
+
+/// The book's map (Chart.ofPages): only what is uncovered, and no word or number of the rest.
+type MapView =
+    { Places: MapPlace list
+      Roads: RoadView list
+      Party: SpotView option }
+
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
+
+/// A deal made at a trader's counter (#328), in the ledger's words.
+type DealView = { Trader: string; Line: string }
 
 /// A chronicle entry (#29) as the Journal shows it: what happened on pages From to Through.
 type ChronicleView =
@@ -105,6 +141,8 @@ type JournalEntry =
         Summary: string
         /// The questions asked at the table while this was the latest page (#120), oldest first.
         Asides: AsideView list
+        /// The deals made at traders' counters on it (#328), oldest first.
+        Deals: DealView list
         /// The chronicle entry written after this page (#29), if one was.
         Chronicle: ChronicleView option
     }
@@ -187,9 +225,13 @@ type StoryView =
         Header: HeaderView
         Pages: Page list
         Sheet: string // the Phase 1 text page's sheet: the players' view below, as text
+        /// The sheet the suggester and the asker read (Suggest.prompt, Questions.prompt). It still describes the places in
+        /// sight, which the page must not, so it is never sent.
+        [<JsonIgnore>]
+        TableSheet: string
         Party: MemberView list
         Quests: QuestView list
-        Places: PlaceView list
+        Map: MapView
         Journal: JournalEntry list
         /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
         Chapters: Chapters.ChapterView list
@@ -227,7 +269,7 @@ let private abilityKeys =
 
 let private alive (item: Item) = not (item.Tags.Contains "destroyed")
 
-let private category (item: Item) =
+let category (item: Item) =
     match item with
     | Sheet.ShieldItem _ -> "shield"
     | _ ->
@@ -297,6 +339,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Concept = character.Concept
       Description = character.Description
       Visual = character.Visual
+      Pronouns = character.Pronouns |> Option.map Pronouns.written
       ClassName = character.Class |> Option.bind Srd.tryClass |> Option.map _.Name
       Level = character.Level
       Xp = character.Xp
@@ -359,6 +402,40 @@ let placeView (world: World) (visited: Set<LocationId>) (location: Location) : P
             { Label = exit.Label
               To = Id.location exit.To
               ToName = nameOf exit.To }) }
+
+let private mapView (pages: Page list) (world: World) : MapView =
+    let chart = Chart.ofPages pages world
+
+    let spotView (number, spot: Layout.Spot) =
+        { Sheet = number
+          X = spot.X
+          Y = spot.Y }
+
+    { Places =
+        [ for place in chart.Places do
+              { Id = Id.location place.Id
+                Name = place.Name
+                State =
+                  match place.State with
+                  | Chart.Visited -> "visited"
+                  | Chart.InSight -> "sight"
+                  | Chart.HeardOf -> "heard"
+                Here = place.Here
+                At = place.Spot |> Option.map spotView
+                Description = place.Description
+                Ways =
+                  [ for way in place.Ways do
+                        { Label = way.Label
+                          To = Id.location way.To
+                          ToName = world.Locations[way.To].Name } ]
+                Pages = place.Pages
+                SetOut = place.MaySetOut } ]
+      Roads =
+        [ for (one, other), bend in chart.Roads do
+              { From = Id.location one
+                To = Id.location other
+                Bend = bend } ]
+      Party = chart.Party |> Option.map spotView }
 
 let private checkName =
     function
@@ -580,6 +657,8 @@ let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
 /// screen reads them.
 let forPlayers (page: Page) : Page =
     { page with
+        // The page shows its deals from the journal (`JournalEntry.Deals`).
+        Counter = None
         Events = []
         Requested = []
         Rejected = []
@@ -622,6 +701,10 @@ let private unnamedArcMade (pages: Page list) (world: World) =
         | EntityRef.Item id -> Id.item id
         | EntityRef.Quest id -> Id.quest id)
 
+/// After a name in what a model reads (#311, as Slice.bracket): " (they/them)".
+let bracket (written: string option) =
+    written |> Option.map (fun pronouns -> $" ({pronouns})") |> Option.defaultValue ""
+
 /// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
 let playersSheet
@@ -663,7 +746,7 @@ let playersSheet
                 $"{item.Name}{count}{worn}{inside}")
             |> String.concat ", "
 
-        [ $"- {character.Name}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
+        [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
           $"  {abilities}"
           if skills <> "" then
               $"  Skills: {skills}"
@@ -727,14 +810,31 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 
+    let sheetWith places = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
+
+    let map = mapView story.Pages world
+
+    // The sheet the page reads knows what the map knows.
+    let shownPlaces =
+        map.Places
+        |> List.sortBy (fun place -> not place.Here, place.Name)
+        |> List.map (fun place ->
+            { Id = place.Id
+              Name = place.Name
+              Description = if place.State = "visited" then place.Description else "not visited yet"
+              Here = place.Here
+              Visited = (place.State = "visited")
+              Exits = place.Ways })
+
     { Header =
         { headerView story.Header with
             MayFollow = Sequel.mayFollow world }
       Pages = story.Pages |> List.map forPlayers
-      Sheet = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
+      Sheet = sheetWith shownPlaces
+      TableSheet = sheetWith places
       Party = party
       Quests = quests
-      Places = places
+      Map = map
       Journal =
         story.Pages
         |> List.map (fun page ->
@@ -747,6 +847,15 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
                 |> List.map (fun aside ->
                     { Question = aside.Question
                       Answer = aside.Answer })
+              Deals =
+                page.Counter
+                |> Option.defaultValue []
+                |> CounterEntry.standing
+                |> List.choose (fun entry ->
+                    entry.Line
+                    |> Option.map (fun line ->
+                        { Trader = world.Characters[entry.Trader].Name
+                          Line = line }))
               Chronicle =
                 page.Chronicle
                 |> Option.map (fun chronicle ->
@@ -826,6 +935,9 @@ type DifficultyView =
       Name: string
       About: string }
 
+/// Pronouns as the wizard offers them (#311).
+type PronounsView = { Key: Pronouns; Name: string }
+
 /// A question of the quest builder (#222).
 type QuestionView =
     { Topic: Brief.Topic; Question: string }
@@ -839,6 +951,8 @@ type ScaleView =
 type CreationView =
     {
         Classes: ClassView list
+        /// A hero's pronouns (#311): the player always chooses, so there is no default.
+        Pronouns: PronounsView list
         Abilities: AbilityChoice list
         StandardArray: int list
         /// The art style presets (#10), the default first; the new-story request names one by its key.
@@ -883,6 +997,11 @@ let classes: ClassView list =
 /// The wizard's offer.
 let creation: CreationView =
     { Classes = classes
+      Pronouns =
+        [ Pronouns.She; Pronouns.He; Pronouns.They; Pronouns.It ]
+        |> List.map (fun pronouns ->
+            { Key = pronouns
+              Name = Pronouns.written pronouns })
       Abilities =
         [ Strength, "Str"
           Dexterity, "Dex"

@@ -31,6 +31,7 @@ let private page number events arced : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -135,6 +136,7 @@ let private made (world: World) : Event list =
             | CastCreature ->
                 CreateCharacter
                     { Name = entry.Name
+                      Pronouns = None
                       Concept = entry.Role
                       Visual = entry.Role
                       Description = entry.Role
@@ -280,7 +282,7 @@ let private wordsOf (cast: CastEntry list) (beats: Beat list) =
 
 let private sideIn (index: int) (pages: Page list) = (Evolve.ofPages pages).Sides[index]
 
-let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages
+let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false
 
 /// The side quests (by place in the world) whose words are in the next page's note.
 let private toldIn (pages: Page list) =

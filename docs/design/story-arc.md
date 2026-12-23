@@ -688,8 +688,9 @@ type LinkRecord = { Link: Link; Holds: bool; KnownBy: Set<CharacterId>; Supposed
   A link that gives way to a rival has its own cause, `Displaced by`, whether it held or was only believed.
 - **Old logs** load as before. The world is folded and never stored, an old log has none of these events, and no stored
   record gained a field, so `LogVersion` stays. The web follows tear-out and fork.
-- **Questions** (`Graph`). A view is a list of links: `truth`, `believedBy who`, `supposedOf holder other`,
-  or `secretFrom holder other` (what they know and think the other does not). Each takes a list of people: one person,
+- **Questions** (`Graph`). A view is a list of links: `truth`, `believedBy who`, or `supposedOf holder other`. (What a
+  person knows and thinks the other does not is the first less the second; its helper `secretFrom` had no caller and
+  was removed, #326.) Each takes a list of people: one person,
   or `world.Party`. `touching`,
   `within steps` and `path` work on any view and walk links both ways. So "what does X know about Y" is
   `touching y (believedBy [ x ] world)`. The order of answers is fixed.
@@ -722,7 +723,7 @@ type LinkRecord = { Link: Link; Holds: bool; KnownBy: Set<CharacterId>; Supposed
 2. *The prompt slice* lists `believedBy world.Party` links that touch the people present, capped at a few lines. A name that
    `PlayersView` still hides must be left out. The Resolver also needs the truth behind a lie it plays: decide there
    what it may see.
-3. *The NPC question* (#263) gets that person's own `believedBy`, and `secretFrom` them to the party. Its answer
+3. *The NPC question* (#263) gets that person's own `believedBy`, less what they suppose the party knows. Its answer
    becomes a `Tell` (true or a lie).
 4. *Writers in play*: the Resolver's ops, or a narrow question ("On this page, did <A> tell <B> that ...?").
    A refusal can give the truth away. "The link holds already" and "they know that already" depend on what is true, so
