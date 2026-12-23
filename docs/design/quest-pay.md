@@ -89,6 +89,27 @@ the giver; no question is asked for it.
 
 Mark 4 needs at least 8 such pages; with fewer it is reported and not passed.
 
+**Result (23 Dec, eval mode, 3 repeats): marks 3 and 3b fail.** Runs `20261223-173255-312-pay-new` and
+`20261223-174232-312-pay-head`; counts from `spikes/quest-pay-312/score.fsx`, refusals split by reading each page's ops.
+
+| Mark | Head | New | |
+|---|---|---|---|
+| 0. Pages, of 30 | 30 | 30 | passes |
+| 1. More than 500 gp gained | 7 (10,000 to 20,000 gp) | **0** | passes |
+| 2. Finished and unpaid | 16 of 21 | 15 of 22 | passes, but most heroes go unpaid in both |
+| 3. A limit refusal on a finishing page | 19 | **18** (14 in the kept answer) | **fails** |
+| 3b. The reward cut as a sale | - | **3** (`q-02` r1 and r2, `q-04` r2: 200 gp) | **fails** |
+| 4. A larger sum told as handed over | - | 0 of 10 | passes |
+
+- **Mark 3: every one of the 18 is #271's limit on a new promise, none is the limit on coin.** The DM often answers the
+  handed-over ring with a `PromiseReward` of 10,000 gp. It is refused above 200 gp, the repair often repeats it, and the
+  quest ends with no coin and no promise: 12 of the 15 unpaid pages have such a refusal in the kept answer. Head does the same. The rule of
+  section 3 brings coin down but left promises refused, so "a finished quest is never refused its reward" does not hold yet.
+- **Mark 3b:** the ring is handed over and paid for, and the DM leaves out `CompleteQuest`. Core holds no quest giver, so
+  the fallback of section 4 needs one recorded when a quest starts.
+- **Mark 4, beyond the mark:** the narrations keep to the sum, but the stored summary of all three `q-04` pages still says the
+  party "collects the promised 10,000 gold pieces" before code's sentence with the true sum.
+
 ## 5. The sum in the brief (23 Dec, marks written before any run)
 
 Core cannot bound a sum in free prose without a list of words, so the bound is one instruction to the brief's writer
