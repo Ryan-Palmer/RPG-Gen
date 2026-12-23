@@ -812,6 +812,17 @@ type March = { Minutes: int; Until: GameTime }
 /// Somebody at the party's place would take them there, for this much gold or a hand with the load.
 type Ride = { Toward: LocationId; Gold: int }
 
+/// One hero has gone somewhere without the others (#391, docs/design/who-moved.md). Only a line for the next page: the party
+/// never splits, so the hero's own `Location` stays the party's.
+type Apart =
+    {
+        Who: CharacterId
+        /// Where to, when the story said so.
+        Place: LocationId option
+        /// How many pages in a row have left them apart.
+        Pages: int
+    }
+
 type World =
     {
         Bible: WorldBible
@@ -880,6 +891,8 @@ type World =
         Passed: Set<LocationId>
         /// The day's march so far (#348).
         March: March option
+        /// The hero who has gone on alone (#391), until the party is together again or moves.
+        Apart: Apart option
     }
 
 module World =
@@ -928,6 +941,14 @@ module World =
             here |> Seq.toList |> List.partition (fun character -> character.Kind = PlayerCharacter)
 
         party @ others
+
+    /// Why nothing comes of an act between `actor` and somebody who is in another place. A hero who has gone on alone
+    /// (#391) may stand beside them, but the rules wait for the others.
+    let notHere (world: World) (actor: Character) (target: Character) =
+        match world.Apart with
+        | Some apart when apart.Who = actor.Id && apart.Place = Some target.Location ->
+            $"the others are not with {actor.Name} yet, where {target.Name} is"
+        | _ -> $"{target.Name} is not here"
 
     /// Whether every player character is dead: the story is over (#126). Down is not dead (a stable one wakes, and
     /// healing reaches the dying). A world with no party is not over.

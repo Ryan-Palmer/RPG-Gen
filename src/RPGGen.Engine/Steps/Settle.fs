@@ -175,14 +175,12 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
                 (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
     }
 
-/// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
-/// None where there were none), the gone question's odds and the where question's when they were asked, what code
-/// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
-/// hold the one left question (YES: left) in Words and Odds, and no GoneOdds.
+/// The party-move questions as asked (Core/PartyMove.fs): who has left, its words and odds in each order asked, the where
+/// question's when it was asked, what code chose ("STAY": nothing changes; "NEW", "ENTER <place>", "BACK", "ALONE <hero>")
+/// and whether the answer's ops now move the party. Runs saved before #391 hold an older first question.
 type MoveCheck =
     { Words: string list
       Odds: Map<string, float> option list
-      GoneOdds: Map<string, float> option list option
       WhereWords: string list option
       WhereOdds: Map<string, float> option list option
       Choice: string
@@ -207,85 +205,114 @@ let private newPlace (engine: Engine) (here: Location) (input: string) (beat: st
         | _ -> return None, []
     }
 
-/// One party-move question in both option orders (QuestionPrompts.moveOrders): each order's odds and call. Public for the move
-/// set's probe.
-let moveOdds (engine: Engine) agent (words: string list) (prompt: string list -> string) ct =
-    askClosed engine agent QuestionPrompts.moveRule words everyOrder prompt (QuestionPrompts.moveOrders words) ct
-
-/// The party-move questions for an asked Question (Core/PartyMove.fs, #182, #188): is any member still at
-/// `hereName`; when none is, have they gone or only planned; then, when gone with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
-/// the calls. Public for the move set (Eval MoveSet), so it measures this code.
-let askMove (engine: Engine) (hereName: string) (input: string) (beat: string) (question: PartyMove.Question) ct =
+/// The party-move questions for an asked Question: who has left `here`, and when somebody has and the answer does not say
+/// where, where they are. `away`: the line for a hero who was away already. One order settles a page on which plainly nobody went (`PartyMove.settles`). Returns the choice, the
+/// check (Moved false: the caller sets it) and the calls. Public for the move sets (Eval MoveSet), so they measure this code.
+let askMove
+    (engine: Engine)
+    (here: Location)
+    (away: string option)
+    (input: string)
+    (beat: string)
+    (question: PartyMove.Question)
+    ct
+    =
     task {
-        let ask agent words prompt = moveOdds engine agent words prompt ct
+        let heroName hero = question.Walking |> List.find (fst >> (=) hero) |> snd
 
-        let! stillAnswers =
-            ask "movecheck" PartyMove.stillWords (QuestionPrompts.stillHereQuestion hereName input beat)
+        let placeName place =
+            question.Places
+            |> List.tryPick (fun (_, offered, name) -> if offered = place then Some name else None)
+            |> Option.defaultValue PartyMove.somewhereNew
 
-        let stillOdds = stillAnswers |> List.map fst
+        let wording = QuestionPrompts.whoLeftQuestion here away input beat question
 
-        let! goneAnswers =
-            if PartyMove.allAway stillOdds then
-                ask "movecheck" PartyMove.goneWords (QuestionPrompts.goneQuestion hereName input beat)
-            else
-                Threading.Tasks.Task.FromResult []
+        let! whoAnswers =
+            askClosed
+                engine
+                "movecheck"
+                QuestionPrompts.moveRule
+                question.WhoWords
+                (List.exists (PartyMove.settles question) >> not)
+                wording
+                (QuestionPrompts.moveOrders question.WhoWords)
+                ct
 
-        let goneOdds = goneAnswers |> List.map fst
-        let hasLeft = PartyMove.left stillOdds goneOdds
+        let whoOdds = whoAnswers |> List.map fst
+        let who = PartyMove.who question whoOdds
+
+        let subject =
+            match who with
+            | PartyMove.Alone hero -> heroName hero
+            | _ -> question.Walking |> List.map snd |> String.concat " and "
 
         let! whereAnswers =
-            if hasLeft && not question.Created.IsEmpty then
-                ask "movecheck" question.WhereWords (QuestionPrompts.whereQuestion hereName input beat question)
+            if PartyMove.asksWhere question who then
+                askClosed
+                    engine
+                    "movecheck"
+                    QuestionPrompts.moveRule
+                    question.WhereWords
+                    everyOrder
+                    (QuestionPrompts.whereQuestion here away input beat question subject)
+                    (QuestionPrompts.moveOrders question.WhereWords)
+                    ct
             else
                 Threading.Tasks.Task.FromResult []
 
         let whereOdds = whereAnswers |> List.map fst
-        let choice = PartyMove.choose question hasLeft whereOdds
+        let choice = PartyMove.choose question who whereOdds
 
         let check =
-            { Words = PartyMove.stillWords
-              Odds = stillOdds
-              GoneOdds = if goneAnswers.IsEmpty then None else Some goneOdds
+            { Words = question.WhoWords
+              Odds = whoOdds
               WhereWords = if whereAnswers.IsEmpty then None else Some question.WhereWords
               WhereOdds = if whereAnswers.IsEmpty then None else Some whereOdds
               Choice =
                 match choice with
-                | PartyMove.Stay -> "STAY"
-                | PartyMove.GoNew -> PartyMove.somewhereNew
-                | PartyMove.Enter name -> $"ENTER {name}"
+                | PartyMove.Leave -> "STAY"
+                | PartyMove.Stay -> "BACK"
+                | PartyMove.Go None -> PartyMove.somewhereNew
+                | PartyMove.Go(Some place) -> $"ENTER {placeName place}"
+                | PartyMove.Ahead(hero, _) -> $"ALONE {heroName hero}"
               Moved = false }
 
-        return
-            choice,
-            check,
-            (stillAnswers |> List.map snd) @ (goneAnswers |> List.map snd) @ (whereAnswers |> List.map snd)
+        return choice, check, (whoAnswers @ whereAnswers) |> List.map snd
     }
 
-/// The party-move check (Core/PartyMove.fs, #182): when the answer shows a move that does not land, ask whether the
-/// party has left and where it is; code makes the move. Returns the answer (changed only when the party moves), the
-/// check as asked (None when not asked) and the calls. Any failure changes nothing.
-let private settleMove (engine: Engine) (world: World) (input: string) (resolution: Resolution) ct =
+/// The party-move check (Core/PartyMove.fs): ask who has gone, and make the answer's ops say it. Returns the answer, the
+/// check as asked (None when not asked) and the calls and counts. Any failure changes nothing.
+let private settleMove (engine: Engine) (before: World) (world: World) (input: string) (resolution: Resolution) ct =
     task {
-        match PartyMove.question world resolution.Ops with
+        // A round page, and a page on which code itself moved the party (a flight, a journey), are code's: not asked.
+        let codes = before.Combat.IsSome || before.PartyLocation <> world.PartyLocation
+
+        match (if codes then None else PartyMove.question world resolution.Ops) with
         | None -> return resolution, None, []
         | Some question ->
-            let here = world.Locations.TryFind question.Here
-            let hereName = here |> Option.map _.Name |> Option.defaultValue (Id.location question.Here)
-            let! choice, check, calls = askMove engine hereName input resolution.Beat question ct
+            let here = world.Locations[question.Here]
+            let! choice, check, calls = askMove engine here (Slice.apartLine world) input resolution.Beat question ct
 
             let! made, placeCalls =
-                match choice, here with
-                | PartyMove.GoNew, Some place -> newPlace engine place input resolution.Beat ct
+                match choice with
+                | PartyMove.Go None -> newPlace engine here input resolution.Beat ct
                 | _ -> Threading.Tasks.Task.FromResult(None, [])
 
             let rewritten = PartyMove.rewrite world resolution.Ops choice made
+            let changed test = if rewritten.IsSome && test then 1 else 0
 
             return
                 (match rewritten with
                  | Some ops -> { resolution with Ops = ops }
                  | None -> resolution),
-                Some { check with Moved = rewritten.IsSome },
-                calls @ placeCalls
+                Some
+                    { check with
+                        Moved = rewritten.IsSome && choice.IsGo },
+                calls
+                @ placeCalls
+                @ [ marker "moveasked" ]
+                @ markers "movetaken" (changed (question.Moved.IsSome && not choice.IsGo))
+                @ markers "movealone" (changed choice.IsAhead)
     }
 
 /// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
@@ -293,7 +320,15 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
 /// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the slip check, the payer's
 /// gear check (#280), the sale check (#274), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
-let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
+let settle
+    (engine: Engine)
+    (before: World)
+    (world: World)
+    (actions: PlannedAction list)
+    (input: string)
+    (resolution: Resolution)
+    ct
+    =
     task {
         let written = Payments.fill world resolution.Ops
 
@@ -318,7 +353,7 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
 
         let! afterMove, moveCheck, moveCalls =
-            settleMove engine world input { resolution with Ops = afterSales } ct
+            settleMove engine before world input { resolution with Ops = afterSales } ct
 
         return
             afterMove,

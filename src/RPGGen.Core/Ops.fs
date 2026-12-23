@@ -117,6 +117,10 @@ type Op =
     | [<ModelHidden>] JoinParty of who: CharacterId * classKey: string
     /// A companion leaves the party (#224): how they stand to it now. Written by code, never by the Resolver.
     | [<ModelHidden>] LeaveParty of who: CharacterId * attitude: Attitude
+    /// One hero has gone somewhere and the others have not (#391, PartyMove.fs): where to, when known. Written by code.
+    | [<ModelHidden>] GoAhead of who: CharacterId * toward: LocationId option
+    /// The hero who went on alone is back with the others (#391). Written by code.
+    | [<ModelHidden>] Reunite
 
 module Op =
     /// Who pays coin in this op: a charge, or the price of care (#250).

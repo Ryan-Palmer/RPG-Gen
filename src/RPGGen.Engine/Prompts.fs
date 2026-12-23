@@ -593,6 +593,16 @@ let careNote (world: World) =
 
         $"\n\nPAID CARE: if the party pays {names} to tend a member's wound on this page, write one TendWound: the healer, the patient, the member who pays, and the price in cp (a silver piece is 10 cp). It takes the coin and heals a little, so write no ChangeGold, Heal or AddCondition for it."
 
+/// What the Resolver is asked when a hero has gone on alone (#391): once, on the next page, to bring the party together. After
+/// that the player has kept them apart, and only the line in the state says so.
+let apartNote (world: World) =
+    match world.Apart with
+    | Some apart when apart.Pages = 1 ->
+        let name = Slice.name world apart.Who
+
+        $"\n\nAPART: {name} is away from the others. Unless the player's words keep them apart, bring them together on this page: the others follow {name} (MoveParty), or {name} comes back. Say which in the beat."
+    | _ -> ""
+
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =
         rejections

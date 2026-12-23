@@ -21,6 +21,10 @@ type Event =
     /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
     | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)
+    /// One hero has gone somewhere without the others (#391), or is still away on this page.
+    | WentAhead of Apart
+    /// That hero is back with the others, who did not move.
+    | Reunited
     | ItemTransferred of item: ItemId * toward: Holder
     | ItemDestroyed of item: ItemId * reason: string // kept, tagged "destroyed", hidden from queries
     | Damaged of who: CharacterId * amount: int * damageType: DamageType * reason: string * hp: Hp // hp after

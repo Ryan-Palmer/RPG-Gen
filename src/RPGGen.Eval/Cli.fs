@@ -72,13 +72,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         AskSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (AskCommand.run set repeats label))
     | [ "moves" ], [] ->
-        // `--probe`: the probe lines' raw odds in both orders (it says STOP when any answer mass is under half).
-        let probing = has "--probe"
+        // Who has left the party's place (#391).
         let repeats = count "--repeats" 3
-        let label = text "--label" |> Option.defaultValue (if probing then "moves-probe" else "moves")
+        let label = text "--label" |> Option.defaultValue "moves"
 
-        (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
-        |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+        MoveSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run set repeats label))
     | [ "recruit" ], [] ->
         // How willing people are to join when asked (#224).
         let repeats = count "--repeats" 2

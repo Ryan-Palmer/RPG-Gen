@@ -10,7 +10,7 @@ for (const half of ['tune', 'gate']) {
   const items = load('chosen.json').filter(c => c.Half === half).sort((a, b) => a.Id < b.Id ? -1 : 1).flatMap(({ Id, Stratum }) => {
     const p = pages[Id], l = C[Id] ?? A[Id]
     if (l.who === 'UNCLEAR') return []
-    return [{ id: Id, stratum: Stratum, here: p.Here, exits: p.Exits, places: p.Others, party: p.Party, people: p.People, input: p.Input, beat: p.Beat,
+    return [{ id: Id, stratum: Stratum, here: p.Here, hereIs: p.HereIs, exits: p.Exits, places: p.Others, party: p.Party, people: p.People, input: p.Input, beat: p.Beat,
       made: p.Made, entered: p.Entered, movedTo: p.MovedTo, still: p.Still, who: l.who, where: l.where ?? null, far: l.far ?? null, already: !!l.was, gone: l.gone, settled: Id in C }]
   })
   fs.writeFileSync(`evals/labelled/who-${half}.json`, `{"items":[\n${items.map(i => JSON.stringify(i)).join(',\n')}\n]}\n`)

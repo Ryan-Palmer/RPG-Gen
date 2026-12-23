@@ -32,7 +32,7 @@ One closed question on the beat replaces today's two (`stillHere`, `gone`):
 > ALL: every one of them. ONE: only Bram. TWO: only Mira. NOBODY: they are all still there.
 
 - **When.** Every exploration page with two heroes who can stand. "Only when the beat says somebody went" would need a word list, or this same question. So a page where nothing moved stops after one short call if NOBODY has 95%;
-  otherwise it is asked in the other order too. Not in a fight, on a journey, on a rest or on a command. With one hero standing: ALL or NOBODY only (the fallen are carried).
+  otherwise it is asked in the other order too. Not on a round page, nor on one where code itself moved the party (a flight, a journey). With one hero standing: ALL or NOBODY only (the fallen are carried).
 - **In doubt nothing changes.** An answer needs 70% (mean of both orders) to change what the Resolver did.
 - **ALL**, no move made: today's `where` question, now also with the places next door, then the move. A move already made stands.
 - **NOBODY**, a move made: the move is taken out. A new place stays made, not entered.
@@ -55,7 +55,7 @@ A person or thing made after the move in the same answer belongs to the new plac
 ## 4. Marks
 
 `evals/labelled/who-tune.json` (372 pages) is for tuning, at most three rounds. `who-gate.json` (320 pages, other scenarios, which I have not read) and `who-blind.json` (60 beats written and labelled by
-others who never see the question) run once, 3 repeats, by majority. The right state: ALL, the party moved; ONE, it stayed and the line names that hero; NOBODY, it stayed and no line.
+others who never see the question; a second reader agreed on who in all 60, so it is an easy set) run once, 3 repeats, by majority. The right state: ALL, the party moved; ONE, it stayed and the line names that hero; NOBODY, it stayed and no line.
 
 | | On | Today | Mark |
 |---|---|---|---|

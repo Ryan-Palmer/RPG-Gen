@@ -181,9 +181,9 @@ let featureReady (actor: Character) (entry: Features.Usable) =
 
 /// The guards of an attack, for a feature that harms: here, not dead, never a companion (`ally`), and someone not
 /// hostile must be named, since the id enum forces some target even when the words name nobody here.
-let private harmGuard (actor: Character) (intent: string) (ally: Character -> bool) (target: Character) =
+let private harmGuard (world: World) (actor: Character) (intent: string) (ally: Character -> bool) (target: Character) =
     if target.Location <> actor.Location then
-        Error $"{target.Name} is not here"
+        Error(World.notHere world actor target)
     elif target.Life = Dead then
         Error $"{target.Name} is already dead"
     elif ally target then
@@ -266,7 +266,7 @@ let useFeature
                 | "step-of-the-wind", _, _ -> return! run UseFeature.FeatureUse.StepOfTheWind []
                 | "flurry-of-blows", _, None -> return! Error "no foe is named"
                 | "flurry-of-blows", _, Some foe ->
-                    do! harmGuard actor intent ally foe
+                    do! harmGuard world actor intent ally foe
                     let! spent = run UseFeature.FeatureUse.FlurryOfBlows [ foe.Id ]
 
                     // Two Unarmed Strikes, the second against the world the first left (none at a foe it killed).
@@ -420,6 +420,8 @@ let private act
             // A won shove knocks the loser Prone, a won grapple holds them (#133).
             let roll, spent = rollContest rng world actor kind opponent opposing Normal
             commit outcome roll (spent @ Rulings.contestWonWith answer world action.Intent kind roll)
+        | Some opponent when opponent.Location <> actor.Location && world.Apart.IsSome ->
+            refuse outcome actor.Id (World.notHere world actor opponent)
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | UseFeature(feature, target) ->
         let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
@@ -436,7 +438,8 @@ let private act
     | Attack(targetId, weapon) ->
         match world.Characters.TryFind targetId with
         | None -> refuse outcome actor.Id "no such target"
-        | Some target when target.Location <> actor.Location -> refuse outcome actor.Id $"{target.Name} is not here"
+        | Some target when target.Location <> actor.Location ->
+            refuse outcome actor.Id (World.notHere world actor target)
         | Some target when target.Life = Dead -> refuse outcome actor.Id $"{target.Name} is already dead"
         // Nobody attacks themself (#180): the attack question never offers the actor, so this is the Interpreter's
         // forced id when the question failed, or a non-player's.

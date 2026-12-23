@@ -48,7 +48,8 @@ let empty: World =
       Ride = None
       Going = None
       Passed = Set.empty
-      March = None }
+      March = None
+      Apart = None }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -251,6 +252,7 @@ let evolve (world: World) (event: Event) : World =
             Party = world.Party @ [ character.Id ] }
     | CompanionLeft(who, attitude, attacks) ->
         { world with
+            Apart = world.Apart |> Option.filter (fun apart -> apart.Who <> who)
             Party = world.Party |> List.filter ((<>) who)
             Refusals =
                 world.Refusals.Add(
@@ -280,6 +282,7 @@ let evolve (world: World) (event: Event) : World =
             PartyLocation = toward
             Ride = None
             Going = None
+            Apart = None
             PaidHere =
                 world.PaidHere
                 |> Map.filter (fun id _ ->
@@ -289,6 +292,8 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter id (fun character ->
             { character with
                 Brought = character.Brought |> Option.map (fun brought -> brought - Set.ofList items) })
+    | WentAhead apart -> { world with Apart = Some apart }
+    | Reunited -> { world with Apart = None }
     | ItemTransferred(id, holder) -> world |> updateItem id (fun item -> { item with Holder = holder })
     | ItemDestroyed(id, _) ->
         world
@@ -467,7 +472,11 @@ let evolve (world: World) (event: Event) : World =
         | Quest _ -> world
     | LookRefused _ -> world
     | NotebookUpdated notebook -> { world with Notebook = notebook }
-    | FightBegan combat -> { world with Combat = Some combat }
+    // A fight has everyone in it (#391).
+    | FightBegan combat ->
+        { world with
+            Combat = Some combat
+            Apart = None }
     | RoundBegan round -> world |> updateCombat (fun combat -> { combat with Round = round })
     | CombatantJoined joiner ->
         world

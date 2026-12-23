@@ -26,6 +26,13 @@ let check (before: World) (world: World) : string list =
           | Some character when character.Location <> world.PartyLocation -> $"{character.Name} is not with the party"
           | None -> $"party member {Id.character id} is missing"
           | _ -> ()
+      // The hero who has gone on alone (#391) is a member, and is not where the others are.
+      match world.Apart with
+      | Some apart when not (List.contains apart.Who world.Party) ->
+          $"{Id.character apart.Who} is apart from a party that is not theirs"
+      | Some { Place = Some place } when place = world.PartyLocation || not (world.Locations.ContainsKey place) ->
+          $"apart at {Id.location place}, which is the party's place or none"
+      | _ -> ()
       for character in world.Characters.Values do
           if not (character.Hp.Current >= 0 && character.Hp.Current <= character.Hp.Max && character.Hp.Temp >= 0) then
               $"{character.Name} HP {character.Hp}"

@@ -116,7 +116,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
             | Some id ->
                 match world.Characters.TryFind id with
                 | None -> Error [ $"no character with id '{Id.character id}'" ]
-                | Some found when found.Location <> user.Location -> Error [ $"{found.Name} is not here" ]
+                | Some found when found.Location <> user.Location -> Error [ World.notHere world user found ]
                 | Some found when found.Life = Dead -> Error [ $"{found.Name} is dead" ]
                 | Some found -> Ok(Some found)
 

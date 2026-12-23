@@ -50,7 +50,7 @@ let documented =
       "ask-labelled --set secrets --repeats 3 --label secrets"
       "moves --repeats 3"
       "moves --set blind --repeats 3 --label L"
-      "moves --probe"
+      "moves --set gate"
       "recruit --set blind --repeats 2 --label L"
       "recruit --set people"
       "invite --set blind --repeats 2 --label L"

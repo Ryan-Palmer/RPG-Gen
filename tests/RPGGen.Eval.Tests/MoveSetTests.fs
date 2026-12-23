@@ -1,73 +1,103 @@
+/// The who-moved sets (#391, MoveSet): the frozen files load, and the marks W1 to W9 count what the design says.
 module RPGGen.Eval.Tests.MoveSetTests
 
 open System.IO
 open Expecto
+open RPGGen.Core
 open RPGGen.Eval
 
 let private set name = MoveSet.load (Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json"))
 
-let private odds (pairs: (string * float) list) = Some(Map pairs)
+let private item (id: string) (who: string) (where: string option) (movedTo: string option) : MoveSet.Item =
+    { Id = id
+      Here = "Beach"
+      HereIs = "Shingle."
+      Exits = [ "Cave" ]
+      Party = [ "Mira"; "Bram" ]
+      Input = "x"
+      Beat = "x"
+      Made = [ "Ferry" ]
+      MovedTo = movedTo
+      Who = who
+      Where = where }
+
+let private outcome (item: MoveSet.Item) (repeat: int) (choice: string) : MoveSet.Outcome =
+    { Item = item
+      Repeat = repeat
+      Check =
+        { Words = [ "ALL"; "NOBODY" ]
+          Odds = [ Some(Map [ "ALL", 0.6; "NOBODY", 0.3 ]) ]
+          WhereWords = None
+          WhereOdds = None
+          Choice = choice
+          Moved = false }
+      Right = MoveSet.after item choice = MoveSet.truth item
+      Seconds = 1.0 }
+
+let private pair (ratio: Stats.Ratio) = ratio.Hits, ratio.Of
 
 [<Tests>]
 let tests =
     testList
-        "move sets (#182)"
-        [ test "the frozen sets load, every label parses and every entered place was made" {
-              for name in [ "moves"; "moves-blind"; "moves-confirm"; "moves-blind-2" ] do
+        "who-moved sets (#391)"
+        [ test "the frozen sets load, with ids of their own and labels that parse" {
+              for name, size in [ "who-tune", 372; "who-gate", 320; "who-blind", 60 ] do
                   let items = set name
-                  Expect.isNonEmpty items name
+                  Expect.equal items.Length size name
                   Expect.isEmpty (items |> List.collect MoveSet.problems) $"{name}: no problems"
-
-                  Expect.equal
-                      (items |> List.map _.Id |> List.distinct |> List.length)
-                      items.Length
-                      $"{name}: ids unique"
-
-              Expect.isNonEmpty (set "moves-probe") "the probe lines load"
+                  Expect.equal (items |> List.distinctBy _.Id |> List.length) size $"{name}: ids unique"
           }
 
-          test "a choice is scored against its label" {
-              Expect.isTrue (MoveSet.right "stay" "STAY") "stay"
-              Expect.isFalse (MoveSet.right "stay" "NEW") "a false move"
-              Expect.isTrue (MoveSet.right "moved" "ENTER Fish Market") "moved: any destination"
-              Expect.isFalse (MoveSet.right "moved" "STAY") "moved, stayed"
-              Expect.isTrue (MoveSet.right "new" "NEW") "new"
-              Expect.isFalse (MoveSet.right "new" "ENTER Old Ferry") "new, entered a place made"
-              Expect.isTrue (MoveSet.right "enter:Old Ferry" "ENTER Old Ferry") "enter"
-              Expect.isFalse (MoveSet.right "enter:Old Ferry" "NEW") "enter, went new"
-              Expect.isTrue (MoveSet.leftRight "new" true) "left on a move"
-              Expect.isTrue (MoveSet.leftRight "stay" false) "stayed on a stay"
+          test "an item is asked as the app would ask it" {
+              let question = MoveSet.question (item "a" "ALL" (Some "Cave") (Some "Cave"))
+              Expect.equal question.WhoWords [ "ALL"; "ONE"; "TWO"; "NOBODY" ] "the heroes"
+              Expect.equal question.Moved (Some(LocationId "Cave")) "the state's own move"
+
+              Expect.equal
+                  (question.Places |> List.map (fun (word, _, name) -> word, name))
+                  [ "ONE", "Ferry"; "TWO", "Cave" ]
+                  "made, then the ways out"
           }
 
-          test "an unknown label or an entered place not made is a problem" {
-              let item: MoveSet.Item =
-                  { Id = "x"
-                    Here = "Cliff Foot"
-                    Input = "We go."
-                    Beat = "They go."
-                    Created = [ "Old Ferry" ]
-                    Label = "enter:Pine Woods" }
-
-              Expect.isNonEmpty (MoveSet.problems item) "not made"
-              Expect.isNonEmpty (MoveSet.problems { item with Label = "went" }) "unknown"
-              Expect.isEmpty (MoveSet.problems { item with Label = "enter:Old Ferry" }) "fine"
-              Expect.equal (MoveSet.question item).Created [ "ONE", "Old Ferry" ] "offered by its word"
+          test "the state after a choice, and where a found move goes" {
+              let still, moved = item "a" "ALL" (Some "Cave") None, item "b" "ALL" (Some "ROAD") (Some "Cave")
+              Expect.equal (MoveSet.after still "STAY") MoveSet.Together "left alone: as it was"
+              Expect.equal (MoveSet.after moved "STAY") MoveSet.Moved "left alone: as it was"
+              Expect.equal (MoveSet.after moved "BACK") MoveSet.Together "taken out"
+              Expect.equal (MoveSet.after still "ALONE Bram") (MoveSet.Alone "Bram") "one hero"
+              Expect.equal (MoveSet.after still "ENTER Cave") MoveSet.Moved "found"
+              Expect.isTrue (MoveSet.placed still "ENTER Cave") "the readers' place"
+              Expect.isFalse (MoveSet.placed still "NEW") "not theirs"
+              Expect.isTrue (MoveSet.placed moved "NEW") "on the road"
           }
 
-          test "order flips and the least mass are read from each order" {
-              let words = [ "YES"; "NO" ]
+          test "each mark counts its own items, by most of the repeats" {
+              let quiet = item "quiet" "NOBODY" None None
+              let undone = item "undone" "NOBODY" None (Some "Cave")
+              let missed = item "missed" "ALL" (Some "Cave") None
+              let kept = item "kept" "ALL" (Some "Cave") (Some "Cave")
+              let one = item "one" "Bram" (Some "Cave") (Some "Cave")
 
-              Expect.isTrue
-                  (MoveSet.flipped words [ odds [ "YES", 0.6; "NO", 0.4 ]; odds [ "YES", 0.3; "NO", 0.7 ] ])
-                  "flip"
+              let summary =
+                  MoveSet.summarise
+                      [ outcome quiet 1 "NEW"
+                        outcome quiet 2 "STAY"
+                        outcome quiet 3 "STAY"
+                        outcome undone 1 "BACK"
+                        outcome missed 1 "ENTER Cave"
+                        outcome kept 1 "ALONE Mira"
+                        outcome one 1 "ALONE Bram" ]
 
-              Expect.isFalse (MoveSet.flipped words [ odds [ "YES", 0.6 ]; odds [ "YES", 0.9 ] ]) "no flip"
-
-              Expect.floatClose
-                  Accuracy.medium
-                  (MoveSet.leastMass words [ odds [ "YES", 0.6; "NO", 0.3 ]; odds [ "NO", 0.4 ] ])
-                  0.4
-                  "least"
-
-              Expect.equal (MoveSet.leastMass words [ odds [ "YES", 0.9 ]; None ]) 0.0 "missing odds"
+              Expect.equal (pair summary.NewFalseMoves) (0, 1) "W1: one of three is not most"
+              Expect.equal (pair summary.FalseLines) (1, 4) "W2: the line on kept"
+              Expect.equal (pair summary.TrueMovesLost) (1, 1) "W3"
+              Expect.equal (pair summary.MissedMovesFound) (1, 1) "W4"
+              Expect.equal (pair summary.OneHeroRight) (1, 1) "W5"
+              Expect.equal (pair summary.FalseMovesUndone) (1, 1) "W6"
+              Expect.equal (pair summary.Right) (4, 5) "W7"
+              Expect.equal (pair summary.RightBefore) (2, 5) "today"
+              Expect.equal (pair summary.FoundMovesPlaced) (1, 1) "W9"
+              Expect.equal (pair summary.FalseMoves) (0, 3) "W8"
+              Expect.equal summary.Wrong.Length 1 "the one wrong item is named"
+              Expect.floatClose Accuracy.medium summary.LeastMass 0.9 "the least mass"
           } ]

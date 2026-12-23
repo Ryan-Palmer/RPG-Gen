@@ -131,6 +131,28 @@ let storySoFar (pages: Page list) : string list =
               "SINCE THEN (one line per page):"
               yield! lines since ]
 
+/// The line for a hero who has gone on alone (#391, docs/design/who-moved.md), as every step reads it; `shows`: the places
+/// it may name.
+let private apart (shows: LocationId -> bool) (world: World) =
+    let nameOf id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
+
+    world.Apart
+    |> Option.map (fun apart ->
+        let where =
+            apart.Place
+            |> Option.filter shows
+            |> Option.bind world.Locations.TryFind
+            |> Option.map (fun place -> $" to {place.Name}")
+            |> Option.defaultValue ""
+
+        let others = world.Party |> List.filter (fun id -> id <> apart.Who) |> List.map nameOf
+        let verb = if others.Length = 1 then "is" else "are"
+        let left = world.Locations[world.PartyLocation].Name
+        $"""APART: {nameOf apart.Who} has gone on alone{where}. {String.Join(" and ", others)} {verb} still at {left}.""")
+
+/// The same, with every place named: for the DM's own questions.
+let apartLine (world: World) = apart (fun _ -> true) world
+
 /// The slice over `world`, everything in it (`seen` None) or only what the players may see (`seen`, #239).
 let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
     let showsCharacter id = seen |> Option.forall (fun seen -> PlayersView.showsCharacter seen id)
@@ -204,6 +226,7 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
       if not loose.IsEmpty then
           yield "  Things here:"
           for item in loose -> $"  - {itemLine showsItem world None item}"
+      yield! apart showsPlace world |> Option.toList
       yield!
           section
               "OTHER KNOWN PLACES:"
@@ -376,6 +399,12 @@ let facts (before: World) (after: World) (events: Event list) =
           | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
           | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}"
           | PartyMoved(toward, _) -> $"the party goes to {locationName toward}"
+          | WentAhead went ->
+              let where =
+                  went.Place |> Option.map (fun place -> $" to {locationName place}") |> Option.defaultValue ""
+
+              $"{characterName went.Who} goes on alone{where}; the others stay at {locationName after.PartyLocation}"
+          | Reunited -> "the party is together again"
           | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"
           | CompanionLeft(who, Hostile, _) -> $"{characterName who} turns on the party and is no longer one of them"
           | CompanionLeft(who, _, _) -> $"{characterName who} parts from the party and no longer goes with them"
@@ -516,4 +545,13 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
 
 /// The facts the Narrator is told (#239): `facts` over the events it may be told (`shownEvent`).
 let playersFacts (seen: PlayersView.Seen) (before: World) (after: World) (events: Event list) =
-    facts before after (events |> List.filter (shownEvent seen))
+    // A hero who went ahead (#391) to a place the players do not know has gone, and the place is not named.
+    let told =
+        function
+        | WentAhead apart ->
+            WentAhead
+                { apart with
+                    Place = apart.Place |> Option.filter (seen.Unknown.Contains >> not) }
+        | event -> event
+
+    facts before after (events |> List.filter (shownEvent seen) |> List.map told)

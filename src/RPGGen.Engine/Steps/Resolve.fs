@@ -204,7 +204,7 @@ let private requestFor
     let care =
         match fight with
         | Some _ -> ""
-        | None -> Prompts.careNote mechanics.World
+        | None -> Prompts.careNote mechanics.World + Prompts.apartNote mechanics.World
 
     let request =
         match told with
@@ -397,7 +397,7 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropFight fight mechanics repair
 
-                settle engine mechanics.World actions input undropped ct
+                settle engine before mechanics.World actions input undropped ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [])
@@ -479,7 +479,7 @@ let resolveWith
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
         let! firstRaw, slipDropped, moveCheck, settleCalls =
-            settle engine mechanics.World actions input undropped ct
+            settle engine before mechanics.World actions input undropped ct
 
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair. The legality question (#245) may reject risky ops.

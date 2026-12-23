@@ -648,6 +648,31 @@ let private decideMoveParty (world: World) toward : Checked<Event list> =
         return [ PartyMoved(destination.Id, world.Party) ]
     }
 
+/// The hero who has gone on alone (#391). Their own place stays the party's.
+let private decideGoAhead (world: World) (who, toward: LocationId option) : Checked<Event list> =
+    validation {
+        let! character = findCharacter world who
+        and! place = toward |> Option.traverseResult (findLocation world >> Result.map _.Id)
+
+        do!
+            require
+                [ List.contains who world.Party, $"{character.Name} is not in the party"
+                  world.Combat.IsNone, "the party is in a fight"
+                  place <> Some world.PartyLocation, $"{character.Name} is with the others there" ]
+
+        let before =
+            world.Apart
+            |> Option.filter (fun apart -> apart.Who = who)
+            |> Option.map _.Pages
+            |> Option.defaultValue 0
+
+        return
+            [ WentAhead
+                  { Who = who
+                    Place = place
+                    Pages = before + 1 } ]
+    }
+
 /// The answer's ops come in any order, and the party may leave before the op that picks a thing up (#370). A thing not
 /// moved since the page began (`start`), in the place where the member who takes it stood then, was within reach.
 let private wasWithinReach (start: World) (world: World) (item: Item) (Destination target) =
@@ -1254,6 +1279,11 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
     | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
     | LeaveParty(who, attitude) -> findCharacter world who |> Result.bind (Companions.leave world attitude)
+    | GoAhead(who, toward) -> decideGoAhead world (who, toward)
+    | Reunite ->
+        Ok
+            [ if world.Apart.IsSome then
+                  Reunited ]
 
 /// The op's own rules, and on a Resolver's page the guards against granting what the page refused (#244). `start`: the
 /// world before the answer's first op.

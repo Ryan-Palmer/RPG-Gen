@@ -123,8 +123,16 @@ let all: Net list =
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
-      // The question and its new-place call; "movemade": it made the kept answer's party move (#182).
-      net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
+      // Who has gone (#391) and the new-place call; "movemade": it made the kept answer's party move (#182).
+      net
+          "partyMove"
+          (count "moveasked")
+          (secondsOf "movecheck" [ "movecheck"; "newplace" ])
+          None
+          (elsewhere "movemade")
+      // It took out the answer's own move (nobody went, or one hero), and it wrote the line for one hero gone alone.
+      acts "moveTaken" None None (kept "movetaken")
+      acts "goneAlone" None None (kept "movealone")
       acts "legality" (legal "legalasked" (fun _ -> true)) (seconds "legalcheck") (legal "legalrefused" _.Refused)
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
       // parted by.

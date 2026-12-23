@@ -80,11 +80,7 @@ let commands =
           [ set; repeats; label ]
           "[--set confirm|falls|play|play-confirm] [--repeats N] [--label L]"
       spec [ "ask-labelled" ] [] [ set; repeats; label ] "[--set secrets] [--repeats N] [--label L]"
-      spec
-          [ "moves" ]
-          []
-          [ set; "--probe", Switch; repeats; label ]
-          "[--set blind|confirm|blind2] [--probe] [--repeats N] [--label L]"
+      spec [ "moves" ] [] [ set; repeats; label ] "[--set gate|blind] [--repeats N] [--label L]"
       spec [ "recruit" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
       spec
           [ "invite" ]

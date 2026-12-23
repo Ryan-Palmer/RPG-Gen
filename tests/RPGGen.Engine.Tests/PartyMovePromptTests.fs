@@ -4,95 +4,85 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 
-let private made: PartyMove.Question =
+let private question: PartyMove.Question =
     { Here = LocationId "cliff-foot"
-      Created = [ "ONE", "Old Ferry"; "TWO", "Pine Woods" ] }
+      Walking = [ CharacterId "mira", "Mira"; CharacterId "bram", "Bram" ]
+      Moved = None
+      Places =
+        PartyMove.withWords
+            [ PartyMove.Made "Old Ferry", "Old Ferry"; PartyMove.Known(LocationId "pine-woods"), "Pine Woods" ]
+      Apart = None }
+
+let private here: Location =
+    { Id = question.Here
+      Name = "The Cliff Foot"
+      Description = "A shingle beach."
+      Visual = ""
+      Exits = []
+      Tags = Set.empty }
+
+let private has (text: string) (line: string) = Expect.contains (text.Split '\n') line "the line"
 
 [<Tests>]
 let tests =
     testList
-        "party-move prompts (#182)"
+        "party-move prompts (#182, #391)"
         [ test "two orders: as offered and reversed" {
               Expect.equal
-                  (QuestionPrompts.moveOrders PartyMove.stillWords)
-                  [ [ "YES"; "NO" ]; [ "NO"; "YES" ] ]
-                  "YES/NO"
+                  (QuestionPrompts.moveOrders question.WhoWords)
+                  [ [ "ALL"; "ONE"; "TWO"; "NOBODY" ]; [ "NOBODY"; "TWO"; "ONE"; "ALL" ] ]
+                  "who"
 
               Expect.equal
-                  (QuestionPrompts.moveOrders made.WhereWords)
+                  (QuestionPrompts.moveOrders question.WhereWords)
                   [ [ "ONE"; "TWO"; "NEW" ]; [ "NEW"; "TWO"; "ONE" ] ]
-                  "places made, then NEW"
+                  "the places, then NEW"
           }
 
-          test "the still question asks whether any member is still here, here being that place only (#188)" {
-              let question = QuestionPrompts.stillHereQuestion "The Cliff Foot" "We go." "They go." [ "NO"; "YES" ]
-              let lines = question.Split('\n')
-              Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
-              Expect.equal lines[2] "What happened: They go." "the beat"
+          test "the first question names the place, what it is and each hero" {
+              let order = [ "NOBODY"; "TWO"; "ONE"; "ALL" ]
+              let text = QuestionPrompts.whoLeftQuestion here None "We go." "They go." question order
 
-              Expect.equal
-                  lines[3]
-                  "The Cliff Foot means that place only. A building, room, boat, path or ledge beside it is somewhere else."
-                  "here defined"
+              has text "The heroes were at: The Cliff Foot. A shingle beach."
+              has text "What happened: They go."
+              has text "At the end of this, who has left The Cliff Foot?"
+              has text "ALL: Mira and Bram have both left, even if they are still on the way"
+              has text "ONE: only Mira has left; Bram is still there"
+              has text "TWO: only Bram has left; Mira is still there"
+              has text "NOBODY: Mira and Bram are both still there"
+              Expect.stringEnds text "Answer with one word: NOBODY, TWO, ONE, ALL." "the words, order kept"
+              Expect.isFalse (text.Contains "APART") "nobody was away"
 
-              Expect.equal
-                  lines[4]
-                  "At the end of this, is any member of the party still at The Cliff Foot?"
-                  "the question"
-
-              Expect.equal lines[5] "NO: every member is somewhere else" "order kept"
-              Expect.equal lines[6] "YES: at least one member is still at The Cliff Foot" "YES second here"
-              Expect.equal lines[7] "Answer with one word: NO, YES." "the words"
-
-              Expect.stringContains
-                  QuestionPrompts.moveRule
-                  "even if they have not arrived anywhere yet"
-                  "leaving, not arriving"
+              let away = QuestionPrompts.whoLeftQuestion here (Some "APART: x") "We go." "They go." question order
+              has away "APART: x"
           }
 
-          test "the gone question asks gone or only planned (#188)" {
-              let question = QuestionPrompts.goneQuestion "The Cliff Foot" "We go." "They go." [ "PLANNED"; "GONE" ]
-              let lines = question.Split('\n')
-              Expect.equal lines[0] "The party was at: The Cliff Foot" "the place first"
+          test "a party of three has SOME, one who can walk has two answers" {
+              let ask (names: string list) =
+                  let party =
+                      { question with
+                          Walking = names |> List.map (fun name -> CharacterId name, name) }
 
-              Expect.equal
-                  lines[3]
-                  "Every member of the party is away from The Cliff Foot. Have they actually gone, or have they only planned, arranged or tried to go?"
-                  "the question"
+                  QuestionPrompts.whoLeftQuestion here None "x" "x" party party.WhoWords
 
-              Expect.equal lines[4] "PLANNED: they only planned, arranged, waited or tried" "order kept"
-              Expect.equal lines[5] "GONE: they have set off or got there" "GONE second here"
-              Expect.equal lines[6] "Answer with one word: PLANNED, GONE." "the words"
+              has (ask [ "Mira"; "Bram"; "Tam" ]) "SOME: more than one of them has left, and not all"
+              has (ask [ "Mira"; "Bram"; "Tam" ]) "ONE: only Mira has left; Bram and Tam are still there"
+              has (ask [ "Mira" ]) "ALL: Mira has left, even if still on the way"
+              has (ask [ "Mira" ]) "Answer with one word: ALL, NOBODY."
           }
 
-          test "the second question names the places made" {
-              let question =
-                  QuestionPrompts.whereQuestion "The Cliff Foot" "We go." "They go." made [ "NEW"; "TWO"; "ONE" ]
+          test "the second question names the places" {
+              let text =
+                  QuestionPrompts.whereQuestion here None "We go." "They go." question "Bram" [ "NEW"; "TWO"; "ONE" ]
 
-              let lines = question.Split('\n')
+              has text "Where is Bram at the end of this? Not at The Cliff Foot any more."
+              has text "NEW: somewhere else: on the way, or a place not named here"
+              has text "TWO: in or at Pine Woods"
+              Expect.stringEnds text "Answer with one word: NEW, TWO, ONE." "the words"
 
-              Expect.equal
-                  lines[3]
-                  "The whole party has left The Cliff Foot. Where is it at the end of this?"
-                  "the question"
+              let both = QuestionPrompts.whereQuestion here None "x" "x" question "Mira and Bram" question.WhereWords
 
-              Expect.equal
-                  lines[4]
-                  "Choose a place only if what happened says the party got there. If it is still on its way, choose NEW."
-                  "on the way is NEW (#188)"
-
-              Expect.equal lines[5] "NEW: somewhere else: on the way, or a place not named here" "NEW first here"
-              Expect.equal lines[6] "TWO: in or at Pine Woods" "a place by its word"
-              Expect.equal lines[8] "Answer with one word: NEW, TWO, ONE." "the words"
-          }
-
-          test "the odds of each word are read apart (Llm.parseOdds)" {
-              let reply =
-                  """{"choices":[{"logprobs":{"content":[{"token":"YES","top_logprobs":[{"token":"YES","logprob":-0.1},{"token":"NO","logprob":-2.5},{"token":"N","logprob":-5.0}]}]}}]}"""
-
-              let odds = Llm.parseOdds PartyMove.stillWords reply |> Option.get
-              Expect.floatClose Accuracy.medium odds["YES"] (exp -0.1) "YES alone"
-              Expect.floatClose Accuracy.medium odds["NO"] (exp -2.5) "NO without the one-letter piece"
+              has both "Where are Mira and Bram at the end of this? Not at The Cliff Foot any more."
           }
 
           test "the new place's schema asks the sketch's five fields" {

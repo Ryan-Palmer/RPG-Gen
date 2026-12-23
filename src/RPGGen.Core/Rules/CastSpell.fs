@@ -401,7 +401,7 @@ let castPaid
                 match found with
                 | None -> [ false, $"no character with id '{Id.character id}'" ]
                 | Some target ->
-                    [ target.Location = caster.Location, $"{target.Name} is not here"
+                    [ target.Location = caster.Location, World.notHere world caster target
                       not resolved || target.Life <> Dead, $"{target.Name} is dead" ])
             |> require
 

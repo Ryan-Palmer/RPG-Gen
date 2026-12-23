@@ -66,6 +66,7 @@ let substantive (event: Event) =
     | CompanionLeft _
     | JoinRefused _
     | PartyMoved _
+    | WentAhead _
     | ItemTransferred _
     | ItemDestroyed _
     | Damaged _
@@ -99,6 +100,7 @@ let substantive (event: Event) =
     | RoadTaken _
     | RoadStopped _
     | RideOffered _
+    | Reunited
     | Equipped _
     | Unequipped _
     | ArmorClassSet _
