@@ -763,7 +763,7 @@ task should keep its DC, and a different task on the same thing should not have 
 
 Every guard ("net") that checks or changes what a model wrote, with how often it was asked, fired and changed the
 outcome, so a net that no longer earns its keep can be found and cut (Ryan, from Holly's net counters).
-`NetMetrics.ofPages` over every page; counts pool by summing. Scorecard: `Overall.Nets` (`Nets` and `Shadows`).
+`NetMetrics.ofPages` over every page; counts pool by summing. Scorecard: `Overall.Nets`.
 `rescore <run>` fills it from any saved run: a count the run's pages never recorded is left out (None), never 0.
 
 - `Asked`: questions asked, or for a code check the actions it looked at. `AskedPages`: pages on which the net's
@@ -772,23 +772,21 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   out otherwise because of it. For a code drop or refusal the two are the same; a question that only lets go
   (`owner`: OTHER) or replaces the words' verdict (`ruling`) has no `Changed`.
 - The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`, `refuseMismatch`,
-  `refuseLacking`, `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`, `refuseAbsentAfterAttack`) come
+  `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`; in older runs also `refuseLacking` and
+  `refuseAbsentAfterAttack`, cut by #326) come
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
   `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
-  `fightProne`. The keys are listed in `Resolve.pageTimings` and DECISIONS (20 Dec, #259).
+  `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
+  latency report and this report read; a new counter is one line there.
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
   said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
-- `Shadows`: where an earlier layer hides a later one, how often the later one would have been asked (pure code):
-  `refuseAbsent` before the `attack` question (`absentshadow`), and `denials` before the `legality` question
-  (`legalshadow`, **approximate**: a rejected op keeps no world of its own, so it is judged in the world before the
-  answer's ops; `rescore` marks it so). `legalshadow` counts the kept answer only.
-- One pass: where a repair ran, what a Resolver-side question changed (`hostile`, `quest`, `slip`) and the legality
-  shadow are counted on the kept answer only (`Resolved.KeptSettleCalls`), so an answer the repair replaced is not
+- One pass: where a repair ran, what a Resolver-side question changed (`hostile`, `quest`, `slip`) is
+  counted on the kept answer only (`Resolved.KeptSettleCalls`), so an answer the repair replaced is not
   counted, nor an op the repair proposed again counted twice. `Asked` still counts both passes' questions. `slip`
   reads `slipchanged` (#259), so runs saved before it leave its `Fired` blank (`slipdropped` counted both passes).
   The `objects` row (`objectrefused`) is the object check; it is not in the trace, since it needs the copier's call.
@@ -796,6 +794,9 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
 A net is a candidate to cut when it seldom fires and, when it does, seldom changes the outcome; the cut itself still
 needs an ablation (DECISIONS, 20 Dec, #260): replay the saved raw answers (`Interpreted.Answer`, Resolver `FirstOps`)
 with the net off.
+
+A side question stops at the first option order that settles it (#326, `Shared.askClosed`), so counts over orders
+(`LeastMass`, the speaker set's `Unanswered`) cover the orders asked and do not compare with runs from before.
 
 ### The player-bot (#122; 10 Dec)
 
@@ -2046,7 +2047,7 @@ speech-to-text). Live, on the GPU: start the sidecar, play 3 turns at `storybook
 `evals/speakers/dev.jsonl` (frozen): 89 pages of head story runs with 113 quotations, each labelled by hand with the
 person who says it, `narrator` (a party member, a stranger, or no speech) or `either` (3, not judged).
 `RPGGen.Eval speakers [--set NAME] [--repeats N] --label <name>` asks the loaded model the speaker question as play asks it
-(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in both orders) and
+(`SideQuestions.askSpeakers`; LM Studio only) and writes `outcomes.jsonl` (each quote's odds in the orders asked) and
 `summary.json`. `--check` checks the labels alone (no model).
 
 - **WrongVoice** (the gate): quotes given a person's voice that is not theirs. At most 2% (2 of 110). Reported

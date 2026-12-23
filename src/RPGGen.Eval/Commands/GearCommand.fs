@@ -128,7 +128,7 @@ let run (set: string) (repeats: int) (label: string) =
                           Given = case.Given
                           Repeat = repeat
                           Asked = not asked.IsEmpty
-                          Odds = asked |> List.collect snd
+                          Odds = asked |> List.collect (fun (_, odds, _) -> odds)
                           Dropped = kept.Length < case.Ops.Length
                           Seconds = started.Elapsed.TotalSeconds }
 
