@@ -100,7 +100,7 @@ let step (yes: string -> bool) (pages: Page list) =
             Some
                 { writer with
                     Spine = fun prompt _ -> written "spine" prompt
-                    Detail = fun prompt _ -> written "detail" prompt
+                    Detail = fun _ prompt _ -> written "detail" prompt
                     Routes = fun _ _ prompt _ -> written "routes" prompt
                     Revise = fun ids prompt _ -> written $"revise %A{ids}" prompt
                     Odds = odds

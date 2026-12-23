@@ -150,7 +150,8 @@ there at will. #327 (a map made first) would solve that.
 
 **Tests before any model run:** nothing about a job or the main story changes on 60 pages of idling in a town; no order of
 pages leaves a story that its place or the question cannot bring back; a companion or a carried thing never decides alone;
-with no job open, every saved page gives the same result as now (C1).
+with no job open, every saved page gives the same result as now (C1). **C1 holds:** 533 pages of two
+story runs of 23 Dec give the same result as v2 (`cd3240b8`; `unchanged.fsx`, no model).
 
 ### Less GPU time for slice 4: about 40 minutes, not 126
 
