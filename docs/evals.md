@@ -33,7 +33,8 @@ roll) and **false-roll rate** (answered no-roll items that rolled) separately, *
 repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled --repeats 3 --label <name>`.
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
-Run: `resolver-labelled --repeats 3 --label <name>`.
+Run: `resolver-labelled --repeats 3 --label <name>`. `--set confirm` (`resolver-confirm.json`) only confirms a change already
+chosen on that set.
 Condition sets (#281): `--set conditions` and `--set conditions-blind`, 30 items each, both seen; labels
 `condition:<who>:<names>` and `no-condition:<who>:<names>`; items on a mid-fight fixture play the whole round.
 
@@ -1839,7 +1840,9 @@ in `docs/design/picture-cast.md` section 6. The two agree on 116 of 145 people. 
 8 trap people decide the score. A perfect tiebreaker would score natural 127/127 and traps 7/8.
 
 **Arm:** `cast --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
-disagreed people only, the play rule), in play mode. Its tally is scored like the two arms above.
+disagreed people only, the play rule), in play mode. The rule: a person outside the party is drawn when the name match
+and the cast question agree, and the tiebreak question decides where they do not. With no answer (`Page.Cast` None) the
+name match stands. Its tally is scored like the two arms above.
 
 **Runs** (play mode, one build): on the frozen set, a `both` arm (the play default then, never run live before;
 reported, not gated; its flag is gone) and the arm above. On the confirmation set,
