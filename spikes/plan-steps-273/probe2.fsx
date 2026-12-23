@@ -18,10 +18,14 @@ type Saved =
       Item: Labelled.Item
       Actions: PlannedAction list }
 
-/// The two tries by name, so neither can be somebody standing by.
+/// The two tries by name.
 type TwoTries =
     { FirstTry: PlannedAction
       SecondTry: PlannedAction }
+
+/// The same with no actor: code knows whose plan it splits, and fills it in.
+type Try = { Intent: string; Kind: ActionKind }
+type OwnTries = { FirstTry: Try; SecondTry: Try }
 
 let args = fsi.CommandLineArgs |> Array.toList |> List.skip 1
 let source, out = args[0], args[1]
@@ -82,6 +86,11 @@ for line in File.ReadAllLines source do
         let view = Interpret.view world (Fixtures.pages saved.Item.Fixture)
         let ids = Schema.Ids.ofSeen view.Seen
         let prompt = Prompts.interpretUser view.Slice input + note
+
+        let ownPrompt =
+            Prompts.interpretUser view.Slice input
+            + $"\n\nIn this line {Slice.name world only.Actor} makes two tries, one after the other, and each can fail. Write both, in order, each with its own intent and its own kind."
+
         let act = $"{Slice.name world only.Actor}: {only.Intent}"
 
         let gates =
@@ -92,16 +101,21 @@ for line in File.ReadAllLines source do
 
         let splits =
             if isChain || saved.Set = "interpreter-folds" then
-                [ split<Interpretation>
-                      (Schema.forTypeHiding<Interpretation> hidden ids |> Schema.exactTopList "Actions" 2)
-                      prompt
-                      _.Actions
+                [ split<OwnTries>
+                      (Schema.forTypeHiding<OwnTries> hidden ids)
+                      ownPrompt
+                      (fun tries ->
+                          [ tries.FirstTry; tries.SecondTry ]
+                          |> List.map (fun one ->
+                              { Actor = only.Actor
+                                Intent = one.Intent
+                                Kind = one.Kind }))
                       world
                       input
                   split<TwoTries>
                       (Schema.forTypeHiding<TwoTries> hidden ids)
                       prompt
-                      (fun tries -> [ tries.FirstTry; tries.SecondTry ])
+                      (fun (tries: TwoTries) -> [ tries.FirstTry; tries.SecondTry ])
                       world
                       input ]
             else
