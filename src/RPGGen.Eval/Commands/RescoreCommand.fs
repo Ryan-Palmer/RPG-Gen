@@ -182,7 +182,7 @@ let private printSoak (turnFailures: int) (violations: int) (metrics: Metrics.St
 /// A count for the nets line: "-" where the run never recorded it.
 let private countText (count: int option) = count |> Option.map string |> Option.defaultValue "-"
 
-/// The nets (#259; docs/evals.md "Nets"): one line per net, asked (and asked pages) / fired / changed, then the shadows.
+/// The nets (#259; docs/evals.md "Nets"): one line per net, asked (and asked pages) / fired / changed.
 let private printNets (nets: NetMetrics.StoryNets) =
     printfn "  nets (asked, asked pages, fired, changed; - not recorded):"
 
@@ -194,11 +194,6 @@ let private printNets (nets: NetMetrics.StoryNets) =
             (countText net.AskedPages)
             (countText net.Fired)
             (countText net.Changed)
-
-    for shadow in nets.Shadows do
-        // The legality shadow judges each op in the world before the answer's ops (`Resolve.legalShadow`).
-        let approximate = if shadow.Later = "legality" then " (approximate)" else ""
-        printfn "    shadow: %s before %s %s%s" shadow.Earlier shadow.Later (countText shadow.Count) approximate
 
 /// The headline, the rejections and the failed rolls, then each section's line.
 let private printSummary (runId: string) (output: string) (runs: StoryRun list) =

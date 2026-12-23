@@ -177,6 +177,8 @@ let expertiseCount (classKey: string) = if classKey = "rogue" then 2 else 0
 type PcChoice =
     {
         Name: string
+        /// The player's choice (#311); None is refused.
+        Pronouns: Pronouns option
         Concept: string
         Looks: string // the frozen visual description (pictures)
         Class: string // SRD class key
@@ -274,7 +276,8 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
                 @ nameRules $"{label}'s name" choice.Name
                 @ optionalText $"{label}'s concept" maxLine choice.Concept
                 @ text $"{label}'s looks" maxLine choice.Looks
-                @ [ List.sort (values choice.Array) = List.sort standardArray,
+                @ [ choice.Pronouns.IsSome, $"{label}: choose their pronouns"
+                    List.sort (values choice.Array) = List.sort standardArray,
                     $"""{label}: the scores must be the Standard Array ({standardArray |> List.map string |> String.concat ", "}), each used once"""
                     choice.Plus2 <> choice.Plus1, $"{label}: the +2 and the +1 go to different abilities"
                     choice.Expertise.Length = expertiseCount choice.Class,
@@ -283,6 +286,7 @@ let pc (choice: PcChoice) : Validation<Setup.PcSpec, string> =
 
         return
             { Name = choice.Name.Trim()
+              Pronouns = choice.Pronouns
               // An empty concept would leave "Name: ;" in every prompt: the class stands in for it.
               Concept = if choice.Concept.Trim() = "" then $"an adventuring {choice.Class}" else choice.Concept.Trim()
               Visual = choice.Looks.Trim()

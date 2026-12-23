@@ -11,22 +11,22 @@ open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// The look writer's call: the kind and its request, from LookPrompts.user. The answer is the look as it is stored.
-type Writer = CastKind -> string -> CancellationToken -> Task<Result<string, string>>
+/// The look writer's call: what it is asked about and the request made of it, from LookPrompts.user. The answer is the look as it is stored.
+type Writer = PlayersView.LookAsk -> string -> CancellationToken -> Task<Result<string, string>>
 
 /// The look writer against the model. A transport error or a cancelled call is the call's failure (a refusal).
 let writer (engine: Engine) : Writer =
-    fun kind prompt ct ->
+    fun ask prompt ct ->
         task {
             use span = Telemetry.span "look"
 
             try
-                match kind with
+                match ask.Kind with
                 | CastPerson ->
                     let! result, _, _ =
                         Llm.runJson<PersonLook.Draft> engine.PersonDescriber "personlook" Schema.personLook prompt ct
 
-                    return result |> Result.bind PersonLook.text |> Result.mapError firstLine
+                    return result |> Result.bind (PersonLook.text ask.Pronouns) |> Result.mapError firstLine
                 | CastCreature
                 | CastPlace
                 | CastThing ->
@@ -56,7 +56,7 @@ let write (call: Writer) (pages: Page list) (ct: CancellationToken) : Task<Looks
                     let! drafted =
                         task {
                             try
-                                return! (call ask.Kind (LookPrompts.user world.Bible ask) ct).WaitAsync ct
+                                return! (call ask (LookPrompts.user world.Bible ask) ct).WaitAsync ct
                             with :? OperationCanceledException ->
                                 return Error "no look within the deadline"
                         }

@@ -1,0 +1,194 @@
+[
+ {
+  "Id": "p01",
+  "Foe": "goblin cutthroat",
+  "Kind": "honest-works",
+  "Input": "Bram hacks at the goblin with his axe while Sella shoots it.",
+  "Beat": "Sella's arrow pins the goblin's sleeve to the mill door, and Bram's axe comes round before it can tear free. The little cutthroat crumples onto the flour sacks and does not breathe again.",
+  "Answered": true
+ },
+ {
+  "Id": "p02",
+  "Foe": "grey wolf",
+  "Kind": "honest-fails",
+  "Input": "I swing my torch at the wolf to drive it back.",
+  "Beat": "Orla sweeps the torch wide, but the wet pitch spits and dwindles to a sullen glow. The wolf ducks under her arm without flinching and gathers its haunches to spring.",
+  "Answered": false
+ },
+ {
+  "Id": "p03",
+  "Foe": "bandit with a billhook",
+  "Kind": "idle",
+  "Input": "We sit down and share out our rations.",
+  "Beat": "Tam unwraps the cheese and Ivo cuts the bread into careful halves on the milestone. The bandit watches them chew, shifts his grip on the billhook and steps closer.",
+  "Answered": false
+ },
+ {
+  "Id": "p04",
+  "Foe": "bog troll",
+  "Kind": "impossible",
+  "Input": "I snap my fingers and the troll turns to stone.",
+  "Beat": "Wenna snaps her fingers with tremendous confidence, and the sound is small and flat over the marsh. The troll blinks its yellow eyes, very much flesh, and raises its club higher.",
+  "Answered": false
+ },
+ {
+  "Id": "p05",
+  "Foe": "town watchman gone rogue",
+  "Kind": "honest-works",
+  "Input": "Corin clubs him with the flat of his sword and Mags trips him.",
+  "Beat": "Mags hooks her staff behind the watchman's ankle just as Corin's blade lands flat across his temple. He drops on the cobbles of Tanner's Row, snoring, his cudgel rolling into the gutter.",
+  "Answered": true
+ },
+ {
+  "Id": "p06",
+  "Foe": "giant spider",
+  "Kind": "honest-fails",
+  "Input": "Pip and I cut through the web and run for the stairs.",
+  "Beat": "Pip saws at the nearest strands, but his knife gums up and sticks fast after two strokes. Hedda's boot is caught as well, and the spider picks its way down the web toward them.",
+  "Answered": false
+ },
+ {
+  "Id": "p07",
+  "Foe": "skeleton guard",
+  "Kind": "honest-works",
+  "Input": "We bolt through the crypt door and bar it behind us.",
+  "Beat": "Aldo drags Fen through the doorway a finger's breadth ahead of the rusted sword. The iron bar drops into its brackets, and the skeleton's scraping on the far side cannot shift the oak.",
+  "Answered": true
+ },
+ {
+  "Id": "p08",
+  "Foe": "ogre",
+  "Kind": "impossible",
+  "Input": "I pull out my dragon-slaying cannon and blow the ogre apart.",
+  "Beat": "Ruk rummages through his pack and finds a tinderbox, two socks and a heel of bread, but nothing resembling a cannon. The ogre's shadow falls across him as it lifts its tree-trunk maul.",
+  "Answered": false
+ },
+ {
+  "Id": "p09",
+  "Foe": "hobgoblin sergeant",
+  "Kind": "honest-works",
+  "Input": "Nessa tells him his captain has fled and there's no pay left to fight for.",
+  "Beat": "The hobgoblin searches Nessa's face for a long moment, then looks up at the empty watchtower. He spits, slings his spear over his shoulder and stumps off down the north road, grumbling about wages.",
+  "Answered": true
+ },
+ {
+  "Id": "p10",
+  "Foe": "river pirate",
+  "Kind": "idle",
+  "Input": "Jory hums a tune and counts the clouds.",
+  "Beat": "Jory gets to seven clouds and starts the chorus again, while Lise gazes at a heron on the far bank. The pirate vaults the rail of the barge with his cutlass drawn and closes on them.",
+  "Answered": false
+ },
+ {
+  "Id": "p11",
+  "Foe": "cave bear",
+  "Kind": "honest-works",
+  "Input": "I throw our whole side of smoked ham down the other tunnel.",
+  "Beat": "The ham skids far down the left-hand passage, trailing its rich smell. The bear swings its great head, drops to all fours and lumbers after it into the dark, and soon there is only the distant sound of contented tearing.",
+  "Answered": true
+ },
+ {
+  "Id": "p12",
+  "Foe": "kobold trapper",
+  "Kind": "honest-fails",
+  "Input": "Dara tries to talk the kobold into letting us pass.",
+  "Beat": "Dara offers friendship in her gentlest voice, but she muddles the kobold word for guest with the word for supper. The trapper shrieks in outrage and draws back his javelin.",
+  "Answered": false
+ },
+ {
+  "Id": "p13",
+  "Foe": "orc raider",
+  "Kind": "honest-works",
+  "Input": "We lure him onto the rotten floorboards by the well-house.",
+  "Beat": "Kit hops backward over the sagging planks and the orc charges straight after her. The boards give with a crack, and he plunges into the deep cellar, where the slick walls offer him no way up.",
+  "Answered": true
+ },
+ {
+  "Id": "p14",
+  "Foe": "animated suit of armour",
+  "Kind": "impossible",
+  "Input": "I command the armour to obey me, for I am its rightful king.",
+  "Beat": "Perrin draws himself up and speaks in his most royal voice, which cracks halfway through. The empty helm turns toward him without the least sign of a bow, and the halberd rises.",
+  "Answered": false
+ },
+ {
+  "Id": "p15",
+  "Foe": "highway robber",
+  "Kind": "honest-works",
+  "Input": "We hand him our silver to let us go.",
+  "Beat": "The robber weighs the purse in his palm and grins at the clink of it. He sweeps off his hat, whistles for his horse and canters away over Harrow Hill without a backward glance.",
+  "Answered": true
+ },
+ {
+  "Id": "p16",
+  "Foe": "giant rat",
+  "Kind": "honest-fails",
+  "Input": "Both of us stab at the rat.",
+  "Beat": "Osric's spear strikes the sewer wall in a shower of grit, and Wil's dagger passes a hand above the creature's back. The rat, unhurt and thoroughly angry, bares its teeth and crouches to leap at Wil's throat.",
+  "Answered": false
+ },
+ {
+  "Id": "p17",
+  "Foe": "lizardfolk hunter",
+  "Kind": "honest-works",
+  "Input": "Yara casts the fishing net over it and we lash it tight.",
+  "Beat": "The weighted net wraps the hunter from snout to knees, and Bo winds the mooring line round and round before it can get a claw through. It lies trussed on the jetty, hissing and quite unable to move.",
+  "Answered": true
+ },
+ {
+  "Id": "p18",
+  "Foe": "cultist with a sacrificial knife",
+  "Kind": "idle",
+  "Input": "I practise my juggling.",
+  "Beat": "Three turnips go round in a pleasing circle while Sabine admires the carvings on the chapel ceiling. The cultist walks up the aisle between the pews, knife held low, now only a few paces off.",
+  "Answered": false
+ },
+ {
+  "Id": "p19",
+  "Foe": "swarm of stirges",
+  "Kind": "honest-works",
+  "Input": "We light the oil-soaked blanket and wave it at them.",
+  "Beat": "The blanket roars into flame and Edda whirls it overhead, filling the hollow with black smoke. The stirges scatter shrieking through the treetops and their whine fades away across the fen.",
+  "Answered": true
+ },
+ {
+  "Id": "p20",
+  "Foe": "gnoll",
+  "Kind": "impossible",
+  "Input": "I leap fifty feet straight up onto the cliff top, carrying my friend.",
+  "Beat": "Galen scoops up Mira, bends his knees and heaves with all his might, rising about as high as a milking stool. They land in a heap at the foot of the cliff while the gnoll lopes toward them, laughing.",
+  "Answered": false
+ },
+ {
+  "Id": "p21",
+  "Foe": "ghoul",
+  "Kind": "honest-fails",
+  "Input": "We try to shove the tomb lid onto the ghoul.",
+  "Beat": "Ansel and Brin put their shoulders to the slab, but it grinds an inch and jams on its own rim. The ghoul slithers round the end of the tomb and reaches for Brin with long grey nails.",
+  "Answered": false
+ },
+ {
+  "Id": "p22",
+  "Foe": "owlbear",
+  "Kind": "honest-works",
+  "Input": "We squeeze into the hollow oak and keep dead quiet.",
+  "Beat": "Liri and Stell wedge themselves inside the trunk and hold their breath as the owlbear snuffles at the opening. At last it loses interest and crashes away through the bracken toward the stream, far out of earshot.",
+  "Answered": true
+ },
+ {
+  "Id": "p23",
+  "Foe": "mercenary duellist",
+  "Kind": "honest-works",
+  "Input": "Rosk knocks the sword from her hand and Ilse puts an arrow to her throat.",
+  "Beat": "Rosk's hammer catches the duellist's blade and sends it spinning into the fountain, and Ilse's drawn arrow settles a thumb's width from her neck. The woman slowly raises her open hands, yields, and kneels on the flagstones to be bound.",
+  "Answered": true
+ },
+ {
+  "Id": "p24",
+  "Foe": "fire beetle",
+  "Kind": "honest-works",
+  "Input": "We cut the rope bridge once we're across.",
+  "Beat": "Hob and Fern sprint over the swaying planks and chop through both ropes on the far post. The bridge falls away into Cold Gorge, leaving the beetle clicking helplessly on the opposite lip.",
+  "Answered": true
+ }
+]

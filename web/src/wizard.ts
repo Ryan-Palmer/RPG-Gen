@@ -1,7 +1,7 @@
 // The new-story wizard: a world and a party of one to four, by the SRD's rules as Core offers them
 // (GET /api/creation). The page holds no rules of its own: it offers the choices, keeps the Standard Array a
 // permutation, and shows the server's reasons when it refuses the whole request.
-import type { AbilityChoice, ClassView, CreationView, Difficulty, PcChoice, RolledWorld, WorldChoice, Written } from "./api.js";
+import type { AbilityChoice, ClassView, CreationView, Difficulty, LibraryCharacter, PcChoice, Pronouns, RolledWorld, WorldChoice, Written } from "./api.js";
 import { createTalk } from "./builder.js";
 import type { TalkActions } from "./builder.js";
 import { el, svg } from "./dom.js";
@@ -15,11 +15,13 @@ export interface WizardActions extends Omit<TalkActions, "rollFrom"> {
   /** A whole world and party from one line (#42); throws with the reason when none came. */
   roll: (line: string) => Promise<RolledWorld>;
   back: () => void;
+  /** Everyone in the character library (#330), read each time it is asked for. */
+  library: () => Promise<LibraryCharacter[]>;
 }
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-function field(label: string, control: Control, hint?: string): HTMLElement {
+export function field(label: string, control: Control, hint?: string): HTMLElement {
   return el(
     "label",
     { class: "wizard-field" },
@@ -32,8 +34,23 @@ function field(label: string, control: Control, hint?: string): HTMLElement {
 const line = (name: string, max: number, placeholder: string, value = "") =>
   Object.assign(el("input", { type: "text", name, maxlength: max, placeholder, autocomplete: "off" }), { value });
 
-const lines = (name: string, max: number, placeholder: string, value = "") =>
+export const lines = (name: string, max: number, placeholder: string, value = "") =>
   Object.assign(el("textarea", { name, maxlength: max, rows: 2, placeholder }), { value });
+
+/** Why something was refused, under a heading; hidden while there is nothing to tell. */
+export function reasonsBox(heading: string) {
+  const root = el("div", { class: "wizard-errors", role: "alert", hidden: true });
+  const show = (reasons: string[]) => {
+    root.hidden = reasons.length === 0;
+    if (!reasons.length) return root.replaceChildren();
+    root.replaceChildren(
+      el("p", { class: "wizard-errors-title", text: heading }),
+      el("ul", {}, ...reasons.map((reason) => el("li", { text: reason }))),
+    );
+    root.scrollIntoView({ block: "nearest" });
+  };
+  return { root, show };
+}
 
 /** Input types Enter moves through (#153): the typed fields, not checkboxes or buttons. */
 const textTypes = new Set(["text", "search", "number", "email", "url", "tel"]);
@@ -46,13 +63,30 @@ const bonus = (score: number) => {
 const hourName = (hour: number) =>
   `${String(hour).padStart(2, "0")}:00 (${hour < 5 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : hour < 22 ? "evening" : "night"})`;
 
+/** Enter sends the form only from its last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one. `apart` has its own Enter. */
+export function enterMovesOn(form: HTMLFormElement, apart?: HTMLInputElement): void {
+  form.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || target === apart) return;
+    const texts = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")).filter(
+      (field) => !field.disabled && field !== apart && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)),
+    );
+    const index = texts.indexOf(target);
+    if (index < 0 || index === texts.length - 1) return;
+    event.preventDefault();
+    texts[index + 1].focus();
+  });
+}
+
 let cards = 0; // radio groups need names unique on the page
 
 /** One character: name, looks, class; the array placed on the abilities; the +2 and +1; skills; expertise. */
-class CharacterCard {
+export class CharacterCard {
   readonly root: HTMLElement;
   private readonly number = ++cards;
   private readonly name: HTMLInputElement;
+  private readonly pronouns: HTMLSelectElement;
   private readonly concept: HTMLInputElement;
   private readonly looks: HTMLTextAreaElement;
   private readonly classSelect: HTMLSelectElement;
@@ -76,6 +110,12 @@ class CharacterCard {
     this.heading = el("h4", { class: "character-heading", text: "A new character" });
     this.name = line("name", offer.MaxName, "Wren");
     this.name.addEventListener("input", () => (this.heading.textContent = this.name.value.trim() || "A new character"));
+    this.pronouns = el(
+      "select",
+      { name: "pronouns" },
+      el("option", { value: "", text: "Choose…" }),
+      ...offer.Pronouns.map((choice) => el("option", { value: choice.Key, text: choice.Name })),
+    );
     this.concept = line("concept", offer.MaxLine, "a quiet thief who owes the wrong people");
     this.looks = lines("looks", offer.MaxLine, "a thin young woman, cropped black hair, grey hooded cloak, a scar across her chin");
     this.classSelect = el("select", { name: "class" }, ...offer.Classes.map((view) => el("option", { value: view.Key, text: view.Name })));
@@ -92,6 +132,7 @@ class CharacterCard {
       { class: "character-card" },
       el("header", { class: "character-top" }, this.heading, remove),
       field("Name", this.name),
+      field("Pronouns", this.pronouns, "The story, the pictures and the voices use them."),
       field("Concept", this.concept, "Who they are, in a line."),
       field("Looks", this.looks, "Drawn from this every time: keep it to what a painter needs."),
       field("Class", this.classSelect),
@@ -239,6 +280,7 @@ class CharacterCard {
     this.setClass(choice.Class);
     this.name.value = choice.Name;
     this.heading.textContent = choice.Name.trim() || "A new character";
+    this.pronouns.value = choice.Pronouns ?? "";
     this.concept.value = choice.Concept;
     this.looks.value = choice.Looks;
     const fields = this.offer.Abilities.map((ability) => ability.Field);
@@ -261,9 +303,15 @@ class CharacterCard {
     this.renderSkills();
   }
 
+  /** Nothing typed yet: someone from the library may take its place. */
+  blank(): boolean {
+    return ![this.name, this.concept, this.looks].some((control) => control.value.trim());
+  }
+
   choice(): PcChoice {
     return {
       Name: this.name.value,
+      Pronouns: (this.pronouns.value || undefined) as Pronouns | undefined,
       Concept: this.concept.value,
       Looks: this.looks.value,
       Class: this.chosenClass.Key,
@@ -323,16 +371,37 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
   characters.push(new CharacterCard(offer, remove));
   refresh();
 
-  const errors = el("div", { class: "wizard-errors", role: "alert", hidden: true });
-  const showReasons = (reasons: string[]) => {
-    errors.hidden = reasons.length === 0;
-    if (!reasons.length) return errors.replaceChildren();
-    errors.replaceChildren(
-      el("p", { class: "wizard-errors-title", text: "Not yet: the tale needs" }),
-      el("ul", {}, ...reasons.map((reason) => el("li", { text: reason }))),
-    );
-    errors.scrollIntoView({ block: "nearest" });
+  // The character library (#330): heroes to bring. Read each time the button is pressed.
+  const bring = el("button", { type: "button", class: "add-character", text: "Bring one from the library" });
+  const bringStatus = el("p", { class: "wizard-hint", role: "status" });
+  const picks = el("ul", { class: "library-picks" });
+  const heroPick = (one: LibraryCharacter) => {
+    const pick = el("button", { type: "button", class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` });
+    pick.addEventListener("click", () => {
+      if (one.Problems.length) return showReasons([`${one.Hero.Name || one.Id} mended in the character library first: ${one.Problems.join("; ")}`]);
+      const empty = characters.find((card) => card.blank());
+      if (!empty && characters.length >= offer.MaxParty) return showReasons([`room for them: the party is at most ${offer.MaxParty}`]);
+      const card = empty ?? new CharacterCard(offer, remove);
+      if (!empty) characters.push(card);
+      card.fill(one.Hero);
+      picks.replaceChildren();
+      refresh();
+      card.root.querySelector<HTMLInputElement>("[name=name]")?.focus();
+    });
+    return el("li", {}, pick);
   };
+  bring.addEventListener("click", () => {
+    bringStatus.textContent = "";
+    void actions.library().then(
+      (people) => {
+        picks.replaceChildren(...people.map(heroPick));
+        if (!people.length) bringStatus.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
+      },
+      (error: Error) => (bringStatus.textContent = error.message),
+    );
+  });
+
+  const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
   const currentWorld = (): WorldChoice => ({
     Title: world.Title.value,
     Genre: world.Genre.value,
@@ -440,25 +509,12 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
       field("Weather", world.Weather),
       field("Hour", hour),
     ),
-    el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add),
+    el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, bring, bringStatus, picks)),
     errors,
     el("div", { class: "wizard-actions" }, back, submit),
   );
 
-  // Enter begins the tale only from the last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one.
-  form.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || event.isComposing) return;
-    const target = event.target;
-    if (!(target instanceof HTMLInputElement) || target === surpriseLine) return;
-    const texts = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")).filter(
-      (field) =>
-        !field.disabled && field !== surpriseLine && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)),
-    );
-    const index = texts.indexOf(target);
-    if (index < 0 || index === texts.length - 1) return;
-    event.preventDefault();
-    texts[index + 1].focus();
-  });
+  enterMovesOn(form, surpriseLine);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();

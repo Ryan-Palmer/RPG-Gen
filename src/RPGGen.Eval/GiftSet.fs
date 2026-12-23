@@ -97,7 +97,7 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
           Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 
-    (Resolve.attempt context item.World mechanics item.Line.Input raw).Rejected
+    (Resolve.attempt context item.World mechanics [ item.Page ] item.Line.Input raw).Rejected
     |> List.tryFind (fun rejection -> rejection.Op = item.Gain)
     |> Option.map (_.Errors >> String.concat "; ")
 

@@ -27,26 +27,14 @@ let private applied: Resolve.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
-      FallDropped = []
-      ShapeDropped = []
-      CompanionHeld = []
-      RuleDropped = []
-      PriceFixed = [] }
+      Dropped = [] }
 
 let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
       World = Evolve.empty
       Events = []
       Rejected = []
-      FallDropped = []
-      ShapeDropped = []
-      CompanionHeld = []
-      RuleDropped = []
-      PriceFixed = []
-      SlipDropped = []
-      HarmDropped = []
-      XpDropped = []
-      ProneDropped = []
+      Dropped = []
       Repaired = repairCall.IsSome
       FirstOps = []
       First = applied
@@ -85,13 +73,14 @@ let attempt context (world: World) (rested: bool) raw =
           Rested = rested
           Played = [] }
 
-    Resolve.attempt context world mechanics "" raw
+    Resolve.attempt context world mechanics [] "" raw
 
 /// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
 let withTam (promised: bool) =
     let tam =
         CreateCharacter
             { Name = "Old Tam"
+              Pronouns = None
               Concept = "an old fisherman"
               Visual = "old fisherman"
               Description = ""
@@ -189,7 +178,12 @@ let tests =
                   attempt (context ()) world false (answer [ fall; Damage(mira, "the fall", Deadly, Bludgeoning) ])
 
               Expect.equal first.Resolution.Ops [ fall ] "only the fall is requested"
-              Expect.equal first.FallDropped [ Damage(mira, "the fall", Deadly, Bludgeoning) ] "dropped by code"
+
+              Expect.equal
+                  first.Dropped
+                  [ "falldropped", Damage(mira, "the fall", Deadly, Bludgeoning) ]
+                  "dropped by code"
+
               Expect.isEmpty first.Rejected "no rule rejected anything"
 
               let timings =
@@ -197,7 +191,7 @@ let tests =
                       (call "interpret" false)
                       []
                       { resolved None with
-                          FallDropped = first.FallDropped }
+                          Dropped = first.Dropped }
                       None
                       1.0
 
@@ -217,7 +211,7 @@ let tests =
               let job = StartQuest("The Lost Net", "Find the net")
               let first = attempt (context ()) offered false (answer [ job; SetFact("tide", "out") ])
               Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "not requested"
-              Expect.equal first.RuleDropped [ job ] "dropped by code"
+              Expect.equal first.Dropped [ "ruledropped", job ] "dropped by code"
               Expect.isFalse (first.Events |> List.exists _.IsQuestStarted) "no quest"
           }
 
@@ -227,14 +221,14 @@ let tests =
 
               Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "requested: the op that was applied"
               Expect.isEmpty first.Rejected "no rule rejected anything"
-              Expect.equal first.ShapeDropped [ here ] "dropped by code"
+              Expect.equal first.Dropped [ "shapedropped", here ] "dropped by code"
 
               let timings =
                   Resolve.pageTimings
                       (call "interpret" false)
                       []
                       { resolved None with
-                          ShapeDropped = first.ShapeDropped }
+                          Dropped = first.Dropped }
                       None
                       1.0
 
@@ -388,7 +382,6 @@ let tests =
                   [ call "attacker" false
                     call "attacker" false
                     Shared.marker "attackchanged"
-                    Shared.marker "absentshadow"
                     { Shared.marker "magiccheck" with
                         Seconds = 0.5 }
                     Shared.marker "magicasked"
@@ -425,7 +418,6 @@ let tests =
                   [ "attackasked", 2.0
                     "attacker", 2.0
                     "attackchanged", 1.0
-                    "absentshadow", 1.0
                     "magiccheck", 0.5
                     "magicasked", 1.0
                     "magicrefused", 1.0
@@ -446,4 +438,21 @@ let tests =
                   Expect.equal (timings.TryFind key) (Some value) key
 
               Expect.equal timings["resampled"] 0.0 "markers are never resampled calls"
+          }
+
+          testTask "a closed question stops at the first order that does not hold alone, a failed one included (#326)" {
+              let words = [ "YES"; "NO" ]
+              let yes, no = Some(Map [ "YES", 0.99; "NO", 0.01 ]), Some(Map [ "YES", 0.01; "NO", 0.99 ])
+
+              let asked answers =
+                  answers
+                  |> Shared.untilShort (Odds.allAtLeast 0.9 words "YES") (fun odds ->
+                      System.Threading.Tasks.Task.FromResult(odds, ()))
+
+              let! holding = asked [ yes; yes; yes ]
+              Expect.hasLength holding 3 "every order holds"
+              let! short = asked [ yes; no; yes ]
+              Expect.hasLength short 2 "the second does not"
+              let! failed = asked [ None; yes ]
+              Expect.hasLength failed 1 "the first gave no odds"
           } ]

@@ -33,6 +33,7 @@ let page0 =
             (Evolve.fold Evolve.empty setup)
             [ CreateCharacter
                   { Name = "Old Tam"
+                    Pronouns = None
                     Concept = "an old fisherman"
                     Visual = "old fisherman"
                     Description = "He mends nets."

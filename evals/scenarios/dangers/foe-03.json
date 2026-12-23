@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 2,
+    "Run": "20261218-102022-arc-long-head-b",
+    "Scenario": "bell-long",
+    "Seed": 1
+  },
+  "opening": "bell",
+  "persona": "cooperative",
+  "turns": 6
+}

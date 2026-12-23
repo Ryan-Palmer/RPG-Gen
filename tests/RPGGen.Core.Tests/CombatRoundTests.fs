@@ -857,6 +857,16 @@ let private timerTests =
               let over = endRounds 11 started
               Expect.equal (holding over) (false, false) "ended after round 11"
               Expect.equal over.Clock timerFight.Clock "the clock is not touched"
+
+              // The fight ends in round 7 and another begins at round 1: four rounds are left, not eleven (#324).
+              let seventh = endRounds 6 started
+
+              let again =
+                  Evolve.fold seventh (Clock.endFight seventh FightEnd.Won)
+                  |> fighting [ party miraId 20; foe wolfId 10 Near ]
+
+              Expect.equal (holding (endRounds 3 again)) (true, true) "the rounds left go into the next fight"
+              Expect.equal (holding (endRounds 4 again)) (false, false) "and no more"
           }
 
           test "a 1-minute stun ends after 10 rounds" {

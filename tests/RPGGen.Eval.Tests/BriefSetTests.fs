@@ -33,6 +33,7 @@ let private brief: QuestBrief =
       MainQuest = "Find the bell."
       People =
         [ { Name = "Captain Hess"
+            Pronouns = None
             Nature = "stern" } ]
       Places =
         [ { Name = "The Car Park"

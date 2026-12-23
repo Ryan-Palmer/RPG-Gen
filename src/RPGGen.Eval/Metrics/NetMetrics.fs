@@ -3,6 +3,7 @@
 module RPGGen.Eval.NetMetrics
 
 open RPGGen.Core
+open RPGGen.Engine
 
 /// One net's counts. A count no page recorded (a run saved before its key) is None, never 0.
 type NetCount =
@@ -19,95 +20,26 @@ type NetCount =
         Changed: int option
     }
 
-/// A shadow count: an earlier layer hid what a later one would have asked about.
-type ShadowCount =
-    {
-        /// The earlier layer that acted.
-        Earlier: string
-        /// The later layer it kept from asking.
-        Later: string
-        Count: int option
-    }
-
-type StoryNets =
-    { Nets: NetCount list
-      Shadows: ShadowCount list }
-
-/// Where a net's counts are kept in a page's timings.
-type private Keys =
-    { Net: string
-      Asked: string option
-      Seconds: string option
-      Fired: string option
-      Changed: string option }
-
-let private keys net asked seconds fired changed =
-    { Net = net
-      Asked = asked
-      Seconds = seconds
-      Fired = fired
-      Changed = changed }
-
-/// The nets kept in the page timings, Interpreter side first, then the Resolver's, then a fight's. The keys are
-/// `Resolve.pageTimings`' and `Pipeline`'s; a code drop's firing is its change.
-let private timed =
-    [ keys "attack" (Some "attackasked") (Some "attacker") (Some "attackchanged") (Some "attackchanged")
-      keys "target" (Some "targetasked") (Some "targets") None None
-      keys "stickyDc" None None (Some "dckept") (Some "dcchanged")
-      keys "objects" None (Some "objects") (Some "objectrefused") (Some "objectrefused")
-      keys "owner" (Some "ownerasked") (Some "ownercheck") (Some "ownerother") None
-      // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
-      keys "asked" None (Some "askedcheck") (Some "personasked") None
-      keys "person" (Some "personasked") (Some "personcheck") (Some "personno") None
-      // Someone asked to join the party (#224): it fires when they come.
-      keys "join" (Some "joinasked") (Some "joincheck") (Some "joinyes") None
-      keys "roll" (Some "rollasked") (Some "rollcheck") (Some "rollsettled") (Some "rollsettled")
-      keys "rest" (Some "restasked") (Some "restcheck") None (Some "restadded")
-      keys "noMagic" (Some "magicasked") (Some "magiccheck") (Some "magicrefused") (Some "magicrefused")
-      keys "ruling" (Some "rulingasked") (Some "rulingcheck") (Some "rulingused") None
-      keys "fallDamage" None None (Some "falldropped") (Some "falldropped")
-      keys "shapeMoves" None None (Some "shapedropped") (Some "shapedropped")
-      keys "ruleDrops" None None (Some "ruledropped") (Some "ruledropped")
-      keys "fixPrices" None None (Some "pricefixed") (Some "pricefixed")
-      keys "hostile" (Some "hostileasked") (Some "hostilecheck") (Some "hostiledemoted") (Some "hostiledemoted")
-      keys "quest" (Some "questasked") (Some "questcheck") (Some "questheld") (Some "questheld")
-      keys "slip" (Some "slipasked") (Some "slipcheck") (Some "slipchanged") (Some "slipchanged")
-      keys "sale" (Some "saleasked") (Some "salecheck") (Some "saleturned") (Some "saleturned")
-      keys "payerGear" (Some "gearasked") (Some "gearcheck") (Some "geardropped") (Some "geardropped")
-      keys "coinsTwice" None None (Some "coinsdropped") (Some "coinsdropped")
-      keys "careTwice" None None (Some "caredropped") (Some "caredropped")
-      keys "partyMove" None (Some "movecheck") None (Some "movemade")
-      keys "legality" (Some "legalasked") (Some "legalcheck") (Some "legalrefused") (Some "legalrefused")
-      keys "companion" (Some "companionasked") (Some "companioncheck") (Some "companionheld") (Some "companionstayed")
-      // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
-      keys "cast" (Some "castasked") None None None
-      keys "tiebreak" (Some "tiebreakasked") None None (Some "tiebreakoverturned")
-      keys "foeOrders" None None (Some "foefallbacks") (Some "foefallbacks")
-      keys "fightHarm" None None (Some "harmdropped") (Some "harmdropped")
-      keys "fightXp" None None (Some "xpdropped") (Some "xpdropped")
-      keys "fightProne" None None (Some "pronedropped") (Some "pronedropped") ]
-
-/// The shadow counts kept in the page timings.
-let private shadows = [ "refuseAbsent", "attack", "absentshadow"; "denials", "legality", "legalshadow" ]
+type StoryNets = { Nets: NetCount list }
 
 /// The sum of `key` over the pages that recorded it; None when none did.
-let private summed (pages: Page list) (key: string option) =
+let private summed (pages: Page list) (key: Nets.Key option) =
     key
     |> Option.bind (fun key ->
-        match pages |> List.choose (fun page -> page.Timings.TryFind key) with
+        match pages |> List.choose (fun page -> page.Timings.TryFind key.Name) with
         | [] -> None
         | counts -> Some(counts |> List.sumBy (round >> int)))
 
 /// Pages whose `key` seconds are above 0; None when no page recorded it.
-let private pagesAsked (pages: Page list) (key: string option) =
+let private pagesAsked (pages: Page list) (key: Nets.Key option) =
     key
     |> Option.bind (fun key ->
-        match pages |> List.choose (fun page -> page.Timings.TryFind key) with
+        match pages |> List.choose (fun page -> page.Timings.TryFind key.Name) with
         | [] -> None
         | seconds -> Some(seconds |> List.filter (fun spent -> spent > 0.0) |> List.length))
 
-let private ofKeys (pages: Page list) (net: Keys) =
-    { Net = net.Net
+let private ofKeys (pages: Page list) (net: Nets.Net) =
+    { Net = net.Name
       Asked = summed pages net.Asked
       AskedPages = pagesAsked pages net.Seconds
       Fired = summed pages net.Fired
@@ -155,15 +87,9 @@ let private guards (pages: Page list) =
           Fired = Some fired
           Changed = Some fired })
 
-/// A story's nets and shadow counts.
+/// A story's nets: the Interpreter's checks, the page timings' (`Nets.all`), then the denials.
 let ofPages (pages: Page list) : StoryNets =
-    { Nets = guards pages @ (timed |> List.map (ofKeys pages)) @ [ denials pages ]
-      Shadows =
-        shadows
-        |> List.map (fun (earlier, later, key) ->
-            { Earlier = earlier
-              Later = later
-              Count = summed pages (Some key) }) }
+    { Nets = guards pages @ (Nets.all |> List.map (ofKeys pages)) @ [ denials pages ] }
 
 /// The sum of a count over stories; None when no story recorded it.
 let private pooled (counts: int option list) =
@@ -186,12 +112,4 @@ let overall (stories: StoryNets list) : StoryNets =
               Asked = pooled (mine |> List.map _.Asked)
               AskedPages = pooled (mine |> List.map _.AskedPages)
               Fired = pooled (mine |> List.map _.Fired)
-              Changed = pooled (mine |> List.map _.Changed) })
-      Shadows =
-        stories
-        |> List.collect _.Shadows
-        |> List.groupBy (fun shadow -> shadow.Earlier, shadow.Later)
-        |> List.map (fun ((earlier, later), counts) ->
-            { Earlier = earlier
-              Later = later
-              Count = pooled (counts |> List.map _.Count) }) }
+              Changed = pooled (mine |> List.map _.Changed) }) }

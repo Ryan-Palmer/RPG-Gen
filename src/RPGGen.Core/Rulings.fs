@@ -322,7 +322,49 @@ let private namedSum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// What the ops hand to whom: (member, SRD price of the lot or None if it has none). A created thing given to the
+/// A sum of money and its coin ("ten gold", "10 gp", "a silver piece"; not "a silver ring").
+let private sum =
+    System.Text.RegularExpressions.Regex(
+        @"\b(?:(?<count>"
+        + Text.number
+        + @")\s*(?<coin>copper|silver|gold|cp|sp|gp)\b|an?\s+(?<coin>copper|silver|gold)\s+(?:piece|coin))",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+    )
+
+/// Every sum the text names, in copper.
+let private sums (text: string) =
+    sum.Matches text
+    |> Seq.choose (fun found ->
+        let coin =
+            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'g' -> 100
+            | 's' -> 10
+            | _ -> 1
+
+        if found.Groups["count"].Success then
+            Text.numberOf found.Groups["count"].Value |> Option.map ((*) coin)
+        else
+            Some coin)
+    |> Set.ofSeq
+
+let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
+
+/// A party member won a social roll on the page: the price may be what they talked it down to (#324).
+let private haggled (world: World) (played: (PlannedAction * RollResult list) list) =
+    played
+    |> List.exists (fun (action, rolls) ->
+        List.contains action.Actor world.Party
+        && (match action.Kind with
+            | AbilityOrSkillCheck(_, SkillCheck skill, _)
+            | Contest(SkillCheck skill, _, _) -> bargaining.Contains skill
+            | _ -> false)
+        && rolls
+           |> List.exists (function
+               | Checked(actor, _, _, _, true)
+               | Contested(actor, _, _, _, true) -> actor = action.Actor
+               | _ -> false))
+
+/// What the ops hand to whom: (member, how many, SRD price of the lot or None if it has none). A created thing given to the
 /// member, or one an NPC held passed to them (bought from a seller); a thing picked up elsewhere is not counted.
 let private acquired (world: World) (ops: Op list) =
     let memberOf (Destination text) =
@@ -352,20 +394,81 @@ let private acquired (world: World) (ops: Op list) =
                 // Ten Iron Spikes are one bundle at 1 GP (#168).
                 let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
 
-                buyer, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
+                buyer, spec.Quantity, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
-            | Some buyer, Some item when heldByNpc item -> Some(buyer, Promises.price item)
+            | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
             | _ -> None
         | _ -> None)
+
+/// The ops with each member's charge made the sum beside it, and the gain of the old sum by somebody outside the party
+/// with it (#324): one gain for all the charges together, or one for each.
+let private recharged (world: World) (charges: (CharacterId * int * int) list) (ops: Op list) =
+    let gains =
+        ops
+        |> List.indexed
+        |> List.choose (function
+            | index, ChangeGold(who, cp) when cp > 0 && not (List.contains who world.Party) -> Some(index, cp)
+            | _ -> None)
+
+    let each = charges |> List.map (fun (_, asked, total) -> asked, total)
+    let together = List.sumBy fst each, List.sumBy snd each
+    let paid = if gains |> List.exists (snd >> (=) (fst together)) then [ together ] else each
+
+    let gained =
+        paid
+        |> List.fold
+            (fun (gained: Map<int, int>) (asked, total) ->
+                gains
+                |> List.tryFind (fun (index, cp) -> cp = asked && not (gained.ContainsKey index))
+                |> Option.fold (fun gained (index, _) -> gained.Add(index, total)) gained)
+            Map.empty
+
+    ops
+    |> List.mapi (fun index op ->
+        match op with
+        | ChangeGold(who, _) when gained.ContainsKey index -> ChangeGold(who, gained[index])
+        | ChangeGold(who, cp) ->
+            charges
+            |> List.tryPick (fun (buyer, asked, total) ->
+                if who = buyer && cp = -asked then Some(ChangeGold(who, -total)) else None)
+            |> Option.defaultValue op
+        | _ -> op)
+
+/// `asked` is a price agreed among the `named` sums: one of them for the lot or for each thing or bundle, or several of
+/// them together (one for each thing, or gold and silver).
+let private agreed (named: Set<int>) (count: int) (asked: int) =
+    let within = named |> Set.filter (fun sum -> sum > 0 && sum <= asked)
+
+    let totals =
+        within
+        |> Set.fold
+            (fun totals sum -> totals |> Set.map ((+) sum) |> Set.filter ((>=) asked) |> Set.union totals)
+            (set [ 0 ])
+
+    totals.Contains asked || within |> Set.exists (fun sum -> asked % sum = 0 && asked / sum <= count)
+
+/// The words of the last two pages, where a price may have been agreed (#324).
+let lastTold (pages: Page list) =
+    pages
+    |> List.skip (max 0 (pages.Length - 2))
+    |> List.collect (fun page -> [ page.Input; page.Beat; page.Narration ])
 
 /// SRD gear costs its SRD price (#133): when the Resolver charges a party member (one `ChangeGold` with a negative
 /// amount, and no other gold change for them) for things the same ops hand to that member, every one of them has an SRD price, and the player's words
 /// name no sum, the charge becomes the SRD total. The member must afford it; otherwise, or when anything is unpriced,
-/// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). Code never adds a
-/// charge. Returns the ops and the charges it changed (as the Resolver wrote them).
-let fixPrices (world: World) (input: string) (ops: Op list) =
-    if namedSum.IsMatch input then
+/// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). So is an agreed price
+/// (#324): what `told` (`lastTold`) or the player's words name (`agreed`), or any charge on a page where the
+/// party won a social roll (`played`). Code never adds a charge. Returns the ops and the charges it changed (as the
+/// Resolver wrote them).
+let fixPrices
+    (world: World)
+    (told: string list)
+    (played: (PlannedAction * RollResult list) list)
+    (input: string)
+    (ops: Op list)
+    =
+    if namedSum.IsMatch input || haggled world played then
         ops, []
     else
         let lots = acquired world ops
@@ -384,25 +487,30 @@ let fixPrices (world: World) (input: string) (ops: Op list) =
             |> List.forall (fun cp -> cp < 0)
             && (changes |> List.filter (fun (payer, _) -> payer = who) |> List.length) = 1
 
-        let srdTotal (buyer: CharacterId) =
-            let theirs = lots |> List.filter (fun (who, _) -> who = buyer) |> List.map snd
+        let named = input :: told |> List.map sums |> Set.unionMany
 
-            if theirs.IsEmpty || theirs |> List.exists Option.isNone then
+        /// The SRD total of what the buyer gets, unless they are charged a price agreed for it.
+        let srdTotal (buyer: CharacterId) (asked: int) =
+            let theirs = lots |> List.filter (fun (who, _, _) -> who = buyer)
+            let count = theirs |> List.sumBy (fun (_, quantity, _) -> max 1 quantity)
+
+            if theirs.IsEmpty || agreed named count asked then
                 None
             else
-                Some(theirs |> List.sumBy (Option.defaultValue 0))
+                theirs |> List.traverseOptionM (fun (_, _, price) -> price) |> Option.map List.sum
 
-        let fixedOp op =
-            match op with
-            | ChangeGold(who, cp) when cp < 0 && charged who ->
-                match srdTotal who, world.Characters.TryFind who with
-                | Some total, Some buyer when total > 0 && total <= buyer.Gold && -cp <> total ->
-                    Some(ChangeGold(who, -total))
-                | _ -> None
-            | _ -> None
+        let charges =
+            changes
+            |> List.choose (fun (who, cp) ->
+                if cp < 0 && charged who then
+                    match srdTotal who -cp, world.Characters.TryFind who with
+                    | Some total, Some buyer when total > 0 && total <= buyer.Gold && -cp <> total ->
+                        Some(who, -cp, total)
+                    | _ -> None
+                else
+                    None)
 
-        let changed = ops |> List.choose (fun op -> fixedOp op |> Option.map (fun _ -> op))
-        ops |> List.map (fun op -> fixedOp op |> Option.defaultValue op), changed
+        recharged world charges ops, charges |> List.map (fun (who, asked, _) -> ChangeGold(who, -asked))
 
 // ---------- foes overcome without a fight ----------
 
