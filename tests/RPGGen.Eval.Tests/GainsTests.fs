@@ -114,6 +114,40 @@ let tests =
                   "taken twice"
           }
 
+          test "a hoard the words made on an earlier page is no find, unless a deed lies between" {
+              let hoard =
+                  CreateItem
+                      { Name = "Silver Hoard"
+                        Description = ""
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 4000
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              let take = turn [ TransferItem(ItemId "silver-hoard", Destination "ysolde") ]
+              Expect.equal (last "ex-market" [ turn [ hoard ]; take ] |> goods) [ 4000, "free" ] "made, then taken"
+
+              Expect.equal
+                  (last
+                      "ex-market"
+                      [ { Rolls = [ won fenn 15 ]
+                          Ops = [ hoard ] }
+                        take ]
+                   |> goods)
+                  [ 4000, "paid" ]
+                  "found on a roll"
+          }
+
+          test "the party's own treasure turned into coin is no gain" {
+              Expect.isEmpty
+                  (last
+                      "ex-market"
+                      [ turn [ TransferItem(ItemId "dropped-silver", Destination "ysolde") ]
+                        turn [ DestroyItem(ItemId "dropped-silver", "counted out"); ChangeGold(ysolde, 300) ] ])
+                  "the same 3 gp"
+          }
+
           test "a dead foe's purse lay there; a living holder's did not" {
               let taken fixture item who = last fixture [ turn [ TransferItem(ItemId item, Destination who) ] ] |> goods
 
