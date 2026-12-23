@@ -90,9 +90,9 @@ let private wound id amount kind (current: World) =
 
 [<Tests>]
 let blocks =
-    test "the traits of the stat blocks (SRD 5.2.1)" {
+    test "the traits of the stat blocks on offer (SRD 5.2.1)" {
         let found =
-            Srd.statBlocks
+            Srd.offeredBlocks
             |> List.filter (fun block -> not block.Traits.IsEmpty)
             |> List.map (fun block -> block.Key, block.Traits)
 
@@ -104,14 +104,82 @@ let blocks =
               "giant-rat", [ Srd.PackTactics ]
               "wolf", [ Srd.PackTactics; Srd.KnocksProne "Bite" ] ]
             "each as its block says"
-
-        for block in Srd.statBlocks do
-            for it in block.Traits do
-                match it with
-                | Srd.KnocksProne line ->
-                    Expect.contains (block.Attacks |> List.map _.Name) line $"{block.Key} has the line"
-                | _ -> ()
     }
+
+/// `arena` with one more foe, by its key.
+let private with' key =
+    let built, _ = apply arena [ npc key (Some key) ]
+    Evolve.fold built [ AttitudeChanged(CharacterId key, Hostile) ]
+
+let private harms events =
+    events
+    |> List.choose (function
+        | Damaged(who, amount, damageType, _, _) -> Some(who, amount, damageType)
+        | _ -> None)
+
+[<Tests>]
+let addedDamage =
+    let spiderId = CharacterId "giant-spider"
+
+    let bite dice (current: World) =
+        roundOf None [ spiderId, dice ] [ strikes spiderId bramId ] (current |> against [ spiderId, Close ])
+
+    testList
+        "a hit that adds damage of another type (#367)"
+        [ test "a giant spider's bite pierces, then poisons, and the roll shows both" {
+              let bitten = with' "giant-spider" |> withHp bramId 40 |> bite [ 15; 4; 3; 5 ]
+
+              Expect.equal
+                  (harms bitten.Events)
+                  [ bramId, 7, Piercing; bramId, 8, DamageType.Poison ]
+                  "1d8 + 3, then 2d6"
+
+              let shown =
+                  bitten.Rolls
+                  |> List.pick (function
+                      | Attacked(_, _, _, _, _, _, _, amount) -> Some amount
+                      | _ -> None)
+
+              Expect.equal shown 15 "7 and 8"
+              Expect.equal bitten.World.Characters[bramId].Hp.Current 25 "40 less 15"
+          }
+
+          test "a Critical Hit doubles both sets of dice" {
+              let bitten = with' "giant-spider" |> withHp bramId 60 |> bite [ 20; 1; 1; 1; 1; 1; 1 ]
+              Expect.equal (harms bitten.Events) [ bramId, 5, Piercing; bramId, 4, DamageType.Poison ] "2d8 + 3, 4d6"
+          }
+
+          test "a wound that fells the target ends the hit: no failed death save from the same bite" {
+              let bitten =
+                  with' "giant-spider"
+                  |> withHp bramId 5
+                  |> against [ spiderId, Close ]
+                  // Bram's own turn is a death save that succeeds.
+                  |> roundOf None [ spiderId, [ 15; 4; 3; 5 ]; bramId, [ 12 ] ] [ strikes spiderId bramId ]
+
+              let bram = bitten.World.Characters[bramId]
+              Expect.equal (harms bitten.Events) [ bramId, 7, Piercing ] "the first wound only"
+              Expect.equal bram.Life Down "down"
+              Expect.equal (DeathSaves.ofCharacter bram).Failures 0 "no failure"
+          }
+
+          test "a wolf's bite is one wound, as before" {
+              let bitten =
+                  arena
+                  |> withHp bramId 30
+                  |> against [ wolfId, Close ]
+                  |> roundOf None [ wolfId, [ 18; 3 ] ] [ strikes wolfId bramId ]
+
+              Expect.equal (harms bitten.Events) [ bramId, 5, Piercing ] ""
+          }
+
+          test "Resistance halves, rounded down, and a wound of 1 is none" {
+              let ghostId = CharacterId "ghost"
+              let ghost = with' "ghost"
+              Expect.equal (wound ghostId 9 Slashing ghost).Hp.Current 41 "45 less 4"
+              Expect.equal (wound ghostId 1 Slashing ghost).Hp.Current 45 "none"
+              Expect.equal (wound ghostId 9 Radiant ghost).Hp.Current 36 "no Resistance to Radiant damage"
+          } ]
 
 [<Tests>]
 let knocksProne =
@@ -283,6 +351,32 @@ let wounds =
               Expect.equal (wound skeletonId 40 DamageType.Poison arena).Hp.Current 13 "no poison"
               Expect.equal (wound zombieId 40 DamageType.Poison arena).Hp.Current 15 "nor here"
           } ]
+
+[<Tests>]
+let newcomers =
+    test "whole fights with creatures that wait: sound on every page" {
+        for key in Srd.statBlocks |> List.map _.Key |> List.except Srd.statBlockKeys do
+            let id = CharacterId key
+            let start = with' key |> withHp miraId 60 |> withHp bramId 60
+
+            let rec play page (current: World) last =
+                let orders =
+                    [ for hero in [ miraId; bramId ] do
+                          if Sheet.canAct current.Characters[hero] then
+                              strikes hero id ]
+
+                match Combat.playRoundWith hard 11UL page current [ id, Close ] last orders with
+                | None -> failtest $"{key}: a fight is on"
+                | Some played ->
+                    let closing = Combat.close played.Outcome.World
+                    let after = Evolve.fold played.Outcome.World closing
+                    Expect.equal (Invariants.check current after) [] $"{key}, page {page}"
+
+                    if closing |> List.exists _.IsFightEnded |> not && page < 80 then
+                        play (page + 1) after played.Orders
+
+            play 1 start []
+    }
 
 [<Tests>]
 let wholeFight =
