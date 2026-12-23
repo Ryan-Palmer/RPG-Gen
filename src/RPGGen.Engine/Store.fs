@@ -499,7 +499,7 @@ let private unreadWorldLines root id =
 let private wayOut (line: UnreadLine) =
     match line.Number with
     | Some number when number > 0 -> $"fork the story at a page before page {number} to go on"
-    | _ -> "fork the story at an earlier page to go on"
+    | _ -> "mend or delete that line in the story's folder to go on" // every fork and tear-out keeps it (#341)
 
 /// Record one line of a side file (pictures, voice, asides, chronicle, notebook) of a stored story: appendLine, one
 /// write flushed to disk. `failure` is the error's text; it names no path.
