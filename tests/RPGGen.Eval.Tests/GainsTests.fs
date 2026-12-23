@@ -214,13 +214,36 @@ let tests =
 
               let paid number cp = PayPromise(PromiseId $"chandler-ilse-{number}", ysolde, cp, [])
 
+              let play turns pages = turns |> List.fold (fun pages turn -> pages @ [ nextPage pages "" turn ]) pages
+
+              // Core refuses the same promise again since #332; runs saved before it hold the event.
+              let promisedAgain cp (pages: Page list) =
+                  let made =
+                      pages
+                      |> List.collect _.Events
+                      |> List.pick (function
+                          | PromiseMade promise when promise.Id = ilseOwes -> Some promise
+                          | _ -> None)
+
+                  let page = List.last pages
+
+                  let again =
+                      PromiseMade
+                          { made with
+                              Id = PromiseId "chandler-ilse-2"
+                              Cp = cp }
+
+                  (pages |> List.take (pages.Length - 1))
+                  @ [ { page with
+                          Events = page.Events @ [ again ] } ]
+
               let again between cp =
-                  last
-                      "ex-market"
-                      [ deed [ promise 4000 ]
-                        turn [ paid 1 4000 ]
-                        deed (between @ [ promise cp ])
-                        turn [ paid 2 cp ] ]
+                  story "ex-market" [ deed [ promise 4000 ]; turn [ paid 1 4000 ]; deed between ]
+                  |> promisedAgain cp
+                  |> play [ turn [ paid 2 cp ] ]
+                  |> Gains.ofStory
+                  |> List.last
+                  |> snd
                   |> goods
 
               Expect.equal (again [] 4000) [ 4000, "free" ] "the same 40 gp again"
