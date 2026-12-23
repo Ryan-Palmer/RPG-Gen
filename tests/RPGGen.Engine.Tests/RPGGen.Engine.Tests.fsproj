@@ -16,6 +16,7 @@
     <Compile Include="FeatureFactsTests.fs" />
     <Compile Include="CastSchemaTests.fs" />
     <Compile Include="CassetteTests.fs" />
+    <Compile Include="LineBreakTests.fs" />
     <Compile Include="ReloadRetryTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="SkirmishTests.fs" />

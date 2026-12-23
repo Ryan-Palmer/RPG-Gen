@@ -215,3 +215,25 @@ The cause of the ids is not proven, so one seed of the `lone` stories comes firs
 Known before the runs: beats show ids without this ticket too. In 60 story runs of other tickets since 20 Dec (9,133 pages), 4 pages and
 36 beats do. 14 of those beats are in one `talk` run of 99 pages (`20261221-211947-253-talk-new`). So `talk` is played on head as well, and a
 beat there that fails mark 17 is reported beside head's count. The mark is not moved.
+
+## 12. The fourth version's runs, made with a literal \n, and the fix (written before the rerun)
+
+The coordinator's review found that the line was built in a triple-quoted string, which reads no escapes. So the model was sent a
+backslash and an n on each side of the line, and no line break. These runs (`311d`) were made with that text:
+
+| Mark | Result |
+|---|---|
+| One seed first | no id in 9 pages or beats |
+| 17 | no id in 27 `lone` and 33 `talk` pages, or in their beats; head's `talk` run also none in 33 |
+| 5 | 0 of 24 turn pages call the "they" hero he or she |
+| 7 | 171 of 195, head 171 |
+| 8 | the eight people made have pronouns, and no page contradicts them |
+| 9, 16 | arcs drafted 18 of 18, asked used 72 of 78, quest kept 18 of 18; every brief mark passes |
+
+They are evidence that the plain line keeps ids out, but not for the text that ships. The line now has real line breaks. `lone` (3 seeds),
+`talk` and the Resolver set run again, and marks 17, 5, 7 and 8 are scored on that run as frozen. The arc and brief requests are the same text in
+both builds (153 compared by hash), and so are the Interpreter's (490), so marks 9 (drafting), 12 to 14 and 16 stand.
+
+The same mistake was in the Resolver's request on a round page since #210 (17 Dec): "TURNS, in turn order:\n" and then the first turn, on one
+line. It is fixed here because the new test (`LineBreakTests`) covers every string in the Engine and every recorded request. **No mark here
+measures a fight,** so that change has no live result yet. The test on the `skirmish` cassette fails until it is recorded again.

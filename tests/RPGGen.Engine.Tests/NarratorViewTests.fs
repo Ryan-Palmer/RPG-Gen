@@ -80,8 +80,25 @@ let tests =
                     Slice.narratorsState seen pages, Slice.playersSlice seen pages ] do
                   Expect.stringStarts state slice "the slice, unchanged"
                   let line = state.Substring slice.Length
+                  Expect.stringStarts line "\nPRONOUNS, always: Mira" "on a line of its own, the party first"
+                  Expect.stringEnds line ".\n" "and ended by a line break"
                   Expect.stringContains line "Mira: they, them, their, one person." "a hero is one person"
                   Expect.isFalse (line.IndexOfAny [| '['; ']'; '('; ')' |] >= 0) "nothing in brackets"
+
+              let requests =
+                  [ Prompts.resolveUser (Slice.resolversState they pages) "Mira waits." [] "" [ "Mira waited" ]
+                    Prompts.resolveRoundUser (Slice.resolversState they pages) "Mira waits." "TURNS" []
+                    Prompts.narrateUser
+                        (Slice.narratorsState seen pages)
+                        "Mira waits."
+                        "Mira waits."
+                        [ "Mira waited" ]
+                        []
+                    Prompts.openingUser (Slice.narratorsState seen []) ]
+
+              for request in requests do
+                  Expect.stringContains request "\nPRONOUNS, always: Mira" "the request holds the line, on its own"
+                  Expect.isFalse (request.Contains @"\n") "no backslash and n where a line break belongs"
 
               // Nobody the players may not see is named to the Narrator.
               for who in they.Characters.Values do

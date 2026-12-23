@@ -407,8 +407,8 @@ let roundTurns (world: World) (round: RoundTurns.Round) =
         else
             [ $"""- {Id.turn RoundTurns.endId}: after every turn: {String.Join("; ", round.End |> List.choose (act world false None))}""" ]
 
-    let acts = (round.Turns |> List.map (turnAct world)) @ ending
-    $"""{initiative}TURNS, in turn order:\n{String.Join("\n", acts)}"""
+    let acts = (round.Turns |> List.map (turnAct world)) @ ending |> String.concat "\n"
+    $"{initiative}TURNS, in turn order:\n{acts}"
 
 /// The round's dice as plain facts for the Narrator (#210), misses included, in turn order, with no numbers: each
 /// turn's acts (`turnActs`), then the dice after every turn.

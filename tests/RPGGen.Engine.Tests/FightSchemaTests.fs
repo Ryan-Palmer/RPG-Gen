@@ -343,7 +343,8 @@ let tests =
                             Orders = [ orderOf scoutId "Scout guards" (Dodge "guards") ] } ]
 
               let text = Prompts.roundTurns fightWorld round
-              Expect.stringStarts text "TURNS, in turn order:" "no initiative on round 2"
+              Expect.stringStarts text "TURNS, in turn order:\n- " "no initiative on round 2, and a turn a line"
+              Expect.isFalse (text.Contains @"\n") "no backslash and n where a line break belongs"
 
               Expect.stringContains
                   text

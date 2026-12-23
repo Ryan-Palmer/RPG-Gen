@@ -287,7 +287,7 @@ let private pronounLine (shown: Character -> bool) (world: World) =
 
     match party @ others |> List.choose words with
     | [] -> ""
-    | lines -> $"""\nPRONOUNS, always: {String.concat " " lines}\n"""
+    | lines -> "\nPRONOUNS, always: " + String.concat " " lines + "\n"
 
 /// The Resolver's state: the slice, then its people's pronouns.
 let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
