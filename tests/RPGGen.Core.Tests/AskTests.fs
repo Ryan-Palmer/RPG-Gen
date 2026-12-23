@@ -416,6 +416,13 @@ let asideTests =
               Expect.isEmpty aside.Events "the lore is not kept either"
           }
 
+          test "the same lore twice in one answer is told once, not refused (#394)" {
+              let sleep = Ask.Lore "the old kings sleep"
+              let aside = Ask.settle world "q" "a" [ sleep; sleep ]
+              Expect.equal aside.Answer "a" "answered"
+              Expect.equal aside.Events [ LoreAdded "the old kings sleep" ] "once"
+          }
+
           test "a place keeps its description; a person the party sees may be described" {
               let place = Ask.settle world "q" "a" [ Ask.Describe(Location world.PartyLocation, "wet") ]
               Expect.equal place.Answer Ask.cannotTell "a place"
