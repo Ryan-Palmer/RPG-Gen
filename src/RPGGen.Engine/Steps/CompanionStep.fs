@@ -131,7 +131,7 @@ let settleCompanions
 
         // One who joined on this page goes where the party goes: the answer's own move of them says nothing.
         let held =
-            resolved.CompanionHeld
+            Nets.droppedAs "companionheld" resolved.Dropped
             |> List.filter (function
                 | MoveCharacter(who, _)
                 | SetAttitude(who, _) -> Some who <> joined

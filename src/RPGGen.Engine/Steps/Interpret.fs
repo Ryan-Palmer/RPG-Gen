@@ -130,30 +130,18 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
       "partyOnly", List.map (partyOnly world)
       "settleTrivial", List.map (Mechanics.settleTrivial world) ]
 
-/// A shadow count (#259): the actions the first named-target check refused that the attack question (#180) would
-/// otherwise have asked about (`AttackChoice.asks` on the action as the Interpreter wrote it). Pure code.
-let private absentShadow (world: World) (steps: (string * PlannedAction list * PlannedAction list) list) =
-    steps
-    |> List.filter (fun (guard, _, _) -> guard = absentGuard)
-    |> List.sumBy (fun (_, before, after) ->
-        List.zip before after
-        |> List.filter (fun (earlier, later) ->
-            later.Kind.IsImpossible && not earlier.Kind.IsImpossible && AttackChoice.asks world earlier)
-        |> List.length)
-
 /// The verdicts of checks that ran as steps.
 let private verdicts (steps: (string * PlannedAction list * PlannedAction list) list) =
     steps |> List.map (fun (guard, before, after) -> verdict guard before after)
 
-/// `answerSteps` on the Interpreter's actions, with what each did (#259): the checked actions, each check's verdict,
-/// and the attacks the named-target check refused before the attack question could ask about them (`absentShadow`).
+/// `answerSteps` on the Interpreter's actions, with each check's verdict (#259).
 let tracedAnswerChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
     let steps, checkedActions = runChecks (answerSteps world view input) actions
-    checkedActions, verdicts steps, absentShadow view.Seen.World steps
+    checkedActions, verdicts steps
 
 /// `answerSteps` on the Interpreter's actions. `Labelled.recheck` applies the same checks to a saved answer.
 let answerChecks (world: World) (view: View) (input: string) (actions: PlannedAction list) =
-    let checkedActions, _, _ = tracedAnswerChecks world view input actions
+    let checkedActions, _ = tracedAnswerChecks world view input actions
     checkedActions
 
 /// `orderSteps` on the orders call's actions, with each check's verdict (#259).
@@ -176,15 +164,15 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
         let checkedAnswer =
             result
             |> Result.map (fun interpretation ->
-                let interpreted, guards, shadow = tracedAnswerChecks world view input interpretation.Actions
+                let interpreted, guards = tracedAnswerChecks world view input interpretation.Actions
 
-                interpretation.Actions, guards, shadow, interpreted)
+                interpretation.Actions, guards, interpreted)
 
         match checkedAnswer with
         | Error error ->
             span.Fail error
             return Error error, call, []
-        | Ok(answer, guards, shadow, interpreted) ->
+        | Ok(answer, guards, interpreted) ->
             // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
             // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
             // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
@@ -193,15 +181,13 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let! asked = interpreted |> inOrder (fun action -> askAttack engine view.Seen.World input action ct)
             let answeredAttacks = asked |> List.map fst
             let attacked = answeredAttacks |> Targets.refuseAbsent view.Seen.World view.Slice input
-            // Counted in the page timings (#259): attacks the question moved to another target or weapon, and attacks
-            // the first named-target check refused before the question could be asked.
+            // Counted in the page timings (#259): attacks the question moved to another target or weapon.
             let attackChanged =
                 List.zip interpreted answeredAttacks
                 |> List.filter (fun (before, after) -> before <> after)
                 |> List.length
 
-            let attackCalls =
-                (asked |> List.collect snd) @ markers "attackchanged" attackChanged @ markers "absentshadow" shadow
+            let attackCalls = (asked |> List.collect snd) @ markers "attackchanged" attackChanged
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
             let! targeted, targetCalls = askTargets engine view.Seen.World input attacked ct
