@@ -1782,7 +1782,7 @@ let tryCasting (classKey: string) = casting |> List.tryFind (fun entry -> entry.
 
 /// The spells code prepares for a class, best first: cantrips, then levelled spells (each taken once the character
 /// has slots of its level). The wizard (#13) asks for no spells, so code picks them, like "of your choice" gear
-/// (docs/rules-cuts.md). Spells code resolves come first.
+/// (docs/rules-cuts.md): a mix of spells code resolves and the best known narrated ones.
 let picks: Map<string, string list * string list> =
     Map.ofList
         [ "bard",

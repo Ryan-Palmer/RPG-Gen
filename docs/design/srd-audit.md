@@ -1,0 +1,105 @@
+# Core against the SRD 5.2.1 (#360)
+
+23 December 2026. Ten readers each compared one area of `src/RPGGen.Core` with the SRD text. A second reader then tried to disprove each finding with a probe of their own. Only findings that survived are below. Deliberate cuts are in `docs/rules-cuts.md` and are not faults.
+
+No model was run. The `compass` and `skirmish` cassettes replay unchanged. No prompt or schema changed. Some pages will carry other facts and refusal reasons than before, all built from the same lines, plus the three new refusal reasons in the last section.
+
+## What was right
+
+No wrong number was found in any table. These were compared by script or by eye:
+
+- 38 weapons, 13 armours and every listed price
+- 15 stat blocks
+- XP by level and by challenge, the encounter budget (20 levels), hazard dice
+- 183 spell rows and their class lists; spell slots, pact slots, cantrips and prepared spells
+- the class feature columns; Hit Points and Hit Dice for 12 classes over 20 levels
+
+Two numbers were missing, not wrong: the two-handed dice of Versatile weapons, and the longer times of Hex and Hunter's Mark from a higher slot.
+
+`SrdPropertyTests.fs` holds the arithmetic as properties. `SrdAuditTests.fs` holds the cases below.
+
+## Errors, fixed
+
+Commits: A = `71237bac`, B = `33e7cab8`, C = `706362fd`, D = the commit that adds this file.
+
+| Rule | SRD | The code did | Fix |
+|---|---|---|---|
+| Hex, Hunter's Mark from a higher slot | 4, 8 or 24 hours (the Mark from a level 3 slot) | always 1 hour | A |
+| Growing cantrips, as told by Ask the DM | grow at levels 5, 11 and 17 | not told | A |
+| Coins | platinum is 10 GP, electrum half a GP | a sum in either was not read, so the list price replaced it | B |
+| "20 arrows" as a thing's name | - | priced as one thing | B, no list price |
+| Versatile | the larger die in two hands | always the smaller | C, with no Shield equipped |
+| Heavy | Disadvantage under Strength 13 (melee) or Dexterity 13 (ranged) | nothing | C |
+| Dart | Finesse | always Dexterity | C |
+| Blowgun | 1 damage, no modifier | added Dexterity | C |
+| Ranged attack beside an enemy | Disadvantage only if the enemy can see you and is not Incapacitated | any standing enemy | C |
+| The same, for ranged spell attacks | the same rule | nothing | C |
+| Prone target | Advantage within 5 feet, Disadvantage beyond | by the kind of weapon | C, by the zone |
+| Paralyzed, Unconscious | a hit from within 5 feet is a Critical Hit | melee weapons only | C, by the zone |
+| Dodge | hampers every attack roll, if you see the attacker; Advantage on Dexterity saves; lost at Speed 0 | not spells, and also against the unseen and while held | C |
+| Petrified | Resistance to all damage | nothing | C, before Vulnerability |
+| Grappled, Restrained | Speed 0: cannot stand up | stood up | C |
+| The same, a foe that breaks | cannot leave | fled | C |
+| Initiative | Disadvantage if Incapacitated, Advantage if Invisible | neither | C; such a foe rolls apart from its group |
+| Falling | Prone if damaged | Prone at 0 damage | C |
+| Sneak Attack | Advantage and Disadvantage that cancel count as neither | lost, even with an ally beside the target | C |
+| Bardic Inspiration | any failed D20 Test | not in a lost contest | C |
+| The same | the target sees or hears the bard | an unconscious target took a die | C |
+| Favored Enemy, Paladin's Smite | cast the spell without a slot | charged a slot, or refused with none left | C |
+| Pass without Trace, Gust of Wind, Tiny Hut, Detect Thoughts, Goodberry, Speak with Plants | act on others | refused if the player named anyone | C |
+| Casting times of a minute or more | the Magic action on every turn | one turn of a fight | C, refused in a fight |
+| Shove, grapple | within 5 feet | from any distance | C, moves in as a melee attack does |
+| A hero healed, or a creature freed, before their turn | they act | "loses the turn: no order", and stay Prone | C, code's default order |
+| The Bestiary | - | "Took 0 damage" for an immunity | D |
+
+## For Ryan: choices of play
+
+The first three matter most.
+
+1. **A foe that the party shoots at starts Close.** So the opening bow shot has Disadvantage (51 of 53 in the saved fights), and since C so does an opening Fire Bolt. **Casters are weaker until this is decided.** Suggested: a foe attacked only from range starts Near.
+2. **The smites, Ensnaring Strike, True Strike and Flame Blade are refused when the player names the foe.** Accepting them would spend the slot and the turn and do no damage, because code only narrates them. Suggested: give the smites their dice, then accept the target.
+3. **Rough terrain halves the pace.** The SRD only caps the pace there. Decide before #348 (roads) goes into play. Suggested: rough ground means at most the Slow pace.
+4. A two-handed weapon works with a Shield equipped. Stow the shield, or refuse?
+5. A monk keeps Martial Arts beside a weapon that is not a Monk weapon.
+6. Thrown weapons cannot be thrown.
+7. A shove or a grapple is a contest. The SRD now uses a save, which would lower the hero's chance by 11 to 13 points. It needs the `skirmish` cassette recorded again.
+8. A party that flees, falls or yields gets no XP for foes already beaten. A foe that yields or flees can be paid for twice.
+9. Attitude does not change a social roll (the SRD: Advantage with the friendly, Disadvantage with the hostile).
+10. Ammunition, tool proficiency, passive Perception and standing jumps are not played.
+11. A Charmed foe may still attack its charmer. Sleep works on the undead.
+12. Narrated spells have no limit on targets.
+13. Spare the Dying, Lesser Restoration and Revivify change nothing on the sheet. Revivify spends its slot and the dead stay dead.
+14. Fear and Stinking Cloud do not cost the target its actions.
+15. A successful save against a hazard means no damage. Three of the SRD's traps deal half.
+16. Invisible does not end when its bearer attacks, and a hero cannot become Invisible at all since #281.
+17. The stable do not wake after hours alone.
+18. Checks that need sight do not fail for the Blinded.
+19. The last blow always kills a foe. The SRD lets the attacker knock it out.
+20. Help, Hide, Ready and Disengage are not orders in a fight. Foes are never surprised.
+21. A held foe may still move in to attack, and never spends a turn to break free. Fix both together, or Entangle would pin a foe for its whole minute.
+22. A hostile creature that arrives during a fight does not join it. Do not simply let it: 9 of the 14 such "arrivals" in the saved runs were bodies described again.
+23. Action Surge, Wild Shape, Innate Sorcery and Magical Cunning are written but not offered. No class feature above level 3 exists, and there are no spells above level 3.
+24. A bargain at the trader's counter does not use a Bardic die or Tactical Mind.
+25. Some gear has no copper price (ammunition, foci, instruments).
+
+## Not fixed, because it changes what the model is told
+
+**Always-prepared spells count against the number of prepared spells.** The SRD gives them on top. A ranger should also know Entangle at level 1, Ensnaring Strike at 2 and Goodberry at 3; a paladin Shield of Faith at 2 and Heroism at 3. A druid's Speak with Animals (from Druidic) is missing too. The fix is small: take the always-prepared spells out before the count in `Setup.pcAs` and `Spellcasting.levelUp`. It adds a spell to the caster's line in the prompt and to the spell list in the schema. Neither cassette has a caster, but the eval sets do, so it needs a new baseline.
+
+## Also left
+
+- Color Spray's one round is not made longer by Blindness/Deafness in a fight. No class is given Color Spray, so play cannot reach it.
+- A shove at a foe who fell earlier in the round is refused with "the opponent is not here". A better reason changes the `skirmish` cassette.
+- The spell lists of the full casters run short from level 15 or 17, because there are no spells above level 3.
+
+## Comments corrected
+
+The fare of 3 copper a mile (`Road.fs`, `travel.md`) is our own price, not the SRD's. The miles in a day in `Rules.fs` are now the ones the code gives.
+
+## Findings that were disproved
+
+A stack of gems is worth its listed price as a whole, which is our own decided rule. A day's march of 16, 24 or 32 miles fits the SRD's own sum (its table rounds). The Monk's free bonus action was already a listed cut. A spell attack at a Far foe has no Disadvantage in the SRD.
+
+## New refusal reasons
+
+A page can now show these, and the models read them on that page: "... takes too long to cast in a fight", "an unconscious creature hears no inspiration", and the existing "is now close" line for a shove or grapple that spends the turn closing in.
