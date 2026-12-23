@@ -1047,6 +1047,13 @@ let private invariantTests =
                   [ "page 4: Bram takes a turn while Down" ]
                   "downed by the bite"
 
+              // Healed during the round, so the hits alone do not say who has fallen (#341).
+              let healed =
+                  { roundPage [ bite; swing ] with
+                      Events = [ Healed(bramId, 7, { Current = 10; Max = 10; Temp = 0 }) ] }
+
+              Expect.isEmpty (Invariants.checkPage current healed) "healed before the bite"
+
               Expect.equal
                   (Invariants.checkPage current (roundPage [ swing; bite ]))
                   [ "page 4: Wolf takes a turn while Dead" ]
