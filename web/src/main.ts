@@ -577,7 +577,15 @@ async function play(typed: string, answer?: api.Answer): Promise<void> {
             ]);
             say("");
           },
-          (error: Error) => say(error.message, true),
+          (error: Error) => {
+            // The story cannot be read either: put the book back as it was, without the page that was not written (#341).
+            state.pages = state.view?.Pages ?? [];
+            live.dispose();
+            state.live = undefined;
+            state.index = latest();
+            book.show(spreadAt(state.index));
+            say(error.message, true);
+          },
         );
       } finally {
         state.writing = false;
