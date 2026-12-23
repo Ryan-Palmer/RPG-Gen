@@ -108,7 +108,7 @@ If #286 would not let a danger begin now (a fight lately, a hero down), there is
 - **When:** the party comes to a place with work on offer (`Hubs`), one time in four, or meets a traveller on the road, one time in two. Never two offers at once.
 - **Where to:** a place at least half an hour's walk off that they have not been to. Half the time code picks one where a missable event waits (#336), if there is one; otherwise any. So an offer proves
   nothing. That one may be a place no page has named yet: the carter is then who tells them of it. **Never the place of the act's turning point:** the party chooses to go there itself.
-- **What it costs:** the SRD's fare of 3 copper a mile, in whole gold and at least 1, for the whole party. Or a hand with the load, for nothing.
+- **What it costs:** 3 copper a mile (our own fare: the SRD 5.2.1 has none), in whole gold and at least 1, for the whole party. Or a hand with the load, for nothing.
 - **What it gives:** the whole way in one page, and nothing stops it. Places they pass are seen from the road, not visited. The road back is then theirs to use.
 - **An offer, never a push.** It stands as long as they stay in the place, however many pages. It is told once and not repeated. When they leave, it is gone and nothing is said.
 
