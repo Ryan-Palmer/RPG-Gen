@@ -93,10 +93,36 @@ own: a companion who opens up (#224), a visitor in the night, a dream, somebody 
 - **Never critical.** A critical or lead event never hangs on a rest only, so a player who seldom rests loses nothing
   the story needs. If one can also be met by going somewhere, the rest is a second way in, not the only one.
 - **Safety.** At an inn (safe today by Ryan's rule): talk, a visit or a dream; no attack. In the wild, a foe at the camp
-  only when an outcome that went against the party made it ready, with the warning and the answer of #286. A foe that
-  waits for a rest must not be ended by that same rest, which is what #286 does today (#315's trap).
-- **When in the night:** talk before sleep, a dream or an attack in the night. **The party always gets the rest's
-  benefits**; code applies the rest as it does now and the event follows.
+  only when an outcome that went against the party made it ready.
+
+### When a camp event is told
+
+Ryan, 23 December: "Normally it wouldn't be in camp when you arrive, but appear when you sleep or when you wake." Making
+camp shows nothing unusual, and no page hints at what is coming. Which of the two moments it is belongs to the event as
+drafted, not to a roll.
+
+| | In the night | On waking |
+|---|---|---|
+| Such as | someone is woken; a dream | somebody is there; something is gone; a companion sits apart |
+| The rest's page ends | in the dark, with the thing in front of the party | in the morning, with it found |
+| The next page | the player answers it | the player answers it |
+
+**How it fits today's turn.** A long rest is one step: code applies the rest first (benefits and eight hours), then the
+Resolver and the Narrator write one page. So the event is told **on that page**. Code already knows, before the Resolver
+runs, that the party has rested; it picks the ready event then, puts its people or things into state (the visitor is at
+the camp, the missing thing is gone) and gives both models the event's words with "in the night" or "on waking". The
+party's other acts on that page happen before they sleep. The benefits are already given, so an interrupted night costs
+nothing. A rest that is refused (one in 16 hours) brings no event.
+
+- **The page stops at the moment.** It decides nothing for the party. The event is then open, like an arrival event, and
+  the next page starts from it. A dream that asks nothing is settled as soon as it is told.
+- **A night event and the clock disagree.** The clock already reads eight hours later. While such an event is open, the
+  time of day given to the prompts and the picture must read "night". That is a small code change, not yet designed.
+- **A foe in the night** uses #286's warning: the rest's page is the warning (sounds beyond the firelight, the foe seen,
+  no blow). Code records the warning itself, as the event's author, with no model question. The next page is the
+  player's to answer, and #286's strike comes only after that, as now. Recorded after the rest's page, the danger is not
+  ended by that rest (#315's trap: today a long rest on a page ends a live danger). A second rest before it strikes
+  still ends it. Within three pages of a fight #286 begins no danger, so the event waits for a later rest.
 
 **The saved stories cannot say how often a player rests.** In 107 stories of 20 or more turn pages (4,309 pages) there
 is no long rest: 18 inputs speak of rest or sleep and none was read as one. In all 2,579 stories of 8 or more pages there
