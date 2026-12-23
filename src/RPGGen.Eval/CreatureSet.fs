@@ -12,7 +12,8 @@ type Item =
     {
         Id: string
         /// served: today's block is right. lacking: it is not, and one of the 59 is. none: fits none of them. person.
-        /// reach: written, not saved, for creatures no saved story shows.
+        /// likeness: written, a person a hasty reader could take for a monster. reach: written, for creatures no saved
+        /// story shows.
         Group: string
         Name: string
         Concept: string
@@ -90,7 +91,9 @@ let private majority (group: Outcome list) =
     |> List.tryFind (fun (_, count) -> 2 * count > group.Length)
     |> Option.bind fst
 
-/// The design's marks C1, C2, C3 and C6, and the written creatures. An item keeps today's block when nothing is said.
+/// The design's marks C1, C2, C3 and C6, and the written creatures, each on what most repeats said; C6 fails on a
+/// creature in any repeat. An item keeps today's block when nothing is said, so C0 first: every question had its odds, or
+/// silence would pass for care.
 let marks (outcomes: Outcome list) : Mark list =
     let verdicts = outcomes |> List.groupBy _.Item |> List.map (fun (item, group) -> item, majority group)
 
@@ -106,20 +109,34 @@ let marks (outcomes: Outcome list) : Mark list =
             |> List.map (fun (item, said) ->
                 $"""{item.Id} {item.Name}: {defaultArg said "-"}, not {String.concat "/" item.Want}""") }
 
+    let unread =
+        outcomes
+        |> List.filter (fun outcome -> outcome.Odds.IsEmpty || outcome.Odds |> List.exists (snd >> _.IsNone))
+
+    let everTaken =
+        outcomes
+        |> List.choose (fun outcome -> outcome.Said |> Option.map (fun _ -> outcome.Item.Id))
+        |> Set.ofList
+
     let wanted (item: Item, said: string option) = said |> Option.exists (fun word -> List.contains word item.Want)
     let kept (_, said: string option) = said.IsNone
 
-    [ mark "C1 a right block" 85 [ "served"; "lacking" ] (fun verdict ->
+    [ { Name = "C0 answers without odds, none"
+        Found = Stats.ratio unread.Length outcomes.Length
+        Passed = not outcomes.IsEmpty && unread.IsEmpty
+        Misses = unread |> List.map _.Item.Id |> List.distinct }
+      mark "C1 a right block" 85 [ "served"; "lacking" ] (fun verdict ->
           wanted verdict || (fst verdict).Group = "served" && kept verdict)
       mark "C2 well served today, still right" 95 [ "served" ] (fun verdict -> wanted verdict || kept verdict)
       mark "C3 fits none, left alone" 80 [ "none" ] (fun verdict -> wanted verdict || kept verdict)
-      mark "C6 a person, no creature's block" 100 [ "person" ] kept
+      mark "C6 a person, no creature's block" 100 [ "person"; "likeness" ] (fun (item, _) ->
+          not (everTaken.Contains item.Id))
       mark "C7 written creatures" 85 [ "reach" ] wanted ]
 
 /// The middle time for one creature that is not a person, in seconds (C5).
 let middleSeconds (outcomes: Outcome list) =
     outcomes
-    |> List.filter (fun outcome -> outcome.Item.Group <> "person")
+    |> List.filter (fun outcome -> outcome.Item.Group <> "person" && outcome.Item.Group <> "likeness")
     |> List.map _.Seconds
     |> List.sort
     |> fun seconds -> if seconds.IsEmpty then 0.0 else seconds[seconds.Length / 2]

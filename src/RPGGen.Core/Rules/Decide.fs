@@ -305,7 +305,7 @@ let conditionAdded (world: World) (character: Character) (condition: Condition) 
 
 /// The arc's own person whom `spec` makes again (#356): a named, living non-player bound to the cast of the arc or of a
 /// side quest, by the same name.
-let private castNamesake (world: World) (spec: NewCharacter) : Character option =
+let castNamesake (world: World) (spec: NewCharacter) : Character option =
     let cast =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
 

@@ -60,17 +60,18 @@ let tests =
                   { spec "X" block with
                       Pronouns = pronouns }
 
-              Expect.isFalse (asked (one (Some Pronouns.He) "commoner")) "a miller"
-              Expect.isFalse (asked (one (Some Pronouns.They) "guard")) "a guard"
+              Expect.isNone (asked world (one (Some Pronouns.He) "commoner")) "a miller"
+              Expect.isNone (asked world (one (Some Pronouns.They) "guard")) "a guard"
 
-              Expect.isFalse
+              Expect.isNone
                   (asked
+                      world
                       { one (Some Pronouns.She) "x" with
                           StatBlock = None })
                   "no block: a commoner"
 
-              Expect.isTrue (asked (one (Some Pronouns.It) "guard")) "an it with a guard's block: empty armour?"
-              Expect.isTrue (asked (one (Some Pronouns.He) "zombie")) "a drowned man"
+              Expect.isSome (asked world (one (Some Pronouns.It) "guard")) "an it with a guard's block: empty armour?"
+              Expect.isSome (asked world (one (Some Pronouns.He) "zombie")) "a drowned man"
           }
 
           test "a share of a person keeps the block, whatever leads" {
@@ -95,11 +96,11 @@ let tests =
                   "no mass"
 
               // The same letter in both orders is a habit, not an answer.
-              let habit = [ animals, Some(Map [ "A", 1.0 ]); List.rev animals, Some(Map [ "A", 0.9; "B", 0.1 ]) ]
-              Expect.isTrue (creatureOf habit |> Option.forall (fun found -> found.Word = "wolf")) "half each"
+              let habit = [ animals, Some(Map [ "A", 1.0 ]); List.rev animals, Some(Map [ "A", 1.0 ]) ]
+              Expect.isNone (creatureOf habit) "half each"
           }
 
-          test "a block no stronger is always given; a stronger one only within the budget, Hostile or not" {
+          test "a block comes only within the budget, Hostile or not" {
               let budget = Encounter.budget Low world
               let xp key = (Srd.tryStatBlock key |> Option.get).Xp
               Expect.isLessThan budget (xp "shield-guardian") "a golem is too much for this party"
@@ -114,8 +115,13 @@ let tests =
                       { spec "Golem" "ogre" with
                           Attitude = attitude }
 
-                  let weaker = settled Low world "guardian" [ CreateCharacter golem ]
+                  let weaker = settled High world "guardian" [ CreateCharacter golem ]
                   Expect.equal weaker [ "animated-armor" ] $"the weaker stand-in, {attitude}"
+
+                  Expect.equal
+                      (settled Low world "guardian" [ CreateCharacter golem ])
+                      [ "ogre" ]
+                      "over the budget already"
 
               Expect.equal
                   (settled Low world "dragon" [ CreateCharacter(spec "Wyrm" "brown-bear") ])
@@ -131,7 +137,7 @@ let tests =
                       let before, after = total (blocks ops), total (settled tier world creature.Word ops)
 
                       Expect.isTrue
-                          (after <= before || after <= Encounter.budget tier world)
+                          (after = before || after <= Encounter.budget tier world)
                           $"{creature.Word} at {tier}: {after} XP"
           }
 
@@ -155,6 +161,47 @@ let tests =
               Expect.isGreaterThanOrEqual room 100 "room for a ghoul or a dog alone"
               Expect.equal (settled High world "shadow" foe) [ "shadow" ] "alone"
               Expect.equal (settled High crowded "shadow" foe) [ "giant-rat" ] "beside a dragon"
+          }
+
+          test "a member's own move counts as the party's: the foes there are seen" {
+              let cave = LocationId "cave"
+
+              let there =
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              CharacterId "drake",
+                              { world.Characters[world.Party.Head] with
+                                  Id = CharacterId "drake"
+                                  Kind = NonPlayer
+                                  Attitude = Hostile
+                                  Life = Alive
+                                  Location = cave
+                                  StatBlock = Some "young-white-dragon" }
+                          ) }
+
+              let thing = CreateCharacter(spec "Thing" "giant-rat")
+
+              for move in [ MoveParty cave; MoveCharacter(world.Party.Head, Place "cave") ] do
+                  Expect.equal (settled High there "shadow" [ move; thing ]) [ "giant-rat" ] $"{move}"
+
+              Expect.equal (settled High there "shadow" [ thing ]) [ "shadow" ] "far from the cave"
+          }
+
+          test "someone who is not Hostile keeps a voice: no silent stand-in for a ghost" {
+              let ghost attitude =
+                  settled
+                      Low
+                      world
+                      "ghost"
+                      [ CreateCharacter
+                            { spec "Lady" "commoner" with
+                                Attitude = attitude } ]
+
+              Expect.equal (ghost Friendly) [ "commoner" ] "she can still be spoken to"
+              let xp = (Srd.tryStatBlock "specter" |> Option.get).Xp
+              let budget = Encounter.budget Low world
+              Expect.equal (ghost Hostile) [ (if xp <= budget then "specter" else "commoner") ] "a foe need not talk"
           }
 
           test "a beast with a new block gets no speaking voice" {

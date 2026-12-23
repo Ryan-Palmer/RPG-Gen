@@ -36,7 +36,6 @@
     <Compile Include="Deaths.fs" />
     <Compile Include="Chapters.fs" />
     <Compile Include="Encounter.fs" />
-    <Compile Include="Creatures.fs" />
     <Compile Include="Pacing.fs" />
     <Compile Include="Notebook.fs" />
     <Compile Include="Arc.fs" />
@@ -74,6 +73,7 @@
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Trade.fs" />
     <Compile Include="Road.fs" />
     <Compile Include="Rules/CastSpell.fs" />

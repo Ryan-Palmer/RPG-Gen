@@ -360,11 +360,12 @@ let private resolvedFrom
       KeptSettleCalls = keptCalls }
 
 /// `Settle.settle`, then the stat block of each new creature by its look (#406). The first answer and the repair's alike.
-let private settleAll (engine: Engine) (tier: XpAward) (world: World) actions input undropped ct =
+/// `known`: the creatures already asked about on this page.
+let private settleAll (engine: Engine) (tier: XpAward) (world: World) actions input known undropped ct =
     task {
         let! settled, dropped, moveCheck, calls = settle engine world actions input undropped ct
-        let! settled, creatureCalls = CreatureStep.settle engine tier world settled ct
-        return settled, dropped, moveCheck, calls @ creatureCalls
+        let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
+        return settled, dropped, moveCheck, calls @ creatureCalls, known
     }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
@@ -383,6 +384,7 @@ let private repairStage
     (first: Attempt)
     (firstDrops: (string * Op) list)
     (moveCheck: MoveCheck option)
+    (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -406,8 +408,8 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropFight fight mechanics repair
 
-                settleAll engine tier mechanics.World actions input undropped ct
-                |> Task.map (fun (settled, dropped, moveCheck, calls) ->
+                settleAll engine tier mechanics.World actions input creatures undropped ct
+                |> Task.map (fun (settled, dropped, moveCheck, calls, _) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [])
 
@@ -487,8 +489,8 @@ let resolveWith
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
-        let! firstRaw, slipDropped, moveCheck, settleCalls =
-            settleAll engine tier mechanics.World actions input undropped ct
+        let! firstRaw, slipDropped, moveCheck, settleCalls, creatures =
+            settleAll engine tier mechanics.World actions input Map.empty undropped ct
 
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair. The legality question (#245) may reject risky ops.
@@ -537,6 +539,7 @@ let resolveWith
                     first
                     firstDrops
                     moveCheck
+                    creatures
                     emit
                     ct
 

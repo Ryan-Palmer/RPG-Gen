@@ -14,7 +14,7 @@ let private marked (said: CreatureSet.Item -> string option) =
         { CreatureSet.Item = item
           CreatureSet.Repeat = 1
           CreatureSet.Said = said item
-          CreatureSet.Odds = []
+          CreatureSet.Odds = [ "kindcheck", Some Map.empty ]
           CreatureSet.Seconds = 0.1 })
     |> CreatureSet.marks
     |> List.map _.Passed
@@ -26,7 +26,12 @@ let tests =
         [ test "both halves have the design's counts, and no item is in both" {
               for set in [ "tune"; "blind" ] do
                   let count group = items set |> List.filter (fun item -> item.Group = group) |> List.length
-                  Expect.equal ([ "lacking"; "served"; "person"; "reach" ] |> List.map count) [ 28; 20; 15; 34 ] set
+
+                  Expect.equal
+                      ([ "lacking"; "served"; "person"; "likeness"; "reach" ] |> List.map count)
+                      [ 28; 20; 15; 12; 34 ]
+                      set
+
                   Expect.isGreaterThanOrEqual (count "none") 10 set
 
               let all = items "tune" @ items "blind"
@@ -38,9 +43,13 @@ let tests =
           }
 
           test "the marks see each side: the wanted word, silence, and always a wolf" {
-              Expect.equal (marked (fun item -> List.tryHead item.Want)) [ true; true; true; true; true ] "right"
-              Expect.equal (marked (fun _ -> None)) [ false; true; true; true; false ] "silence changes nothing"
-              Expect.equal (marked (fun _ -> Some "wolf")) [ false; false; false; false; false ] "a wolf in every bush"
+              Expect.equal (marked (fun item -> List.tryHead item.Want)) [ true; true; true; true; true; true ] "right"
+              Expect.equal (marked (fun _ -> None)) [ true; false; true; true; true; false ] "silence changes nothing"
+
+              Expect.equal
+                  (marked (fun _ -> Some "wolf"))
+                  [ true; false; false; false; false; false ]
+                  "a wolf in every bush"
           }
 
           test "no odds: every block stays" {
@@ -50,4 +59,5 @@ let tests =
                       .GetResult()
 
               Expect.isTrue (outcomes |> List.forall _.Said.IsNone) "nobody"
+              Expect.isFalse (CreatureSet.marks outcomes).Head.Passed "and the run is not clean"
           } ]

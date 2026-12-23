@@ -44,44 +44,64 @@ let creature (ask: Ask<'call>) (name: string) (concept: string) (look: string) :
         | _ -> return None, kindCalls
     }
 
-/// Those of a page who look alike are asked about once ("Skeleton 1", "Skeleton 2").
-let private alike (spec: NewCharacter) = spec.Concept, spec.Visual
+/// Those who look alike are asked about once ("Skeleton 1", "Skeleton 2"; the first answer's and the repair's).
+type Alike = { Concept: string; Look: string }
 
-/// The Resolver's answer with the block of each new creature settled, and the calls: with markers "creatureasked" for each
-/// one asked about and "creaturechanged" for each block changed.
-let settle (engine: Engine) (tier: XpAward) (world: World) (resolution: Resolution) ct =
+let private alike (spec: NewCharacter) =
+    { Concept = spec.Concept
+      Look = spec.Visual }
+
+/// The most creatures asked about after one answer (up to four calls each); the rest keep their block.
+let mostAsked = 4
+
+/// The Resolver's answer with the block of each new creature settled; what is known of the page's creatures now, given
+/// back for the repair's answer; and the calls, with markers "creatureasked" for each one asked about and
+/// "creaturechanged" for each block changed.
+let settle
+    (engine: Engine)
+    (tier: XpAward)
+    (world: World)
+    (known: Map<Alike, Creature option>)
+    (resolution: Resolution)
+    ct
+    =
     task {
-        let asked =
+        let unknown =
             resolution.Ops
             |> List.choose (fun op ->
                 match op with
-                | CreateCharacter spec when Creatures.asked spec -> Some spec
+                | CreateCharacter spec -> Creatures.asked world spec
                 | _ -> None)
+            |> List.distinctBy alike
+            |> List.filter (fun spec -> not (known.ContainsKey(alike spec)))
+            |> List.truncate mostAsked
 
         let ask: Ask<Llm.CallRecord> =
             fun agent rule question answers -> askOdds engine agent rule question answers ct
 
         let! answers =
-            asked
-            |> List.distinctBy alike
+            unknown
             |> inOrder (fun spec ->
                 task {
                     let! found, calls = creature ask spec.Name spec.Concept spec.Visual
                     return (alike spec, found), calls
                 })
 
-        let found = answers |> List.map fst |> Map.ofList
+        let known = answers |> List.fold (fun known ((who, found), _) -> Map.add who found known) known
 
         let ops =
             resolution.Ops
-            |> Creatures.settle tier world (fun spec ->
-                if Creatures.asked spec then found.TryFind(alike spec) |> Option.flatten else None)
+            |> Creatures.settle
+                tier
+                world
+                (Creatures.asked world >> Option.bind (alike >> known.TryFind) >> Option.flatten)
 
         let changed =
             List.zip resolution.Ops ops |> List.filter (fun (before, after) -> before <> after) |> List.length
 
         return
             { resolution with Ops = ops },
+            known,
             (answers |> List.collect snd)
             @ markers "creatureasked" answers.Length
             @ markers "creaturechanged" changed

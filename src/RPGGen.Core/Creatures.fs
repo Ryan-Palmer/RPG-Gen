@@ -81,15 +81,26 @@ let within (kind: Kind) =
 let private peoplesBlocks =
     set [ "commoner"; "bandit"; "bandit-captain"; "cultist"; "guard"; "noble"; "priest-acolyte"; "scout" ]
 
-/// Whether the question is asked about someone new: not when the Resolver made a person of them twice over, with a
-/// person's block and she, he or they.
-let asked (spec: NewCharacter) =
+/// Someone new as the story will hold them: with the look the player asked for (#222) and the pronouns the arc gave
+/// them (#311), as `Decide.newNpc` makes them.
+let private asMade (world: World) (spec: NewCharacter) =
+    { spec with
+        Visual = StoryArc.askedLook world spec.Name |> Option.defaultValue spec.Visual
+        Pronouns = StoryArc.castPronouns world spec.Name |> Option.orElse spec.Pronouns }
+
+/// Whom the question is asked about, as the story will hold them; None: nobody. Not when the Resolver made a person of
+/// them twice over, with a person's block and she, he or they; and not when the arc's own person comes instead of being
+/// made again (`Decide.castNamesake`), who has a block already.
+let asked (world: World) (spec: NewCharacter) : NewCharacter option =
+    let made = asMade world spec
+
     let aPersonsBlock =
         Srd.chosen spec.StatBlock
         |> Option.forall (fun key -> peoplesBlocks.Contains key || (Srd.tryStatBlock key).IsNone)
 
-    let anIt = spec.Pronouns |> Option.forall _.IsIt
-    anIt || not aPersonsBlock
+    let anIt = made.Pronouns |> Option.forall _.IsIt
+
+    if (anIt || not aPersonsBlock) && (Decide.castNamesake world spec).IsNone then Some made else None
 
 /// Answers are single letters: the odds are read from the first token, and too many of the creatures' words begin alike.
 let letters (count: int) = [ for index in 0 .. count - 1 -> string (char (int 'A' + index)) ]
@@ -109,7 +120,7 @@ let shares (orders: ('option list * Map<string, float> option) list) : ('option 
                 |> List.averageBy (fun (listed, share) ->
                     share (letters listed.Length |> List.item (List.findIndex ((=) option) listed)))))
 
-/// The least average share an answer needs.
+/// The average share an answer must pass: at exactly half, one order alone could decide.
 let leastShare = 0.5
 
 /// From this average share of "a person" on, the Resolver's block stays, whatever leads: no miller gets a monster's block.
@@ -118,7 +129,7 @@ let personShare = 0.2
 /// The answer that leads, if it has the least share.
 let private leading (found: ('option * float) list) =
     let answer, share = found |> List.maxBy snd
-    if share >= leastShare then Some answer else None
+    if share > leastShare then Some answer else None
 
 /// The kind to ask the second question of; None: the Resolver's block stays.
 let kindOf (orders: (Kind list * Map<string, float> option) list) =
@@ -141,17 +152,19 @@ let private xpOf (statBlock: string option) =
 
 /// The strength the page may set against the party, in XP: the Hostile foes where the party is, where it goes and where
 /// the page's new characters stand; those the page turns Hostile or moves; and everyone new, Hostile or not, since a party
-/// may attack anyone.
+/// may attack anyone. The arc's own person who comes instead of being made again counts with the block they have.
 let private danger (world: World) (ops: Op list) =
+    let at (Place place) = LocationId place
+
     let places =
         world.PartyLocation
         :: (ops
             |> List.choose (fun op ->
                 match op with
-                | CreateCharacter spec ->
-                    let (Place place) = spec.Place
-                    Some(LocationId place)
+                | CreateCharacter spec -> Some(at spec.Place)
                 | MoveParty toward -> Some toward
+                // A member's move is the party's (`Mechanics.shapeMoves`).
+                | MoveCharacter(who, toward) when List.contains who world.Party -> Some(at toward)
                 | _ -> None))
         |> List.distinct
 
@@ -164,6 +177,7 @@ let private danger (world: World) (ops: Op list) =
             | SetAttitude(who, Hostile) -> world.Characters.TryFind who
             | MoveCharacter(who, _) ->
                 world.Characters.TryFind who |> Option.filter (fun character -> character.Attitude = Hostile)
+            | CreateCharacter spec -> Decide.castNamesake world spec
             | _ -> None)
         |> List.filter (fun character -> character.Kind = NonPlayer && character.Life = Alive)
 
@@ -173,14 +187,23 @@ let private danger (world: World) (ops: Op list) =
         ops
         |> List.sumBy (fun op ->
             match op with
-            | CreateCharacter spec -> xpOf spec.StatBlock
+            | CreateCharacter spec when (Decide.castNamesake world spec).IsNone -> xpOf spec.StatBlock
             | _ -> 0)
 
     known + made
 
-/// The page's ops with each new character `found` names given a block of its creature: the first that is no stronger than
-/// the Resolver's own, or that leaves the whole page within the party's encounter budget. The chapter's one foe over the
-/// budget is the Resolver's to spend, never used here. No such block: the Resolver's stays.
+/// The blocks a creature may get, the right one first. Someone who is not Hostile does not lose their voice to a stand-in:
+/// a ghost can be spoken to, a specter cannot.
+let private blocksFor (spec: NewCharacter) (creature: Creature) =
+    let talks key = Srd.talks (Some key)
+
+    match creature.Blocks with
+    | right :: standIns when spec.Attitude <> Hostile && talks right -> right :: List.filter talks standIns
+    | blocks -> blocks
+
+/// The page's ops with each new character `found` names given a block of its creature: the first with which the whole page
+/// is within the party's encounter budget. The chapter's one foe over the budget is the Resolver's to spend, never used
+/// here, so a page that is over it already changes nothing. No such block: the Resolver's stays.
 let settle (tier: XpAward) (world: World) (found: NewCharacter -> Creature option) (ops: Op list) : Op list =
     let budget = Encounter.budget tier world
 
@@ -193,10 +216,7 @@ let settle (tier: XpAward) (world: World) (found: NewCharacter -> Creature optio
                 let changed key = settled |> List.updateAt index (CreateCharacter { spec with StatBlock = Some key })
 
                 found spec
-                |> Option.bind (fun creature ->
-                    creature.Blocks
-                    |> List.tryFind (fun key ->
-                        xpOf (Some key) <= xpOf spec.StatBlock || danger world (changed key) <= budget))
+                |> Option.bind (blocksFor spec >> List.tryFind (fun key -> danger world (changed key) <= budget))
                 |> Option.map changed
                 |> Option.defaultValue settled
             | _ -> settled)
