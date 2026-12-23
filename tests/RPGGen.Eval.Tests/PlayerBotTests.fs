@@ -17,16 +17,12 @@ let private page number events summary narration : Page =
 
 /// Scenario files written to a fresh folder, loaded with the runner's loader.
 let private load (files: (string * string) list) =
-    let folder = Path.Combine(Path.GetTempPath(), "rpggen-playerbot-" + Path.GetRandomFileName())
-    Directory.CreateDirectory folder |> ignore
+    let folder = Capture.tempFolder "playerbot"
 
-    try
-        for name, json in files do
-            File.WriteAllText(Path.Combine(folder, name + ".json"), json)
+    for name, json in files do
+        File.WriteAllText(Path.Combine(folder, name + ".json"), json)
 
-        Runner.loadScenarios folder
-    finally
-        Directory.Delete(folder, true)
+    Runner.loadScenarios folder
 
 [<Tests>]
 let tests =

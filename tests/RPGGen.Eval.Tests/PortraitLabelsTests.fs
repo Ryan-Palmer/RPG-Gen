@@ -50,11 +50,6 @@ let private item (attribute: string) (answer: string) =
       Answer = answer
       Control = None }
 
-let private temporary () =
-    let folder = Path.Combine(Path.GetTempPath(), $"rpggen-labels-{Guid.NewGuid():N}")
-    Directory.CreateDirectory folder |> ignore
-    folder
-
 [<Tests>]
 let tests =
     testList
@@ -176,73 +171,63 @@ let tests =
           }
 
           testTask "the server: page, picture, save on every answer, finish; calibrate reads the file" {
-              let root = temporary ()
+              let root = Capture.tempFolder "labels"
               let file = Images.portraitLabelsFile root
               let picture = Path.Combine(root, "mira.png")
               let bytes = [| 0x89uy; 0x50uy; 0x4Euy; 0x47uy; 7uy |]
               File.WriteAllBytes(picture, bytes)
               let asked = labelQuestions "run-1" false questions []
 
-              try
-                  match listen defaultPort with
+              match listen defaultPort with
+              | Error error -> failwith error
+              | Ok(listener, port) ->
+                  let serving =
+                      serve listener "Portrait labels: run-1" file "run-1" (Some(pageNoTarget asked)) asked (fun _ ->
+                          picture)
+
+                  let http = new HttpClient(BaseAddress = Uri $"http://127.0.0.1:{port}/")
+
+                  let! html = http.GetStringAsync "/"
+                  Expect.stringContains html "Portrait labels: run-1" "the page"
+                  let! image = http.GetByteArrayAsync "/image/0"
+                  Expect.equal image bytes "the portrait"
+                  let! (missing: HttpResponseMessage) = http.GetAsync "/image/9"
+                  Expect.equal missing.StatusCode HttpStatusCode.NotFound "only the run's portraits"
+
+                  let json (text: string) = new StringContent(text, Encoding.UTF8, "application/json")
+
+                  let! (plain: HttpResponseMessage) =
+                      http.PostAsync("/answers", new StringContent("[]", Encoding.UTF8, "text/plain"))
+
+                  Expect.equal plain.StatusCode HttpStatusCode.NotFound "JSON only"
+                  let! (wrong: HttpResponseMessage) = http.PostAsync("/answers", json "[\"yes\"]")
+                  Expect.equal wrong.StatusCode HttpStatusCode.BadRequest "one answer per question"
+
+                  let answers = asked |> List.map (fun question -> if question.Item.Control.IsSome then "no" else "yes")
+
+                  let! (saved: HttpResponseMessage) = http.PostAsync("/answers", json (Json.serialize answers))
+                  Expect.equal saved.StatusCode HttpStatusCode.OK "saved"
+
+                  match readItems file with
                   | Error error -> failwith error
-                  | Ok(listener, port) ->
-                      let serving =
-                          serve
-                              listener
-                              "Portrait labels: run-1"
-                              file
-                              "run-1"
-                              (Some(pageNoTarget asked))
-                              asked
-                              (fun _ -> picture)
+                  | Ok items ->
+                      Expect.equal (items |> List.map _.Answer) answers "the answers, in the calibration shape"
 
-                      let http = new HttpClient(BaseAddress = Uri $"http://127.0.0.1:{port}/")
+                  let! reopened = http.GetStringAsync "/"
+                  Expect.stringContains reopened "\"Answer\":\"yes\"" "a reopened page shows them"
 
-                      let! html = http.GetStringAsync "/"
-                      Expect.stringContains html "Portrait labels: run-1" "the page"
-                      let! image = http.GetByteArrayAsync "/image/0"
-                      Expect.equal image bytes "the portrait"
-                      let! (missing: HttpResponseMessage) = http.GetAsync "/image/9"
-                      Expect.equal missing.StatusCode HttpStatusCode.NotFound "only the run's portraits"
+                  let! _ = http.PostAsync("/done", json "{}")
+                  let! code = serving
+                  Expect.equal code 0 "finish stops the server"
+                  http.Dispose()
 
-                      let json (text: string) = new StringContent(text, Encoding.UTF8, "application/json")
+                  match Images.readCalibration root with
+                  | Error error -> failwith error
+                  | Ok merged ->
+                      Expect.equal merged.Length asked.Length "calibrate reads the label file"
 
-                      let! (plain: HttpResponseMessage) =
-                          http.PostAsync("/answers", new StringContent("[]", Encoding.UTF8, "text/plain"))
-
-                      Expect.equal plain.StatusCode HttpStatusCode.NotFound "JSON only"
-                      let! (wrong: HttpResponseMessage) = http.PostAsync("/answers", json "[\"yes\"]")
-                      Expect.equal wrong.StatusCode HttpStatusCode.BadRequest "one answer per question"
-
-                      let answers =
-                          asked |> List.map (fun question -> if question.Item.Control.IsSome then "no" else "yes")
-
-                      let! (saved: HttpResponseMessage) = http.PostAsync("/answers", json (Json.serialize answers))
-                      Expect.equal saved.StatusCode HttpStatusCode.OK "saved"
-
-                      match readItems file with
-                      | Error error -> failwith error
-                      | Ok items ->
-                          Expect.equal (items |> List.map _.Answer) answers "the answers, in the calibration shape"
-
-                      let! reopened = http.GetStringAsync "/"
-                      Expect.stringContains reopened "\"Answer\":\"yes\"" "a reopened page shows them"
-
-                      let! _ = http.PostAsync("/done", json "{}")
-                      let! code = serving
-                      Expect.equal code 0 "finish stops the server"
-                      http.Dispose()
-
-                      match Images.readCalibration root with
-                      | Error error -> failwith error
-                      | Ok merged ->
-                          Expect.equal merged.Length asked.Length "calibrate reads the label file"
-
-                          Expect.equal
-                              (labellerFalseYes merged).Of
-                              (asked |> List.filter (_.Item >> isControl) |> List.length)
-                              "with its controls marked"
-              finally
-                  Directory.Delete(root, true)
+                      Expect.equal
+                          (labellerFalseYes merged).Of
+                          (asked |> List.filter (_.Item >> isControl) |> List.length)
+                          "with its controls marked"
           } ]

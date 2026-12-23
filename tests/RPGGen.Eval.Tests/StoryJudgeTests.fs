@@ -141,8 +141,7 @@ let private twin =
 
 /// A run folder with the story's pages and a scorecard.
 let private runFolder () =
-    let folder = Path.Combine(Path.GetTempPath(), "rpggen-judge-" + Guid.NewGuid().ToString("N"))
-    Directory.CreateDirectory folder |> ignore
+    let folder = Capture.tempFolder "judge"
 
     let lines =
         story.Value.Pages

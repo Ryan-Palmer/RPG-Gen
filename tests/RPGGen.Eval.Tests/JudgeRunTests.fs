@@ -128,36 +128,29 @@ let tests =
           }
 
           testTask "LM Studio's refusal is kept with the answer" {
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-refused-{Guid.NewGuid():N}")
+              let folder = Capture.tempFolder "refused"
               Directory.CreateDirectory(Path.Combine(folder, "pages")) |> ignore
               File.WriteAllBytes(Path.Combine(folder, "pages", "1.png"), [| 1uy |])
 
-              try
-                  let http = new HttpClient(new Refusing(HttpStatusCode.BadRequest, "model has no vision"))
-                  let! line = ask http Llm.defaults folder 1 (present 1) CancellationToken.None
-                  Expect.isNone line.P "unanswered"
-                  Expect.equal line.Errors [ "HTTP 400: model has no vision" ] "the status and the reply, once"
-              finally
-                  Directory.Delete(folder, true)
+              let http = new HttpClient(new Refusing(HttpStatusCode.BadRequest, "model has no vision"))
+              let! line = ask http Llm.defaults folder 1 (present 1) CancellationToken.None
+              Expect.isNone line.P "unanswered"
+              Expect.equal line.Errors [ "HTTP 400: model has no vision" ] "the status and the reply, once"
           }
 
           test "drawing from a story run takes one seed" {
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-from-{Guid.NewGuid():N}")
-              Directory.CreateDirectory folder |> ignore
+              let folder = Capture.tempFolder "from"
 
-              try
-                  let lines = File.ReadAllLines(Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl"))
-                  let seedTwo = lines |> Array.map (fun line -> line.Replace("\"Seed\":1}", "\"Seed\":2}"))
-                  File.WriteAllLines(Path.Combine(folder, "pages.jsonl"), Array.append lines seedTwo)
+              let lines = File.ReadAllLines(Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl"))
+              let seedTwo = lines |> Array.map (fun line -> line.Replace("\"Seed\":1}", "\"Seed\":2}"))
+              File.WriteAllLines(Path.Combine(folder, "pages.jsonl"), Array.append lines seedTwo)
 
-                  let stories =
-                      Images.storiesOf Context.repoRoot (Images.StoryRun(folder, 2)) |> Result.defaultWith failwith
+              let stories =
+                  Images.storiesOf Context.repoRoot (Images.StoryRun(folder, 2)) |> Result.defaultWith failwith
 
-                  Expect.equal stories.Length 8 "one story per scenario"
-                  Expect.isTrue (stories |> List.forall (fun (_, seed, _) -> seed = 2)) "seed 2"
+              Expect.equal stories.Length 8 "one story per scenario"
+              Expect.isTrue (stories |> List.forall (fun (_, seed, _) -> seed = 2)) "seed 2"
 
-                  let frozen = Images.storiesOf Context.repoRoot (Images.FrozenSet "dev") |> Result.defaultWith failwith
-                  Expect.equal frozen.Length 8 "the frozen set"
-              finally
-                  Directory.Delete(folder, true)
+              let frozen = Images.storiesOf Context.repoRoot (Images.FrozenSet "dev") |> Result.defaultWith failwith
+              Expect.equal frozen.Length 8 "the frozen set"
           } ]

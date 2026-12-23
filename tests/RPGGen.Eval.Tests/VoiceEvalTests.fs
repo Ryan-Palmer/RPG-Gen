@@ -214,14 +214,11 @@ let private page number narration audio (timings: (string * float) list) : Page 
 /// A story folder holding page 1's WAV, for as long as `body` runs.
 let private withStory (samples: int16 array) (body: string -> Task) =
     task {
-        let folder = Path.Combine(Path.GetTempPath(), $"voiceeval-{Guid.NewGuid():N}")
+        let folder = Capture.tempFolder "voiceeval"
         Directory.CreateDirectory(Path.Combine(folder, "voice")) |> ignore
         File.WriteAllBytes(Path.Combine(folder, "voice", "1.wav"), wavBytes samples)
 
-        try
-            do! body folder
-        finally
-            Directory.Delete(folder, true)
+        do! body folder
     }
 
 let private narration = "The road was long. The lantern burned low, and the travellers rested."
