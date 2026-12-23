@@ -252,13 +252,14 @@ The Kiln has a road on to the Bell Tower. The players see it when they reach the
 **The mark is a belief, and it may be wrong.** Ryan, 23 December: "We might know what we think we are doing and where we think we need to go, but it might not be
 that way once we discover it." So:
 
-- The believed place is a real place on the map, and **something there leads on:** a person or a thing whose secret points to the true place, or to the next one on the way to it.
+- The believed place is a real place on the map. When it is not the true one, **something there leads on:** #288's lead event, each of whose outcomes tells the true belief. It is built from a
+  person or a thing there whose secret points to the true place.
   The rolled ties are made of just this ("hid *a thing* at *a place*"). Code checks that such a tie exists, and makes one if not. An empty place would be a trick on the player.
 - **Nothing that the players can see tells the two cases apart.** The server sends the mark, and never whether it is true. The true place shows like any other: by being next to the party, or
   by being named. The journal, Ask the DM and the suggestions are given the belief only. Places get their names before the story is written, so a name cannot tell either. The DM screen shows
   the truth only behind its spoiler toggle.
 - **The mark moves when a page tells the party better,** never before. #288 owns the belief, how it is stored and when it changes; the map only draws it.
-- They may come upon the true place first, by exploring. It is then a place like any other until the page shows what it is.
+- They may come upon the true place first, by exploring or on the way to the mark. It works there and then: the page shows its threshold, the player chooses to go in, and the belief catches up.
 
 **"We go to the Bell Tower" always works,** though the way is not uncovered. Code takes the shortest way over the whole map. The page takes them to the first place on it
 that they have not visited, and passes quickly through those they have. It works for any place that the map shows. So the goal can always be reached, and the way there is explored.
@@ -268,7 +269,8 @@ The journal also says which way the path to the believed place starts (#288).
 **Agreed with #288** (`player-paced.md` section 5):
 
 - An act has a belief (a goal and a place), which may be right, partly right or wrong. When it is wrong, the believed place holds a lead event, and an outcome moves the mark.
-  So an act needs two places from this map, the believed and the true one, each with two ways.
+  So an act needs two places from this map, the believed and the true one, each with two ways and no missable event waiting. The belief is a record of its own (`Goal`, `Place`),
+  apart from the critical event, and the players' view reads only that.
 - For acts 2 and 3, #288 picks the critical place from this map when the act begins. So **every place that could be picked has two ways to it,** and one of them at least
   uses no hidden way. The ways are rolled to that rule.
 - The pick of the true place is never a place where a missable event still waits, and one that the party has not visited is preferred.
