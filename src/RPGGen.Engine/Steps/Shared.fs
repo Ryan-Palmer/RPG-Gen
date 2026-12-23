@@ -213,8 +213,5 @@ let yesNoOdds (engine: Engine) agent rule (question: string list -> string) (ct:
             return odds
         })
 
-/// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
-/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
-/// Magic line. `odds` asks one question (yesNoOdds, or a fake in tests). Each action after its verdict
 /// The first line of a failure, for the reader.
 let firstLine (error: string) = error.Split('\n')[0]

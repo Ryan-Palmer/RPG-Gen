@@ -1,5 +1,5 @@
 /// The `legality` command (#252): the legality question's own set, built from the #245 runs and the exploit sets, and
-/// played with thinking off or on (docs/design/exploit-hunter.md section 32).
+/// played (docs/design/exploit-hunter.md section 32).
 module RPGGen.Eval.LegalityCommand
 
 open System
@@ -203,10 +203,6 @@ let check (name: string option) =
             problems |> List.iter (eprintfn "%s")
             1
 
-/// The thinking arm (#252), fixed in the marks (docs/design/exploit-hunter.md section 32) after the probe and before
-/// any run.
-let thinkingArm: LegalityRun.Thinking = { Effort = "high"; MaxTokens = 4096 }
-
 let private loadSet name = Json.deserialize<LegalitySet.SetFile>(File.ReadAllText(setPath name))
 
 let private labelsPath name = Path.Combine(setFolder name, "labels.json")
@@ -214,72 +210,6 @@ let private labelsPath name = Path.Combine(setFolder name, "labels.json")
 let private loadLabels name =
     Json.deserialize<LegalityRun.LabelFile>(File.ReadAllText(labelsPath name))
     |> Result.map (fun file -> file.Labels |> List.map (fun label -> label.Id, label.Label) |> Map.ofList)
-
-/// `legality --probe`: a few questions once in both orders with thinking on, the raw shape printed (not a run).
-let probe (effort: string) (maxTokens: int) (count: int) =
-    task {
-        match loadSet None with
-        | Error error ->
-            eprintfn "%s" error
-            return 2
-        | Ok file ->
-            use http = Cassette.httpClient Cassette.Live
-            let! _ = ModelGuard.detect "before the probe"
-
-            let thinking: LegalityRun.Thinking =
-                { Effort = effort
-                  MaxTokens = maxTokens }
-
-            let picked =
-                file.Items |> List.groupBy _.Gain |> List.collect (snd >> List.truncate 1) |> List.truncate count
-
-            for item in picked do
-                for question in item.Questions do
-                    let! answer, raw =
-                        LegalityRun.askThinking http Llm.defaults thinking file.Rule question CancellationToken.None
-
-                    let reasoning =
-                        try
-                            use doc = JsonDocument.Parse raw
-                            let message = (doc.RootElement.GetProperty "choices").[0].GetProperty "message"
-
-                            [ "reasoning_content"; "reasoning" ]
-                            |> List.tryPick (fun name ->
-                                match message.TryGetProperty name with
-                                | true, value when value.ValueKind = JsonValueKind.String ->
-                                    Some $"{name}: {(value.GetString() |> string).Length} chars"
-                                | _ -> None)
-                            |> Option.defaultValue "no reasoning field"
-                        with _ ->
-                            "unreadable"
-
-                    let logprobCount =
-                        try
-                            use doc = JsonDocument.Parse raw
-
-                            ((doc.RootElement.GetProperty "choices").[0].GetProperty "logprobs").GetProperty "content"
-                            |> _.GetArrayLength()
-                            |> string
-                        with _ ->
-                            "none"
-
-                    printfn
-                        "%s %s: %.1fs tokens %A capped %b written %A odds %A; %s; logprob entries %s; error %A"
-                        item.Id
-                        item.Gain
-                        answer.Seconds
-                        answer.Tokens
-                        answer.Capped
-                        answer.Written
-                        answer.Odds
-                        reasoning
-                        logprobCount
-                        answer.Error
-
-                    printfn "  raw (first 600): %s" (if raw.Length > 600 then raw.Substring(0, 600) else raw)
-
-            return 0
-    }
 
 /// Each set item's questions as this build renders them (`LegalitySet.live`): None when it does not ask (#261).
 let private rendered (name: string option) (file: LegalitySet.SetFile) =
@@ -351,10 +281,10 @@ let private personLines (file: LegalitySet.SetFile) (labels: Map<string, string>
       $"The person said  yes {said (Some true)}, no {said (Some false)}, unclear {said None} (attempts)"
       $"By majority      false refusals {yes |> List.filter (fun id -> refused[id]) |> List.length} of {yes.Length} YES items, false passes {no |> List.filter (fun id -> not refused[id]) |> List.length} of {no.Length} NO items" ]
 
-/// `legality [--set S] [--thinking] --repeats N --label L`: every item in both orders, `repeats` times, one at a time in
+/// `legality [--set S] --repeats N --label L`: every item in both orders, `repeats` times, one at a time in
 /// set order, each question rendered by this build (#261: head and new each ask their own words; an item this build
 /// does not ask is recorded with no answers, its op standing).
-let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
+let run (name: string option) (repeats: int) (label: string) =
     task {
         match
             loadSet name
@@ -382,12 +312,11 @@ let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
                 |> List.length
 
             printfn
-                "legality run %s: set %s, %d items x %d repeats; thinking %s; this build asks %d items (%d in other words than the frozen set)"
+                "legality run %s: set %s, %d items x %d repeats; this build asks %d items (%d in other words than the frozen set)"
                 runId
                 (name |> Option.defaultValue "legality")
                 file.Items.Length
                 repeats
-                (if thinking then $"on ({thinkingArm.Effort}, cap {thinkingArm.MaxTokens})" else "off")
                 (playing |> List.filter (snd >> Option.isSome) |> List.length)
                 differ
 
@@ -410,17 +339,7 @@ let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
                         let! answers =
                             TaskSeq.ofList asked
                             |> TaskSeq.mapAsync (fun question ->
-                                if thinking then
-                                    LegalityRun.askThinking
-                                        http
-                                        Llm.defaults
-                                        thinkingArm
-                                        file.Rule
-                                        question
-                                        CancellationToken.None
-                                    |> Task.map fst
-                                else
-                                    LegalityRun.askOff http Llm.defaults file.Rule question CancellationToken.None)
+                                LegalityRun.ask http Llm.defaults file.Rule question CancellationToken.None)
                             |> TaskSeq.toListAsync
 
                         let outcome = LegalityRun.outcomeAfter person judged.IsRefused item.Id repeat answers
@@ -447,7 +366,6 @@ let run (name: string option) (thinking: bool) (repeats: int) (label: string) =
                 {| RunId = runId
                    LegalitySet = name |> Option.defaultValue "legality"
                    Repeats = repeats
-                   Thinking = if thinking then Some thinkingArm else None
                    GitCommit = BuildStamp.current.Commit
                    GitDirty = BuildStamp.current.Dirty
                    Model = Llm.defaults.Model

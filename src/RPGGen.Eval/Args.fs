@@ -144,18 +144,8 @@ let commands =
       spec
           [ "legality" ]
           []
-          [ "--build", Switch
-            "--force", Switch
-            "--check", Switch
-            "--thinking", Switch
-            "--probe", Switch
-            "--effort", Text
-            "--max-tokens", Count
-            "--items", Count
-            set
-            repeats
-            label ]
-          "[--set S] [--build [--force] | --check | --probe [--effort E] [--max-tokens N] [--items N] | [--thinking] [--repeats N] [--label L]]"
+          [ "--build", Switch; "--force", Switch; "--check", Switch; set; repeats; label ]
+          "[--set S] [--build [--force] | --check | [--repeats N] [--label L]]"
       spec
           [ "legality-compare" ]
           [ "<base-run>"; "<new-run>" ]

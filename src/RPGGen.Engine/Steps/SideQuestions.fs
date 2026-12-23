@@ -10,6 +10,9 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
+/// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
+/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
+/// Magic line. `odds` asks one question (yesNoOdds, or a fake in tests). Each action after its verdict
 /// (Mundane.settle), with the odds in each order; None for an action not asked.
 let noMagicCheck
     (odds:
