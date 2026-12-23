@@ -176,8 +176,12 @@ own secrets and clues stay: they are things to find, not keys.
 Code matches the location id. The model also invents rooms and look-alikes: 43 of 891 visits to a named place were to a
 look-alike only, and 110 of 2,677 named places have one ("The Fish Market", "Fish Market Alley"). Without #327, events
 work with today's places if each event's place is created at drafting time and the writer of pages is given its id. With
-#327 (world first), places exist before play, and a `Within` link makes an invented room count as inside its place. I have
-proposed that shape to #327; it is not yet agreed.
+#327 (world first), agreed with that session on 23 December:
+
+- #327 makes real places, people and things before play. An event names a location id and entity ids.
+- A new `Within` link (a place in a place) makes a room the model invents count as inside its place.
+- Detail filled in later may add, but never changes, moves or removes what an event names, or says that an event exists.
+- The first step (option D) needs nothing from #327.
 
 ## 10. Marks of success
 
