@@ -1119,16 +1119,39 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     | Some reason, Ok _ -> Error [ reason ]
     | Some reason, Error errors -> Error(errors @ [ reason ])
 
+/// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
+/// always its mood, which the beat already tells), no coin, the end of a condition on a living person who has none, harm to
+/// the dead, and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
+/// repaired: healing (the wrong person, or a beat that raises the dead), the end of the wrong condition, a sentence for a
+/// tag or a fact's key, someone from an earlier page made again, a pack's next creature (two alike are two of them).
+let private changesNothing (world: World) (accepted: Op list) (op: Op) =
+    let holds (test: Character -> bool) who = world.Characters.TryFind who |> Option.exists test
+
+    match op with
+    | UpdateDescription(Location _, _) -> true
+    | ChangeGold(_, cp) -> cp = 0
+    | RemoveCondition(who, _) -> who |> holds (fun person -> person.Life <> Dead && person.Conditions.IsEmpty)
+    | AddCondition(who, _, _)
+    | Fall(who, _, _)
+    | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
+    | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
+    | _ -> false
+
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
 /// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
 /// so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
 /// reward was brought down (`PageLimit.lowered`, #312).
 type Applied =
-    { World: World
-      Events: Event list
-      Rejected: Rejection list
-      Accepted: (Op * World) list
-      Lowered: PageLimit.Lowered option }
+    {
+        World: World
+        Events: Event list
+        Rejected: Rejection list
+        /// Refused ops that would have changed nothing (`changesNothing`, #325), each with its position in the answer:
+        /// not in Rejected.
+        Idle: (int * Rejection) list
+        Accepted: (Op * World) list
+        Lowered: PageLimit.Lowered option
+    }
 
 /// One pass of `applyInOrder`: an op with reasons beside it is rejected with them, unseen by the rules.
 /// Also returns each accepted op with its position.
@@ -1166,7 +1189,7 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
             | PartyMoved(toward, _) -> not (visited.Contains toward)
             | _ -> false)
 
-    let folder (ctx: Context, world, events, rejections, accepted) (index, (op, forced)) =
+    let folder (ctx: Context, world, events, (rejections, idle), accepted) (index, (op, forced)) =
         let decided = if List.isEmpty forced then decide ctx world op else Error forced
 
         match decided with
@@ -1185,18 +1208,33 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
             let decided = decided @ ClassFeatures.lapses (Evolve.fold world decided)
             // And a promise whose promiser died or whose item left them (#251), recorded once.
             let decided = decided @ Promises.lapses (Evolve.fold world decided)
-            ctx, Evolve.fold world decided, events @ decided, rejections, accepted @ [ index, op, world ]
-        | Error errors -> ctx, world, events, rejections @ [ { Op = op; Errors = errors } ], accepted
+            ctx, Evolve.fold world decided, events @ decided, (rejections, idle), accepted @ [ index, op, world ]
+        | Error errors ->
+            let refused = { Op = op; Errors = errors }
 
-    let _, after, events, rejections, accepted =
-        judged |> List.indexed |> List.fold folder (ctx, world, [], [], [])
+            let refusals =
+                if changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op then
+                    rejections, idle @ [ index, refused ]
+                else
+                    rejections @ [ refused ], idle
+
+            ctx, world, events, refusals, accepted
+
+    let _, after, events, (rejections, idle), accepted =
+        judged |> List.indexed |> List.fold folder (ctx, world, [], ([], []), [])
 
     { World = after
       Events = events
       Rejected = rejections
+      Idle = idle
       Accepted = accepted |> List.map (fun (_, op, before) -> op, before)
       Lowered = None },
     accepted
+
+/// The ops of an answer without those that would have changed nothing (`Applied.Idle`, by position).
+let private withoutIdle (applied: Applied) (ops: Op list) =
+    let idle = applied.Idle |> List.map fst |> Set.ofList
+    ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: the
 /// duplicates of a payment (on an exploration page), then the gains over the page's limit (`PageLimit.over`, #271), so a
@@ -1224,17 +1262,21 @@ let rec private settled
         match PageLimit.lowered accepted applied.World ops with
         | None when down ->
             { applied with
-                Lowered = Some(PageLimit.told world accepted applied.World ops) }
+                Lowered = Some(PageLimit.told world accepted applied.World (withoutIdle applied ops)) }
         | None -> applied
         | Some fair ->
             let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
+            let idle = Map.ofList applied.Idle
 
             let reasons, _ =
                 ops
                 |> List.indexed
                 |> List.mapFold
                     (fun (rejected: Rejection list) (index, _) ->
-                        if stood.Contains index then [], rejected else rejected.Head.Errors, rejected.Tail)
+                        match idle.TryFind index with
+                        | Some refused -> refused.Errors, rejected
+                        | None when stood.Contains index -> [], rejected
+                        | None -> rejected.Head.Errors, rejected.Tail)
                     applied.Rejected
 
             let judged =
@@ -1273,7 +1315,8 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
         World = Evolve.fold applied.World given
         Events = applied.Events @ given }
 
-/// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops.
+/// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops
+/// (with those that would have changed nothing: only the Resolver's answers let them pass).
 let applyOps (ctx: Context) (world: World) (ops: Op list) =
     let applied = applyInOrder ctx world ops
-    applied.World, applied.Events, applied.Rejected
+    applied.World, applied.Events, applied.Rejected @ List.map snd applied.Idle

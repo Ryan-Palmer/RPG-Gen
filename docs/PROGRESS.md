@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#325 a place's new look is no longer refused (23 Dec, branch `claude/place-look-325-8d8920`, not merged; DECISIONS 23 Dec). Refused ops that would change nothing are dropped and counted, not repaired. Offline over 7,269 saved pages: repairs 1,610 to 224, and no accepted op differs. The dev A/B passes all six marks (`20261223-172227-325-dev-new`); stuck pages were at the top of the range, so watch them. v2 (04d83b8e) is merged in; `skirmish` is recorded again in play mode and `compass` replays as it is.
+
 #348 the road between places (23 Dec, branch `claude/travel-road-c6c0e3`, not merged; `docs/design/travel.md`). The design and Core (`Core/Road.fs`): journeys, stops at a roadside, nights on the road, places seen from the road, rides. No GPU; nothing calls it in play. **Next:** section 11: the choice of place, the page's note and the map's button (one prompt changes, so marks and a GPU run first).
 #346 creatures' own abilities (23 Dec, branch `claude/creature-abilities-346-31f7b9`, not merged; `docs/design/creature-abilities.md`). A wolf's bite and a bear's claw knock heroes Prone, undead shrug off poison and skeletons break under a mace; at Hard, creatures also make their whole Multiattack, use Pack Tactics, and zombies may get up again. Win and death rates before and after are in section 6. `skirmish` is recorded again and the full gate passes at dcafdbba (173 e2e). **Next:** the coordinator's merge. New stat blocks (ghoul, dragon) change the Resolver's schema and are not started.
 
