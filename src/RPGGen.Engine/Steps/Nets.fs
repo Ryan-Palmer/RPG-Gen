@@ -110,6 +110,7 @@ let all: Net list =
       acts "ruleDrops" None None (drops "ruledropped")
       // Charges for SRD gear set to the SRD price, as the Resolver wrote them (#133, `Rulings.fixPrices`).
       acts "fixPrices" None None (drops "pricefixed")
+      acts "idleOps" None None (drops "idledropped")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")

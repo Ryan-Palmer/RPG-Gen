@@ -422,7 +422,7 @@ let tests =
 
                           let! first = read ()
                           let! again = read ()
-                          let clip = Path.Combine(Store.folder stories header.Id, "clips", "chapel-keeper.wav")
+                          let clip = Path.Combine(Store.folder stories header.Id, "clips", "chapel-keeper-he.wav")
                           return first, again, File.ReadAllText clip
                       })
 
@@ -434,6 +434,40 @@ let tests =
               Expect.equal first ("design: A man, stooped, grey robe" :: reading) "designed, then spoken"
               Expect.equal again reading "the kept clip, no new design"
               Expect.equal clip "A man, stooped, grey robe" "kept in the story folder"
+          }
+
+          testTask "a he and a she of one name have a voice each on one page (#345)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let she =
+                              { keeper with
+                                  Id = CharacterId "chapel-keeper-2"
+                                  Name = "Chapel Keeper 2"
+                                  Pronouns = Some Pronouns.She }
+
+                          let both: Voice.Who =
+                              fun pages _ ->
+                                  List.zip (Speakers.quotes (List.last pages).Narration) [ keeper; she ]
+                                  |> Task.FromResult
+
+                          let page =
+                              { quoting with
+                                  Narration = "\"The bell is gone.\" he mutters.\n\"Then we go home.\" she says." }
+
+                          let order = ConcurrentQueue<string>()
+                          do! Voice.readPage (Voice.start (recording order) both stories ignore) header.Id [ page ]
+
+                          Expect.equal
+                              (order
+                               |> Seq.filter (fun line -> line.Contains "[" || line.StartsWith "design")
+                               |> List.ofSeq)
+                              [ "design: A man, stooped, grey robe"
+                                "design: A woman, stooped, grey robe"
+                                "say as [A man, stooped, grey robe]: \"The bell is gone.\""
+                                "say as [A woman, stooped, grey robe]: \"Then we go home.\"" ]
+                              "each their own"
+                      })
           }
 
           testTask
