@@ -20,8 +20,8 @@ round page. On every other page the request is the one of today, byte for byte. 
 - **What they say.** A short note at the request's end says: one or two sentences that tell something they know, want, ask for or refuse, and
   that agree with the beat and the dice. State gives the rest, and the request holds nearly all of it already: who they are, attitude, what they carry,
   agenda, promises, the story so far. The note adds their aim in the arc (`Wants`), which the Resolver does not see today.
-- **Code checks the line** (`Core/Replies.fs`). It is dropped, and the page plays as today, when it names something the players do not know and the
-  beat does not name; when it shares five words running with a secret not yet earned, an agenda, an arc role or an aim; or when the quest reward it may speak of was
+- **Code checks the line** (`Core/Replies.fs`). It is dropped, and the page plays as today, when it names somebody or something hidden, or made by the arc and
+  not yet told of (the beat may tell of it); when it shares five words running with a secret not yet earned, an agenda, an arc role or an aim; or when the quest reward it may speak of was
   brought down (#312).
 - **The line joins the beat**: `Old Tam says: “...”`. So the plot step, the clue check and later questions read it like the rest of the beat. No
   new field on `Page`.

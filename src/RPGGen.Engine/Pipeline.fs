@@ -632,8 +632,14 @@ let private writeTurn
         let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
         // The words of the person spoken to (#379), checked against what the page tells without them.
-        let line =
-            Replies.line after (PlayersView.seenOn pages allEvents (writing answered) after) answered.Reply
+        let reply =
+            Replies.check after (PlayersView.seenOn pages allEvents (writing answered) after) answered.Reply
+
+        let line = reply |> Option.bind Result.toOption
+
+        match reply with
+        | Some(Error why) -> Nets.replyDropped (string why) answered.Reply
+        | _ -> ()
 
         let resolution =
             { answered with
@@ -681,11 +687,7 @@ let private writeTurn
             |> Map.add "tiebreakoverturned" (float castCounts.Overturned)
             // The reply (#379): told, dropped by code's check, and added by code.
             |> Map.add "replied" (if line.IsSome then 1.0 else 0.0)
-            |> Map.add
-                "replydropped"
-                (match answered.Reply, line with
-                 | Some { Who = ReplierId who }, None when who <> Replies.nobody -> 1.0
-                 | _ -> 0.0)
+            |> Map.add "replydropped" (if reply |> Option.exists _.IsError then 1.0 else 0.0)
             |> Map.add "replyadded" (if missing.IsSome then 1.0 else 0.0)
 
         let page =

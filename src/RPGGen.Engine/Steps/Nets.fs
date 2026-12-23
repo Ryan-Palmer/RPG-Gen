@@ -175,3 +175,12 @@ let read (counted: Counted) =
 
 /// The names of the side questions' seconds.
 let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass" ]
+
+/// Keep a reply that code dropped (#379), and why: a span of the turn, so calls.jsonl has it. Hidden from the DM screen
+/// until the spoilers are asked for: it may say what the players must not know.
+let replyDropped (why: string) (reply: Reply option) =
+    match reply with
+    | Some { Who = ReplierId who; Says = says } when who <> Replies.nobody ->
+        use span = Telemetry.spoilerSpan "replydrop"
+        span.Tag("rpggen.question", $"{why}: {who} says: {says}")
+    | _ -> ()

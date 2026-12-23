@@ -107,7 +107,9 @@ let attempt
 
     let requested, beat, reply, summary =
         match paid.Lowered with
-        | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), None, fair.Summary
+        | Some fair ->
+            Nets.replyDropped "RewardLowered" raw.Reply
+            fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), None, fair.Summary
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
             let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd

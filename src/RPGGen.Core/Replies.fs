@@ -41,23 +41,34 @@ let private copied = 5
 
 let private runs (text: string) = Pacing.words text |> Array.windowed copied |> Set.ofArray
 
-/// The reply as the page may tell it; None for nobody, no words, words copied from the DM's own lines, or a name the
-/// players do not know. `seen`: the players' view of the page without the reply, so a name the beat tells may be said.
-let line (world: World) (seen: PlayersView.Seen) (reply: Reply option) : Line option =
+/// Why code drops a reply.
+type Drop =
+    | NoWords
+    /// It names somebody or something the players do not know.
+    | UnknownName
+    /// It shares a run of words with one of the DM's own lines.
+    | Copied
+
+/// The reply as the page may tell it, or why not; None for nobody. `seen`: the players' view of the page without the
+/// reply, so a name of the arc's that the beat tells may be said.
+let check (world: World) (seen: PlayersView.Seen) (reply: Reply option) : Result<Line, Drop> option =
     reply
     |> Option.bind (fun reply ->
         let (ReplierId who) = reply.Who
 
         world.Characters.TryFind(CharacterId who)
         |> Option.map (fun speaker ->
-            { Speaker = speaker
-              Says = bare reply.Says }))
-    |> Option.filter (fun line ->
-        let said = runs line.Says
+            let says = bare reply.Says
+            let said = runs says
 
-        line.Says <> ""
-        && not (PlayersView.namesHidden seen line.Says)
-        && untold world |> List.forall (fun secret -> (Set.intersect said (runs secret)).IsEmpty))
+            if says = "" then
+                Error NoWords
+            elif PlayersView.namesHidden seen says then
+                Error UnknownName
+            elif untold world |> List.exists (fun secret -> not (Set.intersect said (runs secret)).IsEmpty) then
+                Error Copied
+            else
+                Ok { Speaker = speaker; Says = says }))
 
 /// The beat with the line after it.
 let toldAfter (line: Line option) (beat: string) =

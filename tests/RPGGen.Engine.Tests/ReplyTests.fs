@@ -41,8 +41,9 @@ let private seen world = PlayersView.seen met "" world
 
 let private reply who says : Reply = { Who = ReplierId who; Says = says }
 
-/// The words `Replies.line` lets through.
-let private says world text = Replies.line world (seen world) (Some(reply "tam" text)) |> Option.map _.Says
+/// Tam's words as `Replies.check` lets them through, or why not.
+let private says world text =
+    Replies.check world (seen world) (Some(reply "tam" text)) |> Option.map (Result.map _.Says)
 
 let private line text : Replies.Line = { Speaker = tam; Says = text }
 
@@ -141,19 +142,32 @@ let tests =
           }
 
           test "code keeps plain words and drops what nobody may say" {
-              Expect.equal (says world "“High by noon”") (Some "High by noon.") "no marks, and it ends as speech does"
-              Expect.equal (says world " ") None "no words"
-              Expect.equal (Replies.line world (seen world) (Some(reply Replies.nobody ""))) None "nobody"
-              Expect.equal (Replies.line world (seen world) None) None "not asked for"
+              Expect.equal
+                  (says world "“High by noon”")
+                  (Some(Ok "High by noon."))
+                  "no marks, and it ends as speech does"
+
+              Expect.equal (says world " ") (Some(Error Replies.NoWords)) "no words"
+              Expect.equal (Replies.check world (seen world) (Some(reply Replies.nobody ""))) None "nobody"
+              Expect.equal (Replies.check world (seen world) None) None "not asked for"
 
               let secret = "the warden sank the grain ship for gold"
               let plotted = notebook secret "keep the strangers away from the old well"
-              Expect.equal (says plotted "They say the warden sank the grain ship.") None "a secret's own words"
-              Expect.equal (says plotted "I must keep the strangers away from the well.") None "the DM's agenda"
-              Expect.isSome (says plotted "Ask the warden about that ship.") "his own words"
+
+              Expect.equal
+                  (says plotted "They say the warden sank the grain ship.")
+                  (Some(Error Replies.Copied))
+                  "a secret's own words"
+
+              Expect.equal
+                  (says plotted "I must keep the strangers away from the well.")
+                  (Some(Error Replies.Copied))
+                  "the DM's agenda"
+
+              Expect.isTrue (says plotted "Ask the warden about that ship." |> Option.exists _.IsOk) "his own words"
           }
 
-          test "a name the players do not know is not said, unless the beat says it" {
+          test "a hidden person is not named, even when the beat names them" {
               let hidden =
                   Evolve.fold
                       world
@@ -163,7 +177,13 @@ let tests =
                                 Name = "Ysmay"
                                 Tags = set [ "hidden" ] } ]
 
-              Expect.equal (says hidden "Ysmay did it.") None "hidden"
+              Expect.equal (says hidden "Ysmay did it.") (Some(Error Replies.UnknownName)) "hidden"
+
+              let told = PlayersView.seen met "Ysmay steps out." hidden
+
+              Expect.isTrue
+                  (Replies.check hidden told (Some(reply "tam" "Ysmay did it.")) |> Option.exists _.IsError)
+                  "named in the beat, and still tagged hidden"
           }
 
           test "the line is on the page when its words are quoted, whole or in two" {
