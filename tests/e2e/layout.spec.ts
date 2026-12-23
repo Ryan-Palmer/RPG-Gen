@@ -107,3 +107,15 @@ test("on a phone a new page is read from its top, not from the quill", async ({ 
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await expect(page.locator("#left-page .plate-frame")).toBeInViewport({ ratio: 0.9 });
 });
+
+test("no ribbon's panel is wider than a phone", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page);
+  for (const name of ["Party", "Quests", "Places", "Journal", "Bestiary", "Gallery", "DM Screen", "Library"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    if (name === "DM Screen") await page.locator("#panel-body details summary").first().click();
+    const [needs, has] = await page.locator("#panel-body").evaluate((body) => [body.scrollWidth, body.clientWidth]);
+    expect(needs, name).toBeLessThanOrEqual(has!);
+    await page.locator("#panel-close").click();
+  }
+});

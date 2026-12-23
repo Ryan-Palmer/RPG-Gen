@@ -288,6 +288,8 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   state.live = undefined;
   state.index = page !== undefined && page >= 0 && page < view.Pages.length ? page : view.Pages.length - 1;
   byId("story-title").textContent = view.Header.Title;
+  // The plate being drawn may be another story's.
+  if (statusLine.textContent === stageText("illustrating") && state.engraving?.storyId !== id) say("");
   quill.setStory(view.Header.Id, view.Pages.length);
   byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
   document.title = `${view.Header.Title} — RPGGen`;

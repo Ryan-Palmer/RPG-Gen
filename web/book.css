@@ -773,8 +773,8 @@ button { font: inherit; color: inherit; }
 .member-description { margin: 0.25em 0 0; color: var(--faded); font-size: 0.85em; }
 .armor-class { position: relative; width: 3em; height: 3.4em; color: var(--woad); text-align: center; }
 .armor-class svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.armor-class-number { position: relative; display: block; padding-top: 0.55em; font-size: 1.25em; font-weight: 700; color: var(--ink); font-variant-numeric: lining-nums; }
-.armor-class-label { position: relative; display: block; font-size: 0.62em; letter-spacing: 0.15em; color: var(--woad); }
+.armor-class-number { position: relative; display: block; padding-top: 0.35em; font-size: 1.25em; line-height: 1.1; font-weight: 700; color: var(--ink); font-variant-numeric: lining-nums; }
+.armor-class-label { position: relative; display: block; font-size: 0.62em; line-height: 1.1; letter-spacing: 0.1em; color: var(--woad); }
 
 .hp { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5em; align-items: center; margin: 0.9em 0 0.5em; }
 .hp-icon { width: 1.15em; height: 1.15em; color: var(--vermilion); }
@@ -893,7 +893,7 @@ button { font: inherit; color: inherit; }
 .quest-status, .place-here {
   margin-left: 0.7em; padding: 0 0.5em;
   font-size: 0.62em; letter-spacing: 0.12em;
-  border: 1px solid currentColor; border-radius: 2px;
+  border: 1px solid currentColor; border-radius: 2px; white-space: nowrap;
   vertical-align: middle; color: var(--ochre);
 }
 .status-completed .quest-status { color: var(--verdigris); }
@@ -919,7 +919,7 @@ button { font: inherit; color: inherit; }
   border: 0; background: transparent; text-align: left; cursor: pointer;
 }
 .entry-fork {
-  display: block; margin: 0 0 0.5em 0.4em; padding: 0.15em 0.5em;
+  display: block; margin: 0 0 0.5em 8.8em; padding: 0.15em 0.5em; /* under the entry's words */
   border: 0; background: transparent; cursor: pointer;
   font: inherit; font-size: 0.85em; font-style: italic; color: var(--faded); text-decoration: underline dotted;
 }
@@ -1195,7 +1195,7 @@ textarea::placeholder { color: rgba(122, 100, 73, 0.8); }
 textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Always two rows, so that the book above keeps its size as buttons come and go: the seal, then the plain ones beside
    each other. On an earlier page the way back takes the place of the rest. */
-.quill-buttons { display: flex; flex-wrap: wrap; gap: 0.3rem; max-width: 17rem; }
+.quill-buttons { display: flex; flex-wrap: wrap; gap: 0.3rem; width: 17rem; }
 .quill-buttons > * { flex: 1 0 auto; }
 .quill-buttons > .seal-button, #latest { flex-basis: 100%; }
 .quill-buttons:has(#latest:not([hidden])) > .dictate { display: none; }
@@ -1280,7 +1280,12 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .panel-title { font-size: 1.45em; letter-spacing: 0.1em; }
   .panel-title::before, .panel-title::after { display: none; }
   .shelf { grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); }
-  .members { grid-template-columns: 1fr; }
+  .members, .people { grid-template-columns: minmax(0, 1fr); }
+  .ability.save::before { top: -0.2em; right: -0.2em; }
+  .entry-button { grid-template-columns: 4.8em 1fr; }
+  .contents-button { grid-template-columns: 5.8em 1fr; }
+  .contents-pages { grid-column: 2; }
+  .entry-fork { margin-left: 6.8em; }
 }
 
 /* ---------- Reduced motion: no turning, tumbling or sliding ---------- */
@@ -1497,7 +1502,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .settings-panel { position: fixed; top: 3.4rem; right: 0.6rem; left: 0.6rem; }
   .quill-line { padding: 0.5rem 0.8rem 0.9rem; }
   .quill-row { grid-template-columns: minmax(0, 1fr); }
-  .quill-buttons { max-width: none; }
+  .quill-buttons { width: auto; }
 }
 
 /* The atlas: places and exits as an old inked map. */
@@ -1511,6 +1516,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .map-dot { fill: #f1e3c3; stroke: #2b1d14; stroke-width: 2; }
 .map-label { fill: #2b1d14; font-size: 14px; font-variant: small-caps; letter-spacing: 0.04em; }
 .map-place.unvisited { opacity: 0.4; }
+@media (max-width: 640px) { .map-label { font-size: 24px; transform: translateY(6px); } }
 .map-place.here .map-dot { fill: var(--vermilion); }
 .map-here-mark { fill: var(--vermilion); }
 .map-place:hover .map-dot, .map-place:focus .map-dot { stroke-width: 3.5; }
@@ -1626,7 +1632,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .screen-counts { margin-left: auto; color: var(--faded); font-size: 0.85em; }
 .screen-section { margin: 0.6em 0 0 1em; }
 .screen-section h4 { margin: 0 0 0.2em; font-variant: small-caps; letter-spacing: 0.04em; color: var(--faded); font-weight: normal; }
-.screen-lines, .screen-rejected, .screen-reasons { margin: 0; padding-left: 1.2em; }
+.screen-lines, .screen-rejected, .screen-reasons { margin: 0; padding-left: 1.2em; overflow-wrap: anywhere; }
 .screen-ops { margin: 0; padding-left: 1.2em; font-family: ui-monospace, Consolas, monospace; font-size: 0.78em; word-break: break-all; }
 .screen-rejected code { font-size: 0.78em; word-break: break-all; }
 .screen-reasons, .screen-refused, .screen-repaired { color: var(--vermilion); }
