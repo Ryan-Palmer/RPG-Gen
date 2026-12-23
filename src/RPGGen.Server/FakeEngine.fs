@@ -305,8 +305,7 @@ let rollWorld (line: string) : Creation.WorldChoice =
 let chronicle: Schema.ChronicleReply =
     { ThesePages =
         "The party kept to the trail of the lost compass, asked along the shore and followed what it learned."
-      WholeStory =
-        "The party woke at the cliff foot, took up the search for the lost compass and followed its trail along the shore." }
+      InShort = "The party followed the lost compass's trail along the shore." }
 
 /// The fake storyteller's brief (#222): the same every time.
 let brief: Brief.Draft =

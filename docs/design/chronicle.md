@@ -1,17 +1,13 @@
-# The chronicle: length (#269, #292)
+# The chronicle: added to, never written again (#29, #269, #292, #395)
 
-The chronicler re-tells the story every eight pages (#29). It tends to add to the last entry instead of condensing it,
-so the answer goes over the 1,600-character limit. Since #269 code then writes the entry: the last whole story and
-every page summary since. Since #292 the chronicler may use 800 tokens and is asked once.
+Every eight pages the chronicler reads the new pages and writes them twice: an account (two to four sentences) and one
+sentence for when they are old. Code puts the whole story together (`TablePrompts.wholeStory`): the newest two accounts in
+full, every older one as its one sentence. No old text is written again: when it was, the model joined events, turned them
+round and kept its own mistakes (`docs/design/long-story-reading.md`; the choice: `docs/design/facts-that-end.md` section 2).
 
-Open: a code-written entry does not limit the length. If the model keeps appending, the story so far grows to about one
-line per page. After one code entry the model condensed 8 of 18 times, and 9 of 12 times after a second.
+- An entry from before #395 has no one-sentence form. Its whole story, as written then, stands for every page up to it.
+- Nothing is cut (#152): the chronicler has 800 tokens and is asked once (#292).
+- An answer that cannot be read is replaced by code with the page summaries (#269).
+- A death is told by code under the chronicle (#290).
 
-## Ideas, not built
-
-- **Append the answer's new-pages account** instead of eight summaries. No new call or prompt change. Grows about a third
-  as fast, with less detail; needs the continuity quiz.
-- **Shorten only the last entry** in a second call when the answer is too long, then append the summaries. Holds the
-  story so far near 2,500 characters. One more call at about half of the due points; needs a new prompt and a gate.
-- **Separate calls** for the old story and the new pages. The answer already has a new-pages account, so this is the two
-  ideas above together.
+A one-sentence form that is false stays for good: nothing reads it again.

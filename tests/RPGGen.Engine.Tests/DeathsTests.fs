@@ -45,6 +45,7 @@ let private chronicled (pages: Page list) =
                 Some
                     { From = 0
                       ThesePages = "They fought."
+                      Short = None
                       WholeStory = "Mira remained unconscious." } } ]
 
 let private sliceOf (pages: Page list) = Slice.stateSlice (Evolve.ofPages pages) pages

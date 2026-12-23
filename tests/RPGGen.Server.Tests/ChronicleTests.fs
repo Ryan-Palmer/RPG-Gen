@@ -36,6 +36,7 @@ let private page (number: int) : Page =
 let private entry (from: int) (through: int) : Chronicle =
     { From = from
       ThesePages = $"pages {from} to {through} told"
+      Short = None
       WholeStory = $"the story to page {through}" }
 
 let private pages (count: int) = List.init count page
@@ -153,7 +154,12 @@ let tests =
 
               Expect.stringContains prompt "STORY: The Silver Compass" "title"
               Expect.stringContains prompt "THE PARTY: Mira, Bram" "party"
-              Expect.stringContains prompt "THE CHRONICLE SO FAR (the opening to page 1):\nthe story to page 1" "last"
+
+              Expect.stringContains
+                  prompt
+                  "YOUR LAST ACCOUNT (up to page 1; do not tell it again):\npages 0 to 1 told"
+                  "last"
+
               Expect.isFalse (prompt.Contains "summary 1\n") "nothing from before the entry"
               // Pages 2 to 11 by their summaries, 12 to 19 in full.
               Expect.stringContains prompt "Page 2: summary 2\nPage 3: summary 3" "older pages: summaries only"
@@ -164,13 +170,13 @@ let tests =
 
               let first = TablePrompts.chronicleUser "T" [] (pages 8)
               Expect.stringContains first "The opening: summary 0\nthe words of page 0" "the opening, in full"
-              Expect.isFalse (first.Contains "THE CHRONICLE SO FAR") "no earlier entry"
+              Expect.isFalse (first.Contains "YOUR LAST ACCOUNT") "no earlier entry"
           }
 
           test "an answer becomes an entry from the page after the last one; an empty one is refused" {
               let reply: Schema.ChronicleReply =
                   { ThesePages = "  They met Tam.\n\nThen   rain. "
-                    WholeStory = "All of it." }
+                    InShort = " They met Tam. " }
 
               let story = pages 16 |> chronicled 7 0
 
@@ -179,92 +185,59 @@ let tests =
                   (Ok
                       { From = 8
                         ThesePages = "They met Tam. Then rain."
-                        WholeStory = "All of it." })
-                  "tidied"
+                        Short = Some "They met Tam."
+                        WholeStory = "the story to page 7 They met Tam. Then rain." })
+                  "after an entry from before #395, whose whole story is kept"
 
               Expect.equal
-                  (TablePrompts.tidyChronicle (pages 8) reply |> Result.map _.From)
-                  (Ok 0)
+                  (TablePrompts.tidyChronicle (pages 8) reply |> Result.map (fun entry -> entry.From, entry.WholeStory))
+                  (Ok(0, "They met Tam. Then rain."))
                   "the first covers the opening"
 
-              Expect.isError (TablePrompts.tidyChronicle story { reply with WholeStory = " " }) "empty"
-
-              let long = String.replicate 300 "The party walks on. "
-              let cut = TablePrompts.tidyChronicle story { reply with ThesePages = long } |> Result.map _.ThesePages
-
-              Expect.isTrue
-                  (cut |> Result.exists (fun text -> text.Length <= TablePrompts.maxThesePages && text.EndsWith "."))
-                  "the pages' account is cut at a sentence"
+              Expect.isError (TablePrompts.tidyChronicle story { reply with InShort = " " }) "empty"
+              Expect.isError (TablePrompts.tidyChronicle story { reply with ThesePages = " " }) "empty"
           }
 
-          test "an over-long whole story is refused, never cut, so its newest pages stay in the slice (#152)" {
-              let reply: Schema.ChronicleReply =
-                  { ThesePages = "Mira found the silver key."
-                    WholeStory = String.replicate 93 "The party walked on. " + "On page 15 Mira found the silver key." }
+          test
+              "the newest two accounts are told in full, the older ones in one sentence, and none is written again (#395)" {
+              let written =
+                  [ 7; 15; 23; 31 ]
+                  |> List.fold
+                      (fun (story: Page list) last ->
+                          let reply: Schema.ChronicleReply =
+                              { ThesePages =
+                                  $"Account {last}, with an over-long tail: "
+                                  + String.replicate 80 "they walked on, "
+                                  + $"end {last}."
+                                InShort = $"Short {last}." }
 
-              Expect.equal reply.WholeStory.Length 1990 "the issue's case: longer than the book keeps"
-              let story = pages 16 |> chronicled 7 0
-              Expect.isError (TablePrompts.tidyChronicle story reply) "refused, not stored without the key"
+                          let entry =
+                              Expect.wantOk (TablePrompts.tidyChronicle (List.truncate (last + 1) story) reply) "kept"
 
-              // Spaces are collapsed before the length is checked: a story the book can keep is kept whole.
-              let spaced =
-                  { reply with
-                      WholeStory = String.replicate 70 "The party walked on.   \n" + "Mira found the key." }
+                          story
+                          |> List.map (fun one ->
+                              if one.Number = last then { one with Chronicle = Some entry } else one))
+                      (pages 32)
 
-              Expect.equal
-                  (TablePrompts.tidyChronicle story spaced |> Result.map _.WholeStory)
-                  (Ok(String.replicate 70 "The party walked on. " + "Mira found the key."))
-                  "fits once tidied"
-
-              Expect.isOk (TablePrompts.tidyChronicle story FakeEngine.chronicle) "the fake chronicler's entry fits"
+              let whole = (Slice.latestChronicle written |> Option.get |> snd).WholeStory
+              Expect.stringStarts whole "Short 7. Short 15. Account 23," "old ones in short, in order"
+              Expect.stringEnds whole "end 31." "the newest whole, nothing cut (#152)"
+              Expect.stringContains whole "end 23. Account 31," "both in full"
           }
 
-          testProperty "whatever the chronicler writes, every page is in the slice that follows (#152)"
-          <| fun (words: NonNegativeInt) (count: PositiveInt) ->
-              let story = pages (8 + count.Get % 24) |> chronicled 7 0
-
-              let reply: Schema.ChronicleReply =
-                  { ThesePages = "They walked."
-                    WholeStory =
-                      String.replicate (1 + words.Get * 13 % 400) "walked " + "and found the key on the last page." }
-
-              let after =
-                  match TablePrompts.tidyChronicle story reply with
-                  | Ok chronicle ->
-                      Expect.stringContains chronicle.WholeStory "found the key on the last page." "kept whole"
-
-                      story
-                      |> List.mapi (fun index one ->
-                          if index = story.Length - 1 then { one with Chronicle = Some chronicle } else one)
-                  | Error _ -> story
-
-              let lines = Slice.storySoFar after
-
-              let told =
-                  Slice.latestChronicle after |> Option.map (fun (one, _) -> one.Number) |> Option.defaultValue -1
-
-              for one in after do
-                  if one.Number > told then
-                      Expect.contains lines $"{one.Number}. {one.Summary}" $"page {one.Number} in the slice"
-
-          test "code's entry is the last whole story, then every summary since, nothing cut (#269)" {
+          test "code's entry is the answer's account, or every summary since, nothing cut (#269)" {
               let story = pages 16 |> chronicled 7 0
-              let entry = TablePrompts.foldedChronicle story (Some "They met Tam.")
-
               let summaries = String.Join(" ", [ for number in 8..15 -> $"summary {number}." ])
 
-              Expect.equal
-                  entry
-                  (Some
-                      { From = 8
-                        ThesePages = "They met Tam."
-                        WholeStory = $"the story to page 7 {summaries}" })
-                  "folded"
-
-              Expect.equal
-                  (TablePrompts.foldedChronicle story None |> Option.map _.ThesePages)
-                  (Some summaries)
-                  "with no account read, the Journal shows the summaries"
+              for account, told in [ Some "They met\n Tam.", "They met Tam."; None, summaries; Some " ", summaries ] do
+                  Expect.equal
+                      (TablePrompts.foldedChronicle story account)
+                      (Some
+                          { From = 8
+                            ThesePages = told
+                            Short = Some told
+                            WholeStory = $"the story to page 7 {told}" })
+                      "written by code"
 
               let blank = pages 8 |> List.map (fun one -> { one with Summary = " " })
               Expect.isNone (TablePrompts.foldedChronicle blank None) "nothing to tell"
@@ -376,7 +349,8 @@ let tests =
                               (Some
                                   { From = 0
                                     ThesePages = FakeEngine.chronicle.ThesePages
-                                    WholeStory = FakeEngine.chronicle.WholeStory })
+                                    Short = Some FakeEngine.chronicle.InShort
+                                    WholeStory = FakeEngine.chronicle.ThesePages })
                               "recorded on page 7"
 
                           Expect.isEmpty logged "nothing missing"

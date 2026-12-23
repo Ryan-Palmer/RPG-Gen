@@ -432,12 +432,9 @@ let newPlace = forType<PartyMove.Sketch> Ids.Empty
 /// The class someone takes up as they join the party (#224).
 let companionClass = forType<CompanionCheck.Choice> Ids.Empty
 
-/// The chronicler's answer (#29): the new pages' account first, then the whole story with them folded in (field order
-/// is the writing order). Lengths are checked in code (TablePrompts.tidyChronicle), not by the grammar: a grammar cap
-/// (maxLength) would close the string mid-sentence and lose the newest pages just as a cut would (#152).
-type ChronicleReply =
-    { ThesePages: string
-      WholeStory: string }
+/// The chronicler's answer (#29, #395): the new pages' account first, then the same pages in one sentence (field order is
+/// the writing order). The chronicler's own token cap bounds the length, never a cut: a cut would lose the newest pages (#152).
+type ChronicleReply = { ThesePages: string; InShort: string }
 
 /// The chronicler's schema.
 let chronicle = forType<ChronicleReply> Ids.Empty

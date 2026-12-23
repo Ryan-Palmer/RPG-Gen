@@ -61,6 +61,7 @@ let private aside (number: int) : Aside =
 let private entry (through: int) : Chronicle =
     { From = 0
       ThesePages = $"pages 0 to {through} told"
+      Short = Some $"to {through}"
       WholeStory = $"the story to page {through}" }
 
 /// The DM's notebook after page `number` (#30), told apart by its note.

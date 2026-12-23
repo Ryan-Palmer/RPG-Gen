@@ -327,6 +327,7 @@ let stepTests =
               let entry: Chronicle =
                   { From = 0
                     ThesePages = "The party came to the cliff foot."
+                    Short = None
                     WholeStory = "The party came to the cliff foot." }
 
               let chronicler: RPGGen.Server.Chronicles.Chronicler =

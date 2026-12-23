@@ -140,11 +140,8 @@ let chronicleEvery = 8
 /// of N pages costs about N summary lines (as its slice did before the chronicle), not N pages of words.
 let private chronicleFullPages = 8
 
-/// The longest account the book takes from the chronicler, in characters: of the new pages (cut to fit; only the Journal
-/// shows it), and of the whole story (never cut: a longer one is refused, #152, since its tail is the newest pages, and
-/// code writes the entry instead, `foldedChronicle`, #269).
-let maxThesePages = 700
-let private maxWholeStory = 1600
+/// How many of the newest accounts the whole story tells in full; the older ones as their one sentence.
+let private fullAccounts = 2
 
 /// The first page the latest entry does not tell of (0 before any entry).
 let private unchronicled (pages: Page list) =
@@ -158,22 +155,22 @@ let chronicleDue (pages: Page list) =
     List.tryLast pages
     |> Option.exists (fun last -> last.Number + 1 - unchronicled pages >= chronicleEvery)
 
-/// The chronicler: it re-tells the story so far from what the players have read (summaries and the pages' words; never
-/// the state slice, the beat, facts or lore), because the Journal shows its words. It writes for the storyteller, so
-/// plain facts and names, not prose. No example phrasings (docs/holly-lessons.md). Temperature 0 (holly-lessons:
-/// folds and summaries).
+/// The chronicler: it tells the pages since its last entry from what the players have read (summaries and the pages' words;
+/// never the state slice, the beat, facts or lore), because the Journal shows its words. It never writes an old part again
+/// (#395): what it re-told, it changed. It writes for the storyteller, so plain facts and names, not prose. No example
+/// phrasings (docs/holly-lessons.md). Temperature 0 (holly-lessons: folds and summaries).
 let chronicler =
     """You keep the chronicle of a D&D storybook: a short record of the story so far, which the storyteller reads before
-writing each new page. You see what the players have read: the chronicle so far, if there is one, and the pages written
-since. Write two things. ThesePages: what happened on the new pages, in two to four plain sentences, in order.
-WholeStory: the whole story so far in at most 200 words, in order: the chronicle so far with the new pages folded in,
-the oldest events told most briefly. Keep what later pages may need: the people the party met and where, the places it
-reached and in what order, what it found, carries or owes, the quests and promises it took up or finished, and who was
-hurt, killed or turned against it. Use names exactly as the pages write them. Write plain facts in the past tense, not
-storytelling. Never add anything the pages do not say."""
+writing each new page. You see the new pages as the players have read them, and the last account you wrote, so that you
+know who is who. Write only about the new pages. Write two things. ThesePages: what happened on the new pages, in two to
+four plain sentences, in order. InShort: the same pages in one plain sentence of at most 25 words, which will stand for
+them when they are old. Keep what later pages may need: the people the party met and where, the places it reached, what it
+found, carries or owes, the quests and promises it took up or finished, and who was hurt, killed or turned against it. Use
+names exactly as the pages write them. Where a page and its first line differ, the page is right. Write plain facts in the
+past tense, not storytelling. Never add anything the pages do not say."""
 
 /// The chronicler's user turn, for an entry after the last of `pages` (chronicleDue): the story's title, the party's
-/// names, the latest entry's whole story (if any), and every page since it, the newest `chronicleFullPages` in full.
+/// names, the latest entry's account (if any), and every page since it, the newest `chronicleFullPages` in full.
 let chronicleUser (story: string) (party: string list) (pages: Page list) =
     let previous = Slice.latestChronicle pages
 
@@ -201,46 +198,53 @@ let chronicleUser (story: string) (party: string list) (pages: Page list) =
       match previous with
       | Some(chronicled, chronicle) ->
           ""
-          $"THE CHRONICLE SO FAR (the opening to page {chronicled.Number}):"
-          chronicle.WholeStory.Trim()
+          $"YOUR LAST ACCOUNT (up to page {chronicled.Number}; do not tell it again):"
+          chronicle.ThesePages.Trim()
       | None -> ()
       ""
-      "THE PAGES SINCE:"
+      "THE NEW PAGES:"
       yield! since |> List.collect pageLines
       ""
-      "Write the chronicle with these pages folded in." ]
+      "Write the chronicle of the new pages." ]
     |> String.concat "\n"
 
-/// `text` on one line (oneLine), cut to `limit` characters at the last sentence's end inside it (or at a word, with an
-/// ellipsis, when no sentence ends there).
-let private tidyAccount (limit: int) (text: string) =
-    let single = oneLine text
+/// The whole story up to a new entry that tells its pages in `these` (#395): the entries on `pages` in order, the newest
+/// `fullAccounts` in full (the new one counted) and each older one as its one sentence. The last entry from before #395,
+/// if there is one, stands for everything up to it with the whole story the model wrote then.
+let private wholeStory (pages: Page list) (these: string) =
+    let entries = pages |> List.choose _.Chronicle
+    let added = entries |> List.rev |> List.takeWhile _.Short.IsSome |> List.rev
 
-    if single.Length <= limit then
-        single
-    else
-        let cut = single.Substring(0, limit)
+    let before =
+        entries
+        |> List.tryItem (entries.Length - added.Length - 1)
+        |> Option.map (_.WholeStory >> oneLine)
+        |> Option.toList
 
-        match cut.LastIndexOfAny [| '.'; '!'; '?' |] with
-        | stop when stop > limit / 2 -> cut.Substring(0, stop + 1)
-        | _ -> cutAtWord limit single
+    let old, recent = added |> List.splitAt (max 0 (added.Length - (fullAccounts - 1)))
 
-/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty or the
-/// whole story is longer than `maxWholeStory`. The whole story is never cut (#152): it is told in order, so a cut would
-/// drop the newest pages, and the slice (storySoFar) lists one line per page only after the entry.
+    String.Join(
+        " ",
+        before
+        @ (old |> List.map (fun entry -> entry.Short |> Option.defaultValue entry.ThesePages))
+        @ (recent |> List.map _.ThesePages)
+        @ [ these ]
+    )
+
+/// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty (code writes
+/// the entry instead, `foldedChronicle`, #269). Nothing is cut: the newest pages come last (#152).
 let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
-    let these = tidyAccount maxThesePages reply.ThesePages
-    let whole = oneLine reply.WholeStory
+    let these = oneLine reply.ThesePages
+    let short = oneLine reply.InShort
 
-    if these = "" || whole = "" then
+    if these = "" || short = "" then
         Error "the chronicler wrote an empty account"
-    elif whole.Length > maxWholeStory then
-        Error $"the chronicler's whole story is {whole.Length} characters, over {maxWholeStory}"
     else
         Ok
             { From = unchronicled pages
               ThesePages = these
-              WholeStory = whole }
+              Short = Some short
+              WholeStory = wholeStory pages these }
 
 /// A page's summary as a sentence of the whole story: one line, closed if the writer left it open.
 let private asSentence (summary: string) =
@@ -248,13 +252,10 @@ let private asSentence (summary: string) =
 
     if single = "" || ".!?…\"'”’".Contains single[single.Length - 1] then single else single + "."
 
-/// The entry code writes when the chronicler's answer cannot be kept (#269): the last entry's whole story, then the
-/// summary of every page since, nothing cut, so it tells no less than the slice already did and the next entry is asked
-/// about new pages only. A refused answer left to be asked again grew with every page and was never accepted.
-/// `account`: the answer's own account of the new pages, when it could be read. None when those pages have no summary.
+/// The entry code writes when the chronicler's answer cannot be kept (#269): `account`, the answer's own account of the new
+/// pages when it could be read, or else every new page's summary, nothing cut in the whole story. It has no better short
+/// form, so it stays as it is when it is old. None when those pages have no summary.
 let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
-    let previous = Slice.latestChronicle pages
-
     let from = unchronicled pages
 
     let since =
@@ -266,20 +267,17 @@ let foldedChronicle (pages: Page list) (account: string option) : Chronicle opti
     if since.IsEmpty then
         None
     else
-        let summaries = String.Join(" ", since)
-
-        let these =
+        let told =
             account
-            |> Option.filter (fun text -> not (String.IsNullOrWhiteSpace text))
-            |> Option.defaultValue summaries
+            |> Option.map oneLine
+            |> Option.filter (fun text -> text <> "")
+            |> Option.defaultValue (String.Join(" ", since))
 
         Some
             { From = from
-              ThesePages = tidyAccount maxThesePages these
-              WholeStory =
-                match previous with
-                | Some(_, chronicle) -> $"{oneLine chronicle.WholeStory} {summaries}"
-                | None -> summaries }
+              ThesePages = told
+              Short = Some told
+              WholeStory = wholeStory pages told }
 
 // ---------- Roll a world (#42) ----------
 

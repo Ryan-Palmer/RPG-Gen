@@ -212,7 +212,7 @@ let tests =
                   Task.FromResult(
                       Ok(
                           { ThesePages = "They walked on."
-                            WholeStory = "The party set out and walked on." }
+                            InShort = "They walked." }
                           : Schema.ChronicleReply
                       )
                   )

@@ -305,7 +305,10 @@ type Chronicle =
         From: int
         /// What happened on pages From to this one, in a few plain sentences.
         ThesePages: string
-        /// The whole story up to this page, in short: the earlier entry's with these pages folded in.
+        /// The same pages in one sentence, for when they are old (#395). None in an entry from before that: its
+        /// `WholeStory` was written by the model and stands for every page up to this one.
+        Short: string option
+        /// The whole story up to this page, in short, put together by code from the entries (`TablePrompts.wholeStory`).
         WholeStory: string
     }
 
