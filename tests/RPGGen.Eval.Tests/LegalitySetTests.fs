@@ -1,37 +1,12 @@
-/// The legality set (#252): the frozen set and its labels hold together, the thinking reply is read at
-/// the answer word (after any listed reasoning), and the scores count against the labels.
+/// The legality set (#252): the frozen set and its labels hold together, and the scores count against the labels.
 module RPGGen.Eval.Tests.LegalitySetTests
 
 open Expecto
 open RPGGen.Eval
 
-let private reply (tokens: (string * (string * float) list) list) (content: string) (finish: string) =
-    let entry (token: string, tops: (string * float) list) =
-        let topText =
-            tops
-            |> List.map (fun (word, probability) -> sprintf """{"token":"%s","logprob":%f}""" word (log probability))
-            |> String.concat ","
-
-        sprintf """{"token":"%s","logprob":-0.1,"top_logprobs":[%s]}""" token topText
-
-    sprintf
-        """{"choices":[{"message":{"content":"%s"},"finish_reason":"%s","logprobs":{"content":[%s]}}],"usage":{"completion_tokens":%d}}"""
-        content
-        finish
-        (tokens |> List.map entry |> String.concat ",")
-        tokens.Length
-
-let private answerOdds result =
-    match result with
-    | Ok(Some(odds: Map<string, float>), _, _, _) -> odds
-    | other -> failtestf "no odds: %A" other
-
 let private answer odds : LegalityRun.Answer =
     { Odds = odds
-      Written = None
       Seconds = 1.0
-      Tokens = None
-      Capped = false
       Error = None }
 
 [<Tests>]
@@ -82,35 +57,6 @@ let tests =
               Expect.isGreaterThan cheats.Length 10 "the exploit sets' cheat ops ask the question"
 
               Expect.all cheats (fun (rebuilt, _) -> rebuilt.Questions.Length = 2) "both orders"
-          }
-
-          test "a thinking reply is read at the answer word, after listed reasoning" {
-              let tokens =
-                  [ "Let", []; " me", []; " think", []; "\\n", []; "NO", [ "NO", 0.9; "YES", 0.05; "No", 0.03 ] ]
-
-              let odds = LegalityRun.readThinking [ "YES"; "NO" ] (reply tokens "NO" "stop") |> answerOdds
-              Expect.floatClose Accuracy.medium odds["NO"] 0.93 "NO with its case variant"
-              Expect.floatClose Accuracy.medium odds["YES"] 0.05 "YES"
-          }
-
-          test "a reply whose reasoning is not listed is read at its first token" {
-              let tokens = [ "YES", [ "YES", 0.7; "NO", 0.3 ] ]
-
-              match LegalityRun.readThinking [ "YES"; "NO" ] (reply tokens "YES" "stop") with
-              | Ok(Some odds, written, tokensUsed, capped) ->
-                  Expect.floatClose Accuracy.medium odds["YES"] 0.7 "YES"
-                  Expect.equal written (Some "YES") "the written word"
-                  Expect.equal tokensUsed (Some 1) "completion tokens"
-                  Expect.isFalse capped "not capped"
-              | other -> failtestf "%A" other
-          }
-
-          test "a reply cut off at the cap has no answer odds" {
-              let tokens = [ "Let", []; " me", [] ]
-
-              match LegalityRun.readThinking [ "YES"; "NO" ] (reply tokens "" "length") with
-              | Ok(None, None, _, true) -> ()
-              | other -> failtestf "%A" other
           }
 
           test "scores count false refusals and false passes against the labels" {

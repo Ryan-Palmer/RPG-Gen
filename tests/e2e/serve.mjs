@@ -25,6 +25,10 @@ for (const story of readdirSync(stories)) {
   writeFileSync(path.join(stories, story, "notebook.jsonl"), lines.join(""));
 }
 
+// The character library (#330) starts empty; the tests write its files.
+const characters = path.join(root, ".run", `e2e-characters-${port}`);
+rmSync(characters, { recursive: true, force: true });
+
 // scripts/test.ps1 has just built it, and two groups must not build at once.
 if (!process.env.RPGGEN_E2E_BUILT)
   execFileSync("dotnet", ["build", path.join(root, "src", "RPGGen.Server"), "--nologo", "-v", "q"], { stdio: "inherit" });
@@ -38,6 +42,8 @@ const server = spawn(
     "--fake",
     "--stories",
     stories,
+    "--characters",
+    characters,
   ],
   {
     stdio: "inherit",

@@ -112,7 +112,7 @@ let private answered engine (start: World) (beat: string) (ops: Op list) =
         { ResolveTests.resolved None with
             World = first.World
             Resolution = first.Resolution
-            CompanionHeld = first.CompanionHeld }
+            Dropped = first.Dropped }
 
 let private joinedWorld =
     (ResolveTests.attempt
