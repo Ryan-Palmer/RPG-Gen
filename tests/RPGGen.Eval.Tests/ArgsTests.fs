@@ -132,7 +132,6 @@ let documented =
       "illustrate stories/story"
       "illustrate stories/story --pages 0,2,5-6"
       "music draw --moods calm,battle --takes 1 --seconds 30 --out .run/music"
-      "music listen --out .run/47-sound"
       "music graph --out graph.json"
       "music moods 20261209-run"
       "images draw --label images"
