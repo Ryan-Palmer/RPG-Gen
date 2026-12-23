@@ -18,15 +18,15 @@ A bare string among objects (always chosen, `Turn.fs`) is the same kind of fault
 
 ## 2. Our choices at risk
 
-Counts: `dotnet fsi spikes/ready-322/checks.fsx <runs folder>`, saved runs of 21 to 23 Dec, each distinct text once, no model.
+Counts: `dotnet fsi spikes/ready-322/checks.fsx <runs folder>`, all saved runs since 7 Dec, each distinct text once, no model.
 "Proven" means that the odds were read. "Fits" means that the outcome is wrong in the way the rule predicts, and no odds were read.
 
 | Choice | Name | What it may swallow | Evidence |
 |---|---|---|---|
 | Kind of act, outside a fight | `Attack` | Acrobatics | **Proven:** on 33 saved moves every kind that began with the token "A" went on "cro" at 1.00 (16 of 16 with #322's change, 24 of 24 on head) |
 | Kind of act, in a fight | `Attack` | Acrobatics | Same name, same grammar. Not measured. Here it costs a blow nobody ordered |
-| Kind of check | `AbilityCheck` | Athletics, Acrobatics | **Fits:** of 99 reasons that open with "Athletics" or "Acrobatics", 49 came back as a plain ability check, so the hero's skill was lost ("Athletics to climb the slick wall": Strength). Of 95 that open with Stealth, Sleight, Survival or Arcana, 1 did. Arcana begins with A too and lost none of 6, so the first letter may not be the whole cause |
-| Damage type | `Necrotic` | None, or no fitting type | **Fits:** 15 or more of 23 Necrotic reasons are slips, falls and scrapes ("Slipped on wet marble") |
+| Kind of check | `AbilityCheck` | Athletics, Acrobatics | **Fits:** of 99 reasons that open with "Athletics" or "Acrobatics", 49 came back as a plain ability check, so the hero's skill was lost ("Athletics to climb the slick wall": Strength). Of 95 that open with Stealth, Sleight, Survival or Arcana, 1 did. Arcana begins with A too and lost none of 6, so the first letter may not be the whole cause. As common now as before: 10 of 21 on 22 Dec (#351) |
+| Damage type | `Necrotic` | None, or no fitting type | **Fits:** 15 or more of 23 Necrotic reasons are slips, falls and scrapes ("Slipped on wet marble"). Nearly gone: 1 slip in about 11,000 pages since 19 Dec, since slips now seldom cause damage (#352) |
 | Condition | `Charmed` | Chilled, Cold | **Fits, few cases:** wading into a freezing sea left the hero Charmed on several saved pages. We have no word for cold |
 | Creature kind | `giant-rat` | giant crab, giant octopus | **Fits:** 3 crabs and an octopus. `none` is on offer |
 | Kind of act | `Ready` (new, #322) | Religion | No saved case. The blind set's deeds would show a prayer lost |
@@ -48,3 +48,18 @@ answer as low odds. Ids are names from the story; there the "nobody" and "none" 
 **Proposal:** no choice yet between the first two. One short probe of both schemas on the 33 moves and 64 attacks, with the answer
 mapped to today's types in a spike. Take `Fight` unless accepting a skill wins clearly. Then the blind set and the guards.
 `AbilityCheck` and `Necrotic` are changes of their own, each with its own measure.
+
+## 4. The probe, and how it is judged (23 Dec, written before the run)
+
+`spikes/ready-322/cures.fsx`: the raw answers on the 33 saved moves and every second saved attack (32), once with each cure.
+Seen lines, so this only picks which cure goes on to a blind set.
+
+- **Cost of a cure:** moves written as an attack, plus moves written as a check or a skill, plus attacks written as anything
+  else. A needless check counts as much as an attack (the coordinator). Some of these moves are hard enough for a fair check;
+  that is the same for both cures.
+- The wording in play now costs 27 on the moves: 16 attacks and 11 checks of 33.
+- `Fight` is taken unless accepting a skill costs at least 4 less. If neither costs less than the wording in play on the
+  moves, neither goes on.
+- **#351:** proven if the token before the grammar at the kind of check is a skill's beginning where `AbilityCheck` was written, on
+  most of the 12 saved pages that write it again. **#352:** the same at the damage type, on 5 saved slips. A page that no
+  longer writes the fault proves nothing either way.
