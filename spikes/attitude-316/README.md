@@ -92,3 +92,26 @@ Marks:
    `subdued:`, new is right on at least as many as the lower head, less 1; (b) rejections "is already Indifferent", over
    the labelled runs and the turns, are at most 2 more in new than in head. Reported: `SetAttitude` asked for, by value,
    per arm.
+
+### Result (23 Dec): mark 2 failed again, stopped
+
+Whole turns: head `20261223-123052-316-turns-head`, new `20261223-123449-316-turns-new` (80 turns each, no errors).
+Openings are round one's. Builds and scripts: `20261223-120400-316-r2`.
+
+| | head | new |
+|---|---|---|
+| Look, openings | 5/55 | 0/55 |
+| Look, pages | 3/80 | 6/80 |
+| Look, all | 8/135 | 6/135 |
+| Any use, pages | 8 | 13 |
+| Beats with the word | 4 | 8 |
+
+1. Counts: head has 8 (8 needed).
+2. **Failed**: 6 is under 13 but more than half of 8.
+3. to 5. Not scored: the look mark had failed, so the blind reading was not made and the Resolver runs were stopped
+   (the coordinator's instruction). No `SetAttitude` was asked for and nothing was rejected as "already Indifferent", in
+   either arm.
+
+What it shows: played again as whole turns, head itself rarely writes the look on the pages picked for having it (3 of
+80). The new arm's beats still hold the word (8), though no request names the attitude: most are about a crowd, officers
+or a boatman, so it is the model's own vocabulary as well as the request. The openings are the one clear gain (5 to 0).
