@@ -255,3 +255,10 @@ Runs `20261223-142043-311e-lone`, `-142506-311e-talk` and `-142116-311e-res-new`
 
 Mark 6 failed on the first version, and that stays recorded (section 7); marks 12 and 13 judge what replaced it. Not measured: the round's line break
 (section 12).
+
+## 14. The cassettes and the full gate
+
+`compass` (97 files) and `skirmish` (141) were recorded again in play mode on 23 Dec, on the merge with v2. The full gate passes, the
+browser tests too (143). The five Resolver and three Narrator requests of the `skirmish` rounds were read: every turn is on its own line, no request holds
+a backslash and an n, and the pages tell the turns in order with the right hits, misses and pronouns. In round 1 the Resolver copies the turn
+lines word for word, as it did in the old cassette.
