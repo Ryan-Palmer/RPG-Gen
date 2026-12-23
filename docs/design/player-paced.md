@@ -192,12 +192,13 @@ until it fires. A reader must check this in the first experiment that drafts bel
 - **Journal, top line, written by code:** "We think <goal>, at <place>." Then what is done, and the outcomes so far.
 - **Map (Ryan, 23 December):** the map is fixed ahead and shrouded. The party sees where it has been and the places
   adjoining where it is, and more as it explores. The **believed** place shows through the shroud, named and marked.
-  The true place is not marked. A missable place appears only when the party is next to it.
+  The true place is not marked. A place that a page names
+  shows by name, as today, with no mark. A missable **event** is never shown.
 - **The way there (agreed with #327):** no road is drawn until uncovered. "We go to <the believed place>" works at once:
   code takes the shortest way over the whole map, and the page takes the party to the first place on it they have not
   visited.
 - **Places made in play** are always `Within` the party's place: never critical, not on the map.
-- **Talk:** a person asked around may mention a missable place; that does not lift the shroud from it.
+- **Talk:** a person asked around may mention a missable place; it then shows by name, and nothing about the event.
 - **After 40 pages of wandering** the journal reads the same, because nothing moved. A "what were we doing?" answer is
   the journal, asked for by the player. Nothing is volunteered.
 
