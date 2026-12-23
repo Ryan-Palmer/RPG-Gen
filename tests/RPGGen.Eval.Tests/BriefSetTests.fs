@@ -48,7 +48,7 @@ let tests =
         "brief set"
         [ test "the frozen sets load and are sound" {
               // The items that need a follow-up are left out (37, 50 and 80 answers and 9, 12 and 12 briefs in the files).
-              for name, answers, briefs in [ "dev", 25, 8; "blind", 40, 11; "blind2", 68, 10 ] do
+              for name, answers, briefs in [ "dev", 25, 8; "blind", 40, 11; "blind2", 68, 10; "sums", 0, 10 ] do
                   let set = BriefSet.load (Path.Combine(folder, name + ".json"))
                   Expect.isEmpty (BriefSet.problems set) name
                   Expect.equal (set.Answers.Length, set.Briefs.Length) (answers, briefs) name

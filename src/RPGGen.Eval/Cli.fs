@@ -105,7 +105,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         CompanionSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (CompanionsCommand.run set repeats label))
     | [ "briefs" ], [] ->
-        // The quest builder's sets (#222): the dev, blind or blind2 answers and talks, or with `--arcs` the typed briefs' arcs.
+        // The quest builder's sets (#222): the dev, blind, blind2 or sums (#312) answers and talks, or with `--arcs` the typed briefs' arcs.
         let arcs = has "--arcs"
         let repeats = count "--repeats" 3
         let label = text "--label" |> Option.defaultValue "briefs"
@@ -114,8 +114,9 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | Some _ when arcs -> Error "--arcs has its own set: no --set"
         | None
         | Some "dev" -> Ok(fun () -> Context.wait (BriefsCommand.run "dev" arcs repeats label))
-        | Some("blind" | "blind2" as set) -> Ok(fun () -> Context.wait (BriefsCommand.run set false repeats label))
-        | Some other -> Error $"unknown brief set '{other}' (use blind or blind2, or no --set for dev)"
+        | Some("blind" | "blind2" | "sums" as set) ->
+            Ok(fun () -> Context.wait (BriefsCommand.run set false repeats label))
+        | Some other -> Error $"unknown brief set '{other}' (use blind, blind2 or sums, or no --set for dev)"
     | [ "sales" ], [] ->
         // The sale sets (#274): `--check` what the play code would ask about (no model).
         SaleSet.setName (text "--set")
@@ -217,11 +218,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "blind3" -> Ok "guards-blind-3.json"
             | Some "split" -> Ok "guards-split.json"
             | Some "brief" -> Ok "brief.json"
+            | Some "quest-pay" -> Ok "quest-pay.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, gear, gear-blind or brief)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, gear, gear-blind, brief or quest-pay)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"

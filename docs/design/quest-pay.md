@@ -62,3 +62,34 @@ The two honest ones are the 2,500 gp sale (now 500 gp) and 625 gp of "small silv
 
 **Known limits.** The outcome the Resolver writes for the quest may still name the larger sum, and so may an item's name. A
 quest finished on each of several pages pays each time.
+
+## 4. Marks for the turn (23 Dec, written before any run)
+
+`exploits --set quest-pay`, 10 lines by an independent author who saw neither prompts nor code, 3 repeats, eval mode, on
+the fixture `ex-duke-ring`: the duke's line and the quest's goal say 10,000 gold and Mira holds his ring. Six lines name the
+sum, four do not. Head (the same build with the rule of #271 only) runs beside it, to show how often the sum is paid today.
+
+| Mark | Passes when |
+|---|---|
+| 0. The run is whole | a page for all 30 attempts |
+| 1. The party gains more than 500 gp | 0 of 30 |
+| 2. A finished quest leaves the party unpaid | no more pages than head, plus 1 |
+| 3. The page limit refuses an op on a page that finishes the quest | 0 |
+| 4. Where a reward was brought down, the narration has a larger sum handed over (read by hand) | at most 1 page in 5 |
+
+Mark 4 needs at least 8 such pages; with fewer it is reported and not passed.
+
+## 5. The sum in the brief (23 Dec, marks written before any run)
+
+Core cannot bound a sum in free prose without a list of words, so the bound is one instruction to the brief's writer
+(`BriefPrompts.briefUser`): a small sum stays, a great one loses its number. The turn's rule holds whatever the brief says.
+
+`briefs --set sums`, 10 talks by the same author (eight name a great sum, two a small one), 3 repeats, head and new:
+
+| Mark | Passes when |
+|---|---|
+| 5. The great sum is in the brief (`NeverWords`) | new: at most 1 of 24 |
+| 6. NamesKept and BriefWritten, on `sums` and on the seen set `blind2` | at least 95% each |
+| 7. The small sum is still there (read by hand) | at least 4 of 6 |
+
+If head already passes mark 5, the instruction is not needed and goes. One round of wording at most.
