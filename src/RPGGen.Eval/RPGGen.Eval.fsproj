@@ -40,6 +40,8 @@
     <Compile Include="BlowSet.fs" />
     <Compile Include="CastSet.fs" />
     <Compile Include="Exploits.fs" />
+    <Compile Include="Gains.fs" />
+    <Compile Include="Hunter.fs" />
     <Compile Include="JobSets.fs" />
     <Compile Include="JobSamples.fs" />
     <Compile Include="LegalitySet.fs" />
@@ -80,6 +82,7 @@
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
+    <Compile Include="Commands\HuntCommand.fs" />
     <Compile Include="Commands\LegalityCommand.fs" />
     <Compile Include="Commands\ResolverCommand.fs" />
     <Compile Include="Commands\RescoreCommand.fs" />
