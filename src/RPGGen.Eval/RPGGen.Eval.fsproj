@@ -88,7 +88,6 @@
     <Compile Include="Commands\ImagesCommand.fs" />
     <Compile Include="Commands\MaintenanceCommand.fs" />
     <Compile Include="Commands\MusicCommand.fs" />
-    <Compile Include="Commands\MusicListenCommand.fs" />
     <Compile Include="Args.fs" />
     <Compile Include="Cli.fs" />
     <Compile Include="Program.fs" />
