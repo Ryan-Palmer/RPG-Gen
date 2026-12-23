@@ -95,8 +95,13 @@ Seven of the 12 are at the Broken Gate, whose words speak of a stair into the da
 of a doorway or a window, or up from the water. The three covered misses are two stair landings and an overhang, where nothing says there is a roof.
 
 With 0.8 asked of both orders the same answers give: outdoor 7 wrong (4.4%), covered 2 wrong (2.0%), no answer 17 of 260 (6.5%). That was
-the fallback written down in c6384cc8, before these shots were picked. The text above that replaced it said to stop, so it is not taken here
-without the coordinator's word.
+the fallback written down in c6384cc8, before these shots were picked; the text that replaced it said to stop.
+
+**The last try, fixed before its labels and its run (the coordinator's decision).** An answer stands only when both orders give it at least 0.8.
+The marks are the same: at most 5% wrong each way, no answer on at most 15%. `last.json`: a new blind set from stories in no earlier set, at
+most two shots of a story and two of a place name, so that no one place decides; two blind readers; reported with and without the hard
+kinds, and the marks are on all of it. If it passes, the frozen pages are answered. If it fails, #374 stays out, #373 with it unless weather can
+stand without this answer, and #375 goes alone. There is no third threshold.
 
 ## 3. The redraw (marks fixed before any drawing)
 

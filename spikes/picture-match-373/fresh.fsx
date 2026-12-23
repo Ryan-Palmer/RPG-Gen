@@ -1,6 +1,7 @@
-// A fresh blind set for the setting question (#374), from saved stories in neither earlier set. No model.
-// `dotnet fsi fresh.fsx <out.json> <pages.jsonl>...`: 100 shots whose words look covered, 100 that look open and up to 12
-// of each hard kind, picked by words only to spread the set (readers give the labels); at most two of a story, five of a kind at one place name.
+// A fresh blind set for the setting question (#374), from saved stories in no earlier set. No model.
+// `dotnet fsi fresh.fsx <out.json> <pages.jsonl>...`: 115 shots whose words look covered, 105 that look open and up to 12
+// of each hard kind, picked by words only to spread the set (readers give the labels); at most two of a story and two of a place name.
+// (fresh.json was made before the last rule: five of a kind at one place name, and other shots of a used story allowed.)
 #load "../refs.fsx"
 
 open System.IO
@@ -30,7 +31,7 @@ let covered =
     "room|hall|cellar|tavern|inn|chapel|cave|cavern|tunnel|stairs?|staircase|chamber|interior|shop|cabin|shack|warehouse|vault|crypt|corridor|passage|house"
 
 let seen =
-    [ for name in [ "texts"; "more" ] do
+    [ for name in [ "texts"; "more"; "fresh" ] do
           let path = Path.Combine(__SOURCE_DIRECTORY__, $"{name}.json")
 
           for shot in JsonDocument.Parse(File.ReadAllText path).RootElement.GetProperty("Shots").EnumerateArray() do
@@ -49,9 +50,12 @@ let all =
           | Error _ -> ()
           | Ok stories ->
               for scenario, seed, pages in stories do
+                  let used =
+                      pages |> List.exists (fun page -> page.Shot |> Option.exists (fun shot -> seen.Contains shot.Shot))
+
                   for page in pages do
                       match page.Shot with
-                      | Some shot when not (seen.Contains shot.Shot) ->
+                      | Some shot when not used ->
                           let world = Illustrate.worldAt pages page.Number
 
                           match World.tryLocation world.PartyLocation world with
@@ -69,11 +73,14 @@ let all =
                           | None -> ()
                       | _ -> () ]
     |> List.distinctBy _.Shot
-    |> List.sortBy (fun shown -> Illustrate.seedOf [ "fresh"; shown.Shot ])
+    |> List.sortBy (fun shown -> Illustrate.seedOf [ "last"; shown.Shot ])
+
+/// "The Broken Gate" and "Broken gate" are one place.
+let plain (place: Location) = Regex.Replace(place.Name.ToLowerInvariant(), "^the ", "").Trim()
 
 /// The rarest kinds choose first.
 let kinds =
-    [ "ruin", 12; "courtyard", 12; "tent", 12; "doorway", 12; "cave mouth", 12; "window", 12; "deck", 12; "covered", 100; "open", 100 ]
+    [ "ruin", 12; "courtyard", 12; "tent", 12; "doorway", 12; "cave mouth", 12; "window", 12; "deck", 12; "covered", 115; "open", 105 ]
 
 let chosen =
     [ for kind, wanted in kinds do
@@ -86,7 +93,7 @@ let chosen =
             if
                 count (fun other -> other.Kind = shown.Kind) < wanted
                 && count (fun other -> other.Story = shown.Story) < 2
-                && count (fun other -> other.Place.Name = shown.Place.Name && other.Kind = shown.Kind) < 5
+                && count (fun other -> plain other.Place = plain shown.Place) < 2
             then
                 shown :: taken
             else

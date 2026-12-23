@@ -173,14 +173,14 @@ let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
     }
 
 /// Where the picture is set (#373, #374): the setting question about the shot, then the look question about the place's
-/// look (a place without one has nothing to disagree). An answer stands when both orders give it; None when
+/// look (a place without one has nothing to disagree). An answer stands when both orders give it at least 0.8 of the odds; None when
 /// either question has none: the prompt then says no more than the look.
 let askSetting odds (world: World) (shot: string) (ct: CancellationToken) =
     let place = World.tryLocation world.PartyLocation world
 
     let ask question =
         odds QuestionPrompts.settingRule question ct
-        |> Task.map (Odds.verdict 0.5 [ "YES"; "NO" ] >> Option.map ((=) "YES"))
+        |> Task.map (Odds.verdict 0.8 [ "YES"; "NO" ] >> Option.map ((=) "YES"))
 
     taskOption {
         let! underSky = ask (QuestionPrompts.settingQuestion place shot)

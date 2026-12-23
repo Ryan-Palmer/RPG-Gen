@@ -1,5 +1,5 @@
 // The setting questions (#373, #374) as play asks them, by Gemma. LM Studio only.
-// `setting.fsx fresh`: fresh.json against its two readers' labels, by play's rule.
+// `setting.fsx fresh`: last.json against its two readers' labels, by play's rule.
 // `setting.fsx check`: texts.json and more.json against their two readers' labels, twelve openings, the frozen pages (sky.json).
 // `setting.fsx freeze <out pages.jsonl>`: evals/images/dev.jsonl with each page's `Setting` and `Cast` as play gives them.
 #load "../refs.fsx"
@@ -45,11 +45,11 @@ let place name description : Location =
       Exits = []
       Tags = Set.empty }
 
-/// Play's rule (SideQuestions.askSetting): an answer both orders give, else none.
+/// Play's rule (SideQuestions.askSetting): an answer both orders give at least 0.8, else none.
 let says =
     function
-    | Some shares when shares |> List.forall (fun yes -> yes >= 0.5) -> "O"
-    | Some shares when shares |> List.forall (fun yes -> yes <= 0.5) -> "C"
+    | Some shares when shares |> List.forall (fun yes -> yes >= 0.8) -> "O"
+    | Some shares when shares |> List.forall (fun yes -> yes <= 0.2) -> "C"
     | _ -> "?"
 
 /// What the answers are on items both labellers give the same O or C, then every item with its two shares.
@@ -121,19 +121,20 @@ match fsi.CommandLineArgs |> List.ofArray with
               share (QuestionPrompts.settingQuestion (World.tryLocation world.PartyLocation world) shot) ]
     |> score "frozen pages"
 | [ _; "fresh" ] ->
-    let kinds, one, two = read "fresh.kinds.json", read "fresh-1.json", read "fresh-2.json"
+    let kinds, one, two = read "last.kinds.json", read "last-1.json", read "last-2.json"
 
     let rows =
-        [ for item in (read "fresh.json").GetProperty("Shots").EnumerateArray() do
+        [ for item in (read "last.json").GetProperty("Shots").EnumerateArray() do
               let id = string (item.GetProperty("Id").GetInt32())
-              kinds.GetProperty(id).GetString(), ($"fresh {id}", label one two "Shots" id, shares item) ]
+              kinds.GetProperty(id).GetString(), ($"last {id}", label one two "Shots" id, shares item) ]
 
-    let hard = rows |> List.filter (fun (kind, _) -> kind <> "open" && kind <> "covered")
+    let easy, hard = rows |> List.partition (fun (kind, _) -> kind = "open" || kind = "covered")
 
     for kind, own in hard |> List.groupBy fst do
         score kind (List.map snd own)
 
     score "all hard kinds" (List.map snd hard)
+    score "without the hard kinds" (List.map snd easy)
     score "ALL" (List.map snd rows)
 | [ _; "freeze"; out ] ->
     [ for scenario, seed, pages in frozen do
