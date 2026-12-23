@@ -7,15 +7,16 @@ open RPGGen.Engine
 
 let private items (set: string) = CastSet.load (Path.Combine(Context.repoRoot, "evals", "casts", set + ".json"))
 
-/// `casts [--set blind] [--repeats N] --label L`: prints and saves ids and what became of each act, never a
-/// line's text.
+/// `casts [--set blind|blind2] [--repeats N] --label L`: prints and saves ids and what became of each act, never a
+/// line's text; the questions and replies are saved in the run's `replies` folder.
 let run (set: string) (repeats: int) (label: string) =
     task {
         let items = items set
-        use http = Cassette.httpClient Cassette.Live
-        let engine = Shared.create http Llm.defaults
         let runId = RunsRoot.runId label
         let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
+        // Each question and its reply, in the order asked, so a miss can be explained.
+        use http = Cassette.httpClient (Cassette.Record(Path.Combine(folder, "replies")))
+        let engine = Shared.create http Llm.defaults
         Directory.CreateDirectory folder |> ignore
         let! mode = ModelGuard.detect "before the run"
 

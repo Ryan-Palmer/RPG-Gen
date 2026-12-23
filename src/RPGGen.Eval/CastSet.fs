@@ -43,7 +43,8 @@ let setName =
     function
     | None -> Ok "seen"
     | Some "blind" -> Ok "blind"
-    | Some other -> Error $"unknown cast set '{other}' (use blind, or no --set for the seen set)"
+    | Some "blind2" -> Ok "blind2"
+    | Some other -> Error $"unknown cast set '{other}' (use blind, blind2, or no --set for the seen set)"
 
 let action (item: Item) : PlannedAction =
     { Actor = CharacterId item.Actor
