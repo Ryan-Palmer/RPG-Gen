@@ -150,6 +150,36 @@ opinion, and not checked against the page's beat. So up to 4 pages in 100 lose a
 - Not known until it runs: whether the bias takes effect together with a schema, and whether answers stay the same.
   Barring the model's usual layout can still shift them, so the labelled and Resolver sets would have to pass.
 
+## Probe A, run on 23 Dec: fast enough, but it failed its memory mark
+
+Run `20261223-184141-34-encoder` (Gemma in play mode, voice parked, 21.6 GB in use before). Other sessions kept the
+processor 55-85% busy, so the CPU times are too long and the saving is too large. Phase 0 measured about 7 s on a quiet
+machine.
+
+| Page | References | Encoder on the CPU, s | On the GPU, s (of which encoding) | Highest MiB, CPU / GPU |
+|---|---|---|---|---|
+| bell-canals p4 | 2 | 15.9 | 5.7 (1.2) | 28,845 / 28,723 |
+| bell-canals p6 | 2 | 15.4 | 5.6 (1.3) | 28,828 / 28,686 |
+| bell-canals p11 | 3 | 15.8 | 7.2 (1.7) | 29,108 / 29,120 |
+| bell-canals p9, new portrait | 2 | 14.4 + 11.6 | stopped | 28,981 / **30,703** |
+
+- **Memory: failed.** The probe stopped itself on the fourth of eight pages; the card was back at 22.0 GB in 30 s. The four
+  other pages, with the only page of four references, were not drawn on the GPU.
+- **Why:** ComfyUI's log shows the encoder loaded again in the picture's own run, beside FLUX. The `/free` of the page before
+  also clears ComfyUI's cache, and it was carried out late, after the new encoding, which was lost. `/free` gives no
+  sign of when it is done. The probe judged by memory readings that could be a moment old; that is the likely reason
+  it did not wait long enough, not a proven one.
+- **Repaired in the script, rehearsed only:** `/free` now unloads and keeps the cache, so a late one does no harm, and each
+  reading is new. To look at in the next run: ComfyUI then keeps more in system memory.
+- **Speed: passed on three pages** (mark 5 s). **Pictures: passed on three pages**, by my eye alone: same people, likeness and
+  action. The two CPU arms are identical to the byte on all eight pages, so every difference comes from the encoder: a turned head, a coat's
+  patches, a hood on a figure in the background.
+- **Four references on the CPU, as today, reach 29,441 MiB,** about 1 GB under the target.
+- **Before that,** a first try of the GPU arm stopped on a fault of the script (an encoding makes no picture).
+
+**Next:** the GPU arm again with the repaired script, all eight pages, about 3 minutes, `--go --after <run folder>`. The marks
+stay. No code in the app before it passes.
+
 ## Found on the way
 
 - `Latency.firstText` was too high by the cast question's seconds (.1 s mean, .4 s p95). Fixed in fdf37bd9.

@@ -39,9 +39,11 @@ let wanted = [ "bell-canals", [ 4; 6; 11; 9 ]; "compass-woods", [ 1; 6; 12; 10 ]
 let crowd = "compass-woods", 12
 let limit = 30500
 let margin = Illustrate.freedMargin
+/// `--after <run folder>`: that run's cpu arms are kept, and only the gpu arm is drawn.
+let earlier = arguments |> List.tryFindIndex ((=) "--after") |> Option.map (fun at -> Path.GetFullPath arguments[at + 1])
 let repo = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
 // Also a limit on time: the slot is 15 minutes.
-let stopping = new CancellationTokenSource(TimeSpan.FromMinutes 13.0)
+let stopping = new CancellationTokenSource(TimeSpan.FromMinutes(if Array.contains "--after" fsi.CommandLineArgs then 5.0 else 13.0))
 let get (task: Task<'T>) = task.GetAwaiter().GetResult()
 let orStop what result = match result with Ok value -> value | Error error -> eprintfn "%s: %s" what error; exit 1
 
@@ -75,7 +77,8 @@ let watcher =
         watcher.BeginOutputReadLine()
         Some watcher
 
-let gpuUsed (_: CancellationToken) = Task.FromResult(Ok(if rehearsing then pretendUsed.Value else now.Value): Result<int, string>)
+/// A reading begun now, as the app takes them: the watch's last line may be older than the request before it.
+let gpuUsed ct = if rehearsing then Task.FromResult(Ok pretendUsed.Value: Result<int, string>) else Gpu.used ct
 
 let settleTo (most: int) ct =
     Gpu.waitUntilAtMost gpuUsed most (TimeSpan.FromMilliseconds 50.0) (TimeSpan.FromSeconds 30.0) ct
@@ -84,6 +87,7 @@ let settleTo (most: int) ct =
 
 let png = Convert.FromBase64String "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 let calls = ConcurrentQueue<string>()
+let lastSampled = ref false
 
 type Pretend() =
     inherit HttpMessageHandler()
@@ -101,6 +105,7 @@ type Pretend() =
             match path with
             | "/prompt" ->
                 let sampling = body.Contains "KSampler"
+                lastSampled.Value <- sampling
                 calls.Enqueue(if sampling then (if body.Contains "\"cpu\"" then "draw(cpu)" else "draw(gpu)") else "encode")
                 using (if not sampling then 5000 elif spiking then 13000 else 8000)
                 let id = string ((JsonNode.Parse body |> Option.ofObj |> Option.get)["prompt_id"])
@@ -113,7 +118,9 @@ type Pretend() =
             | "/view" -> return new HttpResponseMessage(HttpStatusCode.OK, Content = new ByteArrayContent(png))
             | path when path.StartsWith "/history/" ->
                 let id = path.Substring 9
-                return json $"""{{"{id}":{{"status":{{"status_str":"success","completed":true,"messages":[["execution_cached",{{"nodes":["4"]}}]]}},"outputs":{{"9":{{"images":[{{"filename":"a.png","subfolder":"","type":"output"}}]}}}}}}}}"""
+                // As the real one: words alone leave no picture.
+                let pictures = if lastSampled.Value then "\"9\":{\"images\":[{\"filename\":\"a.png\",\"subfolder\":\"\",\"type\":\"output\"}]}" else "\"9\":{\"text\":[\"x\"]}"
+                return json $"""{{"{id}":{{"status":{{"status_str":"success","completed":true,"messages":[["execution_cached",{{"nodes":["4"]}}]]}},"outputs":{{{pictures}}}}}}}"""
             | other ->
                 calls.Enqueue other
                 return json "{}"
@@ -148,7 +155,8 @@ let encode (words: string) ct =
         let! queued = Comfy.queue plain id graph ct
         queued |> function Ok _ -> () | Error error -> failwith $"encoding: {error}"
         let! finished = Comfy.wait plain id ct
-        finished |> function Ok _ -> () | Error error -> failwith $"encoding: {error}"
+        // Words alone make no picture, which `wait` calls an error.
+        finished |> function Ok _ -> () | Error error when error.EndsWith "finished without an image" -> () | Error error -> failwith $"encoding: {error}"
     }
 
 type EncodesFirst() =
@@ -174,6 +182,11 @@ type EncodesFirst() =
                 request.Content <- new StringContent(root.ToJsonString(), Encoding.UTF8, "application/json")
                 return! this.Pass(request, ct)
             }
+        // The app's /free also clears the cache, and ComfyUI may do that only after the next encoding, which is then lost
+        // and made again beside FLUX (30,703 MiB in the run of 23 Dec). Unloading alone gives the card back all the same.
+        | (NonNull uri), _ when uri.AbsolutePath = "/free" ->
+            request.Content <- new StringContent("""{"unload_models":true}""", Encoding.UTF8, "application/json")
+            this.Pass(request, ct)
         | _ -> this.Pass(request, ct)
 
 // ---------- Before anything is loaded ----------
@@ -217,7 +230,9 @@ printfn "idle: %d MiB; limit %d" idle.Value limit
 // ---------- Drawing ----------
 
 let folder =
-    if rehearsing then
+    if earlier.IsSome then
+        earlier.Value
+    elif rehearsing then
         Path.Combine(repo, ".run", "encoder-rehearsal", DateTime.Now.ToString "HHmmss")
     else
         Path.Combine(RunsRoot.folder repo, RunsRoot.runId "34-encoder")
@@ -292,7 +307,7 @@ let arm (name: string) (client: Comfy.Client) =
                             Peak = peak.Value; Image = Some(Path.Combine(name, story.Header.Id, made.Image).Replace('\\', '/'))
                             Error = match made.Freed with Ok _ -> None | Error error -> Some error }
                       | Error error ->
-                          { Arm = name; Scenario = scenario; Page = number; References = 0; Seconds = 0.0; Portraits = []; Encoding = []; Reused = false; Peak = peak.Value; Image = None; Error = Some error }
+                          { Arm = name; Scenario = scenario; Page = number; References = 0; Seconds = 0.0; Portraits = []; Encoding = mine |> List.map (fun (seconds, _, _) -> seconds); Reused = false; Peak = peak.Value; Image = None; Error = Some error }
 
                   printfn "%s %s p%d: %d references, page %.1f s, portraits %A, encoding %A, reused %b, peak %d %s" name scenario number shown.References shown.Seconds (List.map (sprintf "%.1f") shown.Portraits) (List.map (sprintf "%.1f") shown.Encoding) shown.Reused shown.Peak (shown.Error |> Option.defaultValue "")
                   // One fault is enough: nothing more is loaded.
@@ -306,8 +321,15 @@ let drawn =
             let warm: Illustrate.Picture = { Prompt = "a stone bridge in the rain"; Seed = 34UL; Width = 1024; Height = 768; References = [] }
             Comfy.run plain (Illustrate.graph warm) stopping.Token |> get |> orStop "the first picture" |> ignore
 
-        arm "cpu-a" plain
-        @ arm "cpu-b" (Comfy.client (new HttpClient(wire ())) Comfy.defaults)
+        let onCpu =
+            match earlier with
+            | Some run ->
+                Json.deserialize<Shown list> (File.ReadAllText(Path.Combine(run, "results.json")))
+                |> orStop "the earlier run"
+                |> List.filter (fun shown -> shown.Arm <> "gpu")
+            | None -> arm "cpu-a" plain @ arm "cpu-b" (Comfy.client (new HttpClient(wire ())) Comfy.defaults)
+
+        onCpu
         @ arm "gpu" (Comfy.client (new HttpClient(new EncodesFirst())) Comfy.defaults)
     finally
         // On its own token: a stopped probe still gives the memory back.
