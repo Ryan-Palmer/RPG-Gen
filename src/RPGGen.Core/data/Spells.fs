@@ -1503,6 +1503,7 @@ let private more count sides = ExtraDice(Dice.d count sides)
 /// Key, targets, effect and scaling of each spell code resolves, from its SRD description. Choices of damage type
 /// (Chromatic Orb, Sorcerous Burst) take the first type listed; riders the engine has no state for (pushes,
 /// speed, light, "next attack has Advantage", a second save) are left to the story (docs/rules-cuts.md).
+/// `Narrated` rows: spells of Range Self whose text acts on others too, so they may name whom they are cast on (#360).
 let private effects: (string * Targets * SpellEffect * Scaling) list =
     [ // Cantrips: damage grows at levels 5, 11 and 17.
       "acid-splash", Area, saveFor Dexterity 1 6 Acid false, more 1 6
@@ -1548,7 +1549,11 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       more 1 8
       "sleep", Area, saveOr Wisdom [ Incapacitated ], NoScaling
       "thunderwave", Area, saveFor Constitution 2 8 Thunder true, more 1 8
+      "goodberry", Area, Narrated, NoScaling
       // Level 2
+      "detect-thoughts", Creatures 1, Narrated, NoScaling
+      "gust-of-wind", Area, Narrated, NoScaling
+      "pass-without-trace", Area, Narrated, NoScaling
       "acid-arrow", Creatures 1, ranged 4 4 Acid, more 1 4
       "blindness-deafness", Creatures 1, saveOr Constitution [ Blinded ], ExtraTarget
       "flaming-sphere", Creatures 1, saveFor Dexterity 2 6 Fire true, more 1 6
@@ -1585,8 +1590,10 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "hypnotic-pattern", Area, saveOr Wisdom [ Charmed; Incapacitated ], NoScaling
       "lightning-bolt", Area, saveFor Dexterity 8 6 Lightning true, more 1 6
       "mass-healing-word", Creatures 6, Healing(Dice.d 2 4, true), more 1 4
+      "speak-with-plants", Area, Narrated, NoScaling
       "spirit-guardians", Area, saveFor Wisdom 3 8 Radiant true, more 1 8
       "stinking-cloud", Area, saveOr Constitution [ Poisoned ], NoScaling
+      "tiny-hut", Area, Narrated, NoScaling
       "vampiric-touch",
       Creatures 1,
       SpellAttack

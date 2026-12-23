@@ -622,6 +622,12 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
                     | LifeChanged(_, Dead) -> true
                     | _ -> false)
 
+            let unhurt =
+                hurt
+                |> List.forall (function
+                    | Damaged(_, taken, _, _, _) -> taken = 0
+                    | _ -> true)
+
             // The SRD's fall leaves a creature that took damage Prone (going Down already adds it).
             let proneAlready =
                 hurt
@@ -630,7 +636,7 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
                     | _ -> false)
 
             return
-                if dead || proneAlready || character.Conditions.ContainsKey Prone then
+                if dead || proneAlready || unhurt || character.Conditions.ContainsKey Prone then
                     hurt
                 else
                     hurt @ [ ConditionAdded(character.Id, Prone, None) ]

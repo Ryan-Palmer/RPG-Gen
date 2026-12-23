@@ -257,6 +257,15 @@ let weapons: WeaponData list =
       weapon "musket" "Musket" true true (Dice.d 1 12) Piercing [ "ammunition"; "loading"; "two-handed" ]
       weapon "pistol" "Pistol" true true (Dice.d 1 10) Piercing [ "ammunition"; "loading" ] ]
 
+/// The damage of a weapon held in both hands (the Versatile property's number in brackets): each of the seven Versatile
+/// weapons goes up one die size, 1d6 to 1d8 or 1d8 to 1d10 (#360).
+let twoHandedDamage (weapon: WeaponData) =
+    if weapon.Properties |> List.contains "versatile" then
+        { weapon.Damage with
+            Sides = weapon.Damage.Sides + 2 }
+    else
+        weapon.Damage
+
 let tryWeapon key = weapons |> List.tryFind (fun weaponData -> weaponData.Key = key)
 
 /// Unarmed strike: 1 + Strength modifier Bludgeoning damage (SRD).

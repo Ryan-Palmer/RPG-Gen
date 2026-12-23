@@ -21,12 +21,20 @@ let hurt (critical: bool) (character: Character) (amount: int) (damageType: Dama
     let suffers kind = character.StatBlock |> Srd.hasTrait (kind damageType)
 
     // SRD 5.2.1 Rage: "Resistance to Bludgeoning, Piercing, and Slashing damage" (Resistance halves, rounded down; #27).
-    // A creature's Vulnerability doubles and its Immunity takes all of it away (#346).
+    // Petrified: "Resistance to all damage"; two Resistances count as one (#360).
+    let resists =
+        character.Conditions.ContainsKey Petrified
+        || match damageType with
+           | Bludgeoning
+           | Piercing
+           | Slashing -> Sheet.raging character
+           | _ -> false
+
+    let amount = if resists then amount / 2 else amount
+
+    // After Resistance, a creature's Vulnerability doubles; its Immunity takes all of it away (#346).
     let amount, reason =
         match damageType with
-        | Bludgeoning
-        | Piercing
-        | Slashing when Sheet.raging character -> amount / 2, reason
         | _ when suffers Srd.Vulnerable -> amount * 2, reason + ", which does it double harm"
         | _ when suffers Srd.Immune -> 0, reason
         | _ -> amount, reason

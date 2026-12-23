@@ -731,6 +731,7 @@ let turnTests =
                     Rolls = skipped @ [ Skipped(bramId, "stunned") ]
                     Events = []
                     Fallbacks = []
+                    Added = []
                     Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ] }
 
               let slain = Evolve.fold arena [ LifeChanged(wolfId, Dead) ]

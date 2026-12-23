@@ -97,6 +97,11 @@ let strikeWith
 
     weaponHeld
     |> Result.map (fun () ->
+        let sources =
+            [ yield! sources
+              if Sheet.heavyHampers world actor weapon then
+                  Disadvantage ]
+
         land rng world actor target (Sheet.attackWith world actor weapon) sources (fun roll ->
             if sneak then UseFeature.sneakAttack rng world actor weapon roll else 0))
 
@@ -122,8 +127,8 @@ let rollCheck (rng: Rng) (world: World) (actor: Character) (kind: CheckKind) (di
     | Some(raised, events) -> raised, spent @ events
     | None -> inspired, spent
 
-/// A contest, with a Fighter's Tactical Mind (#200, `UseFeature.tacticalMindContest`): the actor's lost contest adds 1d10
-/// and spends a Second Wind use if that wins it. The contest as it stands, and the events. Shared by the party's turn
+/// A contest, with a held Bardic Inspiration die (#360, `UseFeature.inspireContest`), then a Fighter's Tactical Mind
+/// (#200, `UseFeature.tacticalMindContest`): the actor's contest still lost adds 1d10 and spends a Second Wind use if that wins it. The contest as it stands, and the events. Shared by the party's turn
 /// and a round page's turns.
 let rollContest
     (rng: Rng)
@@ -136,9 +141,11 @@ let rollContest
     =
     let roll = Checks.contestWith rng world actor kind opponent opposing asked
 
-    match UseFeature.tacticalMindContest rng world kind roll with
-    | Some(raised, events) -> raised, events
-    | None -> roll, []
+    let inspired, spent = UseFeature.inspireContest rng world kind roll |> Option.defaultValue (roll, [])
+
+    match UseFeature.tacticalMindContest rng world kind inspired with
+    | Some(raised, events) -> raised, spent @ events
+    | None -> inspired, spent
 
 /// What a feature use did: its rolls (an `Unrolled` for a use that rolls no d20), its events, and whom it harmed (they
 /// count as attacked on the page).
@@ -280,11 +287,13 @@ let useFeature
 /// A cast (#119), shared by the party's turn and a round page's turns. A spell aimed against its targets
 /// (`harmfulCast`) has an attack's guards: never on a companion (`ally`), and someone not hostile must be named, since
 /// the id enum forces some target even when the words name nobody here. A harmful spell with no target is aimed at a
-/// thing or a place ("burning hands at the crate"): `CastSpell.castAtThing` spends the slot and rolls nothing. Otherwise
+/// thing or a place ("burning hands at the crate"): `CastSpell.castPaid` spends the slot and rolls nothing. Otherwise
 /// `CastSpell.cast` checks the spell, the slot and the targets, and rolls. The rolls (an `Unrolled` for a cast that rolls
 /// none: darts, healing, a narrated spell) and events; Error is the refusal reason, which says the spell is not cast
 /// (a refusal about a target alone read as the spell going off elsewhere, dev story 10 Dec).
+/// `dodging`: who dodges on a round page (none outside a fight).
 let castSpell
+    (dodging: Set<CharacterId>)
     (rng: Rng)
     (world: World)
     (actor: Character)
@@ -322,7 +331,12 @@ let castSpell
 
     guarded
     |> Result.bind (fun () ->
-        (if harmful && targets.IsEmpty then CastSpell.castAtThing else CastSpell.cast) rng world request
+        // Favored Enemy and Paladin's Smite cast their spell without a slot while they have a use left (#360).
+        let free =
+            Spellcasting.featurePool actor request.Spell
+            |> Option.filter (fun pool -> actor.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
+
+        CastSpell.castPaid dodging (harmful && targets.IsEmpty) free rng world request
         |> Result.mapError (String.concat "; ")
         |> Result.map (fun outcome ->
             (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls), outcome.Events))
@@ -330,7 +344,8 @@ let castSpell
 
 /// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
 /// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an
-/// impossible act, or a fight order outside a fight; a downed character stays Prone (#94).
+/// impossible act, or a fight order outside a fight; a downed character stays Prone (#94), and so does one who is held:
+/// "If your Speed is 0, you can't right yourself" (SRD 5.2.1 Prone, #360).
 let standUp (actor: Character) (kind: ActionKind) =
     let acts =
         match kind with
@@ -346,7 +361,13 @@ let standUp (actor: Character) (kind: ActionKind) =
         | TakeRest _
         | Impossible _ -> false
 
-    [ if acts && actor.Life = Alive && Sheet.canAct actor && actor.Conditions.ContainsKey Prone then
+    [ if
+          acts
+          && actor.Life = Alive
+          && Sheet.canAct actor
+          && not (Sheet.held actor)
+          && actor.Conditions.ContainsKey Prone
+      then
           ConditionRemoved(actor.Id, Prone) ]
 
 let private act
@@ -437,7 +458,7 @@ let private act
     | Cast(spell, targets) ->
         let companion (target: Character) = target.Kind = PlayerCharacter || List.contains target.Id world.Party
 
-        match castSpell rng world actor action.Intent companion spell targets with
+        match castSpell Set.empty rng world actor action.Intent companion spell targets with
         | Error reason -> refuse outcome actor.Id reason
         | Ok(rolls, events) ->
             // The targets of a harmful cast count as attacked: a Damage op for them is refused (Decide).

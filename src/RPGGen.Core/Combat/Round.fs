@@ -59,9 +59,14 @@ let private foeOf (attacker: Combatant) (target: CharacterId) =
     | FoeSide -> attacker.Id
     | PartySide -> target
 
+/// Whether a Dodge protects this combatant now: "You lose these benefits if you have the Incapacitated condition or if
+/// your Speed is 0" (SRD 5.2.1; #360).
+let private dodges (state: State) (character: Character) =
+    state.Dodgers.Contains character.Id && Sheet.canAct character && not (Sheet.held character)
+
 /// The attack itself, once the target is settled: zones (melee moves in from Near; from Far the turn is spent
-/// closing to Near), then the roll with Disadvantage for a dodging target, a ranged attack at Far, or a ranged
-/// attack with a standing enemy Close, and Advantage for Pack Tactics with another able foe Close (#346).
+/// closing to Near), then the roll with Disadvantage for a dodging target or a ranged attack at Far (`Checks` adds a
+/// ranged attack's Disadvantage with an enemy Close), and Advantage for Pack Tactics with another able foe Close (#346).
 let private attackWithLine
     (start: Combat)
     (state: State)
@@ -80,12 +85,7 @@ let private attackWithLine
     let foe = foeOf attacker targetId
     let inOrder = (combatantOf combat foe).IsSome
 
-    let closeEnemy =
-        match attacker.Side with
-        | FoeSide -> zone = Close
-        | PartySide -> standingOn world combat FoeSide |> List.exists (fun combatant -> combatant.Zone = Some Close)
-
-    let dodging = state.Dodgers.Contains targetId && Sheet.canAct target
+    let dodging = dodges state target && Checks.seesAttacker target actor
 
     let pack =
         state.PressHome
@@ -106,8 +106,6 @@ let private attackWithLine
         [ if dodging then
               Disadvantage
           if line.Ranged && zone = Far then
-              Disadvantage
-          if line.Ranged && closeEnemy then
               Disadvantage
           if pack then
               Advantage ]
@@ -151,7 +149,8 @@ let private foeAttacks (rng: Rng) start (state: State) (attacker: Combatant) tar
             if goesOn then
                 let struck =
                     attackWithLine start state attacker targetId line (fun world actor target sources ->
-                        Ok(Mechanics.strikeLine rng world actor target line sources))
+                        let heavy = if Sheet.heavyHampers world actor weapon then [ Disadvantage ] else []
+                        Ok(Mechanics.strikeLine rng world actor target line (sources @ heavy)))
 
                 struck,
                 struck.Outcome.Rolls |> List.tryLast |> Option.exists _.IsAttacked
@@ -347,14 +346,29 @@ let private takeTurn
         match world.Characters.TryFind opponentId with
         | Some opponent when opponent.Location = actor.Location && opponent.Life = Alive ->
             // A dodger's Dexterity save has Advantage; every die of the turn comes from the actor's stream.
-            let asked =
-                if opposing = SavingThrow Dexterity && state.Dodgers.Contains opponentId && Sheet.canAct opponent then
-                    Advantage
-                else
-                    Normal
+            let asked = if opposing = SavingThrow Dexterity && dodges state opponent then Advantage else Normal
 
-            let roll, spent = Mechanics.rollContest rng world actor check opponent opposing asked
-            add state roll (spent @ Rulings.contestWonWith answer world order.Intent check roll)
+            let contest moved =
+                let roll, spent = Mechanics.rollContest rng world actor check opponent opposing asked
+                add state roll (moved @ spent @ Rulings.contestWonWith answer world order.Intent check roll)
+
+            // A shove or a grapple is made within 5 feet, so it moves in as a melee attack does (#360).
+            let combat = currentCombat state start
+            let attacker = combatantOf combat attacker.Id |> Option.defaultValue attacker
+            let foe = foeOf attacker opponentId
+
+            let zone =
+                if check = SkillCheck Athletics && (combatantOf combat foe).IsSome then
+                    zoneBetween combat attacker opponentId
+                else
+                    Close
+
+            match zone with
+            | Far -> add state (Closed(actor.Id, opponentId, Near)) [ ZoneChanged(foe, Near) ]
+            | Near when state.Stood.Contains actor.Id ->
+                add state (Closed(actor.Id, opponentId, Close)) [ ZoneChanged(foe, Close) ]
+            | Near -> contest [ ZoneChanged(foe, Close) ]
+            | Close -> contest []
         | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
     | Attack(targetId, weapon) -> attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
     // A class feature (#27): code's guards and `UseFeature.useFeature`, every die from the user's stream.
@@ -384,8 +398,8 @@ let private takeTurn
                         Dodgers = state.Dodgers.Add actor.Id }
                 else
                     state
-    // A cast (#119): code's guards and `CastSpell.cast`, every die from the caster's stream. No zones yet (§8.2's
-    // range to zone is not built) and no Dodge Disadvantage on a spell attack (`CastSpell.cast` takes no sources).
+    // A cast (#119): code's guards and `CastSpell.cast`, every die from the caster's stream. §8.2's range to zone
+    // is not built: a spell reaches any foe in the fight, and a touch spell does not move the caster in.
     | Cast(spell, targets) ->
         let combat = currentCombat state start
 
@@ -395,7 +409,9 @@ let private takeTurn
             | None -> attacker.Side = PartySide && target.Kind = PlayerCharacter
 
         let cast state targets =
-            match Mechanics.castSpell rng world actor order.Intent ally spell targets with
+            let dodging = state.Dodgers |> Set.filter (fun id -> dodges state world.Characters[id])
+
+            match Mechanics.castSpell dodging rng world actor order.Intent ally spell targets with
             | Error reason -> add state (Refused(actor.Id, reason)) []
             | Ok(rolls, events) ->
                 // The events with the first roll; a cast always has one (`castSpell`).
@@ -566,6 +582,7 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
           Rolls = []
           Events = []
           Fallbacks = []
+          Added = []
           Turns = [] }
       Dodgers = Set.empty
       Stood = Set.empty
@@ -659,14 +676,27 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
     let after, before = bonusOf plan.Orders combatant.Id |> Option.toList |> List.partition strikes
 
     match before @ Option.toList action @ (after |> List.map (aimFlurry action)) with
-    | [] -> add state (Skipped(combatant.Id, "no order")) []
-    | plays ->
-        plays
+    | [] when plan.World.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct ->
+        add state (Skipped(combatant.Id, "no order")) []
+    | given ->
+        // Healed or freed earlier this round, when nobody could give them an order: code's default (#360).
+        let added =
+            if given.IsEmpty then
+                withDefaults state.Outcome.World (currentCombat state plan.Start) [] []
+                |> fst
+                |> List.filter (fun order -> order.Actor = combatant.Id)
+            else
+                []
+
+        given @ added
         |> List.fold
             (fun state order ->
                 turn plan.StreamOf plan.Start plan.StandingAtStart plan.Leaving plan.Surrender state combatant order
                 |> fortitude (plan.StreamOf combatant.Id) state)
-            state
+            { state with
+                Outcome =
+                    { state.Outcome with
+                        Added = state.Outcome.Added @ added } }
 
 /// The combatant's turn: a death save, a skip, or its orders.
 let private actOnTurn (plan: Plan) (combatant: Combatant) (state: State) =

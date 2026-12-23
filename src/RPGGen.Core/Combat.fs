@@ -132,8 +132,10 @@ module Combat =
 
                 { Round = fight.Round
                   Fight = fight
-                  Orders = all |> List.sortBy (fun order -> position order.Actor)
-                  Defaulted = defaulted |> List.filter (fun id -> sideOf id = Some PartySide)
+                  Orders = all @ outcome.Added |> List.sortBy (fun order -> position order.Actor)
+                  Defaulted =
+                    defaulted @ (outcome.Added |> List.map _.Actor)
+                    |> List.filter (fun id -> sideOf id = Some PartySide)
                   FoeFallbacks = outcome.Fallbacks |> List.filter (fun id -> sideOf id = Some FoeSide) |> List.length
                   Outcome =
                     { outcome with
