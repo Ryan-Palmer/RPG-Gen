@@ -182,6 +182,7 @@ let commands =
           [ "--write", Text; "--uncertain", Probability; out ]
           "[--write <story>:<page>[,...]] [--uncertain P] [--out <folder>]"
       spec [ "latency" ] [ "<run>[,<run>...]" ] [ "--budgets", Text ] "[--budgets <file>]"
+      spec [ "sameness" ] [ "<run>[,<run>...]" ] [] ""
       spec
           [ "quiz" ]
           [ "<run>" ]
