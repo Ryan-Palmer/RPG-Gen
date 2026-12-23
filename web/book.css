@@ -1513,7 +1513,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 
 /* The book's map (#340): the Places ribbon unfolds it over the book, as large as the window allows, with the ribbons
    beside it. */
-.book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(100vw - 17rem, (100vh - 6.6rem) * 1.5957); z-index: 8; }
+.book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(100vw - 17rem, (100vh - 6.6rem) * 1.5957); z-index: 11; }
 .book:has(> .panel[data-panel="places"]:not([hidden])) .ribbons { left: calc(50% + var(--map-width) / 2 - 1.6em); }
 .panel[data-panel="places"] {
   inset: -0.6rem auto auto calc(50% - var(--map-width) / 2); width: var(--map-width); aspect-ratio: 1500 / 940;

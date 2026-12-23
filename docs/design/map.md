@@ -1,6 +1,6 @@
 # The book's map (#340)
 
-23 December 2026. Design, a mock-up and a trial of the layout (section 8): no model, no GPU, nothing built in the app. It rests on `world-first.md` (#327, section 6: the
+23 December 2026. Design, a mock-up and a trial of the layout (section 8). **The first slice is built (section 6).** No model, no GPU. It rests on `world-first.md` (#327, section 6: the
 fixed map and its shroud) and `player-paced.md` (#288, section 5: the belief). Both are still on their sessions' branches.
 #327's rolled world is not certain, so **the map must work on today's stories**, where places come one at a time. A fixed map is a gain, not a need.
 
@@ -57,9 +57,8 @@ else, as anything sent can be read in the browser.
 **The drawing must not tell either.** Hills and trees are drawn by the page from the place's own land and seed, so they say only what the land is. The clouds
 are the same everywhere. A river or a coast crosses the shroud, so the server must cut it at the cloud's edge; that is why they are not in the first slice.
 
-**A place in sight: its kind, or its name only? Open (section 7).** The mock-up shows a thin drawing of what it is, as anybody sees from the road. #327's session is against it: a drawn ruin
-or lair can give the place away, so its kind and land should not be sent before the visit. Until Ryan chooses, the rule is theirs: the plain mark and the name. If Ryan picks the drawing,
-the list must hold only what shows from outside (no "lair").
+**A place in sight** gets a thin drawing of what can be seen from the road (no "lair"). #327's session would send the name only, as a drawn ruin can give the place away.
+Ryan did not choose, so this is my pick. Today every place is the same pair of roofs, so it matters only when kinds come.
 
 **The test:** put a word of its own in every shrouded place, hidden way and truth, play a story, and search all that the server sends. #225 has such a test for the arc.
 
@@ -74,29 +73,41 @@ the list must hold only what shows from outside (no "lair").
 
 **A click only looks. Its button travels, as the player's own action.** One click must not cost a page.
 
+**Where the party may set out for (Ryan, 23 Dec, as in Kingdom Come):** any place they have been to, however far, and the places next to where they are.
+The rule is one function, `Travel.maySetOut`.
+
 | Button | When | The action |
 |---|---|---|
-| Go there; Go back there | in sight, or visited | "We go to Nettle Mill." |
-| Set out for it | under the cloud (believed or heard of) | the same words. Code takes the shortest way, and the page stops at the first place on it not yet visited (#327) |
-| none | the party is there, or a fight is on | |
+| Go back there | visited, if the ways they know lead back | "We go back to Nettle Mill." |
+| Go there | not visited, and a known way there leaves from here | "We go to Nettle Mill." |
+| none; the slip says why | in sight from another place | "The way there leaves from Potter's Row." |
+| none; the slip says why | only heard of or believed | "The way there is not known yet." |
+| none | the party is there, a fight is on, or the tale has ended | |
 
-- It is sent like any typed line, through the same checks; `/go` does this today for the ways out of one place, and needs the longer way added.
+- The road itself (time, meetings that stop the journey, a cart on offer) is the next ticket, "Travel: the road between places". It starts from `Travel.maySetOut`.
+- The button sends the action at once, like any typed line, through the same checks.
 - The book turns to the new page. The clouds have parted the next time the map is opened. In the mock-up they part before your eyes; I would keep that by playing it
   when the map opens for the first time after a move.
 - The pages on a slip are links to those pages (#175, idea 3).
 
-## 6. The smallest first slice
+## 6. The first slice, as built
 
-**The shroud over the places a story has now.** It needs neither #327 nor #288:
+**The shroud over the places a story has now.** It needs neither #327 nor #288.
 
-1. Core: the function of section 3, the event with the spots, and the layout. Stories without the event are laid out once, when next played.
-2. Server: send only that function's result.
-3. Page: the spread, clouds, frame, title, roads, party and slip, with the plain roofs for every place. The browser's ring layout goes.
-4. The button for places in sight and visited.
+| Part | Where |
+|---|---|
+| Where places stand and how roads bend | `Core/Layout.fs` |
+| What the players may see: visited, in sight, heard of | `Core/Chart.fs` |
+| Where they may set out for | `Core/Travel.fs` |
+| Spots, bends and places told on a slip, in the log | the event `MapDrawn`, on the page (or the question at the table) that uncovered them |
+| What is sent | `StoryView.Map`; the old `Places` is gone |
+| The drawing | `web/src/map.ts` |
 
-Tests: the shroud's rule, the layout's rule (no two names touch, none in the fold), a spot never moves, and the search of section 3.
-
-**It would look plainer than the mock-up:** no kinds, so no mill or mine, one kind of land, no coast. Pages also make few places now, so there is less to uncover.
+- A story from before this is laid out when it is opened. The layout is stored with its next page.
+- A hidden way shows once the party has gone by it, but not when an open way leads to the same place: the log cannot say which one they took.
+- **Ask the DM and the suggestions still read more than the page does:** the description and ways of a place in sight, as before. Changing it changes a prompt, so it needs an eval run.
+- A new book after a closed one begins with its own places; the earlier book's sheet is not carried over.
+- It is plainer than the mock-up: every place is a pair of roofs, there is one kind of land, and no coast.
 
 | Later | Needs |
 |---|---|
@@ -104,19 +115,19 @@ Tests: the shroud's rule, the layout's rule (no two names touch, none in the fol
 | The red chalk, and "Set out for it" | #337 (belief) |
 | River and coast | cut at the cloud by the server |
 
-## 7. For Ryan
+## 7. Ryan's answers (23 Dec)
 
-1. Is this the look: clouds for the shroud, red chalk for what the party believes?
-2. A place in sight: a thin drawing of what it is (as drawn), or only its name?
-3. The button: does it send the action at once (as drawn), or write it in the quill for you to change first?
-4. The first slice now, with plain roofs? The drawings by kind would follow.
-
-My picks: yes; the thin drawing; at once; now, as #327's world may be a long way off or may not come.
+1. The look: yes ("the map looks lovely").
+2. A place in sight: no answer. My pick stands: the thin drawing, only what shows from the road.
+3. The button: no answer. My pick stands: it sends the action at once.
+4. The first slice: yes, with the travel rule of section 5.
 
 ## 8. The layout, tried
 
-`spikes/map-340/`: `Layout.fs` (a pure function: places and ways in, spots and bends out), `trial.fsx` (the numbers), `shapes.fsx` (counts and links of the saved stories,
-no text), `draw.mjs` (a sheet in the mock-up style). 40 made-up worlds of each kind, and the 256 different shapes among 359 saved stories.
+The trial is in commit `b8deeed2` (`spikes/map-340/`, deleted since: the layout is now `Core/Layout.fs`). 40 made-up worlds of each kind, and the shapes of the saved stories.
+
+**Correction (23 Dec).** The trial read each saved log as one story, but many of those files hold several. So its "saved stories" of more than about 11 places were stories run together.
+Counted properly, there are 3,154 saved stories: half have 3 places or fewer, nine in ten have 5 or fewer, and the most is 11 (61 pages). The larger rows below are only a hard test.
 
 **It holds for today's stories, and for a fixed map of about 14 places. It does not hold for a fixed map of 30.**
 
@@ -138,12 +149,11 @@ no text), `draw.mjs` (a sheet in the mock-up style). 40 made-up worlds of each k
 
 - **The price** is the last two columns: long stories stay clean because places and roads are left out. A story of over 30 places keeps about 25 on the sheet.
 - **For #327:** keep a fixed map near 14 places, or choose the ways after the spots, so that they join neighbours.
-- Time in `dotnet fsi`: a whole map 0.3 to 0.8 s. One new place is usually well under a second; the slowest in a long saved story was 3 s, with all cores busy.
-  Not timed in the server.
+- **As built,** places are laid one at a time, never the whole map at once. On the 130 largest true stories (debug build), laid out at once and page by page: nothing touches, the party's
+  figures touch no neighbour, and no place is left out. The slowest step in play took 38 ms, and opening an old story about 0.1 s at most.
+- The party's figures stand beside their place, on the side that is free; the room for them is kept when a place is laid.
 
-**Still to settle in the first slice**
+**Still open**
 
-- The party's figures can stand on a neighbour's name when it is crowded. The trial keeps no room for them.
-- A place with no ways at all stands alone on the sheet; some saved stories have many.
 - A letter's width is a measured average (5.9 on each side of the middle), so another font needs it measured again.
-- Speed on an old phone: the whole sheet is one drawing of some thousands of lines. It was looked at only in desktop Chromium, at phone size.
+- Speed on an old phone: the sheet is one drawing of about 2,000 pieces. It was looked at only in desktop Chromium, at phone size.
