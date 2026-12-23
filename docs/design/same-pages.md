@@ -3,6 +3,8 @@
 23 December 2026. The cause, a proposal and its marks, all written before any run. Counts are over the 65 stories of #358 (1,091 turn
 pages), by `spikes/same-images-381/trace.fsx` and `shape.fsx`. No model was used.
 
+**Next step:** when probe `381-tune1` finishes, record its result here, pick the wording, then ask the coordinator for run 1b (it needs a new script).
+
 ## 1. In short
 
 - **"Heavy" is the model's own voice.** It is on 95% of opening pages, 94% of pages 1 to 3 and 92% after page 25, and on 85% of the pages where nothing in the
