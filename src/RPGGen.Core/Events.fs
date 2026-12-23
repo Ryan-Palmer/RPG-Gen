@@ -119,6 +119,10 @@ type Event =
     /// An act's events the party can miss (#336), and the new cast they need.
     | HappeningsDrafted of happenings: Happening list * cast: CastEntry list
     | HappeningTold of happening: HappeningKey * page: int
+    /// What the party believes as an act begins (#337), the plan behind it, and the new cast it needs.
+    | BeliefFormed of plan: BeliefPlan * first: Belief * cast: CastEntry list
+    /// An event showed the party better.
+    | BeliefTurned of Belief
     | ActBegan of act: int * page: int
     /// Only when its turning point is reached.
     | ActEnded of act: int * page: int

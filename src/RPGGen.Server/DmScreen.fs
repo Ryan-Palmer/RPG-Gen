@@ -157,6 +157,8 @@ let words (world: World) (event: Event) : string =
     | ActDetailed _
     | HappeningsDrafted _
     | HappeningTold _
+    | BeliefFormed _
+    | BeliefTurned _
     | ActBegan _
     | ActEnded _
     | PlaceJudged _

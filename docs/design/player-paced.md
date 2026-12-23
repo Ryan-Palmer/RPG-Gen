@@ -195,6 +195,8 @@ a set piece is what a waiting event contains. One mechanism, three uses.
 
 ## 5. What the party believes, and where to go
 
+(Made exact in `belief.md`, #337.)
+
 Ryan, 23 December: "I'm not sure we should know from the start. We might know what we think we are doing and where we
 think we need to go, but it might not be that way once we discover it."
 

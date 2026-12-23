@@ -132,6 +132,8 @@ let substantive (event: Event) =
     | ActDetailed _
     | HappeningsDrafted _
     | HappeningTold _
+    | BeliefFormed _
+    | BeliefTurned _
     | ActBegan _
     | ActEnded _
     | PlaceJudged _

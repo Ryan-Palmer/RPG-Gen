@@ -109,12 +109,25 @@ let rec private held (world: World) (seen: Set<ItemId>) (id: ItemId) =
     | Some(InContainer container) when not (seen.Contains container) -> held world (seen.Add id) container
     | _ -> false
 
+/// The places the party believes, or believed, that an act leads to (#337): the journal has told the players their names.
+let believed (world: World) : Set<LocationId> =
+    match world.Arc with
+    | None -> Set.empty
+    | Some arc ->
+        world.Beliefs
+        |> List.choose (_.Place >> Option.bind (fun key -> StoryArc.tryCast key arc) >> Option.bind StoryArc.entityOf)
+        |> List.choose (fun entity ->
+            match entity with
+            | EntityRef.Location place -> Some place
+            | _ -> None)
+        |> Set.ofList
+
 /// What the arc made that the players do not know yet: no page's words name it (`writing`: the words of a page being
 /// written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the
-/// party has never been there.
+/// party has never been there and does not believe that an act leads there.
 let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityRef> =
     let texts = writing :: (pages |> List.collect shown)
-    let visited = pages |> Seq.collect _.Events |> Evolve.visited
+    let visited = pages |> Seq.collect _.Events |> Evolve.visited |> Set.union (believed world)
 
     arcMade pages
     |> List.filter (fun (entity, name) ->

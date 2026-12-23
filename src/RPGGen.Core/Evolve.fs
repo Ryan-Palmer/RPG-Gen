@@ -29,6 +29,8 @@ let empty: World =
       Dcs = []
       Arc = None
       Happenings = []
+      Beliefs = []
+      BeliefPlans = []
       Judged = Map.empty
       Hubs = Map.empty
       Promises = []
@@ -578,6 +580,13 @@ let evolve (world: World) (event: Event) : World =
                 world.Happenings
                 |> List.map (fun happening ->
                     if happening.Key = key then { happening with Told = Some page } else happening) }
+    | BeliefFormed(plan, first, cast) ->
+        { (world |> updateArc (fun arc -> { arc with Cast = arc.Cast @ cast })) with
+            Beliefs = world.Beliefs @ [ first ]
+            BeliefPlans = world.BeliefPlans @ [ plan ] }
+    | BeliefTurned belief ->
+        { world with
+            Beliefs = world.Beliefs @ [ belief ] }
     | ActBegan(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Began = Some page }))
     | ActEnded(number, page) -> world |> updateArc (updateAct number (fun act -> { act with Ended = Some page }))
     | PlaceJudged(place, safe) ->

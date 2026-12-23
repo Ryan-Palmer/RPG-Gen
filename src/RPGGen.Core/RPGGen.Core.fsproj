@@ -33,6 +33,7 @@
     <Compile Include="Links.fs" />
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
+    <Compile Include="Beliefs.fs" />
     <Compile Include="Travel.fs" />
     <Compile Include="Chart.fs" />
     <Compile Include="Sheet.fs" />

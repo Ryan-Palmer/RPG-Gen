@@ -12,7 +12,7 @@ open RPGGen.Core.Tests.Fixture
 let private here = LocationId "cliff-foot"
 let private tam = CharacterId "old-tam"
 
-let private blank: Page =
+let blank: Page =
     { Number = 0
       Input = ""
       Actions = []
@@ -42,7 +42,7 @@ let private blank: Page =
       Audio = None
       Timings = Map.empty }
 
-let private cast name kind role : ArcDraft.Cast =
+let cast name kind role : ArcDraft.Cast =
     { Name = name
       Pronouns = None
       Kind = kind
@@ -113,7 +113,7 @@ let private routesFor (beats: Beat list) : ArcDraft.Routes =
                   route "a mark on the ledger" "Customs Ledger" ] }) }
 
 /// The arc as drafted before the opening: spine, act 1 detailed and routed.
-let private drafted () =
+let drafted () =
     let arc = Expect.wantOk (StoryArc.ofSpine world here 0 spine) "the spine passes"
     let beats, added = Expect.wantOk (StoryArc.ofDetail world 0 1 arc detail) "the detail passes"
     let cast = arc.Cast @ added
@@ -527,7 +527,7 @@ let private playTests =
               Expect.equal (StoryArc.lost dead |> List.map _.Key) [ BeatKey "a2" ] "lost"
           } ]
 
-let private pageAt number events =
+let pageAt number events =
     { blank with
         Number = number
         Events = events

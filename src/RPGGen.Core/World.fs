@@ -418,7 +418,10 @@ type Beat =
 type HappeningKey = HappeningKey of string
 
 /// Whose a waiting event is. A side job's (#272) may join an act's.
-type Occasion = OfAct of act: int
+type Occasion =
+    | OfAct of act: int
+    /// What waits where the party wrongly believes the act's turning point is (#337): it shows them where that is.
+    | LeadOf of act: int
 
 /// What makes a waiting event happen. Camp events (#338) add theirs.
 type Trigger = OnArrival of place: CastKey
@@ -435,6 +438,51 @@ type Happening =
         Needs: CastKey list
         /// The page whose step told it: the next page shows it.
         Told: int option
+    }
+
+// ---------- What the party believes (#337, docs/design/belief.md) ----------
+
+/// Who told the party.
+type Teller =
+    /// Nobody: they worked it out.
+    | OwnReckoning
+    | SaidBy of CastKey
+    /// What they saw at a place.
+    | SeenAt of CastKey
+
+/// What the party thinks an act asks of them, right or wrong. The players may see all of it, and nothing that says which.
+type Belief =
+    {
+        Act: int
+        /// "We think we must ..."
+        Goal: string
+        /// Where they think it is. None: somewhere they have not been.
+        Place: CastKey option
+        From: Teller
+        /// The page after which they came to believe it.
+        Since: int
+    }
+
+/// How good the party's first belief of an act is: code's roll.
+type Soundness =
+    | Sound
+    /// The right place, but not what is there.
+    | HalfRight
+    | Mistaken
+
+/// The DM's side of an act's first belief. Its words hold only for the turning point they were written for, as the
+/// reviser may change it.
+type BeliefPlan =
+    {
+        Act: int
+        Soundness: Soundness
+        /// The turning point's `What` and place when this was written.
+        Turn: string
+        Place: CastKey option
+        /// The true goal, in the words of a `Goal`.
+        Truth: string
+        /// What happens at the believed place, when that is the wrong one.
+        Lead: string option
     }
 
 type Front =
@@ -862,6 +910,10 @@ type World =
         Arc: Arc option
         /// The acts' events that the party can miss (#336).
         Happenings: Happening list
+        /// What the party believed of each act, oldest first: the last of an act is what they believe now (#337).
+        Beliefs: Belief list
+        /// Hidden from the players.
+        BeliefPlans: BeliefPlan list
         /// Places judged safe (true) or not (#211 §7, `PlaceJudged`), with or without an arc. A place not here is
         /// not safe.
         Judged: Map<LocationId, bool>

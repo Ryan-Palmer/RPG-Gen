@@ -115,6 +115,22 @@ module ArcDraft =
           Place: string
           Needs: string list }
 
+    /// Call 5: what the party believes as an act begins (#337), after code's roll. What the roll does not ask for is "".
+    type Belief =
+        {
+            /// The true goal.
+            Truth: string
+            /// Mistaken only: the cast name of the place the party wrongly thinks of, new in `Cast` or not.
+            Place: string
+            /// Mistaken only: what happens there that shows them the true place.
+            Lead: string
+            /// The goal as the party understands it.
+            Goal: string
+            /// A cast name, or "nobody".
+            ToldBy: string
+            Cast: Cast list
+        }
+
     /// Call 4: one act's events the party can miss, and the new cast they need.
     type Happenings =
         { Cast: Cast list
@@ -1310,6 +1326,8 @@ module StoryArc =
             | ActDetailed _
             | HappeningsDrafted _
             | HappeningTold _
+            | BeliefFormed _
+            | BeliefTurned _
             | ActBegan _
             | ActEnded _
             | BookClosed _
