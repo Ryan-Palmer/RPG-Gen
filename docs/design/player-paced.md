@@ -404,7 +404,8 @@ The roll and the rules of section 5. A second drafting call writes the belief an
 | A told lead event changes the journal and the mark (test) | all |
 | Drafts: the wrong belief is plausible and the lead event turns it (10 situations) | 8 |
 
-GPU: about 20 minutes. The map half waits for #327's map.
+GPU: about 20 minutes. It is built on the places the story has, without #327's map, which is not certain. The mark
+on a map is a separate, later piece that only reads the belief.
 
 ### Slice 3: camp events
 
