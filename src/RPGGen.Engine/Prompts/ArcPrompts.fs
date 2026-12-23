@@ -102,7 +102,9 @@ let sequelAbout (picks: Sequel.Picks) (world: World) =
     let start = world.Locations[world.PartyLocation]
 
     let hero (character: Character) =
-        let kind = character.Class |> Option.map string |> Option.defaultValue "adventurer"
+        let kind =
+            character.Class |> Option.defaultValue (if World.isAnimal character then "animal" else "adventurer")
+
         $"- {character.Name}: {kind}. {character.Visual}"
 
     String.concat

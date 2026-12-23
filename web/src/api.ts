@@ -80,6 +80,7 @@ export interface MemberView {
   Description: string;
   Visual: string;
   ClassName?: string;
+  Animal?: { Kind: string; Attack: string }; // an animal companion (#319)
   Level: number;
   Xp: number;
   Hp: number;
@@ -260,8 +261,8 @@ export interface PersonView {
   LastSeenAt: string;
   Notes: PersonNote[];
   Portrait?: string;
-  /** Someone here the party can talk to: they may be asked to join it (#224); Barred: why not now. */
-  Ask?: { Barred?: string };
+  /** Someone here the party can talk to: they may be asked to join it (#224); Barred: why not now; Animal: won over, not asked (#319). */
+  Ask?: { Barred?: string; Animal: boolean };
 }
 
 /** A stored page's picture, drawn after the page was shown (a pictures.jsonl line). */

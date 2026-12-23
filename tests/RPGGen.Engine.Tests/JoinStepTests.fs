@@ -129,6 +129,11 @@ let private playAnswering
                                 // The class is asked of the Resolver's agent too.
                                 if messages |> Seq.exists (fun message -> message.Text.Contains "Give the Class") then
                                     (new Scripted([ calling ]) :> IChatClient).GetResponseAsync(messages, options, ct)
+                                elif
+                                    messages |> Seq.exists (fun message -> message.Text.Contains "Give the Animal")
+                                then
+                                    (new Scripted([ fun () -> """{"Animal":"Goat"}""" ]) :> IChatClient)
+                                        .GetResponseAsync(messages, options, ct)
                                 else
                                     (resolver :> IChatClient).GetResponseAsync(messages, options, ct)
 
@@ -189,6 +194,24 @@ let private pagesWith events =
             Events = events } ]
 
 let private stranger = pagesWith [ AttitudeChanged(tam, Indifferent) ]
+
+/// Old Tam as a stray that was made a commoner, and what tells it is one; food as offered.
+let private isStray = "a person or an animal?"
+
+let private offered = "something to eat or drink?"
+
+/// A wolf made with its own block, wary of the party.
+let private withWolf =
+    pagesWith
+        [ CharacterCreated
+              { (Evolve.ofPages pages).Characters[tam] with
+                  Id = CharacterId "grey-wolf"
+                  Name = "Grey Wolf"
+                  Class = None
+                  StatBlock = Some "wolf"
+                  Attacks = (Srd.tryStatBlock "wolf").Value.Attacks
+                  Equipped = Set.empty
+                  Attitude = Friendly } ]
 
 let private eager = [ willing, "READY" ]
 let private unwilling = [ willing, "BOUND" ]
@@ -337,4 +360,57 @@ let tests =
               Expect.isFalse (isIn played) "still not"
               Expect.isFalse (played.Page.Rolls |> List.exists _.IsChecked) "no roll"
               Expect.stringContains played.Resolver.Head "Old Tam has not joined the party" "told"
+          }
+
+          testTask "a stray with food comes gladly, as the animal it is nearest to (#319)" {
+              let! (played: Played) =
+                  play "/recruit Old Tam with food" talk Asked.Want.Nothing [ isStray, "ANIMAL" ] []
+
+              Expect.isTrue (isIn played) "one of them"
+              let animal = played.After.Characters[tam]
+              Expect.equal (animal.Class, animal.StatBlock) (None, Some "goat") "the block picked"
+              Expect.isFalse (played.Asked |> List.exists _.Contains(willing)) "nobody asks how it stands"
+              Expect.isFalse (played.Asked |> List.exists _.Contains(offered)) "the command says there is food"
+              Expect.stringContains played.Resolver.Head "Old Tam is won over" "told"
+              Expect.stringContains played.Resolver.Head "does not talk" "told that too"
+              Expect.isEmpty (Invariants.check (Evolve.ofPages pages) played.After) "invariants"
+          }
+
+          testTask "a typed ask of an animal is read for food, and rolls Animal Handling without it (#319)" {
+              for food in [ "YES"; "NO" ] do
+                  let! (played: Played) =
+                      play
+                          "Come along with us for good, Tam."
+                          talk
+                          Asked.Want.Deed
+                          [ invited, "YES"; isStray, "ANIMAL"; offered, food ]
+                          []
+
+                  match food, played.Page.Actions with
+                  | "YES", [ { Kind = NoRoll _ } ] -> Expect.isTrue (isIn played) "a friend with food"
+                  | "NO", [ { Kind = Check(_, SkillCheck AnimalHandling, Easy, Normal, Some _) } ] -> ()
+                  | _, actions -> failtestf "%s: %A" food actions
+          }
+
+          testTask "an animal with a block of its own is known by it, also with no check to read it from (#319)" {
+              let! (played: Played) =
+                  playAfter
+                      withWolf
+                      "Mira throws the wolf some ham and calls it to come with them."
+                      talk
+                      Asked.Want.Nothing
+                      [ invited, "YES"; offered, "YES" ]
+                      []
+
+              Expect.equal (played.Offered |> Option.map fst) (Some "Ask Grey Wolf to join the party?") "asked first"
+              Expect.isTrue (List.contains (CharacterId "grey-wolf") played.After.Party) "one of them"
+              Expect.isFalse (played.Asked |> List.exists _.Contains(isStray)) "its block says what it is"
+          }
+
+          testTask "any doubt whether someone is an animal is a person (#319)" {
+              for answer in [ "PERSON"; "MAYBE" ] do
+                  let! (played: Played) =
+                      play "/recruit Old Tam" talk Asked.Want.Nothing ((isStray, answer) :: eager) []
+
+                  Expect.equal played.After.Characters[tam].Class (Some "ranger") answer
           } ]

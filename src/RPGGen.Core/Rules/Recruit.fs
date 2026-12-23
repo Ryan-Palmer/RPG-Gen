@@ -80,7 +80,13 @@ type Reply =
     /// The player was asked whether they meant it, and did not: the page plays as written, and nobody joins.
     | NotMeant
 
-type Answer = { Who: CharacterId; Reply: Reply }
+type Answer =
+    {
+        Who: CharacterId
+        Reply: Reply
+        /// An animal (#319), which says nothing either way.
+        Animal: bool
+    }
 
 /// The no, as the event that keeps it.
 let refused (world: World) (person: Character) =

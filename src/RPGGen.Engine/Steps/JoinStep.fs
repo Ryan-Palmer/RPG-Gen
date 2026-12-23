@@ -11,7 +11,8 @@ open RPGGen.Engine.Shared
 /// The page's ask, before the dice.
 type Asking =
     | Nobody
-    | Asks of Recruit.Ask * action: PlannedAction
+    /// `animal` (#319): known by its block, or read to be one.
+    | Asks of Recruit.Ask * animal: bool * action: PlannedAction
     /// The words ask them, and the player is asked whether they mean it, before any dice.
     | Offers of CharacterId
     /// The player did not mean it: the page plays as written.
@@ -40,33 +41,65 @@ let nothing (actions: PlannedAction list) =
       Asked = AskPerson.nothing
       Calls = [] }
 
-/// How willing the person is, or None for one who never comes (`Companions.ownsFront`). Someone hostile is not asked.
+/// How willing the person is. Someone hostile is not asked.
 let private willingness (engine: Engine) (world: World) (pages: Page list) (person: Character) ct =
     task {
-        if Companions.ownsFront world person.Id then
-            return None, []
-        elif person.Attitude = Hostile then
-            return Some Recruit.Unwilling, []
+        if person.Attitude = Hostile then
+            return Recruit.Unwilling, []
         else
             let known = AskPerson.view world pages person |> AskedPrompts.known world
             let! answer = CompanionStep.askWilling engine known ct
-            return Some(Recruit.tier answer.Odds), answer.Calls
+            return Recruit.tier answer.Odds, answer.Calls
     }
 
-let private asks (engine: Engine) (world: World) (pages: Page list) (ask: Recruit.Ask) ct =
+/// Is it an animal (#319)? Its block says so; only a commoner without a class may be a stray made without one.
+let private isAnimal (engine: Engine) (person: Character) ct =
     task {
-        let! tier, calls = willingness engine world pages world.Characters[ask.Who] ct
-        return Recruit.action world ask tier, calls @ [ marker "joinasked" ]
+        if CompanionCheck.mayBeStray person then
+            let! nature = CompanionStep.askNature engine person ct
+            return CompanionCheck.isAnimal nature.Odds, nature.Calls
+        else
+            return World.isAnimal person, []
+    }
+
+/// `typed`: the player's words, when it is not the command, which says itself whether there is food.
+let private asks (engine: Engine) (world: World) (pages: Page list) (typed: string option) (ask: Recruit.Ask) ct =
+    task {
+        let person = world.Characters[ask.Who]
+        let asking animal action = Asks(ask, animal, action), action, [ marker "joinasked" ]
+
+        // One who never comes is asked nothing.
+        if Companions.ownsFront world person.Id then
+            return asking false (Recruit.action world ask None)
+        else
+            let! animal, natureCalls = isAnimal engine person ct
+
+            if animal then
+                let! food, foodCalls =
+                    match typed with
+                    | None -> Task.FromResult(ask.Food, [])
+                    | Some input ->
+                        task {
+                            let! food = CompanionStep.askFood engine person.Name input ct
+                            return CompanionCheck.isYes food.Odds, food.Calls
+                        }
+
+                let asking, action, marks = asking true (Recruit.winning world { ask with Food = food })
+                return asking, action, natureCalls @ foodCalls @ marks
+            else
+                let! tier, calls = willingness engine world pages person ct
+                let asking, action, marks = asking false (Recruit.action world ask (Some tier))
+                return asking, action, natureCalls @ calls @ marks
     }
 
 /// The `/recruit` command's ask.
 let ofCommand (engine: Engine) (world: World) (pages: Page list) (ask: Recruit.Ask) ct =
     task {
-        let! action, calls = asks engine world pages ask ct
+        let! asking, action, calls = asks engine world pages None ask ct
 
         return
             { nothing [ action ] with
-                Asking = Asks(ask, action)
+                Asking = asking
                 Calls = calls }
     }
 
@@ -108,11 +141,11 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn
 
         match confirmed with
         | Some(ask, check) ->
-            let! action, calls = asks engine world pages ask ct
+            let! asking, action, calls = asks engine world pages (Some input) ask ct
 
             return
                 { nothing (Recruit.placed action check actions) with
-                    Asking = Asks(ask, action)
+                    Asking = asking
                     Calls = calls }
         | None ->
 
@@ -127,6 +160,8 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn
                     |> Option.filter (fun reading -> reading.Want = Asked.Want.Deed)
                     |> Option.bind (fun reading -> players.Characters.TryFind(CharacterId reading.Person))
                     |> Option.filter (Recruit.mayBeMeant players)
+                    // Nobody reads what an animal is asked for: it is no person (#319).
+                    |> Option.orElseWith (fun () -> Recruit.namedAnimal players input)
                     |> Option.map (fun person -> person, None)
 
             let asPlayed odds (calls: Llm.CallRecord list) =
@@ -177,6 +212,16 @@ let ofWords (engine: Engine) (world: World) (pages: Page list) (sent: PlayerTurn
                             Calls = calls }
     }
 
+/// The stat block an animal joins as (#319): its own, or the nearest for a stray; a dog's when the model gives no answer.
+let private blockFor (engine: Engine) (animal: Character) ct =
+    task {
+        match animal.StatBlock with
+        | Some key when World.isAnimal animal -> return key, []
+        | _ ->
+            let! picked, calls = CompanionStep.likeness engine animal ct
+            return picked |> Option.defaultValue (CompanionCheck.blockKey CompanionCheck.Dog), calls
+    }
+
 /// The class a person with none takes up; a fighter when the model gives no answer, since the dice have said yes.
 let private classFor (engine: Engine) (person: Character) (intent: string) ct =
     task {
@@ -202,7 +247,13 @@ let settle (engine: Engine) (rng: Rng) (asking: Asking) (mechanics: Mechanics.Ou
             World = Evolve.fold mechanics.World events
             Events = mechanics.Events @ events }
 
-    let answer who reply : Recruit.Answer option = Some { Who = who; Reply = reply }
+    let answered animal who reply : Recruit.Answer option =
+        Some
+            { Who = who
+              Reply = reply
+              Animal = animal }
+
+    let answer = answered false
 
     task {
         match asking with
@@ -211,7 +262,8 @@ let settle (engine: Engine) (rng: Rng) (asking: Asking) (mechanics: Mechanics.Ou
         | Offers _ -> return mechanics, None, []
         | Aside who -> return mechanics, answer who Recruit.NotMeant, []
         | Outside who -> return mechanics, answer who Recruit.NotAsked, []
-        | Asks(ask, action) ->
+        | Asks(ask, animal, action) ->
+            let answer = answered animal
             let person = mechanics.World.Characters[ask.Who]
 
             let rolls =
@@ -222,9 +274,10 @@ let settle (engine: Engine) (rng: Rng) (asking: Asking) (mechanics: Mechanics.Ou
 
             match Recruit.reply action rolls with
             | Recruit.Joins ->
-                let! classKey, calls = classFor engine person action.Intent ct
+                let! key, calls = if animal then blockFor engine person ct else classFor engine person action.Intent ct
+
                 let context = CompanionStep.context rng
-                let joined = Decide.applyInOrder context mechanics.World [ JoinParty(person.Id, classKey) ]
+                let joined = Decide.applyInOrder context mechanics.World [ JoinParty(person.Id, key) ]
 
                 // The page's own acts may have changed who can join.
                 if joined.Rejected.IsEmpty then

@@ -39,7 +39,10 @@ function itemCard(item) {
 function inventory(character) {
     const equipped = character.Items.filter((item) => item.Equipped);
     const carried = character.Items.filter((item) => !item.Equipped);
-    return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Gold))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty("The pack is empty."));
+    const pack = (words) => (carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty(words));
+    if (character.Animal)
+        return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), pack("Nothing on its back."));
+    return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Gold))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), pack("The pack is empty."));
 }
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
 function portrait(character, storyId) {
@@ -56,8 +59,11 @@ function likenesses(character, storyId) {
     return el("div", { class: "likenesses" }, el("span", { class: "likenesses-label", text: earlier.length === 1 ? "Earlier likeness" : "Earlier likenesses" }), el("ul", { class: "likenesses-list" }, ...earlier.map((path) => el("li", { class: "likeness" }, portrait({ Name: character.Name, Visual: character.Visual, Portrait: path }, storyId)))));
 }
 function memberCard(character, storyId) {
-    const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
-    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, character.Joined ? el("p", { class: "member-joined", text: `Companion, joined ${character.Joined}` }) : null, el("p", { class: "member-concept", text: character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), abilities(character), character.Skills.length
+    const animal = character.Animal;
+    const classLine = animal
+        ? `Animal companion (${animal.Kind})`
+        : [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
+    return el("article", { class: `member life-${character.Life}`, "data-id": character.Id }, el("div", { class: "member-head" }, portrait(character, storyId), el("div", { class: "member-names" }, el("h3", { class: "member-name", text: character.Name }), classLine ? el("p", { class: "member-class", text: classLine }) : null, character.Joined ? el("p", { class: "member-joined", text: `${animal ? "Joined" : "Companion, joined"} ${character.Joined}` }) : null, el("p", { class: "member-concept", text: animal ? animal.Attack : character.Concept }), el("p", { class: "member-description", text: character.Description })), el("div", { class: "armor-class", title: "Armour Class" }, svg(icons.armorClass), el("span", { class: "armor-class-number", text: String(character.ArmorClass) }), el("span", { class: "armor-class-label", text: "AC" }))), likenesses(character, storyId), hpBar(character), tags(character), abilities(character), character.Skills.length
         ? el("p", { class: "skills" }, el("span", { class: "skills-label", text: "Skilled in " }), ...character.Skills.flatMap((skill, index) => [
             index > 0 ? ", " : "",
             el("span", { class: skill.Expertise ? "skill expertise" : "skill", text: `${skill.Name} ${signed(skill.Bonus)}` }),
@@ -288,13 +294,15 @@ function askToJoin(person, party, actions) {
         return null;
     const barred = person.Ask.Barred;
     const choice = (label, options) => el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
-    const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
-    const by = choice("Who asks", party.filter((member) => member.Life === "alive").map((member) => member.Name));
-    const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
-    const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
+    const animal = person.Ask.Animal;
+    // A stray may not be known for an animal yet: food is offered for anyone, and only an animal minds it.
+    const how = choice("How to ask", [...(animal ? ["Animal Handling"] : ["Persuasion", "Deception", "Intimidation"]), "Food"]);
+    const by = choice("Who asks", party.filter((member) => member.Life === "alive" && !member.Animal).map((member) => member.Name));
+    const ask = el("button", { type: "submit", disabled: barred !== undefined }, animal ? "Win over" : "Ask to join");
+    const form = el("form", { class: "person-ask" }, by, el("span", { text: animal ? "tries with" : "asks with" }), how, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-        actions.command(`/recruit ${person.Name} with ${skill.value.toLowerCase()} by ${by.value}`);
+        actions.command(`/recruit ${person.Name} with ${how.value.toLowerCase()} by ${by.value}`);
     });
     return form;
 }
