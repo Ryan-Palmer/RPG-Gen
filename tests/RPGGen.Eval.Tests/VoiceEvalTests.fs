@@ -215,6 +215,7 @@ let private page number narration audio (timings: (string * float) list) : Page 
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None

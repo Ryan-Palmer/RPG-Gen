@@ -267,6 +267,34 @@ type Aside =
       Rejected: Rejection list
       Events: Event list }
 
+/// What came of one offer at a trader's counter (#328, docs/design/trade-screen.md), attached to the latest page and
+/// stored beside the page log (Store: counter.jsonl), so a torn-out page takes it along and a fork keeps it. No time
+/// passes.
+type CounterEntry =
+    {
+        Trader: CharacterId
+        /// The deal in the ledger's words; None when nothing changed hands.
+        Line: string option
+        Roll: RollResult option
+        /// True: the deal before it is taken back, and `Events` are what stays of it (a roll made stays made).
+        TakesBack: bool
+        Events: Event list
+    }
+
+module CounterEntry =
+    /// The entries that count, oldest first: without the deals taken back.
+    let standing (entries: CounterEntry list) =
+        entries
+        |> List.fold
+            (fun kept entry ->
+                match entry.TakesBack, kept with
+                | true, _ :: earlier when entry.Events.IsEmpty -> earlier
+                // What stays of it is an entry like any other, so the list can be read again.
+                | true, _ :: earlier -> { entry with TakesBack = false } :: earlier
+                | _ -> entry :: kept)
+            []
+        |> List.rev
+
 /// The rolling chronicle (#29): every few pages the chronicler re-tells the story so far from what the players have
 /// read, after the page it is written on. The slice then carries the whole story in short and one line per page since
 /// (Slice.storySoFar); the Journal shows each entry's account of its pages. Stored beside the page log (Store:
@@ -347,6 +375,9 @@ type Page =
         /// The Interpreter's raw answer and its code checks' verdicts (#259); None on a command, the opening, a page
         /// with no Interpreter call, and in older logs. Missing = None.
         Interpreted: InterpreterTrace option
+        /// What happened at traders' counters while this was the latest page (#328), oldest first; its events fold last
+        /// (Evolve.pageEvents). Never written in pages.jsonl (Store merges counter.jsonl on load). Missing = None.
+        Counter: CounterEntry list option
     }
 
 /// Where a forked story came from: the parent story and the page the fork was taken at (its pages 0..Page are the parent's).

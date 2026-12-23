@@ -536,6 +536,7 @@ let tests =
                       Summary = "It rains."
                       Shot = None
                       Asides = None
+                      Counter = None
                       Arced = Some made }
 
               let hiddenAfter (page: Page) (events: Event list) (changeWorld: World -> World) =

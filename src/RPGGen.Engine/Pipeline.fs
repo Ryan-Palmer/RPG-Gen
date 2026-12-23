@@ -158,6 +158,7 @@ let private openingFrom
               Rejected = []
               Repaired = false
               Asides = None
+              Counter = None
               ChapterTitle = None
               Chronicle = None
               Plotted = None
@@ -672,6 +673,7 @@ let private writeTurn
               Rejected = rejected
               Repaired = repaired
               Asides = None
+              Counter = None
               ChapterTitle = None
               Chronicle = None
               Plotted = None

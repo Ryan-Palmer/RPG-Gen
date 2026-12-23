@@ -1,0 +1,515 @@
+/// The counter (#328, docs/design/trade-screen.md): prices, offers, the events of a deal, taking one back, and that no
+/// series of deals makes the party richer.
+module RPGGen.Core.Tests.TradeTests
+
+open System
+open Expecto
+open RPGGen.Core
+
+let private hesper = CharacterId "hesper-pell"
+let private jorn = CharacterId "jorn"
+let private mira = CharacterId "mira"
+let private bram = CharacterId "bram"
+
+let private make (holder: CharacterId) (name: string) kind quantity =
+    ItemCreated
+        { Id = ItemId(Slug.ofName name)
+          Name = name
+          Kind = kind
+          Description = ""
+          Holder = HeldBy holder
+          Quantity = quantity
+          Tags = Set.empty }
+
+let private shop: Shop =
+    { Stock = Map [ "rope", 3; "torch", 2; "hooded lantern", 2; "potion of healing", 1; "mirror", 4 ]
+      Goods = [ ItemId "stubborn-compass"; ItemId "ruby" ]
+      Till = 60
+      Mood = Plain
+      Haggled = None }
+
+/// Hesper Pell and Jorn keep shops where the party is; Mira and Bram have things to sell.
+let private market =
+    let people, _ = Fixture.apply Fixture.world [ Fixture.npc "Hesper Pell" None; Fixture.npc "Jorn" None ]
+
+    [ make hesper "Stubborn Compass" Gear 1
+      make hesper "Ruby" (Treasure 3000) 1
+      make hesper "Hidden Ledger" Gear 1
+      ShopSet(hesper, shop)
+      ShopSet(
+          jorn,
+          { shop with
+              Goods = []
+              Mood = Warm
+              Till = 500 }
+      )
+      make mira "Candles" Gear 25
+      make mira "Garnet" (Treasure 1000) 1
+      make mira "Bone Whistle" Gear 3
+      make mira "Harbour Letter" Gear 1
+      make bram "Plate Armor" (Armor "plate-armor") 1
+      make bram "Crowbars" Gear 5
+      GoldChanged(mira, 5250) ]
+    |> Evolve.fold people
+
+let private empty: Trade.Deal =
+    { Receiver = mira
+      Stock = Map.empty
+      Goods = Map.empty
+      Sold = Map.empty
+      Coin = 0 }
+
+let private offerWith dice world trader deal = Trade.offer (Rng.fixedRolls dice) world trader deal
+
+let private taken dice world trader deal =
+    let answer, entry = Expect.wantOk (offerWith dice world trader deal) "taken"
+    let after = Evolve.fold world entry.Events
+    Expect.isEmpty (Invariants.check world after) "the world stays sound"
+    answer, entry, after
+
+let private terms world trader deal = Expect.wantOk (Trade.terms world trader deal) "terms"
+let private withShop change world = Evolve.fold world [ ShopSet(hesper, change world.Shops[hesper]) ]
+let private gold (world: World) who = world.Characters[who].Gold / 100
+
+let private holding (world: World) who (name: string) =
+    World.itemsHeldBy who world |> List.filter (fun item -> item.Name = name) |> List.sumBy _.Quantity
+
+let private lanterns count =
+    { empty with
+        Stock = Map [ "hooded lantern", count ] }
+
+let private offers =
+    testList
+        "offers"
+        [ test "a fair purchase: goods, gold, the stock, the till and the ledger" {
+              let deal =
+                  { empty with
+                      Stock = Map [ "torch", 2; "hooded lantern", 1 ]
+                      Coin = 7 }
+
+              Expect.equal (terms market hesper deal).Fair 7 "1 for each ten torches, 5 for the lantern"
+              let answer, entry, after = taken [] market hesper deal
+              Expect.equal answer Trade.Agreed "her price"
+              Expect.equal (holding after mira "Torch") 20 "two lots of ten"
+              Expect.equal (holding after mira "Hooded Lantern") 1 "a lantern"
+              Expect.equal (gold after mira) (gold market mira - 7) "paid"
+              Expect.equal after.Shops[hesper].Till 67 "the till"
+
+              Expect.equal
+                  after.Shops[hesper].Stock
+                  (Map [ "rope", 3; "hooded lantern", 1; "potion of healing", 1; "mirror", 4 ])
+                  "the shelf"
+
+              Expect.equal
+                  entry.Line
+                  (Some "You paid 7 gold, and Mira came away with a hooded lantern and 20 torches.")
+                  "the ledger"
+          }
+
+          test "a stack is sold in part, joins the shelf, and can be bought back" {
+              let sell =
+                  { empty with
+                      Sold = Map [ ItemId "crowbars", 3 ]
+                      Coin = -3 }
+              // "Crowbars" are sold at half of 2 gold each.
+              let _, _, after = taken [] market hesper sell
+              Expect.equal (holding after bram "Crowbars") 2 "two are kept"
+              Expect.equal (holding after hesper "Crowbars") 3 "three are hers"
+
+              let _, _, again =
+                  taken
+                      []
+                      after
+                      hesper
+                      { sell with
+                          Sold = Map [ ItemId "crowbars", 1 ]
+                          Coin = -1 }
+
+              Expect.equal (holding again hesper "Crowbars") 4 "the fourth joins them"
+              let back = ItemId "crowbars-2"
+
+              let _, _, bought =
+                  taken
+                      []
+                      again
+                      hesper
+                      { empty with
+                          Goods = Map [ back, 4 ]
+                          Coin = 8 }
+
+              Expect.equal (holding bought mira "Crowbars") 4 "bought back at her price"
+          }
+
+          test "worn armour comes off, and its wearer's Armour Class with it" {
+              let mail = ItemId "bram-chain-mail"
+
+              let _, _, after =
+                  taken
+                      []
+                      market
+                      hesper
+                      { empty with
+                          Sold = Map [ mail, 1 ]
+                          Coin = -37 }
+
+              Expect.isFalse (after.Characters[bram].Equipped.Contains mail) "off"
+
+              Expect.equal
+                  after.Characters[bram].ArmorClass
+                  (Sheet.armorClass after after.Characters[bram])
+                  "recomputed"
+
+              Expect.isLessThan after.Characters[bram].ArmorClass market.Characters[bram].ArmorClass "lower"
+          }
+
+          test "the receiver pays first, then the others" {
+              let deal =
+                  { empty with
+                      Receiver = bram
+                      Stock = Map [ "potion of healing", 1 ]
+                      Coin = 50 }
+
+              let _, _, after = taken [] market hesper deal
+              Expect.equal (gold after bram) 0 "all of the 4 gold"
+              Expect.equal (gold after mira) (gold market mira - 46) "and the rest"
+          }
+
+          test "under her price: a roll by the best talker, once a day" {
+              let deal = { lanterns 2 with Coin = 9 }
+              Expect.equal (Trade.weigh (terms market hesper deal) 9) (Some(Trade.Hopeful 15)) "a tenth off"
+              let answer, entry, after = taken [ 18 ] market hesper deal
+              Expect.equal answer Trade.GaveWay "won"
+
+              match entry.Roll with
+              | Some(Checked(who, SkillCheck Persuasion, 15, _, true)) -> Expect.equal who mira "the best talker"
+              | other -> failtest $"{other}"
+
+              Expect.equal (holding after mira "Hooded Lantern") 2 "at 9 gold"
+
+              Expect.isError
+                  (offerWith
+                      [ 18 ]
+                      after
+                      hesper
+                      { empty with
+                          Stock = Map [ "mirror", 2 ]
+                          Coin = 9 })
+                  "not again today"
+
+              let answer, entry, lost = taken [ 2 ] market hesper deal
+              Expect.equal (answer, entry.Line) (Trade.Unmoved, None) "lost: no deal"
+              Expect.equal lost.Items market.Items "nothing changed hands"
+              Expect.equal lost.Shops[hesper].Mood Plain "and she minds nothing"
+              Expect.isOk (offerWith [] lost hesper { deal with Coin = 10 }) "her price stands"
+              let tomorrow = Evolve.fold lost [ TimeAdvanced 1440 ]
+              Expect.isOk (offerWith [ 18 ] tomorrow hesper deal) "and tomorrow is another day"
+          }
+
+          test "a lost cheeky offer and an insult cool her until the next day" {
+              let deal = { lanterns 2 with Coin = 8 }
+              Expect.equal (Trade.weigh (terms market hesper deal) 8) (Some(Trade.Cheeky 20)) "a fifth off"
+              let answer, _, after = taken [ 5 ] market hesper deal
+              Expect.equal answer Trade.Soured "lost"
+              Expect.isTrue after.Shops[hesper].Mood.IsCool "cool"
+              Expect.equal (terms after hesper deal).Firm (Some "marked prices only today") "no bargaining"
+
+              let answer, entry, after = taken [] market hesper { deal with Coin = 7 }
+              Expect.equal (answer, entry.Roll) (Trade.Insulted, None) "no roll"
+              let tomorrow = Evolve.fold after [ TimeAdvanced 1440 ]
+              Expect.equal (Trade.mood tomorrow tomorrow.Shops[hesper]) Plain "civil again"
+              Expect.equal tomorrow.Characters[hesper].Attitude market.Characters[hesper].Attitude "never her attitude"
+          }
+
+          test "well over her price: she warms, and gear is then a tenth off" {
+              let _, _, after =
+                  taken
+                      []
+                      market
+                      hesper
+                      { empty with
+                          Stock = Map [ "rope", 1 ]
+                          Coin = 6 }
+
+              Expect.equal after.Shops[hesper].Mood Warm "delighted"
+              let warm = terms after hesper (lanterns 2)
+              Expect.equal (warm.Kindness, warm.Fair) (1, 9) "a tenth"
+
+              Expect.equal
+                  (terms after hesper { empty with Stock = Map [ "rope", 2 ] }).Kindness
+                  0
+                  "not off cheap things"
+          }
+
+          test "too little gear is not bargained over" {
+              let few =
+                  { empty with
+                      Stock = Map [ "rope", 3 ]
+                      Coin = 2 }
+
+              Expect.equal (Trade.weigh (terms market hesper few) 2) None "marked prices"
+              Expect.isError (offerWith [ 20 ] market hesper few) "refused, and no insult"
+          }
+
+          test "her till runs short: she gives what she has, and that is no gift to her" {
+              let deal =
+                  { empty with
+                      Sold = Map [ ItemId "plate-armor", 1 ]
+                      Coin = -60 }
+
+              let terms = terms market hesper deal
+              Expect.equal (terms.Price, terms.Fair) (-750, -60) "half of 1500 is asked, 60 is there"
+              let answer, _, after = taken [] market hesper deal
+              Expect.equal answer Trade.Agreed "taken"
+              Expect.equal (after.Shops[hesper].Till, after.Shops[hesper].Mood) (0, Plain) "and she is no warmer"
+              Expect.isError (offerWith [] market hesper { deal with Coin = -61 }) "never more"
+          } ]
+
+let private barred =
+    testList
+        "what the counter refuses"
+        [ test "what cannot be laid on it, and why" {
+              let quest: Quest =
+                  { Id = QuestId "letter"
+                    Title = "The Harbour Letter"
+                    Goal = "bring it to the reeve"
+                    Status = Active
+                    Notes = [] }
+
+              let world =
+                  Evolve.fold
+                      market
+                      [ QuestStarted quest
+                        make mira "Few Candles" Gear 1
+                        make mira "Torches" Gear 7
+                        make mira "Chest" Gear 1
+                        ItemCreated
+                            { Id = ItemId "coin-mould"
+                              Name = "Coin Mould"
+                              Kind = Gear
+                              Description = ""
+                              Holder = InContainer(ItemId "chest")
+                              Quantity = 1
+                              Tags = Set.empty } ]
+
+              let why name =
+                  Trade.pack world world.Characters[mira] |> List.find (fun good -> good.Item.Name = name) |> _.Barred
+
+              Expect.equal (why "Harbour Letter") (Some "a quest needs it") "a quest's thing"
+              Expect.equal (why "Torches") (Some "sells by 10") "less than a lot"
+              Expect.equal (why "Chest") (Some "empty it first") "a full chest"
+              Expect.equal (why "Coin Mould") None "and what is in it"
+
+              Expect.isError
+                  (offerWith
+                      []
+                      world
+                      hesper
+                      { empty with
+                          Sold = Map [ ItemId "chest", 1 ] })
+                  "refused"
+          }
+
+          test "a companion's own things are theirs" {
+              let own =
+                  { market.Characters[bram] with
+                      Brought = Some(Set [ ItemId "crowbars" ]) }
+
+              let good = Trade.pack market own |> List.find (fun good -> good.Item.Name = "Crowbars")
+              Expect.equal good.Barred (Some "it is Bram's own") "greyed out"
+          }
+
+          test "a thing nobody knows the price of brings 1 gold for all of it" {
+              let good =
+                  Trade.pack market market.Characters[mira] |> List.find (fun good -> good.Item.Name = "Bone Whistle")
+
+              Expect.equal (good.Lot, good.Lots, good.Given, good.Asked) (3, 1, 1, 1) "the whole stack"
+          }
+
+          test "what the trader keeps for themself is not for sale" {
+              Expect.isError
+                  (offerWith
+                      []
+                      market
+                      hesper
+                      { empty with
+                          Goods = Map [ ItemId "hidden-ledger", 1 ]
+                          Coin = 1 })
+                  "private"
+          }
+
+          test "treasure is not sold for gear" {
+              let ruby =
+                  { empty with
+                      Goods = Map [ ItemId "ruby", 1 ] }
+
+              Expect.isError
+                  (offerWith
+                      []
+                      market
+                      hesper
+                      { ruby with
+                          Sold = Map [ ItemId "bram-chain-mail", 1 ]
+                          Coin = -7 })
+                  "gear"
+
+              Expect.isOk
+                  (offerWith
+                      []
+                      market
+                      hesper
+                      { ruby with
+                          Sold = Map [ ItemId "garnet", 1 ]
+                          Coin = 20 })
+                  "gold and treasure"
+          }
+
+          test "nobody trades with someone who cannot or will not" {
+              let refused world = Expect.isError (Trade.shopOf world hesper) "refused"
+              let person change = Evolve.fold market [ change ]
+              refused (person (AttitudeChanged(hesper, Hostile)))
+              refused (person (CharacterMoved(hesper, LocationId "ledge-cave")))
+              Expect.isError (Trade.shopOf market (CharacterId "old-tam")) "no shop"
+              Expect.isError (offerWith [] market hesper empty) "nothing laid"
+              Expect.isError (offerWith [] market hesper { lanterns 1 with Coin = 5000 }) "more than the purses hold"
+              Expect.isError (offerWith [] market hesper { lanterns 3 with Coin = 15 }) "more than she has"
+          } ]
+
+/// What the party has, in gold: treasure at its worth, and gear at the most a trader could ever give for it (three
+/// tenths over the price, for what is bargained over). No deal may raise it.
+let private wealth (world: World) =
+    Trade.party world
+    |> List.sumBy (fun member' ->
+        let goods =
+            Trade.pack world member'
+            |> List.sumBy (fun good -> float (good.Lots * good.Given) * (if good.Dear then 1.3 else 1.0))
+
+        float (Trade.purse member') + goods)
+
+type private Told =
+    { Base: World
+      Entries: CounterEntry list }
+
+let private worldOf told = told.Entries |> CounterEntry.standing |> List.collect _.Events |> Evolve.fold told.Base
+
+/// One random thing a player may do: lay goods and offer any sum, take the last deal back, or let days go by.
+let private act (random: Random) (told: Told) =
+    let world = worldOf told
+    let trader = if random.Next 2 = 0 then hesper else jorn
+
+    let some goods =
+        goods
+        |> List.filter (fun (_, good: Trade.Good) -> good.Barred.IsNone && good.Lots > 0 && random.Next 4 = 0)
+        |> List.map (fun (key, good: Trade.Good) -> key, random.Next(1, good.Lots + 1))
+        |> Map.ofList
+
+    let byItem = List.map (fun (good: Trade.Good) -> good.Item.Id, good)
+
+    match random.Next 12 with
+    | 0 ->
+        { Base = Evolve.fold world [ TimeAdvanced(random.Next 2000) ]
+          Entries = [] }
+    | 1 ->
+        match CounterEntry.standing told.Entries |> List.tryLast with
+        | Some last when last.Line.IsSome ->
+            let standing = CounterEntry.standing told.Entries
+
+            let before =
+                worldOf
+                    { told with
+                        Entries = List.take (standing.Length - 1) standing }
+
+            { told with
+                Entries = told.Entries @ [ Trade.takeBack before last ] }
+        | _ -> told
+    | _ ->
+        let deal =
+            { Trade.Receiver = (if random.Next 2 = 0 then mira else bram)
+              Trade.Stock = some (Trade.stock world.Shops[trader])
+              Trade.Goods = some (Trade.shelf world trader world.Shops[trader] |> byItem)
+              Trade.Sold = some (Trade.party world |> List.collect (Trade.pack world) |> byItem)
+              Trade.Coin = 0 }
+
+        match Trade.terms world trader deal with
+        | Error _ -> told
+        | Ok terms ->
+            let least = terms.Offers |> List.head |> fst
+
+            let coin =
+                match random.Next 4 with
+                | 0 -> terms.Fair
+                | 1 -> terms.Fair + random.Next 12
+                | _ -> random.Next(least - 1, terms.Fair + 1)
+
+            // The die always falls well for the party.
+            match Trade.offer (Rng.fixedRolls [ 20 ]) world trader { deal with Coin = coin } with
+            | Ok(_, entry) ->
+                { told with
+                    Entries = told.Entries @ [ entry ] }
+            | Error _ -> told
+
+let private series =
+    testList
+        "series of deals"
+        [ testProperty "no series of deals, days and deals taken back makes the party richer" (fun (seed: int) ->
+              let random = Random seed
+
+              [ 1..40 ]
+              |> List.fold
+                  (fun told _ ->
+                      let next = act random told
+                      let before, after = worldOf told, worldOf next
+                      Expect.isEmpty (Invariants.check before after) "sound"
+
+                      // Taking a deal back may only return what the deal cost.
+                      if next.Entries |> List.tryLast |> Option.exists (fun entry -> not entry.TakesBack) then
+                          Expect.isLessThanOrEqual (wealth after) (wealth before + 1e-6) "no richer"
+
+                      next)
+                  { Base = market; Entries = [] }
+              |> ignore)
+
+          testProperty "a deal taken back leaves the world as it was, but for a roll" (fun (seed: int) ->
+              let random = Random seed
+
+              let told = [ 1..6 ] |> List.fold (fun told _ -> act random told) { Base = market; Entries = [] }
+
+              match CounterEntry.standing told.Entries |> List.rev with
+              | last :: earlier when last.Line.IsSome ->
+                  let before = worldOf { told with Entries = List.rev earlier }
+
+                  let after =
+                      worldOf
+                          { told with
+                              Entries = told.Entries @ [ Trade.takeBack before last ] }
+
+                  let shops =
+                      if last.Roll.IsNone then
+                          before.Shops
+                      else
+                          before.Shops.Add(
+                              last.Trader,
+                              { before.Shops[last.Trader] with
+                                  Haggled = after.Shops[last.Trader].Haggled }
+                          )
+
+                  Expect.equal after { before with Shops = shops } "as it was"
+
+                  Expect.equal
+                      after.Shops[last.Trader].Haggled.IsSome
+                      (last.Roll.IsSome || before.Shops[last.Trader].Haggled.IsSome)
+                      "a roll stays made"
+              | _ -> ())
+
+          testProperty
+              "a new shop has only priced goods, none dearer than twice what a till can hold"
+              (fun (seed: uint64) ->
+                  let shop = Trade.openShop (Rng.seeded seed) market market.Characters[hesper]
+                  Expect.isTrue (shop.Till >= 50 && shop.Till <= 100) "the till of levels 1 to 4"
+                  Expect.isTrue (shop.Stock.Count >= 12) "something to look at"
+
+                  for KeyValue(name, _) in shop.Stock do
+                      let price = Expect.wantSome (Srd.listed name) name
+                      Expect.isLessThanOrEqual price.Gold 200 name) ]
+
+[<Tests>]
+let tests = testList "the counter (#328)" [ offers; barred; series ]

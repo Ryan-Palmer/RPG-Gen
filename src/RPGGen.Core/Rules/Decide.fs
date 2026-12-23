@@ -171,7 +171,7 @@ let private reachable (world: World) (from: LocationId) (toward: LocationId) =
 
 /// Recompute a PC's AC after a change of equipment (NPCs keep their stat block's AC, which may include
 /// natural armour).
-let private acAfter (world: World) (character: Character) (events: Event list) =
+let acAfter (world: World) (character: Character) (events: Event list) =
     if character.Kind = NonPlayer then
         events
     else
