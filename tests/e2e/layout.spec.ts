@@ -77,3 +77,33 @@ test("the book keeps its size as the quill's buttons come and go, and on a phone
   await page.setViewportSize(phone);
   expect((await box(page, "#input")).width).toBeGreaterThan(300);
 });
+
+test("a volume's cover sits squarely beside its spine", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Library" }).click();
+  const volume = page.locator('.volume[data-story="silver-compass"]');
+  // The layout's own measures: the panel is tilted a hair on the screen.
+  const place = (part: HTMLElement) => ({ left: part.offsetLeft, right: part.offsetLeft + part.offsetWidth, top: part.offsetTop, bottom: part.offsetTop + part.offsetHeight });
+  const [spine, cover] = [await volume.locator(".spine").evaluate(place), await volume.locator(".cover").evaluate(place)];
+  expect(cover).toMatchObject({ left: spine.right, top: spine.top, bottom: spine.bottom });
+});
+
+test("on a phone a new page is read from its top, not from the quill", async ({ page, request }) => {
+  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await begun.body(); // the opening's events, streamed to the end
+  await page.setViewportSize(phone);
+  await open(page, `/#/${begun.headers()["x-story-id"]}`);
+  await page.locator("#input").fill("We walk along the shore");
+  await page.locator("#input").press("Enter");
+  // The page's own words are in view as it is written, and still once it is done.
+  await expect(page.locator(".live .stage")).toHaveText("The scribe reads your words");
+  await expect(page.locator(".live .action")).toBeInViewport();
+  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#input")).toBeFocused();
+  await expect(page.locator("#right-page .action")).toBeInViewport();
+  // Turned back and forth, a page is read from its picture down.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.locator("#previous").click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
+  await expect(page.locator("#left-page .plate-frame")).toBeInViewport({ ratio: 0.9 });
+});

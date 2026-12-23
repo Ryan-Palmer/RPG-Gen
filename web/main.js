@@ -202,9 +202,9 @@ async function goTo(index) {
     // A corner that went at the first or last page hands the focus on: to the quill on the latest page, else across.
     if ((focused === previous || focused === next) && focused.disabled) {
         if (state.index === latest() && !input.disabled)
-            input.focus();
+            input.focus({ preventScroll: true });
         else
-            (focused === previous ? next : previous).focus();
+            (focused === previous ? next : previous).focus({ preventScroll: true });
     }
 }
 /** Put the focus back on the quill, unless the reader has moved it somewhere else meanwhile. */
@@ -212,7 +212,7 @@ const focusQuill = () => focusUnlessMoved(input);
 previous.addEventListener("click", () => void goTo(state.index - 1));
 next.addEventListener("click", () => void goTo(state.index + 1));
 // The button goes once the latest page is reached: the quill takes the focus.
-latestButton.addEventListener("click", () => void goTo(latest()).then(() => state.index === latest() && input.focus()));
+latestButton.addEventListener("click", () => void goTo(latest()).then(() => state.index === latest() && input.focus({ preventScroll: true })));
 document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey)
         return;
@@ -325,7 +325,7 @@ function feed(live, event) {
     switch (event.kind) {
         case "Stage":
             live.setStage(event.name);
-            say(live.root.querySelector(".stage")?.textContent ?? "");
+            say(stageText(event.name));
             break;
         case "Rolled":
             live.setRolled(event.text);
@@ -507,10 +507,9 @@ async function play(typed, answer) {
     const storyId = view.Header.Id;
     let question;
     // The server holds this turn until the last page's picture is drawn.
-    const waiting = state.engraving?.storyId === storyId;
-    if (waiting)
-        live.setStage("waiting");
-    say(waiting ? stageText("waiting") : "The scribe reads your words…");
+    const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
+    live.setStage(stage);
+    say(stageText(stage));
     updateControls();
     let failed = false;
     // Set once the page is stored and shown; the engraver's events after it wait for it.
@@ -624,6 +623,7 @@ async function begin(title, ask) {
     voice.show(undefined, 0, undefined);
     state.live?.dispose();
     const live = new LivePage(page, { storyId: "", title });
+    live.setStage("narrating");
     state.live = live;
     state.pages = [page];
     state.index = 0;
@@ -898,6 +898,7 @@ function openPanel(name) {
     const focused = document.activeElement;
     if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused))
         beforePanel = focused;
+    previously.hide(); // it would stick out from under the panel
     state.panel = name;
     panel.hidden = false;
     panel.dataset.panel = name;

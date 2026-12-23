@@ -216,7 +216,7 @@ test.describe("the book", () => {
     // Answered at once: the server holds the turn until the plate is done, and the page says so.
     await page.locator("#input").fill("We climb to the lighthouse.");
     await page.locator("#input").press("Enter");
-    await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate…");
+    await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate");
     await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
     await settledOn(page, pictured + 1);
     expect((await pages(request)).length).toBe(before.length + 2);

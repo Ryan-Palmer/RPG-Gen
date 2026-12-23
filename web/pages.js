@@ -180,7 +180,7 @@ export class LivePage {
         scroll.insertBefore(this.stage, this.narration);
     }
     setStage(name) {
-        this.stage.textContent = stageText(name);
+        this.stage.textContent = stageText(name).replace(/…$/, ""); // book.css draws the dots, one by one
         this.stage.classList.remove("error");
         if (name === "rolling" || name === "resolving" || name === "repairing")
             this.roll();
