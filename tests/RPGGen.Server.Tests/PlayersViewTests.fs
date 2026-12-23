@@ -884,6 +884,7 @@ let tests =
                   let! _ =
                       Program.listStories
                           { Stories = stories
+                            Characters = Fixture.noCharacters
                             Backend =
                               { Tales = []
                                 Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used"))
@@ -941,6 +942,7 @@ let tests =
                   let! _ =
                       Program.takeTurn
                           { Stories = stories
+                            Characters = Fixture.noCharacters
                             Backend = backend
                             Pictures = Pictures.none ()
                             Voice = Voice.silent () }
