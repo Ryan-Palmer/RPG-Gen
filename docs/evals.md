@@ -779,7 +779,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `hostile`, `quest`,
-  `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
+  `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
