@@ -212,7 +212,7 @@ as the page says.
 
 **2. Where are they going?** The map's button gives the place, so nothing is asked. For typed words, `setoutcheck` offers the places the players know, and NONE. **It is asked only when one of them is half an hour or more off by a way
 with miles**, so a story without roads pays nothing. A page that is only a journey skips the Resolver: code has decided it all. Words that also do something else first ("pay him, then set out") are NONE, and
-the page goes as it does now.
+the page goes as it does now. **In doubt they stay:** a place needs 80% of the odds in both option orders to send them off (coordinator, 23 Dec: a wrong "going" must never take the party away from a scene).
 
 **3. The page.** The Narrator gets a note: the ends, the hour, the nights, places gone past, and what stopped them.
 
@@ -245,6 +245,6 @@ goes back to design and is not patched. If only G fails, the map's button can la
 | Journey pages, tuning and the 48 | 15 | about 10 s a page |
 | Six stories | 16 | 45 turns in 9.7 minutes |
 | `compass` recorded again: it gains `waycheck` | 5 | estimate |
-| **All** | **about 45** | in play mode; LM Studio only, no pictures |
+| **All** | **about 45** | the first in eval mode, the others in play mode; LM Studio only, no pictures |
 
 It goes in three asks: the questions (10), the pages (15), then stories and cassette (21).

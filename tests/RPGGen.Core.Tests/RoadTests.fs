@@ -757,6 +757,45 @@ let tests =
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages { world with Ride = None } None) "no ride"
                 } ]
 
+          testList
+              "what the questions say"
+              [ let odds pairs = Some(Map pairs)
+
+                test "the length with the most odds over both orders; none is a few steps" {
+                    let leaning word share = odds [ word, share; "WALK", 1.0 - share ]
+                    Expect.equal (Road.stretch [ leaning "ROAD" 0.9; leaning "ROAD" 0.4 ]) Road.Stretch.Road "together"
+                    Expect.equal (Road.stretch [ leaning "DAYS" 0.9; None ]) Road.Stretch.Steps "an order is missing"
+
+                    Expect.equal
+                        (Road.land [ odds [ "YES", 0.9; "NO", 0.1 ]; odds [ "YES", 0.4; "NO", 0.6 ] ])
+                        Terrain.Rough
+                        "rough"
+
+                    Expect.equal (Road.land [ None; None ]) Terrain.Open "not known"
+                }
+
+                test "code rolls the miles of each length" {
+                    let all stretch =
+                        [ for seed in 1UL .. 500UL -> Road.miles (Rng.seeded seed) stretch ]
+                        |> List.distinct
+                        |> List.sort
+
+                    Expect.equal (all Road.Stretch.Steps) [ None ] "a short walk"
+                    Expect.equal (all Road.Stretch.Walk) [ Some 1; Some 2; Some 3 ] "up to an hour"
+                    Expect.equal (all Road.Stretch.Road) [ for miles in 4..10 -> Some miles ] "hours"
+                    let days = all Road.Stretch.Days
+                    Expect.equal (List.head days, List.last days) (Some 22, Some 44) "a night on the way or more"
+                }
+
+                test "in doubt they stay" {
+                    let words = [ "A"; "B"; Road.nowhere ]
+                    let sure share = odds [ "B", share; Road.nowhere, 1.0 - share ]
+                    Expect.equal (Road.goingTo words [ sure 0.9; sure 0.85 ]) (Some 1) "the second place"
+                    Expect.isNone (Road.goingTo words [ sure 0.9; sure 0.7 ]) "one order is not sure"
+                    Expect.isNone (Road.goingTo words [ sure 0.1 ]) "they stay"
+                    Expect.isNone (Road.goingTo words [ None ]) "no answer"
+                } ]
+
           test "a roadside begins no chapter" {
               let turns = [ []; []; [] ]
               let pages = story turns

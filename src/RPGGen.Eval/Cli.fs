@@ -222,6 +222,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune" | "gate" as set, false ->
             Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
+    | [ "roads" ], [] ->
+        // The road questions' sets (#348): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "roads"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" as set, true -> Ok(fun () -> RoadsCommand.check set)
+        | "tune" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (RoadsCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown road set '{other}' (tune or blind)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"

@@ -88,6 +88,55 @@ let measured (world: World) (time: TimePassed) (events: Event list) : Event list
                 Terrain = terrain } ]
     | _ -> []
 
+// ---------- What the questions say (section 13) ----------
+
+/// How long a new way is, as the question answers it.
+[<RequireQualifiedAccess>]
+type Stretch =
+    | Steps
+    | Walk
+    | Road
+    | Days
+
+let private stretches =
+    [ "STEPS", Stretch.Steps; "WALK", Stretch.Walk; "ROAD", Stretch.Road; "DAYS", Stretch.Days ]
+
+let stretchWords = List.map fst stretches
+
+/// The answer with the most odds over all the orders; a few steps if there are none.
+let stretch (odds: Map<string, float> option list) =
+    match Odds.sharesInEveryOrder stretchWords odds with
+    | Some orders -> stretches |> List.maxBy (fun (word, _) -> orders |> List.sumBy (fun order -> order word)) |> snd
+    | None -> Stretch.Steps
+
+/// Rough land, by the most odds over both orders.
+let land (odds: Map<string, float> option list) =
+    match Odds.sharesInEveryOrder [ "YES"; "NO" ] odds with
+    | Some orders when orders |> List.sumBy (fun order -> order "YES") > float orders.Length / 2.0 -> Terrain.Rough
+    | _ -> Terrain.Open
+
+/// The miles of a new way: code rolls them. None: a short walk.
+let miles (rng: Rng) (stretch: Stretch) =
+    match stretch with
+    | Stretch.Steps -> None
+    | Stretch.Walk -> Some(rng.Next 3)
+    | Stretch.Road -> Some(2 + rng.Next 4 + rng.Next 4)
+    | Stretch.Days -> Some(20 + rng.Next 12 + rng.Next 12)
+
+/// The answer words of the places a party may set out for, and of none. One letter each: two may not begin alike.
+let placeWords = [ "A"; "B"; "C"; "D"; "E"; "F"; "G"; "H"; "I" ]
+
+let nowhere = "NONE"
+
+/// How sure the words must be, in every order, to send the party away: in doubt they stay where they are.
+let private sure = 0.8
+
+/// The place the words surely send the party to, by its number in the list (`words`: those offered, and none).
+let goingTo (words: string list) (odds: Map<string, float> option list) =
+    match Odds.verdict sure words odds with
+    | Some word when word <> nowhere -> Some(List.findIndex ((=) word) placeWords)
+    | _ -> None
+
 // ---------- What they may set out for ----------
 
 /// A journey: the way there, place by place. `Goal` is what they set out for; the path ends short of it at the first
