@@ -9,38 +9,16 @@ open RPGGen.Engine
 open RPGGen.Eval
 open RPGGen.Eval.Vision
 
-let private question (attribute: string) (control: bool) =
-    { Scenario = "s"
-      Story = "s"
-      Image = "portraits/mira.png"
-      Page = None
-      Character = Some "mira"
-      Name = Some "Mira"
-      Attribute = Some attribute
-      Control = control
-      Kind = Shown
-      Asked = []
-      Answers = [] }
-
 let private judged (attribute: string) (control: bool) (p: float) =
-    { Repeat = 1
-      Question = question attribute control
-      P = Some p
-      Count = None
-      Odds = []
-      Errors = []
-      Seconds = 1.0 }
+    Builders.judged
+        { Builders.shown attribute with
+            Control = control }
+        p
 
 let private item (run: string) (attribute: string) (answer: string) (control: bool) =
-    { Run = run
-      Scenario = "s"
-      Story = "s"
-      Image = "portraits/mira.png"
-      Character = "mira"
-      Name = "Mira"
-      Attribute = attribute
-      Answer = answer
-      Control = Some control }
+    { Builders.labelled attribute answer with
+        Run = run
+        Control = Some control }
 
 /// A repo root with no calibration yet, and a judged story folder (its name is the run id) inside it.
 let private judgedRun () =

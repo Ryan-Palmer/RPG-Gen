@@ -4,40 +4,16 @@ module RPGGen.Eval.Tests.RepetitionTests
 open Expecto
 open RPGGen.Core
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private everyPage _ = true
 let private afterOpening index = index > 0
 
 /// A turn page with only a number, a beat and narration set (for far reuse).
 let private farPage number (beat: string) : Page =
-    { Number = number
-      Input = if number = 0 then "" else "We go on."
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = beat
-      Summary = ""
-      Narration = ""
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Input = if number = 0 then "" else "We go on."
+        Beat = beat }
 
 [<Tests>]
 let tests =

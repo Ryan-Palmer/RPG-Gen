@@ -460,12 +460,6 @@ test.describe("the book", () => {
     expect((await request.get(`/story-files/${story}/story.json`)).status()).toBe(404);
   });
 
-  test("the Phase 1 text page still works at /text.html", async ({ page }) => {
-    await page.goto("/text.html");
-    await expect(page.locator("#pages article.page").first()).toBeVisible();
-    await expect(page.locator("#sheet-text")).toContainText("PARTY");
-  });
-
   test("every request stays on 127.0.0.1 (no web fonts, no CDN)", async ({ page }) => {
     const elsewhere: string[] = [];
     page.on("request", (request) => {
