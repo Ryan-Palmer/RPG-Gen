@@ -10,7 +10,6 @@ open System.IO
 open System.Text.Json
 open System.Threading
 open FSharp.Control
-open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -253,17 +252,7 @@ let storyAt (pages: Page list) (checkpoint: int) =
 /// `--without-chronicle` (#29): the story-so-far lines as if no chronicle entry had been written (the paired arm).
 let run (root: string) (source: string) (label: string) (every: int) (withChronicle: bool) =
     task {
-        let lines = File.ReadAllLines(Path.Combine(source, "pages.jsonl"))
-
-        let saved =
-            lines
-            |> Array.toList
-            |> List.filter (fun line -> line.Trim() <> "")
-            |> List.mapi (fun index line ->
-                Json.deserialize<Scorecard.SavedPage> line |> Result.mapError (sprintf "line %d: %s" (index + 1)))
-            |> List.sequenceResultM
-
-        match saved with
+        match Jsonl.read<Scorecard.SavedPage>(Path.Combine(source, "pages.jsonl")) with
         | Error error ->
             eprintfn "quiz: %s does not read as saved pages (%s)" source error
             return 2

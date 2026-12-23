@@ -25,7 +25,6 @@ type FightMetrics =
       PcDowns: int
       PcDeaths: int
       PartyFell: int
-      RoundOrderNarration: float list // per round page: Kendall tau of first mentions against initiative order
       DownedRoundPages: int // round pages with a party member down all round (#115)
       DownedActing: int // of them, pages whose narration writes such a member acting (Metrics.downedActing)
       DownedActingBeat: int // of them, pages whose Resolver beat does
@@ -65,57 +64,6 @@ let foeAttacksAsHazards (before: World) (after: World) (page: Page) =
             | Damage(_, _, _, damageType) -> weaponTypes.Contains damageType
             | _ -> false)
         |> List.length
-
-/// Kendall's tau between two orders of the same items: 1 when they agree, -1 when reversed.
-let kendall (first: 'a list) (second: 'a list) =
-    let rank items = items |> List.mapi (fun index item -> item, index) |> Map.ofList
-    let firstRank, secondRank = rank first, rank second
-
-    let pairs =
-        [ for left in 0 .. first.Length - 1 do
-              for right in left + 1 .. first.Length - 1 -> first[left], first[right] ]
-
-    if pairs.IsEmpty then
-        nan
-    else
-        let agree =
-            pairs
-            |> List.sumBy (fun (left, right) ->
-                let one = compare firstRank[left] firstRank[right]
-                let other = compare secondRank[left] secondRank[right]
-                if one = other then 1 else -1)
-
-        float agree / float pairs.Length
-
-let private wholeName (name: string) =
-    Regex($@"(?<![\p{{L}}\p{{N}}]){Regex.Escape name}(?![\p{{L}}\p{{N}}])", RegexOptions.IgnoreCase)
-
-/// The combatants named in a round page's narration, in initiative order and in order of first mention (by whole
-/// name as whole words, ignoring case), and tau between the two; None when fewer than two are named. A combatant
-/// whose name equals or sits inside another combatant's name in the fight cannot be told apart by name, so it is
-/// left out (#218). Information only.
-let roundOrderNarration (world: World) (combat: Combat) (narration: string) =
-    let named =
-        combat.Order
-        |> List.choose (fun combatant ->
-            world.Characters.TryFind combatant.Id |> Option.map (fun character -> combatant.Id, character.Name))
-
-    let distinct =
-        named
-        |> List.filter (fun (id, name) ->
-            named
-            |> List.forall (fun (otherId, otherName) -> otherId = id || not ((wholeName name).IsMatch otherName)))
-
-    let mentioned =
-        distinct
-        |> List.choose (fun (id, name) ->
-            let found = (wholeName name).Match narration
-            if found.Success then Some(id, found.Index) else None)
-
-    if mentioned.Length < 2 then
-        None
-    else
-        Some(kendall (mentioned |> List.map fst) (mentioned |> List.sortBy snd |> List.map fst))
 
 /// The party members down for the whole of a round page (#115): not Alive before it and not Alive after it.
 let private downAllRound (before: World) (after: World) (combat: Combat) =
@@ -615,10 +563,6 @@ let fightOf (pages: Page list) (worlds: World list) =
       PcDowns = lifeChanges Down
       PcDeaths = lifeChanges Dead
       PartyFell = ends |> List.filter ((=) FightEnd.PartyFell) |> List.length
-      RoundOrderNarration =
-        roundPages
-        |> List.choose (fun (index, page) ->
-            fightAt index |> Option.bind (fun combat -> roundOrderNarration worlds[index] combat page.Narration))
       DownedRoundPages = downedPages.Length
       DownedActing =
         downedPages

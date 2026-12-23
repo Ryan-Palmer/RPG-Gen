@@ -75,8 +75,8 @@ test("Go back there takes a turn", async ({ page, request }) => {
   const name = await panel(page).locator(".map-slip-name").textContent();
   await panel(page).locator(".map-go").click();
   await expect(panel(page)).toBeHidden();
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
   const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] };
   expect(view.Pages.at(-1)!.Input).toBe(`We go back to ${name}.`);
 });

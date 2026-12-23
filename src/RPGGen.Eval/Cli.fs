@@ -23,7 +23,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     let stories = Path.Combine(Context.repoRoot, "stories")
 
     match parsed.Spec.Words, parsed.Arguments with
-    | [ "probe" ], [] -> Ok(fun () -> Context.wait (Probe.run ()))
     | [ "play" ], [] ->
         // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end. `--script`: a
         // one-off script on that opening, one input per line (not an eval; for checking a flow by eye).
@@ -72,13 +71,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         AskSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (AskCommand.run set repeats label))
     | [ "moves" ], [] ->
-        // `--probe`: the probe lines' raw odds in both orders (it says STOP when any answer mass is under half).
-        let probing = has "--probe"
-        let repeats = count "--repeats" 3
-        let label = text "--label" |> Option.defaultValue (if probing then "moves-probe" else "moves")
+        let label = text "--label" |> Option.defaultValue "moves"
 
-        (if probing then Ok "moves-probe" else MoveSet.setName (text "--set"))
-        |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run probing set repeats label))
+        MoveSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (MovesCommand.run set (count "--repeats" 3) label))
     | [ "recruit" ], [] ->
         // How willing people are to join when asked (#224).
         let repeats = count "--repeats" 2
@@ -171,13 +167,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         // The rulings set (#181): `--words` the words alone (no model).
         let setFile =
             match text "--set" with
-            | Some set -> $"rulings-{set}.json"
-            | None -> "rulings.json"
+            | Some set -> $"rulings-{set}"
+            | None -> "rulings"
 
         let label = text "--label" |> Option.defaultValue "rulings"
-        let probe, words = has "--probe", has "--words"
+        let words = has "--words"
         let repeats = count "--repeats" 3
-        Ok(fun () -> Context.wait (RulingsCommand.run setFile probe words repeats label))
+        Ok(fun () -> Context.wait (RulingsCommand.run setFile words repeats label))
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
@@ -329,6 +325,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             |> Option.defaultValue (Path.Combine(Context.repoRoot, "evals", "latency-budgets.json"))
 
         Ok(fun () -> Latency.run Context.repoRoot budgets runs)
+    | [ "sameness" ], [ runs ] -> Ok(fun () -> SamenessMetrics.run Context.repoRoot runs)
     | [ "quiz" ], [ run ] ->
         // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
         // every page's line, as if no entry had been written (the paired arm).
@@ -367,12 +364,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         MusicCommand.moodsOf (text "--moods")
         |> Result.map (fun moods ->
             fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
-    | [ "music"; "listen" ], [] ->
-        let folder =
-            text "--out"
-            |> Option.defaultValue (Path.Combine(RepoRoot.checkout Context.repoRoot, ".run", "47-sound"))
-
-        Ok(fun () -> Context.wait (MusicListenCommand.listen folder))
     | [ "music"; "graph" ], [] ->
         let file =
             text "--out"

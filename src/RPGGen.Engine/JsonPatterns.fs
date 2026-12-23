@@ -5,9 +5,6 @@ module RPGGen.Engine.JsonPatterns
 
 open System.Text.Json
 
-/// The value is a JSON object.
-let (|ObjectValue|_|) (element: JsonElement) = element.ValueKind = JsonValueKind.Object
-
 /// The value is a JSON array.
 let (|ArrayValue|_|) (element: JsonElement) = element.ValueKind = JsonValueKind.Array
 

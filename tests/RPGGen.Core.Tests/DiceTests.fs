@@ -16,6 +16,11 @@ let private overlaps (streams: ((uint64 * int) * int list) list) =
     |> List.filter (fun (_, owners) -> owners.Length > 1)
     |> List.map (snd >> List.map snd)
 
+/// The seed rule before #7, kept to show that the overlap test finds its fault: the page seed steps by the constant
+/// SplitMix64 adds per draw, so with a small story seed page n+1's rolls are page n's shifted by one draw.
+let private forPageBefore (storySeed: uint64) (page: int) =
+    Rng.seeded (storySeed ^^^ (uint64 page * 0x9E3779B97F4A7C15UL))
+
 let private pages (forPage: uint64 -> int -> Rng) =
     [ for seed in 1UL .. 50UL do
           for page in 0..30 -> (seed, page), draws (forPage seed page) ]
@@ -25,7 +30,7 @@ let tests =
     testList
         "dice"
         [ test "forPage streams overlap for small seeds; forPageMixed streams do not (seeds 1..50, pages 0..30)" {
-              Expect.isNonEmpty (overlaps (pages Rng.forPage)) "the detector finds forPage's shifted pages"
+              Expect.isNonEmpty (overlaps (pages forPageBefore)) "the detector finds forPage's shifted pages"
               let mixed = overlaps (pages Rng.forPageMixed)
               Expect.isEmpty mixed $"no overlap: %A{mixed |> List.truncate 5}"
           }
@@ -41,7 +46,7 @@ let tests =
 
               // Before #7 the Runner's story seed was the bare seed number, read by `forPage`: every scenario with seed
               // 1 rolled the same dice, and each page's were the page before shifted by a draw.
-              let before = streams (fun _ number -> uint64 number) Rng.forPage
+              let before = streams (fun _ number -> uint64 number) forPageBefore
               Expect.equal (snd before[0]) (snd before[3 * 31]) "compass-beach s1 p0 = bell-steps s1 p0 before #7"
               Expect.isNonEmpty (overlaps before) "the old streams overlap"
               let after = overlaps (streams Rng.scenarioSeed Rng.forPageMixed)

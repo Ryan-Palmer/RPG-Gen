@@ -63,8 +63,7 @@ let private pages = "--pages", Numbers
 
 /// Every command, in the order of the usage text.
 let commands =
-    [ spec [ "probe" ] [] [] ""
-      spec
+    [ spec
           [ "play" ]
           []
           [ "--skirmish", Switch; "--record", Text; "--script", Text ]
@@ -80,18 +79,14 @@ let commands =
           [ set; repeats; label ]
           "[--set confirm|falls|play|play-confirm] [--repeats N] [--label L]"
       spec [ "ask-labelled" ] [] [ set; repeats; label ] "[--set secrets] [--repeats N] [--label L]"
-      spec
-          [ "moves" ]
-          []
-          [ set; "--probe", Switch; repeats; label ]
-          "[--set blind|confirm|blind2] [--probe] [--repeats N] [--label L]"
+      spec [ "moves" ] [] [ set; repeats; label ] "[--set blind|confirm|blind2] [--repeats N] [--label L]"
       spec [ "recruit" ] [] [ set; repeats; label ] "[--set blind|people] [--repeats N] [--label L]"
       spec
           [ "invite" ]
           []
           [ set; "--people", Switch; "--pages", Switch; repeats; label ]
           "[--set blind|favours] [--pages [--people]] [--repeats N] [--label L]"
-      spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|play|class] [--repeats N] [--label L]"
+      spec [ "companions" ] [] [ set; repeats; label ] "[--set blind|blind2|play|class] [--repeats N] [--label L]"
       spec
           [ "briefs" ]
           []
@@ -118,8 +113,8 @@ let commands =
       spec
           [ "rulings" ]
           []
-          [ set; "--words", Switch; "--probe", Switch; repeats; label ]
-          "[--set blind] [--words] [--probe] [--repeats N] [--label L]"
+          [ set; "--words", Switch; repeats; label ]
+          "[--set blind] [--words] [--repeats N] [--label L]"
       spec
           [ "setpieces" ]
           []
@@ -182,6 +177,7 @@ let commands =
           [ "--write", Text; "--uncertain", Probability; out ]
           "[--write <story>:<page>[,...]] [--uncertain P] [--out <folder>]"
       spec [ "latency" ] [ "<run>[,<run>...]" ] [ "--budgets", Text ] "[--budgets <file>]"
+      spec [ "sameness" ] [ "<run>[,<run>...]" ] [] ""
       spec
           [ "quiz" ]
           [ "<run>" ]
@@ -200,7 +196,6 @@ let commands =
           []
           [ "--moods", Text; "--takes", Count; "--seconds", Count; out ]
           "[--moods calm,battle] [--takes 3] [--seconds 60] [--out <folder>]"
-      spec [ "music"; "listen" ] [] [ out ] "[--out <folder>]"
       spec [ "music"; "graph" ] [] [ out ] "[--out <file>]"
       spec [ "music"; "moods" ] [ "<run or stories folder>" ] [] ""
       spec [ "illustrate" ] [ "<story folder>" ] [ pages ] "[--pages 0,2,5-6]"
