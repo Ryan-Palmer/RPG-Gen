@@ -1410,7 +1410,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .masthead-right { justify-self: end; display: flex; gap: 0.6rem; align-items: center; position: relative; }
 .settings-panel {
   position: absolute; top: calc(100% + 0.4rem); right: 0; z-index: 30;
-  min-width: 15rem; padding: 0.7rem 1rem 0.8rem;
+  min-width: 15rem; padding: 0.7rem 1rem 0.8rem; box-sizing: border-box; max-height: calc(100dvh - 4.2rem); overflow-y: auto;
   background: var(--paper-light); color: var(--ink);
   border: 1px solid var(--ochre); border-radius: 3px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }

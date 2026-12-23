@@ -103,6 +103,21 @@ test("another tune plays at once, and votes are sent for a refresh and an end", 
   expect([...refreshed].sort()).toEqual([1, 2].map((take) => `/api/music/${opening}-${take}.mp3/refreshed`));
   await expect(music).toHaveAttribute("data-mood", opening!);
 
+  // Enter held down is one press, not one for each repeat.
+  await another.focus();
+  for (let repeat = 0; repeat < 4; repeat++) {
+    await page.keyboard.down("Enter");
+    await page.waitForTimeout(400);
+  }
+  await page.keyboard.up("Enter");
+  expect(refreshed).toHaveLength(3);
+
+  // A phone on its side: the panel ends on the screen.
+  await page.setViewportSize({ width: 844, height: 390 });
+  const panel = (await page.locator("#settings").boundingBox())!;
+  expect(panel.y + panel.height).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   if (process.env.RPGGEN_SCREENS === "1") {
     await page.screenshot({ path: path.join(screens, "music-refresh.png") });
     await page.setViewportSize({ width: 390, height: 844 });

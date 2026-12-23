@@ -14,11 +14,11 @@ Status, 23 December 2026: slice 1 is built. Slice 2 (sections 3 to 7) is a desig
 | A clip plays to its end | A quarter of a vote for it |
 | The mood changes, or music is turned off | None |
 
-**Liking** is the share of a clip's votes that are for it, starting from a half: (1 + ended/4) / (2 + ended/4 + refreshed). With no votes it is 0.50, after one refresh 0.33, after four 0.17. It never reaches 0, so votes alone never silence or delete a clip.
+**Liking** is the share of a clip's votes that are for it, starting from a half: (1 + e) / (2 + e + refreshed), where e is ended/4 and at most 2. The limit keeps a refresh felt after many plays, some of them to an empty room: it takes a clip at the limit from 0.75 to 0.60. With no votes it is 0.50, after one refresh 0.33, after four 0.17. It never reaches 0, so votes alone never silence or delete a clip.
 
 **The next clip** is drawn at random by liking. The liking is squared, so that a few votes are felt. A clip never follows itself, and the others count for less, down to half, until the mood's other clips have played. The page keeps this order for one visit; it is not stored. A mood with two clips therefore always plays them in turn, whatever the votes.
 
-**The record** is `music/<mood>-<take>.json` beside the sound: mood, words, seed, times ended, times refreshed. It is the reader's own data and is not committed. The name does not depend on the sound's file type, so votes survive a change to FLAC. `music draw` writes it with the clip; a clip with none gets one at its first vote, with today's words. The 33 clips in the library have theirs from the workflow inside each MP3, because nine of them are ACE-Step 1.5 XL's, with other words.
+**The record** is `music/<mood>-<take>.json` beside the sound: mood, words, seed, times ended, times refreshed. It is the reader's own data and is not committed. The name does not depend on the sound's file type, so votes survive a change to FLAC. `music draw` writes a fresh one with each clip it makes, over an old one of the same name; a clip with none gets one at its first vote, with today's words. The 33 clips in the library have theirs from the workflow inside each MP3, because nine of them are ACE-Step 1.5 XL's, with other words.
 
 `Engine/Music.fs` has the record and the liking, `POST /api/music/<file>/ended` and `/refreshed` count a vote, and `web/src/music.ts` draws the next clip.
 

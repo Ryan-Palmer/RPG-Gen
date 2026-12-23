@@ -83,7 +83,9 @@ let vote (source: Source) (vote: Music.Vote) (file: string) : HttpHandler =
     | Some(mood, _), Library folder ->
         match Music.vote folder file vote with
         | Ok record -> json (view mood file (Music.liking record))
-        | Error error -> problem 500 error
+        | Error error ->
+            eprintfn "Music: %s: %s" file error
+            problem 500 error
 
 let endpoints (source: Source) =
     [ EndpointRouting.Routers.GET

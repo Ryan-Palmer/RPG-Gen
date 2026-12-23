@@ -140,6 +140,8 @@ export class Music {
     this.root.hidden = true;
     document.body.append(this.root);
     this.refresh.addEventListener("click", () => this.another());
+    // Enter held down is one press.
+    this.refresh.addEventListener("keydown", (event) => event.repeat && event.preventDefault());
     document.querySelector("#settings input[name=music]")?.closest("fieldset")?.append(this.refresh);
     this.setState("off");
     document.addEventListener(changedEvent, () => this.follow());

@@ -82,7 +82,8 @@ let tests =
               Expect.equal (liking 0 0) Music.unheard "no votes"
               Expect.isGreaterThan (liking 1 0) (liking 0 0) "an end raises it"
               Expect.isLessThan (liking 3 1) (liking 0 0) "one refresh outweighs three ends"
-              Expect.isLessThan (liking 400 1) (liking 400 0) "a refresh still counts after many ends"
+              Expect.isLessThan (liking 400 1) (0.85 * liking 400 0) "one refresh is felt after many ends"
+              Expect.isLessThan (liking 400 2) (liking 1 0) "two put a clip often played below a new one"
               Expect.isGreaterThan (liking 0 1000) 0.0 "never silenced"
           }
 
@@ -110,9 +111,46 @@ let tests =
                   Expect.equal last read "the answer is what was kept"
 
                   File.WriteAllText(kept, "not a record")
-                  Expect.isError (Music.vote folder "calm-1.mp3" Music.Ended) "a record that does not read"
+
+                  Expect.equal
+                      (Music.vote folder "calm-1.mp3" Music.Ended)
+                      (Error "the clip's record cannot be read")
+                      "a record that does not read, in plain words"
+
                   Expect.equal (File.ReadAllText kept) "not a record" "left alone"
                   Expect.isError (Music.vote folder "../calm-1.mp3" Music.Ended) "no clip"
+              finally
+                  if Directory.Exists folder then
+                      Directory.Delete(folder, true)
+          }
+
+          test "a clip drawn again starts afresh, whatever its old record said; the sound test's clips have none" {
+              let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+
+              let old: Music.ClipRecord =
+                  { Mood = MusicMoods.Calm
+                    Words = "another model's words"
+                    Seed = 1UL
+                    Ended = 3
+                    Refreshed = 5 }
+
+              try
+                  Store.writeWhole (Path.Combine(folder, "calm-1.json")) (Encoding.UTF8.GetBytes(Json.serialize old))
+                  Expect.equal (Music.recordOf folder "calm-1.mp3") (Ok old) "the old record"
+                  Expect.isOk (Music.keepNew folder "calm-1.mp3") "kept"
+
+                  Expect.equal
+                      (Music.recordOf folder "calm-1.mp3")
+                      (Ok
+                          { Mood = MusicMoods.Calm
+                            Words = Music.tags MusicMoods.Calm
+                            Seed = Music.seed MusicMoods.Calm 1
+                            Ended = 0
+                            Refreshed = 0 })
+                      "a fresh one"
+
+                  Expect.isOk (Music.keepNew folder "calm-1-half.flac") "no error"
+                  Expect.equal (Directory.GetFiles folder).Length 1 "and no record"
               finally
                   if Directory.Exists folder then
                       Directory.Delete(folder, true)

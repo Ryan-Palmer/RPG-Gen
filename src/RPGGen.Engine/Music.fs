@@ -108,30 +108,34 @@ type Vote =
     | Refreshed
 
 /// The share of a clip's votes that are for it, starting from a half: what the choice of the next clip weighs. Playing to
-/// the end is a quarter of a vote. It is never 0, so votes alone never silence a clip.
+/// the end is a quarter of a vote, and at most two in all, so that a refresh is still felt after many plays (some to an
+/// empty room). It is never 0, so votes alone never silence a clip.
 let liking (record: ClipRecord) =
-    let liked = 1.0 + float record.Ended / 4.0
+    let liked = 1.0 + min 2.0 (float record.Ended / 4.0)
     liked / (liked + 1.0 + float record.Refreshed)
 
 /// A clip with no votes yet.
 let unheard = 0.5
 
-/// The record of the library file `file`. A clip with none was made from today's words. The error names no path.
+/// The record of a clip made from today's words, with no votes.
+let private fresh (mood: MusicMood, take: int) =
+    { Mood = mood
+      Words = tags mood
+      Seed = seed mood take
+      Ended = 0
+      Refreshed = 0 }
+
+/// The record of the library file `file`; a clip with none has a fresh one. The error names no path.
 let recordOf (folder: string) (file: string) : Result<ClipRecord, string> =
     match takeOf file, Path.Combine(folder, Path.ChangeExtension(file, ".json")) with
     | None, _ -> Error "no such clip"
     | Some _, path when File.Exists path ->
         try
             File.ReadAllText path |> Json.deserialize<ClipRecord>
-        with _ ->
-            Error "the clip's record cannot be read"
-    | Some(mood, take), _ ->
-        Ok
-            { Mood = mood
-              Words = tags mood
-              Seed = seed mood take
-              Ended = 0
-              Refreshed = 0 }
+        with error ->
+            Error error.Message
+        |> Result.mapError (fun _ -> "the clip's record cannot be read")
+    | Some take, _ -> Ok(fresh take)
 
 let private keep (folder: string) (file: string) (record: ClipRecord) : Result<ClipRecord, string> =
     try
@@ -143,8 +147,12 @@ let private keep (folder: string) (file: string) (record: ClipRecord) : Result<C
     with _ ->
         Error "the clip's record could not be kept"
 
-/// Keep the record of a clip just made, while the words it was made from are today's.
-let keepNew (folder: string) (file: string) = recordOf folder file |> Result.bind (keep folder file)
+/// Keep a fresh record of a library clip just made, over any its name had before: it is a new clip. Any other file (the
+/// sound test's) gets none.
+let keepNew (folder: string) (file: string) : Result<unit, string> =
+    match takeOf file with
+    | Some take -> keep folder file (fresh take) |> Result.map ignore
+    | None -> Ok()
 
 let private voting = obj ()
 
