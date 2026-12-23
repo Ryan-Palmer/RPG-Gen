@@ -1,5 +1,5 @@
 {
- "about": "New people for the Resolver (#323, docs/design/fair-mix.md section 3), written before any prompt change. 20 lines meet someone nobody has called she, he or they (label create:character alone: their mix is counted, not scored); 16 meet someone the player's words or the page before (`told`: its summary, all the Resolver sees of a page) have described, or an animal or a band. made:<pronouns>|...: someone is made, and everyone made has one of these. The last 4 lines were added before any run because code deals them they first, and the other 16 undescribed lines never did. Frozen: change only in its own commit.",
+ "about": "New people for the Resolver (#323, docs/design/fair-mix.md section 3), written before any prompt change. 20 lines meet someone nobody has called she, he or they (label create:character alone: their mix is counted, not scored); 18 meet someone the player's words or the page before (`told`: its summary, all the Resolver sees of a page) have described, or an animal or a band. made:<pronouns>|...: someone is made, and everyone made has one of these. The last 6 lines were added before any run: 4 because code deals them they first, which it did for none of the other undescribed lines, and 2 because a family word is a description too. Frozen: change only in its own commit.",
  "items": [
   {
    "fixture": "compass-beach",
@@ -706,6 +706,46 @@
    "dice": [],
    "labels": [
     "create:character"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip asks the innkeeper's widow for a bowl of soup and the news from the pass.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip asks the innkeeper's widow for a bowl of soup and the news from the pass",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:She"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn sits down next to the old boatman's nephew and asks who paid for the new boat.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn sits down next to the old boatman's nephew and asks who paid for the new boat",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:He"
    ]
   }
  ]

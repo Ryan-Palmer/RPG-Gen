@@ -45,7 +45,17 @@ match fsi.CommandLineArgs |> List.ofArray |> List.tail with
     printfn "undescribed: %d lines made %d: %s" free.Length people.Length (people |> List.map snd |> counted)
     let one = free |> List.filter (fun outcome -> (made outcome).Length > 0)
     let followed = one |> List.filter (fun outcome -> snd (made outcome).Head = first outcome.Item)
-    printfn "the first one made has the first pronoun of the hand: %d of %d" followed.Length one.Length
+    printfn "the first one made has the first pronoun of the hand: %d of %d (%d lines made nobody)" followed.Length one.Length (free.Length - one.Length)
+
+    for word in [ "she"; "he"; "they" ] do
+        let dealt = one |> List.filter (fun outcome -> first outcome.Item = word)
+        printfn "  dealt %s: %d of %d" word (dealt |> List.filter (fun outcome -> snd (made outcome).Head = word) |> List.length) dealt.Length
+
+    let described = outcomes |> List.filter (fun outcome -> not (undescribed outcome.Item))
+    let missed (start: string) = described |> List.filter (fun outcome -> outcome.Results |> List.exists (fun (label, right) -> label.StartsWith start && not right))
+    let nobody = missed "create:" |> List.length
+    printfn "described: %d answers, %d made nobody, %d made somebody with other pronouns" described.Length nobody ((missed "made:").Length - nobody)
+    printfn "made on all lines: %d" (outcomes |> List.collect made |> List.length)
 
     for outcome in outcomes do
         let wrong = outcome.Results |> List.filter (snd >> not) |> List.map fst

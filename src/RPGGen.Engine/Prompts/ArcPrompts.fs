@@ -511,11 +511,25 @@ let noteLines (world: World) (page: int) =
             [ yield!
                   StoryArc.due world
                   |> List.map (fun entry ->
-                      $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}{Slice.bracket entry.Pronouns}, {entry.Role}")
+                      $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
               match StoryArc.nextTurn world with
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
               | None -> ()
               yield! jobLines world page ]
+
+/// The pronouns the arc gave the people it has not brought in yet, for those `asked` names (#323): whoever makes them,
+/// they have the arc's (`Decide.newNpc`), so the beat must use them too.
+let castPronouns (world: World) (asked: string) =
+    world.Arc
+    |> Option.map _.Cast
+    |> Option.defaultValue []
+    |> List.filter (fun entry ->
+        entry.Bound.IsNone
+        && StoryArc.canAct entry.Kind
+        && asked.Contains(entry.Name, StringComparison.OrdinalIgnoreCase))
+    |> List.choose (fun entry ->
+        entry.Pronouns |> Option.map (fun known -> $"{entry.Name} is {Pronouns.subject known}. "))
+    |> String.concat ""
 
 let private pressureWords (pressure: StoryArc.Pressure) =
     match pressure with

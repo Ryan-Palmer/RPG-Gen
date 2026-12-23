@@ -298,7 +298,7 @@ let newPeople (asked: string) =
         |> List.map Pronouns.subject
         |> String.concat ", "
 
-    $"Each new person nobody has described yet is, in this order: {dealt}. Someone already called a man, a woman, he, she or they stays so. A band is they, an animal it."
+    $"Each new person nobody has described yet is, in this order: {dealt}. Someone the players or the story have already called she, he or they, or by a word that says it, such as woman, man, daughter or king, stays so. A band is they, an animal it."
 
 /// The Resolver's state: the slice, then its people's pronouns.
 let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
