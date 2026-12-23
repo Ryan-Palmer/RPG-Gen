@@ -300,7 +300,17 @@ Runs `20261223-200006-34-new` and `20261223-201206-34-head`, judged as `slot34` 
 1. **Memory: pass.** Highest reading 27,798 MiB, from starts of 20,391-20,803. Head: 28,335, with other settings of Gemma at its end.
 2. **No doubts: pass.** 52 of 52 pages, none read on the CPU, no 30 s wait ran out.
 3. **Speed: pass, 9.9 s a page** in the quiet test (23:38; `20261223-233848-34-quiet-1` to `-234236-34-quiet-4`): median 4.9 s for new (4.8-5.2), 14.8 for head
-   (14.4-15.4), 8 pages each, words included; a page with two new portraits saved 22 and 26 s (one page each). Other programs used 4.3-8.1% of the CPU in every block.
+   (14.4-15.4), 8 pages each, words included; a page with two new portraits saved 22 and 26 s (one page each). Other programs used 4.3-8.1% of the CPU in every block; over the
+   whole record 6.9% on average and 12.8% at most, so the noise rule (15%) holds.
+
+   *What the time covers.* New: the encoder comes to the card, reads the words into a file and leaves again (.8-1.0 s); a look whether FLUX.3
+   fits; FLUX.3 loads, draws 16 steps, and the picture is saved. Head: the same with the words read by the CPU inside the drawing. Not in it: the
+   first look at the card, sending the portraits to ComfyUI, and freeing the card, .3 s together (one saved page to the next took 5.1-5.5 s, head
+   14.5-15.6).
+
+   *What the reader feels.* The text comes no sooner. After it, the picture comes about 10 s sooner, and so do the reading aloud (it waits for the picture)
+   and the moment the next turn may begin. A page with new people gains more, because each new portrait has words to read. In play the voice must also
+   leave the card first, which this test does not hold; that is the same for both. The first picture after ComfyUI starts is slower (not measured alone).
 
    *Before that, in the evening:* on the 22 clean pages new takes 10.3 s and head 18.7 (paired median 8.5 s, 5 needed). *Corrected at 23:35:* this note
    first said 13.0 and 5.7 s. That was wrong: `Timings.page` already holds the seconds of reading the words, and they were added again.
@@ -326,6 +336,17 @@ Runs `20261223-200006-34-new` and `20261223-201206-34-head`, judged as `slot34` 
    among them page 1 of this story (2, 3, 2). Against it: it never changed on this page.
 5. **By eye: pass.** Eight pages lost an answer; ten more by seed 34. The two pictures of a page are nearly the same: no person, likeness or action is lost.
    Small details differ both ways (the books in the satchel are harder to see on `bell-canals` 6).
+
+## For work that builds on this (#371, #373)
+
+- All prompts of a page (its own and those of new portraits) must be known before the first drawing: `paint` reads them in one request, by their exact text.
+  `draw` looks its file up by `Picture.Prompt`, so never change a prompt between `readWords` and `draw`.
+- The page's prompt is made in `compose` inside `illustrate`, from the people as drawn. Nothing starts before the page is stored.
+- A call to Gemma between the text and the picture is safe for memory (Gemma stays loaded), but its time is added to the wait.
+- `Timings.page` already holds `Timings.words`: do not add them.
+- For an A/B, both builds need #34, and ComfyUI must be started by this version's `dev.ps1` (`comfy/words.yaml`). A line "words read on the CPU" in the
+  draw's output, or `WordsOnCpu` in `drawn.jsonl`, means that the fast way was not used.
+- Pictures from the GPU's encoder differ in small details from the CPU's with the same seed, so compare only runs drawn after #34 (or draw head again).
 
 ## Found on the way
 
