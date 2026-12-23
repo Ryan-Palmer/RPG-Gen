@@ -16,7 +16,7 @@ and generous impressing them".
 - **It takes no turn.** A closed deal is a line on the page the party is on. No model call is needed to trade; one short question is asked once for each trader.
 - **It opens by a button** beside a person who is here. Later, by the player's own words.
 - **Code rolls the stock** once, by the kind of trader, and keeps it. So it is the same when the party comes back.
-- **Bargaining is a bet with a limit.** A fair try is easy, a cheeky one is hard and may sour her, and an insult always does. No price moves by more than three tenths, so buying and selling again always loses.
+- **Bargaining is a bet with a limit.** A fair try is easy, a cheeky one is hard and may sour her, and an insult always does. No price moves by more than three tenths, so buying and selling again never gains.
 - **One thing must come first:** a sale *in words* can pay far more than the counter does. Until both roads pay the same, the counter is a way to make money (section 7).
 
 ## 2. Today
@@ -117,7 +117,7 @@ before any dice, the page asks as it does for a companion (#224): **"Trade with 
 | Prices | Always known | Need a repair, as today |
 | The same on return | Yes, once stored | Yes, once stored |
 | Wait | None | About 2 to 4 s, by estimate |
-| Cheats | None | A magic sword for a silver piece |
+| Cheats | None | A magic sword for 1 gp |
 | Interest | Little by itself | More |
 
 **Recommended: code rolls the goods; the model may later name a few.**
@@ -144,7 +144,7 @@ Nothing on the shelf costs more than twice the most a till can hold at that leve
 
 ## 6. Prices
 
-- **One price table, in gold, shared with #329:** a name, a price, and how many pieces that price buys. No price is below 1 gp.
+- **One price table, in gold, agreed with #329,** which writes it in `Srd.fs`: a name, a price, and how many pieces (a lot) that price buys. No price is below 1 gp.
 - **Buying:** the SRD price. What costs less than 1 gp there costs 1 gp here.
 - **Cheap things come in bundles for 1 gold:** "Candle, 10 for 1 gp". One press takes a bundle. Bundles are for things that are used up, and never more than ten, as nobody wants a hundred candles:
 
@@ -156,12 +156,11 @@ Nothing on the shelf costs more than twice the most a till can hold at that leve
   | 1 | club, greatclub, quarterstaff, sling, basket, blanket, bucket, ink pen, jug, ladder, lamp, pole, pouch, signal whistle, tinderbox, waterskin |
 
   *Why bundles, and not "1 gp each":* ten torches would then cost 10 gp, a fifth of a purse of 45, and the SRD asks 1 sp. Oil, rations, parchment and javelins in bundles cost just what the SRD says.
-- **Selling gear:** half of it. **Treasure:** its full worth, both ways. Both are the SRD's own rules (page 89).
-- **Small sales count together.** Half of a 1 gp rope is no whole coin. So the things sold are added up first, and rounded **down once**. The card says "2 for 1 gp", and a rope with a fishing net brings 1 gp. If a thing adds nothing yet, the scales say so
-  before the deal closes. A trader does not take a thing of which it needs more than ten to make 1 gp, such as a candle.
-- **Never "at least 1 gp" for a sale.** Ten torches bought for 1 gp would sell one by one for 10 gp (section 12). Today's `Srd.lotPrice` rounds up too, so the counter must not use it for sales.
-- **No price known: ten for 1 gp.** This is the usual case, not a rare one. In 25 saved eval runs only 484 of 2,021 plain things have an SRD price (24%): 438 of 1,182 on opening pages, 46 of 839 later. Many of the rest are scenery (a crate, a
-  gondola), but a spellbook, a holy symbol, thieves' tools and every hero's pack are not. Greying them all out would refuse honest players. So: **first add the starting kits' prices to the table**, then ten things that are still unknown bring 1 gp.
+- **Selling gear:** half the price, rounded down, but at least 1 gp for each whole lot. So a rope sells for 1 gp, a lantern (5 gp) for 2, ten torches for 1, and one torch for nothing. The rule is #329's: my first one added small sales up and rounded once, and then one rope sold for nothing.
+- **Nobody bargains over a 1-gold thing,** and warmth does not change it, in both directions. It is bought at 1 and sold at 1. Without this, ten ropes bought for 7 gp would sell one by one for 10 (section 12).
+- **Treasure:** its full worth, both ways. A stack has one worth and is sold whole.
+- **No price known: 1 gp for the whole stack,** however many are in it (proposed to #329). This is the usual case, not a rare one. In 25 saved eval runs only 484 of 2,021 plain things have an SRD price (24%): 438 of 1,182 on opening pages, 46 of 839 later. Many of the rest are scenery (a crate, a
+  gondola), but a spellbook, a holy symbol, thieves' tools and every hero's pack are not. Greying them all out would refuse honest players. So: **first add the starting kits' prices to the table**, then a stack that is still unknown brings 1 gp.
   The screen says so, so nobody sells an heirloom by mistake.
 - **A quest's thing:** greyed out when an open quest that the player can see names it. If only the hidden story needs it, the screen must not say so. It can be sold, and it stays on the shelf to be bought back.
 - **A container** is sold only when it is empty. **Four handaxes** made as one item with no count are a fault in the starting kit, to mend first.
@@ -176,13 +175,13 @@ Nothing on the shelf costs more than twice the most a till can hold at that leve
 number on the gold can be typed over.
 
 - The slider stops at the last cheeky offer. **Only a typed number can be an insult,** so nobody insults her by a slip.
-- When she does not bargain, the left half is dark and says why: "marked prices only today", "no more bargaining today", "too small a deal to bargain over", "she has no more gold".
+- When she does not bargain, the left half is dark and says why: "marked prices only today", "no more bargaining today", "too little here to bargain over", "she has no more gold".
 - One button does it all. It says what it will do: "Shake on it", "Ask: roll 12 or more", "Say it anyway", "Not enough gold".
 - **No gold needed** (both sides worth the same): no gold in either tray, and "Fair as it is: no gold needed".
 - **She cannot pay it all:** her whole till goes into *You get*. "She has only 62 gp. Fair is 84 gp", and the button says "Take 62 gp". That is no generous offer, so it earns nothing. Or the player takes goods for the rest, and the gold falls to the fair sum.
 - **The party cannot pay:** the gold turns red, "You have only 45 gp: ask for less, or add something".
 
-"Gear" below is the price of all gear in the deal, both sides, without treasure.
+"Gear" below is the price of all gear in the deal, both sides, without treasure and without 1-gold things.
 
 | The offer | The trader |
 |---|---|
@@ -192,7 +191,7 @@ number on the gold can be typed over.
 | Under it by up to a fifth: *cheeky* | Persuasion, DC 20. Won: it closes. **Lost: she thinks less of the party** |
 | Lower: *an insult* | No roll. She thinks less of the party |
 
-**Small deals are not bargained over.** Under 5 gp of gear, 1 gp is more than a fifth, so each try would be an insult. So the slider does not go there. The first hopeful offer is 1 gp off 10 gp.
+**Small deals are not bargained over.** Under 5 gp of gear, 1 gp is more than a fifth, so each try would be an insult. So the slider does not go there. The first hopeful offer is 1 gp off 10 gp. Things that cost 1 gp do not count as gear here (section 6).
 
 One roll a day for the whole party with each trader. So the player must choose what to spend it on: a safe small gain or a bold large one. (In the first draft a cheeky offer could only lose, and the best play was always the same.)
 
@@ -207,9 +206,9 @@ turn the smith into an enemy. **This is a choice for Ryan** (section 13).
 
 **No money machine at the counter.** The most that can come off is a tenth for warmth and a fifth for the roll.
 
-- Gear is then bought at 0.7 of its price or more, and sold at 0.65 or less. Treasure never moves. So every round trip loses, even at the best of luck.
+- Gear is then bought at 0.7 of its price or more, and sold at 0.65 or less. Treasure and 1-gold things never move. So no round trip gains, even at the best of luck.
 - It holds for each thing alone, so small deals, mixed deals and several traders change nothing.
-- As a test: *coin, plus treasure at its worth, plus gear at 0.65 of its price, never goes up in a deal.* It held in 1,000,000 random deals over the SRD's list (section 12). It breaks above a third off.
+- As a test: *coin, plus treasure at its worth, plus gear at the most a trader could give for it, never goes up in a deal.* It held in 1,000,000 random deals over the SRD's list (section 12). It breaks above a third off.
 
 **The hole is between the counter and the words.** These are limits in #312's code (`PageLimit`, its own branch), not things seen in play:
 
@@ -219,7 +218,7 @@ turn the smith into an enemy. **This is a choice for Ryan** (section 13).
 | A garnet, 10 gp | 60 gp |
 | A thing whose worth only `Item.Worth` knows, 30 gp | 200 gp, as that code reads only the SRD table |
 
-The first two are there today, with no screen. **Before the counter ships, a sale in words must pay what the counter pays:** half for gear, its worth for treasure, a tenth of a gold for a thing with no price, and nothing on top. A won roll may add the same fifth.
+The first two are there today, with no screen. **Before the counter ships, a sale in words must pay what the counter pays:** the rules of section 6, and nothing on top. A won roll may add the same fifth, but not on 1-gold things.
 #329 uses the same table for words, so both roads round the same way.
 
 **What the trader says.**
@@ -311,19 +310,17 @@ So Ryan can turn it down after 1a, before anything touches the story.
 
 | Rule | Gain, in gp |
 |---|---|
-| Three tenths off, sales added up and rounded down once (this design) | 0 |
-| A third off | 0 |
-| Two fifths off | 1,499 |
-| Three tenths off, sales rounded to the nearest gold | 0.5 |
-| Three tenths off, nothing sold below 1 gp | 2.7 |
+| Three tenths off, 1-gold things left alone (this design) | 0 |
+| A third off, 1-gold things left alone | 0 |
+| Two fifths off, 1-gold things left alone | 1,500 |
+| Three tenths off all gear | 57 |
 
 **Bought and sold again.** Every thing in the table, 1 to 40 of it, sold in heaps of every size: 102,500 ways.
 
 | Rule | Ways that make a profit | The best |
 |---|---|---|
-| This design | **0** | loses 1 gp |
-| Sales rounded to the nearest gold | 1,214 | 12 gp on 40 waterskins |
-| Nothing sold below 1 gp | 4,922 | 36 gp on 40 torches |
+| This design | **0** | no gain, no loss (1-gold things) |
+| Bargaining over all gear | 27,504 | 24 gp on 40 waterskins |
 
 It tests the price rules alone. Tills, days and undo are mark 1.
 
