@@ -1,8 +1,16 @@
 // #389: what follows a fight in which the whole party fell, in saved runs. No model.
-//   dotnet fsi spikes/story-bugs/fell.fsx <runs folder>
+//   dotnet fsi spikes/story-bugs/fell.fsx <runs folder>                    (no model: counts, then the aftermath of each)
+//   dotnet fsi spikes/story-bugs/fell.fsx <runs folder> pick               (no model: 20 falls to fell-cases.tsv)
+//   dotnet fsi spikes/story-bugs/fell.fsx <runs folder> play <out.jsonl>   (Gemma, through gpu.sh: one page after each)
 #load "saved.fsx"
 
+open System
+open System.IO
+open System.Net.Http
+open System.Threading
 open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
 
 let canAct (world: World) =
     world.Party |> List.choose world.Characters.TryFind |> List.exists Sheet.canAct
@@ -41,3 +49,92 @@ let kinds =
           temper, not friends.IsEmpty ]
 
 for kind, count in kinds |> List.countBy id |> List.sortByDescending snd do printfn $"  {kind}: {count}"
+
+// The aftermath code makes of each (Aftermath.fs), on the page after the fall.
+let made =
+    [ for turn, later in down do
+          let seed = Rng.scenarioSeed (turn.Story.Split('/')[0]) (int (turn.Story.Split('/')[1]))
+          turn, later, seed, Aftermath.after seed (turn.Page.Number + 1) turn.After ]
+
+let kindOf (aftermath: Aftermath.Aftermath option) =
+    match aftermath with
+    | None -> "none"
+    | Some { Kind = Aftermath.Kind.Robbed _ } -> "robbed"
+    | Some { Kind = Aftermath.Kind.LeftForDead _ } -> "left"
+    | Some { Kind = Aftermath.Kind.Captured } -> "captured"
+    | Some { Kind = Aftermath.Kind.AllDied } -> "died"
+
+let after (turn: Saved.Turn) (aftermath: Aftermath.Aftermath option) =
+    Evolve.fold turn.After (aftermath |> Option.map _.Events |> Option.defaultValue [])
+
+for kind, group in made |> List.groupBy (fun (_, _, _, aftermath) -> kindOf aftermath) do
+    let able = group |> List.filter (fun (turn, _, _, aftermath) -> canAct (after turn aftermath)) |> List.length
+    let broken = group |> List.sumBy (fun (turn, _, _, aftermath) -> (Invariants.check turn.After (after turn aftermath)).Length)
+    printfn $"aftermath {kind}: {group.Length}; somebody can act {able}; broken invariants {broken}"
+
+let cases = Path.Combine(__SOURCE_DIRECTORY__, "fell-cases.tsv")
+
+type Told =
+    { Case: string
+      Kind: string
+      Foes: string
+      Way: string
+      Taken: string
+      Input: string
+      Beat: string
+      Page: string }
+
+match List.ofArray fsi.CommandLineArgs |> List.skip 2 with
+| [ "pick" ] ->
+    // The player's words are those of the page that followed in the saved story, written with the party down.
+    let from kind count =
+        made
+        |> List.filter (fun (_, later, _, aftermath) -> kindOf aftermath = kind && not later.IsEmpty)
+        |> List.randomSampleWith (Random 389) count
+
+    File.WriteAllLines(
+        cases,
+        from "robbed" 8 @ from "left" 6 @ from "captured" 6
+        |> List.map (fun (turn, _, _, _) -> String.Join("\t", turn.Run, turn.Story, turn.Page.Number))
+    )
+| [ "play"; out ] ->
+    let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
+
+    for line in File.ReadAllLines cases do
+        let turn, later, seed, aftermath =
+            made |> List.find (fun (turn, _, _, _) -> String.Join("\t", turn.Run, turn.Story, turn.Page.Number) = line)
+
+        let header: StoryHeader =
+            { LogVersion = Store.currentLogVersion
+              Id = turn.Story
+              Title = turn.After.Bible.Title
+              Seed = seed
+              Created = DateTimeOffset.UnixEpoch
+              Parent = None
+              Style = None
+              Difficulty = None
+              Follows = None }
+
+        let input = later.Head.Page.Input
+
+        match (Pipeline.turn engine header (turn.Earlier @ [ turn.Page ]) input ignore CancellationToken.None).Result with
+        | Ok page ->
+            let names items = String.concat ", " items
+
+            let told =
+                { Case = line
+                  Kind = kindOf aftermath
+                  Foes = aftermath.Value.Foes |> List.map _.Name |> names
+                  Way =
+                    match aftermath.Value.Kind with
+                    | Aftermath.Kind.Robbed way
+                    | Aftermath.Kind.LeftForDead(Some way) -> way.Label
+                    | _ -> ""
+                  Taken = aftermath.Value.Taken |> List.map _.Name |> names
+                  Input = input
+                  Beat = page.Beat
+                  Page = page.Narration }
+
+            File.AppendAllText(out, Json.serialize told + "\n")
+        | Error error -> printfn $"{line}: {error}"
+| _ -> ()

@@ -545,6 +545,46 @@ let resolveWith
                     (if obj.ReferenceEquals(kept, first) then settleCalls else repairSettleCalls)
     }
 
+/// The page after the whole party falls (#389): code has made its events, so the Resolver writes only the beat, the
+/// summary and the shot. Any op it asks for goes, and nothing is asked about the page.
+let aftermath
+    (engine: Engine)
+    (before: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (input: string)
+    (note: string)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    taskResult {
+        emit (Stage "resolving")
+        use span = Telemetry.span "resolve"
+
+        let prompt =
+            Prompts.resolveUser
+                (Slice.resolversState mechanics.World pages)
+                input
+                []
+                (Slice.rolls mechanics.World mechanics.Rolls)
+                (Slice.facts before mechanics.World mechanics.Events)
+            + note
+
+        let! (raw, turnGaps), _, resolveCall =
+            resolve engine mechanics.World None prompt ct |> Task.map withExtras
+
+        let first =
+            { Resolution = { raw with Ops = [] }
+              World = mechanics.World
+              Events = []
+              Rejected = []
+              Dropped = under "ruledropped" raw.Ops
+              Accepted = [] }
+
+        tagFirst span first []
+        return resolvedFrom raw first resolveCall first None [] [] ([], false) [] turnGaps [] []
+    }
+
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =

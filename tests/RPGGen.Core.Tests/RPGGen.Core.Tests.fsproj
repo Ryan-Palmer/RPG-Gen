@@ -70,6 +70,7 @@
     <Compile Include="GraphTests.fs" />
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />
+    <Compile Include="AftermathTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

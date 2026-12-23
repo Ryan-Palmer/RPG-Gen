@@ -77,7 +77,7 @@ than head's range.
 **Not chosen.** A page limit after which the threat must arrive: that is a clock. A typed field in every Resolver answer:
 it changes every request and invites a threat on every page.
 
-## 5. #389: after the whole party falls (design, not built)
+## 5. #389: after the whole party falls
 
 **Cause.** `Combat.close` ends the fight and makes the dying stable, and that is all: a stable hero wakes only on a rest or by
 healing, and nobody can act to ask for either. In 118 saved falls with a page after, nobody could act on the next page in any,
@@ -106,6 +106,20 @@ the storyteller has them as what the heroes meant to do. The page ends with the 
 **Size.** One small Core module, one branch in `Pipeline.turn`, one note for both writers. No op, no schema, no question.
 Ordinary pages' requests do not change, so the cassettes stand.
 
-**Marks.** Tests: each kind; a friend; no way out; a dead hero; the invariants hold; no fight begins on the page. Replay: in every
-one of the 118 falls a hero can act after one page. Live (needs a yes): 20 saved falls, one page each, about 5 minutes; a blind
-reader finds the right kind told on at least 18, and no page where the party is still down at the end or the fight goes on.
+**As built** (`Core/Aftermath.fs`). It is owed whenever every living hero is down and no fight is on, so also after a trap or a
+fall. In a fight the last fall already makes the dying stable (`Combat.close`, Ryan's D3); anywhere else each settles by their
+own death saves first. If all die, the page tells it and the book ends as before. Weapons that an open quest, a promise, a clue
+or the story's cast needs are never taken, nor a companion's own. Foes who leave are tagged "fled", so no danger is ever about
+them. No open way out the party could follow: the robbers stay as captors. The Resolver writes only the beat, summary and shot;
+any op it asks for goes, so nothing else can happen to the party on that page.
+
+**Replay** of all 126 saved falls (`fell.fsx`): 72 robbed, 39 left for dead, 14 captured; somebody can act after the page in all
+125, and no invariant breaks. In the other one, from before falls were made stable, all die of their saves.
+
+**Live check, marks set before any run:** 20 saved falls (`fell-cases.tsv`: 8 robbed, 6 left, 6 captured, picked by code), one page
+each, with the words the player really wrote next. A blind reader, told what code made, answers for each page:
+
+1. The right kind is told (who stayed or left, and the weapons taken or not): at least 18 of 20.
+2. A hero is awake as it ends: 20 of 20. No hero struck, moved or robbed of anything else: at least 19.
+3. The page shows that what the player wrote was meant and not done: at least 18, and nobody does it on any page.
+4. Robbed: the way they went is on the page in at least 7 of 8.
