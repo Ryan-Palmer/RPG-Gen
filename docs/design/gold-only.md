@@ -67,22 +67,25 @@ Tests: the frozen `old-logs/pre-combat` still loads, and gets a new companion lo
 
 ## 5. Prices
 
-**The table is proposed to #328; their answer is not in yet.** What the SRD prices at 1 gp or more stays as it is. The rest costs 1 gold:
+**The table is agreed with #328.** It is one table in `Srd.fs`: a price in gold, and how many pieces it buys (the lot). What the SRD prices at 1 gp or more stays as it is. The rest costs 1 gold:
 
 | For 1 gold | Things |
 |---|---|
-| 10 | candle, torch, sack, flask, ink pen, jug, loaf of bread, mug of ale, dart, sheet of parchment, oil, string, cheese, iron spikes (as today) |
+| 10 | candle, torch, sack, flask, loaf of bread, mug of ale, dart, sheet of parchment, oil, string, cheese, iron spikes (as today) |
 | 5 | paper, wine |
 | 2 | days of rations, javelin |
-| 1 | club, greatclub, quarterstaff, sling, basket, blanket, bucket, ladder, lamp, pole, pouch, signal whistle, tinderbox, waterskin |
+| 1 | club, greatclub, quarterstaff, sling, basket, blanket, bucket, ink pen, jug, ladder, lamp, pole, pouch, signal whistle, tinderbox, waterskin |
 
 No bundle holds more than 1 gp of goods at SRD prices. A test pins it. One torch alone also costs 1 gold.
 
 **Food, a bed, a healer.** The SRD's meals and rooms are not in our table today, and code cannot price what is no item. The prompt says it instead: a meal, a round of drinks, a night's bed for the party, or a wound tended costs 1 gold.
 
-**Buying:** whole bundles, rounded up. `Srd.lotPrice` stays for this.
+**Buying:** whole bundles, rounded up. In words, a hero gets the number they asked for: one candle also costs 1 gold.
 
-**Selling gear:** a new `Srd.salePrice`. Each *whole* bundle brings half its price, rounded down, and at least 1 gold. A single torch brings nothing.
+**No known price:** ten such things sell for 1 gold. The prices that the starting kits still lack (packs, spellbook, holy symbol, thieves' tools, arrows) go into the table with this ticket.
+
+**Selling gear (still open with #328):** a new `Srd.salePrice`. Each *whole* bundle brings half its price, rounded down, and at least 1 gold. A single torch brings nothing.
+#328 would add up a whole deal and round down once, with no "at least 1". That is safe with any haggling, but a rope sold alone brings nothing. They are asked to test both.
 
 - A rope is bought for 1 and sold for 1. Without "at least 1" a rope would sell for nothing, which is hard on an honest player.
 - It is counted for each thing, so splitting or joining sales changes nothing.
