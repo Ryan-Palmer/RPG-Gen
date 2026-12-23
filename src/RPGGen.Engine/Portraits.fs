@@ -102,6 +102,12 @@ let private hashOf (text: string) =
 let path (CharacterId id as character) (index: int) (look: Look) =
     if index = 0 then original character else $"portraits/{id}/{hashOf look.Text}.png"
 
+/// The portrait of the look that reads `text`, of a character with these looks (oldest first). None if they never looked so.
+let pathOf (id: CharacterId) (looks: Look list) (text: string) : string option =
+    looks
+    |> List.tryFindIndex (fun look -> look.Text = text)
+    |> Option.map (fun index -> path id index looks[index])
+
 /// Every look's portrait of every character, oldest first.
 let paths (pages: Page seq) : Map<CharacterId, string list> =
     looksOf pages |> Map.map (fun id looks -> looks |> List.mapi (path id))

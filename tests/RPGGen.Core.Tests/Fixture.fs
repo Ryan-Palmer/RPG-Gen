@@ -75,7 +75,8 @@ let opening: Setup.OpeningSpec =
       Party = [ mira; bram ]
       Weather = "cold rain"
       StartMinutes = 17 * 60 + 40
-      Brief = None }
+      Brief = None
+      Guests = [] }
 
 let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening is valid"
 

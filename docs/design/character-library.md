@@ -1,0 +1,87 @@
+# The character library (#330)
+
+A folder of characters that outlive their stories. The player designs one, or keeps a hero from a story, and brings them into a new story. It starts from
+section 8 of `world-first.md` (#327).
+
+## 1. What Ryan asked for
+
+> "maybe we should have like a character library where you can design / save / load characters to be available to the world. We could then seed all these
+> characters from the local files?"
+
+> "Yes you can build the character library"
+
+## 2. The file
+
+One JSON file for each character in `characters/`, beside `stories/`. Git ignores the folder. `--characters <folder>` (`RPGGEN_CHARACTERS`) names another.
+The fake engine uses `.run/fake-characters`.
+
+```json
+{
+  "Hero": {
+    "Name": "Tamsin Reed",
+    "Concept": "a ferrywoman who lost her boat in a wager and wants it back",
+    "Looks": "a broad woman in her fifties, grey plait, oilskin coat, bare feet",
+    "Class": "ranger",
+    "Array": { "Str": 12, "Dex": 15, "Con": 13, "Int": 8, "Wis": 14, "Cha": 10 },
+    "Plus2": "Dexterity",
+    "Plus1": "Wisdom",
+    "Skills": ["Athletics", "Perception", "Survival"],
+    "Expertise": []
+  },
+  "Talk": "Short sentences. Calls everyone 'passenger'."
+}
+```
+
+- `Hero` is exactly what the new-story form sends (`Creation.PcChoice`), so there is one shape and one form. When pronouns (#311) join that type, they join the file.
+- **The back story is `Concept`**: one line of up to 300 characters, which every prompt already reads. A longer one would change the prompts, so it is not here.
+- `Talk` is how they talk, for when they are somebody the party meets. It may be left out.
+- `Portrait` is written by the app: the look and the art style that the picture beside the file (`<name>.png`) was drawn from.
+- **No level, gear, coin or experience is in the file.** So no purse can go out of date when coins change (#329).
+- The file's name is the character's id. Any name will do. A new character is never written over an old one (`tamsin-reed.json`, then `tamsin-reed-2.json`).
+
+**A bad or old file** is listed on the library page with the reason, and skipped. It is never changed or deleted. A file that reads but breaks a rule (a score of
+30, a skill the class does not have) is a character with something to mend: the page says what, and Edit mends it. A new field is an option, as in the story log, so older files go on reading.
+
+**How Ryan adds their own.** Make them on the library page; or drop files of the shape above into `I:\Repos\RPGGen\characters\` and open the page again. No restart. The
+keys for classes, skills and abilities are the SRD's (`"SleightOfHand"`, `"rogue"`). The easiest start is to make one on the page and copy its file.
+The names of known characters stay in that folder: nothing in the repo, its tests or its issues uses one.
+
+## 3. What a hero brings
+
+| From a story | Into the library | Into the new story |
+|---|---|---|
+| Name, look, back story | as they stand | the same |
+| Class and skills | as they stand | the same |
+| Ability scores | taken apart into the Standard Array and a +2 and +1 | the same |
+| Expertise | what a level-1 character of the class has | the same |
+| Portrait | copied | copied if the look and the art style are the same, else drawn again |
+| Level, experience, gear, coin | **left behind** | level 1, with the class's kit and coin |
+
+**Why a high-level hero starts again at level 1.** The rules for a new character check them, never the file. Anyone can write a level or a magic sword into a
+file, and Core could not tell that from one that was earned. A new story also begins with level-1 trouble, for a party that starts together. To go on at the level they reached, begin the next book (#223),
+which carries the whole sheet from its log.
+
+**Scores that do not come apart** (the ready-made tales have some that the form could not make) are laid out in the same order: the highest score gets the 15, and so on, with
+the +2 and +1 on the two highest. The character keeps their shape.
+
+**Someone who joined (#224)** can be kept too: they have a class.
+
+## 4. A person of the world
+
+The form has a list, "Who may turn up". The ones ticked are recorded on page 0 as one event, `GuestsInvited`, and stand in `World.Guests`: name, back story, look, class and
+how they talk. It is a copy, so later changes to the file do not reach the story. Nobody in the party can be a guest as well.
+
+**It stops there.** No prompt reads the list, and the form says so. How a guest enters a story is #327's. That ticket needs one function, `CharacterLibrary.guest`, and `World.Guests`.
+A guest's portrait is not copied: they have no id until they enter.
+
+## 5. Where it is
+
+| Part | Where |
+|---|---|
+| The shape, taking a hero from a story, the checks, a guest | `Core/CharacterLibrary.fs` (pure) |
+| Files: list, keep, change, copy, delete, portraits in and out | `Engine/CharacterStore.fs` |
+| `/api/characters` and `/character-files` (pictures only) | `Server/Characters.fs` |
+| The page, and the new-story form's lists | `web/src/characters.ts`, `web/src/wizard.ts` (its character card is the only form) |
+
+A portrait is matched by what it was drawn from, the look and the style, as portraits already are in a story (#44). So the new-story form sends nothing about where a hero came from,
+and a hero whose look was changed in the form is drawn again.

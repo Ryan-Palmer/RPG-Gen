@@ -383,8 +383,11 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                 let page =
                     match beginning with
                     | NextBook(sequel, _) -> sequelOpening canned sequel
-                    | FromTale _
-                    | Written _ -> canned.Head
+                    | FromTale _ -> canned.Head
+                    // The canned words, over the world and party that were written.
+                    | Written(spec, _) ->
+                        { canned.Head with
+                            Events = Setup.opening spec |> Result.defaultValue canned.Head.Events }
 
                 return!
                     narrate

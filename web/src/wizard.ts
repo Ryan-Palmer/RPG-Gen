@@ -1,7 +1,7 @@
 // The new-story wizard: a world and a party of one to four, by the SRD's rules as Core offers them
 // (GET /api/creation). The page holds no rules of its own: it offers the choices, keeps the Standard Array a
 // permutation, and shows the server's reasons when it refuses the whole request.
-import type { AbilityChoice, ClassView, CreationView, Difficulty, PcChoice, RolledWorld, WorldChoice, Written } from "./api.js";
+import type { AbilityChoice, ClassView, CreationView, Difficulty, LibraryCharacter, PcChoice, RolledWorld, WorldChoice, Written } from "./api.js";
 import { createTalk } from "./builder.js";
 import type { TalkActions } from "./builder.js";
 import { el, svg } from "./dom.js";
@@ -15,11 +15,13 @@ export interface WizardActions extends Omit<TalkActions, "rollFrom"> {
   /** A whole world and party from one line (#42); throws with the reason when none came. */
   roll: (line: string) => Promise<RolledWorld>;
   back: () => void;
+  /** Everyone in the character library (#330), read each time it is asked for. */
+  library: () => Promise<LibraryCharacter[]>;
 }
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-function field(label: string, control: Control, hint?: string): HTMLElement {
+export function field(label: string, control: Control, hint?: string): HTMLElement {
   return el(
     "label",
     { class: "wizard-field" },
@@ -32,8 +34,23 @@ function field(label: string, control: Control, hint?: string): HTMLElement {
 const line = (name: string, max: number, placeholder: string, value = "") =>
   Object.assign(el("input", { type: "text", name, maxlength: max, placeholder, autocomplete: "off" }), { value });
 
-const lines = (name: string, max: number, placeholder: string, value = "") =>
+export const lines = (name: string, max: number, placeholder: string, value = "") =>
   Object.assign(el("textarea", { name, maxlength: max, rows: 2, placeholder }), { value });
+
+/** Why something was refused, under a heading; hidden while there is nothing to tell. */
+export function reasonsBox(heading: string) {
+  const root = el("div", { class: "wizard-errors", role: "alert", hidden: true });
+  const show = (reasons: string[]) => {
+    root.hidden = reasons.length === 0;
+    if (!reasons.length) return root.replaceChildren();
+    root.replaceChildren(
+      el("p", { class: "wizard-errors-title", text: heading }),
+      el("ul", {}, ...reasons.map((reason) => el("li", { text: reason }))),
+    );
+    root.scrollIntoView({ block: "nearest" });
+  };
+  return { root, show };
+}
 
 /** Input types Enter moves through (#153): the typed fields, not checkboxes or buttons. */
 const textTypes = new Set(["text", "search", "number", "email", "url", "tel"]);
@@ -49,7 +66,7 @@ const hourName = (hour: number) =>
 let cards = 0; // radio groups need names unique on the page
 
 /** One character: name, looks, class; the array placed on the abilities; the +2 and +1; skills; expertise. */
-class CharacterCard {
+export class CharacterCard {
   readonly root: HTMLElement;
   private readonly number = ++cards;
   private readonly name: HTMLInputElement;
@@ -261,6 +278,11 @@ class CharacterCard {
     this.renderSkills();
   }
 
+  /** Nothing typed yet: someone from the library may take its place. */
+  blank(): boolean {
+    return ![this.name, this.concept, this.looks].some((control) => control.value.trim());
+  }
+
   choice(): PcChoice {
     return {
       Name: this.name.value,
@@ -323,16 +345,52 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
   characters.push(new CharacterCard(offer, remove));
   refresh();
 
-  const errors = el("div", { class: "wizard-errors", role: "alert", hidden: true });
-  const showReasons = (reasons: string[]) => {
-    errors.hidden = reasons.length === 0;
-    if (!reasons.length) return errors.replaceChildren();
-    errors.replaceChildren(
-      el("p", { class: "wizard-errors-title", text: "Not yet: the tale needs" }),
-      el("ul", {}, ...reasons.map((reason) => el("li", { text: reason }))),
-    );
-    errors.scrollIntoView({ block: "nearest" });
+  // The character library (#330): heroes to bring, and those who may turn up. Read each time its button is pressed.
+  const fromLibrary = (label: string, show: (characters: LibraryCharacter[]) => HTMLElement[]) => {
+    const open = el("button", { type: "button", class: "add-character", text: label });
+    const status = el("p", { class: "wizard-hint", role: "status" });
+    const list = el("ul", { class: "library-picks" });
+    open.addEventListener("click", () => {
+      status.textContent = "";
+      void actions.library().then(
+        (characters) => {
+          list.replaceChildren(...show(characters));
+          if (!characters.length) status.textContent = "The character library is empty. Make someone there, or keep a hero from a story.";
+        },
+        (error: Error) => (status.textContent = error.message),
+      );
+    });
+    return { list, parts: [open, status, list] };
   };
+  const bring = fromLibrary("Bring one from the library", (people) =>
+    people.map((one) => {
+      const pick = el("button", { type: "button", class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` });
+      pick.addEventListener("click", () => {
+        const empty = characters.find((card) => card.blank());
+        if (!empty && characters.length >= offer.MaxParty) return showReasons([`room for them: the party is at most ${offer.MaxParty}`]);
+        const card = empty ?? new CharacterCard(offer, remove);
+        if (!empty) characters.push(card);
+        card.fill(one.Hero);
+        bring.list.replaceChildren();
+        refresh();
+        card.root.scrollIntoView({ block: "nearest" });
+      });
+      return el("li", {}, pick);
+    }),
+  );
+  let guests: string[] = [];
+  const invite = fromLibrary("Choose from the library", (people) => {
+    guests = guests.filter((id) => people.some((one) => one.Id === id && !one.Problems.length));
+    return people.map((one) => {
+      const box = el("input", { type: "checkbox", name: "guest", value: one.Id });
+      box.checked = guests.includes(one.Id);
+      box.disabled = one.Problems.length > 0;
+      box.addEventListener("change", () => (guests = box.checked ? [...guests, one.Id] : guests.filter((id) => id !== one.Id)));
+      return el("li", {}, el("label", { class: "choice" }, box, `${one.Hero.Name}, ${one.ClassName}${one.Problems.length ? " (mend them in the library first)" : ""}`));
+    });
+  });
+
+  const { root: errors, show: showReasons } = reasonsBox("Not yet: the tale needs");
   const currentWorld = (): WorldChoice => ({
     Title: world.Title.value,
     Genre: world.Genre.value,
@@ -352,6 +410,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     Style: style.value,
     Difficulty: difficulty.value as Difficulty,
     Brief: talk.brief(), // no talk: left out of the request
+    Guests: guests.length ? guests : undefined,
   });
 
   // "Surprise me" (#42): one line asks for a whole world and party, which fills the form to be changed at will.
@@ -440,7 +499,14 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
       field("Weather", world.Weather),
       field("Hour", hour),
     ),
-    el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, add),
+    el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, ...bring.parts)),
+    el(
+      "fieldset",
+      { class: "wizard-section guests-section" },
+      el("legend", { text: "Who may turn up" }),
+      el("p", { class: "wizard-hint", text: "People from your library this world may hold. They are written down with the tale; the storyteller cannot bring them in yet." }),
+      ...invite.parts,
+    ),
     errors,
     el("div", { class: "wizard-actions" }, back, submit),
   );

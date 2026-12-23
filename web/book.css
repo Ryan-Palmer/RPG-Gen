@@ -1378,7 +1378,12 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .wizard-actions .begin:disabled { opacity: 0.5; cursor: wait; }
 .wizard-back { border: 0; background: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: inherit; font-style: italic; }
 @media (max-width: 640px) {
-  .wizard-field { grid-template-columns: 1fr; }
+  .wizard-field { grid-template-columns: minmax(0, 1fr); }
+  .wizard select { max-width: 100%; }
+  /* The character card fits a phone: a fieldset is as wide as its widest part unless told otherwise. */
+  .wizard-section, .wizard .choices { min-width: 0; padding-left: 0.6em; padding-right: 0.6em; }
+  .character-card { padding-left: 0; padding-right: 0; }
+  .abilities-table th, .abilities-table td { padding: 0.15em 0.3em; }
   .wizard-field .wizard-hint { grid-column: 1; }
   .class-about { margin-left: 0; }
 }
@@ -1633,3 +1638,17 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
 .dictate { touch-action: none; user-select: none; }
 .dictate:disabled { opacity: 0.5; cursor: not-allowed; }
 .dictate[data-state="recording"] { border-color: var(--vermilion); color: var(--vermilion); background: rgba(178, 60, 42, 0.1); }
+
+/* ---------- The character library (#330) ---------- */
+
+.library-characters { margin: 0 0 1.6em; text-align: center; }
+.characters-status { text-align: center; min-height: 1.4em; }
+.library-characters-list { list-style: none; margin: 0; padding: 0; }
+.library-character { display: flex; gap: 1em; align-items: flex-start; padding: 0.9em 0; border-top: 1px solid rgba(43, 29, 20, 0.35); }
+.library-character-about { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.library-character-actions { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 0.6em; }
+.library-mend { margin: 0.4em 0 0; color: var(--vermilion); font-size: 0.92em; }
+.library-unread { margin: 1.2em 0; padding-top: 0.8em; border-top: 1px solid rgba(43, 29, 20, 0.35); overflow-wrap: anywhere; }
+.library-unread ul { margin: 0; padding-left: 1.2em; }
+.library-picks { list-style: none; margin: 0.6em 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5em 0.8em; }
+.member-keep { margin-top: 0.8em; }

@@ -49,12 +49,15 @@ type NewStoryRequest =
         Difficulty: StoryDifficulty option
         /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
         Brief: QuestBrief option
+        /// With a written world: the ids of those from the character library who may turn up (#330). Missing: none.
+        Guests: string list option
     }
 
 /// Where stories live, what writes their pages, what draws their pictures and what reads them aloud (the engraver
 /// holds the same voice: it speaks around each picture).
 type Services =
     { Stories: Store.StoriesRoot
+      Characters: CharacterStore.LibraryRoot
       Backend: Backend
       Pictures: Pictures.Engraver
       Voice: Voice.Voice }
@@ -167,7 +170,13 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 /// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
 /// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
 /// quietly the first tale. Every reason it is refused, one per line. With it, the difficulty asked for (#154).
-let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * StoryDifficulty option, string list> =
+/// `guestOf`: someone from the character library, by id.
+let newStoryOf
+    (guestOf: string -> Result<Guest, string>)
+    (tales: Tale list)
+    (body: string)
+    : Result<string * Beginning * StoryDifficulty option, string list> =
+
     let request =
         if String.IsNullOrWhiteSpace body then
             Ok
@@ -175,7 +184,8 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                   World = None
                   Style = None
                   Difficulty = None
-                  Brief = None }
+                  Brief = None
+                  Guests = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
@@ -216,9 +226,24 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                         Brief.problems brief @ Brief.partyProblems (world.Party |> List.map _.Name) brief)
                     |> Option.defaultValue []
 
+                let guests, unknown =
+                    request.Guests
+                    |> Option.defaultValue []
+                    |> List.partitionWith (fun id ->
+                        match guestOf id with
+                        | Ok guest -> Choice1Of2 guest
+                        | Error reason -> Choice2Of2 reason)
+
+                let problems =
+                    briefProblems @ unknown @ CharacterLibrary.guestProblems (world.Party |> List.map _.Name) guests
+
                 let opening =
-                    match Creation.opening written, briefProblems with
-                    | Ok spec, [] -> Ok { spec with Brief = brief }
+                    match Creation.opening written, problems with
+                    | Ok spec, [] ->
+                        Ok
+                            { spec with
+                                Brief = brief
+                                Guests = guests }
                     | Ok _, problems -> Error problems
                     | Error reasons, problems -> Error(reasons @ problems)
 
@@ -239,13 +264,22 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
-    newStoryOf tales body |> Result.map (fun (title, beginning, _) -> title, beginning)
+    newStoryOf (fun _ -> Error "no such character in the library") tales body
+    |> Result.map (fun (title, beginning, _) -> title, beginning)
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
         use reader = new StreamReader(ctx.Request.Body)
         let! body = reader.ReadToEndAsync()
-        return newStoryOf services.Backend.Tales body
+
+        let guestOf id =
+            CharacterStore.load services.Characters id
+            |> Result.bind (fun one ->
+                match CharacterLibrary.problems one.Character with
+                | [] -> Ok(CharacterLibrary.guest one.Character)
+                | reason :: _ -> Error $"mend them in the character library first: {reason}")
+
+        return newStoryOf guestOf services.Backend.Tales body
     }
 
 /// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request
@@ -351,7 +385,17 @@ let createStory (services: Services) : HttpHandler =
                           Beginning = beginning
                           Difficulty = difficulty
                           Follows = None }
-                        ignore
+                        (fun header ->
+                            match beginning with
+                            | Written(spec, _) ->
+                                Setup.opening spec
+                                |> Result.defaultValue []
+                                |> CharacterStore.carryPortraits
+                                    (eprintfn "Characters: %s")
+                                    services.Characters
+                                    services.Stories
+                                    header.Id
+                            | _ -> ())
                         next
                         ctx
         }
@@ -697,12 +741,14 @@ type VoiceSource =
     | FakeVoice
 
 /// Settings from the command line (`--urls http://127.0.0.1:5081`, `--fake`, `--comfy off`, `--voice off`) or the
-/// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
+/// environment (RPGGEN_URLS, RPGGEN_STORIES, RPGGEN_CHARACTERS, RPGGEN_FAKE_ENGINE=1, RPGGEN_FAKE_STORY, RPGGEN_FAKE_PACE, RPGGEN_COMFY,
 /// RPGGEN_VOICE).
 type Settings =
     {
         Urls: string
         StoriesFolder: string
+        /// The character library's files (#330).
+        CharactersFolder: string
         /// The canned story folder, when the fake engine writes the pages.
         Fake: string option
         FakePace: float
@@ -734,6 +780,15 @@ let settings (args: string array) (configuration: IConfiguration) =
         setting "stories" "RPGGEN_STORIES"
         |> Option.defaultValue (
             if fake then Path.Combine(repoRoot, ".run", "fake-stories") else Path.Combine(repoRoot, "stories")
+        )
+        |> Path.GetFullPath
+      CharactersFolder =
+        setting "characters" "RPGGEN_CHARACTERS"
+        |> Option.defaultValue (
+            if fake then
+                Path.Combine(repoRoot, ".run", "fake-characters")
+            else
+                Path.Combine(repoRoot, "characters")
         )
         |> Path.GetFullPath
       Fake =
@@ -785,6 +840,8 @@ let main args =
 
     Directory.CreateDirectory settings.StoriesFolder |> ignore
     let stories = Store.StoriesRoot settings.StoriesFolder
+    Directory.CreateDirectory settings.CharactersFolder |> ignore
+    let characters = CharacterStore.LibraryRoot settings.CharactersFolder
 
     // The DM screen (#212): each page's run's spans, recorded in its story's calls.jsonl.
     use _screen = DmScreen.listen stories (eprintfn "DM screen: %s")
@@ -856,6 +913,7 @@ let main args =
 
     let services =
         { Stories = stories
+          Characters = characters
           Backend = written
           Pictures = pictures |> Pictures.withVoice voice
           Voice = voice }
@@ -893,6 +951,17 @@ let main args =
     )
     |> ignore
 
+    // The library's portraits (#330): pictures only, never a character's file.
+    app.UseStaticFiles(
+        StaticFileOptions(
+            FileProvider = new PhysicalFileProvider(settings.CharactersFolder),
+            RequestPath = PathString "/character-files",
+            ContentTypeProvider = storyFileTypes,
+            OnPrepareResponse = fun context -> context.Context.Response.Headers.CacheControl <- "no-cache"
+        )
+    )
+    |> ignore
+
     // The shared music library (#47): made once by `RPGGen.Eval music draw`; the fake engine has placeholder tones.
     let music =
         match settings.Fake with
@@ -901,7 +970,12 @@ let main args =
 
     app
         .UseRouting()
-        .UseGiraffe(endpoints services @ Dictation.endpoints ears (eprintfn "Dictation: %s") @ Music.endpoints music)
+        .UseGiraffe(
+            endpoints services
+            @ Characters.endpoints characters stories
+            @ Dictation.endpoints ears (eprintfn "Dictation: %s")
+            @ Music.endpoints music
+        )
     |> ignore
 
     app.Run(settings.Urls)

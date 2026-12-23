@@ -1,0 +1,227 @@
+/// The character library's files (#330): kept, changed, copied, deleted, and never lost to a bad one.
+module RPGGen.Engine.Tests.CharacterStoreTests
+
+open System
+open System.IO
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.CharacterLibrary
+open RPGGen.Engine
+
+let private tamsin: LibraryCharacter =
+    { Hero =
+        { Name = "Tamsin Reed"
+          Concept = "a ferrywoman who lost her boat in a wager"
+          Looks = "a broad woman in her fifties, grey plait, oilskin coat"
+          Class = "fighter"
+          Array = (Creation.suggested "fighter").Value
+          Plus2 = Strength
+          Plus1 = Constitution
+          Skills = [ Athletics; Perception ]
+          Expertise = [] }
+      Talk = Some "Calls everyone 'passenger'."
+      Portrait = None }
+
+/// The smallest file that counts as a whole PNG: its start and its end, with `mark` between.
+let private png (mark: byte) =
+    [| 0x89uy
+       0x50uy
+       0x4Euy
+       0x47uy
+       0x0Duy
+       0x0Auy
+       0x1Auy
+       0x0Auy
+       mark
+       0uy
+       0uy
+       0uy
+       0uy
+       0x49uy
+       0x45uy
+       0x4Euy
+       0x44uy
+       0xAEuy
+       0x42uy
+       0x60uy
+       0x82uy |]
+
+let private within (work: string -> CharacterStore.LibraryRoot -> Store.StoriesRoot -> unit) =
+    let folder = Path.Combine(Path.GetTempPath(), $"rpggen-characters-{Guid.NewGuid():N}")
+
+    try
+        let library = Path.Combine(folder, "characters")
+        work library (CharacterStore.LibraryRoot library) (Store.StoriesRoot(Path.Combine(folder, "stories")))
+    finally
+        if Directory.Exists folder then
+            Directory.Delete(folder, true)
+
+let private ids root = CharacterStore.list root |> fst |> List.map _.Id
+
+let private header (id: string) : StoryHeader =
+    { LogVersion = Store.currentLogVersion
+      Id = id
+      Title = "Mill Ford"
+      Seed = 1UL
+      Created = DateTimeOffset.UnixEpoch
+      Parent = None
+      Style = None
+      Difficulty = None
+      Follows = None }
+
+/// A story of Samples.compass's world with `party`, its folder made: the story and its opening's events.
+let private begun stories (id: string) (style: string) (party: Setup.PcSpec list) : Store.Story * Event list =
+    let events =
+        Expect.wantOk
+            (Setup.opening
+                { Samples.compass with
+                    Bible =
+                        { Samples.compass.Bible with
+                            ArtStyle = style }
+                    Party = party })
+            "an opening"
+
+    Expect.isOk (Store.create stories (header id)) "created"
+
+    let blank =
+        """{"Number":0,"Input":"","Actions":[],"Rolls":[],"Requested":[],"Rejected":[],"Repaired":false,"Events":[],"Beat":"","Summary":"","Narration":"","Timings":{}}"""
+        |> Json.deserialize<Page>
+
+    let page =
+        { Expect.wantOk blank "a page" with
+            Events = events }
+
+    { Header = header id; Pages = [ page ] }, events
+
+[<Tests>]
+let tests =
+    testList
+        "the character library's files"
+        [ test "a character is kept, changed, copied and deleted" {
+              within (fun folder root _ ->
+                  Expect.isEmpty (ids root) "no folder yet"
+                  let id = Expect.wantOk (CharacterStore.create root tamsin) "kept"
+                  Expect.equal id "tamsin-reed" "named for them"
+                  Expect.equal (CharacterStore.load root id) (Ok { Id = id; Character = tamsin }) "as they were made"
+
+                  let changed =
+                      { tamsin with
+                          Hero =
+                              { tamsin.Hero with
+                                  Concept = "a ferrywoman with a new boat" } }
+
+                  Expect.isOk (CharacterStore.save root id changed) "changed"
+                  Expect.equal (CharacterStore.load root id) (Ok { Id = id; Character = changed }) "as changed"
+
+                  Expect.equal (CharacterStore.create root tamsin) (Ok "tamsin-reed-2") "never over another"
+                  let copy = Expect.wantOk (CharacterStore.copy root id) "copied"
+
+                  Expect.equal
+                      (CharacterStore.load root copy |> Result.map _.Character.Hero.Name)
+                      (Ok "Tamsin Reed (copy)")
+                      "named as a copy"
+
+                  Expect.isOk (CharacterStore.delete root id) "deleted"
+                  Expect.equal (ids root) [ "tamsin-reed-2"; "tamsin-reed-copy" ] "the others stay"
+                  Expect.isError (CharacterStore.save root id tamsin) "gone: not made again by a change"
+                  Expect.isError (CharacterStore.load root "../characters/tamsin-reed-2") "an id is never a path"
+
+                  Expect.stringContains
+                      (File.ReadAllText(Path.Combine(folder, copy + ".json")))
+                      "'passenger'"
+                      "readable")
+          }
+
+          test "a file dropped into the folder appears, whatever its name; a bad one is told and left alone" {
+              within (fun folder root _ ->
+                  Directory.CreateDirectory folder |> ignore
+                  let drop (name: string) (text: string) = File.WriteAllText(Path.Combine(folder, name), text)
+                  drop "The Ferrywoman.json" (Json.serialize tamsin)
+                  drop "broken.json" "{ \"Hero\": "
+                  drop "empty.json" ""
+                  drop "null.json" "null"
+                  drop "older.json" """{ "Hero": { "Name": "Odo" } }"""
+
+                  drop "nameless.json" ((Json.serialize tamsin).Replace("\"Name\":\"Tamsin Reed\"", "\"Name\":null"))
+
+                  drop "notes.txt" "not a character"
+
+                  let kept, unread = CharacterStore.list root
+                  Expect.equal (kept |> List.map _.Id) [ "The Ferrywoman" ] "the good one"
+
+                  Expect.equal
+                      (unread |> List.map _.File |> List.sort)
+                      [ "broken.json"; "empty.json"; "nameless.json"; "null.json"; "older.json" ]
+                      "the bad ones"
+
+                  Expect.isTrue (unread |> List.forall (fun file -> file.Reason <> "")) "each with a reason"
+                  Expect.equal (Directory.GetFiles folder).Length 7 "nothing is deleted")
+          }
+
+          test "a hero kept from a story begins another with the same sheet, look and portrait" {
+              within (fun folder root stories ->
+                  let story, _ = begun stories "first" "woodcut" Samples.compass.Party
+                  let who = story.World.Party.Head
+                  let sheet = story.World.Characters[who]
+                  let drawn = Path.Combine(Store.folder stories "first", Portraits.original who)
+                  Store.writeWhole drawn (png 7uy)
+
+                  let id = Expect.wantOk (CharacterStore.keep root stories story who) "kept"
+                  let one = Expect.wantOk (CharacterStore.load root id) "there"
+                  Expect.isSome (CharacterStore.portrait root one) "with a portrait"
+                  Expect.equal (File.ReadAllBytes(Path.Combine(folder, id + ".png"))) (png 7uy) "the one drawn"
+
+                  let begin' story style (hero: Creation.PcChoice) =
+                      let next, setup =
+                          begun stories story style [ Expect.wantOk (Creation.pc hero) "the rules take them" ]
+
+                      CharacterStore.carryPortraits failwith root stories story setup
+                      let id = next.World.Party.Head
+
+                      next.World.Characters[id],
+                      File.Exists(Path.Combine(Store.folder stories story, Portraits.original id))
+
+                  let again, pictured = begin' "second" "woodcut" one.Character.Hero
+
+                  Expect.equal
+                      (again.Name, again.Concept, again.Visual, again.Class, again.Abilities, again.SkillProficiencies)
+                      (sheet.Name, sheet.Concept, sheet.Visual, sheet.Class, sheet.Abilities, sheet.SkillProficiencies)
+                      "the same character"
+
+                  Expect.isTrue pictured "and the same face"
+                  Expect.isFalse (snd (begin' "third" "watercolour" one.Character.Hero)) "another style is drawn again"
+
+                  let aged =
+                      { one.Character.Hero with
+                          Looks = "an old woman with white hair" }
+
+                  Expect.isFalse (snd (begin' "fourth" "woodcut" aged)) "another look is drawn again"
+
+                  // The library's own card: no portrait while they look otherwise, and it comes back with the look.
+                  let shown () =
+                      CharacterStore.load root id |> Result.toOption |> Option.bind (CharacterStore.portrait root)
+
+                  Expect.isOk
+                      (CharacterStore.save
+                          root
+                          id
+                          { one.Character with
+                              Hero = aged
+                              Portrait = None })
+                      "changed"
+
+                  Expect.isNone (shown ()) "not their face now"
+                  Expect.isOk (CharacterStore.save root id { one.Character with Portrait = None }) "changed back"
+                  Expect.isSome (shown ()) "their face again"
+
+                  let copy = Expect.wantOk (CharacterStore.copy root id) "copied"
+                  Expect.isTrue (File.Exists(Path.Combine(folder, copy + ".png"))) "a copy has the face too"
+                  Expect.isOk (CharacterStore.delete root id) "deleted"
+                  Expect.isFalse (File.Exists(Path.Combine(folder, id + ".png"))) "with the portrait")
+          }
+
+          test "only someone in the party is kept" {
+              within (fun _ root stories ->
+                  let story, _ = begun stories "first" "woodcut" Samples.compass.Party
+                  Expect.isError (CharacterStore.keep root stories story (CharacterId "nobody")) "nobody")
+          } ]

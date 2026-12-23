@@ -43,6 +43,9 @@ let private world: Creation.WorldChoice =
       StartHour = 9
       Party = [ rogue ] }
 
+/// No library: nobody may turn up.
+let private noGuest (_: string) : Result<Guest, string> = Error "no such character"
+
 let private body (request: Program.NewStoryRequest) = Json.serialize request
 
 [<Tests>]
@@ -68,7 +71,8 @@ let tests =
                             World = None
                             Style = None
                             Difficulty = None
-                            Brief = None }))
+                            Brief = None
+                            Guests = None }))
                   (Ok("The Drowned Bell", FromTale "bell"))
                   "the named tale"
           }
@@ -76,13 +80,15 @@ let tests =
           test "a request's difficulty comes with its beginning; none asked for is None (read as hard) (#154)" {
               let ask difficulty =
                   Program.newStoryOf
+                      noGuest
                       tales
                       (body
                           { Tale = None
                             World = Some world
                             Style = None
                             Difficulty = difficulty
-                            Brief = None })
+                            Brief = None
+                            Guests = None })
                   |> Result.map (fun (_, _, difficulty) -> difficulty)
 
               Expect.equal (ask (Some StoryDifficulty.Gentle)) (Ok(Some StoryDifficulty.Gentle)) "gentle"
@@ -90,11 +96,11 @@ let tests =
               Expect.equal (ask None) (Ok None) "none"
 
               Expect.equal
-                  (Program.newStoryOf tales "{\"Tale\":\"bell\",\"Difficulty\":\"Hard\"}")
+                  (Program.newStoryOf noGuest tales "{\"Tale\":\"bell\",\"Difficulty\":\"Hard\"}")
                   (Ok("The Drowned Bell", FromTale "bell", Some StoryDifficulty.Hard))
                   "a tale too, by name"
 
-              Expect.isError (Program.newStoryOf tales "{\"Difficulty\":\"Brutal\"}") "an unknown difficulty"
+              Expect.isError (Program.newStoryOf noGuest tales "{\"Difficulty\":\"Brutal\"}") "an unknown difficulty"
           }
 
           test "an unknown tale or unreadable JSON is an error, never the first tale" {
@@ -107,7 +113,8 @@ let tests =
                                 World = None
                                 Style = None
                                 Difficulty = None
-                                Brief = None }))
+                                Brief = None
+                                Guests = None }))
                       "unknown key"
                    |> String.concat "; ")
                   "no tale"
@@ -129,7 +136,8 @@ let tests =
                             World = Some world
                             Style = None
                             Difficulty = None
-                            Brief = None })
+                            Brief = None
+                            Guests = None })
               with
               | Ok(title, Written(spec, style)) ->
                   Expect.equal title "Mill Ford" "the world's title"
@@ -152,7 +160,8 @@ let tests =
                             World = Some world
                             Style = Some "watercolour"
                             Difficulty = None
-                            Brief = None })
+                            Brief = None
+                            Guests = None })
               with
               | Ok(_, (Written(spec, style) as beginning)) ->
                   Expect.equal style (Some "watercolour") "the key"
@@ -169,7 +178,8 @@ let tests =
                             World = Some { world with ArtStyle = "" }
                             Style = Some "gouache"
                             Difficulty = None
-                            Brief = None }))
+                            Brief = None
+                            Guests = None }))
                   "an empty written style with a preset"
 
               Expect.equal (Backend.styleOf (FromTale "compass")) None "a tale draws in its bible's style"
@@ -185,7 +195,8 @@ let tests =
                                 World = Some { world with Title = "" }
                                 Style = Some "crayon"
                                 Difficulty = None
-                                Brief = None }))
+                                Brief = None
+                                Guests = None }))
                       "refused"
 
               let error = String.concat "; " reasons
@@ -208,7 +219,8 @@ let tests =
                                 World = Some bad
                                 Style = None
                                 Difficulty = None
-                                Brief = None }))
+                                Brief = None
+                                Guests = None }))
                       "refused"
 
               Expect.isGreaterThanOrEqual reasons.Length 2 "one reason per line"
@@ -224,7 +236,8 @@ let tests =
                         World = Some world
                         Style = None
                         Difficulty = None
-                        Brief = None }
+                        Brief = None
+                        Guests = None }
 
               for broken in
                   [ written.Replace("\"Title\":\"Mill Ford\"", "\"Title\":null")

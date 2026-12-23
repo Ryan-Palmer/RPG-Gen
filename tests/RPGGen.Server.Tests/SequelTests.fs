@@ -31,6 +31,7 @@ let private postBody (body: string) (stories: Store.StoriesRoot) (id: string) =
 
         let services: Program.Services =
             { Stories = stories
+              Characters = Fixture.noCharacters
               Backend = FakeEngine.create Fixture.story.Header.Title canned 0.0
               Pictures = Pictures.none ()
               Voice = Voice.silent () }

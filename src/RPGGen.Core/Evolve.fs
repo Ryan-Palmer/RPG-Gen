@@ -33,6 +33,7 @@ let empty: World =
       Promises = []
       Refusals = Map.empty
       Brief = None
+      Guests = []
       Scale = None
       Hooks = []
       Seeded = Map.empty
@@ -546,6 +547,7 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Brief = Some brief
             Scale = Some brief.Scale }
+    | GuestsInvited guests -> { world with Guests = guests }
     | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
     | SecretsCarried _

@@ -1,0 +1,134 @@
+// The character library (#330, docs/design/character-library.md): characters kept outside the stories, to see, make, change,
+// copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
+import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
+import type { CharacterLibrary, CreationView, LibraryCharacter } from "./api.js";
+import { el, svg } from "./dom.js";
+import { icons } from "./icons.js";
+import { cameo } from "./panels.js";
+import { CharacterCard, field, lines, reasonsBox } from "./wizard.js";
+
+export interface CharactersPage {
+  root: HTMLElement;
+  /** Read the library again, unless someone is being written. */
+  load: () => void;
+}
+
+export function createCharacters(offer: CreationView, back: () => void): CharactersPage {
+  const root = el("div", { class: "wizard characters" });
+  const status = el("p", { class: "wizard-hint characters-status", role: "status" });
+  let writing = false;
+
+  const heading = (text: string) => el("h2", { class: "panel-title" }, svg(icons.people, "panel-icon"), el("span", { text }));
+  const button = (text: string, act: () => void, name = "plain-button") => {
+    const made = el("button", { type: "button", class: name, text });
+    made.addEventListener("click", act);
+    return made;
+  };
+
+  const load = () => {
+    if (writing) return;
+    void getCharacters().then(
+      (library) => !writing && showLibrary(library),
+      (error: Error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))),
+    );
+  };
+
+  const change = (one: LibraryCharacter, what: "copy" | "delete") => {
+    if (what === "delete" && !confirm(`Delete ${one.Hero.Name || one.Id} from the character library? They cannot be brought back. Stories they are in keep them.`)) return;
+    void changeLibrary(one.Id, what).then(
+      () => {
+        status.textContent = what === "copy" ? `${one.Hero.Name} is copied.` : `${one.Hero.Name} is gone.`;
+        load();
+      },
+      (error: Error) => (status.textContent = error.message),
+    );
+  };
+
+  const card = (one: LibraryCharacter) =>
+    el(
+      "li",
+      { class: "library-character", "data-character": one.Id },
+      cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks)),
+      el(
+        "div",
+        { class: "library-character-about" },
+        el("h3", { class: "member-name", text: one.Hero.Name }),
+        el("p", { class: "member-class", text: one.ClassName }),
+        el("p", { class: "member-concept", text: one.Hero.Concept }),
+        el("p", { class: "member-description", text: one.Hero.Looks }),
+        one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null,
+        one.Problems.length
+          ? el("p", { class: "library-mend", text: `To mend before a new tale: ${one.Problems.join("; ")}.` })
+          : null,
+        el(
+          "div",
+          { class: "library-character-actions" },
+          button("Edit", () => showForm(one)),
+          button("Copy", () => change(one, "copy")),
+          button("Delete", () => change(one, "delete")),
+        ),
+      ),
+    );
+
+  const showLibrary = (library: CharacterLibrary) =>
+    root.replaceChildren(
+      heading("The Characters"),
+      el("p", {
+        class: "wizard-intro",
+        text: "Characters for any tale. Whoever they were before, each begins a new tale at level 1, with their class's kit and coin.",
+      }),
+      el("div", { class: "wizard-actions" }, button("Back to the library", back, "wizard-back"), button("Make a character", () => showForm(), "begin")),
+      status,
+      library.Characters.length
+        ? el("ul", { class: "library-characters-list" }, ...library.Characters.map(card))
+        : el("p", { class: "panel-empty", text: "Nobody yet. Make someone, or keep a hero from a story's Party page." }),
+      library.Unread.length
+        ? el(
+            "div",
+            { class: "library-unread" },
+            el("p", { class: "wizard-errors-title", text: "Files that could not be read" }),
+            el("ul", {}, ...library.Unread.map((file) => el("li", {}, el("strong", { text: file.File }), `: ${file.Reason}`))),
+          )
+        : "",
+    );
+
+  const showForm = (one?: LibraryCharacter) => {
+    writing = true;
+    status.textContent = "";
+    const sheet = new CharacterCard(offer, () => undefined);
+    if (one) sheet.fill(one.Hero);
+    const talk = lines("talk", offer.MaxLine, "short sentences; calls everyone 'passenger'", one?.Talk);
+    const refused = reasonsBox("Not yet: this character needs");
+    const leave = () => {
+      writing = false;
+      load();
+    };
+    const save = el("button", { type: "submit", class: "begin", text: "Save" });
+    const form = el(
+      "form",
+      { novalidate: true },
+      heading(one ? `Changing ${one.Hero.Name}` : "A New Character"),
+      el("ol", { class: "party-cards alone" }, sheet.root),
+      field("How they talk", talk, "For when they are somebody the party meets."),
+      refused.root,
+      el("div", { class: "wizard-actions" }, button("Leave it", leave, "wizard-back"), save),
+    );
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      save.disabled = true;
+      const character = { Hero: sheet.choice(), Talk: talk.value };
+      void saveCharacter(character, one?.Id)
+        .catch((error: Error) => [error.message])
+        .then((reasons) => {
+          save.disabled = false;
+          if (reasons.length) return refused.show(reasons);
+          status.textContent = `${character.Hero.Name.trim()} is in the library.`;
+          leave();
+        });
+    });
+    root.replaceChildren(form);
+    form.querySelector<HTMLInputElement>("[name=name]")?.focus();
+  };
+
+  return { root, load };
+}

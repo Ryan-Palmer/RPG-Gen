@@ -78,6 +78,7 @@ let private withPages
             do!
                 test
                     { Stories = stories
+                      Characters = Fixture.noCharacters
                       Backend = recording inputs
                       Pictures = Pictures.none ()
                       Voice = Voice.silent () }
