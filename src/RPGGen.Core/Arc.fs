@@ -1479,6 +1479,9 @@ module StoryArc =
                 | Some entry when entry.Bound.IsSome -> Some $"{entry.Name} has been met on a page"
                 | Some _ when tidy name = "" || tidy role = "" -> Some "a cast entry needs a name and a role"
                 | Some _ when partyMember world name -> Some $"{name} is a party member"
+                // They may have been spoken of (#276).
+                | Some entry when world.Ties.Values |> Seq.exists (Option.exists (fun tie -> tie.To = key)) ->
+                    Some $"somebody knows {entry.Name}"
                 | Some _ -> None
             | NewFrontOwner(number, owner) ->
                 if number < currentNumber then

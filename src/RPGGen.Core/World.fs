@@ -671,6 +671,8 @@ type LinkKind =
     | SiblingOf
     | SpouseOf
     | RelativeOf
+    /// They lived beside each other for years (#276).
+    | NeighbourOf
     | Serves
     | MemberOf
     | Leads
@@ -712,6 +714,17 @@ type LinkCause =
     | FoundOut of who: CharacterId
     /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
     | Displaced of by: Link
+
+/// An ordinary tie between two people of the story (#276, docs/design/ordinary-ties.md).
+[<RequireQualifiedAccess>]
+type TieKind =
+    | Family
+    | Friends
+    | Neighbours
+
+/// A tie of somebody the party has met to somebody of the arc's cast it has not. Kept by cast key, since they are not in
+/// the world yet; once they are, it becomes a link (`Links`).
+type Tie = { Kind: TieKind; To: CastKey }
 
 /// A no that holds (#224, docs/design/companions.md section 11): how someone stood when they refused to join the party,
 /// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
@@ -766,6 +779,8 @@ type World =
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
         Links: LinkRecord list
+        /// Who has been asked for an ordinary tie (#276), and the tie they were given: to somebody not in the world yet.
+        Ties: Map<CharacterId, Tie option>
     }
 
 module World =

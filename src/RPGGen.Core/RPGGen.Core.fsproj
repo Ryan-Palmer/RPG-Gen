@@ -44,6 +44,7 @@
     <Compile Include="Rules/Xp.fs" />
     <Compile Include="Rules/Rest.fs" />
     <Compile Include="Rules/Asked.fs" />
+    <Compile Include="Ties.fs" />
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />

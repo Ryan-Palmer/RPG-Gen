@@ -145,9 +145,10 @@ let substantive (event: Event) =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _
-    // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
+    // An ordinary tie is no progress, told or not (#276).
     | FactionFounded _
     | LinkChanged _
+    | TieJudged _
     | TemporaryHpGained _ -> false
 
 /// The share of a page's distinct phrases already used on any earlier page (the per-page RepetitionAcross).

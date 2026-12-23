@@ -122,6 +122,7 @@ let private kinds =
       LinkKind.SiblingOf
       LinkKind.SpouseOf
       LinkKind.RelativeOf
+      LinkKind.NeighbourOf
       LinkKind.Serves
       LinkKind.MemberOf
       LinkKind.Leads

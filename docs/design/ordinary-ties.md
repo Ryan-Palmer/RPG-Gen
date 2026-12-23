@@ -63,7 +63,7 @@ The tie is kept by cast key (`World.Ties`) until the other person is in the worl
 - **A companion** (#224) keeps kin and neighbours when they join and when they leave. A friendship waits as it is:
   feelings are not links for a member.
 - **A sequel** (#223) carries every link whose two people it carries. A tie to somebody never met ends with the book.
-- **A revision** that puts another person in the cast entry ends the tie, and is refused once the tie was told.
+- **A revision** may not put another person in the cast entry of somebody who has been tied: they may have been spoken of.
 
 ## 6. Marks (frozen before the first run)
 

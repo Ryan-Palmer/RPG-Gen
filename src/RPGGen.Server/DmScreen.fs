@@ -181,7 +181,8 @@ let words (world: World) (event: Event) : string =
     | SecretsCarried _ -> "the DM keeps some secrets of the earlier book"
     // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
     | FactionFounded _
-    | LinkChanged _ -> "the DM's web of links changes"
+    | LinkChanged _
+    | TieJudged _ -> "the DM's web of links changes"
     | FightBegan combat ->
         let order =
             combat.Order |> List.map (fun combatant -> $"{character combatant.Id} {combatant.Initiative}")

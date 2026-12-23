@@ -28,6 +28,8 @@ type ArcWriter =
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
         Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
+        /// How two people know each other (#276).
+        Tie: TieStep.Ask
         /// What the draft's checks did, one word line each ("onePlace fired", "onePlace fixed", "onePlace kept"), for
         /// the spike and the trace.
         Noted: string -> unit
@@ -74,6 +76,7 @@ let writer (engine: Engine) : ArcWriter =
                 with _ ->
                     return QuestionPrompts.yesNoOrders |> List.map (fun _ -> None)
             }
+      Tie = TieStep.asker engine
       Noted =
         fun line ->
             // A point span: ended at once, so later spans do not nest under it.
@@ -697,7 +700,34 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     }
                 | _ -> Task.FromResult([], [])
 
-            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
+            // The ordinary ties (#276): a link once the other person is in the world, and one asked for whoever is new here.
+            let world = Evolve.fold world seeded
+            let linked = Ties.met world
+            let world = Evolve.fold world linked
+
+            let! tied =
+                Ties.unasked world
+                |> List.tryHead
+                |> Option.toList
+                |> inOrder (fun person ->
+                    task {
+                        let! tie = TieStep.pick calls.Writer.Tie world person ct
+                        return TieJudged(person.Id, tie)
+                    })
+
+            let events =
+                drafted
+                @ bound
+                @ judged
+                @ reached
+                @ closed
+                @ lost
+                @ detailed
+                @ settled
+                @ taken
+                @ seeded
+                @ linked
+                @ tied
 
             let served =
                 if turnPage last && not world.Sides.IsEmpty then

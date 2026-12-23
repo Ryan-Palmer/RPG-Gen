@@ -81,6 +81,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Revise = fun _ _ _ -> refused ()
               Odds = fun _ _ _ _ -> Task.FromResult []
               Hooks = None
+              Tie = fun _ _ -> Task.FromResult []
               Noted = ignore }
       Looks = None }
 

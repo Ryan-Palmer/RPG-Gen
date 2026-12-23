@@ -138,6 +138,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
           Hooks = None
+          Tie = fun _ _ -> Task.FromResult []
           Noted = ignore } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
@@ -1195,4 +1196,126 @@ let lookTests =
 
               let before = Portraits.looksOf [ opening ]
               Expect.equal before[netta.Id].Length 1 "a page with no plot step has one look, as before"
+          } ]
+
+/// Three people of the arc no beat is about: Old Tam, who is on the beach, and two whom nobody has met.
+let private tiePage () =
+    let extra key name bound : CastEntry =
+        { Key = CastKey key
+          Kind = CastPerson
+          Name = name
+          Role = $"role-of-{key}"
+          Wants = Some $"aim-of-{key}"
+          Bound = bound
+          Safe = false
+          Hub = None }
+
+    { blank 0 with
+        Events =
+            setupEvents
+            @ (drafted ()
+               |> List.map (fun event ->
+                   match event with
+                   | ArcDrafted arc ->
+                       ArcDrafted
+                           { arc with
+                               Cast =
+                                   arc.Cast
+                                   @ [ extra "x1" "Old Tam" (Some(Character tam, 0))
+                                       extra "x3" "Corin Rudd" None
+                                       extra "x2" "Wenna Pike" None ] }
+                   | other -> other)) }
+
+let private tieEvents (events: Event list) =
+    events
+    |> List.choose (fun event ->
+        match event with
+        | TieJudged(who, tie) -> Some(who, tie)
+        | _ -> None)
+
+[<Tests>]
+let tieTests =
+    testList
+        "ordinary ties in the arc's step (#276)"
+        [ test "one person a page is asked about once, and the answer is told to the Resolver only while it matters" {
+              let asked = ConcurrentQueue<string>()
+              let odds = Some(Map [ "FAMILY", 0.9; "FRIENDS", 0.05; "NEIGHBOURS", 0.05; "NONE", 0.0 ])
+              let fake = fakeWriter [ spine ]
+
+              let calls =
+                  { fake with
+                      Writer =
+                          { fake.Writer with
+                              Tie =
+                                  fun question _ ->
+                                      asked.Enqueue(question TiePrompts.orders.Head)
+                                      Task.FromResult [ odds; odds ] } }
+                  |> plotter (fun _ -> false)
+
+              let rec play count pages results =
+                  if count = 0 then
+                      pages, List.rev results
+                  else
+                      let result = step calls pages
+
+                      let next =
+                          { blank pages.Length with
+                              Narration = "Rain." }
+
+                      play (count - 1) (recorded result pages @ [ next ]) (tieEvents result.Arc :: results)
+
+              let pages, results = play 4 [ tiePage () ] []
+              Expect.isTrue (results |> List.forall (fun events -> events.Length <= 1)) "one person a page"
+
+              let all = List.concat results
+              Expect.equal (all |> List.map fst |> List.distinct |> List.length) all.Length "nobody twice"
+
+              Expect.contains
+                  all
+                  (tam,
+                   Some
+                       { Kind = TieKind.Family
+                         To = CastKey "x2" })
+                  "Tam's cousin"
+
+              let question = asked |> Seq.find _.Contains("Old Tam")
+
+              for part in [ "Wenna Pike"; "role-of-x2"; "aim-of-x1" ] do
+                  Expect.stringContains question part "the two people"
+
+              for secret in [ "turn-one-event"; "ending-question-words"; "throughline-secret-words" ] do
+                  Expect.isFalse (question.Contains secret) "never the plot"
+
+              let world = Evolve.ofPages pages
+              let note = TiePrompts.note world pages "Mira asks Old Tam about Wenna Pike."
+              Expect.stringContains note "Old Tam [old-tam] and Wenna Pike (not here) are cousins" "the tie"
+              Expect.isFalse (note.Contains "role-of-x2" || note.Contains "aim-of") "never who they are"
+
+              Expect.isFalse
+                  ((Slice.playersSlice (PlayersView.seen pages "" world) pages).Contains "Wenna")
+                  "the Narrator is not told"
+          }
+
+          test "no tie, no line: the request is as it was" {
+              let pages = [ { blank 0 with Events = setupEvents } ]
+              Expect.equal (TiePrompts.note world pages "Mira asks Tam about his cousin.") "" "empty"
+          }
+
+          test "a failed question gives nobody a tie, and is saved as asked" {
+              let result = step (plotter (fun _ -> false) (fakeWriter [ spine ])) [ tiePage () ]
+              Expect.isTrue (tieEvents result.Arc |> List.forall (snd >> _.IsNone)) "none"
+              Expect.isNonEmpty (tieEvents result.Arc) "asked"
+          }
+
+          test "a tie is saved and read back" {
+              let events =
+                  [ TieJudged(tam, None)
+                    TieJudged(
+                        tam,
+                        Some
+                            { Kind = TieKind.Neighbours
+                              To = CastKey "x2" }
+                    ) ]
+
+              Expect.equal (Json.deserialize<Event list>(Json.serialize events)) (Ok events) "read back"
           } ]

@@ -150,3 +150,5 @@ type Event =
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.
     | LinkChanged of record: LinkRecord * cause: LinkCause
+    /// The ordinary tie somebody was given (#276, Ties.fs), or that they have none.
+    | TieJudged of who: CharacterId * tie: Tie option

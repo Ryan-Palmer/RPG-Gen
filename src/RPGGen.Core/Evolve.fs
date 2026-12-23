@@ -39,7 +39,8 @@ let empty: World =
       Serving = None
       Sides = []
       Factions = Map.empty
-      Links = [] }
+      Links = []
+      Ties = Map.empty }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -554,6 +555,9 @@ let evolve (world: World) (event: Event) : World =
                     world.Links |> List.map (fun held -> if same held then record else held)
                 else
                     world.Links @ [ record ] }
+    | TieJudged(who, tie) ->
+        { world with
+            Ties = world.Ties.Add(who, tie) }
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 

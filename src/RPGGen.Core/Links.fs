@@ -29,9 +29,9 @@ let sharing (world: World) (ids: CharacterId list) : Set<CharacterId> =
 // ---------- Which links can be ----------
 
 /// Kinds that read the same both ways.
-let private mutual (kind: LinkKind) = kind.IsSiblingOf || kind.IsSpouseOf || kind.IsRelativeOf
+let private mutual (kind: LinkKind) = kind.IsSiblingOf || kind.IsSpouseOf || kind.IsRelativeOf || kind.IsNeighbourOf
 
-let private kinship (kind: LinkKind) = kind.IsParentOf || mutual kind
+let private kinship (kind: LinkKind) = kind.IsParentOf || kind.IsSiblingOf || kind.IsSpouseOf || kind.IsRelativeOf
 
 let private feeling (kind: LinkKind) = kind.IsFriendlyTo || kind.IsHostileTo
 
@@ -83,7 +83,8 @@ let faults (world: World) (link: Link) : string list =
         | LinkKind.ParentOf
         | LinkKind.SiblingOf
         | LinkKind.SpouseOf
-        | LinkKind.RelativeOf -> isPerson link.From && isPerson link.To
+        | LinkKind.RelativeOf
+        | LinkKind.NeighbourOf -> isPerson link.From && isPerson link.To
         | LinkKind.Serves -> isPerson link.From && (isPerson link.To || link.To.IsFaction)
         | LinkKind.MemberOf
         | LinkKind.Leads -> isPerson link.From && link.To.IsFaction
@@ -136,10 +137,10 @@ let private supposing (holders: Set<CharacterId>) (others: Set<CharacterId>) =
                       { Holder = holder; Other = other } ]
 
 /// The person a link starts from, who knows their own feelings, master, factions and home. Not kinship: a child may not know
-/// a parent, nor a parent a child.
+/// a parent, nor a parent a child. Nor a link that reads the same both ways, which starts from neither.
 let private subject (link: Link) =
     match link.From with
-    | Node.Entity(Character id) when not (kinship link.Kind) -> Set.singleton id
+    | Node.Entity(Character id) when not (kinship link.Kind || mutual link.Kind) -> Set.singleton id
     | _ -> Set.empty
 
 /// The events for the records that did change.
