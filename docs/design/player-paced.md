@@ -439,6 +439,9 @@ shut, so it keeps its own test. One rule between them: if a thing waiting at a p
 tell it while its way is shut. Whichever merges second adds that to the arrival filter, with a test. Nothing here waits
 for #275, which may yet be parked.
 
+**Since the slices were written:** camp events (#338) keep a record of their own (`World.Nights`), not the waiting
+event's, and #338 already deletes the rule that a long rest moves every clock, so slice 4 does not.
+
 ## 13. What I am least sure of
 
 - Whether the model tells an event well when it is not asked for by the player's action.
