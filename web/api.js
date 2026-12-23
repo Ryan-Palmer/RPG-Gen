@@ -9,7 +9,7 @@ async function failure(response) {
     const body = (await response.json().catch(() => ({})));
     return new Error(body.error ?? response.statusText);
 }
-const unanswered = "The storybook's server is not answering. Start it, then try again.";
+const unanswered = "The storybook's server is not answering. Is it running?";
 /** What a lost connection says to the reader; the browser's own words are not for them. */
 const inWords = (error) => (error instanceof TypeError ? new Error(unanswered) : error);
 const request = (path, init) => fetch(path, init).catch((error) => {

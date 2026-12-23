@@ -498,6 +498,7 @@ function onScreen(storyId, number, event) {
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
 const keepSent = (storyId, number, typed) => sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
+input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
 /** Put the words of a page that was never written back in the quill, once. */
 function giveBackSent() {
     const sent = JSON.parse(sessionStorage.getItem(sentKey) ?? "null");
@@ -596,7 +597,7 @@ async function play(typed, answer) {
                     // The story cannot be read again: back to its last page, without the one that was not written.
                     live.dispose();
                     state.live = undefined;
-                    state.pages = view.Pages;
+                    state.pages = state.view?.Pages ?? view.Pages; // with a plate that came meanwhile
                     state.index = latest();
                     book.show(spreadAt(state.index));
                     say(error.message, true);
@@ -674,7 +675,7 @@ async function begin(title, ask) {
                     .then(() => openStory(id, 0))
                     .then(() => say(""))
                     // The story is stored: it has begun, even if showing it fails now (a reload will find it).
-                    .catch((error) => say(`The story began, but could not be shown: ${error.message}. Reload to open it.`, true));
+                    .catch((error) => say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true));
             }
             else {
                 if (event.kind === "Failed")
@@ -708,7 +709,7 @@ async function begin(title, ask) {
                 say("");
             }
             catch (error) {
-                say(`The story began, but could not be shown: ${error.message}. Reload to open it.`, true);
+                say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true);
             }
             return true;
         }

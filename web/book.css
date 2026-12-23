@@ -102,6 +102,11 @@ button { font: inherit; color: inherit; }
 .voice[data-state="live"] #voice-mute, .voice[data-state="saved"] #voice-mute { color: #fff0cc; }
 #voice-replay:disabled { opacity: 0.45; cursor: default; }
 .masthead-button svg { width: 1.15rem; height: 1.15rem; }
+/* The voice's buttons are icons where their words would push the title aside (the words stay for screen readers). */
+@media (max-width: 1350px) {
+  .voice .masthead-button { padding: 0.4rem 0.5rem; }
+  .voice .masthead-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 /* Not usable until the page is ready (#268). */
 .masthead-button:disabled, .ribbon:disabled { cursor: progress; }
 .masthead-button:hover, .masthead-button[aria-expanded="true"] { background: rgba(194, 154, 69, 0.2); color: #fff0cc; }
@@ -1155,7 +1160,7 @@ li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
 }
 .volume-title {
-  display: block;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden;
   font-size: 1.05em; line-height: 1.2; font-variant: small-caps; letter-spacing: 0.06em; color: #f0d9a0;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 0 6px rgba(0, 0, 0, 0.35);
   overflow-wrap: anywhere;

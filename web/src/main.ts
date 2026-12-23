@@ -509,6 +509,8 @@ const sentKey = "rpggen.sent";
 const keepSent = (storyId: string, number: number, typed: string) =>
   sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
 
+input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
+
 /** Put the words of a page that was never written back in the quill, once. */
 function giveBackSent(): void {
   const sent = JSON.parse(sessionStorage.getItem(sentKey) ?? "null") as { storyId: string; number: number; typed: string } | null;
@@ -599,7 +601,7 @@ async function play(typed: string, answer?: api.Answer): Promise<void> {
             // The story cannot be read again: back to its last page, without the one that was not written.
             live.dispose();
             state.live = undefined;
-            state.pages = view.Pages;
+            state.pages = state.view?.Pages ?? view.Pages; // with a plate that came meanwhile
             state.index = latest();
             book.show(spreadAt(state.index));
             say(error.message, true);
@@ -691,7 +693,7 @@ async function begin(
             .then(() => say(""))
             // The story is stored: it has begun, even if showing it fails now (a reload will find it).
             .catch((error: Error) =>
-              say(`The story began, but could not be shown: ${error.message}. Reload to open it.`, true),
+              say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true),
             );
         } else {
           if (event.kind === "Failed") failure = event.error;
@@ -723,7 +725,7 @@ async function begin(
         await openStory(id, 0);
         say("");
       } catch (error) {
-        say(`The story began, but could not be shown: ${(error as Error).message}. Reload to open it.`, true);
+        say(`The story began, but could not be shown. ${(error as Error).message} Reload to open it.`, true);
       }
       return true;
     }

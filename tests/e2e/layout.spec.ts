@@ -128,6 +128,15 @@ test("no ribbon's panel is wider than a phone", async ({ page }) => {
   }
 });
 
+test("the masthead's title stands over the middle of the book on a laptop, and is whole on a tablet", async ({ page }) => {
+  await open(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const title = await box(page, ".masthead-title");
+  expect(title.x + title.width / 2).toBeCloseTo(640, 0);
+  await page.setViewportSize({ width: 820, height: 700 });
+  expect(await page.locator("#story-title").evaluate((heading) => heading.scrollWidth - heading.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test("a long title leaves the masthead's buttons on one line", async ({ page }) => {
   await open(page);
   const height = (await box(page, "#new-story")).height;
@@ -162,15 +171,21 @@ test("the words of a page left while it was written are back in the quill after 
 
 test("with the server gone the reader is told so in plain words, and is back on the last page with the words kept", async ({ page }) => {
   await open(page);
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "8");
+  const last = (await page.locator("#book").getAttribute("data-page"))!;
   await page.route("**/api/**", (route) => route.abort());
   await page.locator("#input").fill("We walk along the shore");
   await page.locator("#input").press("Enter");
   await expect(page.locator(".stage.error")).toContainText("server is not answering");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "8");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", last);
   await expect(page.locator("#status")).toContainText("server is not answering");
   await expect(page.locator("#input")).toHaveValue("We walk along the shore");
+  // Words the reader then rubs out do not come back.
+  await page.locator("#input").fill("");
+  await page.unroute("**/api/**");
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue("");
 });
 
 test("a panel is named for what it shows, and Escape in the settings gives the focus back to its button", async ({ page }) => {
