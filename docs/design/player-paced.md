@@ -9,8 +9,8 @@
 
 ## 1. In short
 
-- **Recommendation: waiting events.** An event waits at a real place. Code fires it when the party arrives, once. Until
-  then nothing happens to it.
+- **Recommendation: waiting events.** An event waits for a trigger that code can see: the party arrives at its place,
+  or, for camp events, takes a long rest. Code fires it once. Until then nothing happens to it.
 - **One critical event ends each act.** What it is, where it is and who is behind it are secret. The party has a
   belief: "We think ...". It may be right, partly right or wrong, and events correct it. They choose to go in.
 - **Everything else is missable.** It is tied to one place. Nothing chases, moves or hints the party towards it.
@@ -53,7 +53,7 @@ Three things are known from the saved stories (`books-end.md` section 1, recheck
 
 | Field | Meaning |
 |---|---|
-| Place | one real place (a location in the world) |
+| Trigger | arrival at one real place, or a long rest once the event is ready (below) |
 | Critical | the act cannot end without it |
 | What | one visible thing that happens, and that the party must answer |
 | People and things | world entities, by id |
@@ -80,6 +80,28 @@ sees it. That is how the world reacts without a clock.
 
 **If the party is already there** when the event is made, a missable one waits for the next arrival; a critical one
 shows its threshold at once.
+
+### The second trigger: a long rest
+
+Ryan, 23 December: "in BG 3 sometimes long resting at camp would trigger key events". It suits what has no place of its
+own: a companion who opens up (#224), a visitor in the night, a dream, somebody who comes because of what the party did.
+
+- **Resting moves nothing.** A camp event waits for a rest only when something has made it **ready**: another event's
+  outcome, a companion's standing, a place seen. Code checks that from state. With nothing ready the night is quiet.
+  Most nights should be quiet, so that resting is never something to avoid.
+- **One a rest at most.** Others that are ready wait for a later rest.
+- **Never critical.** A critical or lead event never hangs on a rest only, so a player who seldom rests loses nothing
+  the story needs. If one can also be met by going somewhere, the rest is a second way in, not the only one.
+- **Safety.** At an inn (safe today by Ryan's rule): talk, a visit or a dream; no attack. In the wild, a foe at the camp
+  only when an outcome that went against the party made it ready, with the warning and the answer of #286. A foe that
+  waits for a rest must not be ended by that same rest, which is what #286 does today (#315's trap).
+- **When in the night:** talk before sleep, a dream or an attack in the night. **The party always gets the rest's
+  benefits**; code applies the rest as it does now and the event follows.
+
+**The saved stories cannot say how often a player rests.** In 107 stories of 20 or more turn pages (4,309 pages) there
+is no long rest: 18 inputs speak of rest or sleep and none was read as one. In all 2,579 stories of 8 or more pages there
+are 484, one every 70 pages, and they come from two scripted scenarios that have a camp line. Only play will show the
+rate, so camp events should carry nothing the story depends on.
 
 ### How it differs from a beat
 
@@ -249,6 +271,7 @@ work with today's places if each event's place is created at drafting time and t
 
 - **Delivery:** an event is on the page when the party arrives.
 - **Stillness:** no event, clock or note changes without the party's act. A code test.
+- **Quiet nights:** a long rest with nothing ready changes nothing but the party's recovery. A code test.
 - **No dead end:** from every belief the party can hold, going where it points leads to the critical event in one or two
   steps, and a way leads to each such place. A code test.
 - **Honest voice:** no page states a false belief as fact.
