@@ -141,7 +141,12 @@ a set piece is what a waiting event contains. One mechanism, three uses.
 ## 5. Knowing where to go, and coming back
 
 - **Journal, top line, written by code:** "Your goal: <what>, at <place>." Then what is done, and the outcomes so far.
-- **Map and page:** the critical place is on the map from the start. People may name it when asked.
+- **Map (Ryan, 23 December):** the map is fixed ahead and shrouded. The party sees where it has been and the places
+  adjoining where it is, and more as it explores. The act's critical place shows through the shroud from the act's first
+  page, named and marked. A missable place appears only when the party is next to it.
+- **The way there:** a mark beyond unseen ground does not say which exit to take. Code knows the path, so the journal
+  says where it starts.
+- **Talk:** a person asked around may mention a missable place; that does not lift the shroud from it.
 - **Stumbling:** places are ordinary places. An explorer finds a missable event by going there.
 - **After 40 pages of wandering** the journal reads the same, because nothing moved. A "what were we doing?" answer is
   the journal, asked for by the player. Nothing is volunteered.
