@@ -10,6 +10,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 open RPGGen.Eval.VoiceEval
+open RPGGen.Tests
 
 let private rate = 48_000
 
@@ -22,34 +23,9 @@ let private wavBytes (seconds: float) =
     Array.append (Speech.wavHeader rate data.Length) data
 
 let private page number narration audio : Page =
-    { Number = number
-      Input = ""
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = ""
-      Summary = ""
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = audio
-      Timings = Map.empty }
+    { Blank.page number with
+        Narration = narration
+        Audio = audio }
 
 let private header: StoryHeader =
     { LogVersion = 1

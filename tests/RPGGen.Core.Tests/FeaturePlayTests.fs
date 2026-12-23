@@ -406,7 +406,7 @@ let pages =
                       3
                       level2
                       [ act cora "Cora sears the wolf" (feature "divine-spark" (Some wolfId)) ])
-                  [ wolfId ]
+                  [ wolfId, Near ]
                   "a harmful feature starts the fight"
 
               Expect.isEmpty
