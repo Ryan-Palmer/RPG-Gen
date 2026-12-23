@@ -122,6 +122,11 @@ against head for change 2. Then the long set, for the thud that builds up: "rhyt
 Six long stories are noisy, so this one is read with its spread and is no gate. #388 is about whole stories: two readers also compare 12 stories whole.
 `LengthOk` (90 to 160 words) becomes G5 for the new build.
 
+**Refusals and failed rolls** (added 23 December, before any run; #392 asked). The length rule counts events, and a refusal or a failed roll is no event.
+Of 431 saved pages with no event, 363 hold one (139 a refusal), and so do 11 of the 13 in the tuning set and 33 of the 41 in the gate set. So a page of 50 to 80 words may lose the reason
+why an act did not work. After run 1 those 11 pages of `all` are read beside `head` for it. If two or more leave out a refusal, a failure or its reason that `head` tells, such a page is asked for 80 to 110 words,
+before the wording is frozen. In run 2, G7 is also reported for these pages alone.
+
 If nothing passes, this note says so and nothing is built. #381's own mark is that the shares fall by half; G1 is softer, and that will be said.
 
 ## 6. Beside #379 (people answer in words)
@@ -202,5 +207,6 @@ If D1 passes and D3 or D4 fails, the next smaller text is tried. If the beat its
 **Neighbours that change what the Narrator is sent:** #379 (spoken words), #385 and #386 (who cannot act; the opening's event), #392 (false claims) and #400 (round
 pages). #400 rebuilds a round page's request, which
 change 3 leaves alone. Change 1's fixed instructions do reach round pages: they get a length line that keeps 90 to 160 words, and run 3 also plays the
-`combat` set, head and new, with its own round-page marks. #392 owns the four rows that begin with the player's words. Whoever lands
+`combat` set, head and new, with its own round-page marks. #392 owns the four rows that begin with the player's words. Its note comes before the length
+line, which stays last. A beat can carry an old false claim forward, so D1's readers' misses are checked for that. Whoever lands
 second runs its gate again.
