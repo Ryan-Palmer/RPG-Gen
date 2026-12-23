@@ -56,6 +56,7 @@
     <Compile Include="PayTests.fs" />
     <Compile Include="SaleSetTests.fs" />
     <Compile Include="BlowSetTests.fs" />
+    <Compile Include="CastSetTests.fs" />
     <Compile Include="ArgsTests.fs" />
     <Compile Include="BuildStampTests.fs" />
     <Compile Include="RunsRootTests.fs" />

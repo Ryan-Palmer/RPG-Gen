@@ -131,6 +131,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         BlowSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (BlowsCommand.run set (count "--repeats" 3) label))
+    | [ "casts" ], [] ->
+        // The missed-cast sets through the cast question alone (#333).
+        let label = text "--label" |> Option.defaultValue "casts"
+
+        CastSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (CastsCommand.run set (count "--repeats" 3) label))
     | [ "gear" ], [] ->
         // The payer's gear question on the gift sets (#280): `--check` what would be asked (no model).
         match text "--set" with
