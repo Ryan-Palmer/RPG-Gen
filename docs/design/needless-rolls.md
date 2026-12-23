@@ -17,10 +17,10 @@ readers differ. The readers agree on 370 of 420 lines (kappa 0.73). Both were su
 |---|---|---|---|
 | Athletics | 67 | 8 (12%) | 3-22% |
 | Perception | 63 | 8 (13%) | 5-22% |
-| Plain ability checks | 45 | 6 (13%) | see note |
+| Plain ability checks | 44 | 6 (14%) | see note |
 | Investigation | 30 | 4 (13%) | 3-27% |
 | Persuasion, Intimidation, Performance, Deception | 45 | 14 (31%) | see note |
-| Other skills | 69 | 13 (19%) | see note |
+| Other skills | 70 | 13 (19%) | see note |
 | Contests | 11 | 1 | 0-33% |
 | Saves | 10 | 1 | 0-33% |
 
@@ -34,7 +34,7 @@ prints every kind.
 | 20 | 22 | 0 | |
 
 **#351's count was far higher** (68 of 108 agreed lines, for plain checks). It was not a count of rolls: it took acts written as a plain
-check before the later questions, and 20 of its 68 never rolled. Here 6 of 45 plain checks that rolled were needless. The readers, the sheet
+check before the later questions, and 20 of its 68 never rolled. Here 6 of 44 plain checks that rolled were needless. The readers, the sheet
 and what they were shown differ too, so the gap is not explained in full.
 
 **What the failures did.** 28 of the 55 failed (51%), so about one roll in twelve is a needless failure. Two readers read the page after:
@@ -63,3 +63,35 @@ So it is wrong both ways, and a lower limit alone would buy fewer needless rolls
 - Both readers are language models and can share a mistake. No person has read the sample.
 - The players are bots and set lines, not people. No story of Ryan's own is in it.
 - Lines come from many builds of three days.
+
+## 4. The design: the same question, better put (written before any run)
+
+No new step and no new switch. One of these replaces today's wording, or nothing does.
+
+| Wording | Change |
+|---|---|
+| today | the act and the rule |
+| scene | the page before is shown first |
+| plainer | the two answers say what they cover, as the readers' sheet does |
+| both | both changes |
+
+**Cost** = 2 for each fair roll lost + 1 for each needless roll kept, on the lines where both readers agree. A lost risk counts double.
+
+**Tuning** (`replay.fsx`, the lines of section 1, once): take the wording and limit (0.5 to 0.9) of least cost on the Easy lines; on a tie, the one
+that loses fewer fair rolls, then the smaller change. It goes on only if its cost is at most 75% of today's wording at 0.7 **and** it loses no
+more fair rolls. Otherwise #403 is left, and this note says so.
+
+**Medium checks (DC 15)** are asked too only if, at that same wording and limit, the needless rolls stopped there are more than twice the fair
+rolls lost, in the tuning and again in the blind set.
+
+**Blind set** (once, wording and limit frozen): a fresh draw with no line of the first, read by two new readers with the same sheet. Marks, against
+today's wording at 0.7:
+
+1. Fair Easy rolls lost: no more than today.
+2. Needless Easy rolls kept: at most two thirds of today's.
+3. Cost: at most 75% of today's.
+
+**Guards** in play: `labelled` on the tuning set and `--set confirm`, head against new, three repeats. No class loses more than 2 items by
+`compare`, and missed rolls do not rise.
+
+A mark that fails is recorded and not moved.
