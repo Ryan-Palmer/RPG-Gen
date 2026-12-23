@@ -167,7 +167,7 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             return Error error, call, []
         | Ok(answer, guards, interpreted) ->
             // The cast question (#333), before the attack question: a cast read as an attack is no attack.
-            let! interpreted, castCalls = askCasts engine view.Seen.World input interpreted ct
+            let! interpreted, castCalls = askCasts engine view.Seen.World view.Slice input interpreted ct
             // The attack question (#180): whom and what with, from enums. The attack and target questions offer only
             // what the players can see (#247: the view's world, where what the arc made and no page named is tagged hidden,
             // as these questions skip).
@@ -290,9 +290,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
 /// The combat Interpreter (#99, docs/combat-rounds.md §5): the player's words as one order per party member for this
 /// round, with the combat-only schema (`Orders.RoundOrders`, role ids from `Schema.Ids.forFight`). Then, as outside a
-/// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell checks #119, the feature check #177, the jump
-/// check #129, the named-target check #132, the party only, `settleTrivial`), then the object check. No roll or rest
-/// check: a round has no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
+/// fight: `orderChecks` (`dropUnasked`, `dropForTheFallen` #116, the spell check #125, the jump check #129, the
+/// named-target check #132, the party only, `settleTrivial`), then the object check. No roll or rest check: a round has
+/// no rests, and every act in a fight is worth its roll. Nobody able to act: no call and no orders.
 let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View) (input: string) ct =
     task {
         use span = Telemetry.span "orders"

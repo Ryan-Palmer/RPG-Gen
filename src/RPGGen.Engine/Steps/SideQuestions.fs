@@ -524,53 +524,41 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
         return targets |> Option.map (List.map CharacterId), answers |> List.map snd
     }
 
-/// The casts the Interpreter missed (#333): each action whose member knows a spell the player's words name is asked
-/// about (`Spellcasting.missedCasts`), and becomes a `Cast` when the answer says so. Returns the actions and the calls.
-let askCasts (engine: Engine) (world: World) (input: string) (actions: PlannedAction list) (ct: CancellationToken) =
-    let castBy (action: PlannedAction) =
-        match action.Kind with
-        | Cast(spell, _) -> Some(action.Actor, Id.spell spell)
-        | _ -> None
-
-    let ask (cast, settled, calls) (action: PlannedAction) =
+/// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
+/// could be the cast is asked about, and the act becomes a `Cast` when it alone says yes and `CastChoice.settle` has no
+/// doubt. `story` is the slice the named-target check reads. Returns the actions and the calls.
+let askCasts
+    engine
+    (world: World)
+    (story: string)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    let ask (current: PlannedAction list, calls) (actor, spell) =
         task {
-            let! final, made =
-                Spellcasting.missedCasts world input cast action
-                |> TaskSeq.ofList
-                |> TaskSeq.foldAsync
-                    (fun (current: PlannedAction, made) spell ->
-                        task {
-                            if current.Kind.IsCast then
-                                return current, made
-                            else
-                                let! targets, asked = askCast engine world input current spell ct
+            let! answers =
+                current
+                |> List.indexed
+                |> List.filter (fun (_, action) -> action.Actor = actor && CastChoice.canBeCast world spell action)
+                |> inOrder (fun (index, action) ->
+                    task {
+                        let! targets, asked = askCast engine world input action spell ct
+                        return (index, action, targets), asked @ [ marker "spellasked" ]
+                    })
 
-                                let next =
-                                    targets
-                                    |> Option.map (fun ids -> Spellcasting.settleCast world input spell ids current)
-                                    |> Option.defaultValue current
+            let next =
+                match answers |> List.map fst |> List.filter (fun (_, _, targets) -> targets.IsSome) with
+                | [ index, action, Some targets ] ->
+                    List.updateAt index (CastChoice.settle world story input spell targets action) current
+                | _ -> current
 
-                                // Counted in the page timings (#259): asked, and the casts made.
-                                return
-                                    next,
-                                    made
-                                    @ asked
-                                    @ [ marker "spellasked" ]
-                                    @ markers "spellmade" (if next <> current then 1 else 0)
-                        })
-                    (action, [])
-
-            return Option.toList (castBy final) |> Set.ofList |> Set.union cast, settled @ [ final ], calls @ made
+            // Counted in the page timings (#259): asked, and the casts made.
+            let made = markers "spellmade" (if next <> current then 1 else 0)
+            return next, calls @ (answers |> List.collect snd) @ made
         }
 
-    task {
-        let! _, settled, calls =
-            actions
-            |> TaskSeq.ofList
-            |> TaskSeq.foldAsync ask (actions |> List.choose castBy |> Set.ofList, [], [])
-
-        return settled, calls
-    }
+    CastChoice.missedCasts world input actions |> TaskSeq.ofList |> TaskSeq.foldAsync ask (actions, [])
 
 /// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in the option orders asked
 /// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a

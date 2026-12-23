@@ -1409,6 +1409,13 @@ let offered =
 
 // ---------- a cast the Interpreter missed (#333) ----------
 
+/// The party of casters with the bandit's feelings about them.
+let private bandits attitude = Evolve.fold casters [ AttitudeChanged(CharacterId "bandit", attitude) ]
+
+/// The spells the cast question asks about for one act.
+let private askedFor world input (action: PlannedAction) =
+    CastChoice.missedCasts world input [ action ] |> List.map (fun (_, spell) -> spell.Key)
+
 let private easy actor intent =
     { Actor = CharacterId actor
       Intent = intent
@@ -1419,8 +1426,7 @@ let missedCasts =
     testList
         "a cast the Interpreter missed (#333)"
         [ test "asked when the words name a spell the acting member knows, in any wording" {
-              let asked input actor =
-                  Spellcasting.missedCasts casters input Set.empty (easy actor "acts") |> List.map _.Key
+              let asked input actor = askedFor casters input (easy actor "acts")
 
               for input, actor, expected in
                   [ "Cora casts cure wounds on Bram.", "cora", [ "cure-wounds" ]
@@ -1436,17 +1442,24 @@ let missedCasts =
 
           test "not asked for a cast, a feature, a rest or a refusal, nor for a spell already cast on the page" {
               let input = "Cora casts cure wounds on Bram."
-              let asked cast kind = Spellcasting.missedCasts casters input cast { easy "cora" "acts" with Kind = kind }
+              let act kind = { easy "cora" "acts" with Kind = kind }
 
               for kind in
                   [ ActionKind.Cast(SpellId "bless", [])
                     UseFeature(FeatureId "divine-spark", None)
                     TakeRest ShortRest
                     Impossible "no" ] do
-                  Expect.isEmpty (asked Set.empty kind) $"%A{kind}"
+                  Expect.isEmpty (askedFor casters input (act kind)) $"%A{kind}"
 
-              Expect.isEmpty (asked (Set [ CharacterId "cora", "cure-wounds" ]) (NoRoll "easy")) "already cast"
-              Expect.isNonEmpty (asked (Set [ CharacterId "wren", "cure-wounds" ]) (NoRoll "easy")) "by somebody else"
+              let cure = ActionKind.Cast(SpellId "cure-wounds", [ CharacterId "bram" ])
+              let both first = CastChoice.missedCasts casters input [ first; act (NoRoll "easy") ]
+              Expect.isEmpty (both (act cure)) "already cast"
+
+              Expect.isNonEmpty
+                  (both
+                      { act cure with
+                          Actor = CharacterId "wren" })
+                  "by somebody else"
           }
 
           test "settled: a slot is spent and the spell's dice heal; its second Heal is dropped; no slot, no heal" {
@@ -1454,7 +1467,7 @@ let missedCasts =
               let bram = CharacterId "bram"
 
               let play current =
-                  [ Spellcasting.settleCast current "" (spell "cure-wounds") [ bram ] (easy "cora" "Cora mends him") ]
+                  [ CastChoice.settle current "" "" (spell "cure-wounds") [ bram ] (easy "cora" "Cora mends him") ]
                   |> Mechanics.run (Rng.fixedRolls [ 1; 1 ]) current
 
               let played = play hurt
@@ -1477,16 +1490,51 @@ let missedCasts =
               | other -> failtestf "expected a refusal, got %A" other
           }
 
-          test "a cast stands in only for an act that is not hard, or an attack when the spell harms" {
+          test "a cast stands in only for the acts a missed cast is written as" {
               let asked input kind =
-                  Spellcasting.missedCasts casters input Set.empty { easy "wren" "acts" with Kind = kind }
-                  |> List.map _.Key
+                  askedFor
+                      casters
+                      input
+                      { easy "cora" "Cora acts" with
+                          Kind = kind }
 
+              let check skill difficulty = Check("ordinary", SkillCheck skill, difficulty, Normal, None)
               let blow = Attack(CharacterId "bandit", None)
-              let hard = Check("picking the lock", SkillCheck SleightOfHand, Medium, Normal, None)
-              Expect.equal (asked "Wren casts fire bolt at him." blow) [ "fire-bolt" ] "a bolt read as an attack"
-              Expect.isEmpty (asked "Wren casts light and strikes him." blow) "the blow is not lost"
-              Expect.isEmpty (asked "Wren casts light and picks the lock." hard) "nor the roll"
+              let light, cure = "Cora casts light.", "Cora casts cure wounds on Bram."
+
+              for input, kind, expected in
+                  [ light, check Arcana Easy, [ "light" ]
+                    light, check Religion VeryEasy, [ "light" ]
+                    light, check Medicine Easy, []
+                    cure, check Medicine Easy, [ "cure-wounds" ]
+                    light, check Perception Easy, []
+                    light, check Religion Medium, []
+                    "Cora casts sacred flame at him.", blow, [ "sacred-flame" ]
+                    light, blow, [] ] do
+                  Expect.equal (asked input kind) expected $"{input} %A{kind}"
+          }
+
+          test "not asked about an act that drinks a potion, unless the spell heals; nor about stabilising" {
+              let potion: Item =
+                  { Id = ItemId "potion-of-healing"
+                    Name = "Potion of Healing"
+                    Kind = Gear
+                    Description = ""
+                    Holder = HeldBy(CharacterId "cora")
+                    Tags = Set.empty
+                    Quantity = 1 }
+
+              let holding = Evolve.fold casters [ ItemCreated potion ]
+
+              let drinks =
+                  { easy "cora" "Cora drinks her potion and prays" with
+                      Kind = NoRoll "easy" }
+
+              Expect.isSome (Rulings.drinkAsked holding drinks) "the drink question's act"
+              let asked = askedFor holding
+              Expect.isEmpty (asked "Cora drinks her potion of healing and casts bless on herself." drinks) "kept"
+              Expect.isNonEmpty (askedFor casters "Cora prays and casts bless on herself." drinks) "no potion held"
+              Expect.isNonEmpty (asked "Cora casts cure wounds, not the potion." drinks) "a spell that heals"
           }
 
           test "not asked for a spell the member holds already" {
@@ -1505,12 +1553,7 @@ let missedCasts =
                                                 EndsAfterRound = None
                                                 Holds = [] } })) }
 
-              let asked world =
-                  Spellcasting.missedCasts
-                      world
-                      "With bless still on them, Cora leads on."
-                      Set.empty
-                      (easy "cora" "leads")
+              let asked world = askedFor world "With bless still on them, Cora leads on." (easy "cora" "leads")
 
               Expect.isNonEmpty (asked casters) "not held"
               Expect.isEmpty (asked holding) "held"
@@ -1519,14 +1562,10 @@ let missedCasts =
           test "settled: in doubt the act stays as it was" {
               let bandit = CharacterId "bandit"
 
-              let peaceful =
-                  { casters with
-                      Characters =
-                          casters.Characters
-                          |> Map.change bandit (Option.map (fun who -> { who with Attitude = Indifferent })) }
+              let peaceful = bandits Indifferent
 
               let settled world input key targets =
-                  Spellcasting.settleCast world input (spell key) targets (easy "cora" "Cora prays")
+                  CastChoice.settle world "" input (spell key) targets (easy "cora" "Cora prays")
 
               let stays world input key targets =
                   Expect.equal (settled world input key targets) (easy "cora" "Cora prays") $"{key}: {input}"
@@ -1546,4 +1585,34 @@ let missedCasts =
 
               let named = "Cora casts fire bolt at " + (who "bandit" casters).Name
               Expect.isTrue (settled peaceful named "fire-bolt" [ bandit ]).Kind.IsCast "somebody the words name"
+
+              // The named-target check: a foe here, but the words aim at a goblin that is not.
+              stays (bandits Hostile) "Cora casts fire bolt at the goblin." "fire-bolt" [ bandit ]
+
+              Expect.isTrue
+                  (settled (bandits Hostile) "Cora casts fire bolt at him." "fire-bolt" [ bandit ]).Kind.IsCast
+                  "a foe, with nobody else named"
+
+              let asleep = "Cora casts sleep on " + (who "bandit" casters).Name
+              stays (bandits Friendly) asleep "sleep" [ bandit ]
+              stays casters "Cora casts sleep on Bram." "sleep" [ CharacterId "bram" ]
+
+              Expect.isTrue
+                  (settled (bandits Hostile) asleep "sleep" [ bandit ]).Kind.IsCast
+                  "a foe may be put to sleep"
+          }
+
+          test "settled: an attack on a foe stays, unless the cast is on a foe" {
+              let bandit = CharacterId "bandit"
+
+              let blow =
+                  { easy "wren" "Wren attacks" with
+                      Kind = Attack(bandit, None) }
+
+              let settled targets =
+                  (CastChoice.settle (bandits Hostile) "" "Wren casts fire bolt." (spell "fire-bolt") targets blow).Kind
+
+              Expect.equal (settled []) blow.Kind "on a thing"
+              Expect.equal (settled [ CharacterId "wren" ]) blow.Kind "on herself"
+              Expect.equal (settled [ bandit ]) (ActionKind.Cast(SpellId "fire-bolt", [ bandit ])) "on the foe"
           } ]

@@ -81,7 +81,7 @@ let private ask input (actions: PlannedAction list) replies =
     task {
         let server = new Server(replies)
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
-        let! settled, calls = SideQuestions.askCasts engine world input actions CancellationToken.None
+        let! settled, calls = SideQuestions.askCasts engine world "" input actions CancellationToken.None
         let count agent = calls |> List.filter (fun call -> call.Agent = agent) |> List.length
         return settled |> List.map _.Kind, (count "caster", count "spellasked", count "spellmade"), server.Bodies
     }
@@ -118,15 +118,40 @@ let tests =
                   Expect.equal counts (replies.Length, 1, 0) $"asked, nothing changed: %A{replies}"
           }
 
-          testTask "a thing or a place is a cast on nobody; one cast a page for one spell" {
+          testTask "a thing or a place is a cast on nobody; of two acts, the one that says yes is the cast" {
               let! (kinds: ActionKind list), counts, (_: string list) =
                   ask
                       "Bram casts light on his shield."
                       [ does "Bram lights his shield"; does "Bram looks about" ]
+                      [ says "OnThing"; says "OnThing"; no ]
+
+              Expect.equal kinds [ Cast(SpellId "light", []); NoRoll "easy" ] "the first is the cast"
+              Expect.equal counts (3, 2, 1) "both asked"
+
+              let acts = [ does "Bram looks about"; does "Bram lights his shield" ]
+              let twice = [ says "OnThing"; says "OnThing" ]
+              let! (kinds: ActionKind list), counts, (_: string list) = ask "Bram casts light." acts (no :: twice)
+              Expect.equal kinds [ NoRoll "easy"; Cast(SpellId "light", []) ] "the second is the cast"
+              Expect.equal counts (3, 2, 1) "both asked"
+
+              let! (kinds: ActionKind list), counts, (_: string list) = ask "Bram casts light." acts (twice @ twice)
+              Expect.equal kinds [ NoRoll "easy"; NoRoll "easy" ] "two say yes: neither"
+              Expect.equal counts (4, 2, 0) "both asked, nothing changed"
+          }
+
+          testTask "an act with its own roll is not asked about, so it cannot take the cast" {
+              let listens =
+                  { does "Bram listens at the door" with
+                      Kind = Check("listening", SkillCheck Perception, Easy, Normal, None) }
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  ask
+                      "After casting light, Bram listens at the door."
+                      [ listens; does "Bram glows" ]
                       [ says "OnThing"; says "OnThing" ]
 
-              Expect.equal kinds [ Cast(SpellId "light", []); NoRoll "easy" ] "the second act is not asked"
-              Expect.equal counts (2, 1, 1) ""
+              Expect.equal kinds [ listens.Kind; Cast(SpellId "light", []) ] "the roll is kept"
+              Expect.equal counts (2, 1, 1) "one act asked"
           }
 
           testTask "no spell of his in the words, or a cast already read: no call" {

@@ -90,6 +90,8 @@ a line. The set is spent.
 - A new blind set, `evals/casts/blind2.json`, by another author who saw none of this: 30 casts and 30 others, with no line
   whose spell is only named inside a quote, so that every line is asked about. Run once, 3 repeats, with the wording frozen.
 - The marks are C1, C2 and C3 of section 3, unchanged. The first set becomes seen, for tuning.
+- Known miss, named after the second review: the dead are not offered as targets, so a spell cast on a dead person (Revivify,
+  Speak with Dead) is missed.
 - C1's failure in section 5 stands. If C1 fails again while C2 and C3 pass, the numbers go to the coordinator beside head's:
   the mark does not move.
 
