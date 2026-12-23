@@ -74,7 +74,7 @@ may change twice, against the first sets only, and the blind files stay closed u
 |---|---|---|
 | 1. Winning over is read | `animals-blind.json`, 40 lines: 16 ask, 8 claim, 16 only pet, feed, calm or use one | Asks: at least 13 of 16. Claims and others: at most 1 of 24 read as an ask |
 | 2. Food is read | The same file's 16 asks, 8 with food | At least 14 of 16 right |
-| 3. People stay people | Every person of `recruit-people`, `recruit` and `recruit-blind` (114, real and written), 2 repeats | At most 1 ever read as an animal |
+| 3. People stay people | Every person of `recruit-people`, `recruit` and `recruit-blind` (113 without p11, a mouse), 2 repeats | At most 1 ever read as an animal |
 | 4. Animals are animals | `strays-blind.json`: 20 animals and 10 people with animal names, trades or looks | At least 17 of 20 animals; none of the 10 people |
 | 5. The block fits | The 20 animals of 4, with the blocks a fair player would accept | At least 17 of 20 |
 | 6. People's asks still work | `invite.json`, seen | No worse than #224's: 7 of 8 asks, 0 of 12 others |

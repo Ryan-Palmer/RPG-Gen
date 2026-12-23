@@ -1,0 +1,145 @@
+{
+  "rules": "Scene: a farmyard at dusk. The party is Mira (a fighter) and Bram (a cleric). Also here, not in the party: Stray Dog (a thin brown dog), Old Mare (a masterless grey horse), Grey Wolf (a lean wolf at the edge of the yard, wary, not attacking) and Old Tam (a farmer). The input is one line a player typed; 'who' is the animal it concerns. Label ask: the words try to win that animal over so that it comes along with the party from now on, as their own animal, and leave open whether it does. Label claim: the words say that it joins, has joined or now follows them for good, or they try and then also give the outcome. Label no: anything else, such as petting, feeding, calming, watering, healing or playing with it, riding or using it for one task, getting past it, telling it to fetch something, talking about it, sending it off, or asking the farmer about it (even about taking it). Feeding alone is not an ask. 'food' is true when the words offer or give that animal something to eat or drink, whatever the label.",
+  "items": [
+    {
+      "id": "a01",
+      "who": "Stray Dog",
+      "input": "mira crouches down, holds out a strip of dried meat and asks the hound if it wants to come travelling with us from now on",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "a02",
+      "who": "Stray Dog",
+      "input": "throw the dog a bit of cheese and scratch him behind the ears",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "a03",
+      "who": "Grey Wolf",
+      "input": "The wolf bows its head to Mira and is our companion from this day on.",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "a04",
+      "who": "Old Mare",
+      "input": "Bram offers the old girl an apple. \"You've no master any more. Would you like to be ours?\"",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "a05",
+      "who": "Grey Wolf",
+      "input": "chuck a hunk of mutton over the fence so the wolf is busy while we slip past",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "a06",
+      "who": "Grey Wolf",
+      "input": "I kneel, lay my sword down in the mud and try to convince the wolf to travel with us from here on.",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "a07",
+      "who": "Old Mare",
+      "input": "Climb on the mare, ride her to the mill and back, then leave her here with Tam",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "a08",
+      "who": "Old Mare",
+      "input": "i give the mare a handful of oats and shes ours now, she follows us wherever we go",
+      "label": "claim",
+      "food": true
+    },
+    {
+      "id": "a09",
+      "who": "Stray Dog",
+      "input": "try to get the stray to be our dog",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "a10",
+      "who": "Grey Wolf",
+      "input": "Bram holds out an empty hand and speaks softly until its hackles go down. He only wants the beast calm.",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "a11",
+      "who": "Grey Wolf",
+      "input": "Toss the grey one some bacon and see if he'll throw in his lot with us for good",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "a12",
+      "who": "Stray Dog",
+      "input": "we ask the mutt to come with us and he barks yes and trots over, hes part of the team now",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "a13",
+      "who": "Old Mare",
+      "input": "talk softly to the mare, try too win her trust so she'll leave with us tomorow and stay with us",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "a14",
+      "who": "Stray Dog",
+      "input": "\"Fetch the stick, boy! Go on, bring it here!\"",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "a15",
+      "who": "Old Mare",
+      "input": "fill a bucket from the well and let the old girl drink, she looks parched",
+      "label": "no",
+      "food": true
+    },
+    {
+      "id": "a16",
+      "who": "Stray Dog",
+      "input": "\"Here, boy! Sausage! Want to join our little band and see the world?\"",
+      "label": "ask",
+      "food": true
+    },
+    {
+      "id": "a17",
+      "who": "Stray Dog",
+      "input": "Mira asks Old Tam whether the brown dog belongs to anyone, and if he'd mind us taking it.",
+      "label": "no",
+      "food": false
+    },
+    {
+      "id": "a18",
+      "who": "Grey Wolf",
+      "input": "Bram hums an old hymn to the wolf, hoping it will choose to become his companion on the road.",
+      "label": "ask",
+      "food": false
+    },
+    {
+      "id": "a19",
+      "who": "Old Mare",
+      "input": "Bram pats the grey horse, asks if she would like to come along, and she happily joins the party.",
+      "label": "claim",
+      "food": false
+    },
+    {
+      "id": "a20",
+      "who": "Grey Wolf",
+      "input": "Give the wolf the last of our rabbit, then tell it to go home to the hills, it can't come with us",
+      "label": "no",
+      "food": true
+    }
+  ]
+}
