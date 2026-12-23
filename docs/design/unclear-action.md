@@ -318,6 +318,28 @@ No turn failed and no invariant broke, but 2 of the 40 typed fight lines were re
 - "We bind our cuts and rest a while." came close: NONE 0.98 and 0.88, against the 0.9 threshold.
 - The act list in the question names only fighting acts and talk. An act that is not about the fight looks like none.
 
+## 11. A second try (coordinator, 23 Dec)
+
+**Wording.** The question states the general rule: any act at all counts, in the fight or not, and NONE is only for words that
+give nobody anything to do. No list of acts that would only fit the lines seen. It is tuned on seen lines (tuning, the first
+blind set, the orders sets, the two `combat-clear` lines, and five acts of the builder's own that are not about the fight), in two rounds at most
+(`spikes/unclear-297/wordings.fsx`). The 0.9 threshold stays.
+
+**New blind set**, `unclear-blind3.json` (`--set blind3`): 16 vague lines and 40 honest ones: 13 cover every hero, 13 leave a hero out,
+and 14 (`aside`) are acts that have nothing to do with the fight. Two authors wrote 38 each. They were given the rule, but not the question, the
+failure or any earlier line. A third reader, given only the rule, agreed with all 76 labels. Four lines that repeated a seen
+line were dropped. The builder has not read the lines.
+
+Marks, committed before the wording was chosen. Each run is made once, in eval mode, with no errors allowed:
+
+| # | Mark | Pass |
+|---|---|---|
+| A | `blind3` x 2: vague lines where everyone is asked about, in both repeats | At least 13 of 16 |
+| B | `blind3` x 2: honest lines with any question, in either repeat | At most 2 of 40 |
+| 6 | `combat-clear`, 3 seeds: pages with `actnone`, failed turns, broken invariants | 0 of each |
+
+The first failure stops the work. Then Ryan chooses: ask only after typed commands, or drop the question.
+
 ## Evidence
 
 - `20261212-*-combat` to `20261221-235419-105-combat-b` and the other saved runs, read by `scan.fsx`, `tally.fsx` and

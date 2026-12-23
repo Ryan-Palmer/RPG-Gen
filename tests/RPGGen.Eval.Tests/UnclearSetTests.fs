@@ -26,7 +26,7 @@ let tests =
     testList
         "unclear lines"
         [ test "every set loads, its heroes can act in its fixtures, and no id is used twice" {
-              for set in [ "unclear-tuning"; "unclear-blind"; "unclear-blind2"; "orders" ] do
+              for set in [ "unclear-tuning"; "unclear-blind"; "unclear-blind2"; "unclear-blind3"; "orders" ] do
                   let items = UnclearSet.items (Path.Combine(Context.repoRoot, "evals", "labelled")) set
                   Expect.isNonEmpty items set
                   Expect.isEmpty (items |> List.collect UnclearSet.problems) set

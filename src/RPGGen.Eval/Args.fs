@@ -107,7 +107,7 @@ let commands =
           [ "unclear" ]
           []
           [ set; "--check", Switch; repeats; label ]
-          "[--set blind|blind2|orders] [--check] [--repeats N] [--label L]"
+          "[--set blind|blind2|blind3|orders] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
           []

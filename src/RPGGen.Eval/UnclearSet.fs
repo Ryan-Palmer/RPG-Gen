@@ -78,8 +78,9 @@ let setName =
     | Some "tuning" -> Ok "unclear-tuning"
     | Some "blind" -> Ok "unclear-blind"
     | Some "blind2" -> Ok "unclear-blind2"
+    | Some "blind3" -> Ok "unclear-blind3"
     | Some "orders" -> Ok "orders"
-    | Some other -> Error $"unknown unclear set '{other}' (tuning, blind, blind2, orders)"
+    | Some other -> Error $"unknown unclear set '{other}' (tuning, blind, blind2, blind3, orders)"
 
 /// The set's items; `orders` is the four fight orders sets, which only guard.
 let items (labelled: string) (set: string) =
