@@ -5,9 +5,9 @@
 // The arms, in turn on each page. head: the Narrator is asked as v2 asks (with nothing lost the request is v2's, byte for byte).
 // new: the rewrite first, then the Narrator with the note on what was lost (`Prompts.lostNote`).
 // Tuning run 1 (three arms, one of them code only) was this script at 65a05ade. Run 2 (new and quiet: the rewrite,
-// and the Narrator told nothing) was it at 785b051c. Run 3, on the tuning
-// half, plays new (every draft rewritten) and asked (only the drafts the closed question says tell of the gain; where they are the same page
-// it is told once). The gate half plays head and new.
+// and the Narrator told nothing) was it at 785b051c. Run 3 (new, and
+// asked: the rewrite only where a closed question says the draft tells of the gain) was it at b2cfeca2. Now the tuning half plays new only, and
+// the gate half head and new.
 open System
 open System.IO
 open System.Reflection
@@ -146,17 +146,6 @@ match part with
                 let asked = request case before after amended lost
                 let! told = telling engine asked
 
-                let! odds =
-                    if half = "gate" then
-                        Task.FromResult []
-                    else
-                        Shared.yesNoOdds engine "draftgives" AmendPrompts.givesRule (AmendPrompts.givesQuestion draft lost) CancellationToken.None
-
-                // Without an answer the draft is rewritten.
-                let yes = odds |> List.map (Option.bind (Map.tryFind "YES") >> Option.defaultValue 1.0)
-                let kept = not yes.IsEmpty && List.average yes < 0.5
-                let! keptPage = if kept then telling engine (request case before after draft lost) else Task.FromResult told
-
                 file.WriteLine(
                     Json.serialize
                         {| Run = case.Run
@@ -172,12 +161,7 @@ match part with
                            NewBeat = amended.Beat
                            NewShot = amended.Illustration.Shot
                            NewSummary = amended.Summary
-                           NewPage = told
-                           Gives = yes
-                           Kept = kept
-                           AskedBeat = (if kept then draft.Beat else amended.Beat)
-                           AskedSummary = (if kept then draft.Summary else amended.Summary)
-                           AskedPage = (if half = "gate" then "" else keptPage) |}
+                           NewPage = told |}
                 )
 
                 file.Flush()

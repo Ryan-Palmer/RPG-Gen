@@ -35,24 +35,3 @@ let user (input: string) (resolution: Resolution) (lost: string list) (facts: st
     + section "DID NOT HAPPEN" lost
     + section "DID HAPPEN" facts
     + "Write the Beat, the Shot and the Summary."
-
-/// Does the draft tell of the gain at all (#309)? A draft that does not is kept as it is.
-let givesRule =
-    "You help run a D&D storybook game. You read a short draft of one page and say whether it tells of the party getting something."
-
-let givesQuestion (resolution: Resolution) (lost: string list) (order: string list) =
-    let options =
-        Map
-            [ "YES",
-              "the draft tells of at least one of these the other way: a party member is given, paid, handed or takes it, has it in hand, or shows, counts or wears it; somebody brings it out for them; or, for a promise, that person offers it or agrees to it, even by a nod"
-              "NO",
-              "the draft does not mention any of these, or only has someone ask for it, want it, talk of it or be refused it" ]
-
-    String.concat
-        "\n"
-        [ yield $"The draft: {resolution.Beat}"
-          yield $"Its summary: {resolution.Summary}"
-          yield $"""In truth: {String.concat " " lost}"""
-          yield "Does the draft say otherwise?"
-          yield! QuestionPrompts.optionLines options order
-          yield QuestionPrompts.oneWord order ]
