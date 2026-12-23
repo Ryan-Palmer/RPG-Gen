@@ -15,6 +15,7 @@
     <Compile Include="LegalityTests.fs" />
     <Compile Include="PromisesTests.fs" />
     <Compile Include="PropertyTests.fs" />
+    <Compile Include="SrdPropertyTests.fs" />
     <Compile Include="TimeTests.fs" />
     <Compile Include="LongRestTests.fs" />
     <Compile Include="ProneTests.fs" />
