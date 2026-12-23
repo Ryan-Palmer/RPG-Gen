@@ -185,6 +185,9 @@ let private nextMorning (clock: GameTime) = GameTime((World.minutes clock / 1440
 /// How each line of a finished book's tale begins.
 let private taleOf = "In the earlier book \""
 
+/// Whether a line of lore is an earlier book's tale.
+let isTale (lore: string) = lore.StartsWith taleOf
+
 /// The world the next book finds after `pages`, the pages of the book `title`; of it, what the finished arc made and no
 /// page named, kept because something known needs it; and the book's tale, in lines of lore.
 let private carried (title: string) (pages: Page list) : World * Set<EntityRef> * string list =
@@ -258,7 +261,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
     let clock = nextMorning world.Clock
 
     // The tales of the books before this one began their lore as this one's will the next's.
-    let earlier, lore = written.Lore |> List.partition _.StartsWith(taleOf)
+    let earlier, lore = written.Lore |> List.partition isTale
 
     let next =
         { Evolve.empty with

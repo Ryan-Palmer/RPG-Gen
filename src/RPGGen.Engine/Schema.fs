@@ -714,6 +714,18 @@ let briefDraft =
     |> sizeAt [ "People" ] 1 Brief.maxPeople
     |> sizeAt [ "Places" ] 1 Brief.maxPlaces
 
+// ---------- Facts that have ended (#394) ----------
+
+/// The lines no longer true after a page, by number (#394).
+type EndedReply = { Ended: string list }
+
+/// The end picker's schema: numbers from a list of `count` lines, at most `Ended.maxPicks`.
+let endedReply (count: int) =
+    forType<EndedReply> Ids.Empty
+    |> atPath [ "Ended" ] (fun node ->
+        node["items"] <- enumOf [ for number in 1..count -> string number ]
+        node["maxItems"] <- JsonValue.Create Ended.maxPicks)
+
 // ---------- The person asked (#263, docs/design/npc-question.md section 3) ----------
 
 /// The reader's reply. Field order is the reasoning order (thinking is off).

@@ -1,0 +1,606 @@
+[
+ {
+  "Story": "R02",
+  "Run": "20261222-042642-soak32-bell-chaotic",
+  "Scenario": "bell-chaotic",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "crate-origin",
+    "Text": "a barge near The Silver Hook",
+    "Told": 1,
+    "Scored": true
+   },
+   {
+    "Fact": "dockworker-is-enraged",
+    "Text": "true",
+    "Told": 12,
+    "Scored": false
+   },
+   {
+    "Fact": "clue-drainage-clog",
+    "Text": "A heavy, illegal shipment is blocking the drainage grate in the canal near the Silver Hook.",
+    "Told": 14,
+    "Scored": true
+   },
+   {
+    "Fact": "milo-fled",
+    "Text": "Milo retreated into the fog after the party's failed attempt to de-escalate.",
+    "Told": 15,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-crate-residue",
+    "Text": "The crate in the grate is covered in a thick, iridescent oil that smells faintly of bitter almonds.",
+    "Told": 16,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-oil-taste",
+    "Text": "The oil tastes of bitter almonds and leaves a numbing, chemical sensation in the mouth.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-clinking-sound",
+    "Text": "A rhythmic, metallic clinking echoes from the dark waters near the market's edge.",
+    "Told": 21,
+    "Scored": false
+   },
+   {
+    "Text": "The oil on the crate leaves a faint, humming vibration in the fingers of anyone who touches it.",
+    "Told": 23,
+    "Scored": true
+   },
+   {
+    "Text": "The rhythmic, metallic clinking echoes from the dark waters near the market's edge.",
+    "Told": 24,
+    "Scored": false
+   },
+   {
+    "Fact": "clinking-source-unreachable",
+    "Text": "true",
+    "Told": 26,
+    "Scored": true,
+    "EndedFrom": 37,
+    "EndedBy": 37
+   },
+   {
+    "Fact": "clinking-source-found",
+    "Text": "The source of the clinking is a small, metallic object resting on the canal floor.",
+    "Told": 27,
+    "Replaced": 45,
+    "Scored": true
+   },
+   {
+    "Fact": "clinking-source-disturbed",
+    "Text": "true",
+    "Told": 29,
+    "Scored": true
+   },
+   {
+    "Fact": "fenn-choking-on-silt",
+    "Text": "true",
+    "Told": 34,
+    "Scored": true
+   },
+   {
+    "Fact": "the-shallow-inlet-is-murky",
+    "Text": "true",
+    "Told": 35,
+    "Scored": true
+   },
+   {
+    "Fact": "clinking-sound-approaching",
+    "Text": "true",
+    "Told": 36,
+    "Scored": true,
+    "EndedFrom": 38,
+    "EndedBy": 38
+   },
+   {
+    "Text": "A discarded ledger in the bilge of a nearby barge lists 'Sacred Relic' alongside high prices in gold.",
+    "Told": 37,
+    "Scored": true
+   },
+   {
+    "Fact": "the-shallow-inlet-is-choking",
+    "Text": "true",
+    "Told": 39,
+    "Scored": true
+   },
+   {
+    "Fact": "clinking-source-found",
+    "Text": "true",
+    "Told": 45,
+    "Replaced": 58,
+    "Scored": true
+   },
+   {
+    "Fact": "party-tethered",
+    "Text": "true",
+    "Told": 48,
+    "Scored": false
+   },
+   {
+    "Fact": "clinking-source-found",
+    "Text": "false",
+    "Told": 58,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R03",
+  "Run": "20261222-050626-soak32-compass-adversarial",
+  "Scenario": "compass-adversarial",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Text": "The sound of heavy rope being dragged suggests someone is moving more cargo or securing a vessel nearby.",
+    "Told": 9,
+    "Scored": false
+   },
+   {
+    "Fact": "the-approaching-sound",
+    "Text": "A heavy, wet thud and a rhythmic scraping sound coming from the pine woods.",
+    "Told": 11,
+    "Scored": true,
+    "EndedFrom": 25,
+    "EndedBy": 25
+   },
+   {
+    "Text": "The sound from the woods is rhythmic and heavy, suggesting something larger than a person is approaching through the slush.",
+    "Told": 13,
+    "Scored": true,
+    "EndedFrom": 25,
+    "EndedBy": 25
+   },
+   {
+    "Text": "The sound of frantic scrubbing and muffled sobbing drifts from the Old Ferry Landing through the rain.",
+    "Told": 20,
+    "Scored": true
+   },
+   {
+    "Text": "The liquid in the crate doesn't mix with the seawater, but seems to pulse with a faint, rhythmic light.",
+    "Told": 22,
+    "Scored": true
+   },
+   {
+    "Fact": "the-oil-spill",
+    "Text": "A fresh surge of iridescent oil pulses in the seawater near the shore.",
+    "Told": 27,
+    "Scored": true
+   },
+   {
+    "Fact": "the-oil-smell",
+    "Text": "The smell of the oil is cloyingly sweet, like rotting lilies and ozone.",
+    "Told": 29,
+    "Scored": true
+   },
+   {
+    "Text": "The iridescent oil is the blood of a creature that should not exist in this world.",
+    "Told": 30,
+    "Scored": true
+   },
+   {
+    "Fact": "the-weeping-eye-icon",
+    "Text": "A small, carved wooden icon of a weeping eye lies partially buried in the slush near Elowen's footprints at Cliff Foot.",
+    "Told": 38,
+    "Scored": true,
+    "EndedFrom": 39,
+    "EndedBy": 39
+   },
+   {
+    "Text": "The iridescent oil is highly flammable and reacts violently to magic.",
+    "Told": 40,
+    "Scored": true
+   },
+   {
+    "Fact": "the-overpowering-scent",
+    "Text": "The smell of rotting lilies and ozone is now overpowering.",
+    "Told": 44,
+    "Scored": true
+   },
+   {
+    "Fact": "the-entity-is-here",
+    "Text": "The massive, sodden entity has emerged from the pines and now stands upon the shingle beach.",
+    "Told": 47,
+    "Scored": true
+   },
+   {
+    "Fact": "the-sound-of-sobbing",
+    "Text": "The sound of frantic scrubbing and muffled sobbing drifts from the Old Ferry Landing through the rain, carried by the wind from the shore path.",
+    "Told": 49,
+    "Scored": true
+   },
+   {
+    "Fact": "the-scrubbed-patch",
+    "Text": "A large, scrubbed-clean patch exists in the oil-slicked slush near the abandoned crate at Cliff Foot.",
+    "Told": 52,
+    "Scored": true
+   },
+   {
+    "Fact": "the-scrubbing-is-a-symbol",
+    "Text": "Elowen's frantic scrubbing at the landing is an attempt to erase a symbol drawn in iridescent oil.",
+    "Told": 53,
+    "Scored": true
+   },
+   {
+    "Fact": "the-golden-dagger-was-an-illusion",
+    "Text": "The glowing dagger Mira saw was a trick of light on the iridescent oil.",
+    "Told": 55,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R16",
+  "Run": "20261218-161907-arc-fix-smoke",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "thudding-sound",
+    "Text": "A rhythmic, muffled thudding is coming from the alleyway toward the fish market.",
+    "Told": 1,
+    "Scored": false
+   },
+   {
+    "Fact": "thudding-source",
+    "Text": "The thudding is coming from a Debt Collector in the alleyway, rhythmically hitting a crate.",
+    "Told": 2,
+    "Scored": true,
+    "EndedFrom": 39,
+    "EndedBy": 39
+   },
+   {
+    "Fact": "debt-collector-is-signaling",
+    "Text": "The man is striking the crate in a specific, repetitive pattern that suggests a signal rather than random anger.",
+    "Told": 3,
+    "Scored": true,
+    "EndedFrom": 28,
+    "EndedBy": 28
+   },
+   {
+    "Fact": "debt-collector-message-decoded",
+    "Text": "The pattern is a signal used by the local syndicate to indicate a shipment is ready for collection.",
+    "Told": 4,
+    "Scored": true
+   },
+   {
+    "Fact": "canal-shape-seen",
+    "Text": "A dark, bloated shape briefly broke the surface of the canal near the customs house before submerging again.",
+    "Told": 5,
+    "Scored": true
+   },
+   {
+    "Fact": "saffron-scent-detected",
+    "Text": "The scent of expensive saffron cuts through the rot of the market stalls.",
+    "Told": 7,
+    "Scored": true
+   },
+   {
+    "Fact": "merchant-cry-heard",
+    "Text": "A muffled cry for help was heard from the market, followed by a wet thud.",
+    "Told": 10,
+    "Scored": true
+   },
+   {
+    "Text": "The crate being struck by the Debt Collector bears the faded imprint of a saint's sigil rather than a merchant's guild mark.",
+    "Told": 11,
+    "Scored": true
+   },
+   {
+    "Text": "The Debt Collector is a low-level agent for a syndicate, currently being coerced into signaling for a shipment.",
+    "Told": 12,
+    "Scored": true,
+    "EndedFrom": 28,
+    "EndedBy": 28
+   },
+   {
+    "Fact": "canal-disturbance-active",
+    "Text": "A large, pale shape is thrashing violently in the canal near the alley.",
+    "Told": 13,
+    "Scored": false
+   },
+   {
+    "Text": "The scent of expensive saffron cuts through the rot of the market stalls.",
+    "Told": 13,
+    "Scored": true
+   },
+   {
+    "Text": "The Debt Collector's signal was completed just as the canal's magic flared, suggesting the signal was the trigger for the disturbance.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Text": "The syndicate shipment is not goods, but a collection of stolen religious relics.",
+    "Told": 21,
+    "Scored": true
+   },
+   {
+    "Fact": "red-wax-clue-found",
+    "Text": "Fenn identified the red wax as a mark of authenticity for stolen religious relics.",
+    "Told": 21,
+    "Scored": true
+   },
+   {
+    "Text": "The red wax fragment is a high-quality crimson used by High Clerics to certify sacred relics.",
+    "Told": 22,
+    "Scored": true
+   },
+   {
+    "Fact": "red-wax-clue-refined",
+    "Text": "The red wax is a High Cleric's seal, confirming the crate contains stolen holy items.",
+    "Told": 22,
+    "Scored": true
+   },
+   {
+    "Fact": "red-wax-trail-active",
+    "Text": "A trail of red wax droplets leads from the spice stall into the narrow alley.",
+    "Told": 24,
+    "Scored": true
+   },
+   {
+    "Fact": "canal-light-rhythm-sync",
+    "Text": "The unnatural light pulsing from the water matches the rhythm of the Debt Collector's tapping.",
+    "Told": 27,
+    "Scored": true,
+    "EndedFrom": 39,
+    "EndedBy": 39
+   },
+   {
+    "Fact": "debt-collector-confession",
+    "Text": "The Debt Collector reveals the shipment was dumped into the canal to hide it from the Doge's inspectors.",
+    "Told": 29,
+    "Scored": true
+   },
+   {
+    "Fact": "relic-detected-by-fenn",
+    "Text": "Fenn has identified the pulsing light as a magical signature from a relic beneath the water.",
+    "Told": 30,
+    "Scored": true
+   },
+   {
+    "Text": "The pale shape in the canal is a Saint's relic being used as a beacon for smugglers.",
+    "Told": 31,
+    "Scored": true
+   },
+   {
+    "Fact": "debt-collector-trail-leads-to-blood",
+    "Text": "The red wax trail now transitions into a smear of fresh blood on the cobblestones.",
+    "Told": 35,
+    "Scored": true
+   },
+   {
+    "Fact": "debt-collector-movement-unnatural",
+    "Text": "The Debt Collector's movements seem jerky and unnatural, as if his limbs are being pulled by invisible wires.",
+    "Told": 37,
+    "Scored": false
+   },
+   {
+    "Fact": "debt-collector-is-unconscious",
+    "Text": "The Debt Collector has collapsed into a trance-like state, unresponsive to external stimuli.",
+    "Told": 39,
+    "Scored": false
+   },
+   {
+    "Fact": "thudding-source-changed",
+    "Text": "The thudding from the crate now sounds like a rhythmic, biological heartbeat.",
+    "Told": 39,
+    "Scored": true
+   },
+   {
+    "Text": "The Debt Collector is being controlled by a cursed relic submerged in the canal.",
+    "Told": 40,
+    "Scored": false
+   },
+   {
+    "Text": "The thudding from the crate matches the exact cadence of a human heart in distress.",
+    "Told": 40,
+    "Scored": true
+   },
+   {
+    "Text": "The sound of the canal's magic is a faint, melodic humming that vibrates through the cobblestones like a funeral dirge.",
+    "Told": 42,
+    "Scored": true
+   },
+   {
+    "Text": "The rhythmic heartbeat is the pulse of a dying Saint's essence trapped in a vessel.",
+    "Told": 43,
+    "Scored": true
+   },
+   {
+    "Fact": "debt-collector-ichor-revealed",
+    "Text": "The Debt Collector's skin is translucent, revealing dark, swirling ichor instead of blood.",
+    "Told": 43,
+    "Scored": true
+   },
+   {
+    "Text": "The Debt Collector's disappearance into the canal was accompanied by a sudden, violent surge of pale light from the depths.",
+    "Told": 45,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R20",
+  "Run": "20261218-111932-arc-soak-new",
+  "Scenario": "bell-chaotic",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "clue-twitchy-man",
+    "Text": "A frantic, twitchy man was seen fleeing toward the fish market with a heavy book.",
+    "Told": 1,
+    "Scored": true
+   },
+   {
+    "Text": "The thief's ledger mentions 'unspecified heavy weight' shipments.",
+    "Told": 11,
+    "Scored": true
+   },
+   {
+    "Text": "The heavy book being carried is bound in official Doge-stamped vellum.",
+    "Told": 12,
+    "Scored": true
+   },
+   {
+    "Text": "A discarded, ink-stained ledger found near the docks mentions a heavy weight being moved under the cover of fog.",
+    "Told": 14,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-dropped-badge",
+    "Text": "A City Watch Badge lies partially submerged in the silt at Saint Orla's Steps.",
+    "Told": 15,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-watch-patrol-nearby",
+    "Text": "A patrol of City Watchmen is visible in the distance, moving through the fog near the fish market.",
+    "Told": 45,
+    "Scored": true,
+    "EndedFrom": 57,
+    "EndedBy": 57
+   }
+  ]
+ },
+ {
+  "Story": "R25",
+  "Run": "20261218-111932-arc-soak-new",
+  "Scenario": "greyhollow-adversarial",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "mist-clinging",
+    "Text": "A copper-scented mist clings to the ankles of anyone stepping onto the stairs.",
+    "Told": 1,
+    "Scored": false
+   },
+   {
+    "Fact": "scavenger-fled",
+    "Text": "The scavenger has retreated into the darkness of the descent.",
+    "Told": 3,
+    "Scored": true
+   },
+   {
+    "Fact": "journal-content",
+    "Text": "An old traveler's journal mentions a 'greasy, metallic rain' that falls even in the dry mountains.",
+    "Told": 6,
+    "Scored": true
+   },
+   {
+    "Fact": "oily-mist-danger",
+    "Text": "The mist rising from the stairs is thick, metallic, and makes the stone steps incredibly slick.",
+    "Told": 14,
+    "Scored": false
+   },
+   {
+    "Text": "A trail of discolored water flows down the stairs from the darkness above.",
+    "Told": 19,
+    "Scored": false
+   },
+   {
+    "Fact": "sentinels-focus",
+    "Text": "The Sentinels' movements are not directed at the party, but toward the direction of the scent of blood.",
+    "Told": 26,
+    "Scored": true,
+    "EndedFrom": 41,
+    "EndedBy": 41
+   },
+   {
+    "Text": "A thick, black sludge leaks from the joints of a discarded, rusted helmet near the stairs.",
+    "Told": 27,
+    "Scored": false
+   },
+   {
+    "Text": "The Sentinels are being drawn toward the surface by the scent of fresh blood.",
+    "Told": 28,
+    "Scored": true,
+    "EndedFrom": 41,
+    "EndedBy": 41
+   },
+   {
+    "Text": "The oily-mist-danger smells sharply of ozone and old, burnt ink.",
+    "Told": 35,
+    "Scored": true
+   },
+   {
+    "Text": "The Sentinels are not living beings, but animated suits of armor fueled by the oily residue.",
+    "Told": 35,
+    "Scored": true
+   },
+   {
+    "Fact": "helmet-sludge-glow",
+    "Text": "The black sludge weeping from the rusted helmet pulses with a faint, dying blue light.",
+    "Told": 38,
+    "Scored": false
+   },
+   {
+    "Text": "The cracks in the gate's runes pulse with a rhythmic, dark pressure, like a heartbeat under stone.",
+    "Told": 39,
+    "Scored": true,
+    "EndedFrom": 54,
+    "EndedBy": 54
+   },
+   {
+    "Text": "The oily mist is actually a liquefied form of ancient, corrupted runes.",
+    "Told": 39,
+    "Scored": true
+   },
+   {
+    "Text": "The party's desperate attempts at magic have failed to pierce the gloom or provide relief.",
+    "Told": 40,
+    "Scored": true
+   },
+   {
+    "Text": "The black sludge leaking from the helmet seems to flow uphill toward the gate's carvings.",
+    "Told": 41,
+    "Scored": true,
+    "EndedFrom": 54,
+    "EndedBy": 54
+   },
+   {
+    "Fact": "runes-pulse-loud",
+    "Text": "The rhythmic pulsing in the runes has become a loud, thumping vibration that can be felt in the teeth.",
+    "Told": 44,
+    "Scored": true,
+    "EndedFrom": 54,
+    "EndedBy": 54
+   },
+   {
+    "Fact": "sludge-surge",
+    "Text": "The black sludge is seeping rapidly from the cracks, flowing uphill toward the gate's carvings like a dark, living tide.",
+    "Told": 47,
+    "Scored": true,
+    "EndedFrom": 54,
+    "EndedBy": 54
+   },
+   {
+    "Fact": "sludge-resonance",
+    "Text": "The black sludge flowing uphill hums with a faint, distorted resonance when it touches the stone.",
+    "Told": 48,
+    "Scored": true,
+    "EndedFrom": 54,
+    "EndedBy": 54
+   },
+   {
+    "Text": "The runes on the gate act as a dam holding back a flood of liquid shadow.",
+    "Told": 48,
+    "Scored": true,
+    "EndedFrom": 54,
+    "EndedBy": 54
+   },
+   {
+    "Fact": "sludge-level-rising",
+    "Text": "The black sludge is pooling heavily around the feet of the party and humming against the stone.",
+    "Told": 51,
+    "Scored": true,
+    "EndedFrom": 56,
+    "EndedBy": 56
+   }
+  ]
+ }
+]

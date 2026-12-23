@@ -25,3 +25,9 @@ Scored: lines where both say never, or both say ended with pages at most 3 apart
 unsure, are not scored; their share is reported. For a joined end, a line may be taken off from the earlier page on, and the
 3 pages in which it should be are counted from the later. A line taken off before its earlier page was taken off while
 still true.
+
+## More gate stories (23 Dec, before any run on the gate set)
+
+The first five gate stories hold 59 scored lines that never ended, too few to read a 3% mark on. So the gate also takes
+the study's other stories in their order, R04 to R15 and R17, chosen by order alone, read the same way by two readers each.
+Marks and rules are unchanged.

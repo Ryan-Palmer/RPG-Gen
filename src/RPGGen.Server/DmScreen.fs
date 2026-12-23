@@ -124,6 +124,8 @@ let words (world: World) (event: Event) : string =
     | TagRemoved(target, tag) -> $"{entity target} is no longer tagged \"{tag}\""
     | FactSet(key, value) -> $"fact {key} = {value}"
     | LoreAdded text -> $"lore: {text}"
+    | FactEnded(key, value) -> $"fact ended: {key} = {value}"
+    | LoreEnded text -> $"lore ended: {text}"
     | QuestStarted started -> $"quest begins: {started.Title} ({started.Goal})"
     | QuestNoted(id, note) -> $"quest {quest id}: {note}"
     | QuestEnded(id, Completed outcome) -> $"quest {quest id} is done: {outcome}"

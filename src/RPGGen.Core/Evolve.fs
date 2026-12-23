@@ -349,6 +349,14 @@ let evolve (world: World) (event: Event) : World =
     | LoreAdded text ->
         { world with
             Lore = world.Lore @ [ text ] }
+    // Set again to something else meanwhile, it stays (#394).
+    | FactEnded(key, value) when world.Facts.TryFind key = Some value ->
+        { world with
+            Facts = world.Facts.Remove key }
+    | FactEnded _ -> world
+    | LoreEnded text ->
+        { world with
+            Lore = world.Lore |> List.filter ((<>) text) }
     | QuestStarted quest ->
         { world with
             Quests = world.Quests.Add(quest.Id, quest) }

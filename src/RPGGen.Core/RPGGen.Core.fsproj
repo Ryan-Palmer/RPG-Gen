@@ -94,6 +94,7 @@
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
     <Compile Include="Sequel.fs" />
+    <Compile Include="Ended.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />
     <Compile Include="Combat/Types.fs" />

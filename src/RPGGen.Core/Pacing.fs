@@ -90,6 +90,8 @@ let substantive (event: Event) =
     | ExhaustionSet _
     | TagSet _
     | TagRemoved _
+    | FactEnded _
+    | LoreEnded _
     | TimeAdvanced _
     | LongRestEnded _
     | SecondsPassed _

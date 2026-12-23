@@ -2194,3 +2194,10 @@ the clock question, which failed its gate and is not built.
 
 A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
 plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.
+
+## Facts that end (#394)
+
+`RPGGen.Eval ended [--set tune|gate] [--repeats 1] --label <name>` replays the question of `docs/design/facts-that-end.md` page by page over
+saved eval stories, what it takes off staying off, and prints that design's marks; `--check` counts the sets (no model). The sets
+(`evals/facts/`) say for each line of the record the page after which it was no longer true (readers: `spikes/facts-394/readers.md`).
+They need the local runs they name. The gate set runs once.

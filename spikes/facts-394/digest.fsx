@@ -10,7 +10,7 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let runs, out = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
-let chosen = [ "R01"; "R19"; "R24"; "R02"; "R03"; "R16"; "R20"; "R25" ]
+let chosen = if fsi.CommandLineArgs.Length > 3 then List.ofArray fsi.CommandLineArgs[3..] else [ "R01"; "R19"; "R24"; "R02"; "R03"; "R16"; "R20"; "R25" ]
 
 type Line = { Id: int; Fact: string option; Text: string; Told: int; Replaced: int option }
 

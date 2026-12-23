@@ -110,6 +110,8 @@ type Engine =
         Describer: Llm.Agent
         /// The look writer for a person (#258): how they look on any day.
         PersonDescriber: Llm.Agent
+        /// Which facts and lore are no longer true after a page (#394); in the plot step.
+        EndPicker: Llm.Agent
         /// For direct calls that need what the Agent Framework does not surface (logprobs: the roll check).
         Http: HttpClient
         Settings: Llm.Settings
@@ -146,6 +148,10 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       QuestBuilder = Llm.agent client "questbuilder" BriefPrompts.questBuilder 0.7f
       Describer = Llm.agent client "describer" LookPrompts.describer 0.7f
       PersonDescriber = Llm.agent client "persondescriber" LookPrompts.personDescriber 0.7f
+      EndPicker =
+        { Llm.agent client "endpicker" QuestionPrompts.endPicker 0.0f with
+            MaxTokens = 200
+            AsksAgain = false }
       Http = http
       Settings = settings
       Notebook = true }

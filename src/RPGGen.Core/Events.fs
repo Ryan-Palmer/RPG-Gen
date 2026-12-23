@@ -37,6 +37,10 @@ type Event =
     | TagRemoved of target: EntityRef * tag: string
     | FactSet of key: string * value: string
     | LoreAdded of text: string
+    /// A fact is no longer true (#394, Ended.fs): it comes off if it still has this value.
+    | FactEnded of key: string * value: string
+    /// A line of lore is no longer true (#394).
+    | LoreEnded of text: string
     | QuestStarted of Quest
     | QuestNoted of quest: QuestId * note: string
     | QuestEnded of quest: QuestId * status: QuestStatus

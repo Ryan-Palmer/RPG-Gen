@@ -339,6 +339,43 @@ let castTiebreakQuestion
           yield! optionLines options order
           yield oneWord order ]
 
+// ---------- Facts that have ended (#394, docs/design/facts-that-end.md) ----------
+
+let endPicker =
+    """You keep the record of a D&D storybook. The record is a list of lines, and each line is given to the storyteller as
+something that is true now. You read the page just written and give the numbers of the lines it has made untrue: what they
+say is over, undone, or no longer so.
+A line about something that happened, was said or was found out stays true. So does a line the page does not touch, and one
+that is only old or unimportant. Most pages end no line: then give an empty list."""
+
+let private endedPage (last: Page) =
+    $"THE PLAYER WROTE:\n{last.Input.Trim()}\n\nWHAT HAPPENED:\n{last.Beat.Trim()}\n\nTHE PAGE:\n{last.Narration.Trim()}"
+
+let endedPick (lines: Ended.Line list) (last: Page) =
+    let record =
+        lines |> List.mapi (fun index line -> $"{index + 1}. {Ended.text line}") |> String.concat "\n"
+
+    $"THE RECORD:\n{record}\n\n{endedPage last}\n\nWhich lines of the record are no longer true after this page?"
+
+let endedRule =
+    "You help run a D&D storybook game. You read one line of the story's record and the page just written, and say whether the line is still true now. What happened once stays true; a state that is over does not."
+
+let endedQuestion (line: Ended.Line) (last: Page) (order: string list) =
+    let options =
+        Map
+            [ Ended.still, "the line is still true after this page, or the page does not say"
+              Ended.ended, "the page plainly shows that the line is no longer true" ]
+
+    String.concat
+        "\n"
+        [ endedPage last
+          ""
+          $"THE LINE: {Ended.text line}"
+          ""
+          "Is the line still true now?"
+          yield! optionLines options order
+          oneWord order ]
+
 // ---------- The no-magic question (#129, docs/design/no-magic-question.md) ----------
 // Ryan's question (13 Dec) in Kev's framing: the action and the world bible's Magic line only, no state, no Never
 // line, no proposed check. Asked in both orders (yesNoOrders); odds from the first word (Llm.firstWordOdds), verdict
