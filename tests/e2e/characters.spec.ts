@@ -20,6 +20,7 @@ const snap = async (page: BrowserPage, name: string) => {
 interface Member {
   Id: string;
   Name: string;
+  Pronouns?: string;
   Concept: string;
   Visual: string;
   ClassName: string;
@@ -32,6 +33,7 @@ interface Member {
 const tamsin = {
   Hero: {
     Name: "Tamsin Reed",
+    Pronouns: "She",
     Concept: "a ferrywoman who lost her boat in a wager",
     Looks: "a broad woman in her fifties, grey plait, oilskin coat",
     Class: "fighter",
@@ -87,6 +89,8 @@ test("someone is made, changed, copied and deleted, by the new-story form's rule
   await page.locator(".characters [name=concept]").fill("a miller who hears the river talk");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".characters .wizard-errors li").filter({ hasText: "looks is empty" })).toHaveCount(1);
+  await expect(page.locator(".characters .wizard-errors li").filter({ hasText: "choose their pronouns" })).toHaveCount(1);
+  await page.locator(".characters [name=pronouns]").selectOption("He");
   await page.locator(".characters [name=looks]").fill("a stout old man with a white beard and flour on his sleeves");
   await page.locator(".characters select[name=class]").selectOption("cleric");
   await page.locator(".characters .skills-choice input").nth(0).check();
@@ -98,12 +102,14 @@ test("someone is made, changed, copied and deleted, by the new-story form's rule
   await expect(page.locator(".characters [name=name]")).toHaveValue("Odo Marsh");
   await snap(page, "characters-form");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(someone(page, "odo-marsh")).toContainText("Cleric");
+  await expect(someone(page, "odo-marsh")).toContainText("Cleric, he/him");
   await expect(page.locator(".characters-status")).toHaveText("Odo Marsh is in the library.");
   await expect(page.locator(".characters .panel-title")).toBeFocused();
 
   await someone(page, "odo-marsh").getByRole("button", { name: "Edit" }).click();
   await expect(page.locator(".characters .skills-choice input:checked")).toHaveCount(2);
+  await expect(page.locator(".characters [name=pronouns]")).toHaveValue("He");
+  await page.locator(".characters [name=pronouns]").selectOption("They");
   await page.locator(".characters [name=concept]").fill("a miller who no longer listens to the river");
   await page.locator(".characters [name=talk]").fill("Slowly, with his eyes shut.");
   await page.getByRole("button", { name: "Save" }).click();
@@ -112,6 +118,7 @@ test("someone is made, changed, copied and deleted, by the new-story form's rule
 
   await someone(page, "odo-marsh").getByRole("button", { name: "Copy" }).click();
   await expect(someone(page, "odo-marsh-copy")).toContainText("Odo Marsh (copy)");
+  await expect(someone(page, "odo-marsh-copy")).toContainText("Cleric, they/them");
 
   // Deleting asks first, and a no keeps them.
   page.once("dialog", (dialog) => void dialog.dismiss());
@@ -129,10 +136,13 @@ test("a file dropped into the folder appears; one that breaks a rule says what t
   await openCharacters(page);
   drop("The Ferrywoman.json", JSON.stringify(tamsin));
   drop("strong.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Brawny Bess", Array: { ...tamsin.Hero.Array, Str: 30 } } }));
+  drop("older.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Old Wick", Pronouns: undefined } }));
   drop("broken.json", '{ "Hero": ');
   await openCharacters(page);
   await expect(someone(page, "The Ferrywoman")).toContainText("Tamsin Reed");
   await expect(someone(page, "The Ferrywoman").locator(".library-mend")).toHaveCount(0);
+  await expect(someone(page, "older")).toContainText("Fighter, pronouns not chosen yet");
+  await expect(someone(page, "older").locator(".library-mend")).toHaveCount(0);
   await expect(someone(page, "strong").locator(".library-mend")).toContainText("Standard Array");
   await expect(page.locator(".library-unread li")).toHaveText([/^broken\.json: /]);
   await snap(page, "characters-library");
@@ -196,6 +206,11 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   expect(Math.max(...past)).toBeLessThanOrEqual(0); // nothing past a section's border
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  // The canned story is older than #311, so Mira has no pronouns: the form asks, and the tale waits for the answer.
+  await expect(form.locator("[name=pronouns]")).toHaveValue("");
+  await form.getByRole("button", { name: "Begin this tale" }).click();
+  await expect(page.locator(".wizard-errors li").filter({ hasText: "choose their pronouns" })).toHaveCount(1);
+  await form.locator("[name=pronouns]").selectOption("They");
   await form.getByRole("button", { name: "Begin this tale" }).click();
   await expect(page.locator("#story-title")).toHaveText("The Lantern Road");
   await expect(page).toHaveURL(/the-lantern-road(-\d+)?\/0$/, { timeout: 20_000 });
@@ -205,6 +220,7 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   const lasting = ({ Name, Concept, Visual, ClassName, Abilities }: Member) => ({ Name, Concept, Visual, ClassName, Abilities });
   expect(lasting(after)).toEqual(lasting(before));
   expect(after.Skills.map((skill) => [skill.Name, skill.Expertise])).toEqual(before.Skills.map((skill) => [skill.Name, skill.Expertise]));
+  expect(after.Pronouns).toBe("they/them");
   expect(after.Level).toBe(1);
   expect(readFileSync(path.join(stories, id, "portraits", `${after.Id}.png`))).toEqual(face); // carried, not drawn again
 });

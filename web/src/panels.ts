@@ -164,7 +164,7 @@ function keepButton(character: MemberView, actions: PanelActions): HTMLElement |
 }
 
 function memberCard(character: MemberView, storyId: string, actions: PanelActions): HTMLElement {
-  const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
+  const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
   return el(
     "article",
     { class: `member life-${character.Life}`, "data-id": character.Id },
@@ -603,6 +603,7 @@ function personCard(person: PersonView, view: StoryView, actions: PanelActions):
         "div",
         { class: "person-names" },
         el("h3", { class: "person-name", text: person.Name }),
+        person.Pronouns ? el("p", { class: "member-class", text: person.Pronouns }) : null,
         el(
           "ul",
           { class: "tags", "aria-label": "Attitude and fate" },

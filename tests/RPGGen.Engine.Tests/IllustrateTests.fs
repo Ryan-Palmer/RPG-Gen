@@ -27,13 +27,15 @@ let npc (id: string) (name: string) (visual: string) =
     { mira with
         Id = CharacterId id
         Name = name
+        Pronouns = None
         Kind = NonPlayer
         Concept = ""
         Visual = visual
         Class = None }
 
 let tam =
-    npc "old-tam" "Old Tam" "a weathered man with skin like cured leather and a heavy woollen shawl"
+    { npc "old-tam" "Old Tam" "a weathered man with skin like cured leather and a heavy woollen shawl" with
+        Pronouns = Some Pronouns.He }
 
 let withCharacters (characters: Character list) (world: World) =
     { world with
@@ -266,40 +268,75 @@ let tests =
               Expect.isFalse ((coverPrompt engraving "Empty" None []).Contains "<ref_image") "no party, no references"
           }
 
-          test "lead: sex, then people, from the visual, else the concept; none leaves the prompt as it was (#112)" {
-              let leadOf visual concept =
+          test "lead: the pronouns' noun (#311), then the people, from the visual, else the concept (#112)" {
+              let leadAs pronouns visual concept =
                   lead
                       { tam with
+                          Pronouns = pronouns
                           Visual = visual
                           Concept = concept }
 
+              let she, he, they, it = Some Pronouns.She, Some Pronouns.He, Some Pronouns.They, Some Pronouns.It
+              let leadOf = leadAs None
+              Expect.equal (leadAs they "a slender person, an elf" "") (Some "a person, an elf") "they"
+
+              // Nothing records a band or a creature: no noun without a word for one person, or a class.
+              Expect.isNone (leadAs they "A band of goblins" "") "a band"
+              Expect.equal (leadAs he "A vast red dragon" "") (Some "male") "a dragon"
+              Expect.equal (leadAs she "A grey she-wolf" "") (Some "female") "a wolf"
+
               Expect.equal
-                  (leadOf "stocky dwarf woman with braided auburn beard-locks" "a dwarf paladin")
+                  (lead
+                      { tam with
+                          Pronouns = they
+                          Class = Some "rogue"
+                          Visual = "cropped hair, a grey cloak" })
+                  (Some "a person")
+                  "a hero is one person, whatever the look says"
+
+              Expect.equal
+                  (leadAs she "a tired woman in grey, a child on her hip" "")
+                  (Some "a woman")
+                  "the first word that says who"
+
+              Expect.equal (leadAs they "a tall man in grey" "") (Some "a person") "the field, not a word of the look"
+              Expect.equal (leadAs it "a suit of rusted armour" "") None "it: the look says what it is"
+              Expect.equal (leadAs None "a weathered woman" "") (Some "a woman") "a log before #311: the look's word"
+
+              Expect.equal
+                  (leadAs None "stocky dwarf woman with braided auburn beard-locks" "a dwarf paladin")
+                  (Some "a woman, a dwarf")
+                  "Hilde in an older story (#112)"
+
+              Expect.equal (leadAs they "a freckled child in grey" "") (Some "a child") "a child"
+
+              Expect.equal
+                  (leadAs she "stocky dwarf woman with braided auburn beard-locks" "a dwarf paladin")
                   (Some "a woman, a dwarf")
                   "Hilde"
 
               Expect.equal
-                  (leadOf "wiry young man, a longbow" "a cheerful human ranger")
+                  (leadAs he "wiry young man, a longbow" "a cheerful human ranger")
                   (Some "a man")
                   "human is left out"
 
-              Expect.equal (leadOf "slender elf with long hair" "an elf wizard") (Some "an elf") "no sex word"
+              Expect.equal (leadOf "slender elf with long hair" "an elf wizard") (Some "an elf") "no pronouns"
 
               Expect.equal
-                  (leadOf "tall figure in grey" "a half-elf bard, a girl of twelve")
+                  (leadAs she "a girl of twelve in grey" "a half-elf bard")
                   (Some "a girl, a half-elf")
-                  "from the concept"
+                  "the people from the concept"
 
               Expect.equal (leadOf "A lean wolf with matted grey fur." "wolf") None "a beast"
 
               // Words about things and other people (10 Dec review).
               Expect.equal
-                  (leadOf "tall woman with a dwarven warhammer" "a human sellsword")
+                  (leadAs she "tall woman with a dwarven warhammer" "a human sellsword")
                   (Some "a woman")
                   "a dwarven thing is not a dwarf"
 
-              Expect.equal (leadOf "lean man in an elven cloak" "") (Some "a man") "nor an elven one"
-              Expect.equal (leadOf "a dwarven woman in mail" "") (Some "a woman, a dwarf") "a dwarven woman is"
+              Expect.equal (leadAs he "lean man in an elven cloak" "") (Some "a man") "nor an elven one"
+              Expect.equal (leadAs she "a dwarven woman in mail" "") (Some "a woman, a dwarf") "a dwarven woman is"
               Expect.equal (leadOf "stocky, with braids" "a dwarven cleric") (Some "a dwarf") "a concept says who"
               Expect.equal (leadOf "lean, in green" "elven ranger") (Some "an elf") "without an article"
               Expect.equal (leadOf "lean, in green" "a grim elven ranger") (Some "an elf") "after one more word"
@@ -307,29 +344,24 @@ let tests =
               Expect.equal (leadOf "a hooded shape with a dead woman's ring" "") None "someone else's ring"
               Expect.equal (leadOf "a goblin-hide cloak and an orc’s tusk" "") None "made of one, or one's"
 
-              Expect.equal
-                  (leadOf "a shape beside the man who fell" "")
-                  (Some "a man")
-                  "a known limit: another person named outright still counts"
-
               let cloaked =
                   Portraits.drawn
                       { Page = 3
                         Text =
                           "stocky, braided auburn hair. Now: the man at the gate's cloak is over her, a man no more." }
-                      { tam with Concept = "a dwarf woman" }
+                      { tam with
+                          Pronouns = she
+                          Concept = "a dwarf woman" }
 
               Expect.equal (lead cloaked) (Some "a woman, a dwarf") "nothing is read from the update"
 
               Expect.equal (leadOf "a human shape, a manticore tail" "") None "whole words only"
-              Expect.equal (leadOf "a female dwarf with a braided beard" "") (Some "a woman, a dwarf") "female"
-              Expect.equal (leadOf "an elderly lady in black" "") (Some "a woman") "lady"
 
               let updated =
                   Portraits.drawn
                       { Page = 3
                         Text = "stocky dwarf woman with braided beard-locks. Now: a scar across her cheek." }
-                      tam
+                      { tam with Pronouns = she }
 
               Expect.stringContains
                   (portraitPrompt engraving updated)
@@ -338,6 +370,7 @@ let tests =
 
               let shadow =
                   { tam with
+                      Pronouns = None
                       Visual = "a hunched silhouette"
                       Concept = "a hulking shape" }
 
@@ -349,7 +382,7 @@ let tests =
 
           test "a structured look (#258): who leads the picture, and what they wear never says who they are" {
               let draft: PersonLook.Draft =
-                  { Who = PersonLook.Who.Man
+                  { Who = PersonLook.Who.Adult
                     People = PersonLook.People.Human
                     Kind = "none"
                     Age = PersonLook.Age.Old
@@ -358,11 +391,15 @@ let tests =
                     Clothes = "an elven cloak, a dead woman's boots"
                     Mark = PersonLook.Mark.NoMark }
 
-              let drawn draft = npc "stranger" "Stranger" (Expect.wantOk (PersonLook.text draft) "a look")
+              let drawnAs pronouns draft =
+                  { npc "stranger" "Stranger" (Expect.wantOk (PersonLook.text pronouns draft) "a look") with
+                      Pronouns = pronouns }
+
+              let drawn = drawnAs (Some Pronouns.He)
+              let they, it = Some Pronouns.They, Some Pronouns.It
 
               let tabaxi =
                   { draft with
-                      Who = PersonLook.Who.Person
                       People = PersonLook.People.Other
                       Kind = "tabaxi" }
 
@@ -384,8 +421,8 @@ let tests =
                   (Some "a man, a dwarf")
                   "his people beside him, whatever the cloak"
 
-              Expect.isNone (lead (drawn tabaxi)) "no sex known, and a people the lead has no word for"
-              Expect.isNone (lead (drawn wolf)) "no person"
+              Expect.equal (lead (drawnAs they tabaxi)) (Some "a person") "they, and a people the lead has no word for"
+              Expect.isNone (lead (drawnAs it wolf)) "no person"
 
               Expect.stringContains
                   (portraitPrompt engraving (drawn draft))
@@ -393,12 +430,12 @@ let tests =
                   "his portrait"
 
               Expect.stringContains
-                  (portraitPrompt engraving (drawn tabaxi))
-                  "Stranger, An old tabaxi person, slight,"
+                  (portraitPrompt engraving (drawnAs they tabaxi))
+                  "Stranger, a person. An old tabaxi person, slight,"
                   "a tabaxi, not a human"
 
               Expect.stringContains
-                  (portraitPrompt engraving (drawn wolf))
+                  (portraitPrompt engraving (drawnAs it wolf))
                   "Stranger, A grey wolf, slight. Style:"
                   "a wolf, not a creature"
           }
@@ -781,6 +818,7 @@ let tests =
               let made id name visual role =
                   CharacterCreated
                       { npc id name visual with
+                          Pronouns = (if id = "spy" then Some Pronouns.He else None)
                           Concept = role
                           Location = opened.PartyLocation }
 

@@ -77,6 +77,7 @@ let private classSheet (world: World) (classData: Srd.ClassData) (person: Charac
 
         let spec: Setup.PcSpec =
             { Name = person.Name
+              Pronouns = person.Pronouns
               // Never the arc's words for them (#238): a member's Concept is shown to the players.
               Concept = $"a {classData.Name.ToLowerInvariant()} who joined the party"
               Visual = person.Visual

@@ -48,6 +48,7 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
     );
   };
 
+  const pronounsOf = (one: LibraryCharacter) => offer.Pronouns.find((choice) => choice.Key === one.Hero.Pronouns)?.Name ?? "pronouns not chosen yet";
   const card = (one: LibraryCharacter) =>
     el(
       "li",
@@ -57,7 +58,7 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
         "div",
         { class: "library-character-about" },
         el("h3", { class: "member-name", text: one.Hero.Name }),
-        el("p", { class: "member-class", text: one.ClassName }),
+        el("p", { class: "member-class", text: `${one.ClassName}, ${pronounsOf(one)}` }),
         el("p", { class: "member-concept", text: one.Hero.Concept }),
         el("p", { class: "member-description", text: one.Hero.Looks }),
         one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null,

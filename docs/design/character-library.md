@@ -19,6 +19,7 @@ The fake engine uses `.run/fake-characters`.
 {
   "Hero": {
     "Name": "Tamsin Reed",
+    "Pronouns": "She",
     "Concept": "a ferrywoman who lost her boat in a wager and wants it back",
     "Looks": "a broad woman in her fifties, grey plait, oilskin coat, bare feet",
     "Class": "ranger",
@@ -32,7 +33,8 @@ The fake engine uses `.run/fake-characters`.
 }
 ```
 
-- `Hero` is exactly what the new-story form sends (`Creation.PcChoice`), so there is one shape and one form. When pronouns (#311) join that type, they join the file.
+- `Hero` is exactly what the new-story form sends (`Creation.PcChoice`), so there is one shape and one form.
+- `Pronouns` is `"She"`, `"He"`, `"They"` or `"It"` (#311). A file without them, or a hero kept from an older story, still opens: the page says they are not chosen yet, and the form asks for them.
 - **The back story is `Concept`**: one line of up to 300 characters, which every prompt already reads. A longer one would change the prompts, so it is not here.
 - `Talk` is how they talk, for when they are somebody the party meets (#331). It may be left out. No story reads it yet, and the form says so.
 - `Portrait` is written by the app: the look and the art style that the picture beside the file (`<name>.png`) was drawn from.
@@ -50,7 +52,7 @@ The names of known characters stay in that folder: nothing in the repo, its test
 
 | From a story | Into the library | Into the new story |
 |---|---|---|
-| Name, look, back story | as they stand | the same |
+| Name, pronouns, look, back story | as they stand | the same (pronouns an older story lacks are asked for) |
 | Class and skills | as they stand | the same |
 | Ability scores | taken apart into the Standard Array and a +2 and +1 | the same |
 | Expertise | what a level-1 character of the class has | the same |
@@ -81,7 +83,7 @@ can bring them in, and an event type is hard to take out of the log once stories
 - Without a brief nobody is added, because both functions read only `World.Brief`. A brief also needs a premise, a main quest and a place, so one cannot be made for the guests alone.
 - What the arc writer reads changes, so it needs a check on the GPU.
 
-**Agreed with #327.** Nobody is both a hero and a person of the world in one story, by the name test the brief uses (`StoryArc.sameName`; the first try used another). They need pronouns once #311 merges. The story's copy
+**Agreed with #327.** Nobody is both a hero and a person of the world in one story, by the name test the brief uses (`StoryArc.sameName`; the first try used another). They need pronouns too (#311). The story's copy
 never changes the file.
 
 ## 5. Where it is

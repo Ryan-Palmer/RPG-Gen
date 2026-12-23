@@ -12,6 +12,7 @@ let private fighter = Srd.tryClass "fighter" |> Option.get
 
 let private odo: Creation.PcChoice =
     { Name = "Odo Marsh"
+      Pronouns = Some Pronouns.He
       Concept = "a miller who hears the river talk"
       Looks = "a stout old man with a white beard"
       Class = fighter.Key
@@ -42,6 +43,7 @@ let tests =
 
               Expect.isGreaterThan reasons.Length 1 "both"
               Expect.isError (Characters.requested "{") "unreadable"
+              Expect.isError (Characters.requested (body { odo with Pronouns = None } None)) "pronouns must be chosen"
           }
 
           test "the page is told what is wrong with a file that reads, and of one that does not" {
@@ -50,9 +52,12 @@ let tests =
 
               try
                   File.WriteAllText(Path.Combine(folder, "odo.json"), body { odo with Skills = [] } None)
+                  File.WriteAllText(Path.Combine(folder, "older.json"), body { odo with Pronouns = None } None)
                   File.WriteAllText(Path.Combine(folder, "bad.json"), "{")
                   let library = Characters.library (CharacterStore.LibraryRoot folder)
-                  let one = List.exactlyOne library.Characters
+                  let one = library.Characters |> List.find (fun one -> one.Id = "odo")
+                  let older = library.Characters |> List.find (fun one -> one.Id = "older")
+                  Expect.isEmpty older.Problems "no pronouns yet is nothing to mend"
                   Expect.equal (one.Id, one.ClassName) ("odo", "Fighter") "shown"
                   Expect.isNonEmpty one.Problems "with what to mend"
                   Expect.equal (library.Unread |> List.map _.File) [ "bad.json" ] "the other told"

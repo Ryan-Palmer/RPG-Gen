@@ -42,7 +42,7 @@ let library (root: CharacterStore.LibraryRoot) =
                 |> Option.map _.Name
                 |> Option.defaultValue one.Character.Hero.Class
               Portrait = CharacterStore.portrait root one
-              Problems = CharacterLibrary.problems one.Character })
+              Problems = CharacterLibrary.faults one.Character })
        Unread =
         unread
         |> List.map (fun file ->

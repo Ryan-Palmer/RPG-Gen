@@ -147,7 +147,10 @@ let tests =
                   do! FakeEngine.closing stories (fun _ _ -> Task.FromResult()) header pages
 
                   let hero = Fixture.story.World.Party.Head
-                  let line = $"""{{"Lines":[{{"Id":"{Id.character hero}","Concept":"keeper of the light"}}]}}"""
+
+                  let line =
+                      $"""{{"Lines":[{{"Id":"{Id.character hero}","Concept":"keeper of the light","Pronouns":"They"}}]}}"""
+
                   let long = line.Replace("keeper of the light", String('x', Creation.maxLine + 1))
 
                   for refused in [ "not json"; long ] do
@@ -166,6 +169,7 @@ let tests =
                   let earlier = Expect.wantOk (Store.load stories header.Id) "the first book"
                   Expect.equal next.World.Party earlier.World.Party "the same party"
                   Expect.equal next.World.Characters[hero].Concept "keeper of the light" "her line reworded"
+                  Expect.equal next.World.Characters[hero].Pronouns (Some Pronouns.They) "and pronouns set (#311)"
                   Expect.notEqual earlier.World.Characters[hero].Concept "keeper of the light" "in the new book only"
                   Expect.isTrue (StoryView.ofStory earlier).Header.MayFollow "offered on the closed book"
                   Expect.isFalse (StoryView.ofStory next).Header.MayFollow "not on the open one"

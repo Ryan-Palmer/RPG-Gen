@@ -7,6 +7,7 @@ open RPGGen.Core.CharacterLibrary
 
 let private tamsin: Creation.PcChoice =
     { Name = "Tamsin Reed"
+      Pronouns = Some Pronouns.She
       Concept = "a ferrywoman who lost her boat in a wager"
       Looks = "a broad woman in her fifties, grey plait, oilskin coat"
       Class = "rogue"
@@ -109,4 +110,17 @@ let tests =
 
               Expect.isNonEmpty (refused { tamsin with Class = "dragon" }) "a class"
               Expect.isNonEmpty (refused { tamsin with Name = "" }) "a name"
+          }
+
+          test "pronouns are kept; a hero with none is no faulty file, and a new story still asks" {
+              for pronouns in [ Pronouns.She; Pronouns.He; Pronouns.They ] do
+                  let hero = { tamsin with Pronouns = Some pronouns }
+                  let one = kept (sheetOf hero)
+                  Expect.equal one.Hero.Pronouns (Some pronouns) "as in the story"
+                  Expect.equal (sheetOf one.Hero).Pronouns (Some pronouns) "and in the next"
+
+              let older = kept { sheetOf tamsin with Pronouns = None }
+              Expect.isNone older.Hero.Pronouns "never guessed"
+              Expect.isEmpty (faults older) "nothing to mend"
+              Expect.hasLength (problems older) 1 "but they must be chosen"
           } ]

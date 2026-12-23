@@ -62,6 +62,7 @@ let fromStory (character: Character) : LibraryCharacter option =
 
         { Hero =
             { Name = character.Name
+              Pronouns = character.Pronouns // None from a story older than #311: the form asks
               Concept = character.Concept
               Looks = character.Visual
               Class = classData.Key
@@ -93,3 +94,12 @@ let problems (character: LibraryCharacter) : string list =
            [ $"how they talk is longer than {Creation.maxLine} characters" ]
        else
            [])
+
+/// What the file of a character breaks. Pronouns not chosen yet (a file or a story older than #311) are no fault in it:
+/// the form they are brought into asks for them.
+let faults (character: LibraryCharacter) : string list =
+    problems
+        { character with
+            Hero =
+                { character.Hero with
+                    Pronouns = character.Hero.Pronouns |> Option.orElse (Some Pronouns.They) } }

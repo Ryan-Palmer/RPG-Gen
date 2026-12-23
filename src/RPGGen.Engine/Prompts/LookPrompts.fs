@@ -48,7 +48,7 @@ let private writeNow (kind: CastKind) =
     match kind with
     | CastPerson ->
         [ "WRITE NOW: how this person looks on any day."
-          $"- Who: one of {choices<PersonLook.Who>}. He or she in the story's words settles it; Person only if they give neither; Band if the name is several people together; Creature if it is no person at all."
+          $"- Who: one of {choices<PersonLook.Who>}. Child only if the story's words say so; Band if the name is several people together; Creature if it is no person at all."
           $"- People: one of {choices<PersonLook.People>}. Human unless the story's words say another; Other if they name a people not in this list."
           "- Kind: for a Creature or an Other people, what it is, in one to three words; else none."
           $"- Age: one of {choices<PersonLook.Age>}."
@@ -68,7 +68,10 @@ let user (bible: WorldBible) (ask: PlayersView.LookAsk) =
         "\n"
         [ yield $"THE WORLD: {bible.Genre}. {bible.Tone}"
           yield ""
-          yield $"THE {kind.ToUpperInvariant()}: {ask.Name}"
+          let pronouns =
+              ask.Pronouns |> Option.map (fun known -> $" ({Pronouns.written known})") |> Option.defaultValue ""
+
+          yield $"THE {kind.ToUpperInvariant()}: {ask.Name}{pronouns}"
           yield ""
           yield "THE STORY'S WORDS ABOUT IT:"
           yield! ask.Words |> List.map (fun text -> $"- {text.Trim()}")

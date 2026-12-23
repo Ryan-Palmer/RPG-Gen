@@ -11,6 +11,7 @@ open RPGGen.Engine
 let private tamsin: LibraryCharacter =
     { Hero =
         { Name = "Tamsin Reed"
+          Pronouns = Some Pronouns.She
           Concept = "a ferrywoman who lost her boat in a wager"
           Looks = "a broad woman in her fifties, grey plait, oilskin coat"
           Class = "fighter"
@@ -239,4 +240,38 @@ let tests =
               within (fun _ root stories ->
                   let story, _ = begun stories "first" "woodcut" Samples.compass.Party
                   Expect.isError (CharacterStore.keep root stories story (CharacterId "nobody")) "nobody")
+          }
+
+          test "a file keeps pronouns when made, changed, copied and kept from a story; one without them still opens" {
+              within (fun folder root stories ->
+                  let saidOf id = (Expect.wantOk (CharacterStore.load root id) "reads").Character.Hero.Pronouns
+
+                  let withPronouns pronouns =
+                      { tamsin with
+                          Hero = { tamsin.Hero with Pronouns = pronouns } }
+
+                  for pronouns in [ Pronouns.She; Pronouns.He; Pronouns.They ] do
+                      let said = Some pronouns
+                      let id = Expect.wantOk (CharacterStore.create root (withPronouns said)) "made"
+                      Expect.equal (saidOf id) said "made"
+                      Expect.equal (saidOf (Expect.wantOk (CharacterStore.copy root id) "copied")) said "copied"
+                      Expect.isOk (CharacterStore.save root id (withPronouns (Some Pronouns.It))) "changed"
+                      Expect.equal (saidOf id) (Some Pronouns.It) "changed"
+
+                      let story, _ =
+                          begun
+                              stories
+                              $"tale-{Pronouns.subject pronouns}"
+                              "woodcut"
+                              [ { Samples.compass.Party.Head with
+                                    Pronouns = said } ]
+
+                      let id = Expect.wantOk (CharacterStore.keep root stories story story.World.Party.Head) "kept"
+                      Expect.equal (saidOf id) said "kept from a story"
+
+                  let older = (Json.serialize tamsin).Replace("\"Pronouns\":\"She\",", "")
+                  Expect.isFalse (older.Contains "Pronouns") "a file from before"
+                  File.WriteAllText(Path.Combine(folder, "older.json"), older)
+                  Expect.isNone (saidOf "older") "opens, and says none"
+                  Expect.isEmpty (snd (CharacterStore.list root)) "no bad file")
           } ]

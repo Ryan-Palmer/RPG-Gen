@@ -29,7 +29,7 @@ test("a companion joins the party on its ribbon, and is gone from it when they p
   await ribbon("Party").click();
   await expect(panel.locator(".member")).toHaveCount(3);
   const wren = panel.locator(".member", { hasText: "Wren" });
-  await expect(wren.locator(".member-class")).toHaveText("Ranger, level 1");
+  await expect(wren.locator(".member-class")).toHaveText("Ranger, level 1, she/her");
   await expect(wren.locator(".member-joined")).toHaveText(/^Companion, joined Day 1, /);
   await expect(panel.locator(".member-joined")).toHaveCount(1); // Mira and Bram are the story's own
   await expect(wren.locator(".item", { hasText: "Storm Lantern" })).toBeVisible();

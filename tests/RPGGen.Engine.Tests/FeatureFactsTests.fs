@@ -16,6 +16,7 @@ let private steadied = "Kai's breath steadies and focus returns"
 
 let private kai: Setup.PcSpec =
     { Name = "Kai"
+      Pronouns = None
       Concept = "monk"
       Visual = "monk"
       Description = "monk"
@@ -57,6 +58,7 @@ let private world =
             opened
             [ CreateCharacter
                   { Name = "Wolf"
+                    Pronouns = None
                     Concept = "Wolf"
                     Visual = "Wolf"
                     Description = "Wolf"

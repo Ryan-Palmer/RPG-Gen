@@ -48,6 +48,7 @@ export class CharacterCard {
     root;
     number = ++cards;
     name;
+    pronouns;
     concept;
     looks;
     classSelect;
@@ -68,6 +69,7 @@ export class CharacterCard {
         this.heading = el("h4", { class: "character-heading", text: "A new character" });
         this.name = line("name", offer.MaxName, "Wren");
         this.name.addEventListener("input", () => (this.heading.textContent = this.name.value.trim() || "A new character"));
+        this.pronouns = el("select", { name: "pronouns" }, el("option", { value: "", text: "Choose…" }), ...offer.Pronouns.map((choice) => el("option", { value: choice.Key, text: choice.Name })));
         this.concept = line("concept", offer.MaxLine, "a quiet thief who owes the wrong people");
         this.looks = lines("looks", offer.MaxLine, "a thin young woman, cropped black hair, grey hooded cloak, a scar across her chin");
         this.classSelect = el("select", { name: "class" }, ...offer.Classes.map((view) => el("option", { value: view.Key, text: view.Name })));
@@ -78,7 +80,7 @@ export class CharacterCard {
         this.about = el("p", { class: "class-about" });
         const remove = el("button", { type: "button", class: "remove-character", "aria-label": "Remove this character" }, svg(icons.cross, "remove-icon"));
         remove.addEventListener("click", () => onRemove(this));
-        this.root = el("li", { class: "character-card" }, el("header", { class: "character-top" }, this.heading, remove), field("Name", this.name), field("Concept", this.concept, "Who they are, in a line."), field("Looks", this.looks, "Drawn from this every time: keep it to what a painter needs."), field("Class", this.classSelect), this.about, el("p", { class: "wizard-label", text: "Abilities" }), el("p", { class: "wizard-hint", text: "The Standard Array, placed as the class suggests: change a score to swap it with another. Then +2 and +1 from a background." }), this.abilities, this.skills, this.expertise);
+        this.root = el("li", { class: "character-card" }, el("header", { class: "character-top" }, this.heading, remove), field("Name", this.name), field("Pronouns", this.pronouns, "The story, the pictures and the voices use them."), field("Concept", this.concept, "Who they are, in a line."), field("Looks", this.looks, "Drawn from this every time: keep it to what a painter needs."), field("Class", this.classSelect), this.about, el("p", { class: "wizard-label", text: "Abilities" }), el("p", { class: "wizard-hint", text: "The Standard Array, placed as the class suggests: change a score to swap it with another. Then +2 and +1 from a background." }), this.abilities, this.skills, this.expertise);
         this.setClass(this.chosenClass.Key);
     }
     /** A new class: its suggested array, the increase on its two best abilities, no skills chosen yet. */
@@ -183,6 +185,7 @@ export class CharacterCard {
         this.setClass(choice.Class);
         this.name.value = choice.Name;
         this.heading.textContent = choice.Name.trim() || "A new character";
+        this.pronouns.value = choice.Pronouns ?? "";
         this.concept.value = choice.Concept;
         this.looks.value = choice.Looks;
         const fields = this.offer.Abilities.map((ability) => ability.Field);
@@ -211,6 +214,7 @@ export class CharacterCard {
     choice() {
         return {
             Name: this.name.value,
+            Pronouns: (this.pronouns.value || undefined),
             Concept: this.concept.value,
             Looks: this.looks.value,
             Class: this.chosenClass.Key,

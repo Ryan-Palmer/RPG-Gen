@@ -822,6 +822,9 @@ Personas (`Prompts.Persona`):
   instructions do not forbid saying how a try turns out. The passive and cooperative instructions are unchanged
   (byte for byte), so the passive and long sets send the same requests as before.
 
+The lone set (`evals/scenarios/lone/`, #311, 22 Dec): one hero alone, who is they, 8 scripted turns: `run lone --seeds 3`.
+Marks in `docs/design/pronouns.md`.
+
 The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
 `greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
 `RPGGen.Eval run passive --seeds 3 --label <name>` (9 stories, 135 turns plus about 135 short bot calls). Not run
