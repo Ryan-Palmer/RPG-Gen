@@ -36,21 +36,22 @@ hammer to strike".
 A new act, `Ready`, in the Interpreter's choices beside Attack. No new question and no word list.
 
 - Outside a fight: no dice, no refusal, no event. The Resolver is told that no blow was struck.
-- **What it is worth:** Advantage on Initiative, if a fight begins as that page ends (the Resolver's `StartFight`, or
-  a danger of #286 that strikes) or on the next page. Surprise cancels it.
+- **What it is worth:** Advantage on Initiative, if a fight begins as that page ends or on the next page. Surprise
+  cancels it.
 - **Not a free bonus** (`Combat.readied`): it counts only when a living Hostile stood with the party as the page of
-  getting ready opened, the party is still in that place and the hero can still act. It lapses after one page; a hero
-  who wants it again must spend that page's act on it again. With no foe there it is worth nothing.
+  getting ready opened, the party is still in that place and the hero can still act. It lapses when the next page is
+  over; a hero who wants it again must spend an act on it again. With no foe there it is worth nothing.
 - A fight a partner's blow begins on this very page: getting ready is no order, so #301's default keeps the hero on
   guard (a Dodge). With another deed as well, that deed is their order.
 - In a fight the Interpreter has its own orders (Dodge among them, and the default for no order) and is never offered
   `Ready`.
-- **Dangers (#286, branch `claude/dangers-286-ef2a34`, read, not merged):** getting ready after the warning is not the
-  party starting a fight. It cannot hold the strike back by itself: `Dangers.strikes` waits when a hero won a roll, and
-  `Ready` rolls nothing (before, "raises her shield" was often a check, and winning it bought a page). The question
-  whether the danger was answered reads the player's words and the beat, not the act, and is that branch's own; none of
-  its frozen lines only gets ready, so whether it says no to one is not known. When both are on v2, `closeStage` passes
-  `Combat.readied before resolved actions` to `Combat.ambush` with `accepted @ struck`.
+- **Dangers (#286):** getting ready after the warning is not the party starting a fight, and code does not take it for an
+  answer: it rolls nothing, and only a won roll holds the strike back (before, "raises her shield" was often a check, and
+  winning it bought a page). The strike comes as the page after the answer closes, which is why getting ready lasts to the
+  end of the next page: the hero who answered the warning with a raised shield has the Advantage. Tested in
+  `DangersTests`. The model's own question whether the danger was answered reads the player's words and the beat, not
+  the act. By its rule (the foe is unable or unwilling to attack now) getting ready is no answer, but none of its
+  frozen lines tests that.
 - A page of only getting ready now counts as calm in the `CalmPages` metric and in the question that makes a new
   creature no enemy. So story runs of head and new are both rescored with the new build.
 
@@ -73,6 +74,7 @@ Guards (`--repeats 3`, head beside new): on the main, `confirm`, `adversarial` a
 head beside new: TurnFailures 0, no invariant broken, fights begun and refused attacks reported.
 
 Tuning is on `spikes/ready-322/seen.tsv` only (saved play: 121 getting ready, 33 moves, 64 attacks, labelled by the
-author of the change).
+author of the change). A check beside it, not blind either: `still-refused.tsv`, 60 of the 66 saved acts with no blow that
+#314's question still refuses (4 left out as real attacks, a spell or unclear, and 2 repeats).
 
 ## 5. Results

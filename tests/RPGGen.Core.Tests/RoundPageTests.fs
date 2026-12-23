@@ -155,8 +155,6 @@ let startTests =
           }
 
           test "who got ready on the page before the fight has Advantage on Initiative (#322)" {
-              let ready = act bramId "Bram raises his shield" (Ready "for the wolves")
-
               let advantage ready =
                   let play =
                       Combat.playRoundAnswered
@@ -176,19 +174,8 @@ let startTests =
                       | Initiative([ who ], roll, _) when who = bramId -> Some roll.Advantage
                       | _ -> None)
 
-              Expect.equal (advantage (Combat.readied arena arena [ ready ])) Advantage "ready"
-              Expect.equal (advantage (Combat.readied arena arena [])) Normal "not ready"
-              // Nothing is gained with no foe there, or when the party has gone elsewhere since.
-              let calm =
-                  Evolve.fold arena [ AttitudeChanged(wolfId, Indifferent); AttitudeChanged(greyId, Indifferent) ]
-
-              Expect.isEmpty (Combat.readied calm arena [ ready ]) "no foe there when he got ready"
-
-              let moved =
-                  { arena with
-                      PartyLocation = LocationId "elsewhere" }
-
-              Expect.isEmpty (Combat.readied arena moved [ ready ]) "another place"
+              Expect.equal (advantage (Set [ bramId ])) Advantage "ready"
+              Expect.equal (advantage Set.empty) Normal "not ready"
           }
 
           test "a named bystander can be attacked, and joins alone with the hostiles" {

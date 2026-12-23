@@ -1,6 +1,6 @@
 // #322, #317: the saved pages of seen.tsv (labelled by reading them) put through this build's Interpreter step again, each
 // in its own story as it stood. NEEDS THE GPU (Gemma in LM Studio): ask first. After `dotnet build RPGGen.slnx`:
-//   dotnet fsi spikes/ready-322/replay.fsx <runs folder> [--probe] [--every N] [--kind ready|move|attack]
+//   dotnet fsi spikes/ready-322/replay.fsx <runs folder> [--probe] [--every N] [--kind ready|move|attack] [--set still-refused.tsv]
 // right: `ready` nobody is attacked, nothing is refused and the hero got ready; `move` neither attacked nor refused;
 // `attack` a fight begins. --probe asks for the raw answer with odds and prints what stood at the start of each kind.
 #load "../refs.fsx"
@@ -35,7 +35,7 @@ let storiesOf run =
     )
 
 let results =
-    [ for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "seen.tsv"))
+    [ for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, option "--set" |> Option.defaultValue "seen.tsv"))
                   |> Array.filter (fun line -> option "--kind" |> Option.forall line.StartsWith)
                   |> Array.indexed
                   |> Array.filter (fun (index, _) -> index % every = 0)

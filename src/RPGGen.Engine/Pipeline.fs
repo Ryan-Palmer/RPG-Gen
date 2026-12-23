@@ -367,14 +367,8 @@ let private playStage
         else
             Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
 
-    // Who got ready on the last page, if a fight begins on this one.
-    let ready =
-        match foes, List.tryLast pages with
-        | _ :: _, Some last ->
-            let earlier = Evolve.ofPages (pages |> List.truncate (pages.Length - 1))
-            Combat.readied earlier before last.Actions
-        | _ -> Set.empty
-
+    // Getting ready on this very page is no order, and no Advantage either.
+    let ready = if foes.IsEmpty then Set.empty else Combat.readied pages before []
     Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes ready lastRound actions
 
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
@@ -412,10 +406,11 @@ let private mechanicsStage
 
 /// The events that close the page, and the rolls they made. The round closes after the Resolver's ops: the fight's
 /// end (with code's fight XP) or the next round. Off a round page, an accepted StartFight begins a fight with
-/// initiative rolled now; round 1 is the next page.
+/// initiative rolled now, and so does a danger that strikes; round 1 is the next page.
 let private closeStage
     (header: StoryHeader)
     (number: int)
+    (pages: Page list)
     (before: World)
     (resolved: World)
     (resolverStep: Resolved)
@@ -432,7 +427,14 @@ let private closeStage
             let accepted =
                 resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
 
-            Combat.ambush header.Seed number resolved (Combat.readied before resolved actions) accepted
+            // A danger the party was warned of and did not answer attacks now (#286), as the Resolver was told.
+            let struck =
+                if Dangers.strikes pages mechanics.World mechanics.Rolls then
+                    Dangers.attack resolved (mechanics.Events @ resolverStep.Events)
+                else
+                    []
+
+            Combat.ambush header.Seed number resolved (Combat.readied pages resolved actions) (accepted @ struck)
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.
@@ -614,7 +616,9 @@ let private writeTurn
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
-        let closing, ambushRolls = closeStage header number before resolved resolverStep actions mechanics play
+        let closing, ambushRolls =
+            closeStage header number pages before resolved resolverStep actions mechanics play
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds

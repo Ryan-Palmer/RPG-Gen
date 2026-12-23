@@ -75,26 +75,40 @@ module Combat =
         |> List.map _.Actor
         |> Set.ofList
 
-    /// Who has Advantage on Initiative if a fight begins now (#322): the members who got ready on a page (its actions)
-    /// that opened, in `before`, with a living Hostile beside them, if they can still act and the party is still in that place. Only the page a
-    /// fight begins on, or the one before it, is ever asked, so it lasts no longer.
-    let readied (before: World) (now: World) (actions: PlannedAction list) =
-        let foeThere =
-            before.Characters.Values
-            |> Seq.exists (fun character ->
-                character.Kind = NonPlayer
-                && character.Location = before.PartyLocation
-                && character.Life = Alive
-                && character.Attitude = Hostile)
+    /// The members who got ready among these actions and can still act, if a living Hostile was with the party as their
+    /// page opened (after `pages`) and the party has not left that place.
+    let private gotReady (pages: Page list) (now: World) (actions: PlannedAction list) =
+        match actions |> List.filter _.Kind.IsReady with
+        | [] -> Set.empty
+        | ready ->
+            let before = Evolve.ofPages pages
 
-        if foeThere && now.PartyLocation = before.PartyLocation then
-            actions
-            |> List.filter _.Kind.IsReady
+            let foeThere =
+                before.Characters.Values
+                |> Seq.exists (fun character ->
+                    character.Kind = NonPlayer
+                    && character.Location = before.PartyLocation
+                    && character.Life = Alive
+                    && character.Attitude = Hostile)
+
+            ready
             |> List.map _.Actor
-            |> List.filter (fun id -> now.Characters.TryFind id |> Option.exists Sheet.canAct)
+            |> List.filter (fun id ->
+                foeThere
+                && now.PartyLocation = before.PartyLocation
+                && now.Characters.TryFind id |> Option.exists Sheet.canAct)
             |> Set.ofList
-        else
-            Set.empty
+
+    /// Who has Advantage on Initiative if a fight begins now (#322): who got ready for a foe on this page (`actions`,
+    /// after `pages`) or on the last one. It lasts no longer: a danger the party was warned of (#286) strikes at the
+    /// earliest as the page after their answer closes.
+    let readied (pages: Page list) (now: World) (actions: PlannedAction list) =
+        let onLast =
+            match List.rev pages with
+            | last :: earlier when not earlier.IsEmpty -> gotReady (List.rev earlier) now last.Actions
+            | _ -> Set.empty
+
+        Set.union onLast (gotReady pages now actions)
 
     /// The page's actions as round 1's orders. A member who got ready has given none, so code's default keeps them on
     /// guard (a Dodge, `withDefaults`); talk or a step beside it does not take that guard away.

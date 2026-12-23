@@ -1,6 +1,6 @@
 # Music behind the page (#47)
 
-Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Not yet judged by ear, and not yet heard in the page.
+Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down are listed in `Music.rejected` and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); a second one looks for the cause of the harsh sound (section 6).
 
 ## 1. Decisions
 
@@ -48,11 +48,68 @@ So the music changes about every four or five pages. Tension and Calm need the m
 
 `RPGGen.Eval music draw [--moods a,b] [--takes 3] [--seconds 60]` makes the clips that are missing, prints each one's seconds and peak GPU memory, and frees ComfyUI at the end. It does not start unless 9.5 GB is free under the 30.5 GB target, and it interrupts a clip as soon as a reading (two a second) goes over or fails. Measured on 22 December over ten 60-second clips: a clip adds about 8.0 GB (highest total 27,701 MiB, with Gemma in eval mode loaded), so 9.5 GB leaves a margin. The first clip took 30 s with the model load, the others 7 to 11 s.
 
-## 5. Licence
+## 5. More steps, or ACE-Step 1.5 XL: neither (22 December)
 
-The model card and the repository both give ACE-Step v1 as Apache 2.0. Neither says who owns the output or mentions commercial use. Both ask users to disclose AI involvement and to check that a piece is original. If clips are ever published, say they are AI-made.
+Ryan asked whether more time gives better clips, and rated 30 clips blind (Bad 0, OK 1, Good 2, Great 3): v1 at 50, 100 and 150 steps on one seed for three moods, two XL clips a mood, and one kept clip a mood as a yardstick. The rule was committed before any clip was made (`177ebc87` has it in full, with the code); it said to move to XL only if XL beat the yardstick in five of seven moods, by half a mark on average, with at most two Bad clips, and to use more steps only if 100 was above 50 in two of three moods and below it in none.
 
-## 6. Left out
+| Mood | Yardstick | XL | v1 at 50, 100, 150 steps |
+|---|---|---|---|
+| Calm | 1 | 2, 2 | 2, 0, 1 |
+| Mystery | 2 | 0, 1 | no mark, 2, 3 |
+| Tension | 0 | 1, 2 | |
+| Peril | 3 | 1, 0 | |
+| Battle | 1 | 0, 1 | 1, 2, 1 |
+| Sorrow | 2 | 1, 3 | |
+| Triumph | 1 | 0, no mark | |
+
+- **XL loses on all three counts:** higher in two moods and lower in four, 1.0 against 1.43 on average, four Bad clips. **More steps lose:** 100 and 150 are both below 50 on Calm. The two missing marks cannot change either result. v1 at 50 steps stays; the XL code is deleted.
+- **Marks are noisy:** Calm at 50, 100 and 150 steps measures almost the same (every band within 0.4 dB) and got 2, 0 and 1.
+- **The notes, for both models, are mostly about the sound:** harsh highs, like a poor MP3, muddled when busy. The composition was often praised.
+
+## 6. Why the sound is poor (23 December)
+
+Measured on the CPU, from saved clips and the decoders alone:
+
+| Suspect | Finding |
+|---|---|
+| MP3 | **The test made it worse.** Its clips were encoded twice (ComfyUI's V0, then 192 kbit/s). Error under the music at 8-16 kHz: 7 to 10 dB, against 12 to 16 dB for V0 alone, which is what the app plays |
+| Decoder precision | **Large for v1.** ComfyUI decodes it in bf16. Rounding each layer to bf16 gives an error only 8 to 19 dB under the music, in every band. XL is decoded in fp16, which is finer: 20 dB or more under up to 12 kHz even at bf16 |
+| Stereo | **Bad on one speaker.** v1 decodes left and right apart, so their phases do not agree: a mono input comes back with a side channel 5 to 10 dB under the middle. Played from one speaker, about 20% of v1's loud sound loses 6 dB or more. Three of eight XL clips measured lose 8 to 14 dB of their highs |
+| Clipping | No. No v1 sample passes full scale; a few in some XL clips do |
+| The model | v1's decoder is told nothing above 16 kHz and invents the rest. Not fixable here |
+| Sampler | Not tested. ComfyUI's template (guidance 5 with a tonemap, shift 5) is not ACE-Step's own (guidance 15 of another kind over the middle half, shift 3, 60 steps). Any change makes other music, so it needs many seeds |
+
+If Ryan listened on one speaker, as many phones have, the stereo fault hurt some XL clips more than v1's.
+
+### The sound test
+
+`RPGGen.Eval music listen` makes four pieces (Calm 5, Mystery 5, Peril 1, Battle 5) at both precisions from one seed, so that only the sound differs, and packs 20 clips of 20 seconds in the main checkout's `.run/47-sound/`. All are FLAC, at one loudness, with shuffled letters. `key.json` is not published. It needs ComfyUI and up to 11,500 MiB on top of what is in use.
+
+| Arm | Sound |
+|---|---|
+| Today | bf16, V0 MP3: the library now |
+| TodayAgain | The same file again |
+| Twice | Today's MP3 again at 192 kbit/s: the last test |
+| Lossless | fp32, never an MP3 |
+| OneChannel | Lossless, the left channel on both sides |
+
+**The rule (written before any clip is made).** Bad 0 to Great 3. "Today" is the mean of its two copies.
+
+1. If the two copies differ by a mark or more on average over the four pieces, the marks decide nothing. Ryan compares Today and Lossless side by side instead.
+2. Lossless or OneChannel **wins** if it is above Today in at least three pieces, below it in none, and at least half a mark higher on average.
+3. If both win, the higher mean is taken; on a tie, Lossless, which keeps the stereo.
+4. If one wins, `music draw` makes the library that way (decoder at fp32, no MP3), and the kept takes are made again from their seeds.
+5. If neither wins, the sound is the model's own: the library stays, and the sampler is the next thing to try.
+
+Twice is reported and decides nothing. Ryan says what they listened on (headphones, two speakers or one), because OneChannel is about that. Four pieces is little evidence: this finds a large difference only.
+
+When it is decided, delete `music listen`.
+
+## 7. Licence
+
+The model card and the repository both give ACE-Step v1 as Apache 2.0. Neither says who owns the output or mentions commercial use. Both ask users to disclose AI involvement and to check that a piece is original. If clips are ever published, say they are AI-made. Some clips in the local library are ACE-Step 1.5 XL's: its model card says MIT, the Comfy-Org repackage we downloaded says Apache 2.0.
+
+## 8. Left out
 
 - **Ambience** (rain, a tavern, fog on the canals). ACE-Step is a music model; ambience by place would be a second layer with its own sounds.
 - **Music in the bound book** (#48's export).
