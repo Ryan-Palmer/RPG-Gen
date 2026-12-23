@@ -14,8 +14,9 @@ starts with that hero's name and says what they try to do, in the present tense.
 start right now with what is here and what they carry. Say only what they try, never how it turns out, and never state as
 fact anything the page has not shown.
 
-Each move follows from what is happening on the latest page or from what the party is after. No two moves do the same
-job: each would take the story a different way."""
+Each move follows from what is happening on the latest page or from what the party is after. Each is a deed that would
+make the next page different, not getting ready for one. No two moves are about the same person, thing or place, and each
+would take the story a different way."""
 
 /// What each kind of move is, as the writer is told.
 let kindLine =
@@ -23,7 +24,7 @@ let kindLine =
     | "Talk" -> "Talk: say or ask something particular to someone here."
     | "Search" -> "Search: look closely at something to learn what the party does not know yet."
     | "Act" -> "Act: do something with hands, strength, a tool or a skill that changes the scene."
-    | "Go" -> "Go: leave by one of the ways out, for a reason."
+    | "Go" -> "Go: the party leaves here by one of the ways out, for something they want there."
     | _ -> "Surprise: something playful or daring that few would think of, and that still fits."
 
 /// The writer's request: what the players know, the names each kind may be about, then the kinds asked for.
