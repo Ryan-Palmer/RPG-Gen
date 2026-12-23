@@ -265,11 +265,13 @@ that they have not visited, and passes quickly through those they have. It works
 
 The journal also says which way the path to the believed place starts (#288).
 
-**Agreed with #288** (before the mark became a belief; #288 is changing its note, and these are to be read again then):
+**Agreed with #288** (`player-paced.md` section 5):
 
+- An act has a belief (a goal and a place), which may be right, partly right or wrong. When it is wrong, the believed place holds a lead event, and an outcome moves the mark.
+  So an act needs two places from this map, the believed and the true one, each with two ways.
 - For acts 2 and 3, #288 picks the critical place from this map when the act begins. So **every place that could be picked has two ways to it,** and one of them at least
   uses no hidden way. The ways are rolled to that rule.
-- The pick is never a place where a missable event still waits, and one that the party has not visited is preferred.
+- The pick of the true place is never a place where a missable event still waits, and one that the party has not visited is preferred.
 - If only the short roll is built, there is no fixed map, and #288 makes the place itself.
 
 **Off the map.** It never grows a new region. Code gives the model one closed choice, and the page tells the result as something found, never as a refusal:
