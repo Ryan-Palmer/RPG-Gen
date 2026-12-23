@@ -169,6 +169,8 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await form.locator(".character-card").scrollIntoViewIfNeeded();
   await snap(page, "characters-wizard-phone");
   await fits(page);
+  const past = await form.locator(".wizard-section").evaluateAll((sections) => sections.map((one) => one.scrollWidth - one.clientWidth));
+  expect(Math.max(...past)).toBeLessThanOrEqual(0); // nothing past a section's border
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await form.getByRole("button", { name: "Begin this tale" }).click();
