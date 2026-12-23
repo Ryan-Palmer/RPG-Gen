@@ -134,3 +134,38 @@ If C1 or C2 fails, nothing is offered and the blocks stay for code to use.
 - `spikes/stat-blocks-367/check.fsx` reads all 59 against the SRD's text. It found one mistake (the spy's Deception), now mended. Two differences are left, both expected: the acolyte's extra damage (#346), and a minus sign that the text has lost.
 - A second reader (a subagent told not to use a parser) compared every value of the 44 by eye with the SRD's text: no errors.
 - Each new creature fights one whole fight at Hard, and the invariants hold on every page.
+
+## 7. The question as built (#406; marks and sets committed before any run)
+
+The coordinator agreed to C on 23 Dec with two conditions: the encounter budget holds whatever block is chosen, and a person never gets a monster's block.
+
+1. **Who is asked about** (code): a new creature that the storyteller called "it", or gave a block that is not a person's. A miller with "he" and a commoner's block is not asked about, so most pages make no call.
+2. **Two questions, not one.** First the kind: a person, an animal, the walking dead, a made thing, another creature, or none. Then which of that kind, or none of these. Each is asked in two orders and the odds are averaged. The answers are single letters: the odds are read from the first token, and too many of the words begin alike.
+3. **Unsure keeps the storyteller's block**: under half the odds, "none", or no answer.
+4. **A person**: a share of 0.2 for "a person" keeps the block, whatever leads.
+5. **The budget** (`Creatures.settle`): a new block must be no stronger than the storyteller's, or the whole page must fit the party's budget: Hostile foes there, those who come or turn, and everyone new, Hostile or not. It never uses the chapter's one foe over the budget. A creature too strong for the party may have a weaker stand-in: a golem comes as moving armour, a ghost as a specter.
+6. **Creatures only.** The new people (tough, spy, knight) wait: a look does not show them.
+7. **Voices**: a beast's block says that it does not talk (`Srd.talks`), so it gets no speaking voice.
+
+### The sets (`evals/creatures/tune.json`, `blind.json`)
+
+330 looks from saved eval stories (`spikes/stat-blocks-367/pool.fsx`), each once. Two readers labelled them from name, concept and look alone; neither saw the block or the other's labels. They agreed on 321. In 7 of the other 9 each gave the other's word as a second choice: both words count as right. The other 2 are left out.
+
+| Group | Tuning | Blind | What it is |
+|---|---|---|---|
+| lacking | 28 | 28 | Today's block is wrong and one of the 59 is right. All there were; the design said 60 |
+| served | 20 | 20 | Today's block is right |
+| none | 11 | 10 | The readers said "none" or "not shown". A second choice of theirs is right too |
+| person | 15 | 15 | People |
+| reach | 34 | 34 | Written, not saved, by a third reader who saw no question: 17 creatures that no saved story shows, half without the creature's word |
+
+Items of one name are in the same half. Today's blocks score 42% on C1 by the way the set is made (20 of 48).
+
+### Marks added to C1 to C5
+
+| | Mark on the blind half (3 repeats, majority) |
+|---|---|
+| C6 | A person gets a creature's block: 0 of 15 |
+| C7 | The written creatures: at least 85% right. Missed, the missing words leave the list; it does not stop the rest |
+
+In C1 and C2, no answer keeps today's block, so it is right for a creature well served today. C5 leaves people out (one call each), and in eval mode it is an upper guide only: the budget comes from play mode.
