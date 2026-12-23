@@ -294,7 +294,7 @@ let aftermath =
 
               // Tearing the page out leaves the story as the fall left it, and the same seed tells it again.
               Expect.equal
-                  (Aftermath.after PipelineTests.header.Seed 1 before |> Option.map _.Events)
+                  (Aftermath.after (fun _ -> true) PipelineTests.header.Seed 1 before |> Option.map _.Events)
                   (Some page.Events)
                   "undo"
           } ]

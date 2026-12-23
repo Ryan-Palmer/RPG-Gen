@@ -552,7 +552,8 @@ let private writeTurn
         let players = view.Seen.World
 
         // The whole party has fallen (#389): code says what became of them, and nobody can act on the words.
-        let fallen = Aftermath.after header.Seed number before
+        let fallen =
+            Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
 
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said, interpreted =

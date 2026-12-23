@@ -54,7 +54,9 @@ for kind, count in kinds |> List.countBy id |> List.sortByDescending snd do prin
 let made =
     [ for turn, later in down do
           let seed = Rng.scenarioSeed (turn.Story.Split('/')[0]) (int (turn.Story.Split('/')[1]))
-          turn, later, seed, Aftermath.after seed (turn.Page.Number + 1) turn.After ]
+          let seen = PlayersView.seen (turn.Earlier @ [ turn.Page ]) "" turn.After
+          let shows = PlayersView.showsExit seen turn.After.PartyLocation
+          turn, later, seed, Aftermath.after shows seed (turn.Page.Number + 1) turn.After ]
 
 let kindOf (aftermath: Aftermath.Aftermath option) =
     match aftermath with
@@ -97,6 +99,12 @@ match List.ofArray fsi.CommandLineArgs |> List.skip 2 with
         from "robbed" 8 @ from "left" 6 @ from "captured" 6
         |> List.map (fun (turn, _, _, _) -> String.Join("\t", turn.Run, turn.Story, turn.Page.Number))
     )
+| [ "kinds" ] ->
+    for line in File.ReadAllLines cases do
+        let turn, _, _, aftermath =
+            made |> List.find (fun (turn, _, _, _) -> String.Join("\t", turn.Run, turn.Story, turn.Page.Number) = line)
+
+        printfn $"case {kindOf aftermath}; ways out {turn.After.Locations[turn.After.PartyLocation].Exits.Length}"
 | [ "play"; out ] ->
     let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
 

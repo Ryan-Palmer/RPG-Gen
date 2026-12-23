@@ -2,6 +2,7 @@
 /// a rest, so code says what became of them, once, on the page that is owed: before any model is asked, and with no clock.
 module RPGGen.Core.Aftermath
 
+open System.Text.RegularExpressions
 open RPGGen.Core.Srd
 
 [<RequireQualifiedAccess>]
@@ -36,45 +37,69 @@ let rec private settle (rng: Rng) (id: CharacterId) (world: World, rolls, events
         settle rng id (Evolve.fold world more, rolls @ [ roll ], events @ more)
     | _ -> world, rolls, events
 
-/// The weapons the foes would take: none that a quest, a promise, a clue or the story's cast needs, nor a companion's own.
+/// The weapons the foes would take: none that a quest, a promise, a clue or the story's cast needs, nor what a companion
+/// brought.
 let private weapons (world: World) =
     let cast =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
 
+    let quests =
+        world.Quests.Values
+        |> Seq.filter (fun quest -> quest.Status = Active)
+        |> Seq.collect (fun quest -> quest.Title :: quest.Goal :: quest.Notes)
+        |> String.concat "\n"
+
     let needed (item: Item) =
-        cast
-        |> List.exists (fun entry -> StoryArc.entityOf entry = Some(EntityRef.Item item.Id) || entry.Name = item.Name)
+        (Cues.wholeWords [ Regex.Escape item.Name ]).IsMatch quests
+        || cast
+           |> List.exists (fun entry ->
+               StoryArc.entityOf entry = Some(EntityRef.Item item.Id) || entry.Name = item.Name)
         || world.Promises |> List.exists (fun promise -> promise.Open && promise.Item = Some item.Id)
         || world.Notebook.Secrets
            |> List.exists (fun secret -> secret.Clues |> List.exists (fun clue -> clue.Site = OnThing item.Id))
+        || world.Characters.Values
+           |> Seq.exists (fun person -> person.Brought |> Option.exists (Set.contains item.Id))
 
-    world.Party
-    |> List.choose world.Characters.TryFind
-    |> List.collect (Trade.pack world)
-    |> List.filter (fun good -> good.Item.Kind.IsWeapon && good.Barred.IsNone && not (needed good.Item))
-    |> List.map _.Item
+    world.Items.Values
+    |> Seq.filter (fun item ->
+        item.Kind.IsWeapon
+        && not (item.Tags.Contains "destroyed" || item.Tags.Contains "hidden")
+        && World.keeperOf world item |> Option.exists (fun keeper -> List.contains keeper world.Party)
+        && not (needed item))
+    |> Seq.toList
 
-/// A way the party could follow: open, seen, and to a place that is in the state.
-let private wayOut (world: World) =
+/// A way the party could follow: open, one the players know of (`shows`), and to a place in the state. One that is neither
+/// safe nor another foe's comes first.
+let private wayOut (shows: Exit -> bool) (world: World) =
+    let foeAt place =
+        world.Characters.Values
+        |> Seq.exists (fun person -> person.Location = place && person.Attitude = Hostile && person.Life = Alive)
+
     world.Locations.TryFind world.PartyLocation
     |> Option.bind (fun here ->
         here.Exits
-        |> List.tryFind (fun way ->
+        |> List.filter (fun way ->
             way.To <> here.Id
             && world.Locations.ContainsKey way.To
-            && not (way.Tags.Contains "locked" || way.Tags.Contains "hidden")))
+            && not (way.Tags.Contains "locked")
+            && shows way)
+        |> List.sortBy (fun way -> world.Judged.TryFind way.To = Some true, foeAt way.To)
+        |> List.tryHead)
+
+/// Whether an aftermath comes next: no fight is on, and every living member is Down.
+let private owed (world: World) =
+    let living =
+        world.Party |> List.choose world.Characters.TryFind |> List.filter (fun hero -> hero.Life <> Dead)
+
+    world.Combat.IsNone && not living.IsEmpty && living |> List.forall (fun hero -> hero.Life = Down)
 
 /// What became of a party with nobody standing, no fight on: every living member is Down. `before`: the state as the page
-/// begins. None on every other page.
-let after (storySeed: uint64) (page: int) (before: World) : Aftermath option =
+/// begins; `shows`: whether the players know of a way out. None on every other page.
+let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) : Aftermath option =
     let members (world: World) = world.Party |> List.choose world.Characters.TryFind
     let living world = members world |> List.filter (fun hero -> hero.Life <> Dead)
 
-    if
-        before.Combat.IsSome
-        || (living before).IsEmpty
-        || living before |> List.exists (fun hero -> hero.Life <> Down)
-    then
+    if not (owed before) then
         None
     else
         let stream name = Rng.forKey storySeed page name
@@ -95,7 +120,7 @@ let after (storySeed: uint64) (page: int) (before: World) : Aftermath option =
         let foeOf (tempers: Temperament list) =
             foes |> List.tryFind (fun foe -> List.contains (Srd.temperament foe.StatBlock) tempers)
 
-        let way = wayOut settled
+        let way = wayOut shows settled
         let captor = foeOf [ Disciplined; Cruel ]
         let robber = foeOf [ Cowardly ]
 

@@ -114,12 +114,13 @@ Ordinary pages' requests do not change, so the cassettes stand.
 
 **As built** (`Core/Aftermath.fs`). It is owed whenever every living hero is down and no fight is on, so also after a trap or a
 fall. In a fight the last fall already makes the dying stable (`Combat.close`, Ryan's D3); anywhere else each settles by their
-own death saves first. If all die, the page tells it and the book ends as before. Weapons that an open quest, a promise, a clue
-or the story's cast needs are never taken, nor a companion's own. Foes who leave are tagged "fled", so no danger is ever about
-them. No open way out the party could follow: the robbers stay as captors. The Resolver writes only the beat, summary and shot;
+own death saves first. If all die, the page tells it and the book ends as before. Weapons that an open quest (its notes too), a promise,
+a clue or the story's cast needs are never taken, nor what a companion brought. Foes leave by an open way that the players know
+of, and by one that is neither safe nor another foe's if there is one. They are tagged "fled", so no danger is ever about them.
+No such way: the robbers stay as captors. The Resolver writes only the beat, summary and shot;
 any op it asks for goes, so nothing else can happen to the party on that page.
 
-**Replay** of all 126 saved falls (`fell.fsx`): 72 robbed, 39 left for dead, 14 captured; somebody can act after the page in all
+**Replay** of all 126 saved falls (`fell.fsx`): 70 robbed, 39 left for dead, 16 captured; somebody can act after the page in all
 125, and no invariant breaks. In the other one, from before falls were made stable, all die of their saves.
 
 **Live check, marks set before any run:** 20 saved falls (`fell-cases.tsv`: 8 robbed, 6 left, 6 captured, picked by code), one page
