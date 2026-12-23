@@ -1,0 +1,193 @@
+# A book the player finishes at their own pace (#288)
+
+23 December 2026. Design only: nothing built, no GPU. It replaces `books-end.md`, whose option A Ryan rejected:
+
+> "I don't like the idea of a forced clock. I'm am a dithering, exploring player. It took me 350 hours to do a single
+> run of BG3." ... "Can we not have a system like BG3 where there are key funnel points in the story where when you get
+> to a place, an event happens that you have to respond to." ... "I'm ok with things being missed if they aren't
+> critical, even if big."
+
+## 1. In short
+
+- **Recommendation: waiting events.** An event waits at a real place. Code fires it when the party arrives, once. Until
+  then nothing happens to it.
+- **One critical event ends each act.** The party knows from the start what it is and where. They choose to go in.
+- **Everything else is missable.** It is tied to one place. Nothing chases, moves or hints the party towards it.
+- **No page moves the plot.** The page clocks on the villain's plan, the long rest tick and the stall nudge go.
+- **First experiment:** 24 saved arrivals, an event told on the page, about 25 GPU minutes.
+
+## 2. Why a party that goes for it does not get there
+
+A fresh reader judged 200 random act 1 turn pages from 62 cooperative and long stories (`spikes/player-paced/`).
+One model reader, and "pursues" was read widely.
+
+| The player's input | Pages | The page settled or changed something | Hint or mood only | The arc recorded a beat |
+|---|---|---|---|---|
+| Goes after the act's question or villain | 125 | 57 (46%) | 68 (54%) | **4 (3%)** |
+| Something else | 75 | 19 (25%) | 36, and 20 nothing | 1 |
+
+So there are three leaks, and only the first is about the arc:
+
+1. **The story does not count what the page did.** 57 pages settled or changed something, and the arc recorded a beat on
+   4 of the 125. The party moves and the plot does not know.
+2. **A failed roll gives a hint and nothing else:** 45 of the 68.
+3. **The page puts it off:** 21 of the 68 added atmosphere in place of an outcome.
+
+Three things are known from the saved stories (`books-end.md` section 1, rechecked on `e4a9fbd8`):
+
+- **The page is only asked.** "If the party's action allows it here" put a beat on the page 120 of 1,324 times (9%),
+  and 4% after a push. "This happens now, in front of the party" did it 8 of 16 times. That sample is small.
+- **The goal waits on keys.** A turning point needs two beats, and each beat two clues and the right people.
+- **Often there is no way there.** Act 1's writer named 1,459 places in 627 stories. When the act was drafted only 834
+  (57%) were in the world with a way to them. 940 were in the world by the end.
+
+## 3. A waiting event
+
+| Field | Meaning |
+|---|---|
+| Place | one real place (a location in the world) |
+| Critical | the act cannot end without it |
+| What | one visible thing that happens, and that the party must answer |
+| People and things | world entities, by id |
+| Outcomes | a short closed list ("drove them off", "made a deal", "walked away", ...) |
+| State | waiting, open since a page, or settled with an outcome |
+
+**It fires in code.** After a move, code sees that the party's location is the event's place. The next page tells it in
+the "this happens now" words. Its people and things are already in the world, put there as state, so the page cannot
+leave them out of what follows. No clue, clock or model question decides.
+
+**It waits for an answer.** While it is open, each page asks one closed question: which of these outcomes happened, or
+none yet? A fight is settled by the rules. If the party leaves, the event stays as it was. Leaving is not an outcome
+unless the list says so and the party plainly chose it.
+
+### How it differs from a beat
+
+A beat also has a place. But it is mostly a prop (28 of 50 read were an object, a sound or scenery), it is only offered
+"if the action allows it", and it sits behind clues and casts. A waiting event is a happening that changes something,
+fires on arrival, and needs no earlier gate.
+
+### What the saved arrivals show
+
+I read 40 first arrivals at a new place, one a story (`spikes/player-paced/sample.fsx`; my own reading, not blind).
+
+- **17 were destinations** the party made for: a chapel, a fish market, a customs house, a cottage, a tavern.
+- **23 were passing ground:** a stair, a ledge, an alley, a camp spot.
+- **Of the 17 destinations, one page gave something that had to be answered** (a cloaked figure and a cry). Three gave a
+  small find or sign. The other thirteen ended on mood: "the silence felt heavy".
+
+At those 17, a waiting event would have been what the party went there for. On passing ground it should stay silent.
+
+### How often a wandering party would meet one
+
+| Saved stories | 8+ turn pages (627) | 20+ (63) | 40+ (25) |
+|---|---|---|---|
+| Pages for each first arrival at a new place | 14 | 25 | 33 |
+| Stories that stood in a place the writer named, other than the start | 194 (31%) | 30 (48%) | 13 (52%) |
+| Stories with a turning point place, where the party stood there (start included) | 271 of 495 | 26 of 50 | 12 of 19 |
+
+These bots did not know the places were important. So this is the floor for stumbling on an event, not what a player who
+reads the journal would do.
+
+## 4. Critical and missable
+
+**Per act: one critical event and two or three missable ones.** A book has 3 critical events and 6 to 9 others. They can
+be done in any order. Fewer is fine for a short book.
+
+**Critical** (only the act's last one):
+
+- The journal names it from the act's first page: what, who and where.
+- The place is made at the act's start, on the map, with a way there, and if possible a second way.
+- **Point of no return.** On arrival the page shows the threshold and says so plainly. The player presses a button to go
+  in, or goes elsewhere. The model does not judge this.
+- Going in fires the event. Its outcome ends the act, won or lost.
+
+**Missable** (everything else, however big):
+
+- One real place. If the party never goes there, it never happens. Nothing moves it or nudges them.
+- **Nothing depends on it.** The draft check refuses a critical event that needs a missable one, or a person only it
+  brings.
+- **No page speaks of it.** Its text is in no prompt until it fires. A person inside it is not known to the party.
+- It may help the critical event (an ally, an easier way in). That is read from its recorded outcome, if there is one.
+- Missing it is not a failure, so no mark counts it.
+
+**Side quests (#272) and set pieces (#275)** use the same trigger: a job is a missable event, or a short chain of them;
+a set piece is what a waiting event contains. One mechanism, three uses.
+
+## 5. Knowing where to go, and coming back
+
+- **Journal, top line, written by code:** "Your goal: <what>, at <place>." Then what is done, and the outcomes so far.
+- **Map and page:** the critical place is on the map from the start. People may name it when asked.
+- **Stumbling:** places are ordinary places. An explorer finds a missable event by going there.
+- **After 40 pages of wandering** the journal reads the same, because nothing moved. A "what were we doing?" answer is
+  the journal, asked for by the player. Nothing is volunteered.
+
+## 6. Clocks
+
+| Today | For this player |
+|---|---|
+| A front moves a step every 2, 3 or 5 pages outside safe places | **Stops.** A step happens only when an event's outcome goes against the party, or the party plainly leaves something they started. |
+| A long rest moves every clock | **Stops.** |
+| Two stuck pages bring a complication | **Goes.** A dithering player is not stuck. |
+| A filled clock brings a foe (#315) | **Foes wait at places**, as events. #315 counted 148 steps: pages moved 107, the nudge 41, the party's acts none. |
+
+"Leaves something they started" is only an open event whose list has a walk-away outcome. There is no new question for
+"did the party provoke the villain"; #315 shows it could be asked, but it is not built or measured.
+
+The cost: the world is still. There is no race against the villain. That is what Ryan described.
+
+## 7. What it replaces
+
+About 900 lines of the three arc files (3,239 on `e4a9fbd8`) only draft and steer beats and routes: beats, routes, arc
+clues, aims, pushes, drift, waits, lost beats and most of the reviser. The page clocks are about 60 lines in
+`Notebook.fs`. Old stories must still replay, so the event types and what they carry stay. Also touched: side quests (built
+on beats and routes, off in play), schemas, the DM screen, sequels, arc metrics and several labelled sets. The notebook's
+own secrets and clues stay: they are things to find, not keys.
+
+## 8. Options
+
+| | What | For | Against |
+|---|---|---|---|
+| **A. Waiting events (recommended)** | as above | code decides delivery; nothing moves alone; one mechanism for #272 and #275 | the most work; events must be drafted as happenings |
+| B. Keep beats, fire them on arrival | the beat's place triggers "this happens now" | much smaller | beats are props; nine gates and the clue keys remain unless also removed |
+| C. Known goal, told when pursued | a question judges "is the party going for it?" | free of places | the judgement that fails today becomes the trigger |
+
+## 9. Places the model invents, and #327
+
+Code matches the location id. The model also invents rooms and look-alikes: 43 of 891 visits to a named place were to a
+look-alike only, and 110 of 2,677 named places have one ("The Fish Market", "Fish Market Alley"). Without #327, events
+work with today's places if each event's place is created at drafting time and the writer of pages is given its id. With
+#327 (world first), places exist before play, and a `Within` link makes an invented room count as inside its place. I have
+proposed that shape to #327; it is not yet agreed.
+
+## 10. Marks of success
+
+- **Delivery:** an event is on the page when the party arrives.
+- **Stillness:** no event, clock or note changes without the party's act. A code test.
+- **Reachability:** from every state, a way leads to the critical place. A code test.
+- **Freedom:** the player's own action is still played.
+
+## 11. First experiment
+
+24 saved destination arrivals. For each, one call drafts an event for the place. The arrival page is then written again
+twice from the same state and input: with the event's note and without it. One more page follows each. Two fresh readers
+mark them blind. The play-on script of `books-end.md` does most of this.
+
+| Mark (new arm) | Pass |
+|---|---|
+| Both readers see the event on the arrival page | at least 22 of 24; **stop** below 18 |
+| It asks an answer of the party | at least 20 of 24 |
+| The player's action is still played | at least 22 of 24 |
+| On the next page it is still open unless the party dealt with it | at least 20 of 24 |
+| Failed turns and broken rules | 0 |
+
+**Cost: about 25 GPU minutes** (some 100 pages and 24 short calls, eval mode).
+
+It tests telling only. The threshold button, the outcome question and drafting a whole act come later, each with its own
+marks.
+
+## 12. What I am least sure of
+
+- Whether the model tells an event well when it is not asked for by the player's action.
+- Whether a list of outcomes can be judged from a page. It needs a labelled set.
+- Whether two or three side events an act are enough to make wandering rewarding.
+- Whether a still world feels dead. Only play can show that.
