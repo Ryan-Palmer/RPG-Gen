@@ -195,12 +195,15 @@ let private drafted (index: int) (page: Page) (soundness: Soundness) =
                             return reply
                         } }
 
+        let clock = Stopwatch.StartNew()
         let! formed = ArcStep.believing None writer world [ page ] 1 0 soundness none
+        let seconds = clock.Elapsed.TotalSeconds
         let after = Evolve.fold world formed
 
         emit
             {| Start = index
                Draft = soundness
+               Seconds = seconds
                Kept = after.BeliefPlans |> List.exists (fun plan -> plan.Soundness = soundness)
                Calls = List.ofSeq calls
                Refused = List.ofSeq refusals
