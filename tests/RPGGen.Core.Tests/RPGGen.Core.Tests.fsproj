@@ -19,6 +19,7 @@
     <Compile Include="LongRestTests.fs" />
     <Compile Include="ProneTests.fs" />
     <Compile Include="ObjectsTests.fs" />
+    <Compile Include="PronounsTests.fs" />
     <Compile Include="TargetsTests.fs" />
     <Compile Include="JumpsTests.fs" />
     <Compile Include="HostilityTests.fs" />
@@ -50,6 +51,7 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="DangersTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />

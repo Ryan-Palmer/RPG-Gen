@@ -19,6 +19,7 @@ let private world =
 
     let entry: CastEntry =
         { Key = CastKey "k1"
+          Pronouns = None
           Kind = CastPerson
           Name = "Old Tam"
           Role = "a wrecker"

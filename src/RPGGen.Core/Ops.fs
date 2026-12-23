@@ -15,6 +15,8 @@ namespace RPGGen.Core
 type NewCharacter =
     {
         Name: string
+        /// Always asked for (`Schema` offers no null); None in ops stored before #311.
+        Pronouns: Pronouns option
         Concept: string
         Visual: string
         Description: string

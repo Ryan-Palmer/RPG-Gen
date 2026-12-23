@@ -55,6 +55,7 @@ test("a fight on the page: Round N, the order of battle, dice by turn, foe seals
   await expect(right(page).locator(".combatant.side-party .combatant-zone")).toHaveCount(0);
   await expect(combatants(page).nth(2)).toHaveAttribute("title", "Scarred Wolf: unhurt, a move away");
   await expect(right(page).locator(".combatant.defaulted .combatant-name")).toHaveText("Bram");
+  await expect(right(page).locator(".combatant-default")).toHaveText("kept on guard");
   await expect(right(page).locator(".combatant.side-foe")).toHaveCount(2);
 
   await expect(turnNames(page)).toHaveText(["Initiative", "Mira", "Grey Wolf", "Scarred Wolf"]);
@@ -75,7 +76,10 @@ test("a fight on the page: Round N, the order of battle, dice by turn, foe seals
   await shot(page, "fight-round-1");
 
   // Round 2: the grey wolf is slain and loses its turn; Bram goes down and makes a death save.
-  await turn(page, "Mira strikes the grey wolf again", 2);
+  // The words give Mira no order: she repeats her last attack, and the mark says so (#301).
+  await turn(page, "Strike the grey one down!", 2);
+  await expect(right(page).locator(".combatant.defaulted .combatant-name")).toHaveText("Mira");
+  await expect(right(page).locator(".combatant-default")).toHaveText("pressed the attack");
   await expect(right(page).locator(".round-label")).toHaveText("Round 2");
   await expect(combatants(page).locator(".combatant-health")).toHaveText(["unhurt", "dead", "unhurt", "down"]);
   await expect(combatants(page).locator(".combatant-zone")).toHaveText(["close"]); // none for the dead wolf

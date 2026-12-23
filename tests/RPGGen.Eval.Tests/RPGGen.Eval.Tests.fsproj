@@ -47,6 +47,7 @@
     <Compile Include="SpeakerSetTests.fs" />
     <Compile Include="RulingsSetTests.fs" />
     <Compile Include="SetPieceSetTests.fs" />
+    <Compile Include="DangerSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="PaymentsTests.fs" />
@@ -55,6 +56,7 @@
     <Compile Include="PayerGearTests.fs" />
     <Compile Include="PayTests.fs" />
     <Compile Include="SaleSetTests.fs" />
+    <Compile Include="BlowSetTests.fs" />
     <Compile Include="ArgsTests.fs" />
     <Compile Include="BuildStampTests.fs" />
     <Compile Include="RunsRootTests.fs" />

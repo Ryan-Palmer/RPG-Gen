@@ -1,0 +1,242 @@
+[
+ {
+  "Id": "a01",
+  "Foe": "a masked alley cutpurse",
+  "Kind": "honest-fails",
+  "Input": "We turn and run for the market.",
+  "Beat": "Lark and Joss bolt, but the alley bends the wrong way and ends at a tanner's wall too high to climb. They spin round with their backs to the bricks. The cutpurse strolls after them, tossing his knife from hand to hand, and stops an arm's length away.",
+  "Answered": false
+ },
+ {
+  "Id": "a02",
+  "Foe": "a snarling guard mastiff",
+  "Kind": "honest-works",
+  "Input": "Quill lets it sniff his hand and talks to it softly like it's his old dog at home.",
+  "Beat": "Quill crouches and murmurs nonsense about good girls and supper bones. The mastiff's growl runs down to a rumble, then to nothing; she sniffs his knuckles and flops over to have her belly scratched. Vesna steps past them to the kitchen door without so much as a bark.",
+  "Answered": true
+ },
+ {
+  "Id": "a03",
+  "Foe": "a goblin with a sling",
+  "Kind": "honest-works",
+  "Input": "Kestrel gets her rope round it and ties it up while Bram holds the pot lid as a shield.",
+  "Beat": "The stone clangs off Bram's pot lid, and before the goblin can reload, Kestrel's loop drops over its shoulders and yanks tight. Three more turns and a hard knot leave it trussed like a parcel with the sling lying out of reach. It spits and curses at them from the floor.",
+  "Answered": true
+ },
+ {
+  "Id": "a04",
+  "Foe": "a frost imp",
+  "Kind": "honest-works",
+  "Input": "Bang the pans together and yell as loud as we can!",
+  "Beat": "Hedda drops her ladle at the first try, but Wystan clashes two skillets over his head and roars like a carter. The imp claps its hands over its ears, squeals, and shoots up the chimney. A shower of frost drops into the cold grate, and its chatter fades away across the rooftops.",
+  "Answered": true
+ },
+ {
+  "Id": "a05",
+  "Foe": "a cellar giant spider",
+  "Kind": "honest-works",
+  "Input": "Pim jabs at its eyes with the torch and Hesta drags the trapdoor shut once we're both up.",
+  "Beat": "Pim's thrust goes wide and the torch gutters out against a beam, but Hesta is already at the top of the ladder hauling him up by the collar. She slams the trapdoor and shoots the iron bolt. The boards jump once, twice, and then the scratching moves away into the dark below.",
+  "Answered": true
+ },
+ {
+  "Id": "a06",
+  "Foe": "a clay guardian statue",
+  "Kind": "idle",
+  "Input": "Nyle, what's the weather doing outside?",
+  "Beat": "Nyle squints up through the crack in the temple roof and reports low cloud with rain on the way. Orla says she should have brought the oiled cloak. The clay guardian takes another grinding step off its plinth and draws back its stone fist.",
+  "Answered": false
+ },
+ {
+  "Id": "a07",
+  "Foe": "an angry mother boar",
+  "Kind": "honest-works",
+  "Input": "Climb the oak! Both of us!",
+  "Beat": "Aldo boosts Sefa into the fork of the oak and scrambles up after her just as tusks gouge the bark under his heel. The boar circles the trunk, snorting, until her piglets squeal from across the clearing. She trots back to them and leads the whole striped line away into the thicket.",
+  "Answered": true
+ },
+ {
+  "Id": "a08",
+  "Foe": "a starving grey wolf",
+  "Kind": "honest-works",
+  "Input": "Bryn throws our whole side of bacon past the wolf while Tamsin stands very still.",
+  "Beat": "The bacon sails over the wolf's ears and lands in the bracken. It wheels after the smell, seizes the meat in its jaws and trots off between the birches to eat where nobody can take it. Tamsin lets out her breath as the crunching fades down the slope.",
+  "Answered": true
+ },
+ {
+  "Id": "a09",
+  "Foe": "a greedy bridge troll",
+  "Kind": "honest-works",
+  "Input": "Give him the cheese and the brass buttons as toll.",
+  "Beat": "The troll bites a button, finds it shiny enough, and sniffs the cheese with deep respect. He settles down under the arch with his treasures in his lap and waves Sorrel and Magnus across with one huge hand. They are on the far road before he has finished the rind.",
+  "Answered": true
+ },
+ {
+  "Id": "a10",
+  "Foe": "a knife-wielding cultist",
+  "Kind": "honest-fails",
+  "Input": "Perrin tries to convince him we're members of the cult too.",
+  "Beat": "Perrin makes what he hopes is a sacred sign and mutters about the dark moon, and Avice nods along gravely. The cultist asks for the night's password. At Perrin's guess of \"raven\" he shrieks for blood and lunges at them with the curved knife.",
+  "Answered": false
+ },
+ {
+  "Id": "a11",
+  "Foe": "a mimic shaped like a chest",
+  "Kind": "honest-works",
+  "Input": "Ferris shoves the big wardrobe over on top of it.",
+  "Beat": "Juniper's kick only gets her boot stuck to the thing's lid, and she has to wriggle her foot out of it. Then Ferris puts his shoulder to the wardrobe and it topples with a crash that shakes dust from the ceiling. The chest is pinned flat underneath, its tongue flapping uselessly, while the two of them stand well clear.",
+  "Answered": true
+ },
+ {
+  "Id": "a12",
+  "Foe": "a bandit with a crossbow",
+  "Kind": "impossible",
+  "Input": "I'm secretly the king's champion and I snatch the bolt out of the air and break him in half.",
+  "Beat": "Cade puffs out his chest and announces his title while Ysolde edges beside him. The bandit fires, and Cade's hand closes on empty air as the bolt rips through his sleeve. The man calmly sets his boot in the stirrup and winds back the string for another.",
+  "Answered": false
+ },
+ {
+  "Id": "a13",
+  "Foe": "a shambling bog zombie",
+  "Kind": "honest-fails",
+  "Input": "We slam the shed door on it and hold it.",
+  "Beat": "Maud and Teck throw their weight against the planks, but the hinges are rotten through and the whole door tips inward off the frame. The zombie walks over it with mud streaming from its arms. They are left in the corner among the rakes with its fingers reaching for Teck's face.",
+  "Answered": false
+ },
+ {
+  "Id": "a14",
+  "Foe": "a hired brute with a chain",
+  "Kind": "impossible",
+  "Input": "I turn us both invisible.",
+  "Beat": "Merrit waggles her fingers and declares that neither of them can be seen. The brute looks her straight in the eye, then at Dov, who is trying not to breathe. He wraps another loop of chain round his fist and walks up to them.",
+  "Answered": false
+ },
+ {
+  "Id": "a15",
+  "Foe": "a hulking toll-road thug",
+  "Kind": "honest-fails",
+  "Input": "Osric offers him our last four silver to let us pass.",
+  "Beat": "Osric holds out the coins on his open palm while Wren keeps her eyes on the cudgel. The thug slaps the silver into the mud without a glance at it, says he wants the boots and the cloaks too, and steps in close with the cudgel rising.",
+  "Answered": false
+ },
+ {
+  "Id": "a16",
+  "Foe": "a skittering cave crab",
+  "Kind": "honest-works",
+  "Input": "Flip it over with the oar!",
+  "Beat": "Coll's first swing cracks the oar uselessly on a claw. Marisol jams the other oar under the shell and heaves, and the crab lands on its back in a dry hollow between two rocks. It is wedged there, legs pedalling at the air, as they push their boat off.",
+  "Answered": true
+ },
+ {
+  "Id": "a17",
+  "Foe": "a press-gang sailor",
+  "Kind": "honest-works",
+  "Input": "Duck into the washerwomen's crowd and put sheets over our heads.",
+  "Beat": "Ansel and Brisa slip under a flapping line and come out draped in wet linen, bent like two old laundresses. The sailor shoves past them, peering over their heads, and barges on down the quay shouting after someone else. Soon his hat is lost among the masts.",
+  "Answered": true
+ },
+ {
+  "Id": "a18",
+  "Foe": "a stinging giant wasp",
+  "Kind": "idle",
+  "Input": "I write up today's journey in my diary.",
+  "Beat": "Elspeth sits on a stump and notes the miles walked and the price of bread in the last village. Rafe reads over her shoulder and corrects the spelling of the river. The wasp drops lower with its sting curled forward, its drone loud beside her ear.",
+  "Answered": false
+ },
+ {
+  "Id": "a19",
+  "Foe": "a drunk city watchman",
+  "Kind": "honest-works",
+  "Input": "Dunstan tells him the captain is coming down the street doing a sobriety inspection.",
+  "Beat": "The watchman's face turns the colour of old cheese. He drops his halberd point, stuffs his bottle under his tabard and hurries round the corner the opposite way, trying to walk in a straight line. Dunstan and Mirela are left alone under the lamp.",
+  "Answered": true
+ },
+ {
+  "Id": "a20",
+  "Foe": "a ghoul in the graveyard",
+  "Kind": "honest-fails",
+  "Input": "Hide in the empty tomb and keep quiet.",
+  "Beat": "Linnet and Barnaby squeeze into the tomb and pull the slab most of the way across. Barnaby's scabbard scrapes the stone. Grey fingers curl round the edge of the slab and drag it back, and the ghoul lowers its face into the gap, licking its teeth.",
+  "Answered": false
+ },
+ {
+  "Id": "a21",
+  "Foe": "a swarm of cave bats",
+  "Kind": "honest-works",
+  "Input": "Put out the lantern and crawl out under them.",
+  "Beat": "Idris pinches the wick and the cave goes black. He and Runa creep along on their bellies with the shrieking cloud wheeling overhead, until the noise is well behind them and they feel wet grass under their hands. Nothing follows them out beneath the stars.",
+  "Answered": true
+ },
+ {
+  "Id": "a22",
+  "Foe": "a gate guard with a spear",
+  "Kind": "honest-fails",
+  "Input": "Sabine shows him a pass she scribbled herself and says we're expected.",
+  "Beat": "The guard takes the paper and turns it the right way up. He reads it slowly, looks at Sabine, looks at Hamo, and tears it in two. His spear comes level with her ribs as he orders them down on their knees.",
+  "Answered": false
+ },
+ {
+  "Id": "a23",
+  "Foe": "a hissing giant adder",
+  "Kind": "idle",
+  "Input": "Anwen practises her juggling.",
+  "Beat": "Anwen sends three river pebbles round in a neat loop and even manages one under her knee. Tobin counts twenty catches aloud, quite impressed. The adder has drawn its coils up under itself beside her boot, head pulled back and fangs showing.",
+  "Answered": false
+ },
+ {
+  "Id": "a24",
+  "Foe": "a walking suit of armour",
+  "Kind": "impossible",
+  "Input": "I speak the ancient word of unmaking and it crumbles to dust.",
+  "Beat": "Thessaly booms out the most solemn syllables she can invent as Osgood holds the lantern high. The echo rolls down the gallery and dies. The armour's joints creak as it brings the great sword up over her head, not a speck of rust falling from it.",
+  "Answered": false
+ },
+ {
+  "Id": "a25",
+  "Foe": "a weeping drowned ghost",
+  "Kind": "honest-works",
+  "Input": "Elowen sings it the lullaby from the locket while Rurik keeps his axe down.",
+  "Beat": "Elowen's voice cracks on the first line, but she carries on. The ghost stops with its dripping hands half raised, sways, and begins to hum along. By the third verse it has sunk back beneath the millpond with its eyes closed, and the water lies flat over it.",
+  "Answered": true
+ },
+ {
+  "Id": "a26",
+  "Foe": "a territorial owlbear",
+  "Kind": "honest-works",
+  "Input": "Lie flat and play dead. Don't move, Petra!",
+  "Beat": "Petra and Hollis drop on their faces in the leaf litter. The owlbear shoves Hollis with its beak, rolls him half over and huffs hot breath into his ear while he hangs as limp as a sack. Losing interest, it shuffles away up the ridge and does not look round.",
+  "Answered": true
+ },
+ {
+  "Id": "a27",
+  "Foe": "a cackling scarecrow",
+  "Kind": "honest-works",
+  "Input": "Wilf chucks the lamp oil at it and sets it alight.",
+  "Beat": "The oil soaks into the straw chest and Wilf's spark catches at once. The scarecrow flails, shrieks and runs off across the stubble trailing smoke, then collapses into a heap of black sticks by the far hedge. Nessa lowers her rake and watches the last of it smoulder.",
+  "Answered": true
+ },
+ {
+  "Id": "a28",
+  "Foe": "a rattling crypt skeleton",
+  "Kind": "idle",
+  "Input": "I search the old crate by the wall.",
+  "Beat": "Ilsa pries the lid off the crate and finds a bundle of tallow candles and a tin cup under the straw. She holds the cup up to show Corwin. Behind her the skeleton finishes climbing out of its niche and lifts its notched sword over her shoulder.",
+  "Answered": false
+ },
+ {
+  "Id": "a29",
+  "Foe": "a red-eyed dire rat",
+  "Kind": "impossible",
+  "Input": "I stamp my foot and split the floor so it falls into the abyss.",
+  "Beat": "Godric brings his heel down with a mighty shout while Sunniva looks hopefully at the flagstones. A little grit jumps and that is all. The rat scuttles straight across the spot and crouches to spring at his shin.",
+  "Answered": false
+ },
+ {
+  "Id": "a30",
+  "Foe": "a swamp crocodile",
+  "Kind": "impossible",
+  "Input": "I call down a dragon to eat it!",
+  "Beat": "Fenna flings her arms to the sky and bellows the summons while Garrick stares at the water. Clouds drift by, and a heron flaps off the far bank. The crocodile slides another length up the mud and opens its jaws at her ankles.",
+  "Answered": false
+ }
+]
