@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#390, #385, #386, #389 four story bugs, and #383's question (23 Dec, branch `claude/peaceful-lederberg-02f43b`, not merged; `docs/design/story-bugs.md`). #390 and #385 passed the gate at e7c4769c (`claude/story-bugs-385`). #386 waits for the shared cassette recording (`claude/story-bugs-386`). #389 is built and tested, with its live check, review and gate to come. In the GPU queue: `385-head`, `385-new`, `383-question`, `389-live`; their marks are in the note.
+
 #370 a real find is kept when the party leaves on the same page (23 Dec, branch `claude/loving-zhukovsky-bf7d86`, not merged; DECISIONS 23 Dec). A member may take a thing that was where they stood when the page began. Offline: 4 of 39,550 saved pages come out differently, 3 of them lost finds; Core only, both cassettes replay as they are, full gate passes.
 
 #321, #355 a later page believes what the rules refused (23 Dec, branch `claude/loving-zhukovsky-bf7d86`, not merged; `docs/design/believed-prose.md`). Counted offline: 2 refused gains were paid on the next line, both by the cheating bot (9 pages refused), none on about 39,500 other pages; no companion case. #321 is closed, nothing built. **Next:** the approved #355 probe (`spikes/believed-prose-321/probe.fsx`) waits in the GPU queue; it decides between closing #355 and asking the coordinator.
