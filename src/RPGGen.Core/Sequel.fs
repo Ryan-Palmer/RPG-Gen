@@ -580,13 +580,17 @@ let startingAt (place: ArcDraft.NewPlace) (sequel: Sequel) : Sequel =
     let world = sequel.World
     let id = LocationId(Slug.unique (World.idTaken world) (Slug.ofName place.Name))
 
-    // From the end of the road, if the book ended at a stop on it (#348): no journey goes through a roadside.
+    // From an end of the road that the players know, if the book ended at a stop on it (#348).
     let last =
-        world.Stops
-        |> List.tryFindBack (fun stop -> stop.Place = world.PartyLocation)
-        |> Option.map _.Next
-        |> Option.defaultValue world.PartyLocation
-        |> fun place -> world.Locations[place]
+        let here = world.Locations[world.PartyLocation]
+
+        if World.isRoadside world here.Id then
+            here.Exits
+            |> List.tryFind (fun exit -> not (sequel.Secrets.Contains(Location exit.To)))
+            |> Option.map (fun exit -> world.Locations[exit.To])
+            |> Option.defaultValue here
+        else
+            here
 
     let way toward label =
         { To = toward

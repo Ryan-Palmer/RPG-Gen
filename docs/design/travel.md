@@ -88,7 +88,7 @@ Difficulty and danger change the threat's share: Gentle halves it and Hard adds 
 again after that, so the ford stays the ford. It lies where the roll put it, with a way to each end that the road leads to. It is judged not safe and with no work on offer, so no question is
 asked about it. It does not begin a chapter, and it is named only by ends that the players know.
 
-**A broken cart does not wait a month.** People met there wait for a day. After that they have gone on along the road, to the place it leads to, and the spot looks as it did before.
+**A broken cart does not wait a month.** People met there wait for a day from the meeting. After that they have gone on along the road, to the place it leads to, and the spot looks as it did before.
 Who stays: a foe, somebody who cannot move, the story's own people, and anybody who still owes the party something. Things left there stay.
 
 **Going on.** The page ends with the thing in front of the party. Then it is an ordinary page: talk to it, walk past, go on, go back, or stay and camp. The journey's goal is kept, so
@@ -105,7 +105,7 @@ If #286 would not let a danger begin now (a fight lately, a hero down), there is
 - **Who:** a carter for a journey of up to a day, a caravan for a longer one. A boat waits until the map knows water.
 - **When:** the party comes to a place with work on offer (`Hubs`), one time in four, or meets a traveller on the road, one time in two. Never two offers at once.
 - **Where to:** a place at least half an hour's walk off that they have not been to. Half the time code picks one where a missable event waits (#336), if there is one; otherwise any. So an offer proves
-  nothing. **Never the place of the act's turning point:** the party chooses to go there itself.
+  nothing. That one may be a place no page has named yet: the carter is then who tells them of it. **Never the place of the act's turning point:** the party chooses to go there itself.
 - **What it costs:** the SRD's fare of 3 copper a mile, in whole gold and at least 1, for the whole party. Or a hand with the load, for nothing.
 - **What it gives:** the whole way in one page, and nothing stops it. Places they pass are seen from the road, not visited. The road back is then theirs to use.
 - **An offer, never a push.** It stands as long as they stay in the place, however many pages. It is told once and not repeated. When they leave, it is gone and nothing is said.

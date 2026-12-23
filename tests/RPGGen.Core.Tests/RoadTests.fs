@@ -471,6 +471,22 @@ let tests =
                         "two days later"
                 }
 
+                test "a place made beside the spot is joined to the rest of the map by it" {
+                    let first = story []
+                    let events, after = travel (stopAt80 1) first mill
+                    let spot = (lastStop after).Place
+                    let camp = LocationId "tinker-camp"
+                    let made = place camp "Tinker Camp" :: way spot camp @ [ went camp ]
+                    let pages = first @ [ page 1 events; page 2 made ]
+                    Expect.equal (pathFrom pages foot) (Some [ spot; foot ]) "back"
+                    Expect.equal (pathFrom pages mill) (Some [ spot; mill ]) "and on"
+
+                    Expect.equal
+                        (pathFrom (pages @ [ page 3 [ went foot ] ]) mill)
+                        (Some [ mill ])
+                        "the road is one way"
+                }
+
                 test "a name the players do not know is not in the roadside's" {
                     let pages = story [] @ [ withSecret; page 2 [ went mill ] ]
                     let world = Evolve.ofPages pages
@@ -686,6 +702,8 @@ let tests =
                     let met = first @ [ page 1 events ]
                     Expect.isNonEmpty (offered [ 1; 2; 1 ] met Set.empty) "a one"
                     Expect.isEmpty (offered [ 2 ] met Set.empty) "a two"
+                    let back = met @ [ page 2 [ went mill ]; page 3 [ went (lastStop (Evolve.ofPages met)).Place ] ]
+                    Expect.isEmpty (offered [ 1; 2; 1 ] back Set.empty) "not on coming back to the spot"
                 }
 
                 test "a place the players do not know of only if something waits there" {
@@ -734,6 +752,8 @@ let tests =
 
                     let poor = Evolve.fold world [ GoldChanged(heroes.Head, -(mira' world).Gold) ]
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages poor (Some heroes.Head)) "cannot pay"
+                    let fallen = Evolve.fold world [ LifeChanged(heroes.Head, Dead) ]
+                    Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages fallen (Some heroes.Head)) "nor the dead"
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages { world with Ride = None } None) "no ride"
                 } ]
 
@@ -747,7 +767,7 @@ let tests =
           }
 
           test
-              "the next book keeps the roads, their stops and a week's road between; a book that ended at a stop leaves from its road's end" {
+              "the next book keeps the roads, their stops and a week's road between; a book that ended at a stop leaves from its road's end, never one the players do not know" {
               let first = story []
               let events, after = travel (stopAt80 1) first mill
               let spot = (lastStop after).Place
@@ -769,7 +789,15 @@ let tests =
               Expect.equal (next.Stops |> List.map _.Place) [ spot ] "the stop"
               Expect.isTrue (World.isRoadside next spot) "is still beside the road"
               let opened = [ page 0 begun.Setup ]
-              Expect.equal (pathFrom opened foot |> Option.map List.head) (Some mill) "home by the mill"
-              let miles = next.Ways |> List.find (fun way -> way.Joins next.PartyLocation mill) |> _.Miles
+              Expect.equal (pathFrom opened foot |> Option.map List.head) (Some foot) "home by the foot"
+
+              let secretEnd =
+                  { sequel with
+                      Secrets = Set.singleton (Location(sequel.World.Locations[spot].Exits.Head.To)) }
+
+              let begun = (Sequel.startingAt (Sequel.wayside secretEnd) secretEnd).World
+              let back = begun.Locations[begun.PartyLocation].Exits |> List.map _.To
+              Expect.equal back [ sequel.World.Locations[spot].Exits[1].To ] "by the end they know"
+              let miles = next.Ways |> List.find (fun way -> way.Joins next.PartyLocation foot) |> _.Miles
               Expect.equal (Srd.travelMinutes miles Pace.Normal Terrain.Open / 1440) 6 "the seventh day"
           } ]

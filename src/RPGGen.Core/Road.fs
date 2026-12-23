@@ -19,7 +19,7 @@ let private stroll = 30
 /// How long the road stays quiet after a stop: going on, turning back and coming home are not stopped.
 let private quietMinutes = 24 * 60
 
-/// How long people met on the road stay there once the party has gone: a broken cart does not wait a month.
+/// How long people met on the road stay there, if the party goes on: a broken cart does not wait a month.
 let private patience = 24 * 60
 
 /// A ride is offered one time in so many: on coming to a place with work on offer, and by a traveller on the road.
@@ -119,7 +119,7 @@ let rec private search
             let settled = settled.Add here
 
             let onward =
-                if here <> world.PartyLocation && (World.isRoadside world here || not (through here)) then
+                if here <> world.PartyLocation && (not (through here)) then
                     []
                 else
                     world.Locations.TryFind here
@@ -175,7 +175,7 @@ let private landscape (way: Way) =
     | Terrain.Open -> "a road through open country"
     | Terrain.Rough -> "a narrow road through rough country"
 
-/// Whoever the party met at a roadside goes on along the road once they have been gone for `patience`: not foes, not the
+/// Whoever the party met at a roadside goes on along the road when it is `patience` since the party was stopped there: not foes, not the
 /// story's own people, nor anyone who still owes them something. What lies there stays. The place looks as it did before.
 let private movedOn (world: World) : Event list =
     let waits (character: Character) =
@@ -619,9 +619,13 @@ let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World)
     let came = List.tryLast pages |> Option.exists (_.Events >> List.exists _.IsPartyMoved)
 
     let metTraveller =
-        world.Stops
-        |> List.tryLast
-        |> Option.exists (fun stop -> stop.Place = world.PartyLocation && stop.Kind = RoadKind.Traveller)
+        List.tryLast pages
+        |> Option.exists (
+            _.Events
+            >> List.exists (function
+                | RoadStopped stop -> stop.Kind = RoadKind.Traveller
+                | _ -> false)
+        )
 
     let oneIn =
         if metTraveller then Some rideFromTraveller
@@ -667,7 +671,7 @@ let board (rng: Rng) (pages: Page list) (world: World) (payer: CharacterId optio
             payer
             |> Option.forall (fun id ->
                 List.contains id world.Party
-                && world.Characters.TryFind id |> Option.exists (fun one -> one.Gold >= price))
+                && world.Characters.TryFind id |> Option.exists (fun one -> Sheet.canAct one && one.Gold >= price))
 
         let known = known pages world
 
