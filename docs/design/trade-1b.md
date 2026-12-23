@@ -72,3 +72,16 @@ The coordinator took both proposals as defaults (23 December). Ryan may change t
 - **No secret shows.** Someone the DM's arc made is asked about by their look, once it is written, and never by the role the arc gave them.
 - **A stack of healing potions** can be drunk from, one at a time (a shop sells two). Before, only a single potion counted.
 - **Known limits.** A new book of the same story forgets the shops and asks again: time has passed, so stock and till are new. If the page is reloaded in the few seconds between the picture and the end of the last steps, the button comes with the next page or the next reload.
+
+## 8. Results so far
+
+Question A, eval mode, build `22acac05`, wording not changed after the first try.
+
+| Set | Run | A trader without a shop | A shop for somebody else | Another kind of shop |
+|---|---|---|---|---|
+| tune, once each | `20261223-222934-328-tune` | 0 of 20 | 0 of 20 | 0 |
+| **blind, 3 times each** | `20261223-232144-328-blind` | **0 of 40: mark 1 passes** | **0 of 40: mark 2 passes** | 0 |
+
+The blind set is spent; `blind2` was not needed and is unread. 0 of 40 says that the true rate is below about 9%. The author of the sets says that most of the traders' concepts name the trade plainly, so people whose trade shows only in their look or place are little tested.
+
+Marks 7 and 8 hold in tests (`ShopStepTests`, `TradeTests`, both cassettes). Marks 3 to 6 are open: 3 to 5 need the GPU and a new yes, 6 comes with words at the counter's prices, after #329.
