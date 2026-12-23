@@ -4,9 +4,11 @@ module RPGGen.Eval.Tests.SamenessTests
 open Expecto
 open RPGGen.Core
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page (beat: string) (narration: string) (events: Event list) : Page =
-    { RepetitionTests.farPage 1 beat with
+    { Blank.page 1 with
+        Beat = beat
         Narration = narration
         Events = events }
 

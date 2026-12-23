@@ -3,7 +3,7 @@
 /// Every spell of levels 0 to 3 on the eight SRD class spell lists (183 spells), with the class tables' spell slots,
 /// cantrips and prepared spells. The rows were drafted by a script from the SRD text (its class spell lists and the
 /// spell descriptions' Casting Time, Range and Duration lines) and the effects added by hand from the descriptions;
-/// a spell's classes are those whose list has it and those its description names (the 5.2.1 lists omit False Life and
+/// a spell's classes are those whose list has it and those its description names (the 5.2.1 lists omit
 /// Phantasmal Force, and Mind Spike from the Sorcerer list, though their descriptions name those classes);
 /// tests in Core.Tests pin figures against the text. F# data like Srd.fs: typed, no IO in Core.
 ///
@@ -1503,6 +1503,7 @@ let private more count sides = ExtraDice(Dice.d count sides)
 /// Key, targets, effect and scaling of each spell code resolves, from its SRD description. Choices of damage type
 /// (Chromatic Orb, Sorcerous Burst) take the first type listed; riders the engine has no state for (pushes,
 /// speed, light, "next attack has Advantage", a second save) are left to the story (docs/rules-cuts.md).
+/// `Narrated` rows: spells of Range Self whose text acts on others too, so they may name whom they are cast on (#360).
 let private effects: (string * Targets * SpellEffect * Scaling) list =
     [ // Cantrips: damage grows at levels 5, 11 and 17.
       "acid-splash", Area, saveFor Dexterity 1 6 Acid false, more 1 6
@@ -1548,7 +1549,11 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       more 1 8
       "sleep", Area, saveOr Wisdom [ Incapacitated ], NoScaling
       "thunderwave", Area, saveFor Constitution 2 8 Thunder true, more 1 8
+      "goodberry", Area, Narrated, NoScaling
       // Level 2
+      "detect-thoughts", Creatures 1, Narrated, NoScaling
+      "gust-of-wind", Area, Narrated, NoScaling
+      "pass-without-trace", Area, Narrated, NoScaling
       "acid-arrow", Creatures 1, ranged 4 4 Acid, more 1 4
       "blindness-deafness", Creatures 1, saveOr Constitution [ Blinded ], ExtraTarget
       "flaming-sphere", Creatures 1, saveFor Dexterity 2 6 Fire true, more 1 6
@@ -1585,8 +1590,10 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "hypnotic-pattern", Area, saveOr Wisdom [ Charmed; Incapacitated ], NoScaling
       "lightning-bolt", Area, saveFor Dexterity 8 6 Lightning true, more 1 6
       "mass-healing-word", Creatures 6, Healing(Dice.d 2 4, true), more 1 4
+      "speak-with-plants", Area, Narrated, NoScaling
       "spirit-guardians", Area, saveFor Wisdom 3 8 Radiant true, more 1 8
       "stinking-cloud", Area, saveOr Constitution [ Poisoned ], NoScaling
+      "tiny-hut", Area, Narrated, NoScaling
       "vampiric-touch",
       Creatures 1,
       SpellAttack
@@ -1625,6 +1632,16 @@ let harms (spell: SpellData) =
     | AutoHit _ -> true
     | Healing _
     | Narrated -> false
+
+/// How long a spell lasts from a slot of this level. Hex and Hunter's Mark hold longer from a higher one (#360): "a
+/// spell slot of level 2 (up to 4 hours), 3-4 (up to 8 hours), or 5+ (24 hours)", and for the Mark from level 3. The
+/// other spells of levels 0 to 3 whose time grows (Bestow Curse, Major Image) are in nobody's picks.
+let durationAt (spell: SpellData) (slotLevel: int) =
+    match spell.Key, slotLevel with
+    | ("hex" | "hunters-mark"), level when level >= 5 -> For(Hours 24)
+    | ("hex" | "hunters-mark"), (3 | 4) -> For(Hours 8)
+    | "hex", 2 -> For(Hours 4)
+    | _ -> spell.Duration
 
 // ---------- class spellcasting (the class features tables) ----------
 
@@ -1765,7 +1782,7 @@ let tryCasting (classKey: string) = casting |> List.tryFind (fun entry -> entry.
 
 /// The spells code prepares for a class, best first: cantrips, then levelled spells (each taken once the character
 /// has slots of its level). The wizard (#13) asks for no spells, so code picks them, like "of your choice" gear
-/// (docs/rules-cuts.md). Spells code resolves come first.
+/// (docs/rules-cuts.md): a mix of spells code resolves and the best known narrated ones.
 let picks: Map<string, string list * string list> =
     Map.ofList
         [ "bard",

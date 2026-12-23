@@ -136,14 +136,18 @@ let private push (state: Resolving) (rolls: RollResult list) (events: Event list
 
 /// What one cast works with, once its guards have passed: the dice, the caster, the spell and who it is aimed at.
 type private Casting =
-    { Rng: Rng
-      Caster: Character
-      Spell: Spells.SpellData
-      Entry: Spells.ClassCasting
-      Steps: int
-      Rays: int
-      Aimed: CharacterId list
-      Reason: string }
+    {
+        Rng: Rng
+        Caster: Character
+        Spell: Spells.SpellData
+        Entry: Spells.ClassCasting
+        Steps: int
+        Rays: int
+        Aimed: CharacterId list
+        /// Who is dodging now: a spell attack at them has Disadvantage, their Dexterity saves Advantage (#360).
+        Dodging: Set<CharacterId>
+        Reason: string
+    }
 
 let private current (state: Resolving) id = state.World.Characters[id]
 
@@ -161,7 +165,8 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
           Entry = entry
           Steps = steps
           Rays = rays
-          Aimed = aimed } =
+          Aimed = aimed
+          Dodging = dodging } =
         cast
 
     let hurt = damageTarget cast
@@ -184,10 +189,14 @@ let private resolveSpellAttack (cast: Casting) (attack: Spells.AttackSpell) (sta
                 state
             else
                 // Innate Sorcery: "Advantage on the attack rolls of Sorcerer spells you cast" (#27).
-                let sorcery = if Active.has InnateSorcery caster then [ Advantage ] else []
+                let sources =
+                    [ if Active.has InnateSorcery caster then
+                          Advantage
+                      if dodging.Contains targetId && Checks.seesAttacker target (current state caster.Id) then
+                          Disadvantage ]
 
                 let roll, damageType =
-                    Checks.attackWithLine rng state.World (current state caster.Id) target line sorcery
+                    Checks.attackWithLine rng state.World (current state caster.Id) target line sources
 
                 match roll with
                 | Attacked(_, _, _, _, _, true, _, amount) ->
@@ -212,7 +221,8 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
           Caster = caster
           Spell = spell
           Steps = steps
-          Aimed = aimed } =
+          Aimed = aimed
+          Dodging = dodging } =
         cast
 
     let hurt = damageTarget cast
@@ -231,7 +241,9 @@ let private resolveForcedSave (cast: Casting) (save: Spells.SaveSpell) (start: R
             if target.Life = Dead then
                 state
             else
-                let roll = Checks.checkDc rng state.World target (SavingThrow save.Ability) dc Normal
+                let asked = if save.Ability = Dexterity && dodging.Contains targetId then Advantage else Normal
+
+                let roll = Checks.checkDc rng state.World target (SavingThrow save.Ability) dc asked
 
                 let saved =
                     match roll with
@@ -310,9 +322,18 @@ let private resolveHealing (cast: Casting) (dice: Dice) (addModifier: bool) (sta
 /// (`Checks.attackWithLine`), saves against the spell save DC (one damage roll for every target), healing, Magic
 /// Missile's darts. A `Narrated` spell rolls nothing. Targets who take damage roll for their own Concentration.
 /// `free`: a class feature's pool that pays for the cast instead of a slot, for a spell the feature always has
-/// `atThing`: aimed at no creature (`castAtThing`), so no target is needed and nothing is rolled.
 /// prepared (Favored Enemy's Hunter's Mark, Paladin's Smite's Divine Smite; #27), cast at its own level.
-let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> =
+/// `atThing`: a harmful spell aimed at a thing or a place, with no creature for a target (#119: "Fenn casts burning
+/// hands at the crate"): every other check holds and the slot is spent; nothing is rolled, the story tells the rest.
+/// `dodging`: who dodges on a round page.
+let castPaid
+    (dodging: Set<CharacterId>)
+    (atThing: bool)
+    (free: string option)
+    (rng: Rng)
+    (world: World)
+    (request: Cast)
+    : Checked<CastOutcome> =
     validation {
         let! caster = findCharacter world request.Caster
 
@@ -331,7 +352,13 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
                   not (Sheet.wearsUntrainedArmor world caster),
                   $"{caster.Name} cannot cast spells in armour they are not trained with"
                   // SRD 5.2.1 Rage: "you can't cast spells" (#27).
-                  not (Sheet.raging caster), $"{caster.Name} cannot cast spells while raging" ]
+                  not (Sheet.raging caster), $"{caster.Name} cannot cast spells while raging"
+                  // A casting time of a minute or more is a Magic action on every one of its rounds (#360).
+                  world.Combat.IsNone || not spell.CastingTime.IsLonger,
+                  $"{spell.Name} takes too long to cast in a fight"
+                  // Nothing in code or in the story's ops brings back the dead, so it would cost the slot for
+                  // nothing (#360).
+                  spell.Key <> "revivify", "the dead cannot be called back" ]
 
         let! slotLevel, pool =
             match free with
@@ -409,6 +436,7 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
               Steps = steps
               Rays = rays
               Aimed = aimed
+              Dodging = dodging
               Reason = reason }
 
         let resolvedState =
@@ -424,11 +452,13 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
         // left unable to act loses their own (the caster too, caught in their own spell), and a Rage (#27).
         let started =
             [ if spell.Concentration then
+                  let duration = Spells.durationAt spell slotLevel
+
                   ConcentrationStarted(
                       caster.Id,
                       { Spell = spell.Key
-                        Until = Spellcasting.until world spell.Duration
-                        EndsAfterRound = Spellcasting.untilRound world spell.Duration
+                        Until = Spellcasting.until world duration
+                        EndsAfterRound = Spellcasting.untilRound world duration
                         Holds = resolvedState.Holds }
                   ) ]
 
@@ -443,8 +473,5 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
     }
 
 /// Cast a spell, paying with a slot (see `castPaid`).
-let cast (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> = castPaid false None rng world request
-
-/// Cast a harmful spell at a thing or a place, with no creature for a target (#119: "Fenn casts burning hands at the
-/// crate"): every check of `cast` but the target, and the slot is spent; nothing is rolled, the story tells the rest.
-let castAtThing (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> = castPaid true None rng world request
+let cast (rng: Rng) (world: World) (request: Cast) : Checked<CastOutcome> =
+    castPaid Set.empty false None rng world request

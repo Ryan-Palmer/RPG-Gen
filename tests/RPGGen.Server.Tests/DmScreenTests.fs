@@ -4,12 +4,9 @@ module RPGGen.Server.Tests.DmScreenTests
 
 open System
 open System.IO
-open System.Text
 open System.Threading.Tasks
 open Expecto
 open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
@@ -32,48 +29,21 @@ let private line (number: int) (run: string) (stage: string) (started: int) : St
 /// A fresh stories folder holding the canned story under `id`, removed after `test`.
 let private withStory (id: string) (test: Store.StoriesRoot -> Task<unit>) =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-screen-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
 
-        try
-            Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+        Fixture.store stories { Fixture.story.Header with Id = id } Fixture.story.Pages
 
-            for page in Fixture.story.Pages do
-                Expect.isOk (Store.append stories id page) $"page {page.Number}"
-
-            do! test stories
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        do! test stories
     }
 
-let private requestServices =
-    ServiceCollection()
-        .AddGiraffe()
-        .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
-        .BuildServiceProvider()
-
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-
 let private request (method: string) (query: string) (body: string) =
-    let context = DefaultHttpContext()
-    context.RequestServices <- requestServices
-    context.Request.Method <- method
+    let context = Http.request method body
     context.Request.QueryString <- QueryString query
-    context.Request.ContentType <- "application/json"
-    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-    context.Response.Body <- new MemoryStream()
     context
 
-let private responseText (context: HttpContext) =
-    Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
-
 let private services (stories: Store.StoriesRoot) : Program.Services =
-    { Stories = stories
-      Characters = Fixture.noCharacters
-      Backend = FakeEngine.create "canned" Fixture.story.Pages 0.0
-      Pictures = Pictures.none ()
-      Voice = Voice.silent () }
+    (Fixture.services stories (FakeEngine.create "canned" Fixture.story.Pages 0.0))
 
 [<Tests>]
 let words =
@@ -427,8 +397,8 @@ let recording =
                           let services = services stories
 
                           let watched = request "POST" "?screen=1" """{"Input":"We look around."}"""
-                          let! _ = Program.takeTurn services "watched" finish watched
-                          let text = responseText watched
+                          let! _ = Program.takeTurn services "watched" Http.finish watched
+                          let text = Http.answer watched
 
                           Expect.stringContains
                               text
@@ -439,8 +409,8 @@ let recording =
                           Expect.stringContains text "event: Screen\ndata: {\"PageShown\":" "the page"
 
                           let plain = request "POST" "" """{"Input":"We look around again."}"""
-                          let! _ = Program.takeTurn services "watched" finish plain
-                          Expect.isFalse ((responseText plain).Contains "event: Screen") "nothing for the screen"
+                          let! _ = Program.takeTurn services "watched" Http.finish plain
+                          Expect.isFalse ((Http.answer plain).Contains "event: Screen") "nothing for the screen"
 
                           // Both runs were recorded, each against its own page.
                           let number = Fixture.story.Pages.Length
@@ -460,11 +430,11 @@ let recording =
 
                           // The screen route reads them back with the page.
                           let screen = request "GET" "" ""
-                          let! _ = Program.screen services "watched" finish screen
+                          let! _ = Program.screen services "watched" Http.finish screen
                           Expect.equal screen.Response.StatusCode 200 "served"
 
                           let shown =
-                              Expect.wantOk (Json.deserialize<DmScreen.StoryScreen>(responseText screen)) "reads"
+                              Expect.wantOk (Json.deserialize<DmScreen.StoryScreen>(Http.answer screen)) "reads"
 
                           let latest = List.last shown.Pages
                           Expect.equal latest.Number (number + 1) "the latest page"
@@ -487,7 +457,7 @@ let spoilers =
                           let mark = "spoiler-mark-212"
                           let notebook, _ = Fixture.hiddenNotebook mark
                           let last = Fixture.story.Pages.Length - 1
-                          Expect.isOk (Store.appendNotebook stories "spoilers" last notebook) "a notebook"
+                          Expect.isOk (Store.appendPlot stories "spoilers" last notebook []) "a notebook"
 
                           for stage in DmScreen.spoilerStages do
                               let plotted =
@@ -502,8 +472,8 @@ let spoilers =
                           let read (query: string) =
                               task {
                                   let context = request "GET" query ""
-                                  let! _ = Program.screen services "spoilers" finish context
-                                  return responseText context
+                                  let! _ = Program.screen services "spoilers" Http.finish context
+                                  return Http.answer context
                               }
 
                           let! hidden = read ""
@@ -513,17 +483,14 @@ let spoilers =
                           Expect.stringContains asked $"{mark} question" "their questions when asked"
 
                           let notebooks = request "GET" "" ""
-                          let! _ = Program.screenNotebook services "spoilers" finish notebooks
+                          let! _ = Program.screenNotebook services "spoilers" Http.finish notebooks
 
-                          Expect.stringContains
-                              (responseText notebooks)
-                              $"{mark}-truth"
-                              "the notebook on its own route"
+                          Expect.stringContains (Http.answer notebooks) $"{mark}-truth" "the notebook on its own route"
 
                           // The players' view never carries the calls.
                           let view = request "GET" "" ""
-                          let! _ = Program.getStory services "spoilers" finish view
-                          Expect.isFalse ((responseText view).Contains mark) "not in the story view"
+                          let! _ = Program.getStory services "spoilers" Http.finish view
+                          Expect.isFalse ((Http.answer view).Contains mark) "not in the story view"
                       })
           }
 
@@ -538,28 +505,28 @@ let spoilers =
                           let readArc () =
                               task {
                                   let context = request "GET" "" ""
-                                  let! _ = Program.screenArc services "arc" finish context
-                                  return responseText context
+                                  let! _ = Program.screenArc services "arc" Http.finish context
+                                  return Http.answer context
                               }
 
                           let! none = readArc ()
                           Expect.equal none "{}" "a story with no arc"
 
                           let turn = request "POST" "?screen=1" """{"Input":"We ask about the prophecy."}"""
-                          let! _ = Program.takeTurn services "arc" finish turn
-                          let streamed = responseText turn
+                          let! _ = Program.takeTurn services "arc" Http.finish turn
+                          let streamed = Http.answer turn
                           Expect.stringContains streamed "\"PageShown\"" "the page was shown"
                           Expect.stringContains streamed "arc changes" "its arc events in the neutral words"
                           Expect.isFalse (streamed.Contains mark) "nothing of the arc on the turn's stream"
 
                           for query in [ ""; "?notebook=1" ] do
                               let context = request "GET" query ""
-                              let! _ = Program.screen services "arc" finish context
-                              Expect.isFalse ((responseText context).Contains mark) $"nor on the screen{query}"
+                              let! _ = Program.screen services "arc" Http.finish context
+                              Expect.isFalse ((Http.answer context).Contains mark) $"nor on the screen{query}"
 
                           let view = request "GET" "" ""
-                          let! _ = Program.getStory services "arc" finish view
-                          Expect.isFalse ((responseText view).Contains mark) "nor in the story view"
+                          let! _ = Program.getStory services "arc" Http.finish view
+                          Expect.isFalse ((Http.answer view).Contains mark) "nor in the story view"
 
                           let! asked = readArc ()
                           Expect.stringContains asked mark "the mark as the raw reply writes it"
@@ -622,17 +589,17 @@ let spoilers =
 
                           for query in [ ""; "?notebook=1" ] do
                               let context = request "GET" query ""
-                              let! _ = Program.screen services "arc-recorded" finish context
-                              Expect.isFalse ((responseText context).Contains mark) $"not on the screen{query}"
+                              let! _ = Program.screen services "arc-recorded" Http.finish context
+                              Expect.isFalse ((Http.answer context).Contains mark) $"not on the screen{query}"
 
                           let view = request "GET" "" ""
-                          let! _ = Program.getStory services "arc-recorded" finish view
-                          Expect.isFalse ((responseText view).Contains mark) "nor in the story view"
+                          let! _ = Program.getStory services "arc-recorded" Http.finish view
+                          Expect.isFalse ((Http.answer view).Contains mark) "nor in the story view"
 
                           let asked = request "GET" "" ""
-                          let! _ = Program.screenArc services "arc-recorded" finish asked
-                          Expect.stringContains (responseText asked) $"{mark} will the light burn again?" "the arc"
-                          Expect.stringContains (responseText asked) "\"State\":\"lost\"" "with the later step"
+                          let! _ = Program.screenArc services "arc-recorded" Http.finish asked
+                          Expect.stringContains (Http.answer asked) $"{mark} will the light burn again?" "the arc"
+                          Expect.stringContains (Http.answer asked) "\"State\":\"lost\"" "with the later step"
                       })
           }
 
@@ -682,8 +649,8 @@ let replayed =
     <| testList
         "dm screen replayed"
         [ testTask "the real pipeline's spans are recorded with their questions and odds" {
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-screen-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
 
               let header: StoryHeader =
                   { LogVersion = Store.currentLogVersion
@@ -696,53 +663,48 @@ let replayed =
                     Difficulty = None
                     Follows = None }
 
-              try
-                  do!
-                      task {
-                          Expect.isOk (Store.create stories header) "created"
-                          use _listening = DmScreen.listen stories ignore
+              do!
+                  task {
+                      Expect.isOk (Store.create stories header) "created"
+                      use _listening = DmScreen.listen stories ignore
 
-                          let cassette =
-                              Path.Combine(Program.repoRoot, "tests", "RPGGen.Engine.Tests", "cassettes", "compass")
+                      let cassette =
+                          Path.Combine(Program.repoRoot, "tests", "RPGGen.Engine.Tests", "cassettes", "compass")
 
-                          use http = Cassette.httpClient (Cassette.Replay cassette)
-                          let engine = Shared.create http Llm.defaults
-                          let ct = Threading.CancellationToken.None
+                      use http = Cassette.httpClient (Cassette.Replay cassette)
+                      let engine = Shared.create http Llm.defaults
+                      let ct = Threading.CancellationToken.None
 
-                          let! opening =
-                              DmScreen.underPage "replay" 0 None (fun () ->
-                                  Pipeline.opening engine Samples.compass ignore ct)
+                      let! opening =
+                          DmScreen.underPage "replay" 0 None (fun () ->
+                              Pipeline.opening engine Samples.compass ignore ct)
 
-                          let first = Expect.wantOk opening "the opening replays"
+                      let first = Expect.wantOk opening "the opening replays"
 
-                          let! turn =
-                              DmScreen.underPage "replay" 1 None (fun () ->
-                                  Pipeline.turn engine header [ first ] Samples.smokeScript.Head ignore ct)
+                      let! turn =
+                          DmScreen.underPage "replay" 1 None (fun () ->
+                              Pipeline.turn engine header [ first ] Samples.smokeScript.Head ignore ct)
 
-                          Expect.isOk turn "the turn replays"
-                          let lines = Store.recordedCalls stories "replay"
-                          let stages = lines |> List.filter (fun line -> line.Number = 1) |> List.map _.Stage
+                      Expect.isOk turn "the turn replays"
+                      let lines = Store.recordedCalls stories "replay"
+                      let stages = lines |> List.filter (fun line -> line.Number = 1) |> List.map _.Stage
 
-                          Expect.containsAll stages [ "turn"; "interpret"; "resolve"; "narrate" ] "the stages"
-                          Expect.contains (lines |> List.map _.Stage) "opening" "the opening's"
+                      Expect.containsAll stages [ "turn"; "interpret"; "resolve"; "narrate" ] "the stages"
+                      Expect.contains (lines |> List.map _.Stage) "opening" "the opening's"
 
-                          // The yes/no side questions the recorded turn asked (which ones depends on the recording:
-                          // the cast question only when someone outside the party is present).
-                          let asked =
-                              lines
-                              |> List.filter (fun line ->
-                                  line.Number = 1
-                                  && List.contains line.Stage [ "castcheck"; "magiccheck"; "movecheck" ])
+                      // The yes/no side questions the recorded turn asked (which ones depends on the recording:
+                      // the cast question only when someone outside the party is present).
+                      let asked =
+                          lines
+                          |> List.filter (fun line ->
+                              line.Number = 1 && List.contains line.Stage [ "castcheck"; "magiccheck"; "movecheck" ])
 
-                          Expect.isGreaterThanOrEqual asked.Length 2 "a side question in both orders"
+                      Expect.isGreaterThanOrEqual asked.Length 2 "a side question in both orders"
 
-                          Expect.all
-                              asked
-                              (fun line -> line.Question.IsSome && line.Odds.IsSome)
-                              "each with its question and odds"
-                      }
+                      Expect.all
+                          asked
+                          (fun line -> line.Question.IsSome && line.Odds.IsSome)
+                          "each with its question and odds"
+                  }
 
-              finally
-                  if Directory.Exists root then
-                      Directory.Delete(root, true)
           } ]

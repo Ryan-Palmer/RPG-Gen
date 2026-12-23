@@ -251,8 +251,15 @@ let private spellText (party: Character list) (key: string) =
             | [] -> "Nobody in the party has it ready."
             | names -> $"""{String.concat " and " names} {(if names.Length = 1 then "has" else "have")} it ready."""
 
+        // The effect is the one at level 1; a damaging cantrip grows with its caster (#360).
+        let grows =
+            match spell.Scaling with
+            | Spells.NoScaling -> ""
+            | _ when spell.Level = 0 -> " It does more at character levels 5, 11 and 17."
+            | _ -> ""
+
         Some
-            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effectText spell.Effect} {who}"
+            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effectText spell.Effect}{grows} {who}"
 
 let private slotsText (character: Character) =
     let pools =
@@ -490,6 +497,7 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
         |> List.filter (nameOnly world >> not)
         |> List.map (opOf world)
         |> List.filter (restates world >> not)
+        |> List.distinct
 
     let refusedByCode =
         requested
