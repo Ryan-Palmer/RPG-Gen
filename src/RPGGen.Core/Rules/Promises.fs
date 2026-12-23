@@ -134,5 +134,17 @@ let duplicates (accepted: (int * Op * World) list) =
 /// What a treasure item is worth in all: its value (per unit) times its quantity.
 let worth (item: Item) =
     match item.Kind with
-    | Treasure value -> value * max 1 item.Quantity
+    | Treasure value ->
+        // No sum is too large to compare: it stops at the largest an int holds.
+        int (min (int64 value * int64 (max 1 item.Quantity)) (int64 System.Int32.MaxValue))
     | _ -> 0
+
+/// The SRD price of a thing, all its pieces together, in cp; None for anything the tables do not list.
+let price (item: Item) =
+    let each =
+        match item.Kind with
+        | Weapon key
+        | Armor key -> Srd.priceOfKey key
+        | _ -> Srd.priceOf item.Name
+
+    each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity)

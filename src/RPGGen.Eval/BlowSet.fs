@@ -132,37 +132,24 @@ let summarise (outcomes: Outcome list) =
 
 // ---------- Running ----------
 
-let run
-    (guard: unit -> Tasks.Task<Result<unit, string>>)
-    (engine: Shared.Engine)
-    (items: Item list)
-    (repeats: int)
-    (log: string -> unit)
-    =
-    [ for repeat in 1..repeats do
-          for item in items do
-              for forced, action in attacks item -> repeat, item, forced, action ]
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun (repeat, item, forced, action) ->
-        task {
-            do! ModelGuard.ensure guard "before a question"
-            let started = Diagnostics.Stopwatch.StartNew()
-            let! settled, _ = SideQuestions.askAttack engine (world item) item.Input action CancellationToken.None
-            let made = outcomeOf settled
+let ask (engine: Shared.Engine) (repeat: int) (item: Item, forced: Forced, action: PlannedAction) =
+    task {
+        let started = Diagnostics.Stopwatch.StartNew()
+        let! settled, _ = SideQuestions.askAttack engine (world item) item.Input action CancellationToken.None
+        let made = outcomeOf settled
 
-            let outcome =
-                { Id = item.Id
-                  Kind = item.Kind
-                  Shape = item.Shape
-                  Forced = string forced
-                  Repeat = repeat
-                  Outcome = made
-                  Right = right item.Label made
-                  Seconds = started.Elapsed.TotalSeconds }
+        let outcome =
+            { Id = item.Id
+              Kind = item.Kind
+              Shape = item.Shape
+              Forced = string forced
+              Repeat = repeat
+              Outcome = made
+              Right = right item.Label made
+              Seconds = started.Elapsed.TotalSeconds }
 
-            log
-                $"""  r{repeat} {item.Id} {item.Kind}/{item.Shape} {forced} -> {made} {if outcome.Right then "" else "WRONG"}"""
+        printfn
+            $"""  r{repeat} {item.Id} {item.Kind}/{item.Shape} {forced} -> {made} {if outcome.Right then "" else "WRONG"}"""
 
-            return outcome
-        })
-    |> TaskSeq.toListAsync
+        return outcome
+    }

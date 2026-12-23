@@ -218,6 +218,6 @@ let tests =
 
               Expect.equal
                   (judge backwards)
-                  ([ ChangeGold(ilse, -1000000) ], [ ChangeGold(fenn, 1000000) ])
-                  "Ilse has no coin; the question judges the 10,000 gold"
+                  ([ ChangeGold(fenn, 1000000); ChangeGold(ilse, -1000000) ], [])
+                  "Ilse has no coin, and 10,000 gp for a dagger is over what a page may bring (#312)"
           } ]

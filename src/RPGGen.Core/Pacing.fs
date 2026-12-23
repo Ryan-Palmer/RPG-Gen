@@ -94,6 +94,7 @@ let substantive (event: Event) =
     | LongRestEnded _
     | SecondsPassed _
     | WeatherSet _
+    | FoesPaid _
     | WayMeasured _
     | RoadTaken _
     | RoadStopped _

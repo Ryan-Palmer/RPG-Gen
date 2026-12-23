@@ -6,39 +6,17 @@ module RPGGen.Server.Tests.TurnWaitsTests
 open System
 open System.Collections.Concurrent
 open System.IO
-open System.Text
-open System.Threading
 open System.Threading.Tasks
 open Expecto
 open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
 
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-
-/// A request with a JSON body, answered into memory.
-let private request (body: string) =
-    let context = DefaultHttpContext()
-
-    context.RequestServices <-
-        ServiceCollection()
-            .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(RPGGen.Engine.Json.options))
-            .BuildServiceProvider()
-
-    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-    context.Request.ContentType <- "application/json"
-    context.Response.Body <- new MemoryStream()
-    context
-
-let private answer (context: HttpContext) = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
-
-/// Whether the answer so far holds `text`, waiting up to 5 s for the stream's writer to catch up.
+/// Whether the Http.answer so far holds `text`, waiting up to 5 s for the stream's writer to catch up.
 let rec private eventuallyHolds (context: HttpContext) (text: string) (tries: int) =
     task {
-        if (answer context).Contains text then
+        if (Http.answer context).Contains text then
             return true
         elif tries <= 0 then
             return false
@@ -90,11 +68,8 @@ let private scene (stories: Store.StoriesRoot) (fails: bool) =
                     canned.Turn header pages input emit ct }
 
     { Services =
-        { Stories = stories
-          Characters = Fixture.noCharacters
-          Backend = backend
-          Pictures = Pictures.engraver illustrator ignore
-          Voice = Voice.silent () }
+        { Fixture.services stories backend with
+            Pictures = Pictures.engraver illustrator ignore }
       Order = order
       Drawing = drawing.Task
       Release = fun () -> release.TrySetResult() |> ignore }
@@ -102,20 +77,15 @@ let private scene (stories: Store.StoriesRoot) (fails: bool) =
 /// A fresh stories folder holding the fixture's opening page under `id`, removed after `test`.
 let private withOpening (test: Store.StoriesRoot -> string -> Task<unit>) =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-waits-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
         // Its own id: scribes are server-wide by story id, and the tests run side by side.
         let header =
             { Fixture.story.Header with
                 Id = $"waits-{Guid.NewGuid():N}" }
 
-        try
-            Expect.isOk (Store.create stories header) "created"
-            Expect.isOk (Store.append stories header.Id Fixture.story.Pages.Head) "the opening"
-            do! test stories header.Id
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        Fixture.store stories header [ Fixture.story.Pages.Head ]
+        do! test stories header.Id
     }
 
 /// `work`, or a failed test if it has not finished in 10 s (never a hung run).
@@ -145,15 +115,18 @@ let tests =
                   withOpening (fun stories id ->
                       task {
                           let scene = scene stories false
-                          let first = request """{"Input":"look around"}"""
-                          let firstTurn = Program.takeTurn scene.Services id finish first
+                          let first = Http.request "POST" """{"Input":"look around"}"""
+                          let firstTurn = Program.takeTurn scene.Services id Http.finish first
                           do! within "the first picture to start" scene.Drawing
                           let! shown = eventuallyHolds first "event: PageReady" 200
                           Expect.isTrue shown "the page is shown while its picture is drawn"
-                          Expect.isFalse ((answer first).Contains "event: PictureReady") "its picture is not there yet"
 
-                          let second = request """{"Input":"follow the needle"}"""
-                          let secondTurn = Program.takeTurn scene.Services id finish second
+                          Expect.isFalse
+                              ((Http.answer first).Contains "event: PictureReady")
+                              "its picture is not there yet"
+
+                          let second = Http.request "POST" """{"Input":"follow the needle"}"""
+                          let secondTurn = Program.takeTurn scene.Services id Http.finish second
                           let! waiting = stillWaiting secondTurn
                           Expect.isTrue waiting "the second turn waits"
 
@@ -177,7 +150,7 @@ let tests =
                                 "picture 2 ends" ]
                               "each turn after the picture before it"
 
-                          let text = answer first
+                          let text = Http.answer first
 
                           Expect.isLessThan
                               (text.IndexOf "event: PageReady")
@@ -201,11 +174,15 @@ let tests =
                           let scene = scene stories false
 
                           let turning =
-                              Program.takeTurn scene.Services id finish (request """{"Input":"look around"}""")
+                              Program.takeTurn
+                                  scene.Services
+                                  id
+                                  Http.finish
+                                  (Http.request "POST" """{"Input":"look around"}""")
 
                           do! within "the first picture to start" scene.Drawing
-                          let tearing = request ""
-                          let tearOut = Program.undo scene.Services id finish tearing
+                          let tearing = Http.request "POST" ""
+                          let tearOut = Program.undo scene.Services id Http.finish tearing
                           let! waiting = stillWaiting tearOut
                           Expect.isTrue waiting "the tear-out waits for the picture"
 
@@ -229,34 +206,30 @@ let tests =
           }
 
           testTask "a picture that fails after the opening is stored keeps the story, and a turn waits for it" {
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-waits-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
 
-              try
-                  let scene = scene stories true
-                  let opening = request """{"Tale":"canned"}"""
-                  let opened = Program.createStory scene.Services finish opening
-                  do! within "the first picture to start" scene.Drawing
-                  let id = string opening.Response.Headers["X-Story-Id"]
-                  let turning = request """{"Input":"look around"}"""
-                  let turn = Program.takeTurn scene.Services id finish turning
-                  let! waiting = stillWaiting turn
-                  Expect.isTrue waiting "the first turn waits for the opening's picture"
+              let scene = scene stories true
+              let opening = Http.request "POST" """{"Tale":"canned"}"""
+              let opened = Program.createStory scene.Services Http.finish opening
+              do! within "the first picture to start" scene.Drawing
+              let id = string opening.Response.Headers["X-Story-Id"]
+              let turning = Http.request "POST" """{"Input":"look around"}"""
+              let turn = Program.takeTurn scene.Services id Http.finish turning
+              let! waiting = stillWaiting turn
+              Expect.isTrue waiting "the first turn waits for the opening's picture"
 
-                  scene.Release()
-                  do! within "the opening" opened
-                  do! within "the turn" turn
-                  Expect.isFalse ((answer opening).Contains "event: Failed") "a missing picture is no failure"
+              scene.Release()
+              do! within "the opening" opened
+              do! within "the turn" turn
+              Expect.isFalse ((Http.answer opening).Contains "event: Failed") "a missing picture is no failure"
 
-                  Expect.equal
-                      (List.ofSeq scene.Order |> List.take 3)
-                      [ "opening begins"; "picture 0 begins"; "picture 0 ends" ]
-                      "the opening's picture first"
+              Expect.equal
+                  (List.ofSeq scene.Order |> List.take 3)
+                  [ "opening begins"; "picture 0 begins"; "picture 0 ends" ]
+                  "the opening's picture first"
 
-                  Expect.equal turning.Response.StatusCode 200 "the turn is written"
-                  let loaded = Expect.wantOk (Store.load stories id) "the story stays"
-                  Expect.equal (loaded.Pages |> List.map _.Image) [ None; None ] "two pages, no pictures"
-              finally
-                  if Directory.Exists root then
-                      Directory.Delete(root, true)
+              Expect.equal turning.Response.StatusCode 200 "the turn is written"
+              let loaded = Expect.wantOk (Store.load stories id) "the story stays"
+              Expect.equal (loaded.Pages |> List.map _.Image) [ None; None ] "two pages, no pictures"
           } ]

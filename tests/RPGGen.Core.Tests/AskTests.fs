@@ -91,6 +91,7 @@ let tests =
               Expect.stringContains text "Fire Bolt is an evocation cantrip" "level and school"
               Expect.stringContains text "1d10 fire damage" "its damage"
               Expect.stringContains text "range 120 feet" "its range"
+              Expect.stringContains text "more at character levels 5, 11 and 17" "a cantrip grows (#360)"
           }
 
           test "a word that is also a spell name stays with the DM unless it asks about a spell" {
@@ -413,6 +414,13 @@ let asideTests =
 
               Expect.equal aside.Answer Ask.cannotTell "refused"
               Expect.isEmpty aside.Events "the lore is not kept either"
+          }
+
+          test "the same lore twice in one answer is told once, not refused (#394)" {
+              let sleep = Ask.Lore "the old kings sleep"
+              let aside = Ask.settle world "q" "a" [ sleep; sleep ]
+              Expect.equal aside.Answer "a" "answered"
+              Expect.equal aside.Events [ LoreAdded "the old kings sleep" ] "once"
           }
 
           test "a place keeps its description; a person the party sees may be described" {

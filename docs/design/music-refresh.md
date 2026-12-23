@@ -55,7 +55,7 @@ Expected from old figures: 20.6 GB idle (Gemma and the desktop, voice parked, S4
 
 If 1 or 2 fails, slice 2 is not built this way. If only 3 fails, a clip is made only after a long quiet time, measured again.
 
-**It depends on #47.** If the lossless sound wins Ryan's test, `music listen` allows 11.5 GB for a clip. That is an estimate, not a measurement. 20.6 + 11.5 = 32.1 GB would be over the ceiling. The decode would then run on the CPU, as it did for the test's clips, and measures 2 and 3 must be taken with it. So these runs wait for that decision.
+**#47 is decided.** The lossless sound did not win Ryan's test (`music.md` section 6), so clips are made as today and the 8.0 GB above stands.
 
 **If it fails:** `RPGGen.Eval music draw` makes the clips when nobody plays. The counts of refreshes show which moods need more. It has none of the risks above, but the reader waits for the next batch.
 

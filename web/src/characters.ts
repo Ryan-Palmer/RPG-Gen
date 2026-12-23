@@ -42,9 +42,15 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
 
   const change = (one: LibraryCharacter, what: "copy" | "delete") => {
     if (what === "delete" && !confirm(`Delete ${one.Hero.Name || one.Id} from the character library? They cannot be brought back. Stories they are in keep them.`)) return;
+    // One change at a time: the library is drawn again after it, with new buttons (#361).
+    const buttons = [...root.querySelectorAll("button")];
+    buttons.forEach((button) => (button.disabled = true));
     void changeLibrary(one.Id, what).then(
       () => load(`${one.Hero.Name} is ${what === "copy" ? "copied" : "gone"}.`),
-      (error: Error) => (status.textContent = error.message),
+      (error: Error) => {
+        buttons.forEach((button) => (button.disabled = false));
+        status.textContent = error.message;
+      },
     );
   };
 

@@ -76,7 +76,7 @@ let keepsDc (obstacle: Obstacle) =
     | Scene _ -> true
 
 /// The difficulty set for this kind of check against the obstacle, if one is.
-let stored (dcs: SetDc list) (against: Obstacle) (check: CheckKind) =
+let private stored (dcs: SetDc list) (against: Obstacle) (check: CheckKind) =
     dcs
     |> List.tryFind (fun held -> held.Against = against && held.Check = check)
     |> Option.map _.Difficulty
