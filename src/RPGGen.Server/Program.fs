@@ -18,8 +18,12 @@ open RPGGen.Engine
 open RPGGen.Server.Backend
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
-/// A turn's body; Input missing or null reads as None (a 400, like empty words).
-type TurnRequest = { Input: string option }
+/// A turn's body; Input missing or null reads as None (a 400, like empty words). Answering and Invites: the player's
+/// answer to the DM's question about these words (#224; `Shared.PlayerTurn`).
+type TurnRequest =
+    { Input: string option
+      Answering: bool option
+      Invites: CharacterId option }
 
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
@@ -344,22 +348,53 @@ let createStory (services: Services) : HttpHandler =
                         ctx
         }
 
+/// A hero's own line, reworded for the next book.
+type HeroLine = { Id: CharacterId; Concept: string }
+
+/// The body of a request for the next book; none of it is needed.
+type SequelRequest = { Lines: HeroLine list option }
+
+/// The heroes' lines a next book's body rewords; an Error with the reason for unreadable JSON or a line that is too long.
+let heroLines (body: string) : Result<(CharacterId * string) list, string> =
+    result {
+        let! request =
+            if String.IsNullOrWhiteSpace body then
+                Ok { Lines = None }
+            else
+                Json.deserialize<SequelRequest> body
+                |> Result.mapError (Failures.ofError "the request could not be read (unreadable JSON)")
+
+        let lines = request.Lines |> Option.defaultValue []
+
+        do!
+            lines
+            |> List.forall (fun line -> line.Concept.Length <= Creation.maxLine)
+            |> Result.requireTrue $"a hero's line is longer than {Creation.maxLine} characters"
+
+        return lines |> List.map (fun line -> line.Id, line.Concept)
+    }
+
 /// Begin the book after a closed one (#223): a new story with its world and party, its opening streamed as a new
-/// story's is. 409 when the book has not closed, or nobody in the party is alive. The first book is read once and never
-/// written, so its pen is not needed.
+/// story's is, each hero's line as the body rewords it. 409 when the book has not closed, or nobody in the party is
+/// alive. The first book is read once and never written, so its pen is not needed.
 let beginSequel (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
             // The book closes in the step after its last page: wait for it, and for any picture.
             do! Pictures.settled services.Pictures
+            use reader = new StreamReader(ctx.Request.Body)
+            let! body = reader.ReadToEndAsync()
 
-            match loadOpened services id with
-            | Error error -> return! problem 404 error next ctx
-            | Ok earlier ->
+            match loadOpened services id, heroLines body with
+            | Error error, _ -> return! problem 404 error next ctx
+            | _, Error reason -> return! problem 400 reason next ctx
+            | Ok earlier, Ok lines ->
                 match Sequel.ofBook earlier.Header.Title earlier.Pages with
                 | Error reason -> return! problem 409 reason next ctx
-                | Ok sequel ->
-                    let book, title = Store.sequelTitle earlier.Header
+                | Ok carried ->
+                    let others = Store.sequels services.Stories id
+                    let sequel = carried |> Sequel.withLines lines |> Sequel.besides others
+                    let book, title = Store.sequelTitle others.Length earlier.Header
 
                     return!
                         beginStory
@@ -374,8 +409,8 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                             ctx
         }
 
-/// The player's words from a turn's body, trimmed; an Error with the reason for a body that is not JSON with some words
-/// in Input, or words longer than `maxInput`.
+/// What the player sent in a turn's body, the words trimmed; an Error with the reason for a body that is not JSON with
+/// some words in Input, or words longer than `maxInput`.
 let private turnInput (ctx: HttpContext) =
     task {
         let! words =
@@ -386,7 +421,15 @@ let private turnInput (ctx: HttpContext) =
                     return
                         match box request with
                         | null -> None
-                        | _ -> request.Input |> Option.map _.Trim() |> Option.filter (fun input -> input <> "")
+                        | _ ->
+                            request.Input
+                            |> Option.map _.Trim()
+                            |> Option.filter (fun input -> input <> "")
+                            |> Option.map (fun input ->
+                                { Input = input
+                                  Answering = request.Answering |> Option.defaultValue false
+                                  Invites = request.Invites }
+                                : Shared.PlayerTurn)
                 with _ ->
                     return None
             }
@@ -394,20 +437,20 @@ let private turnInput (ctx: HttpContext) =
         return
             match words with
             | None -> Error "say what the party does"
-            | Some words when words.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
-            | Some words -> Ok words
+            | Some sent when sent.Input.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
+            | Some sent -> Ok sent
     }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let! input = turnInput ctx
+            let! sent = turnInput ctx
 
-            match input with
+            match sent with
             | Error reason -> return! problem 400 reason next ctx
             // A scribe only for a story on disk.
             | Ok _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
-            | Ok input ->
+            | Ok sent ->
                 let scribe = Scribe.forStory id
                 // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
                 // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).
@@ -431,12 +474,12 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                             do!
                                 Sse.streamWith ctx (fun emit show ->
                                     underScreen watched id story.Pages.Length show (fun () ->
-                                        Pictures.pageThenPicture
+                                        Pictures.turnThenPicture
                                             services.Pictures
                                             services.Stories
                                             story.Header
                                             story.Pages
-                                            (services.Backend.Turn story.Header story.Pages input)
+                                            (services.Backend.Turn story.Header story.Pages sent)
                                             (fun () -> Scribe.release scribe claim)
                                             (forPlayersAndScreen watched story.Pages emit show)
                                             ctx.RequestAborted))

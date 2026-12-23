@@ -51,6 +51,9 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="CompanionTests.fs" />
+    <Compile Include="CompanionCheckTests.fs" />
+    <Compile Include="RecruitTests.fs" />
     <Compile Include="BriefTests.fs" />
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="RevealedLookTests.fs" />

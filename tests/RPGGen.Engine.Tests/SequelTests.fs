@@ -75,7 +75,12 @@ let private header id title follows : StoryHeader =
       Difficulty = None
       Follows = follows }
 
-let private open' (begin': ArcStep.ArcWriter option -> Shared.Engine -> Task<Result<Page, string>>) =
+/// An opening with the fake writer (its answers changed by `change`): the page, what the arc writer was asked in turn,
+/// and what the storyteller was told.
+let private openedBy
+    (change: ArcStep.ArcWriter -> ArcStep.ArcWriter)
+    (begin': ArcStep.ArcWriter -> Shared.Engine -> Task<Result<Page, string>>)
+    =
     task {
         let heard = ConcurrentQueue<string>()
         let fake = ArcStepTests.fakeWriter [ ArcStepTests.spine ]
@@ -85,11 +90,23 @@ let private open' (begin': ArcStep.ArcWriter option -> Shared.Engine -> Task<Res
             { engine with
                 Narrator = Llm.agent (new ListeningChat(heard)) "narrator" Prompts.narrator 0.9f }
 
-        let! outcome = begin' (Some fake.Writer) engine
-        let page = Expect.wantOk outcome "opened"
-        let spine = fake.Asked |> Seq.find (fst >> (=) "spine") |> snd
-        return page, spine, String.concat "\n" heard
+        let! outcome = begin' (change fake.Writer) engine
+        return outcome, List.ofSeq fake.Asked, String.concat "\n" heard
     }
+
+let private open' begin' =
+    task {
+        let! outcome, asked, heard = openedBy id begin'
+        let page: Page = Expect.wantOk outcome "opened"
+        return page, asked, heard
+    }
+
+let private sequelBy (sequel: Sequel.Sequel) (writer: ArcStep.ArcWriter) (engine: Shared.Engine) =
+    Pipeline.sequelWith writer engine 7UL sequel ignore CancellationToken.None
+
+/// The requests that shape the new story.
+let private planned (asked: (string * string) list) =
+    asked |> List.filter (fun (call, _) -> List.contains call [ "spine"; "detail"; "routes" ])
 
 /// A stories root of its own, deleted after `work`.
 let private withStories (work: Store.StoriesRoot -> unit) =
@@ -105,21 +122,72 @@ let private withStories (work: Store.StoriesRoot -> unit) =
 let tests =
     testList
         "sequel opening"
-        [ testTask "the arc writer is told what the first book settled, the storyteller that a new book opens" {
-              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" book) "a sequel"
+        [ testTask "the new story is planned from code's picks at a new place, and told nothing of the first book" {
+              let told =
+                  { book[1] with
+                      Summary = "They burned the mill."
+                      Events = book[1].Events @ [ FactSet("mill", "burned to the ground") ] }
 
-              let! (page: Page), (spine: string), (heard: string) =
-                  open' (fun writer engine -> Pipeline.sequelWith writer engine sequel ignore CancellationToken.None)
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ book[0]; told ]) "a sequel"
+              let! (page: Page), (asked: (string * string) list), (heard: string) = open' (sequelBy sequel)
+              let opened = Evolve.ofPages [ page ]
+              Expect.equal opened.Locations[opened.PartyLocation].Name "Glasswater" "the place that is no stock one"
 
-              Expect.stringContains spine "settled-throughline" "the throughline"
-              Expect.stringContains spine "settled-ending?" "the ending question"
-              Expect.stringContains spine "In the earlier book \"Mill Ford\"" "its story"
-              Expect.stringContains heard (ArcPrompts.sequelOpening sequel) "a new book"
-              Expect.isFalse (heard.Contains "settled-throughline") "the secret never reaches the storyteller"
+              let plans = planned asked
+              Expect.equal (plans |> List.map fst) [ "spine"; "detail"; "routes" ] "the shape, act 1, its routes"
+              let old = world.Locations[world.PartyLocation]
 
-              Expect.equal (List.take sequel.Setup.Length page.Events) sequel.Setup "page 0 makes the carried world"
+              for call, request in plans do
+                  Expect.stringContains request "- The threat is " $"{call}: the pick"
+                  Expect.stringContains request "Glasswater" $"{call}: the place"
 
-              // The new arc's opening has Netta Crane present: the one the party knows, brought to the start.
+                  for word in
+                      [ "settled-throughline"
+                        "settled-ending?"
+                        "burned"
+                        "Mill Ford"
+                        "Far Mill"
+                        old.Name
+                        world.Characters[world.Party.Head].Concept ] do
+                      Expect.isFalse (request.Contains word) $"{call}: {word}"
+
+              // One storyteller's request: the new place and that the recall is told, with nothing else of the first book.
+              Expect.stringContains heard "are told already" "what stands above"
+              Expect.stringContains heard "Glasswater" "the new place"
+
+              for word in [ "settled-throughline"; "burned"; "Far Mill"; old.Name ] do
+                  Expect.isFalse (heard.Contains word) $"the storyteller: {word}"
+
+              Expect.isTrue (page.Narration.StartsWith(Sequel.recall sequel + "\n\n")) "code's words come first"
+              Expect.stringContains page.Narration "A new tale begins." "then the storyteller's"
+
+              Expect.exists
+                  page.Events
+                  (fun event ->
+                      match event with
+                      | SequelBegan(_, _, recall) -> recall = Sequel.recall sequel
+                      | _ -> false)
+                  "and are kept apart"
+
+              Expect.stringContains page.Summary "Glasswater" "later pages read the right place"
+
+              Expect.exists opened.Lore (fun line -> line.Contains "They burned the mill.") "later pages know the tale"
+
+              // The fixture's Old Tam wears a copy of Mira's gear, so the carried world breaks a rule of its own already.
+              Expect.equal
+                  (Invariants.check Evolve.empty opened)
+                  (Invariants.check Evolve.empty sequel.World)
+                  "the opening breaks no invariant"
+          }
+
+          testTask "the one who comes back is brought to the new place, and is not made twice" {
+              // Of the two the party knows, Netta is the friend.
+              let friendly =
+                  { book[1] with
+                      Events = book[1].Events @ [ AttitudeChanged(netta.Id, Friendly) ] }
+
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ book[0]; friendly ]) "a sequel"
+              let! (page: Page), (asked: (string * string) list), (heard: string) = open' (sequelBy sequel)
               let opened = Evolve.ofPages [ page ]
               Expect.equal opened.Characters[netta.Id].Location opened.PartyLocation "brought here"
 
@@ -128,78 +196,56 @@ let tests =
                   1
                   "not made twice"
 
-              // The fixture's Old Tam wears a copy of Mira's gear, so the carried world breaks a rule of its own already.
-              let broken = Invariants.check Evolve.empty
-              Expect.equal (broken sequel.World) (broken (Evolve.ofPages book)) "the fixture's own"
+              Expect.stringContains (planned asked |> List.head |> snd) "Netta Crane, whom the party has met" "the pick"
+              Expect.stringContains heard "Netta Crane" "shown to the storyteller"
 
-              Expect.equal
-                  (Invariants.check Evolve.empty opened)
-                  (Invariants.check Evolve.empty sequel.World)
-                  "the opening breaks no invariant"
+              Expect.isFalse
+                  (heard.Contains "A week had gone by")
+                  "code's words are not quoted, or it writes them again"
           }
 
-          testTask "one the players never met is shown to the storyteller when the new arc's opening brings them in" {
-              // Netta is the finished arc's, named by no page; the ledger the page speaks of keeps her in the world.
-              let made =
-                  { book[1] with
-                      Events = []
-                      Narration = "They speak of the Tide Book."
-                      Arced =
-                          Some(
-                              book[1].Events
-                              @ [ ItemCreated
-                                      { (Seq.head world.Items.Values) with
-                                          Id = ItemId "tide-book"
-                                          Name = "Tide Book"
-                                          Holder = HeldBy netta.Id } ]
-                              @ closing
-                          ) }
+          testTask
+              "the finished book's kinds of threat are asked for one by one, and with no fitting place an inn will do" {
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" book) "a sequel"
 
-              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ book[0]; made ]) "a sequel"
+              // Every kind but one is the first book's.
+              let answers (writer: ArcStep.ArcWriter) =
+                  { writer with
+                      Places = fun _ _ -> Task.FromResult(Error "no answer")
+                      Odds =
+                          fun agent rule question ct ->
+                              if agent = "threatcheck" then
+                                  let yes = if (question [ "YES"; "NO" ]).Contains "Is a sickness at" then 0.0 else 1.0
 
-              Expect.isTrue
-                  (PlayersView.unrevealed [ { blank 0 with Events = sequel.Setup } ] "" sequel.World
-                   |> Set.contains (EntityRef.Character netta.Id))
-                  "a secret of the first book"
+                                  // One order's YES is enough.
+                                  let odds yes = Some(Map [ "YES", yes; "NO", 1.0 - yes ])
+                                  Task.FromResult [ odds yes; odds 0.0 ]
+                              else
+                                  writer.Odds agent rule question ct }
 
-              let! (page: Page), (_: string), (heard: string) =
-                  open' (fun writer engine -> Pipeline.sequelWith writer engine sequel ignore CancellationToken.None)
+              let! (outcome: Result<Page, string>), (asked: (string * string) list), (_: string) =
+                  openedBy answers (sequelBy sequel)
 
-              Expect.stringContains heard "Netta Crane" "shown"
-              let opened = Evolve.ofPages [ page ]
-              Expect.equal opened.Characters[netta.Id].Location opened.PartyLocation "brought here"
-
-              // As for a first book's opening people: known once the page's words name them.
-              let named =
-                  { page with
-                      Narration = "Netta Crane waits." }
-
-              let unknown page =
-                  PlayersView.unrevealed [ page ] "" opened |> Set.contains (EntityRef.Character netta.Id)
-
-              Expect.isTrue (unknown page) "the page did not name her"
-              Expect.isFalse (unknown named) "the page named her"
+              let opened = Evolve.ofPages [ Expect.wantOk outcome "opened" ]
+              Expect.stringContains (planned asked |> List.head |> snd) "The threat is a sickness." "the one left"
+              Expect.equal opened.Locations[opened.PartyLocation].Name (Sequel.wayside sequel).Name "the inn"
           }
 
-          testTask "someone hidden, at the start already, is hidden no more when the opening has them present" {
-              let hidden =
-                  { book[1] with
-                      Events =
-                          book[1].Events
-                          @ [ CharacterMoved(netta.Id, world.PartyLocation)
-                              TagSet(EntityRef.Character netta.Id, "hidden") ] }
+          testTask "a sequel with no arc is not begun: a later draft would be told the first book" {
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" book) "a sequel"
 
-              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ book[0]; hidden ]) "a sequel"
-              Expect.isTrue (sequel.World.Characters[netta.Id].Tags.Contains "hidden") "carried as she was"
+              let silent (writer: ArcStep.ArcWriter) =
+                  { writer with
+                      Spine = fun _ _ -> Task.FromResult(Error "no answer") }
 
-              let! (page: Page), (_: string), (_: string) =
-                  open' (fun writer engine -> Pipeline.sequelWith writer engine sequel ignore CancellationToken.None)
+              let! (outcome: Result<Page, string>), (_: (string * string) list), (heard: string) =
+                  openedBy silent (sequelBy sequel)
 
-              let opened = Evolve.ofPages [ page ]
-              Expect.isFalse (opened.Characters[netta.Id].Tags.Contains "hidden") "seen"
+              Expect.isError outcome "refused"
+              Expect.equal heard "" "before a word was written"
           }
 
-          testTask "a member who died is said to be buried, and is not shown in the scene" {
+          testTask "a member who died is buried in code's words, and is not shown in the scene" {
               let fallen = world.Party.Head
               let looked = world.Characters[fallen].Visual
 
@@ -212,33 +258,88 @@ let tests =
                                 Events = book[1].Events @ [ LifeChanged(fallen, Dead) ] } ])
                       "a sequel"
 
-              let! (_: Page), (_: string), (heard: string) =
-                  open' (fun writer engine -> Pipeline.sequelWith writer engine sequel ignore CancellationToken.None)
-
-              Expect.stringContains heard $"{world.Characters[fallen].Name} died in the earlier book" "said"
+              let! (page: Page), (_: (string * string) list), (heard: string) = open' (sequelBy sequel)
+              Expect.stringContains page.Narration $"{world.Characters[fallen].Name} had not lived" "said"
               Expect.isFalse (heard.Contains $"[{Id.character fallen}]") "not in the scene"
               Expect.isFalse (heard.Contains looked) "nor their look"
           }
 
           testTask "a first book's opening says nothing of an earlier one" {
-              let! (_: Page), (spine: string), (heard: string) =
+              let! (_: Page), (asked: (string * string) list), (heard: string) =
                   open' (fun writer engine ->
-                      Pipeline.openingWith writer engine Samples.compass ignore CancellationToken.None)
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
 
-              Expect.isFalse (spine.Contains "NEW BOOK") "the arc writer"
-              Expect.isFalse (heard.Contains "earlier book") "the storyteller"
+              Expect.stringContains (planned asked |> List.head |> snd) "Tie at least one act" "the arc writer's own"
+              Expect.isFalse (heard.Contains "new book") "the storyteller"
           }
 
           test "a sequel is titled by its number" {
-              Expect.equal (Store.sequelTitle (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
-
-              let second = Some { Story = "a"; Book = 2 }
-              Expect.equal (Store.sequelTitle (header "b" "Mill Ford, book 2" second)) (3, "Mill Ford, book 3") "third"
+              Expect.equal (Store.sequelTitle 0 (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
 
               Expect.equal
-                  (Store.sequelTitle (header "b" "Mill Ford, book 2, another telling" second))
+                  (Store.sequelTitle 1 (header "a" "Mill Ford" None))
+                  (2, "Mill Ford, book 2, tale 2")
+                  "another after the same book"
+
+              let tale = header "c" "Mill Ford, book 2, tale 2" (Some { Story = "a"; Book = 2 })
+              Expect.equal (Store.sequelTitle 0 tale) (3, "Mill Ford, book 3") "the next after a second tale"
+              Expect.equal (Store.sequelTitle 1 tale) (3, "Mill Ford, book 3, tale 2") "and another after it"
+
+              let second = Some { Story = "a"; Book = 2 }
+
+              Expect.equal
+                  (Store.sequelTitle 0 (header "b" "Mill Ford, book 2" second))
+                  (3, "Mill Ford, book 3")
+                  "third"
+
+              Expect.equal
+                  (Store.sequelTitle 0 (header "b" "Mill Ford, book 2, another telling" second))
                   (3, "Mill Ford, book 3, another telling")
                   "after a fork"
+          }
+
+          testTask "a second sequel of the same book has another threat, and does not start where the first did" {
+              let carried = Expect.wantOk (Sequel.ofBook "Mill Ford" book) "a sequel"
+              let! (first: Page), (_: (string * string) list), (_: string) = open' (sequelBy carried)
+
+              let threat (page: Page) =
+                  page.Events
+                  |> List.pick (fun event ->
+                      match event with
+                      | SequelBegan(threat, _, _) -> Some threat
+                      | _ -> None)
+
+              let startOf (page: Page) =
+                  let world = Evolve.ofPages [ page ]
+                  world.Locations[world.PartyLocation].Name
+
+              // The same seed and the same places offered: only the first sequel makes the difference.
+              let! (second: Page), (asked: (string * string) list), (_: string) =
+                  open' (sequelBy (Sequel.besides [ first ] carried))
+
+              Expect.notEqual (threat second) (threat first) "another threat"
+              Expect.stringContains (planned asked |> List.head |> snd) $"The threat is {threat second}." "asked for"
+              Expect.notEqual (startOf second) (startOf first) "another place"
+          }
+
+          test "the books begun after a story are found by their first pages, a fork not counted" {
+              withStories (fun stories ->
+                  let after = Some { Story = "closed"; Book = 2 }
+                  let parent = Some { Story = "one"; Page = 0 }
+
+                  for next in
+                      [ header "closed" "Mill Ford" None
+                        header "one" "Mill Ford, book 2" after
+                        { header "fork" "Mill Ford, book 2, another telling" after with
+                            Parent = parent }
+                        header "empty" "Mill Ford, book 2, tale 2" after ] do
+                      Expect.isOk (Store.create stories next) "created"
+
+                  for id in [ "closed"; "one"; "fork" ] do
+                      Expect.isOk (Store.append stories id book[0]) "page 0"
+
+                  Expect.equal (Store.sequels stories "closed").Length 1 "one book, with a page"
+                  Expect.isEmpty (Store.sequels stories "one") "none after it")
           }
 
           test "a header from before sequels still loads, and only a closed book may be followed" {

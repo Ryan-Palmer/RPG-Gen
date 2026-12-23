@@ -1,0 +1,336 @@
+{
+  "rules": "# Label rules: how willing is this person to join the party?\n\nA storybook D&D game. The party (a few adventurers) asks one person they have met to join them: to leave what they are\ndoing and travel on as one of the party, for good. From what is written about the person (and only that), label how willing\nthey are.\n\n- eager: something written shows they want to go, or badly need what going with the party gives them, and nothing written\n  holds them back in earnest. They would say yes to a plain invitation.\n- maybe: no strong pull either way, or a real pull on both sides. An ordinary person with no written reason to go or to stay\n  is maybe. Good words could win them.\n- unwilling: something written firmly holds them where they are or sets them against the party's road: a duty they believe\n  in, someone who depends on them, a life they love, deep fear, distrust, or an aim that going would ruin. It would take\n  something extraordinary.\n\nTheir attitude to the party (Friendly or Indifferent) is NOT the label. A Friendly innkeeper who loves her inn is unwilling.\nAn Indifferent prisoner's son who wants out of town tonight can be eager.",
+  "items": [
+    {
+      "id": "d01",
+      "name": "Sister Ansa Velloway",
+      "concept": "infirmarian of a small hill priory",
+      "description": "A broad, grey-haired nun with rolled sleeves who smells of vinegar and lavender. She is the only person in the priory who knows how to set a bone.",
+      "attitude": "Friendly",
+      "holds": [
+        "bone-handled lancet",
+        "satchel of dried yarrow"
+      ],
+      "wants": [
+        "To see every patient in the fever ward on their feet again before the thaw."
+      ],
+      "seen": [
+        "The party carried a half-frozen shepherd to the priory gate and Sister Ansa took him in."
+      ],
+      "latest": "Sister Ansa pressed a heel of warm bread into your hands and would not hear of payment. Behind her, the long ward coughed and stirred under grey blankets, eleven beds and every one of them filled. She spoke of the road you meant to take, and drew its worst fords for you in spilled flour. Then a thin voice called her name from the far end. She wiped her fingers, patted your arm, and was gone between the beds with her basin.",
+      "label": "unwilling"
+    },
+    {
+      "id": "d02",
+      "name": "Corwin Ashdown",
+      "concept": "debt-bound clerk at a salt works",
+      "description": "A stooped young man with cracked knuckles who tallies sacks for the salt master. He answers questions briefly and does not look up from the ledger.",
+      "attitude": "Indifferent",
+      "holds": [
+        "ledger stylus"
+      ],
+      "wants": [
+        "To get beyond the salt master's reach before midsummer, when the debt passes to the mines."
+      ],
+      "seen": [
+        "The party asked Corwin for directions and he gave them without looking up."
+      ],
+      "latest": "Corwin kept writing while you stood at his table, and offered you neither a seat nor a smile. The salt master passed, slapped the boy's neck and remarked that midsummer was twelve days off and the mines were short of backs. Corwin's stylus stopped. When the man had gone, he asked, flat and quiet, which way you were heading, how early you meant to leave, and whether anyone searched your wagon at the bridge.",
+      "label": "eager"
+    },
+    {
+      "id": "d03",
+      "name": "Tobbin Marl",
+      "concept": "jobbing thatcher between contracts",
+      "description": "A round, cheerful man of middle years who carries his reed comb in his belt. He rents a room above a chandler's and takes work where he finds it.",
+      "attitude": "Friendly",
+      "holds": [
+        "reed comb",
+        "leather knee pads"
+      ],
+      "wants": [],
+      "seen": [
+        "Tobbin shared his noon onion and cheese with the party beside the market pump.",
+        "Tobbin showed the party which alehouse watered its beer."
+      ],
+      "latest": "Tobbin sat astride the ridge of the tithe barn and waved down at you with his mallet. The roof was nearly done, he said, and after that there might be a cottage at Upper Stennet, or there might not. He liked a bit of company while he worked. He asked what your boots had cost, whistled at the answer, and told you a long story about a goose that got into a bishop's bedroom.",
+      "label": "maybe"
+    },
+    {
+      "id": "d04",
+      "name": "Ilse Draymoor",
+      "concept": "widowed ferry pilot on a wide brown river",
+      "description": "A wiry woman with a weathered face and a short temper for passengers who stand up in the boat. She has poled this crossing for nineteen years.",
+      "attitude": "Indifferent",
+      "holds": [
+        "iron-shod pole",
+        "brass toll box"
+      ],
+      "wants": [
+        "To learn what became of her brother, who went east with a caravan and sent no word."
+      ],
+      "seen": [
+        "Ilse charged the party double for bringing their mule aboard.",
+        "The party mentioned at her landing that they were bound for the eastern caravan towns."
+      ],
+      "latest": "Ilse counted your coins twice and dropped them into the box. The ferry was hers, she said, every plank paid for, and there was not another pilot who could take it over the bar in spring flood. Still, halfway across, she asked whether your road truly ran as far as the caravan towns. She watched the eastern bank a long while after that, and nearly let the current swing the stern round.",
+      "label": "maybe"
+    },
+    {
+      "id": "d05",
+      "name": "Pip Harrowgate",
+      "concept": "youngest of seven at a crowded mill, grown and restless",
+      "description": "A freckled woman of twenty with flour in her eyebrows and a homemade sling at her hip. Her brothers already share out all the work worth doing.",
+      "attitude": "Friendly",
+      "holds": [
+        "sling",
+        "bag of river stones"
+      ],
+      "wants": [
+        "To see the sea, and whatever lies between here and it."
+      ],
+      "seen": [
+        "Pip peppered the party with questions about every place they had been."
+      ],
+      "latest": "Pip walked beside you to the edge of the mill lands and then a good way past it. Her mother had said there were hands enough for the sacks, she told you, and her eldest brother wanted her corner of the loft for his new wife. She showed you how far she could throw a stone. At the boundary post she stopped, looked back at the turning wheel, shrugged, and asked what you usually ate for supper on the road.",
+      "label": "eager"
+    },
+    {
+      "id": "d06",
+      "name": "Hadrik Stonefell",
+      "concept": "dwarf gatewarden of a mountain pass",
+      "description": "An old dwarf with a plaited iron-coloured beard who sits in a stone booth beside the winch. He swore his post before the present king was born.",
+      "attitude": "Indifferent",
+      "holds": [
+        "winch key",
+        "warden's horn",
+        "notched axe"
+      ],
+      "wants": [],
+      "seen": [
+        "Hadrik inspected every pack the party carried and wrote their names in his book."
+      ],
+      "latest": "Hadrik stamped your pass and slid it back under the grille without rising. You remarked that it must be dull up here in the sleet. He considered this. His father had held the winch, he said, and his father's mother before that, and the oath did not mention weather or dullness. No relief had come in two winters. He had oiled the chain this morning regardless. Then he asked you to move along, as you were blocking the booth.",
+      "label": "unwilling"
+    },
+    {
+      "id": "d07",
+      "name": "Lirien Vosse",
+      "concept": "travelling balladeer lodging with her ailing father",
+      "description": "A bright-eyed half-elf in a patched green coat who knows songs about places she has never been. She plays most nights for coppers at the Kettle and Crow.",
+      "attitude": "Friendly",
+      "holds": [
+        "short-necked lute",
+        "tin whistle"
+      ],
+      "wants": [
+        "To make one great song from things she has seen with her own eyes."
+      ],
+      "seen": [
+        "Lirien bought the party a round and begged for every detail of the barrow fight.",
+        "Lirien composed a rude verse about the party's cook and sang it twice."
+      ],
+      "latest": "Lirien listened to your tale of the drowned tower with her chin on her fists, and made you tell the ending again. What she would give to have seen it, she sighed. When the candle had burned to the second ring she rose at once, mid-sentence, and wrapped her supper in a cloth. Her father could no longer lift a spoon, she explained, and he would take food from nobody else. She kissed your cheek and hurried up the stair.",
+      "label": "unwilling"
+    },
+    {
+      "id": "d08",
+      "name": "Grosh Ulvane",
+      "concept": "half-orc tanner with a modest yard",
+      "description": "A large, deliberate man with stained forearms who works his hides at the downstream end of town. He says little to strangers.",
+      "attitude": "Indifferent",
+      "holds": [
+        "fleshing knife"
+      ],
+      "wants": [],
+      "seen": [],
+      "latest": "Grosh did not stop scraping when you came through the gate. He named a price for curing your wolf pelt, heard your counter-offer, and named the same price again. The work would take nine days. Some weeks trade was good, he allowed, and some weeks it was not. He lived behind the drying shed. When you asked if he had always been a tanner, he said no, turned the hide over on the beam, and carried on.",
+      "label": "maybe"
+    },
+    {
+      "id": "d09",
+      "name": "Mother Quell",
+      "concept": "elderly herbwife turned out of her village",
+      "description": "A sharp-tongued woman of seventy with a crooked back and very clear eyes. Since the cattle sickness, her neighbours have called her the cause of it.",
+      "attitude": "Indifferent",
+      "holds": [
+        "blackthorn stick",
+        "bundle of seed packets"
+      ],
+      "wants": [],
+      "seen": [
+        "The party found Mother Quell's garden trampled and her shutters nailed closed from outside."
+      ],
+      "latest": "Mother Quell sat on an upturned pail in the lane with everything she owned tied in one shawl. The reeve had given her until dusk. No, she did not want your pity, and your fighter stood like a gatepost. There was no kin to go to, and the next village had already heard. She sniffed at your cooking pot, declared it badly scoured, and asked whether any of you knew the difference between comfrey and foxglove.",
+      "label": "eager"
+    },
+    {
+      "id": "d10",
+      "name": "Brannoc Tull",
+      "concept": "retired sergeant running a quiet bee garden",
+      "description": "A heavy-shouldered man with a limp and a neat white moustache. He tells anyone who asks that he has had all the marching one life needs.",
+      "attitude": "Friendly",
+      "holds": [
+        "smoke pot",
+        "old campaign sword"
+      ],
+      "wants": [
+        "To stop waking at night with nothing that needs doing."
+      ],
+      "seen": [
+        "Brannoc corrected the way the party set their watches and stayed up to show them how."
+      ],
+      "latest": "Brannoc said again that a man was lucky to have his hives and his quiet. But the bees had died in the frost, all five skeps, and he had not troubled to clear them out. He had your tent pegged before you found the mallet. He oiled the old sword by your fire, though it did not need it, and when you banked the embers he was still talking about the best order of march through wooded country.",
+      "label": "eager"
+    },
+    {
+      "id": "d11",
+      "name": "Yevette Sorrel",
+      "concept": "glassblower's journeywoman awaiting guild judgement",
+      "description": "A precise young woman with burn flecks on her wrists and a habit of holding things up to the light. Her masterpiece goes before the guild this year or never.",
+      "attitude": "Friendly",
+      "holds": [
+        "blowpipe",
+        "blue glass bird"
+      ],
+      "wants": [
+        "To find the red sand of the far dunes, which no glass in this city has ever been made from."
+      ],
+      "seen": [
+        "Yevette mended the party's cracked lantern and refused payment.",
+        "Yevette quizzed the party about the colour of the desert beyond the hills."
+      ],
+      "latest": "Yevette turned your vial of red grit under the window and forgot the furnace entirely. Where exactly had you scooped it up, and was there more, and how much more? Her master shouted that the guild would sit at harvest and her piece was not half begun. She set the vial down with care. Seven years, she murmured, seven years to get this far. Then she picked it up again and asked how long the dunes were by mule.",
+      "label": "maybe"
+    },
+    {
+      "id": "d12",
+      "name": "Dunstan Pryor",
+      "concept": "gaunt scrivener hiding from the world in a lighthouse",
+      "description": "A nervous man with ink on his cuffs who tends the lamp on a lonely headland. He bolts the door twice and tests it.",
+      "attitude": "Indifferent",
+      "holds": [
+        "ring of door keys",
+        "spyglass"
+      ],
+      "wants": [
+        "To find out who burned the records house, without ever going near the capital again."
+      ],
+      "seen": [
+        "Dunstan left the party standing in the rain for an hour before he unbarred the door."
+      ],
+      "latest": "Dunstan would not sit with his back to the window. He asked who had sent you, then asked it another way. The lamp room was damp and the food was mostly limpets, but nobody climbed that path without his seeing them an hour off. When your wizard mentioned the capital road, the cup rattled out of his fingers. He swept up every shard, checked the bolts, and said you would be wanting to leave at first light.",
+      "label": "unwilling"
+    },
+    {
+      "id": "d13",
+      "name": "Sefa Ambry",
+      "concept": "apprentice cartographer whose master has died",
+      "description": "A small, quick woman who carries rolled vellum in a tube taller than her arm. The workshop has been sold and she sleeps in its loft until the week ends.",
+      "attitude": "Friendly",
+      "holds": [
+        "map tube",
+        "brass dividers"
+      ],
+      "wants": [
+        "To fill in the blank northern quarter of her master's last map."
+      ],
+      "seen": [
+        "Sefa traced the party's route from memory after hearing it only once."
+      ],
+      "latest": "Sefa spread the great map across three crates, there being no table left. The buyers had taken that on Monday. She showed you the empty northern quarter, where her master's line simply stopped, and then pinned your own scrawled sketch beside it with great tenderness. It was the first news from up there in twenty years, she said. Where would she go on Friday? She laughed, said she had no idea, and rolled the vellum up.",
+      "label": "eager"
+    },
+    {
+      "id": "d14",
+      "name": "Aldous Fenwick",
+      "concept": "hedge wizard who sells charms against mice",
+      "description": "An amiable, forgetful man of sixty in a moth-eaten blue robe. His little shop does a little business.",
+      "attitude": "Friendly",
+      "holds": [
+        "hazel wand",
+        "jar of chalk stubs",
+        "spectacles on a cord"
+      ],
+      "wants": [],
+      "seen": [
+        "Aldous identified the party's strange coin after consulting three wrong books."
+      ],
+      "latest": "Aldous made tea in a beaker he assured you was perfectly clean. He was delighted to have callers, and more delighted by the rubbing you brought from the standing stone, which he thought was either very old or a butcher's mark. The shop bell did not ring all afternoon. That was usual on a Wednesday, he said. He had travelled once, as far as Cobbridge, and found the beds tolerable. More tea?",
+      "label": "maybe"
+    },
+    {
+      "id": "d15",
+      "name": "Nella Brightwater",
+      "concept": "village schoolmistress with her first class of readers",
+      "description": "A plump, lively halfling who teaches in a converted hayloft. She keeps a stick of chalk behind each ear.",
+      "attitude": "Friendly",
+      "holds": [
+        "slate",
+        "primer stitched by hand"
+      ],
+      "wants": [],
+      "seen": [
+        "Nella invited the party to tell her pupils about mountains.",
+        "Nella bandaged the rogue's hand and scolded him as she would a child of six."
+      ],
+      "latest": "Nella clapped twice and fourteen small heads turned from your shield back to their slates. It had taken her three years, she told you at the door, to get the farmers to spare them two mornings a week. Now the carter's girl could read a bill of sale and had caught her father being cheated. Nella glowed as she said it. She gave you a honey cake for the road and asked you to send a drawing of the sea for her wall.",
+      "label": "unwilling"
+    },
+    {
+      "id": "d16",
+      "name": "Kettrick Sable",
+      "concept": "tiefling stablehand blamed for everything",
+      "description": "A thin, horned youth who sleeps above the horses at a coaching inn. He is wary of anyone with a purse, having been accused of emptying several.",
+      "attitude": "Indifferent",
+      "holds": [
+        "hoof pick"
+      ],
+      "wants": [
+        "To be somewhere nobody has already decided what he is."
+      ],
+      "seen": [
+        "The party saw the innkeeper dock Kettrick a month's wage for a lame horse he had warned against riding."
+      ],
+      "latest": "Kettrick took your reins without a greeting. From the yard came the cook's voice, saying the devil boy had surely had the missing spoons. He did not turn round. He watched your dwarf hand the rogue a purse to mind, plainly without a second thought, and stared at this for some moments. While rubbing down the mare he asked, addressing the mare, whether people with horns got served in the places you had been.",
+      "label": "eager"
+    },
+    {
+      "id": "d17",
+      "name": "Oriel Thane",
+      "concept": "bounty tracker close to the end of a long hunt",
+      "description": "A lean, silent woman in grey leathers who reads a trail at a walking pace. She has followed one forger south for eight months.",
+      "attitude": "Indifferent",
+      "holds": [
+        "shortbow",
+        "writ of warrant",
+        "iron manacles"
+      ],
+      "wants": [
+        "To bring the forger before the southern assize before the warrant lapses at the new moon."
+      ],
+      "seen": [
+        "Oriel questioned the party about travellers they had passed, then left without thanks."
+      ],
+      "latest": "Oriel crouched at the crossroads with her fingers in a wheel rut. South, she said, two days old, maybe less. You told her your own road lay north, to the frozen barrows, and offered her a place by the fire. She took a strip of dried meat and ate it standing. The moon was already a thin paring. She unfolded the warrant, read the date although she surely knew it, and set off along the southern track in the dark.",
+      "label": "unwilling"
+    },
+    {
+      "id": "d18",
+      "name": "Jorun Hale",
+      "concept": "shepherd's hired hand at the end of the season",
+      "description": "A quiet, long-legged man of thirty who has worked a dozen farms. The flock comes down off the fells next week and his pay stops with it.",
+      "attitude": "Indifferent",
+      "holds": [
+        "crook",
+        "wool blanket"
+      ],
+      "wants": [],
+      "seen": [
+        "Jorun pointed the party around a bog without leaving his rock."
+      ],
+      "latest": "Jorun was whittling when you found him, and he went on whittling. Your talk of ruins and reward money drew a nod. He had heard of such things. After the flock was down he might winter with a cousin who had a spare pallet, or try the lime kilns, or see what turned up. It was all much the same to him. He looked at the clouds, said it would rain, and shifted to the dry side of the rock.",
+      "label": "maybe"
+    }
+  ]
+}

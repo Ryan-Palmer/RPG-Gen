@@ -1,0 +1,688 @@
+{
+  "rules": "# Label rules: how willing is this person to join the party?\n\nA storybook D&D game. The party (a few adventurers) asks one person they have met to join them: to leave what they are\ndoing and travel on as one of the party, for good. From what is written about the person (and only that), label how willing\nthey are.\n\n- eager: something written shows they want to go, or badly need what going with the party gives them, and nothing written\n  holds them back in earnest. They would say yes to a plain invitation.\n- maybe: no strong pull either way, or a real pull on both sides. An ordinary person with no written reason to go or to stay\n  is maybe. Good words could win them.\n- unwilling: something written firmly holds them where they are or sets them against the party's road: a duty they believe\n  in, someone who depends on them, a life they love, deep fear, distrust, or an aim that going would ruin. It would take\n  something extraordinary.\n\nTheir attitude to the party (Friendly or Indifferent) is NOT the label. A Friendly innkeeper who loves her inn is unwilling.\nAn Indifferent prisoner's son who wants out of town tonight can be eager.",
+  "items": [
+    {
+      "id": "t01",
+      "name": "Odrin Pell",
+      "concept": "a cooper who makes barrels for the river trade",
+      "description": "A broad, unhurried man of forty with sawdust in his eyebrows. He hums while he works and charges a fair price.",
+      "attitude": "Friendly",
+      "holds": [
+        "drawknife",
+        "iron hoop"
+      ],
+      "wants": [],
+      "seen": [
+        "The party asked Odrin the way to the Tamsel lock and he drew them a map in sawdust."
+      ],
+      "latest": "Rain drums on the roof of the cooperage at Tamsel Lock. Odrin rolls a finished barrel to the door, thumps it twice and nods at the note it gives back. \"Sound as a bell,\" he says, and waves the party in out of the wet. He listens to the tale of the flooded crypt with his chin on his fist, asks how deep the water was, and whistles when he hears. Then he picks up his drawknife and turns a fresh stave to the light, looking for the grain. Outside, a barge horn sounds twice and fades down the river.",
+      "label": "maybe"
+    },
+    {
+      "id": "t02",
+      "name": "Maelis Thornby",
+      "concept": "a village midwife with three births due before the moon turns",
+      "description": "A brisk woman of fifty with rolled sleeves and a satchel that is never unpacked. The nearest other midwife is four days away.",
+      "attitude": "Friendly",
+      "holds": [
+        "satchel of clean linen",
+        "willow-bark tincture",
+        "birthing hook"
+      ],
+      "wants": [
+        "To bring every child in Fennick Hollow safely into the world"
+      ],
+      "seen": [
+        "Maelis stitched the ranger's arm and refused payment.",
+        "She told the party that she had delivered every child in the village under twenty."
+      ],
+      "latest": "Maelis comes out of the thatcher's cottage drying her hands, and the lantern shows how tired she is. \"A girl,\" she tells the party. \"Loud as a goose.\" She laughs, and hugs the ranger with one arm, and asks after the stitches. Before she can sit, a boy runs up the lane to say his mother's pains have begun. Maelis is already reaching for the satchel. She counts the names on her fingers as she walks: this one tonight, the miller's wife by the week's end, young Tess after that. \"They've nobody else,\" she says over her shoulder.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t03",
+      "name": "Corvane Issel",
+      "concept": "a debtor hiding in a hayloft from the men he owes",
+      "description": "A thin, quick-eyed man in a coat that was once expensive. He keeps the ladder pulled up behind him.",
+      "attitude": "Indifferent",
+      "holds": [
+        "stopped pocket watch"
+      ],
+      "wants": [
+        "To be far from Quarrelgate before the Brass Ledger's collectors find him"
+      ],
+      "seen": [],
+      "latest": "Straw sifts down through the boards, and then a face appears at the edge of the loft. \"Are they gone?\" the man whispers. He does not ask who the party are. Two streets off, someone is hammering on doors, one after another, and each blow makes him flinch. He has a bundle tied to his back and his boots laced tight. \"The north gate shuts at dusk and they're watching it for a man on his own,\" says Corvane Issel, letting the ladder down a rung at a time. \"They broke my brother's hands. He only owed them half what I do.\"",
+      "label": "eager"
+    },
+    {
+      "id": "t04",
+      "name": "Wenna Quill",
+      "concept": "a sixteen-year-old kennel girl who has read one book of travels until it fell apart",
+      "description": "A freckled girl with muddy knees and a pack she has kept ready under her cot since spring. She has no family, and her last day of service is today.",
+      "attitude": "Friendly",
+      "holds": [
+        "packed satchel",
+        "The Roads of Alder Vane, much mended",
+        "slingshot"
+      ],
+      "wants": [
+        "To see the Glass Coast with her own eyes"
+      ],
+      "seen": [
+        "Wenna asked the wizard so many questions about the road that supper went cold."
+      ],
+      "latest": "The kennel master counts seven silver pieces into Wenna's palm, shakes her hand and wishes her luck. That is the end of her service at Harrow Lodge. She stands in the yard with the coins in her fist and her satchel already on her shoulder, though it is only breakfast time. \"Is it true the sand sings there?\" she asks the wizard. \"On the Glass Coast? Alder Vane says it sings.\" She has drawn the way on the back of her own hand in ink. She looks at the party's horses, then at the open gate, then quickly down at her boots.",
+      "label": "eager"
+    },
+    {
+      "id": "t05",
+      "name": "Brother Hask",
+      "concept": "a warder-monk sworn to keep a sealed door",
+      "description": "A shaven-headed man of sixty with a staff worn smooth by his own hands. He has not been further than the monastery wall for thirty-one years.",
+      "attitude": "Indifferent",
+      "holds": [
+        "iron-shod staff",
+        "ring with a single black key"
+      ],
+      "wants": [
+        "To hand the watch to a worthy warder on the day he dies, and not before"
+      ],
+      "seen": [],
+      "latest": "The stair ends at a door of grey lead, and an old man sits before it on a three-legged stool. He does not rise. \"You may look,\" Brother Hask says. \"You may not touch.\" Beneath the lead something knocks, slowly, three times. He waits until it is finished, then makes a mark in chalk on a wall that is white with such marks from floor to roof. \"I swore on my knees to hear every one,\" he says. A bowl of cold broth stands at his foot. He turns his stool a little, so that his back is against the door.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t06",
+      "name": "Tibbet Marrow",
+      "concept": "a halfling pedlar of ribbons and needles",
+      "description": "A round, chatty halfling with a tray slung from her neck. She goes wherever the next market is.",
+      "attitude": "Indifferent",
+      "holds": [
+        "tray of ribbons",
+        "needle case",
+        "tin whistle"
+      ],
+      "wants": [
+        "To sell the last of her stock before the frosts"
+      ],
+      "seen": [],
+      "latest": "At the crossroads by the leaning milestone a halfling is eating a boiled egg with great attention. She looks the party over, sees no likely buyer of ribbons among them, and goes on with her egg. \"Hoban's market was poor,\" she offers at last. \"Dunmere might be better. Might be worse.\" She brushes the shell from her lap and tries a few notes on a tin whistle. The wind turns the old signpost with a creak, first toward one road and then toward another, and Tibbet Marrow watches it as though she has all afternoon.",
+      "label": "maybe"
+    },
+    {
+      "id": "t07",
+      "name": "Jessamy Cray",
+      "concept": "a ferrywoman who watched her last travelling companions die",
+      "description": "A lean woman of thirty-five with a scar through one eyebrow. She was a sword for hire until the Barrow of Ulm.",
+      "attitude": "Friendly",
+      "holds": [
+        "ferry pole",
+        "four copper name-tags on a string"
+      ],
+      "wants": [
+        "Never again to bury someone she shared a fire with"
+      ],
+      "seen": [
+        "Jessamy carried the party over the Senn for nothing because the paladin wore her old company's badge.",
+        "She woke screaming in the ferry hut and would not say why."
+      ],
+      "latest": "Jessamy pours the party the good cider and laughs at the paladin's story about the goose. For a while she is the best company on the river. Then the talk comes round to the barrow they mean to open, and she puts down her cup. Her fingers go to the string at her neck, where four copper tags click together. \"There were five of us,\" she says. The cup rattles when she lifts it again, and she sets it back untouched. She sold her sword the same week, she tells them, and has slept with her door barred ever since. The river slides by in the dark.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t08",
+      "name": "Rafe Sundry",
+      "concept": "a caravan guard whose contract has a month left to run",
+      "description": "A cheerful swordsman of twenty-six with a broken nose. He likes the work well enough and likes new roads better.",
+      "attitude": "Friendly",
+      "holds": [
+        "short sword",
+        "dice",
+        "contract with the Ambry caravan"
+      ],
+      "wants": [
+        "To earn a name that people in taverns know"
+      ],
+      "seen": [
+        "Rafe fought beside the party when raiders struck the wagons at Cold Ford."
+      ],
+      "latest": "The Ambry caravan camps in a ring, and Rafe Sundry has the first watch. He tosses his dice from hand to hand and asks the fighter to tell the part about the wyvern again. \"Nobody sings about caravan guards,\" he says, grinning. Then the wagon-master's wife brings him a bowl of stew with the best of the meat in it, and he thanks her by name. The master took him on when nobody would, he says when she has gone, and pays on the day. He turns the bowl round in his hands. There are eleven wagons in the ring, and four guards.",
+      "label": "maybe"
+    },
+    {
+      "id": "t09",
+      "name": "Ilsabet Voss",
+      "concept": "a map-copier in a dusty city archive",
+      "description": "A precise woman of thirty with ink to the elbows. She has copied nine hundred maps and visited none of the places on them.",
+      "attitude": "Indifferent",
+      "holds": [
+        "pen case",
+        "magnifying lens"
+      ],
+      "wants": [
+        "To know whether the old maps of the Hollow Hills are true",
+        "To be made Keeper of Charts when old Dunstan retires in the spring"
+      ],
+      "seen": [],
+      "latest": "Ilsabet Voss holds the party's muddy sketch under her lens for a long time. \"This river is in the wrong place,\" she says. \"Or mine is.\" She fetches a chart of the Hollow Hills and lays the two side by side, and for a moment she forgets to be cold to them. Then a bell rings, and she looks up at the high desk where old Dunstan nods over his ledger. The brass plate on it says KEEPER. She squares the papers, blows the dust from the chart and rolls it up, though not very tightly. \"The archive shuts at five,\" she says.",
+      "label": "maybe"
+    },
+    {
+      "id": "t10",
+      "name": "Garrick Loam",
+      "concept": "a father whose daughter was taken by the same slavers the party is hunting",
+      "description": "A heavy-shouldered farmer of forty-five who has let his fields go to weed. He trusts nobody quickly.",
+      "attitude": "Indifferent",
+      "holds": [
+        "wood axe",
+        "child's blue mitten"
+      ],
+      "wants": [
+        "To find his daughter Pim, taken by the Red Oar slavers"
+      ],
+      "seen": [],
+      "latest": "The farmer does not offer them a seat. He stands in his doorway with an axe in his hand and hears them out, stone-faced, until the cleric says the words Red Oar. Then he goes very still. \"You're following them,\" Garrick Loam says. \"You know where they've gone.\" The house behind him is bare and swept, the hearth cold, the cow sold; a rolled blanket and a sack of oatcakes wait on the table. He has walked every road for ten miles and lost the trail at each one. Out of his pocket he takes a small blue mitten and puts it back again.",
+      "label": "eager"
+    },
+    {
+      "id": "t11",
+      "name": "Dame Orsolya Finch",
+      "concept": "a retired knight who keeps bees",
+      "description": "A white-haired woman with a soldier's back and a gardener's hands. She calls her orchard the only war she ever won.",
+      "attitude": "Friendly",
+      "holds": [
+        "smoker",
+        "straw hat",
+        "jar of heather honey"
+      ],
+      "wants": [
+        "To spend the years she has left among her hives with her husband Aldous"
+      ],
+      "seen": [
+        "Dame Orsolya showed the young fighter how to break a shield-hold.",
+        "She told the party that she had turned down the king's own summons twice."
+      ],
+      "latest": "The old sword hangs over the mantel with beans drying from its hilt. Dame Orsolya sees the fighter looking at it and laughs until she coughs. \"It holds beans very well,\" she says. She leads them down through the apple trees, naming each hive as she passes, and her husband looks up from his ladder and throws her a pippin, which she catches without turning her head. She corrects the fighter's stance with one finger. Then she sits on the warm wall, her shoulder against Aldous's knee, and shuts her eyes to listen to the bees. \"Forty years I dreamed of this noise,\" she says.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t12",
+      "name": "Sefa Druun",
+      "concept": "an exiled dwarf stonecutter with nowhere to sleep",
+      "description": "A stocky, soft-spoken dwarf whose braids have been cut short in disgrace. Her hold has struck her name from its wall.",
+      "attitude": "Friendly",
+      "holds": [
+        "mason's hammer",
+        "begging bowl"
+      ],
+      "wants": [
+        "To have companions to share a roof and a road with again"
+      ],
+      "seen": [
+        "The party shared their supper with Sefa under the bridge at Orrin's Span.",
+        "Sefa split the boulder that blocked the pass and asked for nothing."
+      ],
+      "latest": "Snow is falling on Orrin's Span, and the watch has just moved Sefa on from the arch where she slept. She sits with the party at their fire and holds her hands so close to it that the wool smokes. She has mended the cleric's buckle without being asked, and is now looking round for something else to mend. \"In the hold there were sixty of us at table,\" she says. \"You never heard such a din.\" The bard passes her the bread, and she breaks it into exactly as many pieces as there are people, then looks at the piece left for herself.",
+      "label": "eager"
+    },
+    {
+      "id": "t13",
+      "name": "Perrin Oake",
+      "concept": "a young widower who drives the dawn milk cart",
+      "description": "A quiet man of twenty-eight with a patient face. He lives alone in two rooms above the dairy.",
+      "attitude": "Friendly",
+      "holds": [
+        "milk ladle",
+        "wedding ring on a cord"
+      ],
+      "wants": [],
+      "seen": [
+        "Perrin gave the party a lift into Saltersby on his cart."
+      ],
+      "latest": "The milk cart rattles over the cobbles of Saltersby while the sky is still grey. Perrin Oake fills the jugs on each step and knows without looking which door takes two. He gives the party the last of the cream in a tin cup. \"Some days I like the quiet,\" he says. \"Some days there's a deal too much of it.\" An old woman raps on her window and waves to him, and he touches his cap. At the top of the hill he halts the cart, as he does every morning, to look at the ships going out. Then he clicks his tongue and the wheels turn again.",
+      "label": "maybe"
+    },
+    {
+      "id": "t14",
+      "name": "Nim Aldercross",
+      "concept": "an unwilling bridegroom on the morning of an arranged wedding",
+      "description": "A nobleman's younger son of nineteen in a stiff gold collar. He has climbed out of one window already today.",
+      "attitude": "Indifferent",
+      "holds": [
+        "purse of wedding silver",
+        "rapier"
+      ],
+      "wants": [
+        "To be over the border before the noon bell"
+      ],
+      "seen": [],
+      "latest": "A pair of silk-stockinged legs comes over the garden wall, followed by the rest of a young man in gold brocade. He lands in the lavender beside the party and gives them a bare nod, as one might to hedges. \"Which of these roads leaves the duchy?\" says Nim Aldercross. Behind the wall somebody is calling his name, and somebody else is calling for dogs. He tears off the stiff collar and throws it into the pond. He has met the lady once, he says; she wept too. He looks for the first time at the party's spare horse, and his hand goes to his purse.",
+      "label": "eager"
+    },
+    {
+      "id": "t15",
+      "name": "Tolliver Brack",
+      "concept": "a lighthouse keeper with a blind mother in his care",
+      "description": "A gruff man in an oilskin coat. He trims the lamp by night and cooks and reads for his mother by day.",
+      "attitude": "Indifferent",
+      "holds": [
+        "lamp oil",
+        "brass spyglass"
+      ],
+      "wants": [
+        "To see the Far Isles once, as he meant to when he was a boy"
+      ],
+      "seen": [
+        "Tolliver let the party shelter in the lighthouse and told them to keep their boots off the stair."
+      ],
+      "latest": "From the gallery of the Skarrow Light the sea goes on for ever. Tolliver Brack puts the spyglass in the bard's hand and points to a smudge that might be cloud. \"Far Isles,\" he says. \"I had a berth once. Paid for and all.\" A thin voice calls up the stair, and he is down it before the echo dies. He guides the old woman's hand to her cup and turns the handle toward her fingers. She will not be tended by strangers; she struck the last one. When she is settled he opens the book at the ribbon and reads on, while the lamp turns overhead.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t16",
+      "name": "Yevane of the Reeds",
+      "concept": "a marsh hermit who believes that adventurers ruined her people",
+      "description": "A gaunt woman with mud-streaked cheeks and a voice like dry sedge. She speaks to strangers only from across water.",
+      "attitude": "Indifferent",
+      "holds": [
+        "fishing spear",
+        "charm of heron bones"
+      ],
+      "wants": [
+        "To keep treasure-seekers out of the drowned temple"
+      ],
+      "seen": [
+        "Yevane watched the party cross the causeway and did not answer when they called."
+      ],
+      "latest": "The marsh woman stops her punt a spear's length from the bank and comes no nearer. \"Others came with your sort of lanterns,\" says Yevane. \"They wanted the temple too. They broke the sluice to get at the gold, and my village was asleep.\" She tells it flatly, as if reading a stone. The party's map lies open on the grass, with the temple ringed in red, and her eyes rest on it. She will not take the bread they hold out. She pushes off backwards, never turning, and the reeds close behind the punt without a sound.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t17",
+      "name": "Hobb Lantry",
+      "concept": "a gravedigger with a dry sense of humour",
+      "description": "A long-faced man of fifty who leans on his spade as other men lean on a bar. He is neither happy nor unhappy in his trade.",
+      "attitude": "Indifferent",
+      "holds": [
+        "spade",
+        "flask of gin",
+        "lantern"
+      ],
+      "wants": [],
+      "seen": [],
+      "latest": "\"Mind the edge,\" says the gravedigger from somewhere near the party's feet. Hobb Lantry climbs up out of the hole, inspects it, and seems to find it a hole like any other. He has seen no ghouls, he says, but then he does not look for them. He offers his flask round and is not put out when nobody takes it. The churchyard at Dunny Moor is silent except for rooks. He asks the cleric, with mild interest, whether the dead ever complain about the digging. Then he leans on his spade and waits to see what these people will do next.",
+      "label": "maybe"
+    },
+    {
+      "id": "t18",
+      "name": "Ashka Rill",
+      "concept": "a cursed dancer who turns to stone a little more each night",
+      "description": "A proud, sharp-tongued woman of thirty whose left hand is already marble. No healer in the city could help her.",
+      "attitude": "Indifferent",
+      "holds": [
+        "long grey glove",
+        "silver ankle bells"
+      ],
+      "wants": [
+        "To reach the Spring of Unbinding before the stone reaches her heart"
+      ],
+      "seen": [
+        "Ashka snapped at the bard for staring at her glove."
+      ],
+      "latest": "\"Stare, then. It costs a copper,\" says Ashka Rill, and strips off the glove. The hand beneath is white marble, veined with blue, and the white has crept past the wrist. Yesterday it had not. She has no kind word for the party and no smile. But when the wizard unrolls the chart, and names the Spring of Unbinding as the place where their road is going, the bells at her ankle give one small shiver. She paid two guides to take her there, she says; both ran off with the money. She reads the chart upside down, her lips moving, counting the days.",
+      "label": "eager"
+    },
+    {
+      "id": "t19",
+      "name": "Mother Gudrin Aspey",
+      "concept": "a travelling priestess of the harvest goddess between parishes",
+      "description": "A sturdy woman of forty with a sunburnt nose. Her order lets her choose where to serve next.",
+      "attitude": "Friendly",
+      "holds": [
+        "wheat-sheaf amulet",
+        "bag of blessed seed",
+        "walking staff"
+      ],
+      "wants": [
+        "To serve wherever her goddess has most need of her"
+      ],
+      "seen": [
+        "Mother Gudrin blessed the party's bread at the Ploughman's Rest.",
+        "She said that her order had offered her a quiet chapel at Little Wick."
+      ],
+      "latest": "Mother Gudrin has a letter in each pocket. One offers her the chapel at Little Wick, she tells the party, with a pear tree and a good roof. The other is from nobody in particular; it is a list of blighted farms along the north road, copied from an inn wall. She has read both twice today. \"She's never been one for clear instructions,\" she says, with a fond look at the sky. She scatters a pinch of seed for the sparrows and watches which way they fly. They fly in every direction. She laughs, tucks her skirts up out of the dew and sits down on the stile.",
+      "label": "maybe"
+    },
+    {
+      "id": "t20",
+      "name": "Captain Ruark Stell",
+      "concept": "commander of a besieged border fort",
+      "description": "A hollow-eyed officer of thirty-eight who sleeps in his armour. Sixty soldiers are left to him out of two hundred.",
+      "attitude": "Friendly",
+      "holds": [
+        "officer's sword",
+        "signal horn",
+        "roll of the garrison"
+      ],
+      "wants": [
+        "To hold Castle Dree until the thaw"
+      ],
+      "seen": [
+        "The party brought grain through the enemy lines to Captain Stell's fort.",
+        "Captain Stell read the names of the dead aloud at sunset."
+      ],
+      "latest": "The captain clasps each of them by the wrist. \"You've bought us nine days,\" says Ruark Stell, and for once there is some colour in his face. He walks the wall with them, past men asleep on their feet, and has a word for every one. Out on the snow the enemy's fires make a second field of stars. He envies the party the open road, he admits; he has forgotten what a hill looks like without a trench in it. Then a boy with a bandaged head asks him if the east gate will hold, and he puts his own cloak round the boy's shoulders. \"While I'm standing behind it,\" he says.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t21",
+      "name": "Fenwick Tarn",
+      "concept": "an apprentice wizard whose master has died and whose tower is being sold",
+      "description": "An anxious, clever half-elf of twenty with singed cuffs. He can do four spells and longs to be taught a fifth.",
+      "attitude": "Friendly",
+      "holds": [
+        "half-filled spellbook",
+        "eviction notice",
+        "cracked wand"
+      ],
+      "wants": [
+        "To find a new teacher who will go on with his training"
+      ],
+      "seen": [
+        "Fenwick watched the party's wizard put out the tower fire with a single word."
+      ],
+      "latest": "Men in aprons are carrying the tower out of its own front door, one chair at a time. Fenwick Tarn stands in the nettles with everything he has been allowed to keep, which is a spellbook and a spare shirt. \"That word you used on the fire,\" he says to the wizard. \"Was the stress on the second part? I've tried it eleven ways.\" He shows a page of close, blotted notes. She corrects one letter with her thumbnail, and he looks at the letter as if it were made of gold. An auctioneer nails a board to the gate. Fenwick has to be told twice that he is standing in the way.",
+      "label": "eager"
+    },
+    {
+      "id": "t22",
+      "name": "Dorrit Hale",
+      "concept": "an old sailor put ashore against her will",
+      "description": "A leathery woman of sixty-six who has been told that she is too old for the sea. She sits on the harbour wall every day and speaks to few.",
+      "attitude": "Indifferent",
+      "holds": [
+        "bosun's pipe",
+        "clasp knife",
+        "coil of tarred line"
+      ],
+      "wants": [
+        "To die on a voyage and not in a chair"
+      ],
+      "seen": [],
+      "latest": "The old woman on the harbour wall at Pellow does not look round. \"If you want the almshouse, it's behind you,\" says Dorrit Hale. \"That's where they keep us. Soup at six. Bed at seven.\" She spits neatly into the tide. Eight captains have turned her away this month. When the rogue mentions the ship they have hired, and that it sails on the evening ebb with nobody aboard who can read these shoals, the coil of line in her lap stops moving. She squints out at the mast, then at the clouds. \"You've bent that sail on wrong,\" she says, and gets down off the wall.",
+      "label": "eager"
+    },
+    {
+      "id": "t23",
+      "name": "Lysk",
+      "concept": "a goblin tinker who trades scrap at the edge of town",
+      "description": "A small, sharp-eared goblin in a coat made of pockets. Lysk has learned to be careful with big folk, and curious about them too.",
+      "attitude": "Indifferent",
+      "holds": [
+        "bag of cogs",
+        "pliers",
+        "half a music box"
+      ],
+      "wants": [
+        "To find the missing half of the music box"
+      ],
+      "seen": [
+        "Lysk sold the party a lamp that worked, to everyone's surprise."
+      ],
+      "latest": "Lysk has spread the day's findings on a sack: three spoons, a hinge, the ear of a statue. The goblin watches the party's hands and not their faces. When the rogue crouches to look and does not laugh, one ear lifts a little. \"Lamp still good?\" asks Lysk. It is. The goblin nods, winds the broken music box, and lets it play its seven notes and stop. Somewhere there are more notes, Lysk says, but somewhere is a big place, and the scrap heap here is warm and nobody throws stones on market days. The pliers go click, click, in the evening light.",
+      "label": "maybe"
+    },
+    {
+      "id": "t24",
+      "name": "Benedek Orlo",
+      "concept": "a baker with four small children and a new oven",
+      "description": "A floury, laughing man whose wife died last winter. He sings to the dough and to the children alike.",
+      "attitude": "Friendly",
+      "holds": [
+        "bread peel",
+        "wooden horse with three legs"
+      ],
+      "wants": [
+        "To see the four children grown and fed"
+      ],
+      "seen": [
+        "Benedek hid the party in his flour cellar from the city watch."
+      ],
+      "latest": "There is a child on each of Benedek's feet and another under the table. He crosses the bakery like that, with great slow giant's steps, to press a warm loaf on every member of the party. \"For the road! And for the road after it!\" He was a pikeman once, he tells them, and marched as far as Vellamy, and he shows them the roar he used to give. The baby, in her basket by the oven, roars back. He picks her up at once and dances her round the flour bins. The eldest, who is seven, asks if he will be there when she wakes. \"Where else?\" says Benedek.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t25",
+      "name": "Sorrel Vantage",
+      "concept": "a hunter who works the high woods alone",
+      "description": "A sunbrowned woman of thirty-three who says little and misses nothing. She sells her furs twice a year and keeps no fixed camp.",
+      "attitude": "Friendly",
+      "holds": [
+        "yew bow",
+        "skinning knife",
+        "snares"
+      ],
+      "wants": [],
+      "seen": [
+        "Sorrel led the party round a bear's den without waking it.",
+        "She shared a fire with them and spoke perhaps ten words."
+      ],
+      "latest": "Sorrel holds up a hand, and the party stops. A stag steps over the brook, looks about, and is gone. She lets it go; there is meat enough. At the ridge she shows them the way down to Kelder Vale, a thread of white path between the pines. \"That's the end of what I know,\" she says. She shares out the last of the smoked trout and sits with them while they eat it, her bow across her knees. Behind her are the woods, and before her the valley with its unfamiliar roofs. She studies the one and then the other, chewing.",
+      "label": "maybe"
+    },
+    {
+      "id": "t26",
+      "name": "Ottoline Grebe",
+      "concept": "a scholar whose life's work lies in the ruin the party is bound for",
+      "description": "A stooped, talkative woman of fifty-eight with three pairs of spectacles. The university has just closed her department.",
+      "attitude": "Friendly",
+      "holds": [
+        "rubbing of a star-gate inscription",
+        "three pairs of spectacles",
+        "travelling boots, new"
+      ],
+      "wants": [
+        "To read the inscription at Kaer Ysmaine before she dies"
+      ],
+      "seen": [
+        "Ottoline translated the party's bronze tablet and wept over it.",
+        "She complained at length of her bad knee."
+      ],
+      "latest": "\"Of course it is a ridiculous distance,\" says Ottoline Grebe, \"and my knee is a disgrace, and I am told there are spiders.\" She says all this while putting on a pair of stiff new boots. Her study has been emptied into crates marked for sale. Only one paper is still on the wall: a rubbing of a great stone arch, with half its letters missing. The other half are at Kaer Ysmaine, where the party goes tomorrow. She has waited thirty years for anybody at all to go there. She stands up, winces, stamps twice and takes the rubbing down from its nail.",
+      "label": "eager"
+    },
+    {
+      "id": "t27",
+      "name": "Cassimer Dray",
+      "concept": "a wine merchant on the eve of the greatest sale of his life",
+      "description": "A sleek man of forty-two in plum velvet. He built his house up from a single handcart and means to see it the first in the city.",
+      "attitude": "Indifferent",
+      "holds": [
+        "ledger",
+        "sample flask",
+        "seal ring"
+      ],
+      "wants": [
+        "To win the royal cellar contract, which will be signed in person next week"
+      ],
+      "seen": [],
+      "latest": "Cassimer Dray gives the party exactly as long as it takes to seal a letter. Yes, his cellars connect with the old tunnels. Yes, they may go down, if they break nothing. Through the arch behind him forty men are stacking casks under the king's own mark, and he breaks off twice to correct them. \"Twenty years,\" he says, not quite to the party. \"I sold vinegar from a barrow on this corner.\" He straightens a cask by the width of a finger and stands back to look at it with shining eyes. Then he snaps the ledger shut and calls for the next man in the line.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t28",
+      "name": "Ysolde Marchetter",
+      "concept": "a prisoner's wife who waits outside the gaol",
+      "description": "A young woman in a patched green shawl. She sold her house to rent the attic that faces her husband's cell.",
+      "attitude": "Indifferent",
+      "holds": [
+        "basket of bread",
+        "candle stub"
+      ],
+      "wants": [
+        "To be at the gate when her husband is freed in the autumn"
+      ],
+      "seen": [
+        "Ysolde asked the party to move because they were blocking her view of a window."
+      ],
+      "latest": "She hates this town, Ysolde says. She hates the smell of the tannery, and the landlord, and the bell. She says it without taking her eyes from the third window of the gaol. As dusk comes down she lights a stub of candle and holds it up, and behind the bars another small light answers. It dips twice. She dips hers twice. \"A hundred and nine days,\" she says. \"I've not missed a night. He says it's what he stays alive for.\" The bard remarks that there are kinder places down the road, and Ysolde pulls the green shawl close and shifts her feet on the same worn cobble.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t29",
+      "name": "Dunmarrow Keel",
+      "concept": "a half-orc prizefighter between bouts",
+      "description": "A huge, courteous man of thirty with taped knuckles. The ring pays him well, but his ears have begun to ring at night.",
+      "attitude": "Friendly",
+      "holds": [
+        "knuckle tape",
+        "champion's belt",
+        "liniment"
+      ],
+      "wants": [
+        "To stop fighting while he still has his wits",
+        "To win one more purse at the Midsummer Bout"
+      ],
+      "seen": [
+        "Dunmarrow knocked out three men in the ring at Gallowmere, then helped each of them up."
+      ],
+      "latest": "Dunmarrow Keel unwinds the tape from his hands and invites the party to share the bench. The crowd is still chanting his name outside. \"Nice, that,\" he admits. \"You do get fond of it.\" He tilts his head and knocks at one ear with the heel of his hand, as though there were water in it. The promoter has offered him double for Midsummer. The physician has offered him a different opinion. He tells the party both, and asks what it is like, sleeping out under trees. He hangs the belt on its hook, takes it down to polish it, and hangs it up again.",
+      "label": "maybe"
+    },
+    {
+      "id": "t30",
+      "name": "Pasco Winnow",
+      "concept": "a deserter from a cruel baron's army",
+      "description": "A sunken-cheeked youth of eighteen in a uniform coat turned inside out. He starts at every hoofbeat.",
+      "attitude": "Friendly",
+      "holds": [
+        "army bread",
+        "coat turned inside out"
+      ],
+      "wants": [
+        "To get away from the baron's riders, who hang deserters"
+      ],
+      "seen": [
+        "The party found Pasco in a ditch and told the riders that they had seen nobody.",
+        "Pasco showed the party the baron's hidden ford."
+      ],
+      "latest": "The riders' dust hangs over the Morrowfield road long after they have gone. Pasco Winnow crawls out from beneath the hay with straw in his mouth and thanks the party four times over. His home is the first place they will look, he says; his mother told him so herself, and gave him her blessing and her last loaf. He has walked three nights by himself and has not slept for listening. He keeps close to the fighter's elbow now without seeming to know that he does it. When the party begin to load the mule, Pasco takes the heaviest bag and ties it on, with quick, neat army knots.",
+      "label": "eager"
+    },
+    {
+      "id": "t31",
+      "name": "Elowick Strand",
+      "concept": "a street musician who plays for coppers",
+      "description": "A lanky elf with a patched fiddle and an easy smile. He has been in the city for two years, which is long for him.",
+      "attitude": "Indifferent",
+      "holds": [
+        "patched fiddle",
+        "hat with six coppers in it"
+      ],
+      "wants": [
+        "To write one song that outlives him"
+      ],
+      "seen": [],
+      "latest": "On the steps of the Corn Exchange an elf is playing to nobody much. He finishes the tune, bows to a pigeon, and counts six coppers. \"Thin day,\" says Elowick Strand, without any great sorrow. He asks the party's business, hears the word dragon, and plays a short, grand, mocking flourish. Then he plays it again, more slowly, and frowns, as if there might be something in it. But a girl at the flower stall calls out for the one about the miller, and he winks at her and takes up his bow. He has a regular corner here, and a landlady who forgets the rent.",
+      "label": "maybe"
+    },
+    {
+      "id": "t32",
+      "name": "Vashti Corr",
+      "concept": "a master thief's lookout who has been marked for death by her own guild",
+      "description": "A hard-faced woman of twenty-nine who makes jokes instead of answers. She found the black feather on her pillow this morning.",
+      "attitude": "Indifferent",
+      "holds": [
+        "black feather",
+        "two throwing knives",
+        "false papers"
+      ],
+      "wants": [
+        "To hide among armed strangers whom the guild does not know"
+      ],
+      "seen": [
+        "Vashti told the party that she works alone and likes it that way."
+      ],
+      "latest": "\"Lovely company you keep,\" says Vashti Corr, dropping into the empty chair with her back to the wall. \"Each other, I mean.\" The jokes come as fast as ever, but she has not touched the wine, and she watches the door in the bowl of a spoon. A black feather lies on the table by her hand. In this city everyone knows what that means, and at the bar the drinkers have quietly moved away from her. She asks which day the party leaves. She asks how many of them stand watch at night. When she hears that it is always two, she lets out a breath and turns the spoon over.",
+      "label": "eager"
+    },
+    {
+      "id": "t33",
+      "name": "Ivo Tannemark",
+      "concept": "a schoolmaster secretly smuggling refugees through his cellar",
+      "description": "A mild, balding man with chalk on his cuffs. The whole street thinks him dull, and he takes care that it should.",
+      "attitude": "Friendly",
+      "holds": [
+        "chalk",
+        "cellar key",
+        "list of names in cipher"
+      ],
+      "wants": [
+        "To keep the hidden way out of the city open; he is the only one who knows all of it"
+      ],
+      "seen": [
+        "Ivo taught the party the secret knock and asked them to forget it."
+      ],
+      "latest": "The last of the family goes down through the trapdoor, and Ivo Tannemark lowers it and drags the globe back over the boards. \"Eleven tonight,\" he says. He shakes the party's hands with real warmth; without them the bridge would have been closed. He burns one paper in the candle and starts at once on another. There will be nineteen on Thursday, he says, and the man who used to share the work was taken in the spring. The soldiers search every house whose master leaves the city. A knock comes, two and then one, and he is wiping the board with a schoolmaster's frown before the door has opened.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t34",
+      "name": "Marguerin Toft",
+      "concept": "a farrier who follows the horse fairs",
+      "description": "A strong-armed woman of thirty-seven with burn marks on her apron. She sleeps in her wagon and gets on with most people.",
+      "attitude": "Indifferent",
+      "holds": [
+        "hoof rasp",
+        "bag of nails",
+        "tongs"
+      ],
+      "wants": [
+        "To be paid in coin and not in promises"
+      ],
+      "seen": [],
+      "latest": "The farrier at Ostrey Fair takes the mare's hoof between her knees and looks it over. \"Who shod this? A blacksmith's enemy?\" Marguerin Toft pulls the bad nails, one after another, and drops them into a tin. She works without hurry and talks about the weather, which has been middling. The fighter pays her, and she bites the coin, finds it honest and grows a shade warmer. The fair breaks up tomorrow. After that there is one at Lamb's Cross, she supposes, or she might rest the horse for a week. She slaps the mare's neck and wipes her hands down her apron.",
+      "label": "maybe"
+    },
+    {
+      "id": "t35",
+      "name": "Quillon Ashgrove",
+      "concept": "a woodcarver with a terror of the world beyond his village",
+      "description": "A gentle man of thirty who has never gone past the last fence. Once, as a boy, he was lost in the dark woods for five days.",
+      "attitude": "Indifferent",
+      "holds": [
+        "carving knife",
+        "wooden wren"
+      ],
+      "wants": [
+        "To be brave enough to be thought a hero"
+      ],
+      "seen": [
+        "Quillon asked the party whether they were ever afraid, and went red."
+      ],
+      "latest": "Quillon walks with the party as far as the last fence of Little Osmer, and there he stops as if he had come to the edge of a roof. He has carved every hero in the old tales, he tells them; they stand in rows along his windowsill. The trees begin a stone's throw off. A branch cracks somewhere among them, and the colour goes out of his face, and he takes hold of the fence post with both hands. He cannot make his legs do it, he says. He has tried each spring for twenty years. When the wind moves the leaves again he is already walking quickly back toward the chimneys.",
+      "label": "unwilling"
+    },
+    {
+      "id": "t36",
+      "name": "Halloran Smeed",
+      "concept": "an innkeeper whose inn has burned to the ground",
+      "description": "A stout, good-humoured man of fifty-one who hated every day of keeping that inn. He inherited it, and never had the heart to sell.",
+      "attitude": "Friendly",
+      "holds": [
+        "singed apron",
+        "bag of insurance gold",
+        "cavalry sabre"
+      ],
+      "wants": [
+        "To go adventuring, as he did for one summer when he was young"
+      ],
+      "seen": [
+        "Halloran told the party for three hours about the summer that he rode with the Lark Company."
+      ],
+      "latest": "Nothing is left of the Spotted Hen but a chimney and a smell. The neighbours have come with pies and long faces, and Halloran Smeed thanks them gravely for each one. But when they have gone he sits down on the well and begins to laugh, and then wipes his eyes. \"Thirty years of other people's sheets,\" he says. No wife, no debts, and no barrels to roll in the morning. He has pulled just one thing out of the ashes, a curved sabre in a blackened scabbard. He tries it in the air, puts his back out slightly, and asks the party which way they are heading.",
+      "label": "eager"
+    }
+  ]
+}

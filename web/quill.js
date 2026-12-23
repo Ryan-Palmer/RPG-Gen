@@ -111,6 +111,7 @@ export class Quill {
     held;
     loading = 0;
     storyShown;
+    pagesShown = 0;
     list;
     note;
     /** Suggested moves under the quill when the reader pauses (#43; a reader setting, off by default). */
@@ -149,13 +150,17 @@ export class Quill {
                 this.accept(Number(item.dataset.index));
         });
     }
-    /** The story is open or a page was written or torn out: fetch the commands' choices again. */
-    setStory(id) {
+    /** The story is open with this many pages, or was read again (a page written or torn out, a turn that failed): fetch the
+     *  commands' choices again. The DM's question (#224) stays on the card until the number of pages changes. */
+    setStory(id, pages = 0) {
         const ticket = ++this.loading;
         this.moves.reset(id);
         if (id !== this.storyShown)
             this.table.clear();
+        else if (pages !== this.pagesShown)
+            this.table.answered();
         this.storyShown = id;
+        this.pagesShown = pages;
         if (!id) {
             this.verbs = [];
             return;
@@ -225,19 +230,16 @@ export class Quill {
         const id = this.hooks.storyId();
         if (!id || this.checking)
             return;
+        // Only while it is checked: `play` also waits for the page's picture, when the next words may be sent.
         this.checking = true;
-        try {
-            const reason = await api.checkCommand(id, typed).catch((error) => error.message);
-            if (reason) {
-                this.say(reason);
-                this.input.focus();
-            }
-            else
-                await play(typed);
+        const reason = await api.checkCommand(id, typed).catch((error) => error.message);
+        this.checking = false;
+        if (reason) {
+            this.say(reason);
+            this.input.focus();
         }
-        finally {
-            this.checking = false;
-        }
+        else
+            await play(typed);
     }
     /** Ask the DM: the answer goes on the card beside the book, the quill is cleared, and no page is turned. */
     async ask(question) {
@@ -284,6 +286,11 @@ export class Quill {
                     focusUnlessMoved(this.input); // not from a panel the reader opened meanwhile (#153)
             }
         }
+    }
+    /** The DM asks before the page is written (#224): the question goes on the card with its answers, and the words stay in
+     *  the quill. */
+    dmAsks(typed, question, choices) {
+        this.table.asks(typed, question, choices);
     }
     say(text) {
         this.note.textContent = text;

@@ -54,6 +54,8 @@ type MemberView =
         Exhaustion: int
         /// alive | down | dead
         Life: string
+        /// When a companion joined the party ("Day 2, evening", #224); None for the story's own characters.
+        Joined: string option
         Gold: int // copper pieces
         Items: ItemView list
         /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3): the newest drawn
@@ -145,8 +147,9 @@ type CombatantView =
         /// A foe's distance from the party as the page ends (#198): close | a move away | far off. None for party
         /// members, the dead, and fights saved before zones.
         Zone: string option
-        /// A party member whose order this round came from code, not the player.
-        Defaulted: bool
+        /// What code had a party member do who was given no order this round (#301): "pressed the attack" or "kept on
+        /// guard". None for one given an order, and for one who lost the turn and so did neither.
+        Defaulted: string option
     }
 
 type PageDice =
@@ -269,6 +272,22 @@ let private life =
     | Down -> "down"
     | Dead -> "dead"
 
+/// "Day 2, early morning"
+let clock (GameTime minutes) =
+    let day = minutes / 1440 + 1
+    let hour = (minutes % 1440) / 60
+
+    let part =
+        if hour < 5 then "deep night"
+        elif hour < 8 then "early morning"
+        elif hour < 12 then "morning"
+        elif hour < 14 then "midday"
+        elif hour < 17 then "afternoon"
+        elif hour < 20 then "evening"
+        else "night"
+
+    $"Day {day}, {part}"
+
 /// `portraitsOf` gives a character's drawn portraits, oldest first: the last is the one shown.
 let memberView (portraitsOf: CharacterId -> string list) (world: World) (character: Character) : MemberView =
     let drawn = portraitsOf character.Id
@@ -304,6 +323,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Conditions = character.Conditions |> Map.keys |> Seq.map (string >> words) |> Seq.toList
       Exhaustion = character.Exhaustion
       Life = life character.Life
+      Joined = character.Joined |> Option.map clock
       Gold = character.Gold
       Items = carried world character
       Portrait = List.tryLast drawn
@@ -481,6 +501,23 @@ let healthWord (character: Character) =
     | Alive when character.Hp.Current * 2 > character.Hp.Max -> "hurt"
     | Alive -> "bloodied"
 
+/// What a member with no order did on a round page (#301): the order code gave them (the page's Actions), if their
+/// dice say it was played.
+let private byCode (page: Page) (who: CharacterId) =
+    let attacked =
+        page.Rolls
+        |> List.exists (function
+            | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = who
+            | Closed(mover, _, _) -> mover = who
+            | _ -> false)
+
+    page.Actions
+    |> List.tryPick (fun order ->
+        match order.Kind with
+        | Attack _ when order.Actor = who && attacked -> Some "pressed the attack"
+        | Dodge _ when order.Actor = who && List.contains (Unrolled who) page.Rolls -> Some "kept on guard"
+        | _ -> None)
+
 /// One page's dice, given the world before it (for the fight as it ran on that page) and `world`, the story's latest
 /// world (for names). On a round page, the order of battle is the fight's order during the page (its last state, so
 /// a fight won on this page still shows), each with their health as the page ends; hidden combatants are left out.
@@ -502,7 +539,7 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
             order
             |> List.tryFind (fun combatant -> combatant.Id = id)
             |> Option.map _.Side
-            |> Option.orElse (Some(if List.contains id world.Party then PartySide else FoeSide)) // left the fight
+            |> Option.orElse (Some(if List.contains id before.Party then PartySide else FoeSide)) // left the fight
 
         let view (combatant: Combatant) =
             after.Characters.TryFind combatant.Id
@@ -513,28 +550,12 @@ let pageDice (world: World) (before: World) (page: Page) : PageDice =
                   Side = sideWord combatant.Side
                   Health = healthWord character
                   Zone = combatant.Zone |> Option.filter (fun _ -> character.Life <> Dead) |> Option.map Zone.words
-                  Defaulted = List.contains combatant.Id defaulted })
+                  Defaulted = if List.contains combatant.Id defaulted then byCode page combatant.Id else None })
 
         { Number = page.Number
           Rolls = rollViewsIn world page.Round sideOf page.Rolls
           Round = page.Round
           Order = combat |> Option.map (fun combat -> combat.Order |> List.choose view) }
-
-/// "Day 2, early morning"
-let clock (GameTime minutes) =
-    let day = minutes / 1440 + 1
-    let hour = (minutes % 1440) / 60
-
-    let part =
-        if hour < 5 then "deep night"
-        elif hour < 8 then "early morning"
-        elif hour < 12 then "morning"
-        elif hour < 14 then "midday"
-        elif hour < 17 then "afternoon"
-        elif hour < 20 then "evening"
-        else "night"
-
-    $"Day {day}, {part}"
 
 let headerView (header: StoryHeader) : HeaderView =
     { Id = header.Id
@@ -555,7 +576,8 @@ let headerDrawn (onDisk: string -> bool) (header: StoryHeader) : HeaderView =
 /// A page as the players may see it: without its committed events, which carry the DM's notebook and hidden
 /// exits (everything the page needs from them is in the view's other fields), and without the Resolver's raw
 /// answer (its ops, the rules' rejections, the first attempt's, and the beat, which plans what the players have not
-/// yet seen).
+/// yet seen), and without its timings: which questions a page asked can give away the arc (#224), and only the DM
+/// screen reads them.
 let forPlayers (page: Page) : Page =
     { page with
         Events = []
@@ -569,6 +591,7 @@ let forPlayers (page: Page) : Page =
         Arced = None
         Interpreted = None
         Cast = None
+        Timings = Map.empty
         // An aside's question and answer are the table's; its ops and rejections (a refused fact's key) are the DM's.
         Asides =
             page.Asides
@@ -580,11 +603,12 @@ let forPlayers (page: Page) : Page =
                         Events = [] })
             ) }
 
-/// A turn's event as the players may see it: the finished page through `forPlayers`, the Resolver's beat left out.
+/// A turn's event as the players may see it: the finished page through `forPlayers`, the Resolver's beat and the
+/// count of refused ops left out.
 let eventForPlayers (event: Shared.TurnEvent) : Shared.TurnEvent =
     match event with
     | Shared.PageReady page -> Shared.PageReady(forPlayers page)
-    | Shared.Resolved(_, summary, rejected, shot) -> Shared.Resolved("", summary, rejected, shot)
+    | Shared.Resolved(_, summary, _, shot) -> Shared.Resolved("", summary, 0, shot)
     | other -> other
 
 /// The ids of what the DM's arc made (#211) that no page has named yet (PlayersView.unrevealed, #238): the players do

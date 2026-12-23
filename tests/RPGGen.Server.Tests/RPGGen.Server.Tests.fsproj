@@ -17,6 +17,7 @@
     <Compile Include="RecapTests.fs" />
     <Compile Include="ChapterTitlesTests.fs" />
     <Compile Include="FakeFightTests.fs" />
+    <Compile Include="CompanionViewTests.fs" />
     <Compile Include="BestiaryTests.fs" />
     <Compile Include="BestiaryFateTests.fs" />
     <Compile Include="VoiceRelayTests.fs" />

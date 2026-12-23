@@ -161,6 +161,18 @@ it is a try (`labelling-guide.md`). `RPGGen.Eval setpieces [--set dev|blind] --r
 the set's own checks and the calls a repeat makes, no model. Marks and tuning rules: `docs/design/set-pieces.md`
 section 10.
 
+### 1b2a. Side-quest jobs (#272; written 22 Dec, before any run)
+
+`docs/design/side-quests-in-play.md` section 8 has the marks; sets in `evals/side-quests/`, scorers in `JobSets.fs`.
+
+- `RPGGen.Eval jobs check`: the sets' own checks. No model.
+- `jobs hubs [--set tune|confirm]`: is a place a hub (H1). Tune wording on `tune` only.
+- `jobs drafts`, then `jobs compare <head-run> <new-run>`: do the arc writer's main drafts still pass (H2).
+- `jobs hooks`: jobs written for each situation (H3); `reader.md` in the run is the sheet for its fresh reader.
+- `jobs taken [--set tune|confirm]`: did a page take the job on offer (A1, A2)? `taken.json`; tune on `tune` only.
+- `jobs agree`: is a job taken exactly when the player agrees (H4, H5). It prints keys only: nobody reads a set's
+  lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
+
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
@@ -232,6 +244,31 @@ are appended as they are made; `summary.json` has the marks and the misses. Item
 `FollowUp` are not played (the talk has no follow-ups now). A part that ran but made nothing to judge fails its mark. `--arcs` also drafts each world once a repeat with no brief, the
 control for mark 9 (`controls.jsonl`). `exploits --set brief` plays gold promised in a brief's person (`brief.json`).
 
+### 1b5. Companions sets (#224; written 22 Dec, before any question was worded)
+
+Who leaves the party, read from a page's beat. (The sets also hold joinings. That question failed and is deleted, so
+the command skips those items; section 10 has the results.) The label rules, the metrics and the marks are in
+`docs/design/companions.md` section 10. `RPGGen.Eval companions --repeats 2` for wording (44 items),
+`companions --set blind2 --repeats 2` for the gate (48 items the wording session has not read; `--set blind`, read by it,
+is a seen set, reported only), `--set scratch` for trying a wording (10 pages, never a gate),
+`companions --set play --repeats 1` for false answers on ordinary pages (446 items of a saved run),
+`companions --set class --repeats 2` for the class play picks (16 people).
+
+### 1b6. Asking someone to join (#224; written 22 Dec, before any question was worded)
+
+The label rules are in each set file; the marks and results are in `docs/design/companions.md` section 11.
+
+- `RPGGen.Eval recruit --repeats 2` for wording: how willing each of 18 people is (eager, could be convinced, very
+  unwilling). `--set blind` is the gate (36 people, opened once). `--set people` is 60 real people with no labels: how
+  many are ever eager.
+- `RPGGen.Eval invite --repeats 2` for wording: does play read a typed line as an ask to join (20 lines). `--set blind`
+  is the gate (40 lines). `--set favours` is 24 ordinary favours, told, asked or pressed: none asks anybody to join.
+- `invite --pages [--set blind]` plays a full page for each ask and claim. `invite --pages --people` plays 24 pages of real
+  people asked by the command, half won and half lost by their dice. Both write `reading.md`, which does not
+  say what came of the ask, for whoever reads the pages.
+
+Page timings: `joincheck` and `joinclass` (seconds), `joinasked`, `joinyes`, `joinno`, `joinoutside` (words that may say so, and nobody asked).
+
 ### 1c. Ask the DM set (#124; written 10 Dec, before any asker change)
 
 `evals/labelled/ask.json`: 30 questions for the asker (#120's `/ask`), each on a frozen story cut after a page
@@ -279,7 +316,8 @@ so a head build run from another folder names its own commit.
 Metrics:
 - `TurnFailures` (errors after one retry) and `TransportRetries` (counted apart).
 - `InvariantViolations` after every page (Core `Invariants.check`). **Must be empty.**
-- `OpRejectionFirst` (first attempts, including the ones a repair replaced) and `OpRejectionFinal`;
+- `OpRejectionFirst` (first attempts, including the ones a repair replaced) and `OpRejectionFinal`; a companion's held op
+  that was not carried out (#224) is in neither, but in the `companion` net;
   `OpsAcceptedPerPage` (so emitting fewer ops cannot look like improvement); `RepairRate`.
 - `FirstRejectedByKind` (#131): first-attempt rejections on turn pages, counted by op case and first reason, with
   names, quoted text and numbers blanked. Information only. `rescore` prints it. Head numbers: `-100901-t1-dev-head`

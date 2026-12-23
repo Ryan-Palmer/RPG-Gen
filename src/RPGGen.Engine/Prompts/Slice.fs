@@ -335,6 +335,10 @@ let facts (before: World) (after: World) (events: Event list) =
           | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
           | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}"
           | PartyMoved(toward, _) -> $"the party goes to {locationName toward}"
+          | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"
+          | CompanionLeft(who, Hostile, _) -> $"{characterName who} turns on the party and is no longer one of them"
+          | CompanionLeft(who, _, _) -> $"{characterName who} parts from the party and no longer goes with them"
+          | JoinRefused(who, _) -> $"{characterName who} will not join the party"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
           | Damaged(who, amount, damageType, why, hp) ->
@@ -425,7 +429,8 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
         | InContainer container -> thing container
 
     match event with
-    | CharacterCreated character -> person character.Id
+    | CharacterCreated character
+    | CompanionJoined character -> person character.Id
     | ItemCreated item -> thing item.Id
     | LocationCreated location -> place location.Id
     | ExitAdded(from, way) -> place from && PlayersView.showsExit seen from way
@@ -446,6 +451,8 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | Equipped(who, _)
     | GoldChanged(who, _)
     | CombatantLeft(who, _)
+    | CompanionLeft(who, _, _)
+    | JoinRefused(who, _)
     | ZoneChanged(who, _)
     | DeathSaveRolled(who, _)
     | FeatureStarted(who, _)

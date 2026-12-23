@@ -60,6 +60,28 @@ let private opening events : Page =
       Timings = Map.empty }
 
 [<Tests>]
+let heldOps =
+    test "a companion's held op that was not carried out is no op rejection (#224)" {
+        let turn = SetAttitude(CharacterId "tam", Hostile)
+        let refused = SetFact("tide", "out")
+
+        let page =
+            { opening [] with
+                Number = 1
+                Requested = [ refused; AddLore "a tale"; turn ]
+                Rejected =
+                    [ { Op = refused; Errors = [ "no" ] }
+                      { Op = turn
+                        Errors = [ CompanionCheck.stayed ] } ] }
+
+        let start = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+
+        let metrics = Metrics.ofStory [ opening start; page ] 0 0
+        Expect.equal (metrics.OpsRequested, metrics.OpsRejected) (2, 1) "neither requested nor rejected"
+        Expect.equal (metrics.FirstOpsRequested, metrics.FirstOpsRejected) (2, 1) "nor on the first attempt"
+    }
+
+[<Tests>]
 let tests =
     testList
         "runner"

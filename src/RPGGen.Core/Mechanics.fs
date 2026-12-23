@@ -724,12 +724,24 @@ let settleRest (world: World) (verdict: RestKind option) (actions: PlannedAction
 /// - a MoveParty to where the party is is dropped;
 /// - a party member's MoveCharacter becomes a MoveParty to that place (the party moves together), and is dropped
 ///   when that place is "here" or where the party is.
+/// - an op that moves a companion alone, or sets how they stand to the party, is held back (#224): only someone who has
+///   parted goes their own way, so the companion question decides (CompanionCheck.leaveOps), and neither drags the
+///   party along nor costs a repair.
 /// A converted MoveParty still goes through Decide, so "no route" stays a real rejection with its repair hint.
-/// Returns the ops to apply and the ones dropped, each with the reason. Like the other drops here, dropping is code's own
-/// decision, counted in the page's timings ("shapedropped"), not in Rejected.
+/// Returns the ops to apply, the ones dropped, each with the reason, and the companions' ops held. Like the other drops
+/// here, dropping is code's own decision, counted in the page's timings ("shapedropped"), not in Rejected.
 let shapeMoves (world: World) (ops: Op list) =
     let isMember (who: CharacterId) =
         world.Characters.TryFind who |> Option.exists (fun character -> character.Kind <> NonPlayer)
+
+    let isCompanion (who: CharacterId) = world.Characters.TryFind who |> Option.exists _.Joined.IsSome
+
+    let held, ops =
+        ops
+        |> List.partition (function
+            | MoveCharacter(who, _)
+            | SetAttitude(who, _) -> isCompanion who
+            | _ -> false)
 
     let dropped op =
         Error
@@ -758,7 +770,8 @@ let shapeMoves (world: World) (ops: Op list) =
     shaped
     |> List.choose (function
         | Error drop -> Some drop
-        | Ok _ -> None)
+        | Ok _ -> None),
+    held
 
 /// A fall is its own damage (Srd.fallDamage, rolled by Decide), but the Resolver sometimes adds a bludgeoning Damage
 /// op for the same fall, so the character would be hurt twice (4 of 30 real falls in the blind falls set, run
