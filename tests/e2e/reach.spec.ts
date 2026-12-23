@@ -1,0 +1,139 @@
+// The book by keyboard, on a phone and for a screen reader (#363), against the fake engine.
+import { expect, test } from "@playwright/test";
+import type { Page as BrowserPage } from "@playwright/test";
+
+const phone = { width: 375, height: 812 };
+
+async function open(page: BrowserPage, address = "/#/silver-compass") {
+  await page.goto(address);
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+}
+
+const ribbon = (page: BrowserPage, name: string) => page.locator(`.ribbon[data-panel="${name}"]`);
+
+/** Nothing in `part` reaches past the screen's sides. */
+async function fits(page: BrowserPage, part: string) {
+  const past = await page.locator(part).evaluateAll((elements) =>
+    elements.filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map((element) => element.className),
+  );
+  expect(past).toEqual([]);
+}
+
+test("an open panel scrolls by the keys at once, and Tab never goes under it", async ({ page }) => {
+  await open(page);
+  await ribbon(page, "journal").press("Enter");
+  await expect(page.locator("#panel")).toBeFocused();
+  await page.keyboard.press("End");
+  await expect.poll(() => page.locator("#panel-body").evaluate((body) => body.scrollTop)).toBeGreaterThan(100);
+  await page.keyboard.press("Home");
+  await expect.poll(() => page.locator("#panel-body").evaluate((body) => body.scrollTop)).toBe(0);
+  await expect(page.locator("#spread")).toHaveJSProperty("inert", true);
+  await page.keyboard.press("Escape");
+  await expect(ribbon(page, "journal")).toBeFocused();
+  await expect(page.locator("#spread")).toHaveJSProperty("inert", false);
+
+  // The map covers the quill as well, on any screen.
+  await ribbon(page, "places").press("Enter");
+  await expect(page.locator("#quill-row")).toHaveJSProperty("inert", true);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#quill-row")).toHaveJSProperty("inert", false);
+});
+
+test("on a phone Tab stays in the open panel, and its foot shows what the status line says", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page);
+  await ribbon(page, "quests").press("Enter");
+  await expect(page.locator("#panel")).toBeFocused();
+  for (const covered of [".masthead", ".ribbons", "#quill-row"]) await expect(page.locator(covered)).toHaveJSProperty("inert", true);
+  await expect(page.locator("#panel-note")).toBeEmpty();
+  await page.keyboard.press("Escape");
+  await expect(ribbon(page, "quests")).toBeFocused();
+
+
+  await page.route("**/keep*", (route) => route.fulfill({ status: 500, body: "The library is shut." }));
+  await ribbon(page, "party").press("Enter");
+  await page.locator(".member-keep").first().click();
+  await expect(page.locator("#panel-note")).toBeVisible();
+  await expect(page.locator("#panel-note")).toHaveText((await page.locator("#status").textContent())!);
+});
+
+test("Escape puts away the settings alone, and Tab past them closes them", async ({ page }) => {
+  await open(page);
+  await ribbon(page, "party").click();
+  await page.locator("#settings-button").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".settings-panel")).toBeHidden();
+  await expect(page.locator("#panel")).toBeVisible();
+  await page.locator("#settings-button").click();
+  await page.locator("#new-story").focus();
+  await expect(page.locator(".settings-panel")).toBeHidden();
+});
+
+test("the new-story form keeps the keyboard's place as its cards are drawn again", async ({ page }) => {
+  await open(page);
+  await page.locator("#new-story").click();
+  await page.locator("[data-own]").click();
+  const skill = page.locator(".skills-choice input").nth(1);
+  await skill.focus();
+  await page.keyboard.press("Space");
+  await expect(skill).toBeChecked();
+  await expect(skill).toBeFocused();
+  const increase = page.locator('.abilities-table input[type="radio"]').nth(2);
+  await increase.focus();
+  await page.keyboard.press("Space");
+  await expect(increase).toBeChecked();
+  await expect(increase).toBeFocused();
+
+  await page.getByRole("button", { name: "Add a character" }).press("Enter");
+  const names = page.locator(".character-card [name=name]");
+  await expect(names.nth(1)).toBeFocused();
+  await page.keyboard.type("Wren");
+  await page.getByRole("button", { name: "Remove Wren" }).press("Enter");
+  await expect(names).toHaveCount(1);
+  await expect(names.first()).toBeFocused();
+});
+
+test("the DM Screen's spoiler button keeps the focus, and its calls fit a phone", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await open(page);
+  await ribbon(page, "screen").click();
+  await page.locator(".screen-spoilers").press("Enter");
+  await expect(page.locator(".screen-spoilers")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".screen-spoilers")).toBeFocused();
+  await fits(page, "#panel-body *");
+});
+
+test("a long name leaves the armour class on a phone's screen", async ({ page }) => {
+  await page.route("**/api/stories/silver-compass", async (route) => {
+    const reply = await route.fetch();
+    await route.fulfill({ response: reply, body: (await reply.text()).replaceAll('"Name":"Mira"', '"Name":"Wilhelmina Thistlewood-Featherstonehaugh of Saltmarsh"') });
+  });
+  await page.setViewportSize(phone);
+  await open(page);
+  await ribbon(page, "party").click();
+  await expect(page.locator(".member-name").first()).toContainText("Featherstonehaugh");
+  await fits(page, ".member, .member *");
+});
+
+test("the counter tells a screen reader each verdict once, from a line that stays", async ({ page }) => {
+  await open(page);
+  await page.locator("#input").fill("We go into Hesper Pell's shop");
+  await page.locator("#input").press("Enter");
+  await page.locator(".trader-here button").click({ timeout: 20_000 });
+  const told = page.locator("#trade [role=status]");
+  await expect(told).toHaveCount(1);
+  await expect(told).toContainText("Nothing on the scales yet");
+  const line = await told.elementHandle();
+  await page.locator("#trade .good", { hasText: "Rope" }).first().press("Enter");
+  await expect(told).not.toContainText("Nothing on the scales yet");
+  await expect(told).toContainText((await page.locator("#trade .verdict").textContent())!);
+  expect(await line!.evaluate((element) => element.isConnected)).toBe(true);
+});
+
+test("the text page fits a phone", async ({ page }) => {
+  await page.setViewportSize(phone);
+  await page.goto("/text.html");
+  await expect(page.locator("article.page").first()).toBeVisible();
+  await page.locator("#sheet-toggle").click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(phone.width);
+});
