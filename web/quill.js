@@ -89,10 +89,14 @@ export function optionsFor(text, verbs) {
         }));
     }
     const ending = verb.Verb === "say" ? ' "' : " ";
-    return current.argument.Choices.filter((choice) => {
+    // The name typed whole first, then names that start with it, so Enter on "Tam" is not Old Tam (#341).
+    const nearness = (choice) => {
         const value = choice.Value.toLowerCase();
-        return value.startsWith(typed) || value.includes(` ${typed}`);
-    }).map((choice) => ({ label: choice.Value, note: choice.Note, text: `${head}${choice.Value}${ending}` }));
+        return value === typed ? 0 : value.startsWith(typed) ? 1 : value.includes(` ${typed}`) ? 2 : 3;
+    };
+    return current.argument.Choices.filter((choice) => nearness(choice) < 3)
+        .sort((left, right) => nearness(left) - nearness(right))
+        .map((choice) => ({ label: choice.Value, note: choice.Note, text: `${head}${choice.Value}${ending}` }));
 }
 export class Quill {
     input;
