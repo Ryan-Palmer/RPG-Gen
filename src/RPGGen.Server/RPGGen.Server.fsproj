@@ -28,6 +28,7 @@
     <Compile Include="Roll.fs" />
     <Compile Include="Briefs.fs" />
     <Compile Include="Dictation.fs" />
+    <Compile Include="Characters.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

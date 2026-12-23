@@ -219,13 +219,15 @@ let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId)
       Tags = Set.empty }
 
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras. Someone the
-/// player asked for looks as the player said (#222), whoever makes them: the arc, or a page's own op.
+/// player asked for looks as the player said (#222), and someone the arc cast has the arc's pronouns (#311), whoever makes
+/// them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
     let statBlock =
         Srd.chosen spec.StatBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner
 
     let hp = Srd.average statBlock.Hp
     let asked = StoryArc.askedLook world spec.Name
+    let cast = StoryArc.castPronouns world spec.Name
 
     let character =
         { Id = id
@@ -264,7 +266,8 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           Active = None
           DeathSaves = None
           Joined = None
-          Brought = None }
+          Brought = None
+          Pronouns = cast |> Option.orElse spec.Pronouns }
 
     let wanted =
         [ for key in statBlock.Gear do
@@ -940,7 +943,9 @@ let private decidePromiseReward
                   $"{promiser.Name} can promise only an item they hold"
                   notBlank "reason" reason
                   not (Promises.opened world |> List.exists (fun promise -> promise.From = who)),
-                  $"{promiser.Name} has a promise to the party not yet paid" ]
+                  $"{promiser.Name} has a promise to the party not yet paid"
+                  not (Promises.justPaid world who cp item),
+                  $"{promiser.Name} has just paid the party this same reward, and it is not promised again; leave the PromiseReward out" ]
 
         return
             [ PromiseMade
@@ -957,7 +962,9 @@ let private decidePromiseReward
 /// 24): its promiser here and able to act; a party member receives it; coin in copper and the items the promiser holds
 /// (hands or containers), each once. A promise of coin takes coin and treasure, worth above 0 and no more than what is
 /// still owed: all of it settles the promise (`PromiseKept`), less pays that part (`PromisePaid`). A promise of an
-/// item takes that item and no coin. One bad part rejects the whole op. The events are the parts' own (items handed
+/// item takes that item and no coin. A member who promised it before they joined (#224) pays out of their purse, as far
+/// as it goes: nobody counted a stranger's coin, so the debt is never refused for it (#324). One bad part rejects the
+/// whole op. The events are the parts' own (items handed
 /// over, coin gained) and then the promise's.
 let private decidePayPromise
     (world: World)
@@ -1003,9 +1010,7 @@ let private decidePayPromise
                       $"{promiser.Name} promised coin: pay it in coin or treasure"
                   match owed.Item with
                   | Some _ -> true, ""
-                  | None ->
-                      value <= owed.Cp,
-                      $"this pays {money value} but {money owed.Cp} is owed: put the whole payment, and no more, in one PayPromise" ]
+                  | None -> value <= owed.Cp, $"this pays {money value} but {money owed.Cp} is owed" ]
 
         let handed =
             items
@@ -1025,7 +1030,10 @@ let private decidePayPromise
         return
             moved
             @ [ if cp > 0 then
-                    GoldChanged(receiver, cp) ]
+                    GoldChanged(receiver, cp)
+
+                    if List.contains promiser.Id world.Party && promiser.Gold > 0 then
+                        GoldChanged(promiser.Id, -(min cp promiser.Gold)) ]
             @ [ settled ]
     }
 
@@ -1101,6 +1109,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
     | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
+    | KeepPromise _ -> Error [ "a promise is paid by the ops code fills in for it (Payments.fill)" ]
     | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
     | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
     | LeaveParty(who, attitude) -> findCharacter world who |> Result.bind (Companions.leave world attitude)
@@ -1267,14 +1276,22 @@ let rec private settled
 /// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
 /// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
 /// payout failed once her coin was rejected, and it had covered Bram's). There and on a round page, so are the gains over
-/// the page's limit (#271); the story's setup, the arc and table answers are neither.
+/// the page's limit (#271); the story's setup, the arc and table answers are neither. Last, what a companion sold to the
+/// party or paid it as a reward is no longer theirs to take back (`Companions.givenForGood`, #324).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let applied, accepted = applyPass ctx world ops Map.empty
 
-    if ctx.Denials.IsSome || ctx.RoundPage then
-        settled ctx world ops Map.empty (applied, accepted)
-    else
-        applied
+    let applied =
+        if ctx.Denials.IsSome || ctx.RoundPage then
+            settled ctx world ops Map.empty (applied, accepted)
+        else
+            applied
+
+    let given = Companions.givenForGood applied.Accepted
+
+    { applied with
+        World = Evolve.fold applied.World given
+        Events = applied.Events @ given }
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops
 /// (with those that would have changed nothing: only the Resolver's answers let them pass).

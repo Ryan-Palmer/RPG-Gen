@@ -41,6 +41,7 @@ let private miraId, bramId, wolfId = CharacterId "mira", CharacterId "bram", Cha
 let private wolf: Op =
     CreateCharacter
         { Name = "Wolf"
+          Pronouns = None
           Concept = "wolf"
           Visual = "a grey wolf"
           Description = ""

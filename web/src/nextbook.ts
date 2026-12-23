@@ -1,16 +1,33 @@
 // Before the next book begins (#223): each living hero's own line, for the player to reword where the first book has made
-// it out of date.
-import type { HeroLine, MemberView } from "./api.js";
+// it out of date, and the pronouns of a hero from a story older than #311, who has none.
+import type { HeroLine, MemberView, Pronouns } from "./api.js";
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 /** The longest line the server takes (Core Creation.maxLine). */
 const longest = 300;
 
+/** The four the server takes (Core Pronouns), as people write them. */
+const pronouns: [Pronouns, string][] = [
+  ["She", "she/her"],
+  ["He", "he/him"],
+  ["They", "they/them"],
+  ["It", "it/its"],
+];
+
+const chooser = (hero: MemberView): HTMLSelectElement =>
+  el(
+    "select",
+    { name: `${hero.Id}-pronouns`, required: true },
+    el("option", { value: "", text: "Choose" }),
+    ...pronouns.map(([value, text]) => el("option", { value, text })),
+  );
+
 export function nextBookForm(title: string, heroes: MemberView[], begin: (lines: HeroLine[]) => void): HTMLElement {
   const written = heroes.map((hero) => ({
     hero,
     line: Object.assign(el("textarea", { name: hero.Id, maxlength: longest, rows: 2 }), { value: hero.Concept }),
+    pronouns: hero.Pronouns ? undefined : chooser(hero),
   }));
 
   const form = el(
@@ -21,9 +38,12 @@ export function nextBookForm(title: string, heroes: MemberView[], begin: (lines:
       class: "wizard-intro",
       text: `About a week after "${title}", the party comes to a new place, and a new story finds them. Who are they now? Change any line that is no longer true.`,
     }),
-    ...written.map(({ hero, line }) =>
+    ...written.flatMap(({ hero, line, pronouns }) => [
       el("label", { class: "wizard-field" }, el("span", { class: "wizard-label", text: hero.Name }), line),
-    ),
+      ...(pronouns
+        ? [el("label", { class: "wizard-field" }, el("span", { class: "wizard-label", text: `${hero.Name}'s pronouns` }), pronouns)]
+        : []),
+    ]),
     el(
       "div",
       { class: "wizard-actions" },
@@ -36,8 +56,12 @@ export function nextBookForm(title: string, heroes: MemberView[], begin: (lines:
     // Only what was changed: a line left alone is carried as it is.
     begin(
       written
-        .filter(({ hero, line }) => line.value.trim() !== "" && line.value.trim() !== hero.Concept)
-        .map(({ hero, line }) => ({ Id: hero.Id, Concept: line.value.trim() })),
+        .map(({ hero, line, pronouns }) => ({
+          Id: hero.Id,
+          Concept: line.value.trim() !== hero.Concept ? line.value.trim() || undefined : undefined,
+          Pronouns: (pronouns?.value || undefined) as Pronouns | undefined,
+        }))
+        .filter((changed) => changed.Concept || changed.Pronouns),
     );
   });
   return form;

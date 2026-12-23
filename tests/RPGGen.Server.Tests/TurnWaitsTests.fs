@@ -91,6 +91,7 @@ let private scene (stories: Store.StoriesRoot) (fails: bool) =
 
     { Services =
         { Stories = stories
+          Characters = Fixture.noCharacters
           Backend = backend
           Pictures = Pictures.engraver illustrator ignore
           Voice = Voice.silent () }

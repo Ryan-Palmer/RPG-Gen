@@ -54,7 +54,8 @@ let wrongVoice (outcome: Outcome) =
 let private isTheirs (outcome: Outcome) = outcome.Label <> either && outcome.Label <> narrator
 
 let run
-    (odds: string -> string -> string list -> CancellationToken -> Tasks.Task<Map<string, float> option>)
+    (odds:
+        string -> string -> string list -> CancellationToken -> Tasks.Task<Map<string, float> option * Llm.CallRecord>)
     items
     repeats
     =

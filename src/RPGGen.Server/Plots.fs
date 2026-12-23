@@ -3,8 +3,9 @@
 /// notebook on (PlotStep.plotStep) and the result is recorded in notebook.jsonl. It runs while the turn still holds the
 /// story's pen and the next turn waits for it (Pictures.settled), so the Resolver's note never depends on a race.
 /// Nothing is sent to the page: the notebook is the DM's. A step that fails never costs the page: the reason goes to
-/// the log, the notebook stays as it was, and the next page's step moves it on from there. A plotter that fails or runs
-/// out of time is not a failed step (#191): the notebook as code moved it is still recorded.
+/// the log, the notebook stays as it was, and the step is tried once more before the next turn, as is one the server
+/// stopped before (#324, Pictures.finishLastPage). A plotter that fails or runs out of time is not a failed step (#191):
+/// the notebook as code moved it is still recorded.
 module RPGGen.Server.Plots
 
 open System
@@ -36,19 +37,13 @@ let recorder (calls: PlotStep.Plotter) (root: Store.StoriesRoot) (log: string ->
                 step.Problem |> Option.iter (fun problem -> trouble $"the plotter wrote nothing ({problem})")
                 step.LookProblems |> List.iter (fun problem -> trouble $"the look writer: {problem}")
 
-                // Looks alone (#243) are recorded with the notebook as it stands: the line needs one.
-                let notebook =
-                    match step.Notebook, step.Looks with
-                    | Some notebook, _ -> Some notebook
-                    | None, [] -> None
-                    | None, _ -> Some (Evolve.ofPages pages).Notebook
+                // A step that changed nothing is recorded too, with the notebook as it stands: the line says that the
+                // step has run (Pictures.finishLastPage, #324).
+                let notebook = step.Notebook |> Option.defaultWith (fun () -> (Evolve.ofPages pages).Notebook)
 
-                match notebook with
-                | None -> ()
-                | Some notebook ->
-                    match Store.appendPlot root header.Id number notebook (step.Arc @ step.Looks) with
-                    | Ok() -> ()
-                    | Error error -> trouble error
+                match Store.appendPlot root header.Id number notebook (step.Arc @ step.Looks) with
+                | Ok() -> ()
+                | Error error -> trouble error
             with error ->
                 trouble $"no plot step ({error.Message})"
         }
