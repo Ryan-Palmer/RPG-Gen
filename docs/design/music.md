@@ -79,11 +79,11 @@ Measured on the CPU, from saved clips and the decoders alone:
 | The model | v1's decoder is told nothing above 16 kHz and invents the rest. Not fixable here |
 | Sampler | Not tested. ComfyUI's template (guidance 5 with a tonemap, shift 5) is not ACE-Step's own (guidance 15 of another kind over the middle half, shift 3, 60 steps). Any change makes other music, so it needs many seeds |
 
-If Ryan listened on one speaker, as many phones have, the stereo fault hurt some XL clips more than v1's.
+Ryan listened on headphones or stereo, so the one-speaker fault did not spoil the ratings, and XL's loss stands. The fault is still there for a reader on a phone.
 
 ### The sound test
 
-`RPGGen.Eval music listen` makes four pieces (Calm 5, Mystery 5, Peril 1, Battle 5) at both precisions from one seed, so that only the sound differs, and packs 20 clips of 20 seconds in the main checkout's `.run/47-sound/`. All are FLAC, at one loudness, with shuffled letters. `key.json` is not published. It needs ComfyUI and up to 11,500 MiB on top of what is in use.
+`RPGGen.Eval music listen` makes four pieces (Calm 5, Mystery 5, Peril 1, Battle 5) at both precisions from one seed, so that only the sound differs, and packs 16 clips of 20 seconds in the main checkout's `.run/47-sound/`. All are FLAC, at one loudness, with shuffled letters. `key.json` is not published. It needs ComfyUI and up to 11,500 MiB on top of what is in use.
 
 | Arm | Sound |
 |---|---|
@@ -91,17 +91,15 @@ If Ryan listened on one speaker, as many phones have, the stereo fault hurt some
 | TodayAgain | The same file again |
 | Twice | Today's MP3 again at 192 kbit/s: the last test |
 | Lossless | fp32, never an MP3 |
-| OneChannel | Lossless, the left channel on both sides |
 
-**The rule (written before any clip is made).** Bad 0 to Great 3. "Today" is the mean of its two copies.
+**The rule (written before any clip is made).** One question: is Lossless better than Today? Bad 0 to Great 3. "Today" is the mean of its two copies.
 
 1. If the two copies differ by a mark or more on average over the four pieces, the marks decide nothing. Ryan compares Today and Lossless side by side instead.
-2. Lossless or OneChannel **wins** if it is above Today in at least three pieces, below it in none, and at least half a mark higher on average.
-3. If both win, the higher mean is taken; on a tie, Lossless, which keeps the stereo.
-4. If one wins, `music draw` makes the library that way (decoder at fp32, no MP3), and the kept takes are made again from their seeds.
-5. If neither wins, the sound is the model's own: the library stays, and the sampler is the next thing to try.
+2. Lossless **wins** if it is above Today in at least three pieces, below it in none, and at least half a mark higher on average.
+3. If it wins, `music draw` makes the library that way (decoder at fp32, no MP3), and the kept takes are made again from their seeds.
+4. If it does not, the sound is the model's own: the library stays, and the sampler is the next thing to try.
 
-Twice is reported and decides nothing. Ryan says what they listened on (headphones, two speakers or one), because OneChannel is about that. Four pieces is little evidence: this finds a large difference only.
+Twice is reported and decides nothing. A fifth version, one channel on both sides, was dropped before the run: on headphones it can only sound flatter. Four pieces is little evidence: this finds a large difference only.
 
 When it is decided, delete `music listen`.
 

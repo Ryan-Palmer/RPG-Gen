@@ -32,19 +32,15 @@ type Arm =
     | Twice
     /// Full precision, never an MP3.
     | Lossless
-    /// Lossless, with the left channel on both sides: v1's decoder makes the two channels apart, and they cancel when
-    /// one speaker plays both.
-    | OneChannel
 
-let private arms = [ Today; TodayAgain; Twice; Lossless; OneChannel ]
+let private arms = [ Today; TodayAgain; Twice; Lossless ]
 
 let private precisionOf (arm: Arm) =
     match arm with
     | Today
     | TodayAgain
     | Twice -> Half
-    | Lossless
-    | OneChannel -> Full
+    | Lossless -> Full
 
 /// One clip of the test. Its id ("calm-a") does not tell its arm.
 type Entry =
@@ -129,10 +125,8 @@ let private measure (filter: string) (file: string) =
     ffmpeg [ "-i"; file; "-af"; $"{filter},ebur128=metadata=1,ametadata=print:file=-"; "-f"; "null"; "-" ]
     |> Task.map (Result.bind loudnessIn)
 
-/// The 20 seconds that are heard, with the one-channel arm's change.
-let private heard (arm: Arm) =
-    let part = "atrim=10:30,asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st=19:d=1"
-    if arm.IsOneChannel then $"pan=stereo|c0=c0|c1=c0,{part}" else part
+/// The 20 seconds that are heard.
+let private heard = "atrim=10:30,asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st=19:d=1"
 
 /// The MP3s an arm goes through, by their quality, in order.
 let private mp3s (arm: Arm) =
@@ -140,8 +134,7 @@ let private mp3s (arm: Arm) =
     | Today
     | TodayAgain -> [ [ "-q:a"; "0" ] ]
     | Twice -> [ [ "-q:a"; "0" ]; [ "-b:a"; "192k" ] ]
-    | Lossless
-    | OneChannel -> []
+    | Lossless -> []
 
 /// `file` after each of the MP3 `passes`, written beside each other as `name`-<passes left>.mp3.
 let rec private encoded (name: string) (passes: string list list) (file: string) =
@@ -172,15 +165,12 @@ let private pack (folder: string) =
             taskResult {
                 let! sources = entries |> List.traverseTaskResultM (sourceOf folder)
 
-                let! loudness =
-                    List.zip entries sources
-                    |> List.traverseTaskResultM (fun (entry, source) -> measure (heard entry.Arm) source)
+                let! loudness = sources |> List.traverseTaskResultM (measure heard)
 
-                for (entry, source), (file, gain) in
-                    List.zip (List.zip entries sources) (List.zip files (gains loudness)) do
+                for source, file, gain in List.zip3 sources files (gains loudness) do
                     File.Delete file
                     let volume = gain.ToString("F2", CultureInfo.InvariantCulture)
-                    let filter = $"{heard entry.Arm},volume={volume}dB"
+                    let filter = $"{heard},volume={volume}dB"
 
                     let! _ =
                         ffmpeg
