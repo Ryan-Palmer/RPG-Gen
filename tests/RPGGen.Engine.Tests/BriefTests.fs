@@ -219,6 +219,21 @@ let tests =
                   "  - Netta Crane (person) (she/her): a smith who left the guild (a fighter)"
                   "in the cast already"
 
+              let both =
+                  worldOf
+                      { Samples.compass with
+                          Brief = Some brief
+                          Given = [ given ] }
+
+              let asked = ArcPrompts.spineUser None both [] (place both)
+
+              let places =
+                  [ "Quill (person)"; "Netta Crane (person)"; "Hollow Reef (a dangerous place)" ]
+                  |> List.map (fun (words: string) -> asked.IndexOf words)
+
+              Expect.isGreaterThan places.Head 0 "with a brief too"
+              Expect.equal (List.sort places) places "after its people, before its places"
+
               let writer =
                   (ArcStepTests.fakeWriter
                       [ { ArcStepTests.spine with
@@ -251,6 +266,9 @@ let tests =
                   (Slice.stateSlice joined [ page ])
                   "how they talk: Never says please"
                   "in the party too"
+
+              let dead = Evolve.fold world [ LifeChanged(netta.Id, Dead) ]
+              Expect.isFalse ((Slice.stateSlice dead [ page ]).Contains "how they talk") "the dead do not talk"
           }
 
           testTask "NO in both orders steers, and gets an offer; anything less goes on" {

@@ -229,7 +229,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Kind = if character.Life = Dead then NonPlayer else character.Kind
             Tags = if List.contains character.Id world.Party then character.Tags.Remove "hidden" else character.Tags
             Concept =
-                // A companion's says only their class: joining took the secret role out (#224).
+                // A companion's holds nothing secret: joining took the arc's role out (#224).
                 if character.Joined.IsSome then character.Concept
                 elif unmet.Contains(Character character.Id) then $"someone from \"{title}\" the party never met"
                 elif seen.ArcMade.Contains(Character character.Id) then $"someone the party knows from \"{title}\""

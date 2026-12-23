@@ -218,7 +218,7 @@ let carriedNames (page: Page) (world: World) : string list =
 /// What a prompt written from the players' view may show (#239: the Narrator's), with the words of the page being
 /// written. `World`: `worldWith`, so what the arc made and no words named is tagged hidden, as are the ways to it.
 /// `ArcMade`: everything the arc made, named or not; its people's Concept is the arc's secret role, so such a prompt
-/// never shows it. `Unknown`: places the players do not know, never shown, nor anyone or anything there: what the arc
+/// never shows it (but for those given to the arc, #331: theirs is the player's own words). `Unknown`: places the players do not know, never shown, nor anyone or anything there: what the arc
 /// made and no words named, and places never visited whose every way in is hidden. `Used`: the ways the party has gone
 /// (both directions), shown even when hidden: the players found them by going.
 type Seen =

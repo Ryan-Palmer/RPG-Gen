@@ -127,25 +127,49 @@ let run smoke =
                 printfn $"{DateTime.Now.ToLongTimeString()} {person.Id} {repeat} {arm} {problem}"
     printfn $"written: {folder}"
 
-/// The readers' files: every pair in a shuffled order, X and Y by a coin; the key says which is which.
+/// A plan with all that is decided in it: what the writer is shown (arcText), then the opening, the clues and each act's opponent.
+let planText (arc: Arc) =
+    let name key = StoryArc.tryCast key arc |> Option.map _.Name |> Option.defaultValue "?"
+    let names keys = keys |> List.map name |> String.concat ", "
+    [ yield ArcPrompts.arcText arc
+      yield $"OPENING: {arc.Opening.Situation} There: {names arc.Opening.Present}"
+      yield "OPPONENTS:"
+      for act in arc.Acts do
+          let owner = act.Front.Owner |> Option.map name |> Option.defaultValue "nobody"
+          let steps = act.Front.Steps |> String.concat " Then: "
+          yield $"- Act {act.Number}: {owner}. {steps}"
+      yield "CLUES:"
+      for beat in arc.Beats do
+          for route in beat.Routes do
+              let site = route.Via |> Option.map name |> Option.defaultValue "anywhere"
+              yield $"- to [{StoryArc.beatKey beat.Key}], at {site}: {route.Text}" ]
+    |> String.concat "\n"
+
+/// The readers' files, in `readers/` and read in the order of their numbers: every pair in a shuffled order, the new arm first in half of
+/// them; key.txt says which is which. A pair the run stopped before is left out and told.
 let pack (folder: string) =
     let lines file = File.ReadAllLines(Path.Combine(folder, file)) |> Array.toList
     let arcs = lines "arcs.jsonl" |> List.map (Json.deserialize<ArcLine> >> Result.defaultWith failwith)
     let pages = lines "pages.jsonl" |> List.map (Json.deserialize<PageLine> >> Result.defaultWith failwith)
-    let random = Random 331
-    let shuffled list = list |> List.sortBy (fun _ -> random.Next())
-    let arcText (line: ArcLine) = line.Arc |> Option.map ArcPrompts.arcText |> Option.defaultValue "(no plan)"
+    let readers = Path.Combine(folder, "readers")
+    Directory.CreateDirectory readers |> ignore
+    let arcText (line: ArcLine) = line.Arc |> Option.map planText |> Option.defaultValue "(no plan)"
     let about ids = people |> List.filter (fun person -> List.contains person.Name ids)
     let sheet (person: Person) = $"- {person.Name} ({person.Pronouns}), a {person.Class}: {person.Concept}. Looks: {person.Look}."
 
-    let paired (name: string) (first: 'line list) (armOf: 'line -> string) (intro: 'line -> string) (text: 'line -> string) keyOf =
+    let paired (file: string) (name: string) (seed: int) (all: 'line list) (armOf: 'line -> string) (intro: 'line -> string) (text: 'line -> string) keyOf =
+        let random = Random seed
+        let shuffled list = list |> List.sortBy (fun _ -> random.Next())
+        let whole, cut = all |> List.groupBy keyOf |> List.partition (fun (_, two) -> List.length two = 2)
+        if not cut.IsEmpty then printfn $"{file}: {cut.Length} pairs were not finished and are left out"
+        let newFirst = [ for index in 1 .. whole.Length -> index % 2 = 0 ] |> shuffled
         let packed =
-            [ for index, (key, two) in first |> List.groupBy keyOf |> shuffled |> List.indexed do
-                  let two = shuffled two
+            [ for index, ((key, two), newFirst) in List.zip (shuffled whole) newFirst |> List.indexed do
+                  let two = two |> List.sortBy (fun line -> (armOf line = "G") <> newFirst)
                   let plus = two |> List.find (fun line -> armOf line = "G")
                   let body = two |> List.zip [ "X"; "Y" ] |> List.map (fun (letter, line) -> $"### {name} {index + 1}{letter}\n\n{text line}") |> String.concat "\n\n"
                   $"## Pair {index + 1}\n\n{intro plus}\n\n{body}", $"{name} {index + 1}: X = {armOf two[0]}, Y = {armOf two[1]} ({key})" ]
-        File.WriteAllText(Path.Combine(folder, $"read-{name}.md"), packed |> List.map fst |> String.concat "\n\n")
+        File.WriteAllText(Path.Combine(readers, file), packed |> List.map fst |> String.concat "\n\n")
         packed |> List.map snd
 
     let worldLine (line: ArcLine) =
@@ -155,8 +179,10 @@ let pack (folder: string) =
         $"The world: {spec.Bible.Genre}. {spec.Bible.Tone}. {spec.Bible.Magic}. Never: {spec.Bible.Limits}.\nThe party: {heroes}.{quest}"
 
     let key =
-        paired "plan" arcs _.Arm worldLine arcText (fun line -> $"{line.Case} r{line.Repeat}")
-        @ paired "page" pages _.Arm (fun line ->
+        paired "1-plans.md" "plan" 3311 arcs _.Arm worldLine arcText (fun line -> $"{line.Case} r{line.Repeat}")
+        // The same pages twice: first which is the better read, before the readers know how the person should talk.
+        @ paired "2-pages.md" "page" 3312 pages _.Arm (fun line -> $"The player: {line.Input}") (fun line -> line.Narration |> Option.defaultValue "(no page)") (fun line -> $"{line.Who} r{line.Repeat}")
+        @ paired "3-talk.md" "talk" 3313 pages _.Arm (fun line ->
             let person = people |> List.find (fun person -> person.Id = line.Who)
             $"{sheet person} Talks: {person.Talk}\n\nThe player: {line.Input}") (fun line -> line.Narration |> Option.defaultValue "(no page)") (fun line -> $"{line.Who} r{line.Repeat}")
     File.WriteAllLines(Path.Combine(folder, "key.txt"), key)
@@ -165,13 +191,14 @@ let pack (folder: string) =
     let checks =
         arcs |> List.filter (fun line -> line.Arm = "G")
         |> List.map (fun line -> $"## {line.Case} r{line.Repeat}\n\nAs their files have them:\n" + (about line.Picked |> List.map sheet |> String.concat "\n") + "\n\n" + arcText line)
-    File.WriteAllText(Path.Combine(folder, "read-people.md"), String.concat "\n\n" checks)
+    File.WriteAllText(Path.Combine(readers, "4-people.md"), String.concat "\n\n" checks)
 
     let plus = arcs |> List.filter (fun line -> line.Arm = "G")
     for arm in arms do
         let mine = arcs |> List.filter (fun line -> line.Arm = arm)
         printfn $"{arm}: plans written {mine |> List.filter (fun line -> line.Arc.IsSome && line.Problem.IsNone) |> List.length} of {mine.Length}"
-    printfn $"picked people used {plus |> List.sumBy _.Used.Length} of {plus |> List.sumBy _.Picked.Length}"
+    let used = plus |> List.filter _.Problem.IsNone |> List.sumBy _.Used.Length
+    printfn $"picked people used {used} of {plus |> List.sumBy _.Picked.Length}"
 
 match mode with
 | "dry" ->

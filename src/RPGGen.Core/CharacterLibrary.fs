@@ -130,11 +130,12 @@ let people (taken: string list) (picked: LibraryCharacter list) : Result<GivenPe
               $"at most {Brief.maxPeople} from the library may turn up"
           for one in picked do
               for problem in problems one do
-                  $"mend them in the character library first: {problem}"
+                  $"mend {one.Hero.Name} in the character library first: {problem}"
           for index, one in List.indexed given do
               if
                   (taken @ (given |> List.truncate index |> List.map _.Name))
-                  |> List.exists (StoryArc.sameName one.Name)
+                  // As ids, which their portrait goes by: "Zoë" and "Zoé" are one.
+                  |> List.exists (fun name -> Slug.ofName name = Slug.ofName one.Name)
               then
                   $"{one.Name} is in this tale already: choose one of them" ]
 

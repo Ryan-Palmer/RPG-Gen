@@ -55,9 +55,10 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
 
 let private tags (tagSet: Set<string>) = if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
 
-/// How someone given to the arc talks (#331): their own way, whatever a page has made of them since.
+/// How someone given to the arc talks (#331): their own way, whatever a page has made of them since. Nothing for the dead.
 let private talk (world: World) (character: Character) =
     StoryArc.given world character.Name
+    |> Option.filter (fun _ -> character.Life <> Dead)
     |> Option.bind _.Talk
     |> Option.map (fun words -> $"; how they talk: {words}")
     |> Option.defaultValue ""
@@ -267,7 +268,7 @@ let stateSlice (world: World) (pages: Page list) = slice None world pages
 
 /// The Narrator's slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
-/// arc-made person's Concept, which is the arc's secret role.
+/// arc-made person's Concept, which is the arc's secret role (but for those given to the arc, #331).
 let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice (Some seen) seen.World pages
 
 /// After the slice of the steps that write prose (#311): whom to call he, she or they, the party first, then who is here and

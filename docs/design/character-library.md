@@ -78,7 +78,7 @@ The player ticks up to three people from the library under "Who may turn up" in 
 |---|---|
 | The form | sends the ids of the ticked files. The server reads the files. A name already in the tale (a hero, the start place, the brief), a faulty file, no pronouns, or a fourth person is refused with a reason |
 | Page 0 | one event, `PeopleGiven`, holds a copy: name, pronouns, role, look, talk (`GivenPerson`, kept as `World.Given`). The file may change or go; the story does not |
-| The arc writer | reads them in the list of who is "already in the cast". It reads the role only: the back story with the class. The look and the talk are for the page |
+| The arc writer | reads them in the list of who is "already in the cast". The first draft reads the role only: the back story with the class. A later draft reads the story's state, as it does for everyone, and so the look and the talk of whoever is there |
 | The page | whoever makes them (the arc, or a page), they get the file's back story, look and pronouns. Their line in the story's state also says how they talk. The storyteller may read their back story, as the player wrote it: it is not the arc's secret |
 | Pictures | the library's portrait is copied, by the rule for a hero |
 | If they join the party (#224) | they keep their back story and way of talking. Their class is asked from their words, which name it |
@@ -93,8 +93,9 @@ The player ticks up to three people from the library under "Who may turn up" in 
 
 **Limits.**
 
+- Someone who joined a party, is kept in the library and is picked again has their class twice in their role. Edit in the library mends it.
 - They have the statistics of an ordinary person, whatever their file's class says, until they join.
-- A sequel does not offer the list. Someone picked who comes back in the next book has lost their way of talking.
+- A sequel does not offer the list. Someone picked who comes back in the next book has lost their back story and way of talking (#343).
 - "May turn up" is a part in the plan, not a promise. A player who goes another way may never meet them.
 
 ### The check on the GPU
@@ -103,7 +104,8 @@ One build, two arms, so both have the same base. The people and worlds are in `s
 
 - **Plans:** six worlds, three with a typed brief. Each is planned twice with people picked (G) and twice with nobody picked (H): 24 plans, 18 picked parts.
 - **Pages:** each of six people is met on one turn, twice with how they talk in their file (G) and twice with it left out (H): 24 pages.
-- **Readers:** two fresh agents, who do not know the arms. They read pairs in shuffled order. Only after the pairs do they get the picked people's files beside the G plans.
+- **Readers:** two fresh agents, who do not know the arms. They get one file at a time: the pairs of plans (marks 5 and 6), the pairs of pages (mark 9), the pages again
+  with the person's file (marks 7 and 8), then the G plans with the people's files (mark 4). In each file of pairs G comes first in half of them.
 
 | # | Mark | Pass |
 |---|---|---|
@@ -118,7 +120,11 @@ One build, two arms, so both have the same base. The people and worlds are in `s
 | 9 | Rather read G than H | at least 4 of 12 for each reader |
 
 **How they are counted.** Marks 2 and 3 are counted by code. In marks 4 and 8 a fault counts when both readers name it. In mark 5 a plan passes when both readers pass it. A missing plan fails
-marks 2 to 5, and its pair counts against its arm in mark 6; a missing page does the same in marks 7 to 9.
+marks 2 to 5, and its pair counts against its arm in mark 6; a missing page does the same in marks 7 to 9. A plan whose act 1 has no detail is missing.
+If the run stops at its time limit, the pairs it did not finish are left out, and the marks that need them are not decided until those pairs are run.
+
+These counting rules were made exact after the review and before the run (23 December): the readers see the whole plan, G comes first in half of the pairs, mark 9 is asked before the readers know how the person should talk.
+No pass mark moved.
 
 **What then,** the first line that fits:
 
@@ -127,7 +133,7 @@ marks 2 to 5, and its pair counts against its arm in mark 6; a missing page does
 3. Mark 7, 8 or 9 fails: the same one round, on the page's line.
 4. All pass: it is ready to merge.
 
-**What it cannot show:** whether a person comes up at a good moment over a long story, or keeps their way of talking for many pages.
+**What it cannot show:** the readers may guess that the plans with the same few names belong together, though not that they are the new ones. And whether a person comes up at a good moment over a long story, or keeps their way of talking for many pages.
 
 **Time:** about 17 minutes. 24 plans took 33 seconds each in #222's run (13 minutes); 24 pages at about 10 seconds (4 minutes).
 

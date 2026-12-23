@@ -200,7 +200,8 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
     }
 
 /// Give the characters a new story makes, and those given to its arc (#331), the portraits the library has of them: drawn
-/// from the same look, in the same art style. The others are drawn when they are needed. A copy that fails costs only that picture; it is told to `log`.
+/// from the same look, in the same art style. The others are drawn when they are needed. A copy that fails costs only that
+/// picture; it is told to `log`.
 let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: string) (setup: Event list) =
     let style =
         setup
@@ -212,17 +213,12 @@ let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: str
     let kept = fst (list root)
 
     let looks =
-        setup
-        |> List.collect (fun event ->
-            match event with
-            | CharacterCreated character -> [ character.Id, Portraits.looks character ]
-            // Nobody has their name when the story begins, so this is the id they get when the arc makes them.
-            | PeopleGiven people ->
-                people
-                |> List.choose (fun person ->
-                    let id = CharacterId(Slug.unique (fun _ -> false) (Slug.ofName person.Name))
-                    person.Look |> Option.map (fun look -> id, look))
-            | _ -> [])
+        (setup
+         |> List.choose (fun event ->
+             match event with
+             | CharacterCreated character -> Some(character.Id, Portraits.looks character)
+             | _ -> None))
+        @ Portraits.given setup
 
     for id, look in looks do
         let drawn =

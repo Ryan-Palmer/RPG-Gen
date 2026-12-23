@@ -110,6 +110,18 @@ let tests =
               Expect.equal (ask (Some [ "odo" ])) (Ok [ "Odo Marsh", Some "slowly" ]) "given"
               Expect.equal (ask (Some [ "nobody" ])) (Error [ "no such character" ]) "not in the library"
 
+              let nulled =
+                  (body
+                      { Tale = None
+                        World = Some world
+                        Style = None
+                        Difficulty = None
+                        Brief = None
+                        People = Some [ "odo" ] })
+                      .Replace("[\"odo\"]", "[null]")
+
+              Expect.isError (Program.newStoryOf library tales nulled) "a null is nobody"
+
               Expect.equal
                   (ask (Some [ "wren" ]))
                   (Error [ "Wren is in this tale already: choose one of them" ])

@@ -150,6 +150,7 @@ let tests =
               let reasons taken picked = Expect.wantError (people taken picked) "refused"
               Expect.hasLength (reasons [ "tamsin reed!" ] [ named "Tamsin Reed" ]) 1 "a hero's name"
               Expect.hasLength (reasons [] [ named "Odo"; named "odo" ]) 1 "each other's"
+              Expect.hasLength (reasons [ "Zoë" ] [ named "Zoé" ]) 1 "the same id, so the same portrait"
               Expect.hasLength (reasons [] ([ "A"; "B"; "C"; "D" ] |> List.map named)) 1 "four"
               Expect.isOk (people [ "Mira" ] ([ "A"; "B"; "C" ] |> List.map named)) "three"
 
@@ -207,6 +208,8 @@ let tests =
                   (person.Concept, person.Visual, person.Description)
                   (tamsin.Head.Role, look, look)
                   "their file's"
+
+              Expect.equal person.Pronouns tamsin.Head.Pronouns "with no arc to say so"
 
               let joined, _ = Fixture.apply made [ JoinParty(person.Id, "rogue") ]
               let member' = joined.Characters[person.Id]
