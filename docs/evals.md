@@ -1126,7 +1126,8 @@ per-scenario numbers.
   `-194800-5a-combat-b` and `-234232-5a3-combat-b`: precision 5/5, recall 5/7 (misses: "Mira's movement was a
   desperate dance", "Mira stirred ... as she lunged").
 - `ProneOnStanding` (#117): on round pages, `ConditionAdded Prone` for a combatant who is Alive at the page's end
-  and lost no contest on it (a hit does not knock anyone down), and did not go Down on that page (a member who falls
+  and lost no contest on it, was hit by no creature whose attack knocks its target down (#346, 23 Dec: a wolf's bite, a
+  bear's claw), and did not go Down on that page (a member who falls
   and rises on a natural 20 keeps Prone by the rules; #128). All 8 in `-234232-5a3-combat-b` read by hand are
   the fault. `pronedropped` (a round page's Timings key): Resolver Prone ops code dropped; not recorded before #117.
 - `UnarmedTurnPages` (#210): round pages with a combatant standing at the round's start whose dice have no attack

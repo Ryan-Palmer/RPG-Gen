@@ -272,6 +272,13 @@ let private metricTests =
 
               Expect.equal (FightMetrics.proneOnStanding worlds[2] combat shoved) 0 "lost a shove"
 
+              let attacked line =
+                  { knocked with
+                      Rolls = [ Attacked(wolfId, bramId, line, d20 15, 10, true, false, 3) ] }
+
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat (attacked "Bite")) 0 "a wolf's bite"
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat (attacked "Kick")) 1 "another hit"
+
               // Down and up again on a natural 20 in one round: Alive at the end, Prone kept by the rules (#128).
               let rose =
                   { knocked with
