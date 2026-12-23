@@ -221,3 +221,38 @@ each arm's own player-bot. No chronicle entry is written during the three pages.
 Head's counts for marks 1 and 2 are reported beside them. If the 35-minute GPU cap leaves starts unplayed, the marks are
 reported on those played and count as not judged.
 
+## 10. Step 2 sketch (23 Dec, offline, not built)
+
+### What would really be deleted
+
+The three arc files are 3,239 lines on `e4a9fbd8` (section 5 says 2,800). Adding up the functions that only serve beats
+and routes gives about 900 lines, as section 5 says. It is still not a clean cut:
+
+- **Side quests** (`SideQuests.fs`, threads and `serves` in `Arc.fs`) are built on beats and routes. They are off in play
+  (`ArcStep.writer` has no hooks), but the code must get the new shape first, or go too.
+- **Saved stories** replay their beat events (`Evolve.fs`). Removing the event cases breaks every story that has an arc,
+  unless the log version says so. The simple way is to keep the events and the types they carry, and delete what drafts
+  and steers them.
+- Also touched: the schemas, the DM screen (server and `web/`), the sequel code, the arc metrics and several labelled
+  sets. So the first diff would delete the drafting and steering, and leave the reading of old logs.
+
+### How a party can win
+
+Today a plan stops only when its owner dies or leaves (2 of 654 stories). Setting it back only restarts the count to the
+next step, so it delays by a few pages at most. The page check says "set back" on 14% of plan and page pairs (751 of
+5,321). But in 162 stories with saved checks, act 1's plan filled with no set-back at all in 120, and was set back as
+often as it has steps in 7. The bots do not know the plan, so they cannot aim at it.
+
+Option A as written gives no way to prevent an outcome, only to answer it. I would add, in this order:
+
+1. **A set-back takes back a step** (never below none), so a party that keeps at the plan holds it off.
+2. **As many set-backs as the plan has steps stops it.** The act ends, won. Code counts; the model only answers the
+   question it answers today.
+3. **The outcome is answerable.** When it lands, a won fight or a won roll against it counts as "won at a cost". This
+   needs outcomes that are dangers (#286 fits), and it should not rest on one open question to the model.
+4. **The party must be able to see the plan.** Steps told as signs away from the party give nothing to aim at. Step 1
+   tests whether telling in front of them works; if it does, earlier steps should be told the same way.
+
+Rules 1 and 2 change what a set-back means, which is Ryan's to decide with the rest of step 2. Whether they make winning
+likely for a person cannot be told from bot stories.
+
