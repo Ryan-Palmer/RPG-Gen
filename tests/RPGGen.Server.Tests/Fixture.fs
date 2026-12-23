@@ -2,7 +2,11 @@
 /// engine and the Playwright tests.
 module RPGGen.Server.Tests.Fixture
 
+open System
 open System.IO
+open System.Threading.Tasks
+open Expecto
+open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
 
@@ -16,8 +20,57 @@ let story: Store.Story =
 /// A character library with nobody in it (#330): a folder that is never made.
 let noCharacters = CharacterStore.LibraryRoot(Path.Combine(Program.repoRoot, ".run", "no-characters"))
 
+/// A stories folder of its own, deleted when it goes out of scope.
+type Stories() =
+    let folder = Path.Combine(Path.GetTempPath(), $"rpggen-server-tests-{Guid.NewGuid():N}")
+
+    member _.Root = Store.StoriesRoot folder
+
+    interface IDisposable with
+        member _.Dispose() =
+            if Directory.Exists folder then
+                Directory.Delete(folder, true)
+
+    /// `use` in a `testTask` asks for this one.
+    interface IAsyncDisposable with
+        member this.DisposeAsync() =
+            (this :> IDisposable).Dispose()
+            ValueTask.CompletedTask
+
+/// Store a story with `pages`.
+let store (stories: Store.StoriesRoot) (header: StoryHeader) (pages: Page list) =
+    Expect.isOk (Store.create stories header) "created"
+
+    for page in pages do
+        Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
+
+/// Store the canned story under an id of its own (scribes are per id and live as long as the process): the id.
+let storeCanned (stories: Store.StoriesRoot) =
+    let id = $"canned-{Guid.NewGuid():N}"
+    store stories { story.Header with Id = id } story.Pages
+    id
+
+/// A backend nothing should ask: a test gives it the calls it expects.
+let unused: Backend.Backend =
+    { Tales = []
+      Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
+      Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
+      Suggest = fun _ _ -> Task.FromResult(Error "not used")
+      Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
+      RollWorld = fun _ _ -> Task.FromResult(Error "not used")
+      Chronicle = fun _ _ -> Task.FromResult(Error "not used")
+      Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
+
+/// The server's services with `backend`, and neither pictures nor voice.
+let services (stories: Store.StoriesRoot) (backend: Backend.Backend) : Program.Services =
+    { Stories = stories
+      Characters = noCharacters
+      Backend = backend
+      Pictures = Pictures.none ()
+      Voice = Voice.silent () }
+
 /// A DM's notebook (#30) whose every line of text holds `mark`, with those lines: the leak tests look for them.
-let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
+let hiddenNotebook (mark: string) : DmNotebook * string list =
     let line (name: string) = $"{mark}-{name}"
     let who = story.World.Party.Head
 
@@ -25,7 +78,7 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
         [ { Truth = line "truth"
             Clues =
               [ { Text = line "clue"
-                  Site = RPGGen.Core.Anywhere(line "site")
+                  Site = Anywhere(line "site")
                   FoundOn = None } ]
             EarnedOn = None } ]
       Agendas = Map [ who, line "agenda" ]
@@ -42,14 +95,11 @@ let hiddenNotebook (mark: string) : RPGGen.Core.DmNotebook * string list =
             { Question = line "question"
               Endings = [ line "ending" ]
               Began = 0 }
-      Pending =
-        [ RPGGen.Core.Meanwhile(line "meanwhile")
-          RPGGen.Core.Complication(Some(line "complication"))
-          RPGGen.Core.SceneOver(line "over") ]
+      Pending = [ Meanwhile(line "meanwhile"); Complication(Some(line "complication")); SceneOver(line "over") ]
       Danger =
         Some
             { Foe = who
-              Stage = RPGGen.Core.DangerStage.Warned 1 } },
+              Stage = DangerStage.Warned 1 } },
     [ "truth"
       "clue"
       "site"

@@ -76,23 +76,16 @@ let private speaks (person: Character) : Voice.Who =
 
 let private withStory (test: Store.StoriesRoot -> StoryHeader -> Task<'result>) : Task<'result> =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-voice-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
 
         let header =
             { Fixture.story.Header with
                 Id = "spoken" }
 
-        try
-            Expect.isOk (Store.create stories header) "created"
+        Fixture.store stories header before
 
-            for page in before do
-                Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
-
-            return! test stories header
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        return! test stories header
     }
 
 /// What a turn left: its result, the speaker's and illustrator's calls in order, the story as a reload sees it, page

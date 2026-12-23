@@ -38,13 +38,8 @@ let private drawn (number: int) (image: string) (prompt: string) : Store.Picture
 
 /// Run `test` against a fresh stories folder in the temp directory, removed afterwards.
 let private withStories (test: Store.StoriesRoot -> unit) =
-    let root = Path.Combine(Path.GetTempPath(), "rpggen-server-store-" + Guid.NewGuid().ToString("N"))
-
-    try
-        test (Store.StoriesRoot root)
-    finally
-        if Directory.Exists root then
-            Directory.Delete(root, true)
+    use folder = new Fixture.Stories()
+    test folder.Root
 
 let private day (number: int) = DateTimeOffset(2026, 12, number, 0, 0, 0, TimeSpan.Zero)
 

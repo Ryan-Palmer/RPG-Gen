@@ -4,13 +4,8 @@
 module RPGGen.Server.Tests.PlayersViewTests
 
 open System
-open System.IO
-open System.Text
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
@@ -141,35 +136,6 @@ let private story: Store.Story =
 let private leaks (text: string) =
     ((secrets @ notebookLines) |> List.filter text.Contains)
     @ (if text.Contains "\"Seed\"" then [ "Seed" ] else [])
-
-let private body (context: HttpContext) = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
-
-let private contextWith (input: string) =
-    let context = DefaultHttpContext()
-
-    context.RequestServices <-
-        ServiceCollection()
-            .AddGiraffe()
-            .AddSingleton<Json.ISerializer>(Json.Serializer(RPGGen.Engine.Json.options))
-            .BuildServiceProvider()
-
-    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes input)
-    context.Request.ContentType <- "application/json"
-    context.Response.Body <- new MemoryStream()
-    context
-
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-
-/// A story folder holding `story`, for the handlers.
-let private stored () =
-    let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
-    let stories = Store.StoriesRoot root
-    Expect.isOk (Store.create stories story.Header) "created"
-
-    for page in story.Pages do
-        Expect.isOk (Store.append stories story.Header.Id page) $"page {page.Number}"
-
-    root, stories
 
 [<Tests>]
 let tests =
@@ -384,22 +350,16 @@ let tests =
 
               let served (story: Store.Story) : Task<string * int> =
                   task {
-                      let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
-                      let stories = Store.StoriesRoot root
+                      use folder = new Fixture.Stories()
+                      let stories = folder.Root
                       let id = story.Header.Id
-                      Expect.isOk (Store.create stories story.Header) "created"
+                      Fixture.store stories story.Header story.Pages
 
-                      for page in story.Pages do
-                          Expect.isOk (Store.append stories id page) $"page {page.Number}"
-
-                      try
-                          let commands = contextWith ""
-                          let! _ = Quill.commands stories id finish commands
-                          let checking = contextWith """{"Input":"/go the way to Tallow Foundry"}"""
-                          let! _ = Quill.check stories id finish checking
-                          return body commands, checking.Response.StatusCode
-                      finally
-                          Directory.Delete(root, true)
+                      let commands = Http.request "POST" ""
+                      let! _ = Quill.commands stories id Http.finish commands
+                      let checking = Http.request "POST" """{"Input":"/go the way to Tallow Foundry"}"""
+                      let! _ = Quill.check stories id Http.finish checking
+                      return Http.answer commands, checking.Response.StatusCode
                   }
 
               let unnamed = storyWith "Two strangers argue by the old forge."
@@ -691,38 +651,26 @@ let tests =
 
           testTask "the suggestions route sends the model nothing hidden (#43)" {
               // Under an id of its own: the turn test below holds this story's pen while it runs.
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
               let id = $"suggest-{Guid.NewGuid():N}"
-              Expect.isOk (Store.create stories { story.Header with Id = id }) "created"
-
-              for page in story.Pages do
-                  Expect.isOk (Store.append stories id page) $"page {page.Number}"
+              Fixture.store stories { story.Header with Id = id } story.Pages
 
               let prompts = Collections.Concurrent.ConcurrentQueue<string>()
 
               let backend: Backend.Backend =
-                  { Tales = []
-                    Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-                    Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
-                    Suggest =
-                      fun prompt _ ->
-                          prompts.Enqueue prompt
-                          Task.FromResult(Ok FakeEngine.suggestions)
-                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-                    RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
-                    Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
+                  { Fixture.unused with
+                      Suggest =
+                          fun prompt _ ->
+                              prompts.Enqueue prompt
+                              Task.FromResult(Ok FakeEngine.suggestions) }
 
-              try
-                  let context = contextWith ""
-                  let! _ = Suggest.suggestions stories backend (Pictures.none ()) id finish context
-                  Expect.equal context.Response.StatusCode 200 "answered"
-                  Expect.equal prompts.Count 1 "one model call"
-                  Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
-                  Expect.equal (leaks (body context)) [] "nothing hidden in the reply"
-              finally
-                  Directory.Delete(root, true)
+              let context = Http.request "POST" ""
+              let! _ = Suggest.suggestions stories backend (Pictures.none ()) id Http.finish context
+              Expect.equal context.Response.StatusCode 200 "answered"
+              Expect.equal prompts.Count 1 "one model call"
+              Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
+              Expect.equal (leaks (Http.answer context)) [] "nothing hidden in the reply"
           }
 
           test "the asker's prompt holds nothing hidden (#120)" {
@@ -734,44 +682,32 @@ let tests =
           }
 
           testTask "the ask route sends the model nothing hidden (#120)" {
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
               let id = $"ask-{Guid.NewGuid():N}"
-              Expect.isOk (Store.create stories { story.Header with Id = id }) "created"
-
-              for page in story.Pages do
-                  Expect.isOk (Store.append stories id page) $"page {page.Number}"
+              Fixture.store stories { story.Header with Id = id } story.Pages
 
               let prompts = Collections.Concurrent.ConcurrentQueue<string>()
 
               let backend: Backend.Backend =
-                  { Tales = []
-                    Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-                    Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
-                    Suggest = fun _ _ -> Task.FromResult(Error "not used")
-                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-                    RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
-                    Ask =
-                      fun schema prompt _ ->
-                          prompts.Enqueue schema
-                          prompts.Enqueue prompt
-                          Task.FromResult(Ok(FakeEngine.answer prompt)) }
+                  { Fixture.unused with
+                      Ask =
+                          fun schema prompt _ ->
+                              prompts.Enqueue schema
+                              prompts.Enqueue prompt
+                              Task.FromResult(Ok(FakeEngine.answer prompt)) }
 
-              try
-                  let context = contextWith """{"Question":"/ask is anything hidden here?"}"""
-                  let! _ = Questions.ask stories backend (Pictures.none ()) id finish context
-                  Expect.equal context.Response.StatusCode 200 "answered"
-                  Expect.equal prompts.Count 2 "one model call: its schema and prompt"
+              let context = Http.request "POST" """{"Question":"/ask is anything hidden here?"}"""
+              let! _ = Questions.ask stories backend (Pictures.none ()) id Http.finish context
+              Expect.equal context.Response.StatusCode 200 "answered"
+              Expect.equal prompts.Count 2 "one model call: its schema and prompt"
 
-                  Expect.isFalse
-                      (prompts |> Seq.exists _.Contains("secret-vault"))
-                      "no hidden place id in the schema or prompt"
+              Expect.isFalse
+                  (prompts |> Seq.exists _.Contains("secret-vault"))
+                  "no hidden place id in the schema or prompt"
 
-                  Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
-                  Expect.equal (leaks (body context)) [] "nothing hidden in the reply"
-              finally
-                  Directory.Delete(root, true)
+              Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
+              Expect.equal (leaks (Http.answer context)) [] "nothing hidden in the reply"
           }
 
           test "a place behind a hidden exit shows once the party has been there" {
@@ -942,83 +878,50 @@ let tests =
           }
 
           testTask "the story list sends no seed" {
-              let root, stories = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              Fixture.store stories story.Header story.Pages
 
-              try
-                  let context = contextWith ""
+              let context = Http.request "POST" ""
 
-                  let! _ =
-                      Program.listStories
-                          { Stories = stories
-                            Characters = Fixture.noCharacters
-                            Backend =
-                              { Tales = []
-                                Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used"))
-                                Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used"))
-                                Suggest = (fun _ _ -> Task.FromResult(Error "not used"))
-                                Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-                                RollWorld = (fun _ _ -> Task.FromResult(Error "not used"))
-                                Chronicle = (fun _ _ -> Task.FromResult(Error "not used"))
-                                Ask = (fun _ _ _ -> Task.FromResult(Error "not used")) }
-                            Pictures = Pictures.none ()
-                            Voice = Voice.silent () }
-                          finish
-                          context
+              let! _ = Program.listStories (Fixture.services stories Fixture.unused) Http.finish context
 
-                  let text = body context
-                  Expect.stringContains text story.Header.Id "the story is listed"
-                  Expect.equal (leaks text) [] "no seed"
-              finally
-                  Directory.Delete(root, true)
+              let text = Http.answer context
+              Expect.stringContains text story.Header.Id "the story is listed"
+              Expect.equal (leaks text) [] "no seed"
           }
 
           testTask "a turn's events carry no beat, ops, notebook or seed" {
-              let root, stories = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              Fixture.store stories story.Header story.Pages
               let page = List.last story.Pages
 
               let backend: Backend.Backend =
-                  { Tales = []
-                    Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-                    Turn =
-                      fun _ _ _ emit _ ->
-                          emit (Shared.Resolved(page.Beat, "summary", 1, None))
+                  { Fixture.unused with
+                      Turn =
+                          fun _ _ _ emit _ ->
+                              emit (Shared.Resolved(page.Beat, "summary", 1, None))
 
-                          emit (
-                              Shared.PageReady
-                                  { page with
-                                      Number = story.Pages.Length }
-                          )
-
-                          Task.FromResult(
-                              Ok(
-                                  Shared.Written
+                              emit (
+                                  Shared.PageReady
                                       { page with
                                           Number = story.Pages.Length }
                               )
-                          )
-                    Suggest = fun _ _ -> Task.FromResult(Error "not used")
-                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-                    RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
-                    Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
-              try
-                  let context = contextWith """{"Input":"We look around."}"""
+                              Task.FromResult(
+                                  Ok(
+                                      Shared.Written
+                                          { page with
+                                              Number = story.Pages.Length }
+                                  )
+                              ) }
 
-                  let! _ =
-                      Program.takeTurn
-                          { Stories = stories
-                            Characters = Fixture.noCharacters
-                            Backend = backend
-                            Pictures = Pictures.none ()
-                            Voice = Voice.silent () }
-                          story.Header.Id
-                          finish
-                          context
+              let context = Http.request "POST" """{"Input":"We look around."}"""
 
-                  let text = body context
-                  Expect.stringContains text "event: PageReady" "the page was sent"
-                  Expect.equal (leaks text) [] "nothing hidden in the stream"
-              finally
-                  Directory.Delete(root, true)
+              let! _ = Program.takeTurn (Fixture.services stories backend) story.Header.Id Http.finish context
+
+              let text = Http.answer context
+              Expect.stringContains text "event: PageReady" "the page was sent"
+              Expect.equal (leaks text) [] "nothing hidden in the stream"
           } ]
