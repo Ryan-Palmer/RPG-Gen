@@ -83,6 +83,21 @@ seen sets, and that run did not keep each order's answer, so they cannot be scor
 outdoor and at most 5% of the covered shots; no answer on at most 15%. The hard kinds (doorways, courtyards, cave mouths, tents, ruins,
 windows, boats; up to 12 of each) count in the marks and are also reported apart. If a mark fails, the frozen pages are not answered.
 
+**Result** (`20261223-220853-373-setting-fresh`, eval mode): **it fails.** The frozen pages were not answered.
+
+| 260 fresh shots | Wrong | No answer | Mark |
+|---|---|---|---|
+| 159 outdoor | 12 (7.5%) | 4 | at most 5%: **fails** |
+| 101 covered | 3 (3.0%) | 2 | at most 5%: passes |
+| of these, 69 of the hard kinds | 4 of 61 outdoor, 0 of 8 covered | 2 | reported |
+
+Seven of the 12 are at the Broken Gate, whose words speak of a stair into the dark; two are people under water at a gondola; three are looks out
+of a doorway or a window, or up from the water. The three covered misses are two stair landings and an overhang, where nothing says there is a roof.
+
+With 0.8 asked of both orders the same answers give: outdoor 7 wrong (4.4%), covered 2 wrong (2.0%), no answer 17 of 260 (6.5%). That was
+the fallback written down in c6384cc8, before these shots were picked. The text above that replaced it said to stop, so it is not taken here
+without the coordinator's word.
+
 ## 3. The redraw (marks fixed before any drawing)
 
 **Pages.** The frozen set (`evals/images/dev.jsonl`), each page with its `Setting` and its `Cast` as Gemma answers them once, by the rules of play; the same file for both arms.
