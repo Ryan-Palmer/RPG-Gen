@@ -601,6 +601,7 @@ let parse (world: World) (actor: CharacterId) (input: string) : Result<PlannedAc
                   else
                       Recruit.action world ask (Some Recruit.Persuadable) ])
         | _ when not (Sheet.canAct character) -> Error $"{character.Name} cannot act right now"
+        | "say" when World.isAnimal character -> Error $"{character.Name} is an animal and cannot talk"
         | "go" -> go world character argument
         | "flee" -> flee world character argument
         | "attack" -> attack world character argument
@@ -868,6 +869,7 @@ let private forActor (world: World) (actor: Character) =
       Name = actor.Name
       Verbs =
         verbsFor world
+        |> List.filter (fun verb -> not (World.isAnimal actor && List.contains verb.Verb [ "say"; "recruit" ]))
         |> List.map (fun verb ->
             { Verb = verb.Verb
               Usage = verb.Usage

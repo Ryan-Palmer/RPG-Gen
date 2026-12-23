@@ -76,6 +76,11 @@ let tests =
                       block.Ac
                       $"{key}: its Armour Class is its Dexterity's"
 
+              for beast in FSharp.Reflection.FSharpType.GetUnionCases typeof<CompanionCheck.Beast> do
+                  let key = FSharp.Reflection.FSharpValue.MakeUnion(beast, [||]) |> unbox |> CompanionCheck.blockKey
+
+                  Expect.isTrue (World.animals.Contains key) $"{beast.Name} is one"
+
               let offered = World.animals |> Set.filter (fun key -> List.contains key Srd.statBlockKeys)
               Expect.equal offered (set [ "wolf"; "brown-bear"; "giant-rat" ]) "as before"
               Expect.equal World.animals.Count (3 + Srd.tameAnimals.Length) "and every tame one is an animal"
@@ -113,6 +118,29 @@ let tests =
 
               let hurtDog = (fst (apply hurt [ JoinParty(stray, "mastiff") ])).Characters[stray]
               Expect.equal (hurtDog.Hp.Max - hurtDog.Hp.Current) (hurt.Characters[stray].Hp.Max - 1) "the same wounds"
+          }
+
+          test "what a stray wears that the party gave it, it carries on" {
+              let dressed, _ =
+                  apply
+                      world
+                      [ gear "Patched Leather" ItemCategory.Armor (Some "leather-armor") "old-tam"
+                        Equip(stray, ItemId "patched-leather") ]
+
+              let joined, _ = apply dressed [ JoinParty(stray, "mastiff") ]
+              Expect.isFalse (joined.Items[ItemId "patched-leather"].Tags.Contains "destroyed") "the party's armour"
+              Expect.equal (Invariants.check dressed joined) [] "invariants"
+          }
+
+          test "what a mule carried is sold for a hero's purse" {
+              let paid = [ ChangeGold(wolfId, 50); ChangeGold(wolfId, -5); ChangeGold(bram, 5) ]
+
+              Expect.equal
+                  (Sales.toHeroes joinedWolf paid)
+                  [ ChangeGold(mira, 50); ChangeGold(wolfId, -5); ChangeGold(bram, 5) ]
+                  "only what it would get"
+
+              Expect.equal (Sales.toHeroes world paid) paid "a wolf outside the party is no mule"
           }
 
           test "it earns no experience and takes no share, and the party's level and budget are the heroes'" {
@@ -234,6 +262,10 @@ let tests =
                               Food = true })
                         "food"
 
+                    match Commands.parse joinedWolf wolfId "/say Old Tam \"woof\"" with
+                    | Error reason -> Expect.stringContains reason "cannot talk" "nor talks"
+                    | other -> failtestf "%A" other
+
                     match Commands.ofInput joinedWolf "/recruit Old Tam by wolf" with
                     | Some(Error reason) -> Expect.stringContains reason "cannot ask" "a wolf asks nobody"
                     | other -> failtestf "%A" other
@@ -250,7 +282,17 @@ let tests =
 
                     Expect.equal (swayed "come here" (Some(ObstacleId "wolf"))) (Some wolfId) "aimed at it"
                     Expect.equal (swayed "I call the wolf" None) (Some wolfId) "named"
-                    Expect.equal (swayed "come here" None) None "it could be either"
+                    Expect.equal (swayed "come here" None) (Some wolfId) "the only animal"
+
+                    let persuade =
+                        { handle None with
+                            Kind = Check("", SkillCheck Persuasion, Medium, Normal, None) }
+
+                    let asked input =
+                        Recruit.swayed world input [ persuade ] |> Option.map (fun (person, _) -> person.Id)
+
+                    Expect.equal (asked "Tam, come with us, away from the wolf") (Some stray) "the one who talks"
+                    Expect.equal (asked "Come with us, wolf") (Some wolfId) "words said to the animal"
                     let named input = Recruit.namedAnimal world input |> Option.map _.Id
                     Expect.equal (named "I call the wolf to come along") (Some wolfId) "with no check"
                     Expect.equal (named "I call Old Tam") None "a person is no animal"
@@ -266,29 +308,34 @@ let tests =
 
           testList
               "in a fight"
-              [ test "with no order it goes for a standing foe; a hero still dodges" {
+              [ test "with no order it flees or yields with the heroes, biting nobody" {
+                    let current = withFight [ "old-tam" ] joinedWolf
+                    let combat = Expect.wantSome current.Combat "a fight"
+
+                    for kind in [ Flee (Commands.exits current).Head.To; Yield "enough" ] do
+                        let orders =
+                            [ for who in [ mira; bram ] ->
+                                  { Actor = who
+                                    Intent = "acts"
+                                    Kind = kind } ]
+
+                        let full, _ = CombatOrders.withDefaults current combat [] orders
+                        let rolls = (Round.round (fun _ -> Rng.fixedRolls [ 2; 2; 2 ]) Set.empty current full).Rolls
+                        Expect.isFalse (rolls |> List.exists _.IsRefused) "the heroes' orders are enough"
+
+                        Expect.isFalse
+                            (rolls
+                             |> List.exists (function
+                                 | Attacked(actor, _, _, _, _, _, _, _) -> actor = wolfId
+                                 | _ -> false))
+                            "no bite"
+                }
+
+                test "with no order it goes for a standing foe; a hero still dodges" {
                     let current = withFight [ "old-tam" ] joinedWolf
                     let combat = Expect.wantSome current.Combat "a fight"
                     let orders, _ = CombatOrders.withDefaults current combat [] []
                     let kindOf who = (orders |> List.find (fun order -> order.Actor = who)).Kind
                     Expect.equal (kindOf wolfId) (Attack(stray, None)) "the wolf"
                     Expect.equal (kindOf mira) (Dodge "no order given") "Mira"
-                }
-
-                test "the heroes decide to flee or yield, and it goes with them" {
-                    let current = withFight [ "old-tam" ] joinedWolf
-                    let exit = (Commands.exits current).Head
-
-                    let play kind orderers =
-                        let orders =
-                            [ for who in orderers ->
-                                  { Actor = who
-                                    Intent = "acts"
-                                    Kind = kind } ]
-
-                        (Round.round (fun _ -> Rng.fixedRolls [ 2; 2; 2; 2 ]) Set.empty current orders).Rolls
-
-                    for kind in [ Flee exit.To; Yield "enough" ] do
-                        Expect.isFalse (play kind [ mira; bram ] |> List.exists _.IsRefused) "both heroes: it is done"
-                        Expect.isTrue (play kind [ mira; wolfId ] |> List.exists _.IsRefused) "one hero and a wolf: not"
                 } ] ]

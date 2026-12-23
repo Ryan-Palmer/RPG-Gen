@@ -156,10 +156,16 @@ let join (world: World) (key: string) (person: Character) : Checked<Event list> 
         let! raised, kit =
             match person.Class, animalBlock key person with
             | _, Some block ->
-                // What a stray was made with as a commoner (a club) was never there.
+                // The club a stray was made with as a commoner was never there. Anything else it was given, it carries.
+                let commoners id =
+                    match world.Items[id].Kind with
+                    | Weapon key
+                    | Armor key -> List.contains key Srd.commoner.Gear
+                    | _ -> false
+
                 Ok(
                     animalSheet block person,
-                    [ for id in person.Equipped do
+                    [ for id in person.Equipped |> Set.filter commoners do
                           for inside in putInside Set.empty world id do
                               ItemTransferred(inside, HeldBy person.Id)
 

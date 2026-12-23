@@ -192,18 +192,21 @@ let private isNamed (input: string) (person: Character) =
         PlayersView.named person.Name input
 
 /// The party's first social check that such a person may be meant by, and them: whom it is aimed at, or when it names
-/// nobody, the one the player's words name, or the only one here (of those who talk, unless it is Animal Handling).
+/// nobody, the one the player's words name, or the only one here (of those who talk, or with Animal Handling of the animals).
 /// `world`: the players' view.
 let swayed (world: World) (input: string) (actions: PlannedAction list) =
     let people = PlayersView.present world |> List.filter (mayBeMeant world)
 
     let unnamed (skill: Skill) =
-        let addressed = if skill = AnimalHandling then people else people |> List.filter Srd.canTalk
+        // Animal Handling is for animals first, and words for those who talk: the others may only be mentioned.
+        let likely, others =
+            people |> List.partition (fun person -> World.isAnimal person = (skill = AnimalHandling))
 
-        match people |> List.filter (isNamed input), addressed with
-        | [ named ], _ -> Some named
-        | [], [ only ] -> Some only
-        | _ -> None
+        let named group = group |> List.filter (isNamed input) |> List.tryExactlyOne
+
+        named likely
+        |> Option.orElse (named others)
+        |> Option.orElse (List.tryExactlyOne (if likely.IsEmpty then others else likely))
 
     actions
     |> List.tryPick (fun action ->

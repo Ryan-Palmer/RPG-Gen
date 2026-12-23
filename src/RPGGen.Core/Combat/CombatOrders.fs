@@ -103,8 +103,8 @@ let spreadTarget
     |> Option.map snd
 
 /// Fill in an order for every combatant who can act and has none. A party member repeats last round's attack
-/// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call); an animal goes for a standing foe
-/// instead of the Dodge (#319: nobody need order the dog each round). A foe attacks a standing
+/// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call); an animal flees or
+/// yields with the heroes, and goes for a standing foe instead of the Dodge (#319: nobody need order the dog each round). A foe attacks a standing
 /// party member with its first line, spread across the party (`spreadTarget`, counting the foes' given orders
 /// too), else Dodges. Those who cannot act get
 /// nothing (their turn is Skipped). Returns the orders (given first, then the defaults in initiative order) and
@@ -149,11 +149,20 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
                 | None -> assigned, picks)
             (given, Map.empty)
 
+    let leaving =
+        orders
+        |> List.tryFind (fun order -> not (isFoe order.Actor) && (order.Kind.IsFlee || order.Kind.IsYield))
+        |> Option.map _.Kind
+
     let defaults =
         needing
         |> List.map (fun combatant ->
+            let isAnimal = World.isAnimal world.Characters[combatant.Id]
+
             let act =
                 (match combatant.Side with
+                 | PartySide when isAnimal && leaving.IsSome ->
+                     leaving |> Option.map (fun kind -> $"{name combatant.Id} goes with the party", kind)
                  | PartySide ->
                      lastRound
                      |> List.tryPick (fun action ->
@@ -167,10 +176,12 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
                      |> Option.map (fun (target, weapon) ->
                          $"{name combatant.Id} keeps attacking {name target}", Attack(target, weapon))
                      |> Option.orElseWith (fun () ->
-                         partyRetarget world combat
-                         |> Option.filter (fun _ -> World.isAnimal world.Characters[combatant.Id])
-                         |> Option.map (fun target ->
-                             $"{name combatant.Id} goes for {name target}", Attack(target, None)))
+                         if isAnimal then
+                             partyRetarget world combat
+                             |> Option.map (fun target ->
+                                 $"{name combatant.Id} goes for {name target}", Attack(target, None))
+                         else
+                             None)
                  | FoeSide ->
                      foeTargets.TryFind combatant.Id
                      |> Option.map (fun target -> $"{name combatant.Id} attacks {name target}", Attack(target, None)))

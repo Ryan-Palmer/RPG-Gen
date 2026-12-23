@@ -66,11 +66,12 @@ let private isAnimal (engine: Engine) (person: Character) ct =
 let private asks (engine: Engine) (world: World) (pages: Page list) (typed: string option) (ask: Recruit.Ask) ct =
     task {
         let person = world.Characters[ask.Who]
-        let asking animal action = Asks(ask, animal, action), action, [ marker "joinasked" ]
+
+        let asking animal action calls = Asks(ask, animal, action), action, calls @ [ marker "joinasked" ]
 
         // One who never comes is asked nothing.
         if Companions.ownsFront world person.Id then
-            return asking false (Recruit.action world ask None)
+            return asking (World.isAnimal person) (Recruit.action world ask None) []
         else
             let! animal, natureCalls = isAnimal engine person ct
 
@@ -84,12 +85,10 @@ let private asks (engine: Engine) (world: World) (pages: Page list) (typed: stri
                             return CompanionCheck.isYes food.Odds, food.Calls
                         }
 
-                let asking, action, marks = asking true (Recruit.winning world { ask with Food = food })
-                return asking, action, natureCalls @ foodCalls @ marks
+                return asking true (Recruit.winning world { ask with Food = food }) (natureCalls @ foodCalls)
             else
                 let! tier, calls = willingness engine world pages person ct
-                let asking, action, marks = asking false (Recruit.action world ask (Some tier))
-                return asking, action, natureCalls @ calls @ marks
+                return asking false (Recruit.action world ask (Some tier)) (natureCalls @ calls)
     }
 
 /// The `/recruit` command's ask.
