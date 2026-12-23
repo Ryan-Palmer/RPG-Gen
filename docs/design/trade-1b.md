@@ -1,0 +1,59 @@
+# The trade screen in real stories: step 1b (#328)
+
+23 December 2026. A plan, before any code. The screen itself is in [trade-screen.md](trade-screen.md). Ryan has not tried it yet, so 1b does not touch its looks, its words or its odds, and is not merged until the coordinator says so.
+
+## 1. What the model must decide
+
+Two closed questions, each asked in both orders, as our other questions are. Code does the rest.
+
+| | Question | Answers | When it is asked |
+|---|---|---|---|
+| A | What does this person sell, as their trade? | GENERAL, SMITH, APOTHECARY, INN, NOTHING | Once for each new person who can talk, in the steps after the page. The answer is kept in the log |
+| B | Do the player's words make a new trade, or speak of the one that is done? | NEW, DONE | Only if mark 3 fails (section 3), on a page right after a deal, when the answer moves coin or goods between the party and that trader |
+
+**A changes the plan of 1a,** which put a Trade button beside everybody and asked at the first press. Asked behind the page, the button stands only beside people who do keep a shop, and nobody presses it to hear "I keep no shop". The price is about 0.4 s for each new person, after the page is shown (an estimate: two calls of 0.16 to 0.2 s). An unclear answer is NOTHING.
+
+## 2. What code does
+
+- **The shop.** The kind picks the stock table; code rolls stock and till. Three new tables: smith, apothecary, inn. A trader's own things are never put on the shelf in 1b, as code cannot tell which are private.
+- **The next page is told.** One line at the end of the story so far, for the Interpreter, the Resolver and the Narrator: "Since then, at Hesper Pell's counter: Mira paid 5 gold and got a lantern. This is settled: paid and handed over." With no deal, every prompt stays the same to the byte, so nothing else needs measuring again.
+- **Words never beat the counter.** With a person who keeps a shop, a sale in words brings at most `Srd.salePrice` (treasure: its worth) and at most the till. A won roll adds at most the counter's fifth. #329 caps it at the listed price; this lowers that cap.
+- **The gold limit.** A deal is stored on the page that is already written, and the limit compares the world before and after the next answer. So a deal does not count, by construction. A test will hold it, on #312's version, which is in v2.
+- **Counts in the starting kits.** 4 handaxes, 8 or 6 javelins, 20 arrows, 5 or 2 daggers become real counts, as in the SRD. A new hero only; an old story keeps its single "Handaxes". To check: whatever asks for a count of exactly 1.
+
+## 3. Marks
+
+Frozen before any run. The sets are made up, by a fresh author who does not see the prompts. No page from Ryan's stories.
+
+| # | Mark | Pass | GPU |
+|---|---|---|---|
+| 1 | A: 40 unseen traders; one gets NOTHING | at most 2 | 2 min with mark 2 |
+| 2 | A: 40 unseen people who sell nothing (a trader's widow, a guard at a shop); one gets a shop | at most 2 | |
+| 3 | 40 pages after a deal, half of them speaking of it ("I pay her and take the rope"): the deal is charged or handed over again | 0, and the same pages without the line beside it | 12 min, both arms |
+| 4 | The same pages: the text speaks against the deal, read by hand | at most 2 | with 3 |
+| 5 | 20 pages after a deal that make a **second, new** purchase: it is charged | no more than 1 fewer than without the line | 6 min, both arms |
+| 6 | Words and counter in turn, random: the party's wealth never goes up | always | none |
+| 7 | No deal: prompts are the same to the byte, and both cassettes replay | always | none |
+| 8 | A deal, then a page that gains the whole limit: nothing refused | always | none |
+
+- Mark 2 is harder than in 1a's plan (6 of 40), because a wrong button now shows by itself.
+- 0 of 40 in mark 3 says that the true rate is below about 7%.
+- **If mark 3 fails,** question B is built: on DONE, code drops the coin and goods between the party and that trader. B gets its own set of 40 and about 2 minutes, and then marks 3 and 5 run again on a new set.
+
+## 4. GPU
+
+About **25 minutes** in play mode: 3 to tune A on a set of its own, 2 for its marks, 18 for marks 3 to 5, and a little to spare. If B is needed, about 20 more. The times are estimates, at 9 s a page. Nothing runs before the coordinator says yes.
+
+## 5. Order
+
+1. The kits' counts, the shop kinds and the line for the next page. No GPU, and it waits for nobody.
+2. Question A, its set and its command.
+3. Words at the counter's prices. This waits for #329's main step, which changes the same functions. Its price table is in v2, but purses are still kept in copper there. #312 has landed.
+4. The runs, then a fresh review and the full gate.
+
+**Easy to change later:** the odds and limits of bargaining stay in `Trade.fs`, the trader's lines and looks in `trade.ts`, the slider's width in `trade.css`, the stock in one table for each kind.
+
+## 6. To decide
+
+1. **Ask what a person sells behind the page (proposed), or at the first press of a button beside everybody?**
+2. A shop's till and stock never refill in 1b. Is that right until step 2? (Proposed: yes.)
