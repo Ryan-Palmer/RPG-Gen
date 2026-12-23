@@ -11,8 +11,7 @@ open RPGGen.Engine.Shared
 type JobWriter = string list -> int -> string -> CancellationToken -> Task<Result<JobDraft.Jobs, string>>
 
 let writer (engine: Engine) : JobWriter =
-    let agent =
-        Llm.agent (Llm.chatClient engine.Http engine.Settings) "jobwriter" JobPrompts.writer 0.8f
+    let agent = Llm.agent (Llm.chatClient engine.Http engine.Settings) "jobwriter" JobPrompts.writer 0.8f
 
     fun kinds count prompt ct ->
         task {
@@ -45,7 +44,7 @@ let word (write: JobWriter) (world: World) (pages: Page list) (rolls: JobRoll li
           yield! world.Items.Values |> Seq.map _.Name
           yield! world.Arc |> Option.map _.Cast |> Option.defaultValue [] |> List.map _.Name ]
 
-    let kinds = rolls |> List.collect _.Places |> List.map _.Kind |> List.distinct
+    let kinds = rolls |> List.collect _.Places |> List.map _.Name |> List.distinct
 
     let check (draft: JobDraft.Jobs) =
         match Jobs.problems taken rolls draft with

@@ -637,6 +637,7 @@ let jobWords (kinds: string list) (count: int) =
     forType<JobDraft.Jobs> Ids.Empty
     |> sizeAt [ "Jobs" ] count count
     |> enumAt [ "Jobs"; "Kind" ] kinds
+    |> enumAt [ "Jobs"; "Beast" ] (Srd.statBlockKeys @ [ Srd.noKey ])
 
 /// Call 3, routes: each of these beats (by key) once, three routes each, every site a cast name or anywhere.
 let arcRoutes (beats: string list) (sites: string list) =

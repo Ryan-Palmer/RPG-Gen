@@ -16,25 +16,25 @@ let writer =
       "- No job is a part of the main story, or needs its people and things." ]
     |> String.concat "\n"
 
-let private taskLine (task: JobTask) (thing: string) =
+let private taskLine (task: JobTask) =
     match task with
     | JobTask.Deliver ->
-        $"Take {thing} from the one who asks to the person at the place. It is done when that person has it. Object: this thing."
+        "Take the thing from the one who asks to the person at the place. It is done when that person has it. Object: this thing, as their want tells it."
     | JobTask.Fetch ->
-        $"Get {thing} from the place and bring it back. It is done when the one who asks has it. Object: this thing."
+        "Get the thing from the place and bring it back. It is done when the one who asks has it. Object: this thing, as their want tells it."
     | JobTask.Bring ->
-        "Bring somebody from the place to the one who asks. It is done when they are together. Object: the one to be brought, who is somebody else than the person at the place."
+        "Bring somebody to where the want says. One end of the way is the place, and the other is where the party is now. It is done when they are there. Object: the one to be brought, who is at the place now and is somebody else than the person there."
     | JobTask.Hunt ->
-        "Deal with a wild animal or a beast that does harm and lies up at the place. It is done when it is dead, or gone for good. Object: this creature, by the name people give it."
+        "Deal with a wild animal or a beast that does harm and lies up at the place. It is done when it is dead, or gone for good. Object: this creature, by the name people give it. Beast: the stat block nearest to it."
     | JobTask.FindOut ->
-        "Find something out at the place. It is done when the one who asks has been told the answer. Object: empty. Hidden: the true answer, exactly."
+        "Find something out at the place: what it is about goes on there, or somebody there knows. It is done when the one who asks has been told the answer. Object: empty."
     | JobTask.WinOver -> "Get the person at the place to agree to something. It is done when they agree. Object: empty."
     | JobTask.MakePeace ->
         "Make peace between two people at the place. It is done when both agree. Object: the second of the two, who is somebody else than the person at the place."
     | JobTask.Guard ->
-        $"Keep {thing} safe at the place from whoever is after it. It is done when nobody is after it any more. Object: this thing."
+        "See that what they want kept is safe. It is at the place, and so is whoever it must be kept from. It is done when that one leaves it be. Object: this thing, as their want tells it."
     | JobTask.PutRight ->
-        $"Put something right at the place, to do with {thing}. It is done when it works, or is as it should be. Object: this thing."
+        "Mend or finish something at the place. It is done when it works, or is as it should be. Object: this thing, as their want tells it."
 
 let private howLine (how: JobHow) =
     match how with
@@ -46,34 +46,41 @@ let private howLine (how: JobHow) =
 let private twistLine (twist: JobTwist) =
     match twist with
     | JobTwist.GoodReason -> "the person at the place has a good reason not to give up what the party comes for."
-    | JobTwist.Rival -> "somebody else is after the same thing, for a reason of their own. Say who, and what they do about it."
+    | JobTwist.Rival ->
+        "somebody else is after the same thing, for a reason of their own. Say who, and what they do about it."
     | JobTwist.LeftOut -> "the one who asks has left something out that matters, and is ashamed or afraid to say it."
     | JobTwist.Mistaken -> "it is not what the one who asks thinks it is. Say what it really is."
     | JobTwist.Unwilling -> "the one to be brought does not want to come. Say why."
     | JobTwist.KnowsGiver ->
         "the person at the place knows the one who asks from before, and not fondly. Say what lies between them."
-    | JobTwist.Closed -> "strangers are not let in at the place. Say why, and who keeps them out."
+    | JobTwist.KeptOut -> "strangers are not let in at the place. Say why, and who keeps them out."
+
+/// With one full stop at its end, inside the quotation mark if it ends with somebody's words.
+let private ended (text: string) = if text.EndsWith '.' || text.EndsWith '"' then text else text + "."
 
 let private rolled (world: World) (index: int) (roll: JobRoll) =
-    let thing = roll.Thing |> Option.defaultValue "a thing"
+    let thing = roll.Thing |> Option.defaultValue "the thing"
 
-    let want =
-        roll.Want
-            .Replace("{other}", "the person at the place")
-            .Replace("{thing}", thing)
-            .Replace("{place}", "the place")
+    // On a Bring the want's other person is the one to be brought.
+    let other = if roll.Task = JobTask.Bring then "the one to be brought" else "the person at the place"
+
+    let filled (text: string) = text.Replace("{other}", other).Replace("{thing}", thing).Replace("{place}", "the place")
 
     let giver = world.Characters[roll.Giver]
 
     [ $"JOB {index + 1}"
-      $"- The one who asks: {giver.Name}, {giver.Concept}. They want {want}."
-      $"- The task: {taskLine roll.Task thing}"
+      $"- The one who asks: {giver.Name}, {giver.Concept}. They want {ended (filled roll.Want.Text)}"
+      $"- The task: {taskLine roll.Task}"
       "- The place it leads to is new, outside where the party is now. Take the one of these kinds that suits this country and this job best:"
       for place in roll.Places do
           let people = String.concat ", " place.Trades
-          $"  - {place.Kind} (people there: {people}). {place.See} {place.Ask}"
-      $"- The person at the place wants something for themselves: {roll.Theirs}."
+          $"  - {place.Name} (people there: {people}). {place.See} {place.Ask}"
+      $"- The person at the place wants something for themselves: {ended (filled roll.Theirs)}"
       yield! howLine roll.How
+      match roll.Want.Answer with
+      | Some answer -> $"- Hidden, the true answer: {filled answer}"
+      | None when roll.Task = JobTask.FindOut -> "- Hidden, the true answer: make up a plain one, and say it exactly."
+      | None -> ()
       match roll.Twist with
       | Some twist -> $"- Hidden, what the party does not know: {twistLine twist}"
       | None when roll.Task = JobTask.FindOut -> ()
@@ -103,6 +110,7 @@ let user (world: World) (pages: Page list) (rolls: JobRoll list) =
       yield "- PersonName, PersonLook: the person at the place, their work and how they look."
       yield "- PersonWants: what they want for themselves, worded for this place."
       yield "- ObjectName, ObjectLook: the object that the task names, and how it looks. Both empty when it says so."
+      yield $"- Beast: only for a creature to deal with; else {Srd.noKey}."
       yield "- Why: why it matters to the one who asks. An ordinary reason that a stranger would understand."
       yield
           "- Hidden: exactly what the party does not know, as plain fact: who did what, and why. It is for the game master alone."

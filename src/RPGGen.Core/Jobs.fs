@@ -28,20 +28,22 @@ type JobTwist =
     | Mistaken
     | Unwilling
     | KnowsGiver
-    | Closed
+    | KeptOut
 
 /// A kind of place a job can lead to, never a named one.
-type JobPlace =
-    { Kind: string
-      See: string
-      Ask: string
-      Trades: string list }
+type JobPlace = Tables.Rows.Place
+
+/// What somebody wants done: "to ...", with `{other}`, `{thing}` and `{place}` for the job's own parts. `Answer`: what is
+/// really so, for a thing to find out that the tables know the truth of.
+type JobWant = { Text: string; Answer: string option }
 
 /// The rows a job is rolled from. Their texts name nobody.
 type JobRows =
     {
-        /// "to ...": what somebody wants done, with `{other}`, `{thing}` and `{place}` for the job's own parts.
-        Wants: (JobTask * string) list
+        /// In groups: each group of a task is as likely as the others.
+        Wants: (JobTask * JobWant list) list
+        /// What a person wants for themselves, with no slot for another person or a thing.
+        Theirs: string list
         Things: string list
         Places: JobPlace list
     }
@@ -52,7 +54,8 @@ type JobRoll =
         Giver: CharacterId
         Task: JobTask
         /// The giver's want, which the job is read from.
-        Want: string
+        Want: JobWant
+        /// What stands for the want's `{thing}`, if it has one.
         Thing: string option
         /// The model takes the one that suits this country best.
         Places: JobPlace list
@@ -79,6 +82,8 @@ module JobDraft =
             /// The thing, person or creature the job is about; empty when it is about the person there, or a question.
             ObjectName: string
             ObjectLook: string
+            /// The stat block of a creature to hunt, or "none".
+            Beast: string
             Why: string
             /// What the party does not know: the twist, or the answer to a question. Empty when there is neither.
             Hidden: string
@@ -120,6 +125,63 @@ module Jobs =
           JobTask.Guard
           JobTask.PutRight ]
 
+    /// What people want done about a beast: the roll tables have no such rows. No deadline, and nobody is named.
+    let private hunts =
+        [ "to be rid of the boar that digs up the turnip pits and has put two dogs on a roof"
+          "to have something done about the bear that takes the honey and sits in the cart while eating it"
+          "to be rid of the wolf that has learned to walk behind the milk cart"
+          "to know what is pulling sheep down through the roof of the old ice house, and to have it stopped"
+          "to walk the top path again without the big cat that lies along the wall"
+          "to be rid of the rats as big as terriers that have taken over the mill floor"
+          "to have the great snake out of the well house, where it sleeps on the pipes"
+          "to stop the huge owl that takes hats, and lately a small dog" ]
+
+    /// The roll tables' rows (#364) that need no magic and no gods.
+    let rows: JobRows =
+        let taskOf (kind: Tables.Rows.WantKind) =
+            match kind with
+            | Tables.Rows.WantKind.Fetch -> Some JobTask.Fetch
+            | Tables.Rows.WantKind.Deliver -> Some JobTask.Deliver
+            | Tables.Rows.WantKind.Bring -> Some JobTask.Bring
+            | Tables.Rows.WantKind.FindOut -> Some JobTask.FindOut
+            | Tables.Rows.WantKind.WinOver -> Some JobTask.WinOver
+            | Tables.Rows.WantKind.MakePeace -> Some JobTask.MakePeace
+            | Tables.Rows.WantKind.Guard -> Some JobTask.Guard
+            | Tables.Rows.WantKind.PutRight -> Some JobTask.PutRight
+            | Tables.Rows.WantKind.Private -> None
+
+        let wants = Tables.Wants.wants |> List.filter _.Needs.IsEmpty
+
+        let plain text = { Text = text; Answer = None }
+
+        // Troubles and rumours are things to find out, and the tables know what is so.
+        let rumours =
+            Tables.Rumours.rumours
+            |> List.filter _.Needs.IsEmpty
+            |> List.map (fun row ->
+                { Text = $"to know what there is in what people say: \"{row.Text}\""
+                  Answer = Some row.Really })
+
+        let threats =
+            Tables.Threats.threats
+            |> List.filter _.Needs.IsEmpty
+            |> List.map (fun row ->
+                { Text = $"to know who is behind this, and why: {row.What}"
+                  Answer = Some $"One person there is behind it, {row.Driver}." })
+
+        { Wants =
+            (wants
+             |> List.choose (fun row -> taskOf row.Kind |> Option.map (fun task -> task, plain row.Text))
+             |> List.groupBy fst
+             |> List.map (fun (task, rows) -> task, List.map snd rows))
+            @ [ JobTask.Hunt, List.map plain hunts; JobTask.FindOut, rumours; JobTask.FindOut, threats ]
+          Theirs =
+            wants
+            |> List.map _.Text
+            |> List.filter (fun text -> not (text.Contains "{other}") && not (text.Contains "{thing}"))
+          Things = Tables.Things.things |> List.filter _.Needs.IsEmpty |> List.map _.Nature
+          Places = Tables.Places.places |> List.filter _.Needs.IsEmpty }
+
     /// The twists that can be true of a task.
     let twists (task: JobTask) =
         [ JobTwist.LeftOut
@@ -128,21 +190,19 @@ module Jobs =
           | JobTask.Deliver ->
               JobTwist.Rival
               JobTwist.Mistaken
-              JobTwist.Closed
+              JobTwist.KeptOut
           | JobTask.Fetch ->
               JobTwist.GoodReason
               JobTwist.Rival
               JobTwist.Mistaken
-              JobTwist.Closed
+              JobTwist.KeptOut
           | JobTask.Bring ->
               JobTwist.Unwilling
               JobTwist.GoodReason
-              JobTwist.Closed
+              JobTwist.KeptOut
           | JobTask.Hunt
           | JobTask.PutRight -> JobTwist.Mistaken
-          | JobTask.FindOut ->
-              JobTwist.Mistaken
-              JobTwist.Closed
+          | JobTask.FindOut -> JobTwist.KeptOut
           | JobTask.Guard ->
               JobTwist.Rival
               JobTwist.Mistaken
@@ -152,7 +212,7 @@ module Jobs =
     let private pay (task: JobTask) (twist: JobTwist option) =
         match task, twist with
         | JobTask.Hunt, _ -> Rich
-        | _, Some(JobTwist.Rival | JobTwist.Closed) -> Fair
+        | _, Some(JobTwist.Rival | JobTwist.KeptOut) -> Fair
         | (JobTask.Fetch | JobTask.Bring | JobTask.FindOut | JobTask.Guard), _ -> Fair
         | _ -> Small
 
@@ -180,32 +240,25 @@ module Jobs =
 
     /// One job. Half of all jobs have a twist, and a want used in `rolled` is not used again.
     let private roll (rng: Rng) (rows: JobRows) (rolled: JobRoll list) (giver: CharacterId) (task: JobTask) =
-        let used = rolled |> List.collect (fun job -> [ job.Want; job.Theirs ])
-        let fresh = rows.Wants |> List.filter (fun (_, want) -> not (List.contains want used))
+        let used = rolled |> List.collect (fun job -> [ job.Want.Text; job.Theirs ])
+        let fresh text = not (List.contains text used)
 
         let want =
-            fresh |> List.filter (fun (kind, _) -> kind = task) |> List.map snd |> pick rng
+            rows.Wants
+            |> List.filter (fun (kind, _) -> kind = task)
+            |> List.map (snd >> List.filter (_.Text >> fresh))
+            |> List.filter (_.IsEmpty >> not)
+            |> pick rng
+            |> pick rng
 
-        let twist =
-            if rng.Next 2 = 1 then
-                Some(pick rng (twists task))
-            else
-                None
+        let twist = if rng.Next 2 = 1 then Some(pick rng (twists task)) else None
 
         { Giver = giver
           Task = task
           Want = want
-          Thing =
-            if about task = AThing || want.Contains "{thing}" then
-                Some(pick rng rows.Things)
-            else
-                None
+          Thing = if want.Text.Contains "{thing}" then Some(pick rng rows.Things) else None
           Places = several rng placesOffered rows.Places
-          Theirs =
-            fresh
-            |> List.map snd
-            |> List.filter (fun other -> other <> want && not (other.Contains '{'))
-            |> pick rng
+          Theirs = rows.Theirs |> List.filter (fun text -> fresh text && text <> want.Text) |> pick rng
           How = how rng task
           Twist = twist
           Pay = pay task twist }
@@ -246,8 +299,7 @@ module Jobs =
             @ (List.zip rolls draft.Jobs
                |> List.indexed
                |> List.collect (fun (index, (roll, job)) ->
-                   let line what text =
-                       StoryArc.lineProblems $"job {index + 1}'s {what}" limit text
+                   let line what text = StoryArc.lineProblems $"job {index + 1}'s {what}" limit text
 
                    let hides = roll.Twist.IsSome || roll.Task = JobTask.FindOut
 
@@ -264,5 +316,53 @@ module Jobs =
                          yield! line "object look" job.ObjectLook
                      if hides then
                          yield! line "hidden truth" job.Hidden
-                     if roll.Places |> List.forall (fun place -> place.Kind <> job.Kind) then
+                     if roll.Places |> List.forall (fun place -> place.Name <> job.Kind) then
                          yield $"job {index + 1}'s kind of place is not one of its three" ]))
+
+    /// The job's parts as ops, in order: its place, one way from the party's, the person there, and what it is about. A
+    /// thing to deliver is with the party; one that somebody has a reason to keep is in their hands. `world`: where it is
+    /// offered.
+    let parts (world: World) (roll: JobRoll) (job: JobDraft.Job) : Op list =
+        let place = Slug.unique (World.idTaken world) (Slug.ofName job.PlaceName)
+        let person = Slug.unique (World.idTaken world) (Slug.ofName job.PersonName)
+
+        let someone name look block attitude =
+            CreateCharacter
+                { Name = name
+                  Pronouns = None
+                  Concept = look
+                  Visual = look
+                  Description = look
+                  StatBlock = Some block
+                  Attitude = attitude
+                  Place = Place place
+                  Carrying = [] }
+
+        let holder =
+            match roll.Task, roll.Twist, world.Party with
+            | JobTask.Deliver, _, first :: _ -> Id.character first
+            | _, Some JobTwist.GoodReason, _ -> person
+            | _ -> place
+
+        [ CreateLocation
+              { Name = job.PlaceName
+                Description = job.PlaceLook
+                Visual = job.PlaceLook
+                ConnectTo = Some(Place "here")
+                WayThere = $"the way to {job.PlaceName}"
+                WayBack = "the way back"
+                PartyEntersNow = false }
+          someone job.PersonName job.PersonLook "commoner" Indifferent
+          match about roll.Task with
+          | AThing ->
+              CreateItem
+                  { Name = job.ObjectName
+                    Description = job.ObjectLook
+                    Category = ItemCategory.Gear
+                    SrdKey = None
+                    ValueCp = None
+                    Destination = Destination holder
+                    Quantity = 1 }
+          | APerson -> someone job.ObjectName job.ObjectLook "commoner" Indifferent
+          | ACreature -> someone job.ObjectName job.ObjectLook job.Beast Hostile
+          | OnlyThem -> () ]
