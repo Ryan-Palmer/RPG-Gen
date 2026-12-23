@@ -470,7 +470,7 @@ let private yielding (world: World) (start: Combat) (first: PlannedAction list) 
 /// The party leaves at the round's end, after every turn (§3.2). Each foe Close to the party that can act makes
 /// one opportunity attack on the weakest standing member as the party leaves its reach (#109, Ryan's call: by the
 /// rules; pursuit is the DM's, not code's). If anyone is still standing, the party moves (the fallen are carried)
-/// and the fight ends Fled, with no XP; if nobody is, the fight goes to `close` (PartyFell).
+/// and the fight ends Fled, with XP for the foes already beaten (#360); if nobody is, the fight goes to `close` (PartyFell).
 let private leave (streamOf: CharacterId -> Rng) (start: Combat) (state: State) (toward: LocationId) =
     let combat = currentCombat state start
 
@@ -495,7 +495,9 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) (state: State) 
         attacked
     else
         // The fight's rounds reach the clock and its timers go with the party (#142).
-        let events = PartyMoved(toward, world.Party) :: Clock.endFight world FightEnd.Fled
+        let events =
+            PartyMoved(toward, world.Party) :: Clock.endFight world FightEnd.Fled
+            @ Xp.endOfFight world (currentCombat attacked start)
 
         { attacked with
             Outcome =
@@ -541,7 +543,7 @@ let private turn
 /// theirs Refused after it (#115). A combatant's
 /// first order is its action; a second is Refused ("one action per round") after its turn; orders from anyone
 /// outside the order are Refused at the end. A foe that yielded, or anyone not here, is Skipped. When the whole
-/// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
+/// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (XP for the foes already beaten, #360). Every die on a turn comes from the turn-taker's stream (`streamOf`;
 /// `streams` in play, fixed rolls per id in tests). `dodging`: who dodged last round (`lastDodgers`), still
 /// protected until their own turn. Round end is `endRound`.
 /// The story's `difficulty` says whether foes play all their abilities (#346, `foesPressHome`), and whether there are
@@ -754,7 +756,9 @@ let private closeFight (plan: Plan) (played: State) =
     match plan.Leaving, plan.Surrender with
     | Ok toward, _ -> leave plan.StreamOf plan.Start played toward
     | _, Ok() ->
-        let ended = Clock.endFight played.Outcome.World FightEnd.Surrendered
+        let ended =
+            Clock.endFight played.Outcome.World FightEnd.Surrendered
+            @ Xp.endOfFight played.Outcome.World (currentCombat played plan.Start)
 
         { played with
             Outcome =

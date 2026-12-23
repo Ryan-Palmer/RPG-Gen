@@ -523,8 +523,8 @@ let fixPrices
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
-/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). Known limit: a foe calmed, angered
-/// again and calmed again pays twice; there is no once-per-foe mark.
+/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). A foe
+/// calmed, angered again and calmed again is overcome twice and paid for once (`World.PaidFoes`, #360).
 let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
         []
@@ -681,7 +681,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
             | _ -> false)
 
     match overcomeXp before after rolls with
-    | [] when questCompleted ->
+    | [] when questCompleted || not (overcome before after rolls).IsEmpty ->
         { World = after
           Events = events
           Rejected = rejected

@@ -556,6 +556,122 @@ let private startTests =
                   Expect.isFalse (outcome.Rolls |> List.exists _.IsClosed) "no turn is lost to closing in"
           } ]
 
+let private paid (events: Event list) =
+    events
+    |> List.sumBy (function
+        | XpGained(who, amount) when who = id "mira" -> amount
+        | _ -> 0)
+
+let private killed name = set [ LifeChanged(id name, Dead) ]
+let private calmed name = set [ AttitudeChanged(id name, Indifferent) ]
+let private angered name = set [ AttitudeChanged(id name, Hostile) ]
+
+/// Six members share a wolf's 50 XP: 8 each.
+let private xpTests =
+    let closed current =
+        let events = Combat.close current
+        paid events, set events current
+
+    testList
+        "XP for foes, once each"
+        [ test "a foe that yielded is paid for once, however often it is beaten" {
+              let first, after = party |> fight [ "wolf", Close ] |> calmed "wolf" |> closed
+              Expect.equal first 8 "it yielded"
+
+              let again, after = after |> angered "wolf" |> fight [ "wolf", Close ] |> killed "wolf" |> closed
+              Expect.equal again 0 "killed later: paid already"
+              Expect.isNone after.Combat "that fight ends all the same"
+          }
+
+          test "a foe that fled is paid for once; one new beside it still pays" {
+              let gone = [ CombatantLeft(id "wolf", LeftHow.Fled) ]
+              let first, after = party |> fight [ "wolf", Close ] |> set gone |> closed
+              Expect.equal first 8 "it fled"
+
+              let both = [ "wolf", Close; "grey-wolf", Close ]
+              let again, _ = after |> fight both |> killed "wolf" |> killed "grey-wolf" |> closed
+              Expect.equal again 8 "the grey wolf alone"
+          }
+
+          test "a foe calmed outside a fight is paid for once, and the model's award does not fill the gap" {
+              let success =
+                  [ Checked(
+                        id "mira",
+                        SkillCheck Persuasion,
+                        10,
+                        { Faces = [ 15 ]
+                          Kept = 15
+                          Modifier = 0
+                          Total = 15
+                          Advantage = Normal },
+                        true
+                    ) ]
+
+              let calm before =
+                  Rulings.applyPaying
+                      (ctx [])
+                      before
+                      before
+                      success
+                      [ SetAttitude(id "wolf", Indifferent); AwardXp("a calm word", XpAward.Moderate) ]
+
+              let first = calm party
+              Expect.equal (paid first.OvercomeXp) 8 "calmed"
+              let again = calm (angered "wolf" first.World)
+              Expect.equal (paid (again.Events @ again.OvercomeXp)) 0 "calmed again"
+              Expect.hasLength again.XpDropped 1 "the award is dropped"
+          }
+
+          test "a party that falls or yields has the XP for the foes it beat first, not for those still up" {
+              let halfWon = party |> fight [ "wolf", Close; "grey-wolf", Close ] |> killed "wolf"
+
+              let fallen = halfWon |> set [ for who in halfWon.Party -> LifeChanged(who, Down) ]
+
+              let events = Combat.close fallen
+              Expect.contains events (FightEnded FightEnd.PartyFell) "it fell"
+              Expect.equal (paid events) 8 "one wolf"
+
+              let gaveUp =
+                  round
+                      [ for who in (halfWon.Combat |> Option.get).Order -> Id.character who.Id, [] ]
+                      Set.empty
+                      [ for who in halfWon.Party -> order (Id.character who) (Yield "yields") ]
+                      halfWon
+
+              Expect.contains gaveUp.Events (FightEnded FightEnd.Surrendered) "it yielded"
+              Expect.equal (paid gaveUp.Events) 8 "one wolf"
+          }
+
+          test "a party that flees has the XP for the foe it beat first" {
+              let cave = LocationId "ledge-cave"
+
+              let current, _ =
+                  apply
+                      party
+                      [ CreateLocation
+                            { Name = "Ledge Cave"
+                              Description = "a dry cave"
+                              Visual = "dark cave mouth"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "up the slick rock"
+                              WayBack = "down to the beach"
+                              PartyEntersNow = false } ]
+
+              let halfWon = current |> fight [ "wolf", Close; "grey-wolf", Near ] |> killed "wolf"
+
+              let fled =
+                  round
+                      [ for who in (halfWon.Combat |> Option.get).Order ->
+                            Id.character who.Id, (if who.Id = id "grey-wolf" then [ 1; 1 ] else []) ]
+                      Set.empty
+                      [ yield! [ for who in halfWon.Party -> order (Id.character who) (Flee cave) ]
+                        order "grey-wolf" (NoRoll "waits") ]
+                      halfWon
+
+              Expect.contains fled.Events (FightEnded FightEnd.Fled) "it fled"
+              Expect.equal (paid fled.Events) 8 "one wolf"
+          } ]
+
 let private inspired name =
     set
         [ FeatureStarted(
@@ -681,4 +797,4 @@ let private featureTests =
 let tests =
     testList
         "the SRD audit (#360)"
-        [ weaponTests; closeQuartersTests; conditionTests; roundTests; startTests; featureTests ]
+        [ weaponTests; closeQuartersTests; conditionTests; roundTests; startTests; xpTests; featureTests ]
