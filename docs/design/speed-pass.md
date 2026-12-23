@@ -291,6 +291,31 @@ because its descriptions have changed since.
 
 A mark that fails means it does not merge.
 
+### Result (23 Dec; not merged)
+
+Runs `20261223-200006-34-new` and `20261223-201206-34-head`, judged as `slot34` (one judging of each run: `slot34once`).
+
+1. **Memory: pass.** Highest reading 27,798 MiB, from starts of 20,391-20,803. Head: 28,335, with other settings of Gemma at its end.
+2. **No doubts: pass.** 52 of 52 pages, none read on the CPU, no 30 s wait ran out.
+3. **Speed: open.** On the 22 clean pages new takes 13.0 s and head 18.7 (paired median 5.7 s, 5 needed). But the cross-check cannot be made: the
+   9 Dec runs kept no times. And the machine was not quiet: head took 15.0-16.5 s on `bell-night` on 10 Dec and 19.1 now, and new's own pages
+   slowed from ~9 to ~14 s in its first five minutes. A quiet test, head and new in turn, decides.
+4. **Quality: fails by the letter, on one page.** `FiguresEnough` loses 1 of 52 and its bar is 0.
+
+   | Class | New against head | Between the 9 Dec draws | Flips (230 questions) |
+   |---|---|---|---|
+   | PagePresent | +2 -1 of 111 | +1 -4 | 0 |
+   | PageShown | +6 -5 of 326 | +15 -20 | 1 |
+   | PortraitShown | +1 -0 of 55 | +4 -5 | 0 |
+   | FiguresEnough | +0 -1 of 52 | +0 -0 | 0 |
+   | Recognisable | +3 -1 of 111 | +1 -4 | 0 |
+   | CastAccurate | +3 -2 of 52 | +1 -4 | 0 |
+
+   The page is `compass-woods` 2, a cast of two people and a wolf. All three are in both pictures, in the same places; the judge counted 3 in head's and 2
+   in new's. On page 1 of the same story it counted 2 in head's and 3 in new's. The 230 repeated questions did not reach this story.
+5. **By eye: pass.** Eight pages lost an answer; ten more by seed 34. The two pictures of a page are nearly the same: no person, likeness or action is lost.
+   Small details differ both ways (the books in the satchel are harder to see on `bell-canals` 6).
+
 ## Found on the way
 
 - `Latency.firstText` was too high by the cast question's seconds (.1 s mean, .4 s p95). Fixed in fdf37bd9.
