@@ -367,7 +367,7 @@ Shadowheart, Karlach).
 - So the repo gets the feature and none of these files. Ryan's folder can be filled with them once, locally. Stories, pictures and eval runs with them are not
   published either.
 
-It needs nothing from the roll or the layers: "load a hero" and "put them in this story" work without them. So it should have a ticket of its own.
+It needs nothing from the roll or the layers: "load a hero" and "put them in this story" work without them. So it has a ticket of its own, #330 (Ryan said yes on 23 December).
 
 ## 9. The smallest experiment
 
@@ -445,7 +445,7 @@ having for exploring alone, run 2 cannot see that. Then it is Ryan's call after 
 2. **The full world:** may it wait until the short roll is proven? It needs well over 100 hand-written rows, and #288's first step.
 3. **The wait,** if the layers come: is about 24 s before page 1 all right, until #288 brings it down?
 4. **She, he and they:** 4, 4 and 1 of 9?
-5. **The character library:** its own ticket now? And how often may someone from it turn up unasked: one book in four?
+5. **The character library:** approved, #330. Still open: how often may someone from it turn up unasked, one book in four?
 6. ~~**The map**~~ Answered on 23 December: fixed ahead of time, under a shroud (section 6). It needs the full world (choice 2). The shroud's rule and the steady layout can be built
    without it, over the places that a story has.
 
