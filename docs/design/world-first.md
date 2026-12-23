@@ -151,7 +151,7 @@ things they hold. Each rolled layer already knows the one before. So the wording
 the parts do not fit each other, splitting the call is the first thing to try, at about 3 s a call.
 
 **How many places?** #288 needs 9 to 12 in a book that can hold an event, and more that hold none. So code rolls about 14 at the start,
-as kinds, with the ways between them. The start's neighbours, act 1's critical place and the next nearest (6 in all) are put into words before page 0. The other 8 are
+as kinds, with the ways between them. The start's neighbours, act 1's critical place, the place where the party believes it is and the next nearest (6 to 7 in all) are put into words before page 0. The other 8 are
 worded in one call behind page 0, since the map shows a name as soon as the party is next to it. From then on the map is fixed. A place that a book cannot end without has two ways to it. (The sample roll leaves some places with one.)
 
 **The measured start** (`start.fsx`, page 0 of saved stories):
@@ -225,12 +225,12 @@ fixed ahead of time though". Growing past its edge "risks becoming unfocussed re
 
 1. The party has been there, or a way that they can see leads to it from a place they have been.
 2. A page has named it, as today. This covers places that people tell them about.
-3. It is where the current act's critical event is (#288). It has its name and a goal mark from the act's first page.
+3. It is where the party **believes** it needs to go (#288 keeps the belief). It has its name and a goal mark from the act's first page.
 
 A hidden way uncovers nothing until it is found, as now (`PlayersView.unfound`).
 
 **A place not yet visited shows its name and no more:** not its description, and not where else its roads go. Else the map would give away the next ring. A road
-is drawn when the party has stood at one end of it. Only the critical place gets a mark. The map never hints that some other place holds an event.
+is drawn when the party has stood at one end of it. Only the believed place gets a mark. The map never hints that any other place holds an event.
 
 ```
  page 1                              after going to the Quarry
@@ -244,17 +244,28 @@ is drawn when the party has stood at one end of it. Only the critical place gets
   .    @ Ferry - - o Inn . . .       .    * Ferry - - o Inn . . .
   . . . . . . . . . . . . . .        . . . . . . . . . . . . . .
 
-  @ here   * visited   o seen, not visited   (!) the act's goal   . shroud
+  @ here   * visited   o seen, not visited   (!) where they think they must go   . shroud
 ```
 
 The Kiln has a road on to the Bell Tower. The players see it when they reach the Kiln.
 
+**The mark is a belief, and it may be wrong.** Ryan, 23 December: "We might know what we think we are doing and where we think we need to go, but it might not be
+that way once we discover it." So:
+
+- The believed place is a real place on the map, and **something there leads on:** a person or a thing whose secret points to the true place, or to the next one on the way to it.
+  The rolled ties are made of just this ("hid *a thing* at *a place*"). Code checks that such a tie exists, and makes one if not. An empty place would be a trick on the player.
+- **Nothing that the players can see tells the two cases apart.** The server sends the mark, and never whether it is true. The true place shows like any other: by being next to the party, or
+  by being named. The journal, Ask the DM and the suggestions are given the belief only. Places get their names before the story is written, so a name cannot tell either. The DM screen shows
+  the truth only behind its spoiler toggle.
+- **The mark moves when a page tells the party better,** never before. #288 owns the belief, how it is stored and when it changes; the map only draws it.
+- They may come upon the true place first, by exploring. It is then a place like any other until the page shows what it is.
+
 **"We go to the Bell Tower" always works,** though the way is not uncovered. Code takes the shortest way over the whole map. The page takes them to the first place on it
-that they have not visited, and passes quickly through those they have. So the goal can always be reached, and the way there is explored.
+that they have not visited, and passes quickly through those they have. It works for any place that the map shows. So the goal can always be reached, and the way there is explored.
 
-The journal also says which way the path to the goal starts (#288).
+The journal also says which way the path to the believed place starts (#288).
 
-**Agreed with #288:**
+**Agreed with #288** (before the mark became a belief; #288 is changing its note, and these are to be read again then):
 
 - For acts 2 and 3, #288 picks the critical place from this map when the act begins. So **every place that could be picked has two ways to it,** and one of them at least
   uses no hidden way. The ways are rolled to that rule.
