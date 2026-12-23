@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#369 the pictures read (23 Dec, branch `claude/loving-brattain-257406`, not merged; `docs/design/picture-reading.md`). 192 saved pictures, two readers each: the worst fault is a picture of people standing about instead of the page's act. Four causes are in our prompt: no weather, rooms described from the street, a hero the shot leaves out still drawn, a stock opening shot. Gemma's picture judge passes 30 of 35 bad pages. Tickets #371 to #378; nothing drawn or built. **Next:** new judge questions checked against the readers' marks, then #373 with #374.
+
 #325 a place's new look is no longer refused (23 Dec, branch `claude/place-look-325-8d8920`, not merged; DECISIONS 23 Dec). Refused ops that would change nothing are dropped and counted, not repaired. Offline over 7,269 saved pages: repairs 1,610 to 224, and no accepted op differs. The dev A/B passes all six marks (`20261223-172227-325-dev-new`); stuck pages were at the top of the range, so watch them. v2 (04d83b8e) is merged in; `skirmish` is recorded again in play mode and `compass` replays as it is.
 #345 voices (23 Dec, branch `claude/voices-345-03c1ee`, not merged; `docs/design/npc-voices.md` sections 4 and 5). A child's voice is asked for as a boy's, a girl's or a child's; a he and a she of one name have a voice each; people from before #311 keep theirs. The child's words do not raise the pitch (section 11): boys still often sound grown up. **Next:** Ryan listens to `.run/345-takes`; then choose whether a child gets the highest of three takes.
 
