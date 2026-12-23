@@ -1,6 +1,6 @@
 // #34: the picture evals, head against new, inside one hour (marks: docs/design/speed-pass.md, "Marks for the picture evals").
 // dotnet fsi spikes/speed-34/pictures.fsx            checks the builds, touches no GPU
-// dotnet fsi spikes/speed-34/pictures.fsx --go       new draws, head draws, then four judgings; stops over 30,500 MiB or at 60 min
+// dotnet fsi spikes/speed-34/pictures.fsx --go       new draws, head draws, then four judgings; stops over 30,500 MiB or at 57 min
 open System
 open System.Diagnostics
 open System.IO
@@ -17,7 +17,7 @@ let clock = Stopwatch.StartNew()
 let say (text: string) = printfn "%s %s" (DateTime.Now.ToString "HH:mm:ss") text
 
 /// Run `arguments` with its output shown, reading the card every 100 ms. Its exit code and highest reading; stops it, and
-/// ComfyUI's drawing, at a reading over the limit, at 60 minutes, or when the readings end.
+/// ComfyUI's drawing, at a reading over the limit, at 57 minutes, or when the readings end.
 let watched (program: string) (arguments: string) (limit: int) =
     let start = ProcessStartInfo("nvidia-smi", "--query-gpu=memory.used --format=csv,noheader,nounits -lms 100", RedirectStandardOutput = true, UseShellExecute = false)
     use readings = Process.Start start
@@ -29,7 +29,7 @@ let watched (program: string) (arguments: string) (limit: int) =
                 match readings.StandardOutput.ReadLine() with
                 | null -> Int32.MaxValue
                 | line -> match Int32.TryParse(line.Trim()) with | true, value -> value | _ -> Int32.MaxValue
-            if used > limit || clock.Elapsed > TimeSpan.FromMinutes 60.0 then
+            if used > limit || clock.Elapsed > TimeSpan.FromMinutes 57.0 then
                 child.Kill true
                 use http = new HttpClient(Timeout = TimeSpan.FromSeconds 5.0)
                 if fsi.CommandLineArgs |> Array.contains "--go" then

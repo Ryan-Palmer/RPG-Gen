@@ -279,6 +279,9 @@ because its descriptions have changed since.
 2. **No doubts:** all 52 pages drawn, none with its words read on the CPU (`WordsOnCpu` in `drawn.jsonl`), and the memory back
    after each. The 30 s wait for the memory runs out **never**; once is a finding.
 3. **Speed:** the median page (words included) at least 5 s faster than head's.
+   *Changed during the run (20:25, 7 head pages drawn):* other work filled the CPU from about 20:05 to 20:21. So the mark is taken from the
+   same pages clean in both arms: drawn by new before 20:05 and by head after 20:21, words included. The two head runs of 9 Dec are the
+   cross-check, because the CPU was not wholly quiet after 20:21 either.
 4. **Quality:** new against head, no class of `images compare` loses more than the bar: the net between base-a and base-b plus
    the judge's flips over head's three judgings.
 5. **By eye:** every page that loses an answer against head, and ten more picked by a fixed seed: no person, likeness or
