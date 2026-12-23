@@ -120,6 +120,8 @@ let substantive (event: Event) =
     | ZoneChanged _
     | RoundTimerSet _
     | RoundTimerCleared _
+    | EdgeWon _
+    | EdgeEnded _
     | DeathSaveRolled _
     | ResourceGranted _
     | SpellsSet _

@@ -753,7 +753,8 @@ let turnTests =
                     Events = []
                     Fallbacks = []
                     Added = []
-                    Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ] }
+                    Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ]
+                    Demanded = [] }
 
               let slain = Evolve.fold arena [ LifeChanged(wolfId, Dead) ]
 

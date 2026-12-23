@@ -155,7 +155,8 @@ let tests =
                           Condition = Prone
                           EndsAfterRound = 2 } ]
                     StartedOnPage = 3
-                    Fled = None }
+                    Fled = None
+                    Edges = None }
 
               pinned
                   (FightBegan fight)

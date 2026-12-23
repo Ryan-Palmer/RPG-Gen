@@ -720,7 +720,8 @@ let tests =
                               Zone = Some Far } ]
                         Timers = []
                         StartedOnPage = 1
-                        Fled = None }
+                        Fled = None
+                        Edges = None }
 
                   let round number events =
                       { page number with

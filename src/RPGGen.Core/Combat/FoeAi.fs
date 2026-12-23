@@ -157,6 +157,48 @@ let leader (world: World) (combat: Combat) =
     | (top, id) :: (next, _) :: _ when top > next -> Some id
     | _ -> None
 
+/// The first unlocked way out of here (hidden ones too: the foes know their ground); none for a foe that is Grappled or
+/// Restrained (#360).
+let private wayOut (world: World) (foe: Character) =
+    Some world.PartyLocation
+    |> Option.filter (fun _ -> not (Sheet.held foe))
+    |> Option.bind world.Locations.TryFind
+    |> Option.bind (fun location -> location.Exits |> List.tryFind (fun exit -> not (exit.Tags.Contains "locked")))
+    |> Option.map _.To
+
+/// The events of a foe whose nerve is gone: it runs, yields, or fights on (none).
+let private breaks (rng: Rng) (world: World) (foe: Character) (zone: Zone option) =
+    match Tactics.broken rng (temperamentOf world foe.Id) (zone = Some Close) (wayOut world foe) with
+    | Flees toward -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
+    | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
+    | FightsOn -> []
+
+/// How each foe still fighting ends a fight the heroes have won (#401), in initiative order: as its broken morale
+/// would have it (`breaks`), and one that cannot run or yield (the mindless, a beast with no way out, one that cannot
+/// act) is struck down. No dice are shown for it.
+let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
+    standingOn world fight FoeSide
+    |> List.collect (fun combatant ->
+        let foe = world.Characters[combatant.Id]
+
+        let broke =
+            if temperamentOf world foe.Id = Srd.Mindless || not (Sheet.canAct foe) then
+                []
+            else
+                breaks (streamOf foe.Id) world foe combatant.Zone
+
+        if not broke.IsEmpty then
+            broke
+        else
+            [ Damaged(
+                  foe.Id,
+                  foe.Hp.Current + foe.Hp.Temp,
+                  Bludgeoning,
+                  "struck down as the fight was won",
+                  { foe.Hp with Current = 0; Temp = 0 }
+              )
+              LifeChanged(foe.Id, Dead) ])
+
 /// Morale at the round's end (#100), from the world the round began with (`before`) and ended with (`after`): each
 /// foe still standing, Hostile and able to act whose temperament says so (`Tactics.checksMorale`) makes a DC 10
 /// Wisdom save from its own stream when it dropped to half its HP or fewer this round, or when its leader (`leader`)
@@ -167,7 +209,15 @@ let leader (world: World) (combat: Combat) =
 /// initiative order. Nothing once the fight has ended this round (the party fled or yielded), and nothing when no
 /// party member stands (#159: the foes have won; `close` ends it PartyFell and stabilises the dying).
 /// `moraleWith` the story's difficulty (#154): it sets the share of HP that bloodies (`Tactics.bloodiedAt`).
-let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rng) (before: World) (after: World) =
+/// `demanded`: the foes a hero's won act told to give up (#398): each that is not mindless saves too when it has half its
+/// HP or fewer, or is the last left of several.
+let moraleWith
+    (difficulty: StoryDifficulty option)
+    (streamOf: CharacterId -> Rng)
+    (demanded: CharacterId list)
+    (before: World)
+    (after: World)
+    =
     let share = Tactics.bloodiedAt difficulty
 
     match before.Combat, after.Combat with
@@ -180,14 +230,10 @@ let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rn
                 standing before id
                 && after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive))
 
-        // A foe that is Grappled or Restrained has no way out (#360).
-        let wayOut (world: World) (foe: Character) =
-            Some world.PartyLocation
-            |> Option.filter (fun _ -> not (Sheet.held foe))
-            |> Option.bind world.Locations.TryFind
-            |> Option.bind (fun location ->
-                location.Exits |> List.tryFind (fun exit -> not (exit.Tags.Contains "locked")))
-            |> Option.map _.To
+        let lastOfSeveral =
+            let foes = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide)
+            let gone = fight.Fled |> Option.defaultValue []
+            foes.Length + gone.Length > 1 && (standingOn after current FoeSide).Length = 1
 
         // The fallen leader is not standing, so it never checks.
         fight.Order
@@ -207,18 +253,17 @@ let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rn
                     standing world foe.Id
                     && foe.Attitude = Hostile
                     && Sheet.canAct foe
-                    && Tactics.checksMorale temperament bloodied leaderFell
+                    && (Tactics.checksMorale temperament bloodied leaderFell
+                        || List.contains foe.Id demanded
+                           && temperament <> Srd.Mindless
+                           && (2 * foe.Hp.Current <= foe.Hp.Max || lastOfSeveral))
                     ->
                     let rng = streamOf foe.Id
                     let save = Checks.checkDc rng world foe (SavingThrow Wisdom) Tactics.moraleDc Normal
 
                     let broke =
                         match save with
-                        | Checked(_, _, _, _, false) ->
-                            match Tactics.broken rng temperament (now.Zone = Some Close) (wayOut world foe) with
-                            | Flees toward -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
-                            | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
-                            | FightsOn -> []
+                        | Checked(_, _, _, _, false) -> breaks rng world foe now.Zone
                         | _ -> []
 
                     Evolve.fold world broke, rolls @ [ save ], events @ broke

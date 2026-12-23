@@ -31,6 +31,9 @@ type private State =
     }
 
 let private add (state: State) roll events =
+    // An attack uses up the edges it had (#398).
+    let events = events @ Edges.spent state.Outcome.World roll
+
     { state with
         Outcome =
             { state.Outcome with
@@ -285,6 +288,22 @@ let private flurry
 
         if standing first.Outcome.World foe then attackTarget rng start first attacker foe None else first
 
+/// A hero's won act gives its edge (#398). `before`: the state as the turn began.
+let private edged (start: Combat) (attacker: Combatant) (order: PlannedAction) (before: State) (state: State) =
+    match List.tryLast state.Outcome.Rolls with
+    | Some roll when attacker.Side = PartySide ->
+        let answer = RulingAnswers.tryFind state.Answers order
+        let began = before.Outcome.World, currentCombat before start
+        let events, demanded = Edges.won answer began (currentCombat state start) order roll
+
+        { state with
+            Outcome =
+                { state.Outcome with
+                    World = Evolve.fold state.Outcome.World events
+                    Events = state.Outcome.Events @ events
+                    Demanded = state.Outcome.Demanded @ Option.toList demanded } }
+    | _ -> state
+
 let private takeTurn
     (streamOf: CharacterId -> Rng)
     (start: Combat)
@@ -520,7 +539,9 @@ let private turn
     let world = state.Outcome.World
 
     match Mechanics.standUp world.Characters[attacker.Id] order.Kind with
-    | [] -> takeTurn streamOf start standingAtStart leaving surrender state attacker order
+    | [] ->
+        takeTurn streamOf start standingAtStart leaving surrender state attacker order
+        |> edged start attacker order state
     | standing ->
         let stood =
             { state with
@@ -530,7 +551,9 @@ let private turn
                         Events = state.Outcome.Events @ standing }
                 Stood = state.Stood.Add attacker.Id }
 
-        let taken = takeTurn streamOf start standingAtStart leaving surrender stood attacker order
+        let taken =
+            takeTurn streamOf start standingAtStart leaving surrender stood attacker order
+            |> edged start attacker order stood
 
         match List.tryLast taken.Outcome.Rolls with
         | Some(Refused(who, _) as refused) when who = attacker.Id -> add state refused []
@@ -585,7 +608,8 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
           Events = []
           Fallbacks = []
           Added = []
-          Turns = [] }
+          Turns = []
+          Demanded = [] }
       Dodgers = Set.empty
       Stood = Set.empty
       Answers = answers
@@ -839,5 +863,8 @@ let endRound (world: World) =
     | Some combat ->
         let timers = timerExpiries world combat
 
-        timers @ durationExpiries (Evolve.fold world timers) combat @ [ RoundBegan(combat.Round + 1) ]
+        timers
+        @ durationExpiries (Evolve.fold world timers) combat
+        @ Edges.ending combat
+        @ [ RoundBegan(combat.Round + 1) ]
     | None -> []

@@ -467,7 +467,8 @@ let tests =
                                     Order = []
                                     Timers = []
                                     StartedOnPage = 2
-                                    Fled = None } ]
+                                    Fled = None
+                                    Edges = None } ]
 
                     Expect.equal (barred (pages @ [ fight ]) "ford") (Error Travel.InAFight) "the fight comes first"
                 }

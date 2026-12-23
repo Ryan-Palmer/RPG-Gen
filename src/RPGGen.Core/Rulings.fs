@@ -84,6 +84,15 @@ let contestCondition (loser: Character) (intent: string) =
     else
         None
 
+/// A contest of strength, which a shove or a grapple is: Athletics, or plain Strength (#398).
+let (|OfStrength|_|) (check: CheckKind) =
+    match check with
+    | SkillCheck Athletics
+    | AbilityCheck Strength -> true
+    | _ -> false
+
+let private pushWords = Cues.wholeWords [ @"push\w*"; @"shov\w*" ]
+
 /// How long code's Grappled lasts: a minute (10 rounds in a fight), a cut of the SRD's "until the grappler lets go or
 /// the target escapes" (docs/rules-cuts.md). Untimed, it would stay to the end of the story (#131).
 let grappleMinutes = 1
@@ -96,25 +105,33 @@ let effectCondition =
     | PushAway
     | NoHold -> None
 
+/// What a won contest of strength does to its loser: the contest question's answer, or without one what the words say;
+/// None when neither says. The edge question is asked only after the contest question found no hold or shove.
+let contestEffect (answer: RulingAnswer option) (loser: Character) (intent: string) =
+    match answer with
+    | Some(ContestAnswer effect) -> Some effect
+    | Some(EdgeAnswer _) -> Some NoHold
+    | _ ->
+        match contestCondition loser intent with
+        | Some Grappled -> Some Grapple
+        | Some _ -> Some ShoveDown
+        | None when escapes intent || friendlyWords.IsMatch intent || pastWords.IsMatch intent -> Some NoHold
+        | None when pushWords.IsMatch intent && awayWords.IsMatch intent -> Some PushAway
+        | None -> None
+
 /// Code's events for a contest the actor won (#133): the loser of a won shove falls Prone, the loser of a won grapple
-/// is Grappled for `grappleMinutes`. Only an Athletics contest counts (a shove or grapple is Athletics against
-/// Athletics or Acrobatics); nothing if the loser is not up or already has the condition, or if both are in the party
+/// is Grappled for `grappleMinutes`. Only a contest of strength counts (`OfStrength`); nothing if the loser is not up or already has the condition, or if both are in the party
 /// (a hand up a cliff is not a grapple: `20261210-154227-long-chron`, compass-long seed 2, page 2). A won escape
 /// grapples nobody (#166); freeing the actor is left to the Resolver. With the contest question's answer (#181), the
 /// answer's effect when there is one, else the words'.
 let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string) (check: CheckKind) (roll: RollResult) =
     match check, roll with
-    | SkillCheck Athletics, Contested(actorId, _, loserId, _, true) when
+    | OfStrength, Contested(actorId, _, loserId, _, true) when
         not (List.contains actorId world.Party && List.contains loserId world.Party)
         ->
         match world.Characters.TryFind loserId with
         | Some loser when loser.Life = Alive ->
-            let condition =
-                match answer with
-                | Some(ContestAnswer effect) -> effectCondition effect
-                | _ -> contestCondition loser intent
-
-            match condition with
+            match contestEffect answer loser intent |> Option.bind effectCondition with
             | Some condition when not (loser.Conditions.ContainsKey condition) ->
                 let minutes = if condition = Grappled then Some grappleMinutes else None
                 Decide.conditionAdded world loser condition minutes
@@ -122,12 +139,12 @@ let contestWonWith (answer: RulingAnswer option) (world: World) (intent: string)
         | _ -> []
     | _ -> []
 
-/// Whether the contest question is asked for this action (#181): an Athletics contest (a shove or grapple is Athletics)
+/// Whether the contest question is asked for this action (#181): a contest of strength (`OfStrength`)
 /// against someone here who is up, not between two party members (`contestWonWith`'s own guards, before the dice). The
 /// actor and the loser to be if the actor wins.
 let contestAsked (world: World) (action: PlannedAction) =
     match action.Kind with
-    | Contest(SkillCheck Athletics, opponentId, _) when
+    | Contest(OfStrength, opponentId, _) when
         not (List.contains action.Actor world.Party && List.contains opponentId world.Party)
         ->
         match world.Characters.TryFind action.Actor, world.Characters.TryFind opponentId with

@@ -94,6 +94,9 @@ type Event =
     | ZoneChanged of who: CharacterId * zone: Zone
     | RoundTimerSet of RoundTimer
     | RoundTimerCleared of who: CharacterId * condition: Condition
+    /// A hero's won act gave an edge (#398); it replaces one of the same kind on the same combatant.
+    | EdgeWon of Edge
+    | EdgeEnded of who: CharacterId * kind: EdgeKind
     | DeathSaveRolled of who: CharacterId * tally: DeathSaves // tally after
     | FightEnded of ending: FightEnd // Combat -> None
     // Spellcasting (#24). Slots are Resources: ResourceSet spends and refills them; ResourceGranted sets a whole pool

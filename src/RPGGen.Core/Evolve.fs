@@ -122,6 +122,12 @@ let private letGo (hold: HeldCondition) (world: World) =
 
 let private sameTimer who condition (timer: RoundTimer) = timer.Who = who && timer.Condition = condition
 
+/// A fight's edges without the one of this kind on this combatant (#398).
+let private withoutEdge who kind (combat: Combat) =
+    combat.Edges
+    |> Option.defaultValue []
+    |> List.filter (fun edge -> not (edge.On = who && edge.Kind = kind))
+
 let private tags target update (world: World) =
     match target with
     | Character id ->
@@ -515,6 +521,16 @@ let evolve (world: World) (event: Event) : World =
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+    | EdgeWon edge ->
+        world
+        |> updateCombat (fun combat ->
+            { combat with
+                Edges = Some(withoutEdge edge.On edge.Kind combat @ [ edge ]) })
+    | EdgeEnded(who, kind) ->
+        world
+        |> updateCombat (fun combat ->
+            { combat with
+                Edges = Some(withoutEdge who kind combat) })
     | DeathSaveRolled(who, tally) ->
         world
         |> updateCharacter who (fun character ->

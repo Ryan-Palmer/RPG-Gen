@@ -29,7 +29,7 @@ Code asks one closed question before the dice, as the rulings' questions do (#18
 |---|---|---|
 | OPENING | The party's next attack on that foe has Advantage | When used, or after the next round |
 | HINDER | That foe's attacks have Disadvantage | After the next round |
-| GIVEUP | A foe at half health or less, or the last one left of several, makes the morale save we have (DC 10); if it fails, it runs or yields by its nature. Any other foe, or one that holds: HINDER | At once |
+| GIVEUP | A foe at half health or less, or the last one left of several, makes the morale save we have (DC 10); if it fails, it runs or yields by its nature. Any other foe, or one that holds: HINDER | The save is at the round's end with the other morale saves; the foe is hindered until then (changed from "at once" while building, before any run) |
 | OTHER | Nothing; the Resolver tells it, as now | |
 
 - **No question** where the rules already say what is won: tending, breaking free, a hold, a knock-down. A won **Stealth** roll is the SRD's Hide: attacks on the hero have Disadvantage and their next attack has Advantage, until they attack or the next round ends.

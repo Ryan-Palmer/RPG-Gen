@@ -102,6 +102,17 @@ type ContestEffect =
     | PushAway
     | NoHold
 
+/// What a hero's won act in a fight gives the party (#398, docs/design/clever-acts.md section 2).
+type ActEdge =
+    /// The party's next attack on the foe has Advantage.
+    | Opening
+    /// The foe's attacks have Disadvantage.
+    | Hinder
+    /// The foe may run or yield: a hurt one makes a morale save, and until then it is hindered.
+    | GiveUp
+    /// The act is about something other than the fight.
+    | NoEdge
+
 /// The answer to a ruling's focused question (#181, docs/design/rulings-questions.md). The Engine asks before the
 /// dice, from the action's Intent; code's rulings read it. No answer (not asked, or odds not clear): the ruling's
 /// word check decides, as before.
@@ -112,6 +123,8 @@ type RulingAnswer =
     | DrinkAnswer of bool
     /// Which dying ally a won Medicine check stabilises; None for no single one (`Harm.stabiliseWith`).
     | TendAnswer of CharacterId option
+    /// What a hero's act gives in a fight if its roll is won (`Edges.won`).
+    | EdgeAnswer of ActEdge
 
 /// The rulings' answers for a page's actions, by actor and Intent.
 type RulingAnswers = Map<CharacterId * string, RulingAnswer>
