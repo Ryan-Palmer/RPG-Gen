@@ -137,6 +137,26 @@ No pass mark moved.
 
 **Time:** about 17 minutes. 24 plans took 33 seconds each in #222's run (13 minutes); 24 pages at about 10 seconds (4 minutes).
 
+### First run, 23 December: mark 7 fails
+
+Run `20261223-194629-331-people`, eval mode, both arms from one build, 12 minutes. All 24 plans and 24 pages were written. Two fresh readers, who did not know the arms.
+
+| # | Result | |
+|---|---|---|
+| 1 | Core 1,052 and Engine 438 pass | pass |
+| 2 | G 12 of 12, H 12 of 12 | pass |
+| 3 | 16 of 18 | pass |
+| 4 | 0 of 18, both readers | pass |
+| 5 | G 12 of 12, H 9 of 12 | pass |
+| 6 | G rather than H: 7 and 9 of 12 | pass |
+| 7 | 9 and 9 of 12, and 10 is needed | **fail** |
+| 8 | 1 of 12 in G ("one-stringed lute" for a lute with one string missing), both readers | pass |
+| 9 | G rather than H: 6 and 6 of 12 | pass |
+
+**Mark 7.** The readers agree on all 12 pairs. In the three misses the G page never has the person speak (Odo twice, Sister Ilvane once): it ends, or looks away, before they answer.
+
+**Beside mark 3.** The code counts a person as used when a beat needs them. For 4 of the 16 the plan has only that: no line of it names them. So 12 of 18 have a part in words. The mark stands as it was frozen.
+
 ## 5. Where it is
 
 | Part | Where |
