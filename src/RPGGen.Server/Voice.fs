@@ -105,6 +105,10 @@ type Voice =
             Lane: SemaphoreSlim
             /// The most a park may take before the picture is drawn regardless.
             ParkLimit: TimeSpan
+            /// The players waiting for the voice to be done, and what ends a child's extra takes when one does (#345).
+            /// Shared concurrent sinks (the CLAUDE.md exception), like the engraver's Drawing.
+            Waiting: ConcurrentDictionary<Guid, unit>
+            Extra: ConcurrentDictionary<Guid, CancellationTokenSource>
         }
 
 /// The most one sentence may take to speak: half a minute, and a quarter second a character (VoxCPM2 speaks at about
@@ -120,7 +124,9 @@ let private newVoice (reader: Reader option) =
       Relay = relay ()
       Reading = new SemaphoreSlim(1, 1)
       Lane = new SemaphoreSlim(1, 1)
-      ParkLimit = TimeSpan.FromSeconds 30.0 }
+      ParkLimit = TimeSpan.FromSeconds 30.0
+      Waiting = ConcurrentDictionary()
+      Extra = ConcurrentDictionary() }
 
 /// No voice (`--voice off`): pages are stored and shown, and nothing is said.
 let silent () = newVoice None
@@ -246,6 +252,79 @@ let private save (root: Store.StoriesRoot) story page (recording: Recording) =
           Timings = timings }
     |> Result.map (fun () -> relative)
 
+/// How many times a child's clip is made (#345): half the boys sounded grown up at one take, by chance.
+let private childTakes = 3
+
+/// Wait for `work` as a player who wants to go on: no extra take of a child's voice is begun meanwhile, and one being made
+/// stops. The voice is then the best of the takes there are.
+let hurried (voice: Voice) (work: Task) =
+    task {
+        let key = Guid.NewGuid()
+        voice.Waiting[key] <- ()
+
+        for extra in voice.Extra.Values do
+            extra.Cancel()
+
+        try
+            do! work
+        finally
+            voice.Waiting.TryRemove key |> ignore
+    }
+
+/// A new clip from a description, `takes` times at most: the highest voice of those that came out (`Pitch.highest`). Each
+/// take has a deadline of its own and frees the GPU lane after it. Error: none came out.
+let private designed (voice: Voice) (reader: Reader) (takes: int) (description: string) =
+    task {
+        // Never disposed: it has no timer, and `hurried` may cancel it just as it ends.
+        let extra, key = new CancellationTokenSource(), Guid.NewGuid()
+        voice.Extra[key] <- extra
+
+        let design (stop: CancellationToken) =
+            task {
+                try
+                    return!
+                        alone voice.Lane (fun () ->
+                            task {
+                                use deadline = CancellationTokenSource.CreateLinkedTokenSource stop
+                                deadline.CancelAfter(sentenceDeadline Clips.words)
+                                let! take = reader.Speaker.Design description Clips.words deadline.Token
+
+                                // Out of time: the speaker is stuck, and another take would only hold the page longer.
+                                if deadline.IsCancellationRequested then
+                                    extra.Cancel()
+
+                                return take
+                            })
+                with error ->
+                    return Error error.Message
+            }
+
+        try
+            let! first = design CancellationToken.None
+
+            let! others =
+                [ 2..takes ]
+                |> TaskSeq.ofList
+                |> TaskSeq.mapAsync (fun _ ->
+                    task {
+                        // Asked after `extra` is in the list, so a player who comes at any moment ends it one way or the other.
+                        if voice.Waiting.IsEmpty && not extra.IsCancellationRequested then
+                            return! design extra.Token
+                        else
+                            return Error "no more takes"
+                    })
+                |> TaskSeq.toListAsync
+
+            return
+                first :: others
+                |> List.choose Result.toOption
+                |> Pitch.highest
+                |> Option.map Ok
+                |> Option.defaultValue first
+        finally
+            voice.Extra.TryRemove key |> ignore
+    }
+
 /// A person's frozen voice (#46): their clip in the story folder, designed from their look and kept the first time they
 /// speak. Error: they have none, and the narrator speaks for them on this page (the next page tries again).
 let private clipOf (voice: Voice) (reader: Reader) story (sounds: Pronouns option) (person: Character) =
@@ -258,13 +337,10 @@ let private clipOf (voice: Voice) (reader: Reader) story (sounds: Pronouns optio
             | _ when File.Exists path -> return Ok(clip (File.ReadAllBytes path))
             | None -> return Error "no look to make a voice from yet"
             | Some description ->
-                use deadline = new CancellationTokenSource(sentenceDeadline Clips.words)
-
-                let! designed =
-                    alone voice.Lane (fun () -> reader.Speaker.Design description Clips.words deadline.Token)
+                let! made = designed voice reader (if Portraits.isChild person then childTakes else 1) description
 
                 return
-                    designed
+                    made
                     |> Result.map (fun wav ->
                         Store.writeWhole path wav
                         clip wav)

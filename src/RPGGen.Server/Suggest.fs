@@ -69,5 +69,5 @@ let suggestions
             else
                 // The latest page's picture is drawn while its turn still holds the pen: wait for it first (the
                 // reader often pauses just then), then ask whether a turn is being written.
-                return! Asking.afterPictures pictures "no suggestions" (latestMoves stories backend id) next ctx
+                return! Asking.whenIdle pictures "no suggestions" (latestMoves stories backend id) next ctx
         }

@@ -71,8 +71,8 @@ let over (tier: XpAward) (world: World) (arrival: Character) : Over option =
               Spent = spent
               Xp = xp arrival }
 
-/// The stat blocks that fit in `left` XP, strongest first.
-let fitting (left: int) = Srd.statBlocks |> List.filter (fun block -> block.Xp <= left) |> List.sortByDescending _.Xp
+/// The stat blocks on offer that fit in `left` XP, strongest first.
+let fitting (left: int) = Srd.offeredBlocks |> List.filter (fun block -> block.Xp <= left) |> List.sortByDescending _.Xp
 
 /// The XP left for Hostile foes at the arrival's place: up to the ceiling while the chapter's one foe over the budget
 /// may still come (`oneOver`) and the foes there fit the budget; otherwise up to the budget. Never below 0.
