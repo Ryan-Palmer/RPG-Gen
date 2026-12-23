@@ -68,6 +68,7 @@ let finish (run: Run) (summary: 'summary) (readable: 'readable) =
            GitCommit = BuildStamp.current.Commit
            GitDirty = BuildStamp.current.Dirty
            Settings = ModelGuard.recorded run.Mode
+           Model = run.Model
            Summary = summary
            Readable = readable |}
 
