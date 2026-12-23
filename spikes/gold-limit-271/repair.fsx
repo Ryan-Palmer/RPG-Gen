@@ -49,7 +49,7 @@ let action (find: Find) =
 
 /// The unit slip; times 100 where that is not above the limit.
 let slip (find: Find) =
-    if find.worthCp * find.quantity > PageLimit.limit (Fixtures.world find.fixture) then
+    if find.worthCp * find.quantity > (PageLimit.limits (Fixtures.world find.fixture)).Page then
         find.worthCp
     else
         find.worthCp * 100 / find.quantity

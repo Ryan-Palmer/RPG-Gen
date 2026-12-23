@@ -248,7 +248,7 @@ let private save (root: Store.StoriesRoot) story page (recording: Recording) =
 
 /// A person's frozen voice (#46): their clip in the story folder, designed from their look and kept the first time they
 /// speak. Error: they have none, and the narrator speaks for them on this page (the next page tries again).
-let private clipOf (voice: Voice) (reader: Reader) story (sounds: string option) (person: Character) =
+let private clipOf (voice: Voice) (reader: Reader) story (sounds: Pronouns option) (person: Character) =
     task {
         let path = fileOf reader.Root story (Clips.path person)
         let clip wav : Speech.Clip = { Text = Clips.words; Wav = wav }

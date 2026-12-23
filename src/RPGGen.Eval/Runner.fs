@@ -211,10 +211,10 @@ let withRetry (work: unit -> Threading.Tasks.Task<Result<Page, string>>) =
         | first -> return first, false
     }
 
-/// The player-bot's user turn on the pages so far (the opening first), from what the players know: the party's
+/// What a player-bot sees of the pages so far (the opening first), from what the players know: the party's
 /// names, the non-players with them, the pages' one-line summaries and the latest page's words. Never the state
 /// slice (hidden exits, facts, lore, the notebook).
-let botPrompt (pages: Page list) =
+let playersView (pages: Page list) =
     let world =
         pages |> List.fold (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
 
@@ -228,7 +228,10 @@ let botPrompt (pages: Page list) =
 
     let summaries = pages |> List.map _.Summary |> List.filter (String.IsNullOrWhiteSpace >> not)
     let latest = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
-    EvalPrompts.playerBotUser (named world.Party) people summaries latest
+    EvalPrompts.playersView (named world.Party) people summaries latest
+
+/// The player-bot's user turn: the players' view, then the question.
+let botPrompt (pages: Page list) = EvalPrompts.playerBotUser (playersView pages)
 
 /// A log line for a story run's step (`scenario` and `seed` in front), for the steps below.
 let private log' (scenario: Scenario) (seed: int) (log: string -> unit) (page: int) (message: string) =
@@ -309,6 +312,77 @@ let difficultyOf (flagValue: string option) =
     | Some "hard" -> Ok(Some StoryDifficulty.Hard)
     | Some other -> Error $"unknown difficulty '{other}': gentle, normal or hard"
 
+/// A story as it is played: the engine, its header, and where its log lines go (a page's number, then the line).
+type Telling =
+    { Engine: Shared.Engine
+      Header: StoryHeader
+      Log: int -> string -> unit }
+
+let private ignoreEvent (_: Shared.TurnEvent) = ()
+
+/// Each run of a page goes under the DM screen's root span (#259, as the Server does), so a listening run (`run`:
+/// DmScreen.listen) records its spans in the story's calls.jsonl; with no listener nothing is recorded.
+let private underPage (telling: Telling) number work =
+    RPGGen.Server.DmScreen.underPage telling.Header.Id number None work
+
+/// The pages with the DM's notebook as the plot step leaves it after the last of them (#30), when the engine's
+/// notebook is on: as the server does (Plots.recorder), the opening included. Its seconds go on the page's timings as
+/// "plot"; a plotter that wrote nothing is logged, and is asked again after the next page.
+let plotted (telling: Telling) (pages: Page list) =
+    task {
+        if not telling.Engine.Notebook then
+            return pages
+        else
+            let stopwatch = Diagnostics.Stopwatch.StartNew()
+
+            let! step =
+                underPage telling (pages.Length - 1) (fun () ->
+                    PlotStep.plotStep (PlotStep.plotter telling.Engine) pages CancellationToken.None)
+
+            let seconds = elapsed stopwatch
+
+            match List.rev pages with
+            | last :: earlier ->
+                step.Problem |> Option.iter (fun problem -> telling.Log last.Number $"NO PLOT: {problem}")
+
+                // The looks (#243) on their own line, never as a plot step's failure.
+                step.LookProblems |> List.iter (fun problem -> telling.Log last.Number $"LOOK: {problem}")
+
+                let arced = step.Arc @ step.Looks
+
+                return
+                    List.rev (
+                        { last with
+                            Plotted = step.Notebook |> Option.orElse last.Plotted
+                            Arced = (if arced.IsEmpty then last.Arced else Some arced)
+                            Timings = last.Timings.Add("plot", seconds) }
+                        :: earlier
+                    )
+            | [] -> return pages
+    }
+
+/// One input played as the server plays it: its page, then the chronicle entry when one is due (#29), then the plot
+/// step (#30). The pages with it, or why there is no page; and whether the turn was retried.
+let playInput (telling: Telling) (pages: Page list) (input: string) =
+    task {
+        let! outcome, retried =
+            withRetry (fun () ->
+                underPage telling pages.Length (fun () ->
+                    Pipeline.turn telling.Engine telling.Header pages input ignoreEvent CancellationToken.None))
+
+        match outcome with
+        | Error error -> return Error error, retried
+        | Ok page ->
+            let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
+            telling.Log page.Number $"{total:F1}s"
+
+            let! pages =
+                chronicleStep (TableCalls.chronicle telling.Engine) telling.Header.Title telling.Log (pages @ [ page ])
+
+            let! pages = plotted telling pages
+            return Ok pages, retried
+    }
+
 /// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
 /// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
 /// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn. After each
@@ -325,65 +399,17 @@ let playOneFrom
     =
     task {
         let opening = Samples.scenarioOpenings[scenario.Opening]
-        let header = header difficulty scenario seed
 
-        let ignoreEvent (_: Shared.TurnEvent) = ()
-
-        // Each run of a page goes under the DM screen's root span (#259, as the Server does), so a listening run
-        // (`run`: DmScreen.listen) records its spans in the story's calls.jsonl; with no listener nothing is recorded.
-        let underPage number work = RPGGen.Server.DmScreen.underPage header.Id number None work
-
-        let turn (pages: Page list) input =
-            withRetry (fun () ->
-                underPage pages.Length (fun () ->
-                    Pipeline.turn engine header pages input ignoreEvent CancellationToken.None))
-
-        // The pages with the chronicle entry written after the last of them, when one is due (#29).
-        let chronicled (pages: Page list) =
-            chronicleStep (TableCalls.chronicle engine) header.Title (log' scenario seed log) pages
-
-        // The pages with the DM's notebook as the plot step leaves it after the last of them (#30), when the engine's
-        // notebook is on: as the server does (Plots.recorder), the opening included. Its seconds go on the page's
-        // timings as "plot"; a plotter that wrote nothing is logged, and is asked again after the next page.
-        let plotted (pages: Page list) =
-            task {
-                if not engine.Notebook then
-                    return pages
-                else
-                    let stopwatch = Diagnostics.Stopwatch.StartNew()
-
-                    let! step =
-                        underPage (pages.Length - 1) (fun () ->
-                            PlotStep.plotStep (PlotStep.plotter engine) pages CancellationToken.None)
-
-                    let seconds = Math.Round(stopwatch.Elapsed.TotalSeconds, 2)
-
-                    match List.rev pages with
-                    | last :: earlier ->
-                        step.Problem
-                        |> Option.iter (fun problem ->
-                            log $"  {scenario.Name} s{seed} p{last.Number} NO PLOT: {problem}")
-
-                        // The looks (#243) on their own line, never as a plot step's failure.
-                        step.LookProblems
-                        |> List.iter (fun problem -> log $"  {scenario.Name} s{seed} p{last.Number} LOOK: {problem}")
-
-                        let arced = step.Arc @ step.Looks
-
-                        return
-                            List.rev (
-                                { last with
-                                    Plotted = step.Notebook |> Option.orElse last.Plotted
-                                    Arced = (if arced.IsEmpty then last.Arced else Some arced)
-                                    Timings = last.Timings.Add("plot", seconds) }
-                                :: earlier
-                            )
-                    | [] -> return pages
-            }
+        let telling =
+            { Engine = engine
+              Header = header difficulty scenario seed
+              Log = log' scenario seed log }
 
         let opened () =
             task {
-                let! page = underPage 0 (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None)
+                let! page =
+                    underPage telling 0 (fun () -> Pipeline.opening engine opening ignoreEvent CancellationToken.None)
+
                 return page |> Result.bind (withSetup scenario.Setup)
             }
 
@@ -435,7 +461,7 @@ let playOneFrom
             return [], 1 + scenario.Player.Turns, (if openingRetried then 1 else 0)
         | Ok pages ->
             // The DM's first plan, written after the opening (#30), or the step after the saved page.
-            let! opened = plotted pages
+            let! opened = plotted telling pages
 
             // One input, then the page it makes: the pages so far with that page, or one more failed turn.
             let takeTurn (progress: Progress) (index: int) =
@@ -448,7 +474,7 @@ let playOneFrom
                             { progress with
                                 Failures = progress.Failures + 1 }
                     | Ok input ->
-                        let! outcome, retried = turn progress.Pages input
+                        let! outcome, retried = playInput telling progress.Pages input
 
                         let progress =
                             if retried then
@@ -458,12 +484,7 @@ let playOneFrom
                                 progress
 
                         match outcome with
-                        | Ok page ->
-                            let total = page.Timings.TryFind "total" |> Option.defaultValue 0.0
-                            log $"  {scenario.Name} s{seed} p{page.Number} {total:F1}s"
-                            let! pages = chronicled (progress.Pages @ [ page ])
-                            let! pages = plotted pages
-                            return { progress with Pages = pages }
+                        | Ok pages -> return { progress with Pages = pages }
                         | Error error ->
                             log $"  {scenario.Name} s{seed} TURN FAILED: {error}"
 
