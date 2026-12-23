@@ -59,7 +59,7 @@ the way is not tested; that is the journal and map of option A. Say so with the 
 ## Result, 23 December: telling works; the act now ends too soon
 
 Run on the frozen builds; both arms hit their 14-minute caps (`head` about 8 pages a story, `new` 6). Outputs in
-`evals/runs/20261223-171500-335-arrival/`; the readers' marks and `score.py` in `spikes/arrival-335/`.
+`evals/runs/20261223-171500-335-arrival/`; the readers' marks and `score.fsx` in `spikes/arrival-335/`.
 
 | Mark (`new`, of 7 stories) | Bar | `new` | `head` | |
 |---|---|---|---|---|

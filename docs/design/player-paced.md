@@ -335,7 +335,7 @@ finds its way there. Each comes later with its own marks.
 ### Result, 23 December: five marks of six met, fit missed
 
 133 of 144 pages (the cap cut 11 third pages; every start has two), about 26 GPU minutes. Saved in
-`evals/runs/20261223-161000-288-arrivals/`; readers' marks and `turn-score.py` in `spikes/player-paced/`. The two readers
+`evals/runs/20261223-161000-288-arrivals/`; readers' marks and `turn-score.fsx` in `spikes/player-paced/`. The two readers
 were fresh model agents. They were not told the arms, but a page with the event on it gives the arm away.
 
 | Mark (new arm, of 24) | Bar | `new` | `head` | |
