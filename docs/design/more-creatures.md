@@ -24,12 +24,12 @@ from before 11 Dec, when the field was free text; `named.fsx` read names and con
 |---|---|
 | Suits of armour that move, clockwork sentinels, rune golems (about 25 texts) | ogre, brown bear, guard, bandit captain, skeleton |
 | Many-legged crawlers and spiders | giant rat, goblin, zombie |
-| Crab, octopus, sea horrors | giant rat, or a commoner |
+| Crab, octopus, sea horrors | giant rat, or no block on record |
 | Spirits, see-through dead, wights | zombie, skeleton |
-| Thugs and enforcers (96 texts), thieves and smugglers (106) | bandit, or a commoner (24 and 16 of them) |
-| A starved hound, a cave bear | wolf, commoner |
+| Thugs and enforcers (96 texts), thieves and smugglers (106) | bandit, guard, commoner, bandit captain |
+| A starved hound, a cave bear | wolf; no block on record |
 
-- **A Hostile creature with no block is common:** 738 of the 2,089 Hostile ones have none on record (older pages did not store it) and 131 are commoners.
+- **Limits of the count:** 738 of the 2,089 Hostile ones have no block on record, since older pages did not store it. 131 are commoners.
 - **The storyteller seldom names what is not on its list.** Only about 10 of 3,186 name a waiting block outright. "Shadow" is in
   245 names, nearly always as a mood ("Shadow Wolf"). So a rule in code that matches names would do almost nothing.
 
@@ -79,6 +79,7 @@ Chosen from section 2 first, then so that every kind of place has something. The
 | Other effects of a hit | ghoul's claw (it bites; the claw is never picked), centipede and the giant's thrown trash (Poisoned), shadow (Strength), specter (maximum HP), merfolk (Speed), ooze (armour) |
 | Healing each turn | troll, shield guardian |
 | Advantage on some attacks | hunter shark, berserker |
+| Weakness in sunlight | kobold, wight, specter, shadow |
 | Spells | mage, priest, druid, cultist fanatic, dryad, green hag |
 | Immunity to conditions; a swarm's weaker bite when Bloodied; the goblin boss's extra damage | as in #346 |
 
@@ -131,5 +132,5 @@ If C1 or C2 fails, nothing is offered and the blocks stay for code to use.
 
 - `CreatureTests`: Hit Points from dice and Constitution, attack bonus and damage from an ability and the Proficiency Bonus, Armour Class from gear, XP and Proficiency Bonus from Challenge Rating, for all 59.
 - `spikes/stat-blocks-367/check.fsx` reads all 59 against the SRD's text. It found one mistake (the spy's Deception), now mended. Two differences are left, both expected: the acolyte's extra damage (#346), and a minus sign that the text has lost.
-- READER_LINE
+- A second reader (a subagent told not to use a parser) compared every value of the 44 by eye with the SRD's text: no errors.
 - Each new creature fights one whole fight at Hard, and the invariants hold on every page.
