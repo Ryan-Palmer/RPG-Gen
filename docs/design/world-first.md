@@ -261,7 +261,7 @@ that way once we discover it." So:
 - **The mark moves when a page tells the party better,** never before. #288 owns the belief, how it is stored and when it changes; the map only draws it.
 - They may come upon the true place first, by exploring or on the way to the mark. It works there and then: the page shows its threshold, the player chooses to go in, and the belief catches up.
 
-**"We go to the Bell Tower" always works,** though the way is not uncovered. Code takes the shortest way over the whole map. The page takes them to the first place on it
+**"We go to the Bell Tower" always works,** though the way is not uncovered. Code takes the shortest way over the whole map, in miles. The page takes them to the first place on it
 that they have not visited, and passes quickly through those they have. It works for any place that the map shows. So the goal can always be reached, and the way there is explored.
 
 The journal also says which way the path to the believed place starts (#288).
@@ -288,6 +288,14 @@ The limit: a player who says "north" three times will see that the land comes ro
 words name no place on the map, and it has not been tested.
 
 A small place is listed on the card of the place it is in, and is not drawn on the map. So the map stays readable, and 14 dots are its most (more only with the brief's own places).
+
+**The ways have a length (#348, travel).** Code rolls two facts for each way and logs them once, after the places are made (`WayMeasured`):
+
+- **Miles**, a whole number: mostly 2 to 12, and a few of 15 to 25, which is a day. Inside a town the ways are 1 mile or less: a walk, on which nothing happens.
+- **Land**, Open or Rough. It follows from the terrain of the two places; Rough when either is rough. Rough doubles the time.
+- No danger is rolled for a way. #348 reads it from its ends: whether they are judged safe, and whether a hostile creature lives there. The roll judges each place safe or not, and hub or
+  not. It has no foes yet; an unsafe place could be given one from a table.
+- The map's layout comes from the ways and not from the miles, so a long road may be drawn short. If the map gives a length, it is in words, and only for a road that is drawn.
 
 **A long story: a region for each act.** Ryan, 23 December: "Depending on the size of the story, we could emulate bg3 in a map per act?" This is the way past the size
 limit. #340's trial of the layout is clean up to 14 places and bad at 30. The first version stays at one region.
