@@ -76,3 +76,36 @@ than head's range.
 
 **Not chosen.** A page limit after which the threat must arrive: that is a clock. A typed field in every Resolver answer:
 it changes every request and invites a threat on every page.
+
+## 5. #389: after the whole party falls (design, not built)
+
+**Cause.** `Combat.close` ends the fight and makes the dying stable, and that is all: a stable hero wakes only on a rest or by
+healing, and nobody can act to ask for either. In 118 saved falls with a page after, nobody could act on the next page in any,
+and in 99 nobody could act again before the story stopped (`fell.fsx`).
+
+**Change.** The page after a fall is the aftermath. Code makes its events before any model is asked; the Resolver and the
+storyteller are told them as facts and write the page. Nothing is counted or timed: it happens once, on the page that is owed.
+
+Code picks the kind from the foes still standing there, by the temperament each stat block has. The first row that fits any of them:
+
+| Foes | What happens | Saved falls (126) |
+|---|---|---|
+| Disciplined or cruel (guards, cultists, a bandit captain, an ogre) | **Captured.** They stay, no longer fighting, and their leader holds the party's weapons. | 11 |
+| Cowardly (goblins, bandits) | **Robbed.** They leave for a neighbouring place with the party's weapons. No way out: captured. | 73 |
+| Pack or mindless (wolves, rats, skeletons) | **Left for dead.** They wander off to a neighbouring place. Nothing is taken. The same when no foe is left there. | 42 |
+
+If somebody friendly is there, alive and awake, they are the one who tends the party; the kind stays the same.
+
+**Waking.** The short rest we have: every stable hero wakes with 1 HP and may spend Hit Dice, and an hour passes. So at least
+one hero can act at the page's end. The dead stay dead. Weapons move to a named foe in the state, so they can be followed, bargained
+for, stolen or won back; coin, spell focuses and everything else stay.
+
+**The player's words** on that page were written for heroes who lay unconscious. They are not played as acts and roll nothing;
+the storyteller has them as what the heroes meant to do. The page ends with the heroes awake and the player to act.
+
+**Size.** One small Core module, one branch in `Pipeline.turn`, one note for both writers. No op, no schema, no question.
+Ordinary pages' requests do not change, so the cassettes stand.
+
+**Marks.** Tests: each kind; a friend; no way out; a dead hero; the invariants hold; no fight begins on the page. Replay: in every
+one of the 118 falls a hero can act after one page. Live (needs a yes): 20 saved falls, one page each, about 5 minutes; a blind
+reader finds the right kind told on at least 18, and no page where the party is still down at the end or the fight goes on.
