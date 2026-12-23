@@ -340,8 +340,8 @@ let private lastSteps
                 })
     }
 
-/// `work` with everyone in `settled` waiting for it. Registered before it starts.
-let private drawing (engraver: Engraver) (work: unit -> Task<'result>) =
+/// `work` with everyone in `settled` waiting for it. Registered before it starts. It must not itself wait in `settled`.
+let drawing (engraver: Engraver) (work: unit -> Task<'result>) =
     task {
         let finished = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
         let key = Guid.NewGuid()
@@ -382,23 +382,20 @@ let private storeThenPicture
                 return Ok page
         }
 
-    match engraver.Illustrator with
-    | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone && engraver.Plotter.IsNone ->
-        storeAndShow ()
-    | _ ->
-        // Registered before the page is stored: whoever finds the page finds its picture (and its reading) to wait for.
-        drawing engraver (fun () ->
-            task {
-                match! storeAndShow () with
-                | Error error -> return Error error
-                | Ok page ->
-                    try
-                        do! lastSteps engraver root header (before @ [ page ]) page true emit
-                    finally
-                        letGo ()
+    // Registered before the page is stored: whoever finds the page finds its last steps to wait for, even when there are
+    // none (the reader has the page before the pen is let go, #361).
+    drawing engraver (fun () ->
+        task {
+            match! storeAndShow () with
+            | Error error -> return Error error
+            | Ok page ->
+                try
+                    do! lastSteps engraver root header (before @ [ page ]) page true emit
+                finally
+                    letGo ()
 
-                    return Ok page
-            })
+                return Ok page
+        })
 
 /// The last page's last steps, if the server stopped before they were done (#324): its picture, its chronicle entry and
 /// its plot step, before the next turn builds on it. The plot step is the last of them and always records a line once it
