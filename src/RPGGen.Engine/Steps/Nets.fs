@@ -94,6 +94,8 @@ let all: Net list =
       net "stickyDc" None None (count "dckept") (count "dcchanged")
       acts "objects" None (seconds "objects") (count "objectrefused")
       net "owner" (count "ownerasked") (seconds "ownercheck") (count "ownerother") None
+      // A thing the line gives a hero who does not have it (#392): refuses nothing, but the writers are told.
+      net "claims" (count "claimasked") (secondsOf "claimseconds" [ "claims"; "claimcheck" ]) (count "claimfalse") None
       // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
       net "asked" None (secondsOf "askedcheck" [ "asked" ]) (count "personasked") None
       net "person" (count "personasked") (seconds "personcheck") (count "personno") None

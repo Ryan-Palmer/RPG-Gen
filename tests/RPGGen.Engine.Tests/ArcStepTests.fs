@@ -447,7 +447,7 @@ let tests =
 
               let before = Evolve.ofPages (opening @ [ opened ])
               Expect.equal (StoryArc.nextTurn before |> Option.map _.Key) (Some(BeatKey "a2")) "the next turn"
-              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false
+              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false false
 
               Expect.stringContains
                   note
@@ -607,7 +607,7 @@ let tests =
               let known = Evolve.ofPages opened
               Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
 
-              let note = NotebookPrompts.notebookNote known opened false
+              let note = NotebookPrompts.notebookNote known opened false false
               Expect.stringContains note "\"The Lost Net\"" "the title"
               Expect.stringContains note "goal-of-the-job" "the goal"
 
@@ -638,7 +638,7 @@ let tests =
 
               let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
 
-              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false
+              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false false
               Expect.isFalse (next.Contains "JOBS ON OFFER") "one job at a time"
 
               let away = fake (Ok { Hooks = [ job "The Lost Net" ] })
@@ -708,7 +708,7 @@ let tests =
               Expect.isTrue (StoryArc.closing before) "closing"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false)
+                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false false)
                   "THE STORY ENDS ON THIS PAGE"
                   "the closing line"
 
@@ -834,7 +834,7 @@ let tests =
                     "lead-to" ] do
                   Expect.isFalse (slice.Contains words) $"the slice holds no '{words}'"
 
-              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false
+              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false false
 
               for words in
                   [ "throughline-secret-words"

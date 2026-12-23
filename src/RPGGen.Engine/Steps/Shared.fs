@@ -49,6 +49,9 @@ type CopiedObject = { Actor: CharacterId; Words: string }
 
 type CopiedObjects = { Objects: CopiedObject list }
 
+/// The claim copier's reply (#392): each thing the line gives an actor.
+type ClaimedThings = { Things: Claims.Claim list }
+
 /// The attack question's reply (#180, `AttackChoice`): whom, then what with; each an enum.
 type AttackReply =
     { Target: AttackTargetId
@@ -78,6 +81,8 @@ type Engine =
         /// The combat Interpreter (#99): the same job for one round of a fight, with its own instructions and schema.
         Orders: Llm.Agent
         ObjectCopier: Llm.Agent
+        /// Every thing the line says a hero has (#392).
+        ClaimCopier: Llm.Agent
         /// The attack question (#180): whom a party member's attack is aimed at, and what with.
         Attacker: Llm.Agent
         /// The cast question (#333): whether an act is a spell the player's words name, and whom it is cast on.
@@ -125,6 +130,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
     { Interpreter = Llm.agent client "interpreter" Prompts.interpreter 0.2f
       Orders = Llm.agent client "orders" Prompts.orders 0.2f
       ObjectCopier = Llm.agent client "objects" QuestionPrompts.objectCopier 0.0f
+      ClaimCopier = Llm.agent client "claims" OutcomePrompts.claimCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
       Caster = Llm.agent client "caster" Prompts.caster 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f

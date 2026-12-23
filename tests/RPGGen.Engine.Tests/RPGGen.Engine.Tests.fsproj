@@ -48,6 +48,7 @@
     <Compile Include="CastQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
+    <Compile Include="OutcomeTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="DangerStepTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />

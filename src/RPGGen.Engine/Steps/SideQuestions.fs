@@ -365,6 +365,94 @@ let checkObjects
         return checkedActions, Option.toList objectsCall @ ownerCalls @ markers "objectrefused" refused
     }
 
+/// The false claims in the player's line (#392, Core/Claims.fs), after the dice: every thing it says a hero has is copied
+/// by a call of its own, code vouches for most of them, and one closed question each settles the rest. Told only when
+/// FALSE is clear in both orders; any failure tells nothing. Refuses nothing. `ids`: what the copier's schema may name.
+let falseClaims
+    (engine: Engine)
+    (world: World)
+    (ids: Schema.Ids)
+    (pages: Page list)
+    (input: string)
+    (mechanics: Mechanics.Outcome)
+    (ct: CancellationToken)
+    =
+    task {
+        // Those of the party who act on this page, a refused act too: the claim may be another than the one refused.
+        let acts =
+            mechanics.Played
+            |> List.map fst
+            |> List.filter (fun action ->
+                List.contains action.Actor world.Party
+                && world.Characters.TryFind action.Actor |> Option.exists Sheet.canAct)
+
+        if acts.IsEmpty || not (Objects.mayCue input) then
+            return [], []
+        else
+            use span = Telemetry.span "claims"
+
+            let! copied, copyCall =
+                tryJson<ClaimedThings>
+                    engine.ClaimCopier
+                    "ClaimedThings"
+                    (Schema.forType<ClaimedThings> ids)
+                    (Prompts.objectsUser world input acts)
+                    ct
+
+            let refused =
+                mechanics.Rolls
+                |> List.choose (function
+                    | RollResult.Refused(who, reason) -> Some(who, reason)
+                    | _ -> None)
+
+            let doubtful =
+                match copied with
+                | Ok reply -> Claims.doubtful world input refused reply.Things
+                | Error _ -> []
+
+            let! answered =
+                doubtful
+                |> inOrder (fun claim ->
+                    task {
+                        let carried = World.itemsHeldBy claim.Actor world |> List.map _.Name
+                        let thing = Objects.bare claim.Words
+
+                        let! answers =
+                            askClosed
+                                engine
+                                "claimcheck"
+                                OutcomePrompts.claimRule
+                                Claims.answers
+                                Claims.isFalse
+                                (OutcomePrompts.claimQuestion
+                                    world.Characters[claim.Actor].Name
+                                    carried
+                                    (Claims.told pages world.Characters[claim.Actor] claim.Words)
+                                    input
+                                    thing)
+                                OutcomePrompts.claimOrders
+                                ct
+
+                        return claim, answers
+                    })
+
+            let untrue =
+                answered
+                |> List.filter (fun (_, answers) -> Claims.isFalse (answers |> List.map fst))
+                |> List.map fst
+
+            span.Tag(
+                "rpggen.claims",
+                untrue |> List.map (fun claim -> $"{Id.character claim.Actor}: {claim.Words}") |> String.concat "; "
+            )
+
+            return
+                untrue,
+                copyCall :: (answered |> List.collect (snd >> List.map snd))
+                @ markers "claimasked" doubtful.Length
+                @ markers "claimfalse" untrue.Length
+    }
+
 /// The target question (#135, docs/design/sticky-dcs.md) for one action: for a skill or ability check, which of the
 /// things and exits here it is made against, or none, as the check's `against`; any other action, or nothing here,
 /// is returned as it is with no call. A failed call leaves the check with no target, as before #135. A step of its

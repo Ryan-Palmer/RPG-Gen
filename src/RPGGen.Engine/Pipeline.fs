@@ -609,6 +609,15 @@ let private writeTurn
 
         let aftermathNote = Prompts.aftermathNote fallen
 
+        // What the line says the heroes have (#392); a round page plays the orders, and a command names what is there.
+        let! claims, claimCalls =
+            if play.IsSome || fallen.IsSome || Commands.isCommand input then
+                Threading.Tasks.Task.FromResult([], [])
+            else
+                SideQuestions.falseClaims engine before (Schema.Ids.ofSeen view.Seen) pages input mechanics ct
+
+        let extraCalls = extraCalls @ claimCalls
+
         // 3. Resolve, with one repair pass
         let! resolverStep =
             match fallen with
@@ -618,6 +627,7 @@ let private writeTurn
                     play
                     asked.Answer
                     joinAnswer
+                    claims
                     (Encounter.tierFor header.Difficulty)
                     engine
                     before
@@ -677,10 +687,15 @@ let private writeTurn
             | Some _ -> said
             | None -> Commands.turnSaid before mechanics actions said
 
+        // How the acts came out (#382, #392), in the same words as the Resolver read.
+        let outcomeNote =
+            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before mechanics pages claims
+
         let! narration, narrateCall =
             narrate
                 engine
                 (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
+                 + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote)
                 emit
