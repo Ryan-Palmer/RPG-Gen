@@ -62,6 +62,11 @@ let words =
                   DmScreen.words world (Damaged(who, 7, Piercing, "a wolf's bite", { Current = 3; Max = 10; Temp = 0 }))
 
               Expect.equal words $"{name} takes 7 Piercing damage from a wolf's bite: HP 3/10" "numbers kept"
+
+              Expect.equal
+                  (DmScreen.words world (HeroSpared who))
+                  $"{name} is left at 1 HP, still up: Gentle's one mercy of this fight is used"
+                  "Gentle's mercy (#402)"
           }
 
           test "the notebook's change is named, never shown" {
