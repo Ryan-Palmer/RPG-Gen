@@ -434,6 +434,8 @@ let facts (before: World) (after: World) (events: Event list) =
           | DeathSaveRolled(who, tally) when tally.Successes >= 3 -> $"{characterName who} is stable"
           | DeathSaveRolled(who, tally) ->
               $"{characterName who} clings to life ({tally.Successes} successes, {tally.Failures} failures)"
+          // Gentle's mercy (#402), with no hit points for the page to repeat.
+          | HeroSpared who -> $"{characterName who} is all but felled, and is still in the fight"
           | FightEnded FightEnd.Won -> "the fight is won"
           | FightEnded FightEnd.Fled -> "the party escapes the fight"
           | FightEnded FightEnd.Surrendered -> "the party surrenders"
@@ -511,6 +513,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | JoinRefused(who, _)
     | ZoneChanged(who, _)
     | DeathSaveRolled(who, _)
+    | HeroSpared who
     | FeatureStarted(who, _)
     | FeatureEnded(who, _, _)
     | ResourceSet(who, _, _) -> person who

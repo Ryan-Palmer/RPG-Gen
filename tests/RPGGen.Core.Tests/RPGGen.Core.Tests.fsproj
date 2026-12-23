@@ -76,6 +76,7 @@
     <Compile Include="MapTests.fs" />
     <Compile Include="ArcCopyTests.fs" />
     <Compile Include="TablesTests.fs" />
+    <Compile Include="MercyTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

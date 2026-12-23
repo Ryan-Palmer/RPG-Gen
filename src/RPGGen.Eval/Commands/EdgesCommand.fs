@@ -2,80 +2,48 @@
 module RPGGen.Eval.EdgesCommand
 
 open System.IO
-open System.Text.Json
-open FSharp.Control
+open System.Threading
 open RPGGen.Core
 open RPGGen.Engine
 
 let private setFile (set: string) = Path.Combine(Context.repoRoot, "evals", "edges", set + ".json")
 
-/// `check`: the set's own checks, no model.
+/// `check`: the set's own checks, no model. Prints ids and labels, never an act's text.
 let run (set: string) (check: bool) (repeats: int) (label: string) =
-    task {
-        let items = EdgesSet.load (setFile set)
+    let items = EdgesSet.load (setFile set)
 
-        match EdgesSet.problems items with
-        | _ :: _ as problems ->
-            problems |> List.iter (eprintfn "%s")
-            return 2
-        | [] when check ->
-            printfn "%d acts: %A" items.Length (items |> List.countBy _.Label)
-            return 0
-        | [] ->
-            use http = Cassette.httpClient Cassette.Live
-            let engine = Shared.create http Llm.defaults
-            let runId = RunsRoot.runId label
-            let folder = Path.Combine(RunsRoot.folder Context.repoRoot, runId)
-            Directory.CreateDirectory folder |> ignore
-            let! mode = ModelGuard.detect "before the run"
-            printfn "edges run %s (%s): %d acts x %d repeats" runId set items.Length repeats
+    SetRun.whenSound (EdgesSet.problems items) (fun () ->
+        task {
+            if check then
+                printfn "%d acts: %A" items.Length (items |> List.countBy _.Label)
+                return 0
+            else
+                let! run = SetRun.start "edges" set $"{items.Length} acts" repeats label
 
-            let! outcomes =
-                [ for repeat in 1..repeats do
-                      for item in items -> repeat, item ]
-                |> TaskSeq.ofList
-                |> TaskSeq.mapAsync (fun (repeat, item: EdgesSet.Item) ->
-                    task {
-                        do! ModelGuard.ensure (ModelGuard.live mode) $"before {item.Id}"
+                let! outcomes =
+                    items
+                    |> SetRun.ask run (fun repeat (item: EdgesSet.Item) ->
+                        task {
+                            let! odds, answer, _ =
+                                SideQuestions.askEdge
+                                    run.Engine
+                                    item.Intent
+                                    item.Actor
+                                    item.Foe
+                                    CancellationToken.None
 
-                        let! odds, answer, _ =
-                            SideQuestions.askEdge
-                                engine
-                                item.Intent
-                                item.Actor
-                                item.Foe
-                                System.Threading.CancellationToken.None
+                            let outcome: EdgesSet.Outcome =
+                                { Item = item
+                                  Repeat = repeat
+                                  Odds = odds
+                                  Answer = answer |> Option.map EdgesSet.nameOf
+                                  Given = answer |> Option.defaultValue Hinder |> EdgesSet.nameOf }
 
-                        let outcome: EdgesSet.Outcome =
-                            { Item = item
-                              Repeat = repeat
-                              Odds = odds
-                              Answer = answer |> Option.map EdgesSet.nameOf
-                              Given = answer |> Option.defaultValue Hinder |> EdgesSet.nameOf }
+                            let mark = if outcome.Given = item.Label then "ok  " else "MISS"
+                            printfn $"r{repeat} {mark} {item.Id} {item.Label} -> {outcome.Given}"
+                            return outcome
+                        })
 
-                        Jsonl.append (Path.Combine(folder, "outcomes.jsonl")) outcome
-                        let mark = if outcome.Given = item.Label then "ok  " else "MISS"
-
-                        printfn
-                            $"r{repeat} {mark} {item.Id} {item.Label} -> {outcome.Given}  {RulingsSet.oddsText odds}"
-
-                        return outcome
-                    })
-                |> TaskSeq.toListAsync
-
-            let report =
-                {| RunId = runId
-                   Set = set
-                   Repeats = repeats
-                   Settings = ModelGuard.recorded mode
-                   Marks = EdgesSet.marks outcomes |}
-
-            File.WriteAllText(
-                Path.Combine(folder, "summary.json"),
-                JsonSerializer.Serialize(report, Runner.reportOptions)
-            )
-
-            EdgesSet.lines outcomes |> List.iter (printfn "%s")
-            printfn "written: %s" folder
-            return 0
-    }
+                EdgesSet.lines outcomes |> List.iter (printfn "%s")
+                return SetRun.finish run (EdgesSet.marks outcomes) (EdgesSet.lines outcomes)
+        })

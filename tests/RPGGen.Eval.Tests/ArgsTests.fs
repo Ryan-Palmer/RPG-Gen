@@ -22,8 +22,7 @@ let private refused (line: string) (part: string) =
 /// The command lines in CLAUDE.md, docs/evals.md and docs/design (placeholders filled, each option given at least
 /// once), with the scripts' and the usage text's forms.
 let documented =
-    [ "probe"
-      "play"
+    [ "play"
       "play --record tests/RPGGen.Engine.Tests/cassettes/compass"
       "play --skirmish"
       "play --skirmish --record tests/RPGGen.Engine.Tests/cassettes/skirmish"
@@ -50,7 +49,6 @@ let documented =
       "ask-labelled --set secrets --repeats 3 --label secrets"
       "moves --repeats 3"
       "moves --set blind --repeats 3 --label L"
-      "moves --probe"
       "recruit --set blind --repeats 2 --label L"
       "recruit --set people"
       "invite --set blind --repeats 2 --label L"
@@ -87,7 +85,6 @@ let documented =
       "cast --set confirm --tiebreak --repeats 2 --label 183-tie-confirm"
       "rulings --repeats 3 --label 181-rulings"
       "rulings --words"
-      "rulings --probe --repeats 1 --label 181-probe"
       "rulings --set blind --repeats 3 --label 181-blind"
       "edges --repeats 3 --label 398-seen"
       "edges --set blind --check"
@@ -119,6 +116,7 @@ let documented =
       "resolver-rescore 20261209-run"
       "harvest 20261209-run"
       "harvest stories/tale --write tale:3 --uncertain 0.6 --out here"
+      "sameness 20261209-a,20261209-b"
       "latency 20261209-a"
       "latency 20261209-a,20261209-b --budgets budgets.json"
       "quiz 20261209-run --label quiz"
@@ -292,7 +290,7 @@ let tests =
           }
 
           test "reading a flag a command does not declare is a programming error" {
-              match Args.parse [ "probe" ] with
+              match Args.parse [ "play" ] with
               | Ok parsed -> Expect.throws (fun () -> Args.has "--notebook" parsed |> ignore) "undeclared"
               | Error failure -> failtest failure.Problem
           } ]

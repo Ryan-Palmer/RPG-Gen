@@ -857,6 +857,9 @@ type World =
         Weather: string
         Notebook: DmNotebook
         Combat: Combat option
+        /// The next blow of this fight that would fell a party member leaves them at 1 hit point (#402): set as a fight
+        /// begins at Gentle, gone once used or when the fight ends.
+        Mercy: bool
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.

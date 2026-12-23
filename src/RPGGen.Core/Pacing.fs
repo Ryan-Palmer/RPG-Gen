@@ -123,6 +123,8 @@ let substantive (event: Event) =
     | EdgeWon _
     | EdgeEnded _
     | DeathSaveRolled _
+    | MercyBegan
+    | HeroSpared _
     | ResourceGranted _
     | SpellsSet _
     | ConcentrationStarted _

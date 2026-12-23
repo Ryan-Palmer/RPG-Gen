@@ -10,7 +10,6 @@
     <Compile Include="Jsonl.fs" />
     <Compile Include="Stats.fs" />
     <Compile Include="Latency.fs" />
-    <Compile Include="Probe.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="PlayItems.fs" />
     <Compile Include="Fixtures.fs" />
@@ -34,6 +33,7 @@
     <Compile Include="Metrics\NetMetrics.fs" />
     <Compile Include="Metrics.fs" />
     <Compile Include="Scorecard.fs" />
+    <Compile Include="Metrics\SamenessMetrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="InviteSet.fs" />
@@ -63,6 +63,7 @@
     <Compile Include="StoryJudge.fs" />
     <Compile Include="VoiceEval.fs" />
     <Compile Include="Commands\Context.fs" />
+    <Compile Include="Commands\SetRun.fs" />
     <Compile Include="Commands\LabelledCommand.fs" />
     <Compile Include="Commands\FightOrdersCommand.fs" />
     <Compile Include="Commands\AskCommand.fs" />

@@ -36,12 +36,6 @@ let private page number = fight.Pages[number]
 let private view = StoryView.ofStory fight
 let private dice number = view.Dice |> List.find (fun dice -> dice.Number = number)
 
-let private section (id: string) (html: string) =
-    let start = html.IndexOf $"id=\"{id}\""
-    Expect.isGreaterThanOrEqual start 0 $"section {id} is in the book"
-    let next = html.IndexOf("<section", start)
-    if next < 0 then html.Substring start else html.Substring(start, next - start)
-
 [<Tests>]
 let tests =
     testList
@@ -391,7 +385,7 @@ let tests =
                         Download = None }
                       view
 
-              let first = section "page-1" html
+              let first = Fixture.section "page-1" html
               Expect.stringContains first "<p class=\"round-head\">Round 1</p>" "the round over the action"
 
               Expect.stringContains
@@ -413,7 +407,7 @@ let tests =
 
               Expect.stringContains first "<div class=\"turn turn-foe\">" "a foe's turn set apart"
 
-              let second = section "page-2" html
+              let second = Fixture.section "page-2" html
               Expect.stringContains second "Grey Wolf</span> loses the turn (dead)." "a skipped note"
 
               Expect.stringContains
@@ -424,5 +418,5 @@ let tests =
               let initiativeAt = first.IndexOf "turn-initiative"
               let miraTurnAt = first.IndexOf "Mira</span>, attacks"
               Expect.isLessThan initiativeAt miraTurnAt "initiative before the turns"
-              Expect.isFalse ((section "page-0" html).Contains "round-head") "no round head off a fight"
+              Expect.isFalse ((Fixture.section "page-0" html).Contains "round-head") "no round head off a fight"
           } ]
