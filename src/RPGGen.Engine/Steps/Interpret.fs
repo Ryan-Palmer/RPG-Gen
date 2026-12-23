@@ -103,12 +103,11 @@ let private runChecks (checks: Check list) (actions: PlannedAction list) =
 let absentGuard = "refuseAbsent"
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
-/// spell checks (#119), the jump check (#129), the
+/// spell check (#125), the jump check (#129), the
 /// named-target check (#132, on the view: whom the players can see and the slice the call read) and the party only.
 let private answerSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
-      "refuseMismatch", Spellcasting.refuseMismatch world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
       "partyOnly", List.map (partyOnly world) ]
@@ -119,7 +118,6 @@ let private orderSteps (world: World) (view: View) (input: string) : Check list 
     [ "dropUnasked", Mechanics.dropUnasked world input
       "dropForTheFallen", Mechanics.dropForTheFallen world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
-      "refuseMismatch", Spellcasting.refuseMismatch world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
       "partyOnly", List.map (partyOnly world)
