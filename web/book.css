@@ -27,7 +27,7 @@
 
   /* fine grain for paper; larger mottling; both inline SVG noise tinted brown */
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.28'/></svg>");
-  --mottle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .9 -.32'/></filter><rect width='100%' height='100%' filter='url(%23m)' opacity='.5'/></svg>");
+  --mottle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .1  0 0 0 .9 -.32'/></filter><rect width='100%' height='100%' filter='url(%23m)' opacity='.5'/></svg>");
   --hatch: repeating-linear-gradient(45deg, rgba(43, 29, 20, 0.16) 0 1px, transparent 1px 5px);
   --crosshatch: repeating-linear-gradient(45deg, rgba(43, 29, 20, 0.13) 0 1px, transparent 1px 6px),
     repeating-linear-gradient(-45deg, rgba(43, 29, 20, 0.09) 0 1px, transparent 1px 7px);
@@ -128,7 +128,7 @@ button { font: inherit; color: inherit; }
 .book { container-type: size; }
 @container (min-height: 0px) { .book > .spread { font-size: clamp(12.5px, 2.15cqh, 21px); } }
 
-.cover {
+.book > .cover {
   position: absolute;
   inset: -1.1% -1.4% -2% -1.4%;
   border-radius: 10px 10px 12px 12px;
@@ -144,7 +144,7 @@ button { font: inherit; color: inherit; }
     inset 0 0 0 8px rgba(194, 154, 69, 0.18);
 }
 .book.closed .spread, .book.closed .corner, .book.closed .ribbons { visibility: hidden; }
-.book.closed .cover::after {
+.book.closed > .cover::after {
   content: "RPGGen";
   position: absolute; inset: 0;
   display: grid; place-items: center;
@@ -1106,7 +1106,7 @@ li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
 }
 .tome .cover {
-  position: relative; flex: 1; display: block; overflow: hidden;
+  position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden;
   aspect-ratio: 3 / 4;
   border-radius: 0 5px 5px 0;
   background:
@@ -1128,8 +1128,8 @@ li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
   box-shadow: inset 0 0 0 0.35em transparent, inset 0 0 0 calc(0.35em + 1px) rgba(214, 176, 92, 0.5);
 }
 .tome .cover::after {
-  content: ""; position: absolute; left: 50%; top: 64%;
-  width: 2.2em; height: 2.2em; transform: translate(-50%, -50%) rotate(45deg);
+  content: ""; flex: none; margin: auto;
+  width: 1.7em; height: 1.7em; transform: rotate(45deg);
   border: 1px solid var(--tooling);
   outline: 1px solid rgba(214, 176, 92, 0.5); outline-offset: 0.25em;
   background: radial-gradient(circle, var(--tooling) 0 0.18em, transparent 0.2em);
@@ -1141,12 +1141,13 @@ li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
   filter: sepia(0.1) contrast(1.03);
 }
 .cover-label {
-  position: absolute; z-index: 2; left: 14%; right: 14%; top: 15%;
+  z-index: 2; margin: 20% 14% 0;
   display: block; padding: 0.4em 0.3em;
   border-top: 1px solid var(--tooling); border-bottom: 1px solid var(--tooling);
 }
+.has-cover .cover::after { content: none; }
 .has-cover .cover-label {
-  top: 8%; left: 10%; right: 10%;
+  margin: 11% 10% 0;
   border: 1px solid var(--tooling);
   outline: 1px solid rgba(214, 176, 92, 0.5); outline-offset: -4px;
   background: linear-gradient(160deg, var(--hide), var(--hide-dark));
@@ -1265,7 +1266,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .book { height: auto; width: 100%; aspect-ratio: auto; max-width: none; container-type: normal; font-size: 15px; }
   .book > .spread { font-size: 15px; }
   .spread { position: relative; grid-template-columns: 1fr; }
-  .cover { inset: -0.6rem -0.4rem; }
+  .book > .cover { inset: -0.6rem -0.4rem; }
   .page { min-height: 70vh; }
   .page.left { min-height: 55vh; border-radius: 4px 4px 0 0; }
   .page.right { border-radius: 0 0 4px 4px; }
@@ -1275,6 +1276,10 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .plate-frame { flex: none; height: 46vh; }
   .ribbon { min-width: 0; padding: 0 1.3em 0 0.9em; }
   .panel { position: fixed; inset: 1rem; font-size: 15px; }
+  .panel-body { padding: 0.6em 0.9em 1.4em; }
+  .panel-title { font-size: 1.45em; letter-spacing: 0.1em; }
+  .panel-title::before, .panel-title::after { display: none; }
+  .shelf { grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); }
   .members { grid-template-columns: 1fr; }
 }
 
@@ -1334,6 +1339,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .ability-total { text-align: left; min-width: 4.5em; }
 
 .choices { margin: 0.4em 0 0.6em; padding: 0.3em 0.8em 0.5em; border: 1px dotted rgba(43, 29, 20, 0.4); display: flex; flex-wrap: wrap; gap: 0.25em 1.2em; }
+.choices:empty { display: none; }
 .choices > legend { padding: 0 0.4em; font-variant: small-caps; letter-spacing: 0.06em; color: var(--ink-soft); }
 .choice { display: inline-flex; align-items: center; gap: 0.35em; cursor: pointer; }
 .choice input { accent-color: var(--vermilion); }
@@ -1353,6 +1359,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .surprise:disabled { opacity: 0.5; cursor: wait; }
 .talk > legend { display: flex; align-items: center; gap: 0.4em; }
 .talk-intro, .talk-status { text-align: center; }
+.talk-intro { margin-bottom: 0.7em; }
 .talk-status { margin: 0.5em 0 0; }
 .talk-status:empty { display: none; }
 .talk-said { list-style: none; margin: 0 0 0.6em; padding: 0; font-size: 0.92em; line-height: 1.45; }
@@ -1381,7 +1388,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .wizard-errors ul { margin: 0; padding-left: 1.2em; }
 .wizard-errors li::first-letter { text-transform: uppercase; }
 .wizard-actions { display: flex; justify-content: center; align-items: center; gap: 1.5em; margin-bottom: 1.5em; }
-.wizard-actions .begin { margin: 0; }
+.wizard-actions .begin { margin: 0; flex: none; }
 .wizard-actions .begin:disabled { opacity: 0.5; cursor: wait; }
 .wizard-back { border: 0; background: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: inherit; font-style: italic; }
 @media (max-width: 640px) {
@@ -1514,7 +1521,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .place.flash { background: rgba(160, 50, 30, 0.12); transition: background 0.4s; }
 
 /* Headings and plate captions in IM Fell English (#2). */
-.masthead h1, .book.closed .cover::after, .plate-caption, .plate-number, .running-head, .action, .panel-title,
+.masthead h1, .book.closed > .cover::after, .plate-caption, .plate-number, .running-head, .action, .panel-title,
 .quest-title, .place-name, .gallery-heading, .library-heading, .tale-title, .spine-title, .volume-title,
 .character-heading, .wizard-errors-title { font-family: var(--display); }
 
