@@ -80,6 +80,39 @@ to another place, was refused, and the repair fell back to a fact.
 **Seen on the way:** 5 of 181 `DestroyItem` ops on a member's item destroyed the wrong one, by their own reason ("the
 warhammer: the shield was lost"; `destroyed.fsx`). All are from 12 and 13 December.
 
+## The prompt line (#284; wording and marks committed before any run)
+
+**The line.** In the Resolver's op rules, the `TransferItem` line becomes:
+
+> - TransferItem when an existing thing changes hands: its Destination is the receiver's id, or "here" if it is
+>   dropped or left behind. DestroyItem when it is gone for good (burned, smashed, lost in deep water).
+
+It has one wording. If it misses, it is not reworded; the ticket goes back with the numbers.
+
+**What the ops do today** (`spikes/lost-items-284/copies.fsx`). Since 17 Dec, in 14,730 saved turn pages, an op left a hero's item in a place 40 times and destroyed one **0 times**. The 181
+destroyed items counted above are from before then.
+
+**No code move.** An earlier note proposed that a `CreateItem` on the ground, under the exact name of a hero's own item, should move that item. In all 34,083 pages there are 30 such copies, and
+most are somebody else's thing: a bandit's dagger or armour, a stranger's lantern, a rope found on a ledge. The move would take the hero's own.
+
+**The set.** A real loss with no op comes about once in 800 pages, so no story run in reach can show it. `--set lost` has 28 items, written blind: 6 left on purpose, 4 destroyed on purpose, 10
+mishaps (a risky act with one item, and a failed check; the words do not say it is lost) and 8 where the item must stay.
+
+**The run.** Head beside new in eval mode: `--set lost` 3 times and the main Resolver set 2 times, about 10 minutes.
+
+| | Mark |
+|---|---|
+| 1. The ticket's fault | mishap pages (30 an arm) whose words take a hero's item while no op does: new has at most half of head's |
+| 2. Losses on purpose | `lost` and `destroyed` answers right (30 an arm): new at least 27, and no fewer than head |
+| 3. Nothing taken wrongly | `kept` answers wrong (24 an arm), plus mishap pages where an op takes an item that the words leave with the hero: at most 1 more than head |
+| 4. The main set | at most 5 fewer right labels than head (of 130); `carried`, `pay` and `no-op` lose none |
+| 5. Sound | errors: none; rejected ops on both sets together: at most 3 more than head |
+| Reported | losses left "here" that should be destroyed; copies made of a lost item |
+
+Head has fewer than 4 pages in mark 1: the set cannot show a gain there, and the line is not added on marks 2 to 5 alone unless mark 2 rises by at least 6 answers.
+
+A blind reader gets the 60 mishap pages mixed, with no build named (`spikes/lost-items-284/reader-prompt.md`). "Unclear" counts as neither.
+
 ## Left out
 
 The same check refuses clothes and bags ("Mira has no cloak", "Pip has no satchel": about 90), which the sheet does not
