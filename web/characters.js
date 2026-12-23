@@ -4,29 +4,35 @@ import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./ap
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { cameo } from "./panels.js";
-import { CharacterCard, field, lines, reasonsBox } from "./wizard.js";
+import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
 export function createCharacters(offer, back) {
     const root = el("div", { class: "wizard characters" });
     const status = el("p", { class: "wizard-hint characters-status", role: "status" });
     let writing = false;
-    const heading = (text) => el("h2", { class: "panel-title" }, svg(icons.people, "panel-icon"), el("span", { text }));
+    const heading = (text) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
     const button = (text, act, name = "plain-button") => {
         const made = el("button", { type: "button", class: name, text });
         made.addEventListener("click", act);
         return made;
     };
-    const load = () => {
+    /** `said`: what was just done, told once the page is drawn again; the keyboard then starts from the heading. */
+    const load = (said) => {
         if (writing)
             return;
-        void getCharacters().then((library) => !writing && showLibrary(library), (error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))));
+        void getCharacters().then((library) => {
+            if (writing)
+                return;
+            showLibrary(library);
+            if (said === undefined)
+                return;
+            root.querySelector(".panel-title")?.focus();
+            status.textContent = said;
+        }, (error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))));
     };
     const change = (one, what) => {
         if (what === "delete" && !confirm(`Delete ${one.Hero.Name || one.Id} from the character library? They cannot be brought back. Stories they are in keep them.`))
             return;
-        void changeLibrary(one.Id, what).then(() => {
-            status.textContent = what === "copy" ? `${one.Hero.Name} is copied.` : `${one.Hero.Name} is gone.`;
-            load();
-        }, (error) => (status.textContent = error.message));
+        void changeLibrary(one.Id, what).then(() => load(`${one.Hero.Name} is ${what === "copy" ? "copied" : "gone"}.`), (error) => (status.textContent = error.message));
     };
     const card = (one) => el("li", { class: "library-character", "data-character": one.Id }, cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks)), el("div", { class: "library-character-about" }, el("h3", { class: "member-name", text: one.Hero.Name }), el("p", { class: "member-class", text: one.ClassName }), el("p", { class: "member-concept", text: one.Hero.Concept }), el("p", { class: "member-description", text: one.Hero.Looks }), one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null, one.Problems.length
         ? el("p", { class: "library-mend", text: `To mend before a new tale: ${one.Problems.join("; ")}.` })
@@ -47,28 +53,29 @@ export function createCharacters(offer, back) {
             sheet.fill(one.Hero);
         const talk = lines("talk", offer.MaxLine, "short sentences; calls everyone 'passenger'", one?.Talk);
         const refused = reasonsBox("Not yet: this character needs");
-        const leave = () => {
+        const leave = (said) => {
             writing = false;
-            load();
+            load(said);
         };
+        const leaveIt = button("Leave it", () => leave(""), "wizard-back");
         const save = el("button", { type: "submit", class: "begin", text: "Save" });
-        const form = el("form", { novalidate: true }, heading(one ? `Changing ${one.Hero.Name}` : "A New Character"), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "Kept with them; no story uses it yet."), refused.root, el("div", { class: "wizard-actions" }, button("Leave it", leave, "wizard-back"), save));
+        const form = el("form", { novalidate: true }, heading(one ? `Changing ${one.Hero.Name}` : "A New Character"), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "Kept with them; no story uses it yet."), refused.root, el("div", { class: "wizard-actions" }, leaveIt, save));
+        enterMovesOn(form);
         form.addEventListener("submit", (event) => {
             event.preventDefault();
-            save.disabled = true;
+            save.disabled = leaveIt.disabled = true;
             const character = { Hero: sheet.choice(), Talk: talk.value };
             void saveCharacter(character, one?.Id)
                 .catch((error) => [error.message])
                 .then((reasons) => {
-                save.disabled = false;
+                save.disabled = leaveIt.disabled = false;
                 if (reasons.length)
                     return refused.show(reasons);
-                status.textContent = `${character.Hero.Name.trim()} is in the library.`;
-                leave();
+                leave(`${character.Hero.Name.trim()} is in the library.`);
             });
         });
         root.replaceChildren(form);
         form.querySelector("[name=name]")?.focus();
     };
-    return { root, load };
+    return { root, load: () => load() };
 }

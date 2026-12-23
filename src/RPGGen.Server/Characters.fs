@@ -76,7 +76,7 @@ let private refuse (reasons: string list) : HttpHandler =
             {| error = String.concat "; " reasons
                reasons = reasons |}
 
-let private write (save: CharacterLibrary.LibraryCharacter -> Result<string, string>) : HttpHandler =
+let private write (status: int) (save: CharacterLibrary.LibraryCharacter -> Result<string, string>) : HttpHandler =
     fun next ctx ->
         task {
             use reader = new StreamReader(ctx.Request.Body)
@@ -85,7 +85,7 @@ let private write (save: CharacterLibrary.LibraryCharacter -> Result<string, str
             return!
                 (match requested body with
                  | Error reasons -> refuse reasons
-                 | Ok character -> answer 500 (save character))
+                 | Ok character -> answer status (save character))
                     next
                     ctx
         }
@@ -105,9 +105,9 @@ let endpoints (root: CharacterStore.LibraryRoot) (stories: Store.StoriesRoot) =
 
     [ GET [ route "/api/characters" (now (fun () -> json (library root))) ]
       POST
-          [ route "/api/characters" (write (CharacterStore.create root))
+          [ route "/api/characters" (write 500 (CharacterStore.create root))
             routef "/api/characters/%s" (fun (id: string) ->
-                write (fun character -> CharacterStore.save root id character |> Result.map (fun () -> id)))
+                write 400 (fun character -> CharacterStore.save root id character |> Result.map (fun () -> id)))
             routef "/api/characters/%s/copy" (fun (id: string) ->
                 now (fun () -> CharacterStore.copy root id |> answer 400))
             routef "/api/characters/%s/delete" (fun (id: string) ->

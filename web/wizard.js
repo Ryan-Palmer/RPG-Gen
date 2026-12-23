@@ -25,6 +25,22 @@ const bonus = (score) => {
     return value >= 0 ? `+${value}` : `${value}`;
 };
 const hourName = (hour) => `${String(hour).padStart(2, "0")}:00 (${hour < 5 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : hour < 22 ? "evening" : "night"})`;
+/** Enter sends the form only from its last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one. `apart` has its own Enter. */
+export function enterMovesOn(form, apart) {
+    form.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.isComposing)
+            return;
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement) || target === apart)
+            return;
+        const texts = Array.from(form.querySelectorAll("input, textarea")).filter((field) => !field.disabled && field !== apart && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)));
+        const index = texts.indexOf(target);
+        if (index < 0 || index === texts.length - 1)
+            return;
+        event.preventDefault();
+        texts[index + 1].focus();
+    });
+}
 let cards = 0; // radio groups need names unique on the page
 /** One character: name, looks, class; the array placed on the abilities; the +2 and +1; skills; expertise. */
 export class CharacterCard {
@@ -257,6 +273,8 @@ export function createWizard(offer, actions) {
     const heroPick = (one) => {
         const pick = el("button", { type: "button", class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` });
         pick.addEventListener("click", () => {
+            if (one.Problems.length)
+                return showReasons([`${one.Hero.Name || one.Id} mended in the character library first: ${one.Problems.join("; ")}`]);
             const empty = characters.find((card) => card.blank());
             if (!empty && characters.length >= offer.MaxParty)
                 return showReasons([`room for them: the party is at most ${offer.MaxParty}`]);
@@ -266,7 +284,7 @@ export function createWizard(offer, actions) {
             card.fill(one.Hero);
             picks.replaceChildren();
             refresh();
-            card.root.scrollIntoView({ block: "nearest" });
+            card.root.querySelector("[name=name]")?.focus();
         });
         return el("li", {}, pick);
     };
@@ -356,20 +374,7 @@ export function createWizard(offer, actions) {
         class: "wizard-intro",
         text: "Set the scene and make the party. The rules are the SRD's: the Standard Array, a background's +2 and +1, your class's skills and starting kit.",
     }), talk.root, el("fieldset", { class: "wizard-section surprise-section" }, el("legend", { text: "Surprise me" }), field("One line", surpriseLine, "A world and party from a line; leave it empty for anything. You can change it all after."), surpriseButton, surpriseStatus), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The world" }), field("Title", world.Title), field("Genre", world.Genre), field("Tone", world.Tone), field("Magic", world.Magic, "How it works and what it costs."), field("Limits", world.Limits, "What never happens in this world."), field("Art style", style, "Every picture of the tale is drawn in this style: portraits, pages and cover."), field("Difficulty", difficulty, "How strong the foes the tale brings on may be.")), el("fieldset", { class: "wizard-section" }, el("legend", { text: "Where it begins" }), field("Place", world.Place), field("Description", world.PlaceDescription, "What the party finds there."), field("Looks", world.PlaceLooks, "For the pictures."), field("Weather", world.Weather), field("Hour", hour)), el("fieldset", { class: "wizard-section" }, el("legend", { text: "The party" }), party, el("div", { class: "party-more" }, add, bring, bringStatus, picks)), errors, el("div", { class: "wizard-actions" }, back, submit));
-    // Enter begins the tale only from the last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one.
-    form.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" || event.isComposing)
-            return;
-        const target = event.target;
-        if (!(target instanceof HTMLInputElement) || target === surpriseLine)
-            return;
-        const texts = Array.from(form.querySelectorAll("input, textarea")).filter((field) => !field.disabled && field !== surpriseLine && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)));
-        const index = texts.indexOf(target);
-        if (index < 0 || index === texts.length - 1)
-            return;
-        event.preventDefault();
-        texts[index + 1].focus();
-    });
+    enterMovesOn(form, surpriseLine);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         const waits = [talk.unfinished(), surpriseButton.disabled ? "the world being rolled: wait for it, then begin" : undefined].filter((wait) => wait !== undefined);

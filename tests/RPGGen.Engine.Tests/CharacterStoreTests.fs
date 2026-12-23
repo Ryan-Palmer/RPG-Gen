@@ -220,6 +220,21 @@ let tests =
                   Expect.isFalse (File.Exists(Path.Combine(folder, id + ".png"))) "with the portrait")
           }
 
+          test "a picture dropped in is never written over, and a failed write leaves nothing" {
+              within (fun folder root _ ->
+                  let id = Expect.wantOk (CharacterStore.create root tamsin) "kept"
+                  let file (name: string) = Path.Combine(folder, name)
+                  File.WriteAllBytes(file (id + ".png"), png 1uy)
+                  File.WriteAllBytes(file "tamsin-reed-copy.png", png 2uy)
+                  Expect.equal (CharacterStore.copy root id) (Ok "tamsin-reed-copy-2") "the name is taken"
+                  Expect.equal (File.ReadAllBytes(file "tamsin-reed-copy.png")) (png 2uy) "the reader's picture"
+
+                  // A folder in the way of the picture's part file: the picture cannot be written.
+                  Directory.CreateDirectory(file "tamsin-reed-copy-3.png.part") |> ignore
+                  Expect.isError (CharacterStore.copy root id) "told"
+                  Expect.equal (ids root |> List.sort) [ "tamsin-reed"; "tamsin-reed-copy-2" ] "and nobody half made")
+          }
+
           test "only someone in the party is kept" {
               within (fun _ root stories ->
                   let story, _ = begun stories "first" "woodcut" Samples.compass.Party

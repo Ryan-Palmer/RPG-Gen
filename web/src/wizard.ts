@@ -63,6 +63,22 @@ const bonus = (score: number) => {
 const hourName = (hour: number) =>
   `${String(hour).padStart(2, "0")}:00 (${hour < 5 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : hour < 22 ? "evening" : "night"})`;
 
+/** Enter sends the form only from its last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one. `apart` has its own Enter. */
+export function enterMovesOn(form: HTMLFormElement, apart?: HTMLInputElement): void {
+  form.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || target === apart) return;
+    const texts = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")).filter(
+      (field) => !field.disabled && field !== apart && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)),
+    );
+    const index = texts.indexOf(target);
+    if (index < 0 || index === texts.length - 1) return;
+    event.preventDefault();
+    texts[index + 1].focus();
+  });
+}
+
 let cards = 0; // radio groups need names unique on the page
 
 /** One character: name, looks, class; the array placed on the abilities; the +2 and +1; skills; expertise. */
@@ -352,6 +368,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
   const heroPick = (one: LibraryCharacter) => {
     const pick = el("button", { type: "button", class: "plain-button", text: `${one.Hero.Name}, ${one.ClassName}` });
     pick.addEventListener("click", () => {
+      if (one.Problems.length) return showReasons([`${one.Hero.Name || one.Id} mended in the character library first: ${one.Problems.join("; ")}`]);
       const empty = characters.find((card) => card.blank());
       if (!empty && characters.length >= offer.MaxParty) return showReasons([`room for them: the party is at most ${offer.MaxParty}`]);
       const card = empty ?? new CharacterCard(offer, remove);
@@ -359,7 +376,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
       card.fill(one.Hero);
       picks.replaceChildren();
       refresh();
-      card.root.scrollIntoView({ block: "nearest" });
+      card.root.querySelector<HTMLInputElement>("[name=name]")?.focus();
     });
     return el("li", {}, pick);
   };
@@ -487,20 +504,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     el("div", { class: "wizard-actions" }, back, submit),
   );
 
-  // Enter begins the tale only from the last text field (Ryan, 10 Dec, #153); elsewhere it moves to the next one.
-  form.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" || event.isComposing) return;
-    const target = event.target;
-    if (!(target instanceof HTMLInputElement) || target === surpriseLine) return;
-    const texts = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")).filter(
-      (field) =>
-        !field.disabled && field !== surpriseLine && (field instanceof HTMLTextAreaElement || textTypes.has(field.type)),
-    );
-    const index = texts.indexOf(target);
-    if (index < 0 || index === texts.length - 1) return;
-    event.preventDefault();
-    texts[index + 1].focus();
-  });
+  enterMovesOn(form, surpriseLine);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();

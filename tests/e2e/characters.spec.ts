@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 const run = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run");
 const port = process.env.RPGGEN_E2E_PORT ?? "5081";
 const folder = path.join(run, `e2e-characters-${port}`);
+const stories = path.join(run, `e2e-stories-${port}`);
 const phone = { width: 390, height: 844 };
 
 const snap = async (page: BrowserPage, name: string) => {
@@ -43,6 +44,12 @@ const tamsin = {
   Talk: "Calls everyone 'passenger'.",
 };
 
+/** A whole picture, 32 x 24. */
+const face = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAW0lEQVR42mOIcdC4d3oZMglBmGzy1DBQ3UQ0NgPVTUQjGWgUMnA2A41CBosPaOQPBprGMBYfUN0fDDSNYSz5gOr+YKBpDOPMB1S0lWG0LBoti0bLotGyaBCURQBh8GJMs4QhfgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 const drop = (name: string, text: string) => {
   mkdirSync(folder, { recursive: true });
   writeFileSync(path.join(folder, name), text);
@@ -75,6 +82,8 @@ test("someone is made, changed, copied and deleted, by the new-story form's rule
   await expect(page.locator(".characters .panel-empty")).toContainText("Nobody yet");
   await page.getByRole("button", { name: "Make a character" }).click();
   await page.locator(".characters [name=name]").fill("Odo Marsh");
+  await page.locator(".characters [name=name]").press("Enter"); // on to the next field, not saved
+  await expect(page.locator(".characters [name=concept]")).toBeFocused();
   await page.locator(".characters [name=concept]").fill("a miller who hears the river talk");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".characters .wizard-errors li").filter({ hasText: "looks is empty" })).toHaveCount(1);
@@ -90,6 +99,8 @@ test("someone is made, changed, copied and deleted, by the new-story form's rule
   await snap(page, "characters-form");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(someone(page, "odo-marsh")).toContainText("Cleric");
+  await expect(page.locator(".characters-status")).toHaveText("Odo Marsh is in the library.");
+  await expect(page.locator(".characters .panel-title")).toBeFocused();
 
   await someone(page, "odo-marsh").getByRole("button", { name: "Edit" }).click();
   await expect(page.locator(".characters .skills-choice input:checked")).toHaveCount(2);
@@ -140,6 +151,9 @@ test("a file dropped into the folder appears; one that breaks a rule says what t
 });
 
 test("a hero kept from a story begins another tale with the same sheet, look and back story", async ({ page, request }) => {
+  const drawn = path.join(stories, "silver-compass", "portraits", "mira.png");
+  mkdirSync(path.dirname(drawn), { recursive: true });
+  writeFileSync(drawn, face);
   const before = (await partyOf(request, "silver-compass")).find((member) => member.Name === "Mira")!;
   await page.locator('.ribbon[data-panel="party"]').click();
   const keep = page.locator('.member[data-id="mira"] .member-keep');
@@ -147,7 +161,12 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await expect(keep).toHaveText("Kept in the character library");
   await keep.scrollIntoViewIfNeeded();
   await snap(page, "characters-keep");
+  rmSync(drawn); // the library has its own
   drop("tamsin-reed.json", JSON.stringify(tamsin));
+  drop("strong.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Brawny Bess", Class: "dragon" } }));
+  await openCharacters(page);
+  const shown = someone(page, "mira").locator("img");
+  await expect.poll(() => shown.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(32);
 
   await page.getByRole("button", { name: "New story" }).click();
   await page.locator("[data-own]").click();
@@ -159,9 +178,13 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await form.locator("[name=place-looks]").fill("a river crossing by a ruined stone watermill");
   await form.getByRole("button", { name: "Bring one from the library" }).click();
   await snap(page, "characters-bring");
+  await form.locator(".library-picks button").filter({ hasText: "Bess" }).click();
+  await expect(page.locator(".wizard-errors li")).toContainText("Brawny Bess mended in the character library first");
+  await expect(form.locator("[name=name]")).toHaveValue(""); // nobody else in their place
   await form.locator(".library-picks button").filter({ hasText: "Mira" }).click();
   await expect(form.locator(".character-card")).toHaveCount(1); // in place of the blank one
   await expect(form.locator("[name=name]")).toHaveValue("Mira");
+  await expect(form.locator("[name=name]")).toBeFocused();
   await expect(form.locator("[name=looks]")).toHaveValue(before.Visual);
 
   await snap(page, "characters-wizard");
@@ -183,4 +206,5 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   expect(lasting(after)).toEqual(lasting(before));
   expect(after.Skills.map((skill) => [skill.Name, skill.Expertise])).toEqual(before.Skills.map((skill) => [skill.Name, skill.Expertise]));
   expect(after.Level).toBe(1);
+  expect(readFileSync(path.join(stories, id, "portraits", `${after.Id}.png`))).toEqual(face); // carried, not drawn again
 });

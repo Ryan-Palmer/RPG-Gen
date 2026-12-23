@@ -40,7 +40,7 @@ The fake engine uses `.run/fake-characters`.
 - The file's name is the character's id. Any name will do. A new character is never written over an old one (`tamsin-reed.json`, then `tamsin-reed-2.json`).
 
 **A bad or old file** is listed on the library page with the reason, and skipped. It is never changed or deleted. A file that reads but breaks a rule (a score of
-30, a skill the class does not have) is a character with something to mend: the page says what, and Edit mends it. A new field is an option, as in the story log, so older files go on reading.
+30, a skill the class does not have) is a character with something to mend: the page says what, and Edit mends it, and until then they cannot be brought into a story. **Edit writes the whole file again**: a field of your own in it, or a change made by hand while the form was open, is lost. A new field is an option, as in the story log, so older files go on reading.
 
 **How Ryan adds their own.** Make them on the library page; or drop files of the shape above into `I:\Repos\RPGGen\characters\` and open the page again. No restart. The
 keys for classes, skills and abilities are the SRD's (`"SleightOfHand"`, `"rogue"`). The easiest start is to make one on the page and copy its file.

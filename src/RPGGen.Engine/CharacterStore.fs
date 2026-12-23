@@ -69,7 +69,7 @@ let private noSuch = "no such character in the library"
 let private fileOf (root: LibraryRoot) (id: string) =
     files root |> List.tryFind (fun path -> idOf path = id) |> Result.requireSome noSuch
 
-let private pictureOf (path: string) = Path.ChangeExtension(path, ".png")
+let private pictureOf (LibraryRoot root) (id: string) = Path.Combine(root, id + ".png")
 
 /// The character `id`, or why not.
 let load (root: LibraryRoot) (id: string) : Result<Kept, string> =
@@ -78,46 +78,60 @@ let load (root: LibraryRoot) (id: string) : Result<Kept, string> =
     |> Result.map (fun character -> { Id = id; Character = character })
 
 /// The portrait of a character who still looks as it shows them, relative to the folder.
-let portrait (LibraryRoot root) (kept: Kept) : string option =
+let portrait (root: LibraryRoot) (kept: Kept) : string option =
     kept.Character.Portrait
     |> Option.filter (fun drawn ->
-        drawn.Look = kept.Character.Hero.Looks.Trim()
-        && Store.isWholePng (Path.Combine(root, kept.Id + ".png")))
+        drawn.Look = kept.Character.Hero.Looks.Trim() && Store.isWholePng (pictureOf root kept.Id))
     |> Option.map (fun _ -> kept.Id + ".png")
 
-/// Keep a new character, with the picture at `picture` as their portrait: their id. Never over an existing file.
-let private add (LibraryRoot root) (character: LibraryCharacter) (picture: string option) : Result<string, string> =
+/// Keep a new character, with the picture at `picture` as their portrait: their id. Never over an existing file, a
+/// picture with no character beside it included. A failed write leaves nothing behind.
+let private add (root: LibraryRoot) (character: LibraryCharacter) (picture: string option) : Result<string, string> =
+    let (LibraryRoot folder) = root
+    let fileFor (id: string) = Path.Combine(folder, id + ".json")
+
     let slug =
         match Slug.ofName character.Hero.Name with
         | "" -> "character"
         | slug -> slug
 
-    let claim (name: string) =
+    /// The new file for `id`, open and empty; None when the name is taken.
+    let claim (id: string) =
+        if File.Exists(pictureOf root id) then
+            None
+        else
+            try
+                Some(id, new FileStream(fileFor id, FileMode.CreateNew, FileAccess.Write))
+            with :? IOException when File.Exists(fileFor id) ->
+                None
+
+    let write (id: string, file: FileStream) =
         try
-            use file = new FileStream(Path.Combine(root, name + ".json"), FileMode.CreateNew, FileAccess.Write)
-            file.Write(System.ReadOnlySpan(bytesOf character))
-            true
-        with :? IOException when File.Exists(Path.Combine(root, name + ".json")) ->
-            false
+            using file _.Write(System.ReadOnlySpan(bytesOf character))
+
+            picture
+            |> Option.filter Store.isWholePng
+            |> Option.iter (File.ReadAllBytes >> Store.writeWhole (pictureOf root id))
+
+            id
+        with _ ->
+            File.Delete(fileFor id)
+            reraise ()
 
     onDisk "the character could not be written" (fun () ->
-        Directory.CreateDirectory root |> ignore
+        Directory.CreateDirectory folder |> ignore
 
-        let picture = picture |> Option.filter Store.isWholePng |> Option.map File.ReadAllBytes
-
-        let id = Seq.append [ slug ] (Seq.initInfinite (fun index -> $"{slug}-{index + 2}")) |> Seq.find claim
-
-        picture |> Option.iter (Store.writeWhole (Path.Combine(root, id + ".png")))
-        id)
+        slug :: [ for number in 2..999 -> $"{slug}-{number}" ] |> List.tryPick claim |> Option.map write)
+    |> Result.bind (Result.requireSome "too many characters have this name")
 
 /// Keep a character made on the library page.
 let create (root: LibraryRoot) (character: LibraryCharacter) = add root { character with Portrait = None } None
 
-/// Write a character over their own file. The portrait's record is the file's own; it shows again if the look comes back.
+/// Write a character over their own file, whole: anything in it that is not a character's is not kept. The portrait's record is the file's own; it shows again if the look comes back.
 let save (root: LibraryRoot) (id: string) (character: LibraryCharacter) : Result<unit, string> =
     result {
         let! path = fileOf root id
-        let! before = read path
+        let! before = load root id
 
         do!
             onDisk "the character could not be written" (fun () ->
@@ -125,14 +139,13 @@ let save (root: LibraryRoot) (id: string) (character: LibraryCharacter) : Result
                     path
                     (bytesOf
                         { character with
-                            Portrait = before.Portrait }))
+                            Portrait = before.Character.Portrait }))
     }
 
 /// A second character like this one, named as a copy: their id.
 let copy (root: LibraryRoot) (id: string) : Result<string, string> =
     result {
-        let! path = fileOf root id
-        let! character = read path
+        let! { Character = character } = load root id
         let ending = " (copy)"
         let name = character.Hero.Name.Trim()
         let name = name.Substring(0, min name.Length (Creation.maxName - ending.Length)).TrimEnd() + ending
@@ -142,7 +155,7 @@ let copy (root: LibraryRoot) (id: string) : Result<string, string> =
                 root
                 { character with
                     Hero = { character.Hero with Name = name } }
-                (Some(pictureOf path))
+                (Some(pictureOf root id))
     }
 
 /// Take a character out of the library, with their portrait.
@@ -153,7 +166,7 @@ let delete (root: LibraryRoot) (id: string) : Result<unit, string> =
         do!
             onDisk "the character could not be deleted" (fun () ->
                 File.Delete path
-                File.Delete(pictureOf path))
+                File.Delete(pictureOf root id))
     }
 
 /// Keep a hero of a story as they stand there (CharacterLibrary.fromStory), with the portrait of their look: their id.
@@ -211,12 +224,10 @@ let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: str
 
             match drawn with
             | Some one ->
-                let (LibraryRoot folder) = root
-
                 onDisk
                     $"story '{story}': the library's portrait of {Id.character character.Id} could not be copied"
                     (fun () ->
-                        File.ReadAllBytes(Path.Combine(folder, one.Id + ".png"))
+                        File.ReadAllBytes(pictureOf root one.Id)
                         |> Store.writeWhole (Path.Combine(Store.folder stories story, Portraits.original character.Id)))
                 |> Result.teeError log
                 |> ignore

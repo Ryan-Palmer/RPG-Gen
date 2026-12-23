@@ -5,7 +5,7 @@ import type { CharacterLibrary, CreationView, LibraryCharacter } from "./api.js"
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { cameo } from "./panels.js";
-import { CharacterCard, field, lines, reasonsBox } from "./wizard.js";
+import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
 
 export interface CharactersPage {
   root: HTMLElement;
@@ -18,17 +18,24 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
   const status = el("p", { class: "wizard-hint characters-status", role: "status" });
   let writing = false;
 
-  const heading = (text: string) => el("h2", { class: "panel-title" }, svg(icons.people, "panel-icon"), el("span", { text }));
+  const heading = (text: string) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
   const button = (text: string, act: () => void, name = "plain-button") => {
     const made = el("button", { type: "button", class: name, text });
     made.addEventListener("click", act);
     return made;
   };
 
-  const load = () => {
+  /** `said`: what was just done, told once the page is drawn again; the keyboard then starts from the heading. */
+  const load = (said?: string) => {
     if (writing) return;
     void getCharacters().then(
-      (library) => !writing && showLibrary(library),
+      (library) => {
+        if (writing) return;
+        showLibrary(library);
+        if (said === undefined) return;
+        root.querySelector<HTMLElement>(".panel-title")?.focus();
+        status.textContent = said;
+      },
       (error: Error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))),
     );
   };
@@ -36,10 +43,7 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
   const change = (one: LibraryCharacter, what: "copy" | "delete") => {
     if (what === "delete" && !confirm(`Delete ${one.Hero.Name || one.Id} from the character library? They cannot be brought back. Stories they are in keep them.`)) return;
     void changeLibrary(one.Id, what).then(
-      () => {
-        status.textContent = what === "copy" ? `${one.Hero.Name} is copied.` : `${one.Hero.Name} is gone.`;
-        load();
-      },
+      () => load(`${one.Hero.Name} is ${what === "copy" ? "copied" : "gone"}.`),
       (error: Error) => (status.textContent = error.message),
     );
   };
@@ -99,10 +103,11 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
     if (one) sheet.fill(one.Hero);
     const talk = lines("talk", offer.MaxLine, "short sentences; calls everyone 'passenger'", one?.Talk);
     const refused = reasonsBox("Not yet: this character needs");
-    const leave = () => {
+    const leave = (said: string) => {
       writing = false;
-      load();
+      load(said);
     };
+    const leaveIt = button("Leave it", () => leave(""), "wizard-back");
     const save = el("button", { type: "submit", class: "begin", text: "Save" });
     const form = el(
       "form",
@@ -111,24 +116,24 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
       el("ol", { class: "party-cards alone" }, sheet.root),
       field("How they talk", talk, "Kept with them; no story uses it yet."),
       refused.root,
-      el("div", { class: "wizard-actions" }, button("Leave it", leave, "wizard-back"), save),
+      el("div", { class: "wizard-actions" }, leaveIt, save),
     );
+    enterMovesOn(form);
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      save.disabled = true;
+      save.disabled = leaveIt.disabled = true;
       const character = { Hero: sheet.choice(), Talk: talk.value };
       void saveCharacter(character, one?.Id)
         .catch((error: Error) => [error.message])
         .then((reasons) => {
-          save.disabled = false;
+          save.disabled = leaveIt.disabled = false;
           if (reasons.length) return refused.show(reasons);
-          status.textContent = `${character.Hero.Name.trim()} is in the library.`;
-          leave();
+          leave(`${character.Hero.Name.trim()} is in the library.`);
         });
     });
     root.replaceChildren(form);
     form.querySelector<HTMLInputElement>("[name=name]")?.focus();
   };
 
-  return { root, load };
+  return { root, load: () => load() };
 }
