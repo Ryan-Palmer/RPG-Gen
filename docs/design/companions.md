@@ -64,7 +64,10 @@ Core refuses anyone unless all of these hold:
   lost or left somewhere is gone. What they were given stays theirs if they hold it. A betrayer takes back the same.
   Code does it (`Companions.leave`), so the page is told which things go with them.
   - **Coin is not followed.** A purse has no marks on its coins, so coin they handed over counts as used.
-  - A thing they give a member on the very page they part still goes with them.
+  - **A thing sold or paid as a reward is the party's** (#324, 23 Dec): one that pays a promise, or one handed to a
+    member who pays coin in the same answer, comes off `Brought` (`BroughtGiven`, `Companions.givenForGood`), with what
+    is inside it. Anything else handed over is a loan and goes back.
+  - A thing they lend or give a member on the very page they part still goes with them.
 - **Refused:** the story's own characters never leave; nobody leaves in a fight, while Down, or if no other member can
   act (a story needs its party).
 - **As a foe** they need attack lines, which a class sheet has not (foes strike by `Attacks`). The event carries the

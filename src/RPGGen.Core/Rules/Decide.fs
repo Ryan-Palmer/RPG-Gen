@@ -1228,14 +1228,22 @@ let rec private settled
 /// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
 /// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
 /// payout failed once her coin was rejected, and it had covered Bram's). There and on a round page, so are the gains over
-/// the page's limit (#271); the story's setup, the arc and table answers are neither.
+/// the page's limit (#271); the story's setup, the arc and table answers are neither. Last, what a companion sold to the
+/// party or paid it as a reward is no longer theirs to take back (`Companions.givenForGood`, #324).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let applied, accepted = applyPass ctx world ops Map.empty
 
-    if ctx.Denials.IsSome || ctx.RoundPage then
-        settled ctx world ops Map.empty (applied, accepted)
-    else
-        applied
+    let applied =
+        if ctx.Denials.IsSome || ctx.RoundPage then
+            settled ctx world ops Map.empty (applied, accepted)
+        else
+            applied
+
+    let given = Companions.givenForGood applied.Accepted
+
+    { applied with
+        World = Evolve.fold applied.World given
+        Events = applied.Events @ given }
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops.
 let applyOps (ctx: Context) (world: World) (ops: Op list) =

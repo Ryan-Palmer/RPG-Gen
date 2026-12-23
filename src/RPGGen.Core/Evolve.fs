@@ -223,6 +223,11 @@ let evolve (world: World) (event: Event) : World =
                 world
 
         { moved with PartyLocation = toward }
+    | BroughtGiven(id, items) ->
+        world
+        |> updateCharacter id (fun character ->
+            { character with
+                Brought = character.Brought |> Option.map (fun brought -> brought - Set.ofList items) })
     | ItemTransferred(id, holder) -> world |> updateItem id (fun item -> { item with Holder = holder })
     | ItemDestroyed(id, _) ->
         world

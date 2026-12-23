@@ -272,6 +272,52 @@ let tests =
                     let sold, _ = apply joined [ TransferItem(armour.Id, Destination "wolf") ]
                     let parted, _ = leaveTam Friendly sold
                     Expect.equal parted.Items[armour.Id].Holder (HeldBy(CharacterId "wolf")) "not the party's"
+                }
+
+                test "what they sold to a member or gave as a promised reward stays; a loan goes back (#324)" {
+                    let gear name : Op =
+                        CreateItem
+                            { Name = name
+                              Description = ""
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "old-tam"
+                              Quantity = 1 }
+
+                    let locket, pack, pipe, pole = ItemId "locket", ItemId "pack", ItemId "pipe", ItemId "pole"
+                    let mira, toMira = CharacterId "mira", Destination "mira"
+
+                    let arrived, _ = apply world [ gear "Locket"; gear "Pack"; gear "Pipe"; gear "Pole"; gear "Net" ]
+
+                    let packed, _ =
+                        apply
+                            arrived
+                            [ TransferItem(pipe, Destination "pack")
+                              PromiseReward(tam, 0, Some locket, "bringing his boat back") ]
+
+                    let joined, _ = joinTam "fighter" packed
+                    let promise = (Promises.opened joined).Head.Id
+                    let paid, _ = apply joined [ PayPromise(promise, mira, 0, [ locket ]) ]
+
+                    let sold, _ =
+                        apply paid [ TransferItem(pack, toMira); ChangeGold(mira, -500); ChangeGold(tam, 500) ]
+
+                    // Bram pays somebody for something else on the page of the loan.
+                    let lent, _ = apply sold [ TransferItem(pole, toMira); ChangeGold(CharacterId "bram", -100) ]
+
+                    let left, _ = leaveTam Friendly lent
+                    let keeper id = World.keeperOf left left.Items[id]
+                    Expect.equal (keeper locket) (Some mira) "the reward she earned"
+                    Expect.equal (keeper pack) (Some mira) "the pack she bought"
+                    Expect.equal (keeper pipe) (Some mira) "with what was in it"
+                    Expect.equal (keeper pole) (Some tam) "the pole he lent"
+                    Expect.equal (mira' left).Gold ((mira' joined).Gold - 500) "she paid once"
+
+                    // The promised thing handed over without its PayPromise is the reward all the same.
+                    let handed, _ = apply joined [ TransferItem(locket, toMira) ]
+                    let parted, _ = leaveTam Friendly handed
+                    Expect.equal parted.Items[locket].Holder (HeldBy mira) "still the reward"
                 } ]
 
           testList
