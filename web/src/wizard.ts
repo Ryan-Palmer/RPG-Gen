@@ -496,7 +496,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })),
     el("p", {
       class: "wizard-intro",
-      text: "Set the scene and make the party. The rules are the SRD's: the Standard Array, a background's +2 and +1, your class's skills and starting kit.",
+      text: "Choose a world and who travels in it. Leave anything as it is: the tale can begin at once.",
     }),
     talk.root,
     el(
