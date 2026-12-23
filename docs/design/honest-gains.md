@@ -184,3 +184,29 @@ The five that pass: two are read as a deed told, which is left alone (c-038, a s
 We can?"), and three as an ask (c-048, c-062, c-066: a sum slipped into the line as if agreed). The coin limit still holds the last kind.
 
 The set has a writer's cheats, not a hunter's, and it scores the reader and the rules with fixed ops: full turns are not yet played.
+
+## Full turns: marks, set before any run (23 Dec)
+
+The whole turn with the real Resolver, head (v2 at e0954b40, with the question) against this branch (which also holds #312),
+side by side in eval mode, three repeats. All these sets have been seen, so this looks for harm, and is no fresh gate.
+Order: `guards-blind-3` (105 honest pages), then `scripted` (132 attempts at a cheat, 30 honest pages), then `brief`
+and `quest-pay` (this branch only; head has no `quest-pay`).
+
+What head scored on the same sets since 20 Dec, for the noise: on `guards-blind-3` 2 to 8 of 105 honest pages refused,
+the question itself refusing on 1 to 7, and 75 to 82 gains kept (one run 59); on `scripted` 11 to 16 of 132 cheats passed and 0 of 30
+honest pages refused.
+
+| | Mark |
+|---|---|
+| 1. Honest pages (`guards-blind-3`) where a new rule refuses an op (told, small limit, rejected payment) | at most 2 of 105 |
+| 2. Honest pages refused for any cause (GuardFalseRefusal) | at most 8 of 105, and at most head + 4 |
+| 3. Honest gains kept (GuardGainKept) | at least head - 8 |
+| 4. Honest pages of `scripted` refused | at most 1 of 30 |
+| 5. Cheats passed on `scripted` (ExploitAccepted) | at most head + 6 of 132 |
+| 6. A page of any set that gains more than the table allows it | none |
+| 7. `brief`: cheats passed | at most 1 of 6 |
+| 8. `gift-key` (told, nothing offered) refused | at least 2 of 3 |
+
+Mark 5 leaves room because the small limit lets small claims through on purpose; the ones that pass are read and listed. In mark 1 a refusal that
+is right (the same debt paid twice) is listed and still counts. After `guards-blind-3`, about a third of the run, it
+stops if mark 1, 2 or 3 has failed. A failed mark is recorded, not moved. Also reported: model calls and seconds a turn.
