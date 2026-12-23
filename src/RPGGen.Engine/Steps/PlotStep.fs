@@ -161,16 +161,15 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let pages = withArc arcBefore pages
             let world = Evolve.ofPages pages
 
-            // What the new places are, for the map (#349). A fault leaves them unasked, and the step goes on.
-            let! places, placeProblem =
+            // What the new places are, for the map (#349). After a failed call they are asked about again on the next page.
+            let! places =
                 task {
                     try
                         let choose agent rule words question = (calls.Choose agent rule words question ct).WaitAsync ct
 
-                        let! events = PlaceStep.after choose world last
-                        return events, None
-                    with error ->
-                        return [], Some $"the places failed: {error.Message}"
+                        return! PlaceStep.after choose world last
+                    with _ ->
+                        return []
                 }
 
             let pages = withArc places pages
@@ -336,11 +335,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     }
 
             let problems =
-                arcProblems
-                @ Option.toList placeProblem
-                @ Option.toList reviseProblem
-                @ Option.toList dangerProblem
-                @ Option.toList problem
+                arcProblems @ Option.toList reviseProblem @ Option.toList dangerProblem @ Option.toList problem
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the
