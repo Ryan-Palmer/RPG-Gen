@@ -872,7 +872,7 @@ and the whole run about **1 h 50 min**. Allow up to 2 h 30 min: pages 25-60 are 
 until the chronicle bounds it), and the chaotic and adversarial bots should cause more fights, rejections and repairs
 than the cooperative one.
 
-**Marks** (`Metrics.ofStory`, `Runner.overall`; `rescore` prints them under `soak:`). Reuses what exists:
+**Marks** (`Metrics.ofStory`, `Runner.overall`; `rescore` prints them under `Soak`). Reuses what exists:
 
 - **Turn failures:** `TurnFailures` (a turn or bot call that failed after its retry: no page). Totals only: the pages
   do not record where a failure fell. `Soak.ShortStories`: stories with fewer than **50** pages, turn and round
