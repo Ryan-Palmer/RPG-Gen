@@ -55,6 +55,21 @@ At a round's end code plays the fight on 60 times from its own dice stream, with
 - **S3** One edge in round 1 loses at least 3 points fewer fights than a wasted round 1, on average.
 - **S4** Where section 3 ends a fight, playing on would have been won at least 95% of the time.
 
+**Result, scored once on fresh seeds (from 300001, 2,400 fights a cell; `spikes/clever-acts-398/marks-4.txt`): S1, S2 and S4 pass, S3 fails.**
+
+| Edge | S1, at best (≤ 3) | S2 (≤ 3) | S3 (≥ 3) |
+|---|---|---|---|
+| Opening | −14.0 | 2.1 | 2.9 |
+| Hinder | −13.7 | 2.5 | 2.5 |
+| Give up | −14.0 | 2.3 | 1.2 |
+| Hide | −14.0 | −0.7 | 1.4 |
+| Push | −14.0 | 1.6 | 2.7 |
+| All | | | **2.2** |
+
+S4: 98.1% of 1,956 fights ended early would have been won. A blow in round 1 is worth 4.9 points, so an act that is tried (and won about half the time) gets back a little under half of it.
+
+How it got there. Three earlier versions were scored on the way: S3 1.3 with S2 broken by give up (5.2), then 1.7 (3.9), then 1.6 with S2 held. Then, all on the seeds from 200001: edges for the whole fight (S3 2.2, hinder over S2 at 3.2), and a give up that also opens the foe (S3 2.7, but S2 3.6 to 3.8). The last breaks S2, so give up stays weak. **S3 at 3 needs give up over S2, or a Hide stronger than the SRD's.**
+
 If S1 or S2 fails, the edge gets weaker; the mark stays.
 
 **The question,** on a blind set of 60 acts written by a fresh agent that sees neither the prompt nor this page, run once:
