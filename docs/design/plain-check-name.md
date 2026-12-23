@@ -68,3 +68,9 @@ and plain checks on raw force are at least two thirds of head's. If not, the cur
 prompt has the same name). No class loses more than 2 items by `compare` (the rule in `docs/evals.md`).
 
 A mark that fails is recorded and not moved.
+
+## 5. Not proven yet
+
+"Athletics" seems to start as the token "Ath", which the grammar bars for both names, and Arcana lost none of 6. So the shared
+"A" may not be the whole cause. The replay prints the odds from before the grammar where each kind of check begins. They show
+whether the model wanted a skill there, and whether "Balance" or "Bluff" now leads to `BareAbility`.

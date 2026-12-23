@@ -63,6 +63,17 @@ let written (actor: string) (actions: PlannedAction list) =
         | Impossible _ -> "impossible", ""
         | other -> (string other).Split(' ')[0], "")
 
+/// What the model would have written where each kind of check begins: the odds from before the grammar, best first.
+let wantedAt (tokens: (string * Map<string, float>) list) =
+    [ for index, (token, _) in List.indexed tokens do
+          if token.Trim('"') = "check" then
+              match tokens |> List.skip (index + 1) |> List.tryFind (fun (token, _) -> token |> Seq.exists System.Char.IsLetter) with
+              | Some(token, tops) ->
+                  let best = tops |> Map.toList |> List.sortByDescending snd |> List.truncate 4 |> List.map (fun (word, odds) -> $"{word} {odds:F2}") |> String.concat ", "
+                  $"{token} < {best}"
+              | None -> () ]
+    |> String.concat "; "
+
 let ask (old: bool) (line: Line) =
     let schema, user = Interpret.interpretRequest line.World (Interpret.view line.World line.Pages) line.Input
     let back (text: string) = if text.Contains "BareAbility" then (if old then text.Replace("BareAbility", "AbilityCheck") else text) else failwith "no plain check"
@@ -73,8 +84,9 @@ let ask (old: bool) (line: Line) =
     else
         (Llm.jsonWithLogprobs http Llm.defaults system user "Interpretation" schema 800 CancellationToken.None).Result
         |> fst
-        |> Result.bind (fun reply -> Json.deserialize<Interpretation> reply.Text)
-        |> Result.map (fun answer -> written line.Actor answer.Actions)
+        |> Result.bind (fun reply ->
+            Json.deserialize<Interpretation> reply.Text
+            |> Result.map (fun answer -> written line.Actor answer.Actions, wantedAt reply.Tokens))
 
 if not dry then
     (ModelGuard.detect "before the replay").Result |> ignore
@@ -92,9 +104,9 @@ let results =
                   | Error error ->
                       printfn "ERROR %s %s: %s" arm line.Where error
                       (arm, repeat, line.Label, [])
-                  | Ok kinds ->
+                  | Ok(kinds, odds) ->
                       let shown = kinds |> List.map (fun (kind, reason) -> $"{kind} ({reason})") |> String.concat " + "
-                      printfn "%s\t%d\t%s\t%s\t%s\t%s\t%s" arm repeat line.Label line.Where line.Actor line.Input shown
+                      printfn "%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s" arm repeat line.Label line.Where line.Actor line.Input shown odds
                       (arm, repeat, line.Label, kinds) ]
 
 let body = set [ "Athletics"; "Acrobatics" ]
