@@ -1,0 +1,74 @@
+# Clever acts pay off, and a won fight ends (#398, #401)
+
+23 Dec. The design and its marks, before any code or run. Counts come from saved eval stories since 16 Dec: 266 stories, 1,127 round pages (`spikes/clever-acts-398/`, no model).
+
+## 1. What the counts say
+
+**Acts (#398).** Heroes won 293 checks and contests in fights. On the pages of 129 of them (44%) something other than a blow changed. By what the words ask for (sorted by keywords, so rough):
+
+| Act | Won | Something changed | | Act | Won | Something changed |
+|---|---|---|---|---|---|---|
+| Shield, brace, take cover | 48 | 15 | | Search, snatch | 25 | 12 |
+| Shove, trip, drive back | 46 | **7** | | Hold, pin | 25 | 22 |
+| Find or make an opening | 35 | 14 | | Threaten, plead, shout | 20 | 15 |
+| Tend | 33 | 24 | | Hide | 3 | 1 |
+| Stand up, find footing | 30 | 8 | | Other | 28 | 11 |
+
+- Holds and tending pay because code applies them. The rest is left to the Resolver, which gives nothing.
+- A shove that pushes a foe away does nothing by design (`Rulings.contestCondition`). A shove rolled as plain Strength is not read at all (21 won).
+
+**Decided fights (#401).** Playing each saved fight on 60 times, with every hero attacking, shows when it is won. The rule in section 3 fires in 72 of 259 fights. Of the 47 whose end is saved, 46 were not lost (42 won, 4 fled) and 1 was. The rounds after it fired come to 171.
+
+It finds all 5 pages that both readers of #357 called decided in fights the heroes won. **But 10 of the readers' 13 fights were being lost, not won.** There the decided page is mostly the last hero's last stand.
+
+## 2. A won act gives an edge (#398)
+
+Code asks one closed question before the dice, as the rulings' questions do (#181): in both option orders, read from odds, and seeing only the act's one line. No current prompt or schema changes. The edge counts only if the roll is won.
+
+| Answer | What the dice use | Ends |
+|---|---|---|
+| OPENING | The party's next attack on that foe has Advantage | When used, or after the next round |
+| HINDER | That foe's attacks have Disadvantage | After the next round |
+| GIVEUP | A foe at half health or less, or the last one left of several, makes the morale save we have (DC 10); if it fails, it runs or yields by its nature. Any other foe, or one that holds: HINDER | At once |
+| OTHER | Nothing; the Resolver tells it, as now | |
+
+- **No question** where the rules already say what is won: tending, breaking free, a hold, a knock-down. A won **Stealth** roll is the SRD's Hide: attacks on the hero have Disadvantage and their next attack has Advantage, until they attack or the next round ends.
+- **A shove away** (the contest question's PUSH): the foe goes from Close to Near and is hindered for its next attack. Our zones are too coarse for the SRD's five feet, so this is a house rule. Contests of plain Strength are read like Athletics.
+- **Unclear odds:** HINDER. **Which foe:** the contest's opponent, else the one the act names, else the nearest.
+- **Edges do not add up:** one of each kind on a foe, and a new one only renews it.
+- **Knocking a foe down stays the SRD's shove.** A plain check cannot do it, since an easy check would beat the contest.
+- **Told:** as a fact in the act's own turn, to the Resolver and the Narrator. Stored as events, so tearing out a page works. The DM screen shows it.
+
+## 3. A won fight ends on the page it is won (#401)
+
+At a round's end code plays the fight on 60 times from its own dice stream, with every hero attacking. The fight is won when 9 in 10 tries are won with no more heroes down, **and** the foes together have half their hit points or fewer. Then each foe left does, at once, what its broken morale would make it do: run or yield. One that cannot (the undead, a beast with no way out) falls. XP is paid as now. No dice are shown for it: the page is told "the fight is won: X falls".
+
+- **A fight the party is losing is not ended by code.** The player can still run, yield or try something clever, and of 109 fights that looked 90% lost with code's own orders, 5 were won and 13 got away. Those endings belong to #396, #397 and #389.
+- **A round that changed nothing** is flagged by Core (`Combat.stale`). What the next page then brings is text, so it belongs to #400's session.
+
+## 4. Marks, frozen before any code
+
+**By simulation** (Core only; levels 1 and 3; parties of 1, 2 and 3; Normal budget; acts at DC 15, DC 10 reported beside it):
+
+- **S1** One hero using any one edge every round never loses fewer fights than attacking every round, by more than 3 points, in any cell.
+- **S2** Nor fewer than the better of shove and grapple every round, by more than 3 points on average.
+- **S3** One edge in round 1 loses at least 3 points fewer fights than a wasted round 1, on average.
+- **S4** Where section 3 ends a fight, playing on would have been won at least 95% of the time.
+
+If S1 or S2 fails, the edge gets weaker; the mark stays.
+
+**The question,** on a blind set of 60 acts written by a fresh agent that sees neither the prompt nor this page, run once:
+
+- **Q1** At least 85% get the labelled answer. **Q2** At most 15% of the OTHER acts get an edge.
+
+**Live,** on a new frozen set of fights whose scripts try clever acts, the old build beside the new:
+
+- **L1** At least 8 in 10 won acts change something on the page (counted by code).
+- **L2** Two blind readers agree that the words mattered on at least 4 in 10 pages with a won act.
+- **L3** Both readers find a decided round in at most 1 in 10 fights that the heroes win. Lost fights are reported beside it, not hidden: the ticket asks for 1 in 10 of all fights, and this design alone cannot reach that.
+- **L4** No failed turns and no broken invariants.
+
+## 5. For the coordinator to decide
+
+1. Is it right to leave lost fights alone, and to judge L3 on won fights? I recommend it: ending them for the player would take away the last stand.
+2. The push that hinders is a house rule. Without it, a shove away still gives the dice nothing.
