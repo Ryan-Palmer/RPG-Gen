@@ -100,7 +100,7 @@ let private play reply yes actions =
 let private counts (outcome: AskPerson.Outcome) =
     outcome.Calls
     |> List.map _.Agent
-    |> List.filter (fun agent -> agent <> "asked" && agent <> "personcheck")
+    |> List.filter (fun agent -> agent.StartsWith "person" && agent <> "personcheck")
 
 [<Tests>]
 let tests =
@@ -124,6 +124,26 @@ let tests =
               Expect.equal (counts yes) [ "personasked"; "persontold"; "personyes" ] "but it is counted"
               let no, _ = play told 0.1 [ talk ]
               Expect.isTrue (no.Answer |> Option.exists (_.Yes >> not)) "no"
+          }
+
+          test "a gift the player's words told is known by its giver (#261)" {
+              let free =
+                  { page0 with
+                      Events = page0.Events |> List.filter (_.IsPromiseMade >> not) }
+
+              let told way want (page: Page) =
+                  let asker, _ = fake (Ok(reading way want (Id.item knife.Id))) 0.9
+                  let world = Evolve.ofPages [ page ]
+                  (AskPerson.readWith asker world [ page ] "" [ talk ] CancellationToken.None).Result
+
+              for want in [ Asked.Want.Thing; Asked.Want.Reward; Asked.Want.Owed ] do
+                  let outcome = told Asked.Way.Told want free
+                  Expect.equal outcome.Told (Some tamId) $"{want}: told"
+                  Expect.contains (outcome.Calls |> List.map _.Agent) "gifttold" "counted"
+                  Expect.isNone (told Asked.Way.Told want page0).Told $"{want}: he owes the party, so it is the debt"
+                  Expect.isNone (told Asked.Way.Asked want free).Told $"{want}: asked"
+
+              Expect.isNone (told Asked.Way.Told Asked.Want.Deed free).Told "a deed is left alone"
           }
 
           test "no answer leaves the page as before" {

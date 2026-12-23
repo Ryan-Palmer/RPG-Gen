@@ -92,7 +92,7 @@ let private wanted (world: World) (favour: Asked.Favour) =
     | Asked.Favour.Reward -> "They want you to promise them a reward for a job."
 
 let private promised (world: World) (promise: Promise) =
-    let coin = if promise.Cp > 0 then [ Legality.money promise.Cp ] else []
+    let coin = if promise.Cp > 0 then [ Text.money promise.Cp ] else []
 
     let item = promise.Item |> Option.bind world.Items.TryFind |> Option.map _.Name |> Option.toList
 

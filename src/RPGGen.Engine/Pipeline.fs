@@ -577,6 +577,7 @@ let private writeTurn
             resolveWith
                 play
                 asked.Answer
+                asked.Told
                 joinAnswer
                 (Encounter.tierFor header.Difficulty)
                 engine

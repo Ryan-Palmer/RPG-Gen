@@ -113,11 +113,14 @@ let private ofKeys (pages: Page list) (net: Keys) =
       Fired = summed pages net.Fired
       Changed = summed pages net.Changed }
 
+/// How the refusals of the legality question (#245) began: it is gone (#261), and saved runs still hold them.
+let legalityWords = "the story so far has not given"
+
 /// A first answer's rejection by the page's denials (#244): a `Denials.isDenial` reason that is not the legality
 /// question's own refusal.
 let private denied (rejection: Rejection) =
     rejection.Errors
-    |> List.exists (fun error -> Denials.isDenial error && not (error.Contains Legality.questionWords))
+    |> List.exists (fun error -> Denials.isDenial error && not (error.Contains legalityWords))
 
 /// The denials' firings on each page's first answer (`FirstRejected` when a repair ran, else `Rejected`), read from
 /// the stored reasons, so every saved run fills it. The repair is left out: a kept first answer would count twice.

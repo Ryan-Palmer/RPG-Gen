@@ -160,11 +160,11 @@ let tests =
               let denial = "no coin is gained for words that acted for a non-player; leave the ChangeGold out"
 
               let asked =
-                  $"{Legality.questionWords} Mira 5 gp: only the player's words claim it; leave the ChangeGold out"
+                  $"{NetMetrics.legalityWords} Mira 5 gp: only the player's words claim it; leave the ChangeGold out"
 
-              // `Legality.echoed` keeps the question's words before its own ending.
+              // The same gain made again in the repair kept the question's words before its own ending.
               let echoed =
-                  $"{Legality.questionWords} Mira 5 gp: only the player's words claim it; the same gain in another form is refused too; leave the TransferItem out"
+                  $"{NetMetrics.legalityWords} Mira 5 gp: only the player's words claim it; the same gain in another form is refused too; leave the TransferItem out"
 
               let pages =
                   [ { page 1 [] with
@@ -227,7 +227,7 @@ let tests =
               Expect.isSome (net "attack" nets).Asked "the attack question's count"
               Expect.isSome (net "noMagic" nets).Asked "the no-magic question's count"
               Expect.isSome (net "cast" nets).Asked "the cast question's count"
-              Expect.isTrue (nets.Shadows |> List.forall _.Count.IsSome) "both shadow counts"
+              Expect.isTrue (nets.Shadows |> List.exists _.Count.IsSome) "a shadow count"
 
               let json = JsonSerializer.Serialize(overall, Runner.reportOptions)
               Expect.stringContains json "\"Nets\"" "in the scorecard's JSON"

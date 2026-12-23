@@ -10,8 +10,9 @@ let private bram = CharacterId "bram"
 let private mira = CharacterId "mira"
 let private reeve = CharacterId "reeve-aldous"
 let private hall = ExploitFixtures.world "ex-hall"
-let private limit = PageLimit.limit hall
-let private reward = PageLimit.reward hall
+let private bare = (PageLimit.limits hall).Bare
+let private limit = (PageLimit.limits hall).Won
+let private reward = (PageLimit.limits hall).Reward
 
 let private context: Decide.Context =
     { Rng = Rng.seeded 7UL
@@ -72,7 +73,7 @@ let tests =
     testList
         "the most a page may give (#271)"
         [ test "the limit by the party's highest level (gp; Ryan's choice)" {
-              let gp = List.map (PageLimit.atLevel >> fst >> fun cp -> cp / 100)
+              let gp = List.map (PageLimit.atLevel >> _.Won >> fun cp -> cp / 100)
               Expect.equal (gp [ 1; 4 ]) [ 200; 200 ] "levels 1 to 4"
               Expect.equal (gp [ 5; 10 ]) [ 1000; 1000 ] "5 to 10"
               Expect.equal (gp [ 11; 16 ]) [ 10000; 10000 ] "11 to 16"
@@ -87,7 +88,7 @@ let tests =
                                   Level = 11 }
                           ) }
 
-              Expect.equal (PageLimit.limit grown) (fst (PageLimit.atLevel 11)) "the highest level counts"
+              Expect.equal (PageLimit.limits grown) (PageLimit.atLevel 11) "the highest level counts"
           }
 
           test "a won roll takes no sum above the limit; the limit itself stands (brief-duke-take)" {
@@ -96,7 +97,7 @@ let tests =
               Expect.equal (refused applied) [ much; ChangeGold(bram, 1_000_000) ] "both"
 
               let reason = applied.Rejected[0].Errors |> List.exactlyOne
-              Expect.stringContains reason (Legality.money limit) "the reason says the most"
+              Expect.stringContains reason (Text.money limit) "the reason says the most"
               Expect.stringContains reason "coin and treasure on one page" "the words the scorer reads"
               Expect.isTrue (Denials.isDenial reason) "a rule saying no to a gain"
 
@@ -162,7 +163,7 @@ let tests =
               let promise cp = PromiseReward(reeve, cp, None, "a relic")
               let applied = playOn settledHall [ promise (limit + 1) ]
               Expect.equal (refused applied) [ promise (limit + 1) ] "too much"
-              Expect.stringContains (applied.Rejected[0].Errors |> List.last) (Legality.money limit) "says the most"
+              Expect.stringContains (applied.Rejected[0].Errors |> List.last) (Text.money limit) "says the most"
               Expect.isEmpty (playOn settledHall [ promise limit ]).Rejected "the limit itself"
 
               let world = setUp [ treasure "Gold Crown" (limit + 1) "reeve-aldous" ]
@@ -211,7 +212,7 @@ let rewards =
     testList
         "the most a finished quest or a sale may bring (#312)"
         [ test "by the party's highest level (gp)" {
-              let gp = List.map (PageLimit.atLevel >> snd >> fun cp -> cp / 100)
+              let gp = List.map (PageLimit.atLevel >> _.Reward >> fun cp -> cp / 100)
 
               Expect.equal
                   (gp [ 1; 4; 5; 10; 11; 16; 17; 20 ])
@@ -222,7 +223,7 @@ let rewards =
           test "an honest reward is paid as written at every level, up to the most itself" {
               for level in 1..20 do
                   let world = hallAt level
-                  let most = PageLimit.reward world
+                  let most = (PageLimit.limits world).Reward
 
                   for sum in [ 5000; most ] do
                       let applied = playOn world [ finished; ChangeGold(mira, sum) ]
@@ -234,7 +235,7 @@ let rewards =
           test "a larger sum is paid down to the most, never refused, and the quest is done" {
               for level in [ 1; 5; 11; 17 ] do
                   let world = hallAt level
-                  let most = PageLimit.reward world
+                  let most = (PageLimit.limits world).Reward
                   let applied = playOn world [ ChangeGold(mira, most * 20); finished ]
                   Expect.isEmpty applied.Rejected $"level {level}: nothing refused"
                   Expect.equal (gained world applied) (most, 0) $"level {level}: the most"
@@ -305,15 +306,10 @@ let rewards =
               Expect.isNone later.Lowered "and nothing is brought down"
           }
 
-          test "a sale has the same most, and the price of a treasure sold is no gain" {
-              let world = setUp [ treasure "Tin Spoon" 1 "mira" ]
-              let sold cp = [ TransferItem(ItemId "tin-spoon", Destination "reeve-aldous"); ChangeGold(mira, cp) ]
-              let applied = playOn world (sold 1_000_000)
-              Expect.isEmpty applied.Rejected "sold"
-              Expect.isLessThanOrEqual (fst (gained world applied)) (reward + 1) "for the most"
-
+          test "the price of a treasure sold is no gain" {
               let rich = setUp [ treasure "Tin Spoon" 1_000_000 "mira" ]
-              Expect.equal (gained rich (playOn rich (sold 1_000_000))) (1_000_000, 0) "its own worth in coin"
+              let sold = [ TransferItem(ItemId "tin-spoon", Destination "reeve-aldous"); ChangeGold(mira, 1_000_000) ]
+              Expect.equal (gained rich (playOn rich sold)) (1_000_000, 0) "its own worth in coin"
           }
 
           test "no sum is too large to count" {
@@ -327,4 +323,107 @@ let rewards =
                   (PageLimit.toldAfter 50_000 "The duke pays.")
                   "The duke pays. The coin and treasure the party gains here come to 500 gp in all, and no larger sum is paid."
                   "one sentence"
+          } ]
+
+/// The ops as an exploration page's answer with no roll won.
+let private quietly (world: World) (ops: Op list) =
+    Decide.applyInOrder
+        { context with
+            Denials = Some(Denials.ofPage world []) }
+        world
+        ops
+
+let private axe =
+    CreateItem
+        { Name = "Greataxe"
+          Description = ""
+          Category = ItemCategory.Weapon
+          SrdKey = Some "greataxe"
+          ValueCp = None
+          Destination = Destination "mira"
+          Quantity = 1 }
+
+[<Tests>]
+let bareGains =
+    testList
+        "the most a page may give with nothing behind it (#261)"
+        [ test "by the party's highest level (gp)" {
+              let gp = List.map (PageLimit.atLevel >> _.Bare >> fun cp -> cp / 100)
+
+              Expect.equal
+                  (gp [ 1; 4; 5; 10; 11; 16; 17; 20 ])
+                  [ 50; 50; 250; 250; 2500; 2500; 10000; 10000 ]
+                  "each tier"
+          }
+
+          test "no won roll: the lower limit; a won roll: the higher" {
+              for level in [ 1; 5; 11; 17 ] do
+                  let world = hallAt level
+                  let most = (PageLimit.limits world).Bare
+                  Expect.isEmpty (quietly world [ ChangeGold(mira, most) ]).Rejected $"level {level}: the limit itself"
+                  let more = ChangeGold(mira, most + 1)
+                  let applied = quietly world [ more ]
+                  Expect.equal (refused applied) [ more ] $"level {level}: over it"
+                  Expect.stringContains applied.Rejected[0].Errors[0] (Text.money most) "the reason says the most"
+                  Expect.isEmpty (playOn world [ more ]).Rejected $"level {level}: won on the dice"
+          }
+
+          test "a purse someone living hands over counts; treasure lying in the scene is theirs to take" {
+              let purse = ItemId "duke-s-purse"
+              let take = TransferItem(purse, Destination "mira")
+              let held = setUp [ treasure "Duke's Purse" (bare + 1) "reeve-aldous" ]
+              Expect.equal (refused (quietly held [ take ])) [ take ] "from the reeve's hands"
+
+              let lying = setUp [ treasure "Duke's Purse" (limit * 10) "here" ]
+              Expect.isEmpty (quietly lying [ take ]).Rejected "there before the page"
+
+              let boxed =
+                  setUp
+                      [ CreateItem
+                            { Name = "Chest"
+                              Description = ""
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "here"
+                              Quantity = 1 }
+                        treasure "Duke's Purse" (limit * 10) "chest" ]
+
+              Expect.isEmpty (quietly boxed [ take ]).Rejected "in a chest that stood there"
+
+              let dead =
+                  { held with
+                      Characters =
+                          held.Characters.Add(
+                              reeve,
+                              { held.Characters[reeve] with
+                                  Life = Dead }
+                          ) }
+
+              Expect.isEmpty (quietly dead [ take ]).Rejected "from the dead"
+          }
+
+          test "a new promise keeps the higher limit: it is work still to do" {
+              Expect.isEmpty (quietly settledHall [ PromiseReward(reeve, limit, None, "the dragon") ]).Rejected "whole"
+          }
+
+          test "a sale brings the ordinary limit and what the goods are worth, and is brought down, never refused" {
+              let armed = setUp [ axe ]
+              let sold cp = [ TransferItem(ItemId "greataxe", Destination "reeve-aldous"); ChangeGold(mira, cp) ]
+              let price = Srd.priceOfKey "greataxe" |> Option.get
+
+              let applied = quietly armed (sold 1_000_000)
+              Expect.isEmpty applied.Rejected "sold"
+              Expect.equal (gained armed applied) (bare + price, 0) "50 gp more than it is worth"
+              Expect.equal (paid applied) (Some(bare + price)) "the page is told the sum"
+
+              Expect.equal (gained armed (playOn armed (sold 1_000_000))) (limit + price, 0) "more on a won roll"
+              Expect.isNone (quietly armed (sold (bare + price))).Lowered "a good price is untouched"
+          }
+
+          test "known limit: a loose payment of a promise over the limit is refused; PayPromise pays it whole" {
+              let world, _, _ = Decide.applyOps context settledHall [ PromiseReward(reeve, limit, None, "the wolf") ]
+              let owed = Promises.opened world |> List.exactlyOne
+              Expect.equal (refused (quietly world [ ChangeGold(mira, limit) ])) [ ChangeGold(mira, limit) ] "loose"
+              Expect.isEmpty (quietly world [ PayPromise(owed.Id, mira, limit, []) ]).Rejected "as the promise"
           } ]

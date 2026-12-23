@@ -39,7 +39,6 @@
     <Compile Include="InterpreterViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
-    <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="FallenWordsTests.fs" />

@@ -183,7 +183,6 @@ let settle (answer: Answer option) (actions: PlannedAction list) =
     | _ -> actions
 
 /// The person agreed to exactly what this op gives: the thing asked for handed over or promised, or a reward promised.
-/// The legality question does not judge it again.
 let grants (answer: Answer option) (op: Op) =
     match answer with
     | Some { Ask = ask; Yes = true } ->
@@ -194,15 +193,10 @@ let grants (answer: Answer option) (op: Op) =
         | _ -> false
     | _ -> false
 
-/// The answer as the legality question reads it, when the rules rejected these ops of the page's answer: none when what
-/// the party gives for it was rejected (coin a member does not have, paid care, goods handed to the person), since the person
-/// agreed for a fair price and nobody paid it.
-let paidFor (world: World) (rejected: Op list) (answer: Answer option) =
-    answer
-    |> Option.filter (fun answer ->
-        rejected
-        |> List.exists (fun op ->
-            match op with
-            | TransferItem(_, Destination target) -> target = Id.character answer.Ask.Person
-            | _ -> Op.payer op |> Option.exists (fun who -> List.contains who world.Party))
-        |> not)
+/// The player's words told a gift, a promise or a payment of this person's (#261), so it is not theirs to have on those words
+/// alone. A deed told is left alone: an offer of help is often read as one. So is anyone who owes the party: that is
+/// the debt being paid. `owed`: as `ofReading`.
+let tells (owed: Promise list) (person: CharacterId) (way: Way) (want: Want) =
+    way = Way.Told
+    && (want.IsThing || want.IsReward || want.IsOwed)
+    && not (owed |> List.exists (fun promise -> promise.From = person))

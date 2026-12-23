@@ -963,7 +963,7 @@ let private decidePayPromise
     (world: World)
     (id: PromiseId, receiver: CharacterId, cp: int, items: ItemId list)
     : Checked<Event list> =
-    let money = Legality.money
+    let money = Text.money
 
     validation {
         let! owed =
@@ -1109,10 +1109,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
 let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     let own = decideOp ctx world op
 
-    let denied =
-        ctx.Denials
-        |> Option.bind (fun denials ->
-            Denials.contradiction denials world op |> Option.orElse (Legality.echoed denials world op))
+    let denied = ctx.Denials |> Option.bind (fun denials -> Denials.contradiction denials world op)
 
     match denied, own with
     | None, _ -> own
@@ -1120,14 +1117,12 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     | Some reason, Error errors -> Error(errors @ [ reason ])
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
-/// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
-/// so two equal ops stay two). `Lowered`: the whole answer as applied, when its rewards were brought down to what the
+/// with the world it was decided against, in answer order (#251: by position, so two equal ops stay two). `Lowered`: the whole answer as applied, when its rewards were brought down to what the
 /// party's level allows (`PageLimit.lowered`, #312).
 type Applied =
     { World: World
       Events: Event list
       Rejected: Rejection list
-      Accepted: (Op * World) list
       Lowered: PageLimit.Lowered option }
 
 /// One pass of `applyInOrder`: the ops at the positions in `forced` are rejected with its reason, unseen by the rules.
@@ -1197,13 +1192,12 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
     { World = after
       Events = events
       Rejected = rejections
-      Accepted = accepted |> List.map (fun (_, op, before) -> op, before)
       Lowered = None },
     accepted
 
 /// Reject what only the whole answer shows to be wrong (one pass with `forced` already rejected) and apply the answer
-/// again, until a pass finds nothing new: the duplicates of a payment (on an exploration page), then the gains over the
-/// page's limit (`PageLimit.over`, #271), so a duplicate uses up none of it. Ends: each round rejects at least one more of
+/// again, until a pass finds nothing new: the duplicates of a payment and then the gifts nothing stands behind (`Gifts`,
+/// #261), both on an exploration page, then the gains over the page's limit (`PageLimit.over`, #271), so a duplicate uses up none of it. Ends: each round rejects at least one more of
 /// the answer's ops. A forced rejection is never lifted, even if a later pass rejects the PayPromise that made the op a
 /// duplicate; the repair is then asked for the whole answer again. Last, rewards over what the party's level allows are
 /// brought down to it, once (`PageLimit.lowered`, #312).
@@ -1215,13 +1209,23 @@ let rec private settled
     (forced: Map<int, string>)
     (applied: Applied, accepted)
     =
-    let duplicates = if ctx.Denials.IsSome then Promises.duplicates accepted else []
+    // On a round page the dice stand behind what is gained.
+    let won = ctx.Denials |> Option.forall _.Won
 
-    let found = if duplicates.IsEmpty then PageLimit.over accepted applied.World else duplicates
+    let found =
+        match ctx.Denials with
+        | Some denials ->
+            match Promises.duplicates accepted with
+            | [] -> Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)
+            | duplicates -> duplicates
+        | None -> []
+        |> function
+            | [] -> PageLimit.over won accepted applied.World
+            | found -> found
 
     match found with
     | [] ->
-        match PageLimit.lowered accepted applied.World ops with
+        match PageLimit.lowered won accepted applied.World ops with
         | None -> applied
         | Some fair ->
             { fst (applyPass ctx world fair.Ops forced) with

@@ -47,7 +47,7 @@
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
-    <Compile Include="Rules/Legality.fs" />
+    <Compile Include="Rules/Gifts.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
     <Compile Include="Rules/Companions.fs" />

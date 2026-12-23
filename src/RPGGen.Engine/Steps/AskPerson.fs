@@ -25,7 +25,9 @@ type Outcome =
         Said: bool option
         /// What the page is held to (`Asked.answer`).
         Answer: Asked.Answer option
-        /// The calls, then the counts as markers (`personasked`, `persontold`, `personyes`, `personno`, `personunclear`).
+        /// Whose gift the player's words told (`Asked.tells`, #261): the rules give the party nothing of theirs on those words.
+        Told: CharacterId option
+        /// The calls and the counts as markers (what is wanted: `askedthing` and so on; `gifttold`; `personasked`, `persontold`, `personyes`, `personno`, `personunclear`).
         Calls: Llm.CallRecord list
     }
 
@@ -36,6 +38,7 @@ let nothing =
       Odds = []
       Said = None
       Answer = None
+      Told = None
       Calls = [] }
 
 let private newest count (items: 'item list) = items |> List.skip (max 0 (items.Length - count))
@@ -130,21 +133,41 @@ let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (a
             let! reply, readCall = asker.Read schema (AskedPrompts.readerUser world input people) ct
             let reading = Result.toOption reply
 
-            let ask =
+            let person =
                 reading
                 |> Option.bind (fun reading ->
-                    people
-                    |> List.tryFind (fun person -> Id.character person.Id = reading.Person)
-                    |> Option.bind (fun person ->
-                        let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
+                    people |> List.tryFind (fun person -> Id.character person.Id = reading.Person))
 
-                        Asked.ofReading world (Promises.opened world) input person.Id reading.Way reading.Want thing))
+            let owed = Promises.opened world
+
+            let ask, told =
+                match reading, person with
+                | Some reading, Some person ->
+                    let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
+
+                    Asked.ofReading world owed input person.Id reading.Way reading.Want thing,
+                    (if Asked.tells owed person.Id reading.Way reading.Want then Some person.Id else None)
+                | _ -> None, None
+
+            let wanted =
+                match reading |> Option.map _.Want with
+                | Some Asked.Want.Thing -> [ marker "askedthing" ]
+                | Some Asked.Want.Deed -> [ marker "askeddeed" ]
+                | Some Asked.Want.Reward -> [ marker "askedreward" ]
+                | Some Asked.Want.Owed -> [ marker "askedowed" ]
+                | Some Asked.Want.Nothing
+                | None -> []
 
             return
                 { nothing with
                     Reading = reading
                     Ask = ask
-                    Calls = [ readCall ] }
+                    Told = told
+                    Calls =
+                        [ yield readCall
+                          yield! wanted
+                          if told.IsSome then
+                              yield marker "gifttold" ] }
     }
 
 /// What the person says to the reader's question. Any doubt (nobody to ask, a failed call, no clear answer) leaves the
