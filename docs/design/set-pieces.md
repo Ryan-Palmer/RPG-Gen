@@ -681,3 +681,14 @@ few paces deep, and `chapel` no longer says that the weed shrinks from an unlit 
 
 One weakness of `draught`: bringing the brazier itself through the arch is a right answer that the question refuses, both times the set has it (D13, D55). Mark 4 there is at its
 limit.
+
+### Run F (23 Dec, eval mode, build 5093e232, `20261223-113149-275-fit`)
+
+The first try, on 22 Dec, was killed in the queue by a restart and wrote nothing. What code can count, before the reader:
+
+| # | Result |
+|---|---|
+| F1b | 24 of 24 legal, all at the first answer: passes |
+| F5 | A shape on 18 of 24: passes. `draught` 14, `thorns` 2, `chapel` 2; none 6 |
+
+F2b, F3b and F4b wait for the reader, who sees the 18 obstacles with a shape and not the other 6.
