@@ -513,9 +513,9 @@ let tests =
                   "the party's own events still show"
           }
 
-          test "the text page's sheet is the players' summary" {
-              let sheet = (StoryView.ofStory story).Sheet
-              Expect.stringContains sheet "PARTY:" "the party heading (the text page's e2e test looks for it)"
+          test "the table's sheet is the players' summary" {
+              let sheet = (StoryView.ofStory story).TableSheet
+              Expect.stringContains sheet "PARTY:" "the party heading"
               Expect.stringContains sheet "Mira" "a member"
               Expect.stringContains sheet "walk along the shore" "an open exit"
               Expect.equal (leaks sheet) [] "nothing hidden"

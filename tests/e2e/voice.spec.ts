@@ -80,7 +80,7 @@ test("mute is remembered, and a muted page still plays on silently", async ({ pa
 });
 
 test("the server answers the browser's close: the socket closes cleanly (#153)", async ({ page }) => {
-  await page.goto("/text.html");
+  await page.goto("/");
   const closed = await page.evaluate(
     () =>
       new Promise<{ code: number; clean: boolean }>((resolve, reject) => {
