@@ -348,7 +348,10 @@ let private heldAs (world: World) (actor: Character) (objectWords: string) =
     let holds (choose: Item -> bool) =
         World.itemsHeldBy actor.Id world |> List.exists (fun item -> live item && choose item)
 
-    match (bare objectWords).ToLowerInvariant() with
+    // "His own blade" is his blade (#392).
+    let general = Regex.Replace((bare objectWords).ToLowerInvariant(), @"^own\s+", "")
+
+    match general with
     | "weapon"
     | "weapons" -> holds _.Kind.IsWeapon
     | "blade"
