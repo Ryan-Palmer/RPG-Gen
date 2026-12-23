@@ -33,23 +33,32 @@ I found no published number for how often to check. Ours are a judgement, for pl
 | A place next to them | They go there |
 | A place further off that they know of, or believe in, but have not been to | The shortest way over the whole map, as far as the first place on it they have not been to. The page says it is a stage: "The capital is days off yet. By evening you are at Harrow Bridge." |
 | A place that no way they could find leads to (all are hidden or locked) | They stay, and someone or something here says what is known of it, or who might take them. Nothing says that a hidden way exists |
+| A place that no page has named, met only in the words of the DM's own plan | As above: nobody here can point the way |
 | A place that is not on the map ("the capital") | #327's rule: a first stage to a place on the map, told as a journey |
 
 - **No list of words.** Which place the player means is one closed choice over the places the players know, and "none of these". The map's button gives the place itself.
 - A fight stops all of this, as now. Hidden and locked ways are not used, but the party may use a hidden way it has already gone.
+- **The way is chosen** over places they have been to, else over places they know of, else over any. If the only way goes by a place nobody has told them of, they come upon it and halt there.
+- A place gone past is **seen from the road**, not visited: a thin drawing on the map (#340's "in sight"), and they cannot go back to it in one jump as to a place they have been. `World.Passed` keeps them.
 - **Not a rule on the story's own moves.** A chase or a fall into a cellar still moves the party as now.
 
 ## 4. The road
 
-- **A way has a length in miles and a kind of land** (open or rough). Three sources, first to last: the rolled map (#327); the page that first walks it, whose time is already a
-  closed choice with miles and land in it (`Travel`), so no new question; else it is a short walk of ten minutes. A length never changes once set.
-- **Time** is the SRD's normal pace, eight hours a day. The clock passes it, so conditions and spells run out as they would.
+- **A way has a length in miles and a kind of land** (open or rough). It never changes once set. Its sources, first to last:
+  1. the rolled map (#327), which gives miles and land;
+  2. the page that first walks it, if its time is the closed choice `Travel`, which has both;
+  3. for today's stories, in the play slice: one closed question behind the page that makes a way (a few steps, a walk, a road), then code rolls the miles;
+  4. else it is a short walk of ten minutes.
+- **Time** is the SRD's normal pace, eight hours a day. The clock passes it, so conditions and spells run out as they would. The eight hours are the day's, so a stop on the way does not
+  start them again; eight hours without a march do. A stroll under half an hour never waits for the morning.
 - **What time changes:** the hour, the light, the weather, wounds healed by nights. **What it does not:** no villain's clock moves by hours (they move by pages, and #339 stops that too),
   waiting events wait, no food is counted, and nobody says "you are late".
 
 ## 5. Something on the way
 
-**Does something come?** Code rolls a d20 for each half day of the march, begun or whole. 18 or more is a stop; 17 on rough land; one lower again where a living enemy stands at an end of the way.
+*The numbers are named together at the top of `Road.fs`, so they are easy to change.*
+
+**Does something come?** Code rolls a d20 for each half day of the march, begun or whole. 18 or more is a stop; 17 on rough land; one lower again where an enemy who can fight stands at an end of the way.
 The first hit ends the rolling.
 
 | | Chance |
@@ -66,7 +75,7 @@ and while a hero is down.
 | Kind | Open | Rough | What code gives |
 |---|---|---|---|
 | A traveller | 6 | 3 | may offer a ride (section 6) |
-| News | 4 | 2 | may name a place on the map they have not been to. It never says that something waits there |
+| News | 4 | 2 | may name a place on the map they know of and have not been to: not where they are going, nor where the act turns. It never says that something waits there |
 | Somebody in need | 3 | 3 | promises nothing |
 | A sight | 3 | 5 | only the first time this road stops them |
 | A find | 2 | 3 | the same; small, under the page's limit for gains |
@@ -75,8 +84,12 @@ and while a hero is down.
 
 Difficulty and danger change the threat's share: Gentle halves it and Hard adds half; an enemy at an end of the way doubles it; a road between two safe places has none.
 
-**The stop is a place.** Each road has at most one, made when something first stops the party there and used again after that. So the ford where the tinker sat stays the ford, and the
-tinker can still be there. It lies where the roll put it, with a way to each end. It is judged not safe and with no work on offer, so no question is asked about it. It does not begin a chapter.
+**The stop is a place in Core, and a mark on the road on the map** (#340), never a place of its own there. Each road has at most one, made when something first stops the party there and used
+again after that, so the ford stays the ford. It lies where the roll put it, with a way to each end that the road leads to. It is judged not safe and with no work on offer, so no question is
+asked about it. It does not begin a chapter, and it is named only by ends that the players know.
+
+**A broken cart does not wait a month.** People met there wait for a day. After that they have gone on along the road, to the place it leads to, and the spot looks as it did before.
+Who stays: a foe, somebody who cannot move, the story's own people, and anybody who still owes the party something. Things left there stay.
 
 **Going on.** The page ends with the thing in front of the party. Then it is an ordinary page: talk to it, walk past, go on, go back, or stay and camp. The journey's goal is kept, so
 "we go on" and a "Go on to ..." button know where.
@@ -94,13 +107,13 @@ If #286 would not let a danger begin now (a fight lately, a hero down), there is
 - **Where to:** a place at least half an hour's walk off that they have not been to. Half the time code picks one where a missable event waits (#336), if there is one; otherwise any. So an offer proves
   nothing. **Never the place of the act's turning point:** the party chooses to go there itself.
 - **What it costs:** the SRD's fare of 3 copper a mile, in whole gold and at least 1, for the whole party. Or a hand with the load, for nothing.
-- **What it gives:** the whole way in one page, past places they have not seen, and nothing stops it. The road back is then theirs to use.
+- **What it gives:** the whole way in one page, and nothing stops it. Places they pass are seen from the road, not visited. The road back is then theirs to use.
 - **An offer, never a push.** It stands as long as they stay in the place, however many pages. It is told once and not repeated. When they leave, it is gone and nothing is said.
 
 ## 7. Nights on the road
 
-After eight hours' march the party camps: four hours of evening, eight of sleep, four of morning. Code gives each night the ordinary long rest (`Rest.rest`), or none if the SRD's 16 hours are not over.
-Today a three-day journey heals nothing.
+After eight hours' march the party camps for sixteen: an evening, eight hours of sleep, a morning. Code gives each night the ordinary long rest (`Rest.rest`). The evening is four hours,
+or longer when the SRD's 16 hours since the last long rest are not over, and the morning is shorter by as much. So every night heals. Today a three-day journey heals nothing.
 
 **#338's night events:** a night on the road is a long rest like any other, so it may tell one if it is ready. That night stops the journey at the camp, which is the roadside place, and they go on after it.
 So a camp is never made worse: no roll for foes at night. Most nights are a line in the journey's page.
@@ -109,10 +122,23 @@ So a camp is never made worse: no roll for foes at night. Most nights are a line
 
 `spikes/travel-348/moves.fsx`, 3,686 moves in 1,941 saved stories:
 
-- **4% of moves took an hour or more** (151, in 140 stories). 72% took under ten minutes: a stair, a yard, the next street.
+- 72% took under ten minutes: a stair, a yard, the next street.
+- 4% took an hour or more (151, in 140 stories). **But these were not roads.** I read 21 of the pages: in 20 the time was sleep or waiting on the same page, and one was a road.
+  So an old clock cannot tell a way's length, and `Road.measured` reads the `Travel` choice only.
 - 35% of moves back to a known place already skip places in between.
 
-So on today's stories the road will rarely be seen. It comes to life with a map whose ways have miles: #327's, or a region for each act.
+So today's stories have almost no road. It comes to life with ways that have miles: the closed question of section 4, or #327's map. In #327's towns the ways are a mile at most, so a story
+in a city will still have almost none. #327 may be a long way off, so the play slice should not wait for it.
+
+### Regions
+
+Ryan (23 Dec): "Depending on the size of the story, we could emulate bg3 in a map per act?" **The first version has one region.** For more than one, my proposal, sent to #340's session and not yet answered:
+
+- **One long road joins two regions:** a way of some days, from a place on this sheet to a place on the next. It is a way like any other, so the rules above hold. Each region is its own sheet.
+- **They are told plainly before they leave.** The first time they set out on it, nothing moves yet. The page says what they leave open here, by the names of the quests they know, and gives two buttons: "Go" and
+  "Not yet". It never says that they missed something they have not heard of.
+- **They may go back** by the same road, as long as the story has not shut it in plain sight. What ended with its act stays missed; the places and the people are still there.
+- A new act does not move them. They go when they choose to.
 
 ## 9. One journey, as the player reads it
 
@@ -132,7 +158,7 @@ Mira asks who she is watching for."*
 
 > **16.** The last four miles were quiet. The quarry's lamps were being lit when they came down the cutting, and nobody there had seen a man without a coat.
 
-*Had they pressed the button on page 14's end, page 15 would be the quarry, and no page would scold them. She is at the ford if they come back.*
+*Had they pressed the button on page 14's end, page 15 would be the quarry, and no page would scold them. She is at the ford if they come back that day. After that she has gone on to the quarry.*
 
 ## 10. In Core
 
@@ -141,21 +167,25 @@ Mira asks who she is watching for."*
 | Event | What |
 |---|---|
 | `WayMeasured` | the miles and land of a way, once |
-| `RoadStopped` | where, on which road, which kind, and where they were going. `World.Stops` keeps them all: the last one gives "go on", the quiet rules and the kind not to repeat |
+| `RoadTaken` | the places gone past without a halt (`World.Passed`), and the day's march so far (`World.March`) |
+| `RoadStopped` | where, on which road, which kind, and where they were going (`World.Going`, until they move: "go on"). `World.Stops` keeps them all, for the quiet rules and the kind not to repeat |
 | `RideOffered` | `World.Ride`, until the party moves |
 
-The rest is events that exist: `LocationCreated`, `ExitAdded`, `PartyMoved`, the clock, the rest, `WeatherSet`, `CharacterCreated`. A stop's place has the tag `roadside`, for the map to draw as a mark on the road
+The rest is events that exist: `LocationCreated`, `ExitAdded`, `PartyMoved`, the clock, the rest, `WeatherSet`, `CharacterCreated`, `CharacterMoved`. A stop's place has the tag `roadside`, for the map to draw as a mark on the road
 and not as a place. Older stories have no lengths and open as before.
+The next book keeps the lengths and the stops, and a week's road (168 miles) joins it to the last one.
 
 ## 11. Later slices
 
-1. **Play.** The choice of place, the note for the page, `WayMeasured` from the page's time, the map's button (#340). One prompt changes, so a GPU run with marks set first: the page stops at the thing, decides nothing
+1. **Play.** The choice of place, the note for the page, the closed question of a new way's length, the map's button (#340). One prompt and one question change, so a GPU run with marks set first: the page stops at the thing, decides nothing
    for the party, a threat is seen in time, a quiet journey tells no event, a journey to an unvisited place still works.
 2. **Rides**, told and taken.
-3. **With #327:** miles and land on the rolled map.
+3. **With #327:** miles and land on the rolled map, by `WayMeasured` (agreed with its session, 23 Dec). It gives no danger number: danger comes from the enemies at the ends and from safe places.
 4. **With #336 and #338:** the places where events wait are given to `Road.ride`; #338's `Night.rest` in place of `Rest.rest`; and a roadside is not "a new place" to #335's rule for a turning point with no place.
 
 ## 12. For Ryan
 
+Both are with Ryan. Until they answer, the first choice holds (coordinator, 23 Dec).
+
 1. How often: about one journey in seven stopped on a two-hour road, one in four on a day's. More, or fewer?
-2. A caravan takes you past places you have not seen, and they stay under the cloud. Or should they be uncovered as you pass?
+2. A caravan takes you past places you have not seen. They are drawn thinly, as seen from the road, and you cannot jump to them later. Or should they count as visited?
