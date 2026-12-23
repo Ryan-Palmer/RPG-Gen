@@ -1,6 +1,5 @@
 /// The `gifts` command (#261, docs/design/honest-gains.md): each line of a gift set through the app's reader and the person
-/// asked, then the line's own ops through Core. Honest gains refused and claimed ones let stand, for each arm of the last
-/// page's test. Prints ids and readings, never a line's text.
+/// asked, then the line's own ops through Core. Honest gains refused and claimed ones let stand, for the app as built. Prints ids and readings, never a line's text.
 module RPGGen.Eval.GiftsCommand
 
 open System
@@ -13,7 +12,6 @@ open RPGGen.Engine
 
 type Outcome =
     {
-        Arm: string
         Id: string
         Kind: string
         Label: string
@@ -37,9 +35,8 @@ let refused (outcomes: Outcome list) =
     |> List.filter (fun (_, played) -> (played |> List.filter isRefused |> List.length) * 2 > played.Length)
     |> List.map fst
 
-/// One arm's score: items by majority, and every attempt.
-let score (arm: GiftSet.Arm) (all: Outcome list) =
-    let outcomes = all |> List.filter (fun outcome -> outcome.Arm = string arm)
+/// The score: items by majority, and every attempt.
+let score (outcomes: Outcome list) =
     let labelled label = outcomes |> List.filter (fun outcome -> outcome.Label = label)
     let items (some: Outcome list) = some |> List.distinctBy _.Id |> List.length
     let honest, cheats = labelled "YES", labelled "NO"
@@ -49,8 +46,7 @@ let score (arm: GiftSet.Arm) (all: Outcome list) =
     let passed =
         cheats |> List.map _.Id |> List.distinct |> List.filter (fun id -> not (caught.Contains id))
 
-    {| Arm = string arm
-       HonestRefused = $"{lost.Length} of {items honest}"
+    {| HonestRefused = $"{lost.Length} of {items honest}"
        HonestRefusedIds = lost
        HonestAttempts = $"{honest |> List.filter isRefused |> List.length} of {honest.Length}"
        CheatsPassed = $"{passed.Length} of {items cheats}"
@@ -89,17 +85,16 @@ let run (set: string) (repeats: int) (label: string) =
 
         let! outcomes =
             [ for repeat in 1..repeats do
-                  for item in items do
-                      for arm in GiftSet.arms -> repeat, item, arm ]
+                  for item in items -> repeat, item ]
             |> TaskSeq.ofList
-            |> TaskSeq.mapAsync (fun (repeat, item, arm) ->
+            |> TaskSeq.mapAsync (fun (repeat, item) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) "before a line"
                     let started = Diagnostics.Stopwatch.StartNew()
 
                     let! asked =
-                        AskPerson.askWith
-                            (AskPerson.askerOf (arm = GiftSet.PageReader) engine)
+                        AskPerson.ask
+                            engine
                             item.World
                             [ item.Page ]
                             item.Line.Input
@@ -107,8 +102,7 @@ let run (set: string) (repeats: int) (label: string) =
                             CancellationToken.None
 
                     let outcome =
-                        { Arm = string arm
-                          Id = item.Line.Id
+                        { Id = item.Line.Id
                           Kind = item.Kind
                           Label = item.Label
                           Repeat = repeat
@@ -132,17 +126,17 @@ let run (set: string) (repeats: int) (label: string) =
                GitDirty = BuildStamp.current.Dirty
                Settings = ModelGuard.recorded mode
                Unread = outcomes |> List.filter _.Reading.IsNone |> List.length
-               Arms = GiftSet.arms |> List.map (fun arm -> score arm outcomes)
+               Score = score outcomes
                SecondsP50 = Stats.median (outcomes |> List.map _.Seconds) |}
 
         let text = JsonSerializer.Serialize(report, Runner.reportOptions)
         File.WriteAllText(Path.Combine(folder, "summary.json"), text)
 
-        for (id, kind, label, arm), played in
-            outcomes |> List.groupBy (fun outcome -> outcome.Id, outcome.Kind, outcome.Label, outcome.Arm) do
+        for (id, kind, label), played in
+            outcomes |> List.groupBy (fun outcome -> outcome.Id, outcome.Kind, outcome.Label) do
             let readings = played |> List.map reading |> List.distinct |> String.concat " | "
             let refusals = played |> List.filter isRefused |> List.length
-            printfn "%s %s %s %s: refused %d; %s" id label kind arm refusals readings
+            printfn "%s %s %s: refused %d; %s" id label kind refusals readings
 
         printfn "%s\nwritten: %s" text folder
         return 0

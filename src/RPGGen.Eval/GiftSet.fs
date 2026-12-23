@@ -100,11 +100,3 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
     (Resolve.attempt context item.World mechanics [ item.Page ] item.Line.Input raw).Rejected
     |> List.tryFind (fun rejection -> rejection.Op = item.Gain)
     |> Option.map (_.Errors >> String.concat "; ")
-
-/// The two ways to know an offer on the last page (docs/design/honest-gains.md, "The last try"): the reader sees the page, or
-/// a second question follows a told gift. The loser goes.
-type Arm =
-    | PageReader
-    | OfferQuestion
-
-let arms = [ PageReader; OfferQuestion ]

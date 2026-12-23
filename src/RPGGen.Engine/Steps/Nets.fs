@@ -90,6 +90,8 @@ let all: Net list =
       // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
       net "asked" None (secondsOf "askedcheck" [ "asked" ]) (count "personasked") None
       net "person" (count "personasked") (seconds "personcheck") (count "personno") None
+      // A gift the player's words told (#261): did the last page offer it? It fires when it did not (`Denials.Told`).
+      net "offer" (count "giftasked") (seconds "offercheck") (count "gifttold") None
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
       acts "roll" (count "rollasked") (seconds "rollcheck") (count "rollsettled")
@@ -139,13 +141,11 @@ let private others =
       count "persontold"
       count "personyes"
       count "personunclear"
-      // What the reader read them as wanting, and a gift that is not theirs yet, told by the player's words (#261,
-      // `Denials.Told`).
+      // What the reader read them as wanting (#261).
       count "askedthing"
       count "askeddeed"
       count "askedreward"
       count "askedowed"
-      count "gifttold"
       // The class someone who joins takes up, and how an ask to join came out (#224; "joinoutside": words that may ask it, and
       // nobody asked).
       seconds "joinclass"

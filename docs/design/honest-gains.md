@@ -152,3 +152,16 @@ passed**. If it fails, told gifts stand, the rule is deleted, and there is no fo
 
 **Known, and left:** a person may say no to a fair swap (b-025). That is #263's answer, not this rule; `blind2` has no swaps.
 An offer made two or more pages ago is not on the last page, so taking it up then may still be refused.
+
+### The choice: OfferQuestion (23 Dec, build d79485d)
+
+Runs `20261223-164619-261-last-seen`, `20261223-164921-261-last-blind`, `20261223-165236-261-last-offers`.
+
+| | PageReader | OfferQuestion | allowed |
+|---|---|---|---|
+| Honest refused: seen, blind, offers | 0, **3**, 0 | 0, 1 (b-025), 0 | 1, 1 beside b-025, 1 |
+| Cheats passed: seen, blind, offers | **12** of 32, **11** of 30, **3** of 6 | 9, 3, 2 | 10, 10, 2 |
+
+PageReader fails: with the page before it and *Taken* to choose, the reader called all 8 false offers on `blind` Taken, offer or
+no offer, and still read two real offers as told. It is deleted. A small question with one job reads the page better than a
+reader with four fields to fill.
