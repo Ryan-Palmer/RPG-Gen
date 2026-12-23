@@ -1,0 +1,87 @@
+# Facts that end (#394) and a chronicle that is only added to (#395)
+
+Written on 23 Dec, before anything here is built. The same lore stored twice is already fixed (DECISIONS, 23 Dec).
+
+## 1. Facts that end
+
+**Who says a fact has ended: one closed question behind the page, not the Resolver.**
+
+- The Resolver can take a tag away today and does not: in all saved runs, 3 `RemoveTag` against 13,916 `SetTag`. (The
+  schema offers it; its instructions do not name it.) An `EndFact` op would be one more chore in the call the reader waits
+  for, and would break both cassettes for its instructions.
+- Behind the page it costs the page nothing. It runs in the plot step, after the picture. A reader waits for it only if
+  they answer before that step is done.
+
+**How.**
+
+1. Code lists the facts and lore as numbers. Left out: those told on this page, and the tale of an earlier book.
+   Nothing to list, no question.
+2. *Pick*: the model sees the list, the beat and the page, and answers with numbers from the list (schema: an enum) or an
+   empty list: which are no longer true after this page?
+3. *Confirm*: each number picked is asked alone, "is this still true?", STILL or ENDED, in both orders. Only when both
+   orders say ENDED is it taken off. No answer, a split or a failure keeps it. At most 5 are confirmed on a page.
+4. Code writes `FactEnded key` or `LoreEnded text`, among the plot step's events (`Page.Arced`, `notebook.jsonl`). So
+   tear-out, fork and undo work as they do now, no file is added, and old stories load. The DM screen shows them behind its
+   spoiler toggle.
+
+A fact about what once happened ("Mira fell on the climb") has not ended. A later line that says otherwise ends the older
+one. Code itself drops only an exact repeat.
+
+**Cost, to be measured:** about 1,000 tokens read and 10 written for the pick, and two one-word answers for each number
+picked. The plot step takes 1.1 s now (median; 95% under 4.4 s, 211 pages).
+
+**Not covered:** tags and conditions (9 of the study's 15 rows). Place tags could join the same list later, if this passes.
+
+### The set and the marks (frozen when committed, before any run)
+
+Eight of the study's 27 stories: three to tune on (R01, R19, R24), five for the gate (R02, R03, R16, R20, R25). Readers go
+through each story and give, for every fact and lore line, the page after which it was no longer true, or never. Two readers
+for each gate story, one for each tuning story; lines the two disagree on are not scored, and their share is reported. Then
+the question is replayed page by page over the story, with what it took off staying off. The gate runs once.
+
+| | Mark on the gate stories |
+|---|---|
+| Ended lines taken off within 3 pages of their end | at least 50% |
+| Lines taken off while still true, of all lines that never ended | at most 3% |
+| Facts and lore shown on pages 31 and later | at least 15% fewer tokens than step 1 leaves |
+| Added time behind the page | median at most 0.6 s, 95% under 1.5 s |
+
+If the second mark fails, it is not built into play, whatever the others say: a true fact lost is worse than an old one kept.
+
+## 2. The chronicle
+
+**Now:** every 8 pages the chronicler writes an account of the new pages (`ThesePages`) and then the whole story again
+(`WholeStory`). By my reading of the study's 16 rows, 11 false sentences are only in the retelling and 5 are in the account
+of the new pages too.
+
+**Adding wins over checking.** Checking each retold sentence takes about 12 sentences × 2 orders = 24 questions for each
+entry, a way to find each one's source, and a repair for those that fail. Adding needs less than today: no old text is
+ever written again.
+
+**How.** The chronicler sees only the new pages, with the last account for names. It answers `ThesePages` (two to four
+sentences, as now) and `InShort`: the same pages in one sentence, for when they are old. Code puts the story together: the
+newest two accounts in full, every older one as its one sentence. Where a page and its summary differ, the page counts.
+An older story keeps its last whole story as its first part. An answer that cannot be kept is written by code, as now.
+
+**Length**, from 3,030 saved entries: the whole story is about 1,130 characters from the second entry on; an account is
+about 355. Two accounts and one sentence of 150 for each older one makes about 1,160 at page 43 and 1,460 at page 56. It
+grows by about 150 characters for every 8 pages: near 4,200 (about 1,000 tokens) at page 200.
+
+### Marks (frozen when committed, before any run)
+
+The new chronicler is run over the study's 27 saved stories, against the entries they hold.
+
+| | Mark |
+|---|---|
+| False sentences in what the last entry of each story shows, two readers who are not told which arm is which | at most half of today's |
+| Characters shown by the entries on pages 40 to 60 | at most 1.25 times today's |
+| Continuity quiz (`quiz`, from page 8), same stories | at most 5 points under today's |
+| Answers code had to write | no more than today |
+
+The quiz guards against a chronicle that is true because it says little.
+
+## 3. Order and graphics card
+
+First facts, then the chronicle; each lands alone. Facts: about 15 minutes to tune and 10 for the gate. Chronicle: about
+15 minutes for the entries and 10 for the quiz. No cassette holds the plot step or the chronicler; a cassette breaks only
+if a replayed page's list gets shorter.
