@@ -188,9 +188,7 @@ test.describe("the book", () => {
     const next = "Bram keeps watch on the cliff path.";
     await page.locator("#input").fill(next);
     const image = page.locator("#left-page img.plate-image");
-    await expect(image).toHaveAttribute("src", new RegExp(`^/story-files/${story}/pages/${number}\\.png\\?v=[0-9a-z]+$`), {
-      timeout: 15_000,
-    });
+    await expect(image).toHaveAttribute("src", new RegExp(`^/story-files/${story}/pages/${number}\\.png\\?v=[0-9a-z]+$`));
     await expect(page.locator("#left-page .plate-placeholder")).toHaveCount(0);
     await expect(page.locator("#input")).toHaveValue(next);
     await expect(page.locator("#status")).toHaveText("");

@@ -88,7 +88,6 @@ test.describe("previously", () => {
   });
 
   test("a new story's opening has no recap; the next page, written, brings none either", async ({ page, request }) => {
-    test.setTimeout(90_000);
     const response = await request.post("/api/stories", { data: { Tale: "canned" } });
     expect(response.ok()).toBeTruthy();
     await response.body();

@@ -120,7 +120,7 @@ test("a turn sent while the leaf is still turning shows its live page (#60)", as
   await page.locator("#next").click(); // the leaf is in the air for ~900 ms
   const typed = "We send word to the harbourmaster.";
   await write(page, typed);
-  await expect(page.locator("#right-page .page-content.live")).toBeVisible({ timeout: 2500 });
+  await expect(page.locator("#right-page .page-content.live")).toBeVisible();
   await expect(page.locator("#right-page .action")).toHaveText(typed);
   await expect(book(page)).toHaveAttribute("data-page", String(last + 1));
 });
@@ -278,7 +278,7 @@ test.describe("streams that end early (#65)", () => {
     await write(page, typed);
     await expect(page.locator("#status")).toHaveClass(/error/);
     await expect(page.locator("#status")).toContainText("before the page was written");
-    await expect(page.locator("#input")).toBeEnabled({ timeout: 6000 });
+    await expect(page.locator("#input")).toBeEnabled();
     await expect(page.locator("#input")).toHaveValue(typed);
     await expect(page.locator("#input")).toBeFocused();
     await settledOn(page, last);
