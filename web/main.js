@@ -294,9 +294,9 @@ async function forkHere(page) {
         say(error.message, true);
     }
 }
-/** Reload the story after a turn: same spread, the finished page replacing its draft without a flip. False if another
- *  story was asked for meanwhile (it is left alone). */
-async function refresh(id) {
+/** Reload the story after a turn: same spread (or the latest, `toLatest`), the finished page replacing its draft without
+ *  a flip. False if another story was asked for meanwhile (it is left alone). */
+async function refresh(id, toLatest = false) {
     const ask = asked;
     const view = await api.getStory(id);
     if (ask !== asked || state.view?.Header.Id !== id)
@@ -305,7 +305,7 @@ async function refresh(id) {
     state.pages = view.Pages;
     state.live?.dispose();
     state.live = undefined;
-    state.index = Math.min(state.index, latest());
+    state.index = toLatest ? latest() : Math.min(state.index, latest());
     quill.setStory(id, view.Pages.length);
     book.show(spreadAt(state.index));
     byId("book").querySelector(".dice-row")?.classList.add("arrived");
@@ -518,7 +518,7 @@ async function play(typed, answer) {
     const watched = state.panel === "screen";
     try {
         await book.turn("forward", spreadAt(state.index));
-        await api.takeTurn(storyId, typed, answer, (event) => {
+        await api.takeTurn(storyId, view.Pages.at(-1), typed, answer, (event) => {
             if (event.kind === "Screen")
                 onScreen(storyId, page.Number, event.screen);
             else if (shown)
@@ -567,7 +567,7 @@ async function play(typed, answer) {
                 if (failed)
                     await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
                 const ask = question;
-                await refresh(storyId).then(() => {
+                await refresh(storyId, true).then(() => {
                     if (ask === undefined)
                         return;
                     quill.dmAsks(typed, ask.question, [
@@ -732,20 +732,18 @@ input.addEventListener("keydown", (event) => {
     }
 });
 tearOutButton.addEventListener("click", async () => {
-    const id = state.view?.Header.Id;
-    if (!id || !confirm("Tear out the last page? It cannot be put back."))
+    const view = state.view;
+    if (!view || !confirm("Tear out the last page? It cannot be put back."))
         return;
+    const id = view.Header.Id;
     try {
-        await api.tearOut(id);
-        if (!(await refresh(id)))
-            return;
-        state.index = latest();
-        book.show(spreadAt(state.index));
-        updateControls();
-        input.focus(); // the button may be gone (no page left to tear out)
+        await api.tearOut(id, view.Pages.at(-1));
+        if (await refresh(id, true))
+            input.focus(); // the button may be gone (no page left to tear out)
     }
     catch (error) {
         say(error.message, true);
+        await refresh(id, true).catch(() => undefined); // another tab may have moved the story on (#324): show it
     }
 });
 // The tale's end offers the same tear-out, and a fork from the page before the last (the last page may be the fall).

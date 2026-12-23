@@ -18,12 +18,20 @@ open RPGGen.Engine
 open RPGGen.Server.Backend
 open RPGGen.Server.Replies // after Giraffe: its json is ours
 
+/// The last page that the reader's tab shows (#324): its number and its words, since another tab can tear a page out and
+/// write its number again.
+type ShownPage = { Number: int; Narration: string }
+
 /// A turn's body; Input missing or null reads as None (a 400, like empty words). Answering and Invites: the player's
-/// answer to the DM's question about these words (#224; `Shared.PlayerTurn`).
+/// answer to the DM's question about these words (#224; `Shared.PlayerTurn`). LastPage missing (a script): not checked.
 type TurnRequest =
     { Input: string option
       Answering: bool option
-      Invites: CharacterId option }
+      Invites: CharacterId option
+      LastPage: ShownPage option }
+
+/// A tear-out's body: the page the reader means to tear out. Missing (a script): whatever page is the last.
+type UndoRequest = { LastPage: ShownPage option }
 
 /// A fork's body: the page the new telling branches from.
 type ForkRequest = { Page: int option }
@@ -409,36 +417,51 @@ let beginSequel (services: Services) (id: string) : HttpHandler =
                             ctx
         }
 
-/// What the player sent in a turn's body, the words trimmed; an Error with the reason for a body that is not JSON with
+/// A tab showing `shown` as the last page is behind the story (#324): another tab wrote or tore out pages meanwhile.
+let private isBehind (pages: Page list) (shown: ShownPage option) =
+    match shown, List.tryLast pages with
+    | Some shown, Some last -> shown.Number <> last.Number || shown.Narration <> last.Narration
+    | _ -> false
+
+/// The request's JSON body, or None when it is missing or does not read.
+let private bodyOf<'Body> (ctx: HttpContext) =
+    task {
+        try
+            let! body = ctx.BindJsonAsync<'Body>()
+
+            return
+                match box body with
+                | null -> None
+                | _ -> Some body
+        with _ ->
+            return None
+    }
+
+/// What the player sent in a turn's body, with the last page their tab shows: the words trimmed; an Error with the reason for a body that is not JSON with
 /// some words in Input, or words longer than `maxInput`.
 let private turnInput (ctx: HttpContext) =
     task {
-        let! words =
-            task {
-                try
-                    let! request = ctx.BindJsonAsync<TurnRequest>()
+        let! request = bodyOf<TurnRequest> ctx
 
-                    return
-                        match box request with
-                        | null -> None
-                        | _ ->
-                            request.Input
-                            |> Option.map _.Trim()
-                            |> Option.filter (fun input -> input <> "")
-                            |> Option.map (fun input ->
-                                { Input = input
-                                  Answering = request.Answering |> Option.defaultValue false
-                                  Invites = request.Invites }
-                                : Shared.PlayerTurn)
-                with _ ->
-                    return None
-            }
+        let words =
+            request
+            |> Option.bind (fun request ->
+                request.Input
+                |> Option.map _.Trim()
+                |> Option.filter (fun input -> input <> "")
+                |> Option.map (fun input ->
+                    ({ Input = input
+                       Answering = request.Answering |> Option.defaultValue false
+                       Invites = request.Invites }
+                    : Shared.PlayerTurn),
+                    request.LastPage))
 
         return
             match words with
             | None -> Error "say what the party does"
-            | Some sent when sent.Input.Length > maxInput -> Error $"the words are longer than {maxInput} characters"
-            | Some sent -> Ok sent
+            | Some(sent, _) when sent.Input.Length > maxInput ->
+                Error $"the words are longer than {maxInput} characters"
+            | Some words -> Ok words
     }
 
 let takeTurn (services: Services) (id: string) : HttpHandler =
@@ -450,7 +473,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
             | Error reason -> return! problem 400 reason next ctx
             // A scribe only for a story on disk.
             | Ok _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
-            | Ok sent ->
+            | Ok(sent, lastPage) ->
                 let scribe = Scribe.forStory id
                 // The last page's picture is drawn while its turn still holds the pen: wait for it (and any other
                 // picture) rather than be refused, and begin model calls only once it is done (DECISIONS, 9 Dec).
@@ -463,6 +486,7 @@ let takeTurn (services: Services) (id: string) : HttpHandler =
                     try
                         match loadOpened services id with
                         | Error error -> return! problem 404 error next ctx
+                        | Ok story when isBehind story.Pages lastPage -> return! problem 409 tellMovedOn next ctx
                         // The tale is over when every player character is dead (#126): no new page, no model call.
                         // Tear-out and fork are not refused, so the reader can go back.
                         | Ok story when World.partyDead story.World -> return! problem 409 tellEnded next ctx
@@ -525,7 +549,18 @@ let private pruneAfterTearOut (services: Services) (id: string) =
 let undo (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let tearOut () = Store.tearOut services.Stories id |> Result.map (fun () -> pruneAfterTearOut services id)
+            let! request = bodyOf<UndoRequest> ctx
+            let lastPage = request |> Option.bind _.LastPage
+
+            let tearOut () =
+                result {
+                    if lastPage.IsSome then
+                        let! story = Store.load services.Stories id
+                        do! isBehind story.Pages lastPage |> not |> Result.requireTrue tellMovedOn
+
+                    do! Store.tearOut services.Stories id
+                    pruneAfterTearOut services id
+                }
 
             // A scribe only for a story on disk.
             if not (Store.exists services.Stories id) then
@@ -536,6 +571,7 @@ let undo (services: Services) (id: string) : HttpHandler =
 
                 match! Scribe.tearOut (Scribe.forStory id) tearOut with
                 | Ok() -> return! getStory services id next ctx
+                | Error(Scribe.Failed reason) when reason = tellMovedOn -> return! problem 409 reason next ctx
                 | Error refusal -> return! refused refusal next ctx
         }
 
@@ -544,20 +580,9 @@ let undo (services: Services) (id: string) : HttpHandler =
 let fork (services: Services) (id: string) : HttpHandler =
     fun next ctx ->
         task {
-            let! page =
-                task {
-                    try
-                        let! request = ctx.BindJsonAsync<ForkRequest>()
+            let! request = bodyOf<ForkRequest> ctx
 
-                        return
-                            match box request with
-                            | null -> None
-                            | _ -> request.Page
-                    with _ ->
-                        return None
-                }
-
-            match page with
+            match request |> Option.bind _.Page with
             | None -> return! problem 400 "say which page to fork from" next ctx
             | Some _ when not (Store.exists services.Stories id) -> return! problem 404 $"no story '{id}'" next ctx
             | Some page ->
