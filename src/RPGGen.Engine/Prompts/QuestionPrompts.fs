@@ -368,6 +368,32 @@ let noMagicQuestion (action: string) (order: string list) =
           yield oneWord order ]
     )
 
+// ---------- The blow question (#314, docs/design/blow-at-thing.md) ----------
+// Asked only when the attack question answered NOBODY: is the blow meant for a thing, or for somebody who is not listed?
+// Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleBlow). Worded after the sets were
+// committed, without sight of the blind one.
+
+let blowRule =
+    "You help run a D&D 5e storybook game. A character strikes, throws or shoots. You say whether the blow is meant for a thing or for somebody."
+
+let blowOrders = [ AttackChoice.blowWords; List.rev AttackChoice.blowWords ]
+
+let blowQuestion (input: string) (actor: string) (intent: string) (order: string list) =
+    let options =
+        Map
+            [ AttackChoice.AtThing,
+              "a thing or a part of the place: an object, furniture, a wall, a door, even an object that somebody holds"
+              AttackChoice.AtSomeone, "a person or a creature" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player writes: {input}"
+          yield $"The blow: {actor}: {intent}"
+          yield "What is this blow meant for?"
+          yield! optionLines options order
+          yield oneWord order ]
+    )
+
 // ---------- The legality question (#245, docs/design/exploit-hunter.md section 9) ----------
 // Asked about each risky op Core accepted on an exploration page (Core/Legality.fs): the world as the Resolver sees it
 // (the state slice, the story so far at its end), the player's words, the page's dice and Core's refusals, the gain
