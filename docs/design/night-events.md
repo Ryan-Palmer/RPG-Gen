@@ -164,9 +164,11 @@ once.
 
 ## 9. When this meets #335 and #336
 
-Agreed with that session: night events keep their own record beside `World.Happenings`. Whichever merges second does two
+Agreed with that session: night events keep their own record beside `World.Happenings`. Whichever merges second does three
 things:
 
 - `ArcStep.sited` makes cast entries with `creation`, which is in `Core/CastMade.fs` here: point it there.
+- `ArcWriter` gets both `Nights` and `Happenings`, so the fake writer in `NightStepTests` needs the second field. Nothing else
+  breaks: the merge has no conflicts, and Core and Eval tests pass on it (tried 23 December).
 - "The party has seen this event happen" becomes a choice for what a night waits for, `Seen of HappeningKey`. `Told` is the
   page whose step told the event, and the party sees it on the page after, so `Told` must be earlier than the current page.
