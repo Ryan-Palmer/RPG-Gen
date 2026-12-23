@@ -463,6 +463,7 @@ function journal(view: StoryView, actions: PanelActions, current: number): HTMLE
                 ),
               )
             : null,
+          entry.Deals.length ? el("ul", { class: "entry-asides", "aria-label": "Bought and sold" }, ...entry.Deals.map((deal) => el("li", { text: deal.Line }))) : null,
         );
         // The chronicle entry written after this page (#29): what happened on its pages, in short.
         const brief = entry.Chronicle

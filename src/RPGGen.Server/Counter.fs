@@ -45,15 +45,15 @@ type PackView =
 /// Both sides of the counter.
 type CounterView =
     {
-        /// How many offers were made on this page before the view, so one made on an older view is refused.
+        /// The latest page, and how many offers were made on it before this view: an offer made on an older view is
+        /// refused.
+        Page: int
         Seen: int
         Trader: string
         Name: string
         /// warm | plain | cool
         Mood: string
         Till: int
-        /// Who does the talking.
-        Talker: string
         /// Plain goods, by their name in the stock, then the trader's own things.
         Stock: GoodView list
         Goods: GoodView list
@@ -85,7 +85,8 @@ type TermsView =
       Firm: string option
       Offers: OfferView list }
 
-/// What the browser sends: the trader; for terms and offers the goods and the gold; and what its tab shows.
+/// What the browser sends: the trader; for terms and offers the goods and the gold; and the view its
+/// tab shows.
 type Request =
     { Trader: CharacterId
       Deal: Trade.Deal option
@@ -148,7 +149,8 @@ let private view (story: Store.Story) (trader: CharacterId) =
                 |> List.map (fun good -> goodView (Id.item good.Item.Id) (worn good.Item) _.Given good) }
 
         return
-            { Seen = (entries story).Length
+            { Page = (List.last story.Pages).Number
+              Seen = (entries story).Length
               Trader = Id.character trader
               Name = person.Name
               Mood =
@@ -157,7 +159,6 @@ let private view (story: Store.Story) (trader: CharacterId) =
                 | Plain -> "plain"
                 | Cool _ -> "cool"
               Till = shop.Till
-              Talker = Trade.talker world |> Option.map _.Name |> Option.defaultValue ""
               Stock = Trade.stock shop |> List.map (fun (name, good) -> goodView name None _.Asked good)
               Goods =
                 Trade.shelf world trader shop

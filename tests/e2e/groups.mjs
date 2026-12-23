@@ -26,6 +26,7 @@ const seconds = {
   "suggest.spec.ts": 10,
   "commands.spec.ts": 9,
   "covers.spec.ts": 8,
+  "trade.spec.ts": 60,
   "ready.spec.ts": 3,
   "fork.spec.ts": 3,
   "bind.spec.ts": 2,

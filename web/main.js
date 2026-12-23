@@ -13,6 +13,7 @@ import { createCharacters } from "./characters.js";
 import { Voice } from "./voice.js";
 import { Music } from "./music.js";
 import { screenContent } from "./screen.js";
+import { TradeScreen } from "./trade.js";
 const book = new Book(byId("book"), byId("spread"), byId("left-page"), byId("right-page"));
 const form = byId("turn");
 const input = byId("input");
@@ -38,6 +39,30 @@ const voice = new Voice(byId("voice"), byId("voice-mute"), byId("voice-replay"))
 const music = new Music(byId("voice"));
 // "Previously..." (#49): the recap card, shown when a story is reopened at its latest page.
 const previously = new Previously(byId("previously"));
+// The trade screen (#328): it covers the book, which rests meanwhile. A deal leaves the story on show behind.
+const trade = new TradeScreen(() => state.view, (dealt, refusal) => {
+    rest(false);
+    say(refusal ?? "", refusal !== undefined);
+    const id = state.view?.Header.Id;
+    const back = () => (byId("book").querySelector(".trader-here button") ?? input).focus();
+    if (dealt && id)
+        void refresh(id).then(back, (error) => say(error.message, true));
+    else
+        back();
+});
+/** Everything under the trade screen out of reach while it is open. */
+const rest = (resting) => document.querySelectorAll("body > :is(header, main, footer)").forEach((part) => (part.inert = resting));
+async function openTrade(trader) {
+    if (state.writing)
+        return say("Wait for the page being written to finish.", true);
+    try {
+        await trade.open(trader);
+        rest(trade.visible);
+    }
+    catch (error) {
+        say(error.message, true);
+    }
+}
 // The quill's slash commands (#89): completions, book commands done here, a command checked before its page.
 const quill = new Quill(form, input, {
     storyId: () => state.view?.Header.Id,
@@ -80,6 +105,9 @@ function context(page) {
         chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
         // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: state.view?.Ended === true && !state.writing && page.Number === latest(),
+        deals: state.view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
+        traders: !state.view || state.view.Ended || state.writing || page.Number !== latest() ? [] : state.view.People.filter((person) => person.Trades),
+        trade: (trader) => void openTrade(trader),
     };
 }
 function spreadAt(index) {
@@ -216,6 +244,11 @@ latestButton.addEventListener("click", () => void goTo(latest()).then(() => stat
 document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey)
         return;
+    if (trade.visible) {
+        if (event.key === "Escape")
+            trade.close();
+        return;
+    }
     if (event.key === "Escape" && state.panel) {
         closePanel();
         return;

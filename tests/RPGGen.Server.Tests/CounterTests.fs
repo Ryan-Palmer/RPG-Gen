@@ -107,7 +107,12 @@ let tests =
                           let! status, body = post (Counter.look stories id) (request None latest 0)
                           Expect.equal status 200 body
                           let counter = Expect.wantOk (Json.deserialize<Counter.CounterView> body) "both sides"
-                          Expect.equal (counter.Seen, counter.MayUndo) (0, false) "nothing done yet"
+
+                          Expect.equal
+                              (counter.Page, counter.Seen, counter.MayUndo)
+                              (latest, 0, false)
+                              "nothing done yet"
+
                           Expect.equal counter.Goods.Length 2 "her own two things"
                           Expect.equal counter.Packs.Length before.World.Party.Length "everyone's pack"
 
