@@ -253,6 +253,15 @@ the same labels on all 24.
   27 drafts, among them the one the reader failed for it. One such clue alone was too common to use (15 of 27). There is
   still one retry in all, with every problem in it, and the first draft is kept if only the second is refused. So D1
   can lose nothing by it.
+- **D2 again: it fails again, 6 of 10** (`20261223-144259-272-side2`, play mode, new reader). D1 passes on its mark (27 of
+  30) and D3 passes (p95 11.6 s). Work on the draft stops here until the coordinator decides. What the saved drafts show:
+  - All four stories that fail are second drafts, and nothing checks a second draft. The new checks asked for only 3 of
+    the 18 retries.
+  - The other retries went to Core's refusals: 16 of 30 first drafts here, 12 of 30 in the first run. Every one names
+    somebody or some place that the story already has, but that the draft did not list in its cast, mostly the place
+    where the party stands. Code can look those names up. D1's failures have the same cause.
+  - The request asks for "what turns out to be worse or different than it seemed" as the setback. That invites a
+    finding: "The thief is not a monster, but a starving man" here, "not a beast, but a spirit" in the first run.
 - J1 and J2 wait for a new question. On our own smoke lines (`20261222-184424-272-choose-smoke`) the question was asked of
   each job alone. For "Yes to the first of those" it said yes to both jobs, so list order decided.
 
