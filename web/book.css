@@ -16,7 +16,7 @@
   --ink: #2b1d14;
   --ink-soft: #4a3828;
   --faded: #5f4c36;
-  --vermilion: #9c2c1c;
+  --vermilion: #942819;
   --vermilion-bright: #b8402a;
   --woad: #2f4b5e;
   --verdigris: #43603e;
@@ -1292,13 +1292,6 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .panel-title::before, .panel-title::after { display: none; }
   .shelf { grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); }
   .members, .people { grid-template-columns: minmax(0, 1fr); }
-  /* The shield hangs under the portrait, so that a name has room. */
-  .member { padding-left: 0.3em; padding-right: 0.3em; }
-  .member-head { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .member-head > :nth-child(2) { grid-area: 1 / 2 / 3 / 3; }
-  .member-head > .armor-class { grid-area: 2 / 1; justify-self: center; }
-  .member-name { font-size: 1.25em; hyphens: auto; }
-  .abilities { font-size: min(1em, 4.4vw); }
   .ability.save::before { top: -0.2em; right: -0.2em; }
   .entry-button { grid-template-columns: 4.8em 1fr; }
   .contents-button { grid-template-columns: 5.8em 1fr; }
@@ -1413,6 +1406,15 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .wizard-actions .begin { margin: 0; flex: none; }
 .wizard-actions .begin:disabled { opacity: 0.5; cursor: wait; }
 .wizard-back { border: 0; padding: 0.35em 0.2em; background: none; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font: inherit; font-style: italic; }
+@media (max-width: 640px) {
+  /* The shield hangs under the portrait, so that a name has room. */
+  .member { padding-left: 0.3em; padding-right: 0.3em; }
+  .member-head { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .member-head > :nth-child(2) { grid-area: 1 / 2 / 3 / 3; }
+  .member-head > .armor-class { grid-area: 2 / 1; justify-self: center; }
+  .member-name { font-size: 1.25em; hyphens: auto; }
+  .abilities { font-size: min(1em, 4.4vw); }
+}
 @media (max-width: 640px) {
   .wizard-field { grid-template-columns: minmax(0, 1fr); }
   .wizard select { max-width: 100%; }
