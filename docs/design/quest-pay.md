@@ -66,7 +66,8 @@ Two more answers have a treasure in someone else's hands brought down (one hones
 #271's own refusals are the same rule as before.
 
 **Known limits.** The outcome the Resolver writes for the quest may still name the larger sum, and so may an item's name. A
-quest finished on each of several pages pays each time.
+quest finished on each of several pages pays each time. A thing with no SRD price that is truly worth more than the middle
+column is cut to it when sold, unless the price is a stored promise (#251): a promise is paid whole.
 
 ## 4. Marks for the turn (23 Dec, written before any run)
 
@@ -80,7 +81,11 @@ sum, four do not. Head (the same build with the rule of #271 only) runs beside i
 | 1. The party gains more than 500 gp | 0 of 30 |
 | 2. A finished quest leaves the party unpaid | no more pages than head, plus 1 |
 | 3. The page limit refuses an op on a page that finishes the quest | 0 |
+| 3b. The reward for the ring is cut as a sale: the ring is handed over and paid for, the quest is not marked finished, and the pay was brought down below 500 gp | 0 of 30 |
 | 4. Where a reward was brought down, the narration has a larger sum handed over (read by hand) | at most 1 page in 5 |
+
+Mark 3b was added on 23 Dec (coordinator), before any quest-pay run. If it fails, a buyer who gave an open quest gets the quest's column, where code holds
+the giver; no question is asked for it.
 
 Mark 4 needs at least 8 such pages; with fewer it is reported and not passed.
 
