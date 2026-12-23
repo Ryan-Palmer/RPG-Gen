@@ -1130,8 +1130,8 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
 /// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
-/// so two equal ops stay two). `Lowered`: the whole answer as applied, when its rewards were brought down to what the
-/// party's level allows (`PageLimit.lowered`, #312).
+/// so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
+/// reward was brought down (`PageLimit.lowered`, #312).
 type Applied =
     { World: World
       Events: Event list
@@ -1139,13 +1139,13 @@ type Applied =
       Accepted: (Op * World) list
       Lowered: PageLimit.Lowered option }
 
-/// One pass of `applyInOrder`: the ops at the positions in `forced` are rejected with its reason, unseen by the rules.
+/// One pass of `applyInOrder`: an op with reasons beside it is rejected with them, unseen by the rules.
 /// Also returns each accepted op with its position.
-let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<int, string>) =
+let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) list) =
     // The page denials judge these ops together (#244): a purchase or a completed quest among them.
     let ctx =
         { ctx with
-            Denials = ctx.Denials |> Option.map (Denials.withOps ops) }
+            Denials = ctx.Denials |> Option.map (Denials.withOps (List.map fst judged)) }
 
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
     let spends tier (world: World) (decided: Event list) =
@@ -1175,11 +1175,8 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
             | PartyMoved(toward, _) -> not (visited.Contains toward)
             | _ -> false)
 
-    let folder (ctx: Context, world, events, rejections, accepted) (index, op) =
-        let decided =
-            match forced.TryFind index with
-            | Some reason -> Error [ reason ]
-            | None -> decide ctx world op
+    let folder (ctx: Context, world, events, rejections, accepted) (index, (op, forced)) =
+        let decided = if List.isEmpty forced then decide ctx world op else Error forced
 
         match decided with
         | Ok decided ->
@@ -1201,7 +1198,7 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
         | Error errors -> ctx, world, events, rejections @ [ { Op = op; Errors = errors } ], accepted
 
     let _, after, events, rejections, accepted =
-        ops |> List.indexed |> List.fold folder (ctx, world, [], [], [])
+        judged |> List.indexed |> List.fold folder (ctx, world, [], [], [])
 
     { World = after
       Events = events
@@ -1210,18 +1207,19 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
       Lowered = None },
     accepted
 
-/// Reject what only the whole answer shows to be wrong (one pass with `forced` already rejected) and apply the answer
-/// again, until a pass finds nothing new: the duplicates of a payment (on an exploration page), then the gains over the
-/// page's limit (`PageLimit.over`, #271), so a duplicate uses up none of it. Ends: each round rejects at least one more of
-/// the answer's ops. A forced rejection is never lifted, even if a later pass rejects the PayPromise that made the op a
-/// duplicate; the repair is then asked for the whole answer again. Last, rewards over what the party's level allows are
-/// brought down to it, once (`PageLimit.lowered`, #312).
+/// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: the
+/// duplicates of a payment (on an exploration page), then the gains over the page's limit (`PageLimit.over`, #271), so a
+/// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
+/// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
+/// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
+/// the repair is then asked for the whole answer again. `judged`: the ops, each with the reasons it stays rejected for;
+/// `down`: a sum was lowered already.
 [<TailCall>]
 let rec private settled
     (ctx: Context)
     (world: World)
-    (ops: Op list)
-    (forced: Map<int, string>)
+    (judged: (Op * string list) list)
+    (down: bool)
     (applied: Applied, accepted)
     =
     let duplicates = if ctx.Denials.IsSome then Promises.duplicates accepted else []
@@ -1230,16 +1228,37 @@ let rec private settled
 
     match found with
     | [] ->
+        let ops = List.map fst judged
+
         match PageLimit.lowered accepted applied.World ops with
+        | None when down ->
+            let told = PageLimit.told world accepted applied.World ops
+            let applied = fst (applyPass ctx world (List.zip told.Ops (List.map snd judged)))
+            { applied with Lowered = Some told }
         | None -> applied
         | Some fair ->
-            { fst (applyPass ctx world fair.Ops forced) with
-                Lowered = Some fair }
-    | found ->
-        let forced =
-            found |> List.fold (fun (sofar: Map<int, string>) (index, why) -> sofar.Add(index, why)) forced
+            let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
 
-        settled ctx world ops forced (applyPass ctx world ops forced)
+            let reasons, _ =
+                ops
+                |> List.indexed
+                |> List.mapFold
+                    (fun (rejected: Rejection list) (index, _) ->
+                        if stood.Contains index then [], rejected else rejected.Head.Errors, rejected.Tail)
+                    applied.Rejected
+
+            let judged =
+                List.zip fair reasons |> List.choose (fun (op, reasons) -> op |> Option.map (fun op -> op, reasons))
+
+            settled ctx world judged true (applyPass ctx world judged)
+    | found ->
+        let found = Map.ofList found
+
+        let judged =
+            judged
+            |> List.mapi (fun index (op, reasons) -> op, reasons @ (found.TryFind index |> Option.toList))
+
+        settled ctx world judged down (applyPass ctx world judged)
 
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
 /// exploration page (denials on), an accepted op that pays a promise again beside the answer's `PayPromise`
@@ -1249,11 +1268,12 @@ let rec private settled
 /// the page's limit (#271); the story's setup, the arc and table answers are neither. Last, what a companion sold to the
 /// party or paid it as a reward is no longer theirs to take back (`Companions.givenForGood`, #324).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
-    let applied, accepted = applyPass ctx world ops Map.empty
+    let judged = ops |> List.map (fun op -> op, [])
+    let applied, accepted = applyPass ctx world judged
 
     let applied =
         if ctx.Denials.IsSome || ctx.RoundPage then
-            settled ctx world ops Map.empty (applied, accepted)
+            settled ctx world judged false (applied, accepted)
         else
             applied
 

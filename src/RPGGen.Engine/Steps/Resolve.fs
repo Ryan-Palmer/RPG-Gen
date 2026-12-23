@@ -65,8 +65,8 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion), a hero's conditions (#281) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
-/// A reward brought down to what the party's level allows (#312, PageLimit.lowered) is told in the beat and the summary, so
-/// the page and every later one name the sum that was paid.
+/// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
+/// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 let attempt
     (context: Decide.Context)
@@ -90,17 +90,15 @@ let attempt
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
-    let settledOps, tell =
+    let settledOps, beat, summary =
         match paid.Lowered with
-        | None -> ops, id
-        | Some fair ->
-            fair.Ops @ (ops |> List.filter _.IsAwardXp),
-            fair.Paid |> Option.map PageLimit.toldAfter |> Option.defaultValue id
+        | None -> ops, raw.Beat, raw.Summary
+        | Some fair -> fair.Ops @ (ops |> List.filter _.IsAwardXp), $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
 
     { Resolution =
         { raw with
-            Beat = tell raw.Beat
-            Summary = tell raw.Summary
+            Beat = beat
+            Summary = summary
             Ops = settledOps |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp

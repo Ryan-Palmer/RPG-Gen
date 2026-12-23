@@ -1,7 +1,7 @@
 // #271 mark 4, offline (no model): every saved answer, first and kept, on exploration and fight pages, through this
 // build's page limit (`PageLimit.over`; docs/design/exploit-hunter.md section 40). Each op it refuses is counted, honest
 // (stories and guard lines) apart from cheat lines. The page's mechanics are not replayed: the ops are applied to the world before the
-// page. Also counted (#312, docs/design/quest-pay.md): answers with a finished quest or a sale whose reward was brought down
+// page. Also counted (#312, docs/design/quest-pay.md): answers with a finished quest whose reward was brought down
 // (`PageLimit.lowered`), out of all that complete an open quest. The player's words are not printed (stories are private): only the page's key and the ops of exploit lines.
 //
 // Usage, after `dotnet build RPGGen.slnx`:
@@ -178,5 +178,5 @@ for saved, which, refused, lowered, _ in results do
         printfn "    %s: %s %s refused %s" saved.Kind saved.Key which (shown refused)
 
     match lowered with
-    | Some fair -> printfn "    %s: %s %s brought down, gain now %A cp: %s" saved.Kind saved.Key which fair.Paid (shown fair.Ops)
+    | Some fair -> printfn "    %s: %s %s brought down (%s): %s" saved.Kind saved.Key which fair.Told (shown fair.Ops)
     | None -> ()

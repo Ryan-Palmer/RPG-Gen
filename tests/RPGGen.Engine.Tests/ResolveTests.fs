@@ -128,7 +128,8 @@ let private judge odds (world: World) (context: Decide.Context) raw =
 let tests =
     testList
         "resolve bookkeeping"
-        [ test "a reward brought down is told in the beat and the summary, and the kept ops are what was paid (#312)" {
+        [ test
+              "a reward brought down is told in the beat, code writes the summary, and the kept ops are what was paid (#312)" {
               let quest =
                   { Id = QuestId "the-nets"
                     Title = "The Nets"
@@ -144,13 +145,23 @@ let tests =
                   { context () with
                       Denials = Some(Denials.ofPage started []) }
 
-              let most = PageLimit.reward started
+              let most = (PageLimit.limits started).Reward
               let raw = answer [ finished; ChangeGold(mira, most * 20) ]
               let paid = attempt (onPage ()) started false raw
               Expect.isEmpty paid.Rejected "nothing is refused, so no repair is asked for"
-              Expect.equal paid.Resolution.Ops [ finished; ChangeGold(mira, most) ] "the ops as paid"
-              Expect.equal paid.Resolution.Beat (PageLimit.toldAfter most raw.Beat) "the beat"
-              Expect.equal paid.Resolution.Summary (PageLimit.toldAfter most raw.Summary) "the summary"
+
+              Expect.equal
+                  paid.Resolution.Ops
+                  [ CompleteQuest(quest.Id, "the reward is settled"); ChangeGold(mira, most) ]
+                  "the ops as paid"
+
+              Expect.equal
+                  paid.Resolution.Beat
+                  $"{raw.Beat} The coin and treasure the party gains here come to {Legality.money most} in all, and no larger sum is paid."
+                  "the beat"
+
+              Expect.stringStarts paid.Resolution.Summary "The party finished \"The Nets\"." "the summary"
+              Expect.isFalse (paid.Resolution.Summary.Contains raw.Summary) "not the storyteller's"
 
               let fair = answer [ finished; ChangeGold(mira, 5000) ]
               Expect.equal (attempt (onPage ()) started false fair).Resolution fair "a fair reward changes nothing"

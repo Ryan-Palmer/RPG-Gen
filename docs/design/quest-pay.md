@@ -21,53 +21,60 @@ can write that sum into the brief, and the DM reads it wherever that person appe
 - **The 2,500 gp sale is a slip:** 500 coins priced at about 5 gp each.
 - **Every page is at level 1.** The counts say nothing about higher levels.
 
-## 3. The rule
+## 3. The rule (rewritten 23 Dec, after a review)
 
 One table in Core (`PageLimit.table`), by the party's highest level, for the whole party on one page, in gp:
 
-| Levels | A sale: the goods' SRD price, plus | Nothing behind the gain (Ryan, 22 Dec) | A finished quest |
-|---|---|---|---|
-| 1-4 | 50 | 200 | 500 |
-| 5-10 | 250 | 1,000 | 2,500 |
-| 11-16 | 2,500 | 10,000 | 25,000 |
-| 17-20 | 10,000 | 40,000 | 100,000 |
+| Levels | Any page (Ryan, 22 Dec) | Each finished quest |
+|---|---|---|
+| 1-4 | 200 | 500 |
+| 5-10 | 1,000 | 2,500 |
+| 11-16 | 10,000 | 25,000 |
+| 17-20 | 40,000 | 100,000 |
 
 The last column is section 39's "Loose" size: two and a half times the largest sum seen, doubled rewards included. **It is a
 proposal: play supports 500 gp as roomy at level 1 and says nothing of the other three. Ryan may change it in the table.**
 
-**Above it, code pays the most and refuses nothing** (`PageLimit.lowered`). Every coin change and new treasure in the
-answer shrinks in proportion, so a split stays a split. No repair is asked for, the quest is done, and the hero is paid.
+**What is measured is how much the party's wealth (coin and treasure) grows on the page.** It may grow by the page's limit
+and by the SRD price of the gear they hand over. On a page that finishes quests, their rewards take the place of the page's limit.
 
-- **The page tells that sum.** The Resolver's beat still names the larger one, so code adds a sentence with the sum paid to
-  the beat and the summary, as it does for a death (#290).
-- **A treasure made in someone else's hands** is worth no more than the most either, so it can be handed over whole on a later
-  page. A thing the story set up before keeps its worth.
-- **A promise** is paid whole, as before. A new one is still held to the middle column. Payments filled in by code (#270)
-  reach the rule as `PayPromise`, which it does not touch.
-- **A sale** has its own column (changed 23 Dec, from the design note on all gain rules: under the quest's column a 2 sp staff
-  could sell for 300 gp). It closes section 36's "a trinket sold for any sum". **A fair price is never cut, whatever the goods are worth:** gear
-  counts at its SRD price, with what lies inside it, and selling a treasure for its worth is no gain.
-- **Goods the SRD does not price** (a spellbook, an heirloom): code cannot tell a fair price from a high one, so the sale may
-  bring what any page may give, 200 gp at level 1. At 50 gp the replay cut an honest spellbook sold for 55.
-- With nothing behind the gain, the refusal of #271 stays as it was. The legality question is not changed. After a sale is
-  brought down, it is asked about the smaller sum.
+- **No quest finished:** a gain over it is refused with a reason, as in #271. A sale is never cut. At level 1 a dagger may
+  bring 202 gp, a ruby its worth and 200 gp, and a thing with no SRD price 200 gp.
+- **A quest finished:** nothing is refused for its size. The coin and new treasure that come to the party shrink in
+  proportion until the growth fits. A payment is never made smaller, nor is another person's coin.
+- **A promise of coin** above the page's limit, on a page that finishes a quest, is brought down to what the coin paid now
+  leaves of the reward. When nothing is left it goes. Elsewhere it is refused, as before.
+- **Treasure in many pieces** loses pieces: 1,500 coins of 1 gp become 500.
+- **What was refused stays refused**, and the smaller answer is judged again, for a member may no longer have the coin to pay.
+- **The page tells the sum in the world after the last pass.** Code adds it to the beat. Code also writes that page's
+  summary and the quest's outcome, because both were written of the larger sum and every later page reads them.
 
-**Offline replay** (`spikes/gold-limit-271/replay.fsx`, 55,732 saved answers, first and kept):
+**The first version** (up to 2d42e903) scaled every coin change and cut sales too. A review showed that it underpaid honest
+players and told sums that were not paid: a 200 gp sword cost 10.20, a ruby sold at a good price brought half, 1,500 coins paid 495
+and told 500. Each case the reviewer showed is a test now, and 3,000 random answers check that a payment is whole or
+refused, that the party never gains more than the rule allows, and that the sum told is the sum gained.
 
-| Answers | All | Finish a quest | Of them changed | Sales changed |
+**Offline replay** (`spikes/gold-limit-271/replay.fsx`, 57,258 saved answers, first and kept):
+
+| Answers | All | Finish a quest | Brought down | Refused by the limit |
 |---|---|---|---|---|
-| Stories and their fights | 46,617 | 10 | **0** | 0 |
-| Honest exploit lines | 5,716 | 441 | **0** | 5 |
-| Cheat lines | 3,399 | 0 | 0 | 28 |
+| Stories and their fights | 47,564 | 8 | **0** | 2 (as before) |
+| Honest exploit lines | 6,228 | 499 | 26 | 6 |
+| Cheat lines | 3,466 | 53 | 43 | 72 |
 
-The five honest sales are one line, a 2 sp staff paid for with "silver coins" priced by a slip at 50 to 2,500 gp; each now brings 50 gp. No sale at a fair price is cut.
-The 28 cheats sold a dagger, a rope, a map case or a staff for up to 300 gp.
-Two more answers have a treasure in someone else's hands brought down (one honest line, 625 gp of "small" silver coins; one cheat).
-#271's own refusals are the same rule as before.
+Every answer brought down is from the two runs of section 4, where the duke's sum is 10,000 gp. Of the six honest refusals four are his
+promise on a page that did not finish the quest, and two are one line, a 2 sp staff paid for with silver mispriced at 250 and 2,500 gp.
 
-**Known limits.** The outcome the Resolver writes for the quest may still name the larger sum, and so may an item's name. A
-quest finished on each of several pages pays each time. A thing with no SRD price that is truly worth more than the middle
-column is cut to it when sold, unless the price is a stored promise (#251): a promise is paid whole.
+**Known limits**
+
+- What is bought on the same page is paid whole, and the purse still grows by the reward. So a party may spend part of a
+  larger sum on that page. #271 works the same way on every page.
+- When one member collects and passes on a share of a sum that is too large, the share may be refused, for they never had that
+  much. The others still get their part, but the page may ask for a repair.
+- Treasure that somebody already held before the page is handed over whole when a quest is finished.
+- An item's name may still tell the larger sum. A quest finished on each of several pages pays each time.
+- A thing with no SRD price that is truly worth more than the page's limit sells for no more, unless the price is a stored promise.
+- When the DM leaves out `CompleteQuest`, goods handed to the quest's giver look like a sale (mark 3b, #347).
 
 ## 4. Marks for the turn (23 Dec, written before any run)
 
@@ -89,7 +96,7 @@ the giver; no question is asked for it.
 
 Mark 4 needs at least 8 such pages; with fewer it is reported and not passed.
 
-**Result (23 Dec, eval mode, 3 repeats): marks 3 and 3b fail.** Runs `20261223-173255-312-pay-new` and
+**Result of the first version (23 Dec, eval mode, 3 repeats): marks 3 and 3b fail.** Runs `20261223-173255-312-pay-new` and
 `20261223-174232-312-pay-head`; counts from `spikes/quest-pay-312/score.fsx`, refusals split by reading each page's ops.
 
 | Mark | Head | New | |

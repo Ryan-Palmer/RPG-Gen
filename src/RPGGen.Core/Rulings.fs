@@ -636,7 +636,7 @@ type Paid =
         OvercomeXp: Event list
         /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
         Accepted: (Op * World) list
-        /// The ops as applied, when their rewards were brought down (#312, `Decide.Applied`).
+        /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
         Lowered: PageLimit.Lowered option
     }
 
