@@ -33,11 +33,13 @@ let private repeats (sound: float array) start size lag =
 /// The middle pitch of a clip while it speaks, in hertz. None: no WAV as the sidecar writes them (16-bit mono, 44 bytes of
 /// header), or too little voice to say.
 let ofWav (wav: byte array) : float option =
-    if wav.Length <= 44 then
+    let written = if wav.Length <= 44 then 0 else BitConverter.ToInt32(wav, 24)
+
+    if written < 8_000 then
         None
     else
-        let fold = max 1 (BitConverter.ToInt32(wav, 24) / 12_000)
-        let rate = BitConverter.ToInt32(wav, 24) / fold
+        let fold = max 1 (written / 12_000)
+        let rate = written / fold
 
         let sound =
             Array.init ((wav.Length - 44) / 2 / fold) (fun index ->

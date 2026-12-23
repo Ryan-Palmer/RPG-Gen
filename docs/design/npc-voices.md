@@ -267,17 +267,20 @@ Ryan heard a boy's low and high take of the same words and chose: "Yes, use the 
   - *Checked* against pYIN on 84 saved clips, men included: none an octave off, the furthest 0.36 of an octave. Over every three of each child's 12
     takes it keeps clips as high as pYIN's own pick (boy 231 and 231 Hz, girl 295 and 295, dwarf boy 227 and 227, "they" 368 and 379).
     Fifteen husky clips and very short lines had no reading; none of them was a child's.
-- **No turn waits for the extra takes.** They run behind the page, before it is read, about 22 s once a child, and that page is heard that much later. A turn, or
-  a question to the DM, ends them the moment it arrives (`Voice.hurried`): the take being made stops, no other begins, and the best of what there is is kept. The first take is
-  finished, as any new voice's is. The page's own requests (suggested moves) do wait for them.
+- **No turn waits for the extra takes.** They run behind the page, before it is read, about 22 s once a child, and that page is heard that much later. Whatever a player asks that waits for the page (a turn,
+  a question to the DM, a tear-out, a new story) ends them the moment it arrives (`Voice.hurried`): the take being made stops, no other begins, and the best of what there is is kept. The first take is
+  finished, as any new voice's is. Suggested moves, which the page asks for by itself, do
+  wait for them, and a trade is refused ("still drying") while they are made, as during the rest of the page's last steps. A take that runs out of time ends them too: the sidecar is stuck.
 
-**The confirming run, marks set before it** (`spikes/voices-345/boys.fsx <new folder>`, then `pitch.py` on `kept` and `takes`): the app's own code gives the
+**The confirming run, marks set before it** (`spikes/voices-345/boys.fsx <new folder>`, then `pitch.py <the folder>`): the app's own code gives the
 boy and the dwarf boy 8 new voices each, 48 designs. Measured by pYIN, not by the measure that chose:
 
 | Mark | |
 |---|---|
 | Boys kept below 200 Hz | at most 7 of 16 (44% if fewer were made) |
+| Kept minus the first take that came out of the same three, the mean of the 16 | its 95% interval is above 0 |
 | None kept an octave off: read by code and by pYIN | within half an octave, all |
 
-One take was below 200 Hz 16 times in 24, so chance alone passes the first about 1 time in 20; the 16% and 42% of the saved clips would pass it about 15 times in 16.
+One take was below 200 Hz 16 times in 24 (old and new words), so one take alone would pass the first about 1 time in 20; by the new words' own 12 takes
+(7 below), about 1 in 7, which is why the second mark compares takes of the same run. the 16% and 42% of the saved clips would pass it about 15 times in 16.
 Cost: at most 10 minutes; the sidecar's 6 GB and no other model.

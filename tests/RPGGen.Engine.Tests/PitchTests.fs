@@ -40,7 +40,8 @@ let tests =
                   [ noise, "noise"
                     wav (fun _ -> 0.0), "silence"
                     [| 1uy |], "no WAV"
-                    Speech.wavHeader rate 0, "no sound" ] do
+                    Speech.wavHeader rate 0, "no sound"
+                    Array.zeroCreate 100, "no rate" ] do
                   Expect.isNone (Pitch.ofWav clip) why
           }
 

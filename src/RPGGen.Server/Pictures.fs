@@ -204,14 +204,14 @@ let none () =
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
 
-/// Done when every picture being drawn now, in any story, is done (at once when none is). A turn, an opening or a
-/// tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
-/// turn holds the pen); across stories a picture does not wait for another story's turn already running.
-let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
+/// Done when every picture being drawn now, in any story, is done (at once when none is). For what the page asks for on its
+/// own (suggested moves); a player waits on `settled`.
+let idle (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 
-/// `settled` for a player who has sent something: the extra takes of a child's voice give way (Voice.hurried). Not for
-/// what the page asks for on its own.
-let settledSoon (engraver: Engraver) : Task = Voice.hurried engraver.Voice (settled engraver)
+/// `idle` for a player who wants to go on: the extra takes of a child's voice give way (Voice.hurried, #345). A turn, an
+/// opening or a tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
+/// turn holds the pen); across stories a picture does not wait for another story's turn already running.
+let settled (engraver: Engraver) : Task = Voice.hurried engraver.Voice (idle engraver)
 
 /// The engraver, also writing each story's chronicle entry when one is due (#29), after the page's picture and cover.
 let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =

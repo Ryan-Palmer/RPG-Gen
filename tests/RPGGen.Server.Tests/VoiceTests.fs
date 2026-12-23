@@ -550,11 +550,24 @@ let tests =
                                               } }
 
                               let voice = Voice.start speaker (speaks child) stories ignore
-                              let reading = Voice.readPage voice header.Id [ quoting ]
+                              let engraver = Pictures.none () |> Pictures.withVoice voice
+
+                              let turn =
+                                  Pictures.pageThenPicture
+                                      engraver
+                                      stories
+                                      header
+                                      before
+                                      (writer (Ok quoting))
+                                      ignore
+                                      ignore
+                                      CancellationToken.None
+
                               do! started[comesDuring - 1].Task
-                              let waiting = Voice.hurried voice reading
+                              let waiting = Pictures.settled engraver
                               goOn.SetResult()
                               do! waiting.WaitAsync(TimeSpan.FromSeconds 20.0)
+                              let! _ = turn
                               Expect.equal asked designs $"during take {comesDuring}"
 
                               Expect.isTrue

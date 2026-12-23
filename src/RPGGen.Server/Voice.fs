@@ -287,7 +287,13 @@ let private designed (voice: Voice) (reader: Reader) (takes: int) (description: 
                             task {
                                 use deadline = CancellationTokenSource.CreateLinkedTokenSource stop
                                 deadline.CancelAfter(sentenceDeadline Clips.words)
-                                return! reader.Speaker.Design description Clips.words deadline.Token
+                                let! take = reader.Speaker.Design description Clips.words deadline.Token
+
+                                // Out of time: the speaker is stuck, and another take would only hold the page longer.
+                                if deadline.IsCancellationRequested then
+                                    extra.Cancel()
+
+                                return take
                             })
                 with error ->
                     return Error error.Message
@@ -302,10 +308,10 @@ let private designed (voice: Voice) (reader: Reader) (takes: int) (description: 
                 |> TaskSeq.mapAsync (fun _ ->
                     task {
                         // Asked after `extra` is in the list, so a player who comes at any moment ends it one way or the other.
-                        if voice.Waiting.IsEmpty then
+                        if voice.Waiting.IsEmpty && not extra.IsCancellationRequested then
                             return! design extra.Token
                         else
-                            return Error "a player is waiting"
+                            return Error "no more takes"
                     })
                 |> TaskSeq.toListAsync
 

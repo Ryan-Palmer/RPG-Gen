@@ -1,7 +1,7 @@
 // The confirming run of the highest of three (#345; docs/design/npc-voices.md, 12): the app's own Voice.readPage gives two
 // made-up boys a new voice each, up to 8 times over, from the real sidecar.
 //   dotnet fsi spikes/voices-345/boys.fsx <new folder> [fake]
-//   voice/.venv/Scripts/python.exe spikes/voices-345/pitch.py <folder>/kept   (and <folder>/takes)
+//   voice/.venv/Scripts/python.exe spikes/voices-345/pitch.py <folder>
 // Needs the voice sidecar on 8766 (GPU: about 6 GB); `fake` uses the fake speaker. Build RPGGen.slnx first. Writes
 // kept/<boy>-<n>.wav, what the app keeps, and takes/<boy>-<n>-<take>.wav, all it chose from. No line is spoken.
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
