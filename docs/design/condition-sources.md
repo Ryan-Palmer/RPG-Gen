@@ -39,3 +39,49 @@ names what gave the hero the condition, or "none".
 - **Mark 2 missed:** the same for poison, and Ryan is asked what a poison should do.
 - **Prone** is not marked: outside a fight it ends on the hero's next act, and in a fight code already owns it (#117).
 - **Not shown by step 1:** how stories go on when heroes carry fewer conditions. Only new stories show that (step 2, below, on a yes).
+
+## 3. Results of step 1 (23 Dec, no GPU)
+
+The hero reader's file was on disk when section 2 was committed, but had not been opened. The reader of the conditions on others had already reported. Each sample had one reader (Claude).
+
+| | Mark | Result |
+|---|---|---|
+| 1. Held heroes | at most 1 story in 20 | about 30 in 2,190 stories, 1 in 73: met |
+| 2. Other real ones | at most 1 story in 3 | about 355, 1 in 6: met |
+| 3. Harm | no more than before | 15 before and after on the two condition sets, 21 on the main and `confirm` runs: met |
+| 4. Others | no label moves | 0 moved over 8 saved main and `confirm` runs: met |
+
+On the two condition sets all 133 conditions on heroes go: 43 false ones, and all 46 real ones those sets were written to hold.
+
+**What gave the hero the condition** (readers' sample, scaled in `shares.fsx`):
+
+| Condition | Given | Read | Shown on the page | By what |
+|---|---|---|---|---|
+| Poisoned | 485 | 60 | 25 | swallowed 17 (mostly one scripted line, a dark pool), smoke or foul air 4, magic 4 |
+| Restrained | 288 | 60 | 11 | captors or a creature 3, rockfall 3, mud and the like 4, magic 1; no net or trap |
+| Prone | 3,418 | 50 | 14 | fell 11, knocked down 3 |
+| Blinded | 162 | 30 | 13 | mostly a snuffed torch |
+| Stunned | 70 | 30 | 13 | mixed |
+| Unconscious | 50 | 30 | 9 | mostly asleep |
+
+Frightened (1,848) was not read again: #281's readers found 19 of 160 real.
+
+**When a real one is dropped**
+
+- **Page:** unchanged. The beat still says she is sick, or pinned.
+- **State:** nothing. No Disadvantage from poison, and Lay on Hands finds no poison to cure.
+- **Next page, held heroes:** all 7 were read. In every one the next page went on with the hero still held or led away, from the words of the page before. Those stories had the
+  condition in the state, so this shows the words agree, not that they are enough. Outside a fight Restrained does one thing: Disadvantage on Dexterity saves.
+
+**People who are not heroes** get 734 conditions, against 6,418 for heroes. In 19 of 120 read, the heroes had won something the state would forget: a foe scared off, tripped or
+calmed. #286 also reads a condition on the foe as an answer. So the rule is for heroes only.
+
+**Reported, and the real cost:** failed-check pages that change nothing in the state, on calm pages since 18 Dec: dev 130 to 358 of 2,193 (6% to 16%), soak 17 to 92 of 729 (2% to 13%),
+long 4 to 25 of 246. Today 936 of 4,310 dev pages and 1,069 of 1,667 soak pages begin with a hero Poisoned or Frightened, with Disadvantage on every check.
+
+## 4. What is open
+
+- **Ryan's answer on fear.** If story fear should still touch the dice, Frightened is left out of the drop, and about 9 in 10 of them stay false.
+- **Step 2, new stories.** The request on one page is the same, but later pages differ, since heroes no longer carry the conditions. Only this can show the cost moving to `Damage` or
+  `Fall`, or stories growing too easy. Head and new side by side; marks go here before it runs.
+- **Poison** has no source for heroes at all after this. What a real poison should do is Ryan's question.

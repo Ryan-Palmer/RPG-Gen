@@ -323,6 +323,14 @@ let tests =
               Expect.equal (dropped |> List.map _.Op) [ prone ] "the wolf's is code's"
           }
 
+          test "a hero's conditions are not the Resolver's to give; a foe's are (#281)" {
+              let onHero = [ AddCondition(bramId, Poisoned, Some 60); AddCondition(miraId, Prone, None) ]
+              let others = [ AddCondition(wolfId, Restrained, Some 60); RemoveCondition(bramId, Poisoned) ]
+              let kept, dropped = Rulings.dropHeroConditions world (onHero @ others)
+              Expect.equal kept others "a foe tied up, and a hero cured"
+              Expect.equal (dropped |> List.map _.Op) onHero "the heroes'"
+          }
+
           test "a completed quest pays High XP; a failed one pays nothing; AwardXp pays Low" {
               let questing, _ = apply world [ StartQuest("Find the compass", "find it") ]
               let quest = QuestId "find-the-compass"
