@@ -397,14 +397,7 @@ let private acquired (world: World) (ops: Op list) =
                 buyer, spec.Quantity, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
-            | Some buyer, Some item when heldByNpc item ->
-                let each =
-                    match item.Kind with
-                    | Weapon key
-                    | Armor key -> Srd.priceOfKey key
-                    | _ -> Srd.priceOf item.Name
-
-                Some(buyer, item.Quantity, each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity))
+            | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
             | _ -> None
         | _ -> None)
 
@@ -656,6 +649,8 @@ type Paid =
         OvercomeXp: Event list
         /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
         Accepted: (Op * World) list
+        /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
+        Lowered: PageLimit.Lowered option
     }
 
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
@@ -681,7 +676,8 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Rejected = rejected
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = []
-          Accepted = applied.Accepted }
+          Accepted = applied.Accepted
+          Lowered = applied.Lowered }
     | [] ->
         let paid = Decide.applyInOrder context after awards
 
@@ -690,11 +686,13 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Rejected = rejected @ paid.Rejected
           XpDropped = []
           OvercomeXp = []
-          Accepted = applied.Accepted @ paid.Accepted }
+          Accepted = applied.Accepted @ paid.Accepted
+          Lowered = applied.Lowered }
     | xp ->
         { World = Evolve.fold after xp
           Events = events
           Rejected = rejected
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = xp
-          Accepted = applied.Accepted }
+          Accepted = applied.Accepted
+          Lowered = applied.Lowered }

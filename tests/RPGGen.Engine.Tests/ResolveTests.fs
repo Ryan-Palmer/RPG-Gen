@@ -133,7 +133,46 @@ let private judge odds (world: World) (context: Decide.Context) raw =
 let tests =
     testList
         "resolve bookkeeping"
-        [ test "resampled counts the repair call too" {
+        [ test
+              "a reward brought down is told in the beat, code writes the summary, and the kept ops are what was paid (#312)" {
+              let quest =
+                  { Id = QuestId "the-nets"
+                    Title = "The Nets"
+                    Goal = "carry Old Tam's nets"
+                    Status = Active
+                    Notes = [] }
+
+              let started = Evolve.evolve (withTam false) (QuestStarted quest)
+              let mira = CharacterId "mira"
+              let finished = CompleteQuest(quest.Id, "the nets are home")
+
+              let onPage () =
+                  { context () with
+                      Denials = Some(Denials.ofPage started []) }
+
+              let most = (PageLimit.limits started).Reward
+              let raw = answer [ finished; ChangeGold(mira, most * 20) ]
+              let paid = attempt (onPage ()) started false raw
+              Expect.isEmpty paid.Rejected "nothing is refused, so no repair is asked for"
+
+              Expect.equal
+                  paid.Resolution.Ops
+                  [ CompleteQuest(quest.Id, "the reward is settled"); ChangeGold(mira, most) ]
+                  "the ops as paid"
+
+              Expect.equal
+                  paid.Resolution.Beat
+                  $"{raw.Beat} The coin and treasure the party gains here come to {Legality.money most} in all, and no larger sum is paid."
+                  "the beat"
+
+              Expect.stringStarts paid.Resolution.Summary "The party finished \"The Nets\"." "the summary"
+              Expect.isFalse (paid.Resolution.Summary.Contains raw.Summary) "not the storyteller's"
+
+              let fair = answer [ finished; ChangeGold(mira, 5000) ]
+              Expect.equal (attempt (onPage ()) started false fair).Resolution fair "a fair reward changes nothing"
+          }
+
+          test "resampled counts the repair call too" {
               let timings repairCall = Resolve.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
 
               Expect.equal (timings (Some(call "repair" true))).["resampled"] 1.0 "a resampled repair"
