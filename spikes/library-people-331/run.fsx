@@ -2,7 +2,8 @@
 // Arcs: six worlds, three with a typed brief, drafted twice in each arm as a new story drafts them (ArcStep.draft).
 // Pages: each of the six people met on one turn, twice in each arm: with how they talk in their file, and with it left out.
 // Writes evals/runs/<stamp>-331-people/: arcs.jsonl, pages.jsonl. `pack` makes the blind readers' files and the key.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/library-people-331/run.fsx <dry | smoke | run | pack <run folder>>
+// `pages` is the second round (marks 7 to 9): the pages only, with the six other people of people-2.json in three other worlds.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/library-people-331/run.fsx <dry | smoke | run | pages | dry-pages | pack <run folder> | pack-pages <run folder>>
 #load "../refs.fsx"
 
 open System
@@ -18,7 +19,9 @@ type ArcLine = { Case: string; Repeat: int; Arm: string; Picked: string list; Us
 type PageLine = { Who: string; Repeat: int; Arm: string; Input: string; Narration: string option; Problem: string option }
 
 let read<'T> path = Json.deserialize<'T> (File.ReadAllText path) |> Result.defaultWith failwith
-let people = read<Person list> (Path.Combine(__SOURCE_DIRECTORY__, "people.json"))
+let mode = fsi.CommandLineArgs[1]
+let second = mode.EndsWith "pages"
+let people = read<Person list> (Path.Combine(__SOURCE_DIRECTORY__, (if second then "people-2.json" else "people.json")))
 let typed = BriefSet.loadTyped "evals/briefs/typed.json"
 
 /// As the app gives them (CharacterLibrary.people): the class rules are tested there, so a card's scores are left out here.
@@ -30,6 +33,7 @@ let given talk (id: string) : GivenPerson =
 let withBrief id = let item = typed |> List.find (fun item -> item.Id = id) in { (BriefSet.opening item).Value with Brief = Some item.Brief }
 
 let cases =
+  if second then [] else
     [ "compass", Samples.compass, [ "tamsin"; "quennel" ]
       "bell", Samples.drownedBell, [ "ilvane"; "pim" ]
       "greyhollow", Samples.greyhollow, [ "odo"; "brannoc" ]
@@ -42,8 +46,29 @@ let worldOf (spec: Setup.OpeningSpec) =
     | Ok events -> events, Evolve.fold Evolve.empty events
     | Error problems -> failwith $"%A{problems}"
 
-/// Where each person is met: a sample world, one after another.
-let meetings = List.zip people [ Samples.greyhollow; Samples.compass; Samples.drownedBell; Samples.compass; Samples.greyhollow; Samples.drownedBell ]
+/// A sample's party in another world.
+let elsewhere (spec: Setup.OpeningSpec) genre tone magic limits place description weather : Setup.OpeningSpec =
+    { spec with
+        Bible = { spec.Bible with Genre = genre; Tone = tone; Magic = magic; Limits = limits }
+        StartName = place; StartDescription = description; StartVisual = description; Weather = weather }
+
+let orchard =
+    elsewhere Samples.compass "a wide farming country after a long war" "gentle and strange, with old griefs" "common in small things, feared in great ones"
+        "no dragons; no kings left alive" "Plum Cross" "A crossroads between plum orchards. A stone trough, a leaning signpost and an empty cider stall stand under the trees." "warm evening, low sun"
+
+let desert =
+    elsewhere Samples.greyhollow "caravan roads over a salt desert" "dry, funny and dangerous" "bought and sold, like water" "no rain; no iron money"
+        "The Ninth Well" "A ring of mud-brick walls round a covered well. Camels kneel in the shade, and a striped awning snaps over the only bench." "white heat, a hot wind"
+
+let forest =
+    elsewhere Samples.drownedBell "a deep forest where the paths move" "a dark fairy tale with a sense of humour" "everywhere, and it keeps its promises" "no cities; nobody lies under an oak"
+        "The Lantern Oak" "A huge oak hung with a hundred small lanterns, all lit. Wooden stools stand among the roots, and four paths lead away." "still and cold, first stars"
+
+/// Where each person is met, one world after another.
+let meetings =
+    List.zip people
+        (if second then [ desert; orchard; forest; orchard; desert; forest ]
+         else [ Samples.greyhollow; Samples.compass; Samples.drownedBell; Samples.compass; Samples.greyhollow; Samples.drownedBell ])
 
 let page0 talk (person: Person, spec: Setup.OpeningSpec) : Page =
     let setup, world = worldOf { spec with Given = [ given talk person.Id ] }
@@ -70,14 +95,13 @@ let header repeat : StoryHeader =
     { LogVersion = Store.currentLogVersion; Id = "people-331"; Title = "331"; Seed = uint64 (331 + repeat); Created = DateTimeOffset.UnixEpoch
       Parent = None; Style = None; Difficulty = None; Follows = None }
 
-let mode = fsi.CommandLineArgs[1]
 let arms = [ "H"; "G" ]
 
 let run smoke =
     let wait (work: Tasks.Task<'t>) = work.GetAwaiter().GetResult()
     let live = ModelGuard.detect "before the run" |> wait
     let root = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
-    let folder = Path.Combine(RunsRoot.folder root, RunsRoot.runId (if smoke then "331-smoke" else "331-people"))
+    let folder = Path.Combine(RunsRoot.folder root, RunsRoot.runId (if smoke then "331-smoke" elif second then "331-pages" else "331-people"))
     Directory.CreateDirectory folder |> ignore
     File.WriteAllText(Path.Combine(folder, "settings.json"), Json.serialize (ModelGuard.recorded live))
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 3.0)
@@ -148,7 +172,9 @@ let planText (arc: Arc) =
 /// The readers' files, in `readers/` and read in the order of their numbers: every pair in a shuffled order, the new arm first in half of
 /// them; key.txt says which is which. A pair the run stopped before is left out and told.
 let pack (folder: string) =
-    let lines file = File.ReadAllLines(Path.Combine(folder, file)) |> Array.toList
+    let lines file =
+        let path = Path.Combine(folder, file)
+        if File.Exists path then File.ReadAllLines path |> Array.toList else []
     let arcs = lines "arcs.jsonl" |> List.map (Json.deserialize<ArcLine> >> Result.defaultWith failwith)
     let pages = lines "pages.jsonl" |> List.map (Json.deserialize<PageLine> >> Result.defaultWith failwith)
     let readers = Path.Combine(folder, "readers")
@@ -201,7 +227,7 @@ let pack (folder: string) =
     printfn $"picked people used {used} of {plus |> List.sumBy _.Picked.Length}"
 
 match mode with
-| "dry" ->
+| "dry" | "dry-pages" ->
     for id, spec, picked in cases do
         let _, world = worldOf { spec with Given = picked |> List.map (given true) }
         let request = ArcPrompts.spineUser None world [] world.Locations[world.PartyLocation]
@@ -224,6 +250,6 @@ match mode with
     pack folder
     printfn $"{folder}"
 | "smoke" -> run true
-| "run" -> run false
-| "pack" -> pack fsi.CommandLineArgs[2]
+| "run" | "pages" -> run false
+| "pack" | "pack-pages" -> pack fsi.CommandLineArgs[2]
 | other -> failwith $"unknown mode {other}"

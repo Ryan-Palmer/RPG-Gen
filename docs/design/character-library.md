@@ -157,6 +157,13 @@ Run `20261223-194629-331-people`, eval mode, both arms from one build, 12 minute
 
 **Beside mark 3.** The code counts a person as used when a beat needs them. For 4 of the 16 the plan has only that: no line of it names them. So 12 of 18 have a part in words. The mark stands as it was frozen.
 
+### Second round, frozen before its run
+
+- **The one new wording.** The page's line said "how they talk: …". It now says "how they talk, answering in their own quoted words when spoken to: …". Nothing else changes.
+- **Other people, other worlds.** Six new people (`people-2.json`) in three new worlds, met by the same player's line, twice in each arm: 24 pages, about 4 minutes. H is still the page without how they talk.
+- **Marks 7, 8 and 9 again,** with the same passes and counting rules, and two fresh readers. Marks 1 to 6 are not run again: the plan's first draft does not read this line.
+- All three pass: ready to merge. One fails: #331 goes back to the coordinator with no third wording.
+
 ## 5. Where it is
 
 | Part | Where |

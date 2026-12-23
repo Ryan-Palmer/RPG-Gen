@@ -60,7 +60,7 @@ let private talk (world: World) (character: Character) =
     StoryArc.given world character.Name
     |> Option.filter (fun _ -> character.Life <> Dead)
     |> Option.bind _.Talk
-    |> Option.map (fun words -> $"; how they talk: {words}")
+    |> Option.map (fun words -> $"; how they talk, answering in their own quoted words when spoken to: {words}")
     |> Option.defaultValue ""
 
 let private sheet (shows: ItemId -> bool) (world: World) (character: Character) =

@@ -256,7 +256,11 @@ let tests =
               let seen = PlayersView.seen [ page ] "" world
 
               for slice in [ Slice.playersSlice seen [ page ]; Slice.stateSlice world [ page ] ] do
-                  for words in [ given.Role; given.Look.Value; "how they talk: Never says please"; "(she/her)" ] do
+                  for words in
+                      [ given.Role
+                        given.Look.Value
+                        "in their own quoted words when spoken to: Never says please"
+                        "(she/her)" ] do
                       Expect.stringContains slice words "as their file describes them"
 
               let netta = world.Characters.Values |> Seq.find (fun character -> character.Name = given.Name)
@@ -264,7 +268,7 @@ let tests =
 
               Expect.stringContains
                   (Slice.stateSlice joined [ page ])
-                  "how they talk: Never says please"
+                  "in their own quoted words when spoken to: Never says please"
                   "in the party too"
 
               let dead = Evolve.fold world [ LifeChanged(netta.Id, Dead) ]
