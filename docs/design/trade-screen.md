@@ -159,7 +159,7 @@ Nothing on the shelf costs more than twice the most a till can hold at that leve
 - **Selling gear:** half the price, rounded down, but at least 1 gp for each whole lot. So a rope sells for 1 gp, a lantern (5 gp) for 2, ten torches for 1, and one torch for nothing. The rule is #329's: my first one added small sales up and rounded once, and then one rope sold for nothing.
 - **Nobody bargains over a 1-gold thing,** and warmth does not change it, in both directions. It is bought at 1 and sold at 1. Without this, ten ropes bought for 7 gp would sell one by one for 10 (section 12).
 - **Treasure:** its full worth, both ways. A stack has one worth and is sold whole.
-- **No price known: 1 gp for the whole stack,** however many are in it (proposed to #329). This is the usual case, not a rare one. In 25 saved eval runs only 484 of 2,021 plain things have an SRD price (24%): 438 of 1,182 on opening pages, 46 of 839 later. Many of the rest are scenery (a crate, a
+- **No price known: 1 gp for the whole stack,** however many are in it. This is the usual case, not a rare one. In 25 saved eval runs only 484 of 2,021 plain things have an SRD price (24%): 438 of 1,182 on opening pages, 46 of 839 later. Many of the rest are scenery (a crate, a
   gondola), but a spellbook, a holy symbol, thieves' tools and every hero's pack are not. Greying them all out would refuse honest players. So: **first add the starting kits' prices to the table**, then a stack that is still unknown brings 1 gp.
   The screen says so, so nobody sells an heirloom by mistake.
 - **A quest's thing:** greyed out when an open quest that the player can see names it. If only the hidden story needs it, the screen must not say so. It can be sold, and it stays on the shelf to be bought back.
@@ -221,6 +221,8 @@ turn the smith into an enemy. **This is a choice for Ryan** (section 13).
 The first two are there today, with no screen. **Before the counter ships, a sale in words must pay what the counter pays:** the rules of section 6, and nothing on top. A won roll may add the same fifth, but not on 1-gold things.
 #329 uses the same table for words, so both roads round the same way.
 
+**#329 closes most of this:** a sale in words brings at most the listed price, and the extra 50 gp goes. That is right while there is no counter. With one, a gap is left: a warm trader sells mail listed at 75 gp for 68, and words can then bring 75. So step 1b must lower the most in words to the counter's sale price, 37 for that mail (`Srd.salePrice`).
+
 **What the trader says.**
 
 | | Seconds for each offer | |
@@ -278,6 +280,8 @@ Cut on the way, because I stumbled over it: a second button to roll the die, a "
 By guess 350 lines of Core with tables, 250 of server and store, 800 of web, and tests on top.
 
 **1b. Real stories.** The kind-of-shop question, sales in words at the counter's prices, and the line for the next page.
+
+The app writes "gold", not "gp", as #329 does. (The mock-up still writes gp.)
 
 So Ryan can turn it down after 1a, before anything touches the story.
 
