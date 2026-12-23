@@ -124,7 +124,7 @@ $("turn").addEventListener("submit", async (e) => {
     await play(`/api/stories/${encodeURIComponent(storyId)}/turns`, { Input: input, LastPage: lastPage });
     $("input").value = "";
     await openStory(storyId);
-    busy(false);
+    busy(false, "The page is written.");
   } catch (err) { busy(false, err.message); }
 });
 
