@@ -139,6 +139,36 @@ let tests =
                   Expect.isFalse (body.Contains secret) $"no '{secret}'"
           }
 
+          testTask "whom the arc made is asked about only once the page names them, and never by their role" {
+              let spy =
+                  { world.Characters[tam] with
+                      Id = CharacterId "pell"
+                      Name = "Pell"
+                      Concept = "the smugglers' spy"
+                      Tags = Set.empty }
+
+              let made =
+                  [ { pages.Head with
+                        Arced = Some [ CharacterCreated spy ] } ]
+
+              let told = Evolve.ofPages made
+
+              let requestFor narration =
+                  task {
+                      let server = new Server(HttpStatusCode.OK, Json.serialize draft)
+                      let! _ = asked server (PlayersView.worldWith made narration told) narration None
+                      return Expect.wantSome (List.tryExactlyOne server.Bodies) "one call"
+                  }
+
+              let! (unnamed: string) = requestFor "Mira digs in the shingle."
+              Expect.isFalse (unnamed.ToLowerInvariant().Contains "pell") "not named yet: not asked about"
+              let! (named: string) = requestFor "Pell waves from the pier."
+              Expect.stringContains named "[pell] Pell" "named by the page"
+
+              for body in [ unnamed; named ] do
+                  Expect.isFalse (body.Contains "spy") "never the role"
+          }
+
           testTask "someone hidden never reaches the line, even if the model names them" {
               let answer =
                   { draft with
