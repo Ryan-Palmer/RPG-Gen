@@ -305,7 +305,8 @@ let askLinks (engine: Engine) (world: World) (input: string) (actions: PlannedAc
     }
 
 /// How sure the two-tries question must be before the Interpreter is asked again. Set on the seen lines of #273: 20 of 21
-/// folded plans and 2 of 81 ordinary lines are at or above it.
+/// folded plans and 2 of 81 ordinary lines are at or above it. The known risk: the gap is narrow, with the nearest ordinary
+/// line at 0.56 and the nearest folded plan at 0.65.
 let triesThreshold = 0.6
 
 /// The two-tries question (#273): does the player's line hold two tries, one building on the other?

@@ -294,7 +294,8 @@ Four wordings of the question, one call each, "TWO" first. Of 21 folded plans an
 | 4. The same, with the examples | 0.989 | 21 and 36 | 21 and 16 |
 
 Wording 2 at 0.6 is chosen. Its two ordinary lines ("bids the guard good evening and then tries ...") are not linked later. The
-nearest others are 0.56 (ordinary) and 0.65 (folded), so the threshold sits in a narrow gap.
+nearest others are 0.56 (ordinary) and 0.65 (folded). **Known risk:** the threshold sits in this narrow gap. It is frozen here,
+before `folds-blind` is read; if the blind set fails, no new threshold is taken from its lines.
 
 Two ways to ask for the tries, on all 21 folded plans and on 35 one-try lines split by force:
 
