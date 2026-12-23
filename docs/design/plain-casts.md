@@ -20,27 +20,32 @@ lines, two reviews each found wrong casts in it, and it still missed "kneels and
 
 ## 2. The change
 
-1. **Code decides when to ask.** The player's words, outside quotes, hold the name of a spell the acting member knows; the
-   action is not already a cast, a feature, a rest or a refusal; and that member has not cast that spell on this page.
-   Nothing else in the words is read. Not in a fight.
+1. **Code decides when to ask.** The player's words, outside quotes, hold the name of a spell the acting member knows,
+   does not already hold by Concentration and has not cast on this page. The action is an act with no roll or an easy
+   one, or an attack when the spell harms: a cast must not replace a blow it only goes with ("casts hunter's mark and
+   shoots"), nor a harder roll ("casts guidance and picks the lock"). Nothing else in the words is read. Not in a fight.
 2. **One closed question** (`caster`): is this act the member casting that spell now, and on whom of the people here, or
-   nobody? Asked twice, with the answers and the people in the other order the second time.
-3. **When both say it is a cast,** the action becomes a `Cast` on the first answer's targets. `CastSpell.cast` checks the
+   nobody? When the answer is yes it is asked again, with the answers and the people in the other order.
+3. **When both say it is a cast on the same people,** the action becomes a `Cast` on them. `CastSpell.cast` checks the
    slot, the armour and the targets, as for any cast. Anything else leaves the action as it was: a miss is cheap.
 
-Healing aimed at nobody here leaves the action alone too, since the rules would refuse it ("needs a target") and the
-person may only be in the story.
+Code also leaves the action alone when nobody here is the target of healing or of a harmful spell that costs a slot (the
+person may only be in the story), and when a harmful spell is aimed at someone not hostile whom the words do not name.
 
 `Rulings.dropApplied` drops the Resolver's `Heal` when it names a healing spell and a spell healed that person on the page.
 
 ## 3. Marks (written 23 Dec, before the question was worded and before any run)
 
-Sets: `evals/labelled/plain-casts.json` (seen, for tuning) and `plain-casts-blind.json` (30 casts, 30 others, by an author
+Sets: `evals/casts/seen.json` (seen, for tuning) and `blind.json` (30 casts, 30 others, by an author
 who saw neither the change nor the seen set; run once, with the wording frozen). Each line's act is put through the
 question alone (`RPGGen.Eval casts`). A line is right when it is right in at least 2 of 3 repeats.
 
 - **C1.** At least 27 of 30 casts are read as casts.
 - **C2.** At most 1 of 30 others becomes a cast, in any repeat.
 
-Reported, no mark: whether the targets are the ones named, the question's seconds, and how often the saved story runs
+Added after the review of the code, still before any run:
+
+- **C3.** Of the casts read, at least 95% are on the people named, over all repeats.
+
+Reported, no mark: lines code never asked about, failed calls, the question's seconds, and how often the saved story runs
 would ask it.

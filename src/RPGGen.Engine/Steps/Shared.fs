@@ -54,6 +54,16 @@ type AttackReply =
     { Target: AttackTargetId
       Weapon: WieldId }
 
+/// Whether an act is the spell cast now (#333).
+type CastAnswer =
+    | Casting
+    | NotCasting
+
+/// The cast question's reply (#333): whether the act is the cast, and on whom ("NOBODY" for a thing or a place).
+type CastReply =
+    { Answer: CastAnswer
+      Targets: AttackTargetId list }
+
 /// The target question's answer (#135): one id of everything here, or "none" (the enum is
 /// `Obstacles.offered` plus `Obstacles.noTarget`).
 type TargetReply = { Target: ObstacleId }
@@ -66,6 +76,8 @@ type Engine =
         ObjectCopier: Llm.Agent
         /// The attack question (#180): whom a party member's attack is aimed at, and what with.
         Attacker: Llm.Agent
+        /// The cast question (#333): whether an act is a spell the player's words name, and whom it is cast on.
+        Caster: Llm.Agent
         /// The target question (#135): what a check is made against, among the things and exits here.
         Targeter: Llm.Agent
         /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
@@ -110,6 +122,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Orders = Llm.agent client "orders" Prompts.orders 0.2f
       ObjectCopier = Llm.agent client "objects" QuestionPrompts.objectCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
+      Caster = Llm.agent client "caster" Prompts.caster 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f

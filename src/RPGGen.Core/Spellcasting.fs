@@ -11,6 +11,9 @@ let slotPool (level: int) = $"spell-slots-{level}"
 /// The Resource holding a Warlock's Pact Magic slots (all of one level, `pactSlotLevel`).
 let pactPool = "pact-slots"
 
+/// Whether a Resource holds spell slots.
+let isSlotPool (name: string) = name = pactPool || name.StartsWith "spell-slots-"
+
 let private atLevel (table: 'row list) (level: int) = table[max 1 (min 20 level) - 1]
 
 /// The level of a Warlock's pact slots at a character level (Warlock table).
@@ -593,3 +596,63 @@ let refuseMismatch (world: World) (input: string) (actions: PlannedAction list) 
 
                 { action with Kind = Impossible reason }
         | _ -> action)
+
+/// The text names a spell that heals ("Cora's Cure Wounds").
+let namesHealing (text: string) =
+    Spells.spells |> List.exists (fun spell -> spell.Effect.IsHealing && names text spell.Name)
+
+// ---------- a cast the Interpreter missed (#333, docs/design/plain-casts.md) ----------
+
+/// A cast may stand in for this action: an act that is not hard, or an attack when the spell harms. A cast never
+/// replaces a blow it only goes with ("casts hunter's mark and shoots"), nor a roll that decides something else.
+let private canBeCast (spell: Spells.SpellData) (kind: ActionKind) =
+    match kind with
+    | NoRoll _
+    | Check(_, _, (VeryEasy | Easy), _, _) -> true
+    | Attack _ -> Spells.harms spell
+    | _ -> false
+
+/// The spells the cast question asks about for one action: those the acting member knows and the player's words name
+/// outside quotes, less the one they hold already and any cast on this page (`cast`).
+let missedCasts (world: World) (input: string) (cast: Set<CharacterId * string>) (action: PlannedAction) =
+    match world.Characters.TryFind action.Actor with
+    | Some({ Spells = Some known } as actor) when List.contains action.Actor world.Party ->
+        let isHeld key = actor.Concentration |> Option.exists (fun held -> held.Spell = key)
+
+        namedSpells (Cues.outsideQuotes input)
+        |> Set.intersect known
+        |> Set.filter (fun key -> not (isHeld key || cast.Contains(action.Actor, key)))
+        |> Set.toList
+        |> List.choose Spells.tryFind
+        |> List.filter (fun spell -> canBeCast spell action.Kind)
+    | _ -> []
+
+/// The action as a `Cast` of the spell on these people, or as it was when the answer is in doubt:
+/// - healing, or a slot spent on harm, aimed at nobody here: the person may be one only the story knows;
+/// - harm to someone not hostile whom neither the player's words nor the act name.
+let settleCast
+    (world: World)
+    (input: string)
+    (spell: Spells.SpellData)
+    (targets: CharacterId list)
+    (action: PlannedAction)
+    =
+    let people = targets |> List.distinct |> List.choose world.Characters.TryFind
+    let isHarm = Spells.harms spell
+    let needsSomeone = spell.Effect.IsHealing || (isHarm && spell.Level > 0)
+
+    let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) $"{input} {action.Intent}"
+
+    let isDoubtful =
+        (needsSomeone && people.IsEmpty)
+        || (isHarm && people |> List.exists (fun person -> person.Attitude <> Hostile && not (isNamed person)))
+
+    if isDoubtful then
+        action
+    else
+        let caster = world.Characters[action.Actor].Name
+        let aimed = if people.IsEmpty then "" else " on " + String.concat " and " (people |> List.map _.Name)
+
+        { action with
+            Intent = $"{caster} casts {spell.Name}{aimed}: {action.Intent}"
+            Kind = Cast(SpellId spell.Key, people |> List.map _.Id) }

@@ -569,7 +569,7 @@ let resolveStep engine before mechanics pages input actions rng emit ct =
 /// "companioncheck": seconds of the companion questions (#224), with "companionasked" (people asked about), "companionheld"
 /// (a companion's own moves and attitudes held for them, not in "shapedropped") and "companionstayed" (of those, the ones nobody parted by).
 /// Net counters (#259, docs/evals.md "Nets"): how often each side question or code check was asked and how often it
-/// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "blowasked"/"blowplayed" (#314, and "blowcheck" seconds), "magicasked"/"magicrefused" (and
+/// changed the outcome: "attackasked"/"attackchanged" (and "attacker" seconds), "blowasked"/"blowplayed" (#314, and "blowcheck" seconds), "spellasked"/"spellmade" (#333, and "caster" seconds), "magicasked"/"magicrefused" (and
 /// "magiccheck" seconds), "rollasked"/"rollsettled", "restasked", "ownerasked"/"ownerother", "objectrefused",
 /// "rulingasked"/"rulingused", "hostileasked"/"hostiledemoted", "questasked"/"questheld", "slipasked"/"slipchanged",
 /// "saleasked"/"saleturned" (#274, and "salecheck" seconds), "coinsdropped" (coins that repeat a seller's gain, #282),
@@ -612,6 +612,9 @@ let pageTimings
           "attackasked", count "attacker"
           "attackchanged", count "attackchanged"
           "absentshadow", count "absentshadow"
+          "caster", secondsOf "caster"
+          "spellasked", count "spellasked"
+          "spellmade", count "spellmade"
           "blowcheck", secondsOf "blowcheck"
           "blowasked", count "blowasked"
           "blowplayed", count "blowplayed"

@@ -186,7 +186,9 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             span.Fail error
             return Error error, call, []
         | Ok(answer, guards, shadow, interpreted) ->
-            // The attack question (#180), first: whom and what with, from enums. Then the named-target check again on the
+            // The cast question (#333), before the attack question: a cast read as an attack is no attack.
+            let! interpreted, castCalls = askCasts engine view.Seen.World input interpreted ct
+            // The attack question (#180): whom and what with, from enums. Then the named-target check again on the
             // target it chose: the Interpreter's forced self-target passes that check whenever the words name the attacker
             // ("Mira stabs the goblin lookout", with no lookout here), and the question may move it onto someone the words
             // do not name. The attack and target questions offer only what the players can see (#247: the view's world,
@@ -202,7 +204,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
                 |> List.length
 
             let attackCalls =
-                (asked |> List.collect snd) @ markers "attackchanged" attackChanged @ markers "absentshadow" shadow
+                castCalls
+                @ (asked |> List.collect snd)
+                @ markers "attackchanged" attackChanged
+                @ markers "absentshadow" shadow
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
             let! targeted, targetCalls = askTargets engine view.Seen.World input attacked ct
