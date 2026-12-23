@@ -23,6 +23,7 @@ let private page number (timings: (string * float) list) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -42,9 +43,6 @@ let private page number (timings: (string * float) list) : Page =
       Timings = Map.ofList timings }
 
 let private net (name: string) (nets: NetMetrics.StoryNets) = nets.Nets |> List.find (fun count -> count.Net = name)
-
-let private shadow (later: string) (nets: NetMetrics.StoryNets) =
-    nets.Shadows |> List.find (fun count -> count.Later = later)
 
 let private verdict guard asked fired : GuardVerdict =
     { Guard = guard
@@ -99,8 +97,8 @@ let tests =
         "nets (#259)"
         [ test "a net's counts are summed over the pages that recorded them" {
               let pages =
-                  [ page 1 [ "attackasked", 2.0; "attackchanged", 1.0; "attacker", 0.4; "legalshadow", 1.0 ]
-                    page 2 [ "attackasked", 1.0; "attackchanged", 0.0; "attacker", 0.0; "legalshadow", 2.0 ] ]
+                  [ page 1 [ "attackasked", 2.0; "attackchanged", 1.0; "attacker", 0.4 ]
+                    page 2 [ "attackasked", 1.0; "attackchanged", 0.0; "attacker", 0.0 ] ]
 
               let nets = NetMetrics.ofPages pages
 
@@ -112,8 +110,6 @@ let tests =
                     Fired = Some 1
                     Changed = Some 1 }
                   "asked 3 times on 1 page, changed once"
-
-              Expect.equal (shadow "legality" nets).Count (Some 3) "denials hid 3 legality questions"
           }
 
           test "a run saved before a net's key leaves its counts None, never 0" {
@@ -124,7 +120,6 @@ let tests =
               Expect.equal roll.AskedPages (Some 1) "but the question took time on one page"
               Expect.isNone roll.Changed "no rollsettled key"
               Expect.equal (net "fallDamage" nets).Fired (Some 1) "a count old runs kept"
-              Expect.isNone (shadow "attack" nets).Count "no absentshadow key"
 
               Expect.isFalse
                   (nets.Nets |> List.exists (fun count -> count.Net = "refuseAbsent"))
@@ -207,7 +202,7 @@ let tests =
               Expect.isNone (net "attack" pooled).Changed "neither story recorded it"
           }
 
-          testTask "a replayed story's scorecard shows the nets block, Interpreter checks and shadows included" {
+          testTask "a replayed story's scorecard shows the nets block, Interpreter checks included" {
               let! pages = replayedCompass ()
 
               let story: Scorecard.StoryRun =
@@ -227,9 +222,7 @@ let tests =
               Expect.isSome (net "attack" nets).Asked "the attack question's count"
               Expect.isSome (net "noMagic" nets).Asked "the no-magic question's count"
               Expect.isSome (net "cast" nets).Asked "the cast question's count"
-              Expect.isTrue (nets.Shadows |> List.forall _.Count.IsSome) "both shadow counts"
 
               let json = JsonSerializer.Serialize(overall, Runner.reportOptions)
               Expect.stringContains json "\"Nets\"" "in the scorecard's JSON"
-              Expect.stringContains json "\"Shadows\"" "with the shadows"
           } ]

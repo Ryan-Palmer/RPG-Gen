@@ -357,13 +357,21 @@ let private spread (pictures: string -> string option) (view: StoryView) (page: 
             ))
         |> Option.toList
 
+    // What was bought and sold on the page (#328).
+    let ledger =
+        view.Journal
+        |> List.filter (fun entry -> entry.Number = page.Number)
+        |> List.collect _.Deals
+        |> List.map (fun deal -> block "p" "ledger" [ Text $"At {deal.Trader}'s counter: {deal.Line}" ])
+
     let narration =
         block
             "div"
             "narration"
             [ if chapter.IsSome then
                   vine
-              yield! paragraphs page.Narration |> List.map (fun paragraph -> Element("p", [], [ Text paragraph ])) ]
+              yield! paragraphs page.Narration |> List.map (fun paragraph -> Element("p", [], [ Text paragraph ]))
+              yield! ledger ]
 
     let classes =
         [ "leaf spread"

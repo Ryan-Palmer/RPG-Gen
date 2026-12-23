@@ -758,6 +758,7 @@ let private roundPage (rolls: RollResult list) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -870,6 +871,16 @@ let private timerTests =
               let over = endRounds 11 started
               Expect.equal (holding over) (false, false) "ended after round 11"
               Expect.equal over.Clock timerFight.Clock "the clock is not touched"
+
+              // The fight ends in round 7 and another begins at round 1: four rounds are left, not eleven (#324).
+              let seventh = endRounds 6 started
+
+              let again =
+                  Evolve.fold seventh (Clock.endFight seventh FightEnd.Won)
+                  |> fighting [ party miraId 20; foe wolfId 10 Near ]
+
+              Expect.equal (holding (endRounds 3 again)) (true, true) "the rounds left go into the next fight"
+              Expect.equal (holding (endRounds 4 again)) (false, false) "and no more"
           }
 
           test "a 1-minute stun ends after 10 rounds" {
@@ -978,6 +989,7 @@ let private timerTests =
                     Rejected = []
                     Repaired = false
                     Asides = None
+                    Counter = None
                     ChapterTitle = None
                     Chronicle = None
                     Plotted = None
@@ -1045,25 +1057,50 @@ let private invariantTests =
               let bite = Attacked(wolfId, bramId, "Bite", roll, 18, true, false, 4)
               let swing = Attacked(bramId, wolfId, "Longsword", roll, 12, true, false, 6)
 
+              let page rolls =
+                  { roundPage rolls with
+                      Events =
+                          rolls
+                          |> List.collect (function
+                              | Attacked(_, target, _, _, _, true, _, amount) ->
+                                  Harm.damage current.Characters[target] amount Piercing ""
+                              | _ -> []) }
+
               Expect.equal
-                  (Invariants.checkPage current (roundPage [ bite; swing ]))
+                  (Invariants.checkPage current (page [ bite; swing ]))
                   [ "page 4: Bram takes a turn while Down" ]
                   "downed by the bite"
 
+              // Healed during the round, so the hits alone do not say who has fallen (#341).
+              let healed =
+                  { roundPage [ bite; swing ] with
+                      Events = [ Healed(bramId, 7, { Current = 10; Max = 10; Temp = 0 }) ] }
+
+              Expect.isEmpty (Invariants.checkPage current healed) "healed before the bite"
+
               Expect.equal
-                  (Invariants.checkPage current (roundPage [ swing; bite ]))
+                  (Invariants.checkPage current (page [ swing; bite ]))
                   [ "page 4: Wolf takes a turn while Dead" ]
                   "killed by the swing"
 
               Expect.isEmpty
-                  (Invariants.checkPage current (roundPage [ bite; Skipped(bramId, "down") ]))
+                  (Invariants.checkPage current (page [ bite; Skipped(bramId, "down") ]))
                   "a lost turn is fine"
 
               let miss = Attacked(wolfId, bramId, "Bite", roll, 18, false, false, 0)
-              Expect.isEmpty (Invariants.checkPage current (roundPage [ miss; swing ])) "a miss downs nobody"
+              Expect.isEmpty (Invariants.checkPage current (page [ miss; swing ])) "a miss downs nobody"
           }
 
-          test "the replay of a hit uses its line's damage type: a Rage halves a bite, not a blast of fire" {
+          test "a fall is read from the page's own wounds, not worked out again from the roll (#346)" {
+              // A skeleton: a blow of 7 Bludgeoning would be 14 and fell it, but this 7 is a Fire Bolt's.
+              let current =
+                  arena
+                  |> withHp wolfId 13
+                  |> update wolfId (fun wolf ->
+                      { wolf with
+                          StatBlock = Some "skeleton" })
+                  |> fighting [ party bramId 20; foe wolfId 10 Close ]
+
               let roll =
                   { Faces = [ 15 ]
                     Kept = 15
@@ -1071,40 +1108,19 @@ let private invariantTests =
                     Total = 19
                     Advantage = Normal }
 
-              let fireBreath =
-                  { Name = "Fire Breath"
-                    ToHit = 4
-                    Damage = Dice.d 2 6
-                    DamageType = Fire
-                    Ranged = true }
+              let burnt = Attacked(bramId, wolfId, "Fire Bolt", roll, 12, true, false, 7)
+              let bite = Attacked(wolfId, bramId, "Bite", roll, 18, false, false, 0)
 
-              // Bram, raging at 5 HP, with the wolf given a line of fire: a Bite (Piercing) of 8 is halved to 4 and
-              // leaves him up, while the same 8 of Fire is not resisted and downs him.
-              let raging =
-                  arena
-                  |> withHp bramId 5
-                  |> update wolfId (fun wolf ->
-                      { wolf with
-                          Attacks = fireBreath :: wolf.Attacks })
-                  |> update bramId (fun bram ->
-                      { bram with
-                          Active =
-                              Some
-                                  [ { Feature = Raging
-                                      Ends = None
-                                      EndsAfterRound = None } ] })
-                  |> fighting [ foe wolfId 20 Close; party bramId 10 ]
+              let broken kind =
+                  Invariants.checkPage
+                      current
+                      { roundPage [ burnt; bite ] with
+                          Events = Harm.damage current.Characters[wolfId] 7 kind "" }
 
-              let hit line = Attacked(wolfId, bramId, line, roll, 18, true, false, 8)
-              let swing = Attacked(bramId, wolfId, "Longsword", roll, 12, true, false, 6)
-
-              Expect.isEmpty (Invariants.checkPage raging (roundPage [ hit "Bite"; swing ])) "resisted: still standing"
-
-              Expect.equal
-                  (Invariants.checkPage raging (roundPage [ hit "Fire Breath"; swing ]))
-                  [ "page 4: Bram takes a turn while Down" ]
-                  "not resisted: downed by the fire"
+              Expect.isEmpty (broken Fire) "still standing"
+              Expect.equal (broken Bludgeoning) [ "page 4: Wolf takes a turn while Dead" ] "felled"
           }
+
           test "the order of battle must stay highest first" {
               let sorted = arena |> fighting [ party miraId 20; foe wolfId 12 Near ]
               Expect.isEmpty (Invariants.check arena sorted) "sorted"
@@ -1132,7 +1148,14 @@ let private invariantTests =
           property "the round runner never gives a fallen combatant a turn" genFight
           <| fun fight ->
               let current, outcome = fightWorld fight, playFight fight
-              Expect.isEmpty (Invariants.checkPage current (roundPage outcome.Rolls)) "no turn while fallen"
+
+              Expect.isEmpty
+                  (Invariants.checkPage
+                      current
+                      { roundPage outcome.Rolls with
+                          Events = outcome.Events })
+                  "no turn while fallen"
+
               Expect.isEmpty (Invariants.check current outcome.World) "the world stays sound" ]
 
 [<Tests>]

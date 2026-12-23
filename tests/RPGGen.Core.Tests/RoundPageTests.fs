@@ -40,6 +40,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -768,7 +769,7 @@ let turnTests =
                       "the rolls after every turn are the round's end (opportunity attacks as the party leaves)")
 
           test "round 1: the initiative is told apart, and a turn's orders go with it" {
-              let play = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+              let play = roundOne 12UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let round = RoundTurns.ofRound arena play.Outcome.World play.Orders play.Outcome
               Expect.isNonEmpty round.Initiative "initiative"
               Expect.isTrue (round.Initiative |> List.forall _.IsInitiative) "only initiative"

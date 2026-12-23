@@ -54,6 +54,20 @@ type AttackReply =
     { Target: AttackTargetId
       Weapon: WieldId }
 
+/// Whether an act is the spell cast now, and on what (#333): people here, a thing or a place, or somebody who is not
+/// here; or another deed than the cast, or the spell only named.
+type CastAnswer =
+    | OnPeople
+    | OnThing
+    | OnAbsent
+    | OtherDeed
+    | OnlyNamed
+
+/// The cast question's reply (#333). `People` counts only with OnPeople.
+type CastReply =
+    { Answer: CastAnswer
+      People: AttackTargetId list }
+
 /// The target question's answer (#135): one id of everything here, or "none" (the enum is
 /// `Obstacles.offered` plus `Obstacles.noTarget`).
 type TargetReply = { Target: ObstacleId }
@@ -66,6 +80,8 @@ type Engine =
         ObjectCopier: Llm.Agent
         /// The attack question (#180): whom a party member's attack is aimed at, and what with.
         Attacker: Llm.Agent
+        /// The cast question (#333): whether an act is a spell the player's words name, and whom it is cast on.
+        Caster: Llm.Agent
         /// The target question (#135): what a check is made against, among the things and exits here.
         Targeter: Llm.Agent
         /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
@@ -110,6 +126,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Orders = Llm.agent client "orders" Prompts.orders 0.2f
       ObjectCopier = Llm.agent client "objects" QuestionPrompts.objectCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
+      Caster = Llm.agent client "caster" Prompts.caster 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
@@ -195,26 +212,32 @@ let askOdds (engine: Engine) agent rule question answers (ct: CancellationToken)
 let askSecretOdds (engine: Engine) agent rule question answers (ct: CancellationToken) =
     oddsIn Telemetry.spoilerSpan engine agent rule question answers ct
 
-/// A yes/no side question in both option orders (QuestionPrompts.yesNoOrders), read from odds: the odds in each order, None
+/// A verdict for `untilShort` that no order's odds settle early: every order is asked.
+let everyOrder (_: Map<string, float> option list) = true
+
+/// Put a closed question in each option order, one at a time, and stop at the first whose odds alone do not hold: such an
+/// order settles it (#326). `holds` must be a verdict that needs every order (Odds.allAtLeast, Odds.verdict), so that no
+/// later order can turn a no into a yes. The answers of the orders asked.
+let untilShort (holds: 'answer list -> bool) (put: 'order -> Threading.Tasks.Task<'answer * 'call>) orders =
+    TaskSeq.ofList orders
+    |> TaskSeq.mapAsync put
+    |> TaskSeq.takeWhileInclusive (fun (answer, _) -> holds [ answer ])
+    |> TaskSeq.toListAsync
+
+/// A closed question of the engine's model, in `orders` until one is short (`untilShort`): each order's odds and call.
+/// `wording` is the question for an order.
+let askClosed (engine: Engine) agent rule words holds (wording: 'order -> string) (orders: 'order list) ct =
+    orders |> untilShort holds (fun order -> askOdds engine agent rule (wording order) words ct)
+
+/// A yes/no question in both option orders (QuestionPrompts.yesNoOrders), whatever the first says: the odds in each, None
 /// where there were none.
 let yesNoOdds (engine: Engine) agent rule (question: string list -> string) (ct: CancellationToken) =
-    QuestionPrompts.yesNoOrders
-    |> inOrder (fun order ->
-        task {
-            use span = Telemetry.span agent
-            let asked = question order
-            span.Tag("rpggen.question", asked)
-            let! odds, _ = Llm.firstWordOdds engine.Http engine.Settings agent rule asked [ "YES"; "NO" ] ct
+    task {
+        let! answers =
+            askClosed engine agent rule [ "YES"; "NO" ] everyOrder question QuestionPrompts.yesNoOrders ct
 
-            match odds with
-            | Some found -> span.Tag("rpggen.odds", oddsText found)
-            | None -> span.Fail "no odds"
+        return answers |> List.map fst
+    }
 
-            return odds
-        })
-
-/// The no-magic question (#129, docs/design/no-magic-question.md): each action Mundane.asked about, in both orders,
-/// with the player's words for a single action and otherwise the action's intent (as the roll check), and the world's
-/// Magic line. `odds` asks one question (yesNoOdds, or a fake in tests). Each action after its verdict
 /// The first line of a failure, for the reader.
 let firstLine (error: string) = error.Split('\n')[0]

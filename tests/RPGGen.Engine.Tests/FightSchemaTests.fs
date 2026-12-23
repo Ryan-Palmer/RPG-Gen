@@ -22,6 +22,7 @@ let private compassWorld =
 let private npc name statBlock : Op =
     CreateCharacter
         { Name = name
+          Pronouns = None
           Concept = name
           Visual = name
           Description = name
@@ -185,7 +186,7 @@ let tests =
               let beaten = fightWorld |> down miraId |> down bramId
 
               Expect.isNone
-                  (Schema.tryForType<Orders.RoundOrders>(Schema.Ids.forFight PartySide beaten (combat beaten)))
+                  (Schema.tryForTypeHiding<Orders.RoundOrders> [] (Schema.Ids.forFight PartySide beaten (combat beaten)))
                   "no members"
           }
 
@@ -342,7 +343,8 @@ let tests =
                             Orders = [ orderOf scoutId "Scout guards" (Dodge "guards") ] } ]
 
               let text = Prompts.roundTurns fightWorld round
-              Expect.stringStarts text "TURNS, in turn order:" "no initiative on round 2"
+              Expect.stringStarts text "TURNS, in turn order:\n- " "no initiative on round 2, and a turn a line"
+              Expect.isFalse (text.Contains @"\n") "no backslash and n where a line break belongs"
 
               Expect.stringContains
                   text
@@ -386,6 +388,49 @@ let tests =
                   text
                   "- mira: Mira attacks Wolf with longsword: hit, 5 damage; (a second order is not carried out: one action per round)"
                   "the attack stands"
+          }
+
+          test "a creature's ability is told in the turn that used it, and why a wound did what it did (#346)" {
+              let bite hit = Attacked(wolfId, bramId, "Bite", d20 15, 13, hit, false, (if hit then 5 else 0))
+
+              let told hit = Prompts.roundDice fightWorld (roundOf [ turn wolfId [ bite hit ] ])
+
+              Expect.equal (told true) [ "Wolf hits Bram with Bite, and Bram is on the ground" ] "the Narrator"
+              Expect.equal (told false) [ "Wolf attacks Bram with Bite and misses" ] "a miss knocks nobody down"
+
+              Expect.stringEnds
+                  (Prompts.roundTurns fightWorld (roundOf [ turn wolfId [ bite true ] ]))
+                  "Wolf attacks Bram with Bite: hit, 5 damage, and Bram is on the ground"
+                  "the Resolver"
+
+              let hp = fightWorld.Characters[wolfId].Hp
+
+              Expect.equal
+                  (Slice.facts
+                      fightWorld
+                      fightWorld
+                      [ Damaged(wolfId, 0, DamageType.Poison, "Mira's Poison Spray", hp) ])
+                  [ "Wolf is not hurt by Mira's Poison Spray" ]
+                  "no harm is not told as a wound"
+
+              Expect.equal
+                  (Slice.facts
+                      fightWorld
+                      fightWorld
+                      [ Damaged(
+                            wolfId,
+                            9,
+                            Piercing,
+                            "Mira's Dagger, which should have felled it",
+                            { hp with Current = 1 }
+                        )
+                        ConditionAdded(bramId, Prone, None)
+                        ConditionRemoved(bramId, Prone)
+                        ConditionAdded(bramId, Prone, None) ])
+                  [ "Wolf takes Piercing damage from Mira's Dagger, which should have felled it, and is badly hurt"
+                    "Bram is no longer Prone"
+                    "Bram is now Prone" ]
+                  "a clause is closed, and a repeated fact stands where it last came true"
           }
 
           test "the Narrator gets the round's dice in words, misses included, in turn order (#210)" {

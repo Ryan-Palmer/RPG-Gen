@@ -31,6 +31,7 @@ let private page number (input: string) (summary: string) (narration: string) : 
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None

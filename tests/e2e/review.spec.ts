@@ -335,3 +335,37 @@ test.describe("streams that end early (#65)", () => {
     await expect(page.locator("#status")).toHaveClass(/error/);
   });
 });
+
+test.describe("a turn this tab lost sight of (#341)", () => {
+  async function begin(page: BrowserPage, request: APIRequestContext) {
+    const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
+    await begun.body();
+    const id = begun.headers()["x-story-id"]!;
+    await page.goto(`/#/${id}`);
+    await settledOn(page, 0);
+    return id;
+  }
+
+  test("a reload while the plate is drawn shows the plate once it is there", async ({ page, request }) => {
+    await begin(page, request);
+    await write(page, "We walk along the shore");
+    await expect(page.locator(".plate-placeholder.engraving")).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await settledOn(page, 1);
+    await expect(page.locator("#left-page .plate-image")).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("a turn sent while the server is away leaves no page behind", async ({ page, request }) => {
+    await begin(page, request);
+    await page.route("**/api/**", (route) => route.abort());
+    await write(page, "We walk along the shore");
+    await expect(book(page)).toHaveAttribute("data-page", "1");
+    await settledOn(page, 0);
+    await page.unroute("**/api/**");
+    await expect(page.locator("#input")).toHaveValue("We walk along the shore");
+    await page.locator("#input").press("Enter");
+    await expect(page.locator("#input")).toHaveValue("", { timeout: 20_000 });
+    await settledOn(page, 1);
+    await expect(page.locator("#left-page .plate-image")).toBeVisible({ timeout: 20_000 });
+  });
+});

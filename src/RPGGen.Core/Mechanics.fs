@@ -33,9 +33,44 @@ let private names (character: Character) (text: string) =
 /// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
 let private sneakMark = ", a Sneak Attack"
 
-/// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the roll,
-/// the damage on a hit, and an NPC target turns Hostile. Shared by the party's turn and a round page's turns, with
-/// `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
+/// The roll with `line`, the damage on a hit with the attacker's trait that knocks the target down (#346), and an NPC
+/// target turned Hostile. `extraOn`: more damage for a roll that hit (Sneak Attack).
+let private land rng (world: World) (actor: Character) (target: Character) (line: AttackProfile) sources extraOn =
+    let roll, damageType = Checks.attackWithLine rng world actor target line sources
+
+    let angered =
+        if target.Kind = NonPlayer && target.Attitude <> Hostile then
+            [ AttitudeChanged(target.Id, Hostile) ]
+        else
+            []
+
+    match roll with
+    | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
+        let extra = extraOn roll
+        let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
+
+        let hurt = Harm.damageRolled rng world critical target (amount + extra) damageType reason
+
+        let after = (Evolve.fold world hurt).Characters[target.Id]
+
+        let knocked =
+            if
+                actor.StatBlock |> Srd.hasTrait (Srd.KnocksProne name)
+                && after.Life = Alive
+                && not (after.Conditions.ContainsKey Prone)
+            then
+                [ ConditionAdded(target.Id, Prone, None) ]
+            else
+                []
+
+        Attacked(attacker, struck, name, d20, armorClass, true, critical, amount + extra), hurt @ knocked @ angered
+    | _ -> roll, angered
+
+/// A foe's attack with a line of its stat block (`Sheet.turnAttacks`).
+let strikeLine rng world actor target line sources = land rng world actor target line sources (fun _ -> 0)
+
+/// An attack whose target has passed its guards: the weapon (if any) must be held and not destroyed; then the attack
+/// (`land`). Shared by the party's turn and a round page's turns, with `sources` for advantage from outside both sheets (a Dodge, a zone). Error is the refusal reason.
 /// `sneak`: whether this attack may carry Sneak Attack (#27, SRD 5.2.1: once per turn). On a hit that qualifies
 /// (`UseFeature.sneakAttack`) the Rogue's extra d6s, doubled on a Critical Hit, are rolled and added to the hit: one
 /// damage of the weapon's type, and the roll shows the total.
@@ -62,23 +97,8 @@ let strikeWith
 
     weaponHeld
     |> Result.map (fun () ->
-        let roll, damageType = Checks.attackWithSources rng world actor target weapon sources
-
-        let angered =
-            if target.Kind = NonPlayer && target.Attitude <> Hostile then
-                [ AttitudeChanged(target.Id, Hostile) ]
-            else
-                []
-
-        match roll with
-        | Attacked(attacker, struck, name, d20, armorClass, true, critical, amount) ->
-            let extra = if sneak then UseFeature.sneakAttack rng world actor weapon roll else 0
-
-            let reason = $"{actor.Name}'s {name}" + (if extra > 0 then sneakMark else "")
-
-            Attacked(attacker, struck, name, d20, armorClass, true, critical, amount + extra),
-            Harm.damageRolled rng world critical target (amount + extra) damageType reason @ angered
-        | _ -> roll, angered)
+        land rng world actor target (Sheet.attackWith world actor weapon) sources (fun roll ->
+            if sneak then UseFeature.sneakAttack rng world actor weapon roll else 0))
 
 /// `strikeWith` for a turn's one attack: Sneak Attack applies if it qualifies (a round's turn has one attack roll with
 /// a weapon; Flurry of Blows' Unarmed Strikes never qualify).
@@ -409,7 +429,7 @@ let private act
             let sneaked =
                 outcome.Events
                 |> List.exists (function
-                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.EndsWith sneakMark
+                    | Damaged(_, _, _, reason, _) -> reason.StartsWith $"{actor.Name}'s " && reason.Contains sneakMark
                     | _ -> false)
 
             match strikeWith (not sneaked) rng world actor target weapon [] with
@@ -520,9 +540,14 @@ let biasDc (difficulty: StoryDifficulty option) (world: World) (action: PlannedA
 /// A text in the first person ("I climb while Bram holds the rope") also speaks for one member it does not name:
 /// the first unnamed member with an action, in the Interpreter's order, keeps theirs (in a party of two, exactly
 /// the speaker). No frozen eval input is in the first person, so this changes no eval result (9 Dec, issue #6).
+/// "She" or "he" doing something also speaks for an unnamed member it fits, unless it may be someone the text names (#311):
+/// "Bram swings at the wolf and she shoots it" asks Mira too, "Bram asks Netta if she shoots" does not. Never "it", which is
+/// nearly always a thing ("kicks the door and it falls"). "They" always speaks for the group, though it may be one named
+/// hero who is they: an unasked order is a smaller harm than a hero's order lost.
 let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
-    // Group words in a quoted line ("Everyone, down!") are a character speaking, not the player's party.
-    let group = Cues.group.IsMatch(Cues.outsideQuotes input)
+    // The player's own voice, not a character's quoted line: `Bram says "I will hold it"` has no speaker, and "Everyone,
+    // down!" is not the player's party.
+    let voice = Cues.outsideQuotes input
 
     // Only party members count: a text that names just an NPC ("Ask the guard...") names no actor.
     let namedParty =
@@ -534,13 +559,15 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
     // the potion"): the actor is the unnamed one, so naming them asks for nothing to be dropped.
     let namedActs = actions |> List.exists (fun action -> namedParty.Contains action.Actor)
 
-    if group || not namedActs then
+    let everyoneNamed =
+        world.Characters.Values
+        |> Seq.filter (fun character -> character.Location = world.PartyLocation && names character input)
+        |> List.ofSeq
+
+    if Cues.group.IsMatch voice || not namedActs then
         actions
     else
         let inParty (action: PlannedAction) = List.contains action.Actor world.Party
-
-        // The player's own voice, not a character's quoted line: `Bram says "I will hold it"` has no speaker.
-        let voice = Cues.outsideQuotes input
 
         // "I, Bram, hold the rope" or "I'm Bram": the speaker is named, so no unnamed member speaks.
         let speakerNamed =
@@ -558,10 +585,21 @@ let dropUnasked (world: World) (input: string) (actions: PlannedAction list) =
             else
                 None
 
+        let meant (id: CharacterId) =
+            world.Characters.TryFind id
+            |> Option.bind _.Pronouns
+            |> Option.exists (fun pronouns ->
+                not pronouns.IsIt
+                && (Cues.doer (Pronouns.subject pronouns)).IsMatch voice
+                && everyoneNamed |> List.exists (_.Pronouns >> Option.forall ((=) pronouns)) |> not)
+
         // Drop only unnamed party members other than the speaker; anyone else is left for the party-only rule.
         actions
         |> List.filter (fun action ->
-            not (inParty action) || namedParty.Contains action.Actor || Some action.Actor = speaker)
+            not (inParty action)
+            || namedParty.Contains action.Actor
+            || Some action.Actor = speaker
+            || meant action.Actor)
 
 /// In a fight (#116): when the player's words name party members and none of them can act ("Fenn throws his dagger"
 /// while Fenn is down), nobody else was asked for anything, so every order is dropped and code's defaults play the

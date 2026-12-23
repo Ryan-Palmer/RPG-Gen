@@ -32,6 +32,7 @@ let private world =
             opened
             [ CreateCharacter
                   { Name = "Wolf"
+                    Pronouns = None
                     Concept = "Wolf"
                     Visual = "Wolf"
                     Description = "Wolf"

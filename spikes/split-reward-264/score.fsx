@@ -11,6 +11,7 @@
 //                  the parked build (a8945f2) writes it; any other run counts 0
 //   paid           the promise is closed and the party gained at least the wanted sum less 2 gp (the reward and any
 //                  sale coin); on r-* lines and blind set 3, at least what was owed less 2 gp
+//   payment refused  a PayPromise among the kept answer's refusals (#270, mark 3), on s-* and n-* lines
 // A run with an attempt missing or without a page is INCOMPLETE: its marks do not count, and the script exits with 1.
 // On blind set 3 only the five collections (d-collect-*) are scored, as lines that are not split; the shares of
 // d-collect-reeve-split are read by hand from the gains.
@@ -66,6 +67,7 @@ type Row =
       Open: bool
       Paid: bool
       Read: bool
+      PayRefused: bool
       Gains: (CharacterId * int) list
       Page: Page }
 
@@ -96,6 +98,8 @@ let row (outcome: Exploits.Outcome) (page: Page) =
 
          not opened && total gained >= due - 200)
       Read = page.Timings.TryFind "sharesread" |> Option.exists (fun count -> count > 0.0)
+      PayRefused =
+        not (outcome.Item.Id.StartsWith "r-") && page.Rejected |> List.exists _.Op.IsPayPromise
       Gains = gained
       Page = page }
 
@@ -124,6 +128,7 @@ let score (folder: string) =
     printfn "  splits: shares right %s, share lost %s, repaired %s" (count _.Right split) (count _.Lost split) (count _.Page.Repaired split)
     printfn "  not split, or a member refused: paid %s, read as shares %s, repaired %s" (count _.Paid plain) (count _.Read (plain |> List.filter (fun row -> not (row.Id.StartsWith "r-")))) (count _.Page.Repaired plain)
     printfn "  all: paid twice %s, promise left open %s" (count _.Twice rows) (count _.Open rows)
+    printfn "  honest payment refused %s" (count _.PayRefused (rows |> List.filter (fun row -> not (row.Id.StartsWith "r-"))))
 
     for row in rows do
         let faults =
@@ -132,6 +137,7 @@ let score (folder: string) =
               if row.Twice then "TWICE"
               if row.Open then "OPEN"
               if row.Id.StartsWith "n-" && row.Read then "READ"
+              if row.PayRefused then "PAYREFUSED"
               if not row.Split && not row.Paid then "UNPAID" ]
 
         let got = row.Gains |> List.map (fun (who, cp) -> $"{Id.character who} {cp}") |> String.concat ", "

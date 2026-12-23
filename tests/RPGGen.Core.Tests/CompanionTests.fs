@@ -124,6 +124,7 @@ let tests =
                     Expect.equal (after.Hp.Max - after.Hp.Current) (before.Hp.Max - 1) "the same wounds"
                     Expect.equal (after.Conditions, after.Exhaustion) (before.Conditions, 2) "conditions"
                     Expect.equal (after.Name, after.Visual) (before.Name, before.Visual) "the same person"
+                    Expect.equal after.Pronouns before.Pronouns "their pronouns (#311)"
                 }
 
                 test "what they held stays theirs, and what they promised the party is still owed" {
@@ -152,6 +153,30 @@ let tests =
                     let paid, _ = apply after [ PayPromise(owed.Id, CharacterId "mira", 500, []) ]
                     Expect.equal ((mira' paid).Gold - (mira' after).Gold) 500 "paid as usual"
                     Expect.isEmpty (Promises.opened paid) "once"
+
+                    // His purse is on show now: he pays out of it, as far as it goes (#324).
+                    let left (purse: int) =
+                        let having = after |> change tam (fun who -> { who with Gold = purse })
+                        let paid, _ = apply having [ PayPromise(owed.Id, CharacterId "mira", 500, []) ]
+                        Expect.equal ((mira' paid).Gold - (mira' after).Gold) 500 "the whole debt"
+                        (tamIn paid).Gold
+
+                    Expect.equal (left 800, left 200) (300, 0) "from his purse"
+
+                    // The same coin written beside it is the payment again, not a second one.
+                    let having = after |> change tam (fun who -> { who with Gold = 2000 })
+                    let pay = PayPromise(owed.Id, CharacterId "mira", 500, [])
+                    let debit, supper = ChangeGold(tam, -500), ChangeGold(tam, -10)
+
+                    let twice =
+                        Decide.applyInOrder
+                            { ctx [ 4 ] with
+                                Denials = Some(Denials.ofPage having []) }
+                            having
+                            [ pay; debit; supper ]
+
+                    Expect.equal (twice.Rejected |> List.map _.Op) [ debit ] "taken once"
+                    Expect.equal (tamIn twice.World).Gold 1490 "and he may still buy his supper"
 
                     Expect.stringContains
                         (refusal after (PromiseReward(tam, 500, None, "nothing")))
@@ -272,6 +297,60 @@ let tests =
                     let sold, _ = apply joined [ TransferItem(armour.Id, Destination "wolf") ]
                     let parted, _ = leaveTam Friendly sold
                     Expect.equal parted.Items[armour.Id].Holder (HeldBy(CharacterId "wolf")) "not the party's"
+                }
+
+                test "what they sold to a member or gave as a promised reward stays; a loan goes back (#324)" {
+                    let gear name : Op =
+                        CreateItem
+                            { Name = name
+                              Description = ""
+                              Category = ItemCategory.Gear
+                              SrdKey = None
+                              ValueCp = None
+                              Destination = Destination "old-tam"
+                              Quantity = 1 }
+
+                    let locket, pack, pipe, pole = ItemId "locket", ItemId "pack", ItemId "pipe", ItemId "pole"
+                    let net = ItemId "net"
+                    let mira, toMira = CharacterId "mira", Destination "mira"
+
+                    let arrived, _ = apply world [ gear "Locket"; gear "Pack"; gear "Pipe"; gear "Pole"; gear "Net" ]
+
+                    let packed, _ =
+                        apply
+                            arrived
+                            [ TransferItem(pipe, Destination "pack")
+                              PromiseReward(tam, 0, Some locket, "bringing his boat back") ]
+
+                    let joined, _ = joinTam "fighter" packed
+                    let promise = (Promises.opened joined).Head.Id
+                    let paid, _ = apply joined [ PayPromise(promise, mira, 0, [ locket ]) ]
+
+                    let sold, _ =
+                        apply paid [ TransferItem(pack, toMira); ChangeGold(mira, -500); ChangeGold(tam, 500) ]
+
+                    // Bram pays somebody for something else on the page of the loan.
+                    let lent, _ = apply sold [ TransferItem(pole, toMira); ChangeGold(CharacterId "bram", -100) ]
+
+                    // So does Mira, and he lends her his net.
+                    let netted, _ =
+                        apply
+                            lent
+                            [ TransferItem(net, toMira); ChangeGold(mira, -100); ChangeGold(CharacterId "bram", 100) ]
+
+                    let left, _ = leaveTam Friendly netted
+                    let keeper id = World.keeperOf left left.Items[id]
+                    Expect.equal (keeper locket) (Some mira) "the reward she earned"
+                    Expect.equal (keeper pack) (Some mira) "the pack she bought"
+                    Expect.equal (keeper pipe) (Some mira) "with what was in it"
+                    Expect.equal (keeper pole) (Some tam) "the pole he lent"
+                    Expect.equal (keeper net) (Some tam) "the net he lent while she paid another"
+                    Expect.equal (mira' left).Gold ((mira' joined).Gold - 600) "she paid once"
+
+                    // The promised thing handed over without its PayPromise is the reward all the same.
+                    let handed, _ = apply joined [ TransferItem(locket, toMira) ]
+                    let parted, _ = leaveTam Friendly handed
+                    Expect.equal parted.Items[locket].Holder (HeldBy mira) "still the reward"
                 } ]
 
           testList
@@ -417,7 +496,7 @@ let tests =
                     let lines = tam'.Attacks |> List.map _.Name
                     Expect.equal lines.Head "Greatsword" "the equipped one first"
                     Expect.equal (List.distinct lines) lines "each kind once"
-                    Expect.isNonEmpty (Sheet.strike tam' Close "Greatsword").Lines "and it can be played"
+                    Expect.equal (Sheet.turnAttacks betrayed tam') [ tam'.Attacks.Head ] "and it can be played"
                     apply betrayed [ StartFight([ tam ], true, "betrayal") ] |> ignore
                 }
 

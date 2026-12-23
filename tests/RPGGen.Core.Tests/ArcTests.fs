@@ -23,6 +23,7 @@ let private blank: Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -43,6 +44,7 @@ let private blank: Page =
 
 let private cast name kind role : ArcDraft.Cast =
     { Name = name
+      Pronouns = None
       Kind = kind
       Role = role
       Wants = ""

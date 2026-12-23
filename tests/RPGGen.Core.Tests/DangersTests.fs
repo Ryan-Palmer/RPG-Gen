@@ -273,6 +273,10 @@ let tests =
                     TagSet(Character mira, "wet")
                     TagSet(Location here, "slippery") ] do
                   Expect.isNonEmpty (Dangers.attack now [ event ]) $"no answer: {event}"
+
+              // Coin from one member to another (a companion who pays what they promised, #324).
+              let shared = [ GoldChanged(mira, 500); GoldChanged(CharacterId "bram", -500) ]
+              Expect.isNonEmpty (Dangers.attack now shared) "no answer: coin within the party"
           }
 
           test "a won roll on the answer page ends it when it was aimed at the foe, or at hiding or a way out" {

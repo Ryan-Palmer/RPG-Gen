@@ -228,7 +228,7 @@ type Seen =
       Used: Set<LocationId * LocationId> }
 
 /// The ways the party went, both directions, from the start and every move.
-let private usedWays (events: Event seq) =
+let usedWays (events: Event seq) =
     events
     |> Seq.fold
         (fun (here: LocationId option, used: Set<LocationId * LocationId>) event ->
@@ -236,6 +236,11 @@ let private usedWays (events: Event seq) =
             | StoryBegan(_, start), _ -> Some start, used
             | PartyMoved(toward, _), Some from when from <> toward ->
                 Some toward, used |> Set.add (from, toward) |> Set.add (toward, from)
+            // A journey past other places (#348) went each way between them, not one from end to end.
+            | RoadTaken(through, _), Some from ->
+                Some(List.last (from :: through)),
+                List.pairwise (from :: through)
+                |> List.fold (fun used (one, other) -> used |> Set.add (one, other) |> Set.add (other, one)) used
             | PartyMoved(toward, _), _ -> Some toward, used
             | _ -> here, used)
         (None, Set.empty)
@@ -269,6 +274,49 @@ let seen (pages: Page list) (writing: string) (world: World) : Seen = seenOn pag
 let showsExit (seen: Seen) (from: LocationId) (way: Exit) =
     not (seen.Unknown.Contains way.To)
     && (not (way.Tags.Contains "hidden") || seen.Used.Contains(from, way.To))
+
+/// Whether `waysOut` leads on from the `frontier` to a place.
+[<TailCall>]
+let rec leads
+    (waysOut: LocationId -> Exit list)
+    (toward: LocationId)
+    (past: Set<LocationId>)
+    (frontier: LocationId list)
+    =
+    match frontier with
+    | [] -> false
+    | here :: _ when here = toward -> true
+    | here :: rest ->
+        let next = waysOut here |> List.map _.To |> List.distinct |> List.filter (past.Contains >> not)
+        leads waysOut toward (Set.union past (Set.ofList next)) (rest @ next)
+
+/// The ways out of `from` that the players know. Only a place they have been to (`visited`) shows its ways. The log says
+/// where a move ended, not by which way: a hidden way shows only when no open ones lead to the same place.
+let waysFrom (seen: Seen) (visited: Set<LocationId>) (from: LocationId) : Exit list =
+    let hidden (way: Exit) = way.Tags.Contains "hidden"
+
+    let waysOut place =
+        if visited.Contains place then
+            seen.World.Locations.TryFind place
+            |> Option.map _.Exits
+            |> Option.defaultValue []
+            |> List.filter (fun way -> seen.World.Locations.ContainsKey way.To && showsExit seen place way)
+        else
+            []
+
+    waysOut from
+    |> List.filter (fun way ->
+        not (hidden way)
+        || not (leads (waysOut >> List.filter (hidden >> not)) way.To (Set.singleton from) [ from ]))
+
+/// Whether a page's words name a place in full, but for a "The" before it. One word of a name (`named`) is not enough
+/// here, as the map then shows the whole name.
+let told (pages: Page list) (name: string) =
+    let bare = if name.StartsWith("The ", StringComparison.Ordinal) then name.Substring 4 else name
+
+    bare <> ""
+    && pages
+       |> List.exists (shown >> List.exists (fun text -> Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" bare)))
 
 /// Whether a players'-view prompt may show this person: a party member or anyone in the fight always; anyone else
 /// not hidden (in `Seen.World`) and not in an unknown place.
@@ -383,6 +431,7 @@ let lookPages = 2
 type LookAsk =
     { Kind: CastKind
       Name: string
+      Pronouns: Pronouns option // a person's (#311)
       Words: string list }
 
 let private kindAndName (world: World) (entity: EntityRef) =
@@ -406,6 +455,7 @@ let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk opti
 
         { Kind = kind
           Name = name
+          Pronouns = World.pronounsOf world entity
           Words = words })
 
 /// The event that gives `entity` the look `look`. A person's or a place's `Visual`
