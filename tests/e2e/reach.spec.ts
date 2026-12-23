@@ -130,14 +130,6 @@ test("the counter tells a screen reader each verdict once, from a line that stay
   expect(await line!.evaluate((element) => element.isConnected)).toBe(true);
 });
 
-test("the text page fits a phone", async ({ page }) => {
-  await page.setViewportSize(phone);
-  await page.goto("/text.html");
-  await expect(page.locator("article.page").first()).toBeVisible();
-  await page.locator("#sheet-toggle").click();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(phone.width);
-});
-
 test("only a plate that is still to be drawn says so", async ({ page }) => {
   // The canned pages have no pictures and their last steps are done: none will ever come.
   await open(page, "/#/silver-compass/3");

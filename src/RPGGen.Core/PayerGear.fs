@@ -37,7 +37,7 @@ let asked (world: World) (input: string) (ops: Op list) (op: Op) : Handover opti
 let answers = [ "HAND"; "KEEP"; "UNCLEAR" ]
 
 /// The sale rule's: a lost gift costs more than a missed stray.
-let threshold = Sales.threshold
+let private threshold = Sales.threshold
 
 /// KEEP in every order, by at least the threshold. Missing odds are no answer.
 let isKept (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "KEEP" odds

@@ -5,68 +5,24 @@
 module RPGGen.Server.Tests.QuestionsTests
 
 open System
-open System.IO
-open System.Text
 open System.Threading
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
 
 /// A backend whose Ask answers as the fake engine does and counts its calls.
 let private asking (calls: int ref) : Backend.Backend =
-    { Tales = []
-      Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-      Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
-      Suggest = fun _ _ -> Task.FromResult(Error "not used")
-      Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-      RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-      Chronicle = fun _ _ -> Task.FromResult(Error "not used")
-      Ask =
-        fun _ prompt _ ->
-            Interlocked.Increment &calls.contents |> ignore
-            Task.FromResult(Ok(FakeEngine.answer prompt)) }
-
-/// The fixture stored under a story id of its own (scribes are per id and live as long as the process).
-let private stored () =
-    let root = Path.Combine(Path.GetTempPath(), $"rpggen-ask-{Guid.NewGuid():N}")
-    let stories = Store.StoriesRoot root
-    let id = $"ask-{Guid.NewGuid():N}"
-    Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
-
-    for page in Fixture.story.Pages do
-        Expect.isOk (Store.append stories id page) $"page {page.Number}"
-
-    root, stories, id
+    { Fixture.unused with
+        Ask =
+            fun _ prompt _ ->
+                Interlocked.Increment &calls.contents |> ignore
+                Task.FromResult(Ok(FakeEngine.answer prompt)) }
 
 /// POST the route with a question: the status and the reply's text.
-let private post
-    (stories: Store.StoriesRoot)
-    (backend: Backend.Backend)
-    (id: string)
-    (question: string)
-    : Task<int * string> =
-    task {
-        let context = DefaultHttpContext()
-
-        context.RequestServices <-
-            ServiceCollection()
-                .AddGiraffe()
-                .AddSingleton<Json.ISerializer>(Json.Serializer(RPGGen.Engine.Json.options))
-                .BuildServiceProvider()
-
-        context.Request.Method <- "POST"
-        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes(Json.serialize {| Question = question |}))
-        context.Response.Body <- new MemoryStream()
-        let finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-        let! _ = Questions.ask stories backend (Pictures.none ()) id finish context
-        let text = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
-        return context.Response.StatusCode, text
-    }
+let private post stories backend id (question: string) =
+    Http.send (Questions.ask stories backend (Pictures.none ()) id) "POST" (Json.serialize {| Question = question |})
 
 let private replyOf (text: string) =
     match Json.deserialize<Questions.Reply> text with
@@ -98,215 +54,205 @@ let tests =
     testList
         "ask route (#120)"
         [ testTask "a question for the DM: one model call, the answer and its new fact stored as an aside" {
-              let root, stories, id = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
               let calls = ref 0
 
-              try
-                  let! status, text = post stories (asking calls) id "/ask how far is the tower?"
-                  Expect.equal status 200 "answered"
-                  Expect.equal calls.Value 1 "one model call"
-                  let reply = replyOf text
-                  Expect.equal reply.Question "how far is the tower?" "the question without /ask"
-                  Expect.equal reply.Source "dm" "the DM's"
-                  Expect.isNone reply.Check "no check"
-                  Expect.equal reply.Page (Fixture.story.Pages.Length - 1) "the latest page"
+              let! status, text = post stories (asking calls) id "/ask how far is the tower?"
+              Expect.equal status 200 "answered"
+              Expect.equal calls.Value 1 "one model call"
+              let reply = replyOf text
+              Expect.equal reply.Question "how far is the tower?" "the question without /ask"
+              Expect.equal reply.Source "dm" "the DM's"
+              Expect.isNone reply.Check "no check"
+              Expect.equal reply.Page (Fixture.story.Pages.Length - 1) "the latest page"
 
-                  match unchanged stories id with
-                  | [ aside ] ->
-                      Expect.equal aside.Question "how far is the tower?" "the question"
-                      Expect.equal aside.Answer reply.Answer "the answer"
-
-                      Expect.equal
-                          aside.Events
-                          [ FactSet(FakeEngine.towerFact, "half a day's walk north, past the old ford") ]
-                          "the fact"
-                  | other -> failtestf "one aside expected: %A" other
-
-                  // The fact is in the world, so later pages' state slice holds it.
-                  let story = Expect.wantOk (Store.load stories id) "loads"
-
-                  Expect.exists
-                      (story.Pages |> List.collect Evolve.pageEvents)
-                      _.IsMapDrawn
-                      "the aside keeps where the places stand (#340)"
+              match unchanged stories id with
+              | [ aside ] ->
+                  Expect.equal aside.Question "how far is the tower?" "the question"
+                  Expect.equal aside.Answer reply.Answer "the answer"
 
                   Expect.equal
-                      (story.World.Facts.TryFind FakeEngine.towerFact)
-                      (Some "half a day's walk north, past the old ford")
-                      "in the world"
+                      aside.Events
+                      [ FactSet(FakeEngine.towerFact, "half a day's walk north, past the old ford") ]
+                      "the fact"
+              | other -> failtestf "one aside expected: %A" other
 
-                  // Asked again: answered from what was told, and nothing new.
-                  let! _, again = post stories (asking calls) id "how far is the tower?"
-                  Expect.stringStarts (replyOf again).Answer "As you were told" "from the table's record"
+              // The fact is in the world, so later pages' state slice holds it.
+              let story = Expect.wantOk (Store.load stories id) "loads"
 
-                  match unchanged stories id with
-                  | [ _; second ] -> Expect.isEmpty second.Events "no new fact"
-                  | other -> failtestf "two asides expected: %A" other
-              finally
-                  Directory.Delete(root, true)
+              Expect.exists
+                  (story.Pages |> List.collect Evolve.pageEvents)
+                  _.IsMapDrawn
+                  "the aside keeps where the places stand (#340)"
+
+              Expect.equal
+                  (story.World.Facts.TryFind FakeEngine.towerFact)
+                  (Some "half a day's walk north, past the old ford")
+                  "in the world"
+
+              // Asked again: answered from what was told, and nothing new.
+              let! _, again = post stories (asking calls) id "how far is the tower?"
+              Expect.stringStarts (replyOf again).Answer "As you were told" "from the table's record"
+
+              match unchanged stories id with
+              | [ _; second ] -> Expect.isEmpty second.Events "no new fact"
+              | other -> failtestf "two asides expected: %A" other
           }
 
           testTask "an answer whose fact the world contradicts is refused: you can't tell from here" {
-              let root, stories, id = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
 
-              try
-                  let before = Fixture.story.World.Facts[FakeEngine.secretFact]
-                  let! status, text = post stories (asking (ref 0)) id "what is the secret of the tide?"
-                  Expect.equal status 200 "answered"
-                  Expect.equal (replyOf text).Answer Ask.cannotTell "nothing invented"
-                  Expect.isFalse (text.Contains before) "the hidden value is not told"
+              let before = Fixture.story.World.Facts[FakeEngine.secretFact]
+              let! status, text = post stories (asking (ref 0)) id "what is the secret of the tide?"
+              Expect.equal status 200 "answered"
+              Expect.equal (replyOf text).Answer Ask.cannotTell "nothing invented"
+              Expect.isFalse (text.Contains before) "the hidden value is not told"
 
-                  match unchanged stories id with
-                  | [ aside ] ->
-                      Expect.isEmpty aside.Events "no fact set"
-                      Expect.isNonEmpty aside.Rejected "the refusal is kept for the DM"
-                  | other -> failtestf "one aside expected: %A" other
+              match unchanged stories id with
+              | [ aside ] ->
+                  Expect.isEmpty aside.Events "no fact set"
+                  Expect.isNonEmpty aside.Rejected "the refusal is kept for the DM"
+              | other -> failtestf "one aside expected: %A" other
 
-                  let story = Expect.wantOk (Store.load stories id) "loads"
-                  Expect.equal story.World.Facts[FakeEngine.secretFact] before "the world is unchanged"
-              finally
-                  Directory.Delete(root, true)
+              let story = Expect.wantOk (Store.load stories id) "loads"
+              Expect.equal story.World.Facts[FakeEngine.secretFact] before "the world is unchanged"
           }
 
           testTask "tearing out the page takes its asides; a fork keeps those up to its page" {
-              let root, stories, id = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
 
-              try
-                  let last = Fixture.story.Pages.Length - 1
-                  let! _ = post stories (asking (ref 0)) id "how far is the tower?"
+              let last = Fixture.story.Pages.Length - 1
+              let! _ = post stories (asking (ref 0)) id "how far is the tower?"
 
-                  let forked = Expect.wantOk (Store.fork stories id last 7UL DateTimeOffset.UtcNow) "forked"
-                  let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
+              let forked = Expect.wantOk (Store.fork stories id last 7UL DateTimeOffset.UtcNow) "forked"
+              let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
 
-                  Expect.equal
-                      (child.World.Facts.TryFind FakeEngine.towerFact)
-                      (Some "half a day's walk north, past the old ford")
-                      "carried"
+              Expect.equal
+                  (child.World.Facts.TryFind FakeEngine.towerFact)
+                  (Some "half a day's walk north, past the old ford")
+                  "carried"
 
-                  let earlier =
-                      Expect.wantOk (Store.fork stories id (last - 1) 8UL DateTimeOffset.UtcNow) "forked earlier"
+              let earlier =
+                  Expect.wantOk (Store.fork stories id (last - 1) 8UL DateTimeOffset.UtcNow) "forked earlier"
 
-                  let before = Expect.wantOk (Store.load stories earlier.Id) "loads"
-                  Expect.isNone (before.World.Facts.TryFind FakeEngine.towerFact) "not before its page"
+              let before = Expect.wantOk (Store.load stories earlier.Id) "loads"
+              Expect.isNone (before.World.Facts.TryFind FakeEngine.towerFact) "not before its page"
 
-                  Expect.isOk (Store.tearOut stories id) "torn out"
-                  let torn = Expect.wantOk (Store.load stories id) "loads"
-                  Expect.isNone (torn.World.Facts.TryFind FakeEngine.towerFact) "gone with its page"
-                  Expect.isTrue (torn.Pages |> List.forall (fun page -> page.Asides.IsNone)) "no asides left"
-              finally
-                  Directory.Delete(root, true)
+              Expect.isOk (Store.tearOut stories id) "torn out"
+              let torn = Expect.wantOk (Store.load stories id) "loads"
+              Expect.isNone (torn.World.Facts.TryFind FakeEngine.towerFact) "gone with its page"
+              Expect.isTrue (torn.Pages |> List.forall (fun page -> page.Asides.IsNone)) "no asides left"
           }
 
           testTask "a question a roll would settle offers a check command" {
-              let root, stories, id = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
 
-              try
-                  let! status, text = post stories (asking (ref 0)) id "is he lying?"
-                  Expect.equal status 200 "answered"
-                  let reply = replyOf text
-                  Expect.equal reply.Check (Some "/check insight") "the offer"
-                  Expect.equal reply.Skill (Some "Insight") "its skill"
-                  Expect.isEmpty (unchanged stories id |> List.collect _.Events) "no fact"
-              finally
-                  Directory.Delete(root, true)
+              let! status, text = post stories (asking (ref 0)) id "is he lying?"
+              Expect.equal status 200 "answered"
+              let reply = replyOf text
+              Expect.equal reply.Check (Some "/check insight") "the offer"
+              Expect.equal reply.Skill (Some "Insight") "its skill"
+              Expect.isEmpty (unchanged stories id |> List.collect _.Events) "no fact"
           }
 
           testTask "a rules question is answered by code, with no model call, even while a turn is written" {
-              let root, stories, id = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
               let calls = ref 0
               let scribe = Scribe.forStory id
 
-              try
-                  match! Scribe.claim scribe with
-                  | Error refusal -> failtestf "could not take the pen: %A" refusal
-                  | Ok claim ->
-                      try
-                          let! status, text = post stories (asking calls) id "/ask how many hit points do we have?"
-                          Expect.equal status 200 "answered"
-                          let reply = replyOf text
-                          Expect.equal reply.Source "rules" "code's"
-                          Expect.stringContains reply.Answer "hit points" "the answer"
-                          Expect.equal calls.Value 0 "no model call"
-                      finally
-                          Scribe.release scribe claim
+              match! Scribe.claim scribe with
+              | Error refusal -> failtestf "could not take the pen: %A" refusal
+              | Ok claim ->
+                  try
+                      let! status, text = post stories (asking calls) id "/ask how many hit points do we have?"
+                      Expect.equal status 200 "answered"
+                      let reply = replyOf text
+                      Expect.equal reply.Source "rules" "code's"
+                      Expect.stringContains reply.Answer "hit points" "the answer"
+                      Expect.equal calls.Value 0 "no model call"
+                  finally
+                      Scribe.release scribe claim
 
-                  Expect.isEmpty (unchanged stories id) "a rules answer is not stored"
-              finally
-                  Directory.Delete(root, true)
+              Expect.isEmpty (unchanged stories id) "a rules answer is not stored"
           }
 
           testTask "no model call while a turn is being written" {
-              let root, stories, id = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
               let calls = ref 0
               let scribe = Scribe.forStory id
 
-              try
-                  match! Scribe.claim scribe with
-                  | Error refusal -> failtestf "could not take the pen: %A" refusal
-                  | Ok claim ->
-                      try
-                          let! status, _ = post stories (asking calls) id "how far is the tower?"
-                          Expect.equal status 409 "refused while the pen is held"
-                          Expect.equal calls.Value 0 "no model call"
-                      finally
-                          Scribe.release scribe claim
-              finally
-                  Directory.Delete(root, true)
+              match! Scribe.claim scribe with
+              | Error refusal -> failtestf "could not take the pen: %A" refusal
+              | Ok claim ->
+                  try
+                      let! status, _ = post stories (asking calls) id "how far is the tower?"
+                      Expect.equal status 409 "refused while the pen is held"
+                      Expect.equal calls.Value 0 "no model call"
+                  finally
+                      Scribe.release scribe claim
           }
 
           testTask "a scribe that does not answer is a 503, as for a turn, not a 409 (#153)" {
-              let root, stories, id = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
               let calls = ref 0
               let scribe = Scribe.forStory id
               let held = new ManualResetEventSlim(false)
               let started = new ManualResetEventSlim(false)
 
+              // A tear-out whose work does not end keeps the scribe from answering anything else.
+              let tearOut =
+                  Scribe.tearOutWithin (TimeSpan.FromMinutes 1.0) scribe (fun () ->
+                      started.Set()
+                      held.Wait()
+                      Ok())
+
+              Expect.isTrue (started.Wait(TimeSpan.FromSeconds 5.0)) "the scribe is busy with the tear-out"
+
               try
-                  // A tear-out whose work does not end keeps the scribe from answering anything else.
-                  let tearOut =
-                      Scribe.tearOutWithin (TimeSpan.FromMinutes 1.0) scribe (fun () ->
-                          started.Set()
-                          held.Wait()
-                          Ok())
-
-                  Expect.isTrue (started.Wait(TimeSpan.FromSeconds 5.0)) "the scribe is busy with the tear-out"
-
-                  try
-                      let! status, text = post stories (asking calls) id "how far is the tower?"
-                      Expect.equal status 503 "the story is not answering"
-                      Expect.stringContains text "not answering" "with the reason"
-                      Expect.equal calls.Value 0 "no model call"
-                  finally
-                      held.Set()
-
-                  let! _ = tearOut
-                  ()
+                  let! status, text = post stories (asking calls) id "how far is the tower?"
+                  Expect.equal status 503 "the story is not answering"
+                  Expect.stringContains text "not answering" "with the reason"
+                  Expect.equal calls.Value 0 "no model call"
               finally
-                  Directory.Delete(root, true)
+                  held.Set()
+
+              let! _ = tearOut
+              ()
           }
 
           testTask "an empty or long question is a 400 with no model call" {
-              let root, stories, id = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let id = Fixture.storeCanned stories
               let calls = ref 0
 
-              try
-                  let! empty, _ = post stories (asking calls) id "/ask   "
-                  Expect.equal empty 400 "empty"
-                  let! long, _ = post stories (asking calls) id (String('x', Questions.maxQuestion + 1))
-                  Expect.equal long 400 "long"
-                  Expect.equal calls.Value 0 "no model call"
-              finally
-                  Directory.Delete(root, true)
+              let! empty, _ = post stories (asking calls) id "/ask   "
+              Expect.equal empty 400 "empty"
+              let! long, _ = post stories (asking calls) id (String('x', Questions.maxQuestion + 1))
+              Expect.equal long 400 "long"
+              Expect.equal calls.Value 0 "no model call"
           }
 
           testTask "an unknown story is a 404" {
-              let root, stories, _ = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
 
-              try
-                  let! status, _ = post stories (asking (ref 0)) "no-such-story" "how far?"
-                  Expect.equal status 404 "not found"
-              finally
-                  Directory.Delete(root, true)
+              let! status, _ = post stories (asking (ref 0)) "no-such-story" "how far?"
+              Expect.equal status 404 "not found"
           }
 
           test "the asker's schema offers both kinds of answer, every one an object, and the skills by name" {

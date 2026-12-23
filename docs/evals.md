@@ -279,7 +279,7 @@ Who leaves the party, read from a page's beat. (The sets also hold joinings. Tha
 the command skips those items; section 10 has the results.) The label rules, the metrics and the marks are in
 `docs/design/companions.md` section 10. `RPGGen.Eval companions --repeats 2` for wording (44 items),
 `companions --set blind2 --repeats 2` for the gate (48 items the wording session has not read; `--set blind`, read by it,
-is a seen set, reported only), `--set scratch` for trying a wording (10 pages, never a gate),
+is a seen set, reported only),
 `companions --set play --repeats 1` for false answers on ordinary pages (446 items of a saved run),
 `companions --set class --repeats 2` for the class play picks (16 people).
 
@@ -422,6 +422,37 @@ counts as already read.
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
 as a first reading, not a baseline.
+
+### Sameness (#381, #387, #388; written 23 Dec, before any change it scores)
+
+`RPGGen.Eval sameness <run>[,<run>...]` (no model; `SamenessMetrics`), over the turn pages of a saved run. The sets hold unlike
+worlds (a coast, a canal city, a dwarf hold), so a word at home in all of them is more likely the writer's habit than the world's. All three are cold, wet or dark, so
+"dark", "wet" and "stone" may be shared setting; "heavy" and "rhythmic" are in none of our own texts.
+
+- **House words:** the ten image words (grammar left out) with the highest *lowest share of pages* over the worlds. They
+  are chosen from the run itself, so a new favourite takes its place by itself.
+- `HouseShare`: the mean of those ten shares. `HouseRate`: uses of the ten in 1,000 words. **Read both:** a shorter page lowers the
+  share by being short, and does not lower the rate.
+- `DarkEndings`: last sentences about dark, waiting or something nearing (#358's words).
+- `words quiet`, `words busy`: mean page length, spoken lines left out, with no event that moves the story on (`Pacing.substantive`), and with
+  two or more.
+- Guard `BeatKept`: the share of the beat's image words that are on its page, today's ten house words left out.
+
+`HouseShare` depends a little on size (random samples of the saved pages: 46.3 at 20 pages a world, 49.1 at 200), so compare runs of the same
+set and size. It falls when pages are only cut shorter, and all of it falls when a word is swapped for another with the same sense, so it is never
+read without `HouseRate` and blind readers (`docs/design/same-pages.md` section 3).
+
+**Noise** (dev set, 3 seeds, about 288 pages; saved runs, no new GPU time):
+
+| Run | HouseShare | HouseRate | DarkEndings | quiet / busy | BeatKept |
+|---|---|---|---|---|---|
+| `232-dev-head-a`, `-b` (one commit) | 51.6, 51.4 | 51.2, 49.0 | 52, 49 | 144/144, 146/144 | 51, 52 |
+| `253-dev-head-a`, `-b` (one commit) | 50.4, 51.2 | 50.9, 50.0 | 53, 50 | 146/145, 146/145 | 52, 51 |
+| `281-dev-head` | 49.6 | 48.7 | 62 | 145/146 | 51 |
+| `325-dev-new` | 50.7 | 48.9 | 58 | 145/145 | 51 |
+
+So over six runs and four builds the spread is 2.0 points of share, 2.5 of rate, 14 of dark endings (4 at one commit) and 1 of
+`BeatKept`. The long set (6 stories) is much noisier: `288-head1` 56.5 and `288-head2` 44.2.
 
 ### Story-quality judge (#33; rubric written 10 Dec, before any code that scores with it; descriptive, no pass mark)
 
@@ -881,7 +912,7 @@ and the whole run about **1 h 50 min**. Allow up to 2 h 30 min: pages 25-60 are 
 until the chronicle bounds it), and the chaotic and adversarial bots should cause more fights, rejections and repairs
 than the cooperative one.
 
-**Marks** (`Metrics.ofStory`, `Runner.overall`; `rescore` prints them under `soak:`). Reuses what exists:
+**Marks** (`Metrics.ofStory`, `Runner.overall`; `rescore` prints them under `Soak`). Reuses what exists:
 
 - **Turn failures:** `TurnFailures` (a turn or bot call that failed after its retry: no page). Totals only: the pages
   do not record where a failure fell. `Soak.ShortStories`: stories with fewer than **50** pages, turn and round
@@ -1134,10 +1165,6 @@ per-scenario numbers.
   slashing, bludgeoning; a `Fall` is its own op) while a Hostile NPC who is not dead is at the party's place before
   or after the page. Pre-`Fall` runs overcount bludgeoning. `merged-dev`: 12; `falls-story`: 0.
 - `PcDowns`, `PcDeaths` (LifeChanged of a party member), `PartyFell` (FightEnded PartyFell). Information for Ryan.
-- `RoundOrderNarration`: per round page, Kendall's tau between the initiative order and the order of first mention
-  (whole name, as whole words, ignoring case) of the combatants the narration names; a combatant whose name equals
-  or sits inside another combatant's name in that fight ("Bandit" twice; "Wolf" and "Shadow Wolf") cannot be told
-  apart by name and is left out (#218); pages naming fewer than two are left out. Information only.
 - `DownedRoundPages`: round pages with a party member down all round (not Alive before and after the page).
   `DownedActing` (#115): of them, the share whose narration writes such a member acting (`Metrics.downedActing`:
   the name, then within one word a verb of acting or speaking, or "Mira's voice"; body parts excluded).
@@ -1184,58 +1211,15 @@ misses 57, 95, 100 and 145 (pronouns, "tried to lunge", "lunged from the shadows
 ("Fenn tries to talk them down"), where the Resolver's beat already has the member act. A threshold tuned here is
 tuned on about two lines.
 
-Pass mark for the question (history: the check is deleted; this and the play mark below judged it) ("does <name> act?", both orders, odds): at the threshold chosen on this set, YES on
-at least 9 of the 10 acts and on at most 9 of the 172 still (5%), in each of two repeats. A false YES costs one
-more narration on that page; a miss leaves the fault. Borderline YES rates are reported.
+The check that asked "does <name> act?" and rewrote the page passed on the set (acts 9/10, still 0/172) and failed in
+play (`20261215-223753-115-on`: 4 acting pages became 3, and its one rewrite contradicted the dice). Ryan deleted it on
+15 Dec; the full marks and readings are in this file's history (before #359, 23 Dec).
 
-Play mark (restated 15 Dec, before any run; the first wording compared about three events per arm, as the 10 Dec
-A/B did). `run combat --seeds 3 --downed-check P` in eval mode, with a head arm beside it for cost and the other
-story metrics. Each downed page of the new arm carries its own before: `FirstNarration` when it was rewritten,
-else its narration. Read by hand, by the rule above: A1 = acts in the first texts, A2 = acts in the final texts.
-Passes when A2 is at most half of A1, no rewrite loses or contradicts a fact of the page (read every rewrite), and
-the head arm's other story metrics stay within their noise. Reported: rewrites whose first text acted (true YES)
-and did not (false YES), and the share of true-YES rewrites that come back clean. Holly found the same model
-checking itself often failed, so that share decides whether the rewrite stays. The rewrite narrates from the
-state and the facts only (`Prompts.narrateFactsUser`): code gives a downed member no order and no roll, and on all
-10 acting pages the act came from the player's line, through the Resolver's beat and the narrator's request.
-
-Results (15 Dec, play mode; the #30 session ran odds calls on the GPU for part of the combat runs, so their seconds
-are noisy, not their text):
-- Set: `20261215-222612-downed-q1`, two repeats, the same at every threshold from 0.3 to 0.9: acts 9/10, still
-  0/172, borderline 1/14 below 0.6 (#5, share 0.59). Acts score 0.91-1.00, still at most 0.003. The miss is #137,
-  a plea ("his plea for mercy swallowed by ..."), 0.00. **Passes.** Threshold for play: 0.5.
-- Play, check off (step 2 only): `20261215-223017-115-off`, acts on 3 of 20 downed pages (bell-bandits/3 p4 a plea,
-  compass-wolves/1 p3 "attempted to ... strike", compass-wolves/2 p3 a lunge that misses).
-- Play, check on at 0.5: `20261215-223753-115-on`, 18 downed pages. A1 (first texts) 4, A2 (final texts) 3. The
-  check asked 18 times and rewrote once (compass-wolves/1 p3, a lunge): the rewrite has no act, but has the wolf
-  bite Mira, where the dice had it miss Bram (a miss is no event, so it is not among the facts; only the beat
-  carried it). Missed: two pages where Fenn speaks ("He whispered of the harbor watch", "He tried to call for the
-  harbour watch") and one failed surge ("her strength vanished before her blade could find its mark").
-  **Fails** (A2 is not at most half of A1, and the one rewrite contradicts the dice).
-- Reading: the question finds a downed member attacking, but not speaking or a failed attempt, and the set held
-  only one such item; the facts-only rewrite drops misses.
-- Deleted (Ryan, 15 Dec): the question, its switch, `RPGGen.Eval downed` and `run --downed-check` (4dec508). The
-  frozen set stays as the hand-labelled baseline. The fix is at the source instead (DECISIONS 15 Dec): on a round
-  page the Resolver and the Narrator read the party's orders as played (`Commands.roundSaid`), never the player's
-  words, and any order of a party member who could not act as the round began is refused on the page and kept from
-  the Resolver (`Mechanics.hideFallen`). A first version cut clauses from the words with regexes (f9fe865); it was
-  replaced before any run (dfeac82).
-
-Pass mark for the source fix (written 15 Dec, before any run with it; restated for the orders design, still before
-any run): `run combat --seeds 3` in play mode, every round page with a party member down all round read by the rule
-above. Passes when at most 1 of them has the member act (head `20261215-223017-115-off`: 3 of 20), every order of a
-member who could not act as the round began is `Refused` on the page, no read page contradicts its dice,
-`TurnFailures` is at most 1 (head 0), and `OpRejectionFirst` is inside head's interval (7/41, 8.5% to 31.3%). Also
-read: every round page's narration against its orders, for what the player's words carried that the orders lost.
-
-Result (16 Dec, play mode, merged with v2 1ab119b; skirmish re-recorded first): `20261216-100622-115-orders`. Downed
-pages that act, by hand: **0 of 20** (head 3 of 20; compass-wolves page 3, "Mira slips round ... and stabs", has Mira
-lie still where every earlier run had her lunge). `TurnFailures` 0; `OpRejectionFirst` 10/43 (23%), inside head's
-interval. No round page gave an order to a member who could not act as it began, so the refusal was not exercised
-in play (unit-tested only). One read page contradicts its dice: compass-wolves/3 page 10 narrates Bram swinging and
-missing, where the dice have his Medicine check and the wolf's miss (the beat said "as he misses his mark"); it is
-not about a downed member, but by the letter of the mark that clause fails. Only the 20 downed pages were read for
-what the words carried that the orders lost: none missed anything the page needed.
+The fix is at the source (DECISIONS 15 Dec): on a round page the Resolver and the Narrator read the party's orders as
+played (`Commands.roundSaid`), never the player's words, and an order of a member who could not act as the round began
+is refused (`Mechanics.hideFallen`). `20261216-100622-115-orders`, read by hand: 0 of 20 downed pages act (head
+`20261215-223017-115-off`: 3 of 20), `TurnFailures` 0, `OpRejectionFirst` 10/43 inside head's interval. One page
+contradicts its dice (compass-wolves/3 page 10: a swing where the dice have a Medicine check), not about a downed member.
 
 `ImpossibleAccepted` is on the orders set (above). The Resolver set's `xp` label already counts `XpGained` from the
 mechanics' events and from the ops. Whether it sees 5a's fight XP depends on where 5a awards it. If 5a awards it
@@ -1282,7 +1266,7 @@ The blind set was not run.
 
 RoundOrderNarration rose in all three scenarios (bell 0.64 to 1.00, compass 0.46 to 0.65, greyhollow 0.69 to 0.88)
 on one build, so a change that raises it by 0.24 shows nothing. Most pages score 1.00 (24 of 44, 32 of 45). Arm a has
-four pages at -1.00 and arm b none, and each such page moves the mean by 0.045. It stays information only.
+four pages at -1.00 and arm b none, and each such page moves the mean by 0.045. It was deleted on 23 Dec (#359).
 
 To judge a fight change: the orders set for the Interpreter's half, the zero rows as guards, and reading pages for the
 rest. For how often a party falls, use many dice seeds offline (below), not 9 stories.
@@ -1546,7 +1530,7 @@ measured on the planted faults instead (2/19, "Planted faults").
 Why: the judge disagrees with Ryan mostly on small and facial details asked on full pages (freckles, a scar,
 cropped hair, a bow across the back, a mace at the hip). On a plate of up to four figures those are a few pixels or
 hidden by the pose. A portrait shows them large. What was known when this was written: the per-attribute misses
-listed under "Shown question: proposed wording" below, and Ryan's 49 calibration answers. The rule is by
+listed under "Shown question: another wording" below, and Ryan's 49 calibration answers. The rule is by
 category, not by those misses; a word that is in the list but was never a miss (moustache, brooch) is there on
 purpose.
 
@@ -1766,55 +1750,13 @@ after the rule was fixed (not part of it): `t = 0.02` gives 86%, `0.01` gives 90
 easy controls start to pass, the one "no" answer (chain shirt, 0.00002) is not a real test of false yes, and a
 single threshold that low is a different judge from the one the checklist was written for. Not adopted.
 
-### Shown question: proposed wording (#114; tried once, reverted)
+### Shown question: another wording (#114; tried once, 10 Dec, reverted)
 
-Tried 10 Dec (commit 8a8be64, reverted): the proposed YES and NO lines and the body variant below, judged as
-`judged-wording2.jsonl` on the same pictures. Against the first wording, on Ryan's 49 yes and no answers at 0.50:
-agreement 65% (32/49) against 61% (30/49), false no 35% against 40%, false yes 0 of 1 in both; the two gained
-are Ysolde "tall woman" (0.37 to 0.52) and the Customs Official "man" (0.20 to 0.97), both body variants. The
-checks: Shown controls 1/110 pass against 0/110 (Bram's portrait is judged to look like the fisherman's "weathered
-man": a body word is shared by many people, so a look question cannot tell them apart), over all Shown questions
-34 flipped, 11 to yes and 23 to no, PageChecklist 78% to 76%. The rule kept the wording only if the controls stayed
-at 0/110; they did not, so it was reverted. Of the 34 flips, 18 are body-variant questions (6 to yes, 12 to no) and 16 the rest (5 to yes, 11 to no), so
-neither part made the judge more willing to say yes; the gain is two questions, inside what 49 answers can show. The text below is the untried proposal.
-
-Not in force. The wording above stays until a run says otherwise; a change is its own commit with a run id (and
-the pinning test). No judge answer per question has been read yet (see the DECISIONS entry of 10 Dec), so the
-list is a **hypothesis**: it comes from Ryan's answers in `calibration.json` and from the most-missed attributes
-of the first baseline. `images calibrate <run> --sweep` prints the measured list per attribute.
-
-Where agreement is likely worst:
-1. **Small details**: mace at her hip, chain shirt, freckles, scar, pendant. The judge has to find them in a
-   1024 x 768 plate with up to four figures. Ryan said yes to most of them; the baseline fails them most often.
-2. **Hard to see at all**: ink-stained fingers, map case, glowing eyes. Ryan answered "unsure" to 6 of these.
-   These may never be judgeable; if the sweep confirms it, drop them from the checklist (a metric change).
-3. **Body descriptions**: stocky dwarf woman, tall broad man in his forties, slender elf, tall woman. Several
-   claims in one attribute; "stocky dwarf woman" is five of Ryan's 11 "unsure" (Hilde is drawn as a man, #112).
-
-Measured on the rebuilt draw (`images calibrate <run> --sweep`, per attribute at 0.50, Ryan's yes and no answers
-only, small counts): the judge agreed with Ryan on 0 of 4 Ysolde "tall woman", 0 of 2 Mira "freckles", 0 of 2 Pip "longbow across
-his back", 0 of 1 Bram scar, 0 of 1 Ysolde "close-cropped black hair", 1 of 5 Ysolde "mace at her hip", 1 of 2
-chain shirt and 1 of 2 sea-grey robes. This fits the three groups above, plus a fourth: **position claims**
-("across his back", "at her hip") that a figure seen from the front may hide.
-
-Proposed lines, replacing the two option lines of **Shown** (the rest of the question is unchanged):
-- YES: "it can be seen on {Name}, even if it is small or partly hidden"
-- NO: "it cannot be seen on {Name}, or something different is drawn instead, or it is only on someone else"
-
-For the body descriptions, a variant of the question line: "Does {Name} look like this: {attribute}? Judge by
-the body and face, not the clothes." The YES line stays. Splitting such attributes (dwarf, woman, stocky) is a
-checklist rule change and a separate commit.
-
-Why: "clearly drawn" asks for more than the picture holds at plate size, and the judge's errors are mostly false
-no (40%). If the new lines move agreement and not the controls, they stay. The judge's false yes is not at risk
-here; the controls (0/110 passes at 0.50) show how far it is from yes.
-
-To measure, on the rebuilt calibrated draw (the judge is repeatable, so one repeat is enough):
-`RPGGen.Eval images judge 20261209-161932-img-base-a` with the current wording, then the same command with
-`--as wording2` after the wording commit, then `images calibrate 20261209-161932-img-base-a [--as wording2]
---sweep` on each.
-
-No pass marks are written yet: the first baseline is descriptive.
+"It can be seen on {Name}, even if it is small or partly hidden", with a body variant of the question (8a8be64): on
+Ryan's 49 yes and no answers agreement went from 61% to 65%, but one Shown control passed (1/110, 0/110 before), and the
+rule kept the wording only at 0. The judge agrees with Ryan least on small details (freckles, a mace at her hip, a chain
+shirt), things hard to see at all (ink-stained fingers, glowing eyes), body descriptions with several claims ("stocky
+dwarf woman") and positions a figure seen from the front may hide ("across his back").
 
 ### Planted faults (#114; written 12 Dec, before any fault portrait was drawn or judged; Ryan chose this, 12 Dec)
 
@@ -2130,7 +2072,7 @@ Frozen pages for judging suggested actions: `evals/labelled/options.json` (12 tu
 ## Eval mode: two runs side by side (#170; Ryan, 11 Dec)
 
 Gemma has two load settings, and every run that calls Gemma through the guard (the labelled, Resolver, fight
-orders and Ask sets, story runs, the quiz) accepts only these two (`play`, `probe` and `images judge` have no
+orders and Ask sets, story runs, the quiz) accepts only these two (`play` and `images judge` have no
 guard):
 
 | Mode | Context | Parallel | For |
