@@ -605,7 +605,7 @@ let tests =
               let known = Evolve.ofPages opened
               Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
 
-              let note = NotebookPrompts.notebookNote known opened
+              let note = NotebookPrompts.notebookNote known opened false
               Expect.stringContains note "\"The Lost Net\"" "the title"
               Expect.stringContains note "goal-of-the-job" "the goal"
 
@@ -636,7 +636,7 @@ let tests =
 
               let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
 
-              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after
+              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false
               Expect.isFalse (next.Contains "JOBS ON OFFER") "one job at a time"
 
               let away = fake (Ok { Hooks = [ job "The Lost Net" ] })
