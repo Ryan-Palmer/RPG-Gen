@@ -173,17 +173,14 @@ let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
     }
 
 /// Where the picture is set (#373, #374): the setting question about the shot, then the look question about the place's
-/// look (a place without one has nothing to disagree). YES on a mean share of at least 0.5 over the two orders; None when
-/// either has no answer: the prompt then says no more than the look.
+/// look (a place without one has nothing to disagree). An answer stands when both orders give it; None when
+/// either question has none: the prompt then says no more than the look.
 let askSetting odds (world: World) (shot: string) (ct: CancellationToken) =
     let place = World.tryLocation world.PartyLocation world
 
     let ask question =
         odds QuestionPrompts.settingRule question ct
-        |> Task.map (
-            Odds.sharesInEveryOrder [ "YES"; "NO" ]
-            >> Option.map (fun orders -> orders |> List.averageBy (fun order -> order "YES") >= 0.5)
-        )
+        |> Task.map (Odds.verdict 0.5 [ "YES"; "NO" ] >> Option.map ((=) "YES"))
 
     taskOption {
         let! underSky = ask (QuestionPrompts.settingQuestion place shot)

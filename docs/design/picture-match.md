@@ -71,8 +71,15 @@ air given to at most 5% of the covered shots (that is rain in a room). Twelve op
 right. One change of wording is allowed on the frozen pages (`sky.json`) only, and then the sets count once more, said to be seen.
 
 **Result** (`20261223-220351-373-setting-check`, eval mode): **all four pass**, with the first wording. Shots 180/194 (93%); looks 82/84 (98%);
-the open air given to 4 of 86 covered shots (4.7%, just under the mark); openings 12/12. The other ten misses go the safe way: an
-outdoor shot called covered gets no weather, as today. The frozen pages: 98/99.
+the open air given to 4 of 86 covered shots (4.7%, just under the mark); openings 12/12. The frozen pages: 98/99.
+
+**But the marks left out a harm.** Ten of the 108 outdoor shots (9%) are called covered. At a place with an outdoor look the picture would be told
+"Indoors, with a roof or rock overhead", which is worse than today. Eight of the ten are weak answers. So the rule changes: an answer stands only when
+both orders give it, and with no answer the prompt stays as it is today.
+
+**Marks for this rule, fixed before its run.** The same sets, now seen. Shots: wrong on at most 5% of the outdoor and at most 5% of the covered
+ones; no answer on at most 15%. Looks: wrong on at most 5%. Openings: none wrong. If the outdoor mark fails, both orders must give 0.8, scored
+from the same answers by the same marks. If that fails too, a shot called covered whose look is open keeps the look, and #374 waits.
 
 ## 3. The redraw (marks fixed before any drawing)
 

@@ -843,6 +843,8 @@ let tests =
                   (ask opened (fun question -> if ofLook question then [ yes; None ] else [ yes; yes ]))
                   "one short"
 
+              Expect.isNone (ask opened (fun _ -> [ yes; no ])) "the two orders disagree"
+
               let bare =
                   { opened with
                       Locations = opened.Locations |> Map.map (fun _ place -> { place with Visual = "" }) }

@@ -24,10 +24,10 @@ let odds rule (question: string list -> string) (ct: CancellationToken) =
         return [ first; second ]
     }
 
-/// The mean share of YES, for the report.
+/// The share of YES in each order, for the report.
 let share question =
     Odds.sharesInEveryOrder [ "YES"; "NO" ] (odds QuestionPrompts.settingRule question CancellationToken.None).Result
-    |> Option.map (List.averageBy (fun order -> order "YES"))
+    |> Option.map (List.map (fun order -> order "YES"))
 
 let frozen =
     Images.readSet (Path.Combine(__SOURCE_DIRECTORY__, "../../evals/images/dev.jsonl"))
@@ -44,17 +44,23 @@ let place name description : Location =
       Exits = []
       Tags = Set.empty }
 
-/// Prints how often the answer is the label, on items both labellers give the same O or C.
-let score title (rows: (string * string * float option) list) =
-    let clear = rows |> List.filter (fun (_, label, _) -> label = "O" || label = "C")
-    let says yes = Option.map (fun share -> if share >= 0.5 then "O" else "C") yes
-    let wrong = clear |> List.filter (fun (_, label, yes) -> says yes <> Some label)
-    let covered = clear |> List.filter (fun (_, label, _) -> label = "C")
-    let rain = wrong |> List.filter (fun (_, label, _) -> label = "C") |> List.length
-    printfn "%s: right %d/%d; open air given to a covered one %d/%d" title (clear.Length - wrong.Length) clear.Length rain covered.Length
+/// Play's rule (SideQuestions.askSetting): an answer both orders give, else none.
+let says =
+    function
+    | Some shares when shares |> List.forall (fun yes -> yes >= 0.5) -> "O"
+    | Some shares when shares |> List.forall (fun yes -> yes <= 0.5) -> "C"
+    | _ -> "?"
 
-    for name, label, yes in wrong do
-        printfn "  %s: label %s, YES %s" name label (yes |> Option.map (sprintf "%.2f") |> Option.defaultValue "none")
+/// What the answers are on items both labellers give the same O or C, then every item with its two shares.
+let score title (rows: (string * string * float list option) list) =
+    for label, wrong, meaning in [ "O", "C", "open"; "C", "O", "covered" ] do
+        let own = rows |> List.filter (fun (_, given, _) -> given = label)
+        let count answer = own |> List.filter (fun (_, _, shares) -> says shares = answer) |> List.length
+        printfn "%s, %s: right %d, wrong %d, no answer %d, of %d" title meaning (count label) (count wrong) (count "?") own.Length
+
+    for name, label, shares in rows do
+        let shown = shares |> Option.defaultValue [] |> List.map (sprintf "%.2f") |> String.concat " "
+        printfn "  %s %s | %s | %s" label (says shares) name shown
 
 match fsi.CommandLineArgs |> List.ofArray with
 | [ _; "check" ] ->
@@ -62,7 +68,7 @@ match fsi.CommandLineArgs |> List.ofArray with
         let of' (labels: JsonElement) = labels.GetProperty(kind).GetProperty(id).GetString()
         if of' one = of' two then of' one else "E"
 
-    let items (kind: string) (ask: JsonElement -> float option) =
+    let items (kind: string) (ask: JsonElement -> float list option) =
         [ for name in [ "texts"; "more" ] do
               let labels = label (read $"{name}-1.json") (read $"{name}-2.json")
 
