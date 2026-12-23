@@ -1,7 +1,7 @@
 // The book's map (#340, docs/design/map.md): an open spread of ink under drawn clouds. The server sends only what is
 // uncovered (Chart.ofPages) and where each place stands; everything here is drawn by code from that, so neither the hills
 // nor the clouds can tell what is still hidden. Names are model output: they are set as text, never as markup.
-import type { MapPlace, StoryView } from "./api.js";
+import type { MapPlace, MapSpot, StoryView } from "./api.js";
 import { el, svg, type Child } from "./dom.js";
 
 export interface MapActions {
@@ -123,7 +123,7 @@ const travellers =
 
 // ---------- The land, the roads and the clouds ----------
 
-type Placed = MapPlace & { At: { X: number; Y: number } };
+type Placed = MapPlace & { At: MapSpot };
 interface Road { points: Point[]; walked: boolean }
 
 /** A road as Layout.road has it: it leans to one side, most in the middle. */
@@ -254,7 +254,7 @@ function compass(): string {
   );
 }
 
-function sheet(view: StoryView["Map"], places: Placed[], title: string): SVGSVGElement {
+function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefined, title: string): SVGSVGElement {
   const roads = roadsOf(view, new Map(places.map((place) => [place.Id, place])));
   const uncovered = places.filter((place) => place.State !== "heard");
   const drawings = uncovered
@@ -274,7 +274,7 @@ function sheet(view: StoryView["Map"], places: Placed[], title: string): SVGSVGE
       ${shroud(places, roads)}
     </g>
     ${frame()}<g transform="translate(66 64)">${scroll}</g><g transform="translate(1352 786)">${compass()}</g>
-    ${view.Party ? `<g class="map-party" transform="translate(${view.Party.X} ${view.Party.Y})">${travellers}</g>` : ""}
+    ${party ? `<g class="map-party" transform="translate(${party.X} ${party.Y})">${travellers}</g>` : ""}
   </svg>`);
   map.removeAttribute("aria-hidden"); // `svg` makes ornaments; the places on this one are buttons
   const heading = map.querySelector<SVGTextElement>(".map-title")!;
@@ -333,7 +333,8 @@ function pageLinks(pages: number[], actions: MapActions): Child[] {
 
 const listed = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 
-function about(place: MapPlace, view: StoryView, actions: MapActions): Child[] {
+/** What the slip of a place tells. `look` turns to another place: the end of a way is a link, on whichever sheet it is. */
+function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id: string) => void): Child[] {
   const from = view.Map.Places.filter((other) => other.Ways.some((way) => way.To === place.Id));
   // Why there is no button: the way is not known, or it leaves from somewhere else.
   const barred =
@@ -344,6 +345,11 @@ function about(place: MapPlace, view: StoryView, actions: MapActions): Child[] {
         : "We cannot set out for it now.";
   const go = el("button", { type: "button", class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" });
   go.addEventListener("click", () => actions.command(`We go ${place.State === "visited" ? "back " : ""}to ${place.Name}.`));
+  const end = (to: string, name: string) => {
+    const link = el("button", { type: "button", class: "map-page", text: name });
+    link.addEventListener("click", () => look(to));
+    return link;
+  };
   return [
     el("h3", { class: "map-slip-name", text: place.Name }),
     el(
@@ -355,7 +361,7 @@ function about(place: MapPlace, view: StoryView, actions: MapActions): Child[] {
     ),
     place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
     place.Ways.length
-      ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), ` \u2192 ${way.ToName}`)))
+      ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", end(way.To, way.ToName))))
       : null,
     place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
   ];
@@ -363,38 +369,67 @@ function about(place: MapPlace, view: StoryView, actions: MapActions): Child[] {
 
 // ---------- The panel ----------
 
-/** The map as the Places ribbon opens it: the sheet, and a slip for the place that is clicked. */
+/** The map as the Places ribbon opens it: a sheet, a slip for the place that is clicked, and the way to the other sheets. */
 export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
   const places = view.Map.Places;
   const placed = places.filter((place): place is Placed => place.At !== undefined);
-  const map = sheet(view.Map, placed, view.Header.Title);
+  const last = Math.max(1, ...placed.map((place) => place.At.Sheet));
   const slip = el("section", { class: "map-slip", hidden: true, "aria-live": "polite" });
-  const pane = el("div", { class: "map-pane" }, map);
-  // A place the sheet had no room for, and that no place on it leads to.
-  const elsewhere = places.filter((place) => !place.At && !place.Inside);
+  const pane = el("div", { class: "map-pane" });
   const small = matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
+  // Drawn again while it is open (a page or a picture came): the sheet, the slip, the scroll and the focus are kept.
+  const before = document.querySelector<HTMLElement>(".map");
+
+  let number = 0;
+  let map: SVGSVGElement;
+  const spotAt = (id: string | undefined) => (id ? map.querySelector<SVGElement>(`[data-place="${CSS.escape(id)}"]`) : null);
+
+  const turner = (by: number, label: string, arrow: string) => {
+    const button = el("button", { type: "button", class: `map-turn ${by < 0 ? "back" : "on"}`, "aria-label": label, text: arrow });
+    button.addEventListener("click", () => {
+      turnTo(number + by);
+      if (button.hidden) root.querySelector<HTMLElement>(".map-turn:not([hidden])")?.focus();
+    });
+    return button;
+  };
+  const back = turner(-1, "The sheet before", "\u2039");
+  const on = turner(1, "The next sheet", "\u203a");
+  const which = el("p", { class: "map-which", "aria-live": "polite", hidden: last === 1 });
 
   const shut = () => {
-    const open = map.querySelector<SVGElement>(".map-spot.open");
-    if (slip.contains(document.activeElement)) open?.focus();
-    open?.classList.remove("open");
+    if (slip.contains(document.activeElement)) spotAt(root.dataset.open)?.focus();
+    spotAt(root.dataset.open)?.classList.remove("open");
     delete root.dataset.open;
     slip.hidden = true;
   };
+
+  const turnTo = (to: number) => {
+    if (to === number) return;
+    if (number) shut();
+    number = to;
+    root.dataset.sheet = String(number);
+    map = sheet(view.Map, placed.filter((place) => place.At.Sheet === number), view.Map.Party?.Sheet === number ? view.Map.Party : undefined, view.Header.Title);
+    pane.replaceChildren(map);
+    [back.hidden, on.hidden] = [number === 1, number === last];
+    which.textContent = `Sheet ${number} of ${last}`;
+  };
+
   const show = (id: string) => {
     const place = placed.find((other) => other.Id === id);
     if (!place) return;
+    turnTo(place.At.Sheet);
+    spotAt(root.dataset.open)?.classList.remove("open");
     const close = el("button", { type: "button", class: "map-shut", "aria-label": "Put the slip away", text: "\u00d7" });
     close.addEventListener("click", shut);
-    slip.replaceChildren(close, ...[place, ...places.filter((other) => other.Inside === id)].map((one) => el("div", { class: "map-about", "data-about": one.Id }, ...about(one, view, actions))));
+    slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }).filter((part): part is HTMLElement => part instanceof HTMLElement));
     slip.hidden = false;
     root.dataset.open = id;
     slip.scrollTop = 0;
-    map.querySelectorAll<SVGElement>(".map-spot").forEach((other) => other.classList.toggle("open", other.dataset.place === id));
+    spotAt(id)?.classList.add("open");
     // Beside the place, where it covers least of the others (on a narrow screen the sheet slides above it instead).
     const unit = map.getBoundingClientRect().width / WIDTH;
     const [wide, high] = [slip.offsetWidth / unit, slip.offsetHeight / unit];
-    const others = [...placed.map((other) => other.At), ...(view.Map.Party ? [view.Map.Party] : [])];
+    const others = [...placed.map((other) => other.At), ...(view.Map.Party ? [view.Map.Party] : [])].filter((at) => at.Sheet === number);
     const covered = (left: number, top: number) =>
       others.reduce((sum, at) => {
         const across = Math.min(at.X + 80, left + wide) - Math.max(at.X - 80, left);
@@ -416,27 +451,32 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     slip.style.left = `${(best?.left ?? 8) * unit}px`;
     slip.style.top = `${(best?.top ?? EDGE + 8) * unit}px`;
   };
-  const spotOf = (event: Event) => (event.target as Element).closest<SVGElement>(".map-spot")?.dataset.place;
 
-  map.addEventListener("click", (event) => {
+  const spotOf = (event: Event) => (event.target as Element).closest<SVGElement>(".map-spot")?.dataset.place;
+  pane.addEventListener("click", (event) => {
     const id = spotOf(event);
     if (id) show(id);
     else if (!small.matches) shut();
   });
-  map.addEventListener("keydown", (event) => {
+  pane.addEventListener("keydown", (event) => {
     const id = spotOf(event);
     if (!id || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
     show(id);
     (slip.querySelector<HTMLElement>(".map-go") ?? slip.querySelector<HTMLElement>(".map-shut"))?.focus();
   });
+
+  const elsewhere = places.filter((place) => !place.At); // a name too long for any sheet
   const root = el(
     "div",
     { class: "map" },
     el("h2", { class: "panel-title visually-hidden", text: "The map" }),
     pane,
+    back,
+    on,
+    which,
     slip,
-    elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the sheet: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null,
+    elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the map: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null,
   );
   // Escape puts the slip away first, then the map.
   root.addEventListener("keydown", (event) => {
@@ -445,27 +485,25 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     shut();
   });
 
-  // Drawn again while it is open (a page or a picture came): the slip, the place on the sheet and the focus are kept.
-  const before = document.querySelector<HTMLElement>(".map");
+  turnTo(Math.min(last, Number(before?.dataset.sheet ?? view.Map.Party?.Sheet ?? last)));
   const seen = before?.querySelector(".map-pane");
   const [left, top, open] = [seen?.scrollLeft, seen?.scrollTop, before?.dataset.open];
   const focused = before?.contains(document.activeElement) ? open ?? (document.activeElement as HTMLElement | SVGElement).dataset.place : undefined;
 
-  // On a narrow screen the sheet slides under the thumb: it opens where the party is, with their place's slip.
   requestAnimationFrame(() => {
     if (!root.isConnected) return;
     if (before) {
       if (open) show(open);
       pane.scrollTo({ left, top });
-      if (focused) map.querySelector<SVGElement>(`[data-place="${CSS.escape(focused)}"]`)?.focus();
+      spotAt(focused)?.focus();
       return;
     }
-    const here = places.find((place) => place.Here);
-    const at = placed.find((place) => place.Id === (here?.Inside ?? here?.Id));
-    if (!small.matches || !at) return;
-    show(at.Id);
+    // On a narrow screen the sheet slides under the thumb: it opens where the party is, with their place's slip.
+    const here = placed.find((place) => place.Here);
+    if (!small.matches || !here) return;
+    show(here.Id);
     const unit = map.getBoundingClientRect().width / WIDTH;
-    pane.scrollTo({ left: at.At.X * unit - pane.clientWidth / 2, top: at.At.Y * unit - pane.clientHeight / 2 });
+    pane.scrollTo({ left: here.At.X * unit - pane.clientWidth / 2, top: here.At.Y * unit - pane.clientHeight / 2 });
   });
   return [root];
 }

@@ -1,4 +1,4 @@
-/// The book's map as the players may see it (#340, docs/design/map.md): what is uncovered, where it stands on the sheet and
+/// The book's map as the players may see it (#340, docs/design/map.md): what is uncovered, where it stands on which sheet and
 /// what its slip tells. Whatever is still under the shroud is in none of it, nor counted.
 module RPGGen.Core.Chart
 
@@ -17,9 +17,8 @@ type Place =
         Name: string
         State: State
         Here: bool
-        Spot: Layout.Spot option
-        /// The place on whose slip this one is told, when the sheet had no room for it.
-        Inside: LocationId option
+        /// The number of its sheet, and where it stands there.
+        Spot: (int * Layout.Spot) option
         /// "" unless the party has been there.
         Description: string
         /// Every way out the players know; none unless the party has been there.
@@ -33,8 +32,8 @@ type Chart =
     {
         Places: Place list
         Roads: (Layout.Way * float) list
-        /// Where the party's figures stand.
-        Party: Layout.Spot option
+        /// The sheet the party's figures stand on, and where.
+        Party: (int * Layout.Spot) option
     }
 
 /// What the players know of the places after `pages`.
@@ -43,7 +42,7 @@ type private Known =
       Visited: Set<LocationId>
       States: Map<LocationId, State> }
 
-let private known (pages: Page list) (world: World) =
+let private knownAfter (pages: Page list) (world: World) =
     let seen = seen pages "" world
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
@@ -64,25 +63,51 @@ let private known (pages: Page list) (world: World) =
         |> Seq.choose (fun (id, location) -> state location |> Option.map (fun state -> id, state))
         |> Map.ofSeq }
 
-/// How long the name of each place known, or on the sheet already, is.
-let private letters (known: Known) (sheet: Layout.Sheet) =
-    known.Seen.World.Locations
-    |> Map.filter (fun id _ -> known.States.ContainsKey id || sheet.Spots.ContainsKey id)
-    |> Map.map (fun _ location -> location.Name.Length)
+/// Every place that stands on a sheet, with the sheet's number.
+let private spots (sheets: Layout.Sheets) =
+    Map.ofSeq
+        [ for KeyValue(number, sheet) in sheets do
+              for KeyValue(id, spot) in sheet.Spots -> id, (number, spot) ]
 
-/// The sheet as the log has it.
-let private stored (pages: Page list) =
-    pages
-    |> Seq.collect Evolve.pageEvents
-    |> Seq.fold
-        (fun (sheet: Layout.Sheet) event ->
+let private bends (sheets: Layout.Sheets) = sheets.Values |> Seq.collect (_.Bends >> Map.toSeq) |> Map.ofSeq
+
+/// How long the name of each place known, or on a sheet already, is.
+let private letters (known: Known) (sheets: Layout.Sheets) =
+    let standing = spots sheets
+
+    // A place on a sheet may be gone from the world: a line of the story's files that cannot be read is left out.
+    let length id = known.Seen.World.Locations.TryFind id |> Option.map _.Name.Length |> Option.defaultValue 0
+
+    Seq.append known.States.Keys standing.Keys |> Seq.map (fun id -> id, length id) |> Map.ofSeq
+
+/// The sheets as the log has them.
+let private stored (pages: Page list) : Layout.Sheets =
+    let standing, leaning =
+        pages
+        |> List.collect Evolve.pageEvents
+        |> List.choose (fun event ->
             match event with
-            | MapDrawn(spots, inside, roads) ->
-                { Spots = spots |> List.fold (fun all (id, spot) -> all.Add(id, spot)) sheet.Spots
-                  Inside = inside |> List.fold (fun all (id, host) -> all.Add(id, host)) sheet.Inside
-                  Bends = roads |> List.fold (fun all (one, other, bend) -> all.Add((one, other), bend)) sheet.Bends }
-            | _ -> sheet)
-        Layout.empty
+            | MapDrawn(spots, roads) -> Some(spots, roads)
+            | _ -> None)
+        |> List.unzip
+
+    let roads = List.concat leaning
+
+    List.concat standing
+    |> List.groupBy (fun (_, number, _) -> number)
+    |> List.map (fun (number, places) ->
+        let spots = places |> List.map (fun (id, _, spot) -> id, spot) |> Map.ofList
+
+        let sheet: Layout.Sheet =
+            { Spots = spots
+              Bends =
+                roads
+                |> List.filter (fun (one, other, _) -> spots.ContainsKey one && spots.ContainsKey other)
+                |> List.map (fun (one, other, bend) -> (one, other), bend)
+                |> Map.ofList }
+
+        number, sheet)
+    |> Map.ofList
 
 /// Each story's own number: its title and where it began.
 let private seed (pages: Page list) =
@@ -95,31 +120,59 @@ let private seed (pages: Page list) =
     |> Option.defaultValue ""
     |> Seq.fold (fun sum letter -> (sum * 31 + int letter) % 99991) 7
 
-/// `sheet` with room found for everything uncovered after `pages`.
-let private filled (pages: Page list) (known: Known) (sheet: Layout.Sheet) =
+/// `sheets` with room found for everything uncovered after `pages`.
+let private filled (pages: Page list) (known: Known) (sheets: Layout.Sheets) =
     let ways =
         known.Visited
         |> Seq.collect (fun from ->
             waysFrom known.Seen known.Visited from |> List.map (fun way -> Layout.way from way.To))
         |> Set.ofSeq
 
-    Layout.add (seed pages) (letters known sheet) ways sheet
+    Layout.add (seed pages) (letters known sheets) ways sheets
 
-/// The event to keep with the newest of `after`: what the map gains on it. `before`: the story without what is new. A
-/// story from before the map was laid out when it was opened, so that sheet comes first and nothing on it moves.
-let drawn (before: Page list) (after: Page list) : Event option =
-    let laid = stored before
+/// The sheets after `pages`. What the log does not hold yet is laid out page by page, as if it had been kept: so a story
+/// from before the map has the same sheets whichever later pages are torn out or left behind in a fork.
+let private laid (pages: Page list) (known: Known) : Layout.Sheets =
+    let sheets = stored pages
+    let standing = spots sheets
 
-    let opened = if before.IsEmpty then laid else filled before (known before (Evolve.ofPages before)) laid
+    if known.States.Keys |> Seq.forall standing.ContainsKey then
+        filled pages known sheets
+    else
+        let kept =
+            pages
+            |> List.tryFindIndexBack (Evolve.pageEvents >> List.exists _.IsMapDrawn)
+            |> Option.defaultValue 0
 
-    let sheet = filled after (known after (Evolve.ofPages after)) opened
+        let worlds =
+            pages
+            |> List.scan (fun world page -> Evolve.fold world (Evolve.pageEvents page)) Evolve.empty
+            |> List.tail
+
+        List.indexed worlds
+        |> List.skip kept
+        |> List.fold
+            (fun sheets (index, world) ->
+                let pages = List.truncate (index + 1) pages
+                filled pages (knownAfter pages world) sheets)
+            sheets
+
+/// The event to keep with the newest of `pages`: all that the map has and the log has not.
+let drawn (pages: Page list) : Event option =
+    let had = stored pages
+    let sheets = laid pages (knownAfter pages (Evolve.ofPages pages))
 
     let gained (all: Map<_, _>) (had: Map<_, _>) = all |> Map.toList |> List.filter (fst >> had.ContainsKey >> not)
 
-    match gained sheet.Spots laid.Spots, gained sheet.Inside laid.Inside, gained sheet.Bends laid.Bends with
-    | [], [], [] -> None
-    | spots, inside, roads ->
-        Some(MapDrawn(spots, inside, roads |> List.map (fun ((one, other), bend) -> one, other, bend)))
+    match gained (spots sheets) (spots had), gained (bends sheets) (bends had) with
+    | [], [] -> None
+    | spots, roads ->
+        Some(
+            MapDrawn(
+                spots |> List.map (fun (id, (number, spot)) -> id, number, spot),
+                roads |> List.map (fun ((one, other), bend) -> one, other, bend)
+            )
+        )
 
 /// The pages the party was at each place on, oldest first.
 let private stays (pages: Page list) : Map<LocationId, int list> =
@@ -148,8 +201,9 @@ let private stays (pages: Page list) : Map<LocationId, int list> =
 
 /// The map after `pages`; `world` is the world after them.
 let ofPages (pages: Page list) (world: World) : Chart =
-    let known = known pages world
-    let sheet = stored pages |> filled pages known
+    let known = knownAfter pages world
+    let sheets = laid pages known
+    let standing = spots sheets
     let stays = stays pages
 
     { Places =
@@ -160,16 +214,16 @@ let ofPages (pages: Page list) (world: World) : Chart =
                 Name = location.Name
                 State = state
                 Here = id = world.PartyLocation
-                Spot = sheet.Spots.TryFind id
-                Inside = sheet.Inside.TryFind id
+                Spot = standing.TryFind id
                 Description = if state.IsVisited then location.Description else ""
                 Ways = waysFrom known.Seen known.Visited id
                 Pages = stays.TryFind id |> Option.defaultValue []
                 MaySetOut = (Travel.maySetOut known.Seen known.Visited id).IsOk } ]
       Roads =
-        Map.toList sheet.Bends
+        Map.toList (bends sheets)
         |> List.filter (fun ((one, other), _) -> known.States.ContainsKey one && known.States.ContainsKey other)
       Party =
-        sheet.Inside.TryFind world.PartyLocation
-        |> Option.defaultValue world.PartyLocation
-        |> Layout.standing (letters known sheet) sheet }
+        standing.TryFind world.PartyLocation
+        |> Option.bind (fun (number, _) ->
+            Layout.standing (letters known sheets) sheets[number] world.PartyLocation
+            |> Option.map (fun spot -> number, spot)) }

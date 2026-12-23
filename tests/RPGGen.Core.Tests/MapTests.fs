@@ -116,68 +116,83 @@ let tests =
         [ testList
               "the layout"
               [ for seed in 1..12 do
-                    test $"made-up country {seed}: nothing touches, crosses the fold or leaves the sheet" {
+                    test $"made-up country {seed}: 14 places fit one sheet, nothing touches or crosses the fold" {
                         let letters, ways = country seed 14
-                        let sheet = Layout.add seed letters ways Layout.empty
-                        Expect.equal (faults letters sheet) [] "no faults"
+                        let sheets = Layout.add seed letters ways Map.empty
 
-                        for id in letters.Keys do
-                            Expect.isTrue
-                                (sheet.Spots.ContainsKey id || sheet.Inside.ContainsKey id)
-                                $"{id} is on the sheet or told on another's slip"
+                        Expect.equal
+                            (sheets |> Map.map (fun _ sheet -> sheet.Spots.Count) |> Map.toList)
+                            [ 1, 14 ]
+                            "one"
 
-                        for host in sheet.Inside.Values do
-                            Expect.isTrue (sheet.Spots.ContainsKey host) "a slip belongs to a place on the sheet"
+                        Expect.equal (faults letters sheets[1]) [] "no faults"
                     }
 
-                    test $"made-up country {seed}: nothing moves as it grows, and the party stands on no name" {
-                        let whole = country seed 18
+                    test
+                        $"made-up country {seed}: as it grows nothing moves, sheets follow, and the party stands on no name" {
+                        let whole = country seed 32
 
-                        [ 1..18 ]
-                        |> List.fold
-                            (fun (sheet: Layout.Sheet) count ->
-                                let letters, ways = partOf count whole
-                                let grown = Layout.add seed letters ways sheet
+                        let last =
+                            [ 1..32 ]
+                            |> List.fold
+                                (fun (sheets: Layout.Sheets) count ->
+                                    let letters, ways = partOf count whole
+                                    let grown = Layout.add seed letters ways sheets
 
-                                for KeyValue(id, spot) in sheet.Spots do
-                                    Expect.equal grown.Spots[id] spot "a place keeps its spot"
+                                    for KeyValue(number, sheet) in sheets do
+                                        for KeyValue(id, spot) in sheet.Spots do
+                                            Expect.equal
+                                                grown[number].Spots[id]
+                                                spot
+                                                "a place keeps its sheet and spot"
 
-                                for KeyValue(way, bend) in sheet.Bends do
-                                    Expect.equal grown.Bends[way] bend "a road keeps its bend"
+                                        for KeyValue(way, bend) in sheet.Bends do
+                                            Expect.equal grown[number].Bends[way] bend "a road keeps its bend"
 
-                                for KeyValue(id, host) in sheet.Inside do
-                                    Expect.equal grown.Inside[id] host "a place told on a slip stays there"
+                                    Expect.equal
+                                        (grown.Values |> Seq.collect _.Spots.Keys |> Seq.sort |> List.ofSeq)
+                                        (List.ofSeq letters.Keys)
+                                        "each place is on one sheet"
 
-                                Expect.equal (faults letters grown) [] "no faults"
+                                    for sheet in grown.Values do
+                                        Expect.isLessThanOrEqual sheet.Spots.Count 14 "a sheet is not crowded"
+                                        Expect.equal (faults letters sheet) [] "no faults"
 
-                                for KeyValue(here, _) in grown.Spots do
-                                    let party = Layout.standing letters grown here |> Option.get
+                                        for KeyValue(here, _) in sheet.Spots do
+                                            let party = Layout.standing letters sheet here |> Option.get
 
-                                    for KeyValue(id, spot) in grown.Spots do
-                                        if id <> here then
-                                            Expect.isFalse
-                                                (Layout.touch (Layout.figures party) (Layout.room letters[id] spot))
-                                                $"the party at {here} stands clear of {id}"
+                                            for KeyValue(id, spot) in sheet.Spots do
+                                                if id <> here then
+                                                    Expect.isFalse
+                                                        (Layout.touch
+                                                            (Layout.figures party)
+                                                            (Layout.room letters[id] spot))
+                                                        $"the party at {here} stands clear of {id}"
 
-                                grown)
-                            Layout.empty
-                        |> ignore
+                                    grown)
+                                Map.empty
+
+                        Expect.isGreaterThan last.Count 1 "32 places need more than one"
                     }
 
                 test "the same country is laid out the same way twice" {
-                    let letters, ways = country 3 14
-
-                    Expect.equal
-                        (Layout.add 3 letters ways Layout.empty)
-                        (Layout.add 3 letters ways Layout.empty)
-                        "same"
+                    let letters, ways = country 3 30
+                    Expect.equal (Layout.add 3 letters ways Map.empty) (Layout.add 3 letters ways Map.empty) "same"
                 }
 
-                test "a crowd: what has no room is told on the slip of a place it is joined to" {
-                    let letters, ways = country 5 45
-                    let sheet = Layout.add 5 letters ways Layout.empty
-                    Expect.equal (faults letters sheet) [] "no faults"
-                    Expect.isNonEmpty sheet.Inside "45 do not fit"
+                test "a new place goes on the sheet of the place it is joined to while that has room" {
+                    let letters = Map.ofList [ for number in 0..2 -> place number, 8 ]
+
+                    let on spots : Layout.Sheet =
+                        { Spots = Map.ofList spots
+                          Bends = Map.empty }
+
+                    let sheets =
+                        Map.ofList
+                            [ 1, on [ place 0, { X = 480.0; Y = 540.0 } ]; 2, on [ place 1, { X = 480.0; Y = 540.0 } ] ]
+
+                    let grown = Layout.add 1 letters (Set.ofList [ Layout.way (place 0) (place 2) ]) sheets
+                    Expect.isTrue (grown[1].Spots.ContainsKey(place 2)) "beside its neighbour, not on the last sheet"
                 } ]
 
           testList
@@ -225,21 +240,16 @@ let tests =
                 }
 
                 test "what a page uncovers is stored with it, and the rest never moves" {
-                    let store pages = Chart.drawn (List.truncate (List.length pages - 1) pages) pages
+                    let keep (pages: Page list) =
+                        let last: Page = List.last pages
 
-                    let keep pages =
-                        match store pages with
-                        | None -> pages
-                        | Some event ->
-                            let last = List.last pages
-
-                            List.truncate (pages.Length - 1) pages
-                            @ [ { last with
-                                    Events = last.Events @ [ event ] } ]
+                        List.truncate (pages.Length - 1) pages
+                        @ [ { last with
+                                Events = last.Events @ Option.toList (Chart.drawn pages) } ]
 
                     let first = keep (List.truncate 1 pages)
                     let second = keep (first @ [ pages[1] ])
-                    Expect.isNone (Chart.drawn second (second @ [ page 2 "They rest." [] ])) "nothing new to store"
+                    Expect.isNone (Chart.drawn (second @ [ page 2 "They rest." [] ])) "nothing new to store"
 
                     let spots (chart: Chart.Chart) =
                         chart.Places |> List.choose (fun place -> place.Spot |> Option.map (fun spot -> place.Id, spot))
@@ -266,7 +276,7 @@ let tests =
 
                     let opened = spots (chartOf pages)
                     let next = page 2 "The wheel turns." [ PartyMoved(LocationId "mill", [ mira ]) ]
-                    let event = Chart.drawn pages (pages @ [ next ]) |> Option.get
+                    let event = Chart.drawn (pages @ [ next ]) |> Option.get
 
                     let played =
                         spots (
@@ -279,6 +289,66 @@ let tests =
 
                     for KeyValue(id, spot) in opened do
                         Expect.equal played[id] spot "nothing moves"
+                } ]
+
+          testList
+              "stories that are not whole"
+              [ let spots pages =
+                    (chartOf pages).Places
+                    |> List.choose (fun place -> place.Spot |> Option.map (fun spot -> place.Id, spot))
+                    |> Map.ofList
+
+                // An old story with no map in its log: from page 1 each page finds a way to one more place.
+                let old =
+                    pages
+                    @ [ for number in 2..9 do
+                            page
+                                number
+                                "On they went."
+                                [ location $"hut-{number}" $"Hut {number}" []
+                                  ExitAdded(
+                                      LocationId(if number % 3 = 0 then "ford" else "inn"),
+                                      { To = LocationId $"hut-{number}"
+                                        Label = "a path"
+                                        Tags = Set.empty }
+                                  ) ] ]
+
+                test "an old story keeps its map when pages are torn out or it is forked, stored or not" {
+                    let whole = spots old
+                    let last = List.last old
+
+                    let stored =
+                        List.truncate (old.Length - 1) old
+                        @ [ { last with
+                                Events = last.Events @ Option.toList (Chart.drawn old) } ]
+
+                    Expect.equal (spots stored) whole "storing it moves nothing"
+
+                    for count in 1 .. old.Length - 1 do
+                        for KeyValue(id, spot) in spots (List.truncate count stored) do
+                            Expect.equal whole[id] spot $"{id} after {count} pages"
+                }
+
+                test "a place that is missing from the world does not stop the map" {
+                    let gone = LocationId "gone"
+
+                    let broken =
+                        pages
+                        @ [ page
+                                2
+                                "Dark."
+                                [ ExitAdded(
+                                      LocationId "inn",
+                                      { To = gone
+                                        Label = "a door"
+                                        Tags = Set.empty }
+                                  )
+                                  MapDrawn([ gone, 1, { X = 480.0; Y = 540.0 } ], [])
+                                  PartyMoved(gone, [ mira ]) ] ]
+
+                    let chart = chartOf broken
+                    Expect.isFalse (chart.Places |> List.exists (fun place -> place.Id = gone)) "not told"
+                    Expect.isTrue (chart.Places.Length > 0) "the rest is"
                 } ]
 
           testList
@@ -298,6 +368,39 @@ let tests =
                     Expect.equal (barred pages "farm") (Error Travel.NotNextToHere) "heard of only"
                     Expect.equal (barred pages "crypt") (Error Travel.NotNextToHere) "a hidden way is no way"
                     Expect.equal (barred onward "farm") (Error Travel.NotNextToHere) "next to the mill, not to the fort"
+                }
+
+                test "a hidden way stays hidden when the party went the long way round" {
+                    let shortcut =
+                        ExitAdded(
+                            LocationId "ford",
+                            { To = LocationId "mill"
+                              Label = "a hidden path"
+                              Tags = set [ "hidden" ] }
+                        )
+
+                    // From the mill straight back to the ford: one move over two open ways.
+                    let back = page 3 "Home." [ PartyMoved(LocationId "ford", [ mira ]) ]
+
+                    let walked =
+                        pages
+                        @ [ page 2 "The wheel turns." [ shortcut; PartyMoved(LocationId "mill", [ mira ]) ]; back ]
+
+                    Expect.equal ((find "ford" (chartOf walked)).Ways |> List.map _.To) [ LocationId "inn" ] "not told"
+                }
+
+                test "one word of a name is not the place" {
+                    let spoken = pages @ [ page 2 "They speak of Iron." [] ]
+
+                    Expect.isFalse
+                        ((chartOf spoken).Places |> List.exists (fun place -> place.Name = "Iron Fort"))
+                        "iron"
+
+                    let named = pages @ [ page 2 "They speak of the Iron Fort." [] ]
+
+                    Expect.isTrue
+                        ((chartOf named).Places |> List.exists (fun place -> place.Name = "Iron Fort"))
+                        "in full"
                 }
 
                 test "any place the party has been to, however far" {
@@ -329,4 +432,15 @@ let tests =
                                     Fled = None } ]
 
                     Expect.equal (barred (pages @ [ fight ]) "ford") (Error Travel.InAFight) "the fight comes first"
+                }
+
+                test "not once the tale is over" {
+                    let dead =
+                        { Fixture.world with
+                            Characters = Fixture.world.Characters |> Map.map (fun _ who -> { who with Life = Dead }) }
+
+                    Expect.equal
+                        (Travel.maySetOut (seen [] "" dead) Set.empty (LocationId "anywhere"))
+                        (Error Travel.TaleOver)
+                        "the whole party is dead"
                 } ] ]

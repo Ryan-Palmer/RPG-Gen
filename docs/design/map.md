@@ -36,8 +36,12 @@ Most of it is there: `Location` with its `Exits`, `PartyLocation`, `Evolve.visit
   it as each place is made. A story from before this runs it when it is opened, and the spots are written with its next turn. So there is no switch.
 - **The layout rule:** places joined by a way are near each other; no place in the fold, under the title or under the compass; room for each name.
   It is seeded by the story and has no model call. It was tried outside the app (section 8).
-- **When the sheet is full:** the first six places always get a spot. A later one gets a spot only if its road crosses nothing; else it is told on the slip of the place it is joined to.
-  A later road that would cross something is not drawn, so **a slip must list every way from its place.**
+- **Several sheets (Ryan, 23 Dec: "a map per act", as in Baldur's Gate 3).** A place belongs to one sheet, and each spot in the log has its sheet's number. A sheet holds at most 14 places.
+  A new place goes on the sheet of a place it is joined to, while there is room, and else on the last sheet or a new one. So no place is left out.
+  A road that would cross something, and a way between two sheets, is not drawn, so **a slip must list every way from its place.** The end of a way is a link to that place, on whichever sheet it is.
+- **Today's stories have one sheet:** the most places in a saved story is 11. A new sheet starts only when one is full. An act does not start one: the acts belong to the DM's arc, and places do not say which act they are in.
+- **Regions** (agreed with #348's session): when an act moves elsewhere, its region gets its own sheet, and one long road joins the two. The party may go back over it while the story has not shut it in plain sight.
+  Before they first set out over it, the page says plainly what they leave. A sheet that is only full is not a region: the party walks between such sheets freely, with no warning.
 - The belief is #288's own record (`Goal`, `Place`). The map reads it and never the truth.
 - What is uncovered is **not stored**. It follows from the log, as `visited` does now.
 
@@ -65,8 +69,7 @@ Ryan did not choose, so this is my pick. Today every place is the same pair of r
 ## 4. Places the model invents
 
 - **With #327:** a new hut or cellar is `Within` the place the party is in. It is on that place's slip and is not drawn, so the map stays as it was made.
-- **Without it (all books today):** a new place gets a free spot beside the place it is joined to, and nothing else moves. When no spot is free it goes on the slip,
-  as a room does.
+- **Without it (all books today):** a new place gets a free spot beside the place it is joined to, and nothing else moves. When the sheet is full it goes on the next one.
 - The map never grows past its frame. "To the capital" is the next book (#327, section 6).
 
 ## 5. What a click does
@@ -99,12 +102,13 @@ The rule is one function, `Travel.maySetOut`.
 | Where places stand and how roads bend | `Core/Layout.fs` |
 | What the players may see: visited, in sight, heard of | `Core/Chart.fs` |
 | Where they may set out for | `Core/Travel.fs` |
-| Spots, bends and places told on a slip, in the log | the event `MapDrawn`, on the page (or the question at the table) that uncovered them |
+| Sheets, spots and bends, in the log | the event `MapDrawn`, on the page (or the question at the table) that uncovered them |
 | What is sent | `StoryView.Map`; the old `Places` is gone |
 | The drawing | `web/src/map.ts` |
 
-- A story from before this is laid out when it is opened. The layout is stored with its next page.
-- A hidden way shows once the party has gone by it, but not when an open way leads to the same place: the log cannot say which one they took.
+- A story from before this is laid out when it is opened, page by page, and stored with its next page. So tearing out a page or a fork moves nothing.
+- A hidden way shows only when no open ways lead to the same place. The log says where a move ended, not which way it took.
+- "Heard of" needs the whole name on a page; one word of it is not enough, as the map shows the whole name.
 - **Ask the DM and the suggestions still read more than the page does:** the description and ways of a place in sight, as before. Changing it changes a prompt, so it needs an eval run.
 - A new book after a closed one begins with its own places; the earlier book's sheet is not carried over.
 - It is plainer than the mock-up: every place is a pair of roofs, there is one kind of land, and no coast.
@@ -150,7 +154,7 @@ Counted properly, there are 3,154 saved stories: half have 3 places or fewer, ni
 - **The price** is the last two columns: long stories stay clean because places and roads are left out. A story of over 30 places keeps about 25 on the sheet.
 - **For #327:** keep a fixed map near 14 places, or choose the ways after the spots, so that they join neighbours.
 - **As built,** places are laid one at a time, never the whole map at once. On the 130 largest true stories (debug build), laid out at once and page by page: nothing touches, the party's
-  figures touch no neighbour, and no place is left out. The slowest step in play took 38 ms, and opening an old story about 0.1 s at most.
+  figures touch no neighbour, no place is left out, and tearing out any number of pages moves none. The slowest step in play took 17 ms, and opening an old story 78 ms.
 - The party's figures stand beside their place, on the side that is free; the room for them is kept when a place is laid.
 
 **Still open**

@@ -93,6 +93,9 @@ type PlaceView =
       Visited: bool
       Exits: ExitView list }
 
+/// A spot on one of the map's sheets, numbered from 1.
+type SpotView = { Sheet: int; X: float; Y: float }
+
 /// A place on the book's map (#340; Chart.Place).
 type MapPlace =
     {
@@ -100,8 +103,7 @@ type MapPlace =
         Name: string
         State: string // "visited", "sight" or "heard"
         Here: bool
-        At: Layout.Spot option
-        Inside: string option // the place whose slip tells this one
+        At: SpotView option
         Description: string // "" until visited
         Ways: ExitView list // none until visited
         Pages: int list
@@ -118,7 +120,7 @@ type RoadView =
 type MapView =
     { Places: MapPlace list
       Roads: RoadView list
-      Party: Layout.Spot option }
+      Party: SpotView option }
 
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
@@ -404,6 +406,11 @@ let placeView (world: World) (visited: Set<LocationId>) (location: Location) : P
 let private mapView (pages: Page list) (world: World) : MapView =
     let chart = Chart.ofPages pages world
 
+    let spotView (number, spot: Layout.Spot) =
+        { Sheet = number
+          X = spot.X
+          Y = spot.Y }
+
     { Places =
         [ for place in chart.Places do
               { Id = Id.location place.Id
@@ -414,8 +421,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                   | Chart.InSight -> "sight"
                   | Chart.HeardOf -> "heard"
                 Here = place.Here
-                At = place.Spot
-                Inside = place.Inside |> Option.map Id.location
+                At = place.Spot |> Option.map spotView
                 Description = place.Description
                 Ways =
                   [ for way in place.Ways do
@@ -429,7 +435,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
               { From = Id.location one
                 To = Id.location other
                 Bend = bend } ]
-      Party = chart.Party }
+      Party = chart.Party |> Option.map spotView }
 
 let private checkName =
     function

@@ -138,7 +138,7 @@ let private onTheMap (pages: Page list) (aside: Aside) =
                 page)
 
     { aside with
-        Events = aside.Events @ (Chart.drawn pages told |> Option.toList) }
+        Events = aside.Events @ (Chart.drawn told |> Option.toList) }
 
 /// The reply for a stored aside: a check becomes the `/check` command code writes (Ask.checkOffer).
 let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =

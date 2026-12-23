@@ -1560,7 +1560,6 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   background: var(--grain) #fbf3dc; border: 1px solid rgba(43, 29, 20, 0.55);
   box-shadow: 0 10px 22px rgba(40, 22, 8, 0.38), 0 2px 4px rgba(40, 22, 8, 0.25);
 }
-.map-about + .map-about { margin-top: 0.9em; padding-top: 0.8em; border-top: 1px solid rgba(43, 29, 20, 0.25); }
 .map-slip-name { margin: 0 1em; font: 400 1.35em/1.15 var(--display); }
 .map-when { margin: 0.1em 0 0; font-size: 0.92em; font-style: italic; color: var(--faded); }
 .map-page { padding: 0; border: 0; background: none; font: inherit; color: var(--woad); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
@@ -1574,6 +1573,12 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 }
 .map-go:hover { filter: brightness(1.13); }
 .map-shut { position: absolute; top: 0.2em; right: 0.3em; width: 2em; height: 2em; border: 0; background: none; font: inherit; font-size: 1.1em; color: var(--faded); cursor: pointer; }
+/* More than one sheet: a corner to turn on each side, and which sheet this is. */
+.map-turn { position: absolute; top: 45%; width: 1.7em; height: 2.6em; padding: 0 0 0.15em; font: 1.6em/1 var(--display); color: var(--ink); background: var(--grain) #fbf3dc; border: 1px solid rgba(43, 29, 20, 0.55); cursor: pointer; }
+.map-turn.back { left: 0; border-radius: 0 0.5em 0.5em 0; }
+.map-turn.on { right: 0; border-radius: 0.5em 0 0 0.5em; }
+.map-turn:hover { color: var(--vermilion); }
+.map-which { position: absolute; left: 0; right: 0; bottom: 0.25em; margin: 0; text-align: center; font-size: 0.9em; font-style: italic; color: var(--ink-soft); pointer-events: none; }
 .map-elsewhere { position: absolute; left: 0; right: 0; bottom: 0.2em; margin: 0; text-align: center; font-size: 0.85em; font-style: italic; color: var(--faded); }
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
   /* The sheet is wider than the hand: it slides under the thumb, with the slip below it. */
@@ -1585,7 +1590,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .map-pane::after { display: none; }
   .map-sheet { width: 1080px; }
   .map-slip { position: relative; inset: auto !important; width: auto; max-height: 45%; border-width: 1px 0 0; box-shadow: 0 -6px 14px rgba(40, 22, 8, 0.2); }
-  .map-elsewhere { position: static; }
+  .map-elsewhere, .map-which { position: static; }
+  .map-turn { top: 24%; z-index: 1; }
 }
 
 /* Headings and plate captions in IM Fell English (#2). */

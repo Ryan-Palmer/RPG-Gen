@@ -30,7 +30,7 @@ let private written =
 /// `page` as it is stored after `before`: with where its new places stand on the map (#340).
 let private mapped before (page: Page) =
     { page with
-        Events = page.Events @ (Chart.drawn before (before @ [ page ]) |> Option.toList) }
+        Events = page.Events @ (Chart.drawn (before @ [ page ]) |> Option.toList) }
 
 let private asStored = mapped before written
 

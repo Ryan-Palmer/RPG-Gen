@@ -92,3 +92,33 @@ test("on a phone the sheet slides, with the slip under it", async ({ page }) => 
   await clear(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("a map of two sheets: the reader turns between them, and a way leads from one to the other", async ({ page }) => {
+  // The fake story knows two places: the server's answer is changed so that the other one stands on a second sheet.
+  await page.route(`**/api/stories/${story}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    view.Map.Places.find((place: { Here: boolean }) => !place.Here).At.Sheet = 2;
+    view.Map.Roads = [];
+    await route.fulfill({ response, json: view });
+  });
+  await openMap(page, story);
+  const map = panel(page);
+  await expect(map.locator(".map-which")).toHaveText("Sheet 1 of 2");
+  await expect(map.locator(".map-spot")).toHaveCount(1);
+  await expect(map.locator(".map-party")).toHaveCount(1);
+  await expect(map.locator(".map-turn.back")).toBeHidden();
+
+  await map.locator(".map-turn.on").click();
+  await expect(map.locator(".map-which")).toHaveText("Sheet 2 of 2");
+  await expect(map.locator(".map-spot:not(.here)")).toHaveCount(1);
+  await expect(map.locator(".map-party")).toHaveCount(0);
+  await expect(map.locator(".map-turn.on")).toBeHidden();
+  await expect(map.locator(".map-turn.back")).toBeFocused();
+
+  // The end of a way on a slip opens that place, on its own sheet.
+  await map.locator(".map-spot").click();
+  await map.locator(".map-ways .map-page").first().click();
+  await expect(map.locator(".map-which")).toHaveText("Sheet 1 of 2");
+  await expect(map.locator(".map-slip .map-when")).toContainText("We are here");
+});

@@ -467,7 +467,7 @@ async function refreshPortraits(storyId: string): Promise<void> {
 async function refreshJournal(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
   if (!view || state.view?.Header.Id !== storyId) return;
-  state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People };
+  state.view = { ...state.view, Journal: view.Journal, Party: view.Party, People: view.People, Map: view.Map };
   renderPanel();
 }
 

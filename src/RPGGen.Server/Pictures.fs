@@ -368,7 +368,7 @@ let private storeThenPicture
     // The page keeps where its new places stand on the map (#340).
     let page =
         { page with
-            Events = page.Events @ (Chart.drawn before (before @ [ page ]) |> Option.toList) }
+            Events = page.Events @ (Chart.drawn (before @ [ page ]) |> Option.toList) }
 
     let storeAndShow () =
         task {

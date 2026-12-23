@@ -1,7 +1,6 @@
-/// Where each place stands on the sheet of the book's map (#340, docs/design/map.md). Pure: the same places, ways and
-/// seed give the same spots. `add` never moves what is there already; it only finds room for what is new. The first
-/// `sure` places always get a spot if there is room; after them only a spot that harms nothing on the sheet will do, and a
-/// place with none stands `Inside` the one it is joined to: it is told on that place's slip.
+/// Where each place stands on the sheets of the book's map (#340, docs/design/map.md). Pure: the same places, ways and seed
+/// give the same spots. `add` never moves what is there already; it only finds room for what is new. A place belongs to one
+/// sheet: the one of a place it is joined to, while that has room, and else a later one.
 module RPGGen.Core.Layout
 
 type Spot = { X: float; Y: float }
@@ -22,15 +21,17 @@ type Sheet =
         Spots: Map<LocationId, Spot>
         /// How far each road leans to one side, as a share of its length. A way with no road here is told on the slips only.
         Bends: Map<Way, float>
-        Inside: Map<LocationId, LocationId>
     }
 
-let empty =
-    { Spots = Map.empty
-      Bends = Map.empty
-      Inside = Map.empty }
+let empty = { Spots = Map.empty; Bends = Map.empty }
 
-/// The places that always get a spot. Six gave the cleanest maps of the numbers tried (map.md, section 8).
+/// The book's sheets by number, from 1. A way between two sheets has no road; both slips tell it.
+type Sheets = Map<int, Sheet>
+
+/// The most places on one sheet: with more, roads begin to cross (map.md, section 8).
+let private full = 14
+
+/// Up to here a sheet may hold a road that crosses something; after it such a road is only told on the slips.
 let private sure = 6
 
 // ---------- the sheet: 1500 by 940, two pages, as web/src/map.ts draws it ----------
@@ -248,7 +249,6 @@ let private best (seed: int) (ways: Set<Way>) (letters: Map<LocationId, int>) (s
     let friends = friendsOf ways id
     let roads = roadsOf ways stood
     let settled = stood |> Array.exists (fun other -> friends.Contains other.Id)
-    let limit = if stood.Length < sure then infinity else fault
 
     grid
     |> Array.indexed
@@ -259,19 +259,18 @@ let private best (seed: int) (ways: Set<Way>) (letters: Map<LocationId, int>) (s
             within frame room
             && not (kept |> List.exists (touch room))
             && not (stood |> Array.exists (fun other -> touch room other.Room))
+            && (stood.Length < sure
+                || not (roads |> Array.exists (fun (_, _, start, finish) -> through room (start, finish))))
         then
             // The first place, and one joined to nothing, stands near the middle of a page.
             let middle = min (apart spot { X = 480.0; Y = 540.0 }) (apart spot { X = 1000.0; Y = 440.0 }) / stride
 
             let cost = cost stood roads friends room spot
 
-            if cost < limit then
-                Some(
-                    cost + 0.25 * noise seed index + (if settled then 0.05 else 1.0) * middle,
-                    { Id = id; At = spot; Room = room }
-                )
-            else
-                None
+            Some(
+                cost + 0.25 * noise seed index + (if settled then 0.05 else 1.0) * middle,
+                { Id = id; At = spot; Room = room }
+            )
         else
             None)
     |> function
@@ -333,71 +332,66 @@ let private bendFor (seed: int) (letters: Map<LocationId, int>) (sheet: Sheet) (
     // On a full sheet a road that would cross something is not drawn: the slip still tells the way.
     if faults > 0 && sheet.Spots.Count > sure then None else Some bend
 
-/// Find room for the places that are not on the sheet yet. `letters`: how long the name of every place shown is; `ways`:
-/// every way shown. A place with no room that is joined to nothing is left out, and may find room another time.
-let add (seed: int) (letters: Map<LocationId, int>) (ways: Set<Way>) (sheet: Sheet) : Sheet =
-    // A way to a place that stands inside another leads to that other place.
-    let hosted (inside: Map<LocationId, LocationId>) =
-        let host id = inside.TryFind id |> Option.defaultValue id
+/// `sheet` with a spot for one more place, if there is room for it.
+let private stand (seed: int) (letters: Map<LocationId, int>) (ways: Set<Way>) (id: LocationId) (sheet: Sheet) =
+    if sheet.Spots.Count >= full then
+        None
+    else
+        let stood =
+            sheet.Spots
+            |> Map.toArray
+            |> Array.map (fun (id, spot) ->
+                { Id = id
+                  At = spot
+                  Room = room letters[id] spot })
 
+        best seed ways letters stood id
+        |> Option.map (fun place ->
+            { sheet with
+                Spots = sheet.Spots.Add(id, place.At) })
+
+/// Find room for the places that are on no sheet yet. `letters`: how long the name of every place shown is; `ways`: every
+/// way shown. Only a place too large for an empty sheet is left out.
+let add (seed: int) (letters: Map<LocationId, int>) (ways: Set<Way>) (sheets: Sheets) : Sheets =
+    let standing = sheets.Values |> Seq.collect _.Spots.Keys |> Set.ofSeq
+    let missing = letters |> Map.keys |> Seq.filter (standing.Contains >> not) |> Set.ofSeq
+
+    let settle (sheets: Sheets) id =
+        let friends = friendsOf ways id
+        let last = if sheets.IsEmpty then 1 else Seq.max sheets.Keys
+
+        let near =
+            sheets
+            |> Map.toList
+            |> List.filter (fun (_, sheet) -> friends |> Set.exists sheet.Spots.ContainsKey)
+            |> List.map fst
+
+        near @ [ last; last + 1 ]
+        |> List.distinct
+        |> List.tryPick (fun number ->
+            sheets.TryFind number
+            |> Option.defaultValue empty
+            |> stand (seed + number) letters ways id
+            |> Option.map (fun sheet -> sheets.Add(number, sheet)))
+        |> Option.defaultValue sheets
+
+    let roads number (sheet: Sheet) =
         ways
-        |> Set.map (fun (first, second) -> way (host first) (host second))
-        |> Set.filter (fun (first, second) -> first <> second)
+        |> Set.filter (fun (first, second) ->
+            sheet.Spots.ContainsKey first
+            && sheet.Spots.ContainsKey second
+            && not (sheet.Bends.ContainsKey(first, second)))
+        |> Seq.fold
+            (fun sheet way ->
+                bendFor (seed + number) letters sheet way
+                |> Option.fold
+                    (fun sheet bend ->
+                        { sheet with
+                            Bends = sheet.Bends.Add(way, bend) })
+                    sheet)
+            sheet
 
-    let known = hosted sheet.Inside
-
-    let old =
-        sheet.Spots
-        |> Map.toArray
-        |> Array.map (fun (id, spot) ->
-            { Id = id
-              At = spot
-              Room = room letters[id] spot })
-
-    let missing =
-        letters
-        |> Map.keys
-        |> Seq.filter (fun id -> not (sheet.Spots.ContainsKey id || sheet.Inside.ContainsKey id))
-        |> Set.ofSeq
-
-    let fresh = order known (sheet.Spots |> Map.keys |> Set.ofSeq) missing []
-
-    let settled =
-        fresh
-        |> List.fold
-            (fun stood id ->
-                best seed known letters stood id
-                |> Option.fold (fun stood place -> Array.append stood [| place |]) stood)
-            old
-
-    let spots = settled |> Array.map (fun place -> place.Id, place.At) |> Map.ofArray
-
-    // No room: inside the place it is joined to, or inside the one that place is in.
-    let inside =
-        fresh
-        |> List.filter (spots.ContainsKey >> not)
-        |> List.fold
-            (fun (inside: Map<LocationId, LocationId>) id ->
-                friendsOf known id
-                |> Seq.map (fun friend -> inside.TryFind friend |> Option.defaultValue friend)
-                |> Seq.tryFind spots.ContainsKey
-                |> Option.fold (fun inside host -> Map.add id host inside) inside)
-            sheet.Inside
-
-    hosted inside
-    |> Set.filter (fun (first, second) ->
-        spots.ContainsKey first && spots.ContainsKey second && not (sheet.Bends.ContainsKey(first, second)))
-    |> Seq.fold
-        (fun sheet way ->
-            bendFor seed letters sheet way
-            |> Option.fold
-                (fun sheet bend ->
-                    { sheet with
-                        Bends = sheet.Bends.Add(way, bend) })
-                sheet)
-        { sheet with
-            Spots = spots
-            Inside = inside }
+    order ways standing missing [] |> List.fold settle sheets |> Map.map roads
 
 // ---------- the party ----------
 

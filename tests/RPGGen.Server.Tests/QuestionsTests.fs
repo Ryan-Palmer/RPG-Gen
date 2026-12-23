@@ -125,6 +125,11 @@ let tests =
                   // The fact is in the world, so later pages' state slice holds it.
                   let story = Expect.wantOk (Store.load stories id) "loads"
 
+                  Expect.exists
+                      (story.Pages |> List.collect Evolve.pageEvents)
+                      _.IsMapDrawn
+                      "the aside keeps where the places stand (#340)"
+
                   Expect.equal
                       (story.World.Facts.TryFind FakeEngine.towerFact)
                       (Some "half a day's walk north, past the old ford")

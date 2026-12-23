@@ -115,15 +115,20 @@ export interface ExitView {
   ToName: string;
 }
 
+export interface MapSpot {
+  Sheet: number;
+  X: number;
+  Y: number;
+}
+
 /** A place on the book's map (#340). The server sends only what the party knows of it. */
 export interface MapPlace {
   Id: string;
   Name: string;
   State: "visited" | "sight" | "heard";
   Here: boolean;
-  At?: { X: number; Y: number };
-  /** The place on whose slip this one is told, when the sheet had no room for it. */
-  Inside?: string;
+  /** Its spot, on one of the map's sheets (numbered from 1). */
+  At?: MapSpot;
   Description: string; // "" until visited
   Ways: ExitView[]; // none until visited
   Pages: number[]; // the pages the party was there on
@@ -135,7 +140,7 @@ export interface MapView {
   Places: MapPlace[];
   Roads: { From: string; To: string; Bend: number }[];
   /** Where the party's figures stand. */
-  Party?: { X: number; Y: number };
+  Party?: MapSpot;
 }
 
 /** A chapter (#39): code decides where it begins (Server/Chapters.fs). First and Last are page numbers. */
