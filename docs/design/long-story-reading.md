@@ -144,5 +144,6 @@ the hand of someone who has not got it).
 4. #393: 215 tokens, tested head against new on the rows above.
 5. #394: an end for facts, which also makes requests shorter.
 
-Done here: a place that is already there is never made again (81 of 2,998 places in 18,992 saved pages were copies; 43
-moved the party into the copy and left the others behind).
+Done here: a place that is already there is never made again. Since 16 Dec 83 places were made with the name of a place
+already there: 82 were the same place, 1 is not clearly so (`spikes/long-read-368/doubles.mjs`). About half moved the
+party into the copy and left the others behind. A name alone counts only next door: two inns may each have a Common Room.
