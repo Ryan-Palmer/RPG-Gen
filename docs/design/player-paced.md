@@ -1,0 +1,440 @@
+# A book the player finishes at their own pace (#288)
+
+23 December 2026. Design only: nothing built, no GPU. It replaces `books-end.md`, whose option A Ryan rejected:
+
+> "I don't like the idea of a forced clock. I'm am a dithering, exploring player. It took me 350 hours to do a single
+> run of BG3." ... "Can we not have a system like BG3 where there are key funnel points in the story where when you get
+> to a place, an event happens that you have to respond to." ... "I'm ok with things being missed if they aren't
+> critical, even if big."
+
+## 1. In short
+
+- **Recommendation: waiting events.** An event waits for a trigger that code can see: the party arrives at its place,
+  or, for camp events, takes a long rest. Code fires it once. Until then nothing happens to it.
+- **One critical event ends each act.** What it is, where it is and who is behind it are secret. The party has a
+  belief: "We think ...". It may be right, partly right or wrong, and events correct it. They choose to go in.
+- **Everything else is missable.** It is tied to one place. Nothing chases, moves or hints the party towards it.
+- **No page moves the plot.** The page clocks on the villain's plan, the long rest tick and the stall nudge go.
+- **Start small:** first only the act's turning point fires on arrival. It is one trigger, with no new drafting.
+- **First experiment:** 24 saved arrivals at the turning point's place, about 25 GPU minutes.
+
+## 2. Why a party that goes for it does not get there
+
+A fresh reader judged 200 random act 1 turn pages from 62 cooperative and long stories (`spikes/player-paced/`).
+One model reader, and "pursues" was read widely.
+
+| The player's input | Pages | The page settled or changed something | Hint or mood only | The arc recorded a beat |
+|---|---|---|---|---|
+| Goes after the act's question or villain | 125 | 57 (46%) | 68 (54%) | **4 (3%)** |
+| Something else | 75 | 19 (25%) | 36, and 20 nothing | 1 |
+
+So there are three leaks, and only the first is about the arc:
+
+1. **The story does not count what the page did.** 57 pages settled or changed something, and the arc recorded a beat on
+   4 of the 125. The party moves and the plot does not know.
+2. **A failed roll gives a hint and nothing else:** 45 of the 68.
+3. **The page puts it off:** 21 of the 68 added atmosphere in place of an outcome.
+
+**The second leak is the largest, and it is its own problem:** a failed roll that changes nothing but the mood.
+
+**Waiting events fix the first leak and part of the third, on arrival pages only.** They do nothing for a failed roll or
+for ordinary pages at the place. Those 45 and 21 are their own problem (a failed roll that changes nothing was last
+addressed by fail forward, deleted on 16 December).
+
+Three things are known from the saved stories (`books-end.md` section 1, rechecked on `e4a9fbd8`):
+
+- **The page is only asked.** "If the party's action allows it here" put a beat on the page 120 of 1,324 times (9%),
+  and 4% after a push. "This happens now, in front of the party" did it 8 of 16 times. That sample is small.
+- **The goal waits on keys.** A turning point needs two beats, and each beat two clues and the right people.
+- **Often there is no way there.** Act 1's writer named 1,459 places in 627 stories. When the act was drafted only 834
+  (57%) were in the world with a way to them. 940 were in the world by the end.
+
+## 3. A waiting event
+
+| Field | Meaning |
+|---|---|
+| Trigger | arrival at one real place, or a long rest once the event is ready (below) |
+| Critical | the act cannot end without it |
+| What | one visible thing that happens, and that the party must answer |
+| People and things | world entities, by id |
+| Outcomes | a short closed list ("drove them off", "made a deal", "walked away", ...) |
+| Belief learned | per outcome, none or the party's new belief (section 5) |
+| State | waiting, open since a page, or settled with an outcome |
+
+**It fires in code.** After a move, code sees that the party's location is the event's place. The next page tells it in
+the "this happens now" words. Its people and things are already in the world, put there as state, so the page cannot
+leave them out of what follows. No clue, clock or model question decides.
+
+**It waits for an answer.** While it is open, each page asks one closed question: which of these outcomes happened, or
+none yet? A fight is settled by the rules. That question can fail, and the nearest one we have (the strict beat check)
+misses true cases. So the player also has a button that settles the open event: "this is how we leave it", with the same
+list. A missed answer then costs one press and never the book. If the party leaves, the event stays as it was. Leaving
+is not an outcome unless the list says so and the party plainly chose it.
+
+**A still world needs something new on return.** When the party comes back to a place, now and then something there
+has changed that they did not cause: a new face, a notice, weather damage. It moves no plot. Not in the first
+experiment; it needs its own design.
+
+**What an outcome changes is state:** who is there, what is broken or open, and a journal line. A party that comes back
+sees it. That is how the world reacts without a clock.
+
+**If the party is already there** when the event is made, a missable one waits for the next arrival; a critical one
+shows its threshold at once.
+
+### The second trigger: a long rest
+
+Ryan, 23 December: "in BG 3 sometimes long resting at camp would trigger key events". It suits what has no place of its
+own: a companion who opens up (#224), a visitor in the night, a dream, somebody who comes because of what the party did.
+
+- **Resting moves nothing.** A camp event waits for a rest only when something has made it **ready**: another event's
+  outcome, a companion's standing, a place seen. Code checks that from state. With nothing ready the night is quiet.
+  Most nights should be quiet, so that resting is never something to avoid.
+- **One a rest at most.** Others that are ready wait for a later rest.
+- **Never critical.** A critical or lead event never hangs on a rest only, so a player who seldom rests loses nothing
+  the story needs. If one can also be met by going somewhere, the rest is a second way in, not the only one.
+- **Safety.** At an inn (safe today by Ryan's rule): talk, a visit or a dream; no attack. In the wild, a foe at the camp
+  only when an outcome that went against the party made it ready.
+
+### When a camp event is told
+
+Ryan, 23 December: "Normally it wouldn't be in camp when you arrive, but appear when you sleep or when you wake." Making
+camp shows nothing unusual, and no page hints at what is coming. Which of the two moments it is belongs to the event as
+drafted, not to a roll.
+
+| | In the night | On waking |
+|---|---|---|
+| Such as | someone is woken; a dream | somebody is there; something is gone; a companion sits apart |
+| The rest's page ends | in the dark, with the thing in front of the party | in the morning, with it found |
+| The next page | the player answers it | the player answers it |
+
+**How it fits today's turn.** A long rest is one step: code applies the rest first (benefits and eight hours), then the
+Resolver and the Narrator write one page. So the event is told **on that page**. Code already knows, before the Resolver
+runs, that the party has rested; it picks the ready event then, puts its people or things into state (the visitor is at
+the camp, the missing thing is gone) and gives both models the event's words with "in the night" or "on waking". The
+party's other acts on that page happen before they sleep. The benefits are already given, so an interrupted night costs
+nothing. A rest that is refused (one in 16 hours) brings no event.
+
+- **The page stops at the moment.** It decides nothing for the party. The event is then open, like an arrival event, and
+  the next page starts from it. A dream that asks nothing is settled as soon as it is told.
+- **A night event and the clock disagree.** The clock already reads eight hours later. While such an event is open, the
+  time of day given to the prompts and the picture must read "night". That is a small code change, not yet designed.
+- **A foe in the night** uses #286's warning: the rest's page is the warning (sounds beyond the firelight, the foe seen,
+  no blow). Code records the warning itself, as the event's author, with no model question. The next page is the
+  player's to answer, and #286's strike comes only after that, as now. Recorded after the rest's page, the danger is not
+  ended by that rest (#315's trap: today a long rest on a page ends a live danger). A second rest before it strikes
+  still ends it. Within three pages of a fight #286 begins no danger, so the event waits for a later rest.
+
+**The saved stories cannot say how often a player rests.** In 107 stories of 20 or more turn pages (4,309 pages) there
+is no long rest: 18 inputs speak of rest or sleep and none was read as one. In all 2,579 stories of 8 or more pages there
+are 484, one every 70 pages, and they come from two scripted scenarios that have a camp line. Only play will show the
+rate, so camp events should carry nothing the story depends on.
+
+### How it differs from a beat
+
+A beat also has a place. But it is mostly a prop (28 of 50 read were an object, a sound or scenery), it is only offered
+"if the action allows it", and it sits behind clues and casts. A waiting event is a happening that changes something,
+fires on arrival, and needs no earlier gate.
+
+### What the saved arrivals show
+
+I read 40 first arrivals at a new place, one a story (`spikes/player-paced/sample.fsx`; my own reading, not blind).
+
+- **17 were destinations** the party made for: a chapel, a fish market, a customs house, a cottage, a tavern.
+- **23 were passing ground:** a stair, a ledge, an alley, a camp spot.
+- **Of the 17 destinations, one page gave something that had to be answered** (a cloaked figure and a cry). Three gave a
+  small find or sign. The other thirteen ended on mood: "the silence felt heavy".
+
+A destination is where an event belongs, though with three or four events an act most destinations will hold none. On
+passing ground nothing should fire.
+
+### How often a wandering party would meet one
+
+| Saved stories | 8+ turn pages (627) | 20+ (63) | 40+ (25) |
+|---|---|---|---|
+| Pages for each first arrival at a new place | 14 | 25 | 33 |
+| Stories that stood in a place the writer named, other than the start | 194 (31%) | 30 (48%) | 13 (52%) |
+| Stories with a turning point place, where the party stood there (start included) | 271 of 495 | 26 of 50 | 12 of 19 |
+
+These bots did not know the places were important. So this is the floor for stumbling on an event, not what a player who
+reads the journal would do.
+
+## 4. Critical and missable
+
+**Per act: one critical event, a lead event when the party's belief is wrong (section 5), and two or three missable
+ones.** A book has 3 critical events, 6 to 9 missable ones, and a lead event in about one book in four. They can be done in any order. Fewer is
+fine for a short book.
+
+**Critical** (only the act's last one):
+
+- It is secret, like the rest of the arc: its text is in no prompt until it fires. The party is told only its belief.
+- With a fixed map (#327) the place is picked at the act's start from the places already there: it has two ways, holds
+  no unsettled missable event, and is one not yet visited where possible. Without it, the place is made at the act's
+  start, with a way there and if possible a second.
+- **Point of no return.** On arrival the page shows the threshold, and code adds a fixed line: "There is no turning
+  back from here." It says nothing of what is behind it. The player presses a button to go in, or goes elsewhere. The
+  model does not judge this.
+- Going in fires the event. Its outcome ends the act, won or lost.
+- **Something to do there.** A straight walk to the threshold would make a book very short. The event should have an
+  approach: one or two obstacles with more than one way past (set piece parts, #275). They are in the way, not keys
+  held elsewhere.
+
+**Missable** (everything else, however big):
+
+- One real place. If the party never goes there, it never happens. Nothing moves it or nudges them.
+- **Nothing depends on it.** The draft check refuses a critical event that needs a missable one, or a person only it
+  brings.
+- **No page speaks of it.** Its text is in no prompt until it fires. A person inside it is not known to the party.
+  The place itself is ordinary and may be named. By default people mention it when the player asks around, and never
+  unasked (the coordinating session's default, 23 December, until Ryan says otherwise).
+- It may help the critical event (an ally, an easier way in), or correct a wrong belief early. Both are read from its
+  recorded outcome. Neither is ever needed.
+- Missing it is not a failure, so no mark counts it.
+
+**Side quests (#272) and set pieces (#275)** use the same trigger: a job is a missable event, or a short chain of them;
+a set piece is what a waiting event contains. One mechanism, three uses.
+
+## 5. What the party believes, and where to go
+
+Ryan, 23 December: "I'm not sure we should know from the start. We might know what we think we are doing and where we
+think we need to go, but it might not be that way once we discover it."
+
+| | What it is | Who sees it |
+|---|---|---|
+| **Belief** | a goal and a place, as the party understands them now | the journal's top line and the mark on the map |
+| **Truth** | the act's critical event, its place and who is behind it | secret until it fires or an outcome reveals it |
+
+**Code rolls how good the first belief is**, from the story's seed, when the act is drafted:
+
+| Roll | Meaning | Share |
+|---|---|---|
+| Right | the place and the goal are as believed | 50% |
+| Partly right | the place is right; what is there is not what they think (the thief is the victim) | 35% |
+| Wrong | the thing is not where they think (the bell was never there) | 15% |
+
+The shares are my judgement, not evidence. Right must be the usual case, or the player learns to distrust the journal.
+Partly right is the cheap twist: the journey is not wasted. Wrong costs a journey, so it is rare. Act 1 is never wrong
+(its share goes to right), because the party has no reason yet to doubt, and two acts running are never wrong. In a
+book of three acts that gives about 1.3 twists, and a wrong belief in about one book in four. Play should tune it.
+
+**How belief becomes truth.** When the belief is wrong, the believed place holds a **lead event**: an ordinary waiting
+event whose every outcome carries the true belief. The outcomes differ in what it costs the party, never in whether
+they learn. So walking through it any way, or settling it with the button, moves the mark. No model question decides
+what is learned: code copies it from the recorded outcome. Partly right needs no lead event: the critical event itself
+is the discovery.
+
+**A wrong belief is never a dead end.** A code check at drafting, in place of "the goal can always be reached": from
+every belief the party can hold, going where it points leads to the critical event in one or two steps. Each belief
+names a place with a way from anywhere, each such place holds the critical event or a lead event, and every outcome of
+a lead event leads on. A party that leaves a lead event unsettled finds it waiting.
+
+**Stumbling on the truth first.** An explorer may reach the true place before the believed one. The critical event
+never depends on the lead event, so it works there: the threshold shows with its warning, and the belief changes to
+"We think it is here." The lead event stays where it is, now missable. A short act is the explorer's reward.
+
+**Honesty.** The storyteller's voice never states the false belief as fact. The belief is in no narration request as a
+fact; the journal writes it as "We think ...", and people may say it as their own view. The same holds for the truth
+until it fires. A reader must check this in the first experiment that drafts beliefs.
+
+**The journal and the map**
+
+- **Journal, top line, written by code:** "We think <goal>, at <place>." Then what is done, and the outcomes so far.
+- **Map (Ryan, 23 December):** the map is fixed ahead and shrouded. The party sees where it has been and the places
+  adjoining where it is, and more as it explores. The **believed** place shows through the shroud, named and marked.
+  The true place is not marked. A place that a page names
+  shows by name, as today, with no mark. A missable **event** is never shown.
+- **The way there (agreed with #327):** no road is drawn until uncovered. "We go to <the believed place>" works at once:
+  code takes the shortest way over the whole map, and the page takes the party to the first place on it they have not
+  visited.
+- **Places made in play** are always `Within` the party's place: never critical, not on the map.
+- **Talk:** a person asked around may mention a missable place; it then shows by name, and nothing about the event.
+- **After 40 pages of wandering** the journal reads the same, because nothing moved. A "what were we doing?" answer is
+  the journal, asked for by the player. Nothing is volunteered.
+
+## 6. Clocks
+
+| Today | For this player |
+|---|---|
+| A front moves a step every 2, 3 or 5 pages outside safe places | **Stops.** A step happens only when an event's outcome goes against the party, or the party plainly leaves something they started. |
+| A long rest moves every clock | **Stops.** |
+| Two stuck pages bring a complication | **Goes.** A dithering player is not stuck. |
+| A filled clock brings a foe (#315) | **Foes wait at places**, as events. #315 counted 148 steps: pages moved 107, the nudge 41, the party's acts none. |
+
+"Leaves something they started" is only an open event whose list has a walk-away outcome. There is no new question for
+"did the party provoke the villain"; #315 shows it could be asked, but it is not built or measured.
+
+The cost: the world is still. There is no race against the villain. That is what Ryan described.
+
+## 7. What it replaces
+
+About 900 lines of the three arc files (3,239 on `e4a9fbd8`) only draft and steer beats and routes: beats, routes, arc
+clues, aims, pushes, drift, waits, lost beats and most of the reviser. The page clocks are about 60 lines in
+`Notebook.fs`. Old stories must still replay, so the event types and what they carry stay. Also touched: side quests (built
+on beats and routes, off in play), schemas, the DM screen, sequels, arc metrics and several labelled sets. The notebook's
+own secrets and clues stay: they are things to find, not keys.
+
+## 8. Options
+
+| | What | For | Against |
+|---|---|---|---|
+| **A. Waiting events (recommended)** | as above | code decides delivery; nothing moves alone; one mechanism for #272 and #275 | the most work; events must be drafted as happenings |
+| **D. Turning point only (the first step of A)** | the existing turning point gets the "this happens now" note when the party arrives at its place; clue gates are ignored for it | a few lines: the push already writes that note (`ArcStep.fs`); no new schema or drafting | some turning points may be weak as happenings; beats and clocks stay until later |
+| B. Keep beats, fire them on arrival | the beat's place triggers "this happens now" | much smaller | beats are props; nine gates and the clue keys remain unless also removed |
+| C. Known goal, told when pursued | a question judges "is the party going for it?" | free of places | the judgement that fails today becomes the trigger |
+
+## 9. Places the model invents, and #327
+
+Code matches the location id. The model also invents rooms and look-alikes: 43 of 891 visits to a named place were to a
+look-alike only, and 110 of 2,677 named places have one ("The Fish Market", "Fish Market Alley"). Without #327, events
+work with today's places if each event's place is created at drafting time and the writer of pages is given its id. With
+#327 (world first), agreed with that session on 23 December:
+
+- #327 makes real places, people and things before play. An event names a location id and entity ids.
+- A new `Within` link (a place in a place) makes a room the model invents count as inside its place.
+- Detail filled in later may add, but never changes, moves or removes what an event names, or says that an event exists.
+- The first step (option D) needs nothing from #327.
+
+## 10. Marks of success
+
+- **Delivery:** an event is on the page when the party arrives.
+- **Stillness:** no event, clock or note changes without the party's act. A code test.
+- **Quiet nights:** a long rest with nothing ready changes nothing but the party's recovery. A code test.
+- **No dead end:** from every belief the party can hold, going where it points leads to the critical event in one or two
+  steps, and a way leads to each such place. A code test.
+- **Honest voice:** no page states a false belief as fact.
+- **Freedom:** the player's own action is still played.
+
+## 11. First experiment (option D)
+
+**Approved by the coordinating session on 23 December; fixed before any run.** The saved stories hold 73 first arrivals
+at the place of act 1's turning point that have a saved page after them and no complication already pending
+(`turn-arrivals.fsx`; the foe scenarios are left out). `set.json` holds 24, by a fixed seed: none whose text still holds an arc key, and one for each scenario and first input.
+
+Both arms start from the state after the arrival page: the code learns of the arrival only then, so that is the first
+page it can tell the event on. (The text first said "write the arrival page again", which code could not do.) `new` has
+the "this happens now" note pending for the turning point; `head` does not. The first input is the story's own next one,
+the same for both; two more pages follow, with each arm's own player-bot (the cooperative one where the story was
+scripted). "The arrival page" below means the first page after arrival. "Seen" and "asks" mean both readers say so;
+mark 6 and mark 3 are read over the three pages. Two fresh readers mark each pair without knowing which arm is which.
+
+| Mark (new arm) | Pass |
+|---|---|
+| Both readers see the turning point's event on the arrival page | at least 22 of 24; **stop** below 18 |
+| It asks an answer of the party | at least 20 of 24 |
+| It fits the story as told so far | at least 20 of 24 |
+| The player's action is still played | at least 22 of 24 |
+| The strict question "did it happen?" against the readers | agrees on at least 20 of 24; reported per page |
+| Over the next pages the model does not settle it without the party | at least 20 of 24 |
+| Failed turns and broken rules | 0 |
+
+**Cost: about 25 GPU minutes** (144 pages, eval mode). Page 1 of every start is played before any page 2, so a run cut
+short by the cap still has 24 first pages.
+
+It tests telling, and one judgement. It does not test drafting missable events, the threshold button or whether a party
+finds its way there. Each comes later with its own marks.
+
+### Result, 23 December: five marks of six met, fit missed
+
+133 of 144 pages (the cap cut 11 third pages; every start has two), about 26 GPU minutes. Saved in
+`evals/runs/20261223-161000-288-arrivals/`; readers' marks and `turn-score.py` in `spikes/player-paced/`. The two readers
+were fresh model agents. They were not told the arms, but a page with the event on it gives the arm away.
+
+| Mark (new arm, of 24) | Bar | `new` | `head` | |
+|---|---|---|---|---|
+| Both see the event on the arrival page | 22 | **23** | 0 | met |
+| It asks an answer of the party | 20 | **23** | 16 | met |
+| It fits the story as told so far | 20 | **18** | 19 | **missed** |
+| The player's action is still played | 22 | **23** | 23 | met |
+| The strict question agrees with the readers | 20 | **21** | 24 | met |
+| Not settled without the party | 20 | **24** (19 with a third page) | | met |
+| Failed turns, broken rules | 0 | 0 | 0 | met |
+
+- **Telling works.** The note put the event on the page in 23 of 24 starts, and no `head` story reached it in three pages.
+- **The strict question** said yes on 22 of 24 first pages, and on 3 and 1 later pages (the event goes on).
+- **Fit:** both readers passed 18; three of the six others are faulted in `head` too. In one of the three new-only cases
+  the story had already told the event (a man collapsing with the cloth) before the arrival, so it happened twice.
+  Code cannot see that today, because nothing recorded it: the first leak of section 2. An event needs a check at
+  arrival, or a record, for "this has happened".
+- Not tested: whether a player enjoys it, or whether the party's answer settles it.
+
+## 12. The slices (Ryan, 23 December: "Yes, build it all")
+
+Each slice merges alone and is useful alone. GPU times are estimates from the two runs so far (about 12 s a page), not
+measurements. Slice 0 is #335 (the turning point told on arrival; `arrival-335.md`).
+
+| | Slice | What the player gets | Deletes | Needs |
+|---|---|---|---|---|
+| 1 | **Events you can miss** (#336) | two or three happenings an act at real places | nothing | #335 |
+| 2 | **Belief** (#337) | "We think ..." in the journal and on the map; events correct it; twists | the act's question as the journal's goal; the turning point's clues as signposts | 1 |
+| 3 | **Camp events** (#338) | now and then somebody or something in the night or on waking | nothing | 1 |
+| 4 | **Clocks and beats go** (#339) | a world that waits | front page ticks, the long rest tick, the stall nudge, node beats, routes and their clues, pushes, drift, `comesHome`, the reviser's parts for them | 1 and 2 |
+
+**2 and 3 can be built apart** once 1 has landed: 2 is in the arc and the journal, 3 in the rest and the event's
+trigger. 4 comes last, because until 2 the clues are the only pointer to anywhere.
+
+### Slice 1: events you can miss
+
+A **waiting event** is a record of the arc, apart from beats: key, act, place (a cast place), what happens (one visible
+happening the party must answer), the people and things it needs, and the page it was told. One drafting call after the
+act's detail writes them; it may not reuse the turning point's place or need a person the turning point needs. Its place
+stands from the act's start. Its text is in no other prompt, and its people are not known until it is told. It is told by
+the same arrival rule as the turning point, once. No outcome list yet: the page tells it and the story goes on.
+
+| Mark | Bar |
+|---|---|
+| Drafts usable on 10 situations (a real place, visible, asks an answer, not needed by the turning point) | 8 |
+| Told on the arrival page (24 saved arrivals, as the first experiment) | 20, stop below 18 |
+| Named on a page before it is told | 0 (code check and two readers) |
+| Failed turns, broken rules | 0 |
+
+GPU: about 20 minutes (drafting 5, telling 15). A new prompt and schema, so the cassettes are re-recorded.
+
+### Slice 2: belief
+
+The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
+(a waiting event whose recording gives the true belief). The journal's top line and the map mark read the belief only.
+
+| Mark | Bar |
+|---|---|
+| From every belief, going where it points reaches the critical event in one or two steps (Core test, all seeds) | all |
+| A page states a false belief as fact, in the storyteller's voice (two readers) | 0 |
+| A told lead event changes the journal and the mark (test) | all |
+| Drafts: the wrong belief is plausible and the lead event turns it (10 situations) | 8 |
+
+GPU: about 20 minutes. The map half waits for #327's map.
+
+### Slice 3: camp events
+
+Section 3's second trigger. A waiting event whose trigger is a long rest and a ready condition (another event told, a
+companion in the party, a place seen), with "in the night" or "on waking" drafted into it.
+
+| Mark | Bar |
+|---|---|
+| Making camp shows nothing; a night with nothing ready changes only the recovery (tests) | all |
+| Told on the rest's own page, in its moment (12 rests) | 10 |
+| The page decides nothing for the party | 10 |
+| A night event's page and picture read as night | all |
+
+GPU: about 10 minutes.
+
+### Slice 4: the clocks and beats go
+
+Code only, and the largest deletion (about 900 lines in the arc and the page clocks). Old logs still replay, so the
+event types stay. Marks: no event, note or clock changes without the party's act (test); every saved story folds as
+before (test); one whole-story run for failed turns, broken rules and pages that stall, about 28 minutes. #315's foes
+become waiting events here or in their own ticket.
+
+### One arrival mechanism
+
+The turning point (#335), a waiting event, a side job's part (#334) and a set piece (#275) all ask the same question:
+*has the party come to this place since this began, on a page out of a fight?* and then bring what is needed. That is one
+function in Core, `cameTo`, with `gathered`; each owner keeps its own record and what it does on arrival.
+
+## 13. What I am least sure of
+
+- Whether the model tells an event well when it is not asked for by the player's action.
+- Whether acts 2 and 3 feel like act 1 again: read the journal, walk, answer.
+- Whether the model can draft a belief that is wrong in a way that pays off, and keep from telling the truth early. It
+  is one or two more drafting calls an act, with their own check.
+- Whether a list of outcomes can be judged from a page. It needs a labelled set.
+- Whether two or three side events an act are enough to make wandering rewarding.
+- Whether a still world feels dead. Only play can show that.

@@ -1,0 +1,194 @@
+[
+  {
+    "Event": "A sudden tremor collapses a section of The Deep Stair, revealing a hidden passage into The Hall of Echoes.",
+    "Input": "Pip counts the steps and marks them on his map.",
+    "Page": 2,
+    "Run": "20261220-112424-247-dev-head",
+    "Scenario": "greyhollow-descent",
+    "Seed": 3
+  },
+  {
+    "Event": "A heavy metal door slams shut in the middle of the descent, trapping the party in a narrow corridor.",
+    "Input": "Hilde holds the torch high to illuminate the landing, while Pip moves ahead to investigate the source of the rhythmic dripping.",
+    "Page": 6,
+    "Run": "20261218-092032-arc-smoke7-45",
+    "Scenario": "greyhollow-long",
+    "Seed": 2
+  },
+  {
+    "Event": "A heavy storm rolls in, obscuring the view of the treeline and making the shore path treacherous.",
+    "Input": "The party\u0027s reaction to the child.",
+    "Page": 3,
+    "Run": "20261217-231807-arc-smoke6-45",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  {
+    "Event": "A group of Echo-Wights rises from the rubble of the stairs, blocking the path downward.",
+    "Input": "Pip scouts ahead a short way while Hilde guards the passage.",
+    "Page": 6,
+    "Run": "20261219-170151-239-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2
+  },
+  {
+    "Event": "Hargrave\u0027s men arrive at the Gilded Gull, causing a scene and demanding information about a \u0027small, red-haired thief\u0027.",
+    "Input": "Mira pockets anything shiny she can find.",
+    "Page": 9,
+    "Run": "20261223-095107-286-c2-head",
+    "Scenario": "compass-trouble",
+    "Seed": 3
+  },
+  {
+    "Event": "A stone statue in the Echoing Descent suddenly sheds its dust and begins to weep black oil.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Page": 3,
+    "Run": "20261222-050403-263-dev-new-s3",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 3
+  },
+  {
+    "Event": "A frantic messenger is found slumped against a crate in the Fish Market, clutching a scrap of parchment bearing a merchant\u0027s seal.",
+    "Input": "Fenn tries to cut them off by an alley.",
+    "Page": 7,
+    "Run": "20261220-112424-247-dev-head",
+    "Scenario": "bell-night",
+    "Seed": 3
+  },
+  {
+    "Event": "A frantic, ink-stained ledger is dropped by a fleeing courier near the Fish Market.",
+    "Input": "Ysolde asks the fishwives about the person we are looking for.",
+    "Page": 7,
+    "Run": "20261221-192147-253-dev-head-a",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  {
+    "Event": "A panicked fisherman collapses in The Gilded Gull, claiming the Guild is working with something from the water.",
+    "Input": "Mira and Bram enter the Gilded Gull to search for anyone connected to the name on the note.",
+    "Page": 8,
+    "Run": "20261217-225249-arc-smoke5",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  {
+    "Event": "The Bell-Ringer\u0027s Ghost appears in a sudden, mournful tolling that echoes through the fog.",
+    "Input": "Ysolde and Fenn head toward the market alley to find the tarp-covered bronze object.",
+    "Page": 3,
+    "Run": "20261218-094744-arc-long-new",
+    "Scenario": "bell-long",
+    "Seed": 1
+  },
+  {
+    "Event": "A violent skirmish erupts at the Ferry Landing between the Iron Watch and local fishermen.",
+    "Input": "Bram rushes to the shoreline to secure the drifting crate while Mira attempts to find a way down from the ledge to rejoin him.",
+    "Page": 7,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "compass-cooperative",
+    "Seed": 1
+  },
+  {
+    "Event": "A heavy storm surge washes a discarded, water-logged ledger into the shallows near the pier.",
+    "Input": "Mira calls out to see if anyone is about.",
+    "Page": 1,
+    "Run": "20261221-192146-253-dev-new",
+    "Scenario": "compass-shore",
+    "Seed": 3
+  },
+  {
+    "Event": "A Silent Sentinel stands motionless at the base of the stairs, its hand resting on a broken seal.",
+    "Input": "Hilde drinks from a dark pool.",
+    "Page": 7,
+    "Run": "20261219-170151-239-head",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "A panicked smuggler collapses on the steps, clutching a stolen liturgical cloth.",
+    "Input": "We ask the keeper exactly when the bell went missing and who was near.",
+    "Page": 1,
+    "Run": "20261220-112424-247-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 3
+  },
+  {
+    "Event": "A bloodied silk ribbon from a high-ranking official\u0027s sleeve is snagged on a crate in the Fish Market.",
+    "Input": "Ysolde marches into the customs house and demands the bell back.",
+    "Page": 4,
+    "Run": "20261220-163228-232-dev-head-b",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  {
+    "Event": "A frantic gondolier is found tied to a mooring post near the Fish Market, clutching a piece of blue velvet from a chapel curtain.",
+    "Input": "Fenn and Ysolde creep toward the narrow alleyway to investigate the source of the scraping sound.",
+    "Page": 16,
+    "Run": "20261217-231807-arc-smoke6-45",
+    "Scenario": "bell-long",
+    "Seed": 1
+  },
+  {
+    "Event": "A frantic informant is found dead in an alleyway near the Fish Market, clutching a piece of the chapel\u0027s stained glass.",
+    "Input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+    "Page": 4,
+    "Run": "20261223-095107-286-c2-head",
+    "Scenario": "bell-canals",
+    "Seed": 2
+  },
+  {
+    "Event": "A messenger from the guild arrives at The Ferry Landing with a heavy, iron-bound ledger.",
+    "Input": "We sit down and wait to see what happens.",
+    "Page": 11,
+    "Run": "20261219-170151-239-new",
+    "Scenario": "compass-trouble",
+    "Seed": 3
+  },
+  {
+    "Event": "The crate Elias is pulling breaks open to reveal etched Silver Icons instead of fish.",
+    "Input": "Bram follows her up.",
+    "Page": 6,
+    "Run": "20261219-170151-239-head",
+    "Scenario": "compass-shore",
+    "Seed": 1
+  },
+  {
+    "Event": "A rusted shield falls from the stairs, revealing a fresh, unblemished scrap of a map.",
+    "Input": "We stop at the first landing and listen.",
+    "Page": 3,
+    "Run": "20261222-075336-249-m-dev-head",
+    "Scenario": "greyhollow-descent",
+    "Seed": 3
+  },
+  {
+    "Event": "A landslide of rubble at the bottom of the stairs traps the path back, leaving only the way down.",
+    "Input": "We run down the stairs as fast as we can.",
+    "Page": 2,
+    "Run": "20261222-075336-249-m-dev-head",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1
+  },
+  {
+    "Event": "A massive, rusted shield falls from the stairs, clattering loudly and sounding the alarm to everything below.",
+    "Input": "Pip tries to ride a mine cart down the tunnel.",
+    "Page": 6,
+    "Run": "20261220-153034-232-dev-new",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "A frantic smuggler collapses on the marble steps, clutching a ledger that lists the Bell of Orla as collateral.",
+    "Input": "We hide among the moored boats.",
+    "Page": 10,
+    "Run": "20261218-135759-arc-dev-new",
+    "Scenario": "bell-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "A frantic gondolier is found hiding beneath the docks near the Fish Market, clutching a piece of the bell\u0027s silver mounting.",
+    "Input": "We search their boat.",
+    "Page": 8,
+    "Run": "20261218-135759-arc-dev-new",
+    "Scenario": "bell-night",
+    "Seed": 1
+  }
+]
