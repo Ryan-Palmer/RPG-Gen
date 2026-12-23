@@ -24,6 +24,8 @@ from the words alone. E pages are left out.
 - `inside` is a check of its own as well: it is used for "no open sky over a room" if it raises a false alarm on at most 10%
   of the pages whose place both readers call sound.
 
+Noted before the first run of section 1: Gemma runs in eval mode (24576, parallel 2) beside another text run, one call at a time from here.
+
 ## 2. What changes
 
 `Illustrate.pagePrompt` gets its place from `settingOf`, and `cast` drops a hero.
