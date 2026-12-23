@@ -235,57 +235,67 @@ let terms stories =
         |> Result.bind (Trade.terms story.World request.Trader)
         |> Result.map (termsView story.World))
 
-/// Why an offer is refused while the page's picture and plot step still hold the pen.
-let private tellDrying = "The page is still drying. Try again when its picture is done."
+/// Why an offer is refused while a new page is being written.
+let private tellWriting = "A new page is being written. Try again when it is done."
 
 /// Why an offer from a tab that shows an older counter is refused.
 let private tellChanged = "The counter has changed since. This is how it is now."
 
 /// Records what `make` says came of the request on the latest page, with the pen held, and answers with the counter as
-/// it is then.
-let private recording (stories: Store.StoriesRoot) make (id: string) : HttpHandler =
+/// it is then. The page's last steps (its plot step runs on after its picture is shown) are waited for, as a turn waits;
+/// a reader who leaves meanwhile has offered nothing.
+let private recording (pictures: Pictures.Engraver) (stories: Store.StoriesRoot) make (id: string) : HttpHandler =
     fun next ctx ->
         task {
             if not (Store.exists stories id) then
                 return! problem 404 $"no story '{id}'" next ctx
             else
-                let scribe = Scribe.forStory id
+                try
+                    do! (Pictures.settled pictures).WaitAsync ctx.RequestAborted
+                    let scribe = Scribe.forStory id
 
-                match! Scribe.claim scribe with
-                | Error Scribe.Busy -> return! problem 409 tellDrying next ctx
-                | Error refusal -> return! refused refusal next ctx
-                | Ok claim ->
-                    try
-                        let settle (story: Store.Story) (request: Request) =
-                            result {
-                                let page = List.last story.Pages
+                    match! Scribe.claim scribe with
+                    | Error Scribe.Busy -> return! problem 409 tellWriting next ctx
+                    | Error refusal -> return! refused refusal next ctx
+                    | Ok claim ->
+                        try
+                            ctx.RequestAborted.ThrowIfCancellationRequested()
 
-                                do!
-                                    (request.Page = Some page.Number && request.Seen = Some (entries story).Length)
-                                    |> Result.requireTrue tellChanged
+                            let settle (story: Store.Story) (request: Request) =
+                                result {
+                                    let page = List.last story.Pages
 
-                                do! StoryArc.closed story.World |> Result.requireFalse tellClosed
-                                let! answer, entry = make story request
-                                do! Store.appendCounter stories id page.Number entry
-                                let! after = opened stories id
-                                let! counter = view after request.Trader
+                                    do!
+                                        (request.Page = Some page.Number && request.Seen = Some (entries story).Length)
+                                        |> Result.requireTrue tellChanged
 
-                                return
-                                    { Answer = answer
-                                      Dice =
-                                        entry.Roll |> Option.toList |> StoryView.rollViews after.World |> List.tryHead
-                                      Counter = counter }
-                            }
+                                    do! StoryArc.closed story.World |> Result.requireFalse tellClosed
+                                    let! answer, entry = make story request
+                                    do! Store.appendCounter stories id page.Number entry
+                                    let! after = opened stories id
+                                    let! counter = view after request.Trader
 
-                        return! answering stories settle id next ctx
-                    finally
-                        Scribe.release scribe claim
+                                    return
+                                        { Answer = answer
+                                          Dice =
+                                            entry.Roll
+                                            |> Option.toList
+                                            |> StoryView.rollViews after.World
+                                            |> List.tryHead
+                                          Counter = counter }
+                                }
+
+                            return! answering stories settle id next ctx
+                        finally
+                            Scribe.release scribe claim
+                with :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested ->
+                    return Some ctx
         }
 
 /// POST .../counter/offer: the offer, decided by Core. The dice are the page's own, a stream for each offer on it, so
 /// an offer asked for again in a reloaded story falls the same way.
-let offer stories =
-    recording stories (fun story request ->
+let offer pictures stories =
+    recording pictures stories (fun story request ->
         result {
             let! deal = dealOf request
             let page = List.last story.Pages
@@ -295,8 +305,8 @@ let offer stories =
         })
 
 /// POST .../counter/undo: the page's last deal taken back.
-let undo stories =
-    recording stories (fun story request ->
+let undo pictures stories =
+    recording pictures stories (fun story request ->
         result {
             let page = List.last story.Pages
             let! deal = Trade.lastDeal request.Trader page |> Result.requireSome "There is no deal to take back."

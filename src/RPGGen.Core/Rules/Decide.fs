@@ -218,6 +218,22 @@ let private gearItem (world: World) (taken: string -> bool) (owner: CharacterId)
       Quantity = 1
       Tags = Set.empty }
 
+/// Things made in someone's hands, in order, each with whether they wear or wield it. Each item's id must differ from the
+/// character's own (not in the world yet, for a new one) and from the ids already given to this character's earlier items.
+let private madeFor (world: World) (owner: CharacterId) (wanted: (string * ItemKind * bool) list) : Event list =
+    wanted
+    |> List.fold
+        (fun (made, taken: Set<string>) (name, kind, equip) ->
+            let item = gearItem world taken.Contains owner name kind
+            (item, equip) :: made, taken.Add(Id.item item.Id))
+        ([], Set.singleton (Id.character owner))
+    |> fst
+    |> List.rev
+    |> List.collect (fun (item, equip) ->
+        [ ItemCreated item
+          if equip then
+              Equipped(owner, item.Id) ])
+
 /// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras. Someone the
 /// player asked for looks as the player said (#222), and someone the arc cast has the arc's pronouns (#311), whoever makes
 /// them: the arc, or a page's own op.
@@ -278,24 +294,7 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           for name in spec.Carrying do
               name, Gear, false ]
 
-    // Each item's id must differ from the character's own (not in the world yet) and from the ids already given
-    // to this character's earlier items.
-    let kit =
-        wanted
-        |> List.fold
-            (fun (made, taken: Set<string>) (name, kind, equip) ->
-                let item = gearItem world taken.Contains id name kind
-                (item, equip) :: made, taken.Add(Id.item item.Id))
-            ([], Set.singleton (Id.character id))
-        |> fst
-        |> List.rev
-
-    [ CharacterCreated character
-      for item, equip in kit do
-          ItemCreated item
-
-          if equip then
-              Equipped(id, item.Id) ]
+    CharacterCreated character :: madeFor world id wanted
 
 /// The events for a condition on a living character, once its checks have passed: the AddCondition op's, and code's
 /// own for a won shove or grapple (Rulings, #133). The duration rules are `addCondition`'s (#138).
@@ -303,6 +302,93 @@ let conditionAdded (world: World) (character: Character) (condition: Condition) 
     addCondition world character condition minutes
 
 // ---------- decide one op ----------
+
+/// The arc's own person whom `spec` makes again (#356): a named, living non-player bound to the cast of the arc or of a
+/// side quest, by the same name.
+let private castNamesake (world: World) (spec: NewCharacter) : Character option =
+    let cast =
+        (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
+
+    if Names.isNamedPerson spec.Name then
+        cast
+        |> List.choose (fun entry ->
+            match entry.Bound with
+            | Some(EntityRef.Character id, _) -> world.Characters.TryFind id
+            | _ -> None)
+        |> List.tryFind (fun person ->
+            person.Kind = NonPlayer
+            && person.Life <> Dead
+            && Names.nameKey person.Name = Names.nameKey spec.Name)
+    else
+        None
+
+/// The arc's own person comes to the scene instead of being made again (#356), as themselves: their id, look, hit points
+/// and secret, and so the arc's hold on them. Of `spec` they take the attitude (Indifferent, the usual one for somebody
+/// new, says nothing of them) and what it has them carry and they do not hold yet. Refused when they cannot come: they
+/// cannot act or are held fast, no way leads there, they said no to coming along on this page, or `spec` is a she and they
+/// are a he. The refusal does not say which, nor where they are: the DM screen shows it.
+let private comesInstead
+    (ctx: Context)
+    (world: World)
+    (spec: NewCharacter)
+    (toward: LocationId)
+    (person: Character)
+    : Checked<Event list> =
+    let deniedHere (op: Op) =
+        ctx.Denials |> Option.exists (fun denials -> (Denials.contradiction denials world op).IsSome)
+
+    let otherPerson =
+        match person.Pronouns, spec.Pronouns with
+        | Some Pronouns.She, Some Pronouns.He
+        | Some Pronouns.He, Some Pronouns.She -> true
+        | _ -> false
+
+    let heldFast =
+        not (Sheet.canAct person) || [ Grappled; Restrained ] |> List.exists person.Conditions.ContainsKey
+
+    let attitude =
+        if spec.Attitude = Indifferent || deniedHere (SetAttitude(person.Id, spec.Attitude)) then
+            person.Attitude
+        else
+            spec.Attitude
+
+    let held = World.itemsHeldBy person.Id world |> List.map (_.Name >> Names.nameKey) |> Set.ofList
+
+    result {
+        do!
+            require
+                [ not (
+                      otherPerson
+                      || heldFast
+                      || not (reachable world person.Location toward)
+                      || deniedHere (MoveCharacter(person.Id, spec.Place))
+                  ),
+                  $"{spec.Name} cannot come into this page: leave them out, and then the beat must not show them; or, if this is somebody else, give them another name" ]
+
+        do!
+            if attitude = Hostile then
+                withinBudget
+                    ctx
+                    world
+                    { person with
+                        Location = toward
+                        Attitude = Hostile }
+                    (Encounter.Moved(person.Name, placeName world toward))
+            else
+                Ok()
+
+        return
+            [ if person.Tags.Contains "hidden" then
+                  TagRemoved(EntityRef.Character person.Id, "hidden")
+              CharacterMoved(person.Id, toward)
+              if attitude <> person.Attitude then
+                  AttitudeChanged(person.Id, attitude)
+              yield!
+                  spec.Carrying
+                  |> List.filter (fun name -> not (held.Contains(Names.nameKey name)))
+                  |> List.map (fun name -> name, Gear, false)
+                  |> madeFor world person.Id ]
+    }
 
 let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharacter) : Checked<Event list> =
     validation {
@@ -336,7 +422,7 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
 
         // A named person who is already here is not made again (#55): the Resolver is told their id, and the
         // metric of the same name (Eval Recreations) counts what slips by. Kinds and roles ("Wolf", "Hooded
-        // Figure") are crowds and may repeat; so may the dead.
+        // Figure") are crowds and may repeat; so may the dead. The arc's own person who is elsewhere comes (#356).
         do!
             world.Characters.Values
             |> Seq.tryFind (fun earlier ->
@@ -350,23 +436,26 @@ let private decideCreateCharacter (ctx: Context) (world: World) (spec: NewCharac
                         [ $"{existing.Name} is already here, with the id '{Id.character existing.Id}': refer to that id, do not create them again" ]
                 | None -> Ok()
 
-        let events = newNpc world spec locationId (CharacterId id)
+        match castNamesake world spec with
+        | Some person -> return! comesInstead ctx world spec locationId person
+        | None ->
+            let events = newNpc world spec locationId (CharacterId id)
 
-        do!
-            events
-            |> List.tryPick (fun event ->
-                match event with
-                | CharacterCreated character when character.Attitude = Hostile -> Some character
-                | _ -> None)
-            |> Option.map (fun character ->
-                withinBudget
-                    ctx
-                    world
-                    character
-                    (Encounter.Created(character.Name, defaultArg character.StatBlock Srd.commoner.Key)))
-            |> Option.defaultValue (Ok())
+            do!
+                events
+                |> List.tryPick (fun event ->
+                    match event with
+                    | CharacterCreated character when character.Attitude = Hostile -> Some character
+                    | _ -> None)
+                |> Option.map (fun character ->
+                    withinBudget
+                        ctx
+                        world
+                        character
+                        (Encounter.Created(character.Name, defaultArg character.StatBlock Srd.commoner.Key)))
+                |> Option.defaultValue (Ok())
 
-        return events
+            return events
     }
 
 let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list> =
@@ -1180,9 +1269,10 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
             Denials = ctx.Denials |> Option.map (Denials.withOps (List.map fst judged)) }
 
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
+    // Each event is judged in the world the ones before it left: someone may arrive and then turn (#356).
     let spends tier (world: World) (decided: Event list) =
-        decided
-        |> List.exists (fun event ->
+        List.zip decided (decided |> List.scan Evolve.evolve world |> List.take decided.Length)
+        |> List.exists (fun (event, world) ->
             match event with
             | CharacterCreated character when character.Attitude = Hostile ->
                 (Encounter.over tier world character).IsSome

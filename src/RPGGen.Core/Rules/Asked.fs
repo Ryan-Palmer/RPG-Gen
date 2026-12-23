@@ -40,10 +40,8 @@ type Ask =
 
 type Answer = { Ask: Ask; Yes: bool }
 
-/// Stat blocks of creatures that do not talk (SRD beasts and mindless undead): nobody asks them anything.
-let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
-
-let canTalk (person: Character) = not (person.StatBlock |> Option.exists speechless.Contains)
+/// Nobody asks a creature that cannot speak anything (`Srd.talks`: beasts, mindless undead).
+let canTalk (person: Character) = Srd.talks person.StatBlock
 
 /// The people here the party can deal with: seen, outside the party, able to act and to talk.
 let company (world: World) =
