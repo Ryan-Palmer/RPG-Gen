@@ -102,6 +102,7 @@ type MapPlace =
         Id: string
         Name: string
         State: string // "visited", "sight" or "heard"
+        Kind: string option // "building", "under" and so on; None draws the plain mark
         Here: bool
         At: SpotView option
         Description: string // "" until visited
@@ -420,6 +421,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                   | Chart.Visited -> "visited"
                   | Chart.InSight -> "sight"
                   | Chart.HeardOf -> "heard"
+                Kind = place.Kind |> Option.map (fun kind -> (string kind).ToLowerInvariant())
                 Here = place.Here
                 At = place.Spot |> Option.map spotView
                 Description = place.Description

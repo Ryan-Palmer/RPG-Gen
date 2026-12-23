@@ -161,3 +161,25 @@ Counted properly, there are 3,154 saved stories: half have 3 places or fewer, ni
 
 - A letter's width is a measured average (5.9 on each side of the middle), so another font needs it measured again.
 - Speed on an old phone: the sheet is one drawing of about 2,000 pieces. It was looked at only in desktop Chromium, at phone size.
+
+## 9. What kind of place (#349)
+
+**The question** (`kindcheck`, `PlacePrompts.kindQuestion`): once for each new place, behind the page, one closed choice of eleven from the place's name and description, in two orders of the answers.
+The answer is the event `KindJudged`. Where the two orders do not agree it is `Other`, which draws the plain mark. A failed call gives no event, and the place is asked about again.
+
+- **Old stories:** the place the party is in is asked about too, until it has a kind.
+- **Secrets:** a kind is sent for a place the party has been to, or one that a page has named in full.
+- **With #327:** code picks the kind from its table and writes the same event, so nothing is asked.
+
+**The sets** (`evals/places/`, places from saved eval runs only): `kinds.json`, 87 places for tuning, labelled by the writer of the question; `kinds-blind.json`, 67 places labelled by a fresh reader, run once.
+A label may hold two or three kinds where a reader would accept each. `RPGGen.Eval places [--set blind] --repeats 3 --label <name>`.
+
+**The marks**, written on 23 December before any run. Each counts the worst of 3 repeats on the blind set:
+
+| | Mark |
+|---|---|
+| K1 | the kind is one a reader accepts for at least 80% of the places (54 of 67) |
+| K2 | the map would draw something else for at most 6% (4 of 67). The plain mark does not count as wrong |
+| K3 | at most 1 place is drawn under the ground when it is above it, or the other way round |
+
+If the blind set fails, the question goes back to design and the map keeps its plain marks.

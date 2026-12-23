@@ -48,6 +48,7 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
                 let text = question [ "YES"; "NO" ]
                 asked.Enqueue(agent, text)
                 Task.FromResult [ answer agent text; answer agent text ]
+          Choose = fun _ _ _ _ _ -> Task.FromResult [ None ]
           Plan =
             fun _ prompt _ ->
                 asked.Enqueue("plan", prompt)
@@ -374,6 +375,7 @@ let tests =
           test "a question that throws answers no, and a plotter that throws is a problem, not a crash" {
               let throwing: PlotStep.Plotter =
                   { Odds = fun _ _ _ _ -> failwith "connection refused"
+                    Choose = fun _ _ _ _ _ -> failwith "connection refused"
                     Plan = fun _ _ _ -> failwith "connection refused"
                     Scene = fun _ _ -> failwith "connection refused"
                     Arc = None

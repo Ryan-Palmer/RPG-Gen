@@ -23,6 +23,14 @@ type Plotter =
                 -> (string list -> string)
                 -> CancellationToken
                 -> Threading.Tasks.Task<Map<string, float> option list>
+        /// A closed choice about a new place (PlaceStep), in two orders of its answers.
+        Choose:
+            string
+                -> string
+                -> string list
+                -> (string list -> string)
+                -> CancellationToken
+                -> Threading.Tasks.Task<Map<string, float> option list>
         /// The plotter's whole plan for a world, from NotebookPrompts.plotUser.
         Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
         /// The plotter's next scene alone, from NotebookPrompts.plotUser.
@@ -36,6 +44,7 @@ type Plotter =
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
 let plotter (engine: Engine) : Plotter =
     { Odds = fun agent rule question ct -> yesNoOdds engine agent rule question ct
+      Choose = fun agent rule words question ct -> choiceOdds engine agent rule words question ct
       Plan =
         fun world prompt ct ->
             task {
@@ -77,6 +86,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 /// 1. After a turn page with a notebook in play, three narrow questions about the page (the scene answered, each clue
 ///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
 ///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
+///    Before them, each new place is asked what it is (PlaceStep).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 ///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
@@ -150,6 +160,21 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc arcBefore pages
             let world = Evolve.ofPages pages
+
+            // What the new places are, for the map (#349). A fault leaves them unasked, and the step goes on.
+            let! places, placeProblem =
+                task {
+                    try
+                        let choose agent rule words question = (calls.Choose agent rule words question ct).WaitAsync ct
+
+                        let! events = PlaceStep.after choose world last
+                        return events, None
+                    with error ->
+                        return [], Some $"the places failed: {error.Message}"
+                }
+
+            let pages = withArc places pages
+            let world = Evolve.fold world places
 
             let! advanced =
                 if last.Number = 0 || last.Round.IsSome || Notebook.isEmpty before then
@@ -249,7 +274,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let advanced = { advanced with Danger = danger }
             let pages = withArc dangerEvents pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
+            let arcEvents = arcBefore @ places @ arcAfter @ revised @ dangerEvents
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -311,7 +336,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     }
 
             let problems =
-                arcProblems @ Option.toList reviseProblem @ Option.toList dangerProblem @ Option.toList problem
+                arcProblems
+                @ Option.toList placeProblem
+                @ Option.toList reviseProblem
+                @ Option.toList dangerProblem
+                @ Option.toList problem
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

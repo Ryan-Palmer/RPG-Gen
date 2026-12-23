@@ -160,6 +160,23 @@ type Location =
       Exits: Exit list
       Tags: Set<string> }
 
+/// What a place is, as the map draws it (#349, docs/design/map.md section 9).
+[<RequireQualifiedAccess>]
+type PlaceKind =
+    | Building
+    | Town
+    | Wood
+    /// A cave, a cellar, a mine, and any stair or room down there.
+    | Under
+    | Ruin
+    | Water
+    | Road
+    | Camp
+    | Height
+    | Open
+    /// Not a place to draw, or its words do not tell.
+    | Other
+
 type QuestStatus =
     | Active
     | Completed of outcome: string
@@ -841,6 +858,8 @@ type World =
         Judged: Map<LocationId, bool>
         /// Places judged a hub (true) or not (#272, `HubJudged`). A place not here has no jobs on offer.
         Hubs: Map<LocationId, bool>
+        /// What each place is (#349, `KindJudged`). A place not here has not been asked about.
+        Kinds: Map<LocationId, PlaceKind>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
         /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same

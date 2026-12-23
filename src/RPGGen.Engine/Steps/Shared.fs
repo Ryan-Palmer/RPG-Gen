@@ -239,5 +239,12 @@ let yesNoOdds (engine: Engine) agent rule (question: string list -> string) (ct:
         return answers |> List.map fst
     }
 
+/// A closed choice asked with its answers in order and in reverse: the odds in each, None where there were none.
+let choiceOdds (engine: Engine) agent rule words (question: string list -> string) (ct: CancellationToken) =
+    task {
+        let! answers = askClosed engine agent rule words everyOrder question [ words; List.rev words ] ct
+        return answers |> List.map fst
+    }
+
 /// The first line of a failure, for the reader.
 let firstLine (error: string) = error.Split('\n')[0]

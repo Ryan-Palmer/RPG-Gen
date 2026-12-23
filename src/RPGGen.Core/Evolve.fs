@@ -30,6 +30,7 @@ let empty: World =
       Arc = None
       Judged = Map.empty
       Hubs = Map.empty
+      Kinds = Map.empty
       Promises = []
       PaidHere = Map.empty
       Refusals = Map.empty
@@ -575,6 +576,9 @@ let evolve (world: World) (event: Event) : World =
     | HubJudged(place, hub) ->
         { world with
             Hubs = world.Hubs.Add(place, hub) }
+    | KindJudged(place, kind) ->
+        { world with
+            Kinds = world.Kinds.Add(place, kind) }
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> moveBeat key (fun beat -> { beat with Opened = Some page })
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })

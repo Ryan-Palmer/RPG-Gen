@@ -17,6 +17,8 @@ type Place =
         Name: string
         State: State
         Here: bool
+        /// What the map draws: known once the party has been there or a page has named it.
+        Kind: PlaceKind option
         /// The number of its sheet, and where it stands there.
         Spot: (int * Layout.Spot) option
         /// "" unless the party has been there.
@@ -227,6 +229,7 @@ let ofPages (pages: Page list) (world: World) : Chart =
                 Name = location.Name
                 State = state
                 Here = id = world.PartyLocation
+                Kind = if state.IsVisited || told pages location.Name then world.Kinds.TryFind id else None
                 Spot = standing.TryFind id
                 Description = if state.IsVisited then location.Description else ""
                 Ways =
