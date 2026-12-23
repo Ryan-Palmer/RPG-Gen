@@ -265,6 +265,8 @@ let tests =
           test
               "the page's time passes before its ops: a running condition ends, a new one starts at the page's end (#1)" {
               let mira = CharacterId "mira"
+              let tam = CharacterId "old-tam"
+              let world = withTam false
 
               let stunned =
                   Evolve.fold world [ ConditionAdded(mira, Stunned, Some(GameTime(World.minutes world.Clock + 1))) ]
@@ -274,15 +276,15 @@ let tests =
                       (context ())
                       stunned
                       false
-                      { answer [ AddCondition(mira, Poisoned, Some 1) ] with
+                      { answer [ AddCondition(tam, Poisoned, Some 1); AddCondition(mira, Frightened, Some 1) ] with
                           Time = Minutes 1 }
 
               Expect.equal
                   page.Events
                   [ TimeAdvanced 1
                     ConditionRemoved(mira, Stunned)
-                    ConditionAdded(mira, Poisoned, Some(GameTime(World.minutes world.Clock + 2))) ]
-                  "time, the stun ends, then the poison for a minute from now"
+                    ConditionAdded(tam, Poisoned, Some(GameTime(World.minutes world.Clock + 2))) ]
+                  "time, the stun ends, then the poison for a minute from now; the hero's fright is dropped (#281)"
 
               let moments = attempt (context ()) world false (answer [])
               Expect.equal moments.Events [ SecondsPassed 6 ] "the shortest page still moves the clock"
