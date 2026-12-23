@@ -775,6 +775,9 @@ type World =
         Hubs: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
+        /// reward is not promised again at once.
+        PaidHere: Map<PromiseId, int>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
