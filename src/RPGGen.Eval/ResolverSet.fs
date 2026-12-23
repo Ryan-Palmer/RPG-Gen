@@ -199,6 +199,7 @@ let run
                                 round
                                 None
                                 None
+                                None
                                 Encounter.defaultTier
                                 engine
                                 world

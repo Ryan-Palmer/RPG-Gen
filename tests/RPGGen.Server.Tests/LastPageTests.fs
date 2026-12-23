@@ -79,7 +79,26 @@ let private load (services: Program.Services) id = Expect.wantOk (Store.load ser
 let tests =
     testList
         "the last page's work"
-        [ testTask "a page the server stopped after gets its picture and its plot step before the next turn, once" {
+        [ test "a picture is still to come only for a last page whose last steps have not run, with pictures on" {
+              let pages = Fixture.story.Pages |> List.truncate 2 |> List.map stored
+              let drawing = Pictures.engraver (Pictures.fake (Store.StoriesRoot "none") TimeSpan.Zero) ignore
+
+              let plotted =
+                  { List.last pages with
+                      Plotted = Some(Fixture.hiddenNotebook "a secret" |> fst) }
+
+              Expect.isTrue (Pictures.plateToCome drawing pages) "the server stopped before it was drawn"
+              Expect.isFalse (Pictures.plateToCome (Pictures.none ()) pages) "pictures are off"
+              Expect.isFalse (Pictures.plateToCome drawing [ pages.Head; plotted ]) "it was missed for good"
+
+              let drawn =
+                  { List.last pages with
+                      Image = Some "pages/1.png" }
+
+              Expect.isFalse (Pictures.plateToCome drawing [ pages.Head; drawn ]) "it has its picture"
+          }
+
+          testTask "a page the server stopped after gets its picture and its plot step before the next turn, once" {
               do!
                   withStopped
                       (fun stories -> Plots.recorder FakeEngine.plotter stories ignore)

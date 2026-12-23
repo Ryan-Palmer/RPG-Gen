@@ -291,7 +291,7 @@ because its descriptions have changed since.
 
 A mark that fails means it does not merge.
 
-### Result (23 Dec; not merged)
+### Result (23 Dec: marks 1, 2, 3 and 5 pass; mark 4 fails on one page, which Ryan accepted)
 
 Mark 4 goes back to its original rule (coordinator): head is judged twice more in full, and these two take the place of the part of a second judging.
 
@@ -299,7 +299,10 @@ Runs `20261223-200006-34-new` and `20261223-201206-34-head`, judged as `slot34` 
 
 1. **Memory: pass.** Highest reading 27,798 MiB, from starts of 20,391-20,803. Head: 28,335, with other settings of Gemma at its end.
 2. **No doubts: pass.** 52 of 52 pages, none read on the CPU, no 30 s wait ran out.
-3. **Speed: open.** On the 22 clean pages new takes 10.3 s and head 18.7 (paired median 8.5 s, 5 needed). *Corrected at 23:35:* this note
+3. **Speed: pass, 9.9 s a page** in the quiet test (23:38; `20261223-233848-34-quiet-1` to `-234236-34-quiet-4`): median 4.9 s for new (4.8-5.2), 14.8 for head
+   (14.4-15.4), 8 pages each, words included; a page with two new portraits saved 22 and 26 s (one page each). Other programs used 4.3-8.1% of the CPU in every block.
+
+   *Before that, in the evening:* on the 22 clean pages new takes 10.3 s and head 18.7 (paired median 8.5 s, 5 needed). *Corrected at 23:35:* this note
    first said 13.0 and 5.7 s. That was wrong: `Timings.page` already holds the seconds of reading the words, and they were added again.
    The cross-check cannot be made, because the 9 Dec runs kept no times, and the machine was not quiet for either arm. A quiet test decides.
    *The quiet test (written before it runs):* `pictures.fsx --quiet`, eight pages of the two bell stories in the order new, head, head, new, by
@@ -307,7 +310,7 @@ Runs `20261223-200006-34-new` and `20261223-201206-34-head`, judged as `slot34` 
    Gemma stays loaded in eval mode for both. The run is noisy, and does not count, if programs other than ComfyUI and the test itself use more than 15%
    of the CPU on average in any block.
 4. **Quality: fails, on one page.** `FiguresEnough` loses 1 of 52 and its bar is 0 (`slot34three`: head judged three times, the others once).
-   The coordinator decides with Ryan.
+   Ryan accepted it as a judge's mistake (DECISIONS, 23 Dec); the mark does not move.
 
    | Class | New against head | Between the 9 Dec draws | Head's flips | Bar | |
    |---|---|---|---|---|---|

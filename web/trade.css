@@ -2,7 +2,7 @@
    open book, and the counter across the foot of both. Colours, fonts and paper come from book.css. */
 
 .trade {
-  --faded: #6e5940; --ochre: #8c5f16;
+  --faded: #5f4c36; --ochre: var(--ochre-ink);
   --line: rgba(43, 29, 20, 0.42);
   --wood-ink: #f3e2bd;
   --woodgrain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='220'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .04  0 0 0 0 .01  0 0 0 1.5 -.55'/></filter><rect width='100%' height='100%' filter='url(%23w)' opacity='.75'/></svg>");
@@ -18,7 +18,8 @@
 .trade :is(p, h2, h3, ul) { margin: 0; padding: 0; }
 .trade ul { list-style: none; }
 .trade button { cursor: pointer; }
-.trade :is(button, input, select):focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+.sheet { --focus: var(--vermilion); }
+.trade :is(button, input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .mast { flex: none; padding: 0.7rem 1rem 0.9rem; text-align: center; font-size: 0.86rem; font-style: italic; color: #c2ac84; }
 .mast p:first-child { font: 400 1.35rem var(--display); font-variant: small-caps; letter-spacing: 0.12em; color: #f0dfb6; }
@@ -62,7 +63,7 @@
 .holds { text-align: right; font-size: 0.84rem; font-style: italic; color: var(--faded); white-space: nowrap; }
 .holds b { display: block; font: 600 1.15rem var(--serif); color: var(--ochre); }
 .heroes { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; }
-.hero { padding: 0.1rem; border: 0; background: none; text-align: center; opacity: 0.62; filter: grayscale(0.5); transition: opacity 160ms, filter 160ms; }
+.hero { padding: 0.1rem; border: 0; background: none; text-align: center; opacity: 0.72; filter: grayscale(0.5); transition: opacity 160ms, filter 160ms; }
 .hero[aria-pressed="true"], .hero:hover { opacity: 1; filter: none; }
 .hero .cameo { width: 4.1rem; height: 5.1rem; margin: 0 auto 0.3rem; }
 .hero[aria-pressed="true"] .cameo { outline: 2px solid var(--gilt); }
@@ -132,7 +133,7 @@
 .half h3 b { flex: none; font: 600 0.98rem var(--serif); }
 .to { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem; margin-right: auto; font-size: 0.92rem; }
 .to::before { content: "carried by"; font-style: italic; opacity: 0.75; }
-.to button { padding: 0 0.55rem 0.08rem; border: 1px solid transparent; border-radius: 999px; background: none; opacity: 0.7; }
+.to button { padding: 0 0.55rem 0.08rem; border: 1px solid transparent; border-radius: 999px; background: none; opacity: 0.85; min-height: 24px; }
 .to button:hover { opacity: 1; }
 .to select { min-width: 0; max-width: 15rem; padding: 0 0.3rem; border: 1px solid var(--gilt); border-radius: 999px; background: #4a2a17; color: inherit; font: inherit; }
 .to:has(select) { flex-wrap: nowrap; min-width: 0; }

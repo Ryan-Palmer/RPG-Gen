@@ -121,6 +121,10 @@ module StoryDifficulty =
     /// (docs/design/creature-abilities.md, section 6).
     let foesPressHome (difficulty: StoryDifficulty option) = difficulty = Some StoryDifficulty.Hard
 
+    /// Whether the first blow of a fight that would fell a hero leaves them at 1 hit point (#402, Ryan, 23 Dec): at
+    /// Gentle only.
+    let sparesOnce (difficulty: StoryDifficulty option) = difficulty = Some StoryDifficulty.Gentle
+
     /// The DC bias (#154): the rung code rolls against for a DC the Interpreter picked. Gentle is one rung easier,
     /// never below Very easy (DC 5); Normal, Hard and a story without a difficulty keep the pick (the SRD gives only
     /// the ladder: "the GM ultimately sets them").
