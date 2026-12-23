@@ -10,7 +10,7 @@ let private everyPage _ = true
 let private afterOpening index = index > 0
 
 /// A turn page with only a number, a beat and narration set (for far reuse).
-let private farPage number (beat: string) : Page =
+let farPage number (beat: string) : Page =
     { Blank.page number with
         Input = if number = 0 then "" else "We go on."
         Beat = beat }
