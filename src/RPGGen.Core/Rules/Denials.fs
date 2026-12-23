@@ -115,6 +115,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
             | _ -> None)
 
     let rolls = played |> List.collect snd
+    let deciding = Chains.deciding played
+    let decidingRolls = deciding |> List.collect snd
 
     { Claims = claims
       Puppeted =
@@ -122,10 +124,10 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
         @ (played |> List.map fst |> List.filter Asked.isSettled |> List.map _.Actor)
         |> List.filter (fun id -> not (before.Party |> List.contains id))
         |> Set.ofList
-      Won = partyWon before rolls
-      WonBy = partyWinners before rolls
+      Won = partyWon before decidingRolls
+      WonBy = partyWinners before decidingRolls
       WonAgainst =
-        played
+        deciding
         |> List.filter (fun (action, own) ->
             before.Party |> List.contains action.Actor && not (partyWinners before own).IsEmpty)
         |> List.choose (fun (action, _) ->

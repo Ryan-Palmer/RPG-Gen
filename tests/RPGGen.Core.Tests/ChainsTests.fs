@@ -79,13 +79,28 @@ let tests =
           test "the Interpreter's own Advantage for the help gives way to the dice; its Disadvantage stays" {
               let advantageOf asked =
                   match
-                      play (linked StepLink.Helps) [ 5; 10; 10 ] [ bump; step miraId "lifts" (check Perception asked) ]
+                      [ bump; step miraId "lifts" (check Perception asked) ]
+                      |> Chains.withoutHelp (linked StepLink.Helps)
+                      |> play (linked StepLink.Helps) [ 5; 10; 10 ]
                   with
                   | [ _; _; Checked(_, _, _, roll, _) ] -> roll.Advantage
                   | other -> failtestf "unexpected rolls: %A" other
 
               Expect.equal (advantageOf Advantage) Disadvantage "the help failed"
               Expect.equal (advantageOf Disadvantage) Disadvantage "dark, and the help failed"
+          }
+
+          test "a step that only led on to another wins the page nothing (#273)" {
+              let won links dice =
+                  let played =
+                      Mechanics.runLinked None RulingAnswers.none links (Rng.fixedRolls dice) world [ bump; lift ]
+
+                  let denials = Denials.ofPage world played.Played
+                  denials.Won, denials.WonBy
+
+              Expect.equal (won (linked StepLink.Needs) [ 15; 2 ]) (false, Set.empty) "barged in, and the purse stayed"
+              Expect.equal (won (linked StepLink.Needs) [ 15; 19 ]) (true, set [ miraId ]) "the purse is Mira's"
+              Expect.equal (won [] [ 15; 2 ]) (true, set [ bramId ]) "two acts apart: each counts"
           }
 
           test "a chain of three stops where it breaks; a step the rules refuse was not done" {

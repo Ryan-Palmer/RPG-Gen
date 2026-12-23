@@ -302,6 +302,28 @@ let tests =
                   "with its skill"
           }
 
+          test "in a plan of two steps the ask takes the later check's place, and an ask not tried is no refusal (#273)" {
+              let sway intent =
+                  { Actor = mira
+                    Intent = intent
+                    Kind = Check("", SkillCheck Persuasion, Medium, Normal, Some(ObstacleId "old-tam")) }
+
+              let plan = [ sway "Mira flatters Old Tam"; sway "Mira asks Old Tam to come" ]
+              let check = Recruit.swayed world "Come with us!" plan |> Option.map snd
+              Expect.equal check (Some plan[1]) "the later one"
+
+              let asked = Recruit.action world ask (Some Recruit.Persuadable)
+
+              let reply link dice =
+                  let links = [ { Step = 1; After = 0; Link = link } ]
+                  let actions = Recruit.placed asked check plan
+                  let outcome = Mechanics.runLinked None RulingAnswers.none links (Rng.fixedRolls dice) world actions
+                  outcome.Played.Length, Recruit.reply asked (snd outcome.Played[1])
+
+              Expect.equal (reply StepLink.Needs [ 1 ]) (2, Recruit.NotAsked) "the flattery failed: he was not asked"
+              Expect.equal (reply StepLink.Helps [ 20; 20; 20 ]) (2, Recruit.Joins) "one roll decides"
+          }
+
           test "who did not join is not taken along, nor warmed" {
               let denials =
                   { Denials.ofPage world [] with

@@ -63,13 +63,17 @@ let yes (odds: Map<string, float> option list) = Odds.allAtLeast threshold [ "YE
 type Attempt =
     { Action: PlannedAction; CameOff: bool }
 
-/// The page's attempts (`Mechanics.Outcome.Played`): the party's actions, without the refused ones and the rests.
+/// The page's attempts (`Mechanics.Outcome.Played`): the party's actions, without the refused ones, the linked
+/// steps that were not tried (#262) and the rests.
 let attempts (party: CharacterId list) (played: (PlannedAction * RollResult list) list) : Attempt list =
     played
     |> List.filter (fun (action, rolls) ->
         List.contains action.Actor party
         && not action.Kind.IsTakeRest
-        && not (rolls |> List.exists _.IsRefused))
+        && not (rolls |> List.exists _.IsRefused)
+        && (match rolls with
+            | [ Chained _ ] -> false
+            | _ -> true))
     |> List.map (fun (action, rolls) ->
         // Someone else's check in the actor's action is a save against it.
         let results =

@@ -253,7 +253,8 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
 
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial). A linked step keeps its roll.
-            let! targeted, targetCalls = askTargets engine view.Seen.World input plan.Actions ct
+            let steps = Chains.withoutHelp links plan.Actions
+            let! targeted, targetCalls = askTargets engine view.Seen.World input steps ct
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
 
             let actions =

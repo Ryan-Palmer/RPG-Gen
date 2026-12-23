@@ -849,7 +849,7 @@ let runLinked
 
                     match Chains.effect link before with
                     | None -> marked
-                    | Some chained -> step story answers chained rng marked (Chains.withoutHelp link action)
+                    | Some chained -> step story answers chained rng marked action
 
             // Rolls are only ever appended, so this action's are the ones after the earlier actions'.
             let own = after.Rolls |> List.skip (min outcome.Rolls.Length after.Rolls.Length)

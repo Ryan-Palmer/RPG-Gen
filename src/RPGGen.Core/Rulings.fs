@@ -351,7 +351,7 @@ let private bargaining = set [ Persuasion; Deception; Intimidation; Performance 
 
 /// A party member won a social roll on the page: the price may be what they talked it down to (#324).
 let private haggled (world: World) (played: (PlannedAction * RollResult list) list) =
-    played
+    Chains.deciding played
     |> List.exists (fun (action, rolls) ->
         List.contains action.Actor world.Party
         && (match action.Kind with

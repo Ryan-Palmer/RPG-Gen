@@ -112,6 +112,8 @@ let reply (action: PlannedAction) (rolls: RollResult list) =
     match action.Kind with
     // The asker could not act by then: nobody was asked.
     | _ when rolls |> List.exists _.IsRefused -> NotAsked
+    // Nor when the step before failed and the ask was not tried (#262).
+    | Check _ when not (rolls |> List.exists _.IsChecked) -> NotAsked
     | NoRoll reason when reason = gladly -> Joins
     | Check _ when
         rolls
@@ -152,7 +154,8 @@ let mayBeMeant (world: World) (person: Character) =
     && Asked.canTalk person
 
 /// The party's first social check that such a person may be meant by, and them: whom it is aimed at, or when it names
-/// nobody, the one the player's words name, or the only one here. `world`: the players' view.
+/// nobody, the one the player's words name, or the only one here. When the same member sways the same person twice, the
+/// later check: "flatters him, then asks him to come" (#273). `world`: the players' view.
 let swayed (world: World) (input: string) (actions: PlannedAction list) =
     let people = PlayersView.present world |> List.filter (mayBeMeant world)
 
@@ -162,17 +165,24 @@ let swayed (world: World) (input: string) (actions: PlannedAction list) =
         | [], [ only ] -> Some only
         | _ -> None
 
-    actions
-    |> List.tryPick (fun action ->
-        match action.Kind with
-        | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Performance), _, _, against) when
-            List.contains action.Actor world.Party
-            ->
-            match against with
-            | Some(ObstacleId id) -> people |> List.tryFind (fun person -> person.Id = CharacterId id)
-            | None -> unnamed
-            |> Option.map (fun person -> person, action)
-        | _ -> None)
+    let checks =
+        actions
+        |> List.choose (fun action ->
+            match action.Kind with
+            | Check(_, SkillCheck(Persuasion | Deception | Intimidation | Performance), _, _, against) when
+                List.contains action.Actor world.Party
+                ->
+                match against with
+                | Some(ObstacleId id) -> people |> List.tryFind (fun person -> person.Id = CharacterId id)
+                | None -> unnamed
+                |> Option.map (fun person -> person, action)
+            | _ -> None)
+
+    checks
+    |> List.tryHead
+    |> Option.bind (fun (person, first) ->
+        checks
+        |> List.tryFindBack (fun (other, action) -> other.Id = person.Id && action.Actor = first.Actor))
 
 /// Who asks, and how: the member who rolls to sway them, with that skill when it is one of the ways to ask; else the
 /// first member who acts on the page, or the first who can.

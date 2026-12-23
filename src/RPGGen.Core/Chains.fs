@@ -63,13 +63,30 @@ let opposite =
     | Disadvantage -> Advantage
     | Normal -> Normal
 
-/// A helped check without the Advantage the Interpreter gave it: that was for the help, before its dice were known.
-let withoutHelp (link: StepLink) (action: PlannedAction) =
-    match link, action.Kind with
-    | StepLink.Helps, Check(reason, check, difficulty, Advantage, against) ->
-        { action with
-            Kind = Check(reason, check, difficulty, Normal, against) }
-    | _ -> action
+/// The actions with no Advantage from the Interpreter on a helped check: that was for the help, before its dice were known.
+let withoutHelp (links: LinkedStep list) (actions: PlannedAction list) =
+    actions
+    |> List.mapi (fun index action ->
+        match action.Kind with
+        | Check(reason, check, difficulty, Advantage, against) when
+            links |> List.exists (fun link -> link.Step = index && link.Link = StepLink.Helps)
+            ->
+            { action with
+                Kind = Check(reason, check, difficulty, Normal, against) }
+        | _ -> action)
+
+/// The played actions that decide what a page won: not a step that a later one was linked to. Barging into the mark wins
+/// nothing when the hand in the pocket then fails.
+let deciding (played: (PlannedAction * RollResult list) list) =
+    let ledOn =
+        pairs (played |> List.map fst)
+        |> List.filter (fun (_, later) -> snd played[later] |> List.tryHead |> Option.exists _.IsChained)
+        |> List.map fst
+
+    played
+    |> List.indexed
+    |> List.filter (fun (index, _) -> not (List.contains index ledOn))
+    |> List.map snd
 
 /// The link in plain words, for the page and the Resolver.
 let words (link: StepLink) (before: StepOutcome) =

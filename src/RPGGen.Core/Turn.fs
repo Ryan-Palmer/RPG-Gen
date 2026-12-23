@@ -343,7 +343,8 @@ type GuardVerdict =
       Asked: int
       Fired: int }
 
-/// The Interpreter's answer as the model gave it, before code's checks, and each check's verdict in the order they ran
+/// The Interpreter's answer as the model gave it, before code's checks (its second answer, when a folded plan was split into
+/// two tries, #273), and each check's verdict in the order they ran
 /// (#259), so a check can be switched off offline and the page replayed without it.
 type InterpreterTrace =
     {
