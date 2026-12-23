@@ -1,6 +1,6 @@
 # Side quests in play (plan, 22 Dec 2026; #272, follows #227)
 
-**Status (23 Dec): slices 1 to 3 are built (§8); D2 of slice 3 has failed twice and runs a last time. Slice 4 (#334): pay is built, which story a page belongs to is designed (§4b). No job is in play before slice 4.** It follows Ryan's sketch of 17 Dec
+**Status (23 Dec): slices 1 to 3 are built (§8); D2 of slice 3 has failed twice and runs a last time. Slice 4 (#334): pay is built, which story a page belongs to is built (§4b). No job is in play before slice 4.** It follows Ryan's sketch of 17 Dec
 (`story-arc.md` §15). Ryan, 22 Dec, on the three departures in the first plan: "Keep my sketch". On pay: yes.
 
 This replaces the plan of `6aaad105`. Its marks were never run. They are replaced because the design changed: §8 has the
@@ -51,7 +51,7 @@ whose clues, cast and next turn go in the next page's note. So a note holds one 
 |---|---|
 | Main story | No push, no nudge, no drift, and its front does not tick |
 | Other side quests | Nothing happens to them. They have no push, drift or note lines |
-| The served quest | The main arc's own rules: after 8 pages with no progress its clues can turn up anywhere, after 16 its beat comes to the party. Never in a safe place |
+| The served quest | Nothing pushes it. It waits where it is (§4b, point 3) |
 
 **The two notebook slots.** A clue already found is stored only in the notebook's secret, so the secret of a quest that
 is not served must stay. It is **parked**: it keeps its found clues, takes no slot and offers no clue. Code knows it by its
@@ -59,6 +59,8 @@ truth, which is the lead of that quest's beat, so nothing new is stored. This le
 one for the plotter, as today.
 
 ## 4. A forgotten job
+
+*Replaced by §4b on 23 Dec: no count of pages sets a job aside. The second gap's answer stands.*
 
 The sketch has two gaps here.
 
@@ -80,7 +82,10 @@ is paid, when its quest ends, or when its reward cannot happen any more.
 - A long stay in a safe town holds the main story: safe pages do not count toward setting a job aside.
 - A job that was set aside does not come back where the main story is here too: a tie keeps the story of the page before.
 
-## 4b. Which story a page belongs to: the design for slice 4 (23 Dec, not built)
+## 4b. Which story a page belongs to (23 Dec, built in #334)
+
+Built and tested without a model. The question has not been measured (P0). Points 3 and 4 are in a commit of their own (`1825377f`),
+because Ryan has not approved them as such yet.
 
 Ryan's rules, 23 Dec (`player-paced.md`, #288): no forced clocks, an event waits at its place until the party arrives,
 nothing chases the player, and dithering is a fine way to play. Parts of §3 and §4 break them: jobs that push after 8 and
@@ -109,7 +114,11 @@ the page before. It is asked only while a job is open, and not when one strong t
 - **Gap 3, a job left behind.** It comes back in the same two ways, also where the main story is here too.
 - **The 8-page count goes.** It was there so that a forgotten job could not hold the main story for ever. The player's words do that now.
 - **What the question sees of the main story** is the act's question and never the truth behind it. The answer is a letter, and no page sees it.
-- **Known limit:** the answer comes after the page, so it changes the next page and not the one on which they turn back.
+- **Known limit:** the answer comes after the page, so it changes the next page and not the one on which they turn back. Asking
+  before the page would cost little time and gain almost nothing. The note's "next turn" waits until the people it needs are
+  with the party, and only the end of the page tells where the party is. The clues, too, come back only when the notebook moves
+  on, after the page. #288 has the same limit: code learns of an arrival after the page, so the event comes on the next one.
+- **While the party stays with a job's giver,** the place decides and nobody asks. The words count from the page on which the party leaves.
 
 **3. A job never chases.** While a job is served there is no drift, no clue that turns up anywhere because pages went by, and no beat
 brought to the party. The main story keeps today's rules until #288 changes them. While a job is served it stands still, as in §3.
@@ -118,6 +127,12 @@ brought to the party. The main story keeps today's rules until #288 changes them
 ever. So a part opens when two of its clues are found (as now) **or when the party stands at a place that it needs**. No
 clue is given unearned: the party walked there. If it is a later part's place, that part opens and the ones before it are behind the
 party. The explorer who finds the climax first has a shorter job.
+
+Two rules were added while building:
+
+- **Only a place the party has never been skips parts.** Coming home to the town where the climax happens is not finding it.
+- **A part that needs no place opens with whom or what it needs,** the giver not counted. In the 87 usable drafts of the two D runs,
+  about half of the parts name no place (for the climax, 21 of 41 and 21 of 46). Those would have had no key but their clues.
 
 **How this agrees with #288.** Its waiting event is one happening at one real place, fired by arrival, and it names side quests as a
 short chain of them. Point 4 is that trigger, on the beats that exist. If #288's experiment passes, a job's parts take
@@ -129,9 +144,9 @@ there at will. #327 (a map made first) would solve that.
 
 **For the coordinator, and Ryan where it changes his sketch:**
 
-- Points 3 and 4 change the sketch of 17 Dec, which gave jobs the main arc's pushes and made clues the only key. They follow his
-  words of 23 Dec. He should see them in one line before they are built.
-- Points 1 and 2 change no decision of his.
+- Points 3 and 4 change the sketch of 17 Dec, which gave jobs the main arc's pushes and made clues the only key. They follow
+  Ryan's words of 23 Dec. The coordinator agreed to build all four, and tells Ryan.
+- Points 1 and 2 change nothing that Ryan decided.
 
 **Tests before any model run:** nothing about a job or the main story changes on 60 pages of idling in a town; no order of
 pages leaves a story that its place or the question cannot bring back; a companion or a carried thing never decides alone;
@@ -147,8 +162,8 @@ with no job open, every saved page gives the same result as now (C1).
 | P4, the long set, three times | 52 | 0 | With no job open code gives today's result (C1, offline). Stuck pages and main beats are reported from the 6 stories |
 | Cassettes, if the request changes | 0 | 8 | One slot in play mode; an estimate |
 
-- **What is lost:** 20 turns seldom reach a job's end, so the pace is not measured. Ryan asked to look at the real pace himself, and
-  his own play shows it better than bots do.
+- **What is lost:** 20 turns seldom reach a job's end, so the pace is not measured. Ryan asked to look at the real pace, and
+  Ryan's own play shows it better than bots do.
 - **Also lost:** the list of jobs on offer is in the note of a hub's pages even when no job is taken, and no head run would show what
   that does to the main story. The 6 stories only report it.
 - **P3** (a beat of the job happens in half of the stories that took one) stays as a mark. It was forecast for 48 pages, so it is hard in 20.
