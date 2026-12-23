@@ -235,27 +235,19 @@ let private noAct (denials: Denials) (world: World) (puppets: CharacterId list) 
         let names = puppets |> List.map (nameOf world) |> String.concat ", "
         $"only the party acts on the player's word ({names} did not act)"
 
-/// Why `who` earns no coin or treasure on this page, if their own claim was refused. Never after their own won roll, or
-/// on a page that completes a quest.
-let private ownRefusal (denials: Denials) (world: World) (who: CharacterId) =
-    if not (party world who) || denials.WonBy.Contains who || completesQuest denials then
-        None
-    else
-        refusedClaim denials who
-        |> Option.map (fun claim ->
-            $"{nameOf world who}'s act was refused on this page ({claim.Reason}) and they won no roll")
-
 /// Why coin or treasure for `who` would grant what the page refused, if it would: a member whose own claim was
-/// refused (`ownRefusal`), or any member on a page where the words acted for a non-player. Not a failed roll alone: in saved play the DM's small find after a failed check (a
+/// refused, or any member on a page where the words acted for a non-player. Never after the member's own won roll, or
+/// on a page that completes a quest. Not a failed roll alone: in saved play the DM's small find after a failed check (a
 /// silver coin, a guild scrap) is honest.
 let private unearnedCoin (denials: Denials) (world: World) (who: CharacterId) =
     if not (party world who) || denials.WonBy.Contains who || completesQuest denials then
         None
-    elif denials.Puppeted.IsEmpty then
-        ownRefusal denials world who
     else
-        ownRefusal denials world who
-        |> Option.orElse (Some $"{noAct denials world (Set.toList denials.Puppeted)} and no roll of theirs was won")
+        match refusedClaim denials who with
+        | Some claim -> Some $"{nameOf world who}'s act was refused on this page ({claim.Reason}) and they won no roll"
+        | None when not denials.Puppeted.IsEmpty ->
+            Some $"{noAct denials world (Set.toList denials.Puppeted)} and no roll of theirs was won"
+        | None -> None
 
 /// An item ending in `holder`'s hands, made on this page (created, or handed over after it was made): the refused
 /// member's own hands never get one, unless they pay for it; treasure is coin.
@@ -323,22 +315,8 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
     // the one they agreed to (#263).
     | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who && not (Asked.grants denials.Answer op) ->
         Some $"{noAct denials world [ who ]}: no promise is made; leave the PromiseReward out"
-    // A promise's payment (#251) gives nothing to a member whose own act was refused. Words that acted for a non-player
-    // do not stop it (#270): the promise is open in Core, not the player's claim.
-    | PayPromise(_, receiver, cp, items) ->
-        let treasure (item: ItemId) = world.Items.TryFind item |> Option.exists (fun found -> found.Kind.IsTreasure)
-
-        let made = items |> List.filter (fun item -> not (denials.Known.Contains item))
-
-        made
-        |> List.tryPick (fun item -> madeFor denials world (Some receiver) false "KeepPromise")
-        |> Option.orElse (
-            if cp > 0 || items |> List.exists treasure then
-                ownRefusal denials world receiver
-                |> Option.map (fun why -> $"{why}: no payment is gained; leave the KeepPromise out")
-            else
-                None
-        )
+    // A promise's payment (#251) is not judged here (#270): the promise is open in Core, whoever's act was refused and
+    // whoever the words acted for.
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
     | ChangeGold(who, cp) when cp > 0 ->
         unearnedCoin denials world who

@@ -157,8 +157,7 @@ let tests =
               Expect.hasLength applied.Rejected 1 "Sister Maud is not in the party"
           }
 
-          test
-              "words that act for a non-player do not stop an open promise being paid; the member's own refused act does" {
+          test "an open promise is paid whoever's act was refused; loose coin still is not" {
               let world = hall.Value
 
               let refused actor =
@@ -179,12 +178,12 @@ let tests =
 
               let keep = KeepPromise(reeve, true, [ to' bram 5000 ])
 
-              for actor in [ maud; aldous ] do
+              for actor in [ maud; aldous; bram ] do
                   Expect.isEmpty (rejected (refused actor) [ keep ]) "the reeve owes it"
                   Expect.hasLength (rejected (refused actor) [ ChangeGold(bram, 5000) ]) 1 "loose coin is still refused"
 
-              Expect.hasLength (rejected (refused bram) [ keep ]) 1 "Bram's own act was refused"
-              Expect.isEmpty (rejected (refused mira) [ keep ]) "Mira's was, and Bram takes it"
+              let shared = KeepPromise(reeve, true, [ to' bram 2500; to' mira 2500 ])
+              Expect.isEmpty (rejected (refused mira) [ shared ]) "Mira's act was refused, not her half"
           }
 
           test "a promiser who has joined the party takes no share, and their own payment is not a payout (#324)" {

@@ -174,3 +174,12 @@ Agreed with the coordinator. The failed mark in section 8 stays as recorded.
 
 **Stopped here.** Blind set 3 has not been run. The same reasoning would take `PayPromise` out of this half too: the promise is open in Core, whoever's act was refused. But that would be a second rule changed
 after a look at this set, so a third run of it would prove little.
+
+## 11. No denial judges a promise's payment; how blind set 3 is judged (23 Dec, written before the run)
+
+Agreed with the coordinator. Both failed runs stay recorded, and the frozen set does not run a third time.
+
+- **`PayPromise` is out of the page denials altogether.** That deletes a rule: `Denials.fs` is shorter than on v2. A member whose act was refused still gets no loose coin and no item made on the page.
+- **Offline replay** of the 45 saved answers of section 10 (`spikes/promise-pay-270/again.fsx`, the build of that run against this one): the four misses are mended and the other 41 pages are the same.
+- **Blind set 3 runs once,** 3 repeats, new and head (v2 `cd3240b8`) side by side, on the marks of section 3 ("Harm elsewhere"). It is the last run. If a mark fails, work stops, and what the
+  feature is worth against head is reported.
