@@ -129,7 +129,7 @@ Follow real D&D so it is familiar and consistent. Source: the D&D System Referen
 - **Middleware on `IChatClient`:** a delegating client records and replays every request/response as a **cassette** (deterministic tests), and another captures per-call timings and token counts for the eval harness. Use the framework's OpenTelemetry hooks if they give this for free.
 - **Turn pipeline:** start as plain F# `async` composition calling the agents (five steps, one fan-out; our event log is already the checkpoint). Spike **Agent Framework Workflows** in Phase 0 and adopt them for the pipeline only if streaming events surface cleanly and they add no measurable latency. Record the decision either way.
 - **Evals:** check whether `Microsoft.Extensions.AI.Evaluation` (evaluators, reporting, response caching) fits the judge metrics before hand-rolling them.
-- **Prompt cache:** prompts share a stable prefix (instructions, world bible, state slice) so LM Studio reuses its cache across the three calls.
+- **Prompt cache:** the stages share no prefix (measured, #34, `docs/design/speed-pass.md`): each starts with its own instructions. LM Studio reuses only a repair's copy of the Resolver's prompt. Sharing one would save .2-.3 s a page at most, so it is not planned.
 - **Risks to settle in spike S1:**
   1. Schema generation and deserialisation for F# records and unions (v1 fell back to mutable classes with `[<JsonRequired>]`). Fallback: pass a hand-built JSON schema as the response format and deserialise with `FSharp.SystemTextJson`.
   2. Chat Completions vs Responses API against LM Studio (v1 noted that instructions did not work through the Responses API).
@@ -170,7 +170,7 @@ Follow real D&D so it is familiar and consistent. Source: the D&D System Referen
 
 v1: ~210–240 s per turn. **Targets (to be measured in Phase 0, not promised):** first narration text ≤ 3 s, first audio ≤ 4 s, illustration ≤ 8 s, whole page ≤ 15 s.
 
-Levers: three short constrained calls in place of ~11 round-trips; no full-state rewrites; `127.0.0.1`; shared prompt prefix; thinking off; everything streamed. (Parallel stages were tried in Phase 0 and rejected.)
+Levers: three short constrained calls in place of ~11 round-trips; no full-state rewrites; `127.0.0.1`; thinking off; everything streamed. (Parallel stages were tried in Phase 0 and rejected.)
 
 **Measured turn layout (Phase 0, S4 follow-up; 3 real turns, Gemma at 12k context):** Gemma always resident. Narrate (peak ~20.9 GB, ~1–2 s for 120 words) → illustrate with the voice parked and FLUX.3's text encoder on CPU (peak ~28.2 GB, ~14 s) → `/free` FLUX.3 → unpark voice, speak, park (peak ~26.3 GB; first audio ~1 s; ~1× real time). Every stage stays under 30.5 GB. With the text encoder on GPU the image stage peaked at 31.7 GB, over the ceiling. Running over budget also spilled into shared memory and made the LLM's speed erratic, so the budget is a stability limit, not just a margin.
 
