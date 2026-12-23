@@ -635,7 +635,7 @@ type EdgeKind =
     | Open
     /// On a foe: its attacks have Disadvantage.
     | Hindered
-    /// On a foe pushed away: its next attack has Disadvantage.
+    /// On a foe pushed away or told to give up: its next attack has Disadvantage.
     | Unbalanced
     /// On a hero who hid (the SRD's Hide): attacks on them have Disadvantage and their next attack has Advantage.
     | Hidden

@@ -317,7 +317,7 @@ let wonActs =
                           start
                           [ threat; dodge bramId; dodge banditId ]
 
-                  Expect.equal (won outcome.Events) [ banditId, EdgeKind.Hindered, miraId, 3 ] "hindered meanwhile"
+                  Expect.equal (won outcome.Events) [ banditId, EdgeKind.Unbalanced, miraId, 2 ] "thrown off meanwhile"
                   Expect.equal outcome.Demanded [ banditId ] "told to give up"
 
                   FoeAi.moraleWith None (dice [ banditId, [ 2; 1 ] ]) outcome.Demanded start outcome.World

@@ -160,7 +160,8 @@ let shove = row (always "shove every round" (Strength ShoveDown))
 let grapple = row (always "grapple every round" (Strength Grapple))
 let wasted = row (once "round 1 wasted" Wait)
 
-for difficulty in [ Medium; Easy ] do
+// Very easy: nearly every act is won, so round 1 shows what a won edge is worth. The marks are Medium's.
+for difficulty in [ Medium; Easy; VeryEasy ] do
     let every = [ for name, act in edges difficulty -> name, row (always $"{name} every round, {difficulty}" act) ]
     let opened = [ for name, act in edges difficulty -> name, row (once $"{name} in round 1, {difficulty}" act) ]
     let known = List.map2 min shove grapple

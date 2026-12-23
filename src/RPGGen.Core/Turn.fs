@@ -108,7 +108,7 @@ type ActEdge =
     | Opening
     /// The foe's attacks have Disadvantage.
     | Hinder
-    /// The foe may run or yield: a hurt one makes a morale save, and until then it is hindered.
+    /// The foe may run or yield: a hurt one makes a morale save at the round's end. Its next attack has Disadvantage.
     | GiveUp
     /// The act is about something other than the fight.
     | NoEdge

@@ -427,7 +427,8 @@ let facts (before: World) (after: World) (events: Event list) =
               | EdgeKind.Open ->
                   $"{characterName edge.On} is open to the party's blows, thanks to {characterName edge.By}"
               | EdgeKind.Hindered -> $"{characterName edge.On} is hampered by {characterName edge.By} and strikes badly"
-              | EdgeKind.Unbalanced -> $"{characterName edge.On} is pushed back off balance by {characterName edge.By}"
+              | EdgeKind.Unbalanced ->
+                  $"{characterName edge.On} is thrown off by {characterName edge.By}: its next blow goes badly"
               | EdgeKind.Hidden -> $"{characterName edge.On} is out of the foes' sight"
               | EdgeKind.Steeled -> $"{characterName edge.On} refuses to give up"
           | DeathSaveRolled(who, tally) when tally.Successes >= 3 -> $"{characterName who} is stable"

@@ -101,7 +101,7 @@ let won
               edge foe EdgeKind.Unbalanced ],
             None
         | Asks foe, Some(EdgeAnswer Opening) -> [ edge foe EdgeKind.Open ], None
-        | Asks foe, Some(EdgeAnswer GiveUp) -> [ edge foe EdgeKind.Hindered ], Some foe
+        | Asks foe, Some(EdgeAnswer GiveUp) -> [ edge foe EdgeKind.Unbalanced ], Some foe
         | Asks foe, _ -> [ edge foe EdgeKind.Hindered ], None
 
 /// The edges an attack uses up: the attacker's own Unbalanced or Hidden.
