@@ -67,7 +67,7 @@ Tests: the frozen `old-logs/pre-combat` still loads, and gets a new companion lo
 
 ## 5. Prices
 
-**The table is agreed with #328.** It is one table in `Srd.fs`: a price in gold, and how many pieces it buys (the lot). What the SRD prices at 1 gp or more stays as it is. The rest costs 1 gold:
+**This section is agreed with #328, but for the last paragraph, which needs a yes.** It is one table in `Srd.fs`: a price in gold, and how many pieces it buys (the lot). What the SRD prices at 1 gp or more stays as it is. The rest costs 1 gold:
 
 | For 1 gold | Things |
 |---|---|
@@ -82,14 +82,14 @@ No bundle holds more than 1 gp of goods at SRD prices. A test pins it. One torch
 
 **Buying:** whole bundles, rounded up. In words, a hero gets the number they asked for: one candle also costs 1 gold.
 
-**No known price:** ten such things sell for 1 gold. The prices that the starting kits still lack (packs, spellbook, holy symbol, thieves' tools, arrows) go into the table with this ticket.
+**No known price:** the whole stack sells for 1 gold, however many are in it, and is sold whole. So a bone whistle brings 1, and so does a sack of pebbles. The prices that the starting kits still lack (packs, spellbook, holy symbol, thieves' tools, arrows) go into the table with this ticket.
 
-**Selling gear (still open with #328):** a new `Srd.salePrice`. Each *whole* bundle brings half its price, rounded down, and at least 1 gold. A single torch brings nothing.
-#328 would add up a whole deal and round down once, with no "at least 1". That is safe with any haggling, but a rope sold alone brings nothing. They are asked to test both.
+**Selling gear:** a new `Srd.salePrice`. Each *whole* bundle brings half its price, rounded down, and at least 1 gold. A single torch brings nothing.
+#328 tested it with `spikes/trade-screen-328/machine.fsx`, at the best haggling terms: no profit in 1,000,000 random deals, nor in 102,500 ways to buy 1 to 40 of a thing and sell it in heaps. (Ink pen and jug were still at 10 for 1 in that run.)
 
 - A rope is bought for 1 and sold for 1. Without "at least 1" a rope would sell for nothing, which is hard on an honest player.
 - It is counted for each thing, so splitting or joining sales changes nothing.
-- **Haggling must leave 1-gold things alone.** With three tenths off a *total*, ten ropes cost 7 and sell one by one for 10. #328 has been told.
+- **Haggling leaves 1-gold things alone, both ways,** at the counter and in words. Without that rule 25,884 of the 102,500 ways make a profit.
 
 **A sale in words** needs one more change, or the rule does not hold there. #312 lets it bring the SRD price *plus 50 gp* at level 1, and #328 found the same hole. **Proposed:** a thing with a known price brings at most that price, and `OverWorth` is deleted.
 #312 already brings a larger sum down to the most and never refuses it, so no honest sale is lost. It means that rope sold in words can bring its full price, and not a profit. A won haggle when buying still leaves a small gap.
