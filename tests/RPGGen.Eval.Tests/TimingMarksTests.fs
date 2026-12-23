@@ -24,6 +24,7 @@ let private page number repaired (timings: (string * float) list) : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []

@@ -25,6 +25,7 @@ let private page number events summary narration : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = events

@@ -23,6 +23,7 @@ let private page number narration (events: Event list) (arced: Event list) : Pag
       Arced = (if arced.IsEmpty then None else Some arced)
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = events

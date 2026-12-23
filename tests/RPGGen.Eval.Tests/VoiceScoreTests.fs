@@ -39,6 +39,7 @@ let private page number narration audio : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []

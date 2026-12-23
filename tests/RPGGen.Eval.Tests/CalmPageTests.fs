@@ -41,6 +41,7 @@ let private page number actions events : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = events

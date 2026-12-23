@@ -38,6 +38,7 @@ let private page number (input: string) (summary: string) (narration: string) : 
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []

@@ -140,7 +140,7 @@ for folder in folders do
                    Story = story
                    Scenario = scenario
                    Page = page.Number
-                   Sky = string sky[scenario][page.Number]
+                   Sky = string (sky[scenario][page.Number])
                    Weather = (Illustrate.worldAt pages page.Number).Weather
                    Question = asked.Name
                    Shares = words |> List.map (fun word -> word, share word) |> Map.ofList |}

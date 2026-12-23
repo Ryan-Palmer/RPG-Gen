@@ -339,6 +339,41 @@ let castTiebreakQuestion
           yield! optionLines options order
           yield oneWord order ]
 
+/// Where a page's picture is set (#373, #374, docs/design/picture-match.md): asked of the shot, and of the place's look.
+let settingRule =
+    "You help illustrate a D&D storybook. You read a few words and say whether they show the open air."
+
+/// Are the people in this shot under the open sky?
+let settingQuestion (place: Location option) (shot: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "the people in the picture are outdoors, under the open sky"
+              "NO", "they are in a room, a cave, a tunnel or a mountain, with a roof or rock over them" ]
+
+    String.concat
+        "\n"
+        [ yield $"The picture: {shot}"
+          for place in Option.toList place do
+              yield $"The party is at: {place.Name}. {place.Description}"
+          yield
+              "Are the people in this picture outdoors? Where they stand counts, not what they look at. If the picture's words name another place than the party's, the picture's words count."
+          yield! optionLines options order
+          yield oneWord order ]
+
+/// Does a place's look show it from outside?
+let lookQuestion (look: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "the open air: a street, a shore, a wood, or a building seen from outside"
+              "NO", "the inside of a room, a cave, a tunnel or a stair, with a roof or rock overhead" ]
+
+    String.concat
+        "\n"
+        [ yield $"A place in the book looks like this: {look}"
+          yield "What do these words show?"
+          yield! optionLines options order
+          yield oneWord order ]
+
 // ---------- The no-magic question (#129, docs/design/no-magic-question.md) ----------
 // Ryan's question (13 Dec) in Kev's framing: the action and the world bible's Magic line only, no state, no Never
 // line, no proposed check. Asked in both orders (yesNoOrders); odds from the first word (Llm.firstWordOdds), verdict

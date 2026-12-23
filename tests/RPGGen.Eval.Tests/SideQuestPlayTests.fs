@@ -38,6 +38,7 @@ let private page number events arced : Page =
       Arced = Some arced
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = events

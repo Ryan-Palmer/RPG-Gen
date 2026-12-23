@@ -67,6 +67,7 @@ let pageOf number events shot : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = events
@@ -224,7 +225,7 @@ let tests =
                     Mood = "Somber" }
 
               let place = World.tryLocation opened.PartyLocation opened
-              let prompt = pagePrompt engraving shot place [ mira; tam; bram ]
+              let prompt = pagePrompt engraving shot (settingOf opened None) [ mira; tam; bram ]
               Expect.stringStarts prompt "Mira leans toward Old Tam on the pier, Bram behind her." "shot first"
               Expect.stringContains prompt $"The place: {place.Value.Visual}." "place visual"
               Expect.stringContains prompt "Mood: Somber." "mood"
@@ -466,7 +467,11 @@ let tests =
                     Mood = "Somber" }
 
               let place = World.tryLocation greyhollow.PartyLocation greyhollow
-              snapshot "prompt-page-greyhollow.txt" (pagePrompt engraving shot place (party greyhollow))
+
+              snapshot
+                  "prompt-page-greyhollow.txt"
+                  (pagePrompt engraving shot (settingOf greyhollow None) (party greyhollow))
+
               snapshot "prompt-cover-greyhollow.txt" (coverPrompt engraving "Under Greyhollow" place (party greyhollow))
           }
 
@@ -527,7 +532,7 @@ let tests =
               let castOf shot = cast world shot None |> List.map _.Name
 
               Expect.equal
-                  (castOf "Old Tam waves at Bram")
+                  (castOf "Old Tam waves at Bram and the others")
                   [ "Bram"; "Old Tam"; "Mira" ]
                   "named (party in sheet order first), then the unnamed party"
 
@@ -552,7 +557,7 @@ let tests =
 
               let sneaking = { bram with Tags = set [ "hidden" ] }
               let world = opened |> withCharacters [ tam; lurker; sneaking ]
-              let shot = "Sable Quill watches Old Tam and Mira from the dark"
+              let shot = "Sable Quill watches Old Tam, Mira and Bram from the dark"
               Expect.equal (outsideParty world |> List.map _.Name) [ "Old Tam" ] "only the people the players can see"
               Expect.isEmpty (namedOutside world shot |> List.filter ((=) lurker.Id)) "not by the name match"
 
@@ -675,9 +680,9 @@ let tests =
                   "described, not named, and chosen"
 
               Expect.equal
-                  (castOf "Old Tam waves at Bram" [ CharacterId "guard" ])
+                  (castOf "Old Tam waves at Mira and Bram" [ CharacterId "guard" ])
                   [ "Mira"; "Bram"; "Customs Guard" ]
-                  "a name in the shot is not read"
+                  "a stranger's name in the shot is not read"
 
               Expect.equal
                   (castOf "A wide shot" [ CharacterId "hermit"; CharacterId "mira" ])
@@ -748,6 +753,95 @@ let tests =
                   (drawn "Corwin and Hilde face a burly man" [ CharacterId "guard" ])
                   [ "Mira"; "Hilde"; "Corwin Ash"; "Customs Guard" ]
                   "and beside one chosen"
+          }
+
+          test "a hero the shot leaves out is not drawn (#375)" {
+              let guard = npc "guard" "Customs Guard" "a guard"
+              let world = opened |> withCharacters [ guard ]
+              let drawn shot chosen = cast world shot chosen |> List.map _.Name
+
+              for chosen in [ Some []; None ] do
+                  Expect.equal (drawn "Mira kneels at the water's edge" chosen) [ "Mira" ] "only the one it names"
+                  Expect.equal (drawn "Rain falls on the pier" chosen) [ "Mira"; "Bram" ] "it names nobody: all"
+
+                  Expect.equal
+                      (drawn "Seen from behind the party, Mira points at the cave" chosen)
+                      [ "Mira"; "Bram" ]
+                      "the whole party is in it"
+
+              Expect.equal
+                  (drawn "Mira leans over the counter; a clerk frowns" (Some [ guard.Id ]))
+                  [ "Mira"; "Customs Guard" ]
+                  "nobody to stand in for the stranger"
+
+              Expect.equal
+                  (drawn "The guard bars the way" (Some [ guard.Id ]))
+                  [ "Mira"; "Bram"; "Customs Guard" ]
+                  "a shot of the stranger alone keeps the heroes"
+          }
+
+          test "setting: the look when it fits the shot, the weather and the light outdoors only (#373, #374)" {
+              let world =
+                  { opened with
+                      Clock = GameTime(18 * 60)
+                      Weather = "cold rain off the sea" }
+
+              let place = (World.tryLocation world.PartyLocation world).Value
+
+              let setting underSky lookUnderSky =
+                  settingOf
+                      world
+                      (Some
+                          { UnderSky = underSky
+                            LookUnderSky = lookUnderSky })
+
+              let look = $"The place: {place.Visual}."
+              let outdoors = "Outdoors, at dusk. The weather: cold rain off the sea."
+              Expect.equal (settingOf world None) (Some look) "no answer: the look alone"
+              Expect.equal (setting true true) (Some $"{look} {outdoors}") "outdoors"
+              Expect.equal (setting true false) (Some outdoors) "a room's look is left out of an outdoor shot"
+              Expect.equal (setting false false) (Some look) "indoors: no weather"
+
+              Expect.equal
+                  (setting false true)
+                  (Some $"The place: inside {place.Name}, with walls and a ceiling around them.")
+                  "a building's outside is left out of a shot inside it"
+          }
+
+          test "setting questions: both answered or none, and a place without a look is not asked about" {
+              let ask (world: World) answer =
+                  let odds _ (question: string list -> string) _ =
+                      Threading.Tasks.Task.FromResult(answer (question [ "YES"; "NO" ]))
+
+                  (SideQuestions.settingOf odds world "Mira on the shore" CancellationToken.None)
+                      .GetAwaiter()
+                      .GetResult()
+
+              let yes = Some(Map [ "YES", 0.9; "NO", 0.1 ])
+              let no = Some(Map [ "YES", 0.2; "NO", 0.8 ])
+              let ofLook (question: string) = question.StartsWith "A place in the book"
+
+              Expect.equal
+                  (ask opened (fun question -> if ofLook question then [ no; no ] else [ yes; yes ]))
+                  (Some
+                      { UnderSky = true
+                        LookUnderSky = false })
+                  "each its own answer"
+
+              Expect.isNone
+                  (ask opened (fun question -> if ofLook question then [ yes; None ] else [ yes; yes ]))
+                  "one short"
+
+              let bare =
+                  { opened with
+                      Locations = opened.Locations |> Map.map (fun _ place -> { place with Visual = "" }) }
+
+              Expect.equal
+                  (ask bare (fun question -> if ofLook question then [ None ] else [ no; no ]))
+                  (Some
+                      { UnderSky = false
+                        LookUnderSky = false })
+                  "nothing to disagree"
           }
 
           test "a page's cast answer survives the page log and reaches the picture's cast (#183)" {
@@ -1205,7 +1299,7 @@ let tests =
 
               let climb =
                   Some
-                      { Shot = "Mira climbs the rope"
+                      { Shot = "Mira climbs the rope Bram holds"
                         Mood = "" }
 
               let story: Store.Story =

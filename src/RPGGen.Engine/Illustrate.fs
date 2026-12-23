@@ -276,13 +276,49 @@ let portraitPrompt (style: string) (character: Character) =
     let who = named ", " character
     $"Full-length character portrait, standing, plain parchment background, facing the viewer. {who} Style: {sentence style} {noText}"
 
-/// The page image's prompt. The cast is in reference order: the first is <ref_image_0>.
-let pagePrompt (style: string) (shot: Shot) (place: Location option) (cast: Character list) =
-    let setting =
+/// The light the clock gives (#373).
+let private partOfDay (GameTime minutes) =
+    match minutes % 1440 / 60 with
+    | 5
+    | 6 -> "at dawn"
+    | hour when hour >= 7 && hour < 17 -> "in daylight"
+    | 17
+    | 18
+    | 19 -> "at dusk"
+    | _ -> "at night"
+
+/// Where the page's picture is set, for `pagePrompt`: the place's look, unless it describes the outside of a place the
+/// people are inside, or the other way round (#374); then under the open sky the time of day and the weather (#373).
+/// Without a `PictureSetting` (older pages, no answer): the look alone.
+let settingOf (world: World) (setting: PictureSetting option) =
+    let place = World.tryLocation world.PartyLocation world
+
+    let look =
         place
-        |> Option.map _.Visual
-        |> Option.filter (String.IsNullOrWhiteSpace >> not)
-        |> Option.map (fun visual -> $"The place: {sentence visual}")
+        |> Option.filter (_.Visual >> String.IsNullOrWhiteSpace >> not)
+        |> Option.map (fun place -> $"The place: {sentence place.Visual}")
+
+    let outdoors =
+        let weather =
+            if String.IsNullOrWhiteSpace world.Weather then "" else $" The weather: {sentence world.Weather}"
+
+        $"Outdoors, {partOfDay world.Clock}.{weather}"
+
+    match setting with
+    | None -> Option.toList look
+    | Some setting ->
+        let fitting = if setting.LookUnderSky = setting.UnderSky then look else None
+
+        match setting.UnderSky, fitting, place with
+        | true, _, _ -> Option.toList fitting @ [ outdoors ]
+        | false, None, Some place -> [ $"The place: inside {place.Name}, with walls and a ceiling around them." ]
+        | false, _, _ -> Option.toList fitting
+    |> function
+        | [] -> None
+        | sentences -> Some(String.concat " " sentences)
+
+/// The page image's prompt; `setting` is `settingOf`. The cast is in reference order: the first is <ref_image_0>.
+let pagePrompt (style: string) (shot: Shot) (setting: string option) (cast: Character list) =
 
     let mood =
         Some shot.Mood
@@ -380,16 +416,30 @@ let outsideParty (world: World) = presentInOrder world |> List.filter (standing 
 /// order.
 let namedOutside (world: World) (shot: string) = outsideParty world |> List.filter (namedInShot shot) |> List.map _.Id
 
+/// Words for the party as a whole: a shot with one shows also the members it does not name.
+let private wholeParty =
+    Regex(@"\b(party|companions?|heroes|adventurers|others)\b", RegexOptions.IgnoreCase)
+
+/// The party members the picture shows: all who stand, but a shot that names some of them and not the whole party shows
+/// only those (#375: a hero whom the shot left out was drawn as the stranger in it, or twice).
+let private partyShown (world: World) (shot: string) =
+    let party = presentInOrder world |> List.filter (standing world)
+
+    match party |> List.filter (namedInShot shot) with
+    | [] -> party
+    | _ when wholeParty.IsMatch shot -> party
+    | named -> named
+
 /// The page image's cast, in reference order, at most `maxCast`. `chosen` is the cast question's answer (#183,
-/// `Page.Cast`): with it, the standing party (sheet order), then the chosen people present outside it in the places
+/// `Page.Cast`): with it, the party members shown (`partyShown`, sheet order), then the chosen people present outside it in the places
 /// left, and always at least one of them when any is chosen. When the party is too many for the places (a companion
 /// makes five, #224), the last members whom the shot does not name are left out first (#324). Without it
-/// (older pages, the question off or unanswered), the people present whom the shot names, then the standing party
-/// unnamed. Nobody else: an unnamed bystander or a fallen member who is neither chosen nor named is not drawn.
+/// (older pages, the question off or unanswered), the people present whom the shot names, then the other party members
+/// shown. Nobody else: an unnamed bystander or a fallen member who is neither chosen nor named is not drawn.
 let cast (world: World) (shot: string) (chosen: CharacterId list option) =
     match chosen with
     | Some ids ->
-        let party = presentInOrder world |> List.filter (standing world)
+        let party = partyShown world shot
 
         let picked = outsideParty world |> List.filter (fun character -> List.contains character.Id ids)
 
@@ -404,8 +454,10 @@ let cast (world: World) (shot: string) (chosen: CharacterId list option) =
         (party |> List.filter (fun character -> List.contains character.Id drawn)) @ others
     | None ->
         let named, unnamed = presentInOrder world |> List.partition (namedInShot shot)
-        let standingParty = unnamed |> List.filter (standing world)
-        named @ standingParty |> List.truncate maxCast
+        let shown = partyShown world shot |> List.map _.Id
+
+        named @ (unnamed |> List.filter (fun character -> List.contains character.Id shown))
+        |> List.truncate maxCast
 
 /// The cast question's answer from each person's odds in every order (#183): a person is chosen when the mean YES
 /// share over the orders is at least 0.5. None when any person's odds are missing in some order: the page keeps the
@@ -680,7 +732,7 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
         let width, height = pageSize
 
         let picture: Picture =
-            { Prompt = pagePrompt style shot (World.tryLocation world.PartyLocation world) cast
+            { Prompt = pagePrompt style shot (settingOf world page.Setting) cast
               Seed = pageSeed story.Header.Id number
               Width = width
               Height = height

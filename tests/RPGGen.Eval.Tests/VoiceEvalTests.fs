@@ -222,6 +222,7 @@ let private page number narration audio (timings: (string * float) list) : Page 
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []
