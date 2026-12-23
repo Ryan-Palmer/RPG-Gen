@@ -4,7 +4,13 @@
 module RPGGen.Core.CharacterLibrary
 
 /// What a kept portrait was drawn from: it is this character's picture only while they look so, in that style.
-type Likeness = { Look: string; ArtStyle: string }
+type Likeness =
+    {
+        Look: string
+        /// None in a file kept before #341, and for one drawn with no word of theirs known: it is then drawn again.
+        Pronouns: Pronouns option
+        ArtStyle: string
+    }
 
 type LibraryCharacter =
     {

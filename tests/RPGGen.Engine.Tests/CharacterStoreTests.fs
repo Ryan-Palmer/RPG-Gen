@@ -198,6 +198,44 @@ let tests =
 
                   Expect.isFalse (snd (begin' "fourth" "woodcut" aged)) "another look is drawn again"
 
+                  let other =
+                      { one.Character.Hero with
+                          Pronouns = Some(if sheet.Pronouns = Some Pronouns.He then Pronouns.She else Pronouns.He) }
+
+                  Expect.isFalse (snd (begin' "fifth" "woodcut" other)) "other pronouns are drawn again (#341)"
+
+                  // Kept from a log before #311: drawn by the words of the look, so only pronouns that agree keep the face.
+                  let older =
+                      { story with
+                          Pages =
+                              story.Pages
+                              |> List.map (fun page ->
+                                  { page with
+                                      Events =
+                                          page.Events
+                                          |> List.map (function
+                                              | CharacterCreated character when character.Id = who ->
+                                                  CharacterCreated
+                                                      { character with
+                                                          Pronouns = None
+                                                          Concept = "a woman who maps coasts" }
+                                              | event -> event) }) }
+
+                  let old =
+                      Expect.wantOk (CharacterStore.keep root stories older who) "kept"
+                      |> CharacterStore.load root
+                      |> fun loaded -> Expect.wantOk loaded "there"
+
+                  Expect.isSome (CharacterStore.portrait root old) "shown while no pronouns are chosen"
+
+                  let chosen pronouns =
+                      { old.Character.Hero with
+                          Pronouns = Some pronouns }
+
+                  Expect.isTrue (snd (begin' "sixth" "woodcut" (chosen Pronouns.She))) "the woman drawn"
+                  Expect.isFalse (snd (begin' "seventh" "woodcut" (chosen Pronouns.He))) "not him"
+                  Expect.isOk (CharacterStore.delete root old.Id) "gone again"
+
                   // The library's own card: no portrait while they look otherwise, and it comes back with the look.
                   let shown () =
                       CharacterStore.load root id |> Result.toOption |> Option.bind (CharacterStore.portrait root)
