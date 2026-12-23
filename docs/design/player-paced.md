@@ -332,6 +332,30 @@ short by the cap still has 24 first pages.
 It tests telling, and one judgement. It does not test drafting missable events, the threshold button or whether a party
 finds its way there. Each comes later with its own marks.
 
+### Result, 23 December: five marks of six met, fit missed
+
+133 of 144 pages (the cap cut 11 third pages; every start has two), about 26 GPU minutes. Saved in
+`evals/runs/20261223-161000-288-arrivals/`; readers' marks and `turn-score.py` in `spikes/player-paced/`. The two readers
+were fresh model agents. They were not told the arms, but a page with the event on it gives the arm away.
+
+| Mark (new arm, of 24) | Bar | `new` | `head` | |
+|---|---|---|---|---|
+| Both see the event on the arrival page | 22 | **23** | 0 | met |
+| It asks an answer of the party | 20 | **23** | 16 | met |
+| It fits the story as told so far | 20 | **18** | 19 | **missed** |
+| The player's action is still played | 22 | **23** | 23 | met |
+| The strict question agrees with the readers | 20 | **21** | 24 | met |
+| Not settled without the party | 20 | **24** (19 with a third page) | | met |
+| Failed turns, broken rules | 0 | 0 | 0 | met |
+
+- **Telling works.** The note put the event on the page in 23 of 24 starts, and no `head` story reached it in three pages.
+- **The strict question** said yes on 22 of 24 first pages, and on 3 and 1 later pages (the event goes on).
+- **Fit:** both readers passed 18; three of the six others are faulted in `head` too. In one of the three new-only cases
+  the story had already told the event (a man collapsing with the cloth) before the arrival, so it happened twice.
+  Code cannot see that today, because nothing recorded it: the first leak of section 2. An event needs a check at
+  arrival, or a record, for "this has happened".
+- Not tested: whether a player enjoys it, or whether the party's answer settles it.
+
 ## 12. What I am least sure of
 
 - Whether the model tells an event well when it is not asked for by the player's action.
