@@ -31,7 +31,7 @@ type Entry =
 /// backslash, r, a backslash, n) and as raw characters. Prompt literals are checked out with CRLF on Windows
 /// (core.autocrlf) and the state block joins lines with Environment.NewLine, so the same request differs by platform
 /// only in its line endings.
-let normalise (body: string) = body.Replace(@"\r\n", @"\n").Replace("\r\n", "\n")
+let private normalise (body: string) = body.Replace(@"\r\n", @"\n").Replace("\r\n", "\n")
 
 /// The part of a request URL a cassette key hashes: its path and query, so a cassette recorded against one host or
 /// port replays against another, while two endpoints (chat completions, embeddings) never share a key.

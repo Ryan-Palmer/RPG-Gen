@@ -772,7 +772,7 @@ let newStoryId (title: string) (now: DateTimeOffset) =
     $"""{stamp}-{(if slug = "" then "story" else slug)}"""
 
 /// The title a fork is given: the parent's, another telling.
-let forkTitle (parentTitle: string) = $"{parentTitle}, another telling"
+let private forkTitle (parentTitle: string) = $"{parentTitle}, another telling"
 
 /// The opening pages of the books begun after the story `id` (#223); a fork of one is the same book.
 let sequels root (id: string) : Page list =

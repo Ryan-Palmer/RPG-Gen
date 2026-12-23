@@ -75,7 +75,7 @@ type Draft =
       Mark: Mark }
 
 /// The most words of a short field that are kept.
-let maxWords = 12
+let private maxWords = 12
 
 /// The start of a part that says there is nothing to say ("none to see", "no beard", "not given").
 let private nothing =

@@ -22,7 +22,7 @@ type ChapterView =
     }
 
 /// A chapter holds at least this many pages before another may begin.
-let minPages = 3
+let private minPages = 3
 
 let private placeName (world: World) (id: LocationId) =
     world.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)

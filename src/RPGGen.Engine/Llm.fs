@@ -59,7 +59,7 @@ let callRecord (agentName: string) (seconds: float) =
 /// How long a call waits for LM Studio to list the model again after a transport failure, and how often it asks.
 type ReloadWait = { Limit: TimeSpan; Poll: TimeSpan }
 
-let defaultReloadWait =
+let private defaultReloadWait =
     { Limit = TimeSpan.FromMinutes 5.0
       Poll = TimeSpan.FromSeconds 2.0 }
 
@@ -153,7 +153,12 @@ let rec private pollForModel
     }
 
 /// Waits until LM Studio reports the model loaded (`modelState`), asking every `wait.Poll`; false when `wait.Limit` passes first or the state cannot be told.
-let waitForModel (http: HttpClient) (settings: Settings) (wait: ReloadWait) (ct: CancellationToken) : Task<bool> =
+let private waitForModel
+    (http: HttpClient)
+    (settings: Settings)
+    (wait: ReloadWait)
+    (ct: CancellationToken)
+    : Task<bool> =
     pollForModel http settings wait (Stopwatch.StartNew()) ct
 
 /// A 400 reply read by hand (the direct HTTP calls); the chat client's own is a `ClientResultException`.
@@ -360,7 +365,7 @@ let chatClient (http: HttpClient) (settings: Settings) : IChatClient = chatClien
 let private noThinking () = ReasoningOptions(Effort = ReasoningEffort.None)
 /// Output cap for structured replies, unless the agent sets its own: a repetition loop (DECISIONS 8 Dec) runs to the end of
 /// the context, so the cap ends it early.
-let maxJsonTokens = 3000
+let private maxJsonTokens = 3000
 
 type Agent =
     {
@@ -791,7 +796,7 @@ let jsonWithLogprobs
     }
 
 /// A data URL for a PNG, as the OpenAI image content part takes it.
-let pngDataUrl (png: byte array) = "data:image/png;base64," + Convert.ToBase64String png
+let private pngDataUrl (png: byte array) = "data:image/png;base64," + Convert.ToBase64String png
 
 /// firstWordOdds about pictures (the image judge, docs/evals.md § 3): the user turn is each PNG, then the question.
 /// Needs a model loaded with its vision projector (Gemma 4's mmproj in LM Studio). Error says why there are no odds.

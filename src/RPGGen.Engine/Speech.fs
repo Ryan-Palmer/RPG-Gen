@@ -159,7 +159,7 @@ let lines (voiced: (Speakers.Quote * 'voice) list) (narration: string) : (string
 // ---------- Sound ----------
 
 /// The sidecar speaks 16-bit little-endian mono PCM.
-let bytesPerSample = 2
+let private bytesPerSample = 2
 
 /// Seconds of 16-bit mono PCM at `rate`.
 let seconds (rate: int) (bytes: int64) = float bytes / float (rate * bytesPerSample)
