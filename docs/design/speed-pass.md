@@ -303,9 +303,8 @@ Runs `20261223-200006-34-new` and `20261223-201206-34-head`, judged as `slot34` 
    (14.4-15.4), 8 pages each, words included; a page with two new portraits saved 22 and 26 s (one page each). Other programs used 4.3-8.1% of the CPU in every block; over the
    whole record 6.9% on average and 12.8% at most, so the noise rule (15%) holds.
 
-   *What the time covers.* New: the encoder comes to the card, reads the words into a file and leaves again (.8-1.0 s); a look whether FLUX.3
-   fits; FLUX.3 loads, draws 16 steps, and the picture is saved. Head: the same with the words read by the CPU inside the drawing. Not in it: the
-   first look at the card, sending the portraits to ComfyUI, and freeing the card, .3 s together (one saved page to the next took 5.1-5.5 s, head
+   *What the time covers.* New: the encoder comes to the card, reads the words into a file and leaves again (.8-1.0 s); FLUX.3 loads, draws 16 steps, and the picture is saved. Head: the same with the words read by the CPU inside the drawing. Not in it: the
+   first look at the card, the look whether FLUX.3 fits, sending the portraits to ComfyUI, and freeing the card, .3 s together (one saved page to the next took 5.1-5.5 s, head
    14.5-15.6).
 
    *What the reader feels.* The text comes no sooner. After it, the picture comes about 10 s sooner, and so do the reading aloud (it waits for the picture)
