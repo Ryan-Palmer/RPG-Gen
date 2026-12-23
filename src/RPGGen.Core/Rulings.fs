@@ -322,10 +322,12 @@ let private namedSum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// A sum of money and its coin ("ten gold", "10 gp", "a silver piece").
+/// A sum of money and its coin ("ten gold", "10 gp", "a silver piece"; not "a silver ring").
 let private sum =
     System.Text.RegularExpressions.Regex(
-        @"\b(an?|" + Text.number + @")\s*(copper|silver|gold|cp|sp|gp)\b",
+        @"\b(?:(?<count>"
+        + Text.number
+        + @")\s*(?<coin>copper|silver|gold|cp|sp|gp)\b|an?\s+(?<coin>copper|silver|gold)\s+(?:piece|coin))",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -334,15 +336,15 @@ let private sums (text: string) =
     sum.Matches text
     |> Seq.choose (fun found ->
         let coin =
-            match System.Char.ToLowerInvariant found.Groups[2].Value[0] with
+            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
             | 'g' -> 100
             | 's' -> 10
             | _ -> 1
 
-        match found.Groups[1].Value.ToLowerInvariant() with
-        | "a"
-        | "an" -> Some coin
-        | number -> Text.numberOf number |> Option.map ((*) coin))
+        if found.Groups["count"].Success then
+            Text.numberOf found.Groups["count"].Value |> Option.map ((*) coin)
+        else
+            Some coin)
     |> Set.ofSeq
 
 let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
@@ -406,25 +408,52 @@ let private acquired (world: World) (ops: Op list) =
             | _ -> None
         | _ -> None)
 
-/// The ops with each member's charge made the sum beside it, and the seller's gain of the old sum with it (#324): the
-/// first one that goes to somebody outside the party.
+/// The ops with each member's charge made the sum beside it, and the gain of the old sum by somebody outside the party
+/// with it (#324): one gain for all the charges together, or one for each.
 let private recharged (world: World) (charges: (CharacterId * int * int) list) (ops: Op list) =
-    charges
-    |> List.fold
-        (fun ops (buyer, asked, total) ->
-            let gain =
-                ops
-                |> List.tryFindIndex (function
-                    | ChangeGold(who, cp) -> cp = asked && not (List.contains who world.Party)
-                    | _ -> false)
-
-            ops
-            |> List.mapi (fun index op ->
-                match op with
-                | ChangeGold(who, _) when Some index = gain -> ChangeGold(who, total)
-                | ChangeGold(who, cp) when who = buyer && cp = -asked -> ChangeGold(who, -total)
-                | _ -> op))
+    let gains =
         ops
+        |> List.indexed
+        |> List.choose (function
+            | index, ChangeGold(who, cp) when cp > 0 && not (List.contains who world.Party) -> Some(index, cp)
+            | _ -> None)
+
+    let each = charges |> List.map (fun (_, asked, total) -> asked, total)
+    let together = List.sumBy fst each, List.sumBy snd each
+    let paid = if gains |> List.exists (snd >> (=) (fst together)) then [ together ] else each
+
+    let gained =
+        paid
+        |> List.fold
+            (fun (gained: Map<int, int>) (asked, total) ->
+                gains
+                |> List.tryFind (fun (index, cp) -> cp = asked && not (gained.ContainsKey index))
+                |> Option.fold (fun gained (index, _) -> gained.Add(index, total)) gained)
+            Map.empty
+
+    ops
+    |> List.mapi (fun index op ->
+        match op with
+        | ChangeGold(who, _) when gained.ContainsKey index -> ChangeGold(who, gained[index])
+        | ChangeGold(who, cp) ->
+            charges
+            |> List.tryPick (fun (buyer, asked, total) ->
+                if who = buyer && cp = -asked then Some(ChangeGold(who, -total)) else None)
+            |> Option.defaultValue op
+        | _ -> op)
+
+/// `asked` is a price agreed among the `named` sums: one of them for the lot or for each thing or bundle, or several of
+/// them together (one for each thing, or gold and silver).
+let private agreed (named: Set<int>) (count: int) (asked: int) =
+    let within = named |> Set.filter (fun sum -> sum > 0 && sum <= asked)
+
+    let totals =
+        within
+        |> Set.fold
+            (fun totals sum -> totals |> Set.map ((+) sum) |> Set.filter ((>=) asked) |> Set.union totals)
+            (set [ 0 ])
+
+    totals.Contains asked || within |> Set.exists (fun sum -> asked % sum = 0 && asked / sum <= count)
 
 /// The words of the last two pages, where a price may have been agreed (#324).
 let lastTold (pages: Page list) =
@@ -436,7 +465,7 @@ let lastTold (pages: Page list) =
 /// amount, and no other gold change for them) for things the same ops hand to that member, every one of them has an SRD price, and the player's words
 /// name no sum, the charge becomes the SRD total. The member must afford it; otherwise, or when anything is unpriced,
 /// the charge is left as the Resolver wrote it (a bargain, a gift, a thing the tables do not list). So is an agreed price
-/// (#324): the very sum that `told` names (`lastTold`), for the lot or for each, or any charge on a page where the
+/// (#324): what `told` (`lastTold`) or the player's words name (`agreed`), or any charge on a page where the
 /// party won a social roll (`played`). Code never adds a charge. Returns the ops and the charges it changed (as the
 /// Resolver wrote them).
 let fixPrices
@@ -465,15 +494,14 @@ let fixPrices
             |> List.forall (fun cp -> cp < 0)
             && (changes |> List.filter (fun (payer, _) -> payer = who) |> List.length) = 1
 
-        let named = told |> List.map sums |> Set.unionMany
+        let named = input :: told |> List.map sums |> Set.unionMany
 
         /// The SRD total of what the buyer gets, unless they are charged a price agreed for it.
         let srdTotal (buyer: CharacterId) (asked: int) =
             let theirs = lots |> List.filter (fun (who, _, _) -> who = buyer)
             let count = theirs |> List.sumBy (fun (_, quantity, _) -> max 1 quantity)
-            let agreed = named |> Set.exists (fun sum -> asked = sum || asked = sum * count)
 
-            if theirs.IsEmpty || agreed then
+            if theirs.IsEmpty || agreed named count asked then
                 None
             else
                 theirs |> List.traverseOptionM (fun (_, _, price) -> price) |> Option.map List.sum

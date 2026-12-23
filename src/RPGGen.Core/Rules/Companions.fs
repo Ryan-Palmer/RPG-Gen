@@ -231,13 +231,20 @@ let private takenBack (world: World) (person: Character) : Event list =
 
 /// What the accepted ops of one answer, each with the world it was decided against, gave the party for good out of what
 /// a companion brought (§4, #324), with everything inside it: a thing that pays a promise, or one handed to a member who
-/// pays coin in the same answer. Anything else handed over is a loan.
+/// pays coin in the same answer, but not to somebody else. Anything else handed over is a loan.
 let givenForGood (accepted: (Op * World) list) : Event list =
-    let payers =
+    let coin =
         accepted
         |> List.choose (function
-            | ChangeGold(who, cp), _ when cp < 0 -> Some who
+            | ChangeGold(who, cp), _ -> Some(who, cp)
             | _ -> None)
+
+    let paysFor (keeper: CharacterId option) (taker: CharacterId) =
+        coin
+        |> List.exists (fun (who, paid) ->
+            who = taker
+            && paid < 0
+            && not (coin |> List.exists (fun (other, cp) -> cp = -paid && Some other <> keeper)))
 
     /// The things the op gives to a member for good, and that member.
     let given (op: Op) (before: World) =
@@ -247,7 +254,9 @@ let givenForGood (accepted: (Op * World) list) : Event list =
             let promised = before.Promises |> List.exists (fun promise -> promise.Open && promise.Item = Some item)
 
             Denials.holderOf before Set.empty target
-            |> Option.filter (fun taker -> List.contains taker before.Party && (promised || List.contains taker payers))
+            |> Option.filter (fun taker ->
+                List.contains taker before.Party
+                && (promised || paysFor (World.keeperOf before before.Items[item]) taker))
             |> Option.map (fun taker -> item, taker)
             |> Option.toList
         | _ -> []

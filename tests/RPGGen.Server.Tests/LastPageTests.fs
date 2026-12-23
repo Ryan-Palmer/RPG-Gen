@@ -120,6 +120,8 @@ let tests =
                                   [ "picture 1"; "plot 1"; "turn 2"; "picture 2"; "plot 2" ]
                                   "page 1 is finished first"
 
+                              Expect.stringContains told "waiting" "the reader is told what they wait for"
+
                               let! _ = turn services id
 
                               Expect.equal

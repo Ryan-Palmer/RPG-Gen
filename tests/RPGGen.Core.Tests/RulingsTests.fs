@@ -584,6 +584,37 @@ let tests =
 
               Expect.equal (priced [ "One silver piece each." ] [] (deal 6 60)) (deal 6 60) "agreed for each"
               Expect.equal (priced [ "He wants two gold." ] [] (deal 6 50)) listed "another sum was named"
+              Expect.equal (priced [ "A gold ring gleams." ] [] (deal 6 100)) listed "a thing of gold is no price"
+              Expect.equal (priced [ "Two silver a bundle." ] [] (deal 6 40)) (deal 6 40) "agreed for each bundle"
+
+              Expect.equal
+                  (priced [ "Three silver for these, two silver for those, and 4 cp for the sack." ] [] (deal 6 54))
+                  (deal 6 54)
+                  "several sums make the lot"
+
+              let words = "\"Done,\" says Mira, and pays fifteen silver."
+
+              Expect.equal
+                  (fst (Rulings.fixPrices world [] [] words (deal 6 150)))
+                  (deal 6 150)
+                  "a sum in the player's own words"
+
+              let forBram =
+                  match torches 6 with
+                  | CreateItem spec ->
+                      CreateItem
+                          { spec with
+                              Destination = Destination "bram" }
+                  | other -> other
+
+              let both mira bram gain =
+                  [ torches 6
+                    forBram
+                    ChangeGold(miraId, -mira)
+                    ChangeGold(bramId, -bram)
+                    ChangeGold(wolfId, gain) ]
+
+              Expect.equal (priced [] [] (both 50 40 90)) (both 6 6 12) "one gain for two buyers"
 
               let haggle skill success =
                   let roll = Checked(miraId, SkillCheck skill, 12, d20 (if success then 15 else 5), success)

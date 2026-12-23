@@ -162,6 +162,21 @@ let tests =
 
                     Expect.equal (left 800, left 200) (300, 0) "from his purse"
 
+                    // The same coin written beside it is the payment again, not a second one.
+                    let having = after |> change tam (fun who -> { who with Gold = 2000 })
+                    let pay = PayPromise(owed.Id, CharacterId "mira", 500, [])
+                    let debit, supper = ChangeGold(tam, -500), ChangeGold(tam, -10)
+
+                    let twice =
+                        Decide.applyInOrder
+                            { ctx [ 4 ] with
+                                Denials = Some(Denials.ofPage having []) }
+                            having
+                            [ pay; debit; supper ]
+
+                    Expect.equal (twice.Rejected |> List.map _.Op) [ debit ] "taken once"
+                    Expect.equal (tamIn twice.World).Gold 1490 "and he may still buy his supper"
+
                     Expect.stringContains
                         (refusal after (PromiseReward(tam, 500, None, "nothing")))
                         "does not promise itself"
@@ -295,6 +310,7 @@ let tests =
                               Quantity = 1 }
 
                     let locket, pack, pipe, pole = ItemId "locket", ItemId "pack", ItemId "pipe", ItemId "pole"
+                    let net = ItemId "net"
                     let mira, toMira = CharacterId "mira", Destination "mira"
 
                     let arrived, _ = apply world [ gear "Locket"; gear "Pack"; gear "Pipe"; gear "Pole"; gear "Net" ]
@@ -315,13 +331,20 @@ let tests =
                     // Bram pays somebody for something else on the page of the loan.
                     let lent, _ = apply sold [ TransferItem(pole, toMira); ChangeGold(CharacterId "bram", -100) ]
 
-                    let left, _ = leaveTam Friendly lent
+                    // So does Mira, and he lends her his net.
+                    let netted, _ =
+                        apply
+                            lent
+                            [ TransferItem(net, toMira); ChangeGold(mira, -100); ChangeGold(CharacterId "bram", 100) ]
+
+                    let left, _ = leaveTam Friendly netted
                     let keeper id = World.keeperOf left left.Items[id]
                     Expect.equal (keeper locket) (Some mira) "the reward she earned"
                     Expect.equal (keeper pack) (Some mira) "the pack she bought"
                     Expect.equal (keeper pipe) (Some mira) "with what was in it"
                     Expect.equal (keeper pole) (Some tam) "the pole he lent"
-                    Expect.equal (mira' left).Gold ((mira' joined).Gold - 500) "she paid once"
+                    Expect.equal (keeper net) (Some tam) "the net he lent while she paid another"
+                    Expect.equal (mira' left).Gold ((mira' joined).Gold - 600) "she paid once"
 
                     // The promised thing handed over without its PayPromise is the reward all the same.
                     let handed, _ = apply joined [ TransferItem(locket, toMira) ]

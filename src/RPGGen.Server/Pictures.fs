@@ -410,7 +410,7 @@ let finishLastPage
     task {
         match engraver.Plotter, List.tryLast pages with
         | Some _, Some page when page.Plotted.IsNone ->
-            // The reader waits for their new page: the old one's stages are not told.
+            // The reader waits for their new page, and is told so once: the old one's own stages are not told.
             let quietly (event: Shared.TurnEvent) =
                 if not event.IsStage then
                     emit event
@@ -418,6 +418,9 @@ let finishLastPage
             let undrawn =
                 { engraver with
                     Illustrator = engraver.Illustrator |> Option.filter (fun _ -> page.Image.IsNone) }
+
+            if undrawn.Illustrator.IsSome then
+                emit (Shared.Stage "waiting")
 
             do! drawing engraver (fun () -> lastSteps undrawn root header pages page false quietly)
             return true
