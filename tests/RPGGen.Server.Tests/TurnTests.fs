@@ -5,6 +5,8 @@ module RPGGen.Server.Tests.TurnTests
 open System
 open System.Collections.Concurrent
 open System.IO
+open System.Text
+open System.Threading
 open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
@@ -56,11 +58,93 @@ let private buried: Page list =
     | Some(Ok page) -> pages @ [ page ]
     | other -> failwith $"no avalanche page: {other}"
 
+/// A response body that runs `heard` as soon as an event of this name has gone out, before anything after it.
+type private Listening(event: string, heard: unit -> Task<unit>) =
+    inherit MemoryStream()
+    let pending = ref true
+
+    override this.WriteAsync(bytes: ReadOnlyMemory<byte>, ct: CancellationToken) =
+        this.Write bytes.Span
+
+        if pending.Value && Encoding.UTF8.GetString(this.ToArray()).Contains $"event: {event}\n" then
+            pending.Value <- false
+            ValueTask(heard ())
+        else
+            ValueTask.CompletedTask
+
 [<Tests>]
 let tests =
     testList
         "turns"
-        [ testTask "a turn body that is not JSON with words in Input is a 400, and no turn runs" {
+        [ testTask "a turn sent the moment a page is shown is taken, though nothing is drawn (#361)" {
+              do!
+                  withStory "at-once" (fun services inputs ->
+                      task {
+                          let next = Http.request "POST" """{"Input":"walk on"}"""
+                          let first = Http.request "POST" """{"Input":"look around"}"""
+
+                          first.Response.Body <-
+                              new Listening(
+                                  "PageReady",
+                                  fun () ->
+                                      task {
+                                          let! _ = Program.takeTurn services "at-once" Http.finish next
+                                          ()
+                                      }
+                              )
+
+                          let! _ = Program.takeTurn services "at-once" Http.finish first
+                          Expect.equal next.Response.StatusCode 200 "the second is taken"
+                          Expect.equal (List.ofSeq inputs) [ "look around"; "walk on" ] "both were written"
+                      })
+          }
+
+          testTask "what is asked for while the DM answers waits for the answer (#361)" {
+              do!
+                  withStory "while-asking" (fun services inputs ->
+                      task {
+                          let asked = TaskCompletionSource()
+                          let answer = TaskCompletionSource()
+
+                          let ask _ prompt _ =
+                              task {
+                                  asked.SetResult()
+                                  do! answer.Task
+                                  return Ok(FakeEngine.answer prompt)
+                              }
+
+                          let services =
+                              { services with
+                                  Backend = { services.Backend with Ask = ask } }
+
+                          let question = Http.request "POST" """{"Question":"how far is the tower?"}"""
+
+                          let asking =
+                              Questions.ask
+                                  services.Stories
+                                  services.Backend
+                                  services.Pictures
+                                  "while-asking"
+                                  Http.finish
+                                  question
+
+                          do! asked.Task
+                          let fork = Http.request "POST" """{"Page":1}"""
+                          let forking = Program.fork services "while-asking" Http.finish fork
+                          let turn = Http.request "POST" """{"Input":"walk on"}"""
+                          Expect.isFalse forking.IsCompleted "the fork waits"
+                          answer.SetResult()
+                          let! _ = asking
+                          let! _ = forking
+                          Expect.equal question.Response.StatusCode 200 "answered"
+                          Expect.equal fork.Response.StatusCode 201 "and then forked"
+                          let! _ = Program.takeTurn services "while-asking" Http.finish turn
+                          Expect.equal turn.Response.StatusCode 200 "and play goes on"
+                          Expect.equal (List.ofSeq inputs) [ "walk on" ] "one turn"
+                      })
+          }
+
+          testTask "a turn body that is not JSON with words in Input is a 400, and no turn runs" {
               do!
                   withStory "bad-bodies" (fun services inputs ->
                       task {
