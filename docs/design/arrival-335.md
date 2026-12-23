@@ -2,6 +2,9 @@
 
 23 December 2026. Frozen before any run; waits for the coordinating session's go.
 
+**Of 697 saved stories, 3 ever reached act 1's turning point; by this rule 153 would have had it told** (offline,
+below).
+
 ## What is built
 
 The act's turning point is told when the party arrives at its place. No clue, count of pages or push opens or delivers
@@ -46,5 +49,5 @@ party reached the place; and whether that page fits the story.
 
 Stop: fewer than 3 of the arrivals told in `new`.
 
-**What it cannot show:** whether a player who is not told where to go gets there. That is the journal and map of
-option A.
+**What it measures is telling, not finding.** The player is told to head for the place. Whether a wandering player finds
+the way is not tested; that is the journal and map of option A. Say so with the result.
