@@ -85,9 +85,11 @@ let drawJobs (needed: int) (folder: string) (jobs: Job list) =
                         | Ok clip ->
                             printfn "%s: %.1f s, peak %d MiB" job.File clip.Seconds clip.PeakMiB
 
-                            Music.keepNew folder job.File
-                            |> FsToolkit.ErrorHandling.Result.teeError (eprintfn "%s: %s" job.File)
-                            |> ignore
+                            // The sound test's clips are no takes of the library, so they have no record.
+                            if (Music.takeOf job.File).IsSome then
+                                Music.keepNew folder job.File
+                                |> FsToolkit.ErrorHandling.Result.teeError (eprintfn "%s: %s" job.File)
+                                |> ignore
                         | Error error -> eprintfn "%s failed: %s" job.File error
 
                         return outcome
