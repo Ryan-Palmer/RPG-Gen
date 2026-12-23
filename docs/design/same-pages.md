@@ -1,4 +1,4 @@
-# Why every page sounds the same (#381, with #387 and #388)
+# Why every page sounds the same (#381, with #387, #388 and #393)
 
 23 December 2026. The cause, a proposal and its marks, all written before any run. Counts are over the 65 stories of #358 (1,091 turn
 pages), by `spikes/same-images-381/trace.fsx` and `shape.fsx`. No model was used.
@@ -118,3 +118,70 @@ falls by half. If change 1 fails its gate, this note says so and nothing is buil
 #379 changes none of the prompt lines above. It adds the spoken words to the end of the beat, and a note after "Tell it." that ends "The page is
 no longer for it." Whoever lands second drops that sentence, so the length line rules. Change 2 keeps the words "the Beat", which #379's
 Resolver note refers to. #379's own length mark counts all words, and it reports the words outside quotation marks beside it.
+
+## 7. The last page's words (#393)
+
+Written 23 December, before any run. #393 asks to show the storyteller the last page, because details drift. That could make the voice copy itself, so
+it is one question with #381 and is measured in the same runs. The rows are the 28 of #368 (`long-story-reading.md`) where the last page held the
+answer. I sorted them by hand, one reader.
+
+**What the 28 rows say**
+
+| Where the wrong statement starts | Rows | The last page's *beat* already held the answer |
+|---|---|---|
+| Resolver's beat | 15 | 10 |
+| Storyteller's own words | 8 | 6 |
+| Player's words, told as true | 4 | 2 |
+| Code's refusal | 1 | 1 |
+| **All** | **28** | **19** |
+
+- **Showing it to the storyteller alone can reach 8 of the 28 at the most.** 15 start in the Resolver, which does not see the last page either.
+- **The last beat is enough for 19 of 28.** Both steps are shown one summary line of the last page, and the beat behind it is dropped: Bram is in the
+  cave and Mira at the crate; the shield clattered to the floor; the Sentinels marched past.
+- **Of the other nine**, three are the opening page, which has no beat (#386 now tells the Resolver the opening's event). One has a wrong beat and a right page.
+  Five are details of the telling: a wooden bucket that turns iron, heavy boots that turn thin, oars and then an engine, a
+  climb that turns into a descent, a fall that goes too far.
+- **Scenery feeds the drift.** Three of those five are scenery that nobody recorded. Less of it (change 1) leaves less to contradict. This is a guess that the
+  run can test.
+
+**What it costs and what it may do to the voice** (1,035 pages; `last-page.fsx`):
+
+| Text of the last page | Tokens | Phrases of four words that a page shares with it today |
+|---|---|---|
+| summary (shown today) | 28 | 0.0% |
+| beat | 92 | 0.2% |
+| last paragraph | 134 | 0.5% |
+| whole page | 212 | 0.7% |
+
+A page shares 2.6% with its own beat, which it is shown. So today there is almost no copying from the last page, and any rise will be easy to see.
+The beat has the stock words as often as the page (section 2), so it is a risk too, but there is less of it, and change 2 makes it plain.
+
+**Proposal: change 3.** In the Resolver's and the storyteller's request, the last page's beat stands after the story so far, as what happened just before this
+page. Nothing new is written or stored. The paragraph and the whole page are tried beside it, and **the smallest text that passes is taken**.
+"Only the facts that code can take" is what the state holds already. The drift is in what no op recorded, so code has nothing more to give.
+
+**The runs**
+
+- **Run 1b, tuning** (its own GPU request): the 28 rows' pages, 3 times each. The Resolver and then the storyteller write the page again. Arms: head twice,
+  last beat, last paragraph, last page. The storyteller has the wording of run 1.
+- **The gate pages:** fresh rows from the stories of #358 that #368 did not read. There are 52 such stories; both readers marked the same page for a
+  contradiction 104 times. Two readers keep those that go against the last page, by #368's rule, before any run (no GPU). At least 20 are needed. If there are
+  fewer, the gate is run with more repeats, and this note says so.
+- **Run 2 gets one more arm** on its 120 pages: change 1 with the text chosen in run 1b.
+
+Random pages cannot measure this: #368 found 28 such rows on 1,214 pages, about 3 in 120. The rows were chosen because they went wrong, so some
+will come right by chance. That is why head plays them again, twice.
+
+| Mark | Passes when |
+|---|---|
+| D1 fewer contradictions | on the fresh rows, two blind readers (last page and new page shown, the arm hidden) find at most half as many pages against the last page as with head |
+| D2 none made | on the 120 random pages, at most 3 more pages against the last page than with head |
+| D3 the voice | `HouseShare` and `HouseRate` at most 2.5 above change 1 alone, and G1 and G2 still hold |
+| D4 no copying | phrases of four words shared with the last page: at most 2 points above head |
+| D5 no loop | in play (run 3), `HouseShare` of pages 9 and later at most 5 points above pages 1 to 8. Only play can show this, because the words come round again |
+
+If D1 passes and D3 or D4 fails, the next smaller text is tried. If the beat itself fails, #393 waits for change 2. Changes 1 and 3 land apart, so each can be taken back.
+
+**Neighbours that change what the Narrator is sent:** #379 (spoken words), #385 and #386 (who cannot act; the opening's event), #392 (false claims) and #400 (round
+pages). Changes 1 and 3 leave round pages alone, so #400 is untouched. #392 owns the four rows that begin with the player's words. Whoever lands
+second runs its gate again.
