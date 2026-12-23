@@ -430,11 +430,17 @@ export class TradeScreen {
       ...(dice
         ? [
             el("span", { class: `cast ${dice.Outcome}` }, svg(d20), el("span", { text: String(dice.Kept) })),
-            el("span", { text: `${dice.Kept} ${signed(dice.Modifier).replace(/^(.)/, "$1 ")} = ${dice.Total}, against ${dice.Against.replace("DC ", "")}` }),
+            el("span", { class: "sum" }, `${dice.Kept} ${signed(dice.Modifier).replace(/^(.)/, "$1 ")} = ${dice.Total}`, el("br"), `against ${dice.Against.replace("DC ", "")}`),
           ]
         : []),
       ...(counter.MayUndo && !this.laid.length
-        ? [button({ class: "act undo", "data-focus": "undo" }, () => void this.send((counter) => api.counterUndo(this.id, counter)), "Undo the last deal")]
+        ? [
+            button(
+              { class: "act undo", "data-focus": "undo", "aria-label": "Undo the last deal" },
+              () => void this.send((counter) => api.counterUndo(this.id, counter)),
+              dice ? "Undo" : "Undo the last deal",
+            ),
+          ]
         : []),
     ];
   }

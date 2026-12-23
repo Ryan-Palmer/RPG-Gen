@@ -298,9 +298,10 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       chapter ? svg(vine, "vine") : null,
       narration,
       ...ledgers(context.deals ?? []),
-      ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))),
       context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),
+    // Under the text, not in it, so that it is in reach however long the page.
+    ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),
   );
 }

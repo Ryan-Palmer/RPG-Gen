@@ -197,6 +197,8 @@ test("on a phone: one page at a time, and everything in reach", async ({ page, r
   await meetHesper(page, request);
   await dry(page);
   const { trade, good, verdict, offer, open } = parts(page);
+  await open.scrollIntoViewIfNeeded();
+  await screen(page, "trade-phone-page");
   await open.click();
   await expect(trade.locator(".sheet.right")).toBeHidden();
   await good("Rope").first().click();

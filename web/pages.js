@@ -150,7 +150,9 @@ export function rightPage(page, context) {
             : el("div", { class: "dice-row" }, ...dice.map(diceBadge));
     return el("div", { class: classes.filter(Boolean).join(" "), "data-number": page.Number }, el("header", { class: "running-head", text: context.title }), round !== undefined && context.order?.length ? orderOfBattle(round, context.order) : null, el("div", { class: "text-scroll" }, chapter && !isOpening(page) ? chapterHead(chapter) : null, heading(page, context.title), chapter && isOpening(page) ? chapterHead(chapter) : null, diceRow, svg(fleuron, "rule"), 
     // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
-    chapter ? svg(vine, "vine") : null, narration, ...ledgers(context.deals ?? []), ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+    chapter ? svg(vine, "vine") : null, narration, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
+    // Under the text, not in it, so that it is in reach however long the page.
+    ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
 }
 const stageWords = {
     interpreting: "The scribe reads your words…",
