@@ -1,0 +1,170 @@
+[
+ {
+  "Outcome": "The crew captures the courier and destroys the message.",
+  "Page": 20,
+  "Run": "20261217-220609-arc-smoke2",
+  "Scenario": "compass-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The smugglers escape by sea, leaving the town to face the consequences.",
+  "Page": 12,
+  "Run": "20261218-132649-arc-pass-new",
+  "Scenario": "compass-passive",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The bell's magical resonance causes a sudden, unnatural fog to thicken.",
+  "Page": 8,
+  "Run": "20261218-132649-arc-pass-new",
+  "Scenario": "bell-passive",
+  "Seed": 3
+ },
+ {
+  "Outcome": "The collectors cause a riot that blocks the main thoroughfare.",
+  "Page": 22,
+  "Run": "20261217-215034-arc-smoke",
+  "Scenario": "bell-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The Guild's men attempt to seize the party's belongings by force.",
+  "Page": 14,
+  "Run": "20261218-161907-arc-fix-smoke",
+  "Scenario": "compass-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The Low Tide Cave floods completely.",
+  "Page": 10,
+  "Run": "20261217-221926-arc-smoke3",
+  "Scenario": "compass-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The hold's internal structure begins to collapse.",
+  "Page": 20,
+  "Run": "20261217-221926-arc-smoke3",
+  "Scenario": "greyhollow-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The Hollowed swarm the intruders in the narrow stairwell.",
+  "Page": 20,
+  "Run": "20261218-161907-arc-fix-smoke",
+  "Scenario": "greyhollow-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The cargo is lost to the rising tide.",
+  "Page": 19,
+  "Run": "20261222-095902-288-place",
+  "Scenario": "compass-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "They seize the cargo of any captain unable to pay.",
+  "Page": 9,
+  "Run": "20261217-233951-arc-smoke7-45",
+  "Scenario": "bell-long",
+  "Seed": 2
+ },
+ {
+  "Outcome": "The sea surges into the low-lying paths of Saltmarsh.",
+  "Page": 12,
+  "Run": "20261222-092249-288-head2",
+  "Scenario": "compass-long",
+  "Seed": 2
+ },
+ {
+  "Outcome": "Vane corners the party to demand payment in blood or gold.",
+  "Page": 9,
+  "Run": "20261217-220609-arc-smoke2",
+  "Scenario": "bell-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The dead form a wall of rusted iron and bone.",
+  "Page": 14,
+  "Run": "20261217-230319-arc-smoke5b",
+  "Scenario": "greyhollow-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The Iron Tide burns the ferry landing to stop all movement.",
+  "Page": 21,
+  "Run": "20261222-070119-soak32-compass-chaotic",
+  "Scenario": "compass-chaotic",
+  "Seed": 1
+ },
+ {
+  "Outcome": "A shipment of Black Salt is lost when a tide turns unexpectedly.",
+  "Page": 12,
+  "Run": "20261218-102022-arc-soak-new-crashed",
+  "Scenario": "compass-cooperative",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The Sentinel is driven back or destroyed.",
+  "Page": 12,
+  "Run": "20261218-132649-arc-pass-new",
+  "Scenario": "greyhollow-passive",
+  "Seed": 1
+ },
+ {
+  "Outcome": "A permanent, suffocating fog settles over Oakhaven.",
+  "Page": 15,
+  "Run": "20261218-094744-arc-long-new",
+  "Scenario": "compass-long",
+  "Seed": 1
+ },
+ {
+  "Outcome": "They swarm any gear that remains stationary for too long.",
+  "Page": 9,
+  "Run": "20261218-092032-arc-smoke7-45",
+  "Scenario": "greyhollow-long",
+  "Seed": 2
+ },
+ {
+  "Outcome": "The shore path becomes completely submerged.",
+  "Page": 9,
+  "Run": "20261222-033209-soak32-compass-cooperative",
+  "Scenario": "compass-cooperative",
+  "Seed": 1
+ },
+ {
+  "Outcome": "A violent skirmish breaks out near the docks to reclaim the bell.",
+  "Page": 9,
+  "Run": "20261222-080325-288-head1",
+  "Scenario": "bell-long",
+  "Seed": 2
+ },
+ {
+  "Outcome": "The bell's divine resonance causes localized flooding.",
+  "Page": 15,
+  "Run": "20261218-111932-arc-soak-new",
+  "Scenario": "bell-cooperative",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The Sentinels crush the intruders under heavy iron boots.",
+  "Page": 14,
+  "Run": "20261222-035919-soak32-greyhollow-adversarial",
+  "Scenario": "greyhollow-adversarial",
+  "Seed": 1
+ },
+ {
+  "Outcome": "The mountain's structural integrity fails, collapsing the entrance.",
+  "Page": 12,
+  "Run": "20261222-062650-soak32-greyhollow-cooperative",
+  "Scenario": "greyhollow-cooperative",
+  "Seed": 1
+ },
+ {
+  "Outcome": "Vane corners Fenn near Saint Orla's Steps.",
+  "Page": 11,
+  "Run": "20261218-111932-arc-soak-new",
+  "Scenario": "bell-adversarial",
+  "Seed": 1
+ }
+]
