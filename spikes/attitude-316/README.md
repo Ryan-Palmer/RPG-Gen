@@ -50,3 +50,22 @@ arms (the Indifferent person is not one the players see). Each arm is its own co
    "impassive", "aloof", "detached", "uninterested" as a look, per arm.
 
 A failed mark is recorded here and not moved.
+
+## Result (23 Dec): mark 2 failed
+
+Head `20261223-094735-316-head`, new `20261223-094744-316-new` (eval mode, 135 pages each, from the frozen build and cases).
+
+| Look on | head | new |
+|---|---|---|
+| all | 26/135 | 19/135 |
+| openings | 5/55 | 0/55 |
+| pages, the beat has the word | 12/25 | 13/25 |
+| pages, the beat has not | 9/55 | 6/55 |
+
+1. Counts: head has 26 (8 needed).
+2. **Failed**: 19 is more than half of 26 (13 or fewer needed).
+3. Passed: the reader, not told the arms, marked 4 pairs' pages as ally or attack in head and 4 in new.
+4. Reported: any use of the word 38 to 23. No "impassive", "aloof", "detached" or "uninterested" as a look in either arm.
+
+Where the beat carries the word, the storyteller copies it whatever its own request says. Nothing is recorded or merged.
+The cassettes are not recorded again.
