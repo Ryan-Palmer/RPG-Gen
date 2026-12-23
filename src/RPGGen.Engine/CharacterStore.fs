@@ -81,7 +81,8 @@ let load (root: LibraryRoot) (id: string) : Result<Kept, string> =
 let portrait (root: LibraryRoot) (kept: Kept) : string option =
     kept.Character.Portrait
     |> Option.filter (fun drawn ->
-        drawn.Look = kept.Character.Hero.Looks.Trim() && Store.isWholePng (pictureOf root kept.Id))
+        still (kept.Character.Hero.Looks.Trim()) kept.Character.Hero.Pronouns drawn
+        && Store.isWholePng (pictureOf root kept.Id))
     |> Option.map (fun _ -> kept.Id + ".png")
 
 /// Keep a new character, with the picture at `picture` as their portrait: their id. Never over an existing file, a
@@ -195,12 +196,13 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
                         picture
                         |> Option.map (fun _ ->
                             { Look = character.Hero.Looks.Trim()
+                              Pronouns = character.Hero.Pronouns
                               ArtStyle = world.Bible.ArtStyle }) }
                 picture
     }
 
-/// Give the characters a new story makes the portraits the library has of them: drawn from the same look, in the same art
-/// style. The others are drawn when they are needed. A copy that fails costs only that picture; it is told to `log`.
+/// Give the characters a new story makes the portraits the library has of them: drawn from the same look and
+/// pronouns, in the same art style. The others are drawn when they are needed. A copy that fails costs only that picture; it is told to `log`.
 let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: string) (setup: Event list) =
     let style =
         setup
@@ -219,7 +221,7 @@ let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: str
                 |> List.tryFind (fun one ->
                     one.Character.Portrait
                     |> Option.exists (fun drawn ->
-                        drawn.Look = Portraits.looks character && Some drawn.ArtStyle = style)
+                        still (Portraits.looks character) character.Pronouns drawn && Some drawn.ArtStyle = style)
                     && (portrait root one).IsSome)
 
             match drawn with

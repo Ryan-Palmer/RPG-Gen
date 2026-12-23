@@ -38,7 +38,7 @@ written by hand. The other 334:
 |---|---|---|
 | `PackTactics` | wolf, giant rat | Advantage on an attack while another able foe is Close to the party (**Hard only**, section 6) |
 | `KnocksProne of line` | wolf (Bite), brown bear (Claw) | a hit with that line leaves a target who is still up Prone |
-| `UndeadFortitude` | zombie | at 0 HP, a Constitution save (DC 5 + the damage taken) leaves it at 1 HP; not against Radiant damage or a Critical Hit |
+| `UndeadFortitude` | zombie | at 0 HP, a Constitution save (DC 5 + the damage taken) leaves it at 1 HP; not against Radiant damage or a Critical Hit (**Hard only**) |
 | `Vulnerable of DamageType` | skeleton (Bludgeoning) | double damage |
 | `Immune of DamageType` | skeleton, zombie (Poison) | no damage |
 
@@ -78,9 +78,9 @@ Fights won, in %, at Gentle / Normal / Hard:
 
 | Foes | Attacking, before | after | Hesitant, before | after |
 |---|---|---|---|---|
-| **Line-ups as met in saved stories** | 97.4 / 97.5 / 97.5 | 97.0 / 97.1 / 96.5 | 89.2 / 89.6 / 89.3 | 86.8 / 87.4 / 85.9 |
-| 1 zombie (the most met) | 99.8 / 99.8 / 99.8 | 98.7 / 98.7 / 98.7 | 95.2 / 95.7 / 95.7 | 88.0 / 89.1 / 89.1 |
-| 2 zombies | 94.2 / 94.6 / 94.6 | 81.0 / 82.0 / 82.0 | 62.5 / 64.6 / 64.6 | 42.1 / 44.0 / 44.0 |
+| **Line-ups as met in saved stories** | 97.4 / 97.5 / 97.5 | 97.4 / 97.5 / 96.5 | 89.2 / 89.6 / 89.3 | 89.2 / 89.6 / 85.9 |
+| 1 zombie (the most met) | 99.8 / 99.8 / 99.8 | 99.8 / 99.8 / 98.7 | 95.2 / 95.7 / 95.7 | 95.2 / 95.7 / 89.1 |
+| 2 zombies | 94.2 / 94.6 / 94.6 | 94.2 / 94.6 / 82.0 | 62.5 / 64.6 / 64.6 | 62.5 / 64.6 / 44.0 |
 | 2 wolves | 86.5 / 87.5 / 87.5 | 82.3 / 83.4 / 78.5 | 48.6 / 50.2 / 50.2 | 43.4 / 44.8 / 37.8 |
 | 1 scout | 98.8 / 98.8 / 98.8 | 98.8 / 98.8 / 87.7 | 87.0 / 88.0 / 88.0 | 87.0 / 88.0 / 57.5 |
 | 1 brown bear | 93.4 / 93.7 / 93.7 | 93.4 / 93.7 / 76.5 | 63.0 / 65.1 / 65.1 | 63.0 / 65.1 / 36.8 |
@@ -90,13 +90,14 @@ A hero died in the line-ups as met, in %:
 
 | | Before | After |
 |---|---|---|
-| Attacking | 0.7 / 1.7 / 1.7 | 0.7 / 2.0 / 2.0 |
-| Hesitant | 1.0 / 5.0 / 5.2 | 1.2 / 5.8 / 6.0 |
+| Attacking | 0.7 / 1.7 / 1.7 | 0.7 / 1.7 / 2.0 |
+| Hesitant | 1.0 / 5.0 / 5.2 | 1.0 / 5.0 / 6.0 |
 
-- **Multiattack and Pack Tactics are played at Hard only.** They are the deadly ones. Played everywhere, one scout against a hesitant player went from 88% won to 57%, and four wolves
+- **Multiattack, Pack Tactics and Undead Fortitude are played at Hard only.** They are the deadly ones. Undead Fortitude took two zombies against a hesitant player from 65% won to 44% at
+  Normal, and zombies are the creature met most. Played everywhere, one scout against a hesitant player went from 88% won to 57%, and four wolves
   from 76% to 47%. The SRD gives them to every such creature, so this is a cut (`docs/rules-cuts.md`), and Ryan's to change: `StoryDifficulty.foesPressHome`.
 - A story with no difficulty (made before #154) is treated as not Hard, so its fights do not change character part way through.
-- **Two zombies are the largest change left** at Gentle and Normal. They were 4 of the 334 fights.
+- **The bites of wolves are what is left** at Gentle and Normal: 4 to 5 points for two wolves, 14 for four against attacking heroes of level 3.
 - The skeleton's Vulnerability shows nothing here: Mira and Bram carry blades. It is there for a player who picks up a mace.
 - The dice are the same at Gentle and Normal but for morale and death saves. The difficulty mostly picks which foes come (`Encounter`), which this does not play.
 

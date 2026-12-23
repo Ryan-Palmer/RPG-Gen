@@ -84,12 +84,9 @@ let private attacks (outcome: RoundOutcome) =
 let private hard = Some StoryDifficulty.Hard
 let private prone id (current: World) = current.Characters[id].Conditions.ContainsKey Prone
 
-/// The wound a blow of `amount` deals to `id`, with the given die for any save.
-let private wound id critical amount kind rolls (current: World) =
-    let events =
-        Harm.damageRolled (Rng.fixedRolls rolls) current critical current.Characters[id] amount kind "a blow"
-
-    events, (Evolve.fold current events).Characters[id]
+/// `id` after a blow of `amount`.
+let private wound id amount kind (current: World) =
+    (Evolve.fold current (Harm.damage current.Characters[id] amount kind "a blow")).Characters[id]
 
 [<Tests>]
 let blocks =
@@ -162,7 +159,7 @@ let knocksProne =
 [<Tests>]
 let pressHome =
     testList
-        "Pack Tactics and Multiattack are played at Hard only"
+        "Pack Tactics and Multiattack: at Hard only"
         [ test "Pack Tactics: Advantage while another able foe is Close" {
               let advantage difficulty foes =
                   let dice = [ wolfId, [ 2; 3 ]; greyId, [ 2; 3 ] ]
@@ -237,31 +234,54 @@ let pressHome =
 let wounds =
     testList
         "wounds"
-        [ test "Undead Fortitude: a save against 5 + the damage leaves the zombie at 1 HP" {
+        [ test "Undead Fortitude: at Hard a save against 5 + the damage leaves the zombie at 1 HP" {
               // 15 HP; DC 5 + 15 = 20, Constitution +3.
-              let held, standing = wound zombieId false 15 Slashing [ 17 ] arena
-              Expect.equal standing.Hp.Current 1 "17 + 3 holds"
-              Expect.equal standing.Life Alive ""
+              let blow = Harm.damage arena.Characters[zombieId] 15 Slashing "a blow"
 
-              match held with
-              | [ Damaged(_, 15, _, reason, _) ] -> Expect.stringContains reason "should have felled it" "told"
+              match Harm.fortitude (Rng.fixedRolls [ 17 ]) arena [] blow with
+              | [ Damaged(_, 15, _, reason, hp) ] ->
+                  Expect.equal hp.Current 1 "17 + 3 holds"
+                  Expect.stringContains reason "should have felled it" "told"
               | other -> failtestf "%A" other
 
-              Expect.equal (wound zombieId false 15 Slashing [ 16 ] arena |> snd).Life Dead "16 + 3 does not"
+              Expect.equal (Harm.fortitude (Rng.fixedRolls [ 16 ]) arena [] blow) blow "16 + 3 does not"
+
+              let punched difficulty =
+                  let outcome =
+                      arena
+                      |> withHp zombieId 1
+                      |> against [ zombieId, Close ]
+                      |> roundOf difficulty [ bramId, [ 15; 20 ]; zombieId, [ 2 ] ] [ strikes bramId zombieId ]
+
+                  outcome.World.Characters[zombieId].Life
+
+              Expect.equal (punched hard) Alive "in a fight"
+              Expect.equal (punched (Some StoryDifficulty.Normal)) Dead "not at Normal"
+              Expect.equal (punched None) Dead "nor with no difficulty"
           }
 
-          test "Undead Fortitude: no save, and no die, for a Critical Hit, Radiant damage or a lighter wound" {
-              Expect.equal (wound zombieId true 15 Slashing [] arena |> snd).Life Dead "critical"
-              Expect.equal (wound zombieId false 15 Radiant [] arena |> snd).Life Dead "radiant"
-              Expect.equal (wound zombieId false 14 Slashing [] arena |> snd).Hp.Current 1 "still up without it"
-              Expect.equal (wound wolfId false 20 Slashing [] arena |> snd).Life Dead "a wolf has none"
+          test "Undead Fortitude: no save, and no die, for a Critical Hit, Radiant damage or a creature without it" {
+              let unsaved id rolls kind =
+                  let blow = Harm.damage arena.Characters[id] 20 kind "a blow"
+                  Expect.equal (Harm.fortitude (Rng.fixedRolls []) arena rolls blow) blow $"{id} {kind}"
+
+              let d20 =
+                  { Faces = [ 20 ]
+                    Kept = 20
+                    Modifier = 0
+                    Total = 20
+                    Advantage = Normal }
+
+              unsaved zombieId [ Attacked(bramId, zombieId, "Longsword", d20, 8, true, true, 20) ] Slashing
+              unsaved zombieId [] Radiant
+              unsaved wolfId [] Slashing
           }
 
           test "Vulnerability doubles and Immunity cancels" {
-              Expect.equal (wound skeletonId false 4 Bludgeoning [] arena |> snd).Hp.Current 5 "13 less twice 4"
-              Expect.equal (wound skeletonId false 4 Slashing [] arena |> snd).Hp.Current 9 "a blade"
-              Expect.equal (wound skeletonId false 40 DamageType.Poison [] arena |> snd).Hp.Current 13 "no poison"
-              Expect.equal (wound zombieId false 40 DamageType.Poison [] arena |> snd).Hp.Current 15 "nor here"
+              Expect.equal (wound skeletonId 4 Bludgeoning arena).Hp.Current 5 "13 less twice 4"
+              Expect.equal (wound skeletonId 4 Slashing arena).Hp.Current 9 "a blade"
+              Expect.equal (wound skeletonId 40 DamageType.Poison arena).Hp.Current 13 "no poison"
+              Expect.equal (wound zombieId 40 DamageType.Poison arena).Hp.Current 15 "nor here"
           } ]
 
 [<Tests>]

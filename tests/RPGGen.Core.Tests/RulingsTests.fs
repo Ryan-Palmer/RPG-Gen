@@ -457,6 +457,36 @@ let tests =
               Expect.equal (List.last twenty) (ChangeGold(miraId, -200)) "two bundles"
           }
 
+          test "what was put in a potion's bottle is not lost when it is drunk (#341)" {
+              let thing name =
+                  CreateItem
+                      { Name = name
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination "bram"
+                        Quantity = 1 }
+
+              let stocked, _ = apply world [ thing "Potion of Healing"; thing "Pearl" ]
+
+              let named name = (stocked.Items.Values |> Seq.find (fun item -> item.Name = name)).Id
+
+              let potion, pearl = named "Potion of Healing", named "Pearl"
+              let filled, _ = apply stocked [ TransferItem(pearl, Destination(Id.item potion)) ]
+              Expect.equal filled.Items[pearl].Holder (InContainer potion) "inside"
+
+              let drunk =
+                  (Mechanics.run
+                      (Rng.fixedRolls [ 3; 4 ])
+                      filled
+                      [ act bramId "Bram drinks the potion of healing" (NoRoll "safe") ])
+                      .World
+
+              Expect.isTrue (drunk.Items[potion].Tags.Contains "destroyed") "drunk"
+              Expect.equal drunk.Items[pearl].Holder (HeldBy bramId) "Bram has the pearl"
+          }
+
           test "words that deny the drink or ask about it drink nothing (#168)" {
               let stocked, _ =
                   apply

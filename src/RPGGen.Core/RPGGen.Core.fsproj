@@ -58,6 +58,7 @@
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Rules/Trade.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />

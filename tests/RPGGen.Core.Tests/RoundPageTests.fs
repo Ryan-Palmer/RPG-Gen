@@ -40,6 +40,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None

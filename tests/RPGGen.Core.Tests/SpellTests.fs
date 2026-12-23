@@ -193,6 +193,13 @@ let data =
                   if spell.Concentration then
                       Expect.isTrue spell.Duration.IsFor $"{spell.Key} lasts a while"
 
+                      // Damage could end another caster's hold before this spell's own is recorded (#344).
+                      match spell.Effect with
+                      | Spells.SpellAttack attack -> Expect.isEmpty attack.OnHit $"{spell.Key} hurts and holds"
+                      | Spells.ForcedSave { Damage = Some _; OnFail = held } ->
+                          Expect.isEmpty held $"{spell.Key} hurts and holds"
+                      | _ -> ()
+
                   // Extra dice are the spell's own kind of die.
                   let dice =
                       match spell.Effect with
@@ -860,6 +867,379 @@ let properties =
               let samples = sampled 100 (Gen.zip (Gen.listOfLength 20 genStep) (Gen.choose (0, 1000)))
               let casts = samples |> Array.sumBy (fun sample -> let _, _, casts = play sample in casts)
               Expect.isGreaterThan casts 100 $"{casts} accepted casts in 2000 steps"
+          } ]
+
+// ---------- one condition, several holders (#344) ----------
+
+/// The casters with the spells and slots the tests need. Vale has Wren's and Cora's level too, by a slot of their own.
+let private holders =
+    let ready name spells pools =
+        SpellsSet(CharacterId name, Set.ofList spells)
+        :: [ for pool in pools ->
+                 ResourceGranted(
+                     CharacterId name,
+                     pool,
+                     { Current = 9
+                       Max = 9
+                       Recharge = OnLongRest }
+                 ) ]
+
+    let slots = [ 1..3 ] |> List.map Spellcasting.slotPool
+
+    Evolve.fold
+        casters
+        (ready "wren" [ "sleep"; "hideous-laughter"; "hypnotic-pattern"; "charm-person"; "ray-of-sickness" ] slots
+         @ ready "cora" [ "sleep"; "hypnotic-pattern"; "stinking-cloud"; "charm-person" ] slots
+         @ ready "vale" [ "hideous-laughter"; "charm-person" ] [ Spellcasting.pactPool ])
+
+let private holding rolls name spell targets current = snd (castOk rolls current name spell None targets)
+
+let private letsGo name (current: World) =
+    Evolve.fold current (Spellcasting.endConcentration current (who name current) "a test")
+
+let private has condition name (current: World) = (who name current).Conditions.ContainsKey condition
+
+/// Wren's Sleep, then Vale's Hideous Laughter, on the wolf.
+let private twice () =
+    holders
+    |> holding [ 1 ] "wren" "sleep" [ "wolf" ]
+    |> holding [ 1 ] "vale" "hideous-laughter" [ "wolf" ]
+
+let private inFight round (current: World) =
+    Evolve.fold
+        current
+        [ FightBegan
+              { Round = round
+                Order = []
+                Timers = []
+                StartedOnPage = 1
+                Fled = None } ]
+
+let private endRound (current: World) = Evolve.fold current (Round.endRound current)
+
+let private rounds count current = Seq.init count id |> Seq.fold (fun current _ -> endRound current) current
+
+[<Tests>]
+let severalHolders =
+    testList
+        "one condition, several holders (#344)"
+        [ test "the wolf is held until the last caster lets go, in each order" {
+              for first, second in [ "wren", "vale"; "vale", "wren" ] do
+                  let one = twice () |> letsGo first
+                  Expect.isTrue (has Incapacitated "wolf" one) $"{second} still holds it after {first} lets go"
+                  let none = one |> letsGo second
+                  Expect.isFalse (has Incapacitated "wolf" none) "free"
+                  Expect.isFalse (has Prone "wolf" none) "and not Prone"
+          }
+
+          test "a spell that lets go ends only what no other spell holds" {
+              let slept = twice () |> letsGo "vale"
+              Expect.isFalse (has Prone "wolf" slept) "Prone was the laughter's alone"
+              Expect.isTrue (has Incapacitated "wolf" slept) "Sleep holds on"
+          }
+
+          test "two casters who fall at once let go, in one step" {
+              let after, _ =
+                  apply
+                      (twice ())
+                      [ AddCondition(CharacterId "wren", Stunned, Some 1)
+                        AddCondition(CharacterId "vale", Stunned, Some 1) ]
+
+              Expect.isFalse (has Incapacitated "wolf" after) "one after the other"
+
+              let felled =
+                  Evolve.fold
+                      (twice ())
+                      [ ConditionAdded(CharacterId "wren", Stunned, None)
+                        ConditionAdded(CharacterId "vale", Stunned, None) ]
+
+              let lapses = Spellcasting.lapses felled
+
+              Expect.equal
+                  (lapses |> List.filter _.IsConditionRemoved)
+                  [ ConditionRemoved(CharacterId "wolf", Prone); ConditionRemoved(CharacterId "wolf", Incapacitated) ]
+                  "each goes once"
+          }
+
+          test "two spells whose time is up together let go, on the clock and in rounds" {
+              let later = Evolve.fold (twice ()) (Clock.advanceTime (twice ()) 1)
+              Expect.isFalse (has Incapacitated "wolf" later) "a minute later"
+
+              let fighting =
+                  holders
+                  |> inFight 1
+                  |> holding [ 1 ] "wren" "sleep" [ "wolf" ]
+                  |> holding [ 1 ] "vale" "hideous-laughter" [ "wolf" ]
+                  |> rounds 10
+
+              Expect.isTrue (has Incapacitated "wolf" fighting) "rounds left"
+              Expect.isFalse (has Incapacitated "wolf" (endRound fighting)) "their rounds are up"
+          }
+
+          test "the same caster casting again holds with the new spell only" {
+              let again = twice () |> holding [ 1 ] "wren" "sleep" [ "wolf" ]
+              Expect.isTrue (has Incapacitated "wolf" (letsGo "vale" again)) "the new Sleep holds it"
+
+              // The wolf saves against the second Sleep: only the laughter is left.
+              let missed = twice () |> holding [ 20 ] "wren" "sleep" [ "wolf" ]
+              Expect.isTrue (has Incapacitated "wolf" missed) "the laughter holds it"
+              Expect.isFalse (has Incapacitated "wolf" (letsGo "vale" missed)) "free"
+          }
+
+          test "a caster whose spell stops another caster keeps what both held" {
+              let both =
+                  holders
+                  |> holding [ 1 ] "wren" "sleep" [ "wolf" ]
+                  |> holding [ 1 ] "cora" "sleep" [ "wolf"; "wren" ]
+
+              Expect.isNone (who "wren" both).Concentration "Wren sleeps"
+              Expect.isTrue (has Incapacitated "wolf" both) "Cora holds the wolf"
+              Expect.isFalse (has Incapacitated "wolf" (letsGo "cora" both)) "free"
+          }
+
+          test "a caster caught in their own spell holds no one" {
+              let caught = holders |> holding [ 1 ] "wren" "sleep" [ "wren"; "wolf" ]
+              Expect.isNone (who "wren" caught).Concentration "over at once"
+              Expect.isFalse (has Incapacitated "wolf" caught) "no one is left asleep for good"
+              Expect.isFalse (has Incapacitated "wren" caught) "nor the caster"
+          }
+
+          test "a condition with its own clock outlasts the spell, and the spell outlasts the clock" {
+              // Charm Person is an hour, Hypnotic Pattern a minute.
+              for spells in
+                  [ [ "vale", "charm-person"; "wren", "hypnotic-pattern" ]
+                    [ "wren", "hypnotic-pattern"; "vale", "charm-person" ] ] do
+                  let charmed =
+                      spells
+                      |> List.fold (fun current (name, spell) -> holding [ 1 ] name spell [ "bandit" ] current) holders
+
+                  let released = letsGo "wren" charmed
+                  Expect.isTrue (has Charmed "bandit" released) $"%A{spells}: the hour is left"
+                  Expect.isFalse (has Incapacitated "bandit" released) "the pattern's own is gone"
+                  let later = Evolve.fold released (Clock.advanceTime released 60)
+                  Expect.isFalse (has Charmed "bandit" later) "the hour is up"
+
+              let timed, _ = apply holders [ AddCondition(CharacterId "wolf", Incapacitated, Some 1) ]
+
+              let slept =
+                  Evolve.fold
+                      timed
+                      [ ConcentrationStarted(
+                            CharacterId "wren",
+                            { Spell = "sleep"
+                              Until = Some(GameTime(World.startMinute timed + 5))
+                              EndsAfterRound = None
+                              Holds =
+                                [ { Bearer = CharacterId "wolf"
+                                    Effect = Incapacitated } ] }
+                        ) ]
+
+              let later = Evolve.fold slept (Clock.advanceTime slept 2)
+              Expect.isTrue (has Incapacitated "wolf" later) "its minute is over, Sleep is not"
+              Expect.isFalse (has Incapacitated "wolf" (letsGo "wren" later)) "and Sleep's end ends it"
+          }
+
+          test "a round timer and a spell each keep the condition, in a fight and after it" {
+              // Ray of Sickness poisons for one round (code's span), Stinking Cloud for a minute.
+              let poisoned =
+                  holders
+                  |> inFight 1
+                  |> holding [ 1 ] "cora" "stinking-cloud" [ "bandit" ]
+                  |> holding [ 19; 1; 1 ] "wren" "ray-of-sickness" [ "bandit" ]
+
+              Expect.equal poisoned.Combat.Value.Timers.Length 1 "a timer beside the spell"
+              Expect.isTrue (has Poisoned "bandit" (letsGo "cora" poisoned)) "the ray's round is left"
+              let played = rounds 2 poisoned
+              Expect.isEmpty played.Combat.Value.Timers "the round is over"
+              Expect.isTrue (has Poisoned "bandit" played) "the cloud is not"
+              let over = Evolve.fold poisoned (Clock.endFight poisoned FightEnd.Won)
+              Expect.isTrue (has Poisoned "bandit" over) "nor when the fight ends"
+              Expect.isFalse (has Poisoned "bandit" (letsGo "cora" played)) "free"
+          }
+
+          test "a condition that no spell brought stays when a spell on it ends" {
+              let down = Evolve.fold holders [ ConditionAdded(CharacterId "wolf", Prone, None) ]
+              let laughed = down |> holding [ 1 ] "vale" "hideous-laughter" [ "wolf" ]
+              let after = letsGo "vale" laughed
+              Expect.isTrue (has Prone "wolf" after) "it lay there before"
+              Expect.isFalse (has Incapacitated "wolf" after) "the laughter's own goes"
+          }
+
+          test "a condition ended by other means is held by no one" {
+              let freed, _ = apply (twice ()) [ RemoveCondition(CharacterId "wolf", Incapacitated) ]
+              let struck, _ = apply freed [ AddCondition(CharacterId "wolf", Incapacitated, Some 5) ]
+              let after = struck |> letsGo "wren" |> letsGo "vale"
+              Expect.isTrue (has Incapacitated "wolf" after) "the new one is not the spells'"
+          } ]
+
+type private HoldStep =
+    | Hold of caster: string * spell: string * targets: string list
+    | LetGo of string
+    | Struck of string
+    | Later
+
+let private genHolds: Gen<HoldStep list * bool * int> =
+    let casters = Gen.elements [ "wren"; "cora"; "vale" ]
+
+    let step =
+        Gen.frequency
+            [ 6,
+              gen {
+                  let! caster = casters
+
+                  let! spell =
+                      Gen.elements (
+                          match caster with
+                          | "wren" -> [ "sleep"; "hideous-laughter"; "hypnotic-pattern" ]
+                          | "cora" -> [ "sleep"; "hypnotic-pattern" ]
+                          | _ -> [ "hideous-laughter" ]
+                      )
+
+                  let! shuffled = Gen.shuffle [ "wolf"; "wolf"; "bandit"; "bram"; "wren"; "cora"; "vale" ]
+                  let! count = Gen.choose (1, 4)
+
+                  let targets =
+                      shuffled
+                      |> Array.toList
+                      |> List.distinct
+                      |> List.truncate (if spell = "hideous-laughter" then 1 else count)
+
+                  return Hold(caster, spell, targets)
+              }
+              2, Gen.map LetGo casters
+              1, Gen.map Struck casters
+              1, Gen.constant Later ]
+
+    Gen.zip3 (Gen.listOfLength 15 step) (Gen.elements [ true; false ]) (Gen.choose (0, 1_000_000))
+
+type private HoldsArb =
+    static member Holds() = Arb.fromGen genHolds
+
+/// Who holds whom with what, worked out from the saves that failed and the Concentrations that ended, never from
+/// `Concentration.Holds`.
+let private track (held: Map<CharacterId, (CharacterId * Condition) list>) caught events =
+    events
+    |> List.fold
+        (fun (held: Map<CharacterId, _>) event ->
+            match event with
+            | ConcentrationStarted(caster, _) -> held.Add(caster, caught)
+            | ConcentrationEnded(caster, _, _) -> held.Remove caster
+            | _ -> held)
+        held
+
+[<Tests>]
+let holderProperties =
+    testList
+        "holder properties (#344)"
+        [ testPropertyWithConfig
+              { FsCheckConfig.defaultConfig with
+                  arbitrary = [ typeof<HoldsArb> ]
+                  maxTest = 150 }
+              "a condition from spells is there exactly while at least one of them holds"
+              (fun (steps: HoldStep list, fighting: bool, seed: int) ->
+                  let rng = Rng.seeded (uint64 seed)
+                  let start = if fighting then inFight 1 holders else holders
+
+                  let play (current: World, held) step =
+                      // Slots never run out here.
+                      let current =
+                          Evolve.fold
+                              current
+                              [ for name in [ "wren"; "cora"; "vale" ] do
+                                    for KeyValue(pool, resource) in (who name current).Resources do
+                                        ResourceSet(CharacterId name, pool, resource.Max) ]
+
+                      let caught, events =
+                          match step with
+                          | Hold(caster, key, targets) ->
+                              let request: CastSpell.Cast =
+                                  { Caster = CharacterId caster
+                                    Spell = key
+                                    SlotLevel = None
+                                    Targets = targets |> List.map CharacterId }
+
+                              match CastSpell.cast rng current request, (spell key).Effect with
+                              | Ok outcome, Spells.ForcedSave save ->
+                                  [ for roll in outcome.Rolls do
+                                        match roll with
+                                        | Checked(target, _, _, _, false) ->
+                                            for condition in save.OnFail do
+                                                target, condition
+                                        | _ -> () ],
+                                  outcome.Events
+                              | _ -> [], []
+                          | LetGo caster -> [], Spellcasting.endConcentration current (who caster current) "a test"
+                          | Struck caster ->
+                              [], Harm.damageRolled rng current false (who caster current) 2 Piercing "an arrow"
+                          | Later when fighting ->
+                              [],
+                              [ 1..5 ]
+                              |> List.fold
+                                  (fun (world, events) _ ->
+                                      let ended = Round.endRound world in Evolve.fold world ended, events @ ended)
+                                  (current, [])
+                              |> snd
+                          | Later -> [], Clock.advanceTime current 1
+
+                      let after = Evolve.fold current events
+                      let held = track held caught events
+
+                      let expected =
+                          held.Values
+                          |> Seq.collect id
+                          |> Set.ofSeq
+                          |> Set.filter (fun (_, condition) -> condition <> Prone)
+
+                      let there =
+                          set
+                              [ for character in after.Characters.Values do
+                                    for condition in [ Incapacitated; Charmed ] do
+                                        if character.Conditions.ContainsKey condition then
+                                            character.Id, condition ]
+
+                      Expect.equal there expected $"after %A{step} of %A{steps}"
+                      Expect.isEmpty (Invariants.check holders after) "invariants"
+                      after, held
+
+                  steps |> List.fold play (start, Map.empty) |> ignore)
+
+          test "the generator puts two spells on one creature often enough to matter" {
+              let doubled =
+                  sampled 100 genHolds
+                  |> Array.sumBy (fun (steps, _, seed) ->
+                      let rng = Rng.seeded (uint64 seed)
+
+                      steps
+                      |> List.fold
+                          (fun (current, count) step ->
+                              match step with
+                              | Hold(caster, key, targets) ->
+                                  match
+                                      CastSpell.cast
+                                          rng
+                                          current
+                                          { Caster = CharacterId caster
+                                            Spell = key
+                                            SlotLevel = None
+                                            Targets = targets |> List.map CharacterId }
+                                  with
+                                  | Ok outcome ->
+                                      let after = Evolve.fold current outcome.Events
+
+                                      let twice =
+                                          after.Characters.Values
+                                          |> Seq.collect (fun caster ->
+                                              caster.Concentration |> Option.map _.Holds |> Option.defaultValue [])
+                                          |> Seq.countBy id
+                                          |> Seq.exists (fun (_, holders) -> holders > 1)
+
+                                      after, (if twice then count + 1 else count)
+                                  | Error _ -> current, count
+                              | _ -> current, count)
+                          (holders, 0)
+                      |> snd)
+
+              Expect.isGreaterThan doubled 40 $"{doubled} steps with a creature held twice, in 1500"
           } ]
 
 // ---------- the spell check on the player's words (#125) ----------

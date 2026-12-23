@@ -26,7 +26,7 @@ type private State =
         Stood: Set<CharacterId>
         /// The rulings' focused questions' answers for this round's orders (#181).
         Answers: RulingAnswers
-        /// Whether foes play their Multiattack and Pack Tactics (#346: `StoryDifficulty.foesPressHome`).
+        /// Whether foes play Multiattack, Pack Tactics and Undead Fortitude (#346: `StoryDifficulty.foesPressHome`).
         PressHome: bool
     }
 
@@ -528,7 +528,7 @@ let private turn
 /// party yields, the foes accept: their turns are Skipped and the round ends the fight Surrendered (no XP). Every die on a turn comes from the turn-taker's stream (`streamOf`;
 /// `streams` in play, fixed rolls per id in tests). `dodging`: who dodged last round (`lastDodgers`), still
 /// protected until their own turn. Round end is `endRound`.
-/// The story's `difficulty` says whether foes play their Multiattack and Pack Tactics (#346), and whether there are
+/// The story's `difficulty` says whether foes play all their abilities (#346, `foesPressHome`), and whether there are
 /// death saves (#154): without them (Gentle), anyone dying is made Stable before each
 /// turn and at the round's end (`Harm.stabiliseDying`), so a downed party member's turn is Skipped "stable".
 /// What one round starts from, shared by its stages.
@@ -637,6 +637,21 @@ let private refuseFallen (plan: Plan) (combatant: Combatant) (state: State) =
         add state (Refused(combatant.Id, Mechanics.fallenReason atStart)) []
     | _ -> state
 
+/// What an order did, after the Undead Fortitude of whoever it felled (#346, at Hard): the state with those wounds told anew.
+let private fortitude (rng: Rng) (before: State) (after: State) =
+    if not after.PressHome then
+        after
+    else
+        let rolls = after.Outcome.Rolls |> List.skip before.Outcome.Rolls.Length
+        let events = after.Outcome.Events |> List.skip before.Outcome.Events.Length
+        let told = Harm.fortitude rng before.Outcome.World rolls events
+
+        { after with
+            Outcome =
+                { after.Outcome with
+                    World = Evolve.fold before.Outcome.World told
+                    Events = before.Outcome.Events @ told } }
+
 /// A combatant who can act plays its orders: a Bonus Action feature, then the action; Flurry of Blows after the
 /// action, so its strikes land on the foe the action closed with (#27).
 let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
@@ -649,7 +664,8 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         plays
         |> List.fold
             (fun state order ->
-                turn plan.StreamOf plan.Start plan.StandingAtStart plan.Leaving plan.Surrender state combatant order)
+                turn plan.StreamOf plan.Start plan.StandingAtStart plan.Leaving plan.Surrender state combatant order
+                |> fortitude (plan.StreamOf combatant.Id) state)
             state
 
 /// The combatant's turn: a death save, a skip, or its orders.
@@ -756,20 +772,12 @@ let roundWith difficulty streamOf dodging world orders =
 let round streamOf dodging world orders = roundWith None streamOf dodging world orders
 
 /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
-/// the condition goes (if the character still has it; a downed character's Unconscious and Prone stay,
-/// as in `Clock.expiries`) and the timer is cleared.
+/// the condition goes (if the character still has it and nothing else keeps it, `Clock.timerEnd`) and the timer is
+/// cleared.
 let private timerExpiries (world: World) (combat: Combat) =
     [ for timer in combat.Timers do
           if timer.EndsAfterRound <= combat.Round then
-              let stillHeld =
-                  world.Characters.TryFind timer.Who
-                  |> Option.exists (fun character ->
-                      character.Conditions.ContainsKey timer.Condition
-                      && not ((timer.Condition = Unconscious || timer.Condition = Prone) && character.Life = Down))
-
-              if stillHeld then
-                  ConditionRemoved(timer.Who, timer.Condition)
-
+              yield! Clock.timerEnd world timer
               RoundTimerCleared(timer.Who, timer.Condition) ]
 
 /// Concentration and class features started in the fight whose rounds are up when `combat.Round` ends. The clock
@@ -777,19 +785,25 @@ let private timerExpiries (world: World) (combat: Combat) =
 let private durationExpiries (world: World) (combat: Combat) =
     let upBy (endsAfter: int option) = endsAfter |> Option.exists (fun round -> round <= combat.Round)
 
-    [ for character in world.Characters.Values do
-          match character.Concentration with
-          | Some held when upBy held.EndsAfterRound ->
-              yield! Spellcasting.endConcentration world character "its duration ended"
-          | _ -> ()
+    let spells =
+        world.Characters.Values
+        |> Seq.toList
+        |> List.filter (fun character -> character.Concentration |> Option.bind _.EndsAfterRound |> upBy)
+        |> List.map (fun character -> character, "its duration ended")
+        |> Spellcasting.endConcentrations world
 
-          for held in Active.all character do
-              if upBy held.EndsAfterRound then
-                  FeatureEnded(character.Id, held.Feature, "its time ran out") ]
+    spells
+    @ [ for character in world.Characters.Values do
+            for held in Active.all character do
+                if upBy held.EndsAfterRound then
+                    FeatureEnded(character.Id, held.Feature, "its time ran out") ]
 
 /// The round's end: timers, spells and features that are up expire, then the next page plays the next round.
 /// Fight endings (ticket 6) join here.
 let endRound (world: World) =
     match world.Combat with
-    | Some combat -> timerExpiries world combat @ durationExpiries world combat @ [ RoundBegan(combat.Round + 1) ]
+    | Some combat ->
+        let timers = timerExpiries world combat
+
+        timers @ durationExpiries (Evolve.fold world timers) combat @ [ RoundBegan(combat.Round + 1) ]
     | None -> []

@@ -82,6 +82,12 @@ let check (before: World) (world: World) : string list =
 
               if not (Sheet.canAct character) then
                   $"{character.Name} concentrates but cannot act"
+
+              for hold in held.Holds do
+                  if
+                      not (world.Characters.TryFind hold.Bearer |> Option.exists _.Conditions.ContainsKey(hold.Effect))
+                  then
+                      $"{character.Name}'s {held.Spell} holds {hold.Effect} on {Id.character hold.Bearer}, who is not"
           // Class features (#27): one of each kind in effect; a Rage only while its bearer can act and wears no Heavy
           // armour (SRD 5.2.1: it ends early on either); a Bardic die is one of the table's dice.
           let active = Active.all character
@@ -195,6 +201,10 @@ let check (before: World) (world: World) : string list =
               if count > 1 then
                   $"{Id.character shared} is in the order of battle {count} times"
 
+      for KeyValue(trader, shop) in world.Shops do
+          if shop.Till < 0 || shop.Stock |> Map.exists (fun _ lots -> lots < 1) then
+              $"{Id.character trader}'s shop has a till of {shop.Till} and a stock of {shop.Stock}"
+
       yield! Links.broken world ]
 
 /// Broken invariants of one page that the worlds alone cannot show, given the world `before` it: fights begin one at a
@@ -231,6 +241,13 @@ let checkPage (before: World) (page: Page) : string list =
 
     // The rolls are in turn order, and so are the page's wounds: replaying up to each hit's own Damaged event (and the fall
     // it caused) shows who has fallen by each turn, so someone downed by an earlier turn this round is caught too (#96).
+    // Someone healed on the page is not judged (#341).
+    let healed =
+        page.Events
+        |> List.choose (function
+            | Healed(who, _, _) -> Some who
+            | _ -> None)
+
     let turns =
         if page.Round.IsNone then
             []
@@ -261,6 +278,7 @@ let checkPage (before: World) (page: Page) : string list =
                 (before, page.Events, [])
             |> fun (_, _, found) -> found
             |> List.distinctBy fst
+            |> List.filter (fun (actor, _) -> not (List.contains actor healed))
             |> List.map (fun (actor, life) -> $"page {page.Number}: {name actor} takes a turn while {life}")
 
     began @ turns

@@ -366,8 +366,16 @@ let private repairStage
         emit (Stage "repairing")
         use repairSpan = Telemetry.span "repair"
 
+        // A repair call that throws is a repair that failed, not a lost turn (#341).
         let! unsettledRepair, _, repairCall =
-            resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+            task {
+                try
+                    return! resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+                with
+                | :? OperationCanceledException when ct.IsCancellationRequested ->
+                    return raise (OperationCanceledException ct)
+                | error -> return Error error.Message, "", marker engine.Resolver.Name
+            }
 
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
             match unsettledRepair with
