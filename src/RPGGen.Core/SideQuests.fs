@@ -421,6 +421,29 @@ module SideQuests =
                       Stage = SideRunning }
             | problems -> Error problems
 
+    /// The parts whose clues mostly lead past them, a line each: as many as open the part sit with someone or something only
+    /// a later part needs (the one who offered the job aside), so it could open with nothing pointing at it. A reason to
+    /// write the draft again, not to refuse it: a single such clue is often a good one.
+    let strayed (side: SideQuest) : string list =
+        let parts = side.Beats |> List.filter (fun beat -> not beat.Routes.IsEmpty)
+        let holder = side.Cast |> List.tryHead |> Option.map _.Key
+
+        parts
+        |> List.mapi (fun index part ->
+            let later = parts |> List.skip (index + 1) |> List.collect _.Needs
+
+            let past =
+                part.Routes
+                |> List.choose _.Via
+                |> List.filter (fun via ->
+                    Some via <> holder && not (List.contains via part.Needs) && List.contains via later)
+
+            if past.Length >= Notebook.cluesToEarn then
+                [ $"most clues to \"{part.What}\" are where a later part happens: put them where they point to this part" ]
+            else
+                [])
+        |> List.concat
+
     // ---------- In play ----------
 
     /// A new side quest, which the story serves from this page on.

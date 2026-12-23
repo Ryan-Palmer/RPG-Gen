@@ -970,7 +970,41 @@ let tests =
               let _, _, again = Seq.last asked
               Expect.stringContains again "Nobody Known" "the retry names the problem"
 
-              let failed = step (agreeing (writing [])) pages
+              let failedStep = step (agreeing (writing [])) pages
+
+              // The main arc's questions: a part that fails them is written again; a worse second draft loses to the first.
+              let checking (no: string) (drafts: Result<SideDraft.Quest, string> list) =
+                  let fake = writing drafts
+
+                  let writer =
+                      { fake.Writer with
+                          Odds =
+                              fun _ _ question _ ->
+                                  let word = if (question [ "YES"; "NO" ]).Contains no then "NO" else "YES"
+                                  Task.FromResult [ Some(Map [ word, 1.0 ]); Some(Map [ word, 1.0 ]) ] }
+
+                  let taken = recorded failedStep pages
+                  let hook = Expect.wantSome (SideQuests.undrafted (Evolve.ofPages taken) 1) "waits for its draft"
+                  run (ArcStep.quest writer writer.Jobs.Value taken hook CancellationToken.None)
+
+              let deed =
+                  { good with
+                      Climax = part "The party finds the net." "Wat Blueing" }
+
+              let climaxOf (result: Result<SideQuest, string>) = (Expect.wantOk result "made").Beats[2].What
+              Expect.equal (climaxOf (checking "The party finds" [ Ok deed; Ok good ])) good.Climax.What "written again"
+              let _, _, told = Seq.last asked
+              Expect.stringContains told "the climax (The party finds the net.): it says what the party does" "told why"
+
+              Expect.equal
+                  (climaxOf (checking "The party finds" [ Ok deed; Ok misnamed ]))
+                  deed.Climax.What
+                  "the first is kept"
+
+              Expect.equal asked.Count 2 "one retry in all"
+              Expect.isError (checking "The party finds" [ Ok misnamed; Error "away" ]) "neither draft can be used"
+
+              let failed = failedStep
               Expect.isTrue (failed.Arc |> List.exists _.IsHookTaken) "the job is still taken"
               Expect.stringContains (Expect.wantSome failed.Problem "said") "the job's story" "the reason"
               let waiting = recorded failed pages

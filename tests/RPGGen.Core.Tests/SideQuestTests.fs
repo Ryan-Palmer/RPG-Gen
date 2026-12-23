@@ -344,6 +344,32 @@ let private hookTests =
                   "nobody asks about it there, so the party must not agree and get nothing"
           }
 
+          test "a part strays when two of its clues are with what only a later part needs" {
+              let side = withHandIn
+              let key name = (side.Cast |> List.find (fun entry -> entry.Name = name)).Key
+              let pell, mill = key "Pell", key "Salt Mill"
+
+              let sited (vias: CastKey option list) =
+                  { side with
+                      Beats =
+                          side.Beats
+                          |> List.mapi (fun index beat ->
+                              if index = 0 then
+                                  { beat with
+                                      Needs = [ mill ]
+                                      Routes = vias |> List.map (fun via -> { Text = "a clue"; Via = via }) }
+                              elif index = 1 then
+                                  { beat with Needs = [ mill ] }
+                              else
+                                  beat) }
+
+              let strays vias = (SideQuests.strayed (sited vias)).Length
+              Expect.equal (strays [ Some pell; Some pell; None ]) 1 "two with the climax's captive"
+              Expect.equal (strays [ Some pell; Some mill; None ]) 0 "one is a good hint"
+              Expect.equal (strays [ Some mill; Some mill; None ]) 0 "its own place, though a later part needs it too"
+              Expect.equal (strays [ Some side.Cast.Head.Key; Some side.Cast.Head.Key; None ]) 0 "who offered the job"
+          }
+
           test "a job stands while its holder lives and is not hostile, with the party or not" {
               let stands events = SideQuests.stands (Evolve.fold opened events) hook
               Expect.isTrue (stands []) "here"

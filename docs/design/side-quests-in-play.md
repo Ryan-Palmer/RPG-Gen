@@ -247,6 +247,12 @@ the same labels on all 24.
 
 - D2: three of the four fails have a part that is a deed, an outcome or something found out, not a situation. The fourth
   has clues that point elsewhere. The main arc's drafts are asked about this (`Situation`, `OnePlace`); a job's are not.
+- **What changed for D2's second run** (23 Dec, before it; marks unchanged, new reader). The main arc's two questions are
+  now asked about each part of a job's draft: the same code, wording and thresholds. A part that fails is a reason to write
+  the draft again. So is a part with two of its three clues where only a later part happens (`SideQuests.strayed`): 4 of the
+  27 drafts, among them the one the reader failed for it. One such clue alone was too common to use (15 of 27). There is
+  still one retry in all, with every problem in it, and the first draft is kept if only the second is refused. So D1
+  can lose nothing by it.
 - J1 and J2 wait for a new question. On our own smoke lines (`20261222-184424-272-choose-smoke`) the question was asked of
   each job alone. For "Yes to the first of those" it said yes to both jobs, so list order decided.
 

@@ -364,7 +364,16 @@ let sideRun (smoke: bool) (repeats: int) (label: string) =
                 let pages = JobDrafts.taken template situation
                 let hook = (Evolve.ofPages pages).Hooks.Head
                 calls.Clear()
-                let! drafted = ArcStep.quest jobs pages hook CancellationToken.None
+                let noted = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+                let writer =
+                    { ArcStep.writer engine with
+                        Noted = noted.Enqueue }
+
+                let! drafted = ArcStep.quest writer jobs pages hook CancellationToken.None
+
+                if not noted.IsEmpty then
+                    printfn "%s checks: %s" situation.Key (String.concat ", " noted)
 
                 for draft in calls do
                     Jsonl.append

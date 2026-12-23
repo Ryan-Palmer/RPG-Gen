@@ -110,6 +110,12 @@ let jobWriter (engine: Engine) : JobWriter =
 /// Why a call and its retry made nothing. `Answered`: at least one draft came back, and code refused it.
 type Failure = { Answered: bool; Problem: string }
 
+/// The request of a retry, with what was wrong the first time.
+let private againWith (prompt: string) (problems: string list) =
+    prompt
+    + "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
+    + String.concat "\n" (problems |> List.map (fun problem -> $"- {problem}"))
+
 /// `twice`, with whether the model answered at all.
 let private twiceAsked
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
@@ -131,12 +137,7 @@ let private twiceAsked
         match! once prompt with
         | Ok made -> return Ok made
         | Error(first, problems) ->
-            let again =
-                prompt
-                + "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
-                + String.concat "\n" (problems |> List.map (fun problem -> $"- {problem}"))
-
-            match! once again with
+            match! once (againWith prompt problems) with
             | Ok made -> return Ok made
             | Error(second, problems) ->
                 return
@@ -210,20 +211,21 @@ let private failures (calls: ArcWriter) (parts: (string * Check * string) list) 
         return List.choose id failed
     }
 
+/// A part's two checks: one thing in one place, and a situation, not a deed.
+let private eventChecks (name: string) (what: string) =
+    let name = $"{name} ({what})"
+    [ name, OnePlace, what; name, Situation, what ]
+
 /// The spine's checked parts: the opening's situation, and each turning point.
 let spineParts (arc: Arc) =
     ("the opening's situation", UnderWay, arc.Opening.Situation)
     :: [ for beat in arc.Beats |> List.filter _.Turn do
-             let name = $"act {beat.Act}'s turning point ({beat.What})"
-             yield name, OnePlace, beat.What
-             yield name, Situation, beat.What ]
+             yield! eventChecks $"act {beat.Act}'s turning point" beat.What ]
 
 /// An act's node beats' checked parts.
 let nodeParts (beats: Beat list) =
     [ for index, beat in List.indexed beats do
-          let name = $"beat {index + 1} ({beat.What})"
-          yield name, OnePlace, beat.What
-          yield name, Situation, beat.What ]
+          yield! eventChecks $"beat {index + 1}" beat.What ]
 
 /// The draft after its checks: a part that fails is redrafted once (the whole call, with the failed question named);
 /// the redraft is kept if it passes code's checks, whether or not its parts pass now (no loop). Every check that
@@ -607,17 +609,72 @@ let seed
 
     twiceAsked (jobs.Hooks holders) check (ArcPrompts.hooksUser seen world pages) ct
 
-/// The small story of a job the party took (`hook`: `SideQuests.undrafted`), checked by Core (`SideQuests.ofQuest`); one
-/// retry, with every problem. `pages`: the story so far, the job taken on them.
-let quest (jobs: JobWriter) (pages: Page list) (hook: Hook) (ct: CancellationToken) : Task<Result<SideQuest, string>> =
+/// The small story of a job the party took (`hook`: `SideQuests.undrafted`). Core's checks (`SideQuests.ofQuest`) refuse a
+/// draft; the main arc's questions on each part, and clues that lead past their part, only ask for a better one. One retry
+/// carries all of it, and the first draft is kept if only the second is refused. `pages`: the job taken on them.
+let quest
+    (calls: ArcWriter)
+    (jobs: JobWriter)
+    (pages: Page list)
+    (hook: Hook)
+    (ct: CancellationToken)
+    : Task<Result<SideQuest, string>> =
     let world = Evolve.ofPages pages
     let holder = SideQuests.holderName world hook
+    let prompt = ArcPrompts.questUser world pages hook
 
-    twice
-        (jobs.Quest (SideQuests.shapes world) [ holder; StoryArc.nobody ])
-        (SideQuests.ofQuest pages hook)
-        (ArcPrompts.questUser world pages hook)
-        ct
+    let write (prompt: string) = jobs.Quest (SideQuests.shapes world) [ holder; StoryArc.nobody ] prompt ct
+
+    let faults (draft: SideDraft.Quest) (made: Result<SideQuest, string list>) =
+        task {
+            let! failed =
+                failures
+                    calls
+                    [ yield! eventChecks "the obstacle" draft.Obstacle.What
+                      yield! eventChecks "the setback" draft.Setback.What
+                      yield! eventChecks "the climax" draft.Climax.What ]
+                    ct
+
+            let strayed = made |> Result.map SideQuests.strayed |> Result.defaultValue []
+
+            for _, check in failed do
+                calls.Noted $"{checkName check} fired"
+
+            for _ in strayed do
+                calls.Noted "strayed fired"
+
+            return (failed |> List.map (fun (name, check) -> $"{name}: {failedWords check}")) @ strayed
+        }
+
+    task {
+        let! first, faults =
+            task {
+                match! write prompt with
+                | Error error -> return Error [ error ], []
+                | Ok draft ->
+                    let made = SideQuests.ofQuest pages hook draft
+                    let! faults = faults draft made
+                    return made, faults
+            }
+
+        match first, faults with
+        | Ok side, [] -> return Ok side
+        | _ ->
+            let problems =
+                match first with
+                | Ok _ -> faults
+                | Error problems -> problems @ faults
+
+            let! second = write (againWith prompt problems)
+
+            return
+                match
+                    second |> Result.mapError List.singleton |> Result.bind (SideQuests.ofQuest pages hook), first
+                with
+                | Ok side, _
+                | Error _, Ok side -> Ok side
+                | Error problems, Error _ -> Error(String.concat "; " problems)
+    }
 
 let private turnPage (page: Page) = page.Number > 0 && page.Round.IsNone
 
@@ -826,7 +883,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                 match calls.Writer.Jobs, SideQuests.undrafted world last.Number with
                 | Some jobs, Some hook when turnPage last ->
                     task {
-                        match! quest jobs known hook ct with
+                        match! quest calls.Writer jobs known hook ct with
                         | Ok side -> return SideQuests.drafted side last.Number, []
                         | Error error -> return [], [ $"the job's story: {error}" ]
                     }
