@@ -222,9 +222,29 @@ Eight made-up people, one voice from the words before #345 and one from the word
 The same words twice differ by 38 to 88 Hz, as much as old and new do. So one voice of each says nothing about the words:
 the new ones are neither shown to help nor to harm. A guard who is a she no longer has the man's voice, by design.
 
-**Next, before the child's words are called a fix:** `samples.fsx <new folder> takes` designs each child's voice 8 times from
+**The run that was to settle it:** `samples.fsx <new folder> takes` designs each child's voice 8 times from
 each words (fewer if 8 minutes have gone), then `spikes/voices-345/pitch.py <folder>` measures them. Marks, set before the run, on new minus old: each
 child's mean first, then the mean of the four, with its 95% interval. The whole interval above 0, with at least 3 of
 the 4 children higher, is a gain; the whole interval below 0 is harm; anything else is not shown, and Ryan's ear decides. (By the spread above, 8 takes can show a
 difference of about 26 Hz or more.) If they do harm, the words go back to what they were for children, and the naming by
 pronouns stays.
+
+**Result (23 Dec): not shown.** 6 takes of each words for each child (the 8 minutes were up; 531 s, none refused, beside
+another job on the GPU). Mean of the clips' median pitch, in Hz:
+
+| | Old words | New words | New minus old |
+|---|---|---|---|
+| Boy | 179 | 202 | +23 |
+| Girl | 268 | 273 | +4 |
+| Dwarf boy | 198 | 184 | -14 |
+| Child, "they" | 327 | 302 | -25 |
+| All four | | | **-3, 95% interval -31 to +26** |
+
+Two of four are higher, and the interval holds 0: neither a gain nor harm. The look already says "boy" or "girl", which
+may be why the word in front adds nothing. The new words stay because they are true, not because they were shown to help;
+Ryan's ear has the last word. The girl and the "they" child were never below 200 Hz in 12 takes; the boy was in 7 and the
+dwarf boy in 9, so **the fault that is left is boys who sound grown up**, by chance of the take.
+
+**What could help (not built):** the highest of three takes, for children only. From the same clips (old and new words
+together, every three of the 12), the boy goes from 190 to 231 Hz and the dwarf boy from 191 to 227; below 200 Hz falls from
+7 and 9 of 12 to about 16% and 38%. This is worked out from the clips, not tested. It costs two more designs, about 22 s at this run's 11 s each, once a child.
