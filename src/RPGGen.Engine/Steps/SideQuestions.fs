@@ -224,6 +224,55 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
             return Some(odds, read odds, answers |> List.map snd)
     }
 
+/// What this act gives against the foe if it is won (#398): the odds in each option order asked, the answer if they are
+/// clear in both, and the calls.
+let askEdge (engine: Engine) (intent: string) (actor: string) (foe: string) (ct: CancellationToken) =
+    task {
+        let! answers =
+            askClosed
+                engine
+                "edgecheck"
+                QuestionPrompts.edgeRule
+                (List.map fst Rulings.edgeWords)
+                (Rulings.edgeVerdict >> Option.isSome)
+                (QuestionPrompts.edgeQuestion intent actor foe)
+                (QuestionPrompts.rulingOrders (QuestionPrompts.edgeOptions actor foe))
+                ct
+
+        let odds = answers |> List.map fst
+        return odds, Rulings.edgeVerdict odds, answers |> List.map snd
+    }
+
+/// The edge question for each act of the round that may win one (`Edges.asked`), on top of the rulings' answers: a
+/// contest's own answer comes first, and only one that found no hold or shove is asked about. `foes`: the round's foes,
+/// the nearest first; none off a round page. An unclear answer leaves the ruling's answer (code then hinders the foe).
+let askEdges
+    (engine: Engine)
+    (world: World)
+    (foes: CharacterId list)
+    (answers: RulingAnswers)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    task {
+        let! asked =
+            actions
+            |> List.choose (fun action ->
+                Edges.asked (RulingAnswers.tryFind answers action) world foes action
+                |> Option.map (fun aimed -> action, aimed))
+            |> inOrder (fun (action, (actor, foe)) ->
+                task {
+                    let! _, answer, calls = askEdge engine action.Intent actor.Name foe.Name ct
+                    return answer |> Option.map (fun edge -> (action.Actor, action.Intent), EdgeAnswer edge), calls
+                })
+
+        let found = asked |> List.choose fst
+
+        return
+            found |> List.fold (fun kept (key, answer) -> Map.add key answer kept) answers,
+            (asked |> List.collect snd) @ markers "edgeasked" asked.Length @ markers "edgeused" found.Length
+    }
+
 /// The rulings' focused questions for a page's actions (#181), asked before the dice. An answer is kept only when
 /// its odds are clear in both orders; otherwise the ruling's words decide, as before (any failure keeps the words).
 /// Returns the answers and the calls.

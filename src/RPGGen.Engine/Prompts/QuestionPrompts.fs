@@ -97,6 +97,21 @@ let contestQuestion (intent: string) (actor: string) (loser: string) (order: (st
     let lines, words = rulingLines order
     $"Action: {intent}\nIf {actor} wins, what does this action do to {loser}?\n{lines}\nAnswer with one word: {words}."
 
+/// What a hero's act in a fight gives against a foe if its roll is won (#398, docs/design/clever-acts.md): OPEN, WEAK,
+/// STOP or OTHER (Rulings.edgeWords).
+let edgeRule =
+    "You help run a D&D 5e storybook game. In a fight, a hero can do something other than strike, and a roll decides whether it works. You read one action and say what the hero's success does to the enemy. The action may also tell what a companion does: judge only the named hero's part."
+
+let edgeOptions (actor: string) (foe: string) =
+    [ "OPEN", $"{foe} is distracted, fooled or out of position, so the next blow against it lands more easily"
+      "WEAK", $"{foe} fights worse: it is blinded, hampered, rattled or held off, or its blows are blocked"
+      "STOP", $"{actor} is trying to make {foe} stop fighting: give up, leave, calm down or talk"
+      "OTHER", $"none of these: {actor} searches, looks around, moves, or does something else that is not about {foe}" ]
+
+let edgeQuestion (intent: string) (actor: string) (foe: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\nIf {actor} succeeds, what does it do to {foe}?\n{lines}\nAnswer with one word: {words}."
+
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."
 

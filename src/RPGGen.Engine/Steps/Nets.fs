@@ -104,6 +104,8 @@ let all: Net list =
       net "rest" (count "restasked") (seconds "restcheck") None (count "restadded")
       acts "noMagic" (count "magicasked") (seconds "magiccheck") (count "magicrefused")
       net "ruling" (count "rulingasked") (seconds "rulingcheck") (count "rulingused") None
+      // What a hero's won act gives in a fight (#398).
+      net "edge" (count "edgeasked") (seconds "edgecheck") (count "edgeused") None
       // Damage beside the same character's Fall, which does that damage (`Mechanics.fallDamage`).
       acts "fallDamage" None None (drops "falldropped")
       // Moves to where the party already is (#131, `Mechanics.shapeMoves`).

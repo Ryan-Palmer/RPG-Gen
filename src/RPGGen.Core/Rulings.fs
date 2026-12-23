@@ -295,6 +295,13 @@ let contestVerdict (odds: Map<string, float> option list) =
     verdict answerThreshold (List.map fst contestWords) odds
     |> Option.bind (fun word -> contestWords |> List.tryFind (fst >> (=) word) |> Option.map snd)
 
+/// The edge question's answer words (#398) and what each gives.
+let edgeWords = [ "OPEN", Opening; "WEAK", Hinder; "STOP", GiveUp; "OTHER", NoEdge ]
+
+let edgeVerdict (odds: Map<string, float> option list) =
+    verdict answerThreshold (List.map fst edgeWords) odds
+    |> Option.bind (fun word -> edgeWords |> List.tryFind (fst >> (=) word) |> Option.map snd)
+
 /// YES needs `drinkThreshold` in every order (a drink uses the potion up); NO needs `answerThreshold`.
 let drinkVerdict (odds: Map<string, float> option list) =
     match verdict drinkThreshold [ "YES"; "NO" ] odds, verdict answerThreshold [ "YES"; "NO" ] odds with
