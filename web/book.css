@@ -21,7 +21,7 @@
   --woad: #2f4b5e;
   --verdigris: #43603e;
   --ochre: #b27d2a;
-  --ochre-ink: #7d5410; /* ochre for words: the lighter one is too pale to read on paper */
+  --ochre-ink: #6f4a0d; /* ochre for words: the lighter one is too pale to read on paper */
   --gilt: #c29a45;
   --leather: #5a2a1c;
   --desk: #2a1c13;
@@ -115,7 +115,9 @@ button { font: inherit; color: inherit; }
 .masthead-button:focus-visible, .ribbon:focus-visible, .corner:focus-visible, button:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--focus); outline-offset: 2px;
 }
-a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* A field for words has a caret as well: its line is inked, not boxed. */
+:is(textarea, input[type="text"]):focus-visible { outline: none; border-bottom-color: var(--focus); box-shadow: 0 2px 0 var(--focus); }
+a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .page, .panel, .quill-form, .table-talk, .previously, .settings-panel { --focus: var(--vermilion); }
 
 /* ---------- The book ---------- */
@@ -498,7 +500,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .health-down .combatant-health, .health-dead .combatant-health { color: var(--ink); font-weight: 600; }
 .health-dead .combatant-name { text-decoration: line-through; color: var(--faded); }
 .combatant-default {
-  font-size: 0.85em; font-variant: small-caps; letter-spacing: 0.06em;
+  font-size: 0.95em; font-variant: small-caps; letter-spacing: 0.06em;
   color: var(--woad); border: 1px solid rgba(47, 75, 94, 0.4); border-radius: 0.6em; padding: 0 0.35em;
 }
 
@@ -687,7 +689,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .ribbon.open { transform: translateX(0.9em); }
 .ribbon.open span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 .ribbon-quests { --silk: #2d4a5f; --silk-light: #45677e; }
-.ribbon-places { --silk: #4a5e33; --silk-light: #657d46; }
+.ribbon-places { --silk: #465a30; --silk-light: #587039; }
 .ribbon-journal { --silk: #6b4d18; --silk-light: #80601f; }
 
 /* ---------- Panels ---------- */
@@ -785,7 +787,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .member-description { margin: 0.25em 0 0; color: var(--faded); font-size: 0.85em; }
 .armor-class { position: relative; width: 3em; height: 3.4em; color: var(--woad); text-align: center; }
 .armor-class svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.armor-class-number { position: relative; display: block; padding-top: 0.35em; font-size: 1.25em; line-height: 1.1; font-weight: 700; color: var(--ink); font-variant-numeric: lining-nums; }
+.armor-class-number { position: relative; display: block; padding-top: 0.3em; font-size: 1.2em; line-height: 1; font-weight: 700; color: var(--ink); font-variant-numeric: lining-nums; }
 .armor-class-label { position: relative; display: block; font-size: 0.74em; line-height: 1.1; letter-spacing: 0.06em; color: var(--ink); }
 
 .hp { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5em; align-items: center; margin: 0.9em 0 0.5em; }
@@ -818,7 +820,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .tag.exhaustion { color: var(--woad); }
 .tag.life-dead { color: var(--ink); background: rgba(0, 0, 0, 0.08); }
 
-.abilities { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4em; margin: 0.6em 0; padding: 0; }
+.abilities { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4em; margin: 0.6em 0; padding: 0; }
 .ability {
   position: relative;
   display: grid; justify-items: center;
@@ -850,7 +852,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
   font-size: 0.95em; color: var(--ink-soft);
 }
 .inventory-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; }
-.purse { display: inline-flex; align-items: center; gap: 0.3em; color: var(--ochre-ink); font-weight: 600; font-variant-numeric: lining-nums; }
+.purse { flex: none; display: inline-flex; align-items: center; gap: 0.3em; color: var(--ochre-ink); font-weight: 600; font-variant-numeric: lining-nums; }
 .purse-icon { width: 1.2em; height: 1.2em; }
 .items { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2em, 1fr)); gap: 0.55em; margin: 0; padding: 0; }
 .item {
@@ -1290,6 +1292,13 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .panel-title::before, .panel-title::after { display: none; }
   .shelf { grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr)); }
   .members, .people { grid-template-columns: minmax(0, 1fr); }
+  /* The shield hangs under the portrait, so that a name has room. */
+  .member { padding-left: 0.3em; padding-right: 0.3em; }
+  .member-head { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .member-head > :nth-child(2) { grid-area: 1 / 2 / 3 / 3; }
+  .member-head > .armor-class { grid-area: 2 / 1; justify-self: center; }
+  .member-name { font-size: 1.25em; hyphens: auto; }
+  .abilities { font-size: min(1em, 4.4vw); }
   .ability.save::before { top: -0.2em; right: -0.2em; }
   .entry-button { grid-template-columns: 4.8em 1fr; }
   .contents-button { grid-template-columns: 5.8em 1fr; }
@@ -1411,7 +1420,8 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .wizard-section, .wizard .choices { min-width: 0; padding-left: 0.6em; padding-right: 0.6em; }
   .party-cards { grid-template-columns: minmax(0, 1fr); }
   .character-card { padding-left: 0; padding-right: 0; }
-  .abilities-table { width: 100%; font-size: 0.92em; }
+  .abilities-table { width: 100%; font-size: min(0.92em, 4.2vw); }
+  .abilities-table select { font-size: 1em; }
   .abilities-table th, .abilities-table td { padding: 0.15em 0.1em; }
   .abilities-table thead th { letter-spacing: 0; }
   .wizard-field .wizard-hint { grid-column: 1; }
