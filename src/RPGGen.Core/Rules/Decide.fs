@@ -957,7 +957,9 @@ let private decidePromiseReward
 /// 24): its promiser here and able to act; a party member receives it; coin in copper and the items the promiser holds
 /// (hands or containers), each once. A promise of coin takes coin and treasure, worth above 0 and no more than what is
 /// still owed: all of it settles the promise (`PromiseKept`), less pays that part (`PromisePaid`). A promise of an
-/// item takes that item and no coin. One bad part rejects the whole op. The events are the parts' own (items handed
+/// item takes that item and no coin. A member who promised it before they joined (#224) pays out of their purse, as far
+/// as it goes: nobody counted a stranger's coin, so the debt is never refused for it (#324). One bad part rejects the
+/// whole op. The events are the parts' own (items handed
 /// over, coin gained) and then the promise's.
 let private decidePayPromise
     (world: World)
@@ -1025,7 +1027,10 @@ let private decidePayPromise
         return
             moved
             @ [ if cp > 0 then
-                    GoldChanged(receiver, cp) ]
+                    GoldChanged(receiver, cp)
+
+                    if List.contains promiser.Id world.Party && promiser.Gold > 0 then
+                        GoldChanged(promiser.Id, -(min cp promiser.Gold)) ]
             @ [ settled ]
     }
 

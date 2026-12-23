@@ -153,6 +153,15 @@ let tests =
                     Expect.equal ((mira' paid).Gold - (mira' after).Gold) 500 "paid as usual"
                     Expect.isEmpty (Promises.opened paid) "once"
 
+                    // His purse is on show now: he pays out of it, as far as it goes (#324).
+                    let left (purse: int) =
+                        let having = after |> change tam (fun who -> { who with Gold = purse })
+                        let paid, _ = apply having [ PayPromise(owed.Id, CharacterId "mira", 500, []) ]
+                        Expect.equal ((mira' paid).Gold - (mira' after).Gold) 500 "the whole debt"
+                        (tamIn paid).Gold
+
+                    Expect.equal (left 800, left 200) (300, 0) "from his purse"
+
                     Expect.stringContains
                         (refusal after (PromiseReward(tam, 500, None, "nothing")))
                         "does not promise itself"

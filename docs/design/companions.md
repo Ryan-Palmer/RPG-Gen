@@ -89,7 +89,7 @@ The story is over when every member is dead, companions included (`World.partyDe
   inside the party. The way to abuse this is to recruit someone, strip them and send them off. §3 keeps it to a few
   arc people, code decides a joining (§11), and a kit is given once. Taking a willing companion's
   things is allowed, as in BG3.
-- **Promises:** what someone promised the party before they joined stays owed, and is paid as usual (`PayPromise`),
+- **Promises:** what someone promised the party before they joined stays owed, and is paid as usual (`PayPromise`), out of their purse as far as it goes (#324),
   to another member than themselves. A member makes no new promise to the party, so joining earns nothing twice.
 - **Fronts:** a revision may not make a member the owner of a front (`NewFrontOwner`).
 - **The DM screen:** that a companion question was asked at all says who may join, and by omission who owns a front.
