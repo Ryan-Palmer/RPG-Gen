@@ -398,8 +398,17 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterMove, moveCheck, moveCalls =
             settleMove engine world input { resolution with Ops = afterSales } ct
 
+        // The beat and the summary were written of the whole sum for each (#350).
+        let settled =
+            if afterReward = finished then
+                afterMove
+            else
+                { afterMove with
+                    Beat = $"{afterMove.Beat} {HandIn.told}"
+                    Summary = $"{afterMove.Summary} {HandIn.told}" }
+
         return
-            afterMove,
+            settled,
             slips |> List.filter (fun (_, _, dropped) -> dropped) |> List.map (fun (op, _, _) -> op),
             moveCheck,
             parts

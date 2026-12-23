@@ -8,12 +8,7 @@ let private inParty (world: World) who = List.contains who world.Party
 let private holder (world: World) target = Denials.holderOf world Set.empty target
 
 /// A member hands something to somebody outside the party.
-let private handsOver (world: World) (op: Op) =
-    match op with
-    | TransferItem(item, Destination target) ->
-        holder world (Id.item item) |> Option.exists (inParty world)
-        && holder world target |> Option.exists (inParty world >> not)
-    | _ -> false
+let private handsOver (world: World) (op: Op) = (Rewards.handedIn world op).IsSome
 
 /// The party gets coin or treasure, or a promise of it.
 let private rewards (world: World) (op: Op) =
@@ -48,7 +43,7 @@ type SameSum =
         Quest: Quest
         Cp: int
         Members: Character list
-        /// Core holds a promise of this very sum, still owed by somebody here: it is one sum, and nothing is asked.
+        /// Core holds a promise of this very sum, still owed by the one who takes the goods: it is one sum, and nothing is asked.
         Promised: bool
     }
 
@@ -70,6 +65,7 @@ let sameSum (world: World) (ops: Op list) : SameSum option =
             | _ -> None)
 
     let members = coin |> List.map fst
+    let takers = ops |> List.choose (Rewards.handedIn world >> Option.map snd) |> List.distinct
 
     match quest, coin |> List.map snd |> List.distinct with
     | Some quest, [ cp ] when
@@ -90,11 +86,7 @@ let sameSum (world: World) (ops: Op list) : SameSum option =
               Members = members |> List.choose world.Characters.TryFind
               Promised =
                 Promises.opened world
-                |> List.exists (fun promise ->
-                    promise.Item.IsNone
-                    && promise.Cp = cp
-                    && world.Characters.TryFind promise.From
-                       |> Option.exists (fun promiser -> promiser.Location = world.PartyLocation)) }
+                |> List.exists (fun promise -> promise.Item.IsNone && promise.Cp = cp && takers = [ promise.From ]) }
     | _ -> None
 
 /// TOTAL: the sum is the party's whole reward. EACH: every member gets it.
@@ -118,3 +110,7 @@ let share (same: SameSum) (ops: Op list) : Op list =
         | ChangeGold(who, _) when same.Members |> List.exists (fun member' -> member'.Id = who) ->
             parts.TryFind who |> Option.map (fun cp -> ChangeGold(who, cp))
         | _ -> Some op)
+
+/// What the page is told of a shared sum, after a beat and a summary written of the whole sum for each. It names no sum: the
+/// page's limit (`PageLimit.lowered`) may still bring it down, and the facts tell what each member gains.
+let told = "The reward is one sum for the whole party, and they share it between them."

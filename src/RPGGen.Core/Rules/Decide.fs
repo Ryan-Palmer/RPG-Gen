@@ -907,9 +907,11 @@ let private decideChangeGold (world: World) (who, cp) : Checked<Event list> =
     }
 
 /// Someone here promises the party a reward now (#245): present, able to speak for themself, outside the party and
-/// not Hostile; coin above 0 or an item they hold, not both; a reason; no promise of theirs still open.
+/// not Hostile; coin above 0 or an item they hold, not both; a reason; no promise of theirs still open; and not the reward
+/// they have just paid (#332), unless the answer starts a quest (`newJob`).
 let private decidePromiseReward
     (world: World)
+    (newJob: bool)
     (who: CharacterId, cp: int, item: ItemId option, reason: string)
     : Checked<Event list> =
     validation {
@@ -930,7 +932,7 @@ let private decidePromiseReward
                   notBlank "reason" reason
                   not (Promises.opened world |> List.exists (fun promise -> promise.From = who)),
                   $"{promiser.Name} has a promise to the party not yet paid"
-                  not (Promises.justPaid world who cp item),
+                  newJob || not (Promises.justPaid world who cp item),
                   $"{promiser.Name} has just paid the party this same reward, and it is not promised again; leave the PromiseReward out" ]
 
         return
@@ -1094,7 +1096,11 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | ChangeGold(who, cp) -> decideChangeGold world (who, cp)
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
-    | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
+    | PromiseReward(who, cp, item, reason) ->
+        // Beside a new quest, the same sum again is for the new one (#350).
+        let newJob = ctx.Denials |> Option.exists (fun denials -> denials.Ops |> List.exists _.IsStartQuest)
+
+        decidePromiseReward world newJob (who, cp, item, reason)
     | KeepPromise _ -> Error [ "a promise is paid by the ops code fills in for it (Payments.fill)" ]
     | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
     | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
@@ -1252,7 +1258,7 @@ let private refusedEnds (judged: (Op * string list) list) (applied: Applied) acc
 /// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), all on an
 /// exploration page, then a finished quest's reward promised beside its payment (`Rewards.repeated`, #350: dropped, not
-/// repaired), then the gains over the page's limit (`PageLimit.over`, #271), so a
+/// repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
@@ -1279,7 +1285,7 @@ let rec private settled
                   else
                       let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
                       TreasureCoin.again idle accepted applied.World)
-          fun () -> Rewards.repeated accepted
+          fun () -> if down then [] else Rewards.repeated accepted
           fun () -> PageLimit.over accepted applied.World ]
         |> List.tryPick (fun find ->
             match find () with

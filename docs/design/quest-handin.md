@@ -30,10 +30,13 @@ reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays 
 2. **One reward for a quest** (`Rules/Rewards.fs`). On an answer that finishes a quest, a promise of coin equal to what the answer pays
    (in all, or to one member) is the same reward. It is dropped with no repair, since a repair may lose the pay. Any other sum stands:
    a part now and more later is honest. When the answer starts a new quest, the promise may be for that one, and stands.
+   Where code cannot tell whose reward the sum is, every promise stands: two quests end, goods go to two people, or the promise
+   is by somebody other than the one who took the goods. Nor is a promise dropped that the page's limit has just brought down.
 3. **A promise of the thing just handed in** is no reward. It is dropped beside a payment. With nothing else paid it is refused with a
    reason, so the repair can name a real reward.
 4. **The payment goes into Core as a promise made and kept.** So #332's rule stops the same promise on the next page too. A
-   promise that was already open for that sum is closed by it. No new state and no new event.
+   promise that was already open for that sum is closed by it: that of the one who took the goods or, for a deed, the only one
+   of that sum owed by somebody here. No new state and no new event. Beside a `StartQuest` the same sum may be promised again.
 
 **Two closed questions, asked before the rules, seldom:**
 
@@ -41,8 +44,9 @@ reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays 
    promise for the party, and no `CompleteQuest`: the question #133 already asks of a `CompleteQuest` is asked, with the same words.
    Only a clear YES (0.8 in both orders) completes the quest.
 6. **One sum, or one each?** A finished quest, and two or more members each gain the same sum. The goal, the player's words and the beat
-   are read: WHOLE, EACH or UNCLEAR. Only a clear WHOLE splits it. Where a promise of that sum is open in Core, Core knows the
-   sum, and nothing is asked.
+   are read: TOTAL, EACH or UNCLEAR. Only a clear TOTAL splits it. Where the one who takes the goods owes that sum in Core, Core
+   knows it, and nothing is asked. The beat and the summary then say that the party shares one sum, for they were written of the
+   whole sum for each.
 
 ## 3. Why not a recorded giver
 
@@ -51,6 +55,14 @@ it, and then the limit, the exemption and the XP all follow from code that is th
 or in a brief. It changes neither the Resolver's schema nor its prompt, so both cassettes stand.
 
 What it leaves: a giver who pays for a part of the goods, with the goal not met, is held to the page's limit (200 gp at level 1).
+
+**Known limits, accepted (review of 23 Dec):**
+
+- **Two equal halves** ("20 gold now, 20 when the ship comes in") look like one reward written twice, so the second is dropped. All five
+  saved pages with equal sums were repeats.
+- **A bystander's promise on a page that finishes a quest** is no longer refused because the player's words told it. Coin (#244)
+  and told gifts (#261) have the same exemption. Lifting it only for the one who took the goods would refuse an honest reward when a
+  helper took them. The limit of a finished quest (500 gp at level 1) holds the size.
 
 ## 4. Marks, written before any run
 

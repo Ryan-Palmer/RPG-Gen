@@ -38,6 +38,41 @@ let private apply played (world: World) ops =
 
     Decide.applyInOrder context world ops
 
+/// The gate with a second person there, who owes or promises on their own account.
+let private cass = CharacterId "brother-cass"
+
+let private crowded =
+    (apply
+        []
+        gate
+        [ CreateCharacter
+              { Name = "Brother Cass"
+                Concept = "a lay brother"
+                Pronouns = None
+                Visual = "a thin man in brown"
+                Description = "a thin man in brown"
+                StatBlock = Some "commoner"
+                Attitude = Friendly
+                Place = Place "here"
+                Carrying = [] }
+          CreateItem
+              { Name = "Grey Cloak"
+                Category = ItemCategory.Gear
+                Description = "a grey cloak"
+                Quantity = 1
+                SrdKey = None
+                ValueCp = None
+                Destination = Destination "mira" }
+          CreateItem
+              { Name = "Leather Purse"
+                Category = ItemCategory.Treasure
+                Description = "a leather purse"
+                Quantity = 1
+                SrdKey = None
+                ValueCp = Some 4000
+                Destination = Destination "abbess-oda" } ])
+        .World
+
 let private owed (world: World) = Promises.opened world |> List.map _.Cp
 
 let private engine (http: HttpClient) = Shared.create http Llm.defaults
@@ -138,6 +173,63 @@ let tests =
               Expect.isEmpty (apply [] gate [ bell; back ]).Rejected "a loan on another page stands"
           }
 
+          test "a promise brought down to the sum paid is still owed" {
+              let applied = apply [] gate [ bell; finish; ChangeGold(bram, 25_000); promise 100_000 ]
+              Expect.equal (PageLimit.gain gate applied.World) 25_000L "half now"
+              Expect.equal (owed applied.World) [ 25_000 ] "the other half is owed"
+          }
+
+          test "only the one who took the goods has paid: somebody else's promise and debt stand" {
+              let other = PromiseReward(cass, 4000, None, "carrying the water")
+              let promised = apply [] crowded [ bell; finish; ChangeGold(bram, 4000); other ]
+              Expect.equal (owed promised.World) [ 4000 ] "Cass owes it"
+
+              let debt = (apply [] crowded [ other ]).World
+              let paid = apply [] debt [ bell; finish; ChangeGold(bram, 4000) ]
+              Expect.equal (owed paid.World) [ 4000 ] "Cass still owes it"
+          }
+
+          test "beside a sale to somebody else, or two finished quests, no promise is taken for the payment" {
+              let sale = TransferItem(ItemId "grey-cloak", Destination "brother-cass")
+              let sold = apply [] crowded [ sale; ChangeGold(mira, 4000); bell; finish; promise 4000 ]
+              Expect.equal (owed sold.World) [ 4000 ] "the cloak's price is not the reward"
+
+              let two = (apply [] gate [ StartQuest("The Rope", "Find the bell's rope") ]).World
+              let rope = two.Quests.Keys |> Seq.find (fun id -> id <> quest)
+
+              let both =
+                  apply [] two [ bell; finish; CompleteQuest(rope, "found"); ChangeGold(bram, 4000); promise 4000 ]
+
+              Expect.equal (owed both.World) [ 4000 ] "one paid, one promised"
+          }
+
+          test "a quest for a deed closes the one promise of its sum" {
+              let promised = (apply [] gate [ promise 4000 ]).World
+              let paid = apply [] promised [ finish; ChangeGold(bram, 4000) ]
+              Expect.isEmpty (owed paid.World) "closed"
+              Expect.equal (Evolve.fold promised paid.Events) paid.World "the events hold it all"
+
+              let other = PromiseReward(cass, 4000, None, "carrying the water")
+              let two = (apply [] crowded [ promise 4000; other ]).World
+              let unclear = apply [] two [ finish; ChangeGold(bram, 4000) ]
+              Expect.equal (owed unclear.World) [ 4000; 4000 ] "which of two is not known"
+          }
+
+          test "a purse the giver hands over is the payment" {
+              let purse = TransferItem(ItemId "leather-purse", Destination "bram")
+              let paid = apply [] crowded [ bell; finish; purse; promise 4000 ]
+              Expect.isEmpty paid.Rejected "nothing to repair"
+              Expect.isEmpty (owed paid.World) "not owed too"
+              Expect.equal (PageLimit.gain crowded paid.World) 4000L "paid once"
+          }
+
+          test "a new job for the same sum is promised on the next page" {
+              let paid = (apply [] gate [ bell; finish; ChangeGold(bram, 4000) ]).World
+              let next = apply [] paid [ StartQuest("The Rope", "Find the bell's rope"); promise 4000 ]
+              Expect.isEmpty next.Rejected "accepted"
+              Expect.equal (owed next.World) [ 4000 ] "owed"
+          }
+
           testTask "one sum given to each is shared only on a clear TOTAL" {
               let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
               let! shared, _, _ = judgeReward "TOTAL" gate each
@@ -160,6 +252,45 @@ let tests =
               let! left, _, calls = judgeReward "TOTAL" gate halves
               Expect.equal left halves "as written"
               Expect.isEmpty calls "no call"
+          }
+
+          testTask "a debt of the same sum to somebody else is no reason to share: the question is asked" {
+              let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
+              let debt = (apply [] crowded [ PromiseReward(cass, 4000, None, "carrying the water") ]).World
+              let! left, asked, _ = judgeReward "EACH" debt each
+              Expect.isSome asked "asked"
+              Expect.equal left each "as written"
+          }
+
+          testTask "the page is told of a shared sum, and of nothing else" {
+              let settle word ops =
+                  task {
+                      use http = new HttpClient(new SaleTests.Says(word))
+
+                      let resolution =
+                          { Ops = ops
+                            Time = Moments 30
+                            Illustration = { Shot = "shot"; Mood = "mood" }
+                            Summary = "Each got forty."
+                            Beat = "Oda gives each of them forty gold." }
+
+                      let! settled, _, _, _ =
+                          Settle.settle (engine http) gate [] "Here is your bell." resolution CancellationToken.None
+
+                      return settled
+                  }
+
+              let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
+              let! (shared: Resolution) = settle "TOTAL" each
+              Expect.contains shared.Ops (ChangeGold(mira, 2000)) "shared"
+              Expect.stringEnds shared.Beat HandIn.told "the beat"
+              Expect.stringEnds shared.Summary HandIn.told "the summary"
+              let! (left: Resolution) = settle "EACH" each
+
+              Expect.equal
+                  (left.Beat, left.Summary)
+                  ("Oda gives each of them forty gold.", "Each got forty.")
+                  "as written"
           }
 
           testTask "goods handed over for a reward finish the quest only on a clear YES (#347)" {
