@@ -90,10 +90,13 @@ let run (guard: unit -> Task<Result<unit, string>>) (engine: Shared.Engine) (ite
         task {
             do! ModelGuard.ensure guard $"before {item.Id}"
 
-            let choose agent rule words question =
-                Shared.choiceOdds engine agent rule words question CancellationToken.None
+            let ask agent rule question words =
+                task {
+                    let! odds, _ = Shared.askOdds engine agent rule question words CancellationToken.None
+                    return odds
+                }
 
-            let! odds = PlaceStep.askKind choose item.Name item.Description
+            let! odds = PlaceStep.askKind ask item.Name item.Description
 
             return
                 { Id = item.Id

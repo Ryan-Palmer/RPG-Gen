@@ -60,7 +60,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
             asked (question [ "YES"; "NO" ])
             let odds = if yes agent then Map [ "YES", 1.0; "NO", 0.0 ] else Map [ "YES", 0.0; "NO", 1.0 ]
             Task.FromResult [ Some odds; Some odds ]
-      Choose = fun _ _ _ _ _ -> Task.FromResult [ None ]
+      Ask = fun _ _ _ _ _ -> Task.FromResult None
       Plan =
         fun _ _ _ ->
             Task.FromResult(

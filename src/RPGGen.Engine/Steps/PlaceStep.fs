@@ -5,9 +5,8 @@ open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
-/// One closed choice: the agent's name, the rule, the answer words and the question for an order of them. The odds in that
-/// order and in its reverse; None where there were none.
-type Choose = string -> string -> string list -> (string list -> string) -> Task<Map<string, float> option list>
+/// One closed question: the agent's name, the rule, the question and its answer words. The odds, None where there were none.
+type Ask = string -> string -> string -> string list -> Task<Map<string, float> option>
 
 /// The kind the odds give: Other when the two orders do not agree on one, None when a call failed (it is asked again).
 let kind (odds: Map<string, float> option list) =
@@ -19,12 +18,15 @@ let kind (odds: Map<string, float> option list) =
         |> Option.defaultValue PlaceKind.Other
         |> Some
 
-let askKind (choose: Choose) (name: string) (description: string) =
-    choose "kindcheck" PlacePrompts.kindRule PlacePrompts.kindWords (PlacePrompts.kindQuestion name description)
+/// The kind question's odds, with its answers in order and in reverse.
+let askKind (ask: Ask) (name: string) (description: string) =
+    [ PlacePrompts.kindWords; List.rev PlacePrompts.kindWords ]
+    |> inOrder (fun order ->
+        ask "kindcheck" PlacePrompts.kindRule (PlacePrompts.kindQuestion name description order) order)
 
 /// The places the last page made, and the one the party is in, each asked for its kind until it has one. So a story from
 /// before this is asked about a place when the party next stands there. A stop on the road is not on the map.
-let after (choose: Choose) (world: World) (last: Page) : Task<Event list> =
+let after (ask: Ask) (world: World) (last: Page) : Task<Event list> =
     task {
         let! kinds =
             StoryArc.unjudged world.Kinds world last.Events
@@ -32,7 +34,7 @@ let after (choose: Choose) (world: World) (last: Page) : Task<Event list> =
             |> inOrder (fun place ->
                 task {
                     let location = world.Locations[place]
-                    let! odds = askKind choose location.Name location.Description
+                    let! odds = askKind ask location.Name location.Description
                     return kind odds |> Option.map (fun kind -> KindJudged(place, kind))
                 })
 

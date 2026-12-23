@@ -21,12 +21,12 @@ let private world events =
     { Evolve.fold Evolve.empty events with
         PartyLocation = LocationId "here" }
 
-let private after choose world events =
+let private after ask world events =
     let last: Page =
         { NotebookPromptTests.blank 1 with
             Events = events }
 
-    (PlaceStep.after choose world last).GetAwaiter().GetResult()
+    (PlaceStep.after ask world last).GetAwaiter().GetResult()
 
 [<Tests>]
 let tests =
@@ -47,14 +47,14 @@ let tests =
           test "the place the party is in and the new places are asked once, but no stop on the road" {
               let events = [ made "cave" []; made "stop" [ World.roadside ] ]
               let world = world (made "here" [] :: made "old" [] :: events)
-              let choose _ _ _ _ = Task.FromResult [ sure "UNDER"; sure "UNDER" ]
-              let judged = after choose world events
+              let ask _ _ _ _ = Task.FromResult(sure "UNDER")
+              let judged = after ask world events
 
               Expect.equal
                   judged
                   [ KindJudged(LocationId "here", PlaceKind.Under); KindJudged(LocationId "cave", PlaceKind.Under) ]
                   "two places"
 
-              Expect.isEmpty (after choose (Evolve.fold world judged) events) "not asked again"
-              Expect.isEmpty (after (fun _ _ _ _ -> Task.FromResult [ None ]) world events) "no answer, no event"
+              Expect.isEmpty (after ask (Evolve.fold world judged) events) "not asked again"
+              Expect.isEmpty (after (fun _ _ _ _ -> Task.FromResult None) world events) "no answer, no event"
           } ]

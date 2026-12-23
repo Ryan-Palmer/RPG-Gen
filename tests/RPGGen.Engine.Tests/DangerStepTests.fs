@@ -80,7 +80,7 @@ let private fake (sayYes: string -> bool) =
                 asked.Enqueue(agent, question [ "YES"; "NO" ])
                 let answer = if sayYes agent then yes else no
                 Task.FromResult [ answer; answer ]
-          Choose = fun _ _ _ _ _ -> Task.FromResult [ None ]
+          Ask = fun _ _ _ _ _ -> Task.FromResult None
           Plan = fun _ _ _ -> Task.FromResult(Error "no plan")
           Scene = fun _ _ -> Task.FromResult(Error "no scene")
           Arc = None

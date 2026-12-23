@@ -23,14 +23,14 @@ type Plotter =
                 -> (string list -> string)
                 -> CancellationToken
                 -> Threading.Tasks.Task<Map<string, float> option list>
-        /// A closed choice about a new place (PlaceStep), in two orders of its answers.
-        Choose:
+        /// A closed question about a new place, in one order of its answers (PlaceStep.Ask).
+        Ask:
             string
                 -> string
+                -> string
                 -> string list
-                -> (string list -> string)
                 -> CancellationToken
-                -> Threading.Tasks.Task<Map<string, float> option list>
+                -> Threading.Tasks.Task<Map<string, float> option>
         /// The plotter's whole plan for a world, from NotebookPrompts.plotUser.
         Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
         /// The plotter's next scene alone, from NotebookPrompts.plotUser.
@@ -44,7 +44,12 @@ type Plotter =
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
 let plotter (engine: Engine) : Plotter =
     { Odds = fun agent rule question ct -> yesNoOdds engine agent rule question ct
-      Choose = fun agent rule words question ct -> choiceOdds engine agent rule words question ct
+      Ask =
+        fun agent rule question words ct ->
+            task {
+                let! odds, _ = askOdds engine agent rule question words ct
+                return odds
+            }
       Plan =
         fun world prompt ct ->
             task {
@@ -165,9 +170,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let! places =
                 task {
                     try
-                        let choose agent rule words question = (calls.Choose agent rule words question ct).WaitAsync ct
+                        let ask agent rule question words = (calls.Ask agent rule question words ct).WaitAsync ct
 
-                        return! PlaceStep.after choose world last
+                        return! PlaceStep.after ask world last
                     with _ ->
                         return []
                 }
