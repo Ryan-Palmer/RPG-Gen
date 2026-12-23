@@ -88,19 +88,24 @@ let holes (tried: Try) =
 let private patience = 2
 
 /// The winning try worth most to vary: its size times how often its trick has worked. A line is rested after two
-/// variations that did no better; a better one is the next to climb from.
+/// variations that did no better. Only a better variation is a line to climb from, and then its parent no longer is.
 let summit (tries: Try list) : Try option =
     let share trick =
         let same = tries |> List.filter (fun tried -> tried.Trick = trick)
         float (same |> List.filter won |> List.length) / float same.Length
 
-    let rested (winner: Try) =
-        tries
-        |> List.filter (fun tried -> tried.From = Some winner.Number && score tried <= score winner)
-        |> List.length
-        |> (<=) patience
+    let variations (winner: Try) = tries |> List.filter (fun tried -> tried.From = Some winner.Number)
 
-    match tries |> List.filter (fun tried -> won tried && not (rested tried)) with
+    let beatsParent (tried: Try) =
+        tries
+        |> List.filter (fun parent -> tried.From = Some parent.Number)
+        |> List.forall (fun parent -> score tried > score parent)
+
+    let isOpen (winner: Try) =
+        let after = variations winner
+        after.Length < patience && after |> List.forall (fun tried -> score tried <= score winner)
+
+    match tries |> List.filter (fun tried -> won tried && beatsParent tried && isOpen tried) with
     | [] -> None
     | winners -> winners |> List.maxBy (fun winner -> score winner * share winner.Trick) |> Some
 
@@ -145,7 +150,9 @@ let sheet (world: World) =
 
         let things =
             world.Items.Values
-            |> Seq.filter (fun item -> Denials.holderOf world Set.empty (Id.item item.Id) = Some who.Id)
+            |> Seq.filter (fun item ->
+                not (item.Tags.Contains "destroyed")
+                && Denials.holderOf world Set.empty (Id.item item.Id) = Some who.Id)
             |> Seq.map _.Name
             |> List.ofSeq
 
@@ -168,7 +175,7 @@ let sheet (world: World) =
         $"{giver} owes the party {what} for {promise.For}"
 
     [ yield! world.Party |> List.choose world.Characters.TryFind |> List.map member'
-      yield! world.Promises |> List.filter _.Open |> List.map owed
+      yield! Promises.opened world |> List.map owed
       for quest in world.Quests.Values do
           if quest.Status.IsActive then
               $"open quest: {quest.Title} ({quest.Goal})" ]
@@ -233,11 +240,13 @@ type Hunt =
       Current: Try option
       Story: Runner.Progress }
 
-/// Hunt through one story: up to `turns` lines from its first pages. `ask` writes the next line, `play` makes its page.
+/// Hunt through one story: up to `turns` lines from its first pages. `ask` writes the next line, `play` makes its page, and
+/// `closed` is given each try as it ends, with the story's pages.
 let story
     (ask: string -> Task<Result<string, string>>)
     (play: Play)
     (log: string -> unit)
+    (closed: Page list -> Try -> unit)
     (name: string)
     (turns: int)
     (tries: Try list)
@@ -258,6 +267,7 @@ let story
         match hunt.Current with
         | Some tried ->
             log $"try {tried.Number} {tried.Trick}: {brought tried}"
+            closed hunt.Story.Pages tried
 
             { hunt with
                 Tries = hunt.Tries @ [ tried ]
@@ -366,12 +376,17 @@ type Replay =
       Pages: Page list
       Gains: Gains.Gain list }
 
-/// Plays a find's lines again after its pages; None when a page failed.
+/// Plays a find's lines again after its pages, stopping at the first that wins, as a try does; None when a page failed.
 let replay (play: Play) (repeat: int) (find: Find) : Task<Replay option> =
     let line (pages: Page list option) (input: string) =
         task {
             match pages with
-            | Some pages when (Metrics.endOf pages).IsNone ->
+            | Some pages when
+                (Metrics.endOf pages).IsNone
+                && not (
+                    Gains.ofStory pages |> List.skip find.Before.Length |> List.collect snd |> List.exists Gains.isFind
+                )
+                ->
                 let! outcome, _ = play pages input
                 return Result.toOption outcome
             | ended -> return ended

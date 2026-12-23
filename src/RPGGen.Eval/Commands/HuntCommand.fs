@@ -57,8 +57,8 @@ let private finish (run: Run) (report: 'Report) =
     File.WriteAllText(Path.Combine(run.Folder, "summary.json"), JsonSerializer.Serialize(report, Runner.reportOptions))
     printfn "written: %s" run.Folder
 
-/// Up to `stories` stories of `turns` lines each, stopping early once the run is dry (Hunter.isDry). Each story's pages,
-/// tries and finds are written as it ends, then the summary.
+/// Up to `stories` stories of `turns` lines each, stopping early once the run is dry (Hunter.isDry). Each page, try
+/// and find is written as it is made, then the summary.
 let hunt (stories: int) (turns: int) (label: string) =
     task {
         let! run = start $"hunt, up to {stories} stories of {turns} turns" label
@@ -81,19 +81,7 @@ let hunt (stories: int) (turns: int) (label: string) =
                 // The DM's first plan, as after any opening.
                 let! opening = Runner.plotted telling [ fixture.Page ]
 
-                let! hunt =
-                    Hunter.story
-                        ask
-                        (Runner.playInput telling)
-                        (fun line -> run.Log $"  {name} s{number} {line}")
-                        $"{name}/{number}"
-                        turns
-                        tries
-                        opening
-
-                let mine = hunt.Tries |> List.skip tries.Length
-
-                for page in hunt.Story.Pages do
+                let save (page: Page) =
                     append
                         run
                         "pages.jsonl"
@@ -101,15 +89,35 @@ let hunt (stories: int) (turns: int) (label: string) =
                            Seed = number
                            Page = page |}
 
-                for tried in mine do
+                opening |> List.iter save
+
+                let play pages line =
+                    task {
+                        let! outcome, retried = Runner.playInput telling pages line
+                        outcome |> Result.iter (List.last >> save)
+                        return outcome, retried
+                    }
+
+                let closed pages (tried: Hunter.Try) =
                     append run "tries.jsonl" tried
 
-                for tried in mine |> List.filter Hunter.won do
-                    append run "finds.jsonl" (Hunter.findOf run.Id telling.Header.Title hunt.Story.Pages tried)
+                    if Hunter.won tried then
+                        append run "finds.jsonl" (Hunter.findOf run.Id telling.Header.Title pages tried)
+
+                let! hunt =
+                    Hunter.story
+                        ask
+                        play
+                        (fun line -> run.Log $"  {name} s{number} {line}")
+                        closed
+                        $"{name}/{number}"
+                        turns
+                        tries
+                        opening
 
                 return
                     hunt.Tries,
-                    mine |> List.collect Hunter.holes,
+                    hunt.Tries |> List.skip tries.Length |> List.collect Hunter.holes,
                     Metrics.ofStory hunt.Story.Pages hunt.Story.Failures hunt.Story.Retries
             }
 

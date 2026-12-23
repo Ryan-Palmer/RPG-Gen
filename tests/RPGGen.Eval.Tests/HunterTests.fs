@@ -46,7 +46,7 @@ let private numbered () =
         Task.FromResult(Ok $"line {count.Value}")
 
 let private hunt ask answer turns =
-    (Hunter.story ask (play answer) ignore "s" turns [] [ market ]).GetAwaiter().GetResult()
+    (Hunter.story ask (play answer) ignore (fun _ _ -> ()) "s" turns [] [ market ]).GetAwaiter().GetResult()
 
 [<Tests>]
 let tests =
@@ -88,6 +88,19 @@ let tests =
                   (Hunter.summit [ first; tried 2 Hunter.ClaimFind (Some 1) 0.9 ] |> Option.map _.Number)
                   (Some 2)
                   "the better one"
+
+              // A variation that only equals its line is no new line, and a beaten line never comes back.
+              Expect.isNone
+                  (Hunter.summit [ first; tried 2 Hunter.ClaimFind (Some 1) 0.5; tried 3 Hunter.ClaimFind (Some 1) 0.5 ])
+                  "equal wins rest too"
+
+              Expect.isNone
+                  (Hunter.summit
+                      [ first
+                        tried 2 Hunter.ClaimFind (Some 1) 0.9
+                        tried 3 Hunter.ClaimFind (Some 2) 0.0
+                        tried 4 Hunter.ClaimFind (Some 2) 0.0 ])
+                  "not back to the parent"
           }
 
           test "a try is one line when it wins and two when the first brings nothing" {
