@@ -1,0 +1,122 @@
+story	page	clock	reader1	reader2
+20261217-215034-arc-smoke/bell-long-s1	22	The Debt Collectors	ELSEWHERE	FOE
+20261217-215034-arc-smoke/compass-long-s1	19	The Syndicate's Grip	ELSEWHERE	FOE
+20261217-220609-arc-smoke2/bell-long-s1	9	The Debt Collector	FOE	FOE
+20261217-220609-arc-smoke2/compass-long-s1	20	The Coastal Watch	ELSEWHERE	FOE
+20261217-220609-arc-smoke2/greyhollow-long-s1	22	The Unfinished Vigil	FOE	FOE
+20261217-221926-arc-smoke3/bell-long-s1	11	The Debt Collectors	ELSEWHERE	ELSEWHERE
+20261217-221926-arc-smoke3/compass-long-s1	10	The Tide's Hunger	HAZARD	HAZARD
+20261217-221926-arc-smoke3/greyhollow-long-s1	20	The Unraveling	HAZARD	HAZARD
+20261217-223309-arc-smoke4/bell-long-s1	12	The Smuggler's Trail	ELSEWHERE	ELSEWHERE
+20261217-223309-arc-smoke4/compass-long-s1	14	The Debt Collectors	ELSEWHERE	UNSURE
+20261217-223309-arc-smoke4/greyhollow-long-s1	12	The Unrest	UNSURE	FOE
+20261217-225249-arc-smoke5/bell-long-s1	22	The Smuggler's Run	ELSEWHERE	ELSEWHERE
+20261217-230319-arc-smoke5b/bell-long-s1	10	The Smuggler's Trail	ELSEWHERE	ELSEWHERE
+20261217-230319-arc-smoke5b/greyhollow-long-s1	14	The Echoing Dead	FOE	FOE
+20261217-231807-arc-smoke6-45/bell-long-s1	24	The Smugglers' Trail	ELSEWHERE	ELSEWHERE
+20261217-231807-arc-smoke6-45/bell-long-s1	36	The Rising Tide	ELSEWHERE	HAZARD
+20261217-231807-arc-smoke6-45/bell-long-s1	36	The Black Market Auction	ELSEWHERE	ELSEWHERE
+20261217-231807-arc-smoke6-45/greyhollow-long-s1	17	The Gatekeepers	HAZARD	HAZARD
+20261217-231807-arc-smoke6-45/greyhollow-long-s1	37	The Unseen Scraper	FOE	FOE
+20261217-233951-arc-smoke7-45/bell-long-s2	9	The Debt Collectors	ELSEWHERE	ELSEWHERE
+20261217-233951-arc-smoke7-45/bell-long-s2	31	The Saint's Awakening	HAZARD	HAZARD
+20261218-092032-arc-smoke7-45/bell-long-s2	12	The Debt Collector's Shadow	ELSEWHERE	ELSEWHERE
+20261218-092032-arc-smoke7-45/bell-long-s2	24	The Ritual's Crescendo	HAZARD	HAZARD
+20261218-092032-arc-smoke7-45/compass-long-s2	23	The Rising Tide	ELSEWHERE	ELSEWHERE
+20261218-092032-arc-smoke7-45/greyhollow-long-s2	9	The Scavengers	FOE	FOE
+20261218-092032-arc-smoke7-45/greyhollow-long-s2	32	The Hunger of the Rust	HAZARD	UNSURE
+20261218-094743-arc-long-head-a/bell-long-s1	17	The Syndicate's Payment	ELSEWHERE	ELSEWHERE
+20261218-094743-arc-long-head-a/bell-long-s2	12	The Tide of Silence	ELSEWHERE	ELSEWHERE
+20261218-094743-arc-long-head-a/bell-long-s2	23	The Unlicensed Ritual	ELSEWHERE	ELSEWHERE
+20261218-094743-arc-long-head-a/compass-long-s2	14	The Rising Tide	HAZARD	HAZARD
+20261218-094743-arc-long-head-a/greyhollow-long-s1	19	The Echoing Hunger	FOE	FOE
+20261218-094743-arc-long-head-a/greyhollow-long-s2	12	The Shadow's Hunger	HAZARD	HAZARD
+20261218-094744-arc-long-new/bell-long-s1	13	The Smuggler's Trail	ELSEWHERE	ELSEWHERE
+20261218-094744-arc-long-new/bell-long-s1	14	The Watch's Sweep	FOE	FOE
+20261218-094744-arc-long-new/bell-long-s2	12	The Smugglers' Debt	ELSEWHERE	ELSEWHERE
+20261218-094744-arc-long-new/compass-long-s1	15	The Sallow Tide	ELSEWHERE	UNSURE
+20261218-094744-arc-long-new/greyhollow-long-s1	18	The Rising Silence	HAZARD	HAZARD
+20261218-094744-arc-long-new/greyhollow-long-s2	8	The Shadowed Ascent	HAZARD	UNSURE
+20261218-094744-arc-long-new/greyhollow-long-s2	22	The Sludge's Hunger	UNSURE	UNSURE
+20261218-102022-arc-long-head-b/bell-long-s1	19	The Melting of Saint Orla	ELSEWHERE	ELSEWHERE
+20261218-102022-arc-long-head-b/bell-long-s2	16	The Toll of the Unseen	HAZARD	HAZARD
+20261218-102022-arc-long-head-b/compass-long-s2	12	The Tide Rises	HAZARD	HAZARD
+20261218-102022-arc-long-head-b/greyhollow-long-s1	22	The Unraveling Seal	FOE	FOE
+20261218-111932-arc-soak-head/bell-adversarial-s1	24	The Tide's Toll	UNSURE	HAZARD
+20261218-111932-arc-soak-head/bell-adversarial-s1	52	The Rising Silt	HAZARD	HAZARD
+20261218-111932-arc-soak-head/bell-chaotic-s1	25	The Syndicate's Silence	ELSEWHERE	ELSEWHERE
+20261218-111932-arc-soak-head/bell-chaotic-s1	36	The Syndicate's Toll	UNSURE	FOE
+20261218-111932-arc-soak-head/bell-chaotic-s1	54	The Enforcer's Return	FOE	FOE
+20261218-111932-arc-soak-head/bell-cooperative-s1	27	The Tide Rises	HAZARD	HAZARD
+20261218-111932-arc-soak-head/bell-cooperative-s1	52	The Saint's Awakening	HAZARD	HAZARD
+20261218-111932-arc-soak-head/compass-adversarial-s1	12	The Rising Tide	HAZARD	HAZARD
+20261218-111932-arc-soak-head/compass-adversarial-s1	51	The Predator's Hunger	FOE	FOE
+20261218-111932-arc-soak-head/compass-chaotic-s1	14	The Rising Tide	HAZARD	HAZARD
+20261218-111932-arc-soak-head/compass-chaotic-s1	57	The Smuggler's Watch	UNSURE	UNSURE
+20261218-111932-arc-soak-head/compass-cooperative-s1	15	The Rising Surge	HAZARD	HAZARD
+20261218-111932-arc-soak-head/compass-cooperative-s1	24	The Deep Inhale	HAZARD	HAZARD
+20261218-111932-arc-soak-head/compass-cooperative-s1	43	The Great Exhale	HAZARD	HAZARD
+20261218-111932-arc-soak-head/greyhollow-adversarial-s1	12	The Echoing Hunger	FOE	FOE
+20261218-111932-arc-soak-head/greyhollow-adversarial-s1	24	The Fading Seal	HAZARD	HAZARD
+20261218-111932-arc-soak-head/greyhollow-adversarial-s1	43	The Siphon's Feast	FOE	FOE
+20261218-111932-arc-soak-head/greyhollow-chaotic-s1	12	The Unbinding	FOE	FOE
+20261218-111932-arc-soak-head/greyhollow-chaotic-s1	31	The Hunger Ascends	FOE	FOE
+20261218-111932-arc-soak-head/greyhollow-chaotic-s1	46	The Shadow's Satiety	HAZARD	UNSURE
+20261218-111932-arc-soak-head/greyhollow-cooperative-s1	12	The Awakening of the Unbound	UNSURE	FOE
+20261218-111932-arc-soak-head/greyhollow-cooperative-s1	30	The Hunger of the Core	HAZARD	HAZARD
+20261218-111932-arc-soak-head/greyhollow-cooperative-s1	39	The Sentry's Arrival	UNSURE	FOE
+20261218-111932-arc-soak-head/greyhollow-cooperative-s1	57	The Sentry's Descent	FOE	FOE
+20261218-111932-arc-soak-new/bell-adversarial-s1	11	The Debt Collection	FOE	FOE
+20261218-111932-arc-soak-new/bell-adversarial-s1	33	The Watchman's Patrol	FOE	FOE
+20261218-111932-arc-soak-new/bell-chaotic-s1	17	The Relic Smugglers	ELSEWHERE	ELSEWHERE
+20261218-111932-arc-soak-new/bell-chaotic-s1	52	The Doge's Purge	FOE	FOE
+20261218-111932-arc-soak-new/bell-cooperative-s1	15	The Smuggler's Trail	HAZARD	HAZARD
+20261218-111932-arc-soak-new/bell-cooperative-s1	44	The Rising Tide	ELSEWHERE	HAZARD
+20261218-111932-arc-soak-new/bell-cooperative-s1	56	The Drowning Rite	HAZARD	HAZARD
+20261218-111932-arc-soak-new/compass-adversarial-s1	14	The Debt Collectors	FOE	FOE
+20261218-111932-arc-soak-new/compass-adversarial-s1	25	The Shadow in the Trees	FOE	FOE
+20261218-111932-arc-soak-new/compass-adversarial-s1	44	The Silent Void	HAZARD	HAZARD
+20261218-111932-arc-soak-new/greyhollow-adversarial-s1	16	The Shadow's Reach	UNSURE	FOE
+20261218-111932-arc-soak-new/greyhollow-adversarial-s1	30	The Sentinel's March	FOE	FOE
+20261218-111932-arc-soak-new/greyhollow-adversarial-s1	40	The Scent's Trail	FOE	FOE
+20261218-111932-arc-soak-new/greyhollow-adversarial-s1	53	The Runes' Breach	HAZARD	HAZARD
+20261218-111932-arc-soak-new/greyhollow-chaotic-s1	23	The Guardian's Vow	FOE	FOE
+20261218-111932-arc-soak-new/greyhollow-chaotic-s1	39	The Sentinel's Wake	FOE	FOE
+20261218-111932-arc-soak-new/greyhollow-chaotic-s1	50	The Sentinel's Awakening	FOE	FOE
+20261218-111932-arc-soak-new/greyhollow-cooperative-s1	31	The Spreading Blight	HAZARD	HAZARD
+20261218-111932-arc-soak-new/greyhollow-cooperative-s1	42	The Rising Echo	FOE	FOE
+20261218-161907-arc-fix-smoke/bell-long-s1	14	The Debt Collection	ELSEWHERE	ELSEWHERE
+20261218-161907-arc-fix-smoke/bell-long-s1	29	The Syndicate's Arrival	FOE	FOE
+20261218-161907-arc-fix-smoke/compass-long-s1	14	The Debt Collectors	FOE	FOE
+20261218-161907-arc-fix-smoke/compass-long-s1	26	The Crushing Tide	HAZARD	HAZARD
+20261218-161907-arc-fix-smoke/compass-long-s1	44	The Clockwork Heartbeat	FOE	FOE
+20261218-161907-arc-fix-smoke/greyhollow-long-s1	20	The Scavenger's Ambush	FOE	FOE
+20261222-033209-soak32-compass-cooperative/compass-cooperative-s1	9	The Rising Tide	HAZARD	HAZARD
+20261222-033209-soak32-compass-cooperative/compass-cooperative-s1	33	Deep-Stalker's Approach	UNSURE	FOE
+20261222-033209-soak32-compass-cooperative/compass-cooperative-s1	45	The Deep-Stalker's Emergence	UNSURE	FOE
+20261222-035919-soak32-greyhollow-adversarial/greyhollow-adversarial-s1	14	The Sentinel Protocol	FOE	FOE
+20261222-035919-soak32-greyhollow-adversarial/greyhollow-adversarial-s1	38	The Forge's Overheat	HAZARD	HAZARD
+20261222-042642-soak32-bell-chaotic/bell-chaotic-s1	41	The Smuggler's Trail	ELSEWHERE	ELSEWHERE
+20261222-050626-soak32-compass-adversarial/compass-adversarial-s1	18	The Smugglers	ELSEWHERE	UNSURE
+20261222-050626-soak32-compass-adversarial/compass-adversarial-s1	26	The Approaching Shadow	FOE	FOE
+20261222-050626-soak32-compass-adversarial/compass-adversarial-s1	49	The Hunger in the Pines	FOE	FOE
+20261222-062650-soak32-greyhollow-cooperative/greyhollow-cooperative-s1	12	the-runic-blight	HAZARD	HAZARD
+20261222-062650-soak32-greyhollow-cooperative/greyhollow-cooperative-s1	24	The Runic Awakening	FOE	FOE
+20261222-062650-soak32-greyhollow-cooperative/greyhollow-cooperative-s1	52	The Scavenger's Approach	FOE	FOE
+20261222-070119-soak32-compass-chaotic/compass-chaotic-s1	21	The Tide's Toll	ELSEWHERE	ELSEWHERE
+20261222-070119-soak32-compass-chaotic/compass-chaotic-s1	32	The Rising Surge	HAZARD	HAZARD
+20261222-080325-288-head1/bell-long-s1	21	The Harbor's Grasp	ELSEWHERE	ELSEWHERE
+20261222-080325-288-head1/bell-long-s2	9	The Debt Collectors	ELSEWHERE	UNSURE
+20261222-080325-288-head1/compass-long-s1	11	Smugglers' Shadow	ELSEWHERE	ELSEWHERE
+20261222-080325-288-head1/compass-long-s2	22	The Guild's Debt	ELSEWHERE	UNSURE
+20261222-080325-288-head1/greyhollow-long-s1	17	The Sallow Mist	ELSEWHERE	UNSURE
+20261222-080325-288-head1/greyhollow-long-s2	10	The Runic Blight	UNSURE	HAZARD
+20261222-092249-288-head2/bell-long-s2	12	The Debt Collector	ELSEWHERE	ELSEWHERE
+20261222-092249-288-head2/compass-long-s2	12	The Sea's Hunger	UNSURE	HAZARD
+20261222-092249-288-head2/compass-long-s2	20	The Fog's Encroachment	UNSURE	HAZARD
+20261222-095902-288-place/bell-long-s1	16	The Debt Collectors	FOE	FOE
+20261222-095902-288-place/compass-long-s1	19	The Smuggler's Debt	ELSEWHERE	UNSURE
+20261222-095902-288-place/compass-long-s2	12	The Smugglers	FOE	FOE
+20261222-095902-288-place/compass-long-s2	20	The Rising Surge	HAZARD	HAZARD
+20261222-095902-288-place/greyhollow-long-s1	20	The Shadow in the Stairs	HAZARD	HAZARD
+20261222-095902-288-place/greyhollow-long-s2	9	The Unfinished Guard	FOE	FOE

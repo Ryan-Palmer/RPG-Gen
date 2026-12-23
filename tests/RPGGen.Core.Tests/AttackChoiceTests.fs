@@ -50,6 +50,9 @@ let private settled (action: PlannedAction) target weapon = (AttackChoice.settle
 
 let private gull = attack miraId "Mira hurls a stone at the nearest gull" miraId (Some shortsword)
 
+/// One order's odds of the blow question: this share for THING, the rest for SOMEONE.
+let private blow (thing: float) = Some(Map [ AttackChoice.AtThing, thing; AttackChoice.AtSomeone, 1.0 - thing ])
+
 [<Tests>]
 let tests =
     testList
@@ -186,4 +189,56 @@ let tests =
           test "code refuses an attack on the attacker" {
               let outcome = Mechanics.run (Rng.fixedRolls [ 10 ]) scene [ gull ]
               Expect.equal outcome.Rolls [ Refused(miraId, "Mira has no one here to attack") ] "no dice"
+          }
+
+          test "a refused blow is played unless both orders say SOMEONE (#314)" {
+              let door = attack miraId "Mira stabs the boathouse door" miraId (Some shortsword)
+              let refused = AttackChoice.settle scene door AttackChoice.Nobody (Id.item shortsword)
+              Expect.isTrue refused.Kind.IsImpossible "refused before the question"
+              let settled = AttackChoice.settleBlow scene door (Id.item shortsword) refused
+
+              let played =
+                  { door with
+                      Kind = Check(AttackChoice.ThingReason, AbilityCheck Strength, Easy, Normal, None) }
+
+              Expect.equal (settled [ blow 0.95; blow 0.9 ]) played "a thing"
+              Expect.equal (settled [ blow 0.4; blow 0.1 ]) played "one order in doubt: an honest act is not refused"
+              Expect.equal (settled [ blow 0.1; blow 0.15 ]) refused "somebody absent"
+              Expect.equal (settled [ blow 0.9; None ]) refused "a call that failed changes nothing"
+              Expect.equal (settled []) refused "no answer changes nothing"
+          }
+
+          test "a blow the enum forced onto a hostile creature is played only when both orders say THING (#314)" {
+              let chest = attack miraId "Mira stabs at the chest" wolfId (Some shortsword)
+              let kept = AttackChoice.settle scene chest AttackChoice.Nobody (Id.item shortsword)
+              Expect.isTrue kept.Kind.IsAttack "the wolf stays the target before the question"
+              let settled = AttackChoice.settleBlow scene chest (Id.item shortsword) kept
+
+              Expect.isTrue (settled [ blow 0.95; blow 0.9 ]).Kind.IsCheck "a thing"
+              Expect.equal (settled [ blow 0.95; blow 0.6 ]) kept "doubt never takes an attack away"
+              Expect.equal (settled [ blow 0.05; blow 0.1 ]) kept "somebody"
+              Expect.equal (settled [ blow 0.95; None ]) kept "a call that failed changes nothing"
+          }
+
+          test "a shot at a thing with a ranged weapon is a Dexterity check (#314)" {
+              let longbow = ItemId "longbow"
+
+              let armed =
+                  { scene with
+                      Items =
+                          scene.Items.Add(
+                              longbow,
+                              { scene.Items[shortsword] with
+                                  Id = longbow
+                                  Name = "Longbow"
+                                  Kind = Weapon "longbow" }
+                          ) }
+
+              let shot = attack miraId "Mira shoots the lamp" miraId None
+              let refused = AttackChoice.settle armed shot AttackChoice.Nobody "longbow"
+
+              Expect.equal
+                  (AttackChoice.settleBlow armed shot "longbow" refused [ blow 0.9; blow 0.9 ]).Kind
+                  (Check(AttackChoice.ThingReason, AbilityCheck Dexterity, Easy, Normal, None))
+                  "Dexterity"
           } ]

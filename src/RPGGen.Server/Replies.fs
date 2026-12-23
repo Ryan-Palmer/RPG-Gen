@@ -34,5 +34,9 @@ let tellEnded = "the tale has ended: the whole party is dead. Tear out a page or
 let tellClosed =
     "the book is closed: the story has reached its end. Begin the next book, or tear out a page or fork to go back."
 
+/// Why a turn or a tear-out from a tab that is behind the story is refused (#324).
+let tellMovedOn =
+    "the story has moved on in another tab, so nothing was done here: this is its latest page"
+
 /// The longest turn the quill sends (#153), in characters after trimming: a long paragraph of what the party does.
 let maxInput = 2000

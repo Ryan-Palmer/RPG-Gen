@@ -89,7 +89,7 @@ let private attemptWith jobs context (world: World) (rested: bool) raw =
           Rested = rested
           Played = [] }
 
-    Resolve.attempt context world jobs mechanics "" raw
+    Resolve.attempt context world jobs mechanics [] "" raw
 
 let attempt context world rested raw = attemptWith [] context world rested raw
 
@@ -98,6 +98,7 @@ let withTam (promised: bool) =
     let tam =
         CreateCharacter
             { Name = "Old Tam"
+              Pronouns = None
               Concept = "an old fisherman"
               Visual = "old fisherman"
               Description = ""
@@ -135,7 +136,7 @@ let private judge odds (world: World) (context: Decide.Context) raw =
           Rested = false
           Played = [] }
 
-    let applied = Resolve.attempt context world [] mechanics "" raw
+    let applied = Resolve.attempt context world [] mechanics [] "" raw
 
     (Resolve.judgedWith odds world mechanics [] "" context raw applied System.Threading.CancellationToken.None).Result
 

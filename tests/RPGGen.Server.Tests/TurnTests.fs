@@ -234,6 +234,48 @@ let tests =
                       })
           }
 
+          testTask "a tab behind the story neither writes nor tears out a page (#324)" {
+              do!
+                  withStory "stale-tab" (fun services inputs ->
+                      task {
+                          let last = List.last Fixture.story.Pages
+                          let earlier = Fixture.story.Pages[last.Number - 1]
+
+                          let stored () =
+                              (Expect.wantOk (Store.load services.Stories "stale-tab") "loads").Pages.Length
+
+                          let sent (number: int) (narration: string) =
+                              Json.serialize
+                                  {| Input = "look around"
+                                     LastPage =
+                                      {| Number = number
+                                         Narration = narration |} |}
+
+                          for behind in
+                              [ sent earlier.Number earlier.Narration
+                                // The last page torn out and written again in another tab: the same number, other words.
+                                sent last.Number "Another telling of the page." ] do
+                              let turn = post behind
+                              let! _ = Program.takeTurn services "stale-tab" finish turn
+                              Expect.equal turn.Response.StatusCode 409 "the turn is refused"
+                              let tearOut = post behind
+                              let! _ = Program.undo services "stale-tab" finish tearOut
+                              Expect.equal tearOut.Response.StatusCode 409 "the tear-out is refused"
+
+                          Expect.isEmpty inputs "no turn ran"
+                          Expect.equal (stored ()) Fixture.story.Pages.Length "every page is still there"
+
+                          let upToDate = post (sent last.Number last.Narration)
+                          let! _ = Program.undo services "stale-tab" finish upToDate
+                          Expect.equal upToDate.Response.StatusCode 200 "a tab that shows the last page tears it out"
+                          Expect.equal (stored ()) (Fixture.story.Pages.Length - 1) "one page fewer"
+                          let turn = post (sent earlier.Number earlier.Narration)
+                          let! _ = Program.takeTurn services "stale-tab" finish turn
+                          Expect.equal turn.Response.StatusCode 200 "and then the tab writes the next page"
+                          Expect.equal (List.ofSeq inputs) [ "look around" ] "one turn"
+                      })
+          }
+
           testTask "a turn or tear-out on a missing story is a 404 and starts no scribe" {
               do!
                   withStory "present" (fun services inputs ->

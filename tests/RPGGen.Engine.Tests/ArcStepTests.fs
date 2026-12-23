@@ -13,6 +13,7 @@ open RPGGen.Engine.Tests.NotebookPromptTests
 
 let private castDraft name kind role : ArcDraft.Cast =
     { Name = name
+      Pronouns = None
       Kind = kind
       Role = role
       Wants = ""
@@ -251,6 +252,7 @@ let tests =
                                 MainQuest = "Find the Tide Witch."
                                 People =
                                   [ { Name = "Quill"
+                                      Pronouns = None
                                       Nature = "a harbourmaster" } ]
                                 Places =
                                   [ { Name = "Hollow Reef"
@@ -445,7 +447,7 @@ let tests =
 
               let before = Evolve.ofPages (opening @ [ opened ])
               Expect.equal (StoryArc.nextTurn before |> Option.map _.Key) (Some(BeatKey "a2")) "the next turn"
-              let note = NotebookPrompts.notebookNote before (opening @ [ opened ])
+              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false
 
               Expect.stringContains
                   note
@@ -628,7 +630,7 @@ let tests =
               let known = Evolve.ofPages opened
               Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
 
-              let note = NotebookPrompts.notebookNote known opened
+              let note = NotebookPrompts.notebookNote known opened false
               Expect.stringContains note "\"The Lost Net\"" "the title"
               Expect.stringContains note "goal-of-the-job" "the goal"
 
@@ -673,7 +675,7 @@ let tests =
 
               let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
 
-              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after
+              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false
               Expect.isFalse (next.Contains "JOBS ON OFFER") "one job at a time"
 
               let away = fake (Ok { Hooks = [ job "The Lost Net" ] })
@@ -889,12 +891,14 @@ let tests =
                     Cast =
                       [ { Name = "The Dye Shed"
                           Kind = ArcDraft.Place
+                          Pronouns = None
                           Role = "a shed of vats"
                           Wants = ""
                           Safety = ArcDraft.Dangerous
                           Hub = ArcDraft.NotHub }
                         { Name = "Wat Blueing"
                           Kind = ArcDraft.Person
+                          Pronouns = Some Pronouns.He
                           Role = "a dyer in debt"
                           Wants = "to sell the net"
                           Safety = ArcDraft.Dangerous
@@ -1092,7 +1096,7 @@ let tests =
               Expect.isTrue (StoryArc.closing before) "closing"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote before (opening @ [ ended ]))
+                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false)
                   "THE STORY ENDS ON THIS PAGE"
                   "the closing line"
 
@@ -1218,7 +1222,7 @@ let tests =
                     "lead-to" ] do
                   Expect.isFalse (slice.Contains words) $"the slice holds no '{words}'"
 
-              let note = NotebookPrompts.notebookNote opened [ openingPage () ]
+              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false
 
               for words in
                   [ "throughline-secret-words"
@@ -1401,8 +1405,8 @@ let lookTests =
               let kinds = ConcurrentQueue<CastKind * string>()
 
               let recording: LookStep.Writer =
-                  fun kind prompt _ ->
-                      kinds.Enqueue(kind, prompt)
+                  fun ask prompt _ ->
+                      kinds.Enqueue(ask.Kind, prompt)
                       Task.FromResult(Ok "a gaunt figure")
 
               let calls = plotter (fun _ -> false) fake |> withLooks recording
@@ -1419,7 +1423,7 @@ let lookTests =
               let personPrompt = kinds |> Seq.find (fun (kind, _) -> kind = CastPerson) |> snd
 
               for choices in
-                  [ "one of Woman, Man, Girl, Boy, Person, Band, Creature."
+                  [ "one of Adult, Child, Band, Creature."
                     "one of Human, Dwarf, Elf, HalfElf, Halfling, Gnome, Orc, HalfOrc, Goblin, Hobgoblin, Kobold, Dragonborn, Tiefling, Goliath, Other."
                     "one of Young, MiddleAged, Old."
                     "one of Small, Slight, Tall, Sturdy, Stout, Average."
@@ -1438,6 +1442,7 @@ let lookTests =
                           bible
                           { Kind = kind
                             Name = "Gull Tower"
+                            Pronouns = None
                             Words = [ " Gull Tower leans. " ] })
                       (String.concat
                           "\n"

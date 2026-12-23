@@ -79,6 +79,25 @@ let private updateCombat update (world: World) =
             Combat = Some(update combat) }
     | None -> world
 
+/// The rounds that a spell or a feature still has when the fight ends, counted from round 1 of the next one, where
+/// rounds start again (#324). Between the fights its minute on the clock ends it.
+let private carryRounds (fought: int) (character: Character) =
+    let left = Option.map (fun round -> round - fought)
+
+    { character with
+        Concentration =
+            character.Concentration
+            |> Option.map (fun held ->
+                { held with
+                    EndsAfterRound = left held.EndsAfterRound })
+        Active =
+            character.Active
+            |> Option.map (
+                List.map (fun held ->
+                    { held with
+                        EndsAfterRound = left held.EndsAfterRound })
+            ) }
+
 let private sameTimer who condition (timer: RoundTimer) = timer.Who = who && timer.Condition = condition
 
 let private tags target update (world: World) =
@@ -227,6 +246,11 @@ let evolve (world: World) (event: Event) : World =
         { moved with
             PartyLocation = toward
             Unanswered = world.Unanswered |> Map.map (fun place left -> left || place <> toward) }
+    | BroughtGiven(id, items) ->
+        world
+        |> updateCharacter id (fun character ->
+            { character with
+                Brought = character.Brought |> Option.map (fun brought -> brought - Set.ofList items) })
     | ItemTransferred(id, holder) -> world |> updateItem id (fun item -> { item with Holder = holder })
     | ItemDestroyed(id, _) ->
         world
@@ -446,7 +470,13 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 DeathSaves = Some tally })
-    | FightEnded _ -> { world with Combat = None }
+    | FightEnded _ ->
+        match world.Combat with
+        | Some combat ->
+            { world with
+                Combat = None
+                Characters = world.Characters |> Map.map (fun _ -> carryRounds combat.Round) }
+        | None -> world
     | ResourceGranted(who, name, pool) ->
         world
         |> updateCharacter who (fun character ->

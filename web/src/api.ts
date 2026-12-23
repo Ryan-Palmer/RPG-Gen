@@ -79,6 +79,7 @@ export interface MemberView {
   Concept: string;
   Description: string;
   Visual: string;
+  Pronouns?: string; // "they/them" (#311); absent in an older story
   ClassName?: string;
   Level: number;
   Xp: number;
@@ -248,6 +249,7 @@ export interface PersonView {
   Id: string;
   Name: string;
   Visual: string;
+  Pronouns?: string; // "they/them" (#311); absent for someone made before that
   Description: string;
   Attitude: "hostile" | "indifferent" | "friendly";
   Befriended: boolean;
@@ -430,8 +432,17 @@ export const listTales = () => getJson<Tale[]>("/api/tales");
 
 export const getStory = (id: string) => getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}`);
 
-export const tearOut = (id: string) =>
-  getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
+/** The last page this tab shows, as the requests that change the story send it: the server refuses them (409) when
+ *  another tab has moved the story on (#324). */
+export type ShownPage = Pick<Page, "Number" | "Narration">;
+const shownPage = ({ Number, Narration }: ShownPage): ShownPage => ({ Number, Narration });
+
+export const tearOut = (id: string, last: ShownPage) =>
+  getJson<StoryView>(`/api/stories/${encodeURIComponent(id)}/undo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ LastPage: shownPage(last) }),
+  });
 
 /** Fork a story at a page: a new story holding pages 0..page, 201 with its header. */
 export const forkStory = (id: string, page: number) =>
@@ -527,12 +538,19 @@ async function streamPost(
 /** The player's answer to the DM's question about their words (#224): whom to ask to join, or nobody. */
 export type Answer = { Invites?: string };
 
-/** Take a turn; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
+/** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
  *  stream carries the DM screen's events too. */
-export const takeTurn = (id: string, input: string, answer: Answer | undefined, onEvent: (event: TurnEvent) => void, screen = false) =>
+export const takeTurn = (
+  id: string,
+  last: ShownPage,
+  input: string,
+  answer: Answer | undefined,
+  onEvent: (event: TurnEvent) => void,
+  screen = false,
+) =>
   streamPost(
     `/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`,
-    { Input: input, Answering: answer !== undefined, ...answer },
+    { Input: input, Answering: answer !== undefined, ...answer, LastPage: shownPage(last) },
     onEvent,
   );
 
@@ -605,7 +623,7 @@ export interface BriefTalk {
 export interface QuestBrief {
   Premise: string;
   MainQuest: string;
-  People: { Name: string; Nature: string }[];
+  People: { Name: string; Nature: string; Pronouns?: Pronouns }[];
   Places: { Name: string; About: string; Safe: boolean }[];
   Scale: StoryScale;
 }
@@ -615,6 +633,7 @@ export interface CreationView {
   Scales: ScaleView[];
   MaxAnswer: number;
   Classes: ClassView[];
+  Pronouns: { Key: Pronouns; Name: string }[]; // no default: the player chooses (#311)
   Abilities: AbilityChoice[];
   StandardArray: number[];
   Styles: StyleView[]; // the default first
@@ -626,8 +645,11 @@ export interface CreationView {
   MaxLine: number;
 }
 
+export type Pronouns = "She" | "He" | "They" | "It";
+
 export interface PcChoice {
   Name: string;
+  Pronouns?: Pronouns; // absent until chosen, which Core refuses
   Concept: string;
   Looks: string;
   Class: string;
@@ -790,10 +812,11 @@ export async function checkCommand(id: string, input: string): Promise<string | 
 export const newStory = (beginning: Beginning, onEvent: (event: TurnEvent) => void, onOpen?: (response: Response) => void) =>
   streamPost("/api/stories", beginning, onEvent, onOpen);
 
-/** A hero's own line, reworded for the next book. */
+/** What the player changes of a hero for the next book: their own line, and the pronouns a hero from an older story lacks (#311). */
 export interface HeroLine {
   Id: string;
-  Concept: string;
+  Concept?: string;
+  Pronouns?: Pronouns;
 }
 
 /** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */

@@ -463,6 +463,7 @@ let private creation (entry: CastEntry) : Op =
     let character look =
         CreateCharacter
             { Name = entry.Name
+              Pronouns = entry.Pronouns
               Concept = entry.Role
               Visual = look
               Description = look

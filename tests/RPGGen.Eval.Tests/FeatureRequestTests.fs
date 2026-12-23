@@ -79,7 +79,7 @@ let tests =
                   match doc.RootElement.TryGetProperty "opening", doc.RootElement.TryGetProperty "script" with
                   | (true, opening), (true, script) ->
                       let opened =
-                          match Setup.opening Samples.openings[opening.GetString() |> string] with
+                          match Setup.opening Samples.scenarioOpenings[opening.GetString() |> string] with
                           | Ok events -> Evolve.fold Evolve.empty events
                           | Error errors -> failtestf "%A" errors
 
@@ -125,7 +125,7 @@ let tests =
                   match doc.RootElement.TryGetProperty "opening", doc.RootElement.TryGetProperty "script" with
                   | (true, opening), (true, script) ->
                       let opened =
-                          match Setup.opening Samples.openings[opening.GetString() |> string] with
+                          match Setup.opening Samples.scenarioOpenings[opening.GetString() |> string] with
                           | Ok events -> Evolve.fold Evolve.empty events
                           | Error errors -> failtestf "%A" errors
 

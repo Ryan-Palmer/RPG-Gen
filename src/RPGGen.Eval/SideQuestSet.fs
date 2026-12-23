@@ -67,6 +67,7 @@ let private bible: WorldBible =
 /// A hero of the set as a fighter: the set gives a name and a concept, and no rule of a side quest reads the class.
 let private hero (hero: Hero) : Setup.PcSpec =
     { Name = hero.Name
+      Pronouns = None // the frozen set is older than #311
       Concept = hero.Concept
       Visual = hero.Concept
       Description = ""
@@ -119,6 +120,7 @@ let private arcOf (world: World) (situation: Situation) : Event list =
             |> List.map (fun needed ->
                 { Name = needed.Name
                   Kind = needed.Kind
+                  Pronouns = None
                   Role = needed.Role
                   Wants = ""
                   Safety = ArcDraft.Dangerous
@@ -201,6 +203,7 @@ let opening (situation: Situation) : Event list =
         |> List.map (fun person ->
             CreateCharacter
                 { Name = person.Name
+                  Pronouns = None
                   Concept = person.Concept
                   Visual = person.Concept
                   Description = person.Concept

@@ -39,7 +39,8 @@ type Reply =
 let private present (view: StoryView.StoryView) =
     view.People
     |> List.filter (fun person -> person.Fate = "here")
-    |> List.map (fun person -> $"- {person.Name} ({person.Attitude}): {person.Description}")
+    |> List.map (fun person ->
+        $"- {person.Name}{StoryView.bracket person.Pronouns} ({person.Attitude}): {person.Description}")
 
 /// What was told at the table before (the latest `TablePrompts.tableHistory` answers): each question and answer, and the
 /// facts and lore it set. Told to the players, so theirs to know.
