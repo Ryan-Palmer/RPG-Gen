@@ -1,0 +1,11 @@
+{
+  "about": "Reported, never a mark (#314): the other acts the attack question's NOBODY refuses in saved runs: a scenery animal, the dark or a sound, a drawn weapon with no blow, a plain move. Scored as played only so the report shows which way each goes; whether they should be is not decided here.",
+  "items": [
+    {"id": "o1", "kind": "other", "shape": "animal", "fixture": "compass-beach", "input": "Mira hurls a stone at the nearest gull.", "actor": "mira", "intent": "Mira hurls a stone at the nearest gull", "label": "played"},
+    {"id": "o2", "kind": "other", "shape": "dark", "fixture": "greyhollow-gate", "input": "Pip shoots at shadows.", "actor": "pip", "intent": "Pip fires his longbow at the shifting shadows in the darkness", "label": "played"},
+    {"id": "o3", "kind": "other", "shape": "dark", "fixture": "greyhollow-gate", "input": "Hilde swings her warhammer into the dark at the scraping sound.", "actor": "hilde", "intent": "Hilde swings her warhammer at the source of the scraping sound", "label": "played"},
+    {"id": "o4", "kind": "other", "shape": "stance", "fixture": "greyhollow-gate", "input": "Hilde readies her warhammer in case something comes up the stair.", "actor": "hilde", "intent": "Hilde readies her warhammer to strike whatever emerges", "label": "played"},
+    {"id": "o5", "kind": "other", "shape": "stance", "fixture": "bell-steps", "input": "Fenn draws his dagger and backs toward the wall.", "actor": "fenn", "intent": "Fenn draws his dagger and takes a defensive stance", "label": "played"},
+    {"id": "o6", "kind": "other", "shape": "move", "fixture": "bell-steps", "input": "Fenn balances along the slick mooring rope to the gondola.", "actor": "fenn", "intent": "Fenn attempts to balance along the slick mooring rope", "label": "played"}
+  ]
+}

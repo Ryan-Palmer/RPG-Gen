@@ -473,11 +473,12 @@ let partyOnly (world: World) (action: PlannedAction) =
 /// (`AttackChoice.asks`), whom it is aimed at (the people and creatures here, or NOBODY) and what it is made with (the
 /// attacker's own weapons, IMPROVISED or UNARMED), as one small structured call; `AttackChoice.settle` applies the
 /// answer. Any other action is returned as it is, with no call. A failed call keeps the Interpreter's attack, and
-/// code's guards decide as before #180.
+/// code's guards decide as before #180. After a NOBODY, the blow question (#314) in both orders says whether the blow is
+/// meant for a thing; `AttackChoice.settleBlow` applies it.
 let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAction) (ct: CancellationToken) =
     task {
         if not (AttackChoice.asks world action) then
-            return action, None
+            return action, []
         else
             use span = Telemetry.span "attacker"
             let actor = world.Characters[action.Actor]
@@ -497,10 +498,28 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 let (WieldId weapon) = reply.Weapon
                 span.Tag("rpggen.attack.target", target)
                 span.Tag("rpggen.attack.weapon", weapon)
-                return AttackChoice.settle world action target weapon, Some call
+                let settled = AttackChoice.settle world action target weapon
+
+                if target <> AttackChoice.Nobody then
+                    return settled, [ call ]
+                else
+                    let! answers =
+                        QuestionPrompts.blowOrders
+                        |> inOrder (fun order ->
+                            let question = QuestionPrompts.blowQuestion input actor.Name action.Intent order
+                            askOdds engine "blowcheck" QuestionPrompts.blowRule question order ct)
+
+                    let final = AttackChoice.settleBlow world action weapon settled (answers |> List.map fst)
+
+                    // Counted in the page timings (#259): asked, and the act the answer changed.
+                    return
+                        final,
+                        call :: (answers |> List.map snd)
+                        @ [ marker "blowasked" ]
+                        @ markers "blowplayed" (if final <> settled then 1 else 0)
             | Error error ->
                 span.Fail error
-                return action, Some call
+                return action, [ call ]
     }
 
 /// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in both option orders
