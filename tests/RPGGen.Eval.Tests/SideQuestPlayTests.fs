@@ -260,7 +260,7 @@ let private wordsOf (cast: CastEntry list) (beats: Beat list) =
 
 let private sideIn (index: int) (pages: Page list) = (Evolve.ofPages pages).Sides[index]
 
-let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false
+let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false
 
 /// The side quests (by place in the world) whose words are in the next page's note.
 let private toldIn (pages: Page list) =

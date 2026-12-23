@@ -200,6 +200,7 @@ let run
                                 None
                                 None
                                 None
+                                []
                                 Encounter.defaultTier
                                 engine
                                 world

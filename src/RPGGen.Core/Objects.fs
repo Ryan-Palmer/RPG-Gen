@@ -193,7 +193,7 @@ let words (text: string) =
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// What the head noun is: the last content word, in its spellings. "Two silver" is money, a "silver dagger" is not.
-let private headWords (text: string) =
+let headWords (text: string) =
     contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
 
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
@@ -326,6 +326,11 @@ let private cued (world: World) (actor: Character) (input: string) (objectWords:
     | _ when thing.Length = 0 -> false
     | at -> cuedAt world actor text thing at
 
+/// `input` holds these copied words, whole.
+let says (input: string) (objectWords: string) =
+    let thing = (bare objectWords).ToLowerInvariant()
+    thing <> "" && indexOfWord (input.ToLowerInvariant()) thing >= 0
+
 /// Words that are ammunition only when something is shot: a door's bolt, a stone, a sewing needle (#147).
 let private ammunitionOrNot = set [ "bolt"; "stone"; "needle" ]
 
@@ -354,6 +359,24 @@ let private heldAs (world: World) (actor: Character) (objectWords: string) =
             | _ -> false)
     | "gear" -> holds (fun _ -> true)
     | _ -> false
+
+/// What a caster works spells with: theirs by their class, whether or not the sheet names it.
+let private spellGear = set [ "symbol"; "focus"; "spellbook"; "component"; "spell"; "magic"; "prayer" ]
+
+/// Custom vouches for the thing (#392): food and the like, ordinary clothes, the body, a hurt, money and ammunition (which
+/// `check` judges), what a caster casts with, or a general word for something the actor does hold.
+let assumed (world: World) (actor: Character) (input: string) (objectWords: string) =
+    let head = headWords objectWords
+    let is (category: Set<string>) = not (Set.intersect head category).IsEmpty
+
+    is everyday
+    || is body
+    || is hurts
+    || is coins
+    || is ammunition
+    || (is spellGear && actor.Spells.IsSome)
+    || ordinaryClothing input objectWords
+    || heldAs world actor objectWords
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them. `cued`
 /// says whether the player marked it as the actor's own (`cued`, or something the action itself shows).
