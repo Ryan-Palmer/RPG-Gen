@@ -34,6 +34,8 @@ So there are three leaks, and only the first is about the arc:
 2. **A failed roll gives a hint and nothing else:** 45 of the 68.
 3. **The page puts it off:** 21 of the 68 added atmosphere in place of an outcome.
 
+**The second leak is the largest, and it is its own problem:** a failed roll that changes nothing but the mood.
+
 **Waiting events fix the first leak and part of the third, on arrival pages only.** They do nothing for a failed roll or
 for ordinary pages at the place. Those 45 and 21 are their own problem (a failed roll that changes nothing was last
 addressed by fail forward, deleted on 16 December).
@@ -66,6 +68,10 @@ none yet? A fight is settled by the rules. That question can fail, and the neare
 misses true cases. So the player also has a button that settles the open event: "this is how we leave it", with the same
 list. A missed answer then costs one press and never the book. If the party leaves, the event stays as it was. Leaving
 is not an outcome unless the list says so and the party plainly chose it.
+
+**A still world needs something new on return.** When the party comes back to a place, now and then something there
+has changed that they did not cause: a new face, a notice, weather damage. It moves no plot. Not in the first
+experiment; it needs its own design.
 
 **What an outcome changes is state:** who is there, what is broken or open, and a journal line. A party that comes back
 sees it. That is how the world reacts without a clock.
@@ -124,8 +130,8 @@ be done in any order. Fewer is fine for a short book.
 - **Nothing depends on it.** The draft check refuses a critical event that needs a missable one, or a person only it
   brings.
 - **No page speaks of it.** Its text is in no prompt until it fires. A person inside it is not known to the party.
-  The place itself is ordinary and may be named. Whether people may mention it when the player asks is Ryan's to say:
-  without that, most missable events will never be heard of.
+  The place itself is ordinary and may be named. By default people mention it when the player asks around, and never
+  unasked (the coordinating session's default, 23 December, until Ryan says otherwise).
 - It may help the critical event (an ally, an easier way in). That is read from its recorded outcome, if there is one.
 - Missing it is not a failure, so no mark counts it.
 
@@ -192,10 +198,16 @@ work with today's places if each event's place is created at drafting time and t
 
 ## 11. First experiment (option D)
 
-The saved stories hold 84 first arrivals at the place of act 1's turning point, each with its own turning point
-(`turn-arrivals.fsx`). Take 24 by a fixed seed. Write the arrival page again from the same state and input, with the
-"this happens now" note and without it, then two more pages each. The text was drafted when the act began, as in the
-design. Two fresh readers mark blind. The play-on script of `books-end.md` does most of this.
+**Approved by the coordinating session on 23 December; fixed before any run.** The saved stories hold 73 first arrivals
+at the place of act 1's turning point that have a saved page after them and no complication already pending
+(`turn-arrivals.fsx`; the foe scenarios are left out). `set.json` holds 24, by a fixed seed: none whose text still holds an arc key, and one for each scenario and first input.
+
+Both arms start from the state after the arrival page: the code learns of the arrival only then, so that is the first
+page it can tell the event on. (The text first said "write the arrival page again", which code could not do.) `new` has
+the "this happens now" note pending for the turning point; `head` does not. The first input is the story's own next one,
+the same for both; two more pages follow, with each arm's own player-bot (the cooperative one where the story was
+scripted). "The arrival page" below means the first page after arrival. "Seen" and "asks" mean both readers say so;
+mark 6 and mark 3 are read over the three pages. Two fresh readers mark each pair without knowing which arm is which.
 
 | Mark (new arm) | Pass |
 |---|---|
@@ -207,7 +219,8 @@ design. Two fresh readers mark blind. The play-on script of `books-end.md` does 
 | Over the next pages the model does not settle it without the party | at least 20 of 24 |
 | Failed turns and broken rules | 0 |
 
-**Cost: about 25 GPU minutes** (144 pages, eval mode).
+**Cost: about 25 GPU minutes** (144 pages, eval mode). Page 1 of every start is played before any page 2, so a run cut
+short by the cap still has 24 first pages.
 
 It tests telling, and one judgement. It does not test drafting missable events, the threshold button or whether a party
 finds its way there. Each comes later with its own marks.
