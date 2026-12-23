@@ -228,7 +228,7 @@ type Seen =
       Used: Set<LocationId * LocationId> }
 
 /// The ways the party went, both directions, from the start and every move.
-let private usedWays (events: Event seq) =
+let usedWays (events: Event seq) =
     events
     |> Seq.fold
         (fun (here: LocationId option, used: Set<LocationId * LocationId>) event ->
@@ -236,6 +236,11 @@ let private usedWays (events: Event seq) =
             | StoryBegan(_, start), _ -> Some start, used
             | PartyMoved(toward, _), Some from when from <> toward ->
                 Some toward, used |> Set.add (from, toward) |> Set.add (toward, from)
+            // A journey past other places (#348) went each way between them, not one from end to end.
+            | RoadTaken(through, _), Some from ->
+                Some(List.last (from :: through)),
+                List.pairwise (from :: through)
+                |> List.fold (fun used (one, other) -> used |> Set.add (one, other) |> Set.add (other, one)) used
             | PartyMoved(toward, _), _ -> Some toward, used
             | _ -> here, used)
         (None, Set.empty)
