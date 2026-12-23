@@ -85,3 +85,15 @@ GPU: tuning about 5 minutes, the marks about 12, the stories about 15. One chang
 the marks. If mark 5 or 6 (true claims) fails, part 2 is not built in and the rest may still land.
 
 Both cassettes need recording again (a failed roll changes the request); the coordinator books that.
+
+## 5. State (23 Dec, paused at the token limit)
+
+Built and tested, no live result yet. The tuning (`play.fsx` and `question.fsx`, set `tune`) waits in the GPU queue.
+
+**Next step:** in `PlotStep.fs`, skip the "did the page give this clue?" question when the clues were left out of the page's notes (one shared function for "the clues shown on this page", used by the notes too; found by #339), then the fresh review's findings, then the tuning.
+
+To keep in step with:
+- #391: the reason "the others are not with Bram yet, where X is" (`World.notHere`) must reach the note as it stands.
+- #400: `Refusals.why` is the one list; #400 adds its round reasons to it. Tell that session the commit after the review.
+- #381: its "Length:" line may ask for 50 to 80 words on a page with a refusal; whoever lands second checks length on pages with this note.
+- #339: on a page with a failed look the clue block, whose heading allows a clue "on a failed roll", must stay out. It stays out now.
