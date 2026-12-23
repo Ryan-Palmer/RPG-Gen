@@ -154,6 +154,8 @@ let private others =
       // Damage the slip check dropped and gear the payer's check dropped, both passes together.
       drops "slipdropped"
       countOf "gearfound" "geardropped"
+      // Promises the kept answer pays only in part (#270).
+      kept "promisepart"
       // Some order with missing odds or too little mass; and NO at least half in every order, not refused.
       legal "legalunclear" Legality.unclear
       legal "legalnear" Legality.near ]
