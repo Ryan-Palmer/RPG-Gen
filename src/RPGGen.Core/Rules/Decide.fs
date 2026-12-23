@@ -406,29 +406,45 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Tags = Set.empty } ]
     }
 
-/// The place that already has this name, ignoring case and "the", the party's own first (#368). Made again, a place split the
-/// story: the party moved into the copy, and whoever was with it stayed in the first.
-let private placeNamed (world: World) (name: string) =
+/// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
+/// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
+/// none) or one right beside that; farther off the description must be word for word the same too. Numbers count: "Vault
+/// 2" is not "Vault".
+let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId option) =
     let key (name: string) =
         (Slug.ofName name).Split '-'
         |> Array.filter (fun word -> word <> "the" && word <> "")
         |> String.concat "-"
 
-    world.Locations.Values
-    |> Seq.filter (fun location -> key name <> "" && key location.Name = key name)
-    |> Seq.sortByDescending (fun location -> location.Id = world.PartyLocation)
-    |> Seq.tryHead
+    let joint = connect |> Option.defaultValue world.PartyLocation
+
+    let leadsTo toward (location: Location) = location.Exits |> List.exists (fun way -> way.To = toward)
+
+    let beside (location: Location) =
+        leadsTo joint location || world.Locations.TryFind joint |> Option.exists (leadsTo location.Id)
+
+    let toldTheSame (location: Location) =
+        spec.Description.Trim() <> "" && location.Description.Trim() = spec.Description.Trim()
+
+    let named =
+        world.Locations.Values
+        |> Seq.filter (fun location -> key spec.Name <> "" && key location.Name = key spec.Name)
+        |> Seq.toList
+
+    [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
+    |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
 
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
-        let known = placeNamed world spec.Name
+        let joint = spec.ConnectTo |> Option.traverseResult (place world)
+        let known = joint |> Result.toOption |> Option.bind (placeNamed world spec)
 
         let! id =
             match known with
             | Some place -> Ok place.Id
             | None -> newId world spec.Name |> Result.map LocationId
 
-        and! connect = spec.ConnectTo |> Option.traverseResult (place world)
+        and! connect = joint
 
         and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
 

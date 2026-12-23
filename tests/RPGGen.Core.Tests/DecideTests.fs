@@ -737,6 +737,48 @@ let tests =
               Expect.isTrue (second.Locations.ContainsKey(LocationId "ledge-cave-2")) "a numbered name is another place"
           }
 
+          test "two inns each have a Common Room; the far one is not taken for the near one (#368)" {
+              let place name description connectTo enters =
+                  CreateLocation
+                      { Name = name
+                        Description = description
+                        Visual = "v"
+                        ConnectTo = Some(Place connectTo)
+                        WayThere = "on"
+                        WayBack = "back"
+                        PartyEntersNow = enters }
+
+              let room = LocationId "common-room"
+              let room2 = LocationId "common-room-2"
+
+              let first, _ =
+                  apply
+                      world
+                      [ place "The Gull" "An inn." "here" false
+                        place "Common Room" "Low beams and pipe smoke." "the-gull" false
+                        place "The Anchor" "Another inn." "here" true ]
+
+              let second, _ = apply first [ place "Common Room" "Bright lamps and a fiddler." "the-anchor" true ]
+
+              Expect.equal second.PartyLocation room2 "the Anchor's own room, not the Gull's"
+              Expect.equal second.Locations[room] first.Locations[room] "and no way across the map to the first"
+
+              let again, _ =
+                  apply second [ place "The Common Room" "Lamps, and the fiddler has gone." "the-anchor" true ]
+
+              Expect.equal again second "each inn's room is known from its own door"
+
+              let gull, _ = apply second [ MoveParty(LocationId "the-gull") ]
+
+              let back, _ = apply gull [ place "Common Room" "Smoke and low beams." "the-gull" true ]
+
+              Expect.equal back.PartyLocation room "and the Gull's from the Gull"
+
+              let far, _ = apply first [ place "Common Room" "Low beams and pipe smoke." "the-anchor" true ]
+
+              Expect.equal far.PartyLocation room "farther off, only one told in the very same words"
+          }
+
           test "new things get ids from their names, uniquely" {
               // The first Old Tam is dead, so a second may be made (a living one is refused, #55).
               let buried = Evolve.fold world [ LifeChanged(CharacterId "old-tam", Dead) ]
