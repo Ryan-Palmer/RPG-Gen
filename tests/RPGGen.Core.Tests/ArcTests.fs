@@ -1,5 +1,5 @@
 /// The story arc (#211, docs/design/story-arc.md): drafts into the arc, code's checks, binding, the aim, the act's
-/// end, the notebook fed from the arc, safe places, drift, and Core's refusals of edits, on the fixture story (Mira and
+/// end, the notebook fed from the arc, revision triggers, and Core's refusals of edits, on the fixture story (Mira and
 /// Bram at Cliff Foot, Old Tam and a wolf with them, Ledge Cave above).
 module RPGGen.Core.Tests.ArcTests
 
@@ -413,7 +413,7 @@ let private playTests =
           test "the aim: the node beat with the most found routes, then the turning point once two nodes are reached" {
               let start = arcWorld ()
               Expect.equal (StoryArc.aim start |> Option.map _.Key) (Some(BeatKey "a2")) "first of equals"
-              let fed = StoryArc.feed start false start.Notebook
+              let fed = StoryArc.feed start start.Notebook
               let secret = fed.Secrets.Head
               Expect.equal secret.Truth (beat "a2" start).Lead "the aim as a secret"
               // Only the anywhere route and Tam's are sited: the ledger is not bound yet. Two are enough to be earned.
@@ -441,12 +441,6 @@ let private playTests =
               Expect.equal (StoryArc.nextTurn opened |> Option.map _.Key) (Some(BeatKey "a2")) "here"
               let away = Evolve.fold opened [ CharacterMoved(tam, LocationId "ledge-cave") ]
               Expect.isNone (StoryArc.nextTurn away) "not here"
-              let pushed = Evolve.fold away [ BeatPushed(BeatKey "a2", 6) ]
-
-              Expect.equal
-                  (StoryArc.nextTurn pushed |> Option.map _.Key)
-                  (Some(BeatKey "a2"))
-                  "pushed: it comes to the party"
               // a4 needs Oriel, never bound: the line comes anywhere, and Oriel is offered with it.
               let nodeOnly =
                   Evolve.fold
@@ -472,19 +466,16 @@ let private playTests =
 
           test "feed: the front becomes a clock owned by its owner once bound; a bound route joins the secret" {
               let start = arcWorld ()
-              let fed = StoryArc.feed start false start.Notebook
+              let fed = StoryArc.feed start start.Notebook
               let clock = fed.Clocks.Head
               Expect.equal clock.Name "Oriel's shipment" "the front"
               Expect.isNone clock.Owner "Oriel unbound"
               let withFed = Evolve.fold start [ NotebookUpdated fed ]
               let made, events = apply withFed [ npc "Oriel" None ]
               let bound = Evolve.fold made (StoryArc.bind made 2 events)
-              let refed = StoryArc.feed bound false bound.Notebook
+              let refed = StoryArc.feed bound bound.Notebook
               Expect.equal refed.Clocks.Head.Owner (Some(CharacterId "oriel")) "owned"
               Expect.equal refed.Agendas.[CharacterId "oriel"] "to get away with it" "agenda"
-              let pushed = StoryArc.feed bound true bound.Notebook
-              Expect.isTrue (pushed.Secrets.Head.Clues |> List.forall (fun clue -> clue.Site = Anywhere "")) "pushed"
-              Expect.equal pushed.Secrets.Head.Clues.Length 3 "every route, anywhere"
           }
 
           test "feed adds the aim's secret only once it has enough clues on offer to be earned" {
@@ -501,8 +492,8 @@ let private playTests =
                                       |> List.map (fun entry ->
                                           if entry.Name = "Old Tam" then { entry with Bound = None } else entry) } }
 
-              Expect.isEmpty (StoryArc.feed unbound false unbound.Notebook).Secrets "one clue on offer: not yet"
-              Expect.equal (StoryArc.feed start false start.Notebook).Secrets.Length 1 "two: added"
+              Expect.isEmpty (StoryArc.feed unbound unbound.Notebook).Secrets "one clue on offer: not yet"
+              Expect.equal (StoryArc.feed start start.Notebook).Secrets.Length 1 "two: added"
           }
 
           test "feed waits when the notebook's slots are full" {
@@ -517,7 +508,7 @@ let private playTests =
                   { start.Notebook with
                       Secrets = [ other; { other with Truth = "y" } ] }
 
-              Expect.equal (StoryArc.feed start false full).Secrets.Length 2 "no room"
+              Expect.equal (StoryArc.feed start full).Secrets.Length 2 "no room"
           }
 
           test "a beat whose needed person died is lost; the trigger asks for it" {
@@ -735,12 +726,12 @@ let private arrivalTests =
               Expect.isNone (beat "a2" made).Opened "arrival will tell it"
           }
 
-          test "the turning point never opens by a clue or a push" {
+          test "the turning point never opens by a clue" {
               let start = arcWorld ()
 
               let inReach = Evolve.fold start [ BeatReached(BeatKey "a2", 2); BeatReached(BeatKey "a3", 4) ]
 
-              Expect.isNone (StoryArc.toOpen inReach true) "no push opens it"
+              Expect.isNone (StoryArc.toOpen inReach) "only arriving opens it"
           }
 
           test "what it needs and is elsewhere is brought to the party" {
@@ -756,38 +747,19 @@ let private arrivalTests =
               Expect.isEmpty (StoryArc.gathered start cast (beat "a2" start).Needs) "here already"
           } ]
 
-let private safeTests =
+let private triggerTests =
     testList
-        "safe places"
-        [ test "drift counts turn pages outside safe places, and safe pages neither add nor break the run" {
+        "when the reviser is asked"
+        [ test "a trigger fires only after a turn page, and once asked it is not asked again" {
               let arc, detailed = drafted ()
               let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
-              let pages = opening :: [ for number in 1..5 -> pageAt number [] ]
-              Expect.equal (StoryArc.drift pages) 5 "five"
-              let judged = pages @ [ pageAt 6 [ PlaceJudged(here, true) ]; pageAt 7 [] ]
-              Expect.equal (StoryArc.drift judged) 5 "safe pages skipped"
-              let unsafe = judged @ [ pageAt 8 [ PlaceJudged(here, false) ] ]
-              Expect.equal (StoryArc.drift unsafe) 6 "counted again"
-              // No drift revision on a safe page, even when the count of the pages before it calls for one.
-              let eight = opening :: [ for number in 1..8 -> pageAt number [] ]
-              Expect.equal (StoryArc.trigger eight) (Some(Drift 8)) "drift outside"
-              let safeNinth = eight @ [ pageAt 9 [ PlaceJudged(here, true) ] ]
-              Expect.equal (StoryArc.drift safeNinth) 8 "still eight"
-              Expect.isNone (StoryArc.trigger safeNinth) "none in a safe place"
-              let progress = unsafe @ [ pageAt 9 [ CastBound(CastKey "k9", Character tam, 9) ] ]
-              Expect.equal (StoryArc.drift progress) 0 "a bind is progress"
-          }
-
-          test "a trigger fires only after a turn page, and once asked it is not asked again" {
-              let arc, detailed = drafted ()
-              let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
-              let eight = opening :: [ for number in 1..8 -> pageAt number [] ]
-              Expect.equal (StoryArc.trigger eight) (Some(Drift 8)) "drift on a turn page"
-              let round = eight @ [ { pageAt 9 [] with Round = Some 1 } ]
-              Expect.isNone (StoryArc.trigger round) "none after a fight round"
+              let idle = opening :: [ for number in 1..40 -> pageAt number [] ]
+              Expect.isNone (StoryArc.trigger idle) "no count of pages asks for one (#339)"
               // A lost beat stays lost. The reviser was asked on page 2 and Core kept nothing: it is not asked again.
               let lost = [ opening; pageAt 1 []; pageAt 2 [ BeatGone(BeatKey "a2", 2) ] ]
               Expect.equal (StoryArc.trigger lost) (Some(BeatLost(BeatKey "a2"))) "asked for"
+              let round = lost @ [ { pageAt 3 [] with Round = Some 1 } ]
+              Expect.isNone (StoryArc.trigger round) "none after a fight round"
 
               let asked =
                   [ opening
@@ -797,27 +769,6 @@ let private safeTests =
                     pageAt 3 [] ]
 
               Expect.isNone (StoryArc.trigger asked) "not again on the next page"
-          }
-
-          test "an opened beat whose cast is away comes to the party after openWait pages outside safe places" {
-              let arc, detailed = drafted ()
-              let opening = pageAt 0 (setupEvents @ [ ArcDrafted arc; detailed ])
-              // a2 needs Old Tam; he walks off, and a2 is opened on page 1.
-              let opened = pageAt 1 [ CharacterMoved(tam, LocationId "ledge-cave"); BeatOpened(BeatKey "a2", 1) ]
-              let waited count = opening :: opened :: [ for number in 2 .. count + 1 -> pageAt number [] ]
-              Expect.isNone (StoryArc.comesHome (waited (StoryArc.openWait - 1))) "not yet"
-
-              Expect.equal
-                  (StoryArc.comesHome (waited StoryArc.openWait) |> Option.map _.Key)
-                  (Some(BeatKey "a2"))
-                  "home"
-
-              let safe =
-                  waited (StoryArc.openWait - 1) @ [ pageAt (StoryArc.openWait + 1) [ PlaceJudged(here, true) ] ]
-
-              Expect.isNone (StoryArc.comesHome safe) "never on a safe page"
-              let back = waited StoryArc.openWait @ [ pageAt (StoryArc.openWait + 2) [ CharacterMoved(tam, here) ] ]
-              Expect.isNone (StoryArc.comesHome back) "its cast is here: its line is due, no push"
           } ]
 
 let private editTests =
@@ -1107,4 +1058,5 @@ let private keyTests =
           } ]
 
 [<Tests>]
-let tests = testList "story arc" [ spineTests; playTests; arrivalTests; safeTests; editTests; keyTests ]
+let tests =
+    testList "story arc" [ spineTests; playTests; arrivalTests; triggerTests; editTests; keyTests ]

@@ -405,8 +405,7 @@ type Beat =
         /// The page on which its lead was earned or it was pushed to the party: from then on its "next turn" line is
         /// offered whenever its cast is present (story-arc.md §7). Not in the design's sketch: code needs to read it.
         Opened: int option
-        /// The page on which the push brought it to the party (§7: drift of twice `driftAfter`): from then on its line
-        /// no longer waits for its cast to be present. Not in the design's sketch.
+        /// The page on which code brought it to the party. Only in older stories: nothing pushes a beat now (#339).
         Pushed: int option
         /// The page on which it happened.
         Reached: int option

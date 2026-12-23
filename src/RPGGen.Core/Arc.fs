@@ -178,7 +178,7 @@ module ArcDraft =
         }
 
 /// The story arc in motion (#211, docs/design/story-arc.md). Pure and with no dice: code decides every key, check,
-/// bind, aim, push and revision trigger; the model writes words and answers narrow questions.
+/// bind, aim and revision trigger; the model writes words and answers narrow questions.
 module StoryArc =
     /// Acts in a story.
     let actCount = 3
@@ -196,10 +196,6 @@ module StoryArc =
 
     /// Node beats reached before the turning point is in reach: all but one, so any one may be missed.
     let nodesForTurn (world: World) = nodesOf world - 1
-
-    /// Turn pages outside safe places with no arc progress after which the aim's routes move to anywhere and a drift
-    /// revision is due; twice this and the aim comes to the party (§7, the push).
-    let driftAfter = 8
 
     /// Turn pages between two revisions that are not act breaks (§8).
     let revisionGap = 8
@@ -225,11 +221,11 @@ module StoryArc =
     /// The most edits each trigger allows (§8).
     let editCap (cause: Revision) =
         match cause with
-        | BeatLost _ -> 2
-        | FrontStopped _ -> 2
-        | FrontFilled _ -> 2
-        | Drift _ -> 2
         | ActBreak _ -> 6
+        | BeatLost _
+        | FrontStopped _
+        | FrontFilled _
+        | Drift _ -> 2
 
     // ---------- Words ----------
 
@@ -281,7 +277,7 @@ module StoryArc =
     let reachedNodes (number: int) (arc: Arc) =
         beatsOf number arc |> List.filter (fun beat -> not beat.Turn && beat.Reached.IsSome) |> List.length
 
-    /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the push).
+    /// The turning point is in reach after `nodesForTurn` node beats, or once it has been opened (the party arrived).
     let turnInReach (world: World) (number: int) (arc: Arc) =
         reachedNodes number arc >= nodesForTurn world || turnOf number arc |> Option.exists _.Opened.IsSome
 
@@ -419,14 +415,6 @@ module StoryArc =
         | Some [] -> thread.Side.IsSome && thread.Cast |> List.tryHead |> Option.exists (present world)
         | Some bound -> bound |> List.exists (present world)
 
-    /// Nothing presses the party now: they stand in a safe place (§7), or the story is a side quest that is not here or
-    /// has only its reward left.
-    let waits (world: World) =
-        isSafe world
-        || (match World.servedSide world with
-            | Some side -> not side.Stage.IsSideRunning || serving world |> Option.forall (isHere world >> not)
-            | None -> false)
-
     /// Whether a beat is the served main arc's turning point, which only the party's arrival tells (#335). A side
     /// quest's climax opens and comes to the party as before.
     let onArrival (world: World) (beat: Beat) = beat.Turn && (World.servedSide world).IsNone
@@ -512,11 +500,10 @@ module StoryArc =
                 match placeOf arc beat with
                 | Some place when onArrival world beat && place.Bound.IsSome -> present world place
                 | _ ->
-                    beat.Pushed.IsSome
-                    || beat.Needs
-                       |> List.forall (fun key ->
-                           entriesOf thread.Cast [ key ]
-                           |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
+                    beat.Needs
+                    |> List.forall (fun key ->
+                        entriesOf thread.Cast [ key ]
+                        |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
 
             if ready then Some beat else None
         | _ -> None
@@ -1284,22 +1271,15 @@ module StoryArc =
     let clockOf (notebook: DmNotebook) (front: Front) =
         notebook.Clocks |> List.tryFind (fun clock -> clock.Name = front.Name)
 
-    /// The current act's front's state, for revisions (§8): stopped (its owner died) or filled (its outcome came).
-    type FrontState =
-        | Moving
-        | Stopped
-        | Filled
+    /// The act's front has stopped (§8): its owner died.
+    let private frontStopped (world: World) (act: Act) =
+        match clockOf world.Notebook act.Front, world.Arc, act.Front.Owner with
+        | Some clock, _, _ when clock.Stopped -> clock.Filled < clock.Steps.Length
+        | Some clock, _, _ when clock.Filled >= clock.Steps.Length -> false
+        | _, Some arc, Some owner -> tryCast owner arc |> Option.exists (gone world)
+        | _ -> false
 
-    let frontState (world: World) (act: Act) =
-        match clockOf world.Notebook act.Front with
-        | Some clock when clock.Filled >= clock.Steps.Length -> Filled
-        | Some clock when clock.Stopped -> Stopped
-        | _ ->
-            match world.Arc, act.Front.Owner with
-            | Some arc, Some owner when tryCast owner arc |> Option.exists (gone world) -> Stopped
-            | _ -> Moving
-
-    // ---------- After a page: drift, the push, tension, callbacks ----------
+    // ---------- After a page: whose page it was, tension, callbacks ----------
 
     /// The arc events of a page: its own (the opening's draft) and the plot step's.
     let eventsOf (page: Page) =
@@ -1372,29 +1352,17 @@ module StoryArc =
         |> fst
         |> List.filter (fun (page, _, _) -> page.Number > 0 && page.Round.IsNone)
 
-    let private pressing (pages: Page list) = turnPages pages |> List.filter (fun (_, world, _) -> not (isSafe world))
-
-    /// Turn pages outside safe places in a row, at the end of `pages`, on which the story now served did not move (§8,
-    /// drift). A page in a safe place neither adds to the run nor breaks it; one that served another story does not add,
-    /// but a beat of this one that happened on it breaks the run; a round page does not count. 0 with no arc.
-    let drift (pages: Page list) =
-        let story = (Evolve.ofPages pages).Serving
-
-        pressing pages
-        |> List.rev
-        |> List.filter (fun (_, world, _) -> world.Arc.IsSome)
-        |> List.takeWhile (fun (page, world, _) -> not (progressed world page story))
-        |> List.filter (fun (_, _, served) -> served = story)
-        |> List.length
-
     /// Whose page the last one was.
     type Served =
         | Serves of SideKey option
         /// More than one story is here: a side quest, or None for the main arc.
         | Unsure of SideKey option list
 
+    /// Turn pages in a row outside safe places after which a side quest left behind is set aside.
+    let private asideAfter = 8
+
     /// Which story the last of `pages` (a turn page) served, before that is on it (#272 §3, §4): the one that is here,
-    /// else the one before it. But a side quest served `driftAfter` turn pages in a row outside safe places, with nothing
+    /// else the one before it. But a side quest served `asideAfter` turn pages in a row outside safe places, with nothing
     /// of it here and no progress, is set aside: the main arc goes on, and the side quest comes back when it is here.
     let serves (pages: Page list) : Served =
         let world = Evolve.ofPages pages
@@ -1419,33 +1387,7 @@ module StoryArc =
                 |> List.filter (fun (_, world, _) -> not (isSafe world))
                 |> List.length
 
-            Serves(if away >= driftAfter then None else story)
-
-    /// Turn pages outside safe places an opened beat waits for its cast before it comes to the party (smoke runs, 17 Dec:
-    /// opened beats waited at a place the party never went, and the drift push at twice `driftAfter` never came
-    /// within 24 pages). The proactive node of node-based design (§2), triggered by code.
-    let openWait = 4
-
-    /// The aim beat, opened and not yet pushed, that has waited `openWait` turn pages outside safe places since it
-    /// opened without its line being due: it now comes to the party. Never while `waits`.
-    let comesHome (pages: Page list) : Beat option =
-        let now = Evolve.ofPages pages
-
-        match List.tryLast pages with
-        | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) ->
-            match aim now with
-            | Some beat when not (onArrival now beat) && beat.Pushed.IsNone && (nextTurn now).IsNone ->
-                match beat.Opened with
-                | Some opened ->
-                    let waited =
-                        pressing pages
-                        |> List.filter (fun (page, _, served) -> page.Number > opened && served = now.Serving)
-                        |> List.length
-
-                    if waited >= openWait then Some beat else None
-                | None -> None
-            | _ -> None
-        | _ -> None
+            Serves(if away >= asideAfter then None else story)
 
     /// How full a front is (§7): low, rising or close to its end.
     type Pressure =
@@ -1555,8 +1497,8 @@ module StoryArc =
     /// The notebook with the arc's parts in it, after a page (§7): the aim beat as a secret (its truth the lead, its
     /// clues the routes whose site is bound or anywhere; a route bound later joins it), and the current act's front as
     /// a clock, owned by the front's owner once bound. Each takes one of the notebook's slots, and waits while none is
-    /// free. `pushed`: the aim's unfound clues can turn up anywhere (drift, §7).
-    let feed (world: World) (pushed: bool) (notebook: DmNotebook) : DmNotebook =
+    /// free.
+    let feed (world: World) (notebook: DmNotebook) : DmNotebook =
         match world.Arc with
         | None -> notebook
         | Some arc ->
@@ -1565,31 +1507,17 @@ module StoryArc =
                 | Some({ Aim = Some beat } as thread) when beat.Opened.IsNone ->
                     let clues = beat.Routes |> List.choose (clueOf world thread.Cast)
 
-                    let clues =
-                        if pushed then
-                            beat.Routes
-                            |> List.map (fun route ->
-                                { Text = route.Text
-                                  Site = Anywhere ""
-                                  FoundOn = None })
-                        else
-                            clues
-
                     match secretOf notebook beat with
                     | Some secret when Notebook.earned secret -> notebook
                     | Some secret ->
-                        let kept =
-                            secret.Clues
-                            |> List.map (fun clue ->
-                                if pushed && clue.FoundOn.IsNone then { clue with Site = Anywhere "" } else clue)
-
                         let added =
                             clues
-                            |> List.filter (fun clue -> not (kept |> List.exists (fun held -> held.Text = clue.Text)))
+                            |> List.filter (fun clue ->
+                                not (secret.Clues |> List.exists (fun held -> held.Text = clue.Text)))
 
                         let updated =
                             { secret with
-                                Clues = kept @ added |> List.truncate Notebook.maxClues }
+                                Clues = secret.Clues @ added |> List.truncate Notebook.maxClues }
 
                         { notebook with
                             Secrets =
@@ -1651,14 +1579,14 @@ module StoryArc =
                             | _ -> withSecret.Agendas }
                 | None -> withSecret
 
-    /// The aim beat to open after a page (§7): its secret was earned, or the push brought it to the party. Never the
-    /// turning point, which opens when the party arrives (#335).
-    let toOpen (world: World) (pushedHome: bool) : Beat option =
+    /// The aim beat to open after a page (§7): its secret was earned. Never the turning point, which opens when the party
+    /// arrives (#335).
+    let toOpen (world: World) : Beat option =
         aim world
         |> Option.filter (fun beat ->
             not (onArrival world beat)
             && beat.Opened.IsNone
-            && (pushedHome || secretOf world.Notebook beat |> Option.exists Notebook.earned))
+            && secretOf world.Notebook beat |> Option.exists Notebook.earned)
 
     // ---------- Revisions (§8) ----------
 
@@ -2017,7 +1945,7 @@ module StoryArc =
                 | _ -> false))
 
     /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
-    /// front stopped or filled, then drift. At most one that is not an act break in `revisionGap` turn pages; a
+    /// front stopped. At most one that is not an act break in `revisionGap` turn pages; a
     /// trigger answered before is not asked again (a lost turning point is, until it is replaced).
     let trigger (pages: Page list) : Revision option =
         let world = Evolve.ofPages pages
@@ -2041,20 +1969,11 @@ module StoryArc =
 
             let front =
                 current arc
-                |> Option.bind (fun act ->
-                    match frontState world act with
-                    | Filled when not (answered pages (FrontFilled act.Number)) -> Some(FrontFilled act.Number)
-                    | Stopped when not (answered pages (FrontStopped act.Number)) -> Some(FrontStopped act.Number)
-                    | _ -> None)
-
-            // Never in a safe place (§7: lingering there is the player's choice), nor while a side quest is served.
-            let drifted =
-                match drift pages with
-                | pages when pages >= driftAfter && pages % driftAfter = 0 && world.Serving.IsNone && not (waits world) ->
-                    Some(Drift pages)
-                | _ -> None
+                |> Option.filter (frontStopped world)
+                |> Option.map (fun act -> FrontStopped act.Number)
+                |> Option.filter (answered pages >> not)
 
             match lostBeat with
             | Some cause when turnLost -> Some cause
             | _ when revisedLately pages -> None
-            | _ -> lostBeat |> Option.orElse front |> Option.orElse drifted
+            | _ -> lostBeat |> Option.orElse front

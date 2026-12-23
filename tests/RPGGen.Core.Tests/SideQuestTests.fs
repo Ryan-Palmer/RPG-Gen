@@ -712,15 +712,7 @@ let private servedTests =
 let private waitingTests =
     testList
         "the main arc waits"
-        [ test "the main arc's drift neither grows nor breaks while a job is served, and goes on afterwards" {
-              let start = story false withHandIn
-              Expect.equal (StoryArc.drift (List.truncate 2 start)) 1 "page 1"
-              let main number = page number [ QuestServed(None, number) ]
-              Expect.equal (StoryArc.drift (start @ quiet 3 9 @ [ main 10 ])) 2 "pages 1 and 10"
-              Expect.equal (StoryArc.drift (start @ quiet 3 9 @ [ main 10; page 11 [] ])) 3 "page 11"
-          }
-
-          test "a secret is not stranded by the pages on which its story waited" {
+        [ test "a secret is not stranded by the pages on which its story waited" {
               let secret: Secret =
                   { Truth = "lead a2"
                     Clues =
@@ -748,23 +740,6 @@ let private waitingTests =
               Expect.isEmpty (Notebook.stranded (pages 10)) "the job's eight pages do not count"
               Expect.isEmpty (Notebook.stranded (pages 14)) "one page before the job and five after"
               Expect.equal (Notebook.stranded (pages 15)) [ 0 ] "six"
-          }
-
-          test "no revision for drift while a job is served" {
-              let idle last = page 0 (setupEvents @ [ ArcDrafted arc; PlaceJudged(here, false) ]) :: quiet 1 last
-              let eighth events = idle 7 @ [ page 8 (HooksSeeded(here, 1, hooks) :: taking @ events) ]
-              Expect.equal (StoryArc.trigger (eighth [])) (Some(Drift 8)) "eight pages"
-              Expect.isNone (StoryArc.trigger (eighth (SideQuests.drafted withHandIn 8))) "but a job is served"
-          }
-
-          test "a job served in place without progress grows its own drift, a safe place or the way back aside" {
-              let grown safe = StoryArc.drift (story safe withHandIn @ quiet 3 9)
-              Expect.equal (grown false) 7 "pages 3 to 9: the draft was progress"
-              Expect.equal (grown true) 0 "a safe place"
-
-              let settled = story false withHandIn @ [ happened withHandIn 3 (job withHandIn) ] @ quiet 4 9
-              Expect.isTrue (StoryArc.waits (worldOf settled)) "only the reward is left"
-              Expect.isNone (StoryArc.comesHome settled) "so nothing is pushed"
           }
 
           test "a fold of the whole life keeps the invariants; serving a job that is over breaks them" {

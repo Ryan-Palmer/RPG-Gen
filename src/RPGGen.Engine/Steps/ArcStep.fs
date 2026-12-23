@@ -819,14 +819,13 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             return events @ served, draftProblems @ detailProblems @ seedProblems
     }
 
-/// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned or the push
-/// brought it to the party, then the notebook fed from the arc (the aim's secret, the front's clock, the aim's clues
-/// anywhere after drift). `pages`: with this step's arc events on the last page; `notebook`: as `advance` left it.
+/// The arc's part after the notebook moved (§7, steps 3 and 5): the aim opened when its secret was earned, then the notebook
+/// fed from the arc (the aim's secret, the front's clock). `pages`: with this step's arc events on the last page; `notebook`: as `advance` left it.
 let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
     match List.rev pages with
     | [] -> [], notebook
     | last :: earlier ->
-        // The moved notebook on the last page, so a clue found on it counts as progress (drift, comesHome).
+        // The moved notebook on the last page, so a secret earned on it opens its beat.
         let last = { last with Plotted = Some notebook }
         let pages = List.rev (last :: earlier)
         let world = Evolve.ofPages pages
@@ -834,42 +833,15 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
         if world.Arc.IsNone || not (turnPage last || last.Number = 0) then
             [], notebook
         else
-            let drift = StoryArc.drift pages
-            // The push, outside safe places only (§7, Ryan 17 Dec), and never while `waits`. At least, not
-            // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
-            let outside = not (StoryArc.waits world)
-            let home = turnPage last && outside && drift >= 2 * StoryArc.driftAfter
-
             let opened =
-                StoryArc.toOpen world home
-                |> Option.map (fun beat -> BeatOpened(beat.Key, last.Number))
-                |> Option.toList
+                StoryArc.toOpen world |> Option.map (fun beat -> BeatOpened(beat.Key, last.Number)) |> Option.toList
 
-            // The push brings the aim to the party (§7), opened before or now: its line no longer waits for its cast. Also
-            // an opened beat that has waited `openWait` pages for its cast (StoryArc.comesHome).
-            let pushedHome =
-                match home, StoryArc.aim world with
-                | true, Some beat when beat.Pushed.IsNone && not (StoryArc.onArrival world beat) ->
-                    [ BeatPushed(beat.Key, last.Number) ]
-                | _ ->
-                    StoryArc.comesHome pages
-                    |> Option.map (fun beat -> BeatPushed(beat.Key, last.Number))
-                    |> Option.toList
-
-            let opened = opened @ pushedHome
             let world = Evolve.fold world opened
             // The aim's clue routes sited at once (Ryan, 17 Dec), before the notebook is fed, so its secret can enter.
             let sited = siteRoutes world last.Number
             let opened = opened @ sited
             let world = Evolve.fold world sited
-            let fed = StoryArc.feed world (outside && drift >= StoryArc.driftAfter) notebook
-
-            let pushed =
-                match home, StoryArc.aim world with
-                | true, Some beat when not pushedHome.IsEmpty ->
-                    { fed with
-                        Pending = fed.Pending @ [ Complication(Some beat.What) ] }
-                | _ -> fed
+            let fed = StoryArc.feed world notebook
 
             // The event the party has just come upon (#336), told on the next page.
             let came =
@@ -886,9 +858,9 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
 
                     Arrival(happening.What, name))
 
-            let pushed =
-                { pushed with
-                    Pending = pushed.Pending @ came }
+            let fed =
+                { fed with
+                    Pending = fed.Pending @ came }
 
             // The turning point the party has just arrived at: told on the next page, in front of them (#335).
             let arrived =
@@ -901,16 +873,16 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                         | BeatOpened(key, _) -> StoryArc.tryBeat key arc |> Option.filter _.Turn
                         | _ -> None))
 
-            let pushed =
+            let fed =
                 match arrived with
                 | Some beat ->
                     let place = world.Arc |> Option.bind (fun arc -> StoryArc.placeOf arc beat) |> Option.map _.Name
 
-                    { pushed with
-                        Pending = pushed.Pending @ [ Arrival(beat.What, place) ] }
-                | None -> pushed
+                    { fed with
+                        Pending = fed.Pending @ [ Arrival(beat.What, place) ] }
+                | None -> fed
 
-            opened, pushed
+            opened, fed
 
 /// The words a reviser may use for this world and trigger (§8).
 let reviseIds (world: World) (cause: Revision) : Schema.ReviseIds option =

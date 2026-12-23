@@ -558,62 +558,29 @@ let tests =
               Expect.stringContains note "it waits there: do not tell it yet" "held if they leave"
           }
 
-          test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
+          test "sixty idle pages change nothing in the story (#339)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()
-
-              let at number events =
-                  { blank with
-                      Number = number
-                      Events = events }
 
               let idle =
                   { blank with
                       Events = blank.Events @ [ PlaceJudged(world.PartyLocation, false) ] }
-                  :: [ for number in 1 .. 2 * StoryArc.driftAfter -> at number [] ]
+                  :: [ for number in 1..60 ->
+                           { blank with
+                               Number = number
+                               Events = [] } ]
 
-              let pushes pages =
-                  ArcStep.after pages arc.Notebook
-                  |> fst
-                  |> List.exists (fun event ->
-                      match event with
-                      | BeatPushed _ -> true
-                      | _ -> false)
+              let first = ArcStep.after (List.truncate 2 idle) arc.Notebook
 
-              Expect.isTrue (pushes idle) "sixteen idle pages push"
+              for count in 3 .. idle.Length do
+                  let events, notebook = ArcStep.after (List.truncate count idle) arc.Notebook
+                  Expect.equal notebook (snd first) $"page {count - 1}: the notebook as after page 1"
 
-              // Nothing of it is here: its cast is empty.
-              let side: SideQuest =
-                  { Key = SideKey "s1"
-                    Hook = HookKey "h1"
-                    Quest = QuestId "q"
-                    Shape = Fetch
-                    Stakes = { Who = CastKey "s1k1"; Loses = "x" }
-                    HandIn = None
-                    Cast = []
-                    Beats = [ sideBeat "s1b1" None ]
-                    Drafted = 17
-                    Stage = SideRunning }
+                  Expect.isFalse
+                      (events |> List.exists (fun event -> event.IsBeatOpened || event.IsBeatPushed))
+                      "no beat comes"
 
-              let during = idle @ [ at 17 (SideQuests.drafted side 17); at 18 [] ]
-              Expect.isFalse (pushes during) "not while it is served"
-
-              // Page 16's push was held back: the count is past sixteen when the main story is served again.
-              let over = during @ [ at 19 [ QuestServed(None, 19) ]; at 20 [] ]
-              Expect.equal (StoryArc.drift over) (2 * StoryArc.driftAfter + 2) "eighteen"
-              Expect.isTrue (pushes over) "the push still comes"
-
-              let pushed =
-                  match ArcStep.after over arc.Notebook with
-                  | events, notebook ->
-                      List.updateAt
-                          (over.Length - 1)
-                          { List.last over with
-                              Arced = Some events
-                              Plotted = Some notebook }
-                          over
-
-              Expect.isFalse (pushes (pushed @ [ at 21 [] ])) "once"
+                  Expect.isNone (StoryArc.trigger (List.truncate count idle)) "and the reviser is not asked"
           }
 
           test "the side-quest events survive the log (#227)" {

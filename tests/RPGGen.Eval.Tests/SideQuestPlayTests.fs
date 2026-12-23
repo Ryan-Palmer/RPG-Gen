@@ -582,16 +582,12 @@ let tests =
               let gone = quiet 7 leave
               Expect.isNone (serving gone) "eight"
               Expect.isTrue ((Evolve.ofPages gone).Sides |> List.forall _.Stage.IsSideRunning) "all three still open"
-              Expect.equal (StoryArc.drift gone) 1 "only the page that set it aside is the main story's"
               let later = quiet 1 gone
               Expect.isNone (serving later) "and stays set aside"
-              Expect.equal (StoryArc.drift later) 2 "and it goes on from there"
           }
 
-          test "C3: a job whose clues are anywhere, or whose beat was brought to the party, is set aside all the same" {
+          test "C3: a job whose clues are anywhere is set aside all the same" {
               let start = play never (three ()) []
-              let side = sideIn 2 start
-              let aim = (World.sideAim side).Value
               let leave = faraway (Evolve.ofPages start)
 
               let anywhere =
@@ -607,37 +603,18 @@ let tests =
               Expect.isNone
                   (serving (play never start (NotebookUpdated anywhere :: leave) |> quiet 7))
                   "its clues can turn up anywhere"
-
-              let brought = [ BeatOpened(aim.Key, 7); BeatPushed(aim.Key, 7) ]
-              // The page that brings it is progress, so eight more follow.
-              Expect.isNone (serving (play never start (brought @ leave) |> quiet 8)) "it was brought to the party"
           }
 
-          test
-              "a job left on a safe page is not counted; one that is here and stuck gets the main arc's push, elsewhere none" {
+          test "a job left on a safe page is not counted; one that is here and stuck is served and never pushed (#339)" {
               let start = play never (three ()) []
               let safe = PlaceJudged(elsewhere, true)
               let resting = play never start (faraway (Evolve.ofPages start) @ [ safe ]) |> quiet 20
               Expect.equal (serving resting) (Some third) "a rest in a safe place"
 
-              // Unsafe from now on, with its people present: sixteen pages without progress bring the beat.
+              // Unsafe from now on, with its people present.
               let here = (Evolve.ofPages start).PartyLocation
-              let stuck = play never start [ PlaceJudged(here, false) ] |> quiet (2 * StoryArc.driftAfter)
+              let stuck = play never start [ PlaceJudged(here, false) ] |> quiet 20
               Expect.equal (serving stuck) (Some third) "it is here"
 
-              Expect.isTrue
-                  (events stuck
-                   |> List.exists (function
-                       | BeatPushed(key, _) -> StoryArc.beatKey key = "s3b1"
-                       | _ -> false))
-                  "brought"
-
-              let away = play never start (faraway (Evolve.ofPages start)) |> quiet 20
-
-              Expect.isFalse
-                  (events away
-                   |> List.exists (function
-                       | BeatPushed(key, _) -> (StoryArc.beatKey key).StartsWith "s"
-                       | _ -> false))
-                  "never one that is not here"
+              Expect.isFalse (events stuck |> List.exists _.IsBeatPushed) "nothing is brought to the party"
           } ]

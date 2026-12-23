@@ -3,6 +3,9 @@
 16 Dec; Ryan's decisions of 17 Dec are folded in (§12). No code is written for it yet. It builds on the DM's
 notebook (#30, on v2, with fail forward deleted) and follows the code-first rule (`docs/design/code-vs-model.md`).
 
+**23 Dec (#339, `clocks-339.md`): the push, the drift trigger, the front that fills and every clock's ticks are gone.** What this file
+says of them (§7, §8 and the marks) is the record of why they were built. The turning point waits at its place (#335).
+
 ## 1. The problem
 
 The notebook gives each page pressure. It holds secrets with clues, clocks that tick, agendas and a scene question.
