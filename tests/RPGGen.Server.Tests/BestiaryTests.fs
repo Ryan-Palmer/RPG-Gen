@@ -69,6 +69,20 @@ let tests =
               Expect.equal (view.People |> List.map _.Portrait) [ Some "portraits/old-tam.png" ] "Old Tam's portrait"
           }
 
+          test "a wound or a healing of 0 is not told as one (#360)" {
+              let hp = { Current = 4; Max = 4; Temp = 0 }
+
+              let story =
+                  withPages
+                      [ [ CharacterCreated(stranger "bones" "Bones" landing [])
+                          Damaged(CharacterId "bones", 0, Poison, "a Poison Spray", hp)
+                          Healed(CharacterId "bones", 0, hp) ] ]
+
+              let notes = (people story |> named "Bones").Notes |> List.map _.Text
+              Expect.contains notes "Not hurt by a Poison Spray" "it took nothing"
+              Expect.isFalse (notes |> List.exists (fun note -> note.StartsWith "Took" || note.StartsWith "Healed")) ""
+          }
+
           test "someone never where the party was, or hidden where it is, has not been met" {
               // The Resolver's NewCharacter has no tags: a hidden character comes as CharacterCreated, then TagSet.
               let story =
