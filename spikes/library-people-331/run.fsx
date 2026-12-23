@@ -84,7 +84,11 @@ let run smoke =
     let engine = Shared.create http Llm.defaults
     let repeats = if smoke then [ 1 ] else [ 1; 2 ]
     let some list = if smoke then List.truncate 1 list else list
-    let ensure what = ModelGuard.ensure (ModelGuard.live live) $"before {what}" |> wait
+    let started = Diagnostics.Stopwatch.StartNew()
+    let ensure what =
+        // The run is approved for 20 minutes: nothing new starts in the last one.
+        if started.Elapsed.TotalMinutes > 19.0 then failwith $"stopped before {what}: the time is up"
+        ModelGuard.ensure (ModelGuard.live live) $"before {what}" |> wait
     let write file line = File.AppendAllLines(Path.Combine(folder, file), [ Json.serialize line ])
 
     for repeat in repeats do
@@ -180,6 +184,18 @@ match mode with
         let world = Evolve.fold Evolve.empty page.Events
         let slice = Slice.playersSlice (PlayersView.seen [ page ] "" world) [ page ]
         printfn "%s" (slice.Split '\n' |> Array.find _.Contains("how they talk"))
+    // The files a run writes, read back and packed: no plan and no page in them.
+    let folder = Directory.CreateTempSubdirectory("331-dry").FullName
+    let keep file line = File.AppendAllLines(Path.Combine(folder, file), [ Json.serialize line ])
+    for repeat in [ 1; 2 ] do
+        for arm in arms do
+            for id, _, picked in cases do
+                let names = if arm = "G" then picked |> List.map (given true >> _.Name) else []
+                keep "arcs.jsonl" { Case = id; Repeat = repeat; Arm = arm; Picked = names; Used = []; Seconds = 0.0; Arc = None; Problem = Some "dry" }
+            for person in people do
+                keep "pages.jsonl" { Who = person.Id; Repeat = repeat; Arm = arm; Input = inputOf person; Narration = Some arm; Problem = None }
+    pack folder
+    printfn $"{folder}"
 | "smoke" -> run true
 | "run" -> run false
 | "pack" -> pack fsi.CommandLineArgs[2]
