@@ -486,6 +486,10 @@ let private act
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
 
+/// The refusal of an act by someone who cannot act.
+let private unableToAct (actor: Character) =
+    Refused(actor.Id, (if actor.Life = Dead then $"{actor.Name} is dead" else $"{actor.Name} cannot act right now"))
+
 let private step
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
@@ -498,10 +502,8 @@ let private step
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Rest.rest wakes
     // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
     | Some actor when not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead) ->
-        refuse
-            outcome
-            action.Actor
-            (if actor.Life = Dead then $"{actor.Name} is dead" else $"{actor.Name} cannot act right now")
+        { outcome with
+            Rolls = outcome.Rolls @ [ unableToAct actor ] }
     | Some actor ->
         match standUp actor action.Kind with
         | [] -> act story answers rng outcome actor action
@@ -688,6 +690,22 @@ let hideFallen (world: World) (actions: PlannedAction list) (rolls: RollResult l
     |> List.filter (function
         | Refused(id, _) -> not (fallen.Contains id)
         | _ -> true)
+
+/// What the Resolver and the Narrator are told of a turn page's acts (#385), as `hideFallen` for a round: without the acts
+/// refused because their actor could not act, nor those refusals, which they told as tries. The page keeps everything.
+/// `world`: the world before the page. Party members only. `actions` is as given when nothing was refused so.
+let hideUnable (world: World) (outcome: Outcome) (actions: PlannedAction list) =
+    let hidden =
+        outcome.Played
+        |> List.filter (fun (action, rolls) ->
+            List.contains action.Actor world.Party
+            && world.Characters.TryFind action.Actor
+               |> Option.exists (fun actor -> not (Sheet.canAct actor) && rolls = [ unableToAct actor ]))
+
+    let acts, refusals = List.map fst hidden, List.collect snd hidden
+
+    actions |> List.filter (fun action -> not (List.contains action acts)),
+    outcome.Rolls |> List.filter (fun roll -> not (List.contains roll refusals))
 
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
