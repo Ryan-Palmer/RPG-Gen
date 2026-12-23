@@ -86,13 +86,23 @@ after eight turn pages:
 | Things lying somewhere else | 0 | 37 |
 
 **So today "let one new thing be made" is not enough.** A job in these stories mostly needs a new place, the person there and often the
-thing. All three are made when it is offered. That is also the gain: each town the party asks in adds two or three places with somebody in
+thing. All three are made when it is offered. That is also the gain: each town the party asks in adds up to two places with somebody in
 them, taken or not. With #327's world, code finds them there and makes nothing.
 
-- **#327:** its people have wants and secrets that name other people, things and places. If those are kept as ids and not only as words, code reads a job
-  straight from them: "to get back *a thing*" is Fetch. I have asked #327's session for that; no answer yet. With its fixed map a job adds no place, or only a hut or a
-  cellar inside one. It never takes the act's true or believed place.
+**Limits, agreed with #327's session except the second:**
 
+- **A job is read from a want, never from a secret,** or the offer would tell the secret. A secret can be the twist, or the answer to a "find out". A want that a job
+  has met is not offered again.
+- **At most one new place a job, and two a town.** What is missing (the person, the thing) is made at that place. What is there is used first. #327 asked for one new part a job; with
+  the counts above, that would leave a new place with nobody in it. A refused job's place stays in the world.
+- **A job never takes** the act's true or believed place, or a thing that an event names. Nor does it bring, hunt, win over or make peace with a person whom an event names: the event
+  must find them where it left them.
+- A place where one of the act's events waits is a good target, but the job never says that anything is there.
+- Pronouns of people made for a job come from #323's roll.
+- If a long story later has a region for each act, a job stays in the region it was given in.
+
+- **#327's world is not certain,** so jobs must be good on today's stories alone. If it comes, its people's wants keep the ids of what they are about, and code reads jobs from
+  them: "to get back *a thing*" is Fetch. On its fixed map a job adds no place, or only a hut or a cellar inside one.
 - **#336:** jobs need no event of their own, so its record needs no case for jobs. A job may lead to a place where one of the act's events waits, never to
   the act's turning point.
 - **#340:** the place has its name on the map when the giver names it.
