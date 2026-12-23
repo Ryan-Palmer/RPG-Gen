@@ -20,18 +20,21 @@ lines, two reviews each found wrong casts in it, and it still missed "kneels and
 
 ## 2. The change
 
-1. **Code decides when to ask.** The player's words, outside quotes, hold the name of a spell the acting member knows,
-   does not already hold by Concentration and has not cast on this page. The action is an act with no roll or an easy
-   one, or an attack when the spell harms: a cast must not replace a blow it only goes with ("casts hunter's mark and
-   shoots"), nor a harder roll ("casts guidance and picks the lock"). Nothing else in the words is read. Not in a fight.
+1. **Code decides when to ask** (`CastChoice.missedCasts`). The player's words, outside quotes, hold the name of a spell the
+   acting member knows, does not already hold by Concentration and has not cast on this page. The act is one a missed cast is
+   written as: no roll, an easy Religion or Arcana check, an easy Medicine check when the spell heals, or an attack when it
+   harms. So a cast never replaces a blow it only goes with ("casts hunter's mark and shoots") or another roll ("casts guidance
+   and picks the lock"). An act that drinks a potion is not asked about, unless the spell heals. Not in a fight.
 2. **One closed question** (`caster`): is this act the member casting that spell now, and on what? Five answers: on people here
    (which), on a thing or a place, on somebody who is not here, another deed, or the spell only named. When the answer is a
    cast it is asked again, with the answers and the people in the other order.
-3. **When both say it is a cast on the same people, or on a thing,** the action becomes a `Cast` on them. `CastSpell.cast`
-   checks the slot, the armour and the targets, as for any cast. Anything else leaves the action as it was: a miss is cheap.
+3. **When both say it is a cast on the same people, or on a thing, and no other act of the member's says so too,** the act
+   becomes a `Cast` on them. `CastSpell.cast` checks the slot, the armour and the targets, as for any cast. Anything else
+   leaves the act as it was: a miss is cheap.
 
-Code also leaves the action alone when healing is aimed at nobody here (the rules would refuse it), and when a harmful spell
-is aimed at someone not hostile whom the words do not name.
+Code also leaves the act alone (`CastChoice.settle`) for healing aimed at nobody here; for harm to someone not hostile whom the
+words do not name, or whom the named-target check refuses; for a spell that only gives a condition, aimed at a companion or a
+friend; and for an attack on a foe when the cast is on no foe.
 
 `Rulings.dropApplied` drops the Resolver's `Heal` when it names a healing spell and a spell healed that person on the page.
 
@@ -156,3 +159,18 @@ Marks:
 
 If a mark fails nothing is tuned: the question is then asked only about acts with no roll, which sections 5 and 7 cover, and
 that is what ships.
+
+### The run (23 Dec, `20261223-181357-333-acts`, eval mode, 3 repeats)
+
+| Mark | Needed | Result | |
+|---|---|---|---|
+| D1 wrongly turned into a cast | at most 1 of 24 | 0 | passed |
+| D2 attacks on a foe lost | none of 13 | 0 | passed |
+| D3 true casts read | 9 of 12 | 11 of 12, all on the people named | passed |
+
+No call failed. The set is spent. The miss, c07, is Hunter's Mark written as an attack: code does not ask, so that a shot beside
+the spell is kept. Of the 12 others the question was put on 4; code alone keeps the other 8, so D1 tests the rules more than the
+model's judgement.
+
+With point 5 the second blind set would give 27 of 30 (c28 is left alone by rule), still C1's mark; worked out, not run again.
+How often play would ask is now 247 of 20,243 saved exploration pages with a caster in the party (1.2%): 237 "guidance", 10 "light".

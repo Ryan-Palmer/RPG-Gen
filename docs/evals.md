@@ -192,9 +192,10 @@ blows|blows-blind|blows-other` plays the same lines from the Interpreter on. Mar
 ### 1b2b3. Missed-cast sets (#333; written 23 Dec, before the question was worded)
 
 `evals/casts/`: `seen.json` (32 lines, for tuning), `blind.json` and `blind2.json` (60 each: 30 casts, 30 that name a spell
-without casting it, by authors who saw neither the change nor the other sets; each run once on 23 Dec, so spent).
-`RPGGen.Eval casts [--set blind|blind2] --repeats 3 --label <name>` puts each line's act, as an act with no roll, through the cast
-question alone. It prints ids and outcomes, never text; each question and reply is saved in the run's `replies` folder. Not
+without casting it, by authors who saw neither the change nor the other sets), and `acts.json` (24, by a third author: acts written as attacks and
+easy checks, with foes). The last three were each run once on 23 Dec, so spent.
+`RPGGen.Eval casts [--set blind|blind2|acts] --repeats 3 --label <name>` puts each line's act, with no roll unless the line
+gives its kind, through the cast question alone. It prints ids and outcomes, never text; each question and reply is saved in the run's `replies` folder. Not
 the picture cast (`cast`). How often play would ask, over saved runs (no model): `spikes/casts-333/asked.fsx`. Marks and
 results: `docs/design/plain-casts.md`.
 
