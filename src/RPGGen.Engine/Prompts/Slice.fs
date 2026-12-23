@@ -227,7 +227,7 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                         let what =
                             match promise.Item |> Option.bind world.Items.TryFind with
                             | Some found -> found.Name
-                            | None -> Legality.money promise.Cp
+                            | None -> Text.money promise.Cp
 
                         let promiser =
                             world.Characters.TryFind promise.From

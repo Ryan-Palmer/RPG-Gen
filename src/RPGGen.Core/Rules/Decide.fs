@@ -956,7 +956,7 @@ let private decidePayPromise
     (world: World)
     (id: PromiseId, receiver: CharacterId, cp: int, items: ItemId list)
     : Checked<Event list> =
-    let money = Legality.money
+    let money = Text.money
 
     validation {
         let! owed =
@@ -1104,10 +1104,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
 let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     let own = decideOp ctx world op
 
-    let denied =
-        ctx.Denials
-        |> Option.bind (fun denials ->
-            Denials.contradiction denials world op |> Option.orElse (Legality.echoed denials world op))
+    let denied = ctx.Denials |> Option.bind (fun denials -> Denials.contradiction denials world op)
 
     match denied, own with
     | None, _ -> own
@@ -1133,8 +1130,7 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | _ -> false
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
-/// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
-/// so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
+/// with the world it was decided against, in answer order (#251: by position, so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
 /// reward was brought down (`PageLimit.lowered`, #312).
 type Applied =
     {
@@ -1154,7 +1150,9 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
     // The page denials judge these ops together (#244): a purchase or a completed quest among them.
     let ctx =
         { ctx with
-            Denials = ctx.Denials |> Option.map (Denials.withOps (List.map fst judged)) }
+            Denials =
+                ctx.Denials
+                |> Option.map (Denials.withOps (judged |> List.filter (snd >> List.isEmpty) |> List.map fst)) }
 
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
     let spends tier (world: World) (decided: Event list) =
@@ -1234,9 +1232,27 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     let idle = applied.Idle |> List.map fst |> Set.ofList
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
-/// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a finished
-/// quest's reward promised beside its payment (`Rewards.repeated`, #350; such a promise is dropped, not repaired), the
-/// duplicates of a payment (on an exploration page), then the gains over the page's limit (`PageLimit.over`, #271), so a
+/// Each `CompleteQuest` the rules refused and no earlier pass has marked, by position with the reason: a quest that did not end excuses no gain,
+/// so the page denials must judge the answer again without it (#350).
+let private refusedEnds (judged: (Op * string list) list) (applied: Applied) accepted =
+    let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
+
+    judged
+    |> List.indexed
+    |> List.choose (fun (index, (op, reasons)) ->
+        if op.IsCompleteQuest && List.isEmpty reasons && not (stood.Contains index) then
+            applied.Rejected
+            |> List.tryFind (fun refused -> refused.Op = op)
+            |> Option.map (fun refused -> index, String.concat "; " refused.Errors)
+        else
+            None)
+
+/// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
+/// quest's end the rules refused (`refusedEnds`), the
+/// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), all on an
+/// exploration page, then a finished quest's reward promised beside its payment (`Rewards.repeated`, #350: dropped, not
+/// repaired), then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
@@ -1250,9 +1266,20 @@ let rec private settled
     (down: bool)
     (applied: Applied, accepted)
     =
+    let onPage find = ctx.Denials |> Option.map find |> Option.defaultValue []
+
     let found =
-        [ fun () -> Rewards.repeated accepted
-          fun () -> if ctx.Denials.IsSome then Promises.duplicates accepted else []
+        [ fun () -> refusedEnds judged applied accepted
+          fun () -> onPage (fun _ -> Promises.duplicates accepted)
+          fun () -> onPage (fun denials -> Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op))
+          fun () ->
+              onPage (fun _ ->
+                  if down then
+                      []
+                  else
+                      let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
+                      TreasureCoin.again idle accepted applied.World)
+          fun () -> Rewards.repeated accepted
           fun () -> PageLimit.over accepted applied.World ]
         |> List.tryPick (fun find ->
             match find () with

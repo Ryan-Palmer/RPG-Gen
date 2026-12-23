@@ -16,10 +16,10 @@ type Timed =
       Timings: Map<string, float> }
 
 /// The side questions asked on a turn (seconds, 0.0 when not asked); summed into one row: those of the counters' table
-/// (`Nets`), but for four the row never held, left out so that new runs compare with old ones.
+/// (`Nets`), but for three the row never held, left out so that new runs compare with old ones.
 let sideQuestions =
     Nets.secondsKeys
-    |> List.filter (fun name -> not (List.contains name [ "attacker"; "magiccheck"; "legalcheck"; "companioncheck" ]))
+    |> List.filter (fun name -> not (List.contains name [ "attacker"; "magiccheck"; "companioncheck" ]))
 
 /// Seconds from the turn's start to its first narrated text: everything before the narrate call, then the narrate
 /// call's first token (Pipeline writes "narrate_first" from the start of that call; 0.0 when it was not measured).

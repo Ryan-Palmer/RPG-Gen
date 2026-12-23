@@ -68,6 +68,15 @@ let tests =
                   "with no quest finished it is refused, as before"
           }
 
+          test "a quest's end the rules refuse excuses nothing: the promise is refused with it (#261's session)" {
+              let blank = CompleteQuest(quest, "")
+              let applied = apply puppet gate [ bell; blank; promise 4000 ]
+              Expect.equal (applied.Rejected |> List.map _.Op) [ blank; promise 4000 ] "both refused"
+              Expect.isFalse applied.World.Quests[quest].Status.IsCompleted "still open"
+              let failed = FailQuest(quest, "the bell broke")
+              Expect.isEmpty (owed (apply puppet gate [ failed; finish; promise 4000 ]).World) "a failed quest"
+          }
+
           test "the sum paid is not promised too, wherever the promise stands, and costs no repair" {
               for ops in
                   [ [ bell; finish; ChangeGold(bram, 4000); promise 4000 ]
