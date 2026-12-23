@@ -5,7 +5,7 @@ module RPGGen.Core.Shapes
 open RPGGen.Core.Puzzle
 
 /// The nouns that make a shape part of a story. Every shape has the same three gaps, written {setting}, {feature} and
-/// {guard} in its texts, so that a new one needs no code.
+/// {guard} (with {it} and {its}, the guard's pronouns) in its texts, so that a new one needs no code.
 type Nouns =
     {
         /// The kind of place it stands in.
@@ -47,7 +47,11 @@ type GuardKind =
     | Dead
     | Beast
 
-type Guard = { Noun: string; Kind: GuardKind }
+/// She, he or it: the texts' verbs have no form for "they".
+type Guard =
+    { Noun: string
+      Kind: GuardKind
+      Pronouns: Pronouns }
 
 type ShapePart =
     {
@@ -86,7 +90,10 @@ let private part key effect note lesson clues : Part =
       Hint = { Lesson = lesson; Clues = clues }
       Met = None }
 
-let private guard kind noun = { Noun = noun; Kind = kind }
+let private guard kind pronouns noun =
+    { Noun = noun
+      Kind = kind
+      Pronouns = pronouns }
 
 let private way deed needs words =
     { Deed = deed
@@ -103,11 +110,11 @@ let private chapel =
       MustFeature =
         "a person or person-like being with hands and a head, which could be carved in stone holding a lamp: a saint, a king, an angel; the noun must not say stone or statue"
       Guards =
-        [ guard GuardKind.Dead "warden"
-          guard GuardKind.Dead "watchman"
-          guard GuardKind.Dead "boatman"
-          guard GuardKind.Dead "servant"
-          guard GuardKind.Dead "guardsman" ]
+        [ guard GuardKind.Dead Pronouns.She "warden"
+          guard GuardKind.Dead Pronouns.He "watchman"
+          guard GuardKind.Dead Pronouns.He "boatman"
+          guard GuardKind.Dead Pronouns.She "servant"
+          guard GuardKind.Dead Pronouns.He "guardsman" ]
       Usual =
         { Setting = "chapel"
           Feature = "saint"
@@ -186,7 +193,7 @@ let private chapel =
           DifferentMembers [ PartKey "high"; PartKey "wheel" ] ]
       Alarm =
         [ "The black water stirs around the drowned {guard}'s knees."
-          "The drowned {guard} lifts its head, and its fingers close on the boathook."
+          "The drowned {guard} lifts {its} head, and {its} fingers close on the boathook."
           "The drowned {guard} stands up, and the water rises to the party's waists."
           "The drowned {guard} attacks." ] }
 
@@ -200,11 +207,11 @@ let private thorns =
       MustFeature =
         "a person, animal or legendary being that has two eyes and could be carved in stone much larger than life: a queen, a stag, a giant; the noun must not say stone or statue"
       Guards =
-        [ guard GuardKind.Living "hunter"
-          guard GuardKind.Living "traveller"
-          guard GuardKind.Dead "skeleton"
-          guard GuardKind.Dead "dead traveller"
-          guard GuardKind.Beast "wolf" ]
+        [ guard GuardKind.Living Pronouns.She "hunter"
+          guard GuardKind.Living Pronouns.He "traveller"
+          guard GuardKind.Dead Pronouns.It "skeleton"
+          guard GuardKind.Dead Pronouns.She "dead traveller"
+          guard GuardKind.Beast Pronouns.It "wolf" ]
       Usual =
         { Setting = "forest"
           Feature = "queen"
@@ -266,7 +273,7 @@ let private thorns =
       Alarm =
         [ "The thorns rustle, though the wind has dropped."
           "The briar {guard} turns toward the party, and the briars wound about it creak."
-          "The briar {guard} comes away from the thorns, and long spikes push out through the briars on its body."
+          "The briar {guard} comes away from the thorns, and long spikes push out through the briars on {its} body."
           "The briar {guard} attacks." ] }
 
 /// A guard that follows the brightest light and will not pass under ringing chimes: its habits open the gate, indoors.
@@ -279,11 +286,11 @@ let private draught =
       MustFeature =
         "a thing that burns with a real flame and stands on the floor on its own foot, heavy but possible for one person to drag, with a flame that a skin of water puts out: a brazier, a candle stand, a fire basket; not a lamp, a hearth, a torch or a magic light"
       Guards =
-        [ guard GuardKind.Living "warden"
-          guard GuardKind.Living "watchman"
-          guard GuardKind.Dead "skeleton"
-          guard GuardKind.Dead "ghoul"
-          guard GuardKind.Beast "hound" ]
+        [ guard GuardKind.Living Pronouns.She "warden"
+          guard GuardKind.Living Pronouns.He "watchman"
+          guard GuardKind.Dead Pronouns.It "skeleton"
+          guard GuardKind.Dead Pronouns.It "ghoul"
+          guard GuardKind.Beast Pronouns.It "hound" ]
       Usual =
         { Setting = "crypt"
           Feature = "brazier"
@@ -291,14 +298,14 @@ let private draught =
       GuardName = "Gatebound {guard}"
       GuardLook = "a gatebound {guard}, silent, which follows the light"
       Situation =
-        "Brass chimes hang low in the arch across this long {setting}, ringing in the draught from a crack beside it. Beyond, only a few paces short of a huge iron gate, the only way on, a gatebound {guard} walks in the glow of a tall {feature}. The gate lifts slightly when the {guard} steps away, and drops when it returns. One small lamp burns on this side."
+        "Brass chimes hang low in the arch across this long {setting}, ringing in the draught from a crack beside it. Beyond, only a few paces short of a huge iron gate, the only way on, a gatebound {guard} walks in the glow of a tall {feature}. The gate lifts slightly when the {guard} steps away, and drops when {it} returns. One small lamp burns on this side."
       Parts =
         [ { Shut = "the tall {feature} near the gate is the brightest light in the {setting}"
             Part =
               part
                   "light"
                   "the brightest light in the {setting} is on the side of the arch away from the gate"
-                  "The {guard} is drawn to the brightest light that stands still, and the gate rises as it leaves. The {feature} can be dragged, doused or smothered. With it out, the small lamp across the arch is brightest. A big fire on that side outshines the {feature}, but one torch does not. A light carried in the hand draws nothing until set down. Darkness on both sides does not help."
+                  "The {guard} is drawn to the brightest light that stands still, and the gate rises as {it} leaves. The {feature} can be dragged, doused or smothered. With it out, the small lamp across the arch is brightest. A big fire on that side outshines the {feature}, but one torch does not. A light carried in the hand draws nothing until set down. Darkness on both sides does not help."
                   "The {guard} belongs wherever the light is strongest, and the gate stays down while the {guard} is near it."
                   [ "When the {feature} burns low for a moment, the gatebound {guard} turns toward the small lamp."
                     "The floor is worn smooth as far as the glow of the {feature} reaches, and is rough beyond it." ]
@@ -320,7 +327,7 @@ let private draught =
               part
                   "chimes"
                   "the chimes in the arch are silent"
-                  "The {guard} will not pass through the arch while these chimes ring, so it stays too near the gate. Only the draught from the crack moves them. Blocking the crack works, and so does taking them down, or wrapping or tying them so they cannot knock together. It must last when nobody holds them. Louder noise, music or talk does nothing."
+                  "The {guard} will not pass through the arch while these chimes ring, so {it} stays too near the gate. Only the draught from the crack moves them. Blocking the crack works, and so does taking them down, or wrapping or tying them so they cannot knock together. It must last when nobody holds them. Louder noise, music or talk does nothing."
                   "The {guard} will not walk under ringing brass, however faint the sound."
                   [ "The dust under the arch is deep, and the footmarks of the gatebound {guard} stop one step short of it."
                     "Each time the chimes ring louder, the gatebound {guard} shies away from the arch." ]
@@ -355,19 +362,19 @@ let private market =
       MustFeature =
         "a person or person-like being with two hands, which could be carved in stone holding something up: a merchant, a saint, a giant; the noun must not say stone or statue"
       Guards =
-        [ guard GuardKind.Living "porter"
-          guard GuardKind.Living "watchman"
-          guard GuardKind.Dead "skeleton"
-          guard GuardKind.Dead "dead watchman"
-          guard GuardKind.Beast "mastiff" ]
+        [ guard GuardKind.Living Pronouns.She "porter"
+          guard GuardKind.Living Pronouns.He "watchman"
+          guard GuardKind.Dead Pronouns.It "skeleton"
+          guard GuardKind.Dead Pronouns.He "dead watchman"
+          guard GuardKind.Beast Pronouns.It "mastiff" ]
       Usual =
         { Setting = "market"
           Feature = "merchant"
           Guard = "porter" }
       GuardName = "Frostbound {guard}"
-      GuardLook = "a frostbound {guard}, white with rime, with an iron key frozen to its neck"
+      GuardLook = "a frostbound {guard}, white with rime, with an iron key frozen to {its} neck"
       Situation =
-        "The way on from the {setting} is a low iron door in a deep stone arch. Townsfolk keep clear, for a frostbound {guard} waits against it, the door's key frozen so deep in its neck that only its fall would free it. Beside the arch a stone {feature} holds up a small pulley, locked in the same blue frost. A chain runs over the pulley, from a wide, empty iron dish to the bolt inside the door. Loose stones lie along the wall."
+        "The way on from the {setting} is a low iron door in a deep stone arch. Townsfolk keep clear, for a frostbound {guard} waits against it, the door's key frozen so deep in {its} neck that only {its} fall would free it. Beside the arch a stone {feature} holds up a small pulley, locked in the same blue frost. A chain runs over the pulley, from a wide, empty iron dish to the bolt inside the door. Loose stones lie along the wall."
       Parts =
         [ { Shut = "blue frost locks the pulley in the stone {feature}'s hands"
             Part =
@@ -417,7 +424,7 @@ let private market =
       Teams = []
       Alarm =
         [ "Frost crackles across the iron door."
-          "The frostbound {guard} turns its head toward the party, and ice cracks at its neck."
+          "The frostbound {guard} turns {its} head toward the party, and ice cracks at {its} neck."
           "The frostbound {guard} comes away from the door, and leaves white footprints on the ground."
           "The frostbound {guard} attacks." ] }
 
@@ -431,19 +438,19 @@ let private quay =
       MustFeature =
         "a person, animal or legendary being with a face and two eyes, which could be carved in wood at the front of a boat: a mermaid, a swan, a dragon; the noun must not say wooden or figurehead"
       Guards =
-        [ guard GuardKind.Living "ferryman"
-          guard GuardKind.Living "boatman"
-          guard GuardKind.Dead "skeleton"
-          guard GuardKind.Dead "dead ferryman"
-          guard GuardKind.Beast "mastiff" ]
+        [ guard GuardKind.Living Pronouns.He "ferryman"
+          guard GuardKind.Living Pronouns.He "boatman"
+          guard GuardKind.Dead Pronouns.It "skeleton"
+          guard GuardKind.Dead Pronouns.He "dead ferryman"
+          guard GuardKind.Beast Pronouns.It "mastiff" ]
       Usual =
         { Setting = "wharf"
           Feature = "mermaid"
           Guard = "ferryman" }
       GuardName = "Chainbound {guard}"
-      GuardLook = "a chainbound {guard}, with a heavy old chain wound round its chest"
+      GuardLook = "a chainbound {guard}, with a heavy old chain wound round {its} chest"
       Situation =
-        "The way on from the {setting} is a small black barge, the only boat that knows the route. Local people leave it alone, for no pole or rope will move it. The carved wooden {feature} at its prow is snoring, with its eyes shut. At the stern, within arm's reach, a long grey eel is coiled tight round the rudder. A chainbound {guard} waits against the barge, and the sleep and the eel came when it did."
+        "The way on from the {setting} is a small black barge, the only boat that knows the route. Local people leave it alone, for no pole or rope will move it. The carved wooden {feature} at its prow is snoring, with its eyes shut. At the stern, within arm's reach, a long grey eel is coiled tight round the rudder. A chainbound {guard} waits against the barge, and the sleep and the eel came when {it} did."
       Parts =
         [ { Shut = "the carved wooden {feature} at the prow is asleep"
             Part =
@@ -493,7 +500,7 @@ let private quay =
       Teams = []
       Alarm =
         [ "A chain clinks, though nothing has touched it."
-          "The chainbound {guard} lifts its head, and the chain tightens round its chest."
+          "The chainbound {guard} lifts {its} head, and the chain tightens round {its} chest."
           "The chainbound {guard} comes away from the barge toward the party, and the chain drags along behind it."
           "The chainbound {guard} attacks." ] }
 
@@ -502,20 +509,33 @@ let all: Shape list = [ chapel; thorns; draught; market; quay ]
 
 let tryShape (key: string) = all |> List.tryFind (fun shape -> shape.Key = key)
 
-let private fill (nouns: Nouns) (text: string) =
+let private gendered (pronouns: Pronouns) (text: string) =
+    text.Replace("{it}", Pronouns.subject pronouns).Replace("{its}", Pronouns.possessive pronouns)
+
+let private fill (shape: Shape) (nouns: Nouns) (text: string) =
+    let pronouns =
+        shape.Guards
+        |> List.tryFind (fun guard -> guard.Noun = nouns.Guard)
+        |> Option.map _.Pronouns
+        |> Option.defaultValue Pronouns.It
+
     text.Replace("{setting}", nouns.Setting).Replace("{feature}", nouns.Feature).Replace("{guard}", nouns.Guard)
+    |> gendered pronouns
 
 /// The guard's name and look.
 let guardOf (shape: Shape) (nouns: Nouns) =
     let title = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase
-    title (fill nouns shape.GuardName), fill nouns shape.GuardLook
+    title (fill shape nouns shape.GuardName), fill shape nouns shape.GuardLook
+
+/// What the party sees, with its three gaps open, for the model to name them. No guard is chosen yet, so it is "it".
+let gaps (shape: Shape) = gendered Pronouns.It shape.Situation
 
 /// What the party sees of it, at a place not named.
-let scene (shape: Shape) = fill { shape.Usual with Setting = "place" } shape.Situation
+let scene (shape: Shape) = fill shape { shape.Usual with Setting = "place" } (gaps shape)
 
 /// The shape as a set piece, with these nouns in its gaps.
 let dress (shape: Shape) (nouns: Nouns) (guard: CastKey) (guardBlock: string) : SetPiece =
-    let fill = fill nouns
+    let fill = fill shape nouns
 
     { Situation = fill shape.Situation
       Parts =

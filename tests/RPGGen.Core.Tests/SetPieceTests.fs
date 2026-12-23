@@ -533,6 +533,45 @@ let private storyTests =
               Expect.isEmpty (SetPieces.forced awake 4) "and the way stays shut"
           }
 
+          test "no danger strikes on the page where the guards wake, so one fight holds one group (#286)" {
+              // The chapel's one guard is under a danger's XP limit, so only being the story's own rules out the strike.
+              let shape = (Shapes.tryShape "chapel").Value
+              let chapel = Evolve.fold Fixture.world (SetPieceFixtures.shapeEvents shape Fixture.world)
+              let _, piece = (SetPieces.here chapel).Value
+
+              let wolf =
+                  [ CharacterMoved(CharacterId "wolf", chapel.PartyLocation)
+                    AttitudeChanged(CharacterId "wolf", Hostile) ]
+
+              let striking =
+                  { chapel.Notebook with
+                      Danger =
+                          Some
+                              { Foe = CharacterId "wolf"
+                                Stage = DangerStage.Striking(1, 0) } }
+
+              let opening =
+                  { NotebookTests.blank with
+                      Events = Fixture.setupEvents @ SetPieceFixtures.shapeEvents shape Fixture.world @ wolf }
+
+              let pages =
+                  [ opening
+                    { NotebookTests.blank with Number = 1 }
+                    { NotebookTests.blank with
+                        Number = 2
+                        Plotted = Some striking } ]
+
+              let now = Evolve.ofPages pages
+              Expect.isTrue (Dangers.strikes pages now []) "the wolf would strike on page 3"
+              Expect.isNonEmpty (Dangers.attack now []) "and start its fight"
+
+              let guards = SetPieces.present now piece |> List.map _.Id
+              Expect.isNonEmpty guards "the guard is there"
+              let awake = Evolve.fold now [ for guard in guards -> AttitudeChanged(guard, Hostile) ]
+              Expect.isFalse (Dangers.strikes pages awake []) "not beside the guards who woke"
+              Expect.isEmpty (Dangers.attack awake []) "nor as the page closes"
+          }
+
           test "the way is forced only when no guard stands" {
               let fate events = SetPieces.forced (Evolve.fold hall events) 5
               let dead = guards |> List.map (fun id -> LifeChanged(id, Dead))
@@ -658,6 +697,7 @@ let private place key name bound : CastEntry =
     { Key = CastKey key
       Kind = CastPlace
       Name = name
+      Pronouns = None
       Role = "a place"
       Wants = None
       Bound = bound
@@ -840,6 +880,10 @@ let private shapeTests =
                   Expect.isGreaterThanOrEqual nouns.Length 4 shape.Key
                   Expect.equal (List.distinct nouns) nouns $"{shape.Key}: each once"
                   Expect.contains nouns shape.Usual.Guard $"{shape.Key}: the usual one"
+
+                  Expect.isFalse
+                      (shape.Guards |> List.exists (fun guard -> guard.Pronouns = Pronouns.They))
+                      $"{shape.Key}: she, he or it, for the verbs"
 
                   for guard in shape.Guards do
                       Expect.isSome (SetPieces.blockFor alone guard.Kind) $"{shape.Key}: {guard.Noun}"

@@ -242,6 +242,7 @@ let places (repeats: int) (label: string) =
                         { Key = CastKey "k1"
                           Kind = CastPlace
                           Name = item.Place
+                          Pronouns = None
                           Role = item.Role
                           Wants = None
                           Bound = None

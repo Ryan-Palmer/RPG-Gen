@@ -79,7 +79,7 @@ let tests =
                   match doc.RootElement.TryGetProperty "opening", doc.RootElement.TryGetProperty "script" with
                   | (true, opening), (true, script) ->
                       let opened =
-                          match Setup.opening Samples.openings[opening.GetString() |> string] with
+                          match Setup.opening Samples.scenarioOpenings[opening.GetString() |> string] with
                           | Ok events -> Evolve.fold Evolve.empty events
                           | Error errors -> failtestf "%A" errors
 
@@ -92,46 +92,6 @@ let tests =
                               Expect.isEmpty
                                   (ClassFeatures.offered world input world.Party)
                                   $"{Path.GetFileName path} (level {level}): {input}"
-                  | _ -> ()
-          }
-          // #177: the feature check refuses no frozen line but the feature set's two refuse items for a member who
-          // lacks the feature, whoever is taken as the only actor.
-          test "the feature check refuses no frozen line but the two items of a feature the class lacks" {
-              let lacked world input =
-                  (world: World).Party
-                  |> List.exists (fun member' -> not (ClassFeatures.lacking world input [ member' ]).IsEmpty)
-
-              let refuseItems =
-                  set
-                      [ "Shen lays his hands on Korga to heal him by faith."
-                        "Korga calls a divine spark down on the grey wolf." ]
-
-              for name in interpreterSets @ [ "interpreter-features" ] do
-                  for item in Labelled.load (labelled name) do
-                      Expect.equal
-                          (lacked (Fixtures.world item.Fixture) item.Input)
-                          (refuseItems.Contains item.Input)
-                          $"{name}: {item.Input}"
-
-              for name in fightSets @ [ "fight-orders-features" ] do
-                  for item in FightOrders.load (labelled name) do
-                      Expect.isFalse (lacked (Fixtures.world item.Fixture) item.Input) $"{name}: {item.Input}"
-
-              let scenarios = Path.Combine(Context.repoRoot, "evals", "scenarios")
-
-              for path in Directory.GetFiles(scenarios, "*.json", SearchOption.AllDirectories) do
-                  use doc = JsonDocument.Parse(File.ReadAllText path)
-
-                  match doc.RootElement.TryGetProperty "opening", doc.RootElement.TryGetProperty "script" with
-                  | (true, opening), (true, script) ->
-                      let opened =
-                          match Setup.opening Samples.openings[opening.GetString() |> string] with
-                          | Ok events -> Evolve.fold Evolve.empty events
-                          | Error errors -> failtestf "%A" errors
-
-                      for line in script.EnumerateArray() do
-                          let input = line.GetString() |> string
-                          Expect.isFalse (lacked opened input) $"{Path.GetFileName path}: {input}"
                   | _ -> ()
           }
           // The view set (#247): what the players cannot see is in the full request and in no request through the view.

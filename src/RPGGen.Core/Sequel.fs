@@ -364,14 +364,29 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
               Others = [] }
     }
 
-/// The heroes' own lines (Concept) as the player reworded them for the new book (Ryan, 22 Dec: a line the first book
-/// settled goes stale). A blank one, or one for somebody not in the party, changes nothing.
-let withLines (lines: (CharacterId * string) list) (sequel: Sequel) : Sequel =
-    let reword (world: World) (id: CharacterId, line: string) =
-        match World.tryCharacter id world with
-        | Some hero when List.contains id world.Party && line.Trim() <> "" ->
+/// What the player says of a hero for the new book: their own line (Concept) reworded, and their pronouns, which a hero from
+/// a book before #311 has none of.
+type HeroLine =
+    { Id: CharacterId
+      Concept: string option
+      Pronouns: Pronouns option }
+
+/// The heroes as the player sets them for the new book (Ryan, 22 Dec: a line the first book settled goes stale). What is
+/// left out or blank, or is for somebody not in the party, changes nothing.
+let withLines (lines: HeroLine list) (sequel: Sequel) : Sequel =
+    let reword (world: World) (line: HeroLine) =
+        match World.tryCharacter line.Id world with
+        | Some hero when List.contains line.Id world.Party ->
+            let concept = line.Concept |> Option.map _.Trim() |> Option.filter ((<>) "")
+
             { world with
-                Characters = world.Characters.Add(id, { hero with Concept = line.Trim() }) }
+                Characters =
+                    world.Characters.Add(
+                        line.Id,
+                        { hero with
+                            Concept = concept |> Option.defaultValue hero.Concept
+                            Pronouns = line.Pronouns |> Option.orElse hero.Pronouns }
+                    ) }
         | _ -> world
 
     { sequel with
@@ -428,12 +443,14 @@ type Picks =
         Earlier: string list
     }
 
-/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first.
+/// An owed promise, else an open quest, else a living person the party knows who is no foe, a friend first. Never someone
+/// in the party: a companion who owes is no one from the past (#324).
 let private threadOf (sequel: Sequel) : Thread option =
     let world = sequel.World
 
     let promised () =
         world.Promises
+        |> List.filter (fun promise -> not (List.contains promise.From world.Party))
         |> List.tryPick (fun promise ->
             World.tryCharacter promise.From world
             |> Option.map (fun who ->
@@ -641,7 +658,8 @@ let heldSpine (picks: Picks) (sequel: Sequel) (spine: ArcDraft.Spine) : ArcDraft
               Role = "someone the party knows from an earlier book"
               Wants = ""
               Safety = ArcDraft.Dangerous
-              Hub = ArcDraft.NotHub }
+              Hub = ArcDraft.NotHub
+              Pronouns = None } // they are in the world: castOf reads theirs
             : ArcDraft.Cast)
         |> Option.toList
 

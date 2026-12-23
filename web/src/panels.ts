@@ -5,7 +5,7 @@ import { coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 import { bindLink } from "./bind.js";
 
-export type PanelName = "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "wizard" | "next-book" | "screen";
+export type PanelName = "party" | "quests" | "places" | "journal" | "bestiary" | "gallery" | "library" | "characters" | "wizard" | "next-book" | "screen";
 
 export interface PanelActions {
   goToPage: (number: number) => void;
@@ -14,6 +14,10 @@ export interface PanelActions {
   /** Begin the book after a closed one (#223). */
   sequel: (id: string) => void;
   writeOwn: () => void;
+  /** Open the character library (#330). */
+  characters: () => void;
+  /** Keep a party member in the character library. */
+  keep: (id: string) => Promise<void>;
   /** Fork the open story at a page and open the new story there. */
   fork: (page: number) => void;
   /** Send a slash command, as if it was written in the quill. */
@@ -116,10 +120,12 @@ function inventory(character: MemberView): HTMLElement {
 type Sitter = Pick<MemberView, "Name" | "Visual" | "Portrait">;
 
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */
-function portrait(character: Sitter, storyId: string): HTMLElement {
-  if (!character.Portrait)
+const portrait = (character: Sitter, storyId: string) =>
+  cameo(character, character.Portrait && storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`));
+
+export function cameo(character: Omit<Sitter, "Portrait">, url: string | undefined): HTMLElement {
+  if (!url)
     return el("div", { class: "portrait", title: character.Visual }, svg(bust), el("span", { class: "portrait-initial", text: character.Name.slice(0, 1) }));
-  const url = storyFile(storyId, character.Portrait, `${character.Name}: ${character.Visual}`);
   return el(
     "a",
     { class: "portrait drawn", href: url, target: "_blank", rel: "noopener", title: `${character.Name}: ${character.Visual}` },
@@ -143,8 +149,22 @@ function likenesses(character: MemberView, storyId: string): HTMLElement | null 
   );
 }
 
-function memberCard(character: MemberView, storyId: string): HTMLElement {
-  const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
+/** Keep this hero for other stories (#330). */
+function keepButton(character: MemberView, actions: PanelActions): HTMLElement | null {
+  if (!character.ClassName) return null;
+  const keep = el("button", { type: "button", class: "plain-button quiet member-keep", text: "Keep in the character library" });
+  keep.addEventListener("click", () => {
+    keep.disabled = true;
+    void actions.keep(character.Id).then(
+      () => (keep.textContent = "Kept in the character library"),
+      () => (keep.disabled = false),
+    );
+  });
+  return keep;
+}
+
+function memberCard(character: MemberView, storyId: string, actions: PanelActions): HTMLElement {
+  const classLine = [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
   return el(
     "article",
     { class: `member life-${character.Life}`, "data-id": character.Id },
@@ -185,14 +205,15 @@ function memberCard(character: MemberView, storyId: string): HTMLElement {
         )
       : null,
     inventory(character),
+    keepButton(character, actions),
   );
 }
 
-function party(view: StoryView): HTMLElement[] {
+function party(view: StoryView, actions: PanelActions): HTMLElement[] {
   return [
     title("The Party", icons.people),
     el("p", { class: "panel-sub", text: ["As the tale stands now", view.Clock, view.Weather].filter(Boolean).join(" · ") }),
-    view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id))) : empty("No one has joined the tale yet."),
+    view.Party.length ? el("div", { class: "members" }, ...view.Party.map((character) => memberCard(character, view.Header.Id, actions))) : empty("No one has joined the tale yet."),
   ];
 }
 
@@ -582,6 +603,7 @@ function personCard(person: PersonView, view: StoryView, actions: PanelActions):
         "div",
         { class: "person-names" },
         el("h3", { class: "person-name", text: person.Name }),
+        person.Pronouns ? el("p", { class: "member-class", text: person.Pronouns }) : null,
         el(
           "ul",
           { class: "tags", "aria-label": "Attitude and fate" },
@@ -723,10 +745,14 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
       return el("li", {}, button, next);
     }),
   );
+  const characters = el("button", { type: "button", class: "plain-button", "data-characters": "", text: "Open the character library" });
+  characters.addEventListener("click", () => actions.characters());
   return [
     title("The Library", icons.book),
     el("h4", { class: "library-heading", text: "Begin a new tale" }),
     el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions)), ownTaleCard(actions)),
+    el("h4", { class: "library-heading", text: "Your characters" }),
+    el("p", { class: "library-characters" }, characters),
     el("h4", { class: "library-heading", text: "On the shelves" }),
     stories.length ? shelf : empty("The shelves are bare."),
   ];
@@ -734,7 +760,7 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
 
 /** The contents of a panel (not the wizard's: main keeps its one form). */
 export function panelContent(
-  name: Exclude<PanelName, "wizard" | "next-book" | "screen">,
+  name: Exclude<PanelName, "characters" | "wizard" | "next-book" | "screen">,
   view: StoryView | undefined,
   stories: StoryHeader[],
   tales: Tale[],
@@ -745,7 +771,7 @@ export function panelContent(
   if (!view) return [empty("Open a story from the library first.")];
   switch (name) {
     case "party":
-      return party(view);
+      return party(view, actions);
     case "quests":
       return [
         title("Quests", icons.quill),

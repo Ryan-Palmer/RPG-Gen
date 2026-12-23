@@ -44,83 +44,10 @@ type FaultSet =
         Portraits: FaultPortrait list
     }
 
-/// A planted fault before it is frozen: `Tag` names the story folder (`<scenario>-<Tag>`).
-type Spec =
-    { Tag: string
-      Scenario: string
-      Character: string
-      Attribute: string
-      Kind: string
-      Changes: (string * string) list }
-
 let setFile (repoRoot: string) = Path.Combine(repoRoot, "evals", "images", "faults.json")
 
 /// In a run folder: the copy of the set the run drew.
 let runSetFile (folder: string) = Path.Combine(folder, "faults.json")
-
-let twinStory (scenario: string) (character: string) = $"{scenario}-{character}-clean"
-
-let private occurrences (text: string) (find: string) =
-    let rec count (from: int) (found: int) =
-        match text.IndexOf(find, from, StringComparison.Ordinal) with
-        | -1 -> found
-        | at -> count (at + find.Length) (found + 1)
-
-    if find = "" then 0 else count 0 0
-
-let private lower (text: string) = text.ToLowerInvariant()
-
-/// Apply the changes in order; each `Find` must be in the text exactly once.
-let applyChanges (visual: string) (changes: Change list) =
-    changes
-    |> List.fold
-        (fun text change ->
-            text
-            |> Result.bind (fun (text: string) ->
-                match occurrences text change.Find with
-                | 1 -> Ok(text.Replace(change.Find, change.Replace))
-                | count -> Error $"'{change.Find}' is in '{text}' {count} times, not once"))
-        (Ok visual)
-
-/// A character of a scenario's frozen pages, drawn with one look only (its portrait is the one the judge asks about).
-let private characterOf (stories: (string * int * Page list) list) (scenario: string) (id: string) =
-    result {
-        let! _, _, pages =
-            stories
-            |> List.tryFind (fun (name, _, _) -> name = scenario)
-            |> Result.requireSome $"no scenario {scenario} in the set"
-
-        let world = Evolve.ofPages pages
-
-        let! character =
-            World.tryCharacter (CharacterId id) world |> Result.requireSome $"no character {id} in {scenario}"
-
-        let looks =
-            Portraits.looksOf pages
-            |> Map.tryFind character.Id
-            |> Option.map List.length
-            |> Option.defaultValue 0
-
-        do! (looks = 1) |> Result.requireTrue $"{scenario}/{id} has {looks} looks, not one"
-
-        do!
-            (not (String.IsNullOrWhiteSpace character.Visual))
-            |> Result.requireTrue $"{scenario}/{id} has no Visual"
-
-        return world, character
-    }
-
-let private portraitOf (world: World) (character: Character) (story: string) (scenario: string) planted visual =
-    let drawn = { character with Visual = visual }
-
-    { Story = story
-      Scenario = scenario
-      Character = Id.character character.Id
-      Name = character.Name
-      Planted = planted
-      Visual = visual
-      Prompt = Illustrate.portraitPrompt (Illustrate.styleFor None world.Bible) drawn
-      Seed = Illustrate.portraitSeed scenario character.Id }
 
 let readSet (path: string) =
     if File.Exists path then

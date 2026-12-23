@@ -20,6 +20,7 @@ let private arrives (world: World) =
         Decide.newNpc
             world
             { Name = "Wren"
+              Pronouns = Some Pronouns.She
               Concept = "a wrecker who lights false beacons"
               Visual = "a lean woman with cropped grey hair and a patched oilskin coat"
               Description = "salt-stained and watchful"

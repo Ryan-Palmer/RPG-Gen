@@ -36,6 +36,8 @@ module ArcDraft =
             Safety: Safety
             /// Places only; ignored for the rest.
             Hub: Hub
+            /// A person's or a creature's; ignored for the rest. None only for someone from a brief older than #311.
+            Pronouns: Pronouns option
         }
 
     type Front =
@@ -655,6 +657,7 @@ module StoryArc =
                 entries, problems @ [ $"{name} has no role" ]
             else
                 let key = Seq.head (castKeys prefix (known @ entries))
+                let met = inWorld world kind name
 
                 let entry =
                     { Key = key
@@ -665,9 +668,14 @@ module StoryArc =
                         match tidy draft.Wants with
                         | wants when canAct kind && wants <> "" -> Some wants
                         | _ -> None
-                      Bound = inWorld world kind name |> Option.map (fun entity -> entity, page)
+                      Bound = met |> Option.map (fun entity -> entity, page)
                       Safe = kind = CastPlace && draft.Safety = ArcDraft.Safe
-                      Hub = if kind = CastPlace then Some draft.Hub.IsHub else None }
+                      Hub = if kind = CastPlace then Some draft.Hub.IsHub else None
+                      // Someone the world has keeps their own.
+                      Pronouns =
+                        match met |> Option.bind (World.pronounsOf world) with
+                        | Some theirs -> Some theirs
+                        | None -> if canAct kind then draft.Pronouns else None }
 
                 entries @ [ entry ], problems
 
@@ -686,7 +694,8 @@ module StoryArc =
                    Role = person.Nature
                    Wants = ""
                    Safety = ArcDraft.Dangerous
-                   Hub = ArcDraft.NotHub }))
+                   Hub = ArcDraft.NotHub
+                   Pronouns = person.Pronouns }))
             @ (brief.Places
                |> List.map (fun place ->
                    { Name = place.Name
@@ -694,7 +703,8 @@ module StoryArc =
                      Role = place.About
                      Wants = ""
                      Safety = if place.Safe then ArcDraft.Safe else ArcDraft.Dangerous
-                     Hub = ArcDraft.NotHub }))
+                     Hub = ArcDraft.NotHub
+                     Pronouns = None }))
 
     /// The player asked for this cast entry (#222): it stays in the cast even while nothing uses it.
     let askedFor (world: World) (entry: CastEntry) =
@@ -705,6 +715,13 @@ module StoryArc =
         world.Brief
         |> Option.bind (fun brief -> brief.People |> List.tryFind (fun person -> sameName person.Name name))
         |> Option.map _.Nature.TrimEnd('.')
+
+    /// The pronouns the arc gave whoever it cast under this name (#311).
+    let castPronouns (world: World) (name: string) : Pronouns option =
+        world.Arc
+        |> Option.bind (fun arc ->
+            arc.Cast |> List.tryFind (fun entry -> canAct entry.Kind && sameName entry.Name name))
+        |> Option.bind _.Pronouns
 
     let keyOfName (cast: CastEntry list) (name: string) =
         cast |> List.tryFind (fun entry -> sameName entry.Name name) |> Option.map _.Key
@@ -740,7 +757,8 @@ module StoryArc =
                   Wants = None
                   Bound = Some(Location start, page)
                   Safe = false
-                  Hub = None })
+                  Hub = None
+                  Pronouns = None })
             |> Option.toList
 
         let named, castProblems = castOf "k" world page startEntry (askedCast world @ spine.Cast)
@@ -1747,7 +1765,8 @@ module StoryArc =
                           Wants = None
                           Bound = Some(entity, page)
                           Safe = false
-                          Hub = None }
+                          Hub = None
+                          Pronouns = World.pronounsOf world entity }
 
                     entry.Key, Some entry)
 

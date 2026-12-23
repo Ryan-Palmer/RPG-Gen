@@ -15,6 +15,9 @@ type Event =
     /// A companion left the party and is a non-player again (#224), with this attitude and the attack lines they fight
     /// by as one.
     | CompanionLeft of who: CharacterId * attitude: Attitude * attacks: AttackProfile list
+    /// What a companion brought is the party's for good (#324): paid as a promised reward, or sold to a member. It no
+    /// longer goes with them when they leave (`Character.Brought`).
+    | BroughtGiven of who: CharacterId * items: ItemId list
     /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
     | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)

@@ -83,8 +83,12 @@ type Character =
         /// everyone outside the party, and in logs written before #224.
         Joined: GameTime option
         /// What a companion had when they joined, their class's kit included: what the party still has of it goes with
-        /// them when they leave. None wherever `Joined` is.
+        /// them when they leave. Without what they sold to a member or paid as a promised reward (#324). None wherever
+        /// `Joined` is.
         Brought: Set<ItemId> option
+        /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
+        /// only in logs written before #311.
+        Pronouns: Pronouns option
     }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
@@ -256,6 +260,22 @@ type DmNote =
     /// The scene's question was answered: move on.
     | SceneOver of question: string
 
+/// How far a danger has come (#286, docs/design/dangers.md): the page shows the threat, the player answers, then code
+/// starts the fight.
+[<RequireQualifiedAccess>]
+type DangerStage =
+    /// Page `on` showed the threat: the page after it is the player's to answer.
+    | Warned of on: int
+    /// The player did not answer the warning of page `on`: the next page ends with the attack. `waits`: pages that
+    /// were to and held back (a hero down, or a roll won).
+    | Striking of on: int * waits: int
+    /// It ended after page `on`, in a fight or without one. Kept, so that the next danger waits a while.
+    | Over of on: int
+
+/// The one danger on its way to the party (Dangers.fs moves it).
+type Danger =
+    { Foe: CharacterId; Stage: DangerStage }
+
 type DmNotebook =
     {
         Secrets: Secret list
@@ -264,6 +284,8 @@ type DmNotebook =
         Clocks: ProgressClock list
         Scene: Scene option
         Pending: DmNote list
+        /// Missing = None (notebooks written before #286).
+        Danger: Danger option
     }
 
     static member Empty =
@@ -271,7 +293,8 @@ type DmNotebook =
           Agendas = Map.empty
           Clocks = []
           Scene = None
-          Pending = [] }
+          Pending = []
+          Danger = None }
 
 /// How fast a clock moves: turn pages per step (Notebook.pagesPerStep). Shared by the plotter's clocks and the arc's
 /// fronts (#211), so it sits here, before both.
@@ -295,6 +318,8 @@ type BriefPerson =
         Name: string
         /// One line: who they are and what they are like.
         Nature: string
+        /// None in a brief written before #311.
+        Pronouns: Pronouns option
     }
 
 type BriefPlace =
@@ -350,6 +375,8 @@ type CastEntry =
         Safe: bool
         /// Places only: the arc writer's choice of hub (#272). None for people, things and every older log.
         Hub: bool option
+        /// People and creatures only: the arc writer's choice (#311). None for the rest and every older log.
+        Pronouns: Pronouns option
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.
@@ -858,6 +885,13 @@ module World =
 
     let tryCharacter id (world: World) = world.Characters |> Map.tryFind id
     let tryItem id (world: World) = world.Items |> Map.tryFind id
+
+    /// A character's pronouns; None for a place, a thing or someone from a log before #311.
+    let pronounsOf (world: World) (entity: EntityRef) =
+        match entity with
+        | EntityRef.Character id -> tryCharacter id world |> Option.bind _.Pronouns
+        | _ -> None
+
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id
     let tryQuest id (world: World) = world.Quests |> Map.tryFind id
 

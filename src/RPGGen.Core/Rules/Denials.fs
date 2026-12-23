@@ -315,21 +315,8 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
     // the one they agreed to (#263).
     | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who && not (Asked.grants denials.Answer op) ->
         Some $"{noAct denials world [ who ]}: no promise is made; leave the PromiseReward out"
-    // A promise's payment (#251) is judged as the coin and items it gives the receiver, as the loose ops were.
-    | PayPromise(_, receiver, cp, items) ->
-        let treasure (item: ItemId) = world.Items.TryFind item |> Option.exists (fun found -> found.Kind.IsTreasure)
-
-        let made = items |> List.filter (fun item -> not (denials.Known.Contains item))
-
-        made
-        |> List.tryPick (fun item -> madeFor denials world (Some receiver) (treasure item) "PayPromise")
-        |> Option.orElse (
-            if cp > 0 || items |> List.exists treasure then
-                unearnedCoin denials world receiver
-                |> Option.map (fun why -> $"{why}: no payment is gained; leave the PayPromise out")
-            else
-                None
-        )
+    // A promise's payment (#251) is not judged here (#270): the promise is open in Core, whoever's act was refused and
+    // whoever the words acted for.
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
     | ChangeGold(who, cp) when cp > 0 ->
         unearnedCoin denials world who

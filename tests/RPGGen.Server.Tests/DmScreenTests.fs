@@ -70,6 +70,7 @@ let private responseText (context: HttpContext) =
 
 let private services (stories: Store.StoriesRoot) : Program.Services =
     { Stories = stories
+      Characters = Fixture.noCharacters
       Backend = FakeEngine.create "canned" Fixture.story.Pages 0.0
       Pictures = Pictures.none ()
       Voice = Voice.silent () }

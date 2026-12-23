@@ -529,6 +529,7 @@ let ofDraft
                 cast
                 [ { Name = name
                     Kind = ArcDraft.Person
+                    Pronouns = Some guard.Pronouns
                     Role = look
                     Wants = ""
                     Safety = ArcDraft.Dangerous

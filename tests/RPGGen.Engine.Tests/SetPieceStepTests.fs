@@ -221,6 +221,7 @@ let private place key name bound : CastEntry =
     { Key = CastKey key
       Kind = CastPlace
       Name = name
+      Pronouns = None
       Role = "a place"
       Wants = None
       Bound = bound
@@ -321,7 +322,7 @@ let private choiceTests =
               let _, _, prompts, _ = withChoices [ Ok choice ] plain
 
               for shape in Shapes.all do
-                  Expect.stringContains prompts.Head shape.Situation shape.Key
+                  Expect.stringContains prompts.Head (Shapes.gaps shape) shape.Key
 
                   for part in shape.Parts do
                       Expect.isFalse (prompts.Head.Contains part.Part.Note) "not how it works"

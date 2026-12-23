@@ -136,6 +136,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "sales"
                 fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
+    | [ "blows" ], [] ->
+        // The blow sets through the attack step alone (#314).
+        let label = text "--label" |> Option.defaultValue "blows"
+
+        BlowSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (BlowsCommand.run set (count "--repeats" 3) label))
     | [ "gear" ], [] ->
         // The payer's gear question on the gift sets (#280): `--check` what would be asked (no model).
         match text "--set" with
@@ -221,6 +227,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "setpieces-places"
         Ok(fun () -> Context.wait (SetPiecesCommand.places (count "--repeats" 1) label))
     | [ "setpieces"; "story" ], [ run ] -> Ok(fun () -> SetPiecesCommand.story run)
+    | [ "dangers" ], [] ->
+        // The danger questions' sets (#286): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "dangers"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "gate" as set, true -> Ok(fun () -> DangersCommand.check set)
+        | "tune" | "gate" as set, false ->
+            Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"
@@ -236,12 +251,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "blind2" -> Ok "guards-blind-2.json"
             | Some "blind3" -> Ok "guards-blind-3.json"
             | Some "split" -> Ok "guards-split.json"
+            | Some "promise" -> Ok "promise-tune.json"
             | Some "brief" -> Ok "brief.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, gear, gear-blind or brief)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind or brief)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
@@ -250,35 +266,28 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             |> Result.map (fun setFile ->
                 fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
     | [ "legality" ], [] ->
-        // The legality question's own set (#252): `--build` it or `--check` it (no model), `--probe` the thinking
-        // reply's shape, or play it. Each mode takes only its own flags: another mode's flag is refused, never ignored.
+        // The legality question's own set (#252): `--build` it or `--check` it (no model), or play it.
+        // Each mode takes only its own flags: another mode's flag is refused, never ignored.
         let given =
-            ([ "--force"; "--thinking" ] |> List.filter has)
-            @ ([ "--label"; "--effort"; "--set" ] |> List.filter (fun name -> (text name).IsSome))
-            @ ([ "--repeats"; "--max-tokens"; "--items" ]
-               |> List.filter (fun name -> (Args.number name parsed).IsSome))
+            ([ "--force" ] |> List.filter has)
+            @ ([ "--label"; "--set" ] |> List.filter (fun name -> (text name).IsSome))
+            @ ([ "--repeats" ] |> List.filter (fun name -> (Args.number name parsed).IsSome))
 
         let mode, allowed =
-            match has "--build", has "--check", has "--probe" with
-            | true, false, false -> Some "--build", [ "--force"; "--set" ]
-            | false, true, false -> Some "--check", [ "--set" ]
-            | false, false, true -> Some "--probe", [ "--effort"; "--max-tokens"; "--items" ]
-            | false, false, false -> Some "a run", [ "--thinking"; "--repeats"; "--label"; "--set" ]
-            | _ -> None, []
+            match has "--build", has "--check" with
+            | true, false -> Some "--build", [ "--force"; "--set" ]
+            | false, true -> Some "--check", [ "--set" ]
+            | false, false -> Some "a run", [ "--repeats"; "--label"; "--set" ]
+            | true, true -> None, []
 
         match mode, given |> List.filter (fun name -> not (List.contains name allowed)) with
-        | None, _ -> Error "--build, --check and --probe do not go together"
+        | None, _ -> Error "--build and --check do not go together"
         | Some mode, stray :: _ -> Error $"{stray} does not go with {mode}"
         | Some "--build", [] -> Ok(fun () -> LegalityCommand.build (text "--set") (has "--force"))
         | Some "--check", [] -> Ok(fun () -> LegalityCommand.check (text "--set"))
-        | Some "--probe", [] ->
-            let effort = text "--effort" |> Option.defaultValue LegalityCommand.thinkingArm.Effort
-            let maxTokens = count "--max-tokens" LegalityCommand.thinkingArm.MaxTokens
-            Ok(fun () -> Context.wait (LegalityCommand.probe effort maxTokens (count "--items" 2)))
         | Some _, [] ->
-            let thinking = has "--thinking"
-            let label = text "--label" |> Option.defaultValue (if thinking then "legality-on" else "legality-off")
-            Ok(fun () -> Context.wait (LegalityCommand.run (text "--set") thinking (count "--repeats" 3) label))
+            let label = text "--label" |> Option.defaultValue "legality"
+            Ok(fun () -> Context.wait (LegalityCommand.run (text "--set") (count "--repeats" 3) label))
     | [ "legality-compare" ], [ a; b ] -> Ok(fun () -> LegalityCommand.compare (text "--set") a b)
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
@@ -360,6 +369,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         MusicCommand.moodsOf (text "--moods")
         |> Result.map (fun moods ->
             fun () -> Context.wait (MusicCommand.draw folder (MusicCommand.clips moods takes seconds)))
+    | [ "music"; "listen" ], [] ->
+        let folder =
+            text "--out"
+            |> Option.defaultValue (Path.Combine(RepoRoot.checkout Context.repoRoot, ".run", "47-sound"))
+
+        Ok(fun () -> Context.wait (MusicListenCommand.listen folder))
     | [ "music"; "graph" ], [] ->
         let file =
             text "--out"

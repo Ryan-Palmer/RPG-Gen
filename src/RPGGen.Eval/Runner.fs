@@ -34,6 +34,13 @@ type Player =
         | Scripted inputs -> inputs.Length
         | Bot(_, turns) -> turns
 
+/// A page of a saved story run to play on from (#286): the run's folder name, the story in it and the page's number.
+type SavedStart =
+    { Run: string
+      Scenario: string
+      Seed: int
+      Page: int }
+
 type Scenario =
     {
         Name: string
@@ -45,6 +52,9 @@ type Scenario =
         SetPiece: string option
         /// "script" (a list of inputs), or "persona" and "turns" for the player-bot.
         Player: Player
+        /// "from": play on from this saved page instead of writing an opening. None in the sets that play whole
+        /// stories. The runs are not committed, so such a set plays only where its runs are.
+        From: SavedStart option
     }
 
 let loadScenarios (folder: string) =
@@ -79,8 +89,46 @@ let loadScenarios (folder: string) =
             (match root with
              | Prop "setPiece" chosen -> chosen.GetString() |> Option.ofObj
              | _ -> None)
-          Player = player })
+          Player = player
+          From =
+            match root with
+            | Prop "from" start ->
+                match Json.deserialize<SavedStart>(start.GetRawText()) with
+                | Ok start -> Some start
+                | Error error -> failwith $"{file}: from: {error}"
+            | _ -> None })
     |> Array.toList
+
+/// The saved pages a scenario plays on from, the opening first; empty when it writes its own opening. The last page
+/// loses what was written after it (the arc's and the plot step's events), so both arms of an A/B take that step
+/// with their own build.
+let startPages (root: string) (scenario: Scenario) =
+    match scenario.From with
+    | None -> []
+    | Some start ->
+        let file = Path.Combine(RunsRoot.find root start.Run, "pages.jsonl")
+
+        let pages =
+            File.ReadLines file
+            |> Seq.filter (String.IsNullOrWhiteSpace >> not)
+            |> Seq.map (fun line ->
+                match Json.deserialize<SavedPage> line with
+                | Ok saved -> saved
+                | Error error -> failwith $"{file}: {error}")
+            |> Seq.filter (fun saved ->
+                saved.Scenario = start.Scenario && saved.Seed = start.Seed && saved.Page.Number <= start.Page)
+            |> Seq.map _.Page
+            |> Seq.toList
+
+        match List.rev pages with
+        | last :: earlier when last.Number = start.Page ->
+            List.rev (
+                { last with
+                    Plotted = None
+                    Arced = None }
+                :: earlier
+            )
+        | _ -> failwith $"{file}: no page {start.Page} of {start.Scenario} seed {start.Seed}"
 
 /// The opening page with a scenario's setup ops decided onto its events (fixed dice, like the fixtures). Every op
 /// must be accepted: a frozen scenario whose setup the rules refuse is broken, not a story to play.
@@ -248,7 +296,7 @@ let chronicleStep
 let header (difficulty: StoryDifficulty option) (scenario: Scenario) (seed: int) =
     { LogVersion = Store.currentLogVersion
       Id = $"{scenario.Name}-s{seed}"
-      Title = Samples.openings[scenario.Opening].Bible.Title
+      Title = Samples.scenarioOpenings[scenario.Opening].Bible.Title
       // The dice seed mixes the scenario's name with the seed number (#7), so two scenarios with the same number do
       // not share dice; scorecards and story ids keep the number.
       Seed = Rng.scenarioSeed scenario.Name seed
@@ -271,8 +319,10 @@ let difficultyOf (flagValue: string option) =
 /// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
 /// player-bot that gives no input (after runJson's one resample) costs that turn, counted as a failed turn. After each
 /// page that makes a chronicle entry due (#29) the chronicler writes it onto that page, as the server does
-/// (Chronicles.recorder); a failed entry is logged and is due again after the next page.
-let playOne
+/// (Chronicles.recorder); a failed entry is logged and is due again after the next page. With `start` pages
+/// (`startPages`) the story plays on from the last of them; none writes the opening.
+let playOneFrom
+    (start: Page list)
     (engine: Shared.Engine)
     (difficulty: StoryDifficulty option)
     (scenario: Scenario)
@@ -280,7 +330,7 @@ let playOne
     (log: string -> unit)
     =
     task {
-        let opening = Samples.openings[scenario.Opening]
+        let opening = Samples.scenarioOpenings[scenario.Opening]
         let header = header difficulty scenario seed
 
         let ignoreEvent (_: Shared.TurnEvent) = ()
@@ -380,13 +430,22 @@ let playOne
                             return Error $"transport: {error.Message}"
                     }
 
-        match! withRetry opened with
-        | Error error, retried ->
+        let! begun, openingRetried =
+            task {
+                match start with
+                | [] ->
+                    let! first, retried = withRetry opened
+                    return first |> Result.map List.singleton, retried
+                | pages -> return Ok pages, false
+            }
+
+        match begun with
+        | Error error ->
             log $"  {scenario.Name} s{seed} OPENING FAILED: {error}"
-            return [], 1 + scenario.Player.Turns, (if retried then 1 else 0)
-        | Ok first, openingRetried ->
-            // The DM's first plan, written after the opening (#30).
-            let! opened = plotted [ first ]
+            return [], 1 + scenario.Player.Turns, (if openingRetried then 1 else 0)
+        | Ok pages ->
+            // The DM's first plan, written after the opening (#30), or the step after the saved page.
+            let! opened = plotted pages
 
             // One input, then the page it makes: the pages so far with that page, or one more failed turn.
             let takeTurn (progress: Progress) (index: int) =
@@ -434,6 +493,9 @@ let playOne
 
             return story.Pages, story.Failures, story.Retries
     }
+
+/// Play one scenario from its own opening.
+let playOne engine difficulty scenario seed log = playOneFrom [] engine difficulty scenario seed log
 
 let private html (title: string) (scorecardJson: string) (samples: (string * Page list) list) =
     let encode (text: string) = Net.WebUtility.HtmlEncode text
@@ -538,17 +600,15 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                     | Ok() -> ()
                     | Error error -> log $"calls.jsonl: {scenario.Name} s{seed}: {error}"
 
-                    let! pages, failures, retries = playOne engine arm.Difficulty scenario seed log
+                    let start = startPages root scenario
+                    let! pages, failures, retries = playOneFrom start engine arm.Difficulty scenario seed log
 
                     for page in pages do
-                        File.AppendAllText(
-                            pagesFile,
-                            Json.serialize
-                                {| Scenario = scenario.Name
-                                   Seed = seed
-                                   Page = page |}
-                            + "\n"
-                        )
+                        Jsonl.append
+                            pagesFile
+                            {| Scenario = scenario.Name
+                               Seed = seed
+                               Page = page |}
 
                     let story =
                         { Scenario = scenario.Name

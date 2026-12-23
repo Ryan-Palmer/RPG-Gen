@@ -754,3 +754,7 @@ itself is, and the kinds of place for `chapel` and `quay` each rule out one thin
 **Wording 2 is frozen, with the threshold at 0.8.** The third wording is not used. Nine of the ten yeses it misses are `draught` at stairs and customs houses, eight of them the pairs the labeller
 called NO, so it judges more like the labeller than like run F's reader. `draught` is found at 1 place of 10, so it will be rarer than in run F. These are the tuning places: the test has yet to say
 whether it holds on others.
+
+**After the merges of #286 and #311 (23 Dec):** each guard has its pronouns (she, he or it), and the texts have the gaps `{it}` and `{its}` for them. The fit question, the shapes in the choice prompt
+and the texts that `thorns` and `draught` passed with are the same, byte for byte (compared between the two builds). A danger never strikes on the page where guards wake: awake, they are Hostile
+and the story's own, and `Dangers.strikes` refuses a danger beside such a foe (tested).

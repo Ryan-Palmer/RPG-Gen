@@ -190,7 +190,7 @@ let tests =
               let made = after start [ Links.Request.Make(thief, []) ]
               Expect.equal (Graph.believedBy [ oriel ] made) [ thief ] "he knows what he is"
               Expect.isEmpty (Graph.believedBy party made) "the party does not"
-              Expect.equal (Graph.secretFrom [ oriel ] party made) [ thief ] "he knows they do not"
+              Expect.isEmpty (Graph.supposedOf [ oriel ] party made) "he knows they do not"
 
               let lied = after made [ Links.Request.Tell(honest, oriel, [ mira; bram ], []) ]
               Expect.equal (Graph.believedBy party lied) [ honest ] "the party believes the lie"
@@ -206,9 +206,9 @@ let tests =
               Expect.isEmpty (mistakesOf party caught) "no longer fooled"
 
               Expect.equal
-                  (Graph.secretFrom [ oriel ] party caught)
-                  [ thief ]
-                  "he still thinks they do not know, wrongly"
+                  (Graph.supposedOf [ oriel ] party caught)
+                  [ honest ]
+                  "he still thinks they believe it, wrongly"
           }
 
           test "someone who overhears knows, and nobody knows they do" {

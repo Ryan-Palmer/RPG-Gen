@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 11,
+    "Run": "20261221-202904-253-dev-head-b",
+    "Scenario": "bell-night",
+    "Seed": 3
+  },
+  "opening": "bell",
+  "persona": "passive",
+  "turns": 6
+}

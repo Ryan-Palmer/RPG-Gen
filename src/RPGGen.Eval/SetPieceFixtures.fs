@@ -109,6 +109,7 @@ let private entry key kind name entity : CastEntry =
     { Key = CastKey key
       Kind = kind
       Name = name
+      Pronouns = None
       Role = "part of the set piece"
       Wants = None
       Bound = Some(entity, 0)
@@ -117,7 +118,12 @@ let private entry key kind name entity : CastEntry =
 
 /// The events that bring the party of `world` to a set piece: its place joined to where they were, its guards there
 /// (calm), and an arc of one act whose only waiting beat is the set piece.
-let private events (placeName: string) (guards: (string * string) list) (piece: SetPiece) (world: World) : Event list =
+let private events
+    (placeName: string)
+    (guards: (string * string * Pronouns) list)
+    (piece: SetPiece)
+    (world: World)
+    : Event list =
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
@@ -136,9 +142,10 @@ let private events (placeName: string) (guards: (string * string) list) (piece: 
               WayBack = "back through the arch"
               PartyEntersNow = true }
 
-    let guard (name, concept) =
+    let guard (name, concept, pronouns) =
         CreateCharacter
             { Name = name
+              Pronouns = Some pronouns
               Concept = concept
               Visual = concept
               Description = concept
@@ -157,7 +164,7 @@ let private events (placeName: string) (guards: (string * string) list) (piece: 
     let cast =
         entry "s1" CastPlace placeName (Location built.PartyLocation)
         :: (guards
-            |> List.mapi (fun index (name, _) -> entry $"s{index + 2}" CastPerson name (Character(idOf name))))
+            |> List.mapi (fun index (name, _, _) -> entry $"s{index + 2}" CastPerson name (Character(idOf name))))
 
     let arc =
         { Throughline = "The way on is shut."
@@ -201,22 +208,27 @@ let private events (placeName: string) (guards: (string * string) list) (piece: 
 let private knightsEvents =
     events
         "Hall of the Still Knights"
-        [ "Left Knight", "a suit of old plate armour that turns its helm to watch"
-          "Right Knight", "a suit of old plate armour that turns its helm to watch" ]
+        [ "Left Knight", "a suit of old plate armour that turns its helm to watch", Pronouns.It
+          "Right Knight", "a suit of old plate armour that turns its helm to watch", Pronouns.It ]
         knights
 
 let atKnights (world: World) = Evolve.fold world (knightsEvents world)
 
 /// The drowned chapel, for any party.
 let choirEvents =
-    events "The Drowned Choir" [ "Drowned Warden", "a drowned warden with a boathook, still as stone" ] choir
+    events
+        "The Drowned Choir"
+        [ "Drowned Warden", "a drowned warden with a boathook, still as stone", Pronouns.She ]
+        choir
 
 let atChoir (world: World) = Evolve.fold world (choirEvents world)
 
 /// A shape of the library with its usual nouns, for any party.
 let shapeEvents (shape: Shapes.Shape) =
     let piece = Shapes.dress shape shape.Usual (CastKey "s2") "skeleton"
-    events $"The {shape.Usual.Setting}" [ Shapes.guardOf shape shape.Usual ] piece
+    let name, look = Shapes.guardOf shape shape.Usual
+    let guard = shape.Guards |> List.find (fun guard -> guard.Noun = shape.Usual.Guard)
+    events $"The {shape.Usual.Setting}" [ name, look, guard.Pronouns ] piece
 
 /// What the `choir` cassette's lines use beside the party's own things (#275).
 let choirGear: Op list =
