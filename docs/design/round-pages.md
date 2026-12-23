@@ -5,7 +5,8 @@
 ## 1. Where the results get lost
 
 I put the 27 pages both readers marked beside what the Narrator was given (`spikes/round-pages-400/causes.fsx`: the saved beat, and the
-facts and turns as today's code renders them). One reading, by me.
+facts and turns as today's code renders them). A second reader, blind to my answers, sorted the same pages by the same causes and gave each cause
+the same count.
 
 | Cause | Pages | What it was given |
 |---|---|---|
@@ -20,8 +21,8 @@ facts and turns as today's code renders them). One reading, by me.
 | A hit that does no harm | 1 | The turn says "hits", the facts say "not hurt" |
 | Not a round page (the page that starts the fight) | 1 | A blow in the prose that the dice do not have |
 
-- **The beat is the common carrier.** The Resolver writes a line for each turn from the dice. On at least 15 of the 27 pages its line is silent or
-  wrong, and the page follows it and not the list after it.
+- **The beat is the common carrier.** The Resolver writes a line for each turn from the dice. On 22 of the 27 pages (the second
+  reader's count) its line is silent or wrong, and the page follows it and not the list after it.
 - **Counted by code** (`count.fsx`, 1,131 saved round pages since 16 Dec, some of them the same story in two arms; a rough word check): falls of heroes are told
   227 of 234 times and deaths of foes 130 of 134. Deaths of heroes are told 23 of 31 times, and **a foe that gives up 5 of 35.**
   So a check on falls alone would change little. The words given have to change.
