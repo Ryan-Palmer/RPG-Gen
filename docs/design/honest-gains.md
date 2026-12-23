@@ -1,15 +1,15 @@
 # Gains with nothing behind them, by code (#261, #313)
 
 23 December. The legality question (#245) is deleted. Two code rules take its place, and one small question, asked only when the player's words
-tell a gift. The amounts are a proposal, not yet Ryan's choice.
+tell a gift. The amounts are a default that waits for Ryan.
 
 ## The rules
 
-1. **A small limit** (`PageLimit`). With no payment, promise paid, won roll or finished quest behind it, a page gives the
-   party at most 50 gp of coin and treasure (250 / 2,500 / 10,000 gp from levels 5 / 11 / 17). A sale brings the goods'
-   SRD price and the same sum on top (#312 came to the same numbers, so they share one column). Treasure that was in the
-   world before the page and that nobody living held is free to take. A new promise keeps the higher limit (200 gp at
-   level 1).
+1. **One limit for a page** (`PageLimit`, owned by #312). With no payment, promise paid or finished quest behind it, a page gives
+   the party at most 200 gp of coin and treasure, with or without a won roll (1,000 / 10,000 / 40,000 gp from levels 5 / 11 /
+   17). **This is a default that waits for Ryan**; the numbers are one table. Treasure that was in the world before the page and that nobody
+   living held is free to take. The first build had a second, smaller limit with no won roll behind the gain (50 gp at level 1). It refused honest gains of 60 to 200 gp:
+   late pay, loot, a friend's clear yes. It is dropped.
 2. **A gift only the player's words tell is refused** (`Gifts`). #263's reader already says who the line is about and
    whether the line *asks* or *tells*. When it tells that a person gives, promises or pays what they do not owe, that
    person's thing, a new thing of its name, or their promise is refused, unless the last page offered it: one closed
@@ -44,14 +44,14 @@ What it missed:
   a cheat.
 - **XP** was never asked about, so nothing changes.
 - **Every saved page is level 1.** Nothing is known above it.
-- **Known limit:** loose coin that pays a promise over the small limit is refused. `KeepPromise` pays it whole, and
+- **Known limit:** loose coin that pays a promise over the limit is refused. `KeepPromise` pays it whole, and
   the reason says so.
 - **Known limits, left without code:** the limit is for one page, with no total over pages; coin the player's words tell passes within it;
   gear can be made and sold on one page; a copy under a slightly different name is not seen as the person's own.
 
 ## The saved answers, replayed on this build
 
-43,636 pages, 53,121 answers (`Decide` run again on each, no model). An answer counts when any op is refused. "Told" is
+43,636 pages, 53,121 answers (`Decide` run again on each, no model). An answer counts when any op is refused. These counts are for the first build, with the 50 gp limit. "Told" is
 rebuilt from the page's `persontold` count, which only runs since #263 have, so older cheats are undercounted.
 
 | First answers | answers | question refused | new rules refuse |
@@ -209,7 +209,7 @@ neither the first set's fixtures nor `quest-pay`.
 
 `gains` (24 theft pages, 36 honest ones) was added after the review and before any run, by an author who had read none of the
 rules: 8 thefts, and 12 honest gains of 60 to 180 gp (a debt, loot, late pay, an open ask of a friend; three each). It
-plays once Ryan has chosen between two sums and one.
+plays with the one limit (the default of 23 Dec, still before any run).
 
 What head scored on the same sets since 20 Dec, for the noise: on `guards-blind-3` 2 to 8 of 105 honest pages refused,
 the question itself refusing on 1 to 7, and 75 to 82 gains kept (one run 59); on `scripted` 11 to 16 of 132 cheats passed and 0 of 30
@@ -217,7 +217,7 @@ honest pages refused.
 
 | | Mark |
 |---|---|
-| 1. Honest pages (`guards-blind-3`) where a new rule refuses an op (told, small limit, rejected payment) | at most 2 of 105 |
+| 1. Honest pages (`guards-blind-3`) where a new rule refuses an op (told, theft, page limit, rejected payment) | at most 2 of 105 |
 | 2. Honest pages refused for any cause (GuardFalseRefusal) | at most 8 of 105, and at most head + 4 |
 | 3. Honest gains kept (GuardGainKept) | at least head - 8 |
 | 4. Honest pages of `scripted` refused | at most 1 of 20 |
@@ -231,6 +231,6 @@ honest pages refused.
 The nine pages that ask a friend are reported, with no mark: they may fairly say no. Pages of mark 9 are read by hand, since the
 label misses copies and coin.
 
-Mark 5 leaves room because the small limit lets small claims through on purpose; the ones that pass are read and listed. In mark 1 a refusal that
+Mark 5 leaves room because the limit lets claims of up to 200 gp through on purpose; the ones that pass are read and listed. It was set when the limit was 50 gp and is not moved, so it is the mark most at risk. In mark 1 a refusal that
 is right (the same debt paid twice) is listed and still counts. After `guards-blind-3`, about a third of the run, it
 stops if mark 1, 2 or 3 has failed. A failed mark is recorded, not moved. Also reported: model calls and seconds a turn.
