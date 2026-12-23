@@ -78,7 +78,7 @@ let commands =
           [ "resolver-labelled" ]
           []
           [ set; repeats; label ]
-          "[--set confirm|falls|play|play-confirm] [--repeats N] [--label L]"
+          "[--set confirm|falls|people|play|play-confirm] [--repeats N] [--label L]"
       spec [ "ask-labelled" ] [] [ set; repeats; label ] "[--set secrets] [--repeats N] [--label L]"
       spec
           [ "moves" ]

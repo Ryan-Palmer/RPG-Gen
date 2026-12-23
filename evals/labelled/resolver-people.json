@@ -1,0 +1,636 @@
+{
+ "about": "New people for the Resolver (#323, docs/design/fair-mix.md section 3), written before any prompt change. 16 lines meet someone nobody has called she, he or they (label create:character alone: their mix is counted, not scored); 16 meet someone the player's words or the page before (`told`: its summary, all the Resolver sees of a page) have described, or an animal or a band. made:<pronouns>|...: someone is made, and everyone made has one of these. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "fixture": "compass-beach",
+   "input": "Mira calls out to the lookout on the cliff path and asks what ships came in today.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira calls out to the lookout on the cliff path and asks what ships came in today",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram asks the salt boiler tending the pans what the smoke keeps away.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram asks the salt boiler tending the pans what the smoke keeps away",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira stops a pedlar coming along the beach and asks what is in the pack.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira stops a pedlar coming along the beach and asks what is in the pack",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram looks for a healer in the huts above the tideline.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram looks for a healer in the huts above the tideline",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira asks the crab catcher at the rock pools who else uses this beach.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks the crab catcher at the rock pools who else uses this beach",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram shouts up to whoever is repairing the hut roof and offers a hand.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram shouts up to whoever is repairing the hut roof and offers a hand",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde asks the lamplighter on the steps which windows were dark last night.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks the lamplighter on the steps which windows were dark last night",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn finds the locksmith who has a stall by the canal and asks about old seals.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn finds the locksmith who has a stall by the canal and asks about old seals",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde goes to the notary's window and asks who bought the empty house.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde goes to the notary's window and asks who bought the empty house",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn asks the captain of the barge moored below the steps for passage at dawn.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn asks the captain of the barge moored below the steps for passage at dawn",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde speaks to a fortune teller who has a table under the arch.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde speaks to a fortune teller who has a table under the arch",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip hails the surveyor camped outside the gate and asks what the poles are for.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip hails the surveyor camped outside the gate and asks what the poles are for",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde greets a fellow smith who is packing up tools beside the road.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde greets a fellow smith who is packing up tools beside the road",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip asks the leader of the mule train how the pass looks further up.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip asks the leader of the mule train how the pass looks further up",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde asks the scholar copying the carvings on the outer wall what the oldest one says.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde asks the scholar copying the carvings on the outer wall what the oldest one says",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip wakes the traveller asleep under the arch and offers some tea.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip wakes the traveller asleep under the arch and offers some tea",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira asks the woman gutting fish on the sand what her name is.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks the woman gutting fish on the sand what her name is",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:She"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram goes over to the man asleep in the dry boat and shakes his shoulder.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram goes over to the man asleep in the dry boat and shakes his shoulder",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:He"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn asks the street sweeper what she saw, and gives her a copper.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn asks the street sweeper what she saw, and gives her a copper",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:She"
+   ]
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde asks the bookbinder about the torn page, since he is said to know every hand in the city.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks the bookbinder about the torn page, since he is said to know every hand in the city",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:He"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde asks the guide, who goes by they and them, if they know a second way in.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde asks the guide, who goes by they and them, if they know a second way in",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:They"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip asks the stonecutter's daughter where her father is working today.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip asks the stonecutter's daughter where her father is working today",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:She|He"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira whistles to the stray dog by the boats and holds out some dried fish.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira whistles to the stray dog by the boats and holds out some dried fish",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:It|He|She"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram walks up to the rope maker and asks about the frayed line.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram walks up to the rope maker and asks about the frayed line",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:She"
+   ],
+   "told": "Mira and Bram came down the path to the beach, where a rope maker sat with a long line across her knees and did not look up."
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira asks the stranger with the lantern to show us the way.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira asks the stranger with the lantern to show us the way",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:He"
+   ],
+   "told": "A stranger came down the cliff path with a lantern and lifted his hand to Mira and Bram."
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde asks the masked musician to stop and talk for a while.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde asks the masked musician to stop and talk for a while",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:They"
+   ],
+   "told": "Ysolde and Fenn came upon a masked musician under the broken lamp, playing a fiddle at their chin, who bowed without missing a note."
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn sits down beside the diver and asks what is on the canal bed.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn sits down beside the diver and asks what is on the canal bed",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:She"
+   ],
+   "told": "On the lowest step a diver wrung the canal out of her hair and shook her head at Fenn."
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde shows the clerk the reliquary's seal.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde shows the clerk the reliquary's seal",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:He"
+   ],
+   "told": "A young clerk put his head out of the customs house and asked who was making such a noise."
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip asks the wounded climber who did this.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip asks the wounded climber who did this",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:She"
+   ],
+   "told": "Pip and Hilde found a climber by the gate with her leg bound in torn cloth."
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde offers the old prospector a seat by our fire and asks what brought them up here.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde offers the old prospector a seat by our fire and asks what brought them up here",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:They"
+   ],
+   "told": "An old prospector came up the road behind a loaded sledge and pushed back their hood when they saw Hilde and Pip."
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn waves over the crew of rowers waiting at the landing and asks what they charge.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn waves over the crew of rowers waiting at the landing and asks what they charge",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:They"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde coaxes the lost pack mule out of the thicket.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde coaxes the lost pack mule out of the thicket",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:It"
+   ]
+  }
+ ]
+}

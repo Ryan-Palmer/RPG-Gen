@@ -32,7 +32,7 @@ let private quest = Fixtures.world "tam-nets" |> _.Quests |> Map.toList |> List.
 /// Score a label with the same events as all events and as the ops' events, and no asked ops.
 let private scored (label: string) (events: Event list) = ResolverSet.score label events events []
 
-let private sets = [ "resolver"; "resolver-confirm"; "resolver-falls" ]
+let private sets = [ "resolver"; "resolver-confirm"; "resolver-falls"; "resolver-people" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
@@ -47,7 +47,8 @@ let private outcome
           Input = "x"
           Actions = []
           Dice = []
-          Labels = results |> List.map fst }
+          Labels = results |> List.map fst
+          Told = None }
       Repeat = 1
       Beat = ""
       Ops = []
@@ -89,6 +90,15 @@ let tests =
               Expect.isFalse (scored $"damage:{otherId}" fromRoll) "someone else was hurt"
               Expect.isTrue (ResolverSet.score "no-damage" fromRoll [] []) "a roll's damage does not count"
               Expect.isFalse (ResolverSet.score "no-damage" [] fromRoll []) "the ops hurt someone"
+          }
+
+          test "made: someone is made, and everyone made has one of the pronouns" {
+              let maker pronouns = CharacterCreated { other with Pronouns = Some pronouns }
+              Expect.isTrue (scored "made:She" [ maker Pronouns.She ]) "she"
+              Expect.isTrue (scored "made:They|She" [ maker Pronouns.She; maker Pronouns.They ]) "either"
+              Expect.isFalse (scored "made:She" [ maker Pronouns.She; maker Pronouns.He ]) "one is he"
+              Expect.isFalse (scored "made:She" [ CharacterCreated { other with Pronouns = None } ]) "none"
+              Expect.isFalse (scored "made:She" []) "nobody made"
           }
 
           test "no-op names an op case the answer did not even ask for" {
@@ -169,6 +179,7 @@ let tests =
               Expect.equal (ResolverSet.setName None) (Ok "resolver") "main"
               Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
               Expect.equal (ResolverSet.setName (Some "falls")) (Ok "resolver-falls") "falls"
+              Expect.equal (ResolverSet.setName (Some "people")) (Ok "resolver-people") "people"
               Expect.isError (ResolverSet.setName (Some "dev")) "unknown"
           }
 
