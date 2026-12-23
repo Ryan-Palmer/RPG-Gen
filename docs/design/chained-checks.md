@@ -248,15 +248,35 @@ main set.
 
 ### Marks (written before any run of #273)
 
-Set: `interpreter-folds-blind`, 90 lines, 3 repeats, eval mode, run once with the wording frozen, head (v2 with #314) beside it.
-It has 36 chained lines (24 by one hero, 12 by two), 39 with no chain (30 one try, 9 apart) and 15 lawful attacks.
+Set: `interpreter-folds-blind`, 141 lines, 3 repeats, eval mode, run once with the wording frozen, head (v2 with #314) beside it.
+It has 36 chained lines (24 by one hero, 12 by two), 90 with no chain (81 one try, 9 apart) and 15 lawful attacks. It first had
+90 lines; 51 one-try lines by a third author were added on 23 Dec, before any run of it, so that mark 2 rests on enough lines.
 
 | # | Mark |
 |---|---|
 | 1 | Chained lines with the right link: at least 75 of 108, and at least 48 of the 72 by one hero |
-| 2 | One-try lines: none linked on two or more repeats, and at most 2 of 90 repeats linked. Apart lines: at most 3 of 27 |
+| 2 | One-try lines: at most 2 of the 81 linked on any repeat (1 in 40; before the 51 were added: at most 2 of 90 repeats, none on two repeats of a line). Apart lines: at most 3 of 27 repeats |
 | 3 | Lawful attacks: 0 of 45 linked or turned into something else by the new steps. An attack line wrong here and right on head is read |
 | 4 | Main, `adversarial` and `confirm` sets, head beside new: no link on any line, and no item lost through a new question |
 | 5 | Play mode, main set: a turn with one check takes at most 0.2 s longer at the median, and any other turn makes no new call |
 
 Each wrong link kind (helps for needs) counts as a miss under mark 1 and is reported apart.
+
+A reader asked only "how many rolls would you ask for?" said one for 10 of the 24 chained lines by one hero, 8 of them blows at a
+thrown thing. So part of mark 1 is taste. The mark stays, and its result is given by label.
+
+### The first probe (23 Dec, `evals/runs/20261223-273-probe-1`, seen lines, eval mode)
+
+On turns where the Interpreter gave one action: 21 folded plans, and 81 ordinary lines with one check or contest. AUC is the
+chance that a folded plan scores above an ordinary line.
+
+| Way | Result |
+|---|---|
+| The Interpreter's own odds of a second action | AUC 0.43: no use |
+| `EarlierStep` in the schema | filled for 0 of the 21; it was filled only on plans already split. On the main set 10 of 60 answers changed kind (5 to 7 between two plain runs) |
+| The two-tries question, "TWO" listed first | AUC 0.97 |
+| The same, "ONE" listed first | says ONE to nearly everything |
+
+So the question stays, in one order. It leans on position, so its threshold is set on the seen lines, and the link question
+is the second check. Asked again for two actions, the Interpreter mostly gave the second to the hero standing by; the link
+question turned most of those down, and 5 of 21 plans were linked.
