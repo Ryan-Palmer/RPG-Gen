@@ -477,6 +477,85 @@ let private roundTests =
                   "code's order, for the page"
           } ]
 
+let private knows spell name (current: World) =
+    { current with
+        Characters =
+            current.Characters.Change(
+                id name,
+                Option.map (fun character ->
+                    { character with
+                        Spells = character.Spells |> Option.defaultValue Set.empty |> Set.add spell |> Some })
+            ) }
+
+let private startTests =
+    let armed = party |> arm "longbow" "rhea" |> arm "longsword" "bram"
+
+    let opened current orders = Combat.partyAttacks 7UL 3 current orders |> Combat.startingFoes current |> Map.ofList
+
+    let shot = order "rhea" (Attack(id "wolf", Some(ItemId "longbow")))
+    let cut target = order "bram" (Attack(id target, Some(ItemId "longsword")))
+
+    testList
+        "where a fight starts"
+        [ test "a foe that is only shot at starts Near, one struck starts Close" {
+              Expect.equal (opened armed [ shot ]).[id "wolf"] Near "shot at"
+              Expect.equal (opened armed [ cut "wolf" ]).[id "wolf"] Close "struck"
+              Expect.equal (opened armed [ shot; cut "wolf" ]).[id "wolf"] Close "shot at and struck"
+              let both = opened armed [ shot; cut "grey-wolf" ]
+              Expect.equal (both[id "wolf"], both[id "grey-wolf"]) (Near, Close) "each by what was done to it"
+          }
+
+          test "a spell from a distance starts it Near; a touch or a cone from the caster's hands, Close" {
+              let zone spell =
+                  let current = party |> knows spell "wren"
+                  (opened current [ order "wren" (Cast(SpellId spell, [ id "wolf" ])) ]).[id "wolf"]
+
+              Expect.equal (zone "fire-bolt") Near "120 feet"
+              Expect.equal (zone "sacred-flame") Near "a save, 60 feet"
+              Expect.equal (zone "shocking-grasp") Close "a touch"
+              Expect.equal (zone "burning-hands") Close "a cone from the caster"
+          }
+
+          test "a refused blow brings nobody close" {
+              Expect.equal (opened armed [ shot; order "bram" (Attack(id "mira", None)) ]).[id "wolf"] Near ""
+          }
+
+          test "the opening shot has no Disadvantage, and the foe still moves in and bites in round 1" {
+              let foes = Combat.partyAttacks 7UL 3 armed [ shot ] |> Combat.startingFoes armed
+
+              let alone = foes |> List.filter (fun (foe, _) -> foe = id "wolf")
+
+              let plays =
+                  [ for seed in 1UL .. 40UL ->
+                        Combat.playRoundWith None seed 3 armed alone [] [ shot ] |> Option.get |> _.Outcome ]
+
+              let attacks who (outcome: RoundOutcome) =
+                  outcome.Rolls
+                  |> List.choose (function
+                      | Attacked(attacker, _, _, d20, _, _, _, _) when attacker = id who -> Some d20.Advantage
+                      | _ -> None)
+
+              // Before the wolf's turn it is Near; once it has moved in, a shot is hampered as the rules say.
+              for outcome in plays do
+                  let movedFirst =
+                      outcome.Rolls
+                      |> List.choose (function
+                          | Attacked(attacker, _, _, _, _, _, _, _) -> Some attacker
+                          | _ -> None)
+                      |> List.tryHead
+                          =
+                          Some(id "wolf")
+
+                  // A bite may fell her before she shoots.
+                  if outcome.World.Characters[id "rhea"].Life = Alive then
+                      Expect.equal (attacks "rhea" outcome) [ (if movedFirst then Disadvantage else Normal) ] "the shot"
+
+                  if outcome.World.Characters[id "wolf"].Life = Alive then
+                      Expect.hasLength (attacks "wolf" outcome) 1 "it bites in the round it closes in"
+
+                  Expect.isFalse (outcome.Rolls |> List.exists _.IsClosed) "no turn is lost to closing in"
+          } ]
+
 let private inspired name =
     set
         [ FeatureStarted(
@@ -600,4 +679,6 @@ let private featureTests =
 
 [<Tests>]
 let tests =
-    testList "the SRD audit (#360)" [ weaponTests; closeQuartersTests; conditionTests; roundTests; featureTests ]
+    testList
+        "the SRD audit (#360)"
+        [ weaponTests; closeQuartersTests; conditionTests; roundTests; startTests; featureTests ]

@@ -109,7 +109,7 @@ let startTests =
     testList
         "a fight starts"
         [ test "a party attack on a hostile foe that passes the guards" {
-              Expect.equal (Combat.partyAttacks 7UL 3 arena [ miraStrikes wolfId "wolf" ]) [ wolfId ] "the wolf"
+              Expect.equal (Combat.partyAttacks 7UL 3 arena [ miraStrikes wolfId "wolf" ]) [ wolfId, Close ] "the wolf"
           }
 
           test "no attack, or a refused one, starts nothing" {
@@ -131,11 +131,11 @@ let startTests =
           test "a named bystander can be attacked, and joins alone with the hostiles" {
               Expect.equal
                   (Combat.partyAttacks 7UL 3 arena [ act miraId "Mira strikes Old Tam" (Attack(tamId, None)) ])
-                  [ tamId ]
+                  [ tamId, Close ]
                   "named"
 
               Expect.equal
-                  (Combat.startingFoes arena [ tamId ])
+                  (Combat.startingFoes arena [ tamId, Close ])
                   [ tamId, Close; greyId, Near; wolfId, Near ]
                   "the attacked close, the hostiles near"
           }
@@ -150,8 +150,8 @@ let startTests =
                             if character.Concept.StartsWith "Rat" then
                                 AttitudeChanged(character.Id, Hostile) ]
 
-              Expect.hasLength (Combat.startingFoes crowd [ wolfId ]) 6 "two members and six foes"
-              Expect.equal (Combat.startingFoes crowd [ wolfId ]).Head (wolfId, Close) "the attacked first"
+              Expect.hasLength (Combat.startingFoes crowd [ wolfId, Close ]) 6 "two members and six foes"
+              Expect.equal (Combat.startingFoes crowd [ wolfId, Close ]).Head (wolfId, Close) "the attacked first"
           }
 
           test "no fight and no foes: no round to play" {

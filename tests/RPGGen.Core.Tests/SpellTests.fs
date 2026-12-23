@@ -1604,7 +1604,7 @@ let castKind =
                       1
                       wolfHostile
                       [ cast "cora" "Cora calls flame on the wolf" "sacred-flame" [ "wolf" ] ])
-                  [ wolfId ]
+                  [ wolfId, Near ]
                   "a save spell, no attack roll"
           }
 

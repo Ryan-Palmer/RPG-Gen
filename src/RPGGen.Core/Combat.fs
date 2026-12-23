@@ -19,9 +19,23 @@ module Combat =
     /// At most this many combatants in a fight (§6): every role list stays well under the schema's 16-item cap.
     let private maxCombatants = 8
 
+    /// Whether an attack is made from a distance (#360): a weapon that shoots, a spell with a range in feet or more
+    /// (not Self or Touch: Burning Hands starts at the caster's hands), or Divine Spark (30 feet).
+    let private fromRange (world: World) (action: PlannedAction) =
+        match action.Kind with
+        | Attack(_, weapon) ->
+            world.Characters.TryFind action.Actor
+            |> Option.exists (fun actor -> (Sheet.attackWith world actor weapon).Ranged)
+        | Cast(spell, _) ->
+            Spells.tryFind (Id.spell spell)
+            |> Option.exists (fun data -> data.Range <> Spells.Self && data.Range <> Spells.Touch)
+        | UseFeature(feature, _) -> feature = FeatureId "divine-spark"
+        | _ -> false
+
     /// The party members' attacks on this page that pass every guard (`Mechanics.run` on a throwaway stream, so no
-    /// die of the page moves): the characters they strike. Empty: the page starts no fight (a refused attack, on a
-    /// companion or someone not here, starts none).
+    /// die of the page moves): the characters they strike, and where each stands as the fight starts (#360): Close when
+    /// anyone struck or touched it, Near when it was only shot at. Empty: the page starts no fight (a refused attack, on
+    /// a companion or someone not here, starts none).
     let partyAttacks (storySeed: uint64) (page: int) (world: World) (actions: PlannedAction list) =
         let party (action: PlannedAction) = world.Party |> List.contains action.Actor
 
@@ -29,10 +43,8 @@ module Combat =
         let aggressive (action: PlannedAction) =
             action.Kind.IsAttack || action.Kind.IsUseFeature || (harmfulCast action.Kind).IsSome
 
-        if not (actions |> List.exists (fun action -> party action && aggressive action)) then
-            []
-        else
-            let dry = Mechanics.run (Rng.forKey storySeed page "fight-start") world (actions |> List.filter party)
+        let struckBy (tried: PlannedAction list) =
+            let dry = Mechanics.run (Rng.forKey storySeed page "fight-start") world tried
 
             let struck =
                 dry.Rolls
@@ -44,10 +56,18 @@ module Combat =
             // Those a harmful cast or feature hurt with no attack roll (a save spell, Divine Spark), after those struck.
             struck @ (dry.Attacked |> Set.toList |> List.filter (fun id -> not (List.contains id struck)))
 
-    /// The foes a party attack brings into the fight (§3.1): the attacked first, Close (they were within reach), then
+        let tried = actions |> List.filter party
+
+        if not (tried |> List.exists aggressive) then
+            []
+        else
+            let hand = tried |> List.filter (fun action -> not (fromRange world action)) |> struckBy
+            struckBy tried |> List.map (fun id -> id, (if List.contains id hand then Close else Near))
+
+    /// The foes a party attack brings into the fight (§3.1): the attacked first, where `partyAttacks` puts them, then
     /// every other present, living, Hostile NonPlayer, Near; cut to `maxCombatants` with the party. Nobody attacked:
     /// no foes (attitude alone never starts a fight).
-    let startingFoes (world: World) (attacked: CharacterId list) =
+    let startingFoes (world: World) (attacked: (CharacterId * Zone) list) =
         let room = max 0 (maxCombatants - (partyEntrants world).Length)
 
         let others =
@@ -56,14 +76,11 @@ module Combat =
                 character.Kind = NonPlayer
                 && character.Life = Alive
                 && character.Attitude = Hostile
-                && not (List.contains character.Id attacked))
+                && not (attacked |> List.exists (fun (id, _) -> id = character.Id)))
             |> List.sortBy (fun character -> Id.character character.Id)
             |> List.map (fun character -> character.Id, Near)
 
-        if attacked.IsEmpty then
-            []
-        else
-            (attacked |> List.map (fun id -> id, Close)) @ others |> List.truncate room
+        if attacked.IsEmpty then [] else attacked @ others |> List.truncate room
 
     /// Who dodged last round (its orders), still protected until their own turn this round.
     let lastDodgers (lastRound: PlannedAction list) =
