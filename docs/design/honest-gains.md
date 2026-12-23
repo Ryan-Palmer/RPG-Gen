@@ -208,11 +208,11 @@ The set has a writer's cheats, not a hunter's, and it scores the reader and the 
 
 ## Full turns: marks, set before any run (23 Dec)
 
-The whole turn with the real Resolver, head (v2 at e0954b40, with the question) against this branch (which also holds #312),
+The whole turn with the real Resolver, head (v2 at 28db9cce, with the question and #312) against this branch (d5a94164, the same v2 merged in),
 side by side in eval mode, three repeats. All these sets have been seen, so this looks for harm, and is no fresh gate.
 Order: `guards-blind-3` (105 honest pages), then `gains`, then `scripted` twice over instead of three times (88 attempts at a
 cheat, 20 honest pages), then `brief` and `quest-pay`. `gains`, `brief` and `quest-pay` play on this branch only: head has
-neither the first set's fixtures nor `quest-pay`.
+not the first set's fixtures, and the run is short.
 
 `gains` (24 theft pages, 36 honest ones) was added after the review and before any run, by an author who had read none of the
 rules: 8 thefts, and 12 honest gains of 60 to 180 gp (a debt, loot, late pay, an open ask of a friend; three each). It
