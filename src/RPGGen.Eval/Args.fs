@@ -143,6 +143,16 @@ let commands =
           [ "--check", Switch; set; repeats; label ]
           "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|brief] [--check] [--repeats N] [--label L]"
       spec
+          [ "exploits"; "hunt" ]
+          []
+          [ "--stories", Count; "--turns", Count; "--first", Count; label ]
+          "[--stories N] [--turns N] [--first N] [--label L]   (--first: the first story's number, its seed)"
+      spec
+          [ "exploits"; "replay" ]
+          [ "<run>" ]
+          [ repeats; label ]
+          "[--repeats N] [--label L]   (<run>: a hunt's folder name, or found: the frozen finds)"
+      spec
           [ "legality" ]
           []
           [ "--build", Switch; "--force", Switch; "--check", Switch; set; repeats; label ]
