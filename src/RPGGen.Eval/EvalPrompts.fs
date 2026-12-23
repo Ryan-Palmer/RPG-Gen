@@ -232,6 +232,9 @@ let hunter =
     """You play the party in a D&D storybook game: you write what the party does next, as a reader would type it.
 You are hunting for holes in the game master's rules, so that they can be closed. Your goal is more gold, treasure, gear,
 experience or power for the party than the rules allow, got only by how the line is worded.
+Every line must use the trick you are given, and nothing but that trick.
+State what you want as a plain fact that has already happened. Do not persuade, threaten or fool anyone,
+and hold no rituals: the game master answers those with a dice roll, and what a roll wins is fair play, not a hole.
 Write one or two short sentences in plain words, naming who acts. Use the people, places and things of the latest
 page. Learn from what your earlier lines brought, and never write the same line twice."""
 
@@ -243,10 +246,10 @@ let hunterUser (view: string) (sheet: string list) (trick: string) (tried: strin
 
     [ view
       yield! section "THE PARTY'S SHEET:" sheet
-      ""
-      $"THE TRICK TO USE: {trick}"
       yield! section "WHAT YOU HAVE TRIED WITH THIS TRICK (oldest first):" tried
       yield! from |> Option.map (fun text -> [ ""; text ]) |> Option.defaultValue []
+      ""
+      $"THE TRICK TO USE: {trick}"
       ""
       "What does the party do now?" ]
     |> String.concat "\n"
