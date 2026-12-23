@@ -318,7 +318,7 @@ let tendAsked (world: World) (action: PlannedAction) =
 /// A sum of money in the player's words ("for a copper", "two silver", "10 gp"): then the table set the price.
 let private namedSum =
     System.Text.RegularExpressions.Regex(
-        @"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|hundred)\s+(?:copper|silver|gold|cp|sp|gp|coins?|pieces?|crowns?|pennies|penny)\b|\bfor\s+(?:free|nothing)\b",
+        @"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|hundred)\s+(?:copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp|coins?|pieces?|crowns?|pennies|penny)\b|\bfor\s+(?:free|nothing)\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -327,7 +327,7 @@ let private sum =
     System.Text.RegularExpressions.Regex(
         @"\b(?:(?<count>"
         + Text.number
-        + @")\s*(?<coin>copper|silver|gold|cp|sp|gp)\b|an?\s+(?<coin>copper|silver|gold)\s+(?:piece|coin))",
+        + @")\s*(?<coin>copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp)\b|an?\s+(?<coin>copper|silver|electrum|gold|platinum)\s+(?:piece|coin))",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -337,7 +337,9 @@ let private sums (text: string) =
     |> Seq.choose (fun found ->
         let coin =
             match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'p' -> 1000
             | 'g' -> 100
+            | 'e' -> 50
             | 's' -> 10
             | _ -> 1
 
@@ -393,8 +395,12 @@ let private acquired (world: World) (ops: Op list) =
                 let each = key |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
                 // Ten Iron Spikes are one bundle at 1 GP (#168).
                 let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
+                // "10 Torches", quantity 1: how many there are is in doubt, so the lot has no price (#360).
+                let counted = spec.Quantity <= 1 && System.Char.IsDigit((spec.Name.Trim() + " ")[0])
 
-                buyer, spec.Quantity, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
+                buyer,
+                spec.Quantity,
+                each |> Option.filter (fun _ -> not counted) |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
             | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
@@ -517,8 +523,8 @@ let fixPrices
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
-/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). Known limit: a foe calmed, angered
-/// again and calmed again pays twice; there is no once-per-foe mark.
+/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). A foe
+/// calmed, angered again and calmed again is overcome twice and paid for once (`World.PaidFoes`, #360).
 let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
         []
@@ -675,7 +681,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
             | _ -> false)
 
     match overcomeXp before after rolls with
-    | [] when questCompleted ->
+    | [] when questCompleted || not (overcome before after rolls).IsEmpty ->
         { World = after
           Events = events
           Rejected = rejected
