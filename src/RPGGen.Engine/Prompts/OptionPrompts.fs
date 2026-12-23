@@ -15,15 +15,15 @@ start right now with what is here and what they carry. Say only what they try, n
 fact anything the page has not shown.
 
 Each move follows from what is happening on the latest page or from what the party is after. Each is a deed that would
-make the next page different, not getting ready for one. No two moves are about the same person, thing or place, and each
-would take the story a different way."""
+make the next page different, not getting ready for one. Each would take the story a
+different way."""
 
 /// What each kind of move is, as the writer is told.
 let kindLine =
     function
     | "Talk" -> "Talk: say or ask something particular to someone here."
     | "Search" -> "Search: look closely at something to learn what the party does not know yet."
-    | "Act" -> "Act: do something with hands, strength, a tool or a skill that changes the scene."
+    | "Act" -> "Act: use hands, strength, a tool or a skill on something here, so that it is different afterwards."
     | "Go" -> "Go: the party leaves here by one of the ways out, for something they want there."
     | _ -> "Surprise: something playful or daring that few would think of, and that still fits."
 

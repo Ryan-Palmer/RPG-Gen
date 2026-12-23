@@ -141,6 +141,11 @@ let private rank (engine: Engine) (known: string) (moves: Move list) ct =
             |> List.sortByDescending snd
     }
 
+/// The ranked moves with each one about something no earlier move is about first, then the repeats, both in rank order.
+let varied (ranked: (Move * float) list) =
+    let first = ranked |> List.distinctBy (fun (move, _) -> move.About)
+    first @ (ranked |> List.except first)
+
 /// Tries the ranked moves in turn until `shown` of them stand; the rest are not tried.
 let private tryUntilFull check (ranked: (Move * float) list) =
     ranked
@@ -198,7 +203,7 @@ let panel (engine: Engine) (header: StoryHeader) (pages: Page list) (known: stri
                 }
 
             let checking = Stopwatch.StartNew()
-            let! tried = tryUntilFull check ranked
+            let! tried = tryUntilFull check (varied ranked)
 
             return
                 Ok

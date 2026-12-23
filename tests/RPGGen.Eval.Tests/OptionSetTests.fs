@@ -86,6 +86,23 @@ let tests =
               Expect.isSome (refusal (act (Attack(CharacterId "nobody-here", None)))) "no such target"
           }
 
+          test "a move about the same thing as a better one is tried last" {
+              let move kind about odds : OptionStep.Move * float =
+                  { Kind = kind
+                    Who = "mira"
+                    About = about
+                    Words = kind },
+                  odds
+
+              let ranked =
+                  [ move "Search" "sack" 0.5; move "Act" "sack" 0.3; move "Talk" "pete" 0.2; move "Go" "path" 0.1 ]
+
+              Expect.equal
+                  (OptionStep.varied ranked |> List.map (fun (move, _) -> move.Kind))
+                  [ "Search"; "Talk"; "Go"; "Act" ]
+                  "order"
+          }
+
           test "the summary counts full panels and refused options" {
               let summary =
                   OptionSet.summarise

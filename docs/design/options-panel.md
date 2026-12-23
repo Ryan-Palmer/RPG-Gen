@@ -44,7 +44,7 @@ Each step's output is a choice, except the words of the options.
 2. **One call writes one option of each kind.** Structured output (`Schema.optionMoves`): who (a hero who can act), what it is
    about (an id from the list), then the words. Options of different kinds differ by construction.
 3. **One question ranks them:** which would most players enjoy most now? The answer is a letter, read from its odds, in both orders.
-4. **Code tries them in rank order** (section 5) and shows the first three that stand. Nothing is written twice: a page with only
+4. **Code tries them in rank order** (section 5), an option about the same thing as a better one last, and shows the first three that stand. Nothing is written twice: a page with only
    three kinds and one refusal shows two.
 
 ## 5. How code knows an option will not be refused
