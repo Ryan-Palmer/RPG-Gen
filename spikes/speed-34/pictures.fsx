@@ -14,6 +14,8 @@ let root = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
 let exe arm = Path.Combine(root, ".run", $"eval-{arm}-34", "RPGGen.Eval.exe")
 let runs = "I:/Repos/RPGGen/evals/runs"
 let baseA, baseB = "20261209-161932-img-base-a", "20261209-173908-img-base-b"
+/// The quiet test holds up both text lanes: 11 minutes at the most.
+let minutes = TimeSpan.FromMinutes(if fsi.CommandLineArgs |> Array.contains "--quiet" then 11.0 else 57.0)
 let clock = Stopwatch.StartNew()
 let say (text: string) = printfn "%s %s" (DateTime.Now.ToString "HH:mm:ss") text
 
@@ -30,7 +32,7 @@ let watched (program: string) (arguments: string) (limit: int) =
                 match readings.StandardOutput.ReadLine() with
                 | null -> Int32.MaxValue
                 | line -> match Int32.TryParse(line.Trim()) with | true, value -> value | _ -> Int32.MaxValue
-            if used > limit || clock.Elapsed > TimeSpan.FromMinutes 57.0 then
+            if used > limit || clock.Elapsed > minutes then
                 child.Kill true
                 use http = new HttpClient(Timeout = TimeSpan.FromSeconds 5.0)
                 if fsi.CommandLineArgs |> Array.exists (fun flag -> flag = "--go" || flag = "--quiet") then
