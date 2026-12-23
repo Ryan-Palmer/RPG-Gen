@@ -1,6 +1,6 @@
 # Side quests in play (plan, 22 Dec 2026; #272, follows #227)
 
-**Status (22 Dec): slices 1 and 2 are built and their marks pass (§8). No job is in play before slice 4.** It follows Ryan's sketch of 17 Dec
+**Status (23 Dec): slices 1 to 3 are built (§8); D2 of slice 3 has failed twice and runs a last time. Slice 4 (#334): pay is built, which story a page belongs to is designed (§4b). No job is in play before slice 4.** It follows Ryan's sketch of 17 Dec
 (`story-arc.md` §15). Ryan, 22 Dec, on the three departures in the first plan: "Keep my sketch". On pay: yes.
 
 This replaces the plan of `6aaad105`. Its marks were never run. They are replaced because the design changed: §8 has the
@@ -73,12 +73,86 @@ A job set aside costs one line in the quest list, as any open quest does. It has
 no push. It comes back when the party meets its people, places or things again. No page limit ends it. It ends when it
 is paid, when its quest ends, or when its reward cannot happen any more.
 
-**Left for slice 4's question** (review, 22 Dec):
+**Left for slice 4's question** (review, 22 Dec; answered in §4b):
 
 - A job that is always here (its person travels with the party, or its thing is in a pack) keeps every tie, so the main
   story may never be served while that job is open.
 - A long stay in a safe town holds the main story: safe pages do not count toward setting a job aside.
 - A job that was set aside does not come back where the main story is here too: a tie keeps the story of the page before.
+
+## 4b. Which story a page belongs to: the design for slice 4 (23 Dec, not built)
+
+Ryan's rules, 23 Dec (`player-paced.md`, #288): no forced clocks, an event waits at its place until the party arrives,
+nothing chases the player, and dithering is a fine way to play. Parts of §3 and §4 break them: jobs that push after 8 and
+16 pages, and a job set aside by a count of pages. So this section replaces those parts.
+
+**In short.** Where the party is decides first. If that is not clear, the player's own words decide. No page count decides
+anything. The main story and every job stay where they are until the party goes to them.
+
+**1. What travels with the party is a weak tie.** A tie is **strong** when the open beat asks for the place the party is in,
+or for someone or something there. It is **weak** when it asks for a companion, or a thing that a member carries.
+
+| With the party now | The page belongs to |
+|---|---|
+| One story with a strong tie | that story |
+| Two or more with a strong tie | the question decides among them |
+| No strong tie | the question decides among all open stories |
+
+This closes gap 1: a job whose person walks with the party no longer wins every page.
+
+**2. The question reads the player's words.** "Which of these is the party following on this page?" The answers are a letter
+for each open story, and NONE for neither or not clear. It must be clear (0.8) in both option orders. NONE or doubt keeps the story of
+the page before. It is asked only while a job is open, and not when one strong tie decides.
+
+- **Gap 2, the long stay in a town.** Days in a tavern change nothing and cost nothing. When the player says "back to the bell",
+  the question hears it and the next page's note holds the main story again. Its places and people bring it back as well.
+- **Gap 3, a job left behind.** It comes back in the same two ways, also where the main story is here too.
+- **The 8-page count goes.** It was there so that a forgotten job could not hold the main story for ever. The player's words do that now.
+- **What the question sees of the main story** is the act's question and never the truth behind it. The answer is a letter, and no page sees it.
+- **Known limit:** the answer comes after the page, so it changes the next page and not the one on which they turn back.
+
+**3. A job never chases.** While a job is served there is no drift, no clue that turns up anywhere because pages went by, and no beat
+brought to the party. The main story keeps today's rules until #288 changes them. While a job is served it stands still, as in §3.
+
+**4. A job's part waits at its place, and arriving opens it.** Without a push, the clues must not be the only key, or a job stalls for
+ever. So a part opens when two of its clues are found (as now) **or when the party stands at a place that it needs**. No
+clue is given unearned: the party walked there. If it is a later part's place, that part opens and the ones before it are behind the
+party. The explorer who finds the climax first has a shorter job.
+
+**How this agrees with #288.** Its waiting event is one happening at one real place, fired by arrival, and it names side quests as a
+short chain of them. Point 4 is that trigger, on the beats that exist. If #288's experiment passes, a job's parts take
+its "this happens now" words and its closed list of outcomes, and the clues become hints. Nothing here has to be undone. If
+the main story loses its clocks, the first two rows of §3's table go, and the question stays.
+
+**What it does not solve:** a job's new place is in the world only once a page has brought it in, so the party cannot always walk
+there at will. #327 (a map made first) would solve that.
+
+**For the coordinator, and Ryan where it changes his sketch:**
+
+- Points 3 and 4 change the sketch of 17 Dec, which gave jobs the main arc's pushes and made clues the only key. They follow his
+  words of 23 Dec. He should see them in one line before they are built.
+- Points 1 and 2 change no decision of his.
+
+**Tests before any model run:** nothing about a job or the main story changes on 60 pages of idling in a town; no order of
+pages leaves a story that its place or the question cannot bring back; a companion or a carried thing never decides alone;
+with no job open, every saved page gives the same result as now (C1).
+
+### Less GPU time for slice 4: about 40 minutes, not 126
+
+| Run | Before | Now | Why |
+|---|---|---|---|
+| P0, the question | 1 | 1 | Its set of 24 also needs lines that follow neither story |
+| P1, claims of pay | 8 | 8 | As planned |
+| P2, P3, P5: stories in hubs | 65 | 22 | 6 stories of 20 turns in place of 60 |
+| P4, the long set, three times | 52 | 0 | With no job open code gives today's result (C1, offline). Stuck pages and main beats are reported from the 6 stories |
+| Cassettes, if the request changes | 0 | 8 | One slot in play mode; an estimate |
+
+- **What is lost:** 20 turns seldom reach a job's end, so the pace is not measured. Ryan asked to look at the real pace himself, and
+  his own play shows it better than bots do.
+- **Also lost:** the list of jobs on offer is in the note of a hub's pages even when no job is taken, and no head run would show what
+  that does to the main story. The 6 stories only report it.
+- **P3** (a beat of the job happens in half of the stories that took one) stays as a mark. It was forecast for 48 pages, so it is hard in 20.
+- Changed marks are written here before any run, once this design is agreed. P0 to P5 in §8 stand until then.
 
 ## 5. Jobs on offer
 
@@ -120,6 +194,16 @@ is paid, when its quest ends, or when its reward cannot happen any more.
   party be paid before the work, since an open promise is not questioned.
 - `PayPromise` pays it. If the climax's page already paid, there is no promise. If the quest ends in another way, the
   promise lapses.
+- **Built (#334, `Core/JobPayment.fs`).** One table, in whole gold; the highest level in the party counts. The promise is an
+  ordinary one with an id of its own, so #270's `KeepPromise` pays it with no change there, and #332's rule (tested
+  with both branches merged) refuses the same sum promised again in words but not this one.
+  - **A sum agreed in words stands.** If the giver still owes the party a promise, or has paid one since the job was taken,
+    code adds none. The same when a member's coin rose with the giver there, on the climax's page or the page that finished
+    the quest. So a giver who owes the party for something else pays no more for the job. That is rare, and it is the safe side.
+  - **Pay handed over ends the job,** with no question. A part of it does not. Thanks without pay leave the promise open.
+  - **A notice board pays nothing by code:** a promise needs a person. Such a job is paid as any finished quest is today, within
+    #312's limit. Slice 4 counts them.
+  - **Still to do:** the note does not tell what a job on offer pays. Until it does, the page invents a sum.
 - **#271's limit** (200 gp a page at levels 1 to 4, 1,000 at 5 to 10) is never reached by one job's pay: the most is 160 gp
   at level 4 and 400 gp at level 10. One Core test pins this for levels 1 to 20.
 
