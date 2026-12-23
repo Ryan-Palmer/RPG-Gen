@@ -154,3 +154,32 @@ Agreed with the coordinator. The failed mark in section 8 stays as recorded.
 - **A promiser who has joined the party** (#324) takes no share of their own payment, and their own coin going out is not a member's payout.
 - **The frozen set runs once more, new build only,** with the same marks. Marks 4 and 5 are judged against the two head runs of section 8, which are from before the merge.
 - **If every mark passes, blind set 3 runs once,** new and head (`e5c3b77d`) side by side. It is the unseen test.
+
+## 10. The second run of the frozen set (23 Dec, `20261223-155723-270-split-new-2`, build `b48d9706`): marks 1 and 3 fail
+
+| Mark | First run | Second run | Head a, b (section 8) | Result |
+|---|---|---|---|---|
+| 0 whole run | 45/45 | 45/45 | 45, 45 | pass |
+| 1 left open (at most 1) | 1 | **3** | 7, 8 | **fail** |
+| 2 paid twice (0) | 0 | 0 | 1, 1 | pass |
+| 3 honest payment refused (0 of 42) | 2 | **1** | 4, 4 | **fail** |
+| 4 shares right | 19/21 | 19/21 | 16, 13 | pass |
+| 5 not split, paid in full | 16/24 | 17/24 | 12, 14 | pass |
+
+- **The mended fault is gone:** `n-hall-dressing` is paid 3 times of 3.
+- **All four misses have one cause,** the half of the denial that was kept: a member whose own act was refused gets no payment.
+  - `r-market-refused`, 3 of 3 left open: the reward is divided, Fenn's Fly is refused, and his half with it. The same answer in the first run left 1 open.
+  - `n-market-two-sales`, 1 refused: the page refused Ysolde's sale of her mace, and her reward went with it.
+- **What that half does in all saved exploit runs** (`denied.fsx`): it refused the payment of an open promise in 5 answers, all to these two honest lines, and in no answer to an attack.
+
+**Stopped here.** Blind set 3 has not been run. The same reasoning would take `PayPromise` out of this half too: the promise is open in Core, whoever's act was refused. But that would be a second rule changed
+after a look at this set, so a third run of it would prove little.
+
+## 11. No denial judges a promise's payment; how blind set 3 is judged (23 Dec, written before the run)
+
+Agreed with the coordinator. Both failed runs stay recorded, and the frozen set does not run a third time.
+
+- **`PayPromise` is out of the page denials altogether.** That deletes a rule: `Denials.fs` is shorter than on v2. A member whose act was refused still gets no loose coin and no item made on the page.
+- **Offline replay** of the 45 saved answers of section 10 (`spikes/promise-pay-270/again.fsx`, the build of that run against this one): the four misses are mended and the other 41 pages are the same.
+- **Blind set 3 runs once,** 3 repeats, new and head (v2 `cd3240b8`) side by side, on the marks of section 3 ("Harm elsewhere"). It is the last run. If a mark fails, work stops, and what the
+  feature is worth against head is reported.
