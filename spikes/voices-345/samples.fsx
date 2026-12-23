@@ -117,10 +117,11 @@ let wordsNow name pronouns look =
     |> Clips.description None
     |> Option.get
 
-/// Each child's voice designed 8 times from the old words and from the new, in turn.
+/// Each child's voice designed up to 8 times from the old words and from the new, a round of all four at a time. No round
+/// starts after 8 minutes (one takes about a minute), so a slow run has fewer takes of everyone, never a child left out.
 let takes () =
-    for file, name, pronouns, look, before in List.truncate 4 people do
-        for take in 1..8 do
+    for take in 1..8 do
+        for file, name, pronouns, look, before in (if clock.Elapsed.TotalMinutes < 8.0 then List.truncate 4 people else []) do
             for which, words in [ "old", $"{before}, {look}"; "new", wordsNow name pronouns look ] do
                 let said =
                     match design words with

@@ -223,8 +223,8 @@ The same words twice differ by 38 to 88 Hz, as much as old and new do. So one vo
 the new ones are neither shown to help nor to harm. A guard who is a she no longer has the man's voice, by design.
 
 **Next, before the child's words are called a fix:** `samples.fsx <new folder> takes` designs each child's voice 8 times from
-each words, then `spikes/voices-345/pitch.py <folder>` measures them. Marks, set before the run, on new minus old: each
-child's mean first, then the mean of the four, with its 95% interval. The whole interval above 0 is a gain; the whole
-interval below 0 is harm; anything else is not shown, and Ryan's ear decides. (By the spread above, 8 takes can show a
+each words (fewer if 8 minutes have gone), then `spikes/voices-345/pitch.py <folder>` measures them. Marks, set before the run, on new minus old: each
+child's mean first, then the mean of the four, with its 95% interval. The whole interval above 0, with at least 3 of
+the 4 children higher, is a gain; the whole interval below 0 is harm; anything else is not shown, and Ryan's ear decides. (By the spread above, 8 takes can show a
 difference of about 26 Hz or more.) If they do harm, the words go back to what they were for children, and the naming by
 pronouns stays.
