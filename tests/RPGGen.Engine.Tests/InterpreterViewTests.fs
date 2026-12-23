@@ -342,7 +342,6 @@ let tests =
                   [ "dropUnasked", 0
                     "refuseUnknown", 0
                     "refuseMismatch", 0
-                    "refuseLacking", 0
                     "refuseBeyond", 0
                     Interpret.absentGuard, 1
                     "partyOnly", 1 ]

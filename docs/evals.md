@@ -772,7 +772,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   out otherwise because of it. For a code drop or refusal the two are the same; a question that only lets go
   (`owner`: OTHER) or replaces the words' verdict (`ruling`) has no `Changed`.
 - The Interpreter's code checks (`dropUnasked`, `dropForTheFallen`, `refuseUnknown`, `refuseMismatch`,
-  `refuseLacking`, `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`; in older runs also
+  `refuseBeyond`, `refuseAbsent`, `partyOnly`, `settleTrivial`; in older runs also `refuseLacking` and
   `refuseAbsentAfterAttack`, cut by #326) come
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
