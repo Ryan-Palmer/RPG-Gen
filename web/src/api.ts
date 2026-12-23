@@ -412,8 +412,18 @@ async function failure(response: Response): Promise<Error> {
   return new Error(body.error ?? response.statusText);
 }
 
+const unanswered = "The storybook's server is not answering. Is it running?";
+
+/** What a lost connection says to the reader; the browser's own words are not for them. */
+const inWords = (error: unknown) => (error instanceof TypeError ? new Error(unanswered) : error);
+
+const request = (path: string, init?: RequestInit): Promise<Response> =>
+  fetch(path, init).catch((error: unknown) => {
+    throw inWords(error);
+  });
+
 async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, init);
+  const response = await request(path, init);
   if (!response.ok) throw await failure(response);
   return (await response.json()) as T;
 }
@@ -501,7 +511,7 @@ async function streamPost(
   onEvent: (event: TurnEvent) => void,
   onOpen?: (response: Response) => void,
 ): Promise<Response> {
-  const response = await fetch(path, {
+  const response = await request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body ?? {}),
@@ -511,7 +521,9 @@ async function streamPost(
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   for (;;) {
-    const { value, done } = await reader.read();
+    const { value, done } = await reader.read().catch((error: unknown) => {
+      throw inWords(error);
+    });
     if (done) break;
     buffer += value;
     const blocks = buffer.split(/\r?\n\r?\n/);
@@ -688,7 +700,7 @@ export const getCreation = () => getJson<CreationView>("/api/creation");
 
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export async function checkBeginning(beginning: Beginning): Promise<string[]> {
-  const response = await fetch("/api/stories/check", {
+  const response = await request("/api/stories/check", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(beginning),
@@ -723,7 +735,7 @@ export const getCharacters = () => getJson<CharacterLibrary>("/api/characters");
 
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
 export async function saveCharacter(character: { Hero: PcChoice; Talk: string }, id?: string): Promise<string[]> {
-  const response = await fetch(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, {
+  const response = await request(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(character),
@@ -750,7 +762,7 @@ export interface RolledWorld {
 
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
 export async function rollWorld(line: string, signal?: AbortSignal): Promise<RolledWorld> {
-  const response = await fetch("/api/creation/roll", {
+  const response = await request("/api/creation/roll", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Line: line }),
@@ -761,7 +773,7 @@ export async function rollWorld(line: string, signal?: AbortSignal): Promise<Rol
 }
 
 async function postTalk<Reply>(path: string, body: unknown, signal: AbortSignal): Promise<Reply> {
-  const response = await fetch(path, {
+  const response = await request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -843,7 +855,7 @@ export const ask = (id: string, question: string) =>
 
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id: string, input: string): Promise<string | undefined> {
-  const response = await fetch(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
+  const response = await request(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Input: input }),

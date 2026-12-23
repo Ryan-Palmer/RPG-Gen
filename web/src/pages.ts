@@ -323,7 +323,7 @@ export class LivePage {
   }
 
   setStage(name: string): void {
-    this.stage.textContent = stageText(name);
+    this.stage.textContent = stageText(name).replace(/…$/, ""); // book.css draws the dots, one by one
     this.stage.classList.remove("error");
     if (name === "rolling" || name === "resolving" || name === "repairing") this.roll();
     this.stage.classList.toggle("quiet", name === "narrating");

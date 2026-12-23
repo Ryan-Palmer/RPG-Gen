@@ -130,7 +130,7 @@ function updateControls() {
                     : state.index === 0
                         ? "The opening page"
                         : `Page ${state.index} — the latest`
-                : `Reading page ${state.index} of ${latest()}. The quill rests on the latest page.`
+                : `Reading ${state.index === 0 ? "the opening page" : `page ${state.index} of ${latest()}`}. The quill rests on the latest page.`
         : "";
     input.placeholder = !state.pages.length
         ? "Begin a story from the library."
@@ -202,9 +202,9 @@ async function goTo(index) {
     // A corner that went at the first or last page hands the focus on: to the quill on the latest page, else across.
     if ((focused === previous || focused === next) && focused.disabled) {
         if (state.index === latest() && !input.disabled)
-            input.focus();
+            input.focus({ preventScroll: true });
         else
-            (focused === previous ? next : previous).focus();
+            (focused === previous ? next : previous).focus({ preventScroll: true });
     }
 }
 /** Put the focus back on the quill, unless the reader has moved it somewhere else meanwhile. */
@@ -212,7 +212,7 @@ const focusQuill = () => focusUnlessMoved(input);
 previous.addEventListener("click", () => void goTo(state.index - 1));
 next.addEventListener("click", () => void goTo(state.index + 1));
 // The button goes once the latest page is reached: the quill takes the focus.
-latestButton.addEventListener("click", () => void goTo(latest()).then(() => state.index === latest() && input.focus()));
+latestButton.addEventListener("click", () => void goTo(latest()).then(() => state.index === latest() && input.focus({ preventScroll: true })));
 document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey)
         return;
@@ -261,6 +261,9 @@ async function openStory(id, page, recap = false) {
     state.live = undefined;
     state.index = page !== undefined && page >= 0 && page < view.Pages.length ? page : view.Pages.length - 1;
     byId("story-title").textContent = view.Header.Title;
+    // The plate being drawn may be another story's.
+    if (statusLine.textContent === stageText("illustrating") && state.engraving?.storyId !== id)
+        say("");
     quill.setStory(view.Header.Id, view.Pages.length);
     byId("almanac").textContent = [view.Clock, view.Weather].filter(Boolean).join(" · ");
     document.title = `${view.Header.Title} — RPGGen`;
@@ -341,7 +344,7 @@ function feed(live, event) {
     switch (event.kind) {
         case "Stage":
             live.setStage(event.name);
-            say(live.root.querySelector(".stage")?.textContent ?? "");
+            say(stageText(event.name));
             break;
         case "Rolled":
             live.setRolled(event.text);
@@ -438,6 +441,7 @@ function pictureDone(storyId, number) {
 async function turnShown(storyId, typed) {
     if (input.value.trim() === typed)
         input.value = ""; // words written while the DM asked (#224) are kept
+    sessionStorage.removeItem(sentKey);
     say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
     state.writing = false;
     await refresh(storyId).catch((error) => say(error.message, true));
@@ -507,6 +511,19 @@ function onScreen(storyId, number, event) {
     if (state.panel === "screen")
         renderPanel();
 }
+// A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
+const sentKey = "rpggen.sent";
+const keepSent = (storyId, number, typed) => sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
+input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
+/** Put the words of a page that was never written back in the quill, once. */
+function giveBackSent() {
+    const sent = JSON.parse(sessionStorage.getItem(sentKey) ?? "null");
+    sessionStorage.removeItem(sentKey);
+    if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value)
+        return;
+    input.value = sent.typed;
+    say("That page was not written. Your words are kept: send them again.");
+}
 /** Send the words for a page. `answer`: what the reader chose when the DM asked about them (#224). */
 async function play(typed, answer) {
     const view = state.view;
@@ -521,12 +538,12 @@ async function play(typed, answer) {
     state.writing = true;
     state.index = latest();
     const storyId = view.Header.Id;
+    keepSent(storyId, page.Number, typed);
     let question;
     // The server holds this turn until the last page's picture is drawn.
-    const waiting = state.engraving?.storyId === storyId;
-    if (waiting)
-        live.setStage("waiting");
-    say(waiting ? stageText("waiting") : "The scribe reads your words…");
+    const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
+    live.setStage(stage);
+    say(stageText(stage));
     updateControls();
     let failed = false;
     // Set once the page is stored and shown; the engraver's events after it wait for it.
@@ -593,10 +610,10 @@ async function play(typed, answer) {
                     ]);
                     say("");
                 }, (error) => {
-                    // The story cannot be read either: put the book back as it was, without the page that was not written (#341).
-                    state.pages = state.view?.Pages ?? [];
+                    // The story cannot be read again: back to its last page, without the one that was not written.
                     live.dispose();
                     state.live = undefined;
+                    state.pages = state.view?.Pages ?? view.Pages; // with a plate that came meanwhile
                     state.index = latest();
                     book.show(spreadAt(state.index));
                     say(error.message, true);
@@ -648,6 +665,7 @@ async function begin(title, ask) {
     voice.show(undefined, 0, undefined);
     state.live?.dispose();
     const live = new LivePage(page, { storyId: "", title });
+    live.setStage("narrating");
     state.live = live;
     state.pages = [page];
     state.index = 0;
@@ -673,7 +691,7 @@ async function begin(title, ask) {
                     .then(() => openStory(id, 0))
                     .then(() => say(""))
                     // The story is stored: it has begun, even if showing it fails now (a reload will find it).
-                    .catch((error) => say(`The story began, but could not be shown: ${error.message}. Reload to open it.`, true));
+                    .catch((error) => say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true));
             }
             else {
                 if (event.kind === "Failed")
@@ -707,7 +725,7 @@ async function begin(title, ask) {
                 say("");
             }
             catch (error) {
-                say(`The story began, but could not be shown: ${error.message}. Reload to open it.`, true);
+                say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true);
             }
             return true;
         }
@@ -934,6 +952,7 @@ function openPanel(name) {
     const focused = document.activeElement;
     if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused))
         beforePanel = focused;
+    previously.hide(); // it would stick out from under the panel
     state.panel = name;
     panel.hidden = false;
     panel.dataset.panel = name;
@@ -949,7 +968,8 @@ function openPanel(name) {
     panelBody.replaceChildren(); // opened anew: no choice is kept from last time
     renderPanel();
     if (name === "library")
-        void loadLibrary();
+        void loadLibrary().catch((error) => say(error.message, true));
+    panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
     // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
     panel.focus();
 }
@@ -994,6 +1014,7 @@ async function start() {
         if (chosen) {
             try {
                 asNamed = (await openStory(chosen.Id, chosen.Id === id ? page : undefined, true)) && chosen.Id === id;
+                giveBackSent();
                 return;
             }
             catch (error) {
