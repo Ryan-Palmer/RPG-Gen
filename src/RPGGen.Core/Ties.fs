@@ -41,6 +41,7 @@ let others (world: World) (person: Character) : CastEntry list =
             let words (role: string) (wants: string option) = $"{role} {Option.defaultValue System.String.Empty wants}"
             let mine = words person.Concept (aimOf world person)
 
+            let beats = arc.Beats @ (world.Sides |> List.collect _.Beats)
             let taken = world.Ties.Values |> Seq.choose id |> Seq.map _.To |> Seq.toList
             let ours = world.Party |> List.choose world.Characters.TryFind |> List.map _.Name
 
@@ -49,7 +50,7 @@ let others (world: World) (person: Character) : CastEntry list =
                 |> List.exists (fun name -> PlayersView.named name $"{other.Name} {words other.Role other.Wants}")
                 || PlayersView.named other.Name mine
                 || PlayersView.named person.Name (words other.Role other.Wants)
-                || arc.Beats
+                || beats
                    |> List.exists (fun beat ->
                        about person.Name (own |> Option.map _.Key) beat && about other.Name (Some other.Key) beat)
 

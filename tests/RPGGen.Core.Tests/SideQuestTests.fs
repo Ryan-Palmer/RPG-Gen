@@ -803,6 +803,50 @@ let private waitingTests =
               let over = Evolve.fold (worldOf pages) [ SideQuestEnded(withHandIn.Key, Broken, 3) ]
               let wrong = Evolve.fold over [ QuestServed(Some withHandIn.Key, 3) ]
               Expect.contains (Invariants.check over wrong) "the story serves a side quest that is over" "caught"
+          }
+
+          test "an ordinary tie outlives a side quest, and a job that joins the two leaves them out (#276)" {
+              let known (pages: Page list) =
+                  Ties.others (worldOf pages) (worldOf pages).Characters[tam] |> List.map _.Name
+
+              Expect.equal (known (story false withHandIn)) [ "Netta Crane" ] "the job is not about her"
+
+              let naming =
+                  { withHandIn with
+                      Beats =
+                          withHandIn.Beats
+                          |> List.map (fun beat ->
+                              { beat with
+                                  What = "Old Tam meets Netta Crane." }) }
+
+              Expect.isEmpty (known (story false naming)) "the job's beat joins them"
+
+              let tie =
+                  TieJudged(
+                      tam,
+                      Some
+                          { Kind = TieKind.Neighbours
+                            To = CastKey "k2" }
+                  )
+
+              let told (world: World) = Ties.toTell world [] "We ask after Netta Crane." |> List.map _.Other
+              let during = Evolve.fold (worldOf (story false withHandIn)) [ tie ]
+              Expect.equal (told during) [ "Netta Crane" ] "while the job is on"
+              let over = Evolve.fold during [ SideQuestEnded(withHandIn.Key, Broken, 4) ]
+              Expect.equal (told over) [ "Netta Crane" ] "and after it"
+
+              let netta =
+                  { over.Characters[tam] with
+                      Id = CharacterId "netta-crane"
+                      Name = "Netta Crane"
+                      Location = cave
+                      Equipped = Set.empty }
+
+              let met = Evolve.fold over [ CharacterCreated netta; CastBound(CastKey "k2", Character netta.Id, 5) ]
+              let linked = Evolve.fold met (Ties.met met)
+              Expect.equal linked.Links.Length 1 "a link once she is met"
+              Expect.isEmpty (Links.broken linked) "whole"
+              Expect.equal (told linked) [ "Netta Crane" ] "told as before"
           } ]
 
 [<Tests>]
