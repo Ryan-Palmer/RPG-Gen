@@ -1,6 +1,6 @@
 # Creatures use their own abilities in a fight (#346)
 
-Status: built, 23 Dec, not merged. `skirmish` must be recorded again (its wolves now knock people down).
+Status: built, 23 Dec. `skirmish` is recorded again (its wolves now knock people down) and the full gate passes at dcafdbba.
 
 A creature in a fight only makes one attack. Its SRD block often gives it more. Core should rule and roll that, and the storyteller should only tell it.
 
