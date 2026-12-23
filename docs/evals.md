@@ -1125,10 +1125,6 @@ per-scenario numbers.
   slashing, bludgeoning; a `Fall` is its own op) while a Hostile NPC who is not dead is at the party's place before
   or after the page. Pre-`Fall` runs overcount bludgeoning. `merged-dev`: 12; `falls-story`: 0.
 - `PcDowns`, `PcDeaths` (LifeChanged of a party member), `PartyFell` (FightEnded PartyFell). Information for Ryan.
-- `RoundOrderNarration`: per round page, Kendall's tau between the initiative order and the order of first mention
-  (whole name, as whole words, ignoring case) of the combatants the narration names; a combatant whose name equals
-  or sits inside another combatant's name in that fight ("Bandit" twice; "Wolf" and "Shadow Wolf") cannot be told
-  apart by name and is left out (#218); pages naming fewer than two are left out. Information only.
 - `DownedRoundPages`: round pages with a party member down all round (not Alive before and after the page).
   `DownedActing` (#115): of them, the share whose narration writes such a member acting (`Metrics.downedActing`:
   the name, then within one word a verb of acting or speaking, or "Mira's voice"; body parts excluded).
@@ -1273,7 +1269,7 @@ The blind set was not run.
 
 RoundOrderNarration rose in all three scenarios (bell 0.64 to 1.00, compass 0.46 to 0.65, greyhollow 0.69 to 0.88)
 on one build, so a change that raises it by 0.24 shows nothing. Most pages score 1.00 (24 of 44, 32 of 45). Arm a has
-four pages at -1.00 and arm b none, and each such page moves the mean by 0.045. It stays information only.
+four pages at -1.00 and arm b none, and each such page moves the mean by 0.045. It was deleted on 23 Dec (#359).
 
 To judge a fight change: the orders set for the Interpreter's half, the zero rows as guards, and reading pages for the
 rest. For how often a party falls, use many dice seeds offline (below), not 9 stories.
