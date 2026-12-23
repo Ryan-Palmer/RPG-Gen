@@ -157,7 +157,7 @@ let tests =
 
               Expect.equal
                   paid.Resolution.Beat
-                  $"{raw.Beat} The coin and treasure the party gains here come to {Legality.money most} in all, and no larger sum is paid."
+                  $"{raw.Beat} In all this leaves the party {Legality.money most} richer in coin and treasure, and no more."
                   "the beat"
 
               Expect.stringStarts paid.Resolution.Summary "The party finished \"The Nets\"." "the summary"

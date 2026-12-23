@@ -58,7 +58,8 @@ players and told sums that were not paid: a 200 gp sword cost 10.20, a ruby sold
 and told 500. Each case the reviewer showed is a test now, and 3,000 random answers check that a payment is whole or
 refused, that the party never gains more than the rule allows, and that the sum told is the sum gained. A second review of the
 rewrite found that boxes, things handed over and back, a sale beside a reward and treasure at their feet still broke it,
-because gains were added up op by op. They are counted by holder now, and each of those is a test too.
+because gains were added up op by op. They are counted by holder now. A third pass found that the limit could refuse the party's
+move, that a thing picked up and sold at once was no sale, and that a promised box hid its treasure. Each is a test too.
 
 **Offline replay** (`spikes/gold-limit-271/replay.fsx`, 57,258 saved answers, first and kept):
 
@@ -80,6 +81,9 @@ promise on a page that did not finish the quest, and two are one line, a 2 sp st
   the share it is refused, the others still get a part, and the page may ask for a repair. The total is right either way. Two
   gains written side by side stay in proportion.
 - Treasure that somebody already held before the page is handed over whole when a quest is finished, and the sum told includes it.
+- A treasure handed back to its owner counts as handed over, so its worth adds to what a finished quest may bring. Code cannot
+  tell a return from a sale without the quest's giver (#347).
+- A sale paid by a promise, not in coin, adds nothing to the reward the promise must fit.
 - A sale paid to another member than the seller shrinks with the reward beside it.
 - A treasure the DM sets down in the scene on one page may be taken on the next, whatever its worth.
 - An item's name may still tell the larger sum. A quest finished on each of several pages pays each time.

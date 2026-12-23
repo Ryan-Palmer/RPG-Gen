@@ -199,9 +199,7 @@ let private gained (before: World) (applied: Decide.Applied) =
 /// Whether the page tells this sum as all the party gains.
 let private tells cp (applied: Decide.Applied) =
     applied.Lowered
-    |> Option.exists (fun lowered ->
-        lowered.Told.Contains $"the party gains here come to {Legality.money cp} in all"
-        || lowered.Told.Contains $"the party gains {Legality.money cp} in coin and treasure, and no more")
+    |> Option.exists _.Told.Contains($"leaves the party {Legality.money cp} richer in coin and treasure, and no more")
 
 let private things name category key value quantity toward =
     CreateItem
@@ -335,10 +333,7 @@ let rewards =
               Expect.contains applied.Events (GoldChanged(mira, -limit)) "the whole price"
               Expect.equal (gained rich.World applied) (reward, 0) "her purse grows by the reward, the price paid"
 
-              Expect.stringContains
-                  applied.Lowered.Value.Told
-                  $"taken off, the party gains {Legality.money reward}"
-                  "told as what is left, for more was paid"
+              Expect.isTrue (tells reward applied) "told as what is left"
           }
 
           test "a payment refused at first stays refused, (review 2)" {
@@ -565,6 +560,45 @@ let rewards =
               Expect.equal (Promises.opened small.World |> List.length) 1 "one that fits stands"
           }
 
+          test "the party's move is never refused for treasure that lies where they go (review 14)" {
+              let foot = "cliff-foot"
+              let hoard = treasure "Hoard" (limit + 1) foot
+              let go = MoveParty(LocationId foot)
+              let applied = play [ hoard; go ]
+
+              Expect.equal (refused applied) [ hoard ] "the treasure, not the move"
+          }
+
+          test "a thing picked up and sold on the same page is a sale (review 15)" {
+              let plate = setUp [ things "Old Plate" ItemCategory.Armor (Some "plate-armor") None 1 "here" ]
+              let take = TransferItem(ItemId "old-plate", Destination "mira")
+              let sale = [ take; give "old-plate"; ChangeGold(mira, 75_000) ]
+              Expect.isEmpty (playOn plate sale).Rejected "half its price"
+              let beside = playOn plate (finished :: ChangeGold(bram, reward) :: sale)
+              Expect.isNone beside.Lowered "and beside a reward"
+              Expect.equal (gained plate beside) (75_000, reward) "both whole"
+              let made = things "Old Plate" ItemCategory.Armor (Some "plate-armor") None 1 "mira"
+              let coin = ChangeGold(mira, 75_000)
+              Expect.equal (refused (play [ made; give "old-plate"; coin ])) [ coin ] "one made on the page is no goods"
+          }
+
+          test "a box is worth what lies in it, promised or paid (review 16)" {
+              let world =
+                  { setUp [ things "Strongbox" ItemCategory.Gear None None 1 "reeve-aldous" ] with
+                      Promises = settledHall.Promises }
+
+              let promise = PromiseReward(reeve, 0, Some(ItemId "strongbox"), "the wolf")
+              let bars = treasure "Gold Bars" 1_000_000 "strongbox"
+              Expect.equal (refused (playOn world [ bars; promise ])) [ promise ] "over the page's limit"
+              Expect.isEmpty (Promises.opened (playOn world [ finished; bars; promise ]).World) "nor beside a quest"
+
+              let owing = (playOn world [ promise ]).World
+              let owed = Promises.opened owing |> List.exactlyOne
+              let pay = PayPromise(owed.Id, mira, 0, [ ItemId "strongbox" ])
+              Expect.isEmpty (playOn owing [ pay ]).Rejected "the empty box, as promised"
+              Expect.equal (PageLimit.gain owing (playOn owing [ bars; pay ]).World) 0L "not what is put in it now"
+          }
+
           test "destroyed treasure is no gain, and a tiny thing beside a huge sum stays, worth nothing" {
               let purse = treasure "Purse" 1_000_000 "mira"
               let gone = play [ finished; purse; DestroyItem(ItemId "purse", "it burns") ]
@@ -672,7 +706,7 @@ let rewards =
                             if gain > 0L then
                                 Expect.isTrue (tells (int gain) applied) $"told {lowered.Told}, gained {gain}; {about}"
                             else
-                                Expect.isFalse (lowered.Told.Contains "party gains") $"no gain told; {about}"
+                                Expect.isFalse (lowered.Told.Contains "richer") $"no gain told; {about}"
 
                     ]
 
@@ -692,7 +726,7 @@ let rewards =
 
               Expect.equal
                   lowered.Told
-                  "The coin and treasure the party gains here come to 500 gp in all, and no larger sum is paid."
+                  "In all this leaves the party 500 gp richer in coin and treasure, and no more."
                   "one sentence"
 
               let title = hall.Quests[QuestId "the-cliff-road-wolf"].Title
