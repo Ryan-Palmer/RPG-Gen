@@ -25,9 +25,12 @@ let calls: ArcStep.Calls =
           Odds = fun _ _ _ _ -> Task.FromResult []
           Noted = ignore } }
 
-let ended (pages: Page list) =
+let step (pages: Page list) =
     let events, _ = (ArcStep.before calls pages CancellationToken.None).GetAwaiter().GetResult()
-    events |> List.exists (fun event -> event.IsBeatReached)
+    events
+
+let ends (events: Event list) =
+    events |> List.exists (fun event -> event.IsActEnded)
 
 let rows =
     File.ReadAllLines fsi.CommandLineArgs[1]
@@ -44,7 +47,7 @@ for start, rows in rows |> List.groupBy _.Start do
     match opened with
     | None -> printfn "story %d: the turning point never opened" start
     | Some opened ->
-        // The saved run's own endings are taken out from the telling page on.
+        // The saved run's own endings are taken out from the telling page on, and each step's result is recorded.
         let upTo number =
             pages
             |> List.filter (fun page -> page.Number <= number)
@@ -54,10 +57,19 @@ for start, rows in rows |> List.groupBy _.Start do
                 else
                     page)
 
+        let telling = upTo (opened.Number + 1)
+        let first = step telling
+
+        let replied =
+            List.truncate (telling.Length - 1) telling
+            @ [ { (List.last telling) with
+                    Arced = Some first } ]
+            @ (upTo (opened.Number + 2) |> List.skip telling.Length)
+
         printfn
             "story %d: opened on page %d; ends on the telling page %d: %b; on the next: %b"
             start
             opened.Number
             (opened.Number + 1)
-            (ended (upTo (opened.Number + 1)))
-            (ended (upTo (opened.Number + 2)))
+            (ends first)
+            (ends (step replied))

@@ -408,6 +408,10 @@ turn pages (`spikes/events-336/play.fsx`, cap 20 minutes, eval mode). Two reader
 
 The player is told where to go, so this measures drafting and telling, not finding.
 
+**With #335's review fixes (`arrival-335.md`).** The run plan above also repeats #335's marks for the turning point, read
+on the same stories: told once, none twice, and no act ends before page 3. An event is told once: a party whose action
+takes it away on the telling page has missed it. An event is never drafted where the party stands.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event

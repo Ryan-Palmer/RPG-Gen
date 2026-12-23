@@ -502,7 +502,7 @@ let tests =
                           result.Notebook
                           |> Option.map _.Pending
                           |> Option.defaultValue []
-                          |> List.filter (fun note -> note = Complication(Some turn.What))
+                          |> List.filter (fun note -> note = Arrival(turn.What, None))
 
                       if told then
                           Expect.contains result.Arc (BeatReached(turn.Key, 1)) "recorded"
@@ -512,7 +512,7 @@ let tests =
                           Expect.equal pending.Length 1 "told next page"
                   })
 
-          test "the page that tells an arrival's event is not asked about; the next one ends the act (#335)" {
+          test "an arrival's event is asked about at once; the act waits for the party's reply (#335)" {
               let opening = openingPage ()
               let arc = (Evolve.ofPages [ opening ]).Arc.Value
               let turn = (StoryArc.turnOf 1 arc).Value
@@ -530,12 +530,32 @@ let tests =
               let calls = plotter (fun agent -> agent = "beatcheck") (fakeWriter [])
               let telling = [ opening; opened; turnPage 2 "it happens" ]
               let first = step calls telling
-              Expect.isEmpty (first.Arc |> List.filter _.IsBeatReached) "the party has a reply first"
+              Expect.contains first.Arc (BeatReached(turn.Key, 2)) "asked at once"
+              Expect.isEmpty (first.Arc |> List.filter _.IsActEnded) "the party has a reply first"
+
+              let note =
+                  NotebookPrompts.notebookNote (Evolve.ofPages (recorded first telling)) (recorded first telling) false
+
+              Expect.isFalse (note.Contains turn.What) "not told again on the reply's page"
 
               let replied = recorded first telling @ [ turnPage 3 "we answer" ]
               let second = step calls replied
-              Expect.contains second.Arc (BeatReached(turn.Key, 3)) "then the act ends"
-              Expect.contains second.Arc (ActEnded(1, 3)) "ended"
+              Expect.contains second.Arc (ActEnded(1, 3)) "then the act ends"
+              Expect.contains second.Arc (ActBegan(2, 3)) "and the next begins"
+          }
+
+          test "an arrival's note names the place it waits at (#335)" {
+              let pages = [ openingPage () ]
+              let world = Evolve.ofPages pages
+
+              let waiting =
+                  { world with
+                      Notebook =
+                          { world.Notebook with
+                              Pending = [ Arrival("A crate splits.", Some "Eel Market") ] } }
+
+              let note = NotebookPrompts.notebookNote waiting pages false
+              Expect.stringContains note "it waits there: do not tell it yet" "held if they leave"
           }
 
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
@@ -761,7 +781,8 @@ let tests =
 
               let telling = { blank 2 with Narration = "two" }
               let page = { blank 3 with Narration = "three" }
-              let result = step calls (opening @ [ ready; telling; page ])
+              let told = opening @ [ ready; telling ]
+              let result = step calls (recorded (step calls told) told @ [ page ])
               Expect.contains result.Arc (ActEnded(1, 3)) "act 1 ends"
               Expect.contains result.Arc (ActBegan(2, 3)) "act 2 begins"
               Expect.isTrue (result.Arc |> List.exists (fun event -> event.IsActDetailed)) "act 2 detailed"
@@ -792,7 +813,7 @@ let tests =
                           Narration = "it happens" } ]
 
               let first = step calls telling
-              Expect.isEmpty (first.Arc |> List.filter _.IsBeatReached) "the party has a reply first"
+              Expect.isEmpty (first.Arc |> List.filter _.IsActEnded) "the party has a reply first"
 
               let replied = recorded first telling @ [ { blank 3 with Narration = "we answer" } ]
               let second = step calls replied

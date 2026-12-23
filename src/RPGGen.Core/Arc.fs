@@ -304,6 +304,8 @@ module StoryArc =
         world.Arc
         |> Option.bind (fun arc ->
             current arc
+            // Nothing is leaned toward while a reached turning point waits for the party's reply (`actOver`).
+            |> Option.filter (fun act -> turnOf act.Number arc |> Option.forall _.Reached.IsNone)
             |> Option.bind (fun act ->
                 if turnInReach world act.Number arc then
                     turnOf act.Number arc |> Option.filter waiting
@@ -435,8 +437,7 @@ module StoryArc =
         |> List.tryPick (fun key -> tryCast key arc |> Option.filter _.Kind.IsCastPlace)
 
     /// The one arrival test (#335, #336): the last of `pages` is a turn page out of a fight, and the party stands at
-    /// `place`, having been elsewhere at some time since page `since`. No place: they stand where they had not stood by
-    /// `since`.
+    /// `place`, on a page after `since`. No place: they stand where they had not stood by `since`.
     let cameTo (pages: Page list) (world: World) (since: int) (place: CastEntry option) =
         match List.tryLast pages with
         | Some last when last.Number > 0 && last.Round.IsNone && world.Combat.IsNone ->
@@ -444,11 +445,7 @@ module StoryArc =
             | None ->
                 let known = pages |> List.filter (fun page -> page.Number <= since)
                 not ((Evolve.visited (known |> List.collect _.Events)).Contains world.PartyLocation)
-            | Some place ->
-                entityOf place = Some(Location world.PartyLocation)
-                && (List.zip pages (Pacing.worldsOf pages)
-                    |> List.exists (fun (page, then') ->
-                        page.Number >= since && then'.PartyLocation <> world.PartyLocation))
+            | Some place -> entityOf place = Some(Location world.PartyLocation) && last.Number > since
         | _ -> false
 
     /// The act's next event the party can miss, when they have come to its place (#336). One at a time, on the main
@@ -470,8 +467,9 @@ module StoryArc =
         | _ -> None
 
     /// The act's turning point, when the party has come to where it happens (#335): a turn page out of a fight, the party
-    /// at its place, and elsewhere at some time since the act began, so an act never ends where it starts. One with no
+    /// at its place, on a page after the one the act began on. One with no
     /// place happens at the first place the party had not stood in when the act began, or nothing would ever tell it.
+    /// A party already at its place when the act begins meets it on the next turn page.
     /// Once only: a turning point that is open has been told. No clue, count of pages or model question.
     let arrival (pages: Page list) (world: World) : Beat option =
         match world.Arc with
@@ -495,33 +493,6 @@ module StoryArc =
             | Some(Item id) -> Some(ItemTransferred(id, InLocation world.PartyLocation))
             | _ -> None)
 
-    /// The people and things of an open turning point that are not at its place, brought there when the party is back
-    /// (#335): nothing else would bring them, and the story would wait for them for ever.
-    let leftBehind (world: World) : Event list =
-        match world.Arc with
-        | Some arc when world.Combat.IsNone && world.Serving.IsNone && arc.Closed.IsNone ->
-            current arc
-            |> Option.bind (fun act -> turnOf act.Number arc)
-            |> Option.filter (fun beat ->
-                waiting beat && beat.Opened.IsSome && placeOf arc beat |> Option.forall (present world))
-            |> Option.map (fun beat -> gathered world arc.Cast beat.Needs)
-            |> Option.defaultValue []
-        | _ -> []
-
-    /// The pages the beat question reads for `beat` after the last of `pages`, a turn page; any yes says it happened. An
-    /// arrival's event (#335) is told on the first turn page after it opened, and that page is not asked about, so the
-    /// party has a reply before the act can end. From the next page on it is read with each new one: the reply's page
-    /// rarely tells the event again, so it alone would leave the act open for good.
-    let judged (pages: Page list) (world: World) (beat: Beat) : Page list =
-        let last = List.last pages
-
-        match onArrival world beat, beat.Opened with
-        | true, Some opened ->
-            match pages |> List.filter (fun page -> page.Number > opened && page.Round.IsNone) with
-            | telling :: _ :: _ -> [ telling; last ]
-            | _ -> []
-        | _ -> [ last ]
-
     /// The cast entries the story may bring in now (§6): the aim's route sites until its lead is earned, then the
     /// cast it needs. Unbound only.
     let due (world: World) : CastEntry list =
@@ -536,7 +507,7 @@ module StoryArc =
         | Some arc, Some({ Aim = Some beat } as thread) when beat.Opened.IsSome && arc.Closed.IsNone ->
             // Every bound need is with the party; an unbound one is offered on the same page (it is due), since some
             // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
-            // The main turning point waits at its place (#335): there, whoever it needs is brought (`leftBehind`).
+            // The main turning point is told at its place (#335).
             let ready =
                 match placeOf arc beat with
                 | Some place when onArrival world beat && place.Bound.IsSome -> present world place
@@ -1013,6 +984,8 @@ module StoryArc =
                 let placeProblems, placeKey =
                     match place with
                     | Some entry when entry.Kind <> CastPlace -> [ $"{what}: {entry.Name} is not a place" ], entry.Key
+                    | Some entry when entityOf entry = Some(Location world.PartyLocation) ->
+                        [ $"{what}: the party is at {entry.Name} now; use another place" ], entry.Key
                     | Some entry when Some entry.Key = turnPlace ->
                         [ $"{what}: {entry.Name} is where the turning point happens; use another place" ], entry.Key
                     | Some entry -> [], entry.Key
@@ -1270,16 +1243,29 @@ module StoryArc =
 
     // ---------- After a page: the act ----------
 
+    let private actEnds (arc: Arc) (page: int) (act: int) : Event list =
+        [ yield ActEnded(act, page)
+
+          match tryAct (act + 1) arc with
+          | Some next -> yield ActBegan(next.Number, page)
+          | None -> () ]
+
     /// The arc events of a reached beat on page `page` (§7): `BeatReached`, and when it is the turning point,
     /// `ActEnded` and the next act's `ActBegan` (the next act is detailed by the caller).
     let reached (arc: Arc) (page: int) (beat: Beat) : Event list =
         [ yield BeatReached(beat.Key, page)
           if beat.Turn then
-              yield ActEnded(beat.Act, page)
+              yield! actEnds arc page beat.Act ]
 
-              match tryAct (beat.Act + 1) arc with
-              | Some next -> yield ActBegan(next.Number, page)
-              | None -> () ]
+    /// The end of an act whose turning point was reached on an earlier page (#335): the party has one reply to it first.
+    let actOver (world: World) (page: int) : Event list =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone ->
+            current arc
+            |> Option.filter (fun act -> turnOf act.Number arc |> Option.exists _.Reached.IsSome)
+            |> Option.map (fun act -> actEnds arc page act.Number)
+            |> Option.defaultValue []
+        | _ -> []
 
     /// Waiting beats of unended acts that lean on a cast entry who is dead or destroyed (§8, beat lost).
     let lost (world: World) : Beat list =
@@ -1289,6 +1275,8 @@ module StoryArc =
             arc.Beats
             |> List.filter (fun beat ->
                 waiting beat
+                // A turning point the party has been told has happened to them: a death after it loses nothing.
+                && not (beat.Turn && beat.Opened.IsSome)
                 && tryAct beat.Act arc |> Option.exists (fun act -> act.Ended.IsNone)
                 && beat.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world)))
 

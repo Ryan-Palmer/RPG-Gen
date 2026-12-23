@@ -541,7 +541,8 @@ module Notebook =
                 match note with
                 | SceneOver question -> Some question
                 | Meanwhile _
-                | Complication _ -> None)
+                | Complication _
+                | Arrival _ -> None)
 
         let earlier =
             pages
