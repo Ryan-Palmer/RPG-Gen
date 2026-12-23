@@ -61,3 +61,22 @@ would ask it.
 
 Six lines (s27 to s29, t30 to t32) were added after the second run: a cast and another deed in the same words. The third
 wording is frozen. Its known miss: "casts mage armor on himself and talks to Brother Anselm", with the talk as the act.
+
+## 5. The blind run (23 Dec, `20261223-164331-333-blind`, eval mode, 3 repeats, build of eea18032's source)
+
+| Mark | Needed | Result | |
+|---|---|---|---|
+| C1 casts read | 27 of 30 | 24 of 30 | **failed** |
+| C2 others cast, in any repeat | at most 1 of 30 | 1 of 30 (o11, 1 of 3 repeats) | passed |
+| C3 on the people named | 95% | 71 of 71 | passed |
+
+No call failed. Four of the 30 others (o08, o12, o14, o24) were never asked about: their spell is only in a quote. Median 0.8 s
+a line. The set is spent.
+
+**Why C1 failed.** Lines wrong in every repeat:
+
+- c16, c18, c19, c29: a harmful spell that costs a slot, at a thing (pots, firewood, a door, a rope). `settleCast` leaves these
+  alone whatever the answer, since NOBODY also stands for "somebody not listed" ("magic missile at the wolf", no wolf here).
+  The guard came from the code review, after the marks. Code alone decides these four; what the model answered was not kept.
+- c07 (Hunter's Mark on a straw dummy) and c10 (Light on a pebble): not known whether an order said no or the two named
+  different people. Neither is caught by the guard.
