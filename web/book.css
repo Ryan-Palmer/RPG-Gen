@@ -1708,6 +1708,12 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 
 .ribbon-screen { --silk: #23302c; --silk-light: #3b4d47; }
 .ribbon-screen span { white-space: nowrap; }
+/* A phone: smaller ribbons, so that the seven take two rows and the page starts higher. */
+@media (max-width: 480px) {
+  .ribbons { gap: 0.4rem 0.35rem; }
+  .ribbon { height: 26px; padding: 0 1em 0 0.6em; font-size: 12.5px; }
+  .ribbon span { letter-spacing: 0.04em; }
+}
 .screen-tools { display: flex; justify-content: center; margin: 0 0 1em; }
 .screen-page, .screen-live { border-top: 1px solid rgba(43, 29, 20, 0.3); padding: 0.5em 0; }
 .screen-live { background: rgba(255, 246, 224, 0.55); padding: 0.5em 0.8em; }
