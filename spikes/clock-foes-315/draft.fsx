@@ -18,12 +18,28 @@ open Situations
 let args = fsi.CommandLineArgs |> Array.skip 1
 let cases = load args[0]
 
-/// Tuning only: "first" asks who comes before the steps are written; "kinds" lists the kinds in the request.
+/// Tuning only: "first" asks who comes before the steps are written; "kinds" lists the kinds in the request; "head" is
+/// the plotter before #315, with no word of who comes, to compare the rest of the plan with.
 let variant = if args.Length > 3 then args[3].Split '+' |> Set.ofArray else Set.empty
+
+/// The plan without `Comes`, as the plotter wrote it before #315.
+type HeadClock = { Name: string; Owner: OwnerId; Wants: string; Steps: string list; Pace: ClockPace }
+type HeadPlan = { Secrets: Plot.Secret list; Clocks: HeadClock list; Scene: Plot.Scene }
+
+let headPlotter =
+    let from, until = NotebookPrompts.plotter.IndexOf " Comes: who comes", NotebookPrompts.plotter.IndexOf " Pace: Fast, Steady"
+    if from < 0 || until < from then failwith "the plotter's words on who comes have moved"
+    NotebookPrompts.plotter.Remove(from, until - from)
 
 let schemaFor (world: World) =
     let text = Schema.plan world
-    if not (variant.Contains "first") then text
+    if variant.Contains "head" then
+        let root = JsonNode.Parse(text)
+        let clock = root["properties"].["Clocks"].["items"]
+        clock["properties"].AsObject().Remove "Comes" |> ignore
+        clock["required"] <- JsonArray([| for name in [ "Name"; "Owner"; "Wants"; "Steps"; "Pace" ] -> JsonValue.Create name :> JsonNode |])
+        root.ToJsonString()
+    elif not (variant.Contains "first") then text
     else
         let root = JsonNode.Parse(text)
         let clock = root["properties"].["Clocks"].["items"]
@@ -53,9 +69,26 @@ let repeats, label = int args[1], args[2]
 let folder = Path.Combine(RunsRoot.folder Context.repoRoot, RunsRoot.runId label)
 Directory.CreateDirectory folder |> ignore
 let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults
+let headAgent = Llm.agent (Llm.chatClient engine.Http engine.Settings) "plotter" headPlotter 0.8f
+
+let plan (world: World) (prompt: string) : Result<Plot.Plan, string> =
+    if variant.Contains "head" then
+        let result, _, _ = (Llm.runJson<HeadPlan> headAgent "plan" (schemaFor world) prompt CancellationToken.None).GetAwaiter().GetResult()
+        result
+        |> Result.map (fun plan ->
+            { Secrets = plan.Secrets
+              Scene = plan.Scene
+              Clocks =
+                [ for clock in plan.Clocks ->
+                      { Name = clock.Name; Owner = clock.Owner; Wants = clock.Wants; Steps = clock.Steps; Pace = clock.Pace
+                        Comes = Arrival.Nobody NoFoe.Sign } ] })
+    else
+        let result, _, _ = (Llm.runJson<Plot.Plan> engine.Plotter "plan" (schemaFor world) prompt CancellationToken.None).GetAwaiter().GetResult()
+        result
+
 let mode = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
 
-type Row = { Key: string; Case: string; Repeat: int; Seconds: float; Problem: string; Place: string; Clock: ProgressClock option; Foes: bool; Said: string }
+type Row = { Key: string; Case: string; Repeat: int; Seconds: float; Problem: string; Place: string; Clock: ProgressClock option; Foes: bool; Said: string; Plan: Plot.Plan option }
 
 let rows =
     [ for repeat in 1..repeats do
@@ -63,7 +96,7 @@ let rows =
               (ModelGuard.ensure (ModelGuard.live mode) "before a plan").GetAwaiter().GetResult()
               let world, prompt = request case
               let watch = Diagnostics.Stopwatch.StartNew()
-              let result, _, _ = (Llm.runJson<Plot.Plan> engine.Plotter "plan" (schemaFor world) prompt CancellationToken.None).GetAwaiter().GetResult()
+              let result = plan world prompt
               let clock, problem =
                   match result with
                   | Error error -> None, error.Split('\n')[0]
@@ -73,6 +106,7 @@ let rows =
               let row =
                   { Key = ""; Case = case.Id; Repeat = repeat; Seconds = Math.Round(watch.Elapsed.TotalSeconds, 2); Problem = problem
                     Place = world.Locations[world.PartyLocation].Name; Clock = clock
+                    Plan = Result.toOption result
                     Foes = clock |> Option.bind _.Comes |> Option.exists (fun comes -> not comes.IsNobody)
                     Said =
                       match clock |> Option.bind _.Comes with
