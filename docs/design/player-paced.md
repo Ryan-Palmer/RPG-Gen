@@ -116,7 +116,9 @@ be done in any order. Fewer is fine for a short book.
 **Critical** (only the act's last one):
 
 - The journal names it from the act's first page: what, who and where.
-- The place is made at the act's start, on the map, with a way there, and if possible a second way.
+- With a fixed map (#327) the place is picked at the act's start from the places already there: it has two ways, holds
+  no unsettled missable event, and is one not yet visited where possible. Without it, the place is made at the act's
+  start, with a way there and if possible a second.
 - **Point of no return.** On arrival the page shows the threshold and says so plainly. The player presses a button to go
   in, or goes elsewhere. The model does not judge this.
 - Going in fires the event. Its outcome ends the act, won or lost.
@@ -144,8 +146,10 @@ a set piece is what a waiting event contains. One mechanism, three uses.
 - **Map (Ryan, 23 December):** the map is fixed ahead and shrouded. The party sees where it has been and the places
   adjoining where it is, and more as it explores. The act's critical place shows through the shroud from the act's first
   page, named and marked. A missable place appears only when the party is next to it.
-- **The way there:** a mark beyond unseen ground does not say which exit to take. Code knows the path, so the journal
-  says where it starts.
+- **The way there (agreed with #327):** no road is drawn until uncovered. "We go to <the critical place>" works at once:
+  code takes the shortest way over the whole map, and the page takes the party to the first place on it they have not
+  visited. So the goal is always reachable and the way is still explored.
+- **Places made in play** are always `Within` the party's place: never critical, not on the map.
 - **Talk:** a person asked around may mention a missable place; that does not lift the shroud from it.
 - **Stumbling:** places are ordinary places. An explorer finds a missable event by going there.
 - **After 40 pages of wandering** the journal reads the same, because nothing moved. A "what were we doing?" answer is
