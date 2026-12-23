@@ -224,6 +224,17 @@ let tests =
               Expect.isFalse (calmed.Events |> List.exists _.IsFightBegan) "won over: no fight"
           }
 
+          testTask "a strike page that puts the foe out of action, or pays, ends in no fight" {
+              for name, ops in
+                  [ "asleep", [ AddCondition(foeId, Unconscious, Some 60) ]
+                    "tied", [ AddCondition(foeId, Restrained, Some 60) ]
+                    "captured", [ SetTag(Character foeId, "captured") ]
+                    "paid", [ ChangeGold(CharacterId "bram", -100) ] ] do
+                  let! (page: Page), (_: string) = turn (withDanger (DangerStage.Striking(0, 0))) ops
+                  Expect.isEmpty page.Rejected $"{name}: the op was accepted"
+                  Expect.isFalse (page.Events |> List.exists _.IsFightBegan) $"{name}: no fight"
+          }
+
           test "a notebook with no danger is stored as before" {
               Expect.isFalse ((Json.serialize full).Contains "Danger") "the field is left out"
               let read = Json.deserialize<DmNotebook>(Json.serialize (withDanger (DangerStage.Striking(3, 1))))

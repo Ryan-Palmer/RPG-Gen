@@ -41,7 +41,6 @@
     <Compile Include="DifficultyTests.fs" />
     <Compile Include="RulingsTests.fs" />
     <Compile Include="NotebookTests.fs" />
-    <Compile Include="DangersTests.fs" />
     <Compile Include="ObstaclesTests.fs" />
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
@@ -51,6 +50,7 @@
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="DangersTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
     <Compile Include="RecruitTests.fs" />

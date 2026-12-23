@@ -83,7 +83,7 @@ let tests =
               let now = Evolve.ofPages unanswered
               Expect.isTrue (Dangers.strikes unanswered now []) "the page being written ends with the attack"
 
-              let began, _ = Combat.ambush 7UL 3 now (Dangers.attack now)
+              let began, _ = Combat.ambush 7UL 3 now (Dangers.attack now [])
 
               match began with
               | FightBegan fight :: _ ->
@@ -121,7 +121,7 @@ let tests =
               Expect.isTrue (Dangers.strikes ready now [ success "wolf" ]) "the foe's own roll is no answer"
               let down = Evolve.fold now [ LifeChanged(CharacterId "bram", Down) ]
               Expect.isFalse (Dangers.strikes ready down []) "a hero is down"
-              Expect.isEmpty (Dangers.attack down) "nor if the page put one down"
+              Expect.isEmpty (Dangers.attack down []) "nor if the page put one down"
 
               let once = playOn ready [ page 3 [], true ]
               Expect.equal (stageAfter once) (Some(DangerStage.Striking(1, 1))) "held back once"
@@ -141,7 +141,7 @@ let tests =
 
               let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
               let left = Evolve.fold (Evolve.ofPages ready) [ CharacterMoved(wolfId, cave) ]
-              Expect.isEmpty (Dangers.attack left) "the foe left on the strike page itself"
+              Expect.isEmpty (Dangers.attack left []) "the foe left on the strike page itself"
 
               let fought = playOn (play [ hostile ] [ page 1 [], true ]) [ roundPage 2, true; page 3 [], true ]
               Expect.equal (stageAfter fought) (Some(DangerStage.Over 3)) "the party attacked first: it had its fight"
@@ -215,6 +215,104 @@ let tests =
           test "a hidden foe threatens no one" {
               let hidden = [ hostile; TagSet(Character wolfId, "hidden") ]
               Expect.isNone (Dangers.question (play hidden [] @ [ page 1 [] ])) "hidden"
+          }
+
+          test "a foe that cannot attack does not strike, nor is one a danger" {
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
+              let now = Evolve.ofPages ready
+              Expect.isNonEmpty (Dangers.attack now []) "able: it strikes"
+
+              let unable =
+                  [ for condition in [ Unconscious; Paralyzed; Stunned; Restrained; Charmed ] do
+                        ConditionAdded(wolfId, condition, None)
+                    for tag in [ "captured"; "bound"; "hidden"; "asleep"; "trapped-in-rubble" ] do
+                        TagSet(Character wolfId, tag) ]
+
+              for event in unable do
+                  Expect.isEmpty (Dangers.attack (Evolve.fold now [ event ]) []) $"no strike: {event}"
+                  Expect.isNone (Dangers.question (play [ hostile; event ] [] @ [ page 1 [] ])) $"no danger: {event}"
+          }
+
+          test "only foes that can attack join its fight" {
+              let bandit id name =
+                  { wolf world with
+                      Id = CharacterId id
+                      Name = name
+                      StatBlock = Some "bandit"
+                      Attitude = Hostile }
+
+              for unable in
+                  [ TagSet(Character(CharacterId "rat"), "hidden")
+                    ConditionAdded(CharacterId "rat", Unconscious, None) ] do
+                  let start = [ CharacterCreated(bandit "thug" "Thug"); CharacterCreated(bandit "rat" "Rat"); unable ]
+
+                  let now = Evolve.ofPages (play start [ page 1 [], true; page 2 [], true ])
+
+                  match Dangers.attack now [] with
+                  | [ StartFight(foes, false, _) ] ->
+                      Expect.equal foes [ CharacterId "thug" ] $"only the thug: {unable}"
+                  | other -> failwithf "no fight: %A" other
+          }
+
+          test "what the page did to the foe, or paid, holds the strike" {
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
+              let now = Evolve.ofPages ready
+              let mira = CharacterId "mira"
+
+              for event in
+                  [ GoldChanged(mira, -500)
+                    GoldChanged(wolfId, 500)
+                    ConditionAdded(wolfId, Blinded, None)
+                    TagSet(Character wolfId, "wary")
+                    ItemTransferred(ItemId "meat", HeldBy wolfId) ] do
+                  Expect.isEmpty (Dangers.attack now [ event ]) $"held: {event}"
+
+              for event in [ GoldChanged(mira, 500); ConditionAdded(mira, Prone, None); TagSet(Character mira, "wet") ] do
+                  Expect.isNonEmpty (Dangers.attack now [ event ]) $"no answer: {event}"
+          }
+
+          test "a completed long rest ends it" {
+              let rested = page 2 [ LongRestEnded(GameTime 900) ]
+
+              Expect.equal
+                  (stageAfter (play [ hostile ] [ page 1 [], true; rested, true ]))
+                  (Some(DangerStage.Over 2))
+                  "over"
+
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
+              let slept = Evolve.fold (Evolve.ofPages ready) [ LongRestEnded(GameTime 900) ]
+              Expect.isFalse (Dangers.strikes ready slept []) "nor does it strike on the page of the rest"
+          }
+
+          test "the page that closes the book brings no strike, and no danger begins there" {
+              let closing (world: World) =
+                  let arc = Expect.wantOk (StoryArc.ofSpine world here 0 ArcTests.spine) "an arc"
+
+                  ArcDrafted
+                      { arc with
+                          Cast = []
+                          Acts = arc.Acts |> List.map (fun act -> { act with Ended = Some 2 }) }
+
+              let ready = play [ hostile ] [ page 1 [], true; page 2 [], true ]
+              let last = List.last ready
+
+              let pages =
+                  List.truncate 2 ready
+                  @ [ { last with
+                          Arced = Some [ closing (Evolve.ofPages ready) ] } ]
+
+              let now = Evolve.ofPages pages
+              Expect.isTrue (StoryArc.closing now) "the next page closes the book"
+              Expect.isTrue (now.Notebook.Danger |> Option.exists _.Stage.IsStriking) "a danger was about to strike"
+              Expect.isFalse (Dangers.strikes pages now []) "no strike"
+              Expect.isEmpty (Dangers.attack now []) "no fight"
+              Expect.isNone (Dangers.live pages now) "no note"
+
+              let calm = play [ hostile ] []
+
+              Expect.isFalse
+                  (Dangers.mayBegin calm (Evolve.fold (Evolve.ofPages calm) [ closing (Evolve.ofPages calm) ]))
+                  "none begins"
           }
 
           test "only sure answers count, in both orders" {
