@@ -32,7 +32,8 @@ let watched (program: string) (arguments: string) (limit: int) =
             if used > limit || clock.Elapsed > TimeSpan.FromMinutes 60.0 then
                 child.Kill true
                 use http = new HttpClient(Timeout = TimeSpan.FromSeconds 5.0)
-                for path, body in [ "interrupt", "{}"; "free", """{"unload_models":true,"free_memory":true}""" ] do
+                if fsi.CommandLineArgs |> Array.contains "--go" then
+                  for path, body in [ "interrupt", "{}"; "free", """{"unload_models":true,"free_memory":true}""" ] do
                     try http.PostAsync($"http://127.0.0.1:8188/{path}", new StringContent(body)).Wait() with _ -> ()
                 say $"STOP: {used} MiB (limit {limit}), {clock.Elapsed.TotalMinutes:F0} min"
                 -1, max peak used
@@ -52,11 +53,12 @@ let summary label peak =
     let seconds (key: string -> bool) = lines |> List.collect (fun line -> [ for timing in line.GetProperty("Timings").EnumerateObject() do if key timing.Name then timing.Value.GetDouble() ])
     let before = lines |> List.map _.GetProperty("GpuBefore").GetInt32()
     say $"{label}: {lines.Length} pages, peak {peak} MiB, start {List.min before}-{List.max before} MiB"
-    say $"  median page {median (seconds ((=) "page")):F1} s, words {median (seconds ((=) "words")):F1} s, portraits {median (seconds _.StartsWith("portrait-")):F1} s ({(seconds _.StartsWith("portrait-")).Length}), free {median (seconds ((=) "free")):F1} s"
-    say $"  errors {lines |> List.filter (text "Error" >> (<>) "") |> List.length}, words on the CPU {lines |> List.filter (text "WordsOnCpu" >> (<>) "") |> List.length}, 30 s waits run out {lines |> List.sumBy (fun line -> [ "Error"; "WordsOnCpu" ] |> List.filter (fun name -> (text name line).Contains "/free sent for") |> List.length)}"
-    for line in lines do
-        for name in [ "Error"; "WordsOnCpu" ] do
-            if text name line <> "" then say $"  {text "Scenario" line} p{line.GetProperty("Page").GetInt32()} {name}: {text name line}"
+    let portraits = seconds _.StartsWith("portrait-")
+    say (sprintf "  median page %.1f s, words %.1f s, portraits %.1f s (%d), free %.1f s" (median (seconds ((=) "page"))) (median (seconds ((=) "words"))) (median portraits) portraits.Length (median (seconds ((=) "free"))))
+    let doubts = [ for line in lines do for name in [ "Error"; "WordsOnCpu" ] do if text name line <> "" then text "Scenario" line, line.GetProperty("Page").GetInt32(), name, text name line ]
+    let count (wanted: string) = doubts |> List.filter (fun (_, _, name, _) -> name = wanted) |> List.length
+    say (sprintf "  errors %d, words on the CPU %d, 30 s waits run out %d" (count "Error") (count "WordsOnCpu") (doubts |> List.filter (fun (_, _, _, why) -> why.Contains "/free sent for") |> List.length))
+    for scenario, page, name, why in doubts do say $"  {scenario} p{page} {name}: {why}"
 
 for arm in [ "new"; "head" ] do
     if not (File.Exists(exe arm)) then failwith $"no build: {exe arm}"
@@ -79,5 +81,7 @@ if fsi.CommandLineArgs |> Array.contains "--go" then
 else
     for run in [ baseA; baseB ] do
         if not (Directory.Exists(Path.Combine(runs, run, "stories"))) then failwith $"no {run}"
-    for arm in [ "new"; "head" ] do say $"{arm}: exit and peak {watched (exe arm) $"images compare {baseA} {baseB}" Int32.MaxValue}"
-    say $"stop at once (a limit of 0): {watched "ping" "-n 20 127.0.0.1" 0}"
+    for arm in [ "new"; "head" ] do say (sprintf "%s: exit and peak %A" arm (watched (exe arm) $"images compare {baseA} {baseB}" Int32.MaxValue))
+    say (sprintf "stop at once (a limit of 0): %A" (watched "ping" "-n 20 127.0.0.1" 0))
+    // The summary, on a saved draw.
+    if Directory.GetDirectories(runs, "*-hilde-d2").Length > 0 then summary "hilde-d2" 0
