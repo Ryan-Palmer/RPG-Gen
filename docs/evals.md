@@ -2088,6 +2088,10 @@ items of a half with `labelled --set play` or `--set play-confirm`, and `resolve
 `--set play-confirm`. An item with no label for that set is left out. Use `play-confirm` only to confirm a change chosen
 on `play`, as for the other sets.
 
+## Suggested actions (#298)
+
+`RPGGen.Eval options [--set blind] --label <name>` writes today's three suggestions and the panel's options on saved pages and plays every option as a full turn (`docs/design/options-panel.md`). `--arm today|panel` runs one arm, `--write-only` plays nothing, `--check` uses no model. It prints ids and counts, never an option's words. Sets: `evals/labelled/options.json` (12 tuning pages) and `options-blind.json` (23 pages; run once on 23 Dec and spent). Blind readers' sheets and counts: `spikes/options-298/sheets.fsx` and `count.fsx`. The panel failed marks 1, 4, 5 and 6 and is not in play.
+
 ## Eval mode: two runs side by side (#170; Ryan, 11 Dec)
 
 Gemma has two load settings, and every run that calls Gemma through the guard (the labelled, Resolver, fight

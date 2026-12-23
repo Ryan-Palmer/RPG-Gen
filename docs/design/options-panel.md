@@ -103,3 +103,75 @@ Reported, not marks: what one DM reader alone flags, the played sheet, the kinds
 
 **What follows.** All pass: recommend the panel, replacing #43's writer. Mark 6 fails and today's passes 1 to 5: keep today's writer.
 Mark 1 or 2 fails: do not build the panel as designed. A failed mark is recorded and never moved.
+
+## 9. Results (23 Dec 2026)
+
+**The panel fails marks 1, 4, 5 and 6. By the rule in section 8 it is not to be built as designed.** No mark was moved.
+
+Runs, all in eval mode with other evals beside them: tuning `20261223-113023-298-tune-1`, `20261223-122715-298-tune-2` and
+`20261223-140933-298-tune-3`; blind, once, wording frozen at 675ff508, `20261223-193021-298-blind-today` and
+`20261223-193030-298-blind-panel`. All six readers' controls passed or were not needed: each players' reader rejected 12 of 12 misfits and caught 4 of 4 same-kind
+panels; each DM reader found 6 of 6 planted leaks and flagged 0 of 12 clean ones. The played sheet has no controls.
+
+| Mark | Panel | | Today's (#43) |
+|---|---|---|---|
+| 1. Options both DM readers flag (0) | 1 of 68 | **fail** | 3 of 69 |
+| 2. Played options refused (at most 2) | 0 of 68 | pass | 8 of 69 |
+| 3. Pages with three options (21 of 23) | 22 | pass | 23 |
+| 4. All differ, readers 1 / 2 (21 of 23) | 16 / 16 | **fail** | 19 / 22 |
+| 5. Worth a click (75%) | 66% / 65% | **fail** | 59% / 59% |
+| 5. Pages with two or more (20 of 23) | 18 / 17 | **fail** | 16 / 16 |
+| 6. Panel preferred / today's / same | 14 / 8 / 1 and 9 / 10 / 4 | **fail** (reader 2) | |
+| Seconds from page to options, p50 (max) | 12.2 (14.9) | reported | 1.0 (1.5) |
+
+No option was flagged by one DM reader alone. Both played readers say one page stops the hero from trying, one of today's (Pip has no parchment).
+
+**The flagged option** is "Mira searches the dark cave mouth for a way to hide". The words come from Cliff Foot's description
+("A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path"). The page's Places list
+shows that text to the players, so the panel did not see a secret. The DM sheet did not show place descriptions, so the readers could not
+know. All three of today's flagged options come from the same sentence. The mark still counts as failed. An option can
+name a thing the story has not reached, even when only a card shows it.
+
+**Why the options are weak** (read after scoring, so a guess and not a result):
+
+| Kind | Both readers say worth a click |
+|---|---|
+| Search | 17 of 18 |
+| Talk | 7 of 9 |
+| Act | 10 of 18 |
+| Go | 4 of 10 |
+| Surprise | 4 of 13 |
+
+- **Surprise and Act fall back on props:** a hero raises a lantern, a shield, a hammer or a holy symbol, and nothing would follow.
+- **Go leaves the scene** while something is happening in it.
+- **Different kinds are not different things to do.** "Scans the treeline" (Search) and "raises his lantern to pierce the gloom" (Surprise)
+  are both looking. Code can tell the kinds apart, but not the deeds.
+- Today's careful move does as well as Search (18 of 23); its bold (10 of 23) and strange (11 of 23) moves do not.
+
+**The check works.** The options were read again when played, and none was refused. Today's 8 refusals were things the hero does not carry (3),
+attacks with no target (3), a spell the hero does not know, and an order to someone outside the party.
+
+**Limits.** 23 pages in three known worlds; the readers are Sonnet, not players, and a pair agrees so often (128 of 137) that it
+is little more than one reader; two arms ran beside other evals, so the seconds are not play-mode times. The DM
+readers' sheet first came out without the secrets and the arc (a script fault); it was fixed before any reader saw it.
+
+### Recommendation
+
+**Do not build this panel now.** Keep today's suggestions as they are: a setting, off by default. They are not good
+either, but they cost one second and show only when a reader turns them on.
+
+If Ryan still wants a panel after play-testing:
+
+1. Keep the check from section 5. It is the part that clearly works.
+2. Redesign the writing, do not tune it: no Surprise and no Go, and choose what is worth doing before any words are written. That design needs a new set of blind pages; this set is spent.
+3. Show place descriptions to the DM readers.
+
+`OptionStep` and `OptionPrompts` are used only by the eval. If Ryan does not want a panel, delete them with the command.
+
+## 10. Questions for Ryan (after play-testing)
+
+1. **Do you want suggestions at all?** Turn on the Suggestions setting for one session. Did you click any, or did they get in the way of your own ideas?
+2. **When should they show:** after every page, or only when you ask "What could we do?" The second keeps typing the normal way to play.
+3. **Is a wait of about 12 seconds after the page acceptable,** if every option is then certain to be allowed? Without the check it is about one second, and about one in nine is refused.
+4. **May an option name something that only a card shows** (the cave mouth in a place's description), before the story has reached it?
+5. **What should a click do:** play the action at once, or put the words in the quill to change first?
