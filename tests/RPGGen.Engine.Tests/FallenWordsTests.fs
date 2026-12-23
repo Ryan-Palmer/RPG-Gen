@@ -160,7 +160,7 @@ let turnPages =
               let! _, resolve, narrate =
                   turnAfter
                       (compass @ fallen)
-                      "Bram pulls a blade of light from the void."
+                      "Bram pulls a blade of light from the void while Mira cheers."
                       [ order bramId "Bram pulls a blade of light" (NoRoll "ordinary")
                         order miraId "Mira cheers him on" (NoRoll "ordinary") ]
 
