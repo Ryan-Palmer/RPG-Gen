@@ -321,7 +321,10 @@ let told (start: World) (accepted: (int * Op * World) list) (after: World) (ops:
         |> List.sumBy (_.Cp >> int64)
 
     let sums =
-        [ if gain > 0L then
+        [ if gain > 0L && room start accepted after = own start accepted then
+              // The Narrator repeats this one (8 of 10 pages, against 1 of 13 with the other; docs/design/quest-pay.md).
+              $"The coin and treasure the party gains here come to {money gain} in all, and no larger sum is paid."
+          elif gain > 0L then
               $"In all this leaves the party {money gain} richer in coin and treasure, and no more."
           elif promised = 0L then
               "The party is left with no more coin and treasure than before."

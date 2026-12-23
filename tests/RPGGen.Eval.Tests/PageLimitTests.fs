@@ -199,7 +199,9 @@ let private gained (before: World) (applied: Decide.Applied) =
 /// Whether the page tells this sum as all the party gains.
 let private tells cp (applied: Decide.Applied) =
     applied.Lowered
-    |> Option.exists _.Told.Contains($"leaves the party {Legality.money cp} richer in coin and treasure, and no more")
+    |> Option.exists (fun lowered ->
+        lowered.Told.Contains $"the party gains here come to {Legality.money cp} in all"
+        || lowered.Told.Contains $"leaves the party {Legality.money cp} richer in coin and treasure, and no more")
 
 let private things name category key value quantity toward =
     CreateItem
@@ -706,7 +708,9 @@ let rewards =
                             if gain > 0L then
                                 Expect.isTrue (tells (int gain) applied) $"told {lowered.Told}, gained {gain}; {about}"
                             else
-                                Expect.isFalse (lowered.Told.Contains "richer") $"no gain told; {about}"
+                                Expect.isFalse
+                                    (lowered.Told.Contains "richer" || lowered.Told.Contains "party gains here")
+                                    $"no gain told; {about}"
 
                     ]
 
@@ -726,7 +730,7 @@ let rewards =
 
               Expect.equal
                   lowered.Told
-                  "In all this leaves the party 500 gp richer in coin and treasure, and no more."
+                  "The coin and treasure the party gains here come to 500 gp in all, and no larger sum is paid."
                   "one sentence"
 
               let title = hall.Quests[QuestId "the-cliff-road-wolf"].Title
