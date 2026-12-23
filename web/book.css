@@ -1275,7 +1275,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .ribbons { position: relative; left: auto; top: auto; z-index: 2; flex-direction: row; flex-wrap: wrap; justify-content: center; margin: 0 0 0.6rem; }
   .plate-frame { flex: none; height: 46vh; }
   .ribbon { min-width: 0; padding: 0 1.3em 0 0.9em; }
-  .panel { position: fixed; inset: 1rem; font-size: 15px; }
+  .panel { position: fixed; inset: 1rem; z-index: 11; font-size: 15px; } /* over the quill */
   .panel-body { padding: 0.6em 0.9em 1.4em; }
   .panel-title { font-size: 1.45em; letter-spacing: 0.1em; }
   .panel-title::before, .panel-title::after { display: none; }
@@ -1334,7 +1334,7 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .remove-character:hover { color: var(--vermilion); border-color: var(--vermilion); }
 .party-cards.alone .remove-character { visibility: hidden; }
 .remove-icon { width: 100%; height: 100%; }
-.class-about { margin: 0.2em 0 0.6em 9.4em; font-size: 0.9em; color: var(--ink-soft); line-height: 1.45; }
+.class-about { margin: 0.2em 0 0.6em 10.4em; font-size: 0.9em; color: var(--ink-soft); line-height: 1.45; }
 
 .abilities-table { border-collapse: collapse; margin: 0.3em 0 0.8em; font-variant-numeric: lining-nums tabular-nums; }
 .abilities-table th, .abilities-table td { padding: 0.15em 0.7em; text-align: center; }
@@ -1678,3 +1678,6 @@ dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
 .library-unread ul { margin: 0; padding-left: 1.2em; }
 .library-picks { list-style: none; margin: 0.6em 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5em 0.8em; }
 .member-keep { margin-top: 0.8em; }
+/* Alone on its form, the card needs no heading under the form's own. */
+.panel-title + .party-cards { margin-top: 1em; }
+.panel-title + .party-cards .character-top { display: none; }

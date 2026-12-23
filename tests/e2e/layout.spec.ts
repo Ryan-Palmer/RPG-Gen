@@ -63,6 +63,14 @@ test("on a phone the turn buttons rest at the book's foot, off the quill, and an
   // Polled: the panel slides in.
   const above = () => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("#panel, #next")?.id, [x + width / 2, y + height / 2]);
   await expect.poll(above).toBe("panel");
+  // The quill too, which is in view under a short page.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const overQuill = () =>
+    page.evaluate(() => {
+      const quill = document.querySelector("#turn")!.getBoundingClientRect();
+      return document.elementFromPoint(quill.x + quill.width / 2, quill.y + 20)?.closest("#panel, #turn")?.id;
+    });
+  await expect.poll(overQuill).toBe("panel");
 });
 
 test("the book keeps its size as the quill's buttons come and go, and on a phone the quill is as wide as the card", async ({ page }) => {
