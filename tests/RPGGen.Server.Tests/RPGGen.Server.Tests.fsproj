@@ -6,7 +6,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\Blank.fs" Link="Blank.fs" />
     <Compile Include="Fixture.fs" />
+    <Compile Include="Http.fs" />
     <Compile Include="ScribeTests.fs" />
     <Compile Include="FakeEngineTests.fs" />
     <Compile Include="PicturesTests.fs" />

@@ -114,7 +114,7 @@ test.describe("slash commands in the quill", () => {
     expect(await pageCount(request)).toBe(count);
 
     // Tear out the page the command wrote (once its plate is drawn: the tear-out waits for the engraver).
-    await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#undo")).toBeVisible();
     page.once("dialog", (dialog) => void dialog.accept());
     await quill(page).fill("/tear-out");
     await quill(page).press("Enter");

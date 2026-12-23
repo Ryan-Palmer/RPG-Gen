@@ -116,7 +116,7 @@ let private struck actor target : PlannedAction =
 let private dataTests =
     testList
         "temperaments as stat-block data (#100)"
-        [ test "every SRD stat block has the temperament its creature fights with" {
+        [ test "every stat block on offer has the temperament its creature fights with" {
               let expected =
                   [ "commoner", Cowardly
                     "bandit", Cowardly
@@ -135,7 +135,7 @@ let private dataTests =
                     "wolf", Pack ]
 
               Expect.equal
-                  (statBlocks |> List.map (fun block -> block.Key, block.Temperament))
+                  (offeredBlocks |> List.map (fun block -> block.Key, block.Temperament))
                   expected
                   "one per block, in the data's order"
           }

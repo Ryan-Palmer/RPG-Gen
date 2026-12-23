@@ -119,10 +119,21 @@ if (button) {
     button.setAttribute("aria-expanded", String(open));
   };
   button.addEventListener("click", () => toggle(panel.hidden !== false));
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || panel.hidden) return;
-    if (panel.contains(document.activeElement)) button.focus(); // not left on a hidden choice
-    toggle(false);
+  // First of the page's Escapes: it puts away the settings alone, not a panel under them too.
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || panel.hidden) return;
+      event.stopImmediatePropagation();
+      if (panel.contains(document.activeElement)) button.focus(); // not left on a hidden choice
+      toggle(false);
+    },
+    true,
+  );
+  // Tab past the last choice (or back past the button): they would lie over what has the focus now.
+  document.addEventListener("focusin", (event) => {
+    const target = event.target as Node;
+    if (!panel.hidden && !panel.contains(target) && target !== button) toggle(false);
   });
   document.addEventListener("click", (event) => {
     const target = event.target as Node;

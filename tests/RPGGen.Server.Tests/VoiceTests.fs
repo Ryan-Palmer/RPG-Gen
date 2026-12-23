@@ -52,8 +52,7 @@ let private recording (order: ConcurrentQueue<string>) : Speech.Speaker =
       Park =
         fun _ ->
             order.Enqueue "park"
-            Task.FromResult(Ok())
-      Unpark = fun _ -> Task.FromResult(Ok()) }
+            Task.FromResult(Ok()) }
 
 /// A page on which the Chapel Keeper speaks once.
 let private quoting =
@@ -67,6 +66,16 @@ let private keeper =
         Pronouns = Some Pronouns.He
         Visual = "stooped, grey robe" }
 
+/// A second of a buzzing voice, as the sidecar writes a clip.
+let private tone (hertz: float) =
+    let pcm =
+        Array.init 48_000 (fun index ->
+            let at = 2.0 * Math.PI * hertz * float index / 48_000.0
+            BitConverter.GetBytes(int16 (4_000.0 * (sin at + sin (2.0 * at) / 2.0))))
+        |> Array.concat
+
+    Array.append (Speech.wavHeader 48_000 pcm.Length) pcm
+
 /// Every quote is this person's.
 let private speaks (person: Character) : Voice.Who =
     fun pages _ ->
@@ -76,23 +85,16 @@ let private speaks (person: Character) : Voice.Who =
 
 let private withStory (test: Store.StoriesRoot -> StoryHeader -> Task<'result>) : Task<'result> =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-voice-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
 
         let header =
             { Fixture.story.Header with
                 Id = "spoken" }
 
-        try
-            Expect.isOk (Store.create stories header) "created"
+        Fixture.store stories header before
 
-            for page in before do
-                Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
-
-            return! test stories header
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        return! test stories header
     }
 
 /// What a turn left: its result, the speaker's and illustrator's calls in order, the story as a reload sees it, page
@@ -228,8 +230,7 @@ let tests =
               let failing: Speech.Speaker =
                   { Speak = fun _ _ _ _ -> Task.FromResult(Error "the voice is not answering")
                     Design = fun _ _ _ -> Task.FromResult(Error "none")
-                    Park = fun _ -> Task.FromResult(Error "the voice is not answering")
-                    Unpark = fun _ -> Task.FromResult(Ok()) }
+                    Park = fun _ -> Task.FromResult(Error "the voice is not answering") }
 
               do!
                   withStory (fun stories header ->
@@ -470,6 +471,102 @@ let tests =
                       })
           }
 
+          testTask "a child's clip is the highest of three takes, a failed one skipped; a grown-up has one (#345)" {
+              let child = { keeper with Visual = "a skinny boy" }
+              let low, high = tone 130.0, tone 280.0
+
+              for who, takes, designs, kept, why in
+                  [ child, [ Ok low; Ok high; Ok low ], 3, Some high, "the highest"
+                    child, [ Error "silent"; Ok low; Ok high ], 3, Some high, "the first failed"
+                    child, [ Ok low; Error "silent"; Error "silent" ], 3, Some low, "one came out"
+                    child, List.replicate 3 (Error "silent"), 3, None, "none came out"
+                    keeper, [ Ok low; Ok high; Ok high ], 1, Some low, "a grown-up" ] do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              let asked = ConcurrentQueue takes
+
+                              let speaker =
+                                  { recording (ConcurrentQueue()) with
+                                      Design =
+                                          fun _ _ _ ->
+                                              match asked.TryDequeue() with
+                                              | true, take -> Task.FromResult take
+                                              | _ -> failwith "asked too often" }
+
+                              let voice = Voice.start speaker (speaks who) stories ignore
+                              do! Voice.readPage voice header.Id [ quoting ]
+                              let clip = Path.Combine(Store.folder stories header.Id, Clips.path who)
+                              Expect.equal (3 - asked.Count) designs $"{why}: takes"
+
+                              Expect.equal
+                                  (if File.Exists clip then Some(File.ReadAllBytes clip) else None)
+                                  kept
+                                  $"{why}: kept"
+
+                              // Whoever has a voice keeps it: no take is made again.
+                              if kept.IsSome then
+                                  asked.Clear()
+                                  do! Voice.readPage voice header.Id [ quoting ]
+                                  Expect.equal (File.ReadAllBytes clip) kept.Value $"{why}: still"
+                          })
+          }
+
+          testTask "a player who goes on ends a child's extra takes, begun or not (#345)" {
+              for comesDuring, designs in [ 1, 1; 2, 2 ] do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              let child = { keeper with Visual = "a skinny boy" }
+                              let started = List.init 3 (fun _ -> TaskCompletionSource())
+                              let goOn = TaskCompletionSource()
+                              let mutable asked = 0
+
+                              let speaker =
+                                  { recording (ConcurrentQueue()) with
+                                      Design =
+                                          fun _ _ stop ->
+                                              task {
+                                                  asked <- asked + 1
+                                                  let take = asked
+                                                  started[take - 1].SetResult()
+
+                                                  if take = comesDuring then
+                                                      if take = 1 then
+                                                          do! goOn.Task // the first take is always finished
+                                                      else
+                                                          do! Task.Delay(Timeout.Infinite, stop)
+
+                                                  return Ok(tone 130.0)
+                                              } }
+
+                              let voice = Voice.start speaker (speaks child) stories ignore
+                              let engraver = Pictures.none () |> Pictures.withVoice voice
+
+                              let turn =
+                                  Pictures.pageThenPicture
+                                      engraver
+                                      stories
+                                      header
+                                      before
+                                      (writer (Ok quoting))
+                                      ignore
+                                      ignore
+                                      CancellationToken.None
+
+                              do! started[comesDuring - 1].Task
+                              let waiting = Pictures.settled engraver
+                              goOn.SetResult()
+                              do! waiting.WaitAsync(TimeSpan.FromSeconds 20.0)
+                              let! _ = turn
+                              Expect.equal asked designs $"during take {comesDuring}"
+
+                              Expect.isTrue
+                                  (File.Exists(Path.Combine(Store.folder stories header.Id, Clips.path child)))
+                                  "the take there is, is kept"
+                          })
+          }
+
           testTask
               "the narrator speaks for a person with no look yet, or whose clip is refused, or when nobody knows (#46)" {
               let plain =
@@ -559,8 +656,7 @@ let tests =
                           task {
                               do! Task.Delay Timeout.Infinite
                               return Ok()
-                          }
-                    Unpark = fun _ -> Task.FromResult(Ok()) }
+                          } }
 
               do!
                   withStory (fun stories header ->

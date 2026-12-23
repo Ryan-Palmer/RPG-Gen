@@ -53,23 +53,16 @@ let private drawing: Illustrate.Illustration =
 /// A fresh stories folder holding the fixture's story up to `pages`, removed after `test`.
 let private withStory (pages: Page list) (test: Store.StoriesRoot -> StoryHeader -> Task<'result>) : Task<'result> =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-pictures-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
 
         let header =
             { Fixture.story.Header with
                 Id = "pictured" }
 
-        try
-            Expect.isOk (Store.create stories header) "created"
+        Fixture.store stories header pages
 
-            for page in pages do
-                Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
-
-            return! test stories header
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        return! test stories header
     }
 
 type private Outcome =
@@ -719,32 +712,28 @@ let tests =
           }
 
           test "a cover counts as drawn only when it is a whole PNG (#240)" {
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-cover-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
-              let cover = Path.Combine(root, "story", Illustrate.coverPath)
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let cover = Path.Combine(Store.folder stories "story", Illustrate.coverPath)
 
-              try
-                  Expect.isFalse (Pictures.hasCover stories "story") "none"
-                  Directory.CreateDirectory(Path.GetDirectoryName cover |> nonNull) |> ignore
-                  File.WriteAllBytes(cover, [||])
-                  Expect.isFalse (Pictures.hasCover stories "story") "a 0-byte cover is drawn again"
+              Expect.isFalse (Pictures.hasCover stories "story") "none"
+              Directory.CreateDirectory(Path.GetDirectoryName cover |> nonNull) |> ignore
+              File.WriteAllBytes(cover, [||])
+              Expect.isFalse (Pictures.hasCover stories "story") "a 0-byte cover is drawn again"
 
-                  let story: Store.Story =
-                      { Fixture.story with
-                          Header =
-                              { Fixture.story.Header with
-                                  Id = "story" } }
+              let story: Store.Story =
+                  { Fixture.story with
+                      Header =
+                          { Fixture.story.Header with
+                              Id = "story" } }
 
-                  let fake = (Pictures.fakeCover stories TimeSpan.Zero story CancellationToken.None).Result
-                  Expect.isOk fake "the fake cover is written"
-                  Expect.isTrue (Pictures.hasCover stories "story") "a whole one is drawn"
-                  let whole = File.ReadAllBytes cover
-                  File.WriteAllBytes(cover, whole[.. whole.Length - 5])
-                  Expect.isFalse (Pictures.hasCover stories "story") "a cut-short cover is drawn again"
-                  Expect.isFalse (File.Exists(cover + ".part")) "no part file left behind"
-              finally
-                  if Directory.Exists root then
-                      Directory.Delete(root, true)
+              let fake = (Pictures.fakeCover stories TimeSpan.Zero story CancellationToken.None).Result
+              Expect.isOk fake "the fake cover is written"
+              Expect.isTrue (Pictures.hasCover stories "story") "a whole one is drawn"
+              let whole = File.ReadAllBytes cover
+              File.WriteAllBytes(cover, whole[.. whole.Length - 5])
+              Expect.isFalse (Pictures.hasCover stories "story") "a cut-short cover is drawn again"
+              Expect.isFalse (File.Exists(cover + ".part")) "no part file left behind"
           }
 
           test "a header shows its cover only once drawn (#38)" {

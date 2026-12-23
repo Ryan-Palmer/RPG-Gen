@@ -129,7 +129,10 @@ export class TradeScreen {
   /** On a phone one page shows at a time. */
   private side: "shop" | "packs" = "shop";
   private dealt = false;
-  private busy = false;
+  /** An offer or an undo is with the server: leaving takes it back. */
+  private sent?: AbortController;
+  /** What a screen reader is told of each change: it stays on the page while the rest is drawn anew. */
+  private readonly teller = el("p", { class: "visually-hidden", role: "status" });
   /** Counts the questions asked, so an answer to an older one is dropped. */
   private asked = 0;
 
@@ -164,7 +167,11 @@ export class TradeScreen {
   }
 
   close(refusal?: string): void {
-    if (this.busy && refusal === undefined) return; // an answer is on its way: it may be a deal
+    if (this.sent) {
+      this.sent.abort();
+      this.sent = undefined;
+      this.dealt = true; // it may have been struck as the reader left: look again
+    }
     this.asked++;
     this.root.hidden = true;
     this.root.replaceChildren();
@@ -201,7 +208,7 @@ export class TradeScreen {
 
   /** Lay a lot on the counter, or take one back (`by` -1). */
   private move(list: List, good: CounterGood, by: number): void {
-    if (this.busy) return;
+    if (this.sent) return;
     const lots = Math.max(0, Math.min(good.Lots, this.lotsLaid(list, good) + by));
     const same = (laid: Laid) => laid.list === list && laid.good.Key === good.Key;
     this.laid = this.laid.some(same)
@@ -259,7 +266,7 @@ export class TradeScreen {
 
   /** Another sum of gold: the face and the words follow it. */
   private change(coin: number, typed = false): void {
-    if (!this.terms || !this.counter || this.busy) return;
+    if (!this.terms || !this.counter || this.sent) return;
     this.coin = Math.max(-this.terms.Till, Math.min(this.terms.Purse, coin));
     this.refusal = "";
     this.dice = undefined;
@@ -280,11 +287,15 @@ export class TradeScreen {
   }
 
   /** Send an offer or an undo, once, and show what came of it. */
-  private async send(request: (counter: Counter) => Promise<api.CounterReply>): Promise<void> {
-    if (this.busy || !this.counter) return;
-    this.busy = true;
+  private async send(request: (counter: Counter, signal: AbortSignal) => Promise<api.CounterReply>): Promise<void> {
+    if (this.sent || !this.counter) return;
+    const sent = (this.sent = new AbortController());
+    // The page may still be drying (its picture, its reading, the DM's notes): the trader waits for it, and says so.
+    const slow = window.setTimeout(() => this.paint(), 400);
     try {
-      const reply = await request(this.counter);
+      const reply = await request(this.counter, sent.signal);
+      if (sent.signal.aborted) return;
+      window.clearTimeout(slow);
       const answer = reply.Answer ?? "undone";
       this.dealt = true;
       // After a no the goods stay, for the price asked.
@@ -293,6 +304,7 @@ export class TradeScreen {
       if (kept.length) {
         this.laid = kept;
         this.terms = await api.counterTerms(this.id, reply.Counter, this.deal());
+        if (sent.signal.aborted) return;
         this.coin = Math.min(this.terms.Fair, this.terms.Purse);
         this.typed = false;
       }
@@ -300,11 +312,14 @@ export class TradeScreen {
       this.dice = reply.Dice;
       this.speech = says[answer];
       this.look = looks[answer] ?? this.look;
+      this.sent = undefined;
       this.draw();
     } catch (error) {
+      if (sent.signal.aborted) return;
+      this.sent = undefined;
       await this.refused(error as Error);
     } finally {
-      this.busy = false;
+      window.clearTimeout(slow);
     }
   }
 
@@ -396,11 +411,11 @@ export class TradeScreen {
     const short = terms ? terms.Fair - this.coin : 0;
 
     const verdict = part("verdict");
-    verdict.textContent = this.refusal || (terms && band ? this.verdict(terms, band.Offer) : empty ? "Nothing on the scales yet" : "…");
+    verdict.textContent = this.sent ? "The page is still drying: the deal waits for it" : this.refusal || (terms && band ? this.verdict(terms, band.Offer) : empty ? "Nothing on the scales yet" : "…");
     verdict.className = `verdict ${this.refusal || short > 0 ? "short" : short < 0 ? "over" : ""}`;
     const offer = part("offer") as HTMLButtonElement;
-    offer.textContent = terms && band ? this.offerWords(terms, band) : empty ? "Pick something" : "…";
-    offer.disabled = !band || band.Offer === "firm";
+    offer.textContent = this.sent ? "Waiting…" : terms && band ? this.offerWords(terms, band) : empty ? "Pick something" : "…";
+    offer.disabled = !!this.sent || !band || band.Offer === "firm";
 
     const fill = (name: string, things: HTMLElement[], hint: string) =>
       keepTrays || part(name).replaceChildren(...(things.length ? things : [el("span", { class: "hint", text: hint })]));
@@ -422,6 +437,9 @@ export class TradeScreen {
     slider.value = String(short && by ? Math.max(-100, Math.min(100, Math.round((-short / by) * 100))) : 0);
     slider.disabled = !reach.low && !reach.high;
     slider.setAttribute("aria-valuetext", verdict.textContent);
+    // The slider tells its own words as it moves; nothing is told while the trader thinks.
+    const told = this.sent || this.refusal ? verdict.textContent : `${this.speech} ${verdict.textContent}`;
+    if ((terms || empty || this.sent || this.refusal) && document.activeElement !== slider) this.teller.textContent = told;
     part("haggle").classList.toggle("fixed", !!terms && !reach.low);
     part("bar").textContent = terms?.Firm ?? "the till holds no more";
 
@@ -451,7 +469,7 @@ export class TradeScreen {
         ? [
             button(
               { class: "act undo", "data-focus": "undo", "aria-label": "Undo the last deal" },
-              () => void this.send((counter) => api.counterUndo(this.id, counter)),
+              () => void this.send((counter, signal) => api.counterUndo(this.id, counter, signal)),
               dice ? "Undo" : "Undo the last deal",
             ),
           ]
@@ -481,7 +499,7 @@ export class TradeScreen {
   private shelves(counter: Counter, description: string | undefined): HTMLElement {
     return el(
       "section",
-      { class: "sheet left", "aria-label": `${counter.Name}'s shelves` },
+      { id: "trade-shop", class: "sheet left", "aria-label": `${counter.Name}'s shelves` },
       el(
         "div",
         { class: "keeper" },
@@ -511,7 +529,7 @@ export class TradeScreen {
     const shown = counter.Packs.find((pack) => pack.Id === this.hero) ?? counter.Packs[0];
     return el(
       "section",
-      { class: "sheet right", "aria-label": "Your packs" },
+      { id: "trade-packs", class: "sheet right", "aria-label": "Your packs" },
       el(
         "div",
         { class: "keeper" },
@@ -574,7 +592,7 @@ export class TradeScreen {
         el("h3", {}, el("span", { class: "which", text: "You get" }), this.carriers(counter), el("b", { "data-part": "gets" })),
         el("div", { class: "tray", "data-part": "get" }),
       ),
-      el("div", { class: "middle" }, this.scales, el("p", { class: "verdict", "data-part": "verdict", role: "status" })),
+      el("div", { class: "middle" }, this.scales, el("p", { class: "verdict", "data-part": "verdict" })),
       el("div", { class: "half" }, el("h3", {}, "You give", el("b", { "data-part": "gives" })), el("div", { class: "tray", "data-part": "give" })),
       el(
         "div",
@@ -589,7 +607,7 @@ export class TradeScreen {
       ),
       button({ class: "act leave", "data-focus": "leave" }, () => this.close(), "Leave", el("span", { class: "long", text: " the counter" })),
       el("div", { class: "after", "data-part": "after" }),
-      button({ class: "act offer", "data-part": "offer", "data-focus": "offer" }, () => void this.send((counter) => api.counterOffer(this.id, counter, this.deal()))),
+      button({ class: "act offer", "data-part": "offer", "data-focus": "offer" }, () => void this.send((counter, signal) => api.counterOffer(this.id, counter, this.deal(), signal))),
     );
   }
 
@@ -601,7 +619,7 @@ export class TradeScreen {
     const scrolled = Array.from(this.root.querySelectorAll(".goods"), (goods) => goods.scrollTop);
     const tab = (side: "shop" | "packs", text: string) =>
       button(
-        { role: "tab", "aria-selected": String(this.side === side), "data-focus": `tab/${side}` },
+        { role: "tab", "aria-selected": String(this.side === side), "aria-controls": `trade-${side}`, "data-focus": `tab/${side}` },
         () => {
           this.side = side;
           this.draw();
@@ -609,7 +627,9 @@ export class TradeScreen {
         text,
       );
     const place = story.Map.Places.find((place) => place.Here)?.Name;
-    this.root.replaceChildren(
+    if (this.teller.parentElement !== this.root) this.root.replaceChildren(this.teller);
+    Array.from(this.root.children).forEach((part) => part !== this.teller && part.remove());
+    this.root.append(
       el("header", { class: "mast" }, el("p", { text: story.Header.Title }), el("p", { text: [story.Clock, place].filter(Boolean).join(" · ") })),
       el(
         "div",

@@ -22,8 +22,7 @@ let private refused (line: string) (part: string) =
 /// The command lines in CLAUDE.md, docs/evals.md and docs/design (placeholders filled, each option given at least
 /// once), with the scripts' and the usage text's forms.
 let documented =
-    [ "probe"
-      "play"
+    [ "play"
       "play --record tests/RPGGen.Engine.Tests/cassettes/compass"
       "play --skirmish"
       "play --skirmish --record tests/RPGGen.Engine.Tests/cassettes/skirmish"
@@ -47,7 +46,6 @@ let documented =
       "ask-labelled --set secrets --repeats 3 --label secrets"
       "moves --repeats 3"
       "moves --set blind --repeats 3 --label L"
-      "moves --probe"
       "recruit --set blind --repeats 2 --label L"
       "recruit --set people"
       "invite --set blind --repeats 2 --label L"
@@ -84,9 +82,11 @@ let documented =
       "cast --set confirm --tiebreak --repeats 2 --label 183-tie-confirm"
       "rulings --repeats 3 --label 181-rulings"
       "rulings --words"
-      "rulings --probe --repeats 1 --label 181-probe"
       "rulings --set blind --repeats 3 --label 181-blind"
       "exploits --check"
+      "exploits hunt --stories 3 --turns 12 --first 10 --label 228-hunt"
+      "exploits replay 228-hunt --repeats 5 --label 228-replay"
+      "exploits replay found --repeats 5"
       "exploits --repeats 3 --label 228-head-a"
       "exploits --set guards --check"
       "exploits --set brief --repeats 3 --label 222-gift"
@@ -111,6 +111,7 @@ let documented =
       "resolver-rescore 20261209-run"
       "harvest 20261209-run"
       "harvest stories/tale --write tale:3 --uncertain 0.6 --out here"
+      "sameness 20261209-a,20261209-b"
       "latency 20261209-a"
       "latency 20261209-a,20261209-b --budgets budgets.json"
       "quiz 20261209-run --label quiz"
@@ -125,7 +126,6 @@ let documented =
       "illustrate stories/story"
       "illustrate stories/story --pages 0,2,5-6"
       "music draw --moods calm,battle --takes 1 --seconds 30 --out .run/music"
-      "music listen --out .run/47-sound"
       "music graph --out graph.json"
       "music moods 20261209-run"
       "images draw --label images"
@@ -276,7 +276,7 @@ let tests =
           }
 
           test "reading a flag a command does not declare is a programming error" {
-              match Args.parse [ "probe" ] with
+              match Args.parse [ "play" ] with
               | Ok parsed -> Expect.throws (fun () -> Args.has "--notebook" parsed |> ignore) "undeclared"
               | Error failure -> failtest failure.Problem
           } ]

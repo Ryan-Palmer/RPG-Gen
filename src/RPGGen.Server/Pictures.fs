@@ -171,7 +171,7 @@ type Engraver =
             Log: string -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
-            /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
+            /// The pictures being drawn (and the questions the DM is answering, #361): done when the drawing is over and its turn has let go of the story. A shared
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
             Drawing: ConcurrentDictionary<Guid, Task>
         }
@@ -204,10 +204,14 @@ let none () =
       Voice = Voice.silent ()
       Drawing = ConcurrentDictionary() }
 
-/// Done when every picture being drawn now, in any story, is done (at once when none is). A turn, an opening or a
-/// tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
+/// Done when every picture being drawn now, in any story, is done (at once when none is). For what the page asks for on its
+/// own (suggested moves); a player waits on `settled`.
+let idle (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
+
+/// `idle` for a player who wants to go on: the extra takes of a child's voice give way (Voice.hurried, #345). A turn, an
+/// opening or a tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
 /// turn holds the pen); across stories a picture does not wait for another story's turn already running.
-let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
+let settled (engraver: Engraver) : Task = Voice.hurried engraver.Voice (idle engraver)
 
 /// The engraver, also writing each story's chronicle entry when one is due (#29), after the page's picture and cover.
 let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
@@ -340,8 +344,8 @@ let private lastSteps
                 })
     }
 
-/// `work` with everyone in `settled` waiting for it. Registered before it starts.
-let private drawing (engraver: Engraver) (work: unit -> Task<'result>) =
+/// `work` with everyone in `settled` waiting for it. Registered before it starts. It must not itself wait in `settled`.
+let drawing (engraver: Engraver) (work: unit -> Task<'result>) =
     task {
         let finished = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
         let key = Guid.NewGuid()
@@ -382,23 +386,20 @@ let private storeThenPicture
                 return Ok page
         }
 
-    match engraver.Illustrator with
-    | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone && engraver.Plotter.IsNone ->
-        storeAndShow ()
-    | _ ->
-        // Registered before the page is stored: whoever finds the page finds its picture (and its reading) to wait for.
-        drawing engraver (fun () ->
-            task {
-                match! storeAndShow () with
-                | Error error -> return Error error
-                | Ok page ->
-                    try
-                        do! lastSteps engraver root header (before @ [ page ]) page true emit
-                    finally
-                        letGo ()
+    // Registered before the page is stored: whoever finds the page finds its last steps to wait for, even when there are
+    // none (the reader has the page before the pen is let go, #361).
+    drawing engraver (fun () ->
+        task {
+            match! storeAndShow () with
+            | Error error -> return Error error
+            | Ok page ->
+                try
+                    do! lastSteps engraver root header (before @ [ page ]) page true emit
+                finally
+                    letGo ()
 
-                    return Ok page
-            })
+                return Ok page
+        })
 
 /// The last page's last steps, if the server stopped before they were done (#324): its picture, its chronicle entry and
 /// its plot step, before the next turn builds on it. The plot step is the last of them and always records a line once it
@@ -431,6 +432,12 @@ let finishLastPage
             return true
         | _ -> return false
     }
+
+/// The last page's picture will still be drawn: now, or by `finishLastPage` before the next turn (#363). False with
+/// pictures off.
+let plateToCome (engraver: Engraver) (pages: Page list) =
+    engraver.Illustrator.IsSome
+    && pages |> List.tryLast |> Option.exists (fun page -> page.Image.IsNone && page.Plotted.IsNone)
 
 /// Write a page (an opening), then `storeThenPicture`.
 let pageThenPicture engraver root header before write letGo (emit: Emit) (ct: CancellationToken) =

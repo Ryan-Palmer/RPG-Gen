@@ -38,6 +38,11 @@ neither. A ring refused in favour of coin would leave the reader with a ring on 
 
 **Selling a treasure at its exact worth** is honest and stands: the thing leaves as the coin comes, so no member holds it at the end.
 
+**On pages the rule was not made from** (#261's full turns, run later the same day): 18 more refusals, first and kept answers, of 6 kinds. All were read, and each
+is the same money twice. With them the saved pages are 47,914 and no kept answer pays both.
+
+Not covered: a thing found or taken that is also made anew (#411), when no coin comes with it.
+
 ## Known limits
 
 - **A giver who truly pays a treasure and the same sum in coin** is refused the coin. No saved answer shows one, and code cannot tell it from the
