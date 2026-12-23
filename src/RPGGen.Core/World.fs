@@ -173,7 +173,7 @@ type Quest =
       Status: QuestStatus }
 
 /// A reward someone outside the party promised it (#245, docs/design/exploit-hunter.md section 14): coin or an item
-/// they hold, for a reason. Paying it while it is open is not asked about by the legality question, and closes it.
+/// they hold, for a reason. Paying it closes it.
 type Promise =
     {
         Id: PromiseId
