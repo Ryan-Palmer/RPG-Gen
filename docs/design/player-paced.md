@@ -388,6 +388,10 @@ the same arrival rule as the turning point, once. No outcome list yet: the page 
 
 GPU: about 20 minutes (drafting 5, telling 15). A new prompt and schema, so the cassettes are re-recorded.
 
+**Offline (`spikes/arrival-335/places.fsx`):** in 63 saved stories of 20 or more pages, the party came to none of the
+places the arc names (besides the turning point's) in 33, to one in 25, to two or more in 5. So, as a floor, about half
+of long stories would meet an event. An event at a place next to the start would do better; that is not measured.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
