@@ -485,17 +485,21 @@ let private yielding (world: World) (start: Combat) (first: PlannedAction list) 
     elif List.exists id yields then Error "the party yields together"
     else Error "nobody yields"
 
-/// The party leaves at the round's end, after every turn (§3.2). Each foe Close to the party that can act makes
-/// one opportunity attack on the weakest standing member as the party leaves its reach (#109, Ryan's call: by the
-/// rules; pursuit is the DM's, not code's). If anyone is still standing, the party moves (the fallen are carried)
+/// The party leaves at the round's end, after every turn (§3.2). Each foe that was Close to the party when the
+/// round began, and still is, and can act makes one opportunity attack on the weakest standing member as the party
+/// leaves its reach (#109, Ryan's call: by the rules; pursuit is the DM's, not code's). One that only closed in during
+/// the round makes none (#397). If anyone is still standing, the party moves (the fallen are carried)
 /// and the fight ends Fled, with XP for the foes already beaten (#360); if nobody is, the fight goes to `close` (PartyFell).
 let private leave (streamOf: CharacterId -> Rng) (start: Combat) (state: State) (toward: LocationId) =
     let combat = currentCombat state start
+
+    let closeAtStart id = combatantOf start id |> Option.exists (fun foe -> foe.Zone = Some Close)
 
     let attacked =
         standingOn state.Outcome.World combat FoeSide
         |> List.filter (fun foe ->
             foe.Zone = Some Close
+            && closeAtStart foe.Id
             && state.Outcome.World.Characters.TryFind foe.Id
                |> Option.exists (fun character -> Sheet.canAct character && character.Attitude = Hostile))
         |> List.fold

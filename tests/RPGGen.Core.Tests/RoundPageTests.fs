@@ -444,6 +444,51 @@ let fleeTests =
                   else
                       Expect.isSome world.Combat "nobody stands to leave: close decides (PartyFell)")
 
+          test "only a foe that was Close when the round began strikes as the party leaves (#397)" {
+              // The grey wolf stays away; Bram and Mira have enough health to stand whatever is rolled.
+              let first = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
+
+              let attacks zone condition =
+                  let ready =
+                      [ miraId; bramId; wolfId; greyId ]
+                      |> List.fold (fun current id -> fresh id current) first.Outcome.World
+                      |> fun world ->
+                          { world with
+                              Characters =
+                                  world.Characters
+                                  |> Map.map (fun id character ->
+                                      if id = wolfId then
+                                          { character with
+                                              Conditions = condition }
+                                      elif id = greyId then
+                                          { character with Life = Dead }
+                                      else
+                                          { character with
+                                              Conditions = Map.empty
+                                              Hp =
+                                                  { character.Hp with
+                                                      Current = 99
+                                                      Max = 99 } }) }
+
+                  let next = Evolve.fold ready [ ZoneChanged(wolfId, zone); RoundBegan 2 ]
+
+                  let play =
+                      Combat.playRoundWith None 11UL 4 next [] first.Orders [ flees miraId; flees bramId ] |> Option.get
+
+                  Expect.equal play.Outcome.World.PartyLocation cave "the party left"
+
+                  play.Outcome.Rolls
+                  |> List.filter (function
+                      | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = wolfId
+                      | _ -> false)
+                  |> List.length
+
+              Expect.equal (attacks Close Map.empty) 2 "its turn, then the last strike"
+              Expect.equal (attacks Near Map.empty) 1 "it closed in during the round: its turn alone"
+              Expect.equal (attacks Far Map.empty) 0 "too far for either"
+              Expect.equal (attacks Close (Map [ Unconscious, None ])) 0 "one that cannot act strikes nobody"
+          }
+
           test "one member flees while another fights: the flee is refused and the fight goes on" {
               let play = roundTwo 11UL [ flees miraId; act bramId "Bram guards" (Dodge "guards") ]
 

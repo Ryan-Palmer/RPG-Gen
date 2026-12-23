@@ -1,6 +1,6 @@
 # Leaving a fight (#397)
 
-23 Dec. The design, before any code. Ryan decided on 23 Dec: opportunity attacks stay, and Disengage becomes an action the party can take.
+23 Dec. The design; only the rule on which foes strike is built. Ryan decided on 23 Dec: opportunity attacks stay, and Disengage becomes an action the party can take.
 
 **Now.** Every hero who can act must give the Flee order. It uses their whole turn. The foes take their turns, then each close foe strikes once more. So a hero pays for Disengage and does not get it.
 
@@ -14,7 +14,7 @@
 - **"We run" is Disengage.** A hero whose order is only to leave has nothing better to do with their action. `/flee <exit>` means the same.
 - **"I strike the wolf and we run" is a blow and then leaving.** Today that is refused, or the blow is lost. The party still leaves together, by one exit, at the round's end. If one hero gives the exit, the others go too, unless one of them says they stay.
 - **The last strike falls only on heroes who did not Disengage**, the weakest first, as now. The Monk's Patient Defense and Step of the Wind include Disengage, so a Monk can do both.
-- **Which foes strike.** Only near ones, "Not mid or far distance" (Ryan). Read as: a foe that was Close when the round began. **The code does otherwise today:** it takes the foes that are Close at the round's end, so one that closed in during that round strikes too. A foe still at Near or Far never does. Counting from the round's start changes only fights with several foes, and mostly early leaving: a lone level 1 hero who leaves two wolves at once gets away in 45%, not 28%, with no Disengage. Leaving at a third of health does not change (`flee-began.txt`). It goes in with this work.
+- **Which foes strike.** Only near ones, "Not mid or far distance" (Ryan). Read as: a foe that was Close when the round began. One that closed in during the round does not, nor one that died, fell or cannot act. **Built on 23 Dec**; before, a foe that closed in during the round struck too. Counting from the round's start changes only fights with several foes, and mostly early leaving: a lone level 1 hero who leaves two wolves at once gets away in 45%, not 28%, with no Disengage. Leaving at a third of health does not change (`flee-began.txt`). That the count starts with the round is our reading, to watch in play-testing.
 - The foes still take their own turns in that round. No foe follows the party: that stays the story's (#109).
 
 **What it does.** One hero at level 1, Normal, who leaves at a third of their health. In %: won / got away / lost (200 fights for each class and foe; `spikes/disengage-397/`, no model).
