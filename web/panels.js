@@ -128,7 +128,7 @@ function journal(view, actions, current) {
             // Asked at the table on this page (#120): kept with it, torn out with it.
             entry.Asides?.length
                 ? el("ul", { class: "entry-asides", "aria-label": "Asked at the table" }, ...entry.Asides.map((aside) => el("li", { class: "entry-aside" }, el("span", { class: "entry-aside-question", text: aside.Question }), el("span", { class: "entry-aside-answer", text: aside.Answer }))))
-                : null);
+                : null, entry.Deals.length ? el("ul", { class: "entry-asides", "aria-label": "Bought and sold" }, ...entry.Deals.map((deal) => el("li", { text: deal.Line }))) : null);
             // The chronicle entry written after this page (#29): what happened on its pages, in short.
             const brief = entry.Chronicle
                 ? el("li", { class: "journal-chronicle", "data-through": entry.Chronicle.Through }, el("span", { class: "journal-chronicle-heading", text: chronicleHeading(entry.Chronicle) }), el("p", { class: "journal-chronicle-text", text: entry.Chronicle.Text }))
@@ -190,18 +190,20 @@ function pageLink(number, actions, text = number === 0 ? "opening" : `p. ${numbe
     return link;
 }
 /** Ask someone here to join the party (#224): how, and by whom. Greyed with the reason while they cannot be asked. */
-function askToJoin(person, party, actions) {
+function askToJoin(person, view, actions) {
     if (!person.Ask)
         return null;
     const barred = person.Ask.Barred;
     const choice = (label, options) => el("select", { "aria-label": label, disabled: barred !== undefined }, ...options.map((option) => el("option", { value: option, text: option })));
     const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
-    const by = choice("Who asks", party.filter((member) => member.Life === "alive").map((member) => member.Name));
+    const by = choice("Who asks", view.Party.filter((member) => member.Life === "alive").map((member) => member.Name));
     const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
+    // Two people of one name are told apart by id (#341).
+    const who = view.People.some((other) => other.Id !== person.Id && other.Name === person.Name) ? person.Id : person.Name;
     const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
     form.addEventListener("submit", (event) => {
         event.preventDefault();
-        actions.command(`/recruit ${person.Name} with ${skill.value.toLowerCase()} by ${by.value}`);
+        actions.command(`/recruit ${who} with ${skill.value.toLowerCase()} by ${by.value}`);
     });
     return form;
 }
@@ -214,7 +216,7 @@ function personCard(person, view, actions) {
         ? el("span", {}, "; last seen ", pageLink(person.LastSeen, actions, `on page ${person.LastSeen}`), person.LastSeenAt && person.LastSeenAt !== person.MetAt ? ` at ${person.LastSeenAt}` : "")
         : null, "."), person.Notes.length > 1
         ? el("ol", { class: "person-notes", "aria-label": "What the party saw" }, ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))))
-        : null, view.Ended ? null : askToJoin(person, view.Party, actions));
+        : null, view.Ended ? null : askToJoin(person, view, actions));
 }
 function bestiary(view, actions) {
     return [

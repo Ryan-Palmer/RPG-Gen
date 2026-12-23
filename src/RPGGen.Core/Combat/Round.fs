@@ -701,20 +701,12 @@ let roundWith deathSaves streamOf dodging world orders =
 let round streamOf dodging world orders = roundWith true streamOf dodging world orders
 
 /// The timers that are up when `combat.Round` ends: those ending after this round or earlier (#103). For each,
-/// the condition goes (if the character still has it; a downed character's Unconscious and Prone stay,
-/// as in `Clock.expiries`) and the timer is cleared.
+/// the condition goes (if the character still has it and nothing else keeps it, `Clock.timerEnd`) and the timer is
+/// cleared.
 let private timerExpiries (world: World) (combat: Combat) =
     [ for timer in combat.Timers do
           if timer.EndsAfterRound <= combat.Round then
-              let stillHeld =
-                  world.Characters.TryFind timer.Who
-                  |> Option.exists (fun character ->
-                      character.Conditions.ContainsKey timer.Condition
-                      && not ((timer.Condition = Unconscious || timer.Condition = Prone) && character.Life = Down))
-
-              if stillHeld then
-                  ConditionRemoved(timer.Who, timer.Condition)
-
+              yield! Clock.timerEnd world timer
               RoundTimerCleared(timer.Who, timer.Condition) ]
 
 /// Concentration and class features started in the fight whose rounds are up when `combat.Round` ends. The clock
@@ -722,19 +714,25 @@ let private timerExpiries (world: World) (combat: Combat) =
 let private durationExpiries (world: World) (combat: Combat) =
     let upBy (endsAfter: int option) = endsAfter |> Option.exists (fun round -> round <= combat.Round)
 
-    [ for character in world.Characters.Values do
-          match character.Concentration with
-          | Some held when upBy held.EndsAfterRound ->
-              yield! Spellcasting.endConcentration world character "its duration ended"
-          | _ -> ()
+    let spells =
+        world.Characters.Values
+        |> Seq.toList
+        |> List.filter (fun character -> character.Concentration |> Option.bind _.EndsAfterRound |> upBy)
+        |> List.map (fun character -> character, "its duration ended")
+        |> Spellcasting.endConcentrations world
 
-          for held in Active.all character do
-              if upBy held.EndsAfterRound then
-                  FeatureEnded(character.Id, held.Feature, "its time ran out") ]
+    spells
+    @ [ for character in world.Characters.Values do
+            for held in Active.all character do
+                if upBy held.EndsAfterRound then
+                    FeatureEnded(character.Id, held.Feature, "its time ran out") ]
 
 /// The round's end: timers, spells and features that are up expire, then the next page plays the next round.
 /// Fight endings (ticket 6) join here.
 let endRound (world: World) =
     match world.Combat with
-    | Some combat -> timerExpiries world combat @ durationExpiries world combat @ [ RoundBegan(combat.Round + 1) ]
+    | Some combat ->
+        let timers = timerExpiries world combat
+
+        timers @ durationExpiries (Evolve.fold world timers) combat @ [ RoundBegan(combat.Round + 1) ]
     | None -> []

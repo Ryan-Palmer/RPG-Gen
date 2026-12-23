@@ -311,6 +311,7 @@ export function mapPanel(view, actions) {
         if (slip.contains(document.activeElement))
             open?.focus();
         open?.classList.remove("open");
+        delete root.dataset.open;
         slip.hidden = true;
     };
     const show = (id) => {
@@ -321,6 +322,7 @@ export function mapPanel(view, actions) {
         close.addEventListener("click", shut);
         slip.replaceChildren(close, ...[place, ...places.filter((other) => other.Inside === id)].map((one) => el("div", { class: "map-about", "data-about": one.Id }, ...about(one, view, actions))));
         slip.hidden = false;
+        root.dataset.open = id;
         slip.scrollTop = 0;
         map.querySelectorAll(".map-spot").forEach((other) => other.classList.toggle("open", other.dataset.place === id));
         // Beside the place, where it covers least of the others (on a narrow screen the sheet slides above it instead).
@@ -359,7 +361,7 @@ export function mapPanel(view, actions) {
         show(id);
         (slip.querySelector(".map-go") ?? slip.querySelector(".map-shut"))?.focus();
     });
-    const root = el("div", { class: "map" }, pane, slip, elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the sheet: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null);
+    const root = el("div", { class: "map" }, el("h2", { class: "panel-title visually-hidden", text: "The map" }), pane, slip, elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the sheet: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null);
     // Escape puts the slip away first, then the map.
     root.addEventListener("keydown", (event) => {
         if (event.key !== "Escape" || slip.hidden || small.matches)
@@ -367,13 +369,26 @@ export function mapPanel(view, actions) {
         event.stopPropagation();
         shut();
     });
+    // Drawn again while it is open (a page or a picture came): the slip, the place on the sheet and the focus are kept.
+    const before = document.querySelector(".map");
+    const seen = before?.querySelector(".map-pane");
+    const [left, top, open] = [seen?.scrollLeft, seen?.scrollTop, before?.dataset.open];
+    const focused = before?.contains(document.activeElement) ? open ?? document.activeElement.dataset.place : undefined;
     // On a narrow screen the sheet slides under the thumb: it opens where the party is, with their place's slip.
     requestAnimationFrame(() => {
-        if (!small.matches)
+        if (!root.isConnected)
             return;
+        if (before) {
+            if (open)
+                show(open);
+            pane.scrollTo({ left, top });
+            if (focused)
+                map.querySelector(`[data-place="${CSS.escape(focused)}"]`)?.focus();
+            return;
+        }
         const here = places.find((place) => place.Here);
         const at = placed.find((place) => place.Id === (here?.Inside ?? here?.Id));
-        if (!at)
+        if (!small.matches || !at)
             return;
         show(at.Id);
         const unit = map.getBoundingClientRect().width / WIDTH;

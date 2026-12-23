@@ -62,6 +62,10 @@ type Event =
     | ResourceSet of who: CharacterId * resource: string * current: int
     | HitDiceSet of who: CharacterId * remaining: int
     | GoldChanged of who: CharacterId * cp: int
+    /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
+    | QuantitySet of item: ItemId * count: int
+    /// A trader's shop as it is now (#328).
+    | ShopSet of trader: CharacterId * shop: Shop
     | DescriptionUpdated of target: EntityRef * text: string
     /// The look written for something the DM's arc made (#243, docs/design/revealed-look.md): it replaces the plain
     /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a

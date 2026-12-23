@@ -378,6 +378,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     const open = map.querySelector<SVGElement>(".map-spot.open");
     if (slip.contains(document.activeElement)) open?.focus();
     open?.classList.remove("open");
+    delete root.dataset.open;
     slip.hidden = true;
   };
   const show = (id: string) => {
@@ -387,6 +388,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     close.addEventListener("click", shut);
     slip.replaceChildren(close, ...[place, ...places.filter((other) => other.Inside === id)].map((one) => el("div", { class: "map-about", "data-about": one.Id }, ...about(one, view, actions))));
     slip.hidden = false;
+    root.dataset.open = id;
     slip.scrollTop = 0;
     map.querySelectorAll<SVGElement>(".map-spot").forEach((other) => other.classList.toggle("open", other.dataset.place === id));
     // Beside the place, where it covers least of the others (on a narrow screen the sheet slides above it instead).
@@ -431,6 +433,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
   const root = el(
     "div",
     { class: "map" },
+    el("h2", { class: "panel-title visually-hidden", text: "The map" }),
     pane,
     slip,
     elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the sheet: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null,
@@ -442,12 +445,24 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     shut();
   });
 
+  // Drawn again while it is open (a page or a picture came): the slip, the place on the sheet and the focus are kept.
+  const before = document.querySelector<HTMLElement>(".map");
+  const seen = before?.querySelector(".map-pane");
+  const [left, top, open] = [seen?.scrollLeft, seen?.scrollTop, before?.dataset.open];
+  const focused = before?.contains(document.activeElement) ? open ?? (document.activeElement as HTMLElement | SVGElement).dataset.place : undefined;
+
   // On a narrow screen the sheet slides under the thumb: it opens where the party is, with their place's slip.
   requestAnimationFrame(() => {
-    if (!small.matches) return;
+    if (!root.isConnected) return;
+    if (before) {
+      if (open) show(open);
+      pane.scrollTo({ left, top });
+      if (focused) map.querySelector<SVGElement>(`[data-place="${CSS.escape(focused)}"]`)?.focus();
+      return;
+    }
     const here = places.find((place) => place.Here);
     const at = placed.find((place) => place.Id === (here?.Inside ?? here?.Id));
-    if (!at) return;
+    if (!small.matches || !at) return;
     show(at.Id);
     const unit = map.getBoundingClientRect().width / WIDTH;
     pane.scrollTo({ left: at.At.X * unit - pane.clientWidth / 2, top: at.At.Y * unit - pane.clientHeight / 2 });

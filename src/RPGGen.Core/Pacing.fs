@@ -100,6 +100,8 @@ let substantive (event: Event) =
     | ResourceSet _
     | HitDiceSet _
     | GoldChanged _
+    | QuantitySet _
+    | ShopSet _
     | BroughtGiven _
     | PromiseKept _
     | PromisePaid _

@@ -75,10 +75,11 @@ export function coin(copper: number): string {
 export const reducedMotion = () =>
   document.documentElement.dataset.motion === "reduce" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Give `field` the focus back, unless the reader has moved it somewhere else meanwhile (a panel, a button). */
+/** Give `field` the focus back, unless the reader has moved it somewhere else meanwhile (a panel, a button). The page
+ *  is not scrolled to it: on a phone the quill is below the page being read. */
 export function focusUnlessMoved(field: HTMLElement): void {
   const focused = document.activeElement;
-  if (!focused || focused === document.body || focused === field) field.focus();
+  if (!focused || focused === document.body || focused === field) field.focus({ preventScroll: true });
 }
 
 /** Paragraphs from narration text (blank lines separate them). */
