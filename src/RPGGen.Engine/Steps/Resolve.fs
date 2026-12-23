@@ -162,8 +162,8 @@ type Resolved =
         KeptSettleCalls: Llm.CallRecord list
     }
 
-/// The Resolver's request for a page. A round's refused orders of members who could not act, and their refusals, are
-/// the page's, not the Resolver's (#115): it would read them as tries. The DM's notebook (#30) is on turn pages only
+/// The Resolver's request for a page. The refused acts of members who could not act, and their refusals, are the page's,
+/// not the Resolver's (#115, #385): it would read them as tries. The DM's notebook (#30) is on turn pages only
 /// and only when switched on: with it off (or nothing to say) the request is byte-identical.
 let private requestFor
     (fight: Combat option)
@@ -182,7 +182,7 @@ let private requestFor
     let shownActions, shownRolls =
         match fight with
         | Some _ -> Mechanics.hideFallen before actions mechanics.Rolls
-        | None -> actions, mechanics.Rolls
+        | None -> Mechanics.hideUnable before mechanics actions
 
     let rollText = Slice.rolls mechanics.World shownRolls
     let mechanicsFacts = Slice.facts before mechanics.World mechanics.Events
@@ -190,7 +190,7 @@ let private requestFor
     let note =
         fight
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
-        |> Option.defaultValue ""
+        |> Option.defaultWith (fun () -> Prompts.unableNote before mechanics.World (actions |> List.map _.Actor))
 
     let pacing =
         match fight with
@@ -210,7 +210,9 @@ let private requestFor
         match told with
         | Some round ->
             Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
-        | None -> Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
+        | None ->
+            let words = Commands.turnSaid before mechanics actions input
+            Prompts.resolveUser resolverSlice words shownActions rollText mechanicsFacts
 
     request
     + Prompts.questNote mechanics.World
@@ -541,6 +543,46 @@ let resolveWith
                     turnGaps
                     (firstChecks @ repairChecks)
                     (if obj.ReferenceEquals(kept, first) then settleCalls else repairSettleCalls)
+    }
+
+/// The page after the whole party falls (#389): code has made its events, so the Resolver writes only the beat, the
+/// summary and the shot. Any op it asks for goes, and nothing is asked about the page.
+let aftermath
+    (engine: Engine)
+    (before: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (input: string)
+    (note: string)
+    (emit: TurnEvent -> unit)
+    ct
+    =
+    taskResult {
+        emit (Stage "resolving")
+        use span = Telemetry.span "resolve"
+
+        let prompt =
+            Prompts.resolveUser
+                (Slice.resolversState mechanics.World pages)
+                input
+                []
+                (Slice.rolls mechanics.World mechanics.Rolls)
+                (Slice.facts before mechanics.World mechanics.Events)
+            + note
+
+        let! (raw, turnGaps), _, resolveCall =
+            resolve engine mechanics.World None prompt ct |> Task.map withExtras
+
+        let first =
+            { Resolution = { raw with Ops = [] }
+              World = mechanics.World
+              Events = []
+              Rejected = []
+              Dropped = under "ruledropped" raw.Ops
+              Accepted = [] }
+
+        tagFirst span first []
+        return resolvedFrom raw first resolveCall first None [] [] ([], false) [] turnGaps [] []
     }
 
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen

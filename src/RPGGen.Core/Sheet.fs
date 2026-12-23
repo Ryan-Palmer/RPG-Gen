@@ -266,13 +266,12 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
     | None, None, first :: _ -> first
     | None, None, [] -> unarmed
 
+/// The conditions that stop a character acting, the heaviest first.
+let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
+
 /// Characters who can still act.
 let canAct (character: Character) =
-    character.Life = Alive
-    && not (
-        [ Incapacitated; Paralyzed; Petrified; Stunned; Unconscious ]
-        |> List.exists character.Conditions.ContainsKey
-    )
+    character.Life = Alive && not (incapacitating |> List.exists character.Conditions.ContainsKey)
 
 // ---------- Stat-block strikes (#97, docs/combat-rounds.md §6) ----------
 

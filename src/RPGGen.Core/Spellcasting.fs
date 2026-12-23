@@ -304,26 +304,30 @@ let private figureOfSpeech (spell: Spells.SpellData) (sentence: string) (after: 
     plainWordSpells.Contains name
     && (nextWord |> Option.exists placeWords.Contains || (name = "light" && lightSources.IsMatch sentence))
 
-/// The player's words cast an SRD spell by its full name, whoever casts it ("casts sanctuary on Fenn"), outside quotes;
-/// not a plain-word spell used as a figure of speech ("casts fear into the wolf", #144). The no-magic question (#129)
-/// is not asked then: an unknown spell is refused by `refuseUnknown`, and a known one rightly needs magic.
-let namesACast (input: string) =
-    (Cues.outsideQuotes input).Split([| '.'; '!'; '?'; ';' |])
-    |> Array.exists (fun sentence ->
-        castCue.Matches sentence
-        |> Seq.exists (fun cue ->
-            let after = sentence.Substring(cue.Index + cue.Length)
+/// Each cast of an SRD spell by its full name in the text, outside quotes: the words before it in its sentence, and the
+/// spell. Not a plain-word spell used as a figure of speech ("casts fear into the wolf", #144).
+let private castsIn (text: string) =
+    [ for sentence in (Cues.outsideQuotes text).Split([| '.'; '!'; '?'; ';' |]) do
+          for cue in castCue.Matches sentence do
+              let after = sentence.Substring(cue.Index + cue.Length)
 
-            spellAtStart after |> Option.exists (fun spell -> not (figureOfSpeech spell sentence after))))
+              match spellAtStart after with
+              | Some spell when not (figureOfSpeech spell sentence after) -> sentence.Substring(0, cue.Index), spell
+              | _ -> () ]
+
+/// The player's words cast an SRD spell, whoever casts it ("casts sanctuary on Fenn"). The no-magic question (#129)
+/// is not asked then: an unknown spell is refused by `refuseUnknown` (or, with several members named and no act of theirs
+/// plainly the cast, left to the Interpreter), and a known one rightly needs magic.
+let namesACast (input: string) = not (castsIn input).IsEmpty
 
 /// Each spell the player's words make a party member cast by its full name ("Ysolde casts sanctuary on Fenn"), with
-/// its caster: the party member named first in that sentence before "cast", or, if it names none there, the only
-/// party member with an action. Left out (the Interpreter decides): a cast after a word that is not a person's
-/// ("the lantern casts light"), a plain-word spell used as a figure of speech ("casts fear into the wolf", #144),
-/// any where a party member named before "cast" knows the spell ("Bram holds the door
-/// while Ysolde casts bless"), and any where someone else here is named before it ("Mira asks Old Tam to cast cure
-/// wounds"). Quoted lines are a character speaking, not the player's orders.
-let castsNamed (world: World) (input: string) (actors: CharacterId list) =
+/// its caster: the party member named in that sentence before "cast", or, if it names none there, the only party
+/// member with an action. With several named, the ones whose own action is that cast ("Hilde moves up while Pip casts
+/// light" is Pip's, #390). Left out (the Interpreter decides): a cast after a word that is not a person's ("the lantern
+/// casts light"), any where a party member named before "cast" knows the spell ("Bram holds the door while Ysolde casts
+/// bless"), and any where someone else here is named before it ("Mira asks Old Tam to cast cure wounds"). Quoted lines
+/// are a character speaking, not the player's orders.
+let private castsNamed (world: World) (input: string) (actions: PlannedAction list) =
     let party = world.Party |> List.choose world.Characters.TryFind
 
     let others =
@@ -332,49 +336,44 @@ let castsNamed (world: World) (input: string) (actors: CharacterId list) =
     let personWords = party |> List.collect nameWords |> Set.ofList
 
     let soleActor =
-        match actors |> List.filter (fun actor -> List.contains actor world.Party) |> List.distinct with
+        match
+            actions
+            |> List.map _.Actor
+            |> List.filter (fun actor -> List.contains actor world.Party)
+            |> List.distinct
+        with
         | [ actor ] -> world.Characters.TryFind actor
         | _ -> None
 
-    (Cues.outsideQuotes input).Split([| '.'; '!'; '?'; ';' |])
-    |> List.ofArray
-    |> List.collect (fun sentence ->
-        castCue.Matches sentence
-        |> Seq.toList
-        |> List.choose (fun cue ->
-            let before = sentence.Substring(0, cue.Index)
+    let casts (spell: Spells.SpellData) (character: Character) =
+        actions
+        |> List.exists (fun action ->
+            action.Actor = character.Id
+            && castsIn action.Intent
+               |> List.exists (fun (before, cast) ->
+                   cast.Key = spell.Key
+                   // "Bram guards the door while Wren casts light" is not Bram's cast.
+                   && party |> List.forall (fun other -> other.Id = character.Id || (namedAt other before).IsNone)))
 
-            let lastWord =
-                Regex.Matches(before.ToLowerInvariant(), "[a-z0-9-]+") |> Seq.tryLast |> Option.map _.Value
+    castsIn input
+    |> List.collect (fun (before, spell) ->
+        let byPerson =
+            match Regex.Matches(before.ToLowerInvariant(), "[a-z0-9-]+") |> Seq.tryLast |> Option.map _.Value with
+            | None -> true
+            | Some word -> beforeCast.Contains word || personWords.Contains word || word.EndsWith "ly"
 
-            let byPerson =
-                match lastWord with
-                | None -> true
-                | Some word -> beforeCast.Contains word || personWords.Contains word || word.EndsWith "ly"
+        let named = party |> List.filter (fun character -> (namedAt character before).IsSome)
+        let someoneElse = others |> List.exists (fun character -> (namedAt character before).IsSome)
+        let aKnower = named |> List.exists (fun character -> (unknownReason character spell).IsNone)
 
-            if not byPerson then
-                None
-            else
-                let after = sentence.Substring(cue.Index + cue.Length)
+        let casters =
+            match named with
+            | _ when not byPerson || someoneElse || aKnower -> []
+            | [] -> Option.toList soleActor
+            | [ only ] -> [ only ]
+            | several -> several |> List.filter (casts spell)
 
-                spellAtStart after
-                |> Option.filter (fun spell -> not (figureOfSpeech spell sentence after))
-                |> Option.bind (fun spell ->
-                    let named =
-                        party
-                        |> List.choose (fun character ->
-                            namedAt character before |> Option.map (fun at -> at, character))
-                        |> List.sortBy fst
-                        |> List.map snd
-
-                    let someoneElse = others |> List.exists (fun character -> (namedAt character before).IsSome)
-
-                    let aKnower = named |> List.exists (fun character -> (unknownReason character spell).IsNone)
-
-                    if someoneElse || aKnower then
-                        None
-                    else
-                        List.tryHead named |> Option.orElse soleActor |> Option.map (fun caster -> caster, spell))))
+        casters |> List.map (fun caster -> caster, spell))
 
 /// The spell check (#125): a party member the player's words make cast an SRD spell they do not know (a non-caster,
 /// a spell above their slots, or one not prepared) has their actions refused, before the Interpreter's guess at a
@@ -383,7 +382,7 @@ let castsNamed (world: World) (input: string) (actors: CharacterId list) =
 /// the Interpreter, and `CastSpell.cast` still checks slots and targets.
 let refuseUnknown (world: World) (input: string) (actions: PlannedAction list) =
     let refusals =
-        castsNamed world input (actions |> List.map _.Actor)
+        castsNamed world input actions
         |> List.choose (fun (caster, spell) ->
             unknownReason caster spell |> Option.map (fun reason -> caster.Id, reason))
         |> List.rev

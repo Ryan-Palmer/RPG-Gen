@@ -267,6 +267,72 @@ let downNote (before: World) (after: World) (fight: Combat) =
           $" DIED THIS ROUND: {names died}. They take no part after their death." ]
     |> String.concat ""
 
+/// Appended to the Resolver's and the Narrator's requests on a turn page (#385): the party members who could not act as
+/// it began and still cannot, with why; the dead only when the player gave them an act (`given`), or every later page
+/// would name them. Empty when everyone can act, so the request is then as it was.
+let unableNote (before: World) (after: World) (given: CharacterId list) =
+    let unable (world: World) id = world.Characters.TryFind id |> Option.filter (Sheet.canAct >> not)
+
+    let state (character: Character) =
+        match character.Life with
+        | Dead -> "dead"
+        | Down -> "unconscious"
+        | Alive ->
+            Sheet.incapacitating
+            |> List.tryFind character.Conditions.ContainsKey
+            |> Option.map (fun condition -> $"{condition}".ToLowerInvariant())
+            |> Option.defaultValue "unable to act"
+
+    match
+        before.Party
+        |> List.filter (unable before >> Option.isSome)
+        |> List.choose (unable after)
+        |> List.filter (fun character -> character.Life <> Dead || List.contains character.Id given)
+    with
+    | [] -> ""
+    | fallen ->
+        let names =
+            fallen |> List.map (fun character -> $"{character.Name} ({state character})") |> String.concat ", "
+
+        $"\n\nCANNOT ACT: {names}. They do, say and use nothing on this page, not even as a try that fails. Others may tend or move them."
+
+/// The page after the whole party falls (#389), appended to the Resolver's and the Narrator's requests: what code made
+/// of it (`Aftermath.after`), and that the player's words were written for heroes who could not act. "" on any other page.
+let aftermathNote (aftermath: Aftermath.Aftermath option) =
+    let names (things: string list) = String.concat ", " things
+
+    match aftermath with
+    | None -> ""
+    | Some { Kind = Aftermath.Kind.AllDied } ->
+        "\n\nAFTERMATH: The whole party had fallen, and now every one of them has died of their wounds. Tell their end, quietly. Nobody saves or wakes them. What the player wrote is what they meant to do and never could."
+    | Some aftermath ->
+        let foes = aftermath.Foes |> List.map _.Name |> names
+
+        let taken =
+            if aftermath.Taken.IsEmpty then
+                ""
+            else
+                $" with the party's weapons ({aftermath.Taken |> List.map _.Name |> names})"
+
+        let what =
+            match aftermath.Kind with
+            | Aftermath.Kind.Captured ->
+                $"The party are prisoners. {foes} stayed{taken}, and no longer fight: they watch and wait, and can be spoken to."
+            | Aftermath.Kind.Robbed way ->
+                $"{foes} robbed the party and left{taken}, by this way: {way.Label}. Show plainly which way they went. They are not coming back."
+            | Aftermath.Kind.LeftForDead(Some way) ->
+                $"{foes} left the party for dead and wandered off, by this way: {way.Label}. They took nothing and are not coming back."
+            | _ when aftermath.Foes.IsEmpty -> "The party lay where they fell. Nobody took anything."
+            | _ ->
+                $"{foes} left the party for dead and no longer care about them, though still there. They took nothing."
+
+        let friend =
+            aftermath.Friend
+            |> Option.map (fun friend -> $" {friend.Name} tended the party while they lay there.")
+            |> Option.defaultValue ""
+
+        $"\n\nAFTERMATH: The whole party had fallen in the last page. An hour has passed and they wake, weak and hurt. {what}{friend} All of this has already happened: ask for no ops. Tell how they wake and what they find. What the player wrote is what the heroes meant to do as they lay there and could not: say so in one line, and let nobody do it. End with them awake and the next move theirs."
+
 /// What a turn without a roll did (#210), from the order code played: an Attack order that rolled nothing is code's
 /// dodge (a foe with nobody to fight), so it keeps on guard like a Dodge.
 let private unrolledAct (world: World) (turn: RoundTurns.Told) =
