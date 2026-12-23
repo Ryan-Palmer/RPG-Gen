@@ -112,3 +112,9 @@ what was asked, 80%".
 
 **Change 2** has its own run 3, and the `resolver-labelled` sets against head. With both changes, #381's own mark applies: `HouseShare`
 falls by half. If change 1 fails its gate, this note says so and nothing is built.
+
+## 6. Beside #379 (people answer in words)
+
+#379 changes none of the prompt lines above. It adds the spoken words to the end of the beat, and a note after "Tell it." that ends "The page is
+no longer for it." Whoever lands second drops that sentence, so the length line rules. Change 2 keeps the words "the Beat", which #379's
+Resolver note refers to. #379's own length mark counts all words, and it reports the words outside quotation marks beside it.
