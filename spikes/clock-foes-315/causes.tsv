@@ -1,0 +1,39 @@
+id	label A	page A	when A	note A	label B	page B	when B	note B
+s01	NONE	-	-	Party only questions a dockworker and looks for lost gear; Vane and his debt are never mentioned	NONE	-	-	Party only questions a dockworker and looks around; Vane and his debt are never put to them
+s02	ACT	6	after	Fights and destroys the undead guards on their own stair, then makes a loud clatter going down	ACT	6	after	Party fights and breaks the skeletal guards on the stair, then goes further down
+s03	ACT	7	after	Loud scrapes and heavy breathing on the stair; the thing below stops, growls and speeds up	ACT	7	after	Loud scrape and noise on the stairs near the thing below, which stops and growls in answer; weak
+s04	ACT	14	before	Smashes the sentinel, then sets off a hidden plate; the first distant thud answers at once	ACT	13	before	Smashes the sentinel, then sets off a pressure plate, and the thudding starts at once
+s05	NONE	-	-	Quiet descent and looking at tools and rust; no real noise or disturbance	NONE	-	-	Looks at clean tools and walks quietly down; nothing done to stir the maggots
+s06	ACT	8	after	Touches the pulsing crack and sets off a blast; later a loud metallic trip in the passage	ACT	8	after	Touches the violet crack and sets off a blast, later clanks about below
+s07	NONE	-	-	Follows a thief's trail and asks questions; nothing done to or in front of the Watch (borderline: spilled stall)	NONE	-	-	Follows a thief's trail; nothing done against the Watch or likely to call it
+s08	ACT	4	after	Tampers with the runes, then a failed suppression ritual and a noisy slip that something below notices	ACT	4	after	Pushes magic into the corrupted rune, tries a ritual on it and later kills the climber
+s09	ACT	38	after	Fenn mocks the arriving Syndicate men; the enforcer was already down beside them, but that fight is before this sheet	ACT	36	before	Goes for the enforcer's boot and ankle; he is already hurt, it seems from an earlier fight off the sheet
+s10	NONE	-	-	Beast was already closing in while the party was trapped by the tide; only failed wishes against it	NONE	-	-	Trapped by the tide with a predator already howling; the impossible attacks never happen
+s11	NONE	-	-	Failed miracles at the gate; coins tossed down the stairs early on, but nothing reacts (borderline)	NONE	-	-	A few coins tossed down the stairs and failed miracles; nothing below reacts to them
+s12	NONE	-	-	Creature is already on them when the sheet opens; they only fail to stop it	NONE	-	-	The horror is already attacking and the party only fails to stop it
+s13	ACT	2	after	Loud whistling gets an answering thud, then food and gear thrown down, singing and a deliberate sneeze	ACT	2	after	Whistles, throws food and gear down and sings into the dark, and something below answers
+s14	ACT	8	before	Stomping, then a sneeze meant to provoke it, which brings it closer; more noise and food later	ACT	8	before	Stomps, sneezes on purpose to provoke the creature, bites the runes and throws food down
+s15	NONE	-	-	Dying and buried under rubble while the sentry approaches; nothing on the sheet draws it	NONE	-	-	Party lies helpless in the pit while the sentry comes down; no provocation shown
+s16	NONE	-	-	Fenn's debts are mentioned in passing, but no collector, demand or deadline is ever told	NONE	-	-	Vane is never mentioned and no demand is made; only passing hints of Fenn's debts
+s17	ACT	17	after	Attacks a man in the street, then tries to blast the arriving lawman (borderline: the lantern came first)	NONE	-	-	Failed miracles and a brief scuffle with a thief; nothing done to the Watch
+s18	ACT	17	before	Shouting and commotion bring the Watch, then theft and a long brawl with a watchman	ACT	19	after	Tries to rob a watchman, then attacks him, which gives the Watch every reason to crack down
+s19	NONE	-	-	The men are after Kaelen from the start; no act against the Guild and no demand told	NONE	-	-	The pursuers want Kaelen's cargo; the party's attacks and escapes never take place
+s20	NONE	-	-	The pursuer wants Kaelen's crate; the party only fails to stop him	NONE	-	-	The collector comes for the smuggler's crate whatever the party does; its gestures do nothing
+s21	NONE	-	-	Sentinels are already marching when the sheet opens; the party only wishes for miracles	NONE	-	-	Sentinels are already marching and follow a blood scent, ignoring the party's failed magic
+s22	NONE	-	-	Sentinels follow a scent of blood that is not the party's and ignore all they do	NONE	-	-	Sentinels track a scent that is not the party's and take no notice of its commands
+s23	ACT	3	after	Bangs a helmet on the wall, then drums, shouts and throws things down the stairs	ACT	3	after	Bangs a helmet on the wall, shouts insults and throws things at the machine below
+s24	ACT	23	before	Pip's hand sets off the glowing lever after a noisy fight; its whine and vibration bring the thing up	ACT	23	before	Pip grabs the glowing lever, whose surge sets the hall humming and brings the Sentinel
+s25	ACT	23	before	Same story as s24: the lever and din woke it, before this sheet begins; on the sheet itself only delirious bites at it from page 40	ACT	37	before	Meddles with the live lever just before the Sentinel arrives; weak, as both are unconscious
+s26	NONE	-	-	Creature comes up unprovoked and strikes first; the party only defends itself	NONE	-	-	Party only defends itself at the gate against something coming up on its own
+s27	ACT	10	before	Ysolde swings at the Syndicate's collector, then fights and chases him as he signals	ACT	10	before	Attacks and chases the Syndicate's collector while he signals
+s28	ACT	3	after	Bram charges the men at the treeline with a drawn sword, and later attacks the Brute	ACT	1	after	Draws a sword on the men in the woods and charges them
+s29	ACT	28	after	Elowen follows the Brute into its cave and then strikes at it	ACT	26	before	Chases the Brute into its cave, then strikes it from hiding
+s30	ACT	8	after	Smashes and later destroys one of the scavengers on their stair; loud clatter before that	ACT	8	after	Smashes one of the scavengers in their stairwell after noisy searching
+s31	ACT	8	after	Hammers the stair, then throws gold down, and the sound below changes in answer (borderline)	ACT	8	after	Hammers the stairs and throws gold into the pit, and the sound below changes; weak
+s32	NONE	-	-	Creature is already coming from the woods; only failed spells and phantom swords	NONE	-	-	The creature is already coming out of the pines; the party's attacks are imaginary
+s33	NONE	-	-	Same creature, driven by its own purpose and ignoring them; the one sword swing comes long after it attacked	NONE	-	-	The creature is already on them and ignores their failed attacks
+s34	ACT	14	after	Pip touches the pulsing inscription and it flares	ACT	14	after	Pip touches the pulsing inscription and it flares, with the construct's pulse rising after
+s35	NONE	-	-	Hunted on the stairs and only fights back; the skittering thing was already near (borderline: rune touched earlier in the story)	NONE	-	-	Party is struggling on collapsing stairs; it only swings in defence at what already approaches
+s36	ACT	6	after	Threatens the scavengers off the relic crate, keeps it and fights for it	NONE	-	-	Takes a relic crate from scavengers; no collector is named and nothing is done to them
+s37	ACT	5	after	Enters the smugglers' cave and takes a key from their crate, which was already pried open	ACT	1	after	Breaks into the smugglers' crate, takes a key and goes into their cave
+s38	ACT	2	after	Goes armed down the stair the guard holds, with a noisy fall into iron spikes (borderline)	NONE	-	-	Only walks down the stairs towards a sound; no noise or attack that the guard answers

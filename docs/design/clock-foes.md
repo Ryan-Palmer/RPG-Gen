@@ -72,3 +72,51 @@ too few come here.
 10. Fights begun: at most 6 more than head. Party deaths: at most 1 more.
 
 A failed part stops the rest.
+
+## 4. On hold: no forced clocks (Ryan, 23 Dec)
+
+Ryan does not want a forced clock: he dithers and explores. So the blind gate and the played cases above have not run, and nothing here merges. #288
+redesigns what moves the plot. These are the counts and the sketch it asked for.
+
+### What filled the 38 foe clocks
+
+**What moved them in code** (`causes.fsx`). Of 148 steps, pages passing moved 107 and the "stuck" nudge 41; no long rest moved one. The last step came by pages in 28 and by
+the nudge in 10. Nothing the party does can move a clock forward: it can only set its wait back.
+
+**What the party had done** (`causes.tsv`: two fresh readers, blind to each other, over every page from 4 before the clock was written to its fill; they agree on 35 of 38):
+
+| | Both readers | Plotter's own clocks (25) | Arc fronts (13) |
+|---|---|---|---|
+| The party did something that would draw this foe | 19 | 12 | 7 |
+| The party was told of the threat and left it | 0 | 0 | 0 |
+| Only time passed | 16 | 12 | 4 |
+| The readers differ (one says an act, one says time) | 3 | 1 | 2 |
+
+So half the foes were earned, but by chance: the clock would have filled the same way without the act. No page ever told the party of the threat in a way it could act on.
+In the 19, both readers put the first act after the clock was written in 11 and before it in 5; they differ on 3. These are stories by player bots, some of them written to
+be chaotic, so a careful player may stir up fewer. Several clocks come from one story and are not independent.
+
+### The rule: a foe comes only after the party has stirred it up
+
+- A clock whose `Comes` is a foe does not move by pages, a rest or the nudge.
+- After each page, the plot step asks about such a clock what it now asks for "hindered", in the same closed yes/no form: did the party do something on this page that would draw this foe?
+  Only a sure yes in both orders counts. Code then brings the foe by section 1's rules: a warning, a page to answer, and the strike only if it is not answered.
+- Without an act, nothing comes, however many pages pass.
+
+**What it would do to the 38**, if the question read the pages as the readers did: 16 would never come, 19 could, and 3 are open. Asked only about pages after the clock was written, it would bring 11,
+and up to 3 more; the 5 stirred before it was written would need the plotter to say so as it writes. The question itself is not built or measured, and #286's question at the fill
+found only 7 of 15 foes, so it would need its own sets.
+
+### Foes that wait at a place
+
+The later direction for #288 (events that wait at a place and unfold when the party arrives) needs less than the rule above. The party's arrival is a fact code already has, so no question is asked. A foe that
+was stirred up could be a second cause later, if play shows it is missed.
+
+| Part of this branch | Carries over? |
+|---|---|
+| `Arrival`: the plotter names the foe as a closed choice, with stat blocks fair to this party; the schema and the check | Yes. It moves from the clock to the waiting event, beside a place. |
+| The checks as it comes: Hostile, free, alive, known, not of the cast, fair to the party now | Yes, judged on arrival. "Known to the players" must go: someone waiting is new to them. |
+| Warning, a page to answer, strike; a new foe made only once a page has shown it (#286) | Yes, unchanged. The first page at the place is the warning. |
+| `Dangers.arriving` (a clock filled just now) and "near enough" (this place or the next) | No. Replaced by "the party has arrived where the foe waits". |
+| The plotter's wording and its tuning | In part. Naming a foe is the same task; "comes with the last step" is not. It needs a new blind run. |
+| Sets and marks | Marks 2, 3 and 5 to 10 in shape. The 40 situations can be used again. The 17 played cases need new starts, one step from the place. |
