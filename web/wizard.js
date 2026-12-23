@@ -1,5 +1,5 @@
 import { createTalk } from "./builder.js";
-import { el, svg } from "./dom.js";
+import { el, keepFocus, svg } from "./dom.js";
 import { icons } from "./icons.js";
 export function field(label, control, hint) {
     return el("label", { class: "wizard-field" }, el("span", { class: "wizard-label", text: label }), control, hint ? el("span", { class: "wizard-hint", text: hint }) : null);
@@ -57,6 +57,7 @@ export class CharacterCard {
     skills;
     expertise;
     about;
+    remove;
     chosenClass;
     scores = {};
     plus2 = "";
@@ -68,7 +69,6 @@ export class CharacterCard {
         this.chosenClass = offer.Classes[0];
         this.heading = el("h4", { class: "character-heading", text: "A new character" });
         this.name = line("name", offer.MaxName, "Wren");
-        this.name.addEventListener("input", () => (this.heading.textContent = this.name.value.trim() || "A new character"));
         this.pronouns = el("select", { name: "pronouns" }, el("option", { value: "", text: "Choose…" }), ...offer.Pronouns.map((choice) => el("option", { value: choice.Key, text: choice.Name })));
         this.concept = line("concept", offer.MaxLine, "a quiet thief who owes the wrong people");
         this.looks = lines("looks", offer.MaxLine, "a thin young woman, cropped black hair, grey hooded cloak, a scar across her chin");
@@ -80,8 +80,20 @@ export class CharacterCard {
         this.about = el("p", { class: "class-about" });
         const remove = el("button", { type: "button", class: "remove-character", "aria-label": "Remove this character" }, svg(icons.cross, "remove-icon"));
         remove.addEventListener("click", () => onRemove(this));
+        this.name.addEventListener("input", () => this.headed(remove));
+        this.remove = remove;
         this.root = el("li", { class: "character-card" }, el("header", { class: "character-top" }, this.heading, remove), field("Name", this.name), field("Pronouns", this.pronouns, "The story, the pictures and the voices use them."), field("Concept", this.concept, "Who they are, in a line."), field("Looks", this.looks, "Drawn from this every time: keep it to what a painter needs."), field("Class", this.classSelect), this.about, el("p", { class: "wizard-label", text: "Abilities" }), el("p", { class: "wizard-hint", text: "The Standard Array, placed as the class suggests: change a score to swap it with another. Then +2 and +1 from a background." }), this.abilities, this.skills, this.expertise);
         this.setClass(this.chosenClass.Key);
+    }
+    /** The heading, and which character the cross takes away. */
+    headed(remove) {
+        const name = this.name.value.trim();
+        this.heading.textContent = name || "A new character";
+        remove.setAttribute("aria-label", name ? `Remove ${name}` : "Remove this character");
+    }
+    /** Put the keyboard on the card's first field. */
+    focus() {
+        this.name.focus();
     }
     /** A new class: its suggested array, the increase on its two best abilities, no skills chosen yet. */
     setClass(key) {
@@ -101,7 +113,7 @@ export class CharacterCard {
     renderAbilities() {
         const head = el("tr", {}, el("th", { scope: "col", text: "Ability" }), el("th", { scope: "col", text: "Array" }), el("th", { scope: "col", text: "+2" }), el("th", { scope: "col", text: "+1" }), el("th", { scope: "col", text: "Score" }));
         const rows = this.offer.Abilities.map((ability) => this.abilityRow(ability));
-        this.abilities.replaceChildren(el("thead", {}, head), el("tbody", {}, ...rows));
+        keepFocus(this.abilities, () => this.abilities.replaceChildren(el("thead", {}, head), el("tbody", {}, ...rows)));
     }
     abilityRow(ability) {
         const select = el("select", { "aria-label": `${ability.Name} from the array`, "data-ability": ability.Key }, ...this.offer.StandardArray.map((value) => el("option", { value: String(value), text: String(value) })));
@@ -140,17 +152,21 @@ export class CharacterCard {
     renderSkills() {
         const view = this.chosenClass;
         const full = this.chosenSkills.length >= view.SkillCount;
-        this.skills.replaceChildren(el("legend", { text: `Skills: choose ${view.SkillCount}` }), ...view.Skills.map((skill) => {
-            const box = el("input", { type: "checkbox", value: skill.Key, name: `skill-${this.number}` });
-            box.checked = this.chosenSkills.includes(skill.Key);
-            box.disabled = full && !box.checked;
-            box.addEventListener("change", () => {
-                this.chosenSkills = box.checked ? [...this.chosenSkills, skill.Key] : this.chosenSkills.filter((key) => key !== skill.Key);
-                this.chosenExpertise = this.chosenExpertise.filter((key) => this.chosenSkills.includes(key));
-                this.renderSkills();
-            });
-            return el("label", { class: "choice" }, box, skill.Name);
-        }));
+        const boxes = [
+            el("legend", { text: `Skills: choose ${view.SkillCount}` }),
+            ...view.Skills.map((skill) => {
+                const box = el("input", { type: "checkbox", value: skill.Key, name: `skill-${this.number}` });
+                box.checked = this.chosenSkills.includes(skill.Key);
+                box.disabled = full && !box.checked;
+                box.addEventListener("change", () => {
+                    this.chosenSkills = box.checked ? [...this.chosenSkills, skill.Key] : this.chosenSkills.filter((key) => key !== skill.Key);
+                    this.chosenExpertise = this.chosenExpertise.filter((key) => this.chosenSkills.includes(key));
+                    this.renderSkills();
+                });
+                return el("label", { class: "choice" }, box, skill.Name);
+            }),
+        ];
+        keepFocus(this.skills, () => this.skills.replaceChildren(...boxes));
         this.renderExpertise();
     }
     renderExpertise() {
@@ -160,20 +176,24 @@ export class CharacterCard {
             return this.expertise.replaceChildren();
         const full = this.chosenExpertise.length >= view.Expertise;
         const offered = view.Skills.filter((skill) => this.chosenSkills.includes(skill.Key));
-        this.expertise.replaceChildren(el("legend", { text: `Expertise: choose ${view.Expertise} of your skills (double proficiency)` }), ...(offered.length
-            ? offered.map((skill) => {
-                const box = el("input", { type: "checkbox", value: skill.Key, name: `expertise-${this.number}` });
-                box.checked = this.chosenExpertise.includes(skill.Key);
-                box.disabled = full && !box.checked;
-                box.addEventListener("change", () => {
-                    this.chosenExpertise = box.checked
-                        ? [...this.chosenExpertise, skill.Key]
-                        : this.chosenExpertise.filter((key) => key !== skill.Key);
-                    this.renderExpertise();
-                });
-                return el("label", { class: "choice" }, box, skill.Name);
-            })
-            : [el("span", { class: "wizard-hint", text: "Choose skills first." })]));
+        const boxes = [
+            el("legend", { text: `Expertise: choose ${view.Expertise} of your skills (double proficiency)` }),
+            ...(offered.length
+                ? offered.map((skill) => {
+                    const box = el("input", { type: "checkbox", value: skill.Key, name: `expertise-${this.number}` });
+                    box.checked = this.chosenExpertise.includes(skill.Key);
+                    box.disabled = full && !box.checked;
+                    box.addEventListener("change", () => {
+                        this.chosenExpertise = box.checked
+                            ? [...this.chosenExpertise, skill.Key]
+                            : this.chosenExpertise.filter((key) => key !== skill.Key);
+                        this.renderExpertise();
+                    });
+                    return el("label", { class: "choice" }, box, skill.Name);
+                })
+                : [el("span", { class: "wizard-hint", text: "Choose skills first." })]),
+        ];
+        keepFocus(this.expertise, () => this.expertise.replaceChildren(...boxes));
     }
     /**
      * Fill the card from a rolled character. The card shows only what it can offer, so what it cannot hold falls back
@@ -184,7 +204,7 @@ export class CharacterCard {
     fill(choice) {
         this.setClass(choice.Class);
         this.name.value = choice.Name;
-        this.heading.textContent = choice.Name.trim() || "A new character";
+        this.headed(this.remove);
         this.pronouns.value = choice.Pronouns ?? "";
         this.concept.value = choice.Concept;
         this.looks.value = choice.Looks;
@@ -259,14 +279,18 @@ export function createWizard(offer, actions) {
     const remove = (card) => {
         if (characters.length === 1)
             return;
-        characters.splice(characters.indexOf(card), 1);
+        const place = characters.indexOf(card);
+        characters.splice(place, 1);
         refresh();
+        characters[Math.min(place, characters.length - 1)].focus(); // the button pressed went with its card
     };
     add.addEventListener("click", () => {
         if (characters.length >= offer.MaxParty)
             return;
-        characters.push(new CharacterCard(offer, remove));
+        const card = new CharacterCard(offer, remove);
+        characters.push(card);
         refresh();
+        card.focus();
     });
     characters.push(new CharacterCard(offer, remove));
     refresh();
@@ -288,7 +312,7 @@ export function createWizard(offer, actions) {
             card.fill(one.Hero);
             picks.replaceChildren();
             refresh();
-            card.root.querySelector("[name=name]")?.focus();
+            card.focus();
         });
         return el("li", {}, pick);
     };

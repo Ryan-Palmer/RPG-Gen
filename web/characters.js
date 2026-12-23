@@ -10,8 +10,9 @@ export function createCharacters(offer, back) {
     const status = el("p", { class: "wizard-hint characters-status", role: "status" });
     let writing = false;
     const heading = (text) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
-    const button = (text, act, name = "plain-button") => {
-        const made = el("button", { type: "button", class: name, text });
+    /** `whom`: said after the button's words to a screen reader, where many buttons have the same ones. */
+    const button = (text, act, name = "plain-button", whom) => {
+        const made = el("button", { type: "button", class: name, text, "aria-label": whom && `${text} ${whom}` });
         made.addEventListener("click", act);
         return made;
     };
@@ -26,7 +27,8 @@ export function createCharacters(offer, back) {
             if (said === undefined)
                 return;
             root.querySelector(".panel-title")?.focus();
-            status.textContent = said;
+            // A moment after its line is on the page: a screen reader tells what changes in it, not what it came with.
+            window.setTimeout(() => (status.textContent = said), 150);
         }, (error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))));
     };
     const change = (one, what) => {
@@ -37,7 +39,7 @@ export function createCharacters(offer, back) {
     const pronounsOf = (one) => offer.Pronouns.find((choice) => choice.Key === one.Hero.Pronouns)?.Name ?? "pronouns not chosen yet";
     const card = (one) => el("li", { class: "library-character", "data-character": one.Id }, cameo({ Name: one.Hero.Name, Visual: one.Hero.Looks }, one.Portrait && characterFile(one.Portrait, one.Hero.Looks)), el("div", { class: "library-character-about" }, el("h3", { class: "member-name", text: one.Hero.Name }), el("p", { class: "member-class", text: `${one.ClassName}, ${pronounsOf(one)}` }), el("p", { class: "member-concept", text: one.Hero.Concept }), el("p", { class: "member-description", text: one.Hero.Looks }), one.Talk ? el("p", { class: "member-description", text: `Talks: ${one.Talk}` }) : null, one.Problems.length
         ? el("p", { class: "library-mend", text: `To mend before a new tale: ${one.Problems.join("; ")}.` })
-        : null, el("div", { class: "library-character-actions" }, button("Edit", () => showForm(one)), button("Copy", () => change(one, "copy")), button("Delete", () => change(one, "delete")))));
+        : null, el("div", { class: "library-character-actions" }, button("Edit", () => showForm(one), undefined, one.Hero.Name), button("Copy", () => change(one, "copy"), undefined, one.Hero.Name), button("Delete", () => change(one, "delete"), undefined, one.Hero.Name))));
     const showLibrary = (library) => root.replaceChildren(heading("The Characters"), el("p", {
         class: "wizard-intro",
         text: "Characters for any tale. Whoever they were before, each begins a new tale at level 1, with their class's kit and coin.",
