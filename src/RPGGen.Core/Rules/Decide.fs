@@ -171,7 +171,7 @@ let private reachable (world: World) (from: LocationId) (toward: LocationId) =
 
 /// Recompute a PC's AC after a change of equipment (NPCs keep their stat block's AC, which may include
 /// natural armour).
-let private acAfter (world: World) (character: Character) (events: Event list) =
+let acAfter (world: World) (character: Character) (events: Event list) =
     if character.Kind = NonPlayer then
         events
     else
@@ -582,20 +582,12 @@ let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Check
         let wearers = world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
         let unequip = wearers |> List.map (fun character -> Unequipped(character.Id, item.Id))
 
-        // What was inside stays in the world: it falls to whoever or wherever held the container.
-        let spilled =
-            world.Items.Values
-            |> Seq.filter (fun content ->
-                content.Holder = InContainer item.Id && not (content.Tags.Contains "destroyed"))
-            |> Seq.map (fun content -> ItemTransferred(content.Id, item.Holder))
-            |> Seq.toList
-
         // Whoever wore it (a shield, armour) may have a new AC.
         return
             wearers
             |> List.fold
                 (fun events wearer -> acAfter world wearer events)
-                (unequip @ spilled @ [ ItemDestroyed(item.Id, reason) ])
+                (unequip @ spilled world item @ [ ItemDestroyed(item.Id, reason) ])
     }
 
 let private decideDamage (ctx: Context) (world: World) (who, reason, severity, damageType) : Checked<Event list> =
@@ -895,8 +887,7 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
                 [ amount > 0, "amount must be positive"
                   resource.Current >= amount, $"{character.Name} has only {resource.Current} {name}"
                   // A slot is spent by the cast itself (#119), never by an op.
-                  not (name = Spellcasting.pactPool || name.StartsWith "spell-slots-"),
-                  "spell slots are spent by casting, not by an op"
+                  not (Spellcasting.isSlotPool name), "spell slots are spent by casting, not by an op"
                   // A feature's uses are spent by the feature itself (#27, `useFeature`), never by an op.
                   not (Features.isPool name), "a class feature's uses are spent by using it, not by an op" ]
 
@@ -943,7 +934,9 @@ let private decidePromiseReward
                   $"{promiser.Name} can promise only an item they hold"
                   notBlank "reason" reason
                   not (Promises.opened world |> List.exists (fun promise -> promise.From = who)),
-                  $"{promiser.Name} has a promise to the party not yet paid" ]
+                  $"{promiser.Name} has a promise to the party not yet paid"
+                  not (Promises.justPaid world who cp item),
+                  $"{promiser.Name} has just paid the party this same reward, and it is not promised again; leave the PromiseReward out" ]
 
         return
             [ PromiseMade
@@ -1008,9 +1001,7 @@ let private decidePayPromise
                       $"{promiser.Name} promised coin: pay it in coin or treasure"
                   match owed.Item with
                   | Some _ -> true, ""
-                  | None ->
-                      value <= owed.Cp,
-                      $"this pays {money value} but {money owed.Cp} is owed: put the whole payment, and no more, in one PayPromise" ]
+                  | None -> value <= owed.Cp, $"this pays {money value} but {money owed.Cp} is owed" ]
 
         let handed =
             items
@@ -1109,6 +1100,7 @@ let private decideOp (ctx: Context) (world: World) (op: Op) : Checked<Event list
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
     | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
+    | KeepPromise _ -> Error [ "a promise is paid by the ops code fills in for it (Payments.fill)" ]
     | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
     | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
     | LeaveParty(who, attitude) -> findCharacter world who |> Result.bind (Companions.leave world attitude)

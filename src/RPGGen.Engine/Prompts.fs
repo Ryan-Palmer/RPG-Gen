@@ -87,8 +87,10 @@ Op rules:
 - ChangeGold in copper (1 gp = 100 cp); negative to pay.
 - PromiseReward when someone here offers the party a reward now: Cp in copper, or an Item they hold (Cp 0), and a
   short Reason.
-- PayPromise when someone pays a promise listed in PROMISES: one op with the whole payment, Cp and the Items they
-  hand over, to the member who receives it. Never a ChangeGold or TransferItem beside it for the same reward.
+- KeepPromise when a promise listed in PROMISES is paid, whether coin is counted out or a purse handed over. InFull:
+  true, or false if they agree to pay less than is owed for now. Shares: the one member who takes it and the Cp they
+  get; more members only when the player's words divide it, each with their own part. This op moves the coin or the item
+  by itself: write no ChangeGold or TransferItem for it.
 - StartQuest when the party takes on a task or swears to a goal that lasts beyond this page (Title: a few
   words; Goal: what counts as done). UpdateQuest, CompleteQuest or FailQuest for a quest already in the state.
   Not for a question answered or an errand finished on this page.
@@ -317,13 +319,24 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Attacked(attacker, target, weapon, _, _, hit, critical, damage) ->
         let opening = $"{name attacker} attacks {name target} with {weapon}"
 
+        // The fall is told in the turn that caused it (#346).
+        let knocked =
+            if
+                hit
+                && world.Characters.TryFind attacker
+                   |> Option.exists (fun foe -> foe.StatBlock |> Srd.hasTrait (Srd.KnocksProne weapon))
+            then
+                $", and {name target} is on the ground"
+            else
+                ""
+
         Some(
             match forNarrator, hit, critical with
-            | true, _, true -> $"{name attacker} lands a fierce hit on {name target} with {weapon}"
-            | true, true, _ -> $"{name attacker} hits {name target} with {weapon}"
+            | true, _, true -> $"{name attacker} lands a fierce hit on {name target} with {weapon}{knocked}"
+            | true, true, _ -> $"{name attacker} hits {name target} with {weapon}{knocked}"
             | true, false, _ -> $"{opening} and misses"
-            | false, _, true -> $"{opening}: critical hit, {damage} damage"
-            | false, true, _ -> $"{opening}: hit, {damage} damage"
+            | false, _, true -> $"{opening}: critical hit, {damage} damage{knocked}"
+            | false, true, _ -> $"{opening}: hit, {damage} damage{knocked}"
             | false, false, _ -> $"{opening}: miss"
         )
     | Checked(who, SavingThrow _, _, _, resisted) when taker.IsSome && taker <> Some who ->
@@ -458,6 +471,44 @@ let attackUser (world: World) (input: string) (action: PlannedAction) =
     let listed lines = if List.isEmpty lines then "(none)" else String.Join("\n", lines)
 
     $"THE PLAYER WRITES:\n{input}\n\nTHE ATTACK:\n{actor.Name}: {action.Intent}\n\nPEOPLE AND CREATURES HERE:\n{listed people}\n\n{actor.Name.ToUpperInvariant()}'S WEAPONS:\n{listed weapons}\n\nWhom is the attack aimed at, and what is it made with?"
+
+/// The cast question (#333, docs/design/plain-casts.md): asked when the player's words hold the name of a spell the
+/// acting member knows and the Interpreter wrote no cast. Asked twice, the second time with the answers and the people
+/// in the other order (`flipped`).
+let caster =
+    """You help run a D&D 5e storybook game. The player's words hold the name of a spell. Say whether one act is a character
+casting that spell now, and on what.
+People: with OnPeople, the id of each person or creature the spell is cast on, the caster too when it is on themself. With any
+other answer, NOBODY."""
+
+let casterUser (world: World) (input: string) (action: PlannedAction) (spell: Spells.SpellData) (flipped: bool) =
+    let actor = world.Characters[action.Actor]
+    let turned lines = if flipped then List.rev lines else lines
+
+    let people =
+        actor :: AttackChoice.offeredTargets world actor
+        |> List.map (fun person -> $"- {Id.character person.Id}: {person.Name}")
+        |> turned
+
+    let answers =
+        let casts = $"the act tells of {actor.Name} casting {spell.Name} here and now, however it is worded,"
+
+        [ $"- OnPeople: {casts} on somebody listed above"
+          $"- OnThing: {casts} on a thing or a place, or on nothing in particular"
+          $"- OnAbsent: {casts} on a person or creature who is not listed above"
+          $"- OtherDeed: the words may tell of the cast too, but this act is another deed, done before, after or beside it"
+          $"- OnlyNamed: {actor.Name} does not cast it here and now: {spell.Name} is read, taught, remembered, planned, threatened, refused, cast by or asked of another, or an ordinary word" ]
+        |> turned
+
+    String.Join(
+        "\n",
+        [ yield $"THE PLAYER WRITES:\n{input}\n"
+          yield $"THE ACT:\n{actor.Name}: {action.Intent}\n"
+          yield "PEOPLE AND CREATURES HERE:"
+          yield! people
+          yield $"\nIs this act {actor.Name} casting {spell.Name} now?"
+          yield! answers ]
+    )
 
 /// The target question (#135, Ryan 11 Dec; docs/design/sticky-dcs.md): after the Interpreter, for each skill or
 /// ability check, which of everything here (things, ways, this place, people and creatures) the check is made against,

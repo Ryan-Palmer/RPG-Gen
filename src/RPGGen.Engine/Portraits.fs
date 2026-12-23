@@ -79,13 +79,10 @@ type private Folded =
       Updated: Set<CharacterId>
       Looks: Map<CharacterId, Look list> } // newest first while folding
 
-/// A page's events in the two parts a picture sees apart (#243): its own and its asides' (the page's picture is drawn
-/// after them), then the DM's step after it (`Arced`, `Plotted`: after the picture). A look written in the DM's step is
-/// a new look even on the page that made its owner, so the portrait drawn for the page's picture is never taken for it.
-let private parts (page: Page) =
-    let own = page.Events @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
-    let all = Evolve.pageEvents page
-    [ own; all |> List.skip own.Length ]
+/// A page's events in the two parts a picture sees apart (#243): its own (the page's picture is drawn after them), then
+/// what came after the picture (the DM's step and the asides). A look written in the DM's step is a new look even on
+/// the page that made its owner, so the portrait drawn for the page's picture is never taken for it.
+let private parts (page: Page) = [ page.Events; Evolve.pageEvents page |> List.skip page.Events.Length ]
 
 /// Every character's looks over the pages, oldest first: one for the page they appear on, and one more for each page
 /// whose events change how they are drawn. A level-up or a non-visual change to the sheet adds none.

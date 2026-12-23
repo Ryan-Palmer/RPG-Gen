@@ -86,6 +86,8 @@ let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedro
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
+      // A cast the Interpreter missed (#333).
+      acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
@@ -154,6 +156,8 @@ let private others =
       // Damage the slip check dropped and gear the payer's check dropped, both passes together.
       drops "slipdropped"
       countOf "gearfound" "geardropped"
+      // Promises the kept answer pays only in part (#270).
+      kept "promisepart"
       // Some order with missing odds or too little mass; and NO at least half in every order, not refused.
       legal "legalunclear" Legality.unclear
       legal "legalnear" Legality.near ]
