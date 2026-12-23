@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#381, #387, #388, #393 why every page sounds the same (23 Dec, branch `claude/funny-curie-c2ec0c`, not merged; `docs/design/same-pages.md`). Offline only, nothing in play has changed. "Heavy" is the model's own voice; the rhythmic thud builds up in long stories; every page is 145 words whatever happened. Half of the contradictions with the last page start in the Resolver, and the last page's beat already held the answer in 17 to 19 of 28. New: `RPGGen.Eval sameness <run>`, with its noise floor. **Next:** the approved probe `381-tune1` waits in the GPU queue; it picks the wording. Then run 1b (ask the coordinator).
+
 #370 a real find is kept when the party leaves on the same page (23 Dec, branch `claude/loving-zhukovsky-bf7d86`, not merged; DECISIONS 23 Dec). A member may take a thing that was where they stood when the page began. Offline: 4 of 39,550 saved pages come out differently, 3 of them lost finds; Core only, both cassettes replay as they are, full gate passes.
 
 #321, #355 a later page believes what the rules refused (23 Dec, branch `claude/loving-zhukovsky-bf7d86`, not merged; `docs/design/believed-prose.md`). Counted offline: 2 refused gains were paid on the next line, both by the cheating bot (9 pages refused), none on about 39,500 other pages; no companion case. #321 is closed, nothing built. **Next:** the approved #355 probe (`spikes/believed-prose-321/probe.fsx`) waits in the GPU queue; it decides between closing #355 and asking the coordinator.

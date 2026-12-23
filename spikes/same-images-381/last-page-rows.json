@@ -1,0 +1,317 @@
+[
+ {
+  "Story": "bksmr",
+  "Page": 10,
+  "Weight": 2,
+  "SaysA": "The silence following the splash was more unsettling than the noise itself.",
+  "AgainstA": "The muffled shouts from the nearby market were no longer distant; they were a growing roar",
+  "SaysB": "The silence following the splash was more unsettling than the noise itself.",
+  "AgainstB": "The muffled shouts from the nearby market were no longer distant; they were a growing roar"
+ },
+ {
+  "Story": "bksmr",
+  "Page": 12,
+  "Weight": 2,
+  "SaysA": "The morning mist clung to the cobblestones like a damp shroud as they set off toward the chapel.",
+  "AgainstA": "They sought refuge in the shadows of the shuttered chapel, huddled against the weeping stone to escape the biting wind, but true rest remained elusive.",
+  "SaysB": "The morning mist clung to the cobblestones like a damp shroud as they set off toward the chapel.",
+  "AgainstB": "They sought refuge in the shadows of the shuttered chapel, huddled against the weeping stone"
+ },
+ {
+  "Story": "bksmr",
+  "Page": 9,
+  "Weight": 2,
+  "SaysA": "He pulled himself onto the slick marble, coughing and shivering as the damp air bit at his lungs.",
+  "AgainstA": "Fenn lay sprawled amidst the debris, the smell of salt and rot rising from the broken wood as he struggled to find his feet.",
+  "SaysB": "He pulled himself onto the slick marble, coughing and shivering as the damp air bit at his lungs.",
+  "AgainstB": "Fenn lay sprawled amidst the debris, the smell of salt and rot rising from the broken wood as he struggled to find his feet."
+ },
+ {
+  "Story": "bwhhd",
+  "Page": 8,
+  "Weight": 1,
+  "SaysA": "The silhouette in the surf had not splashed or fought like a drowning man; its movements were unnervingly stiff and rhythmic, a mechanical pulse against the tide.",
+  "AgainstA": "With a sudden, sickening splash, his head vanished beneath the froth, swallowed instantly by the hungry, pulling weight of the deep.",
+  "SaysB": "The silhouette in the surf had not splashed or fought like a drowning man",
+  "AgainstB": "With a sudden, sickening splash, his head vanished beneath the froth"
+ },
+ {
+  "Story": "bzhdq",
+  "Page": 16,
+  "Weight": 2,
+  "SaysA": "the only sound that remained was the wet, rattling coughs of Old Griz, whose lifeless eyes remained fixed on the weeping sky",
+  "AgainstA": "Old Griz lay motionless, his lifeless gaze fixed on the weeping sky.",
+  "SaysB": "the only sound that remained was the wet, rattling coughs of Old Griz, whose lifeless eyes remained fixed on the weeping sky",
+  "AgainstB": "Old Griz lay motionless, his lifeless gaze fixed on the weeping sky."
+ },
+ {
+  "Story": "cdcdp",
+  "Page": 15,
+  "Weight": 1,
+  "SaysA": "A sudden, wet slap echoed off the stones as a massive, pale shape—bloated and uncomfortably organic—was hurled by a swell against the jagged rocks.",
+  "AgainstA": "Instead, a massive, dark shape slammed repeatedly into the black rocks just feet away.",
+  "SaysB": "a massive, pale shape—bloated and uncomfortably organic—was hurled by a swell against the jagged rocks",
+  "AgainstB": "a massive, dark shape slammed repeatedly into the black rocks just feet away"
+ },
+ {
+  "Story": "cpbvg",
+  "Page": 12,
+  "Weight": 2,
+  "SaysA": "As they began their journey toward the chapel, the city felt smaller",
+  "AgainstA": "They huddled against the stone of the shuttered chapel, seeking shelter from the damp",
+  "SaysB": "As they began their journey toward the chapel, the city felt smaller",
+  "AgainstB": "They huddled against the stone of the shuttered chapel, seeking shelter from the damp"
+ },
+ {
+  "Story": "ddncx",
+  "Page": 10,
+  "Weight": 2,
+  "SaysA": "It remained silent, a shadow within a shadow, waiting for the perfect moment to leap from its perch and strike.",
+  "AgainstA": "Driven by a hollow belly and the sudden noise, the creature launched itself from the gloom, a desperate silhouette lunging through the air toward the fallen dwarf.",
+  "SaysB": "It remained silent, a shadow within a shadow, waiting for the perfect moment to leap from its perch and strike.",
+  "AgainstB": "the creature launched itself from the gloom, a desperate silhouette lunging through the air toward the fallen dwarf"
+ },
+ {
+  "Story": "ddncx",
+  "Page": 7,
+  "Weight": 2,
+  "SaysA": "The torchlight flickered against the weeping walls as the pair reached the first landing of the Deep Stair.",
+  "AgainstA": "They pressed deeper into the wide passage, leaving the steep descent behind as the path smoothed into a grand, silent hall of stone and shadow.",
+  "SaysB": "the pair reached the first landing of the Deep Stair",
+  "AgainstB": "They pressed deeper into the wide passage, leaving the steep descent behind"
+ },
+ {
+  "Story": "dphzh",
+  "Page": 4,
+  "Weight": 2,
+  "SaysA": "The grey wolf did not return, vanishing into the gloom of the pines, but the silence that rushed in to fill the void was heavier than any snarl.",
+  "AgainstA": "Defeated and bleeding, the animal turned tail, scrambling through the shingle toward the shelter of the old ferry landing.",
+  "SaysB": "The grey wolf did not return, vanishing into the gloom of the pines",
+  "AgainstB": "the animal turned tail, scrambling through the shingle toward the shelter of the old ferry landing"
+ },
+ {
+  "Story": "dvqfb",
+  "Page": 12,
+  "Weight": 2,
+  "SaysA": "It moved through the churning swells in total silence, its oars slicing the water as smoothly as knives through silk, leaving no splash to mark its passage.",
+  "AgainstA": "It was a deep, unnatural slapping of oars against the swells, a sound too deliberate and too steady for the chaos of the storm.",
+  "SaysB": "It moved through the churning swells in total silence, its oars slicing the water as smoothly as knives through silk",
+  "AgainstB": "It was a deep, unnatural slapping of oars against the swells"
+ },
+ {
+  "Story": "fcctb",
+  "Page": 10,
+  "Weight": 2,
+  "SaysA": "Mira knelt by the tideline, her fingers searching through the freezing, slushy shingle.",
+  "AgainstA": "When they finally crested the ledge, they stood drenched and shivering, the iron scent of the ocean thick in their lungs.",
+  "SaysB": "Mira knelt by the tideline, her fingers searching through the freezing, slushy shingle.",
+  "AgainstB": "When they finally crested the ledge, they stood drenched and shivering"
+ },
+ {
+  "Story": "gfsfp",
+  "Page": 11,
+  "Weight": 2,
+  "SaysA": "He did not stop his work, but his eyes darted between the soldier and the thief",
+  "AgainstA": "the heavy thudding of the work now replaced by the frantic, uneven rhythm of a man who did not want to be disturbed",
+  "SaysB": "He did not stop his work, but his eyes darted between the soldier and the thief",
+  "AgainstB": "the heavy thudding of the work now replaced by the frantic, uneven rhythm of a man who did not want to be disturbed"
+ },
+ {
+  "Story": "gfsfp",
+  "Page": 8,
+  "Weight": 1,
+  "SaysA": "He worked with a fierce, rhythmic intensity, swinging a heavy stone to scour a piece of bright silver from the shingle.",
+  "AgainstA": "It was not a monster, but the steady, methodical strike of metal against stone.",
+  "SaysB": "swinging a heavy stone to scour a piece of bright silver from the shingle",
+  "AgainstB": "It was not a monster, but the steady, methodical strike of metal against stone"
+ },
+ {
+  "Story": "gzvgd",
+  "Page": 12,
+  "Weight": 2,
+  "SaysA": "They were pinned between a wall of unmoving stone and a tide of unseen, clicking shadows rising from the dark.",
+  "AgainstA": "It was a skittering, multi-limbed tide, hungry and relentless, clawing at the barricade with terrifying speed.",
+  "SaysB": "They were pinned between a wall of unmoving stone and a tide of unseen, clicking shadows rising from the dark.",
+  "AgainstB": "Just beyond their makeshift wall, the darkness seemed to vibrate."
+ },
+ {
+  "Story": "gzvgd",
+  "Page": 9,
+  "Weight": 1,
+  "SaysA": "Above, the heavy, rhythmic clicking of chitinous legs grew frantic",
+  "AgainstA": "Something was coming up the stairs, driven by the noise, and it was moving very fast.",
+  "SaysB": "Above, the heavy, rhythmic clicking of chitinous legs grew frantic",
+  "AgainstB": "Something was coming up the stairs, driven by the noise, and it was moving very fast."
+ },
+ {
+  "Story": "hrpkk",
+  "Page": 9,
+  "Weight": 1,
+  "SaysA": "Mira pressed her ear against the weeping, slick stone of the entrance",
+  "AgainstA": "As they ventured deeper, the rhythmic thudding intensified",
+  "SaysB": "Mira pressed her ear against the weeping, slick stone of the entrance",
+  "AgainstB": "As they ventured deeper, the rhythmic thudding intensified"
+ },
+ {
+  "Story": "hstch",
+  "Page": 3,
+  "Weight": 2,
+  "SaysA": "the rope snapped with a sound like a whip cracking in the gloom",
+  "AgainstA": "The rope snapped with a sound like a whip crack, the recoil sending Silas tumbling backward.",
+  "SaysB": "the tension on the line reached its breaking point; the rope snapped with a sound like a whip cracking in the gloom",
+  "AgainstB": "The rope snapped with a sound like a whip crack, the recoil sending Silas tumbling backward."
+ },
+ {
+  "Story": "hstch",
+  "Page": 8,
+  "Weight": 2,
+  "SaysA": "his fingers clawing desperately at the wet masonry as he struggled to stay afloat",
+  "AgainstA": "Now, all three lie broken and gasping against the sodden stone, staring into the churning gloom.",
+  "SaysB": "his fingers clawing desperately at the wet masonry as he struggled to stay afloat",
+  "AgainstB": "Now, all three lie broken and gasping against the sodden stone"
+ },
+ {
+  "Story": "hzvcp",
+  "Page": 11,
+  "Weight": 2,
+  "SaysA": "She could see nothing in the darkness, only the dancing amber light leaking through the seams of the massive iron door ahead.",
+  "AgainstA": "The massive door groaned softly, yielding to his careful work as it swung inward.",
+  "SaysB": "only the dancing amber light leaking through the seams of the massive iron door ahead",
+  "AgainstB": "The massive door groaned softly, yielding to his careful work as it swung inward."
+ },
+ {
+  "Story": "hzvcp",
+  "Page": 22,
+  "Weight": 1,
+  "SaysA": "He gripped the shaft of his longbow, pulling with all his might to reclaim his weapon, but the grinding gears only bit deeper.",
+  "AgainstA": "The lodged arrow jammed the spinning mechanism, sending a piercing, metallic screech through the corridor that set their teeth on edge.",
+  "SaysB": "He gripped the shaft of his longbow, pulling with all his might to reclaim his weapon",
+  "AgainstB": "The lodged arrow jammed the spinning mechanism"
+ },
+ {
+  "Story": "jrmmk",
+  "Page": 5,
+  "Weight": 1,
+  "SaysA": "As the light reached out, it revealed the Mourning Gondola drifting closer, its dark wood slick with moisture.",
+  "AgainstA": "As the vessel settled against the stone beneath the chapel steps, a strange sensation rose from the depths.",
+  "SaysB": "it revealed the Mourning Gondola drifting closer, its dark wood slick with moisture",
+  "AgainstB": "As the vessel settled against the stone beneath the chapel steps"
+ },
+ {
+  "Story": "jtgzr",
+  "Page": 2,
+  "Weight": 2,
+  "SaysA": "The men in the alley remained oblivious to their presence, their violent movements and muffled shouts lost to the rhythmic knocking of gondolas against the moorings.",
+  "AgainstA": "The commotion had ceased, replaced by a sudden, heavy silence as the men turned their gaze toward the intruders.",
+  "SaysB": "The men in the alley remained oblivious to their presence, their violent movements and muffled shouts lost to the rhythmic knocking of gondolas",
+  "AgainstB": "The commotion had ceased, replaced by a sudden, heavy silence as the men turned their gaze toward the intruders."
+ },
+ {
+  "Story": "jwjcd",
+  "Page": 3,
+  "Weight": 2,
+  "SaysA": "Mira knelt in the wet shingle, the freezing slush seeping into her breeches.",
+  "AgainstA": "Ahead, the path wound deeper into the wood toward the rising cliffs.",
+  "SaysB": "Mira knelt in the wet shingle, the freezing slush seeping into her breeches.",
+  "AgainstB": "Ahead, the path wound deeper into the wood toward the rising cliffs."
+ },
+ {
+  "Story": "jwjcd",
+  "Page": 7,
+  "Weight": 1,
+  "SaysA": "his gaze darting wildly between the tall soldier and the small, wet figure in the trees",
+  "AgainstA": "They moved low, huddling behind a tangled mound of driftwood that smelled of brine and rot.",
+  "SaysB": "his gaze darting wildly between the tall soldier and the small, wet figure in the trees",
+  "AgainstB": "They moved low, huddling behind a tangled mound of driftwood"
+ },
+ {
+  "Story": "mvqcf",
+  "Page": 9,
+  "Weight": 1,
+  "SaysA": "the bitter sickness from the rune-dust clouding her vision",
+  "AgainstA": "The liquid was thick and tasted of bitter copper and ancient rot, a foulness that burned her throat instantly.",
+  "SaysB": "the bitter sickness from the rune-dust clouding her vision",
+  "AgainstB": "The liquid was thick and tasted of bitter copper and ancient rot, a foulness that burned her throat instantly."
+ },
+ {
+  "Story": "nhbkg",
+  "Page": 6,
+  "Weight": 2,
+  "SaysA": "Above her, Bram moved with practiced, heavy efficiency.",
+  "AgainstA": "Bram knelt by the shoreline, his heavy boots shifting against the treacherous, loose shale that skittered into the surf with a hollow rattle.",
+  "SaysB": "Above her, Bram moved with practiced, heavy efficiency.",
+  "AgainstB": "Bram knelt by the shoreline, his heavy boots shifting against the treacherous, loose shale"
+ },
+ {
+  "Story": "nhbkg",
+  "Page": 8,
+  "Weight": 3,
+  "SaysA": "Bram hoisted the lantern high, its amber glow slicing through the gloom to cast long, dancing shadows against the rotting wood of the landing.",
+  "AgainstA": "His wooden shield wedged firmly against a jagged outcrop, snapping his descent and leaving him dangling awkwardly, pinned by the weight of his own gear.",
+  "SaysB": "Bram hoisted the lantern high, its amber glow slicing through the gloom to cast long, dancing shadows against the rotting wood of the landing.",
+  "AgainstB": "leaving him dangling awkwardly, pinned by the weight of his own gear"
+ },
+ {
+  "Story": "nrnmd",
+  "Page": 10,
+  "Weight": 2,
+  "SaysA": "Mira knelt in the freezing slush, her fingers numbing as she sifted through the slick, grey shingle.",
+  "AgainstA": "A moment later, Mira scrambled up beside him, breathless and shivering.",
+  "SaysB": "Mira knelt in the freezing slush, her fingers numbing as she sifted through the slick, grey shingle.",
+  "AgainstB": "A moment later, Mira scrambled up beside him, breathless and shivering."
+ },
+ {
+  "Story": "nrnmd",
+  "Page": 9,
+  "Weight": 2,
+  "SaysA": "High above, the smuggler watched them, his hand hovering near the hilt of his scimitar.",
+  "AgainstA": "High on the ledge, the smuggler leaned precariously over the edge, his knuckles white around the hilt of his scimitar.",
+  "SaysB": "High above, the smuggler watched them, his hand hovering near the hilt of his scimitar.",
+  "AgainstB": "High on the ledge, the smuggler leaned precariously over the edge"
+ },
+ {
+  "Story": "ppwqp",
+  "Page": 3,
+  "Weight": 1,
+  "SaysA": "A moment later, a hunched figure emerged from the shadow of a salt-crusted shed, shivering violently beneath a heavy, sodden wool coat.",
+  "AgainstA": "There, amidst the spray and the creak of decaying timber, stood Silas Vane.",
+  "SaysB": "a hunched figure emerged from the shadow of a salt-crusted shed, shivering violently beneath a heavy, sodden wool coat",
+  "AgainstB": "There, amidst the spray and the creak of decaying timber, stood Silas Vane."
+ },
+ {
+  "Story": "qfdgf",
+  "Page": 3,
+  "Weight": 1,
+  "SaysA": "The rhythmic clinking grew louder, vibrating through the very floor beneath their feet.",
+  "AgainstA": "The rhythmic clinking from the nearby crevice died away as suddenly as it had begun.",
+  "SaysB": "The rhythmic clinking grew louder, vibrating through the very floor beneath their feet.",
+  "AgainstB": "The rhythmic clinking from the nearby crevice died away as suddenly as it had begun."
+ },
+ {
+  "Story": "qkgjz",
+  "Page": 6,
+  "Weight": 1,
+  "SaysA": "As he pushed aside a half-empty glass, his hand brushed against something cold and revolting. He pulled back a heavy, leather-bound ledger, its cover slick with a layer of foul-smelling green slime.",
+  "AgainstA": "Near the heap of refuse, a leather-bound ledger lay half-submerged in the grime, its cover slick with canal slime and smelling sharply of salt.",
+  "SaysB": "As he pushed aside a half-empty glass, his hand brushed against something cold and revolting. He pulled back a heavy, leather-bound ledger",
+  "AgainstB": "Near the heap of refuse, a leather-bound ledger lay half-submerged in the grime"
+ },
+ {
+  "Story": "rrkwk",
+  "Page": 20,
+  "Weight": 1,
+  "SaysA": "Then, the sudden, heavy thudding from the depths vanished, swallowed by a silence so profound it felt heavy in their ears.",
+  "AgainstA": "Suddenly, the heavy, rhythmic grinding from the depths ceased.",
+  "SaysB": "Then, the sudden, heavy thudding from the depths vanished, swallowed by a silence so profound it felt heavy in their ears.",
+  "AgainstB": "Suddenly, the heavy, rhythmic grinding from the depths ceased."
+ },
+ {
+  "Story": "vqwsr",
+  "Page": 7,
+  "Weight": 1,
+  "SaysA": "The ocean was greedy today, reclaiming the sand and the stones much faster than they had anticipated.",
+  "AgainstA": "The woods held their breath, remaining still and empty despite the retreating tide.",
+  "SaysB": "The ocean was greedy today, reclaiming the sand and the stones much faster than they had anticipated.",
+  "AgainstB": "The woods held their breath, remaining still and empty despite the retreating tide."
+ }
+]

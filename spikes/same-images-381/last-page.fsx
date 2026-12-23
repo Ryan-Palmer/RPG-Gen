@@ -2,6 +2,7 @@
 // Usage: dotnet fsi spikes/same-images-381/last-page.fsx <runs folder> spikes/story-reading/key.json
 #load "common.fsx"
 
+open System
 open RPGGen.Core
 open RPGGen.Eval
 open Common
@@ -30,3 +31,17 @@ for name, text in
 
 let own = echo (fun turn -> turn.Page.Beat)
 printfn $"\nFor scale, this page's own beat, which the Narrator is shown: {own:F1}%%"
+
+// Could the last beat tell the storyteller something hidden? Names that the players' view of the next page still hides.
+let leaks =
+    turns
+    |> List.filter (fun turn ->
+        let page = turn.Page
+        let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
+        let writing = String.concat "\n" [ page.Beat; page.Summary; shot ]
+        let after = Evolve.fold turn.Before page.Events
+        let seen = PlayersView.seenOn turn.Previous page.Events writing after
+        PlayersView.namesHidden seen (last turn).Beat)
+
+printfn $"\nLast beats that name something still hidden from the players: {leaks.Length} of {turns.Length}"
+for turn in leaks |> List.truncate 8 do printfn $"  {turn.Source.Code} {turn.Number}: {(last turn).Beat}"

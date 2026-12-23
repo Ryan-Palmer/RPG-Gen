@@ -25,27 +25,37 @@ let runs = "I:/Repos/RPGGen/evals/runs"
 let standing (turn: Turn) =
     turn.After.Party |> List.exists (fun id -> turn.After.Characters[id].Life = Alive)
 
+/// Tune and gate share no scenario and no player's line: the scripted sets play the same line in many stories.
 let chosen =
     let turns =
         load runs (Path.Combine(__SOURCE_DIRECTORY__, "..", "story-reading", "key.json"))
-        |> List.filter (fun turn -> isTurn turn && turn.Page.Beat <> "" && standing turn)
+        |> List.filter (fun turn ->
+            // `tcggt` 10 had a join note that is not rebuilt here.
+            isTurn turn && turn.Page.Beat <> "" && standing turn && (turn.Source.Code, turn.Number) <> ("tcggt", 10))
 
-    turns
-    |> List.groupBy _.Before.Bible.Title
-    |> List.sortBy fst
+    let worlds = turns |> List.groupBy _.Before.Bible.Title |> List.sortBy fst
+
+    let tuneScenarios =
+        worlds
+        |> List.collect (fun (_, turns) ->
+            let scenarios = turns |> List.map _.Source.Scenario |> List.distinct |> List.sort
+
+            scenarios
+            |> List.randomShuffleWith (Random 381)
+            |> List.truncate (scenarios.Length * 2 / 5))
+        |> Set.ofList
+
+    let isTune (turn: Turn) = tuneScenarios.Contains turn.Source.Scenario
+    let tuneLines = turns |> List.filter isTune |> List.map _.Page.Input |> Set.ofList
+
+    worlds
     |> List.collect (fun (_, turns) ->
-        let random = Random 381
-
-        let tuneStories, gateStories =
-            turns |> List.map _.Source.Code |> List.distinct |> List.sort |> List.randomShuffleWith random
-            |> fun codes -> List.splitAt (codes.Length * 2 / 5) codes
-
-        let stories, count = if set = "tune" then tuneStories, 24 else gateStories, 40
-
         turns
-        |> List.filter (fun turn -> List.contains turn.Source.Code stories)
+        |> List.filter (fun turn ->
+            if set = "tune" then isTune turn
+            else not (isTune turn) && not (tuneLines.Contains turn.Page.Input))
         |> List.sortBy (fun turn -> turn.Source.Code, turn.Number)
-        |> List.randomSampleWith random count)
+        |> List.randomSampleWith (Random 381) (if set = "tune" then 24 else 40))
 
 // ---------- the arms ----------
 
@@ -57,8 +67,7 @@ let size = "90 to 160 words"
 let ending = "End on a moment that invites the next deed, without asking a question."
 
 let people =
-    swap "warm, vivid prose" "warm, plain prose"
-    >> swap
+    swap
         senses
         "Follow the people: what they do, say, want and feel. Most of the page is deeds and what comes of them; the place gets one detail at most, one that matters to a deed. "
 
@@ -69,33 +78,28 @@ let byRequest = swap $"third person, {size}, no headings" "third person, as long
 
 let news (turn: Turn) = turn.Page.Events |> List.filter Pacing.substantive |> List.length
 
-let lengthLine (turn: Turn) =
+/// The length code asks for, from what happened.
+let asked (turn: Turn) =
     match news turn with
-    | 0 -> "\n\nLength: 50 to 80 words."
-    | 1 -> "\n\nLength: 80 to 110 words."
-    | _ -> "\n\nLength: 110 to 150 words."
+    | 0 -> 50, 80
+    | 1 -> 80, 110
+    | _ -> 110, 150
+
+let lengthLine (turn: Turn) =
+    let low, high = asked turn
+    $"\n\nLength: {low} to {high} words."
 
 type Arm =
     { Prompt: string -> string
       Temperature: float32
-      Slice: Turn -> string
       Worn: bool
       After: Turn -> string }
 
 let head =
     { Prompt = id
       Temperature = 0.9f
-      Slice = fun turn -> (narratorParts turn).Slice
       Worn = true
       After = fun _ -> "" }
-
-/// Only who is here and how they look: no world, weather, places, lore or story so far.
-let small (turn: Turn) =
-    [ for id in turn.After.Party @ (World.present turn.After |> List.map _.Id) |> List.distinct do
-          let person = turn.After.Characters[id]
-          $"- {person.Name}{Slice.bracket person.Pronouns}" ]
-    |> String.concat "\n"
-    |> fun lines -> $"PEOPLE:\n{lines}\n"
 
 let arms =
     Map
@@ -103,15 +107,15 @@ let arms =
           "head2", head
           "nosense", { head with Prompt = swap senses "" } // the line only taken out
           "noworn", { head with Worn = false }
-          "small", { head with Slice = small }
+          "ending", { head with Prompt = endTold }
           "short", { head with Prompt = swap size "50 to 80 words" }
           "hot", { head with Temperature = 1.3f }
           "people", { head with Prompt = people }
-          "all", { head with Prompt = people >> endTold >> byRequest; After = lengthLine } ]
+          "all", { head with Prompt = swap "warm, vivid prose" "warm, plain prose" >> people >> endTold >> byRequest; After = lengthLine } ]
 
 let request (arm: Arm) (turn: Turn) =
     let parts = narratorParts turn
-    Prompts.narrateUser (arm.Slice turn) turn.Page.Input parts.Beat parts.Facts (if arm.Worn then parts.Worn else [])
+    Prompts.narrateUser parts.Slice turn.Page.Input parts.Beat parts.Facts (if arm.Worn then parts.Worn else [])
     + arm.After turn
 
 printfn $"{chosen.Length} pages from {chosen |> List.map _.Source.Code |> List.distinct |> List.length} stories; arms {wanted |> List.ofArray}"
@@ -132,9 +136,35 @@ let report (name: string) (texts: (Turn * string) list) =
     let share word =
         percent (texts |> List.filter (snd >> has word) |> List.length) texts.Length
 
-    printfn "  heavy %s, rhythm %s, salt %s" (share @"\bheav(y|ier|ily)") (share "rhythm") (share @"\b(salt|brine)")
+    printfn "  heavy %s, rhythm %s, game words %s" (share @"\bheav(y|ier|ily)") (share "rhythm") (share (string ProseMetrics.gameWords))
 
-report "saved" (chosen |> List.map (fun turn -> turn, turn.Page.Narration))
+    let inLength =
+        texts
+        |> List.filter (fun (turn, text) ->
+            let low, high = asked turn
+            let words = (Text.words text).Length
+            words >= low - 10 && words <= high + 10)
+
+    printfn "  within 10 words of the range code would ask for: %s" (percent inLength.Length texts.Length)
+
+let saved = chosen |> List.map (fun turn -> turn, turn.Page.Narration)
+report "saved" saved
+
+/// Whole sentences from the start, up to the middle of the asked range: what a shorter page does to the marks by itself.
+let cut (turn: Turn, text: string) =
+    let low, high = asked turn
+
+    let kept, _ =
+        Text.RegularExpressions.Regex.Split(text, @"(?<=[.!?])\s+")
+        |> Array.fold
+            (fun (kept, words) sentence ->
+                let more = words + (Text.words sentence).Length
+                if words = 0 || more <= (low + high) / 2 then sentence :: kept, more else kept, 9999)
+            ([], 0)
+
+    turn, String.concat " " (List.rev kept)
+
+report "saved, only cut" (saved |> List.map cut)
 
 if part = "dry" then
     let arm = arms[wanted[0]]
@@ -151,39 +181,28 @@ else
         task {
             let agent = Llm.agent client "narrator" (arm.Prompt Prompts.narrator) arm.Temperature
 
-            let! parts =
-                Llm.stream agent (request arm turn) CancellationToken.None
-                |> TaskSeq.choose (function
+            // As `Pipeline.narrate`: a text at the cap or an empty one is no page, and a lone leading "thought" is dropped.
+            let! items = Llm.stream agent (request arm turn) CancellationToken.None |> TaskSeq.toListAsync
+
+            let text =
+                items
+                |> List.choose (function
                     | Llm.Delta(text, _) -> Some text
                     | _ -> None)
-                |> TaskSeq.toListAsync
+                |> String.Concat
+                |> _.Trim()
 
-            return turn, (String.Concat parts).Trim()
+            let text =
+                if text = "thought" || text.StartsWith "thought\n" then text.Substring(7).Trim() else text
+
+            let capped = items |> List.exists _.IsCapped
+            return if capped || text = "" then None else Some text
         }
 
-    // Arms interleaved page by page, so a change in the machine falls on all of them alike.
-    // One request at a time: in eval mode the queue gives the model's other place to another run.
-    let gate = new SemaphoreSlim 1
-
-    let told =
-        [ for turn in chosen do
-              for name in wanted do
-                  task {
-                      do! gate.WaitAsync()
-
-                      try
-                          let! turn, text = tell arms[name] turn
-                          return name, turn, text
-                      finally
-                          gate.Release() |> ignore
-                  } ]
-        |> Task.WhenAll
-        |> _.Result
-        |> Array.toList
-
-    for name, rows in told |> List.groupBy (fun (name, _, _) -> name) do
-        rows
-        |> List.map (fun (_, turn, text) ->
+    // Arms interleaved page by page, so a change in the machine falls on all of them alike. One request at a time: in eval
+    // mode the queue gives the model's other place to another run.
+    let write (name: string) (turn: Turn) (text: string) =
+        let row =
             Json.serialize
                 {| Story = turn.Source.Code
                    Number = turn.Number
@@ -191,10 +210,27 @@ else
                    Input = turn.Page.Input
                    Beat = turn.Page.Beat
                    Facts = (narratorParts turn).Facts
-                   Text = text |})
-        |> fun lines -> File.WriteAllLines(Path.Combine(out.FullName, name + ".jsonl"), lines)
+                   Text = text |}
 
-        report name (rows |> List.map (fun (_, turn, text) -> turn, text))
+        File.AppendAllText(Path.Combine(out.FullName, name + ".jsonl"), row + "\n")
+
+    let told =
+        [ for turn in chosen do
+              for name in wanted -> name, turn ]
+        |> TaskSeq.ofList
+        |> TaskSeq.mapAsync (fun (name, turn) ->
+            task {
+                let! text = tell arms[name] turn
+                text |> Option.iter (write name turn)
+                return name, turn, text
+            })
+        |> TaskSeq.toListAsync
+        |> _.Result
+
+    for name, rows in told |> List.groupBy (fun (name, _, _) -> name) do
+        let pages = rows |> List.choose (fun (_, turn, text) -> text |> Option.map (fun text -> turn, text))
+        report name pages
+        if pages.Length < rows.Length then printfn $"  {rows.Length - pages.Length} calls gave no page"
 
     printfn $"{out.FullName}"
     (ModelGuard.ensure (ModelGuard.live mode) "after the probe (its result is not valid)").Wait()
