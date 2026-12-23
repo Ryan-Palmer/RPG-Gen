@@ -235,6 +235,32 @@ the same labels on all 24.
   as in H4. A failed turn fails J1.
 - J2: on each repeat, the right job is taken on at least 3 in 4 of the 15 lines that agree. If the player takes two, either
   is right: play has one job at a time until slice 5.
+**Results so far (23 Dec): D2 fails, the others pass.**
+
+| Mark | Result | Run |
+|---|---|---|
+| D1 | Pass, with none to spare: 27 of 30 | `20261223-113705-272-side` (play mode) |
+| **D2** | **Fail: a fresh reader passes 6 of 10; the mark is 8** | the same |
+| D3 | Pass: p95 8.6 s | the same |
+| H3 again | Pass: 30 of 30, reader 9 of 10 | `20261223-113032-272-hooks3` |
+| J1, J2 | Not run | |
+
+- D2: three of the four fails have a part that is a deed, an outcome or something found out, not a situation. The fourth
+  has clues that point elsewhere. The main arc's drafts are asked about this (`Situation`, `OnePlace`); a job's are not.
+- J1 and J2 wait for a new question. On our own smoke lines (`20261222-184424-272-choose-smoke`) the question was asked of
+  each job alone. For "Yes to the first of those" it said yes to both jobs, so list order decided.
+
+**Choosing between jobs, the rule (written before its first try).**
+
+- With one job in the note, the question of slice 2 stays, word for word. With two or three, one question lists them all:
+  which one did the party take, or none? It must be clear (0.8) in both option orders, or no job is taken.
+- **Order.** Nothing made a page tell the jobs in the list's order. Now the note asks for that order. A page can still tell
+  them otherwise, or tell only one, so the question also shows the page that the player had just read. "The first" is
+  then the first on that page, not in our list.
+- **"We'll do both".** The party takes one job at a time until slice 5. The note tells the page so: the party begins with the
+  job it names first, and the page says plainly that the others wait here. The question asks which job it begins with. The
+  others stay on offer, and the note lists them again when the first job is over.
+
 - H3 again, with its first mark and reader: the job writer now reads only what the players know, so its request changed.
 
 **Slice 4. One job in play, and paid.** About 2 h 5 min. One job and the main story can already be here together, so the
