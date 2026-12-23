@@ -117,6 +117,40 @@ let tests =
                   "no promise kept"
           }
 
+          test "a share taken back is the payment written again; one spent on goods or passed on is not" {
+              let shared = KeepPromise(reeve, true, [ to' bram 3500; to' mira 1500 ])
+              let paid = [ pays (bram, 3500); pays (mira, 1500) ]
+              let back = [ ChangeGold(bram, -3500); ChangeGold(mira, 1500) ]
+              Expect.equal (Payments.fill hall.Value (shared :: back)) paid "neither is new coin"
+
+              let bought = [ ChangeGold(bram, -3500); TransferItem(ItemId "mira-rope", Destination "bram") ]
+              Expect.equal (Payments.fill hall.Value (shared :: bought)) (paid @ bought) "goods for it"
+
+              let passedOn = [ ChangeGold(bram, -5000); ChangeGold(mira, 5000) ]
+
+              Expect.equal
+                  (Payments.fill hall.Value (KeepPromise(reeve, true, [ to' bram 5000 ]) :: passedOn))
+                  (pays (bram, 5000) :: passedOn)
+                  "all of it to Mira"
+          }
+
+          test "the promiser's purse alone is the payment, once" {
+              let purse who = TransferItem(ItemId "reward-purse", Destination who)
+              let applied = apply hall.Value [ purse "bram"; ChangeGold(bram, 5000) ]
+              Expect.isEmpty (Promises.opened applied.World) "closed"
+              Expect.equal (partyGold applied.World) (partyGold hall.Value) "the coin is the reward again, refused"
+
+              Expect.equal
+                  (Payments.fill hall.Value [ purse "bram"; purse "mira" ])
+                  [ PayPromise(reeve, bram, 0, [ ItemId "reward-purse" ]); purse "mira" ]
+                  "then Bram hands it on"
+
+              Expect.equal
+                  (Payments.fill hall.Value [ purse "sister-maud" ])
+                  [ purse "sister-maud" ]
+                  "to nobody of the party: no payment"
+          }
+
           test "only members are paid: an outsider among them gets nothing, and one alone is refused" {
               Expect.equal (filled true [ to' maud 200; to' bram 4800 ]) [ pays (bram, 5000) ] "Bram"
               Expect.equal (filled true []) [ pays (hall.Value.Party.Head, 5000) ] "nobody named"

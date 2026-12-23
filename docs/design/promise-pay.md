@@ -107,3 +107,16 @@ Of the 30 tries that collect the whole reward: left open 2, paid twice 1, shares
 - On 5 tries nobody was paid at all: the story had Marta short of money, or the answer did nothing.
 
 **Round 2 is the last.** The wording is frozen after it, whatever it shows.
+
+## 7. Tuning round 2 (23 Dec, `20261223-122947-270-tune-2`): cut short, and the wording frozen
+
+The run stopped after 16 of 36 turns: another program held `outcomes.jsonl` open for a moment and the Eval crashed. It was not run again: the wording was to be frozen after this round whatever it
+showed, and the GPU time is limited. **The wording is frozen as built.**
+
+- Repairs fell from 20 of 30 turns to 5 of 14 (the two part payments left out). Nothing was paid twice.
+- **The purse alone, with no `KeepPromise`,** came on 2 of 14 turns, so the wording did not mend it. Core knows the sum owed, so code now reads the promiser's own treasure, worth exactly that sum and handed to a
+  member, as the payment.
+- **A share taken back** ("+35 gp to Bram" beside "-35 gp from Bram") on 2 turns. Code drops it when members' coin moves only by their own shares and no goods come for it.
+- Some rewards are still divided on lines that do not ask for it. This is left: the promise is paid in full and closed.
+
+Both code changes were made after round 2, so no tuning run has tested them; the offline replay and unit tests have.
