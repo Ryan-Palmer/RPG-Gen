@@ -41,7 +41,7 @@ function inventory(character) {
     const carried = character.Items.filter((item) => !item.Equipped);
     const pack = (words) => (carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty(words));
     if (character.Animal)
-        return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), pack("Nothing on its back."));
+        return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), pack("It carries nothing."));
     return el("section", { class: "inventory", "aria-label": `${character.Name}'s pack` }, el("div", { class: "inventory-head" }, el("h4", { text: "Worn and wielded" }), el("span", { class: "purse", title: "Coin" }, svg(icons.coin, "purse-icon"), coin(character.Gold))), equipped.length ? el("ul", { class: "items" }, ...equipped.map(itemCard)) : empty("Nothing in hand."), el("h4", { text: "In the pack" }), pack("The pack is empty."));
 }
 /** The drawn portrait in an oval cameo (head and shoulders), or the engraved bust and initial until it is drawn. */

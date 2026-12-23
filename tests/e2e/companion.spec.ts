@@ -177,7 +177,7 @@ test("an animal is won over with food, and its card is an animal's (#319)", asyn
   await expect(card.locator(".member-class")).toHaveText("Animal companion (mastiff)");
   await expect(card.locator(".member-concept")).toHaveText("Bite +3, 1d6+1 piercing");
   await expect(card.locator(".purse")).toHaveCount(0);
-  await expect(card).toContainText("Nothing on its back."); // the club it was made with is gone
+  await expect(card).toContainText("It carries nothing."); // the club it was made with is gone
   await card.scrollIntoViewIfNeeded();
   if (takeScreens) await page.screenshot({ path: path.join(screens, "party-animal.png") });
   await page.keyboard.press("Escape");

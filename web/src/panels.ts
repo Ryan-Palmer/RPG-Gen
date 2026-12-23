@@ -99,7 +99,7 @@ function inventory(character: MemberView): HTMLElement {
   const carried = character.Items.filter((item) => !item.Equipped);
   const pack = (words: string) => (carried.length ? el("ul", { class: "items" }, ...carried.map(itemCard)) : empty(words));
   if (character.Animal)
-    return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), pack("Nothing on its back."));
+    return el("section", { class: "inventory", "aria-label": `What ${character.Name} carries` }, el("h4", { text: "Carries" }), pack("It carries nothing."));
   return el(
     "section",
     { class: "inventory", "aria-label": `${character.Name}'s pack` },
