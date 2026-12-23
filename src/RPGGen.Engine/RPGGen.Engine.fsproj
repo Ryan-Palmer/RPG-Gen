@@ -22,6 +22,7 @@
     <Compile Include="Portraits.fs" />
     <Compile Include="Clips.fs" />
     <Compile Include="Store.fs" />
+    <Compile Include="CharacterStore.fs" />
     <Compile Include="Gpu.fs" />
     <Compile Include="Comfy.fs" />
     <Compile Include="Music.fs" />
@@ -32,6 +33,7 @@
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
+    <Compile Include="Steps\Nets.fs" />
     <Compile Include="Steps\Resolve.fs" />
     <Compile Include="Steps\CompanionStep.fs" />
     <Compile Include="Steps\JoinStep.fs" />

@@ -13,6 +13,8 @@ import { bookAddress } from "./bind.js";
 import { Quill } from "./quill.js";
 import { nextBookForm } from "./nextbook.js";
 import { createWizard } from "./wizard.js";
+import { createCharacters } from "./characters.js";
+import type { CharactersPage } from "./characters.js";
 import { Voice } from "./voice.js";
 import { Music } from "./music.js";
 import { screenContent } from "./screen.js";
@@ -77,6 +79,8 @@ interface State {
   panel?: PanelName;
   /** The wizard's form, kept while it is open or refused, so what was typed survives. */
   wizard?: HTMLElement;
+  /** The character library (#330), kept so that a form left open survives. */
+  characters?: CharactersPage;
   /** The form before a next book (#223), kept until its book has begun. */
   nextBook?: HTMLElement;
   /** The DM screen (#212) for the open story, read from the log when its ribbon opens. */
@@ -777,6 +781,7 @@ async function writeOwn(): Promise<void> {
     if (!offer) return;
     state.wizard ??= createWizard(offer, {
       back: () => openPanel("library"),
+      library: () => api.getCharacters().then((library) => library.Characters),
       check: (written) => api.checkBeginning(written).catch((error: Error) => [error.message]),
       roll: (line) => api.rollWorld(line),
       answer: api.answerTopic,
@@ -801,8 +806,26 @@ async function writeOwn(): Promise<void> {
   openPanel("wizard");
 }
 
+/** Open the character library (#330). */
+async function openCharacters(): Promise<void> {
+  if (!state.characters) {
+    const offer = await api.getCreation().catch((error: Error) => {
+      say(error.message, true);
+      return undefined;
+    });
+    if (!offer) return;
+    state.characters ??= createCharacters(offer, () => openPanel("library"));
+  }
+  openPanel("characters");
+  state.characters.load();
+}
+
 function renderPanel(): void {
   if (!state.panel) return;
+  if (state.panel === "characters") {
+    if (state.characters && panelBody.firstChild !== state.characters.root) panelBody.replaceChildren(state.characters.root);
+    return;
+  }
   if (state.panel === "wizard") {
     if (state.wizard && panelBody.firstChild !== state.wizard) panelBody.replaceChildren(state.wizard);
     return;
@@ -844,6 +867,16 @@ function renderPanel(): void {
     newStory: (tale) => void beginStory({ Tale: tale }),
     sequel: (id) => void askNextBook(id),
     writeOwn: () => void writeOwn(),
+    characters: () => void openCharacters(),
+    keep: async (who) => {
+      try {
+        await api.keepCharacter(state.view?.Header.Id ?? "", who);
+        say("Kept: they are in the character library, for any new tale.");
+      } catch (error) {
+        say((error as Error).message, true);
+        throw error;
+      }
+    },
     fork: (page) => void forkHere(page),
     command: (typed) => {
       if (state.writing) return say("Wait for the page being written to finish.", true);

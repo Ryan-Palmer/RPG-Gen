@@ -182,10 +182,11 @@ let data =
           }
 
           test "the effects, scaling and picks are consistent" {
-              Expect.equal Spells.resolvedKeys.Length 47 "spells code resolves"
-
-              for key in Spells.resolvedKeys do
-                  Expect.isSome (Spells.tryFind key) $"{key} is a spell"
+              // An effect under a misspelt key reaches no spell, and the count is short.
+              Expect.equal
+                  (Spells.spells |> List.filter (fun spell -> spell.Effect <> Spells.Narrated) |> List.length)
+                  47
+                  "spells code resolves"
 
               for spell in Spells.spells do
                   // A Concentration spell has a duration to hold it for.

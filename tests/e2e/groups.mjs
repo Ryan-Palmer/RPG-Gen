@@ -21,6 +21,7 @@ const seconds = {
   "fight.spec.ts": 27,
   "screen.spec.ts": 19,
   "previously.spec.ts": 15,
+  "characters.spec.ts": 14,
   "chronicle.spec.ts": 13,
   "suggest.spec.ts": 10,
   "commands.spec.ts": 9,

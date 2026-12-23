@@ -137,7 +137,7 @@ let tests =
                   for written in [ [ staff; coins 10 1 ]; [ staff; ChangeGold(fenn, -10); coins 10 1 ] ] do
                       let! ops, _, calls = judge word line written
                       Expect.equal ops written $"{word}: as written"
-                      Expect.equal (agents calls) [ "salecheck", 2; "saleasked", 1 ] $"{word}: only asked"
+                      Expect.equal (agents calls) [ "salecheck", 1; "saleasked", 1 ] $"{word}: only asked, once"
           }
 
           test "a coin found or given as a clue is still an item" {
