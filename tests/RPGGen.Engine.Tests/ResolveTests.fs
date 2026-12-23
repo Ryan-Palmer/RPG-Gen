@@ -526,4 +526,21 @@ let tests =
                   Expect.equal (timings.TryFind key) (Some value) key
 
               Expect.equal timings["resampled"] 0.0 "markers are never resampled calls"
+          }
+
+          testTask "a closed question stops at the first order that does not hold alone, a failed one included (#326)" {
+              let words = [ "YES"; "NO" ]
+              let yes, no = Some(Map [ "YES", 0.99; "NO", 0.01 ]), Some(Map [ "YES", 0.01; "NO", 0.99 ])
+
+              let asked answers =
+                  answers
+                  |> Shared.untilShort (Odds.allAtLeast 0.9 words "YES") (fun odds ->
+                      System.Threading.Tasks.Task.FromResult(odds, ()))
+
+              let! holding = asked [ yes; yes; yes ]
+              Expect.hasLength holding 3 "every order holds"
+              let! short = asked [ yes; no; yes ]
+              Expect.hasLength short 2 "the second does not"
+              let! failed = asked [ None; yes ]
+              Expect.hasLength failed 1 "the first gave no odds"
           } ]

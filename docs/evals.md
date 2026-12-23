@@ -795,6 +795,9 @@ A net is a candidate to cut when it seldom fires and, when it does, seldom chang
 needs an ablation (DECISIONS, 20 Dec, #260): replay the saved raw answers (`Interpreted.Answer`, Resolver `FirstOps`)
 with the net off.
 
+A side question stops at the first option order that settles it (#326, `Shared.askClosed`), so counts over orders
+(`LeastMass`, the speaker set's `Unanswered`) cover the orders asked and do not compare with runs from before.
+
 ### The player-bot (#122; 10 Dec)
 
 A scenario file has either `"script"` (a list of inputs) or `"persona"` and `"turns"`: then the player-bot writes
