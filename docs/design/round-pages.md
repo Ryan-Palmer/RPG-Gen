@@ -1,0 +1,87 @@
+# A round page tells what the dice did (#400), and foes want something (#399)
+
+23 Dec, before any code or run. From [fight-study.md](fight-study.md). No model was used.
+
+## 1. Where the results get lost
+
+I put the 27 pages both readers marked beside what the Narrator was given (`spikes/round-pages-400/causes.fsx`: the saved beat, and the
+facts and turns as today's code renders them). One reading, by me.
+
+| Cause | Pages | What it was given |
+|---|---|---|
+| **Never in plain words** | **17** | |
+| A contest without its act | 6 | "Hilde and Goblin Archer struggle, and Hilde prevails". What she tried is missing, so a won guard became a missed hammer blow |
+| A refused order told as done | 6 | The order stands under "the player wrote", and often in the beat. The refusal is in rules words: "there is no such foe here (Scavenger is not hostile)" |
+| A foe that gives up | 4 | "Goblin Cutter is now Indifferent toward the party" |
+| A hero who fell before their turn | 1 | Their order, with no word that it never happened |
+| **Given, and lost** | **9** | |
+| A hero down, dying or dead | 5 | It was in the facts, but the beat left it out or softened it |
+| A won or failed check | 3 | "and succeeds", while the beat was silent or said the opposite |
+| A hit that does no harm | 1 | The turn says "hits", the facts say "not hurt" |
+| Not a round page (the page that starts the fight) | 1 | A blow in the prose that the dice do not have |
+
+- **The beat is the common carrier.** The Resolver writes a line for each turn from the dice. On at least 15 of the 27 pages its line is silent or
+  wrong, and the page follows it and not the list after it.
+- **Counted by code** (`count.fsx`, 1,131 saved round pages since 16 Dec, some of them the same story in two arms; a rough word check): falls of heroes are told
+  227 of 234 times and deaths of foes 130 of 134. Deaths of heroes are told 23 of 31 times, and **a foe that gives up 5 of 35.**
+  So a check on falls alone would change little. The words given have to change.
+
+## 2. The change for #400
+
+1. **Code writes the beat of a round page.** One sentence or two for each turn, in turn order: what was tried, what came of it, and who it hurt, felled or
+   killed (the turn's own events, not a separate list). The Resolver no longer writes turn lines. It reads the same sentences and writes ops, summary and shot. One list replaces today's
+   beat, dice note and facts.
+   - Contest: "Hilde guards Pip from the archer. It works: Goblin Archer cannot get past her. No blow lands."
+   - Refused: "Ysolde means to strike with the scimitar, but cannot: she does not hold it. She does nothing else." A list in code turns the rules'
+     reasons into plain ones.
+   - Fell first: "Bram falls before he can act." His order is not shown.
+   - Gives up: "Goblin Cutter gives up. It stops fighting and is no longer a danger."
+   - Dead: "Mira is dead. She does not move or breathe."
+2. **The Narrator's request on a round page** drops "the player wrote" (the turns hold the orders) and ends: every result above must be plain to the reader; nothing
+   else happened.
+3. **Code checks the page** for each fall, death, yield and flight: the name, or a word for them, near a word for the event. If one is missing, **one**
+   short call asks for one or two closing sentences that say it. They follow the page's text, so it streams as today. If they miss it too, code
+   adds its own sentence. This cannot mend a page that says something false: that is what 1 and 2 are for.
+
+What an act *does* in a fight is #398's. This only tells it. Page length, sameness and the Narrator's fixed instructions are #381's and stay.
+
+## 3. The change for #399 (after #400 lands)
+
+1. **An aim for each foe, once a fight, kept in the log** (`FoeAimed`): rob, drive off, capture, guard, feed or kill. A hunting beast feeds, by code. For the others one closed
+   question in both orders, from who they are, their want in the arc and the page before the fight. A creature that cannot talk is offered feed, guard and kill
+   only. If the orders disagree, code picks by temperament (cowardly robs, disciplined guards, cruel and mindless kill).
+2. **The turns say it:** "Knife Bandit wants to rob them." The Narrator may show it in how the foe moves. It takes nothing and does nothing more than its turn.
+3. **A foe that can talk says one line, when code sees a cause:** its first round, a foe badly hurt or down this round, or a hero down. One speaker a page,
+   the leader first. The line uses #379's path: the Resolver's `Reply` with that foe as the only speaker, code's check, the note, and the paragraph if it is left out.
+   It may demand, warn, call for help or offer terms the rules know: leave, or yield.
+
+An aim changes no order or die. Foes that act on their aims (take the purse and run) are for later.
+
+## 4. Marks (frozen)
+
+**Sets.** `evals/scenarios/rounds/`: one unread saved fight for each scenario that has one, played on from the page before it with the player's saved words and new dice, until the fight ends or
+the words run out (at most 6). Set `rounds-aims/`: other unread fights, for #399. The study's own fights are the only ones wording is tuned on. Head and new side by side, eval mode,
+notebook off. Two fresh Opus readers for each fight, with the study's sheet, blind to the arm. A page counts when both list it.
+
+| # | #400 | Limit |
+|---|---|---|
+| 1 | Fights with a page that misses or mistells a result | at most 1 in 10 (the study: 23 of 47) |
+| 2 | Such pages, as a share of round pages | at most a third of head's |
+| 3 | Falls, deaths, yields and flights that a reader finds missing | at most 2% |
+| 4 | Round pages that needed the extra call; that needed code's sentence | at most 10%; at most 3% |
+| 5 | Code's check against a reader, on 100 changes: missed faults; false alarms | at most 1 in 10 of each |
+| 6 | Pages both readers call alike | at most head + 3 |
+| 7 | Median words; `LengthOk` | at most head + 10; at least head less 5 points |
+| 8 | `AttackWithoutDice`, `DownedActing`; turn failures | at most head + 1 each; none more |
+| 9 | Whole round page, p50 | no slower than head |
+
+| # | #399 | Limit |
+|---|---|---|
+| 10 | Fights where both readers find a foe with an aim | at least half (the study: 7 of 47) |
+| 11 | Aim question on 30 foes: the aim is one that two readers, who see the same words, call fitting | at least 85% |
+| 12 | Fights with a talker in which one speaks; lines from a creature that cannot talk | at least 80%; none |
+| 13 | Pages that let a foe take, do or agree to something the log does not have | at most head + 1 |
+| 14 | Marks 1 and 6 to 8 again | as above, against head with #400 |
+
+If 1 or 2 fails, #400 is not merged as it is. If 10 or 13 fails, neither is #399. **GPU:** tuning 8 minutes, then about 20 for the pair, for each ticket.
+`skirmish` breaks once for each (or once, if recorded together).
