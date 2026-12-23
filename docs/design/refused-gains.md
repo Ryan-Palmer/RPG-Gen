@@ -133,7 +133,7 @@ what rests on the gain, and takes no words from the player.
 ### The third and last tuning run, set before it is played (23 Dec)
 
 Of the 87 drafts, 28 were already right (head's page and summary both clean). The rewrite's harm falls on both kinds: in run 1, 3 of 17 notices and
-3 of 11 changes were on right drafts; in run 2, 1 of 1 notice was on a wrong draft and 5 of 14 changes on right ones. So sparing the right drafts
+3 of 11 changes were on right drafts; in run 2, the 1 notice was on a wrong draft and 5 of 14 changes on right ones. So sparing the right drafts
 removes about a third of the harm, and the wording must cure the rest. The coordinator asked for that shape to be compared, so the run plays both:
 
 - **new**: the third wording, on every draft;
@@ -143,6 +143,28 @@ removes about a third of the harm, and the wording must cure the rest. The coord
 **Choice:** the one with fewer pages with any fault (page or summary says they got it, page reads like a notice, beat changed something else); on
 a tie *new*, which is less code. **To go to the gate** it must meet the gate marks' rates on these 87: page at most 7, summary at most 2,
 notice at most 4, changed at most 7. If neither does, the work stops here and is reported.
+
+### Its result: both miss, the work stops (23 Dec, run `20261223-125656-309-tune3`, 87 pages, 7 minutes)
+
+| | Needed | Head | Run 1 | Run 2 | Run 3 *new* | Run 3 *asked* | *new*, only on drafts readers called wrong |
+|---|---|---|---|---|---|---|---|
+| The page says the party got it | 7 | 53 | 9 | 22 | **12** | **13** | 11 |
+| The summary says so | 2 | 51 | 5 | 11 | 2 | **6** | 2 |
+| The page reads like a notice or dwells | 4 | 1 | 17 | 1 | **6** | 4 | 3 |
+| The beat changed something else | 7 | | 11 | 14 | **13** | **8** | 7 |
+| Pages with any of these | | 59 | 34 | 38 | 30 | 27 | 21 |
+
+- **Neither version meets the marks, so the gate half was not run and is still unread.** By the choice rule *asked* is the better of the two (27 pages at fault
+  against 30). It is at `b2cfeca2`; the branch tip holds *new*. Neither is proposed for `v2`.
+- **Rewriting only the wrong drafts does not rescue it.** The closed question kept 32 drafts, 11 of them wrong, and sent 7 right ones to the rewrite.
+  The last column is a question that never errs, put together from the readers' answers: still 11 pages wrong. So the rewrite itself is the weak part.
+- **Three wordings, one trade.** Loose with the draft, the rewrite removes the gain and other true things with it; strict, it leaves the gain. The third wording
+  turned real payments into talk ("speaks of the four silver" where the guard was paid), which the purse contradicts the other way round.
+- **What still says "got it"** is mostly a member talking of wealth of their own (gems, card winnings): the storyteller then shows it.
+- Readers' noise is not small: on run 3 the two readers differed on 25 of 87 changed beats.
+
+**If it is taken up again:** a choice instead of prose. The model marks which sentences of the draft tell of the gain, and code drops them. Nothing else can then
+change, and no new wording can dwell on the refusal. Not built and not tested; the gate half is still good for it.
 
 ## 5. Not covered
 
