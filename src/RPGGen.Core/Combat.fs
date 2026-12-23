@@ -110,12 +110,20 @@ module Combat =
     /// The Resolver's Prone a round page does not take (#117), dropped and counted, never rejected: code owns Prone in
     /// a fight. A combatant falls Prone when they go down (Harm.damage) and stands as part of their turn
     /// (Mechanics.standUp); a hit does not knock anyone down. Kept only for one who lost a contest this round (a won
-    /// shove may knock them down). Returns the kept ops and the Prone dropped.
-    let dropResolverProne (fight: Combat) (rolls: RollResult list) (ops: Op list) =
+    /// shove may knock them down). A foe on whom an act won an edge this round (#398) gets no condition beside it.
+    /// Returns the kept ops and those dropped.
+    let dropResolverProne (fight: Combat) (rolls: RollResult list) (events: Event list) (ops: Op list) =
         let losers =
             rolls
             |> List.choose (function
                 | Contested(_, _, opponent, _, true) -> Some opponent
+                | _ -> None)
+            |> Set.ofList
+
+        let edged =
+            events
+            |> List.choose (function
+                | EdgeWon edge when edge.Kind <> EdgeKind.Hidden -> Some edge.On
                 | _ -> None)
             |> Set.ofList
 
@@ -124,6 +132,7 @@ module Combat =
         let prone, kept =
             ops
             |> List.partition (function
+                | AddCondition(who, _, _) when edged.Contains who -> true
                 | AddCondition(who, Prone, _) -> inFight who && not (losers.Contains who)
                 | _ -> false)
 
@@ -232,7 +241,7 @@ module Combat =
             let next = Evolve.fold played.World (close played.World)
             wonCleanly difficulty seed (page + 1) standing orders (rounds - 1) next
 
-    /// Whether the heroes have won a fight that still runs: the foes of the whole fight have half their HP or fewer
+    /// Whether the heroes have won a fight that still runs: the foes that have not fled have half their HP or fewer
     /// between them (the fallen have none), and of `tries` at playing it on, with every hero attacking, at least
     /// `triesWon` are won with no more heroes down. The tries draw from dice of their own, never the story's.
     let decided difficulty (storySeed: uint64) page (world: World) (lastRound: PlannedAction list) =
@@ -364,16 +373,9 @@ module Combat =
 
             let foes = fight.Order |> List.filter (fun combatant -> combatant.Side = FoeSide) |> List.map _.Id
 
-            // One whose nerve held this round (`moraleWith`) is not talked down by the same words (#398).
-            let held =
-                rolls
-                |> List.choose (function
-                    | Checked(who, SavingThrow Wisdom, _, _, true) -> Some who
-                    | _ -> None)
-                |> Set.ofList
-
             if persuaded then
-                Set.ofList foes - held
+                // One that held when told to give up is not talked down by the Resolver either (#398).
+                foes |> List.filter (Edges.steeled fight >> not) |> Set.ofList
             else
                 orders
                 |> List.filter (fun order ->

@@ -27,7 +27,7 @@ let stories =
 let quiet event =
     match event with
     | Damaged _ | LifeChanged _ | FightBegan _ | XpGained _ | LevelGained _ | RoundBegan _ | ZoneChanged _ | TimeAdvanced _ | SecondsPassed _
-    | DeathSaveRolled _ | RoundTimerSet _ | RoundTimerCleared _ | ConditionAdded(_, (Prone | Unconscious), _) | ConditionRemoved(_, Prone) -> true
+    | DeathSaveRolled _ | EdgeEnded _ | RoundTimerSet _ | RoundTimerCleared _ | ConditionAdded(_, (Prone | Unconscious), _) | ConditionRemoved(_, Prone) -> true
     | _ -> false
 
 let rows =

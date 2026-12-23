@@ -1,5 +1,5 @@
-/// What a hero's won act in a fight gives the party (#398, docs/design/clever-acts.md): an edge the dice use. Before #398 a
-/// won check cost the hero their attack and gave nothing.
+/// What a hero's won act in a fight gives the party (#398, docs/design/clever-acts.md): an edge the dice use.
+/// Before #398 a won check cost the hero their attack and gave nothing.
 module RPGGen.Core.Edges
 
 open RPGGen.Core.CombatOrders
@@ -10,15 +10,25 @@ let foes (world: World) (combat: Combat) =
     |> List.sortBy (fun combatant -> if combatant.Zone = Some Close then 0 else 1)
     |> List.map _.Id
 
-/// Whom an act is aimed at: the contest's opponent, else the foe its words name, else the first of `foes`.
+/// Whom an act is aimed at: the contest's opponent, else the foe whose name its words say the most of ("the bandit
+/// captain" is not the bandit), else the first of `foes`.
 let private aimedAt (world: World) (foes: CharacterId list) (action: PlannedAction) =
-    let named id =
-        world.Characters.TryFind id
-        |> Option.exists (fun foe -> Cues.namesSomeone foe.Name (Id.character id) action.Intent)
+    let wordsSaid (foe: Character) =
+        foe.Name.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+        |> Array.filter (fun word ->
+            (Cues.wholeWords [ System.Text.RegularExpressions.Regex.Escape word ]).IsMatch action.Intent)
+        |> Array.length
+
+    let named =
+        foes
+        |> List.choose world.Characters.TryFind
+        |> List.filter (fun foe -> Cues.namesSomeone foe.Name (Id.character foe.Id) action.Intent)
+        |> List.sortByDescending wordsSaid
+        |> List.map _.Id
 
     match action.Kind with
     | Contest(_, opponent, _) -> foes |> List.tryFind ((=) opponent)
-    | _ -> foes |> List.tryFind named |> Option.orElse (List.tryHead foes)
+    | _ -> named @ foes |> List.tryHead
 
 /// What code makes of a hero's act, if its roll is won.
 type private Reading =
@@ -44,9 +54,9 @@ let private read (answer: RulingAnswer option) (world: World) (foes: CharacterId
     | Contest(_, opponent, _) when not (List.contains opponent foes) -> Settled
     | Check(_, SkillCheck Stealth, _, _, _)
     | Contest(SkillCheck Stealth, _, _) -> if foes.IsEmpty then Settled else Hides
-    | Check(_, (Rulings.OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), _, _, _)
-    | Contest((Rulings.OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), _, _) when held -> Settled
-    | Contest(Rulings.OfStrength, opponent, _) ->
+    | Check(_, (OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), _, _, _)
+    | Contest((OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), _, _) when held -> Settled
+    | Contest(OfStrength, opponent, _) ->
         match Rulings.contestEffect answer world.Characters[opponent] action.Intent with
         | Some(Grapple | ShoveDown) -> Settled
         | Some PushAway -> Pushes opponent
@@ -63,7 +73,8 @@ let asked (answer: RulingAnswer option) (world: World) (foes: CharacterId list) 
     | Asks foe -> Some(world.Characters[action.Actor], world.Characters[foe])
     | _ -> None
 
-/// The events of a hero's won act, and the foe told to give up, if one was. With no clear answer the act hinders the foe.
+/// The events of a hero's won act, and the foe told to give up, if one was. The edge falls on the foe
+/// the question was about, if it still stands; an act nothing was asked about (a command's) wins none.
 /// `before`: the world and fight as the turn began (a held hero who has just broken free did only that); `combat`: the
 /// fight now (a contest may have closed with the foe).
 let won
@@ -89,9 +100,9 @@ let won
     if not success then
         [], None
     else
-        match read answer before (foes before began) action, answer with
-        | Settled, _
-        | Asks _, Some(EdgeAnswer NoEdge) -> [], None
+        let standing = foes before began
+
+        match read answer before standing action, answer with
         | Hides, _ -> [ edge action.Actor EdgeKind.Hidden ], None
         | Pushes foe, _ ->
             let close = combatantOf combat foe |> Option.exists (fun combatant -> combatant.Zone = Some Close)
@@ -100,9 +111,13 @@ let won
                   ZoneChanged(foe, Near)
               edge foe EdgeKind.Unbalanced ],
             None
-        | Asks foe, Some(EdgeAnswer Opening) -> [ edge foe EdgeKind.Open ], None
-        | Asks foe, Some(EdgeAnswer GiveUp) -> [ edge foe EdgeKind.Unbalanced ], Some foe
-        | Asks foe, _ -> [ edge foe EdgeKind.Hindered ], None
+        | Asks _, Some(EdgeAnswer(foe, given)) when List.contains foe standing ->
+            match given with
+            | Opening -> [ edge foe EdgeKind.Open ], None
+            | Hinder -> [ edge foe EdgeKind.Hindered ], None
+            | GiveUp -> [ edge foe EdgeKind.Unbalanced ], Some foe
+            | NoEdge -> [], None
+        | (Settled | Asks _), _ -> [], None
 
 /// The edges an attack uses up: the attacker's own Unbalanced or Hidden.
 let spent (world: World) (roll: RollResult) =

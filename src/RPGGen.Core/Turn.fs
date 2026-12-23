@@ -94,7 +94,7 @@ type PlannedAction =
 /// One typed message can drive several party members; usually it is one action.
 type Interpretation = { Actions: PlannedAction list }
 
-/// What a won Athletics contest does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
+/// What a won contest of strength does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
 /// that pushes it away, or none of these (a race, an escape, a friendly match).
 type ContestEffect =
     | Grapple
@@ -117,14 +117,14 @@ type ActEdge =
 /// dice, from the action's Intent; code's rulings read it. No answer (not asked, or odds not clear): the ruling's
 /// word check decides, as before.
 type RulingAnswer =
-    /// What a won Athletics contest does to its loser (`Rulings.contestWonWith`).
+    /// What a won contest of strength does to its loser (`Rulings.contestWonWith`).
     | ContestAnswer of ContestEffect
     /// Whether a no-roll act drinks the actor's healing potion (`Rulings.drinkWith`).
     | DrinkAnswer of bool
     /// Which dying ally a won Medicine check stabilises; None for no single one (`Harm.stabiliseWith`).
     | TendAnswer of CharacterId option
-    /// What a hero's act gives in a fight if its roll is won (`Edges.won`).
-    | EdgeAnswer of ActEdge
+    /// What a hero's act gives in a fight if its roll is won (`Edges.won`), and the foe it was asked about.
+    | EdgeAnswer of foe: CharacterId * edge: ActEdge
 
 /// The rulings' answers for a page's actions, by actor and Intent.
 type RulingAnswers = Map<CharacterId * string, RulingAnswer>

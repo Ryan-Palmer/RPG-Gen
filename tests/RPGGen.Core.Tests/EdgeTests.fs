@@ -123,7 +123,7 @@ let wonActs =
           test "each answer gives its edge, until the end of the next round" {
               let edge answer =
                   (play
-                      (answered trick (EdgeAnswer answer))
+                      (answered trick (EdgeAnswer(banditId, answer)))
                       [ miraId, [ 20 ] ]
                       oneBandit
                       [ trick; dodge bramId; dodge banditId ])
@@ -135,33 +135,74 @@ let wonActs =
               Expect.equal (edge NoEdge) [] "nothing to do with the fight"
           }
 
-          test "no clear answer hinders; a lost roll gives nothing" {
-              let edges rolled =
-                  (play RulingAnswers.none [ miraId, [ rolled ] ] oneBandit [ trick; dodge bramId; dodge banditId ])
-                      .Events
-                  |> won
+          test "an act nobody was asked about, a lost roll, and an answer about a foe who is gone give nothing" {
+              let edges answers rolled current =
+                  (play answers [ miraId, [ rolled ] ] current [ trick; dodge bramId; dodge banditId ]).Events |> won
 
-              Expect.equal (edges 20) [ banditId, EdgeKind.Hindered, miraId, 3 ] "hindered"
-              Expect.equal (edges 1) [] "lost"
+              let hinder = answered trick (EdgeAnswer(banditId, Hinder))
+              Expect.equal (edges hinder 20 oneBandit).Length 1 "won"
+              Expect.equal (edges hinder 1 oneBandit) [] "lost"
+              Expect.equal (edges RulingAnswers.none 20 oneBandit) [] "a typed command"
+
+              let fallen =
+                  arena
+                  |> fighting [ foe thugId Close; foe banditId Close ]
+                  |> update banditId (fun bandit -> { bandit with Life = Dead })
+
+              let orders = [ trick; dodge bramId; dodge thugId ]
+              Expect.equal (play hinder [ miraId, [ 20 ] ] fallen orders |> _.Events |> won) [] "not the other foe"
           }
 
-          test "the foe the words name is the one it lands on, else the nearest" {
-              let two = arena |> fighting [ foe thugId Near; foe zombieId Close; foe banditId Near ]
+          test "the act is aimed at the foe whose name it says the most of, else the nearest" {
+              let foes = [ zombieId; banditId; thugId ]
 
               let on intent =
-                  let act = order miraId intent (check (SkillCheck SleightOfHand))
+                  Edges.asked None oneBandit foes (order miraId intent (check (SkillCheck SleightOfHand)))
+                  |> Option.map (fun (_, foe) -> foe.Id)
 
-                  (play
-                      RulingAnswers.none
-                      [ miraId, [ 20 ] ]
-                      two
-                      [ act; dodge bramId; dodge thugId; dodge zombieId; dodge banditId ])
-                      .Events
-                  |> won
-                  |> List.map (fun (foe, _, _, _) -> foe)
+              Expect.equal (on "throws sand at the bandit") (Some banditId) "the bandit"
+              Expect.equal (on "throws sand in the bandit captain's eyes") (Some thugId) "not the plain bandit"
+              Expect.equal (on "kicks over the brazier") (Some zombieId) "the first, the nearest"
+          }
 
-              Expect.equal (on "throws sand at the zombie") [ zombieId ] "named"
-              Expect.equal (on "kicks over the brazier") [ zombieId ] "the one who is Close"
+          test "a contest of strength closes in first" {
+              for skill in [ SkillCheck Athletics; AbilityCheck Strength ] do
+                  let shove = order miraId "shoves him" (Contest(skill, banditId, SkillCheck Athletics))
+                  let far = arena |> fighting [ foe banditId Far ]
+                  let outcome = play RulingAnswers.none [] far [ shove; dodge bramId; dodge banditId ]
+                  Expect.contains outcome.Events (ZoneChanged(banditId, Near)) "one zone nearer"
+                  Expect.isFalse (outcome.Rolls |> List.exists _.IsContested) "no contest yet"
+          }
+
+          test "the Resolver adds no condition beside an edge, and cannot talk down a foe that held" {
+              let edge kind =
+                  EdgeWon
+                      { On = banditId
+                        Kind = kind
+                        By = miraId
+                        EndsAfterRound = 9 }
+
+              let fight = oneBandit.Combat.Value
+              let blind = AddCondition(banditId, Blinded, None)
+
+              Expect.equal
+                  (Combat.dropResolverProne fight [] [ edge EdgeKind.Hindered ] [ blind ])
+                  ([], [ blind ])
+                  "dropped"
+
+              Expect.equal (Combat.dropResolverProne fight [] [] [ blind ]) ([ blind ], []) "kept"
+
+              let d20 =
+                  { Faces = [ 20 ]
+                    Kept = 20
+                    Modifier = 0
+                    Total = 20
+                    Advantage = Normal }
+
+              let talked = [ Checked(miraId, SkillCheck Persuasion, 10, d20, true) ]
+              Expect.equal (Combat.stopCauses oneBandit [] talked) (set [ banditId ]) "may be talked down"
+              let held = Evolve.fold oneBandit [ edge EdgeKind.Steeled ]
+              Expect.isEmpty (Combat.stopCauses held [] talked) "it held"
           }
 
           test "an opening gives every hero's attack Advantage" {
@@ -287,7 +328,7 @@ let wonActs =
                     }
 
                     test $"{skill}: a contest that is no hold or shove takes the edge answer" {
-                        let events = (outcome (Some(EdgeAnswer Opening)) "wrestles his shield aside").Events
+                        let events = (outcome (Some(EdgeAnswer(banditId, Opening))) "wrestles his shield aside").Events
                         Expect.equal (won events) [ banditId, EdgeKind.Open, miraId, 2 ] "an opening"
                     } ]
 
@@ -312,7 +353,7 @@ let wonActs =
 
                   let outcome =
                       play
-                          (answered threat (EdgeAnswer GiveUp))
+                          (answered threat (EdgeAnswer(banditId, GiveUp)))
                           [ miraId, [ 20 ] ]
                           start
                           [ threat; dodge bramId; dodge banditId ]
@@ -359,6 +400,20 @@ let wonFights =
               let after = (page current).Outcome.World
               Expect.equal (Combat.ending after after.Combat.Value) (Some FightEnd.Won) "over"
               Expect.equal after.Characters[zombieId].Life Dead "a mindless foe falls"
+          }
+
+          test "a held or helpless foe is a captive, not a corpse" {
+              for condition in [ Grappled; Unconscious ] do
+                  let current =
+                      strong
+                      |> withHp thugId 1
+                      |> update thugId (fun captain ->
+                          { captain with
+                              Conditions = Map [ condition, None ] })
+                      |> fighting [ foe thugId Close ]
+
+                  let events = FoeAi.overcome (dice []) current current.Combat.Value
+                  Expect.equal events [ AttitudeChanged(thugId, Indifferent) ] $"{condition}"
           }
 
           test "a foe in good health is still a fight" {

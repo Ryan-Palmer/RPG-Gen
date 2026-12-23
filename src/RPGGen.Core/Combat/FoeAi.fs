@@ -173,22 +173,21 @@ let private breaks (rng: Rng) (world: World) (foe: Character) (zone: Zone option
     | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
     | FightsOn -> []
 
-/// How each foe still fighting ends a fight the heroes have won (#401), in initiative order: as its broken morale
-/// would have it (`breaks`), and one that cannot run or yield (the mindless, a beast with no way out, one that cannot
-/// act) is struck down. No dice are shown for it.
+/// How each foe still fighting ends a fight the heroes have won (#401), in initiative order: a held or helpless one is
+/// the heroes' captive (it yields), the rest do as their broken morale would have it (`breaks`), and one that will not
+/// run or yield (the mindless, a beast with no way out) is struck down. No dice are shown for it.
 let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
     standingOn world fight FoeSide
     |> List.collect (fun combatant ->
         let foe = world.Characters[combatant.Id]
 
-        let broke =
-            if temperamentOf world foe.Id = Srd.Mindless || not (Sheet.canAct foe) then
-                []
-            else
-                breaks (streamOf foe.Id) world foe combatant.Zone
+        let gaveUp =
+            if temperamentOf world foe.Id = Srd.Mindless then []
+            elif Sheet.held foe || not (Sheet.canAct foe) then [ AttitudeChanged(foe.Id, Indifferent) ]
+            else breaks (streamOf foe.Id) world foe combatant.Zone
 
-        if not broke.IsEmpty then
-            broke
+        if not gaveUp.IsEmpty then
+            gaveUp
         else
             [ Damaged(
                   foe.Id,

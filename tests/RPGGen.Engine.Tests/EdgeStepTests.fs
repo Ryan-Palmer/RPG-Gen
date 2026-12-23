@@ -45,7 +45,8 @@ let private world =
 
     built
 
-/// Answers every odds question with the first of `answers` whose words it holds, else with a word that is no answer.
+/// Answers every odds question with the first of `answers` whose words it holds ("FAIL": the call fails), else with a
+/// word that is no answer.
 type private Answers(answers: (string * string) list) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
@@ -72,7 +73,7 @@ type private Answers(answers: (string * string) list) =
 
             return
                 new HttpResponseMessage(
-                    HttpStatusCode.OK,
+                    (if word = "FAIL" then HttpStatusCode.BadRequest else HttpStatusCode.OK),
                     Content = new StringContent(reply, Encoding.UTF8, "application/json")
                 )
         }
@@ -108,15 +109,16 @@ let tests =
         [ test "each clear answer is kept, asked in both orders" {
               for word, edge in Rulings.edgeWords do
                   let kept, asked, _ = ask [ edgeWords, word ] [ wolf ] RulingAnswers.none sand
-                  Expect.equal kept (Some(EdgeAnswer edge)) word
+                  Expect.equal kept (Some(EdgeAnswer(wolf, edge))) word
                   Expect.equal asked.Length 2 "two orders"
           }
 
-          test "an unclear answer leaves none, and is counted as asked" {
-              let kept, _, calls = ask [] [ wolf ] RulingAnswers.none sand
-              Expect.isNone kept "code hinders the foe"
-              Expect.isTrue (calls |> List.exists (fun call -> call.Agent = "edgeasked")) "asked"
-              Expect.isFalse (calls |> List.exists (fun call -> call.Agent = "edgeused")) "not used"
+          test "unclear odds hinder, a failed call gives nothing; both are counted as asked, not as used" {
+              for answers, expected in [ [], Some(EdgeAnswer(wolf, Hinder)); [ edgeWords, "FAIL" ], None ] do
+                  let kept, _, calls = ask answers [ wolf ] RulingAnswers.none sand
+                  Expect.equal kept expected $"%A{answers}"
+                  Expect.isTrue (calls |> List.exists (fun call -> call.Agent = "edgeasked")) "asked"
+                  Expect.isFalse (calls |> List.exists (fun call -> call.Agent = "edgeused")) "not used"
           }
 
           test "nothing is asked with no foe in a round, or after a hold, a knock-down or a push" {
@@ -133,7 +135,7 @@ let tests =
           test "a contest that is no hold or shove is asked about, and the edge takes its place" {
               let before: RulingAnswers = Map.ofList [ (mira, wrestle.Intent), ContestAnswer NoHold ]
               let kept, asked, _ = ask [ contestWords, "OTHER"; edgeWords, "WEAK" ] [ wolf ] before wrestle
-              Expect.equal kept (Some(EdgeAnswer Hinder)) "hindered"
+              Expect.equal kept (Some(EdgeAnswer(wolf, Hinder))) "hindered"
               Expect.equal asked.Length 2 "only the edge question"
           }
 

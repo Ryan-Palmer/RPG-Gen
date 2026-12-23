@@ -377,10 +377,9 @@ let private takeTurn
             let foe = foeOf attacker opponentId
 
             let zone =
-                if check = SkillCheck Athletics && (combatantOf combat foe).IsSome then
-                    zoneBetween combat attacker opponentId
-                else
-                    Close
+                match check with
+                | OfStrength when (combatantOf combat foe).IsSome -> zoneBetween combat attacker opponentId
+                | _ -> Close
 
             match zone with
             | Far -> add state (Closed(actor.Id, opponentId, Near)) [ ZoneChanged(foe, Near) ]

@@ -38,7 +38,7 @@ let private act (world: World) (foe: CharacterId) (who: Character) act : Planned
     match act with
     | Strike -> order (Attack(foe, weapon world who)), None
     | Wait -> order (NoRoll "waits"), None
-    | Edge(edge, difficulty) -> order (Check("acts", best world who, difficulty, Normal, None)), Some(EdgeAnswer edge)
+    | Edge(edge, difficulty) -> order (Check("acts", best world who, difficulty, Normal, None)), Some(EdgeAnswer(foe, edge))
     | Hide difficulty -> order (Check("acts", SkillCheck Stealth, difficulty, Normal, None)), None
     | Strength effect -> order (Contest(SkillCheck Athletics, foe, SkillCheck Athletics)), Some(ContestAnswer effect)
 
