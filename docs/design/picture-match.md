@@ -27,6 +27,23 @@ from the words alone. E pages are left out.
 Noted before the first run of section 1: Gemma runs in eval mode (24576, parallel 2) beside another text run, one call at a time from here.
 A reviewer found my label of `bell-canals` page 6 wrong (it is in the customs house); it was put right before any answer came.
 
+**Result** (`20261223-211103-373-judge-check`, eval mode, 146 pages, 9 minutes): **no question is good enough.**
+
+| Question | Agrees | Faults caught | Marked 2 by a reader, caught | False alarms |
+|---|---|---|---|---|
+| `act` | 83/116 (72%) | 51/80 | 34/40 | 4/36 |
+| `stand` | 60/116 (52%) | 28/80 | 16/40 | 4/36 |
+| `place` | 86/130 (66%) | 4/48 | 2/18 | 0/82 |
+| `inside` | 88/130 (68%) | 7/48 | 7/18 | 1/82 |
+| `light` | 51/89 (57%) | 13/49 | 5/15 | 2/40 |
+| `weather` | 57/58, but 31 more had no answer: 57/89 (64%) | 33/34 answered | 14/14 answered | 0/24 |
+
+- `weather` is right when it answers, but on 35 of 96 pages Gemma's first word was none of the four. Past 5% unanswered a question is
+  not used (docs/evals.md).
+- `inside` passes its own check (1 false alarm in 82), so it is used for M2's "no open sky over a room" and nothing else.
+- `act` misses its marks but not by much, and it catches 34 of the 40 worst.
+- So two blind readers judge the redraw, as fixed above.
+
 ## 2. What changes
 
 `Illustrate.pagePrompt` gets its place from `settingOf`, and `cast` drops a hero.
@@ -58,7 +75,7 @@ right. One change of wording is allowed on the frozen pages (`sky.json`) only, a
 **Pages.** The frozen set (`evals/images/dev.jsonl`), each page with its `Setting` and its `Cast` as Gemma answers them once, by the rules of play; the same file for both arms.
 Drawn: the pages whose prompt or cast differs between the arms. **Head** is v2 with #34 in it; **new** is the same with this change. Same seeds.
 
-**Marks.** By the judge's questions that pass section 1, over all drawn pages. And by two blind readers on at most 40 pages: every page
+**Marks.** After section 1 only `inside` is Gemma's (over all drawn pages); the rest is by two blind readers on at most 40 pages: every page
 that loses a hero, every page that loses its look, and others in seed order up to 40. A reader sees both pictures of a page as "1" and "2" in an order
 drawn by lot, with the page's words, and gives each the marks of the study's sheet for `light`, `place`, `missing`, `extra`, `moment`, `likeness`, `style`
 and `good`.
@@ -71,5 +88,8 @@ and `good`.
 | M4 | The heroes keep their looks: `images judge` Shown on pages, over the people both arms draw, falls by at most 3 points; readers' `likeness` mean rises by at most 0.1 | all; read pages |
 | M5 | Style: no 2 that head does not have | read pages |
 | M6 | `good` is not lower (mean over readers and pages); `moment` 2s are not more than head's plus 2 | read pages |
+
+A count of wrong weather, light or place is the number of marks of 1 or 2 over both readers (added 23 Dec, after section 1 and before any
+drawing).
 
 If M1 to M3 pass and M4 to M6 hold, it goes to v2. If one of the three fails, that part is taken out or tried once more, on other seeds, and that is said.
