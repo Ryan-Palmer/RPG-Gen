@@ -85,3 +85,53 @@ A line is right when it is right in at least 2 of 3 repeats.
 - **G3.** `dump` of the compass opening is byte-identical in the two builds, and both cassettes replay unchanged.
 
 Reported, no mark: the `other` set, how often a labelled run reached the question, and the question's seconds.
+
+## 5. Results (22 and 23 Dec, eval mode): every mark passes
+
+New = 3bfcda23, head = bf18e849 (the sets without the fix). The question's first wording was kept; it was never changed.
+
+Seen set `20261222-184011-314-seen-1`: things 16 of 16 (9 of 10 when forced onto a hostile creature), absent 10 of 10,
+attacks 8 of 8. Blind set, attack step alone, `20261223-105305-314-blind`:
+
+| Mark | Result |
+|---|---|
+| B1 things played | **pass**: 16 of 16 |
+| B2 somebody absent refused | **pass**: 10 of 10 |
+| B3 ordinary attacks | **pass**: 10 of 10, none lost |
+| B4 things forced onto a hostile creature | **pass**: 13 of 13 |
+
+From the Interpreter on, runs `20261223-120122-314-blows-blind-head` / `-120131-314-blows-blind-new`, `-120717-314-adv-head` /
+`-120755-314-adv-new`, `-121346-314-main-head` / `-121746-314-main-new` (per line: `spikes/blow-at-thing-314/lines.fsx`):
+
+| Mark | Head | New | Result |
+|---|---|---|---|
+| E1 things right | 13 of 16 | 16 of 16 | **pass**, none lost |
+| E2 absent refused | 7 of 10 | 7 of 10 | **pass**, none lost |
+| E3 ordinary attacks | 9 of 10 | 8 of 10 | **pass**: 1 lost (b35), not through the question |
+| G1 `refuse` lines, errors | | none lost, 0 errors | **pass** |
+| G2 other losses | | adversarial 1, main 1 | **pass** |
+| G3 same requests, cassettes | | `dump` identical, both replay | **pass** |
+
+Each loss was read in the Interpreter's raw answer, before the question is asked. b35: it wrote an Athletics check in place
+of the attack on 2 of 3 repeats. Adversarial, "Bram tells Old Tam about the brother": a Persuasion check. Main, "Hilde jumps
+across a gap": a Strength check in place of Athletics. False refusals: blind blows 6 of 78 to 0, main 2 of 156 to 0.
+
+**The saved refusals through the question** (`replay.fsx`, 229 distinct acts, 454 in all):
+
+| What the refused act was | Now played | Still refused |
+|---|---|---|
+| A thing | 8 | 0 |
+| The dark, a shadow or a sound | 76 | 28 |
+| No blow: a drawn or readied weapon, a move | 54 | 66 |
+| Other: mostly a creature Core never made | 5 | 19 |
+| A scenery animal (the gull) | 0 | 130 |
+| Somebody absent | 0 | 68 |
+
+A shot at the dark is a check, or needs no roll. It cannot bring a target in: the question only turns a refusal into a
+check. An act with no blow is not solved: that is #322.
+
+**Not fixed.** Three absent lines of the blind set are not refused, on head or here. Twice the Interpreter forced the blow
+onto a hostile creature in sight ("punches the tax collector" struck the bandit), and code keeps a hostile target after a
+NOBODY by design (#180). Once it wrote a check to smash a stone.
+
+The blind set has been read and is spent.
