@@ -44,9 +44,8 @@ let tests =
           test "in doubt they stay: 0.7 for a place sends nobody" {
               let marks =
                   marksOf (fun _ _ _ words ->
-                      Task.FromResult(
-                          Some(Map [ for word in words -> word, (if word = words.Head then 0.7 else 0.05) ])
-                      ))
+                      let rest = List.last words
+                      Task.FromResult(Some(Map [ words.Head, 0.7; rest, 0.3 ])))
 
               Expect.isTrue (marks |> List.find (fun mark -> mark.Name.StartsWith "G2")).Passed "nobody"
           } ]
