@@ -1,6 +1,6 @@
 # Side quests in play (plan, 22 Dec 2026; #272, follows #227)
 
-**Status (23 Dec): slices 1 to 3 are built (§8); D2 of slice 3 has failed twice and runs a last time. Slice 4 (#334): pay is built, which story a page belongs to is built (§4b). No job is in play before slice 4.** It follows Ryan's sketch of 17 Dec
+**Status (23 Dec): slices 1 to 3 are built (§8); D2 of slice 3 has failed three times, D1 failed on its last run, and the drafts stop. Slice 4 (#334): pay is built, which story a page belongs to is built (§4b). No job is in play before slice 4.** It follows Ryan's sketch of 17 Dec
 (`story-arc.md` §15). Ryan, 22 Dec, on the three departures in the first plan: "Keep my sketch". On pay: yes.
 
 This replaces the plan of `6aaad105`. Its marks were never run. They are replaced because the design changed: §8 has the
@@ -389,6 +389,16 @@ the same labels on all 24.
      fails had a climax that told the outcome or the deed. (The coordinator approved this one after it was built, before
      the run.)
   - `Pronouns` are explained in the main arc's words.
+- **The third and last run fails** (`20261223-171544-272-side3`, play mode, new reader; `situations2.json` is spent). **D1 fails: 25 of
+  30** (mark 27). **D2 fails: 5 of 10** (mark 8). D3 passes: p95 12.4 s. The drafts stop here, as said before the run.
+  - **No draft:** 3 of the 10 stories read, and 5 of 30 drafts. Four of the five are hunts for somebody the main story needs, which Core
+    refuses. In `new-04` the job itself asks for that hunt, so no draft could pass, and all three failed. In the fifth the job
+    mattered most to an egg, and Core wants a person or a creature. These still count as fails.
+  - **Of the 7 stories with a draft, 5 pass.** One climax is the party's own deed. One obstacle and setback have clues that point elsewhere.
+  - **No one part goes wrong most.** Over the three runs, the ten failed stories that had a draft have faults in the climax (5),
+    the obstacle (4) and the setback (4). A deed, an outcome or a finding: 3, 4, then 1 fault. Clues that point elsewhere: 2 in each run.
+  - **What the changes did:** names no longer sink drafts (first drafts refused: 28 of 60 before, 6 of 30 here, on other situations).
+    Better stories are not shown: 12 of 20 with a draft before, 5 of 7 now, is within chance.
 - J1 and J2 wait for a new question. On our own smoke lines (`20261222-184424-272-choose-smoke`) the question was asked of
   each job alone. For "Yes to the first of those" it said yes to both jobs, so list order decided.
 
