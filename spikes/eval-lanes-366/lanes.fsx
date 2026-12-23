@@ -154,6 +154,16 @@ let stopping (stop: CancellationTokenSource) (work: Task<Reply list>) =
             return raise error
     }
 
+/// The PC's processor time so far: idle, and all of it (kernel time holds the idle time).
+module Cpu =
+    [<System.Runtime.InteropServices.DllImport "kernel32.dll">]
+    extern bool GetSystemTimes(int64& idle, int64& kernel, int64& user)
+
+    let read () =
+        let mutable idle, kernel, user = 0L, 0L, 0L
+        GetSystemTimes(&idle, &kernel, &user) |> ignore
+        idle, kernel + user
+
 let percentile (share: float) (values: float list) =
     let sorted = List.sort values
     sorted[min (sorted.Length - 1) (int (share * float sorted.Length))]
@@ -165,10 +175,13 @@ let arm (stop: CancellationTokenSource) (readings: ConcurrentQueue<int>) (lanes:
         ct.ThrowIfCancellationRequested()
         let! _ = ask ct (Array.head pieces[0]) // the first call after a load is slow: not counted
         readings.Clear()
+        let idleBefore, allBefore = Cpu.read ()
         let waiting = ConcurrentQueue pieces
         let clock = Stopwatch.StartNew()
         let! lanesDone = Task.WhenAll [ for _ in 1..lanes -> stopping stop (lane ct waiting) ]
         let wall = clock.Elapsed.TotalSeconds
+        let idleAfter, allAfter = Cpu.read ()
+        let cpu = 100.0 * (1.0 - float (idleAfter - idleBefore) / float (allAfter - allBefore))
         let replies = List.concat lanesDone
         let seconds = replies |> List.map _.Seconds
         let read, written = replies |> List.sumBy _.Read, replies |> List.sumBy _.Written
@@ -177,7 +190,7 @@ let arm (stop: CancellationTokenSource) (readings: ConcurrentQueue<int>) (lanes:
         let busy = 100.0 * List.sum seconds / (wall * float lanes)
 
         printfn
-            "| %d | %.0f | %.0f | %.0f | %.0f | %.2f | %.2f | %.0f%% | %d |"
+            "| %d | %.0f | %.0f | %.0f | %.0f | %.2f | %.2f | %.0f%% | %d | %.0f%% |"
             lanes
             wall
             rate
@@ -187,6 +200,7 @@ let arm (stop: CancellationTokenSource) (readings: ConcurrentQueue<int>) (lanes:
             (percentile 0.95 seconds)
             busy
             (Seq.max readings)
+            cpu
 
         return lanes, rate
     }
@@ -226,8 +240,8 @@ let measure () =
         let readings = ConcurrentQueue<int>()
         let watching = watch stop readings
         let clock = Stopwatch.StartNew()
-        printfn "| lanes | wall s | answers/min | read tok/s | written tok/s | p50 s | p95 s | lanes busy | peak MiB |"
-        printfn "|---|---|---|---|---|---|---|---|---|"
+        printfn "| lanes | wall s | answers/min | read tok/s | written tok/s | p50 s | p95 s | lanes busy | peak MiB | CPU |"
+        printfn "|---|---|---|---|---|---|---|---|---|---|"
 
         try
             try
