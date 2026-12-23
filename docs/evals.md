@@ -361,7 +361,8 @@ parallel 1. `RPGGen.Eval latency <run>[,<run>...]
 [--budgets <file>]` (no model) reads saved runs' turn pages (or a story folder, whose `pictures.jsonl` and
 `voice.jsonl` add the picture's and the voice's timings) and prints p50 / p95 per stage as a Markdown table:
 Interpret, Resolve, Side questions (the side questions' seconds summed per page), Repair (repaired pages only),
-Narrate, First text (`total - narrate + narrate_first`: the turn's start to the first narrated token), Whole page
+Narrate, First text (`total - cast - narrate + narrate_first`: the turn's start to the first narrated token; until #34, 23 Dec,
+the cast question's seconds were counted in, .1 s mean and .4 s p95), Whole page
 (`total`), Chronicle, Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
 (`voice-first`, from the voice's start). Count keys (`resampled`, `restadded`, ...) are not stages.
 

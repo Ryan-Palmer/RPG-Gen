@@ -23,9 +23,11 @@ let sideQuestions =
 
 /// Seconds from the turn's start to its first narrated text: everything before the narrate call, then the narrate
 /// call's first token (Pipeline writes "narrate_first" from the start of that call; 0.0 when it was not measured).
+/// "total" runs to after the cast question (#183), which follows the text, so "cast" comes off too (older runs have none).
 let firstText (page: Timed) =
     match page.Timings.TryFind "total", page.Timings.TryFind "narrate", page.Timings.TryFind "narrate_first" with
-    | Some total, Some narrate, Some first when first > 0.0 -> Some(total - narrate + first)
+    | Some total, Some narrate, Some first when first > 0.0 ->
+        Some(total - (page.Timings.TryFind "cast" |> Option.defaultValue 0.0) - narrate + first)
     | _ -> None
 
 /// A reported stage: its name, and its seconds on a page (None where the page has no reading).
