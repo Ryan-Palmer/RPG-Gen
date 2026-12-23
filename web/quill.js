@@ -112,7 +112,7 @@ export class Quill {
     /** The page has finished opening (#268); until then what is sent is held. */
     opened = false;
     /** Words sent before the page opened, or while the DM answers (#151), to be sent after if the quill still says what it
-     *  did (`quill`). The latest replaces any before. */
+     *  did (`quill`; undefined for a panel's command, which was never in it). The latest replaces any before. */
     held;
     loading = 0;
     storyShown;
@@ -140,7 +140,8 @@ export class Quill {
         input.setAttribute("aria-expanded", "false");
         input.setAttribute("aria-describedby", this.note.id);
         input.addEventListener("input", () => {
-            this.held = undefined; // words changed after they were sent are not sent for the reader
+            if (this.held?.quill !== undefined)
+                this.held = undefined; // words changed after they were sent are not sent for the reader
             this.dismissed = false;
             this.say("");
             this.update();
@@ -217,7 +218,7 @@ export class Quill {
         }
         const verb = typed.startsWith("/") ? bookVerb(typed) : undefined;
         if (this.asking.has(this.hooks.storyId() ?? "") && (!verb || verb === "tear-out")) {
-            this.held = { typed, play, quill: this.input.value };
+            this.held = { typed, play, quill: this.input.value.trim() === typed ? this.input.value : undefined };
             this.say(heldNote);
             return;
         }
@@ -287,7 +288,7 @@ export class Quill {
                 const held = this.held;
                 this.held = undefined;
                 // The words held meanwhile are sent now, if they are still the quill's (typing drops them: see `input`).
-                if (held && !this.input.disabled && this.input.value === held.quill) {
+                if (held && !this.input.disabled && (held.quill === undefined || this.input.value === held.quill)) {
                     if (this.note.textContent === heldNote)
                         this.say(""); // a failed answer's reason stays
                     void this.submit(held.typed, held.play);

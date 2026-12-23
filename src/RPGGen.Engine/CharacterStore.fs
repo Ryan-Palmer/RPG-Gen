@@ -81,8 +81,7 @@ let load (root: LibraryRoot) (id: string) : Result<Kept, string> =
 let portrait (root: LibraryRoot) (kept: Kept) : string option =
     kept.Character.Portrait
     |> Option.filter (fun drawn ->
-        drawn.Look = kept.Character.Hero.Looks.Trim()
-        && kept.Character.Hero.Pronouns |> Option.forall (fun chosen -> drawn.Pronouns = Some chosen)
+        still (kept.Character.Hero.Looks.Trim()) kept.Character.Hero.Pronouns drawn
         && Store.isWholePng (pictureOf root kept.Id))
     |> Option.map (fun _ -> kept.Id + ".png")
 
@@ -177,21 +176,12 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
         let world = story.World
         do! world.Party |> List.contains who |> Result.requireTrue "they are not in the party"
 
-        let sheet = World.tryCharacter who world
-
         let! character =
-            sheet |> Option.bind fromStory |> Result.requireSome "only someone with a class can be kept"
+            World.tryCharacter who world
+            |> Option.bind fromStory
+            |> Result.requireSome "only someone with a class can be kept"
 
         let looks = Portraits.looksOf story.Pages |> Map.tryFind who |> Option.defaultValue []
-
-        // A hero of a log before #311 was drawn by the words of their look.
-        let drawnAs =
-            character.Hero.Pronouns
-            |> Option.orElse (
-                sheet
-                |> Option.bind Portraits.olderNoun
-                |> Option.map (fun noun -> if noun = "woman" || noun = "girl" then Pronouns.She else Pronouns.He)
-            )
 
         let picture =
             Portraits.pathOf who looks (character.Hero.Looks.Trim())
@@ -206,7 +196,7 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
                         picture
                         |> Option.map (fun _ ->
                             { Look = character.Hero.Looks.Trim()
-                              Pronouns = drawnAs
+                              Pronouns = character.Hero.Pronouns
                               ArtStyle = world.Bible.ArtStyle }) }
                 picture
     }
@@ -231,10 +221,8 @@ let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: str
                 |> List.tryFind (fun one ->
                     one.Character.Portrait
                     |> Option.exists (fun drawn ->
-                        drawn.Look = Portraits.looks character
-                        && drawn.Pronouns = character.Pronouns
-                        && Some drawn.ArtStyle = style)
-                    && Store.isWholePng (pictureOf root one.Id))
+                        still (Portraits.looks character) character.Pronouns drawn && Some drawn.ArtStyle = style)
+                    && (portrait root one).IsSome)
 
             match drawn with
             | Some one ->

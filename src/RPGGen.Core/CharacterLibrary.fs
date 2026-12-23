@@ -7,10 +7,14 @@ module RPGGen.Core.CharacterLibrary
 type Likeness =
     {
         Look: string
-        /// None in a file kept before #341, and for one drawn with no word of theirs known: it is then drawn again.
+        /// None in a file kept before #341, or from a story before #311: then any pronouns keep the face.
         Pronouns: Pronouns option
         ArtStyle: string
     }
+
+/// Is a picture drawn from `drawn` still of someone with this look and these pronouns?
+let still (look: string) (pronouns: Pronouns option) (drawn: Likeness) =
+    drawn.Look = look && (drawn.Pronouns.IsNone || drawn.Pronouns = pronouns)
 
 type LibraryCharacter =
     {

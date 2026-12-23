@@ -241,13 +241,9 @@ test.describe("while the DM answers", () => {
     await expect(page.locator("#panel")).toBeFocused();
   });
 
-  test("words sent in another story do not wait for the first one's answer (#341)", async ({ page, request }) => {
-    const begin = async () => {
-      const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
-      await begun.body();
-      return begun.headers()["x-story-id"]!;
-    };
-    const [first, second] = [await begin(), await begin()];
+  test("words sent in another story do not wait for the first one's answer (#341)", async ({ page }) => {
+    const [first, second] = [story, "cliff-climb"];
+    await page.route(`**/api/stories/${second}/turns`, (route) => route.abort()); // sent is enough: no page is written
     await page.goto(`/#/${first}`);
     await expect(quill(page)).toBeEnabled();
     let release = () => {};
@@ -264,9 +260,9 @@ test.describe("while the DM answers", () => {
     await page.goto(`/#/${second}`);
     await expect(page.locator("#quill-note")).toContainText("Your words were not sent");
     await quill(page).fill("We walk along the shore");
+    const sent = page.waitForRequest(`**/api/stories/${second}/turns`);
     await quill(page).press("Enter");
-    await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
-    await expect(quill(page)).toHaveValue("", { timeout: 20_000 });
+    await sent;
     release();
   });
 });

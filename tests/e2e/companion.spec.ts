@@ -191,6 +191,23 @@ test("asking from the Bestiary keeps the quill's words, the reader's choices and
   await expect(how).toBeFocused();
   await page.keyboard.press("Escape");
 
+  // Asked from the card while the DM answers a question: sent once the answer is there.
+  let answer = () => {};
+  const waiting = new Promise<void>((resolve) => (answer = resolve));
+  await page.unroute(`**/api/stories/${id}/ask`);
+  await page.route(`**/api/stories/${id}/ask`, async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.locator("#input").fill("/ask is the tide out?");
+  await page.locator("#input").press("Enter");
+  await page.getByRole("button", { name: "Bestiary" }).click();
+  await second.getByRole("button", { name: "Ask to join" }).click();
+  await expect(page.locator("#quill-note")).toContainText("will be sent after");
+  const sent = page.waitForRequest("**/commands/check");
+  answer();
+  expect((await sent).postData()).toContain("/recruit wren-2");
+
   // A plan not sent yet stays in the quill, and the second Wren is the one asked.
   await page.locator("#input").fill("A long plan, not sent yet.");
   await page.getByRole("button", { name: "Bestiary" }).click();

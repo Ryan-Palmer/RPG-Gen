@@ -285,9 +285,9 @@ async function awaitPlate(id) {
         if (state.pages[number]?.Image)
             return;
         await new Promise((resolve) => window.setTimeout(resolve, 3000));
+        const view = await api.getStory(id).catch(() => undefined);
         if (state.view?.Header.Id !== id || state.writing || state.engraving || latest() !== number)
             return;
-        const view = await api.getStory(id).catch(() => undefined);
         if (view?.Pages[number]?.Image)
             return void (await refresh(id).catch(() => undefined));
     }
