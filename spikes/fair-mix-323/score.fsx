@@ -1,0 +1,52 @@
+// #323 (docs/design/fair-mix.md section 5): the hand code deals each line of the people set, and who a run made. Build first.
+//   dotnet fsi spikes/fair-mix-323/score.fsx [<run folder of resolver-labelled --set people>]
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Eval.dll"
+#r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.SystemTextJson.dll"
+
+open System.IO
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Eval
+
+let load path = ResolverSet.load path
+let items = load (Path.Combine(__SOURCE_DIRECTORY__, "../../evals/labelled/resolver-people.json"))
+let undescribed (item: ResolverSet.Item) = item.Labels.Length = 1
+
+/// The first of the hand the line's request offers (Resolve.requestFor).
+let first (item: ResolverSet.Item) =
+    let world = (Mechanics.run (Rng.fixedRolls item.Dice) (Fixtures.world item.Fixture) item.Actions).World
+    let state = Slice.resolversState world (item.Told |> Option.map Fixtures.told |> Option.toList)
+    let line = Slice.newPeople (state + item.Input)
+    (line.Substring(line.IndexOf ": " + 2).Split ',')[0]
+
+let counted words = words |> List.countBy id |> List.sortDescending |> List.map (fun (word, count) -> $"{word} {count}") |> String.concat ", "
+
+match fsi.CommandLineArgs |> List.ofArray |> List.tail with
+| [] -> printfn "offered first, undescribed lines: %s" (items |> List.filter undescribed |> List.map first |> counted)
+| folder :: _ ->
+    let outcomes =
+        File.ReadAllLines(Path.Combine(folder, "outcomes.jsonl"))
+        |> List.ofArray
+        |> List.map (fun line ->
+            match Json.deserialize<ResolverSet.Outcome> line with
+            | Ok outcome -> outcome
+            | Error error -> failwith error)
+
+    let made (outcome: ResolverSet.Outcome) =
+        outcome.Ops
+        |> List.choose (function
+            | CreateCharacter spec -> Some(spec.Name, spec.Pronouns |> Option.map Pronouns.subject |> Option.defaultValue "none")
+            | _ -> None)
+
+    let free = outcomes |> List.filter (fun outcome -> undescribed outcome.Item)
+    let people = free |> List.collect made
+    printfn "undescribed: %d lines made %d: %s" free.Length people.Length (people |> List.map snd |> counted)
+    let one = free |> List.filter (fun outcome -> (made outcome).Length > 0)
+    let followed = one |> List.filter (fun outcome -> snd (made outcome).Head = first outcome.Item)
+    printfn "the first one made has the first pronoun of the hand: %d of %d" followed.Length one.Length
+
+    for outcome in outcomes do
+        let wrong = outcome.Results |> List.filter (snd >> not) |> List.map fst
+        printfn "%s r%d %A offered %s%s | %s | %s" (if wrong.IsEmpty then "ok  " else "MISS") outcome.Repeat (made outcome) (first outcome.Item) (if wrong.IsEmpty then "" else $" missed {wrong}") outcome.Item.Input outcome.Beat

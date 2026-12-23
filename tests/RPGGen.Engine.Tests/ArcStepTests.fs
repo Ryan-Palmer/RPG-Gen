@@ -465,6 +465,29 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test "whom the story may bring in is offered with the arc's pronouns, so the beat uses them (#323)" {
+              let opened = Evolve.ofPages [ openingPage () ]
+
+              let known =
+                  { opened with
+                      Arc =
+                          opened.Arc
+                          |> Option.map (fun arc ->
+                              { arc with
+                                  Cast =
+                                      arc.Cast
+                                      |> List.map (fun entry ->
+                                          { entry with
+                                              Pronouns = Some Pronouns.She }) }) }
+
+              let due = Expect.wantSome (StoryArc.due known |> List.tryHead) "someone is due"
+
+              Expect.exists
+                  (ArcPrompts.noteLines known 1)
+                  _.EndsWith($": {due.Name} (she/her), {due.Role}")
+                  "with their pronouns"
+          }
+
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()

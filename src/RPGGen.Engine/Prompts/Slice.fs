@@ -289,6 +289,17 @@ let private pronounLine (shown: Character -> bool) (world: World) =
     | [] -> ""
     | lines -> "\nPRONOUNS, always: " + String.concat " " lines + "\n"
 
+/// The pronouns code picks for people made up in answer to a request (#323, docs/design/fair-mix.md): left to itself the
+/// model makes nearly all of them he. Dealt from the request's own words (`asked`), so a replay asks the same, on any system.
+let newPeople (asked: string) =
+    let dealt =
+        Pronouns.deal (Rng.seeded (Rng.hashText (asked.ReplaceLineEndings "\n")))
+        |> List.truncate 5
+        |> List.map Pronouns.subject
+        |> String.concat ", "
+
+    $"Each new person nobody has described yet is, in this order: {dealt}. Someone already called a man, a woman, he, she or they stays so. A band is they, an animal it."
+
 /// The Resolver's state: the slice, then its people's pronouns.
 let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
 

@@ -118,6 +118,15 @@ let tests =
                   "an older log: the slice alone"
           }
 
+          test "the line for new people: a hand dealt from the request's words, on any system the same (#323)" {
+              let line = Slice.newPeople "Mira waits.\r\nBram too."
+              Expect.equal line (Slice.newPeople "Mira waits.\nBram too.") "a line ending changes nothing"
+              Expect.isFalse (line.IndexOfAny [| '['; ']'; '('; ')'; '\n' |] >= 0) "no brackets, one line"
+
+              let lines = List.distinct [ for number in 1..20 -> Slice.newPeople $"Page {number}." ]
+              Expect.isGreaterThan lines.Length 5 "other words, another hand"
+          }
+
           test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
               let full = Slice.stateSlice hidden pages
 
