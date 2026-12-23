@@ -11,6 +11,7 @@ let private about (piece: SetPiece) (input: string) (actor: string) (attempt: Se
     let roll =
         match attempt.Action.Kind, attempt.CameOff with
         | NoRoll _, _ -> "no roll was needed"
+        | Ready _, _ -> $"{actor} only gets ready, and does nothing to it yet"
         | _, true -> $"{actor} does it as described"
         | _, false -> $"{actor} fails to do it"
 

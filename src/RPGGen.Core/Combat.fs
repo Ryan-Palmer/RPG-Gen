@@ -75,26 +75,40 @@ module Combat =
         |> List.map _.Actor
         |> Set.ofList
 
-    /// Who got ready on a page (its actions), and so has Advantage on Initiative if a fight then begins (#322).
-    let readied (actions: PlannedAction list) = actions |> List.filter _.Kind.IsReady |> List.map _.Actor |> Set.ofList
+    /// Who has Advantage on Initiative if a fight begins now (#322): the members who got ready on a page (its actions)
+    /// that opened, in `before`, with a living Hostile beside them, if they can still act and the party is still in that place. Only the page a
+    /// fight begins on, or the one before it, is ever asked, so it lasts no longer.
+    let readied (before: World) (now: World) (actions: PlannedAction list) =
+        let foeThere =
+            before.Characters.Values
+            |> Seq.exists (fun character ->
+                character.Kind = NonPlayer
+                && character.Location = before.PartyLocation
+                && character.Life = Alive
+                && character.Attitude = Hostile)
 
-    /// The page's actions as round 1's orders: getting ready is a Dodge, unless the member also does something else
-    /// (one order each, and the deed is theirs).
+        if foeThere && now.PartyLocation = before.PartyLocation then
+            actions
+            |> List.filter _.Kind.IsReady
+            |> List.map _.Actor
+            |> List.filter (fun id -> now.Characters.TryFind id |> Option.exists Sheet.canAct)
+            |> Set.ofList
+        else
+            Set.empty
+
+    /// The page's actions as round 1's orders. A member who got ready has given none, so code's default keeps them on
+    /// guard (a Dodge, `withDefaults`); talk or a step beside it does not take that guard away.
     let private openingOrders (actions: PlannedAction list) =
-        let busy =
-            actions |> List.filter (fun action -> not action.Kind.IsReady) |> List.map _.Actor |> Set.ofList
+        let ready = actions |> List.filter _.Kind.IsReady |> List.map _.Actor |> Set.ofList
 
         actions
-        |> List.choose (fun action ->
-            match action.Kind with
-            | Ready _ when busy.Contains action.Actor -> None
-            | Ready reason -> Some { action with Kind = Dodge reason }
-            | _ -> Some action)
+        |> List.filter (fun action ->
+            not action.Kind.IsReady && not (action.Kind.IsNoRoll && ready.Contains action.Actor))
 
     /// Play a round page: on round 1 (`world` has no fight and `foes` is not empty) the fight starts first, with
-    /// initiative; then every combatant without an order gets code's default (`withDefaults`) and the round runs.
-    /// `lastPage`: the previous page's Actions; in a fight they are the last round's orders, before one they say who got
-    /// ready. None if there is no fight to play.
+    /// initiative; then every combatant without an order gets code's default (`withDefaults`; `lastRound` is the
+    /// previous round page's Actions) and the round runs. `ready`: who has Advantage as the fight starts (`readied`).
+    /// None if there is no fight to play.
     let playRoundAnswered
         (answers: RulingAnswers)
         (difficulty: StoryDifficulty option)
@@ -102,10 +116,11 @@ module Combat =
         (page: int)
         (world: World)
         (foes: (CharacterId * Zone) list)
-        (lastPage: PlannedAction list)
+        (ready: Set<CharacterId>)
+        (lastRound: PlannedAction list)
         (orders: PlannedAction list)
         =
-        let lastRound, orders = if world.Combat.IsSome then lastPage, orders else [], openingOrders orders
+        let orders = if world.Combat.IsSome then orders else openingOrders orders
 
         let started =
             match world.Combat, foes with
@@ -120,7 +135,7 @@ module Combat =
                     |> List.map (fun foe -> AttitudeChanged(foe.Id, Hostile))
 
                 let angered = Evolve.fold world hostile
-                let began, rolls = start storySeed page angered false (readied lastPage) foes
+                let began, rolls = start storySeed page angered false ready foes
                 Some(hostile @ began :: atInitiative storySeed page angered, rolls)
 
         started
@@ -160,9 +175,9 @@ module Combat =
                         Rolls = initiative @ outcome.Rolls
                         Events = startEvents @ outcome.Events } }))
 
-    /// `playRoundAnswered` with no answers: the rulings' words decide (#181).
-    let playRoundWith difficulty storySeed page world foes lastPage orders =
-        playRoundAnswered RulingAnswers.none difficulty storySeed page world foes lastPage orders
+    /// `playRoundAnswered` with no answers (the rulings' words decide, #181) and nobody ready.
+    let playRoundWith difficulty storySeed page world foes lastRound orders =
+        playRoundAnswered RulingAnswers.none difficulty storySeed page world foes Set.empty lastRound orders
 
     /// The Resolver's ops a round page does not take (§7), each dropped and counted, never rejected: Damage to a
     /// combatant (harm in a fight comes from the dice; a Fall stays, for a shove off a ledge) and AwardXp (code awards
@@ -289,7 +304,7 @@ module Combat =
     /// A fight the Resolver starts on a page that has none (§3.1, `StartFight`, accepted ops only): the foes it names
     /// that are still present, alive, Hostile NPCs after the page's ops, Near, cut to `maxCombatants` with the party;
     /// the party is surprised if any StartFight says so. The FightBegan event (then `atInitiative`'s) and the initiative
-    /// rolls, rolled at commit; round 1 is the next page. `ready`: who got ready on this page (`readied`). Nothing when a
+    /// rolls, rolled at commit; round 1 is the next page. `ready`: who has Advantage (`readied`). Nothing when a
     /// fight runs or no foe qualifies.
     let ambush (storySeed: uint64) (page: int) (world: World) (ready: Set<CharacterId>) (ops: Op list) =
         let starts =

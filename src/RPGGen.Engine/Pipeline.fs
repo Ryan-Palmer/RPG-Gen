@@ -356,12 +356,10 @@ let private playStage
     (answers: RulingAnswers)
     (actions: PlannedAction list)
     =
-    // In a fight the last round's orders (the page that began it by ambush had none); before one, who got ready.
-    let lastPage =
+    let lastRound =
         match before.Combat, List.tryLast pages with
-        | Some _, Some last when last.Round.IsNone -> []
-        | _, Some last -> last.Actions
-        | _, None -> []
+        | Some _, Some last when last.Round.IsSome -> last.Actions
+        | _ -> []
 
     let foes =
         if before.Combat.IsSome then
@@ -369,7 +367,15 @@ let private playStage
         else
             Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
 
-    Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastPage actions
+    // Who got ready on the last page, if a fight begins on this one.
+    let ready =
+        match foes, List.tryLast pages with
+        | _ :: _, Some last ->
+            let earlier = Evolve.ofPages (pages |> List.truncate (pages.Length - 1))
+            Combat.readied earlier before last.Actions
+        | _ -> Set.empty
+
+    Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes ready lastRound actions
 
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
 /// (each from its own dice stream).
@@ -426,7 +432,7 @@ let private closeStage
             let accepted =
                 resolution.Ops |> List.filter (fun op -> not (rejected |> List.exists (fun no -> no.Op = op)))
 
-            Combat.ambush header.Seed number resolved (Combat.readied actions) accepted
+            Combat.ambush header.Seed number resolved (Combat.readied before resolved actions) accepted
 
     // Off a round page, every party member dying since the page began makes one death save (#26, #110), each
     // from its own stream; nobody else's dice move, and a page with nobody dying rolls nothing.

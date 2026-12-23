@@ -276,7 +276,7 @@ let private takeTurn
             ))
             []
     // A Dodge starts on the dodger's turn and lasts until the start of its next (SRD 5.2.1).
-    // Getting ready is a Dodge too; `Combat` makes it one as the fight begins.
+    // Getting ready is never an order (`Combat` leaves it to the default); played alike all the same.
     | Dodge _
     | Ready _ ->
         { add state (Unrolled actor.Id) [] with

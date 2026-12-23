@@ -135,7 +135,8 @@ let startTests =
               Expect.isEmpty played.Events "nothing changes"
           }
 
-          test "as another member starts the fight, getting ready is a Dodge, unless the member also acts (#322)" {
+          test
+              "as another member starts the fight, getting ready is code's default Dodge, unless the member also acts (#322)" {
               let ready who = act who "gets ready" (Ready "for the wolf")
 
               let kinds actions =
@@ -144,8 +145,10 @@ let startTests =
                   |> List.map (fun order -> order.Actor, order.Kind)
                   |> Map.ofList
 
-              let guarded = kinds [ ready bramId; miraStrikes wolfId "wolf" ]
-              Expect.equal guarded[bramId] (Dodge "for the wolf") "Bram guards"
+              let guarded =
+                  kinds [ ready bramId; act bramId "steps back" (NoRoll "steps back"); miraStrikes wolfId "wolf" ]
+
+              Expect.equal guarded[bramId] (Dodge "no order given") "Bram guards, whatever he says or steps"
               Expect.isTrue guarded[miraId].IsAttack "Mira strikes"
               let struck = kinds [ ready miraId; miraStrikes wolfId "wolf" ]
               Expect.isTrue struck[miraId].IsAttack "one member: the blow is the order"
@@ -154,9 +157,18 @@ let startTests =
           test "who got ready on the page before the fight has Advantage on Initiative (#322)" {
               let ready = act bramId "Bram raises his shield" (Ready "for the wolves")
 
-              let advantage lastPage =
+              let advantage ready =
                   let play =
-                      Combat.playRoundWith None 11UL 3 arena [ wolfId, Close ] lastPage [ miraStrikes wolfId "wolf" ]
+                      Combat.playRoundAnswered
+                          RulingAnswers.none
+                          None
+                          11UL
+                          3
+                          arena
+                          [ wolfId, Close ]
+                          ready
+                          []
+                          [ miraStrikes wolfId "wolf" ]
                       |> Option.get
 
                   play.Outcome.Rolls
@@ -164,25 +176,19 @@ let startTests =
                       | Initiative([ who ], roll, _) when who = bramId -> Some roll.Advantage
                       | _ -> None)
 
-              Expect.equal (advantage [ ready ]) Advantage "ready"
-              Expect.equal (advantage []) Normal "not ready"
-              // The page before is no round: an attack on it is not repeated as a default order.
-              let struck = act bramId "Bram strikes" (Attack(greyId, None))
+              Expect.equal (advantage (Combat.readied arena arena [ ready ])) Advantage "ready"
+              Expect.equal (advantage (Combat.readied arena arena [])) Normal "not ready"
+              // Nothing is gained with no foe there, or when the party has gone elsewhere since.
+              let calm =
+                  Evolve.fold arena [ AttitudeChanged(wolfId, Indifferent); AttitudeChanged(greyId, Indifferent) ]
 
-              let play =
-                  Combat.playRoundWith
-                      None
-                      11UL
-                      3
-                      arena
-                      [ wolfId, Close; greyId, Near ]
-                      [ struck ]
-                      [ miraStrikes wolfId "wolf" ]
-                  |> Option.get
+              Expect.isEmpty (Combat.readied calm arena [ ready ]) "no foe there when he got ready"
 
-              Expect.isTrue
-                  (play.Orders |> List.exists (fun order -> order.Actor = bramId && order.Kind.IsDodge))
-                  "on guard by default"
+              let moved =
+                  { arena with
+                      PartyLocation = LocationId "elsewhere" }
+
+              Expect.isEmpty (Combat.readied arena moved [ ready ]) "another place"
           }
 
           test "a named bystander can be attacked, and joins alone with the hostiles" {
@@ -228,7 +234,7 @@ let roundTests =
 
               let play answered seed =
                   let foes = Combat.partyAttacks seed 3 arena orders |> Combat.startingFoes arena
-                  Combat.playRoundAnswered answered None seed 3 arena foes [] orders |> Option.get
+                  Combat.playRoundAnswered answered None seed 3 arena foes Set.empty [] orders |> Option.get
 
               let won (round: RoundPlay) =
                   round.Outcome.Rolls

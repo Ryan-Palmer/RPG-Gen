@@ -38,8 +38,8 @@ Kinds:
 - Attack: a blow struck at someone now. Give the target and the weapon item the actor holds (null for unarmed or a
   creature's natural weapon). Attacks are for real violence only.
 - Ready: getting ready for danger and no more: drawing or raising a weapon or a shield, guarding someone, preparing
-  to strike, waiting for what may come. No blow is struck yet. If they also strike, search or sway someone, it is that
-  kind instead.
+  to strike, holding a blow back until something comes. No blow is struck yet. If they also strike, search, sneak or
+  sway someone, it is that kind instead.
 - TakeRest: ShortRest (one hour) or LongRest (eight hours).
 - NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit.
 - Impossible: the world rules or the sheet forbid it (using an item nobody holds, going somewhere unknown

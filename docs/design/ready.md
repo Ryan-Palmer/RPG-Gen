@@ -36,11 +36,23 @@ hammer to strike".
 A new act, `Ready`, in the Interpreter's choices beside Attack. No new question and no word list.
 
 - Outside a fight: no dice, no refusal, no event. The Resolver is told that no blow was struck.
-- A fight that begins on the next page, or as this page ends (the Resolver's `StartFight`): the member who got ready
-  has Advantage on Initiative. Surprise cancels it.
-- A fight a partner's blow begins on this very page: the member Dodges in round 1. With another act as well, that act
-  is their order.
-- In a fight the Interpreter has its own orders (Dodge among them) and is not offered `Ready`.
+- **What it is worth:** Advantage on Initiative, if a fight begins as that page ends (the Resolver's `StartFight`, or
+  a danger of #286 that strikes) or on the next page. Surprise cancels it.
+- **Not a free bonus** (`Combat.readied`): it counts only when a living Hostile stood with the party as the page of
+  getting ready opened, the party is still in that place and the hero can still act. It lapses after one page; a hero
+  who wants it again must spend that page's act on it again. With no foe there it is worth nothing.
+- A fight a partner's blow begins on this very page: getting ready is no order, so #301's default keeps the hero on
+  guard (a Dodge). With another deed as well, that deed is their order.
+- In a fight the Interpreter has its own orders (Dodge among them, and the default for no order) and is never offered
+  `Ready`.
+- **Dangers (#286, branch `claude/dangers-286-ef2a34`, read, not merged):** getting ready after the warning is not the
+  party starting a fight. It cannot hold the strike back by itself: `Dangers.strikes` waits when a hero won a roll, and
+  `Ready` rolls nothing (before, "raises her shield" was often a check, and winning it bought a page). The question
+  whether the danger was answered reads the player's words and the beat, not the act, and is that branch's own; none of
+  its frozen lines only gets ready, so whether it says no to one is not known. When both are on v2, `closeStage` passes
+  `Combat.readied before resolved actions` to `Combat.ambush` with `accepted @ struck`.
+- A page of only getting ready now counts as calm in the `CalmPages` metric and in the question that makes a new
+  creature no enemy. So story runs of head and new are both rescored with the new build.
 
 ## 4. Marks (23 Dec, before any model run)
 
