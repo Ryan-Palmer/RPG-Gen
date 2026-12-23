@@ -304,19 +304,21 @@ Runs `20261223-200006-34-new` and `20261223-201206-34-head`, judged as `slot34` 
    slowed from ~9 to ~14 s in its first five minutes. A quiet test, head and new in turn, decides.
    *The quiet test (written before it runs):* `pictures.fsx --quiet`, eight pages of the two bell stories in the order new, head, head, new, words
    included. The first page of each block also draws the portraits and is not counted. New's median must be at least 5 s below head's.
-4. **Quality: fails by the letter, on one page.** `FiguresEnough` loses 1 of 52 and its bar is 0.
+4. **Quality: fails, on one page.** `FiguresEnough` loses 1 of 52 and its bar is 0 (`slot34three`: head judged three times, the others once).
+   The coordinator decides with Ryan.
 
-   | Class | New against head | Between the 9 Dec draws | Flips (230 questions) |
-   |---|---|---|---|
-   | PagePresent | +2 -1 of 111 | +1 -4 | 0 |
-   | PageShown | +6 -5 of 326 | +15 -20 | 1 |
-   | PortraitShown | +1 -0 of 55 | +4 -5 | 0 |
-   | FiguresEnough | +0 -1 of 52 | +0 -0 | 0 |
-   | Recognisable | +3 -1 of 111 | +1 -4 | 0 |
-   | CastAccurate | +3 -2 of 52 | +1 -4 | 0 |
+   | Class | New against head | Between the 9 Dec draws | Head's flips | Bar | |
+   |---|---|---|---|---|---|
+   | PagePresent | +2 -1 of 111 | +1 -4 | 1 | 4 | pass |
+   | PageShown | +7 -5 of 326 | +15 -20 | 4 | 9 | pass |
+   | PortraitShown | +1 -0 of 55 | +4 -5 | 1 | 2 | pass |
+   | FiguresEnough | +0 -1 of 52 | +0 -0 | 0 | 0 | **fail** |
+   | Recognisable | +3 -1 of 111 | +1 -4 | 1 | 4 | pass |
+   | CastAccurate | +3 -2 of 52 | +1 -4 | 1 | 4 | pass |
 
-   The page is `compass-woods` 2, a cast of two people and a wolf. All three are in both pictures, in the same places; the judge counted 3 in head's and 2
-   in new's. On page 1 of the same story it counted 2 in head's and 3 in new's. The 230 repeated questions did not reach this story.
+   The page is `compass-woods` 2, a cast of two people and a wolf. All three are in both pictures, in the same places. The judge counted 3 in
+   head's all three times, and 2 in new's, which was judged once. For noise: its count changed between judgings on 4 other head pages,
+   among them page 1 of this story (2, 3, 2). Against it: it never changed on this page.
 5. **By eye: pass.** Eight pages lost an answer; ten more by seed 34. The two pictures of a page are nearly the same: no person, likeness or action is lost.
    Small details differ both ways (the books in the satchel are harder to see on `bell-canals` 6).
 
