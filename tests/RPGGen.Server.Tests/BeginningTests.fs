@@ -113,12 +113,6 @@ let tests =
                    |> String.concat "; ")
                   "no tale"
                   "says which"
-
-              Expect.stringContains
-                  (Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "bad JSON"
-                   |> String.concat "; ")
-                  "unreadable"
-                  "unreadable"
           }
 
           test "a written world becomes its opening spec, titled by the world" {

@@ -5,39 +5,16 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number narration (plotted: DmNotebook option) : Page =
-    { Number = number
-      Input = "We look around."
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = plotted
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = ""
-      Summary = ""
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Input = "We look around."
+        Plotted = plotted
+        Narration = narration }
 
 let private opening (plotted: DmNotebook option) =
-    let events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+    let events = Builders.compass.Value
 
     { page 0 "The tide hisses over cold sand below the cliffs." plotted with
         Events = events }

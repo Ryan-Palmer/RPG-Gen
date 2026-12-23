@@ -4,33 +4,11 @@ module RPGGen.Server.Tests.LastPageTests
 
 open System
 open System.Collections.Concurrent
-open System.IO
-open System.Text
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
-
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-
-let private request (body: string) =
-    let context = DefaultHttpContext()
-
-    context.RequestServices <-
-        ServiceCollection()
-            .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(RPGGen.Engine.Json.options))
-            .BuildServiceProvider()
-
-    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-    context.Request.ContentType <- "application/json"
-    context.Response.Body <- new MemoryStream()
-    context
-
-let private answer (context: HttpContext) = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
 
 /// The canned page as it was stored: its last steps leave their lines in the side files, not here.
 let private stored (page: Page) =
@@ -50,8 +28,8 @@ let private withStopped
     (test: Program.Services -> string -> ConcurrentQueue<string> -> Task<unit>)
     =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-last-page-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
         let id = $"stopped-{Guid.NewGuid():N}"
         let order = ConcurrentQueue<string>()
         let canned = FakeEngine.create "The Silver Compass" Fixture.story.Pages 0.0
@@ -74,32 +52,25 @@ let private withStopped
                         order.Enqueue $"turn {pages.Length}"
                         canned.Turn header pages input emit ct }
 
-        try
-            Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+        Fixture.store
+            stories
+            { Fixture.story.Header with Id = id }
+            (Fixture.story.Pages |> List.truncate 2 |> List.map stored)
 
-            for page in Fixture.story.Pages |> List.truncate 2 do
-                Expect.isOk (Store.append stories id (stored page)) $"page {page.Number}"
-
-            do!
-                test
-                    { Stories = stories
-                      Characters = Fixture.noCharacters
-                      Backend = backend
-                      Pictures = Pictures.engraver illustrator ignore |> Pictures.withPlotter plotter
-                      Voice = Voice.silent () }
-                    id
-                    order
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        do!
+            test
+                { Fixture.services stories backend with
+                    Pictures = Pictures.engraver illustrator ignore |> Pictures.withPlotter plotter }
+                id
+                order
     }
 
 /// Take a turn, and what the browser is sent.
 let private turn (services: Program.Services) (id: string) =
     task {
-        let context = request """{"Input":"look around"}"""
-        let! _ = Program.takeTurn services id finish context
-        return answer context
+        let context = Http.request "POST" """{"Input":"look around"}"""
+        let! _ = Program.takeTurn services id Http.finish context
+        return Http.answer context
     }
 
 let private load (services: Program.Services) id = Expect.wantOk (Store.load services.Stories id) "loads"

@@ -2,7 +2,6 @@
 /// character made or changed here must pass them, and one from a story or a dropped file is shown with what they refuse.
 module RPGGen.Server.Characters
 
-open System.IO
 open Giraffe
 open Giraffe.EndpointRouting
 open RPGGen.Core
@@ -79,8 +78,7 @@ let private refuse (reasons: string list) : HttpHandler =
 let private write (status: int) (save: CharacterLibrary.LibraryCharacter -> Result<string, string>) : HttpHandler =
     fun next ctx ->
         task {
-            use reader = new StreamReader(ctx.Request.Body)
-            let! body = reader.ReadToEndAsync()
+            let! body = textOf ctx
 
             return!
                 (match requested body with

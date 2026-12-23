@@ -922,9 +922,10 @@ let private decideSetFact (key, value) : Checked<Event list> =
         return [ FactSet(key, value) ]
     }
 
-let private decideAddLore text : Checked<Event list> =
+let private decideAddLore (world: World) text : Checked<Event list> =
     result {
-        do! require [ notBlank "text" text ]
+        do! require [ notBlank "text" text; not (List.contains text world.Lore), "that is already in the lore" ]
+
         return [ LoreAdded text ]
     }
 
@@ -1235,7 +1236,7 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | SetTag(target, tag) -> decideSetTag world (target, tag)
     | RemoveTag(target, tag) -> decideRemoveTag world (target, tag)
     | SetFact(key, value) -> decideSetFact (key, value)
-    | AddLore text -> decideAddLore text
+    | AddLore text -> decideAddLore world text
     | StartQuest(title, goal) -> decideStartQuest world (title, goal)
     | UpdateQuest(id, note) -> decideUpdateQuest world (id, note)
     | CompleteQuest(id, outcome) -> decideQuestEnd world op (id, outcome)
@@ -1275,7 +1276,7 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> = decide
 
 /// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
 /// always its mood, which the beat already tells), no coin, the end of a condition on a living person who has none, harm to
-/// the dead, and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
+/// the dead, lore already known word for word (#394), and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
 /// repaired: healing (the wrong person, or a beat that raises the dead), the end of the wrong condition, a sentence for a
 /// tag or a fact's key, someone from an earlier page made again, a pack's next creature (two alike are two of them).
 let private changesNothing (world: World) (accepted: Op list) (op: Op) =
@@ -1288,6 +1289,7 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | AddCondition(who, _, _)
     | Fall(who, _, _)
     | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
+    | AddLore text -> world.Lore |> List.contains text
     | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
     | _ -> false
 

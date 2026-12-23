@@ -152,17 +152,14 @@ let tests =
               Expect.equal (summary.StoredNotTold.Hits, summary.StoredNotTold.Of) (2, 2) "neither fact told"
               Expect.equal (summary.InventedUnknown.Hits, summary.InventedUnknown.Of) (1, 1) "lore on an unknown"
 
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-askset-{System.Guid.NewGuid():N}")
+              let folder = Capture.tempFolder "askset"
 
-              try
-                  AskSet.write folder "test" "ask" 1 (ModelGuard.recorded ModelGuard.Eval) "canned" outcomes |> ignore
-                  Expect.equal (File.ReadAllLines(Path.Combine(folder, "outcomes.jsonl")).Length) 4 "outcomes"
-                  Expect.stringContains (File.ReadAllText(Path.Combine(folder, "summary.json"))) "OfferRecall" "summary"
+              AskSet.write folder "test" "ask" 1 (ModelGuard.recorded ModelGuard.Eval) "canned" outcomes |> ignore
+              Expect.equal (File.ReadAllLines(Path.Combine(folder, "outcomes.jsonl")).Length) 4 "outcomes"
+              Expect.stringContains (File.ReadAllText(Path.Combine(folder, "summary.json"))) "OfferRecall" "summary"
 
-                  let summaryJson = File.ReadAllText(Path.Combine(folder, "summary.json"))
-                  Expect.equal (Latency.parallelOf (Some summaryJson)) 2 "the summary records the mode it ran in (#170)"
-              finally
-                  Directory.Delete(folder, true)
+              let summaryJson = File.ReadAllText(Path.Combine(folder, "summary.json"))
+              Expect.equal (Latency.parallelOf (Some summaryJson)) 2 "the summary records the mode it ran in (#170)"
           }
 
           testTask "an asker error is no offer and every label wrong" {

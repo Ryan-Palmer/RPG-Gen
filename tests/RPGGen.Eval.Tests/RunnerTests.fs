@@ -11,6 +11,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 /// An HTTP handler that fails every request, counting them (a test's own sink).
 type private Unreachable() =
@@ -31,35 +32,7 @@ let private scenario: Runner.Scenario =
       UntilFightEnds = false }
 
 /// An opening page with these events.
-let private opening events : Page =
-    { Number = 0
-      Input = ""
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = ""
-      Summary = ""
-      Narration = ""
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+let private opening events : Page = { Blank.page 0 with Events = events }
 
 [<Tests>]
 let heldOps =
@@ -76,7 +49,7 @@ let heldOps =
                       { Op = turn
                         Errors = [ CompanionCheck.stayed ] } ] }
 
-        let start = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+        let start = Builders.compass.Value
 
         let metrics = Metrics.ofStory [ opening start; page ] 0 0
         Expect.equal (metrics.OpsRequested, metrics.OpsRejected) (2, 1) "neither requested nor rejected"
@@ -106,7 +79,7 @@ let tests =
           }
 
           testTask "a story stops at the page where its last hero dies, as on the Server (#279)" {
-              let events = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+              let events = Builders.compass.Value
 
               let first = opening events
               let party = (Evolve.ofPages [ first ]).Party
@@ -150,43 +123,39 @@ let tests =
           }
 
           test "a scenario can play on from a saved page, without what was written after it (#286)" {
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-from-{Guid.NewGuid():N}")
-              Directory.CreateDirectory folder |> ignore
+              let folder = Capture.tempFolder "from"
 
-              try
-                  let saved seed number =
-                      Json.serialize
-                          {| Scenario = "tale"
-                             Seed = seed
-                             Page =
-                              { opening [] with
-                                  Number = number
-                                  Plotted = Some DmNotebook.Empty
-                                  Arced = Some [] } |}
+              let saved seed number =
+                  Json.serialize
+                      {| Scenario = "tale"
+                         Seed = seed
+                         Page =
+                          { opening [] with
+                              Number = number
+                              Plotted = Some DmNotebook.Empty
+                              Arced = Some [] } |}
 
-                  File.WriteAllLines(
-                      Path.Combine(folder, "pages.jsonl"),
-                      [ saved 1 0; saved 1 1; saved 2 0; saved 2 1; saved 2 2 ]
-                  )
+              File.WriteAllLines(
+                  Path.Combine(folder, "pages.jsonl"),
+                  [ saved 1 0; saved 1 1; saved 2 0; saved 2 1; saved 2 2 ]
+              )
 
-                  let from page : Runner.Scenario =
-                      { scenario with
-                          From =
-                              Some
-                                  { Run = folder
-                                    Scenario = "tale"
-                                    Seed = 2
-                                    Page = page } }
+              let from page : Runner.Scenario =
+                  { scenario with
+                      From =
+                          Some
+                              { Run = folder
+                                Scenario = "tale"
+                                Seed = 2
+                                Page = page } }
 
-                  let pages = Runner.startPages folder (from 1)
-                  Expect.equal (pages |> List.map _.Number) [ 0; 1 ] "that story's pages up to the page"
-                  Expect.isSome pages[0].Plotted "an earlier page as it was"
-                  Expect.isNone pages[1].Plotted "the last page's plot step is taken again"
-                  Expect.isNone pages[1].Arced "and its arc step"
-                  Expect.isEmpty (Runner.startPages folder scenario) "no start: the story writes its own opening"
-                  Expect.throws (fun () -> Runner.startPages folder (from 3) |> ignore) "a page the run never had"
-              finally
-                  Directory.Delete(folder, true)
+              let pages = Runner.startPages folder (from 1)
+              Expect.equal (pages |> List.map _.Number) [ 0; 1 ] "that story's pages up to the page"
+              Expect.isSome pages[0].Plotted "an earlier page as it was"
+              Expect.isNone pages[1].Plotted "the last page's plot step is taken again"
+              Expect.isNone pages[1].Arced "and its arc step"
+              Expect.isEmpty (Runner.startPages folder scenario) "no start: the story writes its own opening"
+              Expect.throws (fun () -> Runner.startPages folder (from 3) |> ignore) "a page the run never had"
           }
 
           testTask "an opening that fails twice is a failed story, not a crashed run" {
@@ -208,28 +177,24 @@ let tests =
 
           testTask "a story's spans go in its calls.jsonl under a listening run, as the Server's do (#259)" {
               let handler = new Unreachable()
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-calls-{Guid.NewGuid():N}")
+              let folder = Capture.tempFolder "calls"
               let root = Store.StoriesRoot folder
               let recorded: Runner.Scenario = { scenario with Name = "recorded" }
 
-              try
-                  Expect.isOk (Store.create root (Runner.header None recorded 1)) "the story folder"
+              Expect.isOk (Store.create root (Runner.header None recorded 1)) "the story folder"
 
-                  do!
-                      task {
-                          use _calls = RPGGen.Server.DmScreen.listen root ignore
-                          use http = new HttpClient(handler)
-                          let! _ = Runner.playOne (Shared.create http Llm.defaults) None recorded 1 ignore
-                          return ()
-                      }
+              do!
+                  task {
+                      use _calls = RPGGen.Server.DmScreen.listen root ignore
+                      use http = new HttpClient(handler)
+                      let! _ = Runner.playOne (Shared.create http Llm.defaults) None recorded 1 ignore
+                      return ()
+                  }
 
-                  let lines = Store.recordedCalls root "recorded-s1"
-                  Expect.isNonEmpty lines "the failed openings' spans are recorded"
-                  Expect.isTrue (lines |> List.forall (fun line -> line.Number = 0)) "under the opening page"
-                  Expect.equal (lines |> List.map _.Run |> List.distinct |> List.length) 2 "one run per attempt"
-              finally
-                  if Directory.Exists folder then
-                      Directory.Delete(folder, true)
+              let lines = Store.recordedCalls root "recorded-s1"
+              Expect.isNonEmpty lines "the failed openings' spans are recorded"
+              Expect.isTrue (lines |> List.forall (fun line -> line.Number = 0)) "under the opening page"
+              Expect.equal (lines |> List.map _.Run |> List.distinct |> List.length) 2 "one run per attempt"
           }
 
           testTask
@@ -307,39 +272,9 @@ let tests =
           }
 
           test "a scenario's setup ops land on page 0's events; a refused op fails the opening (#105)" {
-              let events =
-                  RPGGen.Core.Setup.opening Samples.compass
-                  |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+              let events = Builders.compass.Value
 
-              let opening: RPGGen.Core.Page =
-                  { Number = 0
-                    Input = ""
-                    Actions = []
-                    Rolls = []
-                    Round = None
-                    Defaulted = None
-                    Requested = []
-                    Rejected = []
-                    Repaired = false
-                    Asides = None
-                    Counter = None
-                    ChapterTitle = None
-                    Chronicle = None
-                    Plotted = None
-                    Arced = None
-                    Interpreted = None
-                    Cast = None
-                    FirstOps = None
-                    FirstRejected = None
-                    Events = events
-                    Beat = ""
-                    Summary = ""
-                    Narration = ""
-                    Shot = None
-                    ImagePrompt = None
-                    Image = None
-                    Audio = None
-                    Timings = Map.empty }
+              let opening: RPGGen.Core.Page = { Blank.page 0 with Events = events }
 
               let wolf: RPGGen.Core.Op =
                   RPGGen.Core.CreateCharacter
@@ -377,35 +312,7 @@ let tests =
                       RPGGen.Core.Setup.opening Samples.openings[scenario.Opening]
                       |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
 
-                  let opening: RPGGen.Core.Page =
-                      { Number = 0
-                        Input = ""
-                        Actions = []
-                        Rolls = []
-                        Round = None
-                        Defaulted = None
-                        Requested = []
-                        Rejected = []
-                        Repaired = false
-                        Asides = None
-                        Counter = None
-                        ChapterTitle = None
-                        Chronicle = None
-                        Plotted = None
-                        Arced = None
-                        Interpreted = None
-                        Cast = None
-                        FirstOps = None
-                        FirstRejected = None
-                        Events = events
-                        Beat = ""
-                        Summary = ""
-                        Narration = ""
-                        Shot = None
-                        ImagePrompt = None
-                        Image = None
-                        Audio = None
-                        Timings = Map.empty }
+                  let opening: RPGGen.Core.Page = { Blank.page 0 with Events = events }
 
                   match Runner.withSetup scenario.Setup opening with
                   | Error error -> failtest $"{scenario.Name}: {error}"
@@ -461,51 +368,46 @@ let tests =
           }
 
           test "rescore keeps a story whose opening failed (#140)" {
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-rescore-{Guid.NewGuid():N}")
-              Directory.CreateDirectory folder |> ignore
+              let folder = Capture.tempFolder "rescore"
 
-              try
-                  let events =
-                      Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+              let events = Builders.compass.Value
 
-                  // One story with its opening page; a second whose opening failed has no line, as playOne records it.
-                  File.WriteAllText(
-                      Path.Combine(folder, "pages.jsonl"),
-                      Json.serialize
-                          {| Scenario = "kept"
-                             Seed = 1
-                             Page = opening events |}
-                      + "\n"
-                  )
+              // One story with its opening page; a second whose opening failed has no line, as playOne records it.
+              File.WriteAllText(
+                  Path.Combine(folder, "pages.jsonl"),
+                  Json.serialize
+                      {| Scenario = "kept"
+                         Seed = 1
+                         Page = opening events |}
+                  + "\n"
+              )
 
-                  let story (name: string) failures retries =
-                      JsonSerializer.Serialize
-                          {| Scenario = name
-                             Seed = 1
-                             Metrics =
-                              {| TurnFailures = failures
-                                 TransportRetries = retries |} |}
+              let story (name: string) failures retries =
+                  JsonSerializer.Serialize
+                      {| Scenario = name
+                         Seed = 1
+                         Metrics =
+                          {| TurnFailures = failures
+                             TransportRetries = retries |} |}
 
-                  File.WriteAllText(
-                      Path.Combine(folder, "scorecard.json"),
-                      $$"""{"Stories":[{{story "kept" 1 0}},{{story "failed" 3 1}}]}"""
-                  )
+              File.WriteAllText(
+                  Path.Combine(folder, "scorecard.json"),
+                  $$"""{"Stories":[{{story "kept" 1 0}},{{story "failed" 3 1}}]}"""
+              )
 
-                  let output = Path.Combine(folder, "rescore.json")
-                  Expect.equal (RescoreCommand.story folder output) 0 "rescored"
-                  use doc = JsonDocument.Parse(File.ReadAllText output)
-                  let overall = doc.RootElement.GetProperty "Overall"
-                  Expect.equal (overall.GetProperty("Stories").GetInt32()) 2 "both stories"
-                  Expect.equal (overall.GetProperty("TurnFailures").GetInt32()) 4 "the failed story's turns too"
-                  Expect.equal (overall.GetProperty("TransportRetries").GetInt32()) 1 "and its retry"
+              let output = Path.Combine(folder, "rescore.json")
+              Expect.equal (RescoreCommand.story folder output) 0 "rescored"
+              use doc = JsonDocument.Parse(File.ReadAllText output)
+              let overall = doc.RootElement.GetProperty "Overall"
+              Expect.equal (overall.GetProperty("Stories").GetInt32()) 2 "both stories"
+              Expect.equal (overall.GetProperty("TurnFailures").GetInt32()) 4 "the failed story's turns too"
+              Expect.equal (overall.GetProperty("TransportRetries").GetInt32()) 1 "and its retry"
 
-                  Expect.equal
-                      [ for scenario in doc.RootElement.GetProperty("ByScenario").EnumerateArray() ->
-                            scenario.GetProperty("Scenario").GetString() ]
-                      [ "kept"; "failed" ]
-                      "in ByScenario, in the scorecard's order"
-              finally
-                  Directory.Delete(folder, true)
+              Expect.equal
+                  [ for scenario in doc.RootElement.GetProperty("ByScenario").EnumerateArray() ->
+                        scenario.GetProperty("Scenario").GetString() ]
+                  [ "kept"; "failed" ]
+                  "in ByScenario, in the scorecard's order"
           }
 
           test "run --difficulty (#154): gentle, normal or hard in any case; none without the flag; else an error" {
