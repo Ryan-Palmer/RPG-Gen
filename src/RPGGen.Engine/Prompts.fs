@@ -464,9 +464,9 @@ let attackUser (world: World) (input: string) (action: PlannedAction) =
 /// in the other order (`flipped`).
 let caster =
     """You help run a D&D 5e storybook game. The player's words hold the name of a spell. Say whether one act is a character
-casting that spell now, and on whom.
-Targets: the id of each person or creature the spell is cast on, the caster too when it is on themself. Answer NOBODY when
-it is cast on a thing, a place or somebody not listed, or when it is not cast."""
+casting that spell now, and on what.
+People: with OnPeople, the id of each person or creature the spell is cast on, the caster too when it is on themself. With any
+other answer, NOBODY."""
 
 let casterUser (world: World) (input: string) (action: PlannedAction) (spell: Spells.SpellData) (flipped: bool) =
     let actor = world.Characters[action.Actor]
@@ -478,9 +478,13 @@ let casterUser (world: World) (input: string) (action: PlannedAction) (spell: Sp
         |> turned
 
     let answers =
-        [ $"- Casting: the act tells of {actor.Name} casting {spell.Name} here and now, however it is worded"
+        let casts = $"the act tells of {actor.Name} casting {spell.Name} here and now, however it is worded,"
+
+        [ $"- OnPeople: {casts} on somebody listed above"
+          $"- OnThing: {casts} on a thing or a place, or on nothing in particular"
+          $"- OnAbsent: {casts} on a person or creature who is not listed above"
           $"- OtherDeed: the words may tell of the cast too, but this act is another deed, done before, after or beside it"
-          $"- OnlyNamed: nobody casts it here and now: {spell.Name} is read, taught, remembered, planned, threatened, refused, asked of another, or an ordinary word" ]
+          $"- OnlyNamed: {actor.Name} does not cast it here and now: {spell.Name} is read, taught, remembered, planned, threatened, refused, cast by or asked of another, or an ordinary word" ]
         |> turned
 
     String.Join(

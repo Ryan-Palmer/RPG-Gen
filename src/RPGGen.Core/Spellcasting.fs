@@ -447,7 +447,7 @@ let missedCasts (world: World) (input: string) (cast: Set<CharacterId * string>)
     | _ -> []
 
 /// The action as a `Cast` of the spell on these people, or as it was when the answer is in doubt:
-/// - healing, or a slot spent on harm, aimed at nobody here: the person may be one only the story knows;
+/// - healing aimed at nobody here, which the rules would refuse;
 /// - harm to someone not hostile whom neither the player's words nor the act name.
 let settleCast
     (world: World)
@@ -458,12 +458,11 @@ let settleCast
     =
     let people = targets |> List.distinct |> List.choose world.Characters.TryFind
     let isHarm = Spells.harms spell
-    let needsSomeone = spell.Effect.IsHealing || (isHarm && spell.Level > 0)
 
     let isNamed (person: Character) = Cues.namesSomeone person.Name (Id.character person.Id) $"{input} {action.Intent}"
 
     let isDoubtful =
-        (needsSomeone && people.IsEmpty)
+        (spell.Effect.IsHealing && people.IsEmpty)
         || (isHarm && people |> List.exists (fun person -> person.Attitude <> Hostile && not (isNamed person)))
 
     if isDoubtful then

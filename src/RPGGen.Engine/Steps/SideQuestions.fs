@@ -480,8 +480,8 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
     }
 
 /// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
-/// on whom, asked again in the other order when the first says it is. Some targets when both say so and name the same
-/// people; None otherwise, a failed call included.
+/// on whom, asked again in the other order when the first says it is. Some people when both say so and name the same ones
+/// (none for a thing or a place); None otherwise: somebody who is not here, or a failed call, included.
 let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
     task {
         use span = Telemetry.span "caster"
@@ -499,13 +499,15 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
 
                 let targets =
                     match reply with
-                    | Ok { Answer = Casting; Targets = ids } ->
+                    | Ok { Answer = OnThing } -> Some []
+                    | Ok { Answer = OnPeople; People = ids } ->
                         ids
                         |> List.map (fun (AttackTargetId id) -> id)
                         |> List.filter ((<>) AttackChoice.Nobody)
                         |> List.distinct
                         |> List.sort
                         |> Some
+                        |> Option.filter (List.isEmpty >> not)
                     | _ -> None
 
                 return targets, call

@@ -67,13 +67,15 @@ let private does intent : PlannedAction =
 
 let private yes (targets: string list) =
     Json.serialize
-        {| Answer = "Casting"
-           Targets = targets |}
+        {| Answer = "OnPeople"
+           People = targets |}
 
-let private no =
+let private says answer =
     Json.serialize
-        {| Answer = "OtherDeed"
-           Targets = [ "NOBODY" ] |}
+        {| Answer = answer
+           People = [ "NOBODY" ] |}
+
+let private no = says "OtherDeed"
 
 let private ask input (actions: PlannedAction list) replies =
     task {
@@ -105,6 +107,10 @@ let tests =
                   [ [ yes [ "mira" ]; no ]
                     [ no ]
                     [ yes [ "mira" ]; yes [ "bram" ] ]
+                    [ yes [ "mira" ]; says "OnThing" ]
+                    [ yes [ "NOBODY" ] ]
+                    [ says "OnAbsent" ]
+                    [ says "OnlyNamed" ]
                     [ "" ]
                     [ yes [ "mira" ]; "" ] ] do
                   let! (kinds: ActionKind list), counts, (_: string list) = ask words [ does "Bram kneels" ] replies
@@ -112,12 +118,12 @@ let tests =
                   Expect.equal counts (replies.Length, 1, 0) $"asked, nothing changed: %A{replies}"
           }
 
-          testTask "NOBODY is a thing or a place; one cast a page for one spell" {
+          testTask "a thing or a place is a cast on nobody; one cast a page for one spell" {
               let! (kinds: ActionKind list), counts, (_: string list) =
                   ask
                       "Bram casts light on his shield."
                       [ does "Bram lights his shield"; does "Bram looks about" ]
-                      [ yes [ "NOBODY" ]; yes [ "NOBODY" ] ]
+                      [ says "OnThing"; says "OnThing" ]
 
               Expect.equal kinds [ Cast(SpellId "light", []); NoRoll "easy" ] "the second act is not asked"
               Expect.equal counts (2, 1, 1) ""

@@ -1532,13 +1532,17 @@ let missedCasts =
                   Expect.equal (settled world input key targets) (easy "cora" "Cora prays") $"{key}: {input}"
 
               stays casters "Cora casts cure wounds on the boy." "cure-wounds" []
-              stays casters "Cora casts magic missile at the wolf." "magic-missile" []
               stays peaceful "Cora casts fire bolt at the thief." "fire-bolt" [ bandit ]
 
               Expect.equal
                   (settled casters "Cora casts light on her shield." "light" []).Kind
                   (ActionKind.Cast(SpellId "light", []))
                   "a cantrip on a thing"
+
+              Expect.equal
+                  (settled casters "Cora casts magic missile at the pots." "magic-missile" []).Kind
+                  (ActionKind.Cast(SpellId "magic-missile", []))
+                  "a slot spent on a thing"
 
               let named = "Cora casts fire bolt at " + (who "bandit" casters).Name
               Expect.isTrue (settled peaceful named "fire-bolt" [ bandit ]).Kind.IsCast "somebody the words name"

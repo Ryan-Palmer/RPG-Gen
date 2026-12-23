@@ -54,16 +54,19 @@ type AttackReply =
     { Target: AttackTargetId
       Weapon: WieldId }
 
-/// Whether an act is the spell cast now (#333).
+/// Whether an act is the spell cast now, and on what (#333): people here, a thing or a place, or somebody who is not
+/// here; or another deed than the cast, or the spell only named.
 type CastAnswer =
-    | Casting
+    | OnPeople
+    | OnThing
+    | OnAbsent
     | OtherDeed
     | OnlyNamed
 
-/// The cast question's reply (#333): whether the act is the cast, and on whom ("NOBODY" for a thing or a place).
+/// The cast question's reply (#333). `People` counts only with OnPeople.
 type CastReply =
     { Answer: CastAnswer
-      Targets: AttackTargetId list }
+      People: AttackTargetId list }
 
 /// The target question's answer (#135): one id of everything here, or "none" (the enum is
 /// `Obstacles.offered` plus `Obstacles.noTarget`).
