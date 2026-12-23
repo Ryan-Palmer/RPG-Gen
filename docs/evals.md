@@ -2129,6 +2129,10 @@ items of a half with `labelled --set play` or `--set play-confirm`, and `resolve
 `--set play-confirm`. An item with no label for that set is left out. Use `play-confirm` only to confirm a change chosen
 on `play`, as for the other sets.
 
+## Suggested actions (#298)
+
+Frozen pages for judging suggested actions: `evals/labelled/options.json` (12 tuning pages, stories in `evals/ask`) and `options-blind.json` (23 pages, stories in `evals/options`; run once on 23 Dec and spent), with the readers' controls in `evals/options/controls.json`. The panel failed four of six marks, so its eval command is not in v2: it is on the branch `claude/options-298-bc0c09` at 7ebfb32e. Design and results: `docs/design/options-panel.md`.
+
 ## Eval mode: two runs side by side (#170; Ryan, 11 Dec)
 
 Gemma has two load settings, and every run that calls Gemma through the guard (the labelled, Resolver, fight
