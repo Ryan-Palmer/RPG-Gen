@@ -48,8 +48,8 @@ let key (url: string) (body: string) =
     |> Convert.ToHexString
     |> _.Substring(0, 24).ToLowerInvariant()
 
-/// The file holding the reply to the `index`th (from 0) sending of a request: <key>.json for the first, so a
-/// cassette recorded before resamples were kept apart still reads, then <key>-2.json, <key>-3.json.
+/// The file holding the reply to the `index`th (from 0) sending of a request: <key>.json for the first,
+/// then <key>-2.json, <key>-3.json.
 let fileName (requestKey: string) (index: int) =
     if index = 0 then $"{requestKey}.json" else $"{requestKey}-{index + 1}.json"
 
@@ -97,7 +97,7 @@ let rekey (folder: string) : Result<(string * string) list, string> =
     }
 
 /// The recording for the `index`th sending of a request, or failing that the latest one before it: once a
-/// request's recorded replies run out, the last one answers again (as every reply did before #92).
+/// request's recorded replies run out, the last one answers again.
 [<TailCall>]
 let rec private recorded (folder: string) (requestKey: string) (index: int) =
     if index < 0 then
