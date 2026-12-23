@@ -78,3 +78,51 @@ author of the change). A check beside it, not blind either: `still-refused.tsv`,
 #314's question still refuses (4 left out as real attacks, a spell or unclear, and 2 repeats).
 
 ## 5. Results
+
+**First replay of the saved lines** (23 Dec, 13:24, the act's first wording, v2 e4a9fbd8 against the change; tuning lines, not
+blind; the script's own totals). "Right" on head means no fight and no refusal, since head has no `Ready`.
+
+| Lines | Head right | New right | New: a fight | New: refused |
+|---|---|---|---|---|
+| Getting ready (121) | 23 | 107 | 9 (head 54) | 5 (head 44) |
+| Plain moves (33) | 9 | 15 | 8 (head 8) | 10 (head 16) |
+| Attacks (64) | 64 | 62 | 62 | 1 |
+
+Both lost attacks are "lunges toward" lines: one came back as an Athletics check, the other as an attack that code refused.
+
+**An attack aimed at the attacker is not always a move, so there is no rule for it** (proposed by the coordinator, counted
+offline on every saved raw answer: 90 of them, 57 on story pages and 33 in labelled runs). Nobody meant to hurt themself. But
+the hero's own id is also where the grammar puts a blow at somebody absent and a blow at a thing: "no roll" for all of them
+would let through 20 answers on 8 lines labelled `refuse` ("throws his dagger at" a man who is not there) and take the check
+from the shots at gulls, driftwood and the dark. #314's questions, now merged, already tell these apart: of the 10 raw answers
+aimed at the hero in the new build's replay, 8 are moves, and #314's saved verdicts hold 6 of those, all 6 played.
+
+**Second replay, the second wording** (23 Dec, 19:10 to 19:22, on the change merged with v2 29399a0b; tuning lines, not blind; the
+script's own totals). Attack now names a lunge or a charge; NoRoll names stepping back, taking cover and changing place.
+The last column leaves out the 9 lines a second reader doubted or read otherwise. The first wording ran without #314's
+question, so the two columns of moves do not compare the wordings alone.
+
+| Lines | First wording | Second wording | Without the doubted lines |
+|---|---|---|---|
+| Attacks (64) | 62 | 63 | 61 of 62 |
+| Plain moves (33) | 15 | 29, but only **18** played as a move | 24 of 27, but only 14 |
+| Getting ready (every third line, 41) | not totalled on these lines | 35 (4 a fight, 2 refused) | the same: the doubted line was not among them |
+| `still-refused.tsv` | 7 of 10 | 26 of 29, then the time cap | |
+
+- Both lost "lunges toward" lines are back. The new loss, "swings her weapon toward the scraping sound", was read as an
+  attack; #314's question then made it a blow at a thing.
+- **The 29 flatters the change.** The script counts a move as right when it is neither a fight nor a refusal. In 11 of the
+  29 the Interpreter still wrote an attack, and #314's question turned it into a Strength check for "striking a thing": no
+  fight and no refusal, but a roll nobody asked for. The raw answers barely moved: 17 attacks of 33 with the first
+  wording, 16 with the second (head 23). The `moves:` label of the blind set has the same blind spot. Its mark B4 stays
+  as written, and the number of such rolls is reported beside it.
+- **So moves miss the limit set for this round (about 25 of 33) and stay on #317.** Getting ready ships alone.
+- In 5 of the 6 misses among the getting-ready lines the words are "prepares to strike"; the sixth is one more act beside
+  a right `Ready`. At 35 of 41 the blind mark B1 (25 of 27) is not safe.
+
+**Why a move becomes an attack: proven.** The odds in a reply are from before the grammar is applied. On the 33 moves, every time
+a kind began with the token "A" (16 times with the change, 24 on head) the model's next token was "cro" at 1.00: it was
+writing "Acrobatics". The grammar allows only one kind that starts with A, so the answer was forced to "Attack", and then
+to a target and a weapon. No wording of the acts mends that. The mend to try on #317 is a name for the attack act that
+shares no first letters with a skill or an ability (for example `Strike` fails on "Str"; `Fight` does not), or a grammar
+that takes the skill there. It touches every turn, so it needs its own fresh blind set and guards.

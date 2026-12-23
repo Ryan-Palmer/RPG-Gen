@@ -59,9 +59,13 @@ let results =
               | Ok reply, _ ->
                   printfn "%s | %s p%d %s | %s" want story number (Id.character actor) page.Input
 
-                  // The tokens after each "Kind": the brace, the quote and the case name.
+                  // The first token with a letter after each "Kind" (the case name) and the next. The odds are from before
+                  // the grammar is applied, so they show what the model would have written.
                   for index in reply.Tokens |> List.indexed |> List.filter (fun (_, (token, _)) -> token.Contains "Kind") |> List.map fst do
-                      for token, tops in reply.Tokens |> List.skip (index + 1) |> List.truncate 5 do
+                      for token, tops in reply.Tokens
+                                         |> List.skip (index + 1)
+                                         |> List.skipWhile (fun (token, _) -> token |> Seq.forall (System.Char.IsLetter >> not))
+                                         |> List.truncate 2 do
                           let shown =
                               tops
                               |> Map.toList

@@ -35,13 +35,14 @@ Kinds:
   clearly hinder (darkness, haste, injury). Otherwise Normal.
 - Contest: someone actively opposes (sneaking past a watchful guard: Stealth against their Perception;
   wrestling: Athletics against Athletics or Acrobatics).
-- Attack: a blow struck at someone now. Give the target and the weapon item the actor holds (null for unarmed or a
-  creature's natural weapon). Attacks are for real violence only.
+- Attack: a blow struck at someone now, a lunge or a charge at them included. Give the target and the weapon item
+  the actor holds (null for unarmed or a creature's natural weapon). Attacks are for real violence only.
 - Ready: getting ready for danger and no more: drawing or raising a weapon or a shield, guarding someone, preparing
   to strike, holding a blow back until something comes. No blow is struck yet. If they also strike, search, sneak or
   sway someone, it is that kind instead.
 - TakeRest: ShortRest (one hour) or LongRest (eight hours).
-- NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit.
+- NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit, or
+  stepping back, taking cover or changing place with nothing hard in the way.
 - Impossible: the world rules or the sheet forbid it (using an item nobody holds, going somewhere unknown
   without exploring, magic the character does not have). Say why.
 Use only ids that exist in the state. The party moves together; nobody splits off."""
