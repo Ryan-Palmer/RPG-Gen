@@ -883,20 +883,20 @@ button { font: inherit; color: inherit; }
 }
 
 /* Quests */
-.quests, .places, .journal, .shelf { list-style: none; margin: 0 auto; padding: 0; max-width: 46em; }
-.quest, .place { display: grid; grid-template-columns: auto 1fr; gap: 0.9em; padding: 1em 0; border-bottom: 1px solid rgba(43, 29, 20, 0.25); }
-.quest-seal, .place-mark {
+.quests, .journal, .shelf { list-style: none; margin: 0 auto; padding: 0; max-width: 46em; }
+.quest { display: grid; grid-template-columns: auto 1fr; gap: 0.9em; padding: 1em 0; border-bottom: 1px solid rgba(43, 29, 20, 0.25); }
+.quest-seal {
   width: 2.4em; height: 2.4em;
   display: grid; place-items: center;
   border-radius: 50%;
   border: 1.5px solid currentColor;
   color: var(--ochre);
 }
-.quest-seal svg, .place-mark svg { width: 62%; height: 62%; }
+.quest-seal svg { width: 62%; height: 62%; }
 .status-completed .quest-seal { color: var(--verdigris); }
 .status-failed .quest-seal { color: var(--vermilion); }
-.quest-title, .place-name { margin: 0; font-weight: 400; font-size: 1.2em; font-variant: small-caps; letter-spacing: 0.05em; }
-.quest-status, .place-here {
+.quest-title { margin: 0; font-weight: 400; font-size: 1.2em; font-variant: small-caps; letter-spacing: 0.05em; }
+.quest-status {
   margin-left: 0.7em; padding: 0 0.5em;
   font-size: 0.62em; letter-spacing: 0.12em;
   border: 1px solid currentColor; border-radius: 2px; white-space: nowrap;
@@ -904,16 +904,10 @@ button { font: inherit; color: inherit; }
 }
 .status-completed .quest-status { color: var(--verdigris); }
 .status-failed .quest-status { color: var(--vermilion); }
-.quest-goal, .place-description { margin: 0.25em 0 0; line-height: 1.45; }
+.quest-goal { margin: 0.25em 0 0; line-height: 1.45; }
 .quest-outcome { margin: 0.4em 0 0; font-style: italic; color: var(--ink-soft); }
 .quest-outcome::before { content: "\2014 "; }
 .quest-notes { margin: 0.4em 0 0; padding-left: 1.2em; color: var(--ink-soft); font-size: 0.92em; }
-.place.here .place-mark { color: var(--vermilion); }
-.place-here { color: var(--vermilion); }
-.place:not(.visited) { opacity: 0.85; }
-.exits { list-style: none; margin: 0.4em 0 0; padding: 0; font-size: 0.9em; color: var(--ink-soft); }
-.exits li::before { content: "\261E  "; color: var(--faded); }
-.exit-label { font-style: italic; }
 
 /* Journal */
 .journal { counter-reset: none; }
@@ -1517,30 +1511,92 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .quill-buttons { width: auto; }
 }
 
-/* The atlas: places and exits as an old inked map. */
-.atlas-wrap { max-width: 46em; margin: 0 auto 0.5em; }
-.atlas { display: block; width: 100%; height: auto; background: rgba(214, 190, 140, 0.25); border-radius: 4px; font-family: inherit; }
-.map-frame { fill: none; stroke: #2b1d14; stroke-width: 1.5; stroke-dasharray: 1 0; }
-.map-road { fill: none; stroke: #2b1d14; stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
-.map-road.unvisited { opacity: 0.35; }
-.map-place { cursor: pointer; color: #2b1d14; }
-.map-hit { fill: transparent; pointer-events: all; }
-.map-dot { fill: #f1e3c3; stroke: #2b1d14; stroke-width: 2; }
-.map-label { fill: #2b1d14; font-size: 14px; font-variant: small-caps; letter-spacing: 0.04em; }
-.map-place.unvisited { opacity: 0.4; }
-@media (max-width: 640px) { .map-label { font-size: 24px; transform: translateY(6px); } }
-.map-place.here .map-dot { fill: var(--vermilion); }
-.map-here-mark { fill: var(--vermilion); }
-.map-place:hover .map-dot, .map-place:focus .map-dot { stroke-width: 3.5; }
-.map-compass { color: #2b1d14; }
-.map-ring { fill: none; stroke: #2b1d14; stroke-width: 1; }
-.map-rose { fill: #2b1d14; fill-opacity: 0.6; stroke: #2b1d14; stroke-width: 1; }
-.map-north { fill: #2b1d14; font-size: 12px; }
-.place.flash { background: rgba(160, 50, 30, 0.12); transition: background 0.4s; }
+/* The book's map (#340): the Places ribbon unfolds it over the book, as large as the window allows, with the ribbons
+   beside it. */
+.book:has(> .panel[data-panel="places"]:not([hidden])) { --map-width: min(100vw - 17rem, (100vh - 6.6rem) * 1.5957); z-index: 11; }
+.book:has(> .panel[data-panel="places"]:not([hidden])) .ribbons { left: calc(50% + var(--map-width) / 2 - 1.6em); }
+.panel[data-panel="places"] {
+  inset: -0.6rem auto auto calc(50% - var(--map-width) / 2); width: var(--map-width); aspect-ratio: 1500 / 940;
+  font-size: clamp(13px, 1.1vw, 18px); transform: none; animation: map-open 320ms ease-out; border-radius: 4px;
+  box-shadow: 0 0 0 2px rgba(43, 29, 20, 0.6), 0 0 0 0.6rem var(--leather), 0 24px 50px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(120, 84, 40, 0.22);
+}
+.panel[data-panel="places"]::before { display: none; }
+.panel[data-panel="places"] .panel-body { inset: 0; padding: 0; overflow: hidden; }
+@keyframes map-open { from { opacity: 0; } }
+.map { position: relative; height: 100%; display: grid; align-content: center; }
+.map-sheet { display: block; width: 100%; height: auto; }
+/* The fold lies over the ink, as on a real sheet. */
+.map-pane::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 45.5%, rgba(60, 36, 14, 0.08) 48%, rgba(60, 36, 14, 0.32) 49.9%, rgba(60, 36, 14, 0.36) 50.1%, rgba(60, 36, 14, 0.08) 52%, transparent 54.5%); }
+.map-ink { fill: none; stroke: var(--ink); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.map-shape { fill: #f3e7c9; stroke: var(--ink); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.map-solid { fill: var(--ink); }
+.map-ground { fill: #f0e3c2; }
+.fine { stroke-width: 0.75; }
+.soft { opacity: 0.6; }
+.map-scroll { fill: #f8efd6; stroke-width: 1.6; }
+.map-scroll-end { fill: #e4d0a1; }
+/* In sight, not yet visited: thin ink and no colour. */
+.thin .map-ink, .thin .map-shape { stroke: #8d7657; }
+.thin .map-solid { fill: #8d7657; }
+.thin .map-wash { display: none; }
+.map-road { fill: none; stroke: #7a4526; stroke-width: 2; stroke-dasharray: 3 5; opacity: 0.62; }
+.map-road.walked { stroke-width: 2.4; stroke-dasharray: 8 5; opacity: 0.95; }
+.map-cloud { fill: url(#map-puff); stroke: rgba(75, 54, 34, 0.7); stroke-width: 1.1; stroke-linejoin: round; }
+.map-cloud-shade { fill: rgba(74, 48, 20, 0.17); }
+.map-sheet text { font-family: var(--display); fill: var(--ink); }
+.map-note { font-size: 18px; font-style: italic; text-anchor: middle; }
+.map-note.small { font-size: 16px; }
+.map-label { font-size: 21px; text-anchor: middle; paint-order: stroke; stroke: rgba(244, 233, 205, 0.94); stroke-width: 5px; stroke-linejoin: round; }
+.map-party, .map-spot text { pointer-events: none; }
+.map-spot { cursor: pointer; outline: none; }
+.map-spot rect { fill: transparent; }
+.map-spot:not(.visited) .map-label { font-size: 18px; font-style: italic; }
+.map-spot:hover .map-label, .map-spot.open .map-label { fill: var(--vermilion); }
+.map-ring { fill: none; stroke: var(--gilt); stroke-width: 2.5; opacity: 0; }
+.map-spot:focus-visible .map-ring { opacity: 1; }
+.map-slip {
+  position: absolute; z-index: 1; width: min(19em, 45%); max-height: 84%; overflow-y: auto;
+  padding: 0.9em 1.1em 1em; text-align: center;
+  background: var(--grain) #fbf3dc; border: 1px solid rgba(43, 29, 20, 0.55);
+  box-shadow: 0 10px 22px rgba(40, 22, 8, 0.38), 0 2px 4px rgba(40, 22, 8, 0.25);
+}
+.map-slip-name { margin: 0 1em; font: 400 1.35em/1.15 var(--display); }
+.map-when { margin: 0.1em 0 0; font-size: 0.92em; font-style: italic; color: var(--faded); }
+.map-page { padding: 0; border: 0; background: none; font: inherit; color: var(--woad); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.map-what { margin: 0.5em 0 0; line-height: 1.35; text-wrap: pretty; }
+.map-ways { list-style: none; margin: 0.5em 0 0; padding: 0; font-size: 0.94em; color: var(--ink-soft); }
+.map-barred { margin: 0.6em 0 0; font-style: italic; }
+.map-go {
+  margin-top: 0.8em; padding: 0.4em 1.3em 0.5em; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-variant: small-caps; letter-spacing: 0.07em; color: #fbe7d0;
+  background: radial-gradient(ellipse at 50% 60%, #a8321f, #64160b 95%); box-shadow: 0 2px 5px rgba(60, 30, 10, 0.45);
+}
+.map-go:hover { filter: brightness(1.13); }
+.map-shut { position: absolute; top: 0.2em; right: 0.3em; width: 2em; height: 2em; border: 0; background: none; font: inherit; font-size: 1.1em; color: var(--faded); cursor: pointer; }
+/* More than one sheet: a corner to turn on each side, and which sheet this is. */
+.map-turn { position: absolute; top: 45%; width: 1.7em; height: 2.6em; padding: 0 0 0.15em; font: 1.6em/1 var(--display); color: var(--ink); background: var(--grain) #fbf3dc; border: 1px solid rgba(43, 29, 20, 0.55); cursor: pointer; }
+.map-turn.back { left: 0; border-radius: 0 0.5em 0.5em 0; }
+.map-turn.on { right: 0; border-radius: 0.5em 0 0 0.5em; }
+.map-turn:hover { color: var(--vermilion); }
+.map-which { position: absolute; left: 0; right: 0; bottom: 0.25em; margin: 0; text-align: center; font-size: 0.9em; font-style: italic; color: var(--ink-soft); pointer-events: none; }
+.map-elsewhere { position: absolute; left: 0; right: 0; bottom: 0.2em; margin: 0; text-align: center; font-size: 0.85em; font-style: italic; color: var(--faded); }
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  /* The sheet is wider than the hand: it slides under the thumb, with the slip below it. */
+  .panel[data-panel="places"] { inset: 0.6rem; width: auto; aspect-ratio: auto; font-size: 15px; }
+  .book:has(> .panel[data-panel="places"]:not([hidden])) .ribbons { left: auto; }
+  .book:has(> .panel[data-panel="places"]:not([hidden])) .corner { display: none; }
+  .map { display: flex; flex-direction: column; }
+  .map-pane { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .map-pane::after { display: none; }
+  .map-sheet { width: 1080px; }
+  .map-slip { position: relative; inset: auto !important; width: auto; max-height: 45%; border-width: 1px 0 0; box-shadow: 0 -6px 14px rgba(40, 22, 8, 0.2); }
+  .map-elsewhere, .map-which { position: static; }
+  .map-turn { top: 24%; z-index: 1; }
+}
 
 /* Headings and plate captions in IM Fell English (#2). */
 .masthead h1, .book.closed > .cover::after, .plate-caption, .plate-number, .running-head, .action, .panel-title,
-.quest-title, .place-name, .gallery-heading, .library-heading, .tale-title, .spine-title, .volume-title,
+.quest-title, .gallery-heading, .library-heading, .tale-title, .spine-title, .volume-title,
 .character-heading, .wizard-errors-title { font-family: var(--display); }
 
 /* Table talk (#120): the DM's answers to /ask, on a card laid on the desk beside the book (over its right margin on a

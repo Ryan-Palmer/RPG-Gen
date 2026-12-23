@@ -27,6 +27,13 @@ let private written =
         Image = None
         ImagePrompt = None }
 
+/// `page` as it is stored after `before`: with where its new places stand on the map (#340).
+let private mapped before (page: Page) =
+    { page with
+        Events = page.Events @ (Chart.drawn (before @ [ page ]) |> Option.toList) }
+
+let private asStored = mapped before written
+
 /// A page writer that streams a stage and then the page (or fails), as the real pipeline does.
 let private writer (outcome: Result<Page, string>) (emit: Backend.Emit) (_: CancellationToken) =
     emit (Shared.Stage "narrating")
@@ -140,14 +147,14 @@ let tests =
         [ testTask "the page is shown first, without waiting for its picture; the picture follows" {
               let! outcome = turn succeeds (Ok written)
               let page = Expect.wantOk outcome.Result "the page"
-              Expect.equal page written "the page as written: no picture yet"
+              Expect.equal page asStored "the page as written: no picture yet"
 
               Expect.equal
                   (shapes outcome.Events)
                   [ "narrating"; "PageReady"; "illustrating"; "PictureReady" ]
                   "page, then picture"
 
-              Expect.equal (ready outcome.Events) [ written ] "one PageReady, the page alone"
+              Expect.equal (ready outcome.Events) [ asStored ] "one PageReady, the page alone"
 
               Expect.equal
                   (pictures outcome.Events)
@@ -162,7 +169,7 @@ let tests =
               match outcome.Asked with
               | [ (story: Store.Story), number ] ->
                   Expect.equal number written.Number "the new page's number"
-                  Expect.equal story.Pages (before @ [ written ]) "the story so far with the new page last"
+                  Expect.equal story.Pages (before @ [ asStored ]) "the story so far with the new page last"
               | other -> failtest $"the illustrator should be asked once, was asked {other.Length} times"
           }
 
@@ -212,21 +219,21 @@ let tests =
 
           testTask "a picture that fails leaves the page stored, without one, and says why" {
               let! outcome = turn (fun _ _ _ -> Task.FromResult(Error "ComfyUI is not answering")) (Ok written)
-              Expect.equal (Expect.wantOk outcome.Result "the page is still written") written "unchanged"
+              Expect.equal (Expect.wantOk outcome.Result "the page is still written") asStored "unchanged"
 
               Expect.equal
                   (shapes outcome.Events)
                   [ "narrating"; "PageReady"; "illustrating" ]
                   "no PictureReady, no Failed"
 
-              Expect.equal (outcome.Loaded.Pages |> List.last) written "stored without a picture"
+              Expect.equal (outcome.Loaded.Pages |> List.last) asStored "stored without a picture"
               Expect.equal (List.length outcome.Logged) 1 "one line in the log"
               Expect.stringContains (List.head outcome.Logged) "ComfyUI is not answering" "the reason"
           }
 
           testTask "an illustrator that throws is a failed picture, not a failed page" {
               let! outcome = turn (fun _ _ _ -> raise (InvalidOperationException "boom")) (Ok written)
-              Expect.equal (Expect.wantOk outcome.Result "the page") written "unchanged"
+              Expect.equal (Expect.wantOk outcome.Result "the page") asStored "unchanged"
               Expect.equal outcome.Loaded.Pages.Length 2 "stored"
               Expect.stringContains (List.head outcome.Logged) "boom" "the reason"
           }
@@ -264,13 +271,13 @@ let tests =
                                   ignore
                                   CancellationToken.None
 
-                          Expect.equal (Expect.wantOk result "the opening") opening "shown as written"
+                          Expect.equal (Expect.wantOk result "the opening") (mapped [] opening) "shown as written"
                           let loaded = Expect.wantOk (Store.load stories header.Id) "loads"
                           Expect.equal loaded.Pages.Head.Image (Some "pages/0.png") "the plate on reload"
 
                           Expect.equal
                               (List.ofSeq asked |> List.map (fun (story, number) -> story.Pages, number))
-                              [ [ opening ], 0 ]
+                              [ [ mapped [] opening ], 0 ]
                               "page 0 alone"
                       })
           }
@@ -343,7 +350,7 @@ let tests =
                                   events.Enqueue
                                   CancellationToken.None
 
-                          Expect.equal (Expect.wantOk result "the page") written "written"
+                          Expect.equal (Expect.wantOk result "the page") asStored "written"
 
                           Expect.equal
                               (shapes (List.ofSeq events))
