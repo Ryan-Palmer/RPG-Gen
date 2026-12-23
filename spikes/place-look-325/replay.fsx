@@ -19,11 +19,8 @@ let argument index fallback =
 let since, until = argument 2 "20261220-150000", argument 3 "20261223-124000"
 let runs = "I:/Repos/RPGGen/evals/runs"
 
-// The dropped ops, on a build that has them.
-let dropped (attempt: Resolve.Attempt) =
-    match typeof<Resolve.Attempt>.GetProperty "IdleDropped" |> Option.ofObj with
-    | Some property -> property.GetValue attempt :?> Op list
-    | None -> []
+// The dropped ops; a build from before #325 has none.
+let dropped (attempt: Resolve.Attempt) = Nets.droppedAs "idledropped" attempt.Dropped
 
 let hash (world: World) =
     Json.serialize world
@@ -71,7 +68,7 @@ let replayed (pages: Page list) index =
               Illustration = page.Shot |> Option.defaultValue { Shot = ""; Mood = "" }
               Summary = page.Summary }
 
-        let attempt = Resolve.attempt context before mechanics page.Input raw
+        let attempt = Resolve.attempt context before mechanics earlier page.Input raw
 
         {| Refused = attempt.Rejected
            Dropped = dropped attempt

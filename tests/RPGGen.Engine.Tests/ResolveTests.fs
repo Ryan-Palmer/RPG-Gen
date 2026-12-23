@@ -345,24 +345,34 @@ let tests =
               Expect.equal (again.Rejected |> List.map _.Op) [ once ] "nor is someone from before"
           }
 
-          test "an op the page itself refused is repaired, though it would change nothing (#325, #244)" {
-              let bram = CharacterId "bram"
-              let heal = Heal(bram, "Second Wind", Light)
-
-              let played: (PlannedAction * RollResult list) list =
-                  [ { Actor = bram
-                      Intent = "Bram uses his Second Wind."
-                      Kind = Impossible "Bram has no Second Wind" },
-                    [ Refused(bram, "Bram has no Second Wind") ] ]
+          test "a pack's second creature, refused for the encounter budget, is repaired (#325)" {
+              let bear =
+                  CreateCharacter
+                      { Name = "Brown Bear"
+                        Pronouns = None
+                        Concept = "a hungry bear"
+                        Visual = "brown bear"
+                        Description = ""
+                        StatBlock = Some "brown-bear"
+                        Attitude = Hostile
+                        Place = Place "here"
+                        Carrying = [] }
 
               let context =
                   { context () with
-                      Denials = Some(Denials.ofPage world played) }
+                      Budget = Decide.budgetFor Encounter.defaultTier [] }
 
-              let first = attempt context world false (answer [ heal ])
-              let denied = first.Rejected |> List.collect _.Errors |> List.exists Denials.isDenial
-              Expect.isTrue denied "the denial stands"
+              let first = attempt context world false (answer [ bear; bear ])
+              Expect.equal (first.Rejected |> List.map _.Op) [ bear ] "the beat may tell of two"
               Expect.isEmpty (idleOf first) "not dropped"
+          }
+
+          test "the end of the wrong condition is repaired (#325)" {
+              let tam = CharacterId "old-tam"
+              let bound = Evolve.fold (withTam false) [ ConditionAdded(tam, Restrained, None) ]
+              let freed = RemoveCondition(tam, Grappled)
+              let first = attempt (context ()) bound false (answer [ freed ])
+              Expect.equal (first.Rejected |> List.map _.Op) [ freed ] "he is still bound"
           }
 
           test

@@ -1120,22 +1120,21 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     | Some reason, Error errors -> Error(errors @ [ reason ])
 
 /// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
-/// always its mood, which the beat already tells), no coin, the end of a condition a living person does not have, harm to
-/// the dead, and someone made twice alike in one answer (`accepted`: the ops before it). What may hold news is repaired:
-/// healing (the wrong person, or a beat that raises the dead), a sentence for a tag or a fact's key, someone from an
-/// earlier page made again.
+/// always its mood, which the beat already tells), no coin, the end of a condition on a living person who has none, harm to
+/// the dead, and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
+/// repaired: healing (the wrong person, or a beat that raises the dead), the end of the wrong condition, a sentence for a
+/// tag or a fact's key, someone from an earlier page made again, a pack's next creature (two alike are two of them).
 let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     let holds (test: Character -> bool) who = world.Characters.TryFind who |> Option.exists test
 
     match op with
     | UpdateDescription(Location _, _) -> true
     | ChangeGold(_, cp) -> cp = 0
-    | RemoveCondition(who, condition) ->
-        who |> holds (fun person -> person.Life <> Dead && not (person.Conditions.ContainsKey condition))
+    | RemoveCondition(who, _) -> who |> holds (fun person -> person.Life <> Dead && person.Conditions.IsEmpty)
     | AddCondition(who, _, _)
     | Fall(who, _, _)
     | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
-    | CreateCharacter _ -> List.contains op accepted
+    | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
     | _ -> false
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
@@ -1214,13 +1213,8 @@ let private applyPass (ctx: Context) (world: World) (ops: Op list) (forced: Map<
         | Error errors ->
             let refused = { Op = op; Errors = errors }
 
-            // What the page itself refused (#244) is always repaired: the beat may grant it.
             let refusals =
-                if
-                    changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
-                    && not (forced.ContainsKey index)
-                    && not (errors |> List.exists Denials.isDenial)
-                then
+                if changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op then
                     rejections, idle @ [ index, refused ]
                 else
                     rejections @ [ refused ], idle
