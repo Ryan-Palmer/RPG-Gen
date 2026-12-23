@@ -143,6 +143,16 @@ let tests =
               Expect.equal (Sales.toHeroes world paid) paid "a wolf outside the party is no mule"
           }
 
+          test "it is it, unless the story says otherwise" {
+              let pronouns (current: World) =
+                  (fst (apply current [ JoinParty(stray, "mastiff") ])).Characters[stray].Pronouns
+
+              let known given = world |> change stray (fun who -> { who with Pronouns = given })
+
+              Expect.equal (pronouns (known None)) (Some Pronouns.It) "an older story"
+              Expect.equal (pronouns (known (Some Pronouns.She))) (Some Pronouns.She) "the page said she"
+          }
+
           test "it earns no experience and takes no share, and the party's level and budget are the heroes'" {
               let after, _ = apply joinedWolf [ AwardXp("deeds", Low) ]
               let alone, _ = apply world [ AwardXp("deeds", Low) ]

@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 8,
+    "Run": "20261218-132649-arc-pass-head-a",
+    "Scenario": "greyhollow-passive",
+    "Seed": 2
+  },
+  "opening": "greyhollow",
+  "persona": "cooperative",
+  "turns": 6
+}

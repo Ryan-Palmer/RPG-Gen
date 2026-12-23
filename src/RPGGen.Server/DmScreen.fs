@@ -106,6 +106,8 @@ let words (world: World) (event: Event) : string =
     | CompanionJoined joined ->
         $"""{joined.Name} joins the party ({joined.Class |> Option.orElse joined.StatBlock |> Option.defaultValue "no class"}, level {joined.Level}, {hp joined.Hp})"""
     | CompanionLeft(who, attitude, _) -> $"{character who} leaves the party, now {plain attitude}"
+    | BroughtGiven(who, things) ->
+        $"""{character who} gives up {String.Join(", ", things |> List.map item)} for good: sold, or a promised reward"""
     | JoinRefused(who, _) -> $"{character who} will not join the party"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"

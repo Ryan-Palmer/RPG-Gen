@@ -150,7 +150,7 @@ function memberCard(character: MemberView, storyId: string): HTMLElement {
   const animal = character.Animal;
   const classLine = animal
     ? `Animal companion (${animal.Kind})`
-    : [character.ClassName, character.ClassName ? `level ${character.Level}` : ""].filter(Boolean).join(", ");
+    : [character.ClassName, character.ClassName ? `level ${character.Level}` : "", character.Pronouns].filter(Boolean).join(", ");
   return el(
     "article",
     { class: `member life-${character.Life}`, "data-id": character.Id },
@@ -590,6 +590,7 @@ function personCard(person: PersonView, view: StoryView, actions: PanelActions):
         "div",
         { class: "person-names" },
         el("h3", { class: "person-name", text: person.Name }),
+        person.Pronouns ? el("p", { class: "member-class", text: person.Pronouns }) : null,
         el(
           "ul",
           { class: "tags", "aria-label": "Attitude and fate" },

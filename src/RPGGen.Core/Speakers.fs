@@ -74,7 +74,7 @@ let private saysWhich =
     )
 
 /// "A man" or "A woman", when the words straight after the quote say which (`he muttered`): a look rarely does, and a
-/// voice has to be one.
+/// voice has to be one. Read only for someone with no pronouns, from a log before #311 (Clips.description).
 let sounds (narration: string) (quote: Quote) : string option =
     let found = saysWhich.Match(narration.Substring(quote.Start + quote.Length))
 

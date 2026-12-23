@@ -26,6 +26,7 @@ let private choiceFor (name: string) (classKey: string) : PcChoice =
     let skills = data.SkillChoices |> List.truncate data.SkillCount
 
     { Name = name
+      Pronouns = Some Pronouns.They
       Concept = $"a young {classKey}"
       Looks = $"a {classKey} in travelling clothes"
       Class = classKey
@@ -227,6 +228,23 @@ let tests =
                   "Wren and Wren. are one id"
 
               Expect.isOk (opening (world [ choiceFor "Zoë" "rogue" ])) "a name with some plain letters is fine"
+          }
+
+          test "a hero needs pronouns, and keeps the ones chosen (#311)" {
+              let wren pronouns =
+                  opening (
+                      world
+                          [ { choiceFor "Wren" "rogue" with
+                                Pronouns = pronouns } ]
+                  )
+
+              Expect.exists (errorsOf (wren None)) _.Contains("choose their pronouns") "never guessed"
+
+              for pronouns in [ Pronouns.She; Pronouns.He; Pronouns.They; Pronouns.It ] do
+                  let spec = Expect.wantOk (wren (Some pronouns)) "valid"
+                  let events = Expect.wantOk (Setup.opening spec) "opens"
+                  let made = (Evolve.fold Evolve.empty events).Characters[CharacterId "wren"]
+                  Expect.equal made.Pronouns (Some pronouns) "on the character"
           }
 
           test "an empty concept or weather gets a plain default, never an empty line in the prompts (issue #72)" {

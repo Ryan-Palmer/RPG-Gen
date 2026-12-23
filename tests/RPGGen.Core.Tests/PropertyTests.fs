@@ -19,6 +19,7 @@ let items (current: World) = (current.Items.Keys |> Seq.toList) @ [ ItemId "box"
 let world =
     let entry key name bound : CastEntry =
         { Key = CastKey key
+          Pronouns = None
           Kind = CastPerson
           Name = name
           Role = "the smuggler's eyes on the shore"

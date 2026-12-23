@@ -257,7 +257,7 @@ let rescore (outcomes: Outcome list) =
                   Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 
-            let applied = Resolve.attempt context world mechanics item.Input answer
+            let applied = Resolve.attempt context world mechanics [] item.Input answer
             let all = mechanics.Events @ applied.Events
             let asked = outcome.FirstOps @ applied.Resolution.Ops
 

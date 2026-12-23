@@ -35,10 +35,12 @@ let private quayside: Setup.OpeningSpec =
         Party =
             [ { known "compass" "Bram" with
                   Name = "Mira"
+                  Pronouns = Some Pronouns.She
                   Concept = "a human fighter who left the king's wars"
                   Visual = "a tall woman with cropped hair in a dented breastplate" }
               { known "bell" "Ysolde" with
                   Name = "Bram"
+                  Pronouns = Some Pronouns.He
                   Concept = "a human cleric of the drowned saints"
                   Visual = "a broad man in sea-grey robes over a chain shirt" } ] }
 
@@ -48,9 +50,10 @@ let private farmyard: Setup.OpeningSpec =
         StartDescription = "A muddy yard between a barn and a low stone house, at dusk."
         StartVisual = "muddy farmyard, thatched barn, low stone house, dusk" }
 
-let private creature block name concept visual description attitude carrying : Op =
+let private being pronouns block name concept visual description attitude carrying : Op =
     CreateCharacter
         { Name = name
+          Pronouns = pronouns
           Concept = concept
           Visual = visual
           Description = description
@@ -59,7 +62,8 @@ let private creature block name concept visual description attitude carrying : O
           Place = Place "here"
           Carrying = carrying }
 
-let private person = creature None
+let private person = being None None // the quay's frozen set is older than #311
+let private animal = being (Some Pronouns.It)
 
 /// A story's page 0: the party at `scene` with these people, and what was read there.
 let private pageAt (scene: Setup.OpeningSpec) (people: Op list) (summary: string) (narration: string) =
@@ -103,21 +107,23 @@ let farm =
     lazy
         (pageAt
             farmyard
-            [ person
+            [ animal
+                  None
                   "Stray Dog"
                   "a hungry stray dog"
                   "a thin brown dog with a torn ear"
                   "It noses about the midden."
                   Indifferent
                   []
-              person
+              animal
+                  None
                   "Old Mare"
                   "a masterless grey mare"
                   "a big-boned grey horse with a frayed halter"
-                  "She crops the weeds by the gate."
+                  "It crops the weeds by the gate."
                   Indifferent
                   []
-              creature
+              animal
                   (Some "wolf")
                   "Grey Wolf"
                   "a lone wolf"

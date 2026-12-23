@@ -12,6 +12,7 @@ open RPGGen.Core.Tests.Fixture
 
 let private caster name concept classKey abilities skills : Setup.PcSpec =
     { Name = name
+      Pronouns = None
       Concept = concept
       Visual = concept
       Description = concept

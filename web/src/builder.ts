@@ -186,7 +186,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
         el("p", { class: "talk-premise", text: made.Premise }),
         el("p", {}, el("span", { class: "wizard-label", text: "The quest " }), made.MainQuest),
         el("p", { class: "wizard-label", text: "People" }),
-        el("ul", {}, ...made.People.map((person) => entry(person.Name, person.Nature))),
+        el("ul", {}, ...made.People.map((person) => entry(person.Name, `${person.Nature}${person.Pronouns ? ` (${offer.Pronouns.find((choice) => choice.Key === person.Pronouns)?.Name})` : ""}`))),
         el("p", { class: "wizard-label", text: "Places" }),
         el("ul", {}, ...made.Places.map((place) => entry(place.Name, `${place.About}${place.Safe ? "" : " (dangerous)"}`))),
         el("p", { class: "wizard-hint", text: offer.Scales.find((choice) => choice.Key === made.Scale)?.Name }),

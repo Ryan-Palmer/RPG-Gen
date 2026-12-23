@@ -15,6 +15,7 @@ let private guests: Map<CharacterId, NewCharacter> =
     Map
         [ wren,
           { Name = "Wren"
+            Pronouns = Some Pronouns.She
             Concept = "a wrecker who lights false beacons"
             Visual = "a lean woman with cropped grey hair and a patched oilskin coat"
             Description = "salt-stained and watchful"
@@ -24,6 +25,7 @@ let private guests: Map<CharacterId, NewCharacter> =
             Carrying = [ "Storm Lantern" ] }
           biscuit,
           { Name = "Biscuit"
+            Pronouns = Some Pronouns.It
             Concept = "a hungry stray dog"
             Visual = "a small rough-coated brown dog with one torn ear"
             Description = "thin and hopeful"
@@ -33,6 +35,7 @@ let private guests: Map<CharacterId, NewCharacter> =
             Carrying = [] }
           CharacterId "grey-wolf",
           { Name = "Grey Wolf"
+            Pronouns = Some Pronouns.It
             Concept = "a lone wolf"
             Visual = "a lean grey wolf"
             Description = "wary, at the edge of the light"

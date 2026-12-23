@@ -103,6 +103,7 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set blind|blind2|coins] [--check] [--repeats N] [--label L]"
+      spec [ "blows" ] [] [ set; repeats; label ] "[--set blind|other] [--repeats N] [--label L]"
       spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "cast" ]
@@ -131,6 +132,11 @@ let commands =
       spec [ "jobs"; "agree" ] [] [ set; repeats; label ] "--set agree|agree2|smoke [--repeats N] [--label L]"
       spec [ "jobs"; "drafts" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "jobs"; "compare" ] [ "<head-run>"; "<new-run>" ] [] "(jobs drafts runs: folder names)"
+      spec
+          [ "dangers" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set tune|gate] [--check | [--repeats N] [--label L]]"
       spec
           [ "exploits" ]
           []
@@ -194,6 +200,7 @@ let commands =
           []
           [ "--moods", Text; "--takes", Count; "--seconds", Count; out ]
           "[--moods calm,battle] [--takes 3] [--seconds 60] [--out <folder>]"
+      spec [ "music"; "listen" ] [] [ out ] "[--out <folder>]"
       spec [ "music"; "graph" ] [] [ out ] "[--out <file>]"
       spec [ "music"; "moods" ] [ "<run or stories folder>" ] [] ""
       spec [ "illustrate" ] [ "<story folder>" ] [ pages ] "[--pages 0,2,5-6]"

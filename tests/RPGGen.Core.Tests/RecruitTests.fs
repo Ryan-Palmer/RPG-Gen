@@ -123,6 +123,29 @@ let tests =
               Expect.isTrue (asks villain) "and the players see nothing of it"
           }
 
+          test
+              "leaving as an enemy is a new no: a quest does not end it, and only thinking better of the party since does" {
+              let left, _ =
+                  apply
+                      (refusedOf world)
+                      [ StartQuest("The Nets", "mend them")
+                        JoinParty(tam, "fighter")
+                        LeaveParty(tam, Hostile)
+                        CompleteQuest(QuestId "the-nets", "mended") ]
+
+              Expect.isTrue left.Quests[QuestId "the-nets"].Status.IsCompleted "the quest is over"
+              Expect.isFalse (asks left) "he holds to it"
+
+              let warmed, _ = apply left [ SetAttitude(tam, Indifferent) ]
+
+              Expect.equal
+                  warmed.Characters[tam].Attitude
+                  world.Characters[tam].Attitude
+                  "no warmer than at the first no"
+
+              Expect.isTrue (asks warmed) "but better than when he left"
+          }
+
           testPropertyWithConfig
               PropertyTests.config
               "a no holds: no order of ops, rests, members or skills gives a second roll"
@@ -134,11 +157,20 @@ let tests =
                       | Some(Ok actions) -> (Mechanics.run (Rng.seeded (uint64 (abs seed))) current actions).World
                       | _ -> current
 
-                  let after, _, _ = Decide.applyOps (ctx [ abs seed % 20 + 1 ]) (rested no) ops
+                  let after, events, _ = Decide.applyOps (ctx [ abs seed % 20 + 1 ]) (rested no) ops
                   let after = rested after
                   let person = after.Characters[tam]
 
-                  let warmer = person.Attitude > no.Refusals[tam].Attitude || person.Joined.IsSome
+                  // The latest no is the one that holds: one who joined and left has given another by leaving.
+                  let latest =
+                      events
+                      |> List.rev
+                      |> List.tryPick (function
+                          | CompanionLeft(who, attitude, _) when who = tam -> Some attitude
+                          | _ -> None)
+                      |> Option.defaultValue no.Characters[tam].Attitude
+
+                  let warmer = person.Attitude > latest || person.Joined.IsSome
 
                   warmer
                   || [ for by in after.Party do

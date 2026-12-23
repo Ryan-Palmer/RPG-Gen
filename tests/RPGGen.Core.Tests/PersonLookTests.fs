@@ -6,7 +6,7 @@ open RPGGen.Core
 open RPGGen.Core.PersonLook
 
 let private woman: Draft =
-    { Who = Who.Woman
+    { Who = Who.Adult
       People = People.Human
       Kind = "none"
       Age = Age.MiddleAged
@@ -15,7 +15,11 @@ let private woman: Draft =
       Clothes = "a patched grey coat"
       Mark = Mark.NoMark }
 
-let private line draft = Expect.wantOk (text draft) "a look"
+let private she = Some Pronouns.She
+
+let private lineOf pronouns draft = Expect.wantOk (text pronouns draft) "a look"
+
+let private line = lineOf she
 
 [<Tests>]
 let tests =
@@ -36,21 +40,25 @@ let tests =
                   "trimmed, and the mark last"
           }
 
-          test "who: a child has no age word, an unknown sex is a person, a band is several" {
-              let who who people =
-                  (line
+          test "who: the noun is the pronouns' (#311), a child has no age word, a band is several" {
+              let who pronouns who people =
+                  (lineOf
+                      pronouns
                       { woman with
                           Who = who
                           People = people })
                       .Split(',')[0]
 
-              Expect.equal (who Who.Boy People.Human) "A boy" "a boy"
-              Expect.equal (who Who.Girl People.HalfElf) "A half-elf girl" "a girl"
-              Expect.equal (who Who.Person People.Human) "A middle-aged person" "the sex is not known"
-              Expect.equal (who Who.Man People.Goblin) "A middle-aged goblin man" "a goblin"
-              Expect.equal (who Who.Band People.Human) "A band of people" "several"
-              Expect.equal (who Who.Band People.Elf) "A band of elves" "several elves"
-              Expect.equal (who Who.Band People.Goblin) "A band of goblins" "several goblins"
+              let he, they = Some Pronouns.He, Some Pronouns.They
+              Expect.equal (who he Who.Child People.Human) "A boy" "a boy"
+              Expect.equal (who she Who.Child People.HalfElf) "A half-elf girl" "a girl"
+              Expect.equal (who they Who.Child People.Human) "A child" "a child"
+              Expect.equal (who they Who.Adult People.Dwarf) "A middle-aged dwarf person" "they"
+              Expect.equal (who None Who.Adult People.Human) "A middle-aged person" "a log before #311"
+              Expect.equal (who he Who.Adult People.Goblin) "A middle-aged goblin man" "a goblin"
+              Expect.equal (who they Who.Band People.Human) "A band of people" "several"
+              Expect.equal (who they Who.Band People.Elf) "A band of elves" "several elves"
+              Expect.equal (who they Who.Band People.Goblin) "A band of goblins" "several goblins"
           }
 
           test "a creature and a people outside the list are told by their kind, and refused without it" {
@@ -64,7 +72,7 @@ let tests =
 
               Expect.equal (line creature) "A suit of rusted armour." "what it is, never only a creature"
               Expect.equal (line { creature with Kind = "old wolf" }) "An old wolf." "a wolf"
-              Expect.isError (text { creature with Kind = "none" }) "no kind, no look"
+              Expect.isError (text she { creature with Kind = "none" }) "no kind, no look"
 
               Expect.equal
                   (line
@@ -81,7 +89,7 @@ let tests =
 
               Expect.stringStarts (line tabaxi) "A middle-aged tabaxi woman," "never drawn as a human"
               Expect.stringStarts (line { tabaxi with Who = Who.Band }) "A band of tabaxi," "several of them"
-              Expect.isError (text { tabaxi with Kind = "" }) "no kind, no look"
+              Expect.isError (text she { tabaxi with Kind = "" }) "no kind, no look"
               Expect.stringStarts (line { woman with Kind = "fishwife" }) "A middle-aged woman," "not needed, not told"
           }
 
@@ -150,11 +158,11 @@ let tests =
 
           test "one person without hair or clothes is refused; a bald head is an answer" {
               Expect.equal
-                  (text { woman with Hair = "none" })
+                  (text she { woman with Hair = "none" })
                   (Error "the look has no hair, nor says the head is bald")
                   "no hair"
 
-              Expect.equal (text { woman with Clothes = "none" }) (Error "the look has no clothes") "no clothes"
+              Expect.equal (text she { woman with Clothes = "none" }) (Error "the look has no clothes") "no clothes"
               Expect.equal (line { woman with Hair = "Bald" }) "A middle-aged woman, bald, a patched grey coat." "bald"
 
               Expect.equal
@@ -169,31 +177,34 @@ let tests =
                   "A middle-aged woman, bald, a grey beard, a patched grey coat."
                   "the beard stays"
 
-              Expect.isError (text { woman with Hair = "no hair visible" }) "not seen is not bald"
+              Expect.isError (text she { woman with Hair = "no hair visible" }) "not seen is not bald"
           }
 
           test "hair is called hair, and each part starts in lower case" {
-              let hair who words =
-                  line
+              let hair pronouns words =
+                  lineOf
+                      pronouns
                       { woman with
-                          Who = who
                           Hair = words
                           Clothes = "A grey coat" }
 
               Expect.equal
-                  (hair Who.Man "Short, dark and unkempt")
+                  (hair (Some Pronouns.He) "Short, dark and unkempt")
                   "A middle-aged man, short, dark and unkempt hair, a grey coat."
                   "said"
 
               Expect.equal
-                  (hair Who.Man "hidden under a hood")
+                  (hair (Some Pronouns.He) "hidden under a hood")
                   "A middle-aged man, hair hidden under a hood, a grey coat."
                   "where it is comes after it"
 
-              Expect.equal (hair Who.Man "damp waves") "A middle-aged man, damp waves, a grey coat." "waves are hair"
+              Expect.equal
+                  (hair (Some Pronouns.He) "damp waves")
+                  "A middle-aged man, damp waves, a grey coat."
+                  "waves are hair"
 
               Expect.equal
-                  (hair Who.Man "grey dreadlocks")
+                  (hair (Some Pronouns.He) "grey dreadlocks")
                   "A middle-aged man, grey dreadlocks, a grey coat."
                   "already said"
 

@@ -383,6 +383,7 @@ let lookPages = 2
 type LookAsk =
     { Kind: CastKind
       Name: string
+      Pronouns: Pronouns option // a person's (#311)
       Words: string list }
 
 let private kindAndName (world: World) (entity: EntityRef) =
@@ -406,6 +407,7 @@ let lookAsk (pages: Page list) (world: World) (entity: EntityRef) : LookAsk opti
 
         { Kind = kind
           Name = name
+          Pronouns = World.pronounsOf world entity
           Words = words })
 
 /// The event that gives `entity` the look `look`. A person's or a place's `Visual`

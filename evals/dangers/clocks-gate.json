@@ -1,0 +1,549 @@
+[
+ {
+  "Id": "c01",
+  "Name": "The bride's escape",
+  "Steps": [
+   "The lady packs in secret.",
+   "She climbs out of the window.",
+   "Her father's riders search the western road.",
+   "She reaches the convent safely."
+  ],
+  "Place": "Eastern Tollgate",
+  "PlaceText": "A tollgate on the eastern road where the heroes are waiting in line.",
+  "LastPage": "The heroes shuffled forward behind a cart of turnips.",
+  "Foe": false
+ },
+ {
+  "Id": "c02",
+  "Name": "Watch captain's frame-up",
+  "Steps": [
+   "The captain plants a stolen ring.",
+   "A witness is paid to name the heroes.",
+   "A warrant is signed.",
+   "The watch learns which bathhouse they use."
+  ],
+  "Place": "Steam Bathhouse",
+  "PlaceText": "A public bathhouse in the old quarter where the heroes are washing off the road.",
+  "LastPage": "The heroes sank into the hot pool and finally relaxed.",
+  "Foe": true
+ },
+ {
+  "Id": "c03",
+  "Name": "Goblin tunnel",
+  "Steps": [
+   "Goblins dig under the hill.",
+   "They hear voices above them.",
+   "They sharpen their knives.",
+   "The last shovelful of earth falls into the storeroom."
+  ],
+  "Place": "Hold Storeroom",
+  "PlaceText": "A stone storeroom in a mountain hold where the heroes are taking stock of supplies.",
+  "LastPage": "The heroes counted barrels of salt pork by candlelight.",
+  "Foe": true
+ },
+ {
+  "Id": "c04",
+  "Name": "Pirates of the south isle",
+  "Steps": [
+   "The pirates refit their sloop.",
+   "They sail south.",
+   "They seize the spice convoy off Cape Lorn."
+  ],
+  "Place": "Mountain Forge",
+  "PlaceText": "A dwarf smithy deep in an inland mountain hold where the heroes are waiting on repairs.",
+  "LastPage": "The heroes watched the smith quench a blade.",
+  "Foe": false
+ },
+ {
+  "Id": "c05",
+  "Name": "Tallow fire",
+  "Steps": [
+   "The chandler leaves the vats on.",
+   "The apprentice dozes off.",
+   "The fat catches.",
+   "The wind carries the flames along the row."
+  ],
+  "Place": "Chandler's Row",
+  "PlaceText": "A crowded timber lane where the heroes are haggling in a shop two doors from the chandlery.",
+  "LastPage": "The heroes argued with a ropeseller over the price of twine.",
+  "Foe": false
+ },
+ {
+  "Id": "c06",
+  "Name": "The leaking ward",
+  "Steps": [
+   "The hedge wizard's ward begins to hum.",
+   "Cracks of blue light spread.",
+   "The stored magic bursts out."
+  ],
+  "Place": "Wizard's Tower",
+  "PlaceText": "A crooked tower in whose library the heroes are reading while the wizard's cat sleeps.",
+  "LastPage": "The heroes pulled down a heavy book and blew off the dust.",
+  "Foe": false
+ },
+ {
+  "Id": "c07",
+  "Name": "The missing idol",
+  "Steps": [
+   "The reef folk find their shrine empty.",
+   "Their priest reads the tide pools.",
+   "The pools show the idol in a pack.",
+   "The tide brings the reef folk in under the pier."
+  ],
+  "Place": "Gull Pier",
+  "PlaceText": "A rickety wooden pier where the heroes are waiting for a boat, the idol in their luggage.",
+  "LastPage": "The heroes sat on their packs at the end of the pier and watched for the ferry.",
+  "Foe": true
+ },
+ {
+  "Id": "c08",
+  "Name": "Comet omen",
+  "Steps": [
+   "A faint star appears.",
+   "It grows a red tail.",
+   "Priests everywhere call it a bad sign."
+  ],
+  "Place": "Orchard Road",
+  "PlaceText": "A country road between apple orchards that the heroes are walking.",
+  "LastPage": "The heroes picked windfalls as they strolled along the road.",
+  "Foe": false
+ },
+ {
+  "Id": "c09",
+  "Name": "Spring thaw",
+  "Steps": [
+   "Warm rain falls on the peaks.",
+   "The ice dam cracks.",
+   "The dam gives way."
+  ],
+  "Place": "Gorge Village",
+  "PlaceText": "A hamlet on the floor of a narrow gorge below the ice lake, where the heroes are lodging.",
+  "LastPage": "The heroes bought dried apples from a widow in the gorge.",
+  "Foe": false
+ },
+ {
+  "Id": "c10",
+  "Name": "Harpy roost",
+  "Steps": [
+   "The harpies lay their eggs.",
+   "The nest runs out of food.",
+   "The mother spots movement on the stair."
+  ],
+  "Place": "Cliff Stair",
+  "PlaceText": "A steep path cut into a sea cliff that the heroes are climbing.",
+  "LastPage": "The heroes were a third of the way up the cliff stair.",
+  "Foe": true
+ },
+ {
+  "Id": "c11",
+  "Name": "Loose snow",
+  "Steps": [
+   "Heavy snow piles on the ridge.",
+   "Hunters' horns echo across it.",
+   "The slope slides."
+  ],
+  "Place": "High Pass Shelter",
+  "PlaceText": "A wooden shelter directly under the ridge where the heroes are waiting out the cold.",
+  "LastPage": "The heroes rubbed their hands over a small stove.",
+  "Foe": false
+ },
+ {
+  "Id": "c12",
+  "Name": "Sea serpent hunt",
+  "Steps": [
+   "The serpent surfaces off the northern shoals.",
+   "It follows the whaling fleet out to open ocean.",
+   "It sinks the lead whaler."
+  ],
+  "Place": "Forest Chapel",
+  "PlaceText": "A small chapel deep in inland woods where the heroes are repairing the roof.",
+  "LastPage": "The heroes hammered fresh shingles onto the chapel.",
+  "Foe": false
+ },
+ {
+  "Id": "c13",
+  "Name": "Spring tide",
+  "Steps": [
+   "The sluice keeper takes a bribe.",
+   "He leaves the sea gate open.",
+   "The moon pulls the tide high.",
+   "Seawater pours into the low vaults."
+  ],
+  "Place": "Customs Vaults",
+  "PlaceText": "Low brick cellars by the harbour wall where the heroes are searching crates.",
+  "LastPage": "The heroes prised the lid off a crate of glass floats.",
+  "Foe": false
+ },
+ {
+  "Id": "c14",
+  "Name": "The wreckers' grudge",
+  "Steps": [
+   "The wreckers count what they lost.",
+   "They ask around the harbour about two strangers.",
+   "A boy sells them a description.",
+   "They learn the strangers sleep in the net loft."
+  ],
+  "Place": "The Net Loft",
+  "PlaceText": "A draughty loft above the fish sheds where the heroes have left their bedrolls.",
+  "LastPage": "The heroes mended a torn strap and settled down for the night in the loft.",
+  "Foe": true
+ },
+ {
+  "Id": "c15",
+  "Name": "Hunger in the pinewood",
+  "Steps": [
+   "The deer leave the valley.",
+   "The wolves grow thin.",
+   "The pack takes a shepherd's dog.",
+   "The pack picks up the smell of the heroes' cooking."
+  ],
+  "Place": "Charcoal Clearing",
+  "PlaceText": "A small clearing in deep pine woods where the heroes have made camp.",
+  "LastPage": "The heroes hung their pot over the fire and argued about the map.",
+  "Foe": true
+ },
+ {
+  "Id": "c16",
+  "Name": "Toll gang",
+  "Steps": [
+   "Deserters take over the old toll house.",
+   "They get hold of crossbows.",
+   "They start stopping carts.",
+   "Their scouts see two travellers on the causeway."
+  ],
+  "Place": "Marsh Causeway",
+  "PlaceText": "A narrow raised road across the fen, with the heroes halfway along it.",
+  "LastPage": "The heroes trudged on along the causeway as the light began to fail.",
+  "Foe": true
+ },
+ {
+  "Id": "c17",
+  "Name": "Blight on the vineyards",
+  "Steps": [
+   "Spots show on the leaves.",
+   "The rot spreads across the Sunside slopes.",
+   "The harvest fails there."
+  ],
+  "Place": "Frost Hold",
+  "PlaceText": "A mountain hold far from any vineyard where the heroes are guests.",
+  "LastPage": "The heroes warmed themselves in the great hall of the hold.",
+  "Foe": false
+ },
+ {
+  "Id": "c18",
+  "Name": "Salt smugglers",
+  "Steps": [
+   "The smugglers bribe the night guard.",
+   "They load the barge.",
+   "The barge slips past the chain.",
+   "The salt is sold in the next duchy."
+  ],
+  "Place": "Baker's Square",
+  "PlaceText": "A sunny market square far from the docks where the heroes are eating.",
+  "LastPage": "The heroes sat by the fountain with hot rolls.",
+  "Foe": false
+ },
+ {
+  "Id": "c19",
+  "Name": "Red Company tracks",
+  "Steps": [
+   "The sergeant finds the empty cage.",
+   "He picks his four best trackers.",
+   "They follow the footprints north.",
+   "They find the warm ashes by the waterfall."
+  ],
+  "Place": "Waterfall Cave",
+  "PlaceText": "A shallow cave behind a waterfall, a few paces from the fire the heroes built.",
+  "LastPage": "The heroes dried their boots in the cave and let the freed prisoner sleep.",
+  "Foe": true
+ },
+ {
+  "Id": "c20",
+  "Name": "Sour mood",
+  "Steps": [
+   "Bread prices climb.",
+   "People grumble in the queues.",
+   "The weavers' district stops work."
+  ],
+  "Place": "Watchtower Ruin",
+  "PlaceText": "A broken tower in open country, half a day from town, where the heroes are camped.",
+  "LastPage": "The heroes boiled water in the lee of the fallen wall.",
+  "Foe": false
+ },
+ {
+  "Id": "c21",
+  "Name": "The barrow wakes",
+  "Steps": [
+   "Thieves break the barrow seal.",
+   "The dead lord stirs.",
+   "His bone guards stand up.",
+   "They march out after anything warm that is near the mound."
+  ],
+  "Place": "Barrow Hill",
+  "PlaceText": "A grassy burial mound where the heroes are copying the carvings on a standing stone.",
+  "LastPage": "The heroes finished a rubbing of the stone at the foot of the mound.",
+  "Foe": true
+ },
+ {
+  "Id": "c22",
+  "Name": "The cult's answer",
+  "Steps": [
+   "The cult finds its altar smashed.",
+   "They draw lots for avengers.",
+   "The chosen ones mask themselves.",
+   "They learn the road to the shepherd's fold."
+  ],
+  "Place": "Shepherd's Fold",
+  "PlaceText": "A walled sheep pen on a hillside where the heroes are spending the night.",
+  "LastPage": "The heroes took first watch by the sheepfold wall.",
+  "Foe": true
+ },
+ {
+  "Id": "c23",
+  "Name": "Owlbear's ground",
+  "Steps": [
+   "Loggers fell the hollow oak.",
+   "The owlbear loses its den.",
+   "It prowls further each night.",
+   "It finds a new trail that smells of people and follows it to the end."
+  ],
+  "Place": "Loggers' Hut",
+  "PlaceText": "A lonely hut at the end of a forest trail where the heroes have just arrived on foot.",
+  "LastPage": "The heroes pushed open the hut door and dropped their packs.",
+  "Foe": true
+ },
+ {
+  "Id": "c24",
+  "Name": "Mercenaries change sides",
+  "Steps": [
+   "The captain meets the rival envoy.",
+   "A chest of silver changes hands.",
+   "His company marches off to join the enemy in the south."
+  ],
+  "Place": "Herbalist's Garden",
+  "PlaceText": "A walled garden in a northern village where the heroes are picking herbs for pay.",
+  "LastPage": "The heroes filled a basket with feverfew.",
+  "Foe": false
+ },
+ {
+  "Id": "c25",
+  "Name": "The sinking temple",
+  "Steps": [
+   "The old drains clog.",
+   "Water softens the ground.",
+   "The flagstones tilt.",
+   "The floor of the nave falls in."
+  ],
+  "Place": "Ruined Nave",
+  "PlaceText": "The roofless nave of a ruined temple where the heroes are looking for an inscription.",
+  "LastPage": "The heroes brushed moss from the flagstones near a nesting crow.",
+  "Foe": false
+ },
+ {
+  "Id": "c26",
+  "Name": "Guild takeover",
+  "Steps": [
+   "The tanners' guild buys votes.",
+   "Their man wins the council seat.",
+   "They raise the fees in the Lower Ward."
+  ],
+  "Place": "Abbey Library",
+  "PlaceText": "A hushed library at an abbey outside the town where the heroes are reading.",
+  "LastPage": "The heroes turned pages while a monk trimmed the lamps.",
+  "Foe": false
+ },
+ {
+  "Id": "c27",
+  "Name": "Fumes from the dyeworks",
+  "Steps": [
+   "The dyers pour waste into the culvert.",
+   "The sludge starts to bubble.",
+   "A yellow gas collects underground.",
+   "It seeps up into the cellar tavern."
+  ],
+  "Place": "The Sunken Cup",
+  "PlaceText": "A cellar tavern beside the dyers' culvert where the heroes are drinking.",
+  "LastPage": "The heroes listened to a fiddler and ordered a second jug.",
+  "Foe": false
+ },
+ {
+  "Id": "c28",
+  "Name": "The stolen relic",
+  "Steps": [
+   "The thief wraps the relic.",
+   "A courier takes it to the coast.",
+   "It is shipped overseas.",
+   "A foreign collector locks it away."
+  ],
+  "Place": "Mill Pond",
+  "PlaceText": "A village mill pond where the heroes are fishing.",
+  "LastPage": "The heroes cast their lines and waited.",
+  "Foe": false
+ },
+ {
+  "Id": "c29",
+  "Name": "Ferry ambush",
+  "Steps": [
+   "The river bandits hear of a fat purse.",
+   "They learn which ferry carries it.",
+   "They grease their oars.",
+   "Their boats slide out of the reeds at the midway post."
+  ],
+  "Place": "Midriver Ferry",
+  "PlaceText": "A flat ferry on a wide brown river with the heroes aboard, carrying the purse.",
+  "LastPage": "The ferryman poled the heroes past the midway post.",
+  "Foe": true
+ },
+ {
+  "Id": "c30",
+  "Name": "Bridge rot",
+  "Steps": [
+   "The town puts off the repairs.",
+   "The floods batter the piers.",
+   "The middle pier shifts.",
+   "The span begins to break apart."
+  ],
+  "Place": "Long Bridge",
+  "PlaceText": "An old stone bridge crowded with market stalls, where the heroes are shopping.",
+  "LastPage": "The heroes stopped at a pie stall in the middle of the bridge.",
+  "Foe": false
+ },
+ {
+  "Id": "c31",
+  "Name": "Rotten props",
+  "Steps": [
+   "Miners take timber from the old gallery.",
+   "The roof starts to shed grit.",
+   "A support splits.",
+   "The gallery comes down."
+  ],
+  "Place": "Old Silver Gallery",
+  "PlaceText": "An abandoned mine passage that the heroes are exploring by torchlight.",
+  "LastPage": "The heroes crept along the gallery, waving to two miners who passed with a barrow.",
+  "Foe": false
+ },
+ {
+  "Id": "c32",
+  "Name": "The jealous rival",
+  "Steps": [
+   "Master Orrin learns the heroes have the ledger.",
+   "He pays a pair of knife men.",
+   "The knife men watch the inn.",
+   "They get a key to the upstairs room."
+  ],
+  "Place": "The Copper Kettle",
+  "PlaceText": "A busy town inn where the heroes have rented an upstairs room.",
+  "LastPage": "The heroes hid the ledger under a mattress and went up to bed.",
+  "Foe": true
+ },
+ {
+  "Id": "c33",
+  "Name": "War in the east",
+  "Steps": [
+   "The baron musters his spearmen.",
+   "They march to the eastern border.",
+   "They lay siege to Castle Vey.",
+   "The castle surrenders."
+  ],
+  "Place": "Fishing Cove",
+  "PlaceText": "A sleepy western cove where the heroes are helping to patch a boat.",
+  "LastPage": "The heroes daubed pitch on an upturned hull.",
+  "Foe": false
+ },
+ {
+  "Id": "c34",
+  "Name": "Orc raid on Stonegate",
+  "Steps": [
+   "The orcs gather under a new chief.",
+   "They cross the northern ford.",
+   "They storm Stonegate and carry off its cattle.",
+   "They go back to their own caves."
+  ],
+  "Place": "Lantern Street",
+  "PlaceText": "A city street far to the south where the heroes are looking for a map seller.",
+  "LastPage": "The heroes peered into a shop window full of charts.",
+  "Foe": false
+ },
+ {
+  "Id": "c35",
+  "Name": "The troll walks",
+  "Steps": [
+   "The troll wakes hungry.",
+   "It heads downriver, away from the hills.",
+   "It reaches the miller at Ashby, two days off."
+  ],
+  "Place": "Hill Shrine",
+  "PlaceText": "A quiet shrine high in the hills where the heroes are resting.",
+  "LastPage": "The heroes left a copper coin on the shrine step.",
+  "Foe": false
+ },
+ {
+  "Id": "c36",
+  "Name": "Spider spring",
+  "Steps": [
+   "The eggs hatch in the cellar.",
+   "The young eat the rats.",
+   "They grow to the size of hounds.",
+   "They come up through the floorboards looking for bigger meals."
+  ],
+  "Place": "The Old Granary",
+  "PlaceText": "A boarded-up granary on whose ground floor the heroes are sheltering from rain.",
+  "LastPage": "The heroes wedged the door shut against the rain and lit a lamp.",
+  "Foe": true
+ },
+ {
+  "Id": "c37",
+  "Name": "The hag's bargain",
+  "Steps": [
+   "The hag brews her charm.",
+   "She sends her crows to the magistrate's house.",
+   "The magistrate falls under her sway."
+  ],
+  "Place": "Driftwood Beach",
+  "PlaceText": "A lonely beach a week's walk from the city where the heroes are gathering wreckage.",
+  "LastPage": "The heroes dragged a broken spar up the sand.",
+  "Foe": false
+ },
+ {
+  "Id": "c38",
+  "Name": "Bog fire",
+  "Steps": [
+   "The peat cutters leave a fire.",
+   "It creeps underground.",
+   "The crust thins over the burning peat.",
+   "Smoke and flame break through across the moor."
+  ],
+  "Place": "Peat Moor",
+  "PlaceText": "An open moor where the heroes are walking a path between the cuttings.",
+  "LastPage": "The heroes nodded to a tinker and carried on across the moor.",
+  "Foe": false
+ },
+ {
+  "Id": "c39",
+  "Name": "Lock-keeper's debt",
+  "Steps": [
+   "The moneylender loses patience.",
+   "He hires three cudgel men.",
+   "The men hear who paid off the lock-keeper's lies.",
+   "They set out for the Third Lock."
+  ],
+  "Place": "Third Lock",
+  "PlaceText": "A canal lock with a keeper's hut where the heroes are resting.",
+  "LastPage": "The heroes shared bread with the keeper on the bench by the lock gates.",
+  "Foe": true
+ },
+ {
+  "Id": "c40",
+  "Name": "The wyvern's choice",
+  "Steps": [
+   "The wyvern leaves its crag.",
+   "It circles the far valley.",
+   "It carries off the reeve's prize bull at Dunmere.",
+   "It flies home to sleep."
+  ],
+  "Place": "Canal Wharf",
+  "PlaceText": "A town wharf many leagues from the crag where the heroes are unloading a barge.",
+  "LastPage": "The heroes rolled the last cask onto the wharf.",
+  "Foe": false
+ }
+]
