@@ -120,7 +120,9 @@ if (button) {
   };
   button.addEventListener("click", () => toggle(panel.hidden !== false));
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !panel.hidden) toggle(false);
+    if (event.key !== "Escape" || panel.hidden) return;
+    if (panel.contains(document.activeElement)) button.focus(); // not left on a hidden choice
+    toggle(false);
   });
   document.addEventListener("click", (event) => {
     const target = event.target as Node;

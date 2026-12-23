@@ -48,7 +48,8 @@ let arcaneRecovery (character: Character) =
 /// every pool, one level of Exhaustion removed.
 /// A stable character who is Down wakes on a rest (docs/rules-cuts.md): on a short rest with 1 HP (the SRD's "a stable
 /// creature regains 1 HP after 1d4 hours") and may then spend Hit Dice; on a long rest, fully healed. One still
-/// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead.
+/// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead. A long rest
+/// nobody could take only passes the time: it does not count as the last one taken (#341).
 let rest (rng: Rng) (world: World) (kind: RestKind) =
     let members =
         world.Party
@@ -114,7 +115,7 @@ let rest (rng: Rng) (world: World) (kind: RestKind) =
               if character.Exhaustion > 0 then
                   ExhaustionSet(character.Id, character.Exhaustion - 1) ]
         |> thenTime 480
-        |> fun events -> events @ [ LongRestEnded (Evolve.fold world events).Clock ]
+        |> fun events -> if members.IsEmpty then events else events @ [ LongRestEnded (Evolve.fold world events).Clock ]
 
 /// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
 let private longRestGap = 16 * 60

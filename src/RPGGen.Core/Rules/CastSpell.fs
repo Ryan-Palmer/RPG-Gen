@@ -68,46 +68,52 @@ let private slotFor (character: Character) (entry: Spells.ClassCasting) (spell: 
               left >= 1, $"{character.Name} has no level {level} spell slot left" ]
         |> Result.map (fun () -> level, Some pool)
 
-/// Conditions a spell imposes on one creature, and those its Concentration holds. Held conditions have no clock of
-/// their own: they end with the Concentration. Others last the spell's duration (an instantaneous spell's, such as
-/// Color Spray's "until the end of your next turn", one round): round timers in a fight, minutes outside one.
+/// Conditions a spell imposes on one creature, and those its Concentration holds. A Concentration spell holds its
+/// conditions, also those that are there already for a time: another spell's, or one with a clock (#344). One that is
+/// there with no end (a downed character's Prone) needs no holder. Other spells give theirs a clock: the spell's
+/// duration (an instantaneous spell's, such as Color Spray's "until the end of your next turn", one round), as a round
+/// timer in a fight and a minute outside one. A condition with a clock keeps the one it has.
 let private impose (world: World) (spell: Spells.SpellData) (bearer: Character) (conditions: Condition list) =
-    let fresh = conditions |> List.filter (bearer.Conditions.ContainsKey >> not)
-
     let span =
         match spell.Duration with
         | Spells.For span -> span
         | Spells.Instantaneous
         | Spells.UntilDispelled -> Spells.Rounds 1
 
-    let events =
-        [ for condition in fresh do
-              match spell.Concentration, world.Combat with
-              | true, _ -> ConditionAdded(bearer.Id, condition, None)
-              | false, Some combat ->
-                  ConditionAdded(bearer.Id, condition, None)
+    let minute = GameTime(World.startMinute world + Spellcasting.minutesOf span)
 
-                  RoundTimerSet
-                      { Who = bearer.Id
-                        Condition = condition
-                        EndsAfterRound = combat.Round + Spellcasting.roundsOf span }
-              | false, None ->
-                  ConditionAdded(
-                      bearer.Id,
-                      condition,
-                      Some(GameTime(World.startMinute world + Spellcasting.minutesOf span))
-                  ) ]
+    let events, holds =
+        [ for condition in conditions do
+              let hold =
+                  { Bearer = bearer.Id
+                    Effect = condition }
 
-    let holds =
-        if spell.Concentration then
-            fresh
-            |> List.map (fun condition ->
-                { Bearer = bearer.Id
-                  Effect = condition })
-        else
-            []
+              let there = bearer.Conditions.ContainsKey condition
+              let clocked = Spellcasting.hasOwnClock world hold
+              let held = Spellcasting.heldBySpell world hold
 
-    events, holds
+              if spell.Concentration then
+                  [ if not there then
+                        ConditionAdded(bearer.Id, condition, None) ],
+                  [ if not there || clocked || held then
+                        hold ]
+              else
+                  [ match world.Combat with
+                    | _ when there && (clocked || not held) -> ()
+                    | Some combat ->
+                        if not there then
+                            ConditionAdded(bearer.Id, condition, None)
+
+                        RoundTimerSet
+                            { Who = bearer.Id
+                              Condition = condition
+                              EndsAfterRound = combat.Round + Spellcasting.roundsOf span }
+                    | None when there -> ConditionTimed(bearer.Id, condition, minute)
+                    | None -> ConditionAdded(bearer.Id, condition, Some minute) ],
+                  [] ]
+        |> List.unzip
+
+    List.concat events, List.concat holds
 
 /// An NPC hit by a harmful spell turns Hostile, as one attacked does (Mechanics.strike); a dead one does not. Pass the
 /// target as the hit left it.
@@ -414,13 +420,10 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
             | Spells.AutoHit(damage, _) -> resolveAutoHit cast damage start
             | Spells.Healing(dice, addModifier) -> resolveHealing cast dice addModifier start
 
-        // Anyone the spell incapacitated loses their own Concentration; then the new one, if the caster can hold it.
-        // A Rage ends too for anyone the spell incapacitated (#27).
-        let lapsed = Spellcasting.lapses resolvedState.World @ ClassFeatures.lapses resolvedState.World
-
-        let concentration =
-            [ yield! lapsed
-              if spell.Concentration && Sheet.canAct (current resolvedState caster.Id) then
+        // The new Concentration first: what it holds stays when another caster's ends (#344). Then anyone the spell
+        // left unable to act loses their own (the caster too, caught in their own spell), and a Rage (#27).
+        let started =
+            [ if spell.Concentration then
                   ConcentrationStarted(
                       caster.Id,
                       { Spell = spell.Key
@@ -428,6 +431,10 @@ let castPaid (atThing: bool) (free: string option) (rng: Rng) (world: World) (re
                         EndsAfterRound = Spellcasting.untilRound world spell.Duration
                         Holds = resolvedState.Holds }
                   ) ]
+
+        let after = Evolve.fold resolvedState.World started
+
+        let concentration = started @ Spellcasting.lapses after @ ClassFeatures.lapses after
 
         return
             { CastOutcome.Rolls = resolvedState.Rolls

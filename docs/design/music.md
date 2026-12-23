@@ -33,14 +33,14 @@ So the music changes about every four or five pages. Tension and Calm need the m
 
 ## 3. The player (`web/src/music.ts`)
 
-- **Loop:** a generated clip has no clean loop point. Each clip fades in over the last 6 seconds of the one before (equal power). A mood with several takes plays them in turn, and goes on from there when it comes back.
+- **Loop:** a generated clip has no clean loop point. Each clip fades in over the last 6 seconds of the one before (equal power). A mood with several takes draws the next one by the reader's votes, and "Play another tune" changes it at once (#320, `docs/design/music-refresh.md`).
 - **Mood change:** the old mood fades out over 3 seconds while the new one fades in.
 - **Under the narrator:** the music drops to 30% while the storyteller speaks, unless the storyteller is muted.
 - **Loudness:** each clip is brought to the same average level, so Battle is not louder than Calm.
 - **Memory:** only the playing mood's clips stay decoded (some 20 MB a minute of sound).
 - **Hidden tab:** the music pauses, unless the storyteller is still reading there.
 - **A take that cannot be read** is skipped; the mood plays its others.
-- **Without a library** the page stays silent. The fake engine serves a short tone for each mood.
+- **Without a library** the page stays silent. The fake engine serves two short tones for each mood, and one for Battle.
 
 ## 4. Making the library
 

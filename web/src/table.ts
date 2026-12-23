@@ -4,7 +4,7 @@
 // question only a roll could settle comes with a button that writes the check into the quill; the reader sends it,
 // and it turns a page as usual.
 import type { TableAnswer } from "./api.js";
-import { el } from "./dom.js";
+import { el, focusUnlessMoved } from "./dom.js";
 
 /** How many answers the card keeps, newest first. */
 export const kept = 3;
@@ -80,7 +80,8 @@ export class TableTalk {
     );
     while (this.list.children.length > kept) this.list.lastElementChild?.remove();
     this.card.hidden = false;
-    buttons[0]?.focus(); // answered from the keyboard, or by carrying on with Tab
+    // Answered from the keyboard, or by carrying on with Tab; but never taken from a form the reader types in (#341).
+    if (buttons[0]) focusUnlessMoved(buttons[0]);
   }
 
   /** The page was written (or torn out): the DM's question about it goes. */

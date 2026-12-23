@@ -256,7 +256,7 @@ let drinkWith (answer: RulingAnswer option) (rng: Rng) (world: World) (actor: Ch
             | Some dice when actor.Hp.Current < actor.Hp.Max -> Harm.heal actor (snd (Rng.roll rng dice))
             | _ -> []
 
-        healing @ [ ItemDestroyed(item.Id, drunkReason) ]
+        healing @ Lookup.spilled world item @ [ ItemDestroyed(item.Id, drunkReason) ]
 
 // ---------- the focused questions' verdicts (#181) ----------
 
@@ -599,6 +599,19 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
 
     let drop, keep = ops |> List.partition (reason >> Option.isSome)
     keep, drop |> List.map (fun op -> dropped (reason op |> Option.defaultValue "") op)
+
+/// The Resolver's conditions on heroes (#281, #293, docs/design/condition-sources.md): a hero's condition comes only from
+/// what code plays (a fall that hurts, 0 hp, a spell, a won shove or grapple). Asked for the state a failure leaves, the
+/// model names one whether or not anything on the page causes it. Anyone else keeps theirs: a foe tied up or knocked
+/// out is the players' doing. Returns the ops to apply and the dropped ones, each with the reason.
+let dropHeroConditions (world: World) (ops: Op list) =
+    let drop, keep =
+        ops
+        |> List.partition (function
+            | AddCondition(who, _, _) -> List.contains who world.Party
+            | _ -> false)
+
+    keep, drop |> List.map (dropped "a hero's conditions come from what code plays")
 
 /// The Resolver's AwardXp on a page where code pays XP by rule (#133): a foe overcome without a fight (by the dice
 /// already, or by a SetAttitude in these ops after a party success). The award would pay twice, so it is dropped. A

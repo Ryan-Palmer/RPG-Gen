@@ -63,7 +63,7 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// apply the rest.
 ///
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
-/// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
+/// Prone, a drunk potion), a hero's conditions (#281) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
 let attempt
@@ -79,7 +79,8 @@ let attempt
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
-    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
+    let sourced, conditionsDropped = Rulings.dropHeroConditions world priced
+    let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
     let timed = Evolve.fold world time
@@ -97,7 +98,7 @@ let attempt
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
-        @ under "ruledropped" (startsDropped @ (appliedDropped @ xpDropped |> List.map _.Op))
+        @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" priceFixed
       Accepted = paid.Accepted }
 
@@ -365,8 +366,16 @@ let private repairStage
         emit (Stage "repairing")
         use repairSpan = Telemetry.span "repair"
 
+        // A repair call that throws is a repair that failed, not a lost turn (#341).
         let! unsettledRepair, _, repairCall =
-            resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+            task {
+                try
+                    return! resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+                with
+                | :? OperationCanceledException when ct.IsCancellationRequested ->
+                    return raise (OperationCanceledException ct)
+                | error -> return Error error.Message, "", marker engine.Resolver.Name
+            }
 
         let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
             match unsettledRepair with

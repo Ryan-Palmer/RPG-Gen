@@ -37,7 +37,7 @@ The fake engine uses `.run/fake-characters`.
 - `Pronouns` is `"She"`, `"He"`, `"They"` or `"It"` (#311). A file without them, or a hero kept from an older story, still opens: the page says they are not chosen yet, and the form asks for them.
 - **The back story is `Concept`**: one line of up to 300 characters, which every prompt already reads. A longer one would change the prompts, so it is not here.
 - `Talk` is how they talk, for when they are somebody the party meets (#331). It may be left out. No story reads it yet, and the form says so.
-- `Portrait` is written by the app: the look and the art style that the picture beside the file (`<name>.png`) was drawn from.
+- `Portrait` is written by the app: the look, the pronouns and the art style that the picture beside the file (`<name>.png`) was drawn from.
 - **No level, gear, coin or experience is in the file.** So no purse can go out of date when coins change (#329).
 - The file's name is the character's id. Any name will do. A new character is never written over an old one (`tamsin-reed.json`, then `tamsin-reed-2.json`).
 
@@ -56,7 +56,7 @@ The names of known characters stay in that folder: nothing in the repo, its test
 | Class and skills | as they stand | the same |
 | Ability scores | taken apart into the Standard Array and a +2 and +1 | the same |
 | Expertise | what a level-1 character of the class has | the same |
-| Portrait | copied | copied if the look and the art style are the same, else drawn again |
+| Portrait | copied | copied if the look, the pronouns and the art style are the same, else drawn again |
 | Level, experience, gear, coin | **left behind** | level 1, with the class's kit and coin |
 
 **Why a high-level hero starts again at level 1.** The rules for a new character check them, never the file. Anyone can write a level or a magic sword into a

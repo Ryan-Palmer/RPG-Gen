@@ -23,6 +23,7 @@ let private page number (timings: (string * float) list) : Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
