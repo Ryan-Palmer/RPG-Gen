@@ -1,6 +1,6 @@
 # A hero's condition needs a source that code knows (#281, #293)
 
-Status: step 1, 23 Dec. Not merged; part of it waits for Ryan (does story fear still touch the dice?).
+Status: step 1 passed, 23 Dec; Ryan said yes to the fear part. Not merged: new stories (section 5) have not been played.
 
 The parked question (`no-cause-conditions.md`) asked what caused a condition after the Resolver had given it. This asks less: the Resolver is asked which state
 a hero is in, not what happened, so it names a state for nearly every failure. **A condition on a hero then comes only from what code plays:** a fall that
@@ -81,7 +81,24 @@ long 4 to 25 of 246. Today 936 of 4,310 dev pages and 1,069 of 1,667 soak pages 
 
 ## 4. What is open
 
-- **Ryan's answer on fear.** If story fear should still touch the dice, Frightened is left out of the drop, and about 9 in 10 of them stay false.
+- **Fear is answered.** Asked "Should fear affect dice rolls only when a creature or spell causes it?", Ryan said "Yes, real causes only" (23 Dec). So Frightened stays in the drop, as built.
+- **But no creature can frighten a hero yet.** The only source in code is the Fear spell, and only heroes cast. None of the 15 stat blocks has a frightening power, so nothing is
+  missing today. A creature that has one (a mummy, a dragon) must bring it in code, played with its save. The model no longer can. In the 19 frights #281's readers called real, none was a
+  creature's power: they were pleas to guards, noises in the dark and nerves.
 - **Step 2, new stories.** The request on one page is the same, but later pages differ, since heroes no longer carry the conditions. Only this can show the cost moving to `Damage` or
-  `Fall`, or stories growing too easy. Head and new side by side; marks go here before it runs.
+  `Fall`, or stories growing too easy. Section 5 has its marks.
 - **Poison** has no source for heroes at all after this. What a real poison should do is Ryan's question.
+
+## 5. Step 2: new stories (marks committed before the run; not run)
+
+Dev set, 3 seeds, head (`origin/v2`) beside new in eval mode, about 75 minutes. "Calm" is outside fights; "hurt" is an accepted `Damage`, `Fall` or `AddExhaustion` on a hero.
+
+| | Mark |
+|---|---|
+| 1. Sound | no more turn failures or broken invariants than head |
+| 2. The cost does not move | a hero is hurt on at most 4% of calm pages with a failed check (head was about 2%) |
+| 3. Not too easy | heroes pass at most 55% of their checks (dev was 45.8%; the same dice without the two conditions gave 49.2%) |
+| 4. Failures still cost | a blind reader, 40 failed-check pages from each build: those that cost nothing even in words are at most 3 more than head's |
+| Reported | failed-check pages with no op; fights begun; conditions on others; tags and facts set on heroes, in case the state moves there |
+
+Mark 2 missed: the design stops and is written up, with no new wording. Mark 3 or 4 missed: the numbers go to the coordinator, since the answer would be a choice about difficulty.
