@@ -538,13 +538,67 @@ let private series =
           testProperty
               "a new shop has only priced goods, none dearer than twice what a till can hold"
               (fun (seed: uint64) ->
-                  let shop = Trade.openShop (Rng.seeded seed) market market.Characters[hesper]
-                  Expect.isTrue (shop.Till >= 50 && shop.Till <= 100) "the till of levels 1 to 4"
-                  Expect.isTrue (shop.Stock.Count >= 12) "something to look at"
+                  for wares in [ General; Smith; Apothecary; Inn ] do
+                      let shop = Trade.openShop (Rng.seeded seed) market wares market.Characters[hesper]
+                      Expect.isTrue (shop.Till >= 50 && shop.Till <= 100) "the till of levels 1 to 4"
+                      Expect.isTrue (shop.Stock.Count >= 12) "something to look at"
+                      Expect.isEmpty shop.Goods "nothing of their own"
 
-                  for KeyValue(name, _) in shop.Stock do
-                      let price = Expect.wantSome (Srd.listed name) name
-                      Expect.isLessThanOrEqual price.Gold 200 name) ]
+                      for KeyValue(name, _) in shop.Stock do
+                          let price = Expect.wantSome (Srd.listed name) name
+                          Expect.isLessThanOrEqual price.Gold 200 name) ]
+
+let private odds answers = answers |> List.map (List.map Map >> List.tryHead)
+
+let private newShops =
+    testList
+        "who keeps a shop"
+        [ test "a kind must be likelier than not in every order; anything else is nothing" {
+              let smith = [ "SMITH", 0.9; "NOTHING", 0.1 ]
+              Expect.equal (Trade.wares (odds [ [ smith ]; [ smith ] ])) (Some Smith) "both"
+              Expect.equal (Trade.wares (odds [ [ smith ]; [ [ "INN", 0.9 ] ] ])) None "two kinds"
+              Expect.equal (Trade.wares (odds [ [ smith ]; [ [ "SMITH", 0.5; "INN", 0.5 ] ] ])) None "unclear"
+              Expect.equal (Trade.wares (odds [ [ smith ]; [] ])) None "no answer"
+              Expect.equal (Trade.wares (odds [ [ [ "NOTHING", 1.0 ] ] ])) None "nothing"
+              Expect.equal (Trade.wares []) None "not asked"
+          }
+
+          test "each person here is asked about once, and nobody hostile or in the party" {
+              let world, _ = Fixture.apply Fixture.world [ Fixture.npc "Hesper Pell" None; Fixture.npc "Jorn" None ]
+
+              let asked world = Trade.unasked [] world |> List.map _.Id
+              let tam = CharacterId "old-tam"
+              Expect.equal (asked world) [ hesper; jorn; tam ] "all are new"
+
+              let answer who wares = Trade.answered (Rng.seeded 1UL) world world.Characters[who] wares
+
+              let known = Evolve.fold world [ answer hesper (Some Inn); answer jorn None; answer tam None ]
+              Expect.isEmpty (asked known) "a shop or none, both are known"
+              Expect.isOk (Trade.shopOf known hesper) "she trades"
+              Expect.isError (Trade.shopOf known jorn) "he does not"
+              let angry = Evolve.fold world [ AttitudeChanged(jorn, Hostile) ]
+              Expect.equal (asked angry) [ hesper; tam ] "nobody buys from an enemy"
+          }
+
+          test "a deal at the counter leaves the page's whole limit for the next answer" {
+              // He is paid 30 gold for the garnet, then the next answer gives all that a page may.
+              let _, _, after =
+                  taken
+                      []
+                      market
+                      jorn
+                      { empty with
+                          Sold = Map [ ItemId "garnet", 1 ]
+                          Coin = -5 }
+
+              let limit = (PageLimit.limits after).Page
+
+              let refused cp =
+                  PageLimit.over [ 0, ChangeGold(mira, cp), after ] (Evolve.fold after [ GoldChanged(mira, cp) ])
+
+              Expect.isEmpty (refused limit) "the whole limit"
+              Expect.isNonEmpty (refused (limit + 100)) "and no more"
+          } ]
 
 [<Tests>]
-let tests = testList "the counter (#328)" [ offers; barred; series ]
+let tests = testList "the counter (#328)" [ offers; barred; series; newShops ]

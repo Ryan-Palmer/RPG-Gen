@@ -43,6 +43,7 @@
     <Compile Include="Steps\BriefStep.fs" />
     <Compile Include="Steps\LookStep.fs" />
     <Compile Include="Steps\DangerStep.fs" />
+    <Compile Include="Steps\ShopStep.fs" />
     <Compile Include="Steps\PlotStep.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Samples.fs" />

@@ -4,7 +4,7 @@ import type { Page, StoryHeader, StoryView, Tale, TurnEvent } from "./api.js";
 import { Book } from "./book.js";
 import type { Direction, Spread } from "./book.js";
 import { byId, focusUnlessMoved } from "./dom.js";
-import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
+import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
 import type { PageContext } from "./pages.js";
 import { panelContent } from "./panels.js";
 import { Previously } from "./previously.js";
@@ -471,11 +471,15 @@ async function refreshJournal(storyId: string): Promise<void> {
   renderPanel();
 }
 
-/** The book may have closed in the step after its last page: the page then offers the next one (#223). */
-async function refreshEnding(storyId: string): Promise<void> {
+/** What the last steps after a page may have changed: the book has closed, and the page offers the next one (#223), or
+ *  somebody here turns out to keep a shop (#328), and the page offers to trade. */
+async function refreshAfter(storyId: string): Promise<void> {
   const view = await api.getStory(storyId).catch(() => undefined);
-  if (!view?.Ended || state.writing || state.view?.Header.Id !== storyId || state.view.Ended) return;
-  await refresh(storyId).catch((error: Error) => say(error.message, true));
+  if (!view || state.writing || state.view?.Header.Id !== storyId) return;
+  if (view.Ended && !state.view.Ended) return void (await refresh(storyId).catch((error: Error) => say(error.message, true)));
+  state.view = { ...state.view, People: view.People };
+  const page = state.pages[latest()];
+  if (page) redrawTraders(byId("book"), page, context(page));
 }
 
 /** The engraver is done with page `number` (its picture arrived, or the stream ended without one). */
@@ -631,7 +635,7 @@ async function play(typed: string, answer?: api.Answer): Promise<void> {
     if (shown) {
       await shown;
       pictureDone(storyId, page.Number);
-      await refreshEnding(storyId);
+      await refreshAfter(storyId);
     } else {
       // Still writing while the error is read and the story reloaded: no other story is opened under the refresh.
       try {

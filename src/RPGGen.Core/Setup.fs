@@ -4,9 +4,13 @@ module RPGGen.Core.Setup
 open FsToolkit.ErrorHandling
 
 type GearSpec =
-    { Name: string
-      Kind: ItemKind
-      Equip: bool }
+    {
+        Name: string
+        Kind: ItemKind
+        /// How many pieces: 4 handaxes, 20 arrows.
+        Count: int
+        Equip: bool
+    }
 
 type PcSpec =
     { Name: string
@@ -137,7 +141,7 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
                           Kind = gear.Kind
                           Description = ""
                           Holder = HeldBy id
-                          Quantity = 1
+                          Quantity = gear.Count
                           Tags = Set.empty }
 
                     (item, gear.Equip), Evolve.evolve worldSoFar (ItemCreated item))

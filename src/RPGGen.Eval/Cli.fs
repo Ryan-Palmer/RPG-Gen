@@ -223,6 +223,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune" | "gate" as set, false ->
             Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
+    | [ "shops" ], [] ->
+        // What a person sells (#328): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "shops"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" | "blind2" as set, true -> Ok(fun () -> ShopsCommand.check set)
+        | "tune" | "blind" | "blind2" as set, false ->
+            Ok(fun () -> Context.wait (ShopsCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown shop set '{other}' (tune, blind or blind2)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"

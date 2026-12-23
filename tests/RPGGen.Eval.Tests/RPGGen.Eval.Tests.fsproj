@@ -48,6 +48,7 @@
     <Compile Include="RulingsSetTests.fs" />
     <Compile Include="SetPieceSetTests.fs" />
     <Compile Include="DangerSetTests.fs" />
+    <Compile Include="ShopSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="PaymentsTests.fs" />

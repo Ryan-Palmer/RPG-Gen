@@ -214,6 +214,7 @@ let words (world: World) (event: Event) : string =
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
     | QuantitySet(what, count) -> $"there are now {count} of {item what}"
     | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
+    | SellsNothing who -> $"{character who} keeps no shop"
     | WayMeasured way ->
         $"the way between {place way.One} and {place way.Other} is {way.Miles} miles, {plain way.Terrain}"
     | RoadTaken([], marched) -> $"the party has marched {marched} minutes today"

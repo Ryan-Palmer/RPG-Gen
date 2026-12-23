@@ -258,7 +258,7 @@ export class TradeScreen {
         if (this.sent || !this.counter)
             return;
         const sent = (this.sent = new AbortController());
-        // The page may still be drying (its picture, its reading, the DM's notes): the trader waits for it, and says so.
+        // The page may still be drying (its picture, its reading, the DM's notes), or the DM may be answering a question: the deal waits, and the trader says so.
         const slow = window.setTimeout(() => this.paint(), 400);
         try {
             const reply = await request(this.counter, sent.signal);
@@ -365,7 +365,7 @@ export class TradeScreen {
         const band = terms && this.band(terms);
         const short = terms ? terms.Fair - this.coin : 0;
         const verdict = part("verdict");
-        verdict.textContent = this.sent ? "The page is still drying: the deal waits for it" : this.refusal || (terms && band ? this.verdict(terms, band.Offer) : empty ? "Nothing on the scales yet" : "…");
+        verdict.textContent = this.sent ? "The ink is still wet: the deal waits for it to dry" : this.refusal || (terms && band ? this.verdict(terms, band.Offer) : empty ? "Nothing on the scales yet" : "…");
         verdict.className = `verdict ${this.refusal || short > 0 ? "short" : short < 0 ? "over" : ""}`;
         const offer = part("offer");
         offer.textContent = this.sent ? "Waiting…" : terms && band ? this.offerWords(terms, band) : empty ? "Pick something" : "…";

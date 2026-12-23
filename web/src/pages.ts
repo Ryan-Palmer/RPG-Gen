@@ -267,6 +267,20 @@ function ledgers(deals: DealView[]): HTMLElement[] {
   );
 }
 
+const traders = (context: PageContext) =>
+  (context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id)));
+
+/** Draw who trades here again, under page `page` if it is on show: that comes to light a little after the page (#328). */
+export function redrawTraders(container: ParentNode, page: Page, context: PageContext): void {
+  container.querySelectorAll(`.text-page[data-number="${page.Number}"]`).forEach((shown) => {
+    const now = traders(context);
+    const before = shown.querySelectorAll(".trader-here");
+    if (now.length === before.length) return; // nothing new: a button that has the focus keeps it
+    before.forEach((trader) => trader.remove());
+    shown.querySelector(".folio")?.before(...now);
+  });
+}
+
 /** The right page: running head, the player's action, the dice, then the narration. */
 export function rightPage(page: Page, context: PageContext): HTMLElement {
   const narration = el("div", { class: "narration" });
@@ -301,7 +315,7 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),
     // Under the text, not in it, so that it is in reach however long the page.
-    ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))),
+    ...traders(context),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),
   );
 }

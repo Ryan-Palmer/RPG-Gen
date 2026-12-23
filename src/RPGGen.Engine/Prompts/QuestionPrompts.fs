@@ -523,3 +523,32 @@ let speakerOptions (words: (string * Character option) list) =
 let speakerQuestion (narration: string) (line: string) (order: (string * string) list) =
     let lines, words = rulingLines order
     $"The page:\n{narration}\n\nWho speaks the line {line} on this page?\n{lines}\nAnswer with one number: {words}."
+
+// ---------- What a person sells (#328, docs/design/trade-1b.md) ----------
+// Asked once about each new person, in the plot step. Two orders, as ever; verdict in Core (Trade.wares).
+
+let shopRule =
+    "You help run a D&D storybook game. You read who a person is and say what goods they sell to customers as their own trade. Someone who only guards, robs, buys from or is related to a shop or its keeper sells NOTHING, and so does someone who gave the trade up."
+
+let private shopOptions =
+    Map
+        [ "GENERAL",
+          "everyday goods or travellers' supplies, as a general store, a chandler, a pedlar or a pawnbroker does"
+          "SMITH", "weapons or armour"
+          "APOTHECARY", "potions, remedies, herbs or poisons"
+          "INN", "food, drink or a bed for the night"
+          "NOTHING", "no goods, or only goods of another kind" ]
+
+let shopOrders =
+    let words = Trade.waresWords |> List.map fst
+    [ words; List.rev words ]
+
+let shopQuestion (name: string) (concept: string) (description: string) (place: string) (order: string list) =
+    [ $"Person: {name}, {concept}."
+      if description <> "" then
+          $"Seen: {description}"
+      $"Place: {place}"
+      $"What does {name} sell as their trade?"
+      yield! optionLines shopOptions order
+      oneWord order ]
+    |> String.concat "\n"

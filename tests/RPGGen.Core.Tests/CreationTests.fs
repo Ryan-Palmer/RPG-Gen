@@ -105,6 +105,32 @@ let tests =
                   "the SRD's starting gold (option A)"
           }
 
+          test "a set in a kit is a stack of the SRD's size" {
+              let sets key =
+                  let spec = Expect.wantOk (opening (world [ choiceFor "Wren" key ])) key
+                  let after = Evolve.fold Evolve.empty (Expect.wantOk (Setup.opening spec) key)
+
+                  [ for item in after.Items.Values do
+                        if item.Quantity > 1 then
+                            item.Name, item.Quantity ]
+                  |> List.sort
+
+              Expect.equal
+                  (classKeys |> List.map (fun key -> key, sets key) |> List.filter (snd >> List.isEmpty >> not) |> Map)
+                  (Map
+                      [ "barbarian", [ "Handaxes", 4 ]
+                        "bard", [ "Daggers", 2 ]
+                        "fighter", [ "Javelins", 8 ]
+                        "monk", [ "Daggers", 5 ]
+                        "paladin", [ "Javelins", 6 ]
+                        "ranger", [ "Arrows", 20 ]
+                        "rogue", [ "Arrows", 20; "Daggers", 2 ]
+                        "sorcerer", [ "Daggers", 2 ]
+                        "warlock", [ "Daggers", 2 ]
+                        "wizard", [ "Daggers", 2 ] ])
+                  "option A"
+          }
+
           test "a default character of every class makes a valid opening with no broken invariants" {
               for key in classKeys do
                   match opening (world [ choiceFor "Wren" key ]) with

@@ -562,34 +562,94 @@ let takeBack (before: World) (deal: CounterEntry) : CounterEntry =
 
 // ---------- A new shop ----------
 
-/// What a keeper of general goods always has, and what they may have, with the lots of each.
-let private always =
-    [ "rope", 3; "torch", 2; "rations", 5; "oil", 2; "tinderbox", 2; "waterskin", 2; "backpack", 2 ]
+/// What a kind of shop always has and may have, with the lots of each, and its finer things, of which it has one each.
+type private Range =
+    { Always: (string * int) list
+      Sometimes: (string * int) list
+      Finer: string list }
 
-let private sometimes =
-    [ "candle", 2
-      "hooded lantern", 1
-      "crowbar", 1
-      "grappling hook", 1
-      "blanket", 3
-      "bedroll", 2
-      "iron spikes", 2
-      "sack", 1
-      "shovel", 1
-      "tent", 1
-      "lock", 1
-      "hunting trap", 1
-      "chain", 1
-      "map case", 1
-      "healer's kit", 1 ]
-
-let private finer =
-    [ "potion of healing"
-      "mirror"
-      "magnifying glass"
-      "climber's kit"
-      "bullseye lantern"
-      "perfume" ]
+let private range (wares: Wares) =
+    match wares with
+    | General ->
+        { Always = [ "rope", 3; "torch", 2; "rations", 5; "oil", 2; "tinderbox", 2; "waterskin", 2; "backpack", 2 ]
+          Sometimes =
+            [ "candle", 2
+              "hooded lantern", 1
+              "crowbar", 1
+              "grappling hook", 1
+              "blanket", 3
+              "bedroll", 2
+              "iron spikes", 2
+              "sack", 1
+              "shovel", 1
+              "tent", 1
+              "lock", 1
+              "hunting trap", 1
+              "chain", 1
+              "map case", 1
+              "healer's kit", 1 ]
+          Finer =
+            [ "potion of healing"
+              "mirror"
+              "magnifying glass"
+              "climber's kit"
+              "bullseye lantern"
+              "perfume" ] }
+    | Smith ->
+        { Always = [ "dagger", 3; "handaxe", 2; "spear", 2; "mace", 1; "javelin", 4; "shield", 1; "leather armor", 1 ]
+          Sometimes =
+            [ "longsword", 1
+              "shortsword", 1
+              "battleaxe", 1
+              "warhammer", 1
+              "flail", 1
+              "light hammer", 2
+              "shortbow", 1
+              "arrow", 2
+              "light crossbow", 1
+              "crossbow bolt", 2
+              "hide armor", 1
+              "studded leather armor", 1
+              "iron spikes", 2
+              "chain", 1
+              "manacles", 1 ]
+          Finer = [ "chain mail"; "chain shirt"; "scale mail"; "greatsword"; "longbow"; "hand crossbow"; "rapier" ] }
+    | Apothecary ->
+        { Always =
+            [ "healer's kit", 2
+              "potion of healing", 2
+              "herbalism kit", 1
+              "vial", 3
+              "glass bottle", 2
+              "antitoxin", 1 ]
+          Sometimes =
+            [ "holy water", 1
+              "acid", 1
+              "oil", 2
+              "candle", 2
+              "perfume", 1
+              "pouch", 2
+              "basket", 1
+              "paper", 2
+              "ink", 1
+              "jug", 1
+              "sprig of mistletoe", 1 ]
+          Finer = [ "alchemist's fire"; "basic poison"; "component pouch"; "magnifying glass"; "book" ] }
+    | Inn ->
+        { Always = [ "rations", 6; "bread", 2; "cheese", 2; "ale", 3; "wine", 1; "waterskin", 2; "blanket", 2 ]
+          Sometimes =
+            [ "candle", 2
+              "torch", 1
+              "bedroll", 2
+              "basket", 1
+              "lamp", 1
+              "jug", 2
+              "sack", 1
+              "oil", 1
+              "tinderbox", 1
+              "barrel", 1
+              "bucket", 1 ]
+          Finer = [ "lute"; "flute"; "fine clothes"; "map"; "mirror" ] }
 
 /// `count` of `choices`, drawn without putting back.
 let private draw (rng: Rng) (count: int) (choices: 'a list) =
@@ -599,8 +659,9 @@ let private draw (rng: Rng) (count: int) (choices: 'a list) =
     |> List.truncate count
     |> List.map snd
 
-/// A shop of general goods, with a till for the party's level. Someone who is already a friend starts warm.
-let openShop (rng: Rng) (world: World) (trader: Character) : Shop =
+/// A shop of these wares, with a till for the party's level. Someone who is already a friend starts warm.
+let openShop (rng: Rng) (world: World) (wares: Wares) (trader: Character) : Shop =
+    let range = range wares
     let level = party world |> List.map _.Level |> List.fold max 1
 
     let least, most =
@@ -609,8 +670,61 @@ let openShop (rng: Rng) (world: World) (trader: Character) : Shop =
         elif level <= 16 then 2500, 5000
         else 10000, 20000
 
-    { Stock = always @ draw rng 4 sometimes @ (draw rng 2 finer |> List.map (fun name -> name, 1)) |> Map.ofList
+    { Stock =
+        range.Always
+        @ draw rng 4 range.Sometimes
+        @ (draw rng 2 range.Finer |> List.map (fun name -> name, 1))
+        |> Map.ofList
       Goods = []
       Till = least - 1 + rng.Next(most - least + 1)
       Mood = (if trader.Attitude = Friendly then Warm else Plain)
       Haggled = None }
+
+/// At most this many people are asked about after one page (a crowd is asked about over the next pages).
+let private askedAtOnce = 3
+
+/// The people here whom the party can see and deal with, and of whom nobody knows yet whether they keep a shop.
+let unasked (pages: Page list) (world: World) =
+    Asked.company (PlayersView.world pages world)
+    |> List.map (fun person -> world.Characters[person.Id])
+    |> List.filter (fun person ->
+        person.Attitude <> Hostile
+        && not (world.Shops.ContainsKey person.Id || world.Shopless.Contains person.Id))
+    |> List.truncate askedAtOnce
+
+/// The answers to what a person sells. None: nothing the counter deals in.
+let waresWords =
+    [ "GENERAL", Some General
+      "SMITH", Some Smith
+      "APOTHECARY", Some Apothecary
+      "INN", Some Inn
+      "NOTHING", None ]
+
+/// What a person sells, from the odds in each option order: a kind that is likelier than not in every order.
+let wares (odds: Map<string, float> option list) =
+    waresWords
+    |> List.tryPick (fun (word, wares) ->
+        if
+            not odds.IsEmpty
+            && odds |> List.forall (Option.exists (Map.tryFind word >> Option.exists ((<) 0.5)))
+        then
+            wares
+        else
+            None)
+
+/// What the answer about a person comes to. Without a clear kind they sell nothing, and are not asked about again.
+let answered (rng: Rng) (world: World) (trader: Character) (wares: Wares option) =
+    match wares with
+    | Some wares -> ShopSet(trader.Id, openShop rng world wares trader)
+    | None -> SellsNothing trader.Id
+
+// ---------- What the next page is told ----------
+
+/// The deals made since the last page was written, each under its trader, for whoever writes the next one.
+let settledSince (pages: Page list) =
+    pages
+    |> List.tryLast
+    |> Option.bind _.Counter
+    |> Option.defaultValue []
+    |> CounterEntry.standing
+    |> List.choose (fun entry -> entry.Line |> Option.map (fun line -> entry.Trader, line))

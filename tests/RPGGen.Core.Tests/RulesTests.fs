@@ -110,6 +110,7 @@ let sheets =
                           Gear =
                               [ { Name = "Armour"
                                   Kind = Armor armour
+                                  Count = 1
                                   Equip = true } ] }
 
                   let created = Expect.wantOk (Setup.newPc world spec world.PartyLocation) "a valid PC"
@@ -127,6 +128,7 @@ let sheets =
               let shield =
                   { Name = "Shield"
                     Kind = Armor "shield"
+                    Count = 1
                     Equip = true }
                   : Setup.GearSpec
 
