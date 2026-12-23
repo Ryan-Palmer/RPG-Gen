@@ -129,12 +129,12 @@ test.describe("ask the DM", () => {
     expect((await stored(request)).pages).toBe(before.pages);
 
     await quill(page).press("Enter");
-    await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
-    await expect.poll(async () => (await stored(request)).pages, { timeout: 20_000 }).toBe(before.pages + 1);
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages));
+    await expect.poll(async () => (await stored(request)).pages).toBe(before.pages + 1);
 
     // Tear the page out again, so later specs open the story as it was (once its plate is drawn: the tear-out
     // waits for the engraver).
-    await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#undo")).toBeVisible();
     page.once("dialog", (dialog) => void dialog.accept());
     await quill(page).fill("/tear-out");
     await quill(page).press("Enter");
@@ -193,15 +193,15 @@ test.describe("while the DM answers", () => {
 
       release();
       await expect(answers(page).first()).toContainText("Half a day north.");
-      await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
-      await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+      await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages));
+      await expect(page.locator("#right-page .live")).toHaveCount(0);
       expect(turns).toEqual([200]);
       const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] };
       expect(view.Pages.length).toBe(before.pages + 1);
       expect(view.Pages.at(-1)!.Input).toBe(words);
 
       // Tear the page out again, so later specs open the story as it was (once its plate is drawn).
-      await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator("#undo")).toBeVisible();
       page.once("dialog", (dialog) => void dialog.accept());
       await page.locator("#undo").click();
       await expect.poll(async () => (await stored(request)).pages).toBe(before.pages);

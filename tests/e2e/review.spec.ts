@@ -349,10 +349,10 @@ test.describe("a turn this tab lost sight of (#341)", () => {
   test("a reload while the plate is drawn shows the plate once it is there", async ({ page, request }) => {
     await begin(page, request);
     await write(page, "We walk along the shore");
-    await expect(page.locator(".plate-placeholder.engraving")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator(".plate-placeholder.engraving")).toBeVisible();
     await page.reload();
     await settledOn(page, 1);
-    await expect(page.locator("#left-page .plate-image")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#left-page .plate-image")).toBeVisible();
   });
 
   test("a turn sent while the server is away leaves no page behind", async ({ page, request }) => {
@@ -364,8 +364,8 @@ test.describe("a turn this tab lost sight of (#341)", () => {
     await page.unroute("**/api/**");
     await expect(page.locator("#input")).toHaveValue("We walk along the shore");
     await page.locator("#input").press("Enter");
-    await expect(page.locator("#input")).toHaveValue("", { timeout: 20_000 });
+    await expect(page.locator("#input")).toHaveValue("");
     await settledOn(page, 1);
-    await expect(page.locator("#left-page .plate-image")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#left-page .plate-image")).toBeVisible();
   });
 });

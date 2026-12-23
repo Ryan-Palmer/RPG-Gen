@@ -42,7 +42,7 @@ test("a new page is heard live, read again, and read from its saved audio when t
   await expect(voice).toHaveAttribute("data-state", "live");
   await expect(voice).toHaveAttribute("data-page", "1");
   // Once spoken the page is saved: it can be read again.
-  await expect(voice).toHaveAttribute("data-state", "idle", { timeout: 30_000 });
+  await expect(voice).toHaveAttribute("data-state", "idle");
   await expect(replay).toBeEnabled();
 
   await replay.click();

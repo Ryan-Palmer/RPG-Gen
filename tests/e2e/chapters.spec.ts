@@ -150,10 +150,10 @@ test.describe("chapters", () => {
     await expect(right(page).locator(".action.opening + .chapter-head .chapter-name")).toHaveText(modelTitles[0]);
 
     const turn = async (words: string, number: number) => {
-      await expect(page.locator("#input")).toBeEnabled({ timeout: 30_000 });
+      await expect(page.locator("#input")).toBeEnabled();
       await page.locator("#input").fill(words);
       await page.locator("#input").press("Enter");
-      await expect(right(page).locator(".live")).toHaveCount(0, { timeout: 30_000 });
+      await expect(right(page).locator(".live")).toHaveCount(0);
       await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
     };
 

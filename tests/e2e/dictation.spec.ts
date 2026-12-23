@@ -46,7 +46,7 @@ test.beforeEach(({ page }) => microphone(page, 0.5));
 async function talk(page: BrowserPage) {
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
   await expect
-    .poll(() => page.evaluate(() => (window as unknown as { pieces: { recorded: number } }).pieces.recorded), { timeout: 30_000 })
+    .poll(() => page.evaluate(() => (window as unknown as { pieces: { recorded: number } }).pieces.recorded))
     .toBeGreaterThan(10);
 }
 
@@ -174,7 +174,7 @@ test("while a page is being written the microphone rests", async ({ page, reques
   await page.keyboard.up("F2");
   await expect(note(page)).toContainText("The quill is resting");
   expect(posted).not.toContain("/api/dictation");
-  await expect(speak(page)).toBeEnabled({ timeout: 30_000 });
+  await expect(speak(page)).toBeEnabled();
 });
 
 test("sending the quill's words while still speaking drops the recording", async ({ page, request }) => {
@@ -185,7 +185,7 @@ test("sending the quill's words while still speaking drops the recording", async
   await quill(page).press("Enter");
   await expect(speak(page)).toHaveAttribute("data-state", "idle");
   await page.keyboard.up("F2");
-  await expect(speak(page)).toBeEnabled({ timeout: 30_000 });
+  await expect(speak(page)).toBeEnabled();
   await expect(quill(page)).toHaveValue("");
   expect(posted).not.toContain("/api/dictation");
 });

@@ -157,7 +157,7 @@ test("a tale chosen while a page is written says why it does not begin", async (
   await page.locator('[data-tale="canned"]').click();
   await expect(status(page)).toHaveText("Wait for the page being written to finish.");
   turns.release();
-  await expect(quill(page)).toHaveValue("", { timeout: 20_000 });
+  await expect(quill(page)).toHaveValue("");
 });
 
 test("a connection that drops after the page still brings the page its picture", async ({ page, request }) => {
@@ -166,9 +166,9 @@ test("a connection that drops after the page still brings the page its picture",
   await open(page, id);
   await quill(page).fill("look around");
   await quill(page).press("Enter");
-  await expect(quill(page)).toHaveValue("", { timeout: 20_000 });
+  await expect(quill(page)).toHaveValue("");
   await expect(quill(page)).toBeEnabled();
-  await expect(page.locator("#left-page .plate img")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("#left-page .plate img")).toBeVisible();
   await expect(book(page)).toHaveAttribute("data-page", "3");
 });
 
@@ -178,7 +178,7 @@ test("a page stored as the connection dropped is shown, and its words are not se
   await open(page, id);
   await quill(page).fill("look around");
   await quill(page).press("Enter");
-  await expect(quill(page)).toHaveValue("", { timeout: 20_000 });
+  await expect(quill(page)).toHaveValue("");
   await expect(quill(page)).toBeEnabled();
   await expect(book(page)).toHaveAttribute("data-page", "3");
   expect(await inputs(request, id)).toHaveLength(4);
@@ -198,12 +198,12 @@ test("a page that could not be fetched when it was ready is fetched again", asyn
     await route.abort();
   });
   await quill(page).press("Enter");
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 30_000 }); // the stored page, not its draft
-  await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0); // the stored page, not its draft
+  await expect(page.locator("#undo")).toBeVisible();
   await expect(status(page)).toHaveText("");
   expect(failed).toBe(true);
   await quill(page).fill("walk on");
   await quill(page).press("Enter");
-  await expect(quill(page)).toHaveValue("", { timeout: 20_000 });
+  await expect(quill(page)).toHaveValue("");
   expect((await inputs(request, id)).slice(3)).toEqual(["look around", "walk on"]);
 });
