@@ -44,7 +44,7 @@ The three records are stored in logs, so the field is an option there. A model i
 | `Mechanics.dropUnasked` | an order is kept only if its hero is named | also when "she" or "he" opens a clause of its own ("and she shoots it"), fits that hero, and cannot be anyone named (section 6). Never "it": "kicks the door and it falls" | as today |
 | `Cues.group` ("they", "them") | always the whole party | the same, a named hero who is they or not (section 9) | as today |
 | `ClassFeatures.lacking` | "it", "they", "them" is always someone else | someone else unless it fits the member; "she" and "he" count too | as today |
-| The slice (`Slice.fs`) | says nothing: the models guess | `Wren [wren] (they/them): ...` for the party and everyone here; the Resolver and the Narrator are told how to use them (section 7) | left out |
+| The slice (`Slice.fs`) | says nothing: the models guess | `Wren [wren] (they/them): ...` for the party and everyone here; the Resolver and the Narrator get a line of their own that says whom to call what (section 11) | left out |
 
 Left alone, because they are lists of English words and give nobody a pronoun: the stop words (`Objects`, `Pacing`, `Spellcasting`,
 `AskSet`, `Checklist`), `Cues.ownership`, `Rulings`, `Targets`, `Names`. `FightMetrics` reads he and she in prose; it is a metric, and
@@ -198,3 +198,20 @@ Runs `20261223-13*-311c-*`, eval mode, new 3bd6597e; head d9b3a589.
 **Ids in the prose.** 25 of the 27 pages say things like "Kaelen [kaelen] froze mid-stride". None of the 60 pages of the first version did,
 nor any of 17,913 pages of other runs since 16 Dec. No mark looked for it; it was seen in the reading for mark 5. The likely cause is the
 Narrator's new line, "Pronouns are given in brackets after a name": the ids are in brackets after the names too. It would be read aloud.
+
+## 11. Fourth version, and its marks (written before its runs)
+
+The line about brackets is out of both instructions. After the state, the Resolver and the Narrator get one plain line, with no bracket
+and no id: "PRONOUNS, always: Wren: they, them, their, one person. Kaelen: he, him, his." The Narrator's names only the people it is
+shown. The Interpreter's request is the same text and the same schema as in the third version, on 124 labelled items and 366 played pages
+(compared by hash), so marks 12 to 14 stand.
+
+The cause of the ids is not proven, so one seed of the `lone` stories comes first. An id in any page or beat there stops the work.
+
+17. **No id shown.** `dotnet fsi scripts/id-leaks.fsx <run>` finds none in any page or beat of the `lone` and `talk` runs: nothing in
+    square brackets, and no id with a hyphen written as one. It finds 25 pages and 9 beats of 27 in the third version's run.
+18. **Marks 5, 7, 8, 9 and 16** as written, none of them with a score yet for this version.
+
+Known before the runs: beats show ids without this ticket too. In 60 story runs of other tickets since 20 Dec (9,133 pages), 4 pages and
+36 beats do. 14 of those beats are in one `talk` run of 99 pages (`20261221-211947-253-talk-new`). So `talk` is played on head as well, and a
+beat there that fails mark 17 is reported beside head's count. The mark is not moved.

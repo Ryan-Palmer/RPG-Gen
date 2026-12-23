@@ -25,8 +25,7 @@ let private conditions (character: Character) =
         | parts -> String.Join(", ", parts)
 
 /// After a name, so every reader of the slice has the same pronouns (#311); nothing in a log before #311. How to use them is
-/// said only to the steps that write prose (the Resolver and the Narrator): told so, the
-/// Interpreter wrote "she" where a name belongs.
+/// said only to the steps that write prose (`pronounLine`): told so, the Interpreter wrote "she" where a name belongs.
 let bracket (pronouns: Pronouns option) =
     pronouns |> Option.map (fun known -> $" ({Pronouns.written known})") |> Option.defaultValue ""
 
@@ -261,6 +260,42 @@ let stateSlice (world: World) (pages: Page list) = slice None world pages
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
 /// arc-made person's Concept, which is the arc's secret role.
 let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice (Some seen) seen.World pages
+
+/// After the slice of the steps that write prose (#311): whom to call he, she or they, the party first, then who is here and
+/// `shown`. No brackets: told that pronouns come "in brackets after a name", the Narrator wrote the ids that stand there
+/// ("Kaelen [kaelen] froze"). Nothing in a log before #311.
+let private pronounLine (shown: Character -> bool) (world: World) =
+    let party = world.Party |> List.map (fun id -> world.Characters[id])
+
+    let others =
+        World.present world
+        |> List.filter (fun character -> character.Kind = NonPlayer && shown character)
+        |> List.except party
+
+    let words (character: Character) =
+        character.Pronouns
+        |> Option.map (fun known ->
+            let forms =
+                match known with
+                | Pronouns.She -> "she, her"
+                | Pronouns.He -> "he, him, his"
+                | Pronouns.They when List.contains character.Id world.Party -> "they, them, their, one person"
+                | Pronouns.They -> "they, them, their"
+                | Pronouns.It -> "it, its"
+
+            $"{character.Name}: {forms}.")
+
+    match party @ others |> List.choose words with
+    | [] -> ""
+    | lines -> $"""\nPRONOUNS, always: {String.concat " " lines}\n"""
+
+/// The Resolver's state: the slice, then its people's pronouns.
+let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
+
+/// The Narrator's: the players' slice, then the pronouns of the people it shows.
+let narratorsState (seen: PlayersView.Seen) (pages: Page list) =
+    playersSlice seen pages
+    + pronounLine (fun character -> PlayersView.showsCharacter seen character.Id) seen.World
 
 let name (world: World) id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 

@@ -67,6 +67,40 @@ let tests =
                   Expect.stringContains slice "- Mira [mira]: " "nothing after the name"
           }
 
+          test "the steps that write prose are told the pronouns in a line of its own, with no brackets or ids (#311)" {
+              let withPronouns (choose: Character -> Pronouns option) =
+                  { hidden with
+                      Characters = hidden.Characters |> Map.map (fun _ who -> { who with Pronouns = choose who }) }
+
+              let they = withPronouns (fun _ -> Some Pronouns.They)
+              let seen = PlayersView.seen pages "" they
+
+              for state, slice in
+                  [ Slice.resolversState they pages, Slice.stateSlice they pages
+                    Slice.narratorsState seen pages, Slice.playersSlice seen pages ] do
+                  Expect.stringStarts state slice "the slice, unchanged"
+                  let line = state.Substring slice.Length
+                  Expect.stringContains line "Mira: they, them, their, one person." "a hero is one person"
+                  Expect.isFalse (line.IndexOfAny [| '['; ']'; '('; ')' |] >= 0) "nothing in brackets"
+
+              // Nobody the players may not see is named to the Narrator.
+              for who in they.Characters.Values do
+                  if not (PlayersView.showsCharacter seen who.Id) then
+                      Expect.isFalse
+                          ((Slice.narratorsState seen pages).Contains $"{who.Name}: they")
+                          "hidden from the Narrator"
+
+              for prompt in [ Prompts.narrator; Prompts.resolver ] do
+                  Expect.isFalse (prompt.Contains "after a name") "the standing instructions say nothing of brackets"
+
+              let older = withPronouns (fun _ -> None)
+
+              Expect.equal
+                  (Slice.resolversState older pages)
+                  (Slice.stateSlice older pages)
+                  "an older log: the slice alone"
+          }
+
           test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
               let full = Slice.stateSlice hidden pages
 

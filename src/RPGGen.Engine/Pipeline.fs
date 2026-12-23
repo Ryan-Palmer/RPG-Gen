@@ -208,7 +208,7 @@ let private openingFrom
         let! narration, call =
             narrate
                 engine
-                (Prompts.openingUser (Slice.playersSlice seen []) + ArcPrompts.openingBrief world + brief)
+                (Prompts.openingUser (Slice.narratorsState seen []) + ArcPrompts.openingBrief world + brief)
                 emit
                 ct
 
@@ -462,7 +462,7 @@ let private narrationRequest
     let facts =
         Slice.playersFacts seen before after (allEvents |> List.filter (fun event -> not event.IsRoundBegan))
 
-    let narratorSlice = Slice.playersSlice seen pages
+    let narratorSlice = Slice.narratorsState seen pages
     let worn = Prompts.wornPhrases (pages |> List.map _.Narration)
 
     let roundNote =
