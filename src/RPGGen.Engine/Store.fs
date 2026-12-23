@@ -499,7 +499,7 @@ let private unreadWorldLines root id =
 let private wayOut (line: UnreadLine) =
     match line.Number with
     | Some number when number > 0 -> $"fork the story at a page before page {number} to go on"
-    | _ -> "fork the story at an earlier page to go on"
+    | _ -> "mend or delete that line in the story's folder to go on" // every fork and tear-out keeps it (#341)
 
 /// Record one line of a side file (pictures, voice, asides, chronicle, notebook) of a stored story: appendLine, one
 /// write flushed to disk. `failure` is the error's text; it names no path.
@@ -599,7 +599,7 @@ let private withVoices (voices: Voice list) (pages: Page list) =
         | None -> page)
 
 /// Record an aside on page `number` (#120): a line in asides.jsonl, one write flushed to disk (appendLine). Its events
-/// fold after that page's (Evolve.pageEvents). The caller holds the story's pen, so no page is written meanwhile. The
+/// fold last of that page's (Evolve.pageEvents). The caller holds the story's pen, so no page is written meanwhile. The
 /// error names no path.
 let appendAside root (id: string) (number: int) (aside: Aside) =
     appendRecord asidesPath root id { Number = number; Aside = aside } "the answer could not be recorded"
@@ -638,7 +638,7 @@ let private withChronicles (lines: ChronicleLine list) (pages: Page list) =
         | None -> page)
 
 /// Record the DM's notebook as the plot step left it after page `number` (#30): a line in notebook.jsonl, one write
-/// flushed to disk (appendLine). It folds after that page's events and asides (Evolve.pageEvents). The caller holds the
+/// flushed to disk (appendLine). It folds after that page's events (Evolve.pageEvents). The caller holds the
 /// story's pen, so no page is written or torn out meanwhile. The error names no path.
 let appendNotebook root (id: string) (number: int) (notebook: DmNotebook) =
     appendRecord
@@ -651,7 +651,7 @@ let appendNotebook root (id: string) (number: int) (notebook: DmNotebook) =
         "the notebook could not be recorded"
 
 /// Record the plot step after page `number` with the story arc's events of the step (#211, docs/design/story-arc.md
-/// §9): one line in notebook.jsonl, as `appendNotebook`. They fold after the page's events and asides, before the
+/// §9): one line in notebook.jsonl, as `appendNotebook`. They fold after the page's events, before the
 /// notebook (Evolve.pageEvents), so a torn-out page takes them with it.
 let appendPlot root (id: string) (number: int) (notebook: DmNotebook) (arc: Event list) =
     appendRecord

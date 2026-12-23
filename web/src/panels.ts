@@ -568,7 +568,7 @@ function pageLink(number: number, actions: PanelActions, text = number === 0 ? "
 }
 
 /** Ask someone here to join the party (#224): how, and by whom. Greyed with the reason while they cannot be asked. */
-function askToJoin(person: PersonView, party: MemberView[], actions: PanelActions): HTMLElement | null {
+function askToJoin(person: PersonView, view: StoryView, actions: PanelActions): HTMLElement | null {
   if (!person.Ask) return null;
   const barred = person.Ask.Barred;
   const choice = (label: string, options: string[]) =>
@@ -576,13 +576,15 @@ function askToJoin(person: PersonView, party: MemberView[], actions: PanelAction
   const skill = choice("How to ask", ["Persuasion", "Deception", "Intimidation"]);
   const by = choice(
     "Who asks",
-    party.filter((member) => member.Life === "alive").map((member) => member.Name),
+    view.Party.filter((member) => member.Life === "alive").map((member) => member.Name),
   );
   const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
+  // Two people of one name are told apart by id (#341).
+  const who = view.People.some((other) => other.Id !== person.Id && other.Name === person.Name) ? person.Id : person.Name;
   const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    actions.command(`/recruit ${person.Name} with ${skill.value.toLowerCase()} by ${by.value}`);
+    actions.command(`/recruit ${who} with ${skill.value.toLowerCase()} by ${by.value}`);
   });
   return form;
 }
@@ -631,7 +633,7 @@ function personCard(person: PersonView, view: StoryView, actions: PanelActions):
           ...person.Notes.slice(1).map((note) => el("li", {}, pageLink(note.Page, actions), el("span", { class: "person-note", text: note.Text }))),
         )
       : null,
-    view.Ended ? null : askToJoin(person, view.Party, actions),
+    view.Ended ? null : askToJoin(person, view, actions),
   );
 }
 

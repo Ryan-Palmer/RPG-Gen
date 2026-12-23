@@ -249,7 +249,13 @@ let checkPage (before: World) (page: Page) : string list =
 
     // The rolls are in turn order, so replaying each hit's damage (Harm.damage, with the line's own damage type, since
     // a Rage resists only some) shows who has fallen by each turn: someone downed by an earlier turn this round is
-    // caught too (#96).
+    // caught too (#96). The rolls do not show healing, so someone healed on the page is not judged (#341).
+    let healed =
+        page.Events
+        |> List.choose (function
+            | Healed(who, _, _) -> Some who
+            | _ -> None)
+
     let turns =
         if page.Round.IsNone then
             []
@@ -272,6 +278,7 @@ let checkPage (before: World) (page: Page) : string list =
                 (before, [])
             |> snd
             |> List.distinctBy fst
+            |> List.filter (fun (actor, _) -> not (List.contains actor healed))
             |> List.map (fun (actor, life) -> $"page {page.Number}: {name actor} takes a turn while {life}")
 
     began @ turns

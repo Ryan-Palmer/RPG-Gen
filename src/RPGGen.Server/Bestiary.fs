@@ -70,7 +70,7 @@ type private Step =
       Moments: Moment list }
 
 let private step (before: World) (page: Page) =
-    // The page's events, then its asides' (#120: a description told at the table).
+    // The page's events, its asides' among them (#120: a description told at the table).
     let events = Evolve.pageEvents page
     let worlds = events |> List.scan Evolve.evolve before
 

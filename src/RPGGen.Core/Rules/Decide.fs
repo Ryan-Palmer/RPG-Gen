@@ -582,20 +582,12 @@ let private decideDestroyItem (ctx: Context) (world: World) (id, reason) : Check
         let wearers = world.Characters.Values |> Seq.filter _.Equipped.Contains(item.Id) |> Seq.toList
         let unequip = wearers |> List.map (fun character -> Unequipped(character.Id, item.Id))
 
-        // What was inside stays in the world: it falls to whoever or wherever held the container.
-        let spilled =
-            world.Items.Values
-            |> Seq.filter (fun content ->
-                content.Holder = InContainer item.Id && not (content.Tags.Contains "destroyed"))
-            |> Seq.map (fun content -> ItemTransferred(content.Id, item.Holder))
-            |> Seq.toList
-
         // Whoever wore it (a shield, armour) may have a new AC.
         return
             wearers
             |> List.fold
                 (fun events wearer -> acAfter world wearer events)
-                (unequip @ spilled @ [ ItemDestroyed(item.Id, reason) ])
+                (unequip @ spilled world item @ [ ItemDestroyed(item.Id, reason) ])
     }
 
 let private decideDamage (ctx: Context) (world: World) (who, reason, severity, damageType) : Checked<Event list> =

@@ -206,6 +206,17 @@ let tests =
                       Expect.stringContains error "notebook.jsonl line 2" "the line is named"
                       Expect.stringContains error "before page 1" "and the way on"
 
+                  // A line with no page number stays through every fork and tear-out: only mending the file helps (#341).
+                  let intact = File.ReadAllText path
+                  File.WriteAllText(path, "{}\n")
+
+                  Expect.stringContains
+                      (Expect.wantError (Store.append stories header.Id (page 3)) "refused")
+                      "mend or delete that line"
+                      "no fork is offered"
+
+                  File.WriteAllText(path, intact)
+
                   // The way on: a fork from before the line's page leaves it behind, and plays on.
                   let fork = Expect.wantOk (Store.fork stories header.Id 0 7UL DateTimeOffset.UnixEpoch) "forked"
                   Expect.isOk (Store.append stories fork.Id (page 1)) "the fork goes on"

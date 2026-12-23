@@ -298,7 +298,21 @@ async function openStory(id: string, page?: number, recap = false): Promise<bool
   if (state.panel === "library") closePanel();
   else renderPanel();
   updateControls();
+  void awaitPlate(id);
   return true;
+}
+
+/** The latest page of a story just opened may have its plate being drawn still, for a turn this tab no longer hears (it
+ *  was reloaded, #341): look again for a minute, and show the plate once it is there. */
+async function awaitPlate(id: string): Promise<void> {
+  const number = latest();
+  for (let look = 0; look < 20; look++) {
+    if (state.pages[number]?.Image) return;
+    await new Promise((resolve) => window.setTimeout(resolve, 3000));
+    const view = await api.getStory(id).catch(() => undefined);
+    if (state.view?.Header.Id !== id || state.writing || state.engraving || latest() !== number) return;
+    if (view?.Pages[number]?.Image) return void (await refresh(id).catch(() => undefined));
+  }
 }
 
 /** Fork the open story at `page` and open the new story there (Journal: "Tell it another way from here"). */
@@ -577,7 +591,15 @@ async function play(typed: string, answer?: api.Answer): Promise<void> {
             ]);
             say("");
           },
-          (error: Error) => say(error.message, true),
+          (error: Error) => {
+            // The story cannot be read either: put the book back as it was, without the page that was not written (#341).
+            state.pages = state.view?.Pages ?? [];
+            live.dispose();
+            state.live = undefined;
+            state.index = latest();
+            book.show(spreadAt(state.index));
+            say(error.message, true);
+          },
         );
       } finally {
         state.writing = false;
@@ -884,13 +906,22 @@ function renderPanel(): void {
       // The panel may have been opened from an earlier page: the turn is taken on the latest.
       void goTo(latest()).then(() => {
         if (input.disabled) return say("Go to the latest page to do that.", true);
-        input.value = typed;
-        void quill.submit(typed, play);
+        void quill.submit(typed, play); // not written in the quill, which may hold words not sent yet (#341)
       });
     },
   });
   const scroll = panelBody.scrollTop;
+  // What the reader has chosen in a card's form stays through a redraw, and the focus with it (#341).
+  const choices = () => new Map([...panelBody.querySelectorAll("select")].map((select) => [`${select.closest<HTMLElement>("[data-id]")?.dataset.id} ${select.getAttribute("aria-label")}`, select]));
+  const before = choices();
+  const focused = document.activeElement;
   panelBody.replaceChildren(...content);
+  for (const [key, select] of choices()) {
+    const old = before.get(key);
+    if (!old) continue;
+    if ([...select.options].some((option) => option.value === old.value)) select.value = old.value;
+    if (old === focused) select.focus();
+  }
   panelBody.scrollTop = scroll;
 }
 
@@ -911,6 +942,7 @@ function openPanel(name: PanelName): void {
   });
   // The DM screen is read from the log each time it opens (calls and notebooks come after their page).
   if (name === "screen" && state.screen) state.screen.readAt = undefined;
+  panelBody.replaceChildren(); // opened anew: no choice is kept from last time
   renderPanel();
   if (name === "library") void loadLibrary();
   // The panel itself takes the focus (its body is redrawn as the library loads, which would drop it from inside).
