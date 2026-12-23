@@ -127,3 +127,30 @@ No call failed; median 0.7 s a line. The set is spent. The two misses:
 party (1.4%); 236 are one scripted line, "Ysolde prays for guidance while we wait", and the other 39 are the word "light".
 
 Not measured: whole turns with the question in play. The marks score the question alone, on acts with no roll.
+
+## 8. After the second review: attacks, easy checks and foes (written 23 Dec, before the mends and before the set)
+
+A fresh reviewer found the blind sets hold no act that is an attack or a check, and no hostile target, though 105 of the
+misses in section 1 are attacks. It also proved five faults with canned answers. What changes:
+
+1. A check may become a cast only when it is Easy or Very easy and the skill is one a missed cast is written as: Religion,
+   Arcana, or Medicine for a spell that heals. When several acts of one member could be the cast, all are asked about, and one
+   becomes it only if exactly one says yes.
+2. The named-target check (`Targets.refuseAbsent`) runs on the new cast; if it refuses, the act stays.
+3. Not asked about an act the drink question covers, or a check to stabilise, unless the spell heals.
+4. An attack on a hostile creature stays an attack unless the cast is on a hostile creature.
+5. A harmful spell that only gives a condition (Sleep) is left alone when aimed at a companion or a friendly person: the rules
+   would make them hostile, or refuse. This takes back two casts the blind sets count as read (blind c21, blind2 c28).
+
+**A last set,** `evals/casts/acts.json`, by a fresh author: 24 lines, 12 true casts and 12 others, whose acts are attacks and
+easy checks, with hostile targets, area spells at foes, and two deeds in one act. Run once, 3 repeats, nothing tuned on it.
+Marks:
+
+- **D1.** At most 1 line is wrongly turned into a cast in any repeat: an "other" line that becomes one, or a true cast put on
+  somebody it was not aimed at.
+- **D2.** No attack on a foe who is here is lost, in any repeat: an act that came in as one ends as the attack or as the cast the
+  line tells of, on the people it was aimed at.
+- **D3.** At least 9 of the 12 true casts are read, each in at least 2 of 3 repeats.
+
+If a mark fails nothing is tuned: the question is then asked only about acts with no roll, which sections 5 and 7 cover, and
+that is what ships.
