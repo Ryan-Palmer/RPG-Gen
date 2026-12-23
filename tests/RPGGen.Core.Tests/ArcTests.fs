@@ -633,6 +633,15 @@ let private arrivalTests =
               Expect.isNone (StoryArc.happeningDue away there) "not there"
           }
 
+          test "once told it is asked about wherever the party is" {
+              let pages = arrivalPages true
+              let opened = Evolve.fold (Evolve.ofPages pages) [ BeatOpened(BeatKey "a1", 1) ]
+              let back = PartyMoved((Evolve.ofPages [ List.head pages ]).PartyLocation, opened.Party)
+              let gone = Evolve.fold opened [ back ]
+              Expect.isNone (StoryArc.nextTurn gone) "not said to happen there"
+              Expect.equal (StoryArc.toJudge gone |> Option.map _.Key) (Some(BeatKey "a1")) "still asked about"
+          }
+
           test "not on a side quest's page" {
               let pages = arrivalPages true
 

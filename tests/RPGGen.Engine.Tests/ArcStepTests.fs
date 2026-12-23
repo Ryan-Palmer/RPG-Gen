@@ -512,6 +512,32 @@ let tests =
                           Expect.equal pending.Length 1 "told next page"
                   })
 
+          test "the page that tells an arrival's event is not asked about; the next one ends the act (#335)" {
+              let opening = openingPage ()
+              let arc = (Evolve.ofPages [ opening ]).Arc.Value
+              let turn = (StoryArc.turnOf 1 arc).Value
+
+              let turnPage number words =
+                  { blank number with
+                      Input = "We look."
+                      Beat = words
+                      Narration = words }
+
+              let opened =
+                  { turnPage 1 "arrived" with
+                      Arced = Some [ BeatOpened(turn.Key, 1) ] }
+
+              let calls = plotter (fun agent -> agent = "beatcheck") (fakeWriter [])
+              let telling = [ opening; opened; turnPage 2 "it happens" ]
+              let first = step calls telling
+              Expect.isEmpty (first.Arc |> List.filter _.IsBeatReached) "the party has a reply first"
+
+              let replied = recorded first telling @ [ turnPage 3 "we answer" ]
+              let second = step calls replied
+              Expect.contains second.Arc (BeatReached(turn.Key, 3)) "then the act ends"
+              Expect.contains second.Arc (ActEnded(1, 3)) "ended"
+          }
+
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()
@@ -733,12 +759,47 @@ let tests =
                                 BeatOpened(BeatKey "a1", 1) ]
                       Narration = "one" }
 
-              let page = { blank 2 with Narration = "two" }
-              let result = step calls (opening @ [ ready; page ])
-              Expect.contains result.Arc (ActEnded(1, 2)) "act 1 ends"
-              Expect.contains result.Arc (ActBegan(2, 2)) "act 2 begins"
+              let telling = { blank 2 with Narration = "two" }
+              let page = { blank 3 with Narration = "three" }
+              let result = step calls (opening @ [ ready; telling; page ])
+              Expect.contains result.Arc (ActEnded(1, 3)) "act 1 ends"
+              Expect.contains result.Arc (ActBegan(2, 3)) "act 2 begins"
               Expect.isTrue (result.Arc |> List.exists (fun event -> event.IsActDetailed)) "act 2 detailed"
               Expect.contains (agents fake) "revise" "the act break revision is asked"
+          }
+
+          test "a final event told on the last page still gets the ending (#335)" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun agent -> agent = "beatcheck") fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+              let final = (StoryArc.turnOf 3 (Evolve.ofPages opening).Arc.Value).Value
+
+              let opened =
+                  { blank 1 with
+                      Arced =
+                          Some
+                              [ ActEnded(1, 1)
+                                ActBegan(2, 1)
+                                ActEnded(2, 1)
+                                ActBegan(3, 1)
+                                BeatOpened(final.Key, 1) ]
+                      Narration = "one" }
+
+              let telling =
+                  opening
+                  @ [ opened
+                      { blank 2 with
+                          Narration = "it happens" } ]
+
+              let first = step calls telling
+              Expect.isEmpty (first.Arc |> List.filter _.IsBeatReached) "the party has a reply first"
+
+              let replied = recorded first telling @ [ { blank 3 with Narration = "we answer" } ]
+              let second = step calls replied
+              Expect.contains second.Arc (ActEnded(3, 3)) "the last act ends"
+
+              let after = recorded second replied @ [ { blank 4 with Narration = "after" } ]
+              Expect.contains (step calls after).Arc (BookClosed 4) "closed"
           }
 
           test "after the last act's turning point the next turn page closes the book" {

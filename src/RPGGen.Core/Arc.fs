@@ -506,6 +506,20 @@ module StoryArc =
             |> Option.defaultValue []
         | _ -> []
 
+    /// The pages the beat question reads for `beat` after the last of `pages`, a turn page; any yes says it happened. An
+    /// arrival's event (#335) is told on the first turn page after it opened, and that page is not asked about, so the
+    /// party has a reply before the act can end. From the next page on it is read with each new one: the reply's page
+    /// rarely tells the event again, so it alone would leave the act open for good.
+    let judged (pages: Page list) (world: World) (beat: Beat) : Page list =
+        let last = List.last pages
+
+        match onArrival world beat, beat.Opened with
+        | true, Some opened ->
+            match pages |> List.filter (fun page -> page.Number > opened && page.Round.IsNone) with
+            | telling :: _ :: _ -> [ telling; last ]
+            | _ -> []
+        | _ -> [ last ]
+
     /// The cast entries the story may bring in now (§6): the aim's route sites until its lead is earned, then the
     /// cast it needs. Unbound only.
     let due (world: World) : CastEntry list =
@@ -532,6 +546,17 @@ module StoryArc =
                            |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
 
             if ready then Some beat else None
+        | _ -> None
+
+    /// The beat the next page is asked about. An arrival's event (#335), once told, is asked about wherever the party is:
+    /// they may have followed it elsewhere.
+    let toJudge (world: World) =
+        match nextTurn world, serving world with
+        | Some beat, _ -> Some beat
+        | None, Some({ Aim = Some beat }) when
+            beat.Opened.IsSome && onArrival world beat && world.Arc |> Option.exists _.Closed.IsNone
+            ->
+            Some beat
         | _ -> None
 
     /// The last act's turning point was reached: the next turn page closes the book (§6).

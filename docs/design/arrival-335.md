@@ -55,3 +55,44 @@ how many rounds ran.
 
 **What it measures is telling, not finding.** The player is told to head for the place. Whether a wandering player finds
 the way is not tested; that is the journal and map of option A. Say so with the result.
+
+## Result, 23 December: telling works; the act now ends too soon
+
+Run on the frozen builds; both arms hit their 14-minute caps (`head` about 8 pages a story, `new` 6). Outputs in
+`evals/runs/20261223-171500-335-arrival/`; the readers' marks and `score.py` in `spikes/arrival-335/`.
+
+| Mark (`new`, of 7 stories) | Bar | `new` | `head` | |
+|---|---|---|---|---|
+| The party reaches the place | at least 5 | 7 | 6 | met |
+| Told exactly once, none twice (both readers) | 6, none twice | **7, none twice** | 0 | met |
+| `new` against `head` | at least 3 more | 7 more | | met |
+| Told before the party reaches the place | at most 1 | 0 | | met |
+| The arrival page fits | 4 of 5 | 7 of 7 | | met |
+| **The act does not end before page 3** | at most 1 | **3 end on page 2** | | **missed** |
+| "It had already happened" records | readers agree | none were made | | not tested |
+| Failed turns, broken rules | 0 | 0 | 0 | met |
+
+- **The act ends on the page that tells the event.** The strict question "did it happen?" is asked of that page, says yes,
+  and the act is over before the party has answered. Act 1 ended on page 2 in three stories, on page 3 in three, and not
+  yet in one. That question is not new; arrival made it easy to reach.
+- **The place is next door.** It is made with an exit from the start, and the player was told to go there.
+- **This measures telling, not finding.** A wandering player was not tested.
+- `head` reached the place in 6 stories and told nothing: its turning point waits for beats and clues.
+
+## The fix for the missed mark, 23 December (frozen before the rerun)
+
+- **The telling page is not asked about.** "Did it happen?" is asked first after the player's reply, about the telling
+  page and the reply's page (`StoryArc.judged`). The telling page stays in the question because a reply rarely tells the
+  event again: asked about the reply alone, the act could stay open for good. So an act ends at the earliest after one
+  reply.
+- **Once told, it is asked about wherever the party is** (`StoryArc.toJudge`): in one saved story the telling page moved
+  the party to a second copy of the place, and the act would not have ended there.
+- **Offline (`spikes/arrival-335/telling.fsx`, a model that says yes to everything):** in all seven saved stories no act
+  ends on its telling page, and each ends on the next.
+- **The last act:** a final event told on the last page ends the act after the reply, and the page after closes the book
+  (a test).
+- **Rerun:** the seven openings, `new` only, the same marks, compared with the `head` arm above. At most 15 GPU minutes.
+
+**Shared with others:** the side quests' arrival rules (#334) and set pieces (#275) meet this code. Whichever merges
+second adds the check: arrival must not tell a thing whose way is shut.
+

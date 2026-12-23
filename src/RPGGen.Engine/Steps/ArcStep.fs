@@ -716,18 +716,21 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
             let world = Evolve.fold world judged
 
             let! reached =
-                match shown.Arc, StoryArc.nextTurn shown with
+                match shown.Arc, StoryArc.toJudge shown with
                 | Some arc, Some beat when turnPage last ->
                     task {
                         let! happened =
-                            calls.Ask
-                                "beatcheck"
-                                ArcPrompts.beatRule
-                                (ArcPrompts.beatQuestion beat last.Input last.Beat)
+                            StoryArc.judged pages shown beat
+                            |> TaskSeq.ofList
+                            |> TaskSeq.tryFindAsync (fun page ->
+                                calls.Ask
+                                    "beatcheck"
+                                    ArcPrompts.beatRule
+                                    (ArcPrompts.beatQuestion beat page.Input page.Beat))
 
                         return
                             match World.servedSide shown with
-                            | _ when not happened -> []
+                            | _ when happened.IsNone -> []
                             | Some side -> SideQuests.reached side last.Number beat
                             | None -> StoryArc.reached arc last.Number beat
                     }
