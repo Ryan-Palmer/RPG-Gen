@@ -410,6 +410,37 @@ let tests =
                   Expect.equal (look opening) (look pages) "the same look")
           }
 
+          test
+              "someone whose look was written after they were first drawn goes on with the portrait of that look (#324)" {
+              withStories (fun stories ->
+                  let written = "a broad woman of fifty, one white eye, a red wool shawl"
+
+                  let pages =
+                      [ book[0]
+                        { book[1] with
+                            Arced = Some(LookWritten(EntityRef.Character netta.Id, written, written) :: closing) } ]
+
+                  let earlier = header "first" "Mill Ford" None
+                  let next = header "second" "Mill Ford, book 2" (Some { Story = "first"; Book = 2 })
+                  Expect.isOk (Store.create stories earlier) "created"
+                  Expect.isOk (Store.create stories next) "created"
+                  let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" pages) "a sequel"
+                  let looks = Portraits.paths pages |> Map.find netta.Id
+                  Expect.equal looks.Length 2 "the plain look and the written one"
+                  let file id (relative: string) = Path.Combine(Store.folder stories id, relative)
+                  let first = Portraits.original netta.Id
+
+                  let carry () = Store.carryPeople ignore stories { Header = earlier; Pages = pages } next sequel.Setup
+
+                  Store.writeWhole (file "first" looks[0]) [| 1uy |]
+                  carry ()
+                  Expect.isFalse (File.Exists(file "second" first)) "the plain look's portrait is not hers any more"
+
+                  Store.writeWhole (file "first" looks[1]) [| 2uy |]
+                  carry ()
+                  Expect.equal (File.ReadAllBytes(file "second" first)) [| 2uy |] "the look the sequel draws")
+          }
+
           test "a person's voice goes on with the look it was made from, and with no other (#46)" {
               withStories (fun stories ->
                   let someone id name look =

@@ -83,13 +83,20 @@ let legalShadow (denials: Denials.Denials option) (world: World) (accepted: Op l
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts).
-/// `before`: the world before the page's mechanics.
-let attempt (context: Decide.Context) (before: World) (mechanics: Mechanics.Outcome) (input: string) (raw: Resolution) =
+/// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
+let attempt
+    (context: Decide.Context)
+    (before: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (input: string)
+    (raw: Resolution)
+    =
     let world, rested = mechanics.World, mechanics.Rested
     let unstarted, startsDropped = SideQuests.dropStarts world raw.Ops
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
-    let priced, priceFixed = Rulings.fixPrices world input shaped
+    let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events priced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
@@ -317,7 +324,7 @@ let judgedWith
                     { context with
                         Denials = Some(Denials.withQuestioned refused judgedDenials) }
 
-                return attempt context before mechanics input raw, context, checks, calls
+                return attempt context before mechanics pages input raw, context, checks, calls
     }
 
 /// `judgedWith` against the engine's model.
@@ -417,7 +424,7 @@ let private repairStage
             match second with
             | Ok repair ->
                 task {
-                    let applied = attempt context before mechanics input repair
+                    let applied = attempt context before mechanics pages input repair
 
                     let! repaired, _, checks, calls =
                         judged engine before mechanics pages input context repair applied ct
@@ -500,7 +507,7 @@ let resolveWith
                 input
                 context
                 firstRaw
-                (attempt context before mechanics input firstRaw)
+                (attempt context before mechanics pages input firstRaw)
                 ct
 
         let settleCalls = settleCalls @ legalCalls

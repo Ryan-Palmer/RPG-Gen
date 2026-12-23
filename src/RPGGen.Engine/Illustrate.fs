@@ -400,7 +400,8 @@ let namedOutside (world: World) (shot: string) = outsideParty world |> List.filt
 
 /// The page image's cast, in reference order, at most `maxCast`. `chosen` is the cast question's answer (#183,
 /// `Page.Cast`): with it, the standing party (sheet order), then the chosen people present outside it in the places
-/// left, and always at least one of them when any is chosen (a party of four then loses its last member). Without it
+/// left, and always at least one of them when any is chosen. When the party is too many for the places (a companion
+/// makes five, #224), the last members whom the shot does not name are left out first (#324). Without it
 /// (older pages, the question off or unanswered), the people present whom the shot names, then the standing party
 /// unnamed. Nobody else: an unnamed bystander or a fallen member who is neither chosen nor named is not drawn.
 let cast (world: World) (shot: string) (chosen: CharacterId list option) =
@@ -411,7 +412,14 @@ let cast (world: World) (shot: string) (chosen: CharacterId list option) =
         let picked = outsideParty world |> List.filter (fun character -> List.contains character.Id ids)
 
         let others = picked |> List.truncate (max (min 1 picked.Length) (maxCast - party.Length))
-        (party |> List.truncate (maxCast - others.Length)) @ others
+
+        let drawn =
+            party
+            |> List.sortBy (namedInShot shot >> not)
+            |> List.truncate (maxCast - others.Length)
+            |> List.map _.Id
+
+        (party |> List.filter (fun character -> List.contains character.Id drawn)) @ others
     | None ->
         let named, unnamed = presentInOrder world |> List.partition (namedInShot shot)
         let standingParty = unnamed |> List.filter (standing world)

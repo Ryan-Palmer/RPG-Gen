@@ -123,7 +123,7 @@ let judgedFor
           Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 
-    let applied = Resolve.attempt context before mechanics input raw
+    let applied = Resolve.attempt context before mechanics pages input raw
     let rejected = applied.Rejected |> List.map _.Op
     let accepted = applied.Resolution.Ops |> List.filter (fun op -> not (List.contains op rejected))
     let asks = accepted |> List.choose (Legality.asked denials accepted mechanics.World)

@@ -64,7 +64,10 @@ Core refuses anyone unless all of these hold:
   lost or left somewhere is gone. What they were given stays theirs if they hold it. A betrayer takes back the same.
   Code does it (`Companions.leave`), so the page is told which things go with them.
   - **Coin is not followed.** A purse has no marks on its coins, so coin they handed over counts as used.
-  - A thing they give a member on the very page they part still goes with them.
+  - **A thing sold or paid as a reward is the party's** (#324, 23 Dec): one that pays a promise, or one handed to a
+    member who pays coin in the same answer, comes off `Brought` (`BroughtGiven`, `Companions.givenForGood`), with what
+    is inside it. Anything else handed over is a loan and goes back.
+  - A thing they lend or give a member on the very page they part still goes with them.
 - **Refused:** the story's own characters never leave; nobody leaves in a fight, while Down, or if no other member can
   act (a story needs its party).
 - **As a foe** they need attack lines, which a class sheet has not (foes strike by `Attacks`). The event carries the
@@ -86,7 +89,7 @@ The story is over when every member is dead, companions included (`World.partyDe
   inside the party. The way to abuse this is to recruit someone, strip them and send them off. §3 keeps it to a few
   arc people, code decides a joining (§11), and a kit is given once. Taking a willing companion's
   things is allowed, as in BG3.
-- **Promises:** what someone promised the party before they joined stays owed, and is paid as usual (`PayPromise`),
+- **Promises:** what someone promised the party before they joined stays owed, and is paid as usual (`PayPromise`), out of their purse as far as it goes (#324),
   to another member than themselves. A member makes no new promise to the party, so joining earns nothing twice.
 - **Fronts:** a revision may not make a member the owner of a front (`NewFrontOwner`).
 - **The DM screen:** that a companion question was asked at all says who may join, and by omission who owns a front.
