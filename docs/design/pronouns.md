@@ -181,3 +181,20 @@ Offline, again: the 16,062 saved answers and the 303 lines give the same as in s
 Marks 12 to 15 stand as written, for this version. And, since the arc's request changes:
 
 16. **Marks 7 to 9 of `docs/design/quest-builder.md`** (`briefs --arcs --repeats 3`), and its marks 0 to 6 again.
+
+## 10. Result of the third version, live (23 Dec): not good enough
+
+Runs `20261223-13*-311c-*`, eval mode, new 3bd6597e; head d9b3a589.
+
+| Mark | Result |
+|---|---|
+| 12 orders open with a name | **Pass**: 5 of 201 (limit 6). On the confirm set, which the mark does not cover, 12 of 239 against 2 on head |
+| 13 the Interpreter | **Pass**: 170 of 180 (limit 167, head 169); the two lost lines are right in 2 of 3 and 3 of 3 |
+| 14 the confirm set | **Pass**: 170 of 192 on both; none from 3/3 to 0/3, two from 3/3 to 1/3 |
+| 15 the page | Mark 5's count is met: 0 of 24 pages call the hero he or she. **But the page is broken, see below** |
+| 15 the Resolver | **Not scored**: cut off by the time limit |
+| 16 the brief and the arc | **Not scored**: cut off after 7 of 18 arcs, all 7 drafted; the brief set did not start |
+
+**Ids in the prose.** 25 of the 27 pages say things like "Kaelen [kaelen] froze mid-stride". None of the 60 pages of the first version did,
+nor any of 17,913 pages of other runs since 16 Dec. No mark looked for it; it was seen in the reading for mark 5. The likely cause is the
+Narrator's new line, "Pronouns are given in brackets after a name": the ids are in brackets after the names too. It would be read aloud.
