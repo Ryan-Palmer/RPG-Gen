@@ -95,7 +95,7 @@ The player ticks up to three people from the library under "Who may turn up" in 
 
 - Someone who joined a party, is kept in the library and is picked again has their class twice in their role. Edit in the library mends it.
 - They have the statistics of an ordinary person, whatever their file's class says, until they join.
-- A sequel does not offer the list. Someone picked who comes back in the next book has lost their back story and way of talking (#343).
+- A sequel does not offer the list. Someone picked whom the party met keeps their back story and way of talking in the next book (#343).
 - "May turn up" is a part in the plan, not a promise. A player who goes another way may never meet them.
 
 ### The check on the GPU
