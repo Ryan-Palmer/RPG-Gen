@@ -51,10 +51,9 @@ let timerEnd (world: World) (timer: RoundTimer) =
 
 /// The events that end a fight (#142, docs/design/conditions.md §3). The rounds played reach the clock, 6 seconds
 /// each (minute expiries that are due end); a round timer due at this round's end ends its condition, unless a spell
-/// still holds it; every other
-/// timer becomes a minute expiry, counted from the minute the clock has reached (rounded up, so never early) with
-/// the rounds left rounded up to minutes (`ConditionTimed`: the condition is not new). A downed character's
-/// Unconscious and Prone stay as they are (healing ends them, as in `expiries`). Then `FightEnded`.
+/// still holds it; every other timer becomes a minute expiry, counted from the minute the clock has reached (rounded
+/// up, so never early) with the rounds left rounded up to minutes (`ConditionTimed`: the condition is not new; nothing
+/// is recorded for one the character no longer has). A downed character's Unconscious and Prone stay as they are (healing ends them, as in `expiries`). Then `FightEnded`.
 let endFight (world: World) (ending: FightEnd) =
     match world.Combat with
     | None -> [ FightEnded ending ]
@@ -65,17 +64,17 @@ let endFight (world: World) (ending: FightEnd) =
 
         let carried =
             [ for timer in combat.Timers do
-                  let held =
+                  let left = timer.EndsAfterRound - combat.Round
+
+                  let there =
                       after.Characters.TryFind timer.Who
                       |> Option.exists (fun character ->
                           character.Conditions.ContainsKey timer.Condition
                           && not ((timer.Condition = Unconscious || timer.Condition = Prone) && character.Life = Down))
 
-                  let left = timer.EndsAfterRound - combat.Round
-
-                  if held && left <= 0 then
+                  if left <= 0 then
                       yield! timerEnd after timer
-                  elif held then
+                  elif there then
                       ConditionTimed(timer.Who, timer.Condition, GameTime(reached + (left + 9) / 10)) ]
 
         time @ carried @ [ FightEnded ending ]

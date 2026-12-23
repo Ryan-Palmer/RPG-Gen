@@ -246,5 +246,11 @@ until the last of them ends.
 - A caster caught in their own Sleep loses it at once, and everyone it held is free. Before, they stayed held for good.
 - A condition with no end that was there before the spell (Prone after a shove) is not the spell's.
 
+The Resolver's `AddCondition` for a condition that a spell holds still adds nothing (section 2): the model often repeats
+what the page already shows, and a clock from a repeat would outlast the spell. Core's own spells do give it a clock.
+
+A Concentration spell that both hurts and gives a condition would need more care: the damage can end another caster's
+hold before the new one is recorded. There is none in the data, and `SpellTests` checks that.
+
 Not done: Prone given by a shove while a spell also holds it goes with the spell. Nothing records the shove as a second
 cause, and the Prone one ends it on their next act anyway.

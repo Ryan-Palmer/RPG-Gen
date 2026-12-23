@@ -193,6 +193,13 @@ let data =
                   if spell.Concentration then
                       Expect.isTrue spell.Duration.IsFor $"{spell.Key} lasts a while"
 
+                      // Damage could end another caster's hold before this spell's own is recorded (#344).
+                      match spell.Effect with
+                      | Spells.SpellAttack attack -> Expect.isEmpty attack.OnHit $"{spell.Key} hurts and holds"
+                      | Spells.ForcedSave { Damage = Some _; OnFail = held } ->
+                          Expect.isEmpty held $"{spell.Key} hurts and holds"
+                      | _ -> ()
+
                   // Extra dice are the spell's own kind of die.
                   let dice =
                       match spell.Effect with
