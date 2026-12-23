@@ -16,7 +16,7 @@ distinct intent and reason once.
   plain check. **68 need no roll at all**, 26 are Athletics or Acrobatics, 7 are raw force and 7 are another skill.
 
 So a lost skill is the second fault here, not the first: most plain checks in this sample are needless rolls. A new name does not
-aim at those. It must not make them worse (mark 4), and they are a ticket of their own.
+aim at those. It must not make them worse (mark 4), and they are a ticket of their own (#403).
 
 The rules (SRD 5.2.1) allow both for force: Strength covers lifting and breaking, and Athletics covers breaking something. Our
 prompt gives force to the plain check, and that stays.
