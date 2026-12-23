@@ -648,6 +648,27 @@ let private freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result
 /// Room the text encoder needs on the GPU, MiB: 4,632 of weights, ~600 of CUDA context, and space to work.
 let encoderRoom = 6144
 
+/// What FLUX.3 adds at its highest, MiB: 7,417 measured (#34), with one to four references.
+let fluxRoom = 7500
+
+/// How the Error starts when FLUX.3 would go over the ceiling: nothing was drawn, and later there may be room.
+let noRoom = "no room for FLUX.3"
+
+/// Wait a moment until FLUX.3 fits under the hard ceiling. The ceiling comes before a picture: the text encoder still on the
+/// card, or another program, means none now (#34). With no reading at all before the pictures there is nothing to judge by.
+let private roomForFlux (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) (ct: CancellationToken) =
+    match before with
+    | Error _ -> TaskResult.ok ()
+    | Ok _ ->
+        Gpu.waitUntilAtMost
+            gpuUsed
+            (Gpu.ceilingMiB - fluxRoom)
+            (TimeSpan.FromMilliseconds 200.0)
+            (client.Settings.FreeTimeout / 6.0)
+            ct
+        |> TaskResult.map ignore
+        |> TaskResult.mapError (fun error -> if ct.IsCancellationRequested then error else $"{noRoom}: {error}")
+
 /// The way through the GPU's text encoder gets less time than a picture may take: past it the CPU still has its turn.
 let private briefly (client: Client) =
     { client with
@@ -751,6 +772,13 @@ let private paint
         let prompts = (missing |> List.map (fun (_, _, portrait) -> portrait.Prompt)) @ [ picture.Prompt ]
         let! words = readWords client gpuUsed before prompts ct |> Task.map Ok
         let wordsSeconds = Math.Round(reading.Elapsed.TotalSeconds, 2)
+
+        do!
+            roomForFlux client gpuUsed before ct
+            |> TaskResult.mapError (fun error ->
+                match words with
+                | Error doubt when error <> "cancelled" -> $"{error} (the text encoder: {doubt})"
+                | _ -> error)
 
         let! words, portraitSeconds =
             missing

@@ -8,8 +8,9 @@ open System.Threading
 open System.Threading.Tasks
 open FSharp.Control
 
-/// The most the whole card should hold (MiB; CLAUDE.md, PLAN). The hard ceiling is 31,500. `scripts/dev.ps1` has its own copy.
+/// The most the whole card should hold (MiB; CLAUDE.md, PLAN), and the hard ceiling. `scripts/dev.ps1` has its own copies.
 let targetMiB = 30500
+let ceilingMiB = 31500
 
 /// MiB in use on the first GPU, from `nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits`.
 let readUsed (output: string) : Result<int, string> =

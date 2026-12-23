@@ -187,6 +187,8 @@ type Engraver =
             /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
             Drawing: ConcurrentDictionary<Guid, Task>
+            /// Pages with no picture because FLUX.3 had no room (#34): finishLastPage tries each once more.
+            NoRoom: ConcurrentDictionary<string * int, unit>
         }
 
 /// An engraver drawing with `illustrator`. `log` hears why a picture is missing, or why ComfyUI kept its memory.
@@ -197,7 +199,8 @@ let engraver (illustrator: Illustrator) (log: string -> unit) =
       Plotter = None
       Log = log
       Voice = Voice.silent ()
-      Drawing = ConcurrentDictionary() }
+      Drawing = ConcurrentDictionary()
+      NoRoom = ConcurrentDictionary() }
 
 /// The engraver, also drawing each story's cover with `artist` (#38): queued behind a page's picture, once that
 /// picture is made, when the story has no cover.png. Share one lock between the two (`comfy` does).
@@ -215,7 +218,8 @@ let none () =
       Plotter = None
       Log = ignore
       Voice = Voice.silent ()
-      Drawing = ConcurrentDictionary() }
+      Drawing = ConcurrentDictionary()
+      NoRoom = ConcurrentDictionary() }
 
 /// Done when every picture being drawn now, in any story, is done (at once when none is). A turn, an opening or a
 /// tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
@@ -302,7 +306,11 @@ let private lastSteps
                                 engraver.Log $"story {header.Id}: cover made, but {doubt}"
                         | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
                     | _ -> ()
-                | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+                | Error error ->
+                    if error.StartsWith Illustrate.noRoom then
+                        engraver.NoRoom[(header.Id, page.Number)] <- ()
+
+                    engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
             }
 
         let after step work = afterStored engraver header page.Number () step work
@@ -416,7 +424,8 @@ let private storeThenPicture
 /// The last page's last steps, if the server stopped before they were done (#324): its picture, its chronicle entry and
 /// its plot step, before the next turn builds on it. The plot step is the last of them and always records a line once it
 /// has run (Plots.recorder), so a page with one is done and nothing is run twice. A page that missed only its picture
-/// (ComfyUI was away) has one too and stays without. The old page is not read aloud. True when there was work to do:
+/// (ComfyUI was away) has one too and stays without, unless FLUX.3 had no room (#34): that picture alone is tried once
+/// more. The old page is not read aloud. True when there was work to do:
 /// the story must be loaded again.
 let finishLastPage
     (engraver: Engraver)
@@ -426,22 +435,35 @@ let finishLastPage
     (emit: Emit)
     =
     task {
+        let finish (page: Page) (engraver: Engraver) =
+            task {
+                // The reader waits for their new page, and is told so once: the old one's own stages are not told.
+                let quietly (event: Shared.TurnEvent) =
+                    if not event.IsStage then
+                        emit event
+
+                let undrawn =
+                    { engraver with
+                        Illustrator = engraver.Illustrator |> Option.filter (fun _ -> page.Image.IsNone)
+                        // Once only.
+                        NoRoom = ConcurrentDictionary() }
+
+                if undrawn.Illustrator.IsSome then
+                    emit (Shared.Stage "waiting")
+
+                do! drawing engraver (fun () -> lastSteps undrawn root header pages page false quietly)
+                return true
+            }
+
         match engraver.Plotter, List.tryLast pages with
-        | Some _, Some page when page.Plotted.IsNone ->
-            // The reader waits for their new page, and is told so once: the old one's own stages are not told.
-            let quietly (event: Shared.TurnEvent) =
-                if not event.IsStage then
-                    emit event
-
-            let undrawn =
-                { engraver with
-                    Illustrator = engraver.Illustrator |> Option.filter (fun _ -> page.Image.IsNone) }
-
-            if undrawn.Illustrator.IsSome then
-                emit (Shared.Stage "waiting")
-
-            do! drawing engraver (fun () -> lastSteps undrawn root header pages page false quietly)
-            return true
+        | Some _, Some page when page.Plotted.IsNone -> return! finish page engraver
+        | _, Some page when page.Image.IsNone && fst (engraver.NoRoom.TryRemove((header.Id, page.Number))) ->
+            return!
+                finish
+                    page
+                    { engraver with
+                        Chronicler = None
+                        Plotter = None }
         | _ -> return false
     }
 

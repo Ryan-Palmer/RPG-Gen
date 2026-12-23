@@ -240,17 +240,23 @@ and the drawing request holds no encoder. So `/free` may still clear the cache, 
 holds an encoding or was started again. This was checked on a real ComfyUI without the GPU (`--cpu`, port 8190): words saved,
 cache cleared, loaded again: the same to the byte; a missing file is refused at once.
 
-**Any doubt means the CPU encoder, never a failed picture.** Each has a test with a pretend ComfyUI: no room; no memory reading
+**Any doubt means the CPU encoder, never a failed picture.** Each has a test with a pretend ComfyUI: no room for the encoder; no memory reading
 (which failed the picture before); the encoding refused; the encoder failed or did not finish in two minutes; `/free` refused; memory not back; the words' file
 not found; the drawing from the file failed. After one file that does not do, the rest of the page's pictures
 go straight to the CPU. The server's log says why (`WordsOnCpu`), and so does each line of `images draw`. A ComfyUI started without
 `comfy/words.yaml` (dev.ps1 passes it) draws this way too, a few seconds slower than before.
 
-**The worst case left.** One: the encoder is still on the card 30 s after `/free`. The picture is then drawn all the same. The
-first try showed about 1,870 MiB more than usual with both on the card. On the highest page seen (29,520) that makes about
-**31,390 MiB: over the target, 110 MiB under the hard ceiling** of 31,500, from a start of 22,103. A start more than 110 MiB higher
-could pass the ceiling. It needs thirty `/free`s in 30 s that do nothing, or another program that takes the memory just then.
-Another: a program that takes memory while FLUX draws. That is as before; nothing watches for it.
+**The hard ceiling comes before a picture** (coordinator, 23 Dec). With the encoder still on the card, FLUX takes the two to
+11.2-11.9 GB above idle (Phase 0, "the chosen layout"), so 33-34 GB from today's idle. (A first version of this note said 31,390 MiB.
+That was wrong: it counted from the wrong start, and from the reading at which the first try was stopped.) So before the first
+drawing of a page the app reads the card again and draws only if FLUX, 7,500 MiB (7,417 was the highest seen), fits under
+31,500 (`Gpu.ceilingMiB`), that is from 24,000 or less. It waits up to 5 s for that. This holds for every drawing, on
+either encoder, because the CPU encoder does not make FLUX smaller. If FLUX does not fit, the page has no picture, the log says why, and the
+picture is tried **once more at the start of the next turn** (`Pictures.finishLastPage`). A server started again in between
+forgets that, and the page stays without.
+
+**What is left:** a program that takes memory while FLUX draws, as before; and a card that cannot be read at all, where the picture is
+drawn with the CPU encoder.
 
 The files are about 80 KB a token (tens of MB a page). dev.ps1 empties their folder each time it starts ComfyUI.
 
@@ -258,20 +264,23 @@ The `picture` timing now counts reading the words, so it compares with older run
 
 ## Marks for the picture evals (written before the run)
 
-Head (`v2` before this) against new, one ComfyUI slot of about an hour. Half the frozen set, 52 pages: `bell-canals`,
-`compass-trouble`, `compass-woods`, `greyhollow-descent`.
+Head (`v2` 04d83b8e) against new, one slot, stopped at 60 minutes (`spikes/speed-34/pictures.fsx`). Half the frozen set, 52 pages:
+`bell-canals`, `bell-night`, `compass-trouble`, `compass-woods`. The drawing's noise comes from the two head draws of 9 Dec
+(`20261209-161932-img-base-a`, `-173908-img-base-b`), whose saved pictures are judged again with today's questions; Greyhollow is left out
+because its descriptions have changed since.
 
 | Step | Minutes |
 |---|---|
-| `images draw` head, default seeds | ~16 |
-| `images draw` head, `--reseed b` (the drawing's noise) | ~16 |
-| `images draw` new, default seeds, memory read every .1 s | ~10 |
-| `images judge`: head three times, the others once | ~15 |
+| `images draw` new, memory read every .1 s | ~10 |
+| `images draw` head | ~16 |
+| `images judge`: head three times; new, base-a and base-b once | ~18 |
 
 1. **Memory:** no reading in the new arm above 30,500 MiB. The run stops at the first one above.
-2. **No doubts:** all 52 pages drawn, none with its words read on the CPU (`WordsOnCpu` in `drawn.jsonl`), and the memory back after each.
+2. **No doubts:** all 52 pages drawn, none with its words read on the CPU (`WordsOnCpu` in `drawn.jsonl`), and the memory back
+   after each. The 30 s wait for the memory runs out **never**; once is a finding.
 3. **Speed:** the median page (words included) at least 5 s faster than head's.
-4. **Quality:** `images compare` calls no class Worse (its bar: the drawing's noise plus the judge's flips).
+4. **Quality:** new against head, no class of `images compare` loses more than the bar: the net between base-a and base-b plus
+   the judge's flips over head's three judgings.
 5. **By eye:** every page that loses an answer against head, and ten more picked by a fixed seed: no person, likeness or
    action lost.
 

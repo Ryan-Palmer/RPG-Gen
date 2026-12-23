@@ -110,8 +110,19 @@ let linksResolve (graph: Graph) =
 /// A GPU that is always at 18,000 MiB (so every free settles at once).
 let idleGpu (_: CancellationToken) = Threading.Tasks.Task.FromResult(Ok 18000)
 
-/// Too little room for the text encoder: each picture is one prompt with its words in it.
-let fullGpu (_: CancellationToken) = Threading.Tasks.Task.FromResult(Ok 25000)
+/// No reading, so the GPU's text encoder is not used: each picture is one prompt with its words in it.
+let unreadGpu (_: CancellationToken) = Threading.Tasks.Task.FromResult(Error "no nvidia-smi": Result<int, string>)
+
+/// Readings in turn, the last one for ever.
+let gpuReading (first: int list) (last: int) =
+    let readings = Collections.Concurrent.ConcurrentQueue first
+
+    fun (_: CancellationToken) ->
+        Threading.Tasks.Task.FromResult(
+            match readings.TryDequeue() with
+            | true, megabytes -> Ok megabytes
+            | _ -> Ok last
+        )
 
 /// The /prompt bodies a fake ComfyUI saw.
 let promptsOf (fake: FakeComfy) = fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
@@ -1337,7 +1348,13 @@ let tests =
                   let before = new FakeComfy(comfy)
 
                   let! first =
-                      Illustrate.page (clientOf before) fullGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                      Illustrate.page
+                          (clientOf before)
+                          unreadGpu
+                          (Store.StoriesRoot root)
+                          story
+                          1
+                          CancellationToken.None
 
                   Expect.equal
                       (Expect.wantOk first "page 1").Portraits
@@ -1349,7 +1366,7 @@ let tests =
                   let after = new FakeComfy(comfy)
 
                   let! second =
-                      Illustrate.page (clientOf after) fullGpu (Store.StoriesRoot root) story 2 CancellationToken.None
+                      Illustrate.page (clientOf after) unreadGpu (Store.StoriesRoot root) story 2 CancellationToken.None
 
                   let second = Expect.wantOk second "page 2"
                   Expect.equal second.Portraits [ scarred ] "only Mira is drawn again"
@@ -1384,7 +1401,7 @@ let tests =
                   let again = new FakeComfy(comfy)
 
                   let! back =
-                      Illustrate.page (clientOf again) fullGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                      Illustrate.page (clientOf again) unreadGpu (Store.StoriesRoot root) story 1 CancellationToken.None
 
                   Expect.equal (Expect.wantOk back "page 1 again").Portraits [] "no portrait drawn"
 
@@ -1475,7 +1492,7 @@ let tests =
                   let fake = new FakeComfy(failing)
 
                   let! result =
-                      Illustrate.page (clientOf fake) fullGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                      Illustrate.page (clientOf fake) unreadGpu (Store.StoriesRoot root) story 0 CancellationToken.None
 
                   Expect.stringContains (Expect.wantError result "failed") "Value not in list: unet_name" "reason"
                   Expect.isTrue (fake.Seen |> List.exists (fun request -> request.Path = "/free")) "freed anyway"
@@ -1518,7 +1535,7 @@ let tests =
               let cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds 100.0)
 
               try
-                  let! result = Illustrate.page client fullGpu (Store.StoriesRoot root) story 0 cancel.Token
+                  let! result = Illustrate.page client unreadGpu (Store.StoriesRoot root) story 0 cancel.Token
                   Expect.equal result (Error "cancelled") "cancelled"
                   let free = fake.Seen |> List.tryFind (fun request -> request.Path = "/free")
                   Expect.equal (free |> Option.map _.Method) (Some "POST") "POST /free sent despite the cancellation"
@@ -1552,14 +1569,14 @@ let tests =
                   | "/free" -> 200, [||]
                   | _ -> 404, [||]
 
-              // 18,000 MiB before the page; 25,000 ever after (another process grew, or ComfyUI kept its models).
+              // 18,000 MiB before the page; 23,000 ever after (another process grew, or ComfyUI kept its models).
               let readings = Collections.Concurrent.ConcurrentQueue [ 18000 ]
 
               let gpu (_: CancellationToken) =
                   Threading.Tasks.Task.FromResult(
                       match readings.TryDequeue() with
                       | true, megabytes -> Ok megabytes
-                      | _ -> Ok 25000
+                      | _ -> Ok 23000
                   )
 
               try
@@ -1576,7 +1593,7 @@ let tests =
                   Expect.equal illustration.Image "pages/0.png" "made"
                   Expect.isTrue (File.Exists(Path.Combine(root, "s", "pages", "0.png"))) "on disk"
                   let error = Expect.wantError illustration.Freed "not freed"
-                  Expect.stringStarts error "ComfyUI did not free its memory: GPU memory still 25000 MiB" "reason"
+                  Expect.stringStarts error "ComfyUI did not free its memory: GPU memory still 23000 MiB" "reason"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)
@@ -1627,7 +1644,7 @@ let tests =
                   let! page =
                       Illustrate.page
                           (clientOf pageFake)
-                          fullGpu
+                          unreadGpu
                           (Store.StoriesRoot root)
                           styled
                           1
@@ -1639,7 +1656,7 @@ let tests =
                   let! cover =
                       Illustrate.cover
                           (clientOf coverFake)
-                          fullGpu
+                          unreadGpu
                           (Store.StoriesRoot root)
                           styled
                           CancellationToken.None
@@ -1657,7 +1674,7 @@ let tests =
                   let oldFake = new FakeComfy(comfy)
 
                   let! oldPage =
-                      Illustrate.page (clientOf oldFake) fullGpu (Store.StoriesRoot root) old 1 CancellationToken.None
+                      Illustrate.page (clientOf oldFake) unreadGpu (Store.StoriesRoot root) old 1 CancellationToken.None
 
                   Expect.isOk oldPage "old page drawn"
                   let bibleStyle = styleOf (worldAt old.Pages 1).Bible
@@ -1672,7 +1689,7 @@ let tests =
 
           // #34: any doubt about the GPU's text encoder means the CPU reads the words, never a failed picture.
           for name, gpu, comfy, reason in
-              [ "no room", fullGpu, willing, "no room for the text encoder: 25000 MiB in use"
+              [ "no room", gpuReading [ 24400 ] 23900, willing, "no room for the text encoder: 24400 MiB in use"
                 "no reading of the memory",
                 (fun _ -> Threading.Tasks.Task.FromResult(Error "no nvidia-smi")),
                 willing,
@@ -1838,4 +1855,29 @@ let tests =
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)
-          } ]
+          }
+
+          for name, gpu, encoded in
+              [ "the text encoder does not leave", gpuReading [ 22100 ] 27300, true
+                "another program holds the card", gpuReading [] 25000, false ] do
+              testTask $"no picture over the hard ceiling: {name} (#34)" {
+                  let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+                  try
+                      let fake = new FakeComfy(willing)
+
+                      let! result =
+                          Illustrate.page (clientOf fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
+
+                      Expect.stringStarts (Expect.wantError result "no picture") Illustrate.noRoom "says why"
+
+                      Expect.equal
+                          (promptsOf fake |> List.map _.Contains("SaveConditioning"))
+                          (if encoded then [ true ] else [])
+                          "FLUX.3 is never asked for"
+
+                      Expect.equal (fake.Seen |> List.last |> _.Path) "/free" "freed at the end"
+                  finally
+                      if Directory.Exists root then
+                          Directory.Delete(root, true)
+              } ]
