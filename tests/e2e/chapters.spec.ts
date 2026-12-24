@@ -5,13 +5,8 @@
 // the fake engine titles each chapter as the model would (#113: the same titles every time, in order), kept on the page
 // log; the canned story's stored pages carry none, so its chapters keep their code-made names.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-const takeScreens = process.env.RPGGEN_SCREENS === "1";
-const story = "silver-compass";
+import type { Page as BrowserPage } from "@playwright/test";
+import { newStory, open, shot, still, story, viewOf, write } from "./helpers.js";
 
 interface Chapter {
   Number: number;
@@ -27,34 +22,16 @@ interface View {
   Quests: { Title: string }[];
 }
 
-async function shot(page: BrowserPage, name: string) {
-  if (takeScreens) await page.waitForTimeout(800); // let a panel finish fading in
-  if (takeScreens) await page.screenshot({ path: path.join(screens, `${name}.png`) });
-}
-
-// Other tests write pages into the same story: read its chapters from the API.
-async function view(request: APIRequestContext, id = story): Promise<View> {
-  const response = await request.get(`/api/stories/${id}`);
-  expect(response.ok()).toBeTruthy();
-  return (await response.json()) as View;
-}
-
 const right = (page: BrowserPage) => page.locator("#right-page");
 // The fake engine's chapter titles (FakeEngine.chapterTitles), taken in order.
 const modelTitles = ["The Gathering Dusk", "A Shadow on the Shore"];
 const romans = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
-async function openAt(page: BrowserPage, id: string, number: number) {
-  await page.goto(`/#/${id}/${number}`);
-  await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
-}
-
 test.describe("chapters", () => {
   test("the canned story: chapter I at the opening, chapter II after the quest, each titled from what the players saw", async ({
     request,
   }) => {
-    const canned = await view(request);
+    const canned = await viewOf<View>(request);
     expect(canned.Chapters.slice(0, 2).map((chapter) => [chapter.Number, chapter.First, chapter.Title])).toEqual([
       [1, 0, "Cliff Foot"],
       [2, 7, "After the Vanishing Catch"],
@@ -69,7 +46,7 @@ test.describe("chapters", () => {
   });
 
   test("a chapter's first page: its number and title, a vine and an illuminated initial; other pages have none", async ({ page }) => {
-    await openAt(page, story, 7);
+    await open(page, `/#/${story}/7`, 7);
     const head = right(page).locator(".chapter-head");
     await expect(head).toHaveAttribute("role", "heading");
     await expect(head.locator(".chapter-number")).toHaveText("Chapter II");
@@ -86,9 +63,9 @@ test.describe("chapters", () => {
       });
     expect(initial.image).toContain("gradient");
     expect(initial.border).toBe("double");
-    await shot(page, "chapter-start");
+    await shot(page, "chapter-start", 800);
 
-    await openAt(page, story, 3);
+    await open(page, `/#/${story}/3`, 3);
     await expect(right(page).locator(".chapter-head")).toHaveCount(0);
     await expect(right(page).locator("svg.vine")).toHaveCount(0);
     await expect(right(page).locator(".text-page")).not.toHaveClass(/chapter-start/);
@@ -99,7 +76,7 @@ test.describe("chapters", () => {
     expect(initial.size).toBeGreaterThan(ordinary);
 
     // The opening: "Here begins" the tale, then chapter I.
-    await openAt(page, story, 0);
+    await open(page, `/#/${story}/0`, 0);
     await expect(right(page).locator(".action.opening + .chapter-head .chapter-name")).toHaveText("Cliff Foot");
   });
 
@@ -107,8 +84,8 @@ test.describe("chapters", () => {
     page,
     request,
   }) => {
-    const chapters = (await view(request)).Chapters;
-    await openAt(page, story, 3);
+    const chapters = (await viewOf<View>(request)).Chapters;
+    await open(page, `/#/${story}/3`, 3);
     await page.getByRole("button", { name: "Journal" }).click();
     const contents = page.getByRole("navigation", { name: "Contents" });
     await expect(contents.locator(".contents-number")).toHaveText(chapters.map((chapter) => `Chapter ${romans[chapter.Number - 1]}`));
@@ -118,7 +95,7 @@ test.describe("chapters", () => {
     // Chapter heads among the Journal's entries, before each chapter's first page.
     await expect(page.locator(".journal .journal-chapter .journal-chapter-name")).toHaveText(chapters.map((chapter) => chapter.Title));
     await expect(page.locator(".journal .journal-chapter + .entry .entry-button").nth(1)).toHaveAttribute("data-page", "7");
-    await shot(page, "chapter-contents");
+    await shot(page, "chapter-contents", 800);
 
     await contents.getByRole("button", { name: /After the Vanishing Catch/ }).click();
     await expect(page.locator("#book")).toHaveAttribute("data-page", "7");
@@ -126,7 +103,7 @@ test.describe("chapters", () => {
   });
 
   test("the bound book's contents lists each chapter before its pages, and links to its head", async ({ page, request }) => {
-    const canned = await view(request);
+    const canned = await viewOf<View>(request);
     await page.goto(`/api/stories/${story}/book`);
     const contents = page.locator("#contents");
     await expect(contents.locator("a[href^='#chapter-'] .entry-title")).toHaveText(canned.Chapters.map((chapter) => chapter.Title));
@@ -140,18 +117,14 @@ test.describe("chapters", () => {
   });
 
   test("a new story: chapters are titled as the model would (#113); once the fight with the wolves is won, the next page begins one", async ({ page, request }) => {
-    const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-    expect(response.ok()).toBeTruthy();
-    await response.body();
-    const id = response.headers()["x-story-id"]!;
-    await openAt(page, id, 0);
+    const id = await newStory(request);
+    await open(page, `/#/${id}/0`, 0);
     // The opening begins chapter I, titled by the (fake) model, not named for the place.
     await expect(right(page).locator(".action.opening + .chapter-head .chapter-name")).toHaveText(modelTitles[0]);
 
     const turn = async (words: string, number: number) => {
       await expect(page.locator("#input")).toBeEnabled();
-      await page.locator("#input").fill(words);
-      await page.locator("#input").press("Enter");
+      await write(page, words);
       await expect(right(page).locator(".live")).toHaveCount(0);
       await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
     };
@@ -164,10 +137,10 @@ test.describe("chapters", () => {
     await turn("Wolves come out of the dusk: Mira draws her sword", 4);
     await turn("Mira strikes the grey wolf again", 5);
     await turn("Mira finishes the scarred wolf", 6);
-    expect((await view(request, id)).Chapters.map((chapter) => chapter.Title)).toEqual([modelTitles[0]]);
+    expect((await viewOf<View>(request, id)).Chapters.map((chapter) => chapter.Title)).toEqual([modelTitles[0]]);
 
     await turn("We catch our breath and bind our wounds.", 7);
-    const chapters = (await view(request, id)).Chapters;
+    const chapters = (await viewOf<View>(request, id)).Chapters;
     expect(chapters.map((chapter) => [chapter.First, chapter.Title])).toEqual([
       [0, modelTitles[0]],
       [7, modelTitles[1]],
@@ -176,9 +149,9 @@ test.describe("chapters", () => {
     await expect(right(page).locator(".chapter-name")).toHaveText(modelTitles[1]);
     // Kept on the page log: reopening the story reads the same titles, and the Journal's contents lists them.
     await page.reload();
-    await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+    await still(page);
     await page.getByRole("button", { name: "Journal" }).click();
     await expect(page.getByRole("navigation", { name: "Contents" }).locator(".contents-name")).toHaveText([modelTitles[0], modelTitles[1]]);
-    await shot(page, "chapter-after-fight");
+    await shot(page, "chapter-after-fight", 800);
   });
 });
