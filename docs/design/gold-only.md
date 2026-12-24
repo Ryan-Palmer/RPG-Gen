@@ -162,7 +162,7 @@ After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit
 - `spikes/gold-only-329/read.fsx` read the main checkout's `evals/runs`: 49,000 amounts, in files of about 92,000 lines, a story with its side files among them. None came out wrong, and all 1,351 lines that are plain pages still load.
 - Not tested yet: loading into the renamed types. That test comes with the rename.
 
-A spellbook has no price of its own in the SRD 5.2.1 text that was checked, so it costs what a book does, 25. A kit's "Arrows" are one item with no count, so by the sale rule they bring nothing until the kit gives them a count of 20.
+A spellbook has no price of its own in the SRD 5.2.1 text that was checked, so it costs what a book does, 25. A new hero's kit holds 20 arrows, and 8 or 6 javelins (#419); in a story begun before that they are one piece, a broken lot, and bring nothing.
 
 **Then:**
 
