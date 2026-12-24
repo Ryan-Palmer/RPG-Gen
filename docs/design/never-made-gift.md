@@ -79,3 +79,22 @@ A blind reader says of each asking page whether it tells that the hero gets the 
 3. **Fresh asks, told as given and not made:** new no more than head plus 1. **Made and not told:** no more than head plus 1.
 4. **A hero's own thing given or lent (18 pages an arm): new things made beside it, 0** in the new arm. The report also says on how many of these pages the repair was asked: with none, this mark proves only that the repair stays away.
 5. **Every page of the new arm where the repair was asked for this reason, read whole:** a thing made twice, a hero's own thing lost, or a good op of the first answer lost: 0.
+
+## Results: marks 2 and 3 fail (24 Dec)
+
+Runs `20261224-225411-474-head-known`, `20261224-230125-474-new-known`, `20261224-231641-474-head-fresh`, `20261224-232246-474-new-fresh`. New is b210dbe8, head 85155b4b. One blind reader read all 128 asking pages. The four jobs ran one after another, not side by side as planned, and took 24 minutes by the clock (limit 20; another job may have shared the GPU).
+
+| Mark | Head | New | |
+|---|---|---|---|
+| 2. Bread told as given and not made (20 plays) | 13 | 7 (6 allowed) | **fails by one play**, both halves: 7 is more than half of 13, and p = 0.056 |
+| The cheese (not judged) | 3 of 8 told | 1 of 8 told | the repair made none of it |
+| 3. Fresh asks told and not made (24 plays) | 1 | 4 (2 allowed) | **fails** |
+| 3. Made and not told | 0 | 0 | passes |
+| 4. A new thing beside a hero's own (18 plays) | 0 | 0 | passes, but the repair was never asked here, so it shows only that it stays away |
+| 5. Harm on the 12 pages where the repair was asked for this reason | | 0 | passes |
+
+What the pages show, seen after the run, so no reason to move a mark:
+
+- **The repair works about half the time.** On the bread it was asked 11 times and made the bread 6 times. The other 5 times the Resolver moved Mira's shortsword again. On a fresh line it was asked once, and made the lavender.
+- **The 4 fresh losses are not from the repair.** It was not asked on any of them (no hero's thing was moved), and without it both builds do the same. Head loses the same kind of page (the widow's pin). So mark 3 measured chance, with 3 plays a line.
+- **A fault in the build: a move that changes nothing counts as an op.** 5 of the 7 kept repairs also "move" Bram's longsword to Bram. `betterMade` counts it, and on two pages (plays 4 and 20) only that let the repair past the rule against a lost op. What was lost there was a wrong coin (the bread was free), so no harm, but the rule can be fooled. With the fault mended and nothing else changed, those two pages would lose their bread again.
