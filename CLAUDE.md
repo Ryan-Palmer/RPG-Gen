@@ -10,7 +10,7 @@ An illustrated, narrated D&D storybook written by playing. v2 is in progress on 
 
 Update `docs/PROGRESS.md` at the end of each unit of work and before any long-running command.
 
-Backlog and open decisions live on GitHub (since 9 Dec): issues in `Ryan-Palmer/RPG-Gen` and the project board "RPGGen v2" (`gh project view 1 --owner Ryan-Palmer --web`; lanes Backlog, Next, In progress, Waiting on Ryan, Done). `gh` is at `C:\Program Files\GitHub CLI\gh.exe` (a shell opened before 9 Dec may need it on PATH). Add an idea with `gh issue create` and `gh project item-add 1 --owner Ryan-Palmer --url <issue>`; close an issue when its work is pushed: `gh issue close N --comment "<commit and evidence>"` (a "Fixes #N" commit also closes it once `main` has the commit, but leaves no evidence), and move its card to Done (`gh project item-edit`). The repo is public: issues are public too. PROGRESS.md stays the handoff note for the current phase.
+Backlog and open decisions live on GitHub (since 9 Dec): issues in `Ryan-Palmer/RPG-Gen` and the project board "RPGGen v2" (`gh project view 1 --owner Ryan-Palmer --web`; lanes Backlog, Next, In progress, Waiting on Ryan, Done). `gh` is at `C:\Program Files\GitHub CLI\gh.exe` (a shell opened before 9 Dec may need it on PATH). Add an idea with `gh issue create` and `gh project item-add 1 --owner Ryan-Palmer --url <issue>`; close an issue when its work is pushed: `gh issue close N --comment "<commit and evidence>"` (a "Fixes #N" commit also closes it once `main` has the commit, but leaves no evidence), and move its card to Done (`gh project item-edit`). The repo is public: issues are public too. PROGRESS.md stays the handoff note for the current phase. It holds only open work: a new entry has three lines at most, and becomes one line in `docs/history/progress-2026-12.md` when its ticket closes. Git joins both sides of PROGRESS.md and DECISIONS.md without a conflict, so a merge can bring old text back: after a merge, PROGRESS.md over about 120 lines means take v2's file and add only your own entry.
 
 ## Standing rules
 
@@ -19,7 +19,7 @@ Backlog and open decisions live on GitHub (since 9 Dec): issues in `Ryan-Palmer/
 - VRAM: aim for ≤ 30.5 GB in normal play; 31.5 GB is the hard ceiling, last resort only, and Ryan must be told.
 - Downloads and installs only from the authorised list in `docs/PLAN.md`; ask Ryan about anything else.
 - A checklist item is ticked only with evidence beside it (test output, eval run id, screenshot path). Report failures plainly.
-- Stay in phase. Ideas for later go in `docs/PROGRESS.md` under "Later".
+- Stay in phase. Ideas for later go to GitHub as issues.
 - Eval discipline: measure noise first; frozen scenario sets; never change a metric in the same commit as what it scores; prompt or model changes cite an eval run id.
 - F#, not Python (Ryan, 8 Dec): Python is only for the voice sidecar. Spikes, probes and eval tooling are F# (`.fsx` with `dotnet fsi` referencing the built DLLs, or `RPGGen.Eval` commands) calling the real `Prompts`, `Llm` and Core functions, so they test the app code, our types and the Agent Framework. The earlier Python spikes in `spikes/phase1/` are history; port one before running it again.
 
