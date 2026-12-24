@@ -116,3 +116,19 @@ The question took 0.70 s at p95 in f, but in eval mode; L1 needs play mode, and 
 
 A, B and C fail W3 here too (4 of 34 is 12%). D loses nothing, but leaves the false moves where nobody went (#410). C asks on about 8% of pages. No fallback finds the moves that the state misses (#384).
 These were picked after seeing the answers, so only the unread gate set can judge one of them.
+
+## 8. Fallback D: not judged, not built (24 December)
+
+The coordinator allowed D one gate run if the pages could judge it: at least 10 where the state moved both and one hero had gone, from at least 5 different player lines. Counted before anything ran, there are too few.
+
+| Pages where the answer moved the party | All | Both went | **One hero** | Nobody |
+|---|---|---|---|---|
+| `who-gate.json` | 42 | 24 (17 lines) | 4 (4 lines) | 14 (13 lines) |
+| `who-gate-more.json` | 128 | 106 (13 lines) | 5 (2 lines) | 17 (9 lines) |
+| Together | 170 | 130 (21 lines) | **9 (4 lines)** | 31 (19 lines) |
+
+The second set is every other saved page of the gate scenarios where the answer moved the party: 142 pages of 17 lines, none of them in the tuning set. Two blind readers agreed on who had gone in 135 of 142. Left out are 7 on which they
+differed (both went, or unclear) and 7 that both called unclear. No third reader was used: neither reader saw one hero go on any of the 7.
+
+**What this says of #391.** In these scenarios one hero had gone on 9 of 170 such pages (5%), against 23 of 82 in the tuning set. So the 20% of section 1 leans on a few scripted lines, and the fault may be rarer in play. To take D up again, first
+label new pages from other player lines. Neither gate file has been asked of a model.
