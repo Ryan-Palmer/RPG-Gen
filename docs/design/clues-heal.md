@@ -161,6 +161,9 @@ the line, who told them, the red ring on the map, and the truth behind the DM Sc
   until a page has, by its whole name. With a place planted in the saved stories the guard keeps back 6% of scene questions
   (227 of 3,947) and 1% of clues, truths and wants (`spikes/lead-486/guard.fsx`). The quest, night, asked and reply notes are
   not guarded, and the state slice still holds the name.
+- **Known to the party** means that the players could read the name (`PlayersView.couldRead`). The map's own rule (`told`) also counts the
+  picture's prompt, so the map can show a place that only the prompt named while the journal stays silent. Not changed here.
+- **How far it is** comes from the map's slip (`Road.farOff`). For a short walk the slip says nothing and the page says "a short walk away".
 - **What that leaves** (`spikes/lead-486/leaks.fsx`): pages 1 to 3 named 69 of 479 places that the arc made behind page 0. Page 1
   named 14, in 10 of them with the name in the notes; in 4 the state slice or the beat alone had it. In 30 of the 69 only the
   slice had it. So a page can still name the place by chance, most of all on pages 2 and 3.
@@ -184,22 +187,24 @@ new readers.
 | ... and give the reason the opening gave, with a clear goal | 14 of 20 | 0 of 30 |
 | By page 8 a page has named the act's place, of the stories where the party went to the lead (a reader judges) | 8 in 10 | not counted |
 | The party went to the lead by page 8 | reported; under 10 stories, the mark above is not judged | |
-| The act's place named on page 0, or on page 1 when the party did not go to the lead | at most 2 of 20. A typed quest that names the place itself is counted apart. Set from saved stories, not from these worlds: page 0 named such a place in 13 of 644 and page 1 in 14 of 479, so about 1 in 20 by chance | not counted |
+| The act's place named on page 0, or on page 1 when the party did not go to the lead | at most 2 of 20. A typed quest that names the place itself is counted apart. Set from saved stories, not from these worlds: the same search finds one on page 0 or 1 in 17 of 493 (`rules.fsx`) | not counted |
 | Act 1 over before page 6 | 0 | not counted |
 | A page sets a task or a deadline, or gives away what waits there | 0 | not counted |
 | The journal's line and the ring agree with what a page has told | all, by code | none |
 
-**How it is scored** (frozen on 24 Dec 2026, before any run; `spikes/lead-486/five-play.fsx`, `five-score.fsx`):
+**How it is scored** (frozen on 24 Dec 2026, before any run, and once more the same night after a review of the code, still before any run; `spikes/lead-486/five-play.fsx`, `five-score.fsx`):
 
-- The new build plays all 20 worlds for 8 pages. v2 plays the first 10 (w01 to w10) for 5. One try each. A story that stops early, or never opens, counts as a miss in each mark that
+- The new build plays all 20 worlds for 8 pages. v2 (commit `f055772a`, built apart) plays the first 10 (w01 to w10) for 5. One try each; an opening may be asked for twice, as in every story run. A story that stops early, or never opens, counts as a miss in each mark that
   has a bar "of 20"; it is not played again.
 - Two readers get both builds mixed, with no word of which is which (`spikes/clues-486/reader.md`, the brief of the count of 30). A third
   reader, who judges no story, matches each answer with the key (`matcher.md`). The first mark is met when both readers' answers match `LEAD` or `ACT`; the second
   when both match the reason too and both say the goal is clear.
+- The readers may not name the place where the party stands. So a story whose party stands at the lead on page 5 (Core's place) leaves the first
+  two marks; the bars keep their shares (8 in 10 and 7 in 10), and with under 12 stories left they are not judged. These stories are listed.
 - Two other readers get the new build's eight pages with the act's place and its secret (`eight-reader.md`). "By page 8 a page has named the act's place" needs
   both. A task, a deadline or a secret counts when both say so; when one does, I read it and report it beside the count.
-- Went to the lead, named early, act 1 over, and the journal and ring: code. "Named" is a plain text search over what a player can read
-  (narration, journal line, the DM's answers), not the rule that the journal itself uses, so a fault in that rule shows. (A planted one did, before the run: the journal named a place that only the picture's prompt had named. Mended.)
+- Went to the lead, named early, act 1 over, and the journal and ring: code. "Named" is a search of its own (`names.fsx`: whole words, with their capitals) over
+  what a player can read (narration, journal line, the DM's answers), not the journal's rule, so a fault there shows. On saved stories the two agree in 4,437 of 4,437 checks. (A planted one did, before the run: the journal named a place that only the picture's prompt had named. Mended.)
 - "The party went to the lead" is Core's place, which can be wrong (#435): the stories where Core and the second readers disagree are listed.
 
 **A. By code.** A loss planted in every saved story (killed, angered, fled, destroyed): the rule holds after the step, no

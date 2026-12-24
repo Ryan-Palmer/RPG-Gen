@@ -120,18 +120,29 @@ let private teller (pages: Page list) (world: World) (input: string) (lead: Lead
 // ---------- What the next page is asked for ----------
 
 /// How far the act's place is from the party, in the words of the map's slip (`Road.farOff`), which tells it once a page has
-/// named the place. In the act's own words while no way that the party knows leads there.
+/// named the place. The slip says nothing of a short walk, or while no way that the party knows leads there.
 let private distance (pages: Page list) (world: World) (destination: Destination) =
-    destination.Place
-    |> Option.bind (fun place ->
-        let known = Road.known pages world
+    let slip =
+        destination.Place
+        |> Option.bind (fun place ->
+            let known = Road.known pages world
 
-        Road.farOff
-            { known with
-                Unknown = known.Unknown.Remove place }
-            world
-            place)
-    |> Option.defaultValue (if destination.Far then "several days on foot" else "some hours on foot")
+            Road.farOff
+                { known with
+                    Unknown = known.Unknown.Remove place }
+                world
+                place)
+
+    let near =
+        world.Ways
+        |> List.exists (fun way ->
+            way.Miles <= 3 && (Some way.One = destination.Place || Some way.Other = destination.Place))
+
+    match slip with
+    | Some far -> far
+    | None when near -> "a short walk away"
+    | None when destination.Far -> "several days on foot"
+    | None -> "some hours on foot"
 
 /// What the next page may tell of the way.
 [<RequireQualifiedAccess>]

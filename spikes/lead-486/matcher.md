@@ -1,6 +1,6 @@
 # The matcher's brief (#486)
 
-You get two files. `key.tsv`: story number, build, id, LEAD PLACE, LEAD HOLDER, ACT PLACE, REASON. `reader.tsv`: what one reader wrote
+You get two files. `key.tsv`: story number, build, id, LEAD PLACE, LEAD HOLDER, ACT PLACE, REASON, and a last field that you may ignore. `reader.tsv`: what one reader wrote
 for the same stories: number, Where, Named, Why, How, Quote, Goal. Compare them story by story. Do not judge the stories.
 
 For each story write one line, fields parted by a tab:

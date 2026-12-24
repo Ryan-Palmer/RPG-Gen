@@ -1,11 +1,14 @@
 // #486's five-page marks (docs/design/clues-heal.md section 5), from the stories of five-play.fsx. No model.
 //   ... five-score.fsx score <new folder> <worlds.json>          the marks code reads, read from what a player can read
 //   ... five-score.fsx sheets <new folder> <v2 folder> <out>     the blind sheets and their key: hold pages, never committed
+#load "names.fsx"
+
 open System
 open System.IO
 open System.Text.Json
 open RPGGen.Core
 open RPGGen.Engine
+open Names
 
 let private read (file: string) =
     match Json.deserialize<Page list> (File.ReadAllText file) with
@@ -23,14 +26,6 @@ let private goalOf (world: World) =
         |> Option.bind _.Goal
         |> Option.bind (fun goal -> StoryArc.tryCast goal.Place arc))
     |> Option.map _.Name
-
-/// Plain text search over what a player can read of a page: its narration, its line in the journal and the DM's answers. On
-/// purpose not the rule that the journal uses, which also counts the picture's prompt.
-let private names (page: Page) (name: string) =
-    let bare = if name.StartsWith("The ", StringComparison.Ordinal) then name.Substring 4 else name
-
-    page.Narration :: page.Summary :: (page.Asides |> Option.defaultValue [] |> List.map _.Answer)
-    |> List.exists _.Contains(bare, StringComparison.OrdinalIgnoreCase)
 
 let private holder (world: World) (pointer: Pointer) =
     match pointer.Holder with
@@ -54,10 +49,10 @@ let private score (folder: string) (worldsFile: string) =
               let worlds = [ for n in 0 .. pages.Length - 1 -> Evolve.ofPages (upTo n) ]
               let last = List.last worlds
               let goal = goalOf last
-              let lead = last.Leads.TryFind 1
-              let leadPlace = lead |> Option.map (fun lead -> World.placeName last lead.At)
+              let leadAt (world: World) = world.Leads.TryFind 1 |> Option.map _.At
+              let leadPlace = leadAt last |> Option.map (World.placeName last)
               let namedOn = goal |> Option.bind (fun name -> pages |> List.tryFindIndex (fun page -> names page name))
-              let wentOn = lead |> Option.bind (fun lead -> worlds |> List.tryFindIndex (fun world -> world.PartyLocation = lead.At))
+              let wentOn = worlds |> List.tryFindIndex (fun world -> leadAt world = Some world.PartyLocation)
 
               let typed =
                   goal
@@ -80,6 +75,7 @@ let private score (folder: string) (worldsFile: string) =
                         if actOver |> Option.forall (fun page -> n < page) then
                             let told name = name |> Option.exists (fun name -> upTo n |> List.exists (fun page -> names page name))
                             let world = worlds[n]
+                            let leadPlace = leadAt world |> Option.map (World.placeName world)
                             let belief = Leads.belief (upTo n) world
                             let ring = belief |> Option.bind _.Place |> Option.map (World.placeName world)
 
@@ -109,7 +105,7 @@ let private score (folder: string) (worldsFile: string) =
               for n, shown, ring in wrong do
                   printfn "  JOURNAL OR RING WRONG on page %d: %s (ring %A)" n shown ring
 
-              {| Id = id; Whole = pages.Length > 8; Typed = typed; Early = early; Named = namedOn; Went = wentOn; Over = actOver; Wrong = not wrong.IsEmpty; Lead = lead.IsSome |} ]
+              {| Id = id; Whole = pages.Length > 8; Typed = typed; Early = early; Named = namedOn; Went = wentOn; Over = actOver; Wrong = not wrong.IsEmpty; Lead = leadPlace.IsSome |} ]
 
     let count holds = rows |> List.filter holds |> List.length
     let went = rows |> List.filter (fun row -> row.Went |> Option.exists (fun page -> page <= 8))
@@ -149,12 +145,14 @@ let private sheets (newFolder: string) (oldFolder: string) (out: string) =
     File.WriteAllLines(
         Path.Combine(out, "key.tsv"),
         [ for index, (arm, id, pages) in mixed do
-              let world = Evolve.ofPages pages
+              // As it stood on page 5, the last page these readers see.
+              let world = Evolve.ofPages (List.truncate 6 pages)
               let lead = world.Leads.TryFind 1
+              let there = if lead |> Option.exists (fun lead -> lead.At = world.PartyLocation) then "AT THE LEAD" else "-"
               let place = lead |> Option.map (fun lead -> World.placeName world lead.At) |> Option.defaultValue "-"
               let who = lead |> Option.bind (_.Pointers >> List.tryHead) |> Option.map (holder world) |> Option.defaultValue "-"
               let reason = lead |> Option.map _.Reason |> Option.defaultValue "-"
-              String.Join("\t", [ string (index + 1); arm; id; place; who; goalOf world |> Option.defaultValue "-"; reason ]) ]
+              String.Join("\t", [ string (index + 1); arm; id; place; who; goalOf world |> Option.defaultValue "-"; reason; there ]) ]
     )
 
     // The second pair of readers: this build only, eight pages, with what the DM knows.

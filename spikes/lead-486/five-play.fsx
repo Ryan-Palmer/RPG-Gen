@@ -54,28 +54,41 @@ let private play () =
         let save (pages: Page list) =
             File.WriteAllText(Path.Combine(folder, $"{id}.json"), Json.serialize pages)
 
+        // One line of the player-bot and its page. A lost connection is one failure, as in the story runner.
+        let turn (pages: Page list) =
+            task {
+                try
+                    let! move, _, _ =
+                        Llm.runJson<Schema.PlayerMove> bot "playermove" Schema.playerMove (Runner.botPrompt pages) none
+
+                    match move with
+                    | Ok move when move.Input.Trim() <> "" ->
+                        let! next, _ = Runner.playInput telling pages (move.Input.Trim())
+                        return next
+                    | Ok _ -> return Error "the player-bot wrote nothing"
+                    | Error error -> return Error error
+                with error ->
+                    return Error $"transport: {error.Message}"
+            }
+
         // Three failures end a story; it then counts as failed.
         let rec go (pages: Page list) failures =
             task {
                 save pages
 
                 if pages.Length <= limit && failures < 3 then
-                    let! move, _, _ =
-                        Llm.runJson<Schema.PlayerMove> bot "playermove" Schema.playerMove (Runner.botPrompt pages) none
+                    let! next = turn pages
 
-                    match move with
-                    | Ok move when move.Input.Trim() <> "" ->
-                        match! Runner.playInput telling pages (move.Input.Trim()) with
-                        | Ok next, _ -> return! go next failures
-                        | Error error, _ ->
-                            printfn "%s TURN FAILED: %s" id error
-                            return! go pages (failures + 1)
-                    | _ -> return! go pages (failures + 1)
+                    match next with
+                    | Ok next -> return! go next failures
+                    | Error error ->
+                        printfn "%s FAILED: %s" id error
+                        return! go pages (failures + 1)
             }
 
-        match! Pipeline.opening engine opening ignore none with
-        | Error error -> printfn "%s OPENING FAILED: %s" id error
-        | Ok first ->
+        match! Runner.withRetry (fun () -> Pipeline.opening engine opening ignore none) with
+        | Error error, _ -> printfn "%s OPENING FAILED: %s" id error
+        | Ok first, _ ->
             let! begun = Runner.plotted telling [ first ]
             do! go begun 0
     }
