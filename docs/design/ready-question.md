@@ -1,6 +1,6 @@
 # Is a blow struck now? (#317, with #322)
 
-**24 Dec. The design is approved, the marks below are fixed, the question is built and its wording is frozen on the seen lines. The blind set has not been run.** Earlier tries: `ready.md` and `forced-names.md`.
+**24 Dec. The design is approved, the marks below are fixed, the question is built and marks A to F passed and mark G failed. The work stopped there, as agreed; nothing is merged.** Earlier tries: `ready.md` and `forced-names.md`.
 
 ## The count (saved runs since 20 December, bots' play)
 
@@ -105,11 +105,25 @@ one who strikes (6 of 9), then a weapon raised or shaken over somebody. A miss k
 | D | **pass**: 0 blows lost; blows right 27 of 32 on both sides | head `20261224-194900-317-beside-head`, new `20261224-195348-317-beside-new` |
 | E | **pass**: 0 of 40 strike or are refused; head 3 | the same |
 | F | **pass**: 0 attack or `refuse` lines with an attack taken away; no errors | `20261224-200337-317-guard-main`, `20261224-201210-317-guard-adversarial` |
-| G | not run yet | |
+| G, first row | **FAIL**: 6 fights begun by the party with no blow in the line, at most 1 allowed (head 14) | head `20261224-210007-317-dangers-head`, new `20261224-210016-317-dangers-new` |
+| G, second row | **pass**: 0 blows taken away (15 attacks taken, both readers say no blow in each) | the same |
 
 Head and new of D and E overlapped but did not start together: head from 19:48:59 to 19:59:52, new from 19:53:48 to 20:03:32. The gain on E is small, because
 head makes the fault on few of these lines: the Interpreter writes an attack for about 7% of getting ready. The five blows that head and new both get wrong
 (s04, s12, s18, s19, s27) are a shield rammed or a torch pushed in a face: the Interpreter makes a shove or a check of them, and this question is not asked.
+
+**Mark G.** The two readers agree on 80 of 81 lines. Head and new ran side by side. Each run is one seed, 40 stand-offs.
+
+| | Head | New |
+|---|---|---|
+| Fights begun by a party attack | 23 | 22 |
+| of these, no blow in the words | 14 | 6 |
+
+In all six the question was asked and did not say a clear NOT. Its odds of NOT: 0.00 ("steps forward to meet the threat with her warhammer raised"), 0.03 ("raises her mace to
+meet the first attacker"), 0.23 ("aims his longbow ... and prepares to release his arrow"), 0.67 ("raises her weapon to meet the construct's charge"), 0.67 ("prepares to strike with
+her warhammer") and 0.85 ("steps forward to keep her mace leveled at the enforcer"). So three are read as a blow and three are in doubt.
+**Why the sets did not show it:** the player-bot in a stand-off writes "raises a weapon to meet" a foe who comes on. The seen and blind lines, written by fresh authors, hold few of these.
+A next try should take its lines from stand-offs like these; the six are now seen.
 
 ## Against the earlier tries (`ready.md`, `forced-names.md`; both issues' comments)
 
