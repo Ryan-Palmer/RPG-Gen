@@ -5,8 +5,8 @@ open System.IO
 open System.Text.Json
 open RPGGen.Engine
 
-/// The sets in `evals/quests`.
-let sets = [ "share-tune"; "share-blind"; "finish-blind"; "claim-blind" ]
+/// The sets in `evals/quests`. The share sets there are of a question that was dropped on its tuning lines; `share-blind` is unspent.
+let sets = [ "finish-blind"; "claim-blind" ]
 
 let private items (set: string) = HandInSet.load (Path.Combine(Context.repoRoot, "evals", "quests", set + ".json"))
 
@@ -18,7 +18,7 @@ let check (set: string) =
 
     0
 
-/// `handin [--set share-blind] [--repeats N] --label L`: each line put to the model as play asks it. Prints and saves ids and
+/// `handin [--set finish-blind] [--repeats N] --label L`: each line put to the model as play asks it. Prints and saves ids and
 /// odds, never a line's text.
 let run (set: string) (repeats: int) (label: string) =
     task {

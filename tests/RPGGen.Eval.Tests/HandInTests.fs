@@ -1,5 +1,5 @@
 /// #350 and #347, handing in a quest (docs/design/quest-handin.md): the reward is paid once, promised once and shared if it is
-/// one sum; a quest whose goods were handed in is finished. What the questions answer is the hand-in sets' to measure.
+/// one sum; a quest whose goods were handed in is finished. What the question answers is the hand-in sets' to measure.
 module RPGGen.Eval.Tests.HandInTests
 
 open System.Net.Http
@@ -77,11 +77,14 @@ let private owed (world: World) = Promises.opened world |> List.map _.Cp
 
 let private engine (http: HttpClient) = Shared.create http Llm.defaults
 
-let private judgeReward (word: string) world ops =
-    task {
-        use http = new HttpClient(new SaleTests.Says(word))
-        return! Settle.judgeReward (engine http) world "Here is your bell." "Oda pays them." ops CancellationToken.None
-    }
+/// The bell handed in, the quest finished, and the abbess's 40 gp written whole for both.
+let private whole = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
+
+/// The answer after the reward rule, on a page of these words.
+let private settleWords world input beat ops =
+    HandIn.oneSum world input beat ops |> Option.fold (fun ops one -> HandIn.share one ops) ops
+
+let private settleSum world ops = settleWords world "Here is your bell." "Oda pays them." ops
 
 let private judgeFinish (word: string) ops =
     task {
@@ -230,49 +233,97 @@ let tests =
               Expect.equal (owed next.World) [ 4000 ] "owed"
           }
 
-          testTask "one sum given to each is shared only on a clear TOTAL" {
-              let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
-              let! shared, _, _ = judgeReward "TOTAL" gate each
-              Expect.equal shared [ bell; finish; ChangeGold(mira, 2000); ChangeGold(bram, 2000) ] "shared"
-
-              for word in [ "EVERY"; "UNCLEAR"; "BANANA" ] do
-                  let! left, _, _ = judgeReward word gate each
-                  Expect.equal left each $"{word}: as written"
-          }
-
-          testTask
-              "a sum Core holds as a promise is shared with no question, and one divided already is not asked about" {
-              let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
+          test "one sum given to each is shared where the one who takes the goods promises that sum" {
+              let shared = [ bell; finish; ChangeGold(mira, 2000); ChangeGold(bram, 2000) ]
+              Expect.equal (settleSum gate (whole @ [ promise 4000 ])) (shared @ [ promise 4000 ]) "promised here"
               let promised = (apply [] gate [ promise 4000 ]).World
-              let! shared, asked, _ = judgeReward "EVERY" promised each
-              Expect.isNone asked "not asked"
-              Expect.equal shared [ bell; finish; ChangeGold(mira, 2000); ChangeGold(bram, 2000) ] "shared"
-
-              let halves = [ finish; ChangeGold(mira, 2000); ChangeGold(bram, 2000); promise 4000 ]
-              let! left, _, calls = judgeReward "TOTAL" gate halves
-              Expect.equal left halves "as written"
-              Expect.isEmpty calls "no call"
+              Expect.equal (settleSum promised whole) shared "promised before"
+              let paid = apply [] gate (settleSum gate (whole @ [ promise 4000 ]))
+              Expect.isEmpty paid.Rejected "nothing to repair"
+              Expect.isEmpty (owed paid.World) "not owed too"
+              Expect.equal (PageLimit.gain gate paid.World) 4000L "the reward, once"
           }
 
-          testTask "a debt of the same sum to somebody else is no reason to share: the question is asked" {
-              let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
+          test "an odd coin is neither lost nor made: the first member the answer pays takes it" {
+              let pay first second cp = [ bell; finish; ChangeGold(first, cp); ChangeGold(second, cp); promise cp ]
+
+              Expect.equal
+                  (settleSum gate (pay bram mira 4001))
+                  [ bell; finish; ChangeGold(bram, 2001); ChangeGold(mira, 2000); promise 4001 ]
+                  "Bram is first"
+
+              // One copper for two: the second has nothing to be given.
+              Expect.equal
+                  (settleSum gate (pay mira bram 1))
+                  [ bell; finish; ChangeGold(mira, 1); promise 1 ]
+                  "one coin"
+          }
+
+          test "no sum is shared where code cannot tell that it is one" {
+              let leaves label world ops = Expect.equal (settleSum world ops) ops label
               let debt = (apply [] crowded [ PromiseReward(cass, 4000, None, "carrying the water") ]).World
-              let! left, asked, _ = judgeReward "EVERY" debt each
-              Expect.isSome asked "asked"
-              Expect.equal left each "as written"
+              let divided = (apply [] gate [ promise 8000 ]).World
+              leaves "no promise" gate whole
+              leaves "somebody else owes that sum" debt whole
+              leaves "somebody else promises it" crowded (whole @ [ PromiseReward(cass, 4000, None, "the bell") ])
+              leaves "the parts together are promised here" gate (whole @ [ promise 8000 ])
+              leaves "the parts together are owed" divided whole
+              leaves "both are promised" divided (whole @ [ promise 4000 ])
+
+              leaves
+                  "nobody takes the goods"
+                  gate
+                  [ finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000); promise 4000 ]
+
+              leaves "one member is paid" gate [ bell; finish; ChangeGold(bram, 4000); promise 4000 ]
+              leaves "uneven" gate [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 3900); promise 4000 ]
+              leaves "no quest ends" gate [ bell; ChangeGold(mira, 4000); ChangeGold(bram, 4000); promise 4000 ]
+
+              leaves
+                  "the promise is for a new job"
+                  gate
+                  (whole @ [ StartQuest("The Rope", "Find the bell's rope"); promise 4000 ])
+          }
+
+          // Mark E2: a reward of so much to each is never paid short, though the answer promises one hero's sum too.
+          test "a reward of one sum each is paid in full" {
+              let goal = "Bring the bell home"
+              let input = "Here is your bell."
+              let beat = "Oda pays them."
+              let one = [ promise 3000 ]
+
+              for label, goal, input, beat, promises in
+                  [ "no promise", "Bring the bell home for 30 gold each", input, beat, []
+                    "goal", "Bring the bell home; Oda pays 30 gold to each of them", input, beat, one
+                    "goal, a head", "Bring the bell home; Oda pays 30 gold a head", input, beat, one
+                    "player", goal, "Here is your bell. That was thirty gold apiece, Mother.", beat, one
+                    "beat", goal, input, "Oda counts out thirty gold for each of them.", one
+                    "beat, apiece", goal, input, "\"Thirty apiece,\" says Oda.", one
+                    "promise", goal, input, beat, [ PromiseReward(oda, 3000, None, "each hero's pay for the bell") ]
+                    "both parts promised", goal, input, beat, [ promise 6000 ]
+                    "a promise for each", goal, input, beat, [ promise 3000; promise 6000 ] ] do
+                  let world =
+                      { gate with
+                          Quests = gate.Quests |> Map.map (fun _ quest -> { quest with Goal = goal }) }
+
+                  let ops = [ bell; finish; ChangeGold(mira, 3000); ChangeGold(bram, 3000) ] @ promises
+                  let settled = settleWords world input beat ops
+                  Expect.equal settled ops $"{label}: as written"
+                  let paid = apply [] world settled
+                  Expect.isGreaterThanOrEqual (PageLimit.gain world paid.World) 6000L $"{label}: paid in full"
           }
 
           testTask "the page is told of a shared sum, and of nothing else" {
-              let settle word ops =
+              let settle ops =
                   task {
-                      use http = new HttpClient(new SaleTests.Says(word))
+                      use http = new HttpClient(new SaleTests.Says("BANANA"))
 
                       let resolution =
                           { Ops = ops
                             Time = Moments 30
                             Illustration = { Shot = "shot"; Mood = "mood" }
-                            Summary = "Each got forty."
-                            Beat = "Oda gives each of them forty gold." }
+                            Summary = "They got forty."
+                            Beat = "Oda gives them both forty gold." }
 
                       let! settled, _, _, _ =
                           Settle.settle (engine http) gate [] "Here is your bell." resolution CancellationToken.None
@@ -280,17 +331,13 @@ let tests =
                       return settled
                   }
 
-              let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
-              let! (shared: Resolution) = settle "TOTAL" each
+              let! (shared: Resolution) = settle (whole @ [ promise 4000 ])
               Expect.contains shared.Ops (ChangeGold(mira, 2000)) "shared"
               Expect.stringEnds shared.Beat HandIn.told "the beat"
               Expect.stringEnds shared.Summary HandIn.told "the summary"
-              let! (left: Resolution) = settle "EVERY" each
+              let! (left: Resolution) = settle whole
 
-              Expect.equal
-                  (left.Beat, left.Summary)
-                  ("Oda gives each of them forty gold.", "Each got forty.")
-                  "as written"
+              Expect.equal (left.Beat, left.Summary) ("Oda gives them both forty gold.", "They got forty.") "as written"
           }
 
           testTask "goods handed over for a reward finish the quest only on a clear YES (#347)" {

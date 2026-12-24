@@ -74,6 +74,6 @@ for folder in Directory.GetDirectories fsi.CommandLineArgs[1] do
             | [ cp ] when coin.Length > 1 && ops |> List.exists _.IsCompleteQuest ->
                 let written = ops |> List.choose (function PromiseReward(_, sum, None, _) -> Some(label cp coin.Length sum) | _ -> None)
                 let held = Promises.opened world |> List.map (fun promise -> label cp coin.Length promise.Cp)
-                let asked = (HandIn.sameSum world ops).IsSome
-                printfn "%s %s %s: %d x %d cp; written %A; held %A; asked %b" kind answer key coin.Length cp written held asked
+                let shared = (HandIn.oneSum world "" "" ops).IsSome
+                printfn "%s %s %s: %d x %d cp; written %A; held %A; shared %b" kind answer key coin.Length cp written held shared
             | _ -> ()

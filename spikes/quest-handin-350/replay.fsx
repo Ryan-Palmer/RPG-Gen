@@ -49,7 +49,7 @@ for outcome in outcomes |> List.sortBy (fun outcome -> outcome.Item.Id, outcome.
                 | quest :: _ -> HandIn.finish quest ops
                 | [] -> ops
 
-            let ops = HandIn.sameSum before ops |> Option.filter (fun same -> same.Cp >= 4000) |> Option.map (fun same -> HandIn.share same ops) |> Option.defaultValue ops
+            let ops = HandIn.oneSum before "" "" ops |> Option.fold (fun ops one -> HandIn.share one ops) ops
             let applied = Decide.applyInOrder context before ops
             let owed = Promises.opened applied.World |> List.sumBy _.Cp
 

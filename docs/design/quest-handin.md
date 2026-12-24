@@ -38,15 +38,21 @@ reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays 
    promise that was already open for that sum is closed by it: that of the one who took the goods or, for a deed, the only one
    of that sum owed by somebody here. No new state and no new event. Beside a `StartQuest` the same sum may be promised again.
 
-**Two closed questions, asked before the rules, seldom:**
+**One closed question, asked before the rules, seldom:**
 
 5. **Is the goal met?** (#347) An active quest, a member's thing handed to somebody outside the party, coin or treasure or a
    promise for the party, and no `CompleteQuest`: the question #133 already asks of a `CompleteQuest` is asked, with the same words.
    Only a clear YES (0.8 in both orders) completes the quest.
-6. **One sum, or one each?** A finished quest, and two or more members each gain the same sum. The goal, the player's words and the beat
-   are read: TOTAL, EVERY or UNCLEAR. Only a clear TOTAL splits it. Where the one who takes the goods owes that sum in Core, Core
-   knows it, and nothing is asked. The beat and the summary then say that the party shares one sum, for they were written of the
-   whole sum for each.
+
+**From the promise, no question:**
+
+6. **One sum, not one each** (`HandIn.oneSum`, 24 Dec; it was a question until then, section 5). The answer finishes one open quest and starts none, two or
+   more members get the same coin and no other, and the one who takes the goods promises that very sum, in the answer or in Core. Then it
+   is one reward, and code shares it. `Payments.divide` does the split, there alone: nothing is lost or made, and the first member the
+   answer pays takes the odd copper. The beat and the summary then say that the party shares one sum, for they were written of the
+   whole sum for each. It is left as written when:
+   - there is no such promise, or all the parts together are promised too (it is divided already);
+   - the goal, the player's words, the beat or the promise says "each", "apiece", "a head" or "per head". These words only ever stop a sharing.
 
 ## 3. Why not a recorded giver
 
@@ -56,7 +62,11 @@ or in a brief. It changes neither the Resolver's schema nor its prompt, so both 
 
 What it leaves: a giver who pays for a part of the goods, with the goal not met, is held to the page's limit (200 gp at level 1).
 
-**Known limits, accepted (review of 23 Dec):**
+**Known limits, accepted:**
+
+- **One sum each, promised as one hero's sum, in other words** ("thirty to Mira and the same to Bram", with a promise of 30) is shared, and
+  the party is paid short. No saved page does it. **A reward given whole to each with no promise beside it** is paid twice; the
+  page's limit holds its size.
 
 - **Two equal halves** ("20 gold now, 20 when the ship comes in") look like one reward written twice, so the second is dropped. All five
   saved pages with equal sums were repeats.
@@ -141,3 +151,16 @@ members the same sum, set beside the coin promised in the same answer or held in
 
 Not one saved honest page known to be at fault lacks such a promise. No saved page has a reward of one sum each with a promise of that sum
 beside it, so that risk is not measured; the "30 gp to each" lines of the `hand-in` set would show it.
+
+**The question is dropped, and code decides (24 Dec; the coordinator's decision).**
+
+| Tuning run | Wording | Split again (0 of 6 wanted) | Shared (3 of 3 wanted) |
+|---|---|---|---|
+| `20261224-004224-350-tune` | TOTAL / EACH, "What is 6 gold?" | 1 | 2 |
+| `20261224-012308-350-tune2` | EVERY for EACH | 1 | 2 |
+| `20261224-012455-350-tune3` | "How much does the party get in all?", both totals given | 0 | 1 |
+
+It failed on its tuning lines, so its code, its words and its sets in the `handin` command are gone. `share-blind.json` was never run and stays
+unspent. Rule 6 on the saved pages (`replay.fsx`, no model): the five double payments of section 1 end with 40 gp paid and nothing owed,
+and the three pages of `q2-08`, divided already, are left. Mark E2 passes: nine canned rewards of one sum each, six of them with
+a promise of one hero's sum alone, are all paid in full.

@@ -30,7 +30,7 @@ let documented =
       "play --skirmish --script lines.txt"
       "gifts --set blind --repeats 3 --label 261-gifts-a"
       "handin --check"
-      "handin --set share-blind --repeats 3 --label 350-share"
+      "handin --set finish-blind --repeats 3 --label 350-finish"
       "handin --set claim-blind --check"
       "exploits --set hand-in --repeats 3 --label 350-turns"
       "labelled --repeats 3 --label base"

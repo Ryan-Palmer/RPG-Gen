@@ -213,37 +213,6 @@ let judgeFinish (engine: Engine) (world: World) (input: string) (beat: string) (
             @ markers "questfinished" (if met.IsSome then 1 else 0)
     }
 
-/// The reward check (Core/HandIn.fs, #350): a finished quest gives several members the same sum. One Core holds as a promise is
-/// shared without a question; else a clear TOTAL shares it. Returns the ops, the odds when asked, and the calls. Public
-/// for the hand-in sets.
-let judgeReward (engine: Engine) (world: World) (input: string) (beat: string) (ops: Op list) ct =
-    task {
-        match HandIn.sameSum world ops with
-        | None -> return ops, None, []
-        | Some same when same.Promised -> return HandIn.share same ops, None, [ marker "rewardshared" ]
-        | Some same ->
-            let! answers =
-                askClosed
-                    engine
-                    "rewardcheck"
-                    QuestionPrompts.rewardRule
-                    HandIn.answers
-                    HandIn.isTotal
-                    (QuestionPrompts.rewardQuestion same input beat)
-                    QuestionPrompts.rewardOrders
-                    ct
-
-            let odds = answers |> List.map fst
-            let total = HandIn.isTotal odds
-
-            return
-                (if total then HandIn.share same ops else ops),
-                Some odds,
-                (answers |> List.map snd)
-                @ [ marker "rewardasked" ]
-                @ markers "rewardshared" (if total then 1 else 0)
-    }
-
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
 /// None where there were none), the gone question's odds and the where question's when they were asked, what code
 /// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
@@ -387,7 +356,9 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
             else
                 judgeFinish engine world input beat afterQuests ct
 
-        let! afterReward, _, rewardCalls = judgeReward engine world input beat finished ct
+        // One reward written whole for every member (#350): shared by code.
+        let oneSum = HandIn.oneSum world input beat finished
+        let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) finished
 
         let! afterSlips, slips, slipCalls =
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
@@ -400,7 +371,7 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
 
         // The beat and the summary were written of the whole sum for each (#350).
         let settled =
-            if afterReward = finished then
+            if oneSum.IsNone then
                 afterMove
             else
                 { afterMove with
@@ -416,7 +387,7 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
             @ hostileCalls
             @ questCalls
             @ finishCalls
-            @ rewardCalls
+            @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
             @ slipCalls
             @ gearCalls
             @ saleCalls

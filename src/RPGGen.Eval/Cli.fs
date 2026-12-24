@@ -124,7 +124,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
                 fun () -> Context.wait (SalesCommand.run set (count "--repeats" 3) label))
     | [ "handin" ], [] ->
         // The hand-in sets (#350): `--check` what the play code would ask about (no model).
-        match text "--set" |> Option.defaultValue "share-tune" with
+        match text "--set" |> Option.defaultValue "finish-blind" with
         | set when not (List.contains set HandInCommand.sets) ->
             Error $"""unknown hand-in set '{set}' ({String.concat ", " HandInCommand.sets})"""
         | set when has "--check" -> Ok(fun () -> HandInCommand.check set)

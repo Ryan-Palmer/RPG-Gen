@@ -115,7 +115,7 @@ let all: Net list =
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       // A quest the answer left open though its goods were handed in (#347), and a reward given whole to each member (#350).
       acts "finish" (count "finishasked") (seconds "finishcheck") (kept "questfinished")
-      acts "reward" (count "rewardasked") (seconds "rewardcheck") (kept "rewardshared")
+      acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
