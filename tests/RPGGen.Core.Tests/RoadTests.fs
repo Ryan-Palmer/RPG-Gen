@@ -442,6 +442,74 @@ let tests =
                     Expect.isEmpty (Road.newWays before measured) "it has a length"
                     let _, stopped = travel (stopAt80 1) (story []) mill
                     Expect.isEmpty (Road.newWays before stopped) "a roadside"
+                }
+
+                test "a new way is at least half as long as the road that joins its ends already (#458)" {
+                    // The road from the start to the far end is `near` miles and `far` more.
+                    let one, two, start = LocationId "one", LocationId "two", LocationId "start"
+
+                    let world near far =
+                        Evolve.fold
+                            (Evolve.ofPages (story []))
+                            [ yield place start "Start"
+                              yield place one "One"
+                              yield place two "Two"
+                              yield! way start one
+                              yield! way one two
+                              if near > 0 then
+                                  yield miles start one near Terrain.Open
+                              if far > 0 then
+                                  yield miles one two far Terrain.Open ]
+
+                    let given before made lengths = Road.noShortCuts before (Evolve.fold before made) lengths
+
+                    let long = world 5 33
+                    let short = way two start
+
+                    Expect.equal
+                        (given long short [ miles start two 9 Terrain.Rough ])
+                        [ miles start two 19 Terrain.Rough ]
+                        "half of 38 miles, over its own land"
+
+                    Expect.equal
+                        (given long short [])
+                        [ miles start two 19 Terrain.Open ]
+                        "no few steps past a march of days"
+
+                    let asked = [ miles start two 25 Terrain.Open ]
+                    Expect.equal (given long short asked) asked "long enough"
+                    Expect.equal (given (world 5 4) short []) [ miles start two 5 Terrain.Open ] "half, rounded up"
+
+                    Expect.isEmpty (given (world 1 2) short []) "a stair within a town keeps its few steps"
+                    let walk = [ miles start two 1 Terrain.Open ]
+                    Expect.equal (given (world 1 2) short walk) walk "and a short walk its mile"
+                    Expect.isEmpty (given (world 0 0) short []) "no road between them was measured"
+
+                    let hut = LocationId "hut"
+                    let made = place hut "Hut" :: way start hut
+                    Expect.isEmpty (given long made []) "nothing joined them before"
+                    Expect.isEmpty (Road.noShortCuts long long []) "no new way"
+                }
+
+                test "two new ways through a new place are no short cut either (#458)" {
+                    let before =
+                        Evolve.fold
+                            (Evolve.ofPages (story []))
+                            [ yield place (LocationId "one") "One"
+                              yield place (LocationId "two") "Two"
+                              yield! way (LocationId "one") (LocationId "two")
+                              yield miles (LocationId "one") (LocationId "two") 30 Terrain.Open ]
+
+                    let gate = LocationId "gate"
+
+                    let after =
+                        Evolve.fold
+                            before
+                            (place gate "Gate" :: way (LocationId "one") gate @ way gate (LocationId "two"))
+
+                    match Road.noShortCuts before after [] with
+                    | [ WayMeasured way ] -> Expect.equal way.Miles 15 "the second of them is half the road"
+                    | other -> failtest $"%A{other}"
                 } ]
 
           testList
