@@ -321,7 +321,8 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let raw = Leaving.actions world input members stay answer
                 let ordered, guards = tracedOrderChecks world view input raw
                 // The cast question, as outside a fight (#441).
-                let! actions, castCalls = askCasts engine view.Seen.World view.Slice input raw ordered ct
+                let! settled, castCalls = askCasts engine view.Seen.World view.Slice input raw ordered ct
+                let actions = CastChoice.dropRefusedTargets world input settled
 
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct

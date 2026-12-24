@@ -1933,6 +1933,42 @@ let missedCasts =
               | other -> failtestf "expected a refusal, got %A" other
           }
 
+          test "a refused order of a member named only as a cast's target is dropped; any other order stays (#476)" {
+              let id = CharacterId
+
+              let bless =
+                  { easy "cora" "Cora casts bless" with
+                      Kind = ActionKind.Cast(SpellId "bless", [ id "cora"; id "bram"; id "wren" ]) }
+
+              let refused who =
+                  { easy who "waits" with
+                      Kind = Impossible "Cora is the caster" }
+
+              let kept orders input =
+                  CastChoice.dropRefusedTargets casters input orders |> List.map (_.Actor >> Id.character)
+
+              for input, expected in
+                  [ "Cora casts bless on herself, Bram and Wren.", [ "cora" ]
+                    "Cora casts bless on Bram and Wren!", [ "cora" ]
+                    "Cora walks over to Bram, casts bless.", [ "wren"; "cora" ]
+                    "Cora casts bless on Bram and Wren charges.", [ "wren"; "cora" ]
+                    "Cora casts bless on Bram and Wren, and Bram charges.", [ "bram"; "cora" ]
+                    "Cora casts bless on Bram, who charges.", [ "wren"; "bram"; "cora" ]
+                    "Cora casts bless on Bram and he charges.", [ "wren"; "bram"; "cora" ]
+                    "Cora casts bless while Wren charges.", [ "wren"; "bram"; "cora" ]
+                    "Cora casts bless on Bram and Wren. We all charge!", [ "wren"; "bram"; "cora" ] ] do
+                  Expect.equal (kept [ refused "wren"; refused "bram"; bless ] input) expected input
+
+              let words = "Cora casts bless on herself, Bram and Wren."
+
+              Expect.equal
+                  (kept [ easy "wren" "strikes"; bless ] words)
+                  [ "wren"; "cora" ]
+                  "an order that can be played"
+
+              Expect.equal (kept [ refused "wren"; easy "cora" "waits" ] words) [ "wren"; "cora" ] "no cast"
+          }
+
           test "a cast stands in only for the acts a missed cast is written as" {
               let asked input kind =
                   askedFor
