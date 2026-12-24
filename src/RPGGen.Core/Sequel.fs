@@ -32,6 +32,7 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Judged |> Map.toList |> List.map PlaceJudged
       yield! world.Hubs |> Map.toList |> List.map HubJudged
       yield! world.Kinds |> Map.toList |> List.map KindJudged
+      yield! world.Regions |> List.map RegionOpened
       yield! world.Factions.Values |> Seq.map FactionFounded
       yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
       yield TimeAdvanced(World.minutes world.Clock)
@@ -293,6 +294,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
             Hubs = world.Hubs |> Map.filter (fun id _ -> kept.Contains(Location id))
             Kinds = world.Kinds |> Map.filter (fun id _ -> kept.Contains(Location id))
+            Regions =
+                world.Regions
+                |> List.map (fun region ->
+                    { region with
+                        Places = region.Places |> Set.filter (fun id -> kept.Contains(Location id)) })
+                |> List.filter (_.Places.IsEmpty >> not)
             Promises =
                 Promises.opened world
                 |> List.filter (fun promise ->

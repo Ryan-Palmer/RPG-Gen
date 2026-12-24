@@ -747,7 +747,10 @@ let tests =
                     HookTaken(hook.Key, job, 1)
                     SideQuestDrafted side
                     QuestServed(Some side.Key, 1)
-                    SideQuestReturning(side.Key, 1) ]
+                    SideQuestReturning(side.Key, 1)
+                    RegionOpened
+                        { Name = "The Low Country"
+                          Places = Set.ofList [ world.PartyLocation; LocationId "nowhere" ] } ]
 
               // The way back is all that is left: the side quest waits when the book closes.
               let finished = Evolve.ofPages (closedBook taken "" plot)
@@ -755,6 +758,13 @@ let tests =
 
               let next = (sequelOf (closedBook taken "" plot)).World
               Expect.equal (next.Hooks, next.Seeded, next.Sides) ([], Map.empty, []) "not carried"
+
+              Expect.equal
+                  next.Regions
+                  [ { Name = "The Low Country"
+                      Places = Set.singleton world.PartyLocation } ]
+                  "the map is, without a place that is not (#365)"
+
               Expect.equal (next.Hubs.TryFind world.PartyLocation) (Some true) "a hub stays one"
               Expect.isNone next.Serving "the new book starts with its own story"
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"

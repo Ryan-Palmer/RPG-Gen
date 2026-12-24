@@ -32,6 +32,7 @@ let empty: World =
       Judged = Map.empty
       Hubs = Map.empty
       Kinds = Map.empty
+      Regions = []
       Promises = []
       PaidHere = Map.empty
       PaidFoes = Set.empty
@@ -51,6 +52,21 @@ let empty: World =
       Going = None
       Passed = Set.empty
       March = None }
+
+/// `place`, in no region yet, belongs to the one of `beside`.
+let private joinRegion (beside: LocationId) (place: LocationId) (world: World) =
+    if (World.regionOf place world).IsSome then
+        world
+    else
+        { world with
+            Regions =
+                world.Regions
+                |> List.map (fun region ->
+                    if region.Places.Contains beside then
+                        { region with
+                            Places = region.Places.Add place }
+                    else
+                        region) }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -245,6 +261,8 @@ let evolve (world: World) (event: Event) : World =
         |> updateLocation from (fun location ->
             { location with
                 Exits = location.Exits @ [ exit ] })
+        |> joinRegion from exit.To
+        |> joinRegion exit.To from
     | CharacterMoved(who, toward) ->
         world |> updateCharacter who (fun character -> { character with Location = toward })
     | CompanionJoined character ->
@@ -589,6 +607,16 @@ let evolve (world: World) (event: Event) : World =
     | KindJudged(place, kind) ->
         { world with
             Kinds = world.Kinds.Add(place, kind) }
+    | RegionOpened region ->
+        // Its places were joined to the road there first, and so to the region that the road leaves.
+        let others =
+            world.Regions
+            |> List.map (fun other ->
+                { other with
+                    Places = other.Places - region.Places })
+
+        { world with
+            Regions = others @ [ region ] }
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> moveBeat key (fun beat -> { beat with Opened = Some page })
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })
