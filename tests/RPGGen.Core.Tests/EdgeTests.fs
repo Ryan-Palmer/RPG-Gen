@@ -522,6 +522,58 @@ let wonFights =
               Expect.isNone (Evolve.fold after (Combat.close after)).Combat "over"
           }
 
+          test "a foe with more than half its HP is never struck dead: the fight goes on, unless it runs" {
+              let wolfId, greyId = CharacterId "wolf", CharacterId "grey-wolf"
+
+              let sword = World.itemsHeldBy miraId strong |> List.tryFind _.Kind.IsWeapon |> Option.map _.Id
+
+              // Mira's blow kills the grey wolf; the other wolf has not been touched.
+              let page wayOut hp =
+                  let built, _ = apply strong [ npc "Grey Wolf" (Some "wolf") ]
+
+                  let current =
+                      Evolve.fold built [ AttitudeChanged(wolfId, Hostile); AttitudeChanged(greyId, Hostile) ]
+                      |> withHp greyId 1
+                      |> withHp wolfId hp
+                      |> fun world ->
+                          if wayOut then
+                              world
+                          else
+                              { world with
+                                  Locations = world.Locations |> Map.map (fun _ place -> { place with Exits = [] }) }
+                      |> fighting [ foe wolfId Close; foe greyId Close ]
+
+                  [ 1UL .. 40UL ]
+                  |> List.map (fun seed ->
+                      Combat.playRoundWith
+                          None
+                          seed
+                          9
+                          current
+                          []
+                          []
+                          [ order miraId "strikes" (Attack(greyId, sword)); dodge bramId ]
+                      |> Option.get
+                      |> _.Outcome)
+                  |> List.filter (fun outcome -> outcome.World.Characters[greyId].Life = Dead)
+
+              let most = strong.Characters[wolfId].Hp.Max
+              let lives (outcome: RoundOutcome) = outcome.World.Characters[wolfId].Life = Alive
+
+              let over (outcome: RoundOutcome) = Combat.ending outcome.World outcome.World.Combat.Value |> Option.isSome
+
+              let unhurt = page false most
+              Expect.isNonEmpty unhurt "some blows land"
+              Expect.all unhurt lives "the unhurt wolf is not struck dead"
+              Expect.isFalse (unhurt |> List.exists over) "and the fight goes on"
+
+              let hurt = page false (most / 2)
+              Expect.exists hurt (fun outcome -> over outcome && not (lives outcome)) "one at half its HP falls"
+
+              let running = page true most
+              Expect.exists running (fun outcome -> over outcome && lives outcome) "with a way out the unhurt one runs"
+          }
+
           test "the tries leave the story's own dice alone" {
               // The page beside the same round played by hand, with no tries before the foes' end.
               let current =

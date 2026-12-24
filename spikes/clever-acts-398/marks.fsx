@@ -97,7 +97,11 @@ let playOut (arm: Arm) watch (start: World) (seed: uint64) =
 
             let orders, after = round difficulty seed (number + 1) world fight last answers (given |> List.map fst)
             // The dice of the watch are the page's own in play; the fight goes on with others.
-            let won = watch && not decided && Combat.decided difficulty (seed + 1_000_003UL) (number + 1) after orders
+            let won =
+                watch
+                && not decided
+                && Combat.decided difficulty (seed + 1_000_003UL) (number + 1) after orders
+                && not (FoeAi.overcome (Initiative.streams seed (number + 1) after.Combat.Value) after after.Combat.Value).IsEmpty
             let mark = if won then (let fresh, killed = takesFresh seed (number + 1) after in number, fresh, killed) else endedAt, fresh, killed
             go (Evolve.fold after (Combat.close after)) orders (number + 1) mark
 
@@ -175,11 +179,11 @@ let row (arm: Arm) =
 // "fresh": only who is left when code ends a fight early.
 if fsi.CommandLineArgs |> Array.last = "fresh" then
     let share test (rows: Outcome list) = 100.0 * float (rows |> List.filter test |> List.length) / float (max 1 rows.Length)
-    printfn "\n| Cell | Ended early | With a foe over half its HP, %% | and struck dead, %% | in round 1, %% | more rounds saved | Won if played on, fresh, %% |\n|---|---|---|---|---|---|---|"
+    printfn "\n| Cell | Ended early | With a foe over half its HP, %% | and struck dead, %% | in round 1, %% | more rounds saved | Won if played on, fresh, %% | all, %% |\n|---|---|---|---|---|---|---|---|"
     let line name (ended: Outcome list) =
         let fresh = ended |> List.filter _.Fresh
         let saved = ended |> List.averageBy (fun one -> float (one.Rounds - one.EndedAt))
-        printfn $"| {name} | {ended.Length} | {share _.Fresh ended:F1} | {share _.Killed ended:F1} | {share (fun one -> one.EndedAt = 1) ended:F1} | {saved:F1} | {100.0 - lostShare fresh:F1} |"
+        printfn $"| {name} | {ended.Length} | {share _.Fresh ended:F1} | {share _.Killed ended:F1} | {share (fun one -> one.EndedAt = 1) ended:F1} | {saved:F1} | {100.0 - lostShare fresh:F1} | {100.0 - lostShare ended:F1} |"
     let all =
         cells
         |> List.collect (fun (level, size, starts) ->

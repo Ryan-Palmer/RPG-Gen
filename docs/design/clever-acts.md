@@ -41,7 +41,7 @@ Code asks one closed question before the dice, as the rulings' questions do (#18
 
 ## 3. A won fight ends on the page it is won (#401)
 
-At a round's end code plays the fight on 60 times from its own dice stream, with every hero attacking. The fight is won when 9 in 10 tries are won with no more heroes down, **and** the foes together have half their hit points or fewer. Then each foe left does, at once, what its broken morale would make it do: run or yield. One held or helpless is taken (it yields). One that cannot run or yield (the undead, a beast with no way out) falls. XP is paid as now. No dice are shown for it: the page is told "the fight is won: X falls".
+At a round's end code plays the fight on 60 times from its own dice stream, with every hero attacking. The fight is won when 9 in 10 tries are won with no more heroes down, **and** the foes together have half their hit points or fewer. Then each foe left does, at once, what its broken morale would make it do: run or yield. One held or helpless is taken (it yields). One that cannot run or yield (the undead, a beast with no way out) falls, unless it has more than half its HP: then the fight goes on (24 Dec, section 4). XP is paid as now. No dice are shown for it: the page is told "the fight is won: X falls".
 
 - **A fight the party is losing is not ended by code.** The player can still run, yield or try something clever, and of 109 fights that looked 90% lost with code's own orders, 5 were won and 13 got away. Those endings belong to #396, #397 and #389.
 - **A round that changed nothing** is flagged by Core (`Combat.stale`). What the next page then brings is text, so it belongs to #400's session.
@@ -111,8 +111,9 @@ Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the 
 
 **A won fight can end over an unhurt foe (24 Dec, no model; found by the `skirmish` cassette at seed 42).** Bram kills the grey wolf in round 1 with one ordinary hit. The scarred wolf has all its 11 HP, but the dead wolf's HP count toward "half their hit points or fewer", and the beach has no way out, so code strikes it dead. The odds are right: over 1,000 seeds of that page 54 end so, and 53 of them are won if played on, in 1.8 rounds more (`skirmish-fair.fsx`). S4 asks only that, so it did not see this. Over 488 early ends in S4's kind of fights (`marks.fsx 600 500001 fresh`), 29.7% leave a foe with more than half its HP, and 4.5% strike such a foe dead. That the others run or yield is a fair reading of broken morale; killing an unhurt foe with no dice is not.
 
+**So code never strikes dead a foe with more than half its HP (24 Dec, the coordinating session's decision): the fight goes on, and such a foe can still run or yield. S4 asked only whether the fight would be won, not how it ends.** S4 again with the rule, on the seeds it was scored on (`marks.fsx 2400 300001 fresh`): 98.1% of 1,903 early ends would be won (98.1% of 1,956 before; mark 95), and none strikes such a foe dead. S1 to S3 are played with no early end, so the rule does not touch them. The `skirmish` page no longer ends in round 1 on any of the 1,000 seeds.
+
 ## 5. For the coordinator to decide
 
 1. Is it right to leave lost fights alone, and to judge L3 on won fights? I recommend it: ending them for the player would take away the last stand.
 2. The push that hinders is a house rule. Without it, a shove away still gives the dice nothing.
-- **Open (24 Dec):** should code never strike dead a foe with more than half its HP, and let the fight go on instead? I recommend it. Tried and taken out again: all Core and Engine tests pass with it, `skirmish` at seed 43 too, and that page no longer ends in round 1 in any of the 1,000 seeds.
