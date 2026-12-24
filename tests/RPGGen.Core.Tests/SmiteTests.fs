@@ -538,27 +538,27 @@ let fights =
           test "with no new order a free attack cantrip is cast again; a slot or an area is not (#423)" {
               let start =
                   fighting Close plain
-                  |> knowing wren [ "fire-bolt"; "sacred-flame"; "acid-splash"; "guiding-bolt"; "light" ]
+                  |> knowing rhea [ "fire-bolt"; "sacred-flame"; "acid-splash"; "guiding-bolt"; "light" ]
 
               let combat = start.Combat |> Option.get
 
               let repeated current spell targets =
-                  CombatOrders.withDefaults current combat [ cast wren $"Wren casts {spell}" spell targets ] []
+                  CombatOrders.withDefaults current combat [ cast rhea $"Rhea casts {spell}" spell targets ] []
                   |> fst
-                  |> List.find (fun next -> next.Actor = wren)
+                  |> List.find (fun next -> next.Actor = rhea)
                   |> _.Kind
 
               for spell in [ "fire-bolt"; "sacred-flame" ] do
                   Expect.equal
                       (repeated start spell [ ogre ])
-                      (cast wren "" spell [ ogre ]).Kind
+                      (cast rhea "" spell [ ogre ]).Kind
                       $"{spell} at the same foe again"
 
               for spell, targets, why in
                   [ "guiding-bolt", [ ogre ], "it costs a slot"
                     "acid-splash", [ ogre ], "its area could catch a friend"
                     "light", [ ogre ], "it harms nobody"
-                    "poison-spray", [ ogre ], "Wren does not know it"
+                    "poison-spray", [ ogre ], "Rhea does not know it"
                     "fire-bolt", [ pell ], "Pell is no foe" ] do
                   Expect.isTrue (repeated start spell targets).IsDodge $"{spell}: {why}"
 
