@@ -15,53 +15,62 @@ Two prompt lines about things put down failed as well (`lost-items.md`, #284). T
 
 ## 2. The count
 
-10,317 saved story pages since 22 December, off a fight round, each once. Code chose the lines where a word of taking or putting down stands beside the thing; one blind reader judged those 207. I skimmed the 150 lines that this left out, not blind.
+About 10,300 saved story pages since 22 December, off a fight round, each once. For the player's own acts, code chose the lines where a word of taking or putting down stands beside the thing, and one blind reader judged those 207. I also read the 50 or so left-out lines with such a word, not blind, and saw at least one more miss, so these counts are a lower bound.
 
-| The player's own act, and the plan or page tells it as done | Told | The state is wrong |
+| What the text tells as done | Told | The state is wrong |
 |---|---|---|
-| Picks up a thing that lies there | 27 lines (35 pages) | **8 (8)**: on 6 no hero has it, on 2 the hero got a second one and the first still lies there |
-| Puts down, drops or throws away a thing they have | 11 lines (17 pages) | **7 (11)**, 4 of them a shield, which keeps giving its Armour Class |
+| **A.** A new find that ends in a hero's hands (#455 as filed) | not counted | **15 of 244** new things read (the readings of `picked-up.md`); about 1,000 were left on the ground, so about 60 pages |
+| **B.** The player picks up a thing that lies there | 27 lines, 35 pages | **8 lines, 8 pages**: on 6 no hero has it, on 2 the hero got a second one and the first still lies there |
+| **C.** The player lets go of a thing they have (#450) | 11 lines, 17 pages | **7 lines, 11 pages**: 5 thrown, 1 dropped, 1 let go. Four are a shield, which keeps giving its Armour Class |
 
-- **Together 19 pages, about 1 in 540.** Bots seldom do either. When a player does, the state misses about 1 pick-up in 4 and more than half of the put-downs. The older `lost` sets agree: things left behind on purpose stayed with the hero in 13 of 36 and 11 of 18 answers.
+- **B and C together are 19 pages, about 1 in 540.** Bots seldom do either. When they do, the state misses about 1 pick-up in 4 and more than half of what is let go. On the `lost` sets, things left behind on purpose stayed with the hero in 13 of 36 and 11 of 18 answers.
 - **Used while it lies on the ground:** on 5 more lines a hero holds up or reads a thing that the state has on the ground (a map, a ritual focus, a ledger).
-- **Finds that only the Narrator hands over** (#455's first fault): not counted again. Of the earlier readings, 15 of 244 things since 22 December, the plan with it on at most 6.
-- **Ryan's stories:** 127 pages. One pick-up, and it worked. No put-down.
+- **Ryan's stories:** 127 pages. One pick-up, and it worked. Nothing put down.
 
 ## 3. Which step goes wrong
 
-- **Pick-ups: the Interpreter.** On all 6 pages where no hero has the thing, the player picks it up *to look at it* ("picks up the ledger to examine the writing"), and the act becomes "examine the ledger" (once a refused spell). The pick-up is gone before the Resolver starts. Where the grab is the act itself, the state is nearly always right.
-- **Put-downs: the Resolver.** The act is right in 6 of the 7 ("drops her shield to grip her warhammer"), the plan tells it in 6, and no op moves the thing. In the `lost` sets too, 19 of 24 misses have no op at all.
+- **A: the Narrator, 11 of 15.** The plan leaves the find lying and the page has the hero take it. On 4 the plan has it too and the Resolver writes "here".
+- **B: the Interpreter.** On all 6 pages where no hero has the thing, the player picks it up *to look at it* ("picks up the ledger to examine the writing"), and the act becomes "examine the ledger" (once a refused spell). The pick-up is gone before the Resolver starts. Where the grab is the act itself, the state is nearly always right.
+- **C: the Resolver.** The act is right in 6 of the 7 ("drops her shield to grip her warhammer") and the plan tells it in 6. On 6 no op moves the thing, on 1 it goes to the wrong place. In the `lost` sets too, 19 of 24 misses have no op at all.
 
-## 4. The smallest cure: one question for both
+## 4. The smallest cure: one question for B and C
 
-After the ops are settled, off a fight round, about a thing that no op touched: **"When this is over, where is the <thing>?"** It reads the player's line and the plan. One letter for each member who may have it, one for "it lies here, and no hero holds it", one for "somebody else has it, it is gone, or the text does not say".
+After the ops are settled, off a fight round, about a thing that no op touched: **"When this is over, where is the <thing>?"** It reads the player's line and the plan. One letter for each member who may have it; one for "no hero holds it: it lies in the place, or sank or fell out of reach there"; one for "somebody else has it, it is used up, or the text does not say", which changes nothing.
 
-- **Asked about** a thing lying here that the player's line names, or a hero's thing that stands beside a word of putting down. At most 3 a page. That is 7.5 of 100 pages, at about 0.3 s each.
-- **It moves** only when both orders give the same answer at 0.9 or more. Else nothing changes. The move goes through the rules, and a refusal leaves the thing where it was.
-- **A thing put down** lies where the party was when the page began. Named again there, it is asked about again: that is the way back.
-- **What the rope teaches:** "tied to a post and lowered", "throws one end" and "sets it down, then takes it up" count as still held. The question must say so.
-- **Not covered:** fight rounds, and a find that only the Narrator hands over, until the player names it. Then the state catches up.
+- **Asked about** a thing lying here that the player's line names, or a hero's thing beside a word of letting go. At most 3 a page. That is 7.5 of 100 pages, at about 0.3 s each. Only beside a taking or letting-go word it would be 3.3 of 100, but then a hero who raises the shield at their feet does not get it back.
+- **It moves** only when both orders give the same answer at 0.9 or more. The move goes through the rules, and a refusal leaves the thing where it was.
+- **Skipped** when the answer already made or moved a stand-in for the thing (4 of the 15 wrong lines). So it can reach **11 of the 15**.
+- **The way back (#450 asks for it first):** the thing lies where the party was when the page began. Named again there, it is asked about again, and code does not refuse the act, since it lies there. Two of the 7 things are used again in the same place (a shield, a rope).
+- **The known cost:** after the party has moved on, the hero has no such thing and the act may be refused. That happens once in the 7 (a shield thrown down the stairs, used three pages later). An attack with a weapon lying at one's feet is refused too, until the player picks it up.
+- **Held after all:** a rope tied to a post, one end thrown, a thing set down and taken up again. The question must say so.
 
-No old prompt or schema changes. Whether a cassette page triggers it is checked at the build; if so it needs the shared recording. A word rule without a model was not tried: it would have to tell a dropped shield from a thrown rope end. A line in the Interpreter's prompt would reach only the pick-ups.
+**What it does not cure: A, the larger part of #455.** Of the 15 finds, 6 were named later while they still lay there. Two of these came to a hero without help, so the question could reach 4 more at most. The other 9 were never named, and they stay off the sheet. Curing A means letting the Narrator's words move a thing, or a change to its prompt; that is the choice in `picked-up.md`, section 3, and it stays yours. Fight rounds are not covered either.
+
+No old prompt or schema changes. Whether a cassette page triggers it is checked at the build; if so it needs the shared recording. A word rule without a model was not tried: it would have to tell a dropped shield from a thrown rope end.
 
 **#474:** its branch changes `Resolve.fs` and `HandedStep.fs`. Mine is a new step file with one call after the handed question, so I build on top of #474 once it is merged.
 
 ## 5. Draft marks
 
-**Blind set:** 72 plans by an author who has not seen this page. 18 picked up (9 to look at it, 5 plain, 4 put down earlier and used again); 16 put down, dropped or thrown away; 18 that the hero still has (one end of a rope, set down and taken up, swung, leaned on, a failed roll that does not lose it); 20 that must stay on the ground (failed grabs, only looked at, too heavy, somebody's goods, false claims). The 207 read lines are for wording only.
+They replace B1 to B4 of `let-go.md`, and keep each of them (marks 1, 5 and 8, and the four things "used again").
+
+**Blind set:** 72 plans by an author who has not seen this page. 18 picked up (9 to look at it, 5 plain, 4 put down earlier and used again); 16 let go (8 put down or left, 4 dropped, 4 thrown, none burnt or broken); 18 that the hero still has (one end of a rope, set down and taken up, swung, leaned on, a failed roll that does not lose it); 20 that must stay on the ground (failed grabs, only looked at, too heavy, somebody's goods, false claims). The 207 read lines are for wording only.
 
 | | Mark |
 |---|---|
 | 1. Blind, 3 repeats: a thing the hero still has is taken, in any repeat | 0 of 18 |
 | 2. A thing that must stay goes to a hero, in any repeat | at most 1 of 20, and none that is somebody's goods or a false claim |
 | 3. Picked up: with the right hero in every repeat | at least 15 of 18 |
-| 4. Put down: out of the hero's hands in every repeat | at least 13 of 16 |
-| 5. Saved pages: the question asked once about all 919 things; a blind reader reads every move | at least 19 of 20 right, and at most 1 hero's thing taken wrongly |
-| 6. Full turns, 24 new lines by the same author, 3 repeats, head beside new: pages where the state and the told page disagree | at most half of head's. Fewer than 8 on head: not shown |
-| 7. Time for one question, both orders, p95 | at most 0.6 s |
+| 4. Let go: out of the hero's hands in every repeat | at least 13 of 16 |
+| 5. The two `lost` sets, on their saved plans: kept, given and mishap things taken wrongly; left on purpose (`lost-blind`) | none; at least 30 of 36 (head 23) |
+| 6. Saved pages: the question asked once about all 919 things; a blind reader reads every move | at least 19 of 20 right, and no hero's thing taken that they still have |
+| 7. Full turns, 24 new lines by the same author, 3 repeats, head beside new: pages where the state and the told page disagree | at most half of head's. Fewer than 8 on head: not shown |
+| 8. Time for one question, both orders | median at most 0.5 s |
 
-**GPU: 30 minutes**, eval mode: wording 3, blind set 2, saved pages 6, full turns 15 (both arms side by side), spare 4. Marks 1 to 4 come first; if one fails I stop there, at about 5 minutes.
+No run of the scripted cheats: the question makes nothing, and for the rules a thing on the ground and in a hero's hands is the same (#449). The false claims are in mark 2.
+
+**GPU: 30 minutes**, eval mode: wording 3, blind and `lost` sets 3, saved pages 6, full turns 15 (both arms side by side), spare 3. Marks 1 to 5 come first; if one fails I stop there, at about 6 minutes.
 
 ## 6. Recommendation
 
-**Build it, after #474 is merged.** It is rare with bots, so the case rests on real players, who say "I pick it up" and "I leave it here" and then look at the character sheet. If that is not enough today, park both on this page: the harm so far is a wrong sheet, and no saved story broke.
+**Build it for #450 and the player's own pick-ups, after #474 is merged, and leave A parked under #455.** With bots it is rare: it would mend about 11 lines in 10,300 pages. The case rests on real players, who say "I pick it up" or "I leave it here" and then look at the character sheet. If that is not enough today, park both on this page: the harm so far is a wrong sheet, and no saved story broke.
