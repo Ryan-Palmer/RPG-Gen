@@ -71,3 +71,18 @@ The 14 items are seen and written by the prompt's author, so D3 shows that the l
 - D1 to D3 stay as they are, against the same old runs.
 
 **Built (24 Dec).** When the orders take the party out, each hero with an act the player asked for, or named by the player and forgotten by the orders, is asked: go or stay? One question for each, in both option orders. Only a clear "go" goes; doubt or a failed call means stay. If one stays, nobody leaves, and the page says "Bram stays, so the party does not leave".
+
+**First run of the question (24 Dec, before the merge of v2; `20261224-013834-397-stay-new`, `-013929-397-leaving-q`, `-014029-397-new-q`).**
+
+| Mark | Result | |
+|---|---|---|
+| D4 nobody taken out | 0 of 60 `stays` answers wrong | pass |
+| D5 go lines lost, at most 1 | 1 of 5 | pass |
+| D3 leaving items, at least 12 of 14 | 12 | pass |
+| D2 leaving unasked | 0 items | pass |
+| D1 right labels of 128 | 124 (old 116 and 121) | pass |
+| D1 no label lost | "Everyone at the crossbow bandit!": Fenn's attack, right 4 of 4 on the old build, is refused as "no spell named" 2 of 2 | **fail** |
+
+The one go line lost is Ryan's own case, "I strike at the grey wolf and we run", 3 of 3, so the question is not good enough although D5 passes. The leaving set lost two more ("Hilde and Pip withdraw carefully", "the two of them run out"). The question named one hero and never said who the party is, so it could not read "I" and "we". It now does; that wording has no run yet.
+
+The D1 loss is not the question's: nobody leaves on that line. With the new orders prompt Fenn is refused in 3 of 4 answers (both runs of it), with the old in 0 of 4.

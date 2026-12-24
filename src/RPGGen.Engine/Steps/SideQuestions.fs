@@ -228,6 +228,8 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
 /// `Leaving.asked`, in both option orders; whoever does not clearly go stays, a failed call included.
 let askWhoStays (engine: Engine) (world: World) (input: string) members (answer: Orders.RoundOrders) ct =
     task {
+        let party = world.Party |> List.map (fun id -> world.Characters[id].Name)
+
         let! answered =
             Leaving.asked world input members answer
             |> inOrder (fun id ->
@@ -241,7 +243,7 @@ let askWhoStays (engine: Engine) (world: World) (input: string) members (answer:
                             QuestionPrompts.leaveRule
                             [ "GO"; "STAY" ]
                             Rulings.leaveVerdict
-                            (QuestionPrompts.leaveQuestion input hero)
+                            (QuestionPrompts.leaveQuestion input party hero)
                             (QuestionPrompts.rulingOrders (QuestionPrompts.leaveOptions hero))
                             ct
 

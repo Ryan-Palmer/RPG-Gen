@@ -121,12 +121,15 @@ let leaveRule =
     "You help run a D&D 5e storybook game. The heroes are in a fight, and the player's words take at least one of them out of it. You read the player's words and say whether one named hero goes too or stays. A hero can strike a blow or do something else first and still go."
 
 let leaveOptions (hero: string) =
-    [ "GO", $"{hero} gets out of the fight as well, at once or after doing something first, or the whole party goes"
-      "STAY", $"{hero} does not go: {hero} fights on, holds the enemies back, or refuses to leave" ]
+    [ "GO",
+      $"{hero} leaves the fight: the words take {hero}, or all of them, away, even if a blow or another act comes first"
+      "STAY",
+      $"{hero} stays in the fight: the words say that {hero} fights on, holds the enemies back or will not leave" ]
 
-let leaveQuestion (input: string) (hero: string) (order: (string * string) list) =
+/// `party`: every hero's name, so that "we" and "I" can be read.
+let leaveQuestion (input: string) (party: string list) (hero: string) (order: (string * string) list) =
     let lines, words = rulingLines order
-    $"The player writes: {input}\nWhen this round is over, does {hero} go or stay?\n{lines}\nAnswer with one word: {words}."
+    $"The party is {Names.joinAnd party}. The player writes for all of them: \"we\" is the whole party, and \"I\" is one of them.\nThe player writes: {input}\nWhen this round is over, does {hero} leave or stay?\n{lines}\nAnswer with one word: {words}."
 
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."

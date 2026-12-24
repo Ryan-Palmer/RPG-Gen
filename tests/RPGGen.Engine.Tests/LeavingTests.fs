@@ -69,7 +69,7 @@ let private played word input orders =
 
     Leaving.actions world [ mira; bram ] stay orders
     |> List.map (fun action -> action.Actor, action.Kind),
-    answers.Asked.Length
+    answers.Asked
 
 let private stays name = Impossible $"{name} stays, so the party does not leave"
 
@@ -109,7 +109,8 @@ let tests =
                   [ bram, Attack(CharacterId "wolf", None); mira, Flee cave; bram, Flee cave ]
                   "strike, then both go"
 
-              Expect.equal questions 2 "one question, in both orders"
+              Expect.equal questions.Length 2 "one question, in both orders"
+              Expect.all questions _.Contains("The party is Mira and Bram.") "it says who 'we' are"
           }
 
           test "a hero who stays, or an answer in doubt, keeps everyone in the fight, and the page is told why" {
