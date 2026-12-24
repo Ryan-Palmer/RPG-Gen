@@ -65,6 +65,9 @@ let played (turns: Saved.Turn list) = not (scripted.Contains turns.Head.Page.Inp
 
 printfn $"{stories.Length} stories with an arc; {stories |> List.distinctBy (fun (_, _, turns, _, event) -> event, (List.head turns.Head.Earlier).Narration) |> List.length} different openings"
 
+for day, own in stories |> List.filter (fun (_, _, turns, _, _) -> played turns) |> List.groupBy (fun (run, _, _, _, _) -> run.Substring(0, 8)) do
+    printfn $"  first saved on {day}: {own.Length}"
+
 let withThing =
     stories |> List.filter (fun (_, _, turns, _, _) -> played turns) |> List.filter (fun (_, _, _, _, event) -> not (kindsIn event).IsEmpty)
 

@@ -1,65 +1,66 @@
 # The thing in the opening's event (#434)
 
-24 Dec. Offline count and reading of saved stories; nothing is built. **Advice: leave it.** The state seldom gets the crate, but the player who goes for it
-is answered all the same.
+24 Dec. Offline count and reading of saved stories; nothing is built.
+
+**The question was: does the Resolver nearly always make the thing when the player goes for it? No: in 10 of 39 tries.** It is never refused, and 33 of the 39 tries are
+answered on the page, but in 13 of 39 a player could notice something wrong. By the rule set for this ticket that asks for the smallest fix, and it is
+below, with marks. **The advice departs from the rule: do not build yet; measure today's build first,** because every try that could be read is older than two
+changes made for this (#386, #424).
 
 ## What was counted
 
-`spikes/opening-thing-434/wanted.fsx <runs folder> <out.jsonl>` (no model; a rough word list finds the things, so the counts are rough):
+`spikes/opening-thing-434/`, no model: `wanted.fsx` finds the cases, `sheet.fsx` writes the readers' sheet, `reader.md` has their questions, `tally.fsx` counts. The cases and
+both readers' answers are in `evals/runs/20261224-120000-434-read` (local). A rough word list finds the things.
 
-- 882 saved stories with an arc. In 799 the first line is a set's own line, written before the opening was: it cannot go for the opening's thing. (Lines that
-  share a word with it, such as "Fenn tries to steal a gondola", are chance.)
-- **83 were played by a player bot that had read the opening.** In 60 of them the event has a thing that is nowhere in the state after page 0.
-- In 41 of the 60 the player's words name it on pages 1 to 3, mostly on page 1: 48 cases (one for each kind of thing).
+- 882 saved stories with an arc. In 799 the first line is a set's own, used in many openings, so it does not answer this one.
+- **83 were played by a player bot that had read the opening**, all between 17 and 22 Dec. In 60 the event has a thing that is nowhere in the state after page 0.
+- In 41 of the 60 the player's words name it on pages 1 to 3, mostly on page 1. Two blind readers judged those 48 cases with the pages after, and differ on 2 of 192 answers. In 44 the
+  player goes for the thing. Five of those repeat another's opening and line, so there are **39 different tries**.
 
-Two blind readers judged all 48 (`reader.md`) with the pages after. They differ on 2 of 192 answers. **In 44 cases (39 stories) the player goes for the thing.**
+## What the player gets
 
-| Those 44 | Cases |
-|---|---|
-| The page answers the try (it is reached, opened, moved, or fails for a reason in the story) | 38 (39 by reader B) |
-| The page has the thing but passes over the try | 5 (4) |
-| The page says nothing of it | 1 |
-| The page says there is no such thing | 0 |
-| An op was refused | 0 |
-| The party holds something from it that the state does not have | 0 |
+A fault counts when either reader names it.
 
-What the party finds in the crate does go into the state (a pouch, a ledger). The crate itself seldom does:
+| The 39 tries | Passed over on the page | Wrong on a later page | A player could notice | Twice in the record only |
+|---|---|---|---|---|
+| All 39 | 6 | 7 | **13** | 3 |
+| In the state by page 6: 10 (2 before the words, 4 on that page, 4 later) | 0 | 3 | 3 | 3 |
+| Not in the state by page 6: 29 | 6 | 4 | 10 | 0 |
+| The player puts hands on it (takes, opens, lifts, searches): 16 | 0 | 3 | 3 | 2 |
+| The player looks at it or goes to it: 23 | 6 | 4 | 10 | 1 |
 
-| When the state gets the thing | Cases | With a fault that either reader names |
-|---|---|---|
-| Before the player's words | 2 | 2 |
-| On that page | 8 | 3 |
-| Later, by page 6 | 4 | 2 |
-| Not in that time | 30 | 10 |
-
-So the Resolver does **not** nearly always make it: 14 of 44. But stories that have it in the state do no better (7 of 14 with a fault, against 10 of 30). The groups
-are small and were not dealt by chance, so this only fails to show a gain.
-
-**The 17 with a fault:** 6 where a page passes over the try; 4 where only the record has two of the thing and the pages tell of one; 7 where a later page has another
-crate, has lost it, or tells it another way. The last 7 and the 6 are what a player could notice: 13 of 44.
+- "Wrong on a later page": there is another crate, it is gone with no reason, or it is told another way.
+- **The harm on the ticket was not seen.** No page says there is no such thing, no op was refused, and the party never holds something from it that the state lacks: a pouch or a ledger found
+  in the crate is made. Who opens, takes or searches is always answered. (Hands or eyes is a rough split by the player's words.)
+- **What does go wrong** is a player who only goes to look: 6 of 23 are passed over.
+- All 6 of those are among the stories where the state never got it. That is a weak hint that having it helps. It may as well run the other way: a page that
+  deals with the thing is a page that makes it.
 
 ## Limits
 
-- All 48 are from 17 to 22 Dec. Since 24 Dec the Resolver is told of the event on pages 1 and 2 (#386), and a thing lying there is taken and not made again (#424). Neither can be
-  seen here. No saved story since has a player who read the opening: the 48 stories of 24 Dec that #386 read have fixed lines, and none goes for the thing. Both changes should help.
-- The players are bots. They look, open and lift; few try to carry the thing far.
+- Since 24 Dec the Resolver is told of the event on pages 1 and 2 (#386), and a thing lying there is taken and not made again (#424). The first bears on the pages that pass over the try, the second on
+  the doubles. Neither can be seen here: no saved story since has a player who read its opening. (The later stories that seem to are copies of these.)
+- The players are bots, and the numbers are small.
 
-## Why not mend it now
+## The next step: read today's build
 
-- The harm on the ticket (the player cannot open the crate except by luck) is not there.
-- A fix changes the arc writer's request, so both cassettes, an arc check and a dev run. It could mend a part of 13 in 44, and could make more doubles: 5 of the 14 stories
-  that had the thing in the state held it twice.
-- It works against #433, which keeps an event off page 0's record when the event names something of the cast that page 0 does not: 48 of 901 today, by its author's count, and more
-  if every crate is cast.
+After #433 is in or out, since it changes what pages 1 to 3 are told. The 39 tries again: the saved page 0 and the saved line, then two pages with the player bot, twice over. That is about 234 pages,
+at about 8 s a page some 35 minutes of GPU, with a small runner to write. The two passes give the noise. Two new readers, the same `reader.md`.
 
-## If it is wanted after all
+**Leave the ticket** if no more than 4 of 39 are passed over or wrong later, on the mean of the two passes. Otherwise build the fix.
 
-First measure today's build: the next run with a player bot, read with the same `reader.md`. If the page passes over the try, or the thing is lost, told twice or told
-another way, in more than 13 of 44, the smallest fix is:
+## The smallest fix, if it is needed
 
-1. The arc writer's Present line also asks for the thing the event is about, if there is one. It is then in the cast by the rule that is there.
-2. `StoryArc.ofSpine` keeps things in Present; `ArcStep.openingPeople` makes them, as it does the people.
+1. The arc writer's Present line also asks for the thing that the event is about, if there is one. By the rule that is there, it is then in the cast.
+2. `StoryArc.ofSpine` keeps things in Present, and `ArcStep.openingPeople` makes them as it does the people.
 
-Marks to set before the run: the event's thing is in the state after page 0 in at least 9 of 10; tries answered no fewer than 38 of 44; visible faults at most half of today's
-build's; doubles in the record no more than today's build's; events kept off page 0's record (`spikes/story-bugs/opening-names.fsx`, after #433) no more than 72 of 901.
-The 48 openings whose thing is in the cast already need no prompt change: code could make a cast thing that the event names. That mends about 1 in 12 of the 590.
+Step 2 without the prompt change, for a cast thing that the event names, would mend only the 48 of about 590 openings that have it in the cast already. The prompt change needs both cassettes, an
+arc check and a dev run.
+
+Marks, head against new on the same scenarios and seeds, in one run, with two passes of head for the noise:
+
+1. The event's thing is in the state after page 0 in at least 9 of 10 openings that have one.
+2. Tries that a player could notice going wrong: at most half of head's.
+3. Tries answered, and doubles in the record: no worse than head by more than head's own two passes differ.
+4. Events kept off page 0's record (#433, `spikes/story-bugs/opening-names.fsx`): no more than head's by more than 3 in 100. #433 keeps an event off when it names something of the cast that
+   page 0 does not, so casting every crate could hold back more of them (today 48 of 901, by its author's count).
