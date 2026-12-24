@@ -112,7 +112,7 @@ let applied (saved: Saved) (denials: bool) (ops: Op list) =
     let context: Decide.Context =
         { Rng = Rng.seeded 7UL
           AttackedThisPage = Set.empty
-          Denials = (if round || not denials then None else Some(Denials.ofPage saved.Before played))
+          Denials = (if round || not denials then None else Some { Denials.ofPage saved.Before played with Said = saved.Page.Input })
           MayStopFighting = Set.empty
           RoundPage = round && denials
           Budget = Decide.Budget.Unchecked }

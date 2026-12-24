@@ -1313,7 +1313,7 @@ type Applied =
         Events: Event list
         Rejected: Rejection list
         /// Refused ops the answer is right without, each with its position in it: those that would have changed nothing
-        /// (`changesNothing`, #325) and the same money twice (`TreasureCoin`, #413). Not in Rejected, so not repaired.
+        /// (`changesNothing`, #325), the same money twice (`TreasureCoin`, #413) and a thing made twice (`FoundTwice`, #411). Not in Rejected, so not repaired.
         Idle: (int * Rejection) list
         Accepted: (Op * World) list
         Lowered: PageLimit.Lowered option
@@ -1323,8 +1323,9 @@ type Applied =
 type private Verdict =
     | Unjudged
     | Refused of reasons: string list
-    /// The same money as a treasure in the answer (`TreasureCoin`): dropped, not repaired.
-    | Repeats
+    /// The same money as a treasure in the answer (`TreasureCoin`), or a thing it hands over made again (`FoundTwice`):
+    /// dropped, not repaired.
+    | Repeats of reason: string
 
 /// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
 /// Also returns each accepted op with its position.
@@ -1370,7 +1371,7 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
             match verdict with
             | Unjudged -> decideFrom start ctx world op
             | Refused reasons -> Error reasons
-            | Repeats -> Error [ "the same money as a treasure in this answer" ]
+            | Repeats reason -> Error [ reason ]
 
         match decided with
         | Ok decided ->
@@ -1394,7 +1395,7 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
 
             let refusals =
                 if
-                    verdict = Repeats || changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
+                    verdict.IsRepeats || changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
                 then
                     rejections, idle @ [ index, refused ]
                 else
@@ -1419,7 +1420,8 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: the
-/// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a thing handed over that is made
+/// again too (`FoundTwice`, #411), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), all on an exploration page, then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
@@ -1443,8 +1445,18 @@ let rec private settled
             | [] ->
                 match Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op) with
                 | [] when not down ->
-                    let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
-                    TreasureCoin.again idle accepted applied.World |> List.map (fun index -> index, Repeats)
+                    let copies =
+                        applied.Idle
+                        |> List.filter (fun (_, refused) -> refused.Errors = [ FoundTwice.reason ])
+                        |> List.map (fun (_, refused) -> refused.Op)
+
+                    match FoundTwice.again denials.Said copies accepted applied.World with
+                    | [] ->
+                        let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
+
+                        TreasureCoin.again idle accepted applied.World
+                        |> List.map (fun index -> index, Repeats "the same money as a treasure in this answer")
+                    | copies -> copies |> List.map (fun index -> index, Repeats FoundTwice.reason)
                 | unearned -> refuse unearned
             | duplicates -> refuse duplicates
         | None -> []
@@ -1470,7 +1482,7 @@ let rec private settled
                 |> List.mapFold
                     (fun (rejected: Rejection list) (index, (_, verdict)) ->
                         match idle.TryFind index with
-                        | Some _ when verdict = Repeats -> Repeats, rejected
+                        | Some _ when verdict.IsRepeats -> verdict, rejected
                         | Some refused -> Refused refused.Errors, rejected
                         | None when stood.Contains index -> Unjudged, rejected
                         | None -> Refused rejected.Head.Errors, rejected.Tail)

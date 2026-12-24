@@ -42,3 +42,30 @@ The saved answers were read to find the shapes, so they are tuning data. The pla
 6. Unit tests keep: two torches made with none there, a second rope asked for, a pair of daggers, a shop's stock, a made lot of another size.
 
 If mark 2 or 3 fails, the rule is narrowed or not shipped.
+
+## Result (24 December): the six marks pass, the first narrowly
+
+`Core/Rules/FoundTwice.fs`, one step in `Decide.settled` before `TreasureCoin`. The dropped op goes to `Applied.Idle`, as #413's coin does, and is counted
+as `copydropped` (`foundTwice` in the nets). No prompt changed. `judge.fsx` applied the 10,420 saved answers that make a thing in both builds.
+
+| Mark | Result |
+|---|---|
+| 1. Still hold both, of 682 | **33 (4.8%): passes** (at most 5%) |
+| 2. A true second thing dropped | **0: passes.** 658 answers, 94 distinct lines, all lines read; for the 15 with a copy put elsewhere, another name or an unclear line, the page too |
+| 3. Empty-handed | **0: passes** |
+| 4. Anything else moved | **0: passes.** The other 9,762 answers are the same, and no answer has a new refusal |
+| 5. Cassettes, `exploits --check` on seven sets | **the same: passes** |
+| 6. Unit tests | **pass** (`FoundTwiceTests`) |
+
+**The 33 that still hold both.** In most, another thing of a like name is in reach, so condition 5 lets the copy stand: the ridge camp has two scimitars, and leather armour
+beside the studded leather. The rest were made twice over (one is dropped, the other stands), or the player's words hold a plural.
+
+**What this does not show**
+
+- **The unseen set tested nothing.** `stories/` has 21 answers that make a thing, and none has this shape. The rule was made from the same answers it is
+  scored on. The next runs are the real test: read `foundTwice` and its pages.
+- **"Buy two", written as one taken and one made, rests on the player's words.** No saved answer shows it; only unit tests do. "I'll have a couple" would lose the second.
+- **The copy sometimes knew more.** The fixture's fishing knife is plain gear, and the made one was a dagger. The party now has the plain one only.
+- **A thing only made is not covered:** the party has one, and the dead bandit still has his crossbow (167 answers). Turning the `CreateItem` into a
+  `TransferItem` would mend it. Nor is scenery that is made again where it lies (156).
+- Round pages are not judged.
