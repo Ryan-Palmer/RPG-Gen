@@ -87,6 +87,16 @@ Each reader gets the page's words and the line, one page at a time, and answers 
 Mark 1 counts the pages where both readers say Y. The table does not say how the two readers are joined on mark 2: a third reader, who has not seen their
 answers, settles each page on which they differ. The openings are also read on their own.
 
+### The place questions on the new lines (24 Dec, written before any answer)
+
+#373's two questions (under the open sky? does the place's look fit?) were measured on the Resolver's shots. The new lines tell an act and say less about
+where it is, so the questions are asked again: `shots` now asks them, and the cast question, about each new line, as play does.
+
+- **Mark 14**, on the 104 pages of the gate run, against `spikes/picture-match-373/sky.json` (labels from before this ticket; "either" pages left out), with #373's own
+  limits: wrong on at most 5% of the outdoor and at most 5% of the covered pages, no answer on at most 15%.
+- The tuning pages come first, as a look only: one blind reader says for each page whether its people are under the open sky.
+- If mark 14 fails, no pages are drawn before the coordinator has seen it.
+
 ### Results
 
 **Mark 3, the hands question: pass** (24 Dec, one run, eval mode; `spikes/hands-371`, labels committed in aa68744e before it). Two readers labelled 60 saved
