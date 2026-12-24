@@ -204,6 +204,66 @@ let rec private search
 let private route (world: World) (known: Known) through goal =
     search world known through goal Set.empty (Map [ world.PartyLocation, (0, []) ])
 
+/// Miles that a walk within a town may have: the most of a short walk (`Stretch.Walk`).
+let private townMiles = 3
+
+/// The lengths of the ways that a page made (`newWays`), each at least half as long as the road that already joins its
+/// ends (#458), so that no page turns a march of days into one of hours. A road of `townMiles` or less has any short cut.
+/// The ways are taken one after another, so that two of them through a new place are no short cut either. `after` and
+/// `lengths`: the world without the lengths, and the lengths as they were asked; a few steps have none.
+let noShortCuts (before: World) (after: World) (lengths: Event list) : Event list =
+    let made = newWays before after |> List.map (fun (from, exit) -> from, exit.To)
+    let asked = Evolve.fold after lengths
+
+    // What is not taken yet joins nothing.
+    let without (ways: (LocationId * LocationId) list) =
+        let gone (from, toward) = List.contains (from, toward) ways || List.contains (toward, from) ways
+
+        { after with
+            Locations =
+                after.Locations
+                |> Map.map (fun from location ->
+                    { location with
+                        Exits = location.Exits |> List.filter (fun exit -> not (gone (from, exit.To))) }) }
+
+    let anywhere =
+        { Been = Set.empty
+          Unknown = Set.empty
+          Used = Set.empty }
+
+    made
+    |> List.indexed
+    |> List.fold
+        (fun taken (index, (from, toward)) ->
+            let world =
+                { Evolve.fold (without (List.skip index made)) taken with
+                    PartyLocation = from }
+
+            let road =
+                route world anywhere (fun _ -> true) toward
+                |> Option.map (
+                    steps from
+                    >> List.sumBy (fun (one, other) ->
+                        measure world one other |> Option.map _.Miles |> Option.defaultValue 0)
+                )
+                |> Option.defaultValue 0
+
+            let way = measure asked from toward
+            let miles = way |> Option.map _.Miles |> Option.defaultValue 0
+            let least = if road <= townMiles then 0 else (road + 1) / 2
+
+            match way with
+            | _ when miles < least ->
+                taken
+                @ [ WayMeasured
+                        { One = from
+                          Other = toward
+                          Miles = least
+                          Terrain = way |> Option.map _.Terrain |> Option.defaultValue Terrain.Open } ]
+            | Some way -> taken @ [ WayMeasured way ]
+            | None -> taken)
+        []
+
 /// Over places the players know of, and no others.
 let private throughKnown (known: Known) (place: LocationId) = not (known.Unknown.Contains place)
 

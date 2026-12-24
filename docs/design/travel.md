@@ -247,7 +247,9 @@ Reported, not marks: how many new ways came out as each length, and how often a 
 
 The three of "a few steps" are right: a fish market in the town, a market in the harbour, a stair at the gate. The setup's words make the lengths easy, so the first row says little about real stories. In 16 saved ordinary stories (`379-dev-a-new`, `379-dev-b-new`, `386-new-s1`) there were 29 new ways, under two a story, and 14 of them touch a place that has no look but its name, so the question has little to go on. Their lengths are not measured.
 
-Two things seen: the journal and the beat called a start at a roadside by our own name for it ("Roadside between ..."); mended, with a test. A page made a new way of 9 miles between two places that were 38 miles apart by the measured roads; nothing prevents that yet.
+Two things seen: the journal and the beat called a start at a roadside by our own name for it ("Roadside between ..."); mended, with a test. A page made a new way of 9 miles between two places that were 38 miles apart by the measured roads.
+
+**No short cuts past a long road** (#458, `Road.noShortCuts`, 24 December). A new way between two places that measured roads already join gets at least half the miles of the quickest road between them, also when it was read as a few steps. A road of three miles or less, a walk within a town, may have any short cut. The new ways of a page are taken one after another, so two of them through a new place are no short cut either. No question is added. A length that a page itself told, by walking the way for the first time (`Road.measured`), stays as told. Over all saved runs (3,484 stories, 6,819 new ways; only `451-roads` has measured roads) it changes one way, the one above: 9 miles become 19.
 
 **Before the blind sets** there is a tuning set of 24 ways and 24 lines. Each blind set is written and labelled by fresh readers, is run once, and is made up: nothing comes from saved stories. If L or G fails, that question
 goes back to design and is not patched. If only G fails, the map's button can land without the typed words.

@@ -36,11 +36,13 @@ let land (ask: Ask) (way: NewWay) =
     |> Task.map Road.land
 
 /// The lengths of the ways that the last page made (#348), as events for it. Gemma says how far each looks, code rolls the
-/// miles, the same for the same way of the same page. One that is a few steps, or that could not be asked, has none.
+/// miles, the same for the same way of the same page. One that is a few steps, or that could not be asked, has none, unless
+/// a long road joins its ends already (#458).
 let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
     match List.rev pages with
     | [] -> Task.FromResult []
     | last :: earlier ->
+        let before = Evolve.ofPages (List.rev earlier)
         let world = Evolve.ofPages pages
         let beat = if last.Beat = "" then last.Narration else last.Beat
 
@@ -48,7 +50,7 @@ let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
             let location = world.Locations[place]
             location.Name, location.Description
 
-        Road.newWays (Evolve.ofPages (List.rev earlier)) world
+        Road.newWays before world
         |> TaskSeq.ofList
         |> TaskSeq.mapAsync (fun (from, exit) ->
             task {
@@ -76,4 +78,4 @@ let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
                                 Terrain = terrain } ]
             })
         |> TaskSeq.toListAsync
-        |> Task.map List.concat
+        |> Task.map (List.concat >> Road.noShortCuts before world)
