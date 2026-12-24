@@ -27,7 +27,8 @@ let private holding (turn: SemaphoreSlim) (work: CancellationToken -> Task<'resu
     task {
         do!
             task {
-                use _span = Telemetry.workSpan "wait"
+                use span = Telemetry.workSpan "wait"
+                span.Tag("rpggen.waited_for", "other pictures")
                 do! turn.WaitAsync ct
             }
 

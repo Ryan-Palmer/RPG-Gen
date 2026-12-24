@@ -52,7 +52,7 @@ let tests =
 
               Expect.equal
                   (spans |> List.collect (fun span -> [ for tag in span.TagObjects -> tag.Key ]) |> Set.ofList)
-                  (set [ "rpggen.first_sound_seconds"; "rpggen.sentence"; "rpggen.voice" ])
+                  (set [ "rpggen.first_sound_seconds"; "rpggen.sentence"; "rpggen.voice"; "rpggen.waited_for" ])
                   "no tag that could hold a name or words"
           }
 

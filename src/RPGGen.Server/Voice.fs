@@ -507,7 +507,8 @@ let parkedWhile (voice: Voice) (ct: CancellationToken) (work: Result<unit, strin
         // For the GPU's lane, then for the voice to be parked.
         let! parked =
             task {
-                use _span = Telemetry.workSpan "wait"
+                use span = Telemetry.workSpan "wait"
+                span.Tag("rpggen.waited_for", "the voice")
                 do! voice.Lane.WaitAsync ct
 
                 // From here the lane is held: nothing may throw. Bounded, too: a sidecar that stalls must not hold the lane
