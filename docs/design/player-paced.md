@@ -466,6 +466,30 @@ again, so the first page no longer decides. "Told" (events and turning points al
 at the place, in all but one arrival, none twice**; the share told on the first page is reported beside it. The first
 run stays failed as recorded above.
 
+**Second run, 24 December: not met.** Run on `626da655`, the same ten openings, to the end (51 pages, about 13 GPU
+minutes; `evals/runs/20261224-033201-336-events-2/`; two fresh readers, `spikes/events-336/arrival-read-2-*.json`).
+
+| Mark | Bar | Result |
+|---|---|---|
+| Openings with at least one usable event (code and both readers) | 8 of 10 | **8 of 10**, met |
+| Stories that reach the event's place | 5 | 5 |
+| Told by the second page at the place (events and turning points) | all but one arrival | **5 of 9**, not met |
+| Of those, on the first page (reported) | | 3 of 9 |
+| Told twice | none | none |
+| Shown before arrival | 0 | 0 (one flag: case 1's two events are copies of each other) |
+| Stories that reach the turning point's place; act ends before page 3 | at least 4; at most 1 | 6; 1 |
+| Failed turns, broken rules | 0 | 0 |
+
+- Events: told in 4 of 5 arrivals. Turning points: 1 of 4 with two pages after arrival (two more had one page).
+- The pages ignore the note. The request rebuilt from the saved pages (`notebookNote`) has it, two pages running, in
+  three stories. So writing it again does not cure a skipped note.
+- A turning point's request also says "THE STORY'S NEXT TURN, if the party's action allows it here" with the same words,
+  against "this happens now". The note ends "do not tell it yet". Both are suspects, not shown; events have only the second
+  and one was ignored.
+- The question said no to 2 or 3 told pages of 4 or 5 asked (the readers differ on one page).
+- In two openings the second event copies the first.
+- #335 alone does not meet its bar either, so it does not land by itself.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
