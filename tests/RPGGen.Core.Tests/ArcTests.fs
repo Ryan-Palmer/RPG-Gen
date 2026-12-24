@@ -63,6 +63,7 @@ let private act question front owner what needs : ArcDraft.Act =
       TurningPoint =
         { What = what
           Lead = $"the way to: {what}"
+          Truth = $"the truth of: {what}"
           Needs = needs
           Place = ""
           Barrier = "" } }
@@ -94,6 +95,7 @@ let spine: ArcDraft.Spine =
 let private node what needs : ArcDraft.NodeBeat =
     { What = what
       Lead = $"lead to {what}"
+      Truth = $"truth of {what}"
       Needs = needs }
 
 let private detail: ArcDraft.Detail =
@@ -419,12 +421,28 @@ let private playTests =
               Expect.equal (StoryArc.aim start |> Option.map _.Key) (Some(BeatKey "a2")) "first of equals"
               let fed = StoryArc.feed start false start.Notebook
               let secret = fed.Secrets.Head
-              Expect.equal secret.Truth (beat "a2" start).Lead "the aim as a secret"
+              Expect.equal (Some secret.Truth) (beat "a2" start).Truth "the aim's truth as a secret"
               // Only the anywhere route and Tam's are sited: the ledger is not bound yet. Two are enough to be earned.
               Expect.equal secret.Clues.Length 2 "bound or anywhere only"
               let twoReached = Evolve.fold start [ BeatReached(BeatKey "a2", 2); BeatReached(BeatKey "a3", 4) ]
               Expect.isTrue (StoryArc.turnInReach twoReached 1 (arcOf twoReached)) "in reach"
               Expect.equal (StoryArc.aim twoReached |> Option.map _.Key) (Some(BeatKey "a1")) "the turn"
+          }
+
+          test "a beat drafted before beats had a truth (#380) keeps its lead as its secret" {
+              let start = arcWorld ()
+
+              let old =
+                  { start with
+                      Arc =
+                          Some
+                              { arcOf start with
+                                  Beats = (arcOf start).Beats |> List.map (fun beat -> { beat with Truth = None }) } }
+
+              let fed = StoryArc.feed old false old.Notebook
+              Expect.equal fed.Secrets.Head.Truth (beat "a2" old).Lead "the lead"
+              Expect.isSome (StoryArc.secretOf fed (beat "a2" old)) "found again"
+              Expect.equal (World.storyOf old (beat "a2" old).Lead) (Some None) "the main story's"
           }
 
           test "the turning point ends the act and begins the next; a node beat does not" {
@@ -758,6 +776,7 @@ let private editTests =
                   { Act = 1
                     What = what
                     Lead = $"lead to {what}"
+                    Truth = $"truth of {what}"
                     Needs = [] }
 
               let revision: ArcDraft.Revision =

@@ -15,6 +15,7 @@ let arcWriter =
       "Prepare situations, not plots: places, people, and what the opponents want and will do. Never decide what the party does, where they go or how they win."
       ""
       "- A beat is one concrete thing that happens or is learned, small enough to happen on one page, in one place, with the people it names. It is a situation the party can arrive at, never a deed of the party."
+      "- A truth is what is really behind a beat: who or what does it, and why, or what brought it about. One plain sentence. A sound, a smell or a trace is not a truth."
       "- A lead is what the party learns that points them to a beat: one sentence."
       "- A route is one clue to a beat: what the party could see, hear, find or be told, and where. It points toward the beat and never states it."
       "- A front is someone who wants something and the steps they take if nobody stops them; the last step is the outcome the party would want to prevent."
@@ -97,7 +98,7 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
           yield
               $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people and creatures there."
           yield
-              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: Place (the exact name of the Place in your Cast where it happens: a different one for each act, and never {start.Name}), What (the act's key event, which happens at that Place and names the Place in its words, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs), Barrier (one sentence: what keeps people out of that Place when the party arrives, something to talk, sneak or find a way past, never a fight that must be won)."
+              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: Truth (who or what is really behind the event, and why), Place (the exact name of the Place in your Cast where it happens: a different one for each act, and never {start.Name}), What (the act's key event, which happens at that Place and names the Place in its words, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs), Barrier (one sentence: what keeps people out of that Place when the party arrives, something to talk, sneak or find a way past, never a fight that must be won)."
           // Rolled before the writer is asked (#469), so that what it writes fits the walk there.
           yield $"- How far each act's Place is from {start.Name}: {distances world}."
           yield
@@ -213,7 +214,17 @@ let private beatLine (beat: Beat) =
         | None, None -> ""
 
     let turn = if beat.Turn then " [turning point]" else ""
+
     $"- [{StoryArc.beatKey beat.Key}] act {beat.Act}{turn}: {beat.What}{state}"
+
+/// What is really behind each beat (#380). Only for the calls that plan beats and clues: `arcText` is also read by those
+/// that write words for the players.
+let private truthLines (arc: Arc) =
+    match arc.Beats |> List.choose (fun beat -> beat.Truth |> Option.map (fun truth -> beat, truth)) with
+    | [] -> []
+    | known ->
+        "THE TRUTH BEHIND THE BEATS (the players do not know it):"
+        :: (known |> List.map (fun (beat, truth) -> $"- [{StoryArc.beatKey beat.Key}] {truth}"))
 
 /// The arc so far, for the arc writer and the reviser.
 let arcText (arc: Arc) =
@@ -245,10 +256,11 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield ""
           yield "THE STORY'S SHAPE:"
           yield arcText arc
+          yield! truthLines arc
           yield ""
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
-              $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
+              $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. Truth: who or what is really behind it, and why. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
           yield
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 
@@ -260,11 +272,12 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield ""
           yield "THE STORY'S SHAPE:"
           yield arcText arc
+          yield! truthLines arc
           yield ""
           yield "WRITE NOW: three routes for each of these beats:"
           yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
           yield
-              "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
+              "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it or the truth behind it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
 /// takes one.
@@ -343,6 +356,7 @@ let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
           yield ""
           yield "THE STORY'S SHAPE:"
           yield arcText arc
+          yield! truthLines arc
           yield "CAST KEYS:"
           yield! keyed
           yield ""

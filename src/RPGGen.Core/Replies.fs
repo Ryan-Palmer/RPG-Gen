@@ -38,6 +38,11 @@ let private untold (world: World) (speaker: Character) =
       for beat in beats do
           if beat.Reached.IsNone then
               beat.What
+
+              // Once its secret is earned, it may be told.
+              if StoryArc.secretOf world.Notebook beat |> Option.forall (Notebook.earned >> not) then
+                  yield! Option.toList beat.Truth
+
       for entry in cast do
           entry.Role
 

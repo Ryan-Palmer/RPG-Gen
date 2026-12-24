@@ -76,6 +76,7 @@ let private pages =
                 Act = 1
                 What = "something is learned"
                 Lead = "a lead"
+                Truth = None
                 Turn = false
                 Goal = None
                 Needs = [ CastKey "k2"; CastKey "k3" ]

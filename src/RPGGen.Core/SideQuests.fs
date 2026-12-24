@@ -273,6 +273,7 @@ module SideQuests =
                   Act = 0
                   What = Notebook.tidy what
                   Lead = Notebook.tidy lead
+                  Truth = None
                   Turn = false
                   Goal = None
                   Needs = needs |> List.choose (StoryArc.keyOfName cast) |> List.distinct

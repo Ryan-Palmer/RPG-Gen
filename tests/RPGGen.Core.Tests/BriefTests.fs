@@ -33,6 +33,7 @@ let private act number : ArcDraft.Act =
       TurningPoint =
         { What = $"turn {number}"
           Lead = $"lead {number}"
+          Truth = $"truth {number}"
           Needs = [ "The Split Oar" ]
           Place = ""
           Barrier = "" } }
@@ -59,6 +60,7 @@ let private detail count : ArcDraft.Detail =
         [ for number in 1..count do
               { What = $"beat {number}"
                 Lead = $"way {number}"
+                Truth = $"truth {number}"
                 Needs = [] } ] }
 
 [<Tests>]

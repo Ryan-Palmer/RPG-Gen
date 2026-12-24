@@ -23,6 +23,7 @@ let private act number : ArcDraft.Act =
       TurningPoint =
         { What = $"turn {number}"
           Lead = $"lead {number}"
+          Truth = $"truth {number}"
           Needs = []
           Place = ""
           Barrier = "" } }

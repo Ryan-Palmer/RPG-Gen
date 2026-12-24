@@ -31,6 +31,7 @@ let private act question owner what needs : ArcDraft.Act =
       TurningPoint =
         { What = what
           Lead = $"lead-to {what}"
+          Truth = $"truth-of {what}"
           Needs = needs
           Place = ""
           Barrier = "" } }
@@ -66,6 +67,7 @@ let spine: ArcDraft.Spine =
 let private node what needs : ArcDraft.NodeBeat =
     { What = what
       Lead = $"lead-to {what}"
+      Truth = $"truth-of {what}"
       Needs = needs }
 
 let private detail: ArcDraft.Detail =
@@ -218,6 +220,7 @@ let private sideBeat key reached : Beat =
       Act = 0
       What = "w"
       Lead = "l"
+      Truth = None
       Turn = false
       Goal = None
       Needs = [ CastKey "s1k1" ]
@@ -419,7 +422,7 @@ let tests =
               Expect.contains (agents fake) "safecheck" "the start place is asked"
               Expect.contains result.Arc (PlaceJudged(world.PartyLocation, false)) "not safe"
               let notebook = Expect.wantSome result.Notebook "recorded"
-              Expect.equal (notebook.Secrets |> List.map _.Truth) [ "lead-to node-one-event" ] "the aim's lead"
+              Expect.equal (notebook.Secrets |> List.map _.Truth) [ "truth-of node-one-event" ] "the aim's truth"
               Expect.equal (notebook.Clocks |> List.map _.Name) [ "front of act-one-question?" ] "the front"
           }
 
@@ -435,7 +438,10 @@ let tests =
               let entry = after.Arc.Value.Cast |> List.find (fun entry -> entry.Name = "Salt Ledger")
               Expect.equal entry.Bound (Some(Item made.Id, 0)) "bound"
               Expect.isEmpty (StoryArc.unsited after) "nothing left to site"
-              let secret = after.Notebook.Secrets |> List.find (fun secret -> secret.Truth = "lead-to node-one-event")
+
+              let secret =
+                  after.Notebook.Secrets |> List.find (fun secret -> secret.Truth = "truth-of node-one-event")
+
               Expect.equal secret.Clues.Length 3 "all three routes are clues now"
           }
 
@@ -973,6 +979,24 @@ let tests =
               Expect.isFalse (unnamed.Contains "Netta Crane") "the opening names them, or nothing shows them"
           }
 
+          test "the truth behind a beat (#380) is shown to the calls that plan, not to those that write for the players" {
+              let pages = [ openingPage () ]
+              let opened = Evolve.ofPages pages
+              let arc = opened.Arc.Value
+              let act = arc.Acts.Head
+
+              for name, prompt in
+                  [ "detail", ArcPrompts.detailUser None opened pages arc act
+                    "routes", ArcPrompts.routesUser None opened pages arc arc.Beats
+                    "reviser", ArcPrompts.reviseUser opened pages arc (Drift 8) ] do
+                  Expect.stringContains prompt "truth-of node-one-event" name
+
+              for name, prompt in
+                  [ "jobs", ArcPrompts.hooksUser opened pages
+                    "nights", NightPrompts.nightsUser opened pages arc act [] [] ] do
+                  Expect.isFalse (prompt.Contains "truth-of") name
+          }
+
           test "the players' prompts hold no arc: the state slice, and the note before anything is due" {
               let opened = Evolve.fold Evolve.empty (openingPage ()).Events
               let slice = Slice.stateSlice opened [ openingPage () ]
@@ -983,13 +1007,15 @@ let tests =
                     "turn-one-event"
                     "node-two-event"
                     "role-of-oriel"
-                    "lead-to" ] do
+                    "lead-to"
+                    "truth-of" ] do
                   Expect.isFalse (slice.Contains words) $"the slice holds no '{words}'"
 
               let note = NotebookPrompts.notebookNote opened [ openingPage () ] false false
 
               for words in
                   [ "throughline-secret-words"
+                    "truth-of"
                     "ending-question-words"
                     "turn-one-event"
                     "node-one-event"
@@ -1093,7 +1119,8 @@ let lookTests =
               Expect.isFalse (result.Arc |> List.exists _.IsLookWritten) "kept apart from the arc's events"
 
               for prompt in prompts do
-                  for secret in [ "role-of"; "throughline-secret-words"; "lead-to"; "situation-at-the-opening" ] do
+                  for secret in
+                      [ "role-of"; "throughline-secret-words"; "lead-to"; "truth-of"; "situation-at-the-opening" ] do
                       Expect.isFalse (prompt.Contains secret) $"the writer is never told '{secret}'"
 
               let nettaPrompt = prompts |> Seq.find (fun prompt -> prompt.Contains "THE PERSON: Netta Crane")

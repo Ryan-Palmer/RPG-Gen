@@ -52,7 +52,9 @@ module ArcDraft =
 
     type TurningPoint =
         {
-            /// The cast name of the place where it happens (#469). First, so the writer picks it before the event.
+            /// Who or what is really behind it, and why (#380). First, so what follows is made from it.
+            Truth: string
+            /// The cast name of the place where it happens (#469). Before the event, so the writer picks it first.
             Place: string
             What: string
             Lead: string
@@ -95,7 +97,8 @@ module ArcDraft =
     type NewPlaces = { Places: NewPlace list }
 
     type NodeBeat =
-        { What: string
+        { Truth: string
+          What: string
           Lead: string
           Needs: string list }
 
@@ -148,6 +151,7 @@ module ArcDraft =
     /// Needs: cast keys or ids of what is in the world.
     type NewBeat =
         { Act: int
+          Truth: string
           What: string
           Lead: string
           Needs: string list }
@@ -327,9 +331,9 @@ module StoryArc =
     /// The party stands in a place judged safe.
     let isSafe (world: World) = world.Judged.TryFind world.PartyLocation |> Option.defaultValue false
 
-    /// The notebook secret made of a beat (its truth is the beat's lead), if there is one.
+    /// The notebook secret made of a beat (World.secretTruth), if there is one.
     let secretOf (notebook: DmNotebook) (beat: Beat) =
-        notebook.Secrets |> List.tryFind (fun secret -> secret.Truth = beat.Lead)
+        notebook.Secrets |> List.tryFind (fun secret -> secret.Truth = World.secretTruth beat)
 
     let private foundRoutes (world: World) (beat: Beat) =
         secretOf world.Notebook beat
@@ -870,6 +874,7 @@ module StoryArc =
                       Act = number
                       What = words world cast draft.TurningPoint.What
                       Lead = words world cast draft.TurningPoint.Lead
+                      Truth = Some(words world cast draft.TurningPoint.Truth)
                       Turn = true
                       Needs = needs
                       Routes = []
@@ -908,6 +913,7 @@ module StoryArc =
                     @ lineProblems $"act {number}'s turning point" maxLine draft.TurningPoint.What
                     @ beatLength $"act {number}'s turning point" draft.TurningPoint.What
                     @ lineProblems $"act {number}'s turning point's lead" maxLine draft.TurningPoint.Lead
+                    @ lineProblems $"act {number}'s turning point's truth" maxLine draft.TurningPoint.Truth
                     @ ownerProblems
                     @ needProblems
 
@@ -992,6 +998,7 @@ module StoryArc =
                   Act = number
                   What = words world cast draft.What
                   Lead = words world cast draft.Lead
+                  Truth = Some(words world cast draft.Truth)
                   Turn = false
                   Goal = None
                   Needs = needs
@@ -1003,6 +1010,7 @@ module StoryArc =
                 lineProblems what maxLine draft.What
                 @ beatLength what draft.What
                 @ lineProblems $"{what}'s lead" maxLine draft.Lead
+                @ lineProblems $"{what}'s truth" maxLine draft.Truth
                 @ needProblems)
             |> List.unzip
 
@@ -1559,7 +1567,7 @@ module StoryArc =
                         { notebook with
                             Secrets =
                                 notebook.Secrets
-                                @ [ { Truth = beat.Lead
+                                @ [ { Truth = World.secretTruth beat
                                       Clues = clues |> List.truncate Notebook.maxClues
                                       EarnedOn = None } ] }
                     | None -> notebook
@@ -1918,6 +1926,7 @@ module StoryArc =
                                 Act = drafted.Act
                                 What = words world (arc.Cast @ added) drafted.What
                                 Lead = words world (arc.Cast @ added) drafted.Lead
+                                Truth = Some(words world (arc.Cast @ added) drafted.Truth) |> Option.filter ((<>) "")
                                 Turn = false
                                 Goal = None
                                 Needs = fst needs
