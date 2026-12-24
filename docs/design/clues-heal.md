@@ -71,11 +71,22 @@ The readers agree on whether there is a place (28 of 30), less on the goal (22 o
 in the world and not lost, does not stand at the turning point's own place, and the words send a reader there. No clue is
 needed while the party stands there already.
 
-**The first clue is told, not only laid** (from `far-place.md`, section 2). Code picks who or what speaks of the place: somebody
-with the party who is neither hostile nor behind the act, else a letter, a milestone, a thing seen. The note carries the
-place's name, how far it is (the words come from the way's miles) and why one would go. The line stays due until a page
-has named the place, then never again. It is quiet in a fight, on a journey and in a side quest. It asks nothing and sets no
-deadline. Why "until named": #337's seen run gave the storyteller the goal and place, and the opening named it in 1 of 3 stories.
+**The way is told in two steps** (the coordinator, after #469's finding: if page 0 names the place and arriving starts the turn,
+act 1 can end on page 2 or 3).
+
+1. **The opening gives the reason and a first lead near by**: somebody to ask or something to look at, by name, and where. It
+   does not name the act's place. Code picks the lead from the open carriers: not hostile, not behind the act, not in the
+   party, a few steps or a short walk away. The line stays due until a page has told of the lead, then never again.
+2. **The lead names the act's place**, how far it is (words from the way's miles) and why one would go. This line is due only
+   while the party is with the lead, until a page has named the place. A party that never looks for the lead is never told by it.
+
+Both are quiet in a fight, on a journey and in a side quest, and set no task or deadline. The lead is one of the three clues; the other
+two lie elsewhere and may name the place too, so one missed lead ends nothing. No clue is on offer before page 2. Why "until a page has told
+it": #337's seen run gave the storyteller the goal and place, and the opening named it in 1 of 3 stories.
+
+**A lead that is lost after a page sent the party to it** is a special case: a new one somewhere else would leave them at a dead
+end. So its carriers are only what they find where they were sent: the body, the home, whoever is there now. If no page has
+told of it yet, any carrier near by will do.
 
 **Lost** is only what the state proves: a person dead, hostile or tagged `fled`; a thing destroyed or gone. That hostile
 counts is my choice: they could be made to talk, but the party should not need to. Somebody left behind or a stolen thing is not lost: the party can go after them. Captive must wait until Core has a state for it. No
@@ -116,7 +127,7 @@ from that cast entry once it is bound. The people the turn needs will be made th
 | #347's session | the road itself, and how far it is in words on the map's slip |
 | #426 (not landed) | a person who is *asked* may name the place: one more allowed name in its rule, after it lands |
 
-**Order**: the place, then this, and "the turn waits there" last, or a story waits at a place nobody spoke of.
+**Order**: the place, then this (both steps), and "the turn waits there" last, or a story waits at a place nobody spoke of.
 
 **Can the journal's line and the map's mark ("We think we must ..., at ...") land alone, without #335 and #336? Yes**, by reading
 the code; I have not built it. Only a *Mistaken* belief needs #336's events, for the lead that mends it. The rest needs one small
@@ -126,23 +137,28 @@ the line, who told them, the red ring on the map, and the truth behind the DM Sc
 - **But not first.** On v2 as it is, 454 of 1,068 first acts turn where the story starts, and in only 110 has a page named another
   place by page 5. The journal would say "at" the place they stand in, or a place no page has spoken of. Right after the
   place and the telling, it is worth having.
-- **The line appears when a page has named the place**, and says who told them. The journal never knows more than the pages.
+- **The line follows the pages, in the same two steps.** First the reason and the lead ("We think we must find who took the
+  bell. The ferryman may know."), with the ring on the lead's place; then the act's place, and who named it. The journal
+  never knows more than the pages.
 - #337's branch holds the turning point's clues back while a belief stands. That goes: clues are what the belief rests on.
 - Mistaken beliefs come later. The lead can then be an ordinary clue lying at the wrong place, and the wrong place gets its
   distance by the same roll, so that distance gives nothing away.
 
 ## 5. The test
 
-**First, the mark that matters: after five pages a reader can say where the party might go and why.** 20 unseen openings,
-five pages each with the ordinary cooperative bot, new build; 10 of them on unchanged v2 too. The same brief and two new readers.
+**First, the mark that matters: after five pages a reader can say where the party might go and why; the first lead is enough.** 20
+unseen openings, eight pages each, played by the ordinary cooperative bot; 10 of them five pages on unchanged v2 too. The same brief, two
+new readers.
 
 | Mark | Bar | Today |
 |---|---|---|
-| Both readers name the act's place as where to go | 16 of 20 | 2 of 30 |
-| ... and give the reason the clue gave, with a clear goal | 14 of 20 | 0 of 30 |
+| After page 5 both readers name the lead, or the act's place, as where to go | 16 of 20 | 2 of 30 (the place) |
+| ... and give the reason the opening gave, with a clear goal | 14 of 20 | 0 of 30 |
+| By page 8 a page has named the act's place, of the stories where the party went to the lead (a reader judges) | 8 in 10 | not counted |
+| The party went to the lead by page 8 | reported; under 10 stories, the mark above is not judged | |
+| The act's place named on page 0 or 1; act 1 over before page 6 | 0 | not counted |
 | A page sets a task or a deadline, or gives away what waits there | 0 | not counted |
-| The page that tells it still answers the player | at most 1 of 20 does not | not counted |
-| The journal's line and the ring: only after a page named the place, and the same place | all, by code | none |
+| The journal's line and the ring agree with what a page has told | all, by code | none |
 
 **A. By code.** A loss planted in every saved story (killed, angered, fled, destroyed): the rule holds after the step, no
 found clue moves, the list is never empty, and stories with no loss fold as now.
@@ -175,10 +191,11 @@ most 1. Then 6 unseen openings of 15 pages, unchanged v2 twice (the noise) and n
 This player never forgets, doubts or gets bored, and six stories show only a big change. Ryan playing one act is the real
 test.
 
-**GPU: about 120 minutes, in stages.** The five-page mark 38 (150 pages), B 5, one more seen run 5, the player's check 3, C 68 (270 pages at 15 s, #336's measure). The
+**GPU: about 135 minutes, in stages.** The five-page mark 53 (210 pages), B 5, one more seen run 5, the player's check 3, C 68 (270 pages at 15 s, #336's measure). The
 first step changes the arc writer's prompt, so the cassettes need the shared slot.
 
-**Odds, my guess**: A 95%; the five-page mark 60%, the place more surely than the reason; B 50%, for the pilot's reason; C 40%, since a clue on offer must still be told on the page,
+**Odds, my guess**: A 95%; the lead known by page 5 65%, the act's place by page 8 50% (it needs Core to see that the party is
+with the lead, and Core's place is often wrong, #435); B 50%, for the pilot's reason; C 40%, since a clue on offer must still be told on the page,
 and nobody has measured that for clues that name a place.
 
 **Order**: A, the five-page mark (it needs #469's place), B, then C. If B fails, try code's plain clues at known places: they need no model.
