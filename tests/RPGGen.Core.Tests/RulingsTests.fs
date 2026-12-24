@@ -457,6 +457,36 @@ let tests =
               Expect.equal (List.last twenty) (ChangeGold(miraId, -200)) "two bundles"
           }
 
+          test "what was put in a potion's bottle is not lost when it is drunk (#341)" {
+              let thing name =
+                  CreateItem
+                      { Name = name
+                        Description = ""
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination "bram"
+                        Quantity = 1 }
+
+              let stocked, _ = apply world [ thing "Potion of Healing"; thing "Pearl" ]
+
+              let named name = (stocked.Items.Values |> Seq.find (fun item -> item.Name = name)).Id
+
+              let potion, pearl = named "Potion of Healing", named "Pearl"
+              let filled, _ = apply stocked [ TransferItem(pearl, Destination(Id.item potion)) ]
+              Expect.equal filled.Items[pearl].Holder (InContainer potion) "inside"
+
+              let drunk =
+                  (Mechanics.run
+                      (Rng.fixedRolls [ 3; 4 ])
+                      filled
+                      [ act bramId "Bram drinks the potion of healing" (NoRoll "safe") ])
+                      .World
+
+              Expect.isTrue (drunk.Items[potion].Tags.Contains "destroyed") "drunk"
+              Expect.equal drunk.Items[pearl].Holder (HeldBy bramId) "Bram has the pearl"
+          }
+
           test "words that deny the drink or ask about it drink nothing (#168)" {
               let stocked, _ =
                   apply
@@ -599,6 +629,21 @@ let tests =
                   (priced [ "Three silver for these, two silver for those, and 4 cp for the sack." ] [] (deal 6 54))
                   (deal 6 54)
                   "several sums make the lot"
+
+              Expect.equal
+                  (priced [ "Two platinum, he says." ] [] (deal 6 2000))
+                  (deal 6 2000)
+                  "platinum is 10 gold (#360)"
+
+              Expect.equal (priced [ "An electrum piece, no less." ] [] (deal 6 50)) (deal 6 50) "electrum is 5 silver"
+
+              // "10 Torches", one of them: ten are bought, and the price of one would be wrong (#360).
+              let counted =
+                  match deal 1 10 with
+                  | CreateItem spec :: rest -> CreateItem { spec with Name = "10 Torches" } :: rest
+                  | other -> other
+
+              Expect.equal (priced [] [] counted) counted "a count in the name leaves the charge alone"
 
               let words = "\"Done,\" says Mira, and pays fifteen silver."
 

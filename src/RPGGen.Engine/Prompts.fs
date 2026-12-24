@@ -267,6 +267,35 @@ let downNote (before: World) (after: World) (fight: Combat) =
           $" DIED THIS ROUND: {names died}. They take no part after their death." ]
     |> String.concat ""
 
+/// Appended to the Resolver's and the Narrator's requests on a turn page (#385): the party members who could not act as
+/// it began and still cannot, with why; the dead only when the player gave them an act (`given`), or every later page
+/// would name them. Empty when everyone can act, so the request is then as it was.
+let unableNote (before: World) (after: World) (given: CharacterId list) =
+    let unable (world: World) id = world.Characters.TryFind id |> Option.filter (Sheet.canAct >> not)
+
+    let state (character: Character) =
+        match character.Life with
+        | Dead -> "dead"
+        | Down -> "unconscious"
+        | Alive ->
+            Sheet.incapacitating
+            |> List.tryFind character.Conditions.ContainsKey
+            |> Option.map (fun condition -> $"{condition}".ToLowerInvariant())
+            |> Option.defaultValue "unable to act"
+
+    match
+        before.Party
+        |> List.filter (unable before >> Option.isSome)
+        |> List.choose (unable after)
+        |> List.filter (fun character -> character.Life <> Dead || List.contains character.Id given)
+    with
+    | [] -> ""
+    | fallen ->
+        let names =
+            fallen |> List.map (fun character -> $"{character.Name} ({state character})") |> String.concat ", "
+
+        $"\n\nCANNOT ACT: {names}. They do, say and use nothing on this page, not even as a try that fails. Others may tend or move them."
+
 /// What a turn without a roll did (#210), from the order code played: an Attack order that rolled nothing is code's
 /// dodge (a foe with nobody to fight), so it keeps on guard like a Dodge.
 let private unrolledAct (world: World) (turn: RoundTurns.Told) =
@@ -319,13 +348,24 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Attacked(attacker, target, weapon, _, _, hit, critical, damage) ->
         let opening = $"{name attacker} attacks {name target} with {weapon}"
 
+        // The fall is told in the turn that caused it (#346).
+        let knocked =
+            if
+                hit
+                && world.Characters.TryFind attacker
+                   |> Option.exists (fun foe -> foe.StatBlock |> Srd.hasTrait (Srd.KnocksProne weapon))
+            then
+                $", and {name target} is on the ground"
+            else
+                ""
+
         Some(
             match forNarrator, hit, critical with
-            | true, _, true -> $"{name attacker} lands a fierce hit on {name target} with {weapon}"
-            | true, true, _ -> $"{name attacker} hits {name target} with {weapon}"
+            | true, _, true -> $"{name attacker} lands a fierce hit on {name target} with {weapon}{knocked}"
+            | true, true, _ -> $"{name attacker} hits {name target} with {weapon}{knocked}"
             | true, false, _ -> $"{opening} and misses"
-            | false, _, true -> $"{opening}: critical hit, {damage} damage"
-            | false, true, _ -> $"{opening}: hit, {damage} damage"
+            | false, _, true -> $"{opening}: critical hit, {damage} damage{knocked}"
+            | false, true, _ -> $"{opening}: hit, {damage} damage{knocked}"
             | false, false, _ -> $"{opening}: miss"
         )
     | Checked(who, SavingThrow _, _, _, resisted) when taker.IsSome && taker <> Some who ->
@@ -460,6 +500,44 @@ let attackUser (world: World) (input: string) (action: PlannedAction) =
     let listed lines = if List.isEmpty lines then "(none)" else String.Join("\n", lines)
 
     $"THE PLAYER WRITES:\n{input}\n\nTHE ATTACK:\n{actor.Name}: {action.Intent}\n\nPEOPLE AND CREATURES HERE:\n{listed people}\n\n{actor.Name.ToUpperInvariant()}'S WEAPONS:\n{listed weapons}\n\nWhom is the attack aimed at, and what is it made with?"
+
+/// The cast question (#333, docs/design/plain-casts.md): asked when the player's words hold the name of a spell the
+/// acting member knows and the Interpreter wrote no cast. Asked twice, the second time with the answers and the people
+/// in the other order (`flipped`).
+let caster =
+    """You help run a D&D 5e storybook game. The player's words hold the name of a spell. Say whether one act is a character
+casting that spell now, and on what.
+People: with OnPeople, the id of each person or creature the spell is cast on, the caster too when it is on themself. With any
+other answer, NOBODY."""
+
+let casterUser (world: World) (input: string) (action: PlannedAction) (spell: Spells.SpellData) (flipped: bool) =
+    let actor = world.Characters[action.Actor]
+    let turned lines = if flipped then List.rev lines else lines
+
+    let people =
+        actor :: AttackChoice.offeredTargets world actor
+        |> List.map (fun person -> $"- {Id.character person.Id}: {person.Name}")
+        |> turned
+
+    let answers =
+        let casts = $"the act tells of {actor.Name} casting {spell.Name} here and now, however it is worded,"
+
+        [ $"- OnPeople: {casts} on somebody listed above"
+          $"- OnThing: {casts} on a thing or a place, or on nothing in particular"
+          $"- OnAbsent: {casts} on a person or creature who is not listed above"
+          $"- OtherDeed: the words may tell of the cast too, but this act is another deed, done before, after or beside it"
+          $"- OnlyNamed: {actor.Name} does not cast it here and now: {spell.Name} is read, taught, remembered, planned, threatened, refused, cast by or asked of another, or an ordinary word" ]
+        |> turned
+
+    String.Join(
+        "\n",
+        [ yield $"THE PLAYER WRITES:\n{input}\n"
+          yield $"THE ACT:\n{actor.Name}: {action.Intent}\n"
+          yield "PEOPLE AND CREATURES HERE:"
+          yield! people
+          yield $"\nIs this act {actor.Name} casting {spell.Name} now?"
+          yield! answers ]
+    )
 
 /// The target question (#135, Ryan 11 Dec; docs/design/sticky-dcs.md): after the Interpreter, for each skill or
 /// ability check, which of everything here (things, ways, this place, people and creatures) the check is made against,

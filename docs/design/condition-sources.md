@@ -21,7 +21,7 @@ Disadvantage on attacks.
 | What stays possible | - | a foe tied up, knocked out, scared off; #286 reads those as an answer to a danger |
 | Cost | - | the model goes on writing an op that does nothing |
 
-Creatures' attacks give no conditions in this code, so they are not a source today. Poison as damage is left out: it could drop a wizard, and Ryan has not been asked.
+Creatures' attacks gave no conditions in this code when this was written; since #346 a wolf's bite and a bear's claw knock heroes Prone (`creature-abilities.md`). Poison as damage is left out: it could drop a wizard, and Ryan has not been asked.
 
 ## 2. Marks, committed before the hero sample's labels were read
 

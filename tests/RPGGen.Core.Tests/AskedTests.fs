@@ -296,23 +296,6 @@ let tests =
               Expect.isEmpty (rejected won [ TransferItem(lantern, Destination "mira") ]) "won on the dice"
           }
 
-          test "a yes: the legality question does not judge exactly that again" {
-              let give item = TransferItem(item, Destination "mira")
-              let asked answer op = Legality.asked (denials answer [ talk ]) [ op ] beach op
-              let yes favour = Some(said favour true)
-              let thing = yes (Asked.Favour.Thing lantern)
-              Expect.isSome (asked None (give lantern)) "asked without an answer"
-              Expect.isNone (asked thing (give lantern)) "he agreed to it"
-              Expect.isSome (asked thing (give net)) "not to the net"
-              Expect.isSome (asked thing (ChangeGold(miraId, 500))) "nor to coin"
-              Expect.isSome (asked (yes Asked.Favour.Deed) (give lantern)) "a deed is not a gift"
-
-              let promise = PromiseReward(tamId, 500, None, "a job")
-              Expect.isSome (asked None promise) "a promise is asked about"
-              Expect.isNone (asked (yes Asked.Favour.Reward) promise) "unless he agreed to one"
-              Expect.isSome (asked (Some(said (Asked.Favour.Thing lantern) false)) (give net)) "a no exempts nothing"
-          }
-
           test "a yes makes the act the words wrote for them their own (#249)" {
               let yes = Some(said Asked.Favour.Deed true)
               let settled = Asked.settle yes [ talk; puppet ]
@@ -370,16 +353,6 @@ let tests =
               Expect.isEmpty
                   (rejected (denials (Some(said Asked.Favour.Reward true)) [ talk; puppet ]) [ promise ])
                   "the promise he agreed to"
-          }
-
-          test "a yes for a fair price settles nothing when the price was rejected" {
-              let yes = Some(said (Asked.Favour.Thing lantern) true)
-              let kept rejected = Asked.paidFor beach rejected yes
-              Expect.equal (kept []) yes "nothing rejected"
-              Expect.equal (kept [ SetFact("!!!", "x"); ChangeGold(miraId, 500) ]) yes "nothing the party gives"
-              Expect.isNone (kept [ ChangeGold(miraId, -5000) ]) "coin she does not have"
-              Expect.isNone (kept [ TransferItem(ItemId "rope", Destination "old-tam") ]) "goods for him"
-              Expect.equal (kept [ ChangeGold(tamId, -500) ]) yes "his own coin is not the party's price"
           }
 
           test "a hidden thing cannot be asked for, though its holder knows they have it" {

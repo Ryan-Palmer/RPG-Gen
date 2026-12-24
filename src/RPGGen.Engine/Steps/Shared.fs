@@ -54,6 +54,20 @@ type AttackReply =
     { Target: AttackTargetId
       Weapon: WieldId }
 
+/// Whether an act is the spell cast now, and on what (#333): people here, a thing or a place, or somebody who is not
+/// here; or another deed than the cast, or the spell only named.
+type CastAnswer =
+    | OnPeople
+    | OnThing
+    | OnAbsent
+    | OtherDeed
+    | OnlyNamed
+
+/// The cast question's reply (#333). `People` counts only with OnPeople.
+type CastReply =
+    { Answer: CastAnswer
+      People: AttackTargetId list }
+
 /// The target question's answer (#135): one id of everything here, or "none" (the enum is
 /// `Obstacles.offered` plus `Obstacles.noTarget`).
 type TargetReply = { Target: ObstacleId }
@@ -66,6 +80,8 @@ type Engine =
         ObjectCopier: Llm.Agent
         /// The attack question (#180): whom a party member's attack is aimed at, and what with.
         Attacker: Llm.Agent
+        /// The cast question (#333): whether an act is a spell the player's words name, and whom it is cast on.
+        Caster: Llm.Agent
         /// The target question (#135): what a check is made against, among the things and exits here.
         Targeter: Llm.Agent
         /// The reader (#263): whom the party asks for what, and whether the player's words tell the answer.
@@ -110,6 +126,7 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Orders = Llm.agent client "orders" Prompts.orders 0.2f
       ObjectCopier = Llm.agent client "objects" QuestionPrompts.objectCopier 0.0f
       Attacker = Llm.agent client "attacker" Prompts.attacker 0.0f
+      Caster = Llm.agent client "caster" Prompts.caster 0.0f
       Targeter = Llm.agent client "targets" Prompts.targeter 0.0f
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
@@ -201,10 +218,10 @@ let everyOrder (_: Map<string, float> option list) = true
 /// Put a closed question in each option order, one at a time, and stop at the first whose odds alone do not hold: such an
 /// order settles it (#326). `holds` must be a verdict that needs every order (Odds.allAtLeast, Odds.verdict), so that no
 /// later order can turn a no into a yes. The answers of the orders asked.
-let untilShort (holds: Map<string, float> option list -> bool) (put: 'order -> Threading.Tasks.Task<_ * 'call>) orders =
+let untilShort (holds: 'answer list -> bool) (put: 'order -> Threading.Tasks.Task<'answer * 'call>) orders =
     TaskSeq.ofList orders
     |> TaskSeq.mapAsync put
-    |> TaskSeq.takeWhileInclusive (fun (odds, _) -> holds [ odds ])
+    |> TaskSeq.takeWhileInclusive (fun (answer, _) -> holds [ answer ])
     |> TaskSeq.toListAsync
 
 /// A closed question of the engine's model, in `orders` until one is short (`untilShort`): each order's odds and call.

@@ -89,8 +89,6 @@ let private conditionWords =
 /// A pool's name as words ("second-wind" -> "second wind").
 let private poolWords (name: string) = lower (name.Replace('-', ' '))
 
-let private isSlotPool (name: string) = name = Spellcasting.pactPool || name.StartsWith "spell-slots-"
-
 /// The SRD spell the question asks about: its name stands in the question, and the question is about a spell
 /// ("what does Fire Bolt do?", "can I cast Light?"), so "is there any light?" stays with the DM.
 let private spellAsked (text: string) =
@@ -143,7 +141,7 @@ let private topicOf (party: Character list) (aboutParty: bool) (text: string) =
     let pool =
         party
         |> List.collect (fun character -> character.Resources |> Map.toList |> List.map fst)
-        |> List.filter (fun name -> not (isSlotPool name) && name <> "hit-dice")
+        |> List.filter (fun name -> not (Spellcasting.isSlotPool name) && name <> "hit-dice")
         |> List.distinct
         |> List.tryFind (fun name -> mentions text (poolWords name))
 
@@ -217,6 +215,35 @@ let private effectText (effect: Spells.SpellEffect) =
         let half = if save.Half && save.Damage.IsSome then " (half the damage on a success)" else ""
         let outcome = if failed = "" then "" else $": on a failure, {failed}{half}"
         $"It is a {string save.Ability} saving throw{outcome}."
+    | Spells.OnHit hit ->
+        let swing =
+            match hit.Swing with
+            | Spells.MeleeOrUnarmed -> "a hit with a melee weapon or an unarmed strike"
+            | Spells.AnyWeapon -> "a hit with a weapon"
+            | Spells.GuidedWeapon ->
+                "one attack with a weapon, which uses the spellcasting ability for its attack and damage"
+
+        let extra =
+            hit.Extra
+            |> Option.filter (fun damage -> damage.Dice.Count > 0)
+            |> Option.map (fun damage ->
+                let more =
+                    if hit.Bane > 0 then
+                        $" ({Dice.format { damage.Dice with Count = hit.Bane }} more to the undead and fiends)"
+                    else
+                        ""
+
+                $": {damageText damage} more{more}")
+            |> Option.defaultValue ""
+
+        let hold =
+            hit.Hold
+            |> Option.map (fun (ability, given) ->
+                $". The target makes a {string ability} saving throw: on a failure, it is {conditions given}, in a fight until the end of its next turn")
+            |> Option.defaultValue ""
+
+        let slot = if hit.Swing = Spells.GuidedWeapon then "" else " A miss spends no slot."
+        $"It lands with {swing}{extra}{hold}.{slot}"
     | Spells.AutoHit(damage, darts) ->
         $"""It is {plural darts "dart" "darts"} that always hit, each {damageText damage}."""
     | Spells.Healing(dice, addModifier) ->
@@ -253,11 +280,19 @@ let private spellText (party: Character list) (key: string) =
             | [] -> "Nobody in the party has it ready."
             | names -> $"""{String.concat " and " names} {(if names.Length = 1 then "has" else "have")} it ready."""
 
+        // The effect is the one at level 1; a damaging cantrip grows with its caster (#360).
+        let grows =
+            match spell.Scaling with
+            | Spells.NoScaling -> ""
+            | _ when spell.Level = 0 -> " It does more at character levels 5, 11 and 17."
+            | _ -> ""
+
         Some
-            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effectText spell.Effect} {who}"
+            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effectText spell.Effect}{grows} {who}"
 
 let private slotsText (character: Character) =
-    let pools = character.Resources |> Map.toList |> List.filter (fst >> isSlotPool) |> List.sortBy fst
+    let pools =
+        character.Resources |> Map.toList |> List.filter (fst >> Spellcasting.isSlotPool) |> List.sortBy fst
 
     if pools.IsEmpty then
         $"{character.Name} casts no spells."
@@ -371,7 +406,8 @@ let answer (world: World) (speaker: CharacterId option) (question: string) : str
             // Asked of the whole party, only the casters answer (unless nobody casts).
             let casters =
                 speakers
-                |> List.filter (fun character -> character.Resources |> Map.exists (fun name _ -> isSlotPool name))
+                |> List.filter (fun character ->
+                    character.Resources |> Map.exists (fun name _ -> Spellcasting.isSlotPool name))
 
             let asked = if speakers = party && not casters.IsEmpty then casters else speakers
             eachOf asked slotsText
@@ -490,6 +526,7 @@ let settle (world: World) (question: string) (answer: string) (facts: TableFact 
         |> List.filter (nameOnly world >> not)
         |> List.map (opOf world)
         |> List.filter (restates world >> not)
+        |> List.distinct
 
     let refusedByCode =
         requested

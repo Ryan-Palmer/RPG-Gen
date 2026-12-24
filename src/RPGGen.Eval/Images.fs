@@ -331,6 +331,7 @@ let draw
                                                   Timings = made.Timings
                                                   GpuBefore = made.GpuBefore
                                                   GpuAfter = made.Freed |> Result.toOption
+                                                  WordsOnCpu = made.WordsOnCpu
                                                   Error = made.Freed |> Result.either (fun _ -> None) Some }
                                             | Error error ->
                                                 { Scenario = scenario
@@ -344,6 +345,7 @@ let draw
                                                   Timings = Map.empty
                                                   GpuBefore = 0
                                                   GpuAfter = None
+                                                  WordsOnCpu = None
                                                   Error = Some error }
 
                                         Jsonl.append (drawnFile folder) line
@@ -353,6 +355,8 @@ let draw
                                             |> Map.toList
                                             |> List.map (fun (stage, seconds) -> $"{stage} {seconds:F1}s")
                                             |> String.concat ", "
+
+                                        line.WordsOnCpu |> Option.iter (printfn "  words read on the CPU: %s")
 
                                         printfn
                                             "  %s p%d %s %s"
