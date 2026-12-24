@@ -136,3 +136,9 @@ printfn "camps in the cold rain: %d; the beat has a fire: %d" rain.Length (rain 
 
 let feels = has @"shiver|chill|numb|teeth chatter|(cold|chill|damp|ache)[^.]{0,40}bones|bones[^.]{0,30}(cold|ached|chill)"
 printfn "of those, the page says that the heroes feel the cold (shiver, chill, numb, bones): %d" (rain |> List.filter (_.Narration >> feels)).Length
+
+printfn "\nthe bot's lines that speak of sleep or camp:"
+
+for folder, name, _, pages in byBot do
+    for page in turns pages |> List.filter (fun page -> has "sleep|camp|rest for the night|long rest" page.Input) do
+        printfn "  %s/%s p%d: %s" folder name page.Number (page.Input.Substring(0, min 170 page.Input.Length))
