@@ -119,6 +119,8 @@ that it does not. DROPPED without the line is 70 of 144 (49%, 10 to 14 in a run)
 
 Limits: one reader for each older story, and the builds differ in more than this line. The mark stays failed.
 
+**Decision (Ryan, 24 Dec): keep it.** Asked with the missed mark and this base rate, Ryan answered "Yes, keep it". The line stays in v2.
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
