@@ -1,0 +1,74 @@
+[
+  {
+    "Event": "A sudden surge of cold air blows out all torches in the narrowest part of The Descent.",
+    "Input": "We run down the stairs as fast as we can.",
+    "Known": true,
+    "Page": 2,
+    "Run": "20261218-135759-arc-dev-new",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "The heavy iron door in the cellar of Olaf\u0027s Cottage slams shut, echoing through the coastal mist.",
+    "Input": "Bram braces himself against the surging water to shield Mira, while Mira attempts to use her magic to conjure a brief burst of light to pierce the gloom.",
+    "Known": true,
+    "Page": 20,
+    "Run": "20261224-395b-seen-new",
+    "Scenario": "R09",
+    "Seed": 1
+  },
+  {
+    "Event": "A discarded, sodden prayer book floats near the canal edge, stained with fresh, unholy ink, marking the path where The Silent Crew moved The Bell of Saint Orla.",
+    "Input": "We take what we learned back to the chapel.",
+    "Known": true,
+    "Page": 11,
+    "Run": "20261223-095107-286-c2-head",
+    "Scenario": "bell-canals",
+    "Seed": 3
+  },
+  {
+    "Event": "A frantic thief is cornered in the Fish Market and drops a ledger detailing illegal relic trades.",
+    "Input": "We follow the name we learned to the fish market.",
+    "Known": true,
+    "Page": 6,
+    "Run": "20261224-040643-406-dev-head-s1",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  {
+    "Event": "A heavy crate washes up from the surf, containing not spices, but a collection of rusted weapons and a wet, leather-bound journal.",
+    "Input": "Bram follows her up.",
+    "Known": true,
+    "Page": 6,
+    "Run": "20261220-163228-232-dev-head-b",
+    "Scenario": "compass-shore",
+    "Seed": 3
+  },
+  {
+    "Event": "The Silent Sentinel activates, blocking the only path down the stairs.",
+    "Input": "We follow the widest passage.",
+    "Known": true,
+    "Page": 5,
+    "Run": "20261224-030303-400-new",
+    "Scenario": "fight-43",
+    "Seed": 1
+  },
+  {
+    "Event": "A heavy, rusted helmet rolls down the stairs, followed by a spectral, disembodied voice calling for help.",
+    "Input": "Hilde asks Captain Holt to come down the stair with us.",
+    "Known": true,
+    "Page": 9,
+    "Run": "20261223-135501-311d-talk",
+    "Scenario": "greyhollow-talk",
+    "Seed": 1
+  },
+  {
+    "Event": "A sudden rockfall near the ledge blocks the main path up the cliff.",
+    "Input": "Bram and Mira struggle against the heavy currents to keep their heads above the water and find a way to reach the shore.",
+    "Known": true,
+    "Page": 16,
+    "Run": "20261224-395c-fresh-new",
+    "Scenario": "F06",
+    "Seed": 1
+  }
+]

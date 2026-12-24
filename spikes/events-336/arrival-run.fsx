@@ -1,7 +1,8 @@
-// #336: the call on arrival on the fresh set (docs/design/player-paced.md §12): one turn from each of the 24 saved
-// arrivals, with the story's own next input, through `Pipeline.turn` as play runs it. Needs Gemma in eval mode.
+// #336: the call on arrival (docs/design/player-paced.md §12): one turn from each saved start of the named sets, with
+// the story's own next input, through `Pipeline.turn` as play runs it. Needs Gemma in eval mode.
+// `fresh-set.json`: the party is at the place already. `travel-set.json`: the input takes it there.
 //   dotnet build src/RPGGen.Eval -o .run/call-build
-//   dotnet fsi --lib:.run/call-build -r:<each dll> spikes/events-336/arrival-run.fsx <out.jsonl> <cap minutes>
+//   dotnet fsi --lib:.run/call-build -r:<each dll> spikes/events-336/arrival-run.fsx <out.jsonl> <cap minutes> <set.json>...
 // A cap of 0 plays nothing: it prints, for each start, whether the arrival is due on the next page.
 
 open System
@@ -25,8 +26,12 @@ let args = fsi.CommandLineArgs |> Array.skip 1
 let out = args[0]
 let cap = TimeSpan.FromMinutes(float args[1])
 
-let starts =
-    JsonSerializer.Deserialize<Start list>(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "fresh-set.json")))
+let sets = args |> Array.skip 2 |> List.ofArray
+
+let read (set: string) =
+    JsonSerializer.Deserialize<Start list>(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, set)))
+
+let starts = sets |> List.collect read
 
 let scenarios =
     [ for folder in Directory.GetDirectories "evals/scenarios" do
@@ -103,7 +108,7 @@ else
     let clock = Stopwatch.StartNew()
     let none = CancellationToken.None
 
-    let step (index: int) (start: Start) =
+    let step (set: string) (index: int) (start: Start) =
         task {
             try
                 let pages = saved start
@@ -113,24 +118,29 @@ else
 
                 match outcome with
                 | Error error ->
-                    File.AppendAllText(out, Json.serialize {| Start = index; Failed = error |} + "\n")
+                    File.AppendAllText(out, Json.serialize {| Set = set; Start = index; Failed = error |} + "\n")
                 | Ok page ->
                     let after = Evolve.ofPages (pages @ [ page ])
+
+                    let bound = Evolve.fold after (StoryArc.bind after page.Number page.Events)
 
                     // Why the page told it or did not.
                     let reason =
                         if page.Events |> List.exists _.IsBeatOpened then "written"
                         elif page.Events |> List.exists _.IsBeatReached then "told already"
-                        elif after.PartyLocation <> before.PartyLocation then "party left"
                         elif after.Combat.IsSome then "fight"
                         elif not (Deaths.between before after).IsEmpty then "death"
-                        else "call failed or gave nothing"
+                        elif (StoryArc.arrival (pages @ [ page ]) bound).IsSome then "call failed or gave nothing"
+                        else "the party is not at the place"
 
                     File.AppendAllText(
                         out,
                         Json.serialize
-                            {| Start = index
+                            {| Set = set
+                               Start = index
                                Reason = reason
+                               Moved = after.PartyLocation <> before.PartyLocation
+                               After = after.Locations[after.PartyLocation].Name
                                Event = start.Event
                                Place = before.Locations[before.PartyLocation].Name
                                Earlier = [ for earlier in List.rev pages |> List.truncate 2 |> List.rev -> earlier.Beat ]
@@ -141,14 +151,15 @@ else
                         + "\n"
                     )
             with error ->
-                File.AppendAllText(out, Json.serialize {| Start = index; Failed = error.Message |} + "\n")
+                File.AppendAllText(out, Json.serialize {| Set = set; Start = index; Failed = error.Message |} + "\n")
         }
 
     (task {
-        for index, start in List.indexed starts do
-            if clock.Elapsed < cap then
-                do! ModelGuard.ensure (ModelGuard.live mode) "before a page"
-                do! step index start
+        for set in sets do
+            for index, start in List.indexed (read set) do
+                if clock.Elapsed < cap then
+                    do! ModelGuard.ensure (ModelGuard.live mode) "before a page"
+                    do! step set index start
 
         printfn "done at %.1f min" clock.Elapsed.TotalMinutes
     })

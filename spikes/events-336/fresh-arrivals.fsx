@@ -69,9 +69,84 @@ let private earlier =
 
 let used = earlier |> List.map _.Event |> Set.ofList
 
-match fsi.CommandLineArgs |> Array.tryItem 1 with
-| None -> ()
-| Some out ->
+// The travel set (`travel <out>`): 8 arrivals on the page whose own input takes the party there, as play has it. The
+// start is the page before; turning points the two other sets did not use, and places the world already had first, so
+// that a replayed turn can name them again.
+let travels () =
+    [ for folder in Directory.GetDirectories "I:/Repos/RPGGen/evals/runs" |> Array.sort do
+          let file = Path.Combine(folder, "pages.jsonl")
+
+          if File.Exists file && not (folder.Contains "-223-") && not (folder.Contains "-336-") then
+              match Images.readSet file with
+              | Error _ -> ()
+              | Ok stories ->
+                  for name, seed, pages in stories do
+                      if not (name.StartsWith "foe-") && (Evolve.ofPages pages).Arc.IsSome then
+                          let pages = List.ofSeq pages
+
+                          let found =
+                              pages
+                              |> List.tryPick (fun page ->
+                                  let earlier = pages |> List.filter (fun one -> one.Number < page.Number)
+
+                                  if page.Number < 2 || page.Round.IsSome || page.Input = "" then
+                                      None
+                                  else
+                                      let before = Evolve.ofPages earlier
+                                      let upto = earlier @ [ { page with Arced = None } ]
+                                      let after = Evolve.ofPages upto
+                                      let bound = Evolve.fold after (StoryArc.bind after page.Number page.Events)
+
+                                      match before.Arc |> Option.bind (StoryArc.turnOf 1) with
+                                      | Some turn when
+                                          turn.Reached.IsNone
+                                          && before.Combat.IsNone
+                                          && after.Combat.IsNone
+                                          && not (World.partyDead after)
+                                          && after.PartyLocation <> before.PartyLocation
+                                          && (StoryArc.arrival earlier before).IsNone
+                                          && (StoryArc.arrival upto bound).IsSome
+                                          ->
+                                          Some
+                                              {| Run = Path.GetFileName folder
+                                                 Scenario = name
+                                                 Seed = seed
+                                                 Page = page.Number - 1
+                                                 Event = turn.What
+                                                 Input = page.Input
+                                                 Known = before.Locations.ContainsKey after.PartyLocation |}
+                                      | _ -> None)
+
+                          match found with
+                          | Some start -> yield start
+                          | None -> () ]
+
+match fsi.CommandLineArgs |> Array.tryItem 1, fsi.CommandLineArgs |> Array.tryItem 2 with
+| Some "travel", Some out ->
+    let fresh =
+        JsonSerializer.Deserialize<{| Event: string |} list>(
+            File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "fresh-set.json"))
+        )
+
+    let taken = Set.union used (fresh |> List.map _.Event |> Set.ofList)
+    let random = Random 336
+    let found = travels ()
+
+    let chosen =
+        found
+        |> List.filter (fun one -> not (one.Event.Contains "[") && not (taken.Contains one.Event))
+        |> List.sortBy (fun one -> not one.Known, random.Next())
+        |> List.distinctBy _.Event
+        |> List.distinctBy _.Input
+        |> List.truncate 8
+
+    File.WriteAllText(out, JsonSerializer.Serialize(chosen, JsonSerializerOptions(WriteIndented = true)))
+    printfn "%d travel arrivals saved" found.Length
+
+    chosen
+    |> List.iteri (fun index one -> printfn "%d. known %b | %s | %s" (index + 1) one.Known one.Event one.Input)
+| None, _ -> ()
+| Some out, _ ->
     let random = Random 336
 
     let chosen =

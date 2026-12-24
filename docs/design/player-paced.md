@@ -578,6 +578,18 @@ Two fresh readers.
 | Added time of the arrival, p95 (the call and the question before it) | at most 1.5 s |
 | Failed turns, broken rules | 0 |
 
+**Changes to the marks, written before the run** (the coordinator, 24 December):
+
+- A start where the player's action takes the party away drops out and is reported, because calling nothing is then
+  right. It drops out only if both readers see the page leave too. If Core moved the party and the page did not (#410),
+  it stays, counted as not told.
+- The told mark is then a share of what remains: at least 11 of 12, rounded up, with at least 20 remaining. With
+  fewer, the run says nothing and fresh starts are added.
+- A call of "told already" that a reader finds the players never read is counted as not told.
+- **8 travel starts** (`spikes/events-336/travel-set.json`): the player's line is the travel, as in play, and the
+  turning point is due on that page. Same rules, reported beside the 24: at least 7 of 8 told (7 in 8 of what remains,
+  rounded up, at least 6 remaining), none contradicting the arrival.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
