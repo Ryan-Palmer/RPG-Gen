@@ -153,8 +153,12 @@ let commands =
           [ "deals" ]
           []
           [ set; "--check", Switch; "--part", Count; repeats; label ]
-          "[--set after-deal|smoke|talk] [--check | [--part 1|2|3] [--repeats N] [--label L]]   (--part: the scenes in three jobs; --repeats: talk only)"
-      spec [ "deals"; "score" ] [ "<runs>" ] [] "(<run>,<run>,<run>: the marks over the three parts, no model)"
+          "[--set sales|after-deal|smoke|talk] [--check | [--part 1|2|3] [--repeats N] [--label L]]   (--part: the scenes in three jobs; --repeats: talk only)"
+      spec
+          [ "deals"; "score" ]
+          [ "<runs>" ]
+          [ set ]
+          "[--set sales|after-deal] (<run>,<run>,<run>: the marks over the three parts, no model)"
       spec
           [ "shops" ]
           []

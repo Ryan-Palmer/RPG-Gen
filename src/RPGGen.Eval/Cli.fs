@@ -264,20 +264,22 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune" | "gate" as set, false ->
             Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
-    | [ "deals"; "score" ], [ runs ] -> Ok(fun () -> DealsCommand.score "after-deal" (runs.Split ',' |> Array.toList))
+    | [ "deals"; "score" ], [ runs ] ->
+        let set = text "--set" |> Option.defaultValue "sales"
+        Ok(fun () -> DealsCommand.score set (runs.Split ',' |> Array.toList))
     | [ "deals" ], [] ->
         // The page after a deal at the counter (#328): `--check` strikes the deals (no model).
         let label = text "--label" |> Option.defaultValue "deals"
 
-        match text "--set" |> Option.defaultValue "after-deal", has "--check" with
-        | "after-deal" | "smoke" as set, true -> Ok(fun () -> Context.wait (DealsCommand.check set))
-        | "after-deal" | "smoke" as set, false ->
+        match text "--set" |> Option.defaultValue "sales", has "--check" with
+        | "sales" | "after-deal" | "smoke" as set, true -> Ok(fun () -> Context.wait (DealsCommand.check set))
+        | "sales" | "after-deal" | "smoke" as set, false ->
             match Args.number "--part" parsed with
             | Some part when part < 1 || part > DealsCommand.parts -> Error $"--part is 1 to {DealsCommand.parts}"
             | part -> Ok(fun () -> Context.wait (DealsCommand.run set part label))
         | "talk", true -> Ok(fun () -> Context.wait (DealsCommand.checkTalk ()))
         | "talk", false -> Ok(fun () -> Context.wait (DealsCommand.runTalk (count "--repeats" 2) label))
-        | other, _ -> Error $"unknown deal set '{other}' (after-deal, smoke or talk)"
+        | other, _ -> Error $"unknown deal set '{other}' (sales, after-deal, smoke or talk)"
     | [ "shops" ], [] ->
         // What a person sells (#328): `--check` the sets' counts (no model).
         let label = text "--label" |> Option.defaultValue "shops"

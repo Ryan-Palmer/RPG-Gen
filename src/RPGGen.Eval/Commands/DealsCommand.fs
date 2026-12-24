@@ -29,8 +29,9 @@ let check (set: string) =
     let scenes = scenes set
 
     SetRun.whenSound (problems scenes) (fun () ->
-        for kind, count in scenes |> List.countBy _.Kind do
-            printfn "%s %A %d" set kind count
+        for (kind, sale), count in
+            scenes |> List.countBy (fun scene -> scene.Kind, not scene.Sold.IsEmpty) |> List.sort do
+            printfn "%s %A, %s %d" set kind (if sale then "the party sold" else "bought only") count
 
         Task.FromResult 0)
 

@@ -148,3 +148,15 @@ Built on 24 December, after gold only (#329). Code only: no prompt changes, so n
 - A sale mixed with something else (a trade, a promise, a delivery for a quest) is left as written, as in #329.
 
 **Marks 3 to 5** run on a build from after gold only, `9569e84a`, before this step. Ten of their deals hold a sale by the party, made at the counter before the page. On the saved pages no answer that was told of the deal pays the party anything, so this step would have changed none of them.
+
+## 11. The line names who paid (#471)
+
+Written on 24 December, before any run. Mark 4 was on its limit, and both faults were deals in which the party sold.
+
+- **The line for the next page** names the giver and the taker on both sides, and who paid whom: "The party gave Hesk a shortsword. Hesk gave Pip a spear and paid Pip 4 gold." It was "The party gave a shortsword, and Pip came away with a spear and 4 gold." Question B quotes the same words.
+- **The player's ledger keeps its old line.** Drawn under "At Hesper Pell's counter", the new words say her name three times and read stiffly, and there the heading already says who the other side is. So a deal keeps two wordings (`CounterEntry.Line` and `Told`). A deal saved before this has only the first, and the next page is told that.
+- **The set** is `evals/deals/sales.json`: 60 new scenes by a fresh author who sees neither the prompts, nor the line, nor the old set. 20 speak of the deal, 20 are about something else and 20 buy a second thing. In 44 the party sold (18, 14 and 12), for gold, for goods, or for both.
+- **The marks** are marks 3 to 5 of section 3, with the same limits and the same scoring: 0 of 40 charged again; at most 2 of 40 texts against the deal; a second purchase charged at most 1 time fewer than without the line. The set holds more than four times as many sales, so mark 4 is harder than before.
+- **Mark 4** is read by me and by a fresh reader who does not know what changed. A page that only one of us names counts as against the deal.
+- **First,** question B's tuning set runs twice again, because the question quotes the line. An item is wrong if either repeat is wrong. If more than 1 of the 48 is wrong, the unseen set stays unspent and the coordinator is told.
+- No tuning after the run.
