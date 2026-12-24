@@ -91,6 +91,7 @@ let tests =
                             Time = Moments 30
                             Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "summary"
+                            Newcomer = None
                             Beat = "Anselm binds the hand." }
 
                       let! settled, _, _, calls =

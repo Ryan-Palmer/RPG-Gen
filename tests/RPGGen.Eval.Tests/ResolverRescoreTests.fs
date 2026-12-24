@@ -28,6 +28,7 @@ let private silverware =
 let private saved (item: ResolverSet.Item) (ops: Op list) (error: string option) : ResolverSet.Outcome =
     { Item = item
       Repeat = 1
+      Newcomer = None
       Beat = "Mira works the lock."
       Ops = ops
       FirstOps = []

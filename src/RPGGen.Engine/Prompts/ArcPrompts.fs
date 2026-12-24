@@ -515,6 +515,38 @@ let noteLines (world: World) (page: int) =
               | None -> ()
               yield! jobLines world page ]
 
+/// Whom a turn page may bring in (#323, docs/design/fair-mix.md section 8), for the Resolver to pick one before its beat:
+/// each person the arc has cast, not met yet, whom the request (`asked`) names, with the arc's pronouns (`Decide.newNpc` uses
+/// those); someone the players or an earlier page have told of; and one stranger, whose pronouns code deals, since the
+/// model left to itself makes nearly everyone he. Dealt from the page's own words (`told`), so a replay deals the same, on any system.
+let newcomers (world: World) (told: string) (asked: string) : string list =
+    let dealt = Pronouns.deal (Rng.seeded (Rng.hashText (told.ReplaceLineEndings "\n"))) |> List.head
+
+    [ "nobody new"
+      for entry in world.Arc |> Option.map _.Cast |> Option.defaultValue [] do
+          match entry.Pronouns with
+          | Some known when
+              entry.Bound.IsNone
+              && StoryArc.canAct entry.Kind
+              && asked.Contains(entry.Name, StringComparison.OrdinalIgnoreCase)
+              ->
+              $"{entry.Name}, {Pronouns.subject known}"
+          | _ -> ()
+      for said in [ Pronouns.She; Pronouns.He; Pronouns.They ] do
+          $"already told, {Pronouns.subject said}"
+      "an animal or a thing"
+      "a group"
+      $"a stranger, {Pronouns.subject dealt}" ]
+
+/// The list, at the end of the Resolver's request; "" where the page can bring in nobody (a round).
+let newcomerNote (choices: string list) =
+    if choices.IsEmpty then
+        ""
+    else
+        let lines = choices |> List.map (fun choice -> $"- {choice}") |> String.concat "\n"
+
+        $"\n\nNEWCOMER, to pick before the beat: whom this page brings in who is not in the state yet.\n{lines}\nAlready told is for someone the player's words or an earlier page call she, he or they, or by a word that says it, such as woman, man, daughter or king. A stranger is any other new person. The beat and the ops then speak of them that way."
+
 let private pressureWords (pressure: StoryArc.Pressure) =
     match pressure with
     | StoryArc.Low -> "the front far from its end"

@@ -118,7 +118,8 @@ let private turn (plotted: DmNotebook) ops =
         let resolverAsked = ConcurrentQueue<string>()
 
         let resolution: Resolution =
-            { Beat = "Bram waits."
+            { Newcomer = None
+              Beat = "Bram waits."
               Time = Moments 6
               Ops = ops
               Illustration = { Shot = "Bram waits"; Mood = "grim" }

@@ -57,6 +57,7 @@ let private outcome
           Labels = results |> List.map fst
           Told = None }
       Repeat = 1
+      Newcomer = None
       Beat = ""
       Ops = []
       FirstOps = []

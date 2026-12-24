@@ -231,6 +231,9 @@ type Shot =
 /// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
 type Resolution =
     {
+        /// Whom the page brings in, picked before the beat (#323), which has always said he or she by the time an op makes
+        /// the person. Nothing reads it after. None on a round page and in older answers.
+        Newcomer: NewcomerId option
         Beat: string // what happened, plainly, for the narrator
         /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock
         /// (`Clock.pageTime`), and ignores it on a rest page or in a fight.

@@ -21,7 +21,8 @@ let call agent resampled : Llm.CallRecord =
       Retried = None }
 
 let resolution: Resolution =
-    { Beat = "beat"
+    { Newcomer = None
+      Beat = "beat"
       Time = Moments 6
       Ops = []
       Illustration = { Shot = "shot"; Mood = "mood" }

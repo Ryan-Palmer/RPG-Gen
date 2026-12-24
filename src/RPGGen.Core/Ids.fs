@@ -69,6 +69,11 @@ type ObstacleId = ObstacleId of string
 [<Struct>]
 type TurnId = TurnId of string
 
+/// Whom a turn page brings in, as the Resolver picks it before the beat (#323): one of the words code lists for the page
+/// (Engine `ArcPrompts.newcomers`).
+[<Struct>]
+type NewcomerId = NewcomerId of string
+
 /// A party member in the fight who can act this round.
 [<Struct>]
 type MemberId = MemberId of string

@@ -11,15 +11,16 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let load path = ResolverSet.load path
-let items = load (Path.Combine(__SOURCE_DIRECTORY__, "../../evals/labelled/resolver-people.json"))
+let items = load (Path.Combine(__SOURCE_DIRECTORY__, "../../evals/labelled/resolver-people-blind.json"))
 let undescribed (item: ResolverSet.Item) = item.Labels.Length = 1
 
 /// The first of the hand the line's request offers (Resolve.requestFor).
 let first (item: ResolverSet.Item) =
     let world = (Mechanics.run (Rng.fixedRolls item.Dice) (Fixtures.world item.Fixture) item.Actions).World
     let state = Slice.resolversState world (item.Told |> Option.map Fixtures.told |> Option.toList)
-    let line = Slice.newPeople (state + item.Input)
-    (line.Substring(line.IndexOf ": " + 2).Split ',')[0]
+    let words = Commands.turnSaid (Fixtures.world item.Fixture) (Mechanics.run (Rng.fixedRolls item.Dice) (Fixtures.world item.Fixture) item.Actions) item.Actions item.Input
+    let stranger = ArcPrompts.newcomers world (state + words) "" |> List.last
+    stranger.Substring(stranger.IndexOf ", " + 2)
 
 let counted words = words |> List.countBy id |> List.sortDescending |> List.map (fun (word, count) -> $"{word} {count}") |> String.concat ", "
 

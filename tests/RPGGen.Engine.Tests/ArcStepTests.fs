@@ -465,6 +465,72 @@ let tests =
               Expect.contains result.Arc (BeatReached(BeatKey "a2", 2)) "reached"
           }
 
+          test
+              "whom a page may bring in: the arc's unmet people it names, someone told of, one stranger code deals (#323)" {
+              let opened = Evolve.ofPages [ openingPage () ]
+
+              let known =
+                  { opened with
+                      Arc =
+                          opened.Arc
+                          |> Option.map (fun arc ->
+                              { arc with
+                                  Cast =
+                                      arc.Cast
+                                      |> List.map (fun entry ->
+                                          { entry with
+                                              Pronouns = Some Pronouns.She }) }) }
+
+              let listed told asked = ArcPrompts.newcomers known told asked
+
+              let named =
+                  listed "Mira waits." "A frantic oriel vane is seen near the salt ledger, and Netta Crane saw it."
+
+              let quiet = listed "Mira waits." "A quiet night."
+
+              Expect.equal
+                  (named |> List.except quiet)
+                  [ "Oriel Vane, she" ]
+                  "not the ledger, a thing, nor Netta, who is in the world; and no name the request does not hold"
+
+              for said in [ "already told, she"; "already told, he"; "already told, they"; "nobody new" ] do
+                  Expect.contains quiet said "what the player said is always on the list"
+
+              let stranger told = listed told "" |> List.filter _.StartsWith("a stranger")
+
+              Expect.equal
+                  (stranger "Mira waits.\r\nBram too.")
+                  (stranger "Mira waits.\nBram too.")
+                  "a line ending changes nothing"
+
+              let dealt = [ for number in 1..60 -> stranger $"Page {number}." ]
+              Expect.all dealt (fun one -> one.Length = 1) "one stranger a page"
+
+              Expect.equal
+                  (dealt |> List.concat |> List.distinct |> List.sort)
+                  [ "a stranger, he"; "a stranger, she"; "a stranger, they" ]
+                  "all three are dealt"
+
+              let schema =
+                  Schema.forType<Resolution>
+                      { Schema.Ids.ofWorld known with
+                          Newcomers = named }
+
+              Expect.stringContains
+                  schema
+                  """{"type":"object","properties":{"Newcomer":{"type":"string","enum":["nobody new","Oriel Vane, she","""
+                  "the first field, a closed choice"
+
+              for choice in named do
+                  Expect.stringContains
+                      (ArcPrompts.newcomerNote named)
+                      $"\n- {choice}\n"
+                      "the request lists what the schema allows"
+
+              Expect.equal (ArcPrompts.newcomerNote []) "" "a round: no list"
+              Expect.isFalse ((Schema.forType<Resolution>(Schema.Ids.ofWorld known)).Contains "Newcomer") "and no field"
+          }
+
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {
               let arc = Evolve.fold world (drafted ())
               let blank = openingPage ()

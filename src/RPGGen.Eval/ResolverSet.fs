@@ -26,6 +26,8 @@ type Outcome =
     {
         Item: Item
         Repeat: int
+        /// Whom the kept answer picked before its beat (#323); None in older runs and on a round.
+        Newcomer: NewcomerId option
         Beat: string
         Ops: Op list
         FirstOps: Op list
@@ -242,6 +244,7 @@ let run
 
                     { Item = item
                       Repeat = repeat
+                      Newcomer = step.Resolution.Newcomer
                       Beat = step.Resolution.Beat
                       Ops = step.Resolution.Ops
                       FirstOps = step.FirstOps
@@ -255,6 +258,7 @@ let run
                 | Error error ->
                     { Item = item
                       Repeat = repeat
+                      Newcomer = None
                       Beat = ""
                       Ops = []
                       FirstOps = []
@@ -300,7 +304,8 @@ let rescore (outcomes: Outcome list) =
                   Budget = Decide.Budget.OneOver Encounter.defaultTier }
 
             let answer: Resolution =
-                { Beat = outcome.Beat
+                { Newcomer = outcome.Newcomer
+                  Beat = outcome.Beat
                   Time = Moments 6
                   Ops = outcome.Ops
                   Illustration = { Shot = ""; Mood = "" }

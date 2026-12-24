@@ -99,7 +99,8 @@ let private turnAfter (setup: Event list) (input: string) (acts: PlannedAction l
         let resolved, resolver =
             recording (
                 Json.serialize
-                    { Beat = "The rain falls."
+                    { Newcomer = None
+                      Beat = "The rain falls."
                       Time = Moments 6
                       Ops = []
                       Illustration = { Shot = "The beach"; Mood = "grim" }

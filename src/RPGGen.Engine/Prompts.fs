@@ -48,7 +48,7 @@ let resolver =
 attack damage and rests. Decide what happens because of the action and the results, then list the lasting
 state changes as ops. Respect the dice: a failure fails (perhaps with a cost), a success succeeds.
 
-Write the Beat first: two to four plain sentences saying what happens, including how people react. Then the
+Write the Beat: two to four plain sentences saying what happens, including how people react. Then the
 Time the page takes, as a DM would judge it: Moments (Seconds, under a minute) for a quick act or exchange;
 Minutes for searching, a talk, a climb or a short walk; Hours for long work or waiting; Travel for a journey,
 with its Miles, Pace (Slow, Normal or Fast) and Terrain (Rough for forest, swamp, snow, rubble or mountains),

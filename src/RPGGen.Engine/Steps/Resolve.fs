@@ -13,11 +13,22 @@ open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
 /// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
-let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round option) (prompt: string) ct =
+let private resolve
+    (engine: Engine)
+    (world: World)
+    (told: RoundTurns.Round option)
+    (newcomers: string list)
+    (prompt: string)
+    ct
+    =
     task {
         match told with
         | None ->
-            let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
+            let schema =
+                Schema.forType<Resolution>
+                    { Schema.Ids.ofWorld world with
+                        Newcomers = newcomers }
+
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
             return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
         | Some round ->
@@ -27,7 +38,8 @@ let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round opti
             let joined (answer: RoundResolution) =
                 let beat, missing, extra = RoundTurns.beat round answer.Turns
 
-                { Beat = beat
+                { Newcomer = None
+                  Beat = beat
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
@@ -158,7 +170,8 @@ type Resolved =
 
 /// The Resolver's request for a page. The refused acts of members who could not act, and their refusals, are the page's,
 /// not the Resolver's (#115, #385): it would read them as tries. The DM's notebook (#30) is on turn pages only
-/// and only when switched on: with it off (or nothing to say) the request is byte-identical.
+/// and only when switched on: with it off (or nothing to say) the request is byte-identical. Beside it, whom the page may
+/// bring in (`ArcPrompts.newcomers`), the same for the answer and its repair.
 let private requestFor
     (fight: Combat option)
     (told: RoundTurns.Round option)
@@ -200,21 +213,29 @@ let private requestFor
         | Some _ -> ""
         | None -> Prompts.careNote mechanics.World
 
-    let request =
+    let request, words =
         match told with
         | Some round ->
-            Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
+            Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts,
+            input
         | None ->
             let words = Commands.turnSaid before mechanics actions input
-            Prompts.resolveUser resolverSlice words shownActions rollText mechanicsFacts
+            Prompts.resolveUser resolverSlice words shownActions rollText mechanicsFacts, words
 
-    request
-    + Prompts.questNote mechanics.World
-    + care
-    + note
-    + pacing
-    + AskedPrompts.resolverNote mechanics.World answer
-    + CompanionPrompts.joinNote mechanics.World joining
+    let whole =
+        request
+        + Prompts.questNote mechanics.World
+        + care
+        + note
+        + pacing
+        + AskedPrompts.resolverNote mechanics.World answer
+        + CompanionPrompts.joinNote mechanics.World joining
+
+    // Whom the page may bring in (#323). A round brings in nobody.
+    let newcomers =
+        if told.IsSome then [] else ArcPrompts.newcomers mechanics.World (resolverSlice + words) whole
+
+    whole + ArcPrompts.newcomerNote newcomers, newcomers
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -314,6 +335,7 @@ let private repairStage
     (actions: PlannedAction list)
     (input: string)
     (context: Decide.Context)
+    (newcomers: string list)
     (prompt: string)
     (first: Attempt)
     (firstDrops: (string * Op) list)
@@ -329,7 +351,7 @@ let private repairStage
         let! unsettledRepair, _, repairCall =
             task {
                 try
-                    return! resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+                    return! resolve engine mechanics.World told newcomers (Prompts.repairUser prompt first.Rejected) ct
                 with
                 | :? OperationCanceledException when ct.IsCancellationRequested ->
                     return raise (OperationCanceledException ct)
@@ -393,11 +415,11 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions answer joining
+        let prompt, newcomers = requestFor fight told engine before mechanics pages input actions answer joining
         let context = contextFor tier rng before mechanics pages actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World told prompt ct |> Task.map withExtras
+            resolve engine mechanics.World told newcomers prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
@@ -434,6 +456,7 @@ let resolveWith
                     actions
                     input
                     context
+                    newcomers
                     prompt
                     first
                     firstDrops
