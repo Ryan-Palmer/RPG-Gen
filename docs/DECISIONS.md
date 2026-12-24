@@ -595,3 +595,13 @@ The audit's "fixPrices 0 in story play" holds only because stories rarely buy an
 - 2026-12-23 — **An unknown spell costs only the hero who tried it (#390), and a hero who cannot act gets no act in either writer's request (#385).** Evidence: `docs/design/story-bugs.md` sections 1 and 2. #385's live check passed its marks, set beforehand and read blind: such a hero acts on 1 of 34 pages, 16 with v2, and the able hero's act is told on 20, 18 with v2.
 - 2026-12-24 — A treasure the party gets is not also paid as coin of exactly its worth: the coin is refused; in a sale the newly made treasure is (#353). Any other sum stands. Why: the Resolver writes the same money twice, mostly on honest turns. Evidence: 275 saved answers offline, `20261223-234323-353-new` (`docs/design/treasure-coin.md`).
 - 2026-12-23 — **#405: the smites and the spells like them have their dice** (Ryan, asked "Shall I give smites and similar spells their dice?": "Yes, add the dice"). Divine, Searing and Shining Smite, Ensnaring Strike and True Strike are a weapon attack that carries the spell; the slot goes only when the blow hits and leaves the foe standing. Flame Blade is a spell attack that can be made again while it is held. "I smite the wolf" is the smite by code's reading of the words. No prompt or schema changed, and both cassettes replay. Ensnaring Strike's hold ends after the target's next turn, because foes cannot break free in code. Damage at the start of a turn and Shining Smite's Advantage are cut (`docs/rules-cuts.md`). Evidence: `docs/design/smites.md`, `SmiteTests`.
+- 2026-12-24 — **#403: about one roll in six needs no roll, and the roll question stays as it is.** Two blind readers on 340 random rolls from saved eval stories since 21 Dec: 55 needless (16%, 95% interval 11 to 22%), 243 fair, 42 split; 28 of the 55 failed. The question we already ask errs both ways: of 45 sampled acts whose roll it took away, 10 needed one. One tuning run (`evals/runs/20261223-403-needless`) of three other wordings, on 141 Easy lines (74 fair, 67 needless); cost is 2 for each fair roll lost and 1 for each needless roll kept; each at its cheapest limit:
+
+  | Wording | Limit | Fair lost | Needless kept | Cost |
+  |---|---|---|---|---|
+  | today | 0.7 | 9 | 35 | 53 |
+  | the page before shown | 0.5 | 4 | 40 | 48 |
+  | plainer answers | 0.7 | 12 | 18 | 42 |
+  | both | 0.5 | 9 | 23 | 41 |
+
+  The best is 77% of today's cost and the mark, written first, was 75%: it fails. On the 21 social lines it takes away 4 of 9 fair rolls, against 1 today. No blind set was drawn, no game code changed, and no second round of wordings (coordinator). `docs/design/needless-rolls.md`.
