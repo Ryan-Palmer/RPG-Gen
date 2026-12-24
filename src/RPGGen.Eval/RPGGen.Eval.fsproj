@@ -38,6 +38,7 @@
     <Compile Include="Metrics.fs" />
     <Compile Include="Scorecard.fs" />
     <Compile Include="Metrics\SamenessMetrics.fs" />
+    <Compile Include="Metrics\RoadMetrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="InviteSet.fs" />
