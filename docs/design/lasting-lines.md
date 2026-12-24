@@ -20,16 +20,28 @@ tuning stories, 8 ended where the party still stood. So a "now" line also needs 
 | always (today) | | 411 |
 | the party leaves | 17% shorter | 223 |
 | the party leaves, or 16 pages | 25% shorter | 120 |
-| **the party leaves, or 8 pages** | **29% shorter** | **83** |
+| the party leaves, or 8 pages | 29% shorter | 83 |
 | the party leaves, or 4 pages | 31% shorter | 70 |
 
 These use the readers' choices. The model's own choices are not measured.
+
+**What an age costs** (`still-true.mjs`, the same three stories): lines the age alone hides, the party still being there.
+
+| Age | Hidden by it | Already ended | Not scored | Still true | Pages without a true line | Pages spared an ended line |
+|---|---|---|---|---|---|---|
+| 4 pages | 23 | 3 | 4 | 16 | 168 | 153 |
+| 8 pages | 18 | 5 | 4 | 9 | 116 | 140 |
+| **16 pages** | 12 | 4 | 2 | 6 | **59** | **103** |
+
+At 8 pages it hides nearly as much that is true as that is over. Most of it is weather and noise, but not all: "the man is bound
+and weeping" would be gone for 27 pages with the man still there. So 16 pages, not 8, unless a larger set says otherwise: these are
+three stories and few lines. A hidden line stays in the record, and the page that brings it back can set it again.
 
 ## How
 
 - `SetFact` and `AddLore` each get a required choice after their text: `Lasting` or `ForNow`.
 - The event keeps the choice. No value means the log is older: lasting. Old stories load and read as they do now.
-- A "for now" line is shown while the party has not left the place it was written at, and for at most 8 pages. Coming back
+- A "for now" line is shown while the party has not left the place it was written at, and for at most 16 pages (to be settled before step 2). Coming back
   does not show it again. Nothing is deleted: it is a rule for what is shown, so tear-out, fork and undo need no code.
 - Setting the fact again, with either choice, starts it anew.
 - Deaths, conditions, quests and promises are state of their own already, and stay shown whatever a line says.
@@ -37,7 +49,8 @@ These use the readers' choices. The model's own choices are not measured.
 ## Step 1: ask the model about saved lines (marks frozen before any run)
 
 `spikes/lasting-418/ask.fsx` asks Gemma the choice for a saved line and its page, in both option orders. A line is "for now"
-only if both say so. The wording is adjusted on the 150 lines above (`seen.json`). It is judged once on 200 new ones
+only if both say so. The question shows what the Resolver has when it writes the line: the place, the player's words and what
+happened, not the page's prose, which is written later. The wording is adjusted on the 150 lines above (`seen.json`). It is judged once on 200 new ones
 (`gate.json`): 150 drawn at random and 50 chosen for words of death, injury, promise or debt. Two new readers agree on 183 of
 them (92%): 110 lasting, 73 for now. The other 17 are not scored.
 
