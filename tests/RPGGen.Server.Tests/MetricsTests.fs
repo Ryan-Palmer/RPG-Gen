@@ -2,6 +2,9 @@
 module RPGGen.Server.Tests.MetricsTests
 
 open System
+open System.Collections.Concurrent
+open System.Diagnostics
+open System.Diagnostics.Metrics
 open System.Net
 open System.Net.Http
 open System.Text
@@ -10,6 +13,23 @@ open Expecto
 open Microsoft.Extensions.AI
 open RPGGen.Engine
 open RPGGen.Server.Tests.Collector
+
+/// The metrics sent while `work` runs.
+let private sentBy (work: unit -> Task) =
+    task {
+        let sent = TaskCompletionSource<string>()
+
+        do!
+            collecting (fun address received ->
+                task {
+                    let exporting = Telemetry.export "rpggen-tests" address
+                    do! work ()
+                    exporting.Dispose()
+                    sent.SetResult(received.Of "Metrics")
+                })
+
+        return! sent.Task
+    }
 
 /// A model server that answers every chat with one word and its token counts.
 let private model =
@@ -31,17 +51,68 @@ let tests =
     <| testList
         "metrics"
         [ testTask "a model call sends its tokens and its duration" {
-              do!
-                  collecting (fun address received ->
+              let! sent =
+                  sentBy (fun () ->
                       task {
-                          let exporting = Telemetry.export "rpggen-tests" address
                           use http = new HttpClient(model)
-                          let chat = Llm.chatClient http Llm.defaults
-                          let! _ = chat.GetResponseAsync "Is it raining?"
-                          exporting.Dispose()
-                          let sent = received.Of "Metrics"
-                          Expect.stringContains sent "gen_ai.client.token.usage" "tokens"
-                          Expect.stringContains sent "gen_ai.client.operation.duration" "duration"
-                          Expect.isFalse (sent.Contains "raining") "and no words of the call"
+                          let! _ = (Llm.chatClient http Llm.defaults).GetResponseAsync "Is it raining?"
+                          ()
                       })
+
+              Expect.stringContains sent "gen_ai.client.token.usage" "tokens"
+              Expect.stringContains sent "gen_ai.client.operation.duration" "duration"
+              Expect.isFalse (sent.Contains "raining") "and no words of the call"
+          }
+
+          testTask "a page sends its steps' times and the waits for its picture and its first sound, and no story" {
+              let! sent = sentBy (fun () -> VoiceTests.pageOf "a-secret-story")
+
+              for name in [ "rpggen.step.duration"; "rpggen.page.time_to_picture"; "rpggen.page.time_to_first_sound" ] do
+                  Expect.stringContains sent name "sent"
+
+              Expect.stringContains sent "rpggen.step" "the step's tag"
+              Expect.isFalse (sent.Contains "a-secret-story") "no story"
+          }
+
+          test "the last page's picture, drawn before the next turn, is no wait of a reader's" {
+              use run = new Activity("page")
+              run.Start() |> ignore
+              use listener = new MeterListener()
+              let heard = ConcurrentQueue<float>()
+
+              listener.InstrumentPublished <-
+                  Action<Instrument, MeterListener>(fun instrument listener ->
+                      if instrument.Name = "rpggen.page.time_to_picture" then
+                          listener.EnableMeasurementEvents instrument)
+
+              listener.SetMeasurementEventCallback<float>(fun _ value _ _ ->
+                  if Activity.Current = run then
+                      heard.Enqueue value)
+
+              listener.Start()
+              Telemetry.sinceReady Telemetry.timeToPicture
+              Expect.isEmpty heard "no page was ready"
+              Telemetry.pageReady ()
+              Telemetry.sinceReady Telemetry.timeToPicture
+              Expect.equal heard.Count 1 "one wait"
+          }
+
+          testTask "the card's memory is sent in bytes, and nothing when it cannot be read" {
+              let read (answer: Result<int, string>) : Task<string> =
+                  task {
+                      use _gauge = Gpu.gauge (fun _ -> Task.FromResult answer)
+                      return! sentBy (fun () -> Task.CompletedTask)
+                  }
+
+              let! (away: string) = read (Error "no card")
+              Expect.isFalse (away.Contains "hw.gpu.memory.usage") "silent"
+              let! sent = read (Ok 30500)
+              Expect.stringContains sent "hw.gpu.memory.usage" "sent"
+              Expect.stringContains sent (latin (BitConverter.GetBytes(30500L * 1024L * 1024L))) "in bytes"
+          }
+
+          testTask "of .NET's own metrics, only the app's memory is sent" {
+              let! sent = sentBy (fun () -> Task.CompletedTask)
+              Expect.stringContains sent "dotnet.process.memory.working_set" "memory"
+              Expect.isFalse (sent.Contains "dotnet.thread_pool") "no more"
           } ]

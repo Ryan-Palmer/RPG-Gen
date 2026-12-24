@@ -149,6 +149,9 @@ let private turnThen (after: Store.StoriesRoot -> StoryHeader -> unit) (drawn: b
 
 let private turn = turnThen (fun _ _ -> ())
 
+/// A drawn and spoken page in a page's run, for the metrics' tests (#463).
+let pageOf (story: string) : Task = DmScreen.underPage story 1 None (fun () -> turn true (Ok written))
+
 let private spoken (order: string list) =
     order
     |> List.filter _.StartsWith("say")

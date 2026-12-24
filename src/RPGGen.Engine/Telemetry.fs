@@ -9,6 +9,7 @@ module RPGGen.Engine.Telemetry
 open System
 open System.Collections.Generic
 open System.Diagnostics
+open System.Diagnostics.Metrics
 open System.Threading.Tasks
 open Microsoft.Extensions.Logging
 open OpenTelemetry
@@ -57,6 +58,83 @@ let spoilerSpan (name: string) =
     made.Tag(spoilerTag, "true")
     made
 
+// ---------- Metrics (#463) ----------
+// Aspire shows them; nothing is measured while nobody listens. A tag names a step, never a story.
+
+let private meter = new Meter(sourceName)
+
+/// Seconds, in steps that tell a side question from a page. The library's own are for milliseconds.
+let private seconds (name: string) (description: string) =
+    let bounds =
+        [| 0.1
+           0.25
+           0.5
+           1.0
+           2.0
+           3.0
+           5.0
+           7.5
+           10.0
+           15.0
+           20.0
+           30.0
+           45.0
+           60.0
+           90.0
+           120.0
+           180.0 |]
+
+    meter.CreateHistogram<float>(name, "s", description, [], InstrumentAdvice(HistogramBucketBoundaries = bounds))
+
+let private stepDuration =
+    seconds "rpggen.step.duration" "How long each step of a page takes, by its span's name"
+
+/// From the page being ready to its picture (#463).
+let timeToPicture = seconds "rpggen.page.time_to_picture" "From a page being ready to its picture"
+
+/// From the page being ready to the first sound of its reading.
+let timeToFirstSound =
+    seconds "rpggen.page.time_to_first_sound" "From a page being ready to the first sound of its reading"
+
+let private readyKey = "rpggen.ready"
+
+/// The page of the current run is ready for its reader now: `sinceReady` counts from here.
+let pageReady () =
+    match Activity.Current with
+    | null -> ()
+    | run -> run.SetCustomProperty(readyKey, Stopwatch.GetTimestamp())
+
+/// Record the seconds since the run's page was ready. Nothing for a run whose page was not (the last page's picture,
+/// drawn before the next turn).
+let sinceReady (measure: Histogram<float>) =
+    Option.ofObj Activity.Current
+    |> List.unfold (Option.map (fun span -> span, Option.ofObj span.Parent))
+    |> List.tryPick (fun span ->
+        match span.GetCustomProperty readyKey with
+        | :? int64 as ready -> Some ready
+        | _ -> None)
+    |> Option.iter (fun ready -> measure.Record(Stopwatch.GetElapsedTime(ready).TotalSeconds))
+
+/// Each of our spans is a step: its time is measured as it ends.
+type private StepTimes() =
+    inherit BaseProcessor<Activity>()
+
+    override _.OnEnd span =
+        if span.Source.Name = sourceName then
+            stepDuration.Record(span.Duration.TotalSeconds, KeyValuePair("rpggen.step", box span.OperationName))
+
+/// The instruments of .NET's own meter that show the app's memory; the rest are dropped.
+let private memoryInstruments =
+    set
+        [ "dotnet.process.memory.working_set"
+          "dotnet.gc.last_collection.memory.committed_size"
+          "dotnet.gc.last_collection.heap.size" ]
+
+let private runtimeMeter = "System.Runtime"
+
+/// Metrics are read and sent this often (the library's own is a minute, too long to catch a picture's memory).
+let private metricsEvery = TimeSpan.FromSeconds 15.0
+
 /// A record's exception by its type alone: its message can hold anything (a path, a model's reply), and the console has
 /// it whole.
 type private WithoutExceptionText() =
@@ -91,7 +169,8 @@ let exportLogs (serviceName: string) (endpoint: Uri) (logging: ILoggingBuilder) 
 
 /// Send our spans, our messages (Log) and the model-call spans to an OTLP endpoint (the Aspire Dashboard listens on
 /// http://127.0.0.1:4317). Dispose the result to flush and stop.
-/// Metrics too: the model calls' token usage and duration (Microsoft.Extensions.AI's GenAI metrics).
+/// Metrics too: the model calls' token usage and duration (Microsoft.Extensions.AI's GenAI metrics), the steps' times, the
+/// waits for a page's picture and sound, the memory of the card (Gpu.gauge) and of the app.
 let export (serviceName: string) (endpoint: Uri) : IDisposable =
     let resource = resourceOf serviceName
 
@@ -100,6 +179,7 @@ let export (serviceName: string) (endpoint: Uri) : IDisposable =
             .CreateTracerProviderBuilder()
             .SetResourceBuilder(resource)
             .AddSource(sourceName, chatSourceName)
+            .AddProcessor(new StepTimes())
             .AddOtlpExporter(fun options -> options.Endpoint <- endpoint)
             .Build()
 
@@ -107,8 +187,17 @@ let export (serviceName: string) (endpoint: Uri) : IDisposable =
         Sdk
             .CreateMeterProviderBuilder()
             .SetResourceBuilder(resource)
-            .AddMeter(chatSourceName)
-            .AddOtlpExporter(fun options -> options.Endpoint <- endpoint)
+            .AddMeter(sourceName, chatSourceName, runtimeMeter)
+            .AddView(fun instrument ->
+                if instrument.Meter.Name = runtimeMeter && not (memoryInstruments.Contains instrument.Name) then
+                    MetricStreamConfiguration.Drop
+                else
+                    null)
+            .AddOtlpExporter(fun options reader ->
+                options.Endpoint <- endpoint
+
+                reader.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds <-
+                    int metricsEvery.TotalMilliseconds)
             .Build()
 
     let logs = LoggerFactory.Create(exportLogs serviceName endpoint)
