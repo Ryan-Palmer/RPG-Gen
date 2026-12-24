@@ -172,6 +172,8 @@ No saved story changes. Not tested: a loss later than page 0, a destroyed thing 
 
 ## 5. The test
 
+**The set**: #469's 20 blind worlds (`spikes/act-journey/worlds.json`), agreed with its session. The marks below are frozen and committed before anybody here reads an output of its blind run, and neither side tunes on them.
+
 **First, the mark that matters: after five pages a reader can say where the party might go and why; the first lead is enough.** 20
 unseen openings, eight pages each, played by the ordinary cooperative bot; 10 of them five pages on unchanged v2 too. The same brief, two
 new readers.
@@ -182,7 +184,8 @@ new readers.
 | ... and give the reason the opening gave, with a clear goal | 14 of 20 | 0 of 30 |
 | By page 8 a page has named the act's place, of the stories where the party went to the lead (a reader judges) | 8 in 10 | not counted |
 | The party went to the lead by page 8 | reported; under 10 stories, the mark above is not judged | |
-| The act's place named on page 0, or on page 1 when the party did not go to the lead; act 1 over before page 6 | 0 | not counted |
+| The act's place named on page 0, or on page 1 when the party did not go to the lead | not set: from #469's count, before this run. Page 0 has one redraft and no promise, and a typed quest can name its own place (counted apart) | not counted |
+| Act 1 over before page 6 | 0 | not counted |
 | A page sets a task or a deadline, or gives away what waits there | 0 | not counted |
 | The journal's line and the ring agree with what a page has told | all, by code | none |
 
