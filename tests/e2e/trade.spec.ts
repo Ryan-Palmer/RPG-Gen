@@ -2,23 +2,15 @@
 // test plays its own telling of the canned story, so no other test's purses change.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { fork } from "./helpers.js";
+import { fork, newStory, shot, write } from "./helpers.js";
 
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-const screen = async (page: BrowserPage, name: string) => {
-  if (process.env.RPGGEN_SCREENS !== "1") return;
-  await page.waitForTimeout(700); // the scales settle
-  await page.screenshot({ path: path.join(screens, `${name}.png`) });
-};
+const screen = (page: BrowserPage, name: string) => shot(page, name, 700); // the scales settle
 
 /** A telling of its own, with Hesper Pell come in on its page 1. */
 async function meetHesper(page: BrowserPage, request: APIRequestContext) {
   await page.goto(`/#/${await fork(request, 0)}`);
   await expect(page.locator("#input")).toBeEnabled();
-  await page.locator("#input").fill("We go into Hesper Pell's shop");
-  await page.locator("#input").press("Enter");
+  await write(page, "We go into Hesper Pell's shop");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
   await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop here.");
 }
@@ -39,6 +31,20 @@ const parts = (page: BrowserPage) => {
     open: page.locator(".trader-here").getByRole("button", { name: "Trade" }),
   };
 };
+
+const stream = (...events: [string, object][]) => events.map(([kind, data]) => `event: ${kind}\ndata: ${JSON.stringify({ [kind]: data })}\n\n`).join("");
+
+test("the counter stays in reach after a turn that fails, or that the DM asks about (#479)", async ({ page, request }) => {
+  await meetHesper(page, request);
+  await dry(page);
+  for (const body of [stream(["Failed", { error: "the model did not answer" }]), stream(["Questioned", { question: "Do you ask Hesper to join you?", invites: "hesper-pell" }])]) {
+    await page.route("**/turns", (route) => route.fulfill({ status: 200, contentType: "text/event-stream", body }), { times: 1 });
+    await write(page, "We look at the boats");
+    await expect(page.locator("#input")).toBeDisabled();
+    await expect(page.locator("#input")).toBeEnabled({ timeout: 10_000 });
+    await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop here.");
+  }
+});
 
 test("look round while the picture is drawn, buy, sell, and take a deal back", async ({ page, request }) => {
   await meetHesper(page, request);
@@ -316,12 +322,9 @@ test("the page behind the counter stays out of reach as the window goes from wid
 });
 
 test("a shop that comes to light after its page puts the button there without a reload", async ({ page, request }) => {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await response.body();
-  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await page.goto(`/#/${await newStory(request)}`);
   await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
-  await page.locator("#input").fill("We stop at Osric Vane's cart");
-  await page.locator("#input").press("Enter");
+  await write(page, "We stop at Osric Vane's cart");
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
   await expect(page.locator(".trader-here")).toHaveCount(0); // nobody has asked yet
   await expect(page.locator(".trader-here")).toContainText("Osric Vane keeps a shop here.", { timeout: 30_000 });

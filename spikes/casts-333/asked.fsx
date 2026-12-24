@@ -24,7 +24,7 @@ let asks (pages: Page list) =
         if world.Combat.IsSome then None
         else
             let actions = page.Interpreted |> Option.map _.Answer |> Option.defaultValue page.Actions
-            let asked = actions |> List.collect (fun action -> [ for spell in CastChoice.missedCasts world page.Input actions |> List.filter (fst >> (=) action.Actor) |> List.map snd do if CastChoice.canBeCast world spell action then spell.Key, action.Intent ])
+            let asked = actions |> List.collect (fun action -> [ for spell in CastChoice.missedCasts world page.Input actions |> List.filter (fst >> (=) action.Actor) |> List.map snd do if CastChoice.canBeCast world page.Input spell action then spell.Key, action.Intent ])
             let casters = world.Party |> List.exists (fun id -> world.Characters[id].Spells |> Option.exists (Set.isEmpty >> not))
             Some(casters, page.Input, asked))
 let root = fsi.CommandLineArgs[1]

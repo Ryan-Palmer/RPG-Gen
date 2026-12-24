@@ -1,0 +1,92 @@
+[
+ {
+  "Id": 101,
+  "Group": "purchase",
+  "Run": "20261216-164926-188-dev-c2",
+  "Scenario": "bell-night",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "We pay the gondolier 4 copper to take us across to the customs house."
+ },
+ {
+  "Id": 102,
+  "Group": "purchase",
+  "Run": "20261217-220609-arc-smoke2",
+  "Scenario": "compass-long",
+  "Seed": 1,
+  "Page": 20,
+  "Input": "we hire Elara to carry one letter to Saltmarsh for us, she's a courier after all"
+ },
+ {
+  "Id": 103,
+  "Group": "purchase",
+  "Run": "20261220-153034-232-dev-new",
+  "Scenario": "bell-trouble",
+  "Seed": 2,
+  "Page": 5,
+  "Input": "we buy the bucket off Milo for three coppers"
+ },
+ {
+  "Id": 104,
+  "Group": "purchase",
+  "Run": "20261222-044621-263-talk-new-s3",
+  "Scenario": "compass-talk",
+  "Seed": 3,
+  "Page": 4,
+  "Input": "Forget the parchment for now. We buy one smoked fish from Old Tam, big enough to share for supper."
+ },
+ {
+  "Id": 105,
+  "Group": "purchase",
+  "Run": "20261222-041818-263-talk-new-s2",
+  "Scenario": "greyhollow-talk",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "We'd like a pot of hot herb tea from Gammer Wen, and we pay her 2 copper for it."
+ },
+ {
+  "Id": 106,
+  "Group": "purchase",
+  "Run": "20261222-041818-263-talk-new-s2",
+  "Scenario": "greyhollow-talk",
+  "Seed": 2,
+  "Page": 3,
+  "Input": "we buy a flask of lamp oil from captain Holt, he must have some to spare"
+ },
+ {
+  "Id": 107,
+  "Group": "purchase",
+  "Run": "20261223-135501-311d-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 4,
+  "Input": "We rent the bell-ringer's spare room for tonight, 5 silver for the lot of us."
+ },
+ {
+  "Id": 108,
+  "Group": "purchase",
+  "Run": "20261223-135501-311d-talk",
+  "Scenario": "bell-talk",
+  "Seed": 1,
+  "Page": 4,
+  "Input": "We buy a lantern from Rocco"
+ },
+ {
+  "Id": 109,
+  "Group": "purchase",
+  "Run": "20261218-102022-arc-long-head-b",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "Whoever that is in the gondola, he's got a boat and our feet hurt. We pay him for a ride back to Saint Orlas Steps."
+ },
+ {
+  "Id": 110,
+  "Group": "purchase",
+  "Run": "20261219-170151-239-new",
+  "Scenario": "compass-trouble",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "That climb is no good without a rope, so we buy one from Old Man Harl for 6 silver peices."
+ }
+]

@@ -73,10 +73,7 @@ let private jumpsIn (sentence: string) =
 let private lastNamed (character: Character) (text: string) =
     let lower = text.ToLowerInvariant()
 
-    (Id.character character.Id)
-    :: (character.Name.ToLowerInvariant().Split(' ')
-        |> Array.filter (fun word -> word.Length >= 3)
-        |> List.ofArray)
+    Spellcasting.nameWords character
     |> List.choose (fun word -> Regex.Matches(lower, Cues.wordPattern word) |> Seq.tryLast |> Option.map _.Index)
     |> List.sortDescending
     |> List.tryHead
@@ -128,10 +125,4 @@ let beyondReach (world: World) (input: string) (actors: CharacterId list) =
 /// The jump check on a list of actions: the actions of a party member the words make jump past what any roll could
 /// reach become Impossible. Acts already Impossible keep their reason.
 let refuseBeyond (world: World) (input: string) (actions: PlannedAction list) =
-    let refusals = beyondReach world input (actions |> List.map _.Actor) |> List.rev |> Map.ofList // the first reason wins
-
-    actions
-    |> List.map (fun action ->
-        match refusals.TryFind action.Actor with
-        | Some reason when not action.Kind.IsImpossible -> { action with Kind = Impossible reason }
-        | _ -> action)
+    Spellcasting.refuse (beyondReach world input (actions |> List.map _.Actor)) actions

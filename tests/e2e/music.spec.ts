@@ -3,20 +3,15 @@
 // Playwright cannot hear, so the player's state on #music is what is checked.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { fork, newStory } from "./helpers.js";
-
-/** Screenshots for review in tests/e2e/screens/, only with RPGGEN_SCREENS=1 (as book.spec.ts). */
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
+import { fork, newStory, shot, viewOf, write } from "./helpers.js";
 
 const moods = async (request: APIRequestContext, id: string) =>
-  ((await (await request.get(`/api/stories/${id}`)).json()) as { Moods: string[] }).Moods;
+  (await viewOf<{ Moods: string[] }>(request, id)).Moods;
 
 async function choose(page: Page, volume: string): Promise<void> {
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("group", { name: "Music" }).getByLabel(volume).check();
-  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: path.join(screens, `music-${volume}.png`) });
+  await shot(page, `music-${volume}`);
   await page.keyboard.press("Escape");
 }
 
@@ -54,8 +49,7 @@ test("the music follows the page on view into a fight and back", async ({ page, 
   await page.goto(`/#/${id}`);
   await choose(page, "Medium");
   const music = page.locator("#music");
-  await page.locator("#input").fill("We wait for the wolves");
-  await page.locator("#input").press("Enter");
+  await write(page, "We wait for the wolves");
   await expect(music).toHaveAttribute("data-mood", "battle");
 
   const [opening, fight] = await moods(request, id);
@@ -113,11 +107,9 @@ test("another tune plays at once, and votes are sent for a refresh and an end", 
   expect(panel.y + panel.height).toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  if (process.env.RPGGEN_SCREENS === "1") {
-    await page.screenshot({ path: path.join(screens, "music-refresh.png") });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.screenshot({ path: path.join(screens, "music-refresh-phone.png") });
-  }
+  await shot(page, "music-refresh");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, "music-refresh-phone");
 });
 
 test("a mood with one tune says so, and a change of mood is no vote against", async ({ page, request }) => {
@@ -125,15 +117,14 @@ test("a mood with one tune says so, and a change of mood is no vote against", as
   const refreshed = votes(page, "refreshed");
   await page.goto(`/#/${id}`);
   await choose(page, "Medium");
-  await page.locator("#input").fill("We wait for the wolves");
-  await page.locator("#input").press("Enter");
+  await write(page, "We wait for the wolves");
   await expect(page.locator("#music")).toHaveAttribute("data-mood", "battle");
   await page.getByRole("button", { name: "Settings" }).click();
   const another = page.locator(".another-tune");
   await expect(another).toHaveText("Only one tune for this mood");
   await expect(another).toBeDisabled();
   expect(refreshed).toEqual([]);
-  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: path.join(screens, "music-one-tune.png") });
+  await shot(page, "music-one-tune");
 });
 
 test("a disliked tune is passed over, and no tune follows itself", async ({ page, request }) => {

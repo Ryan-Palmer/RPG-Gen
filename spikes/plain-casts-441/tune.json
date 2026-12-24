@@ -1,0 +1,27 @@
+{
+  "about": "#441: the spent lines of #404 with a spell known in v2, for tuning only. Left out: a dead target and a staff she does not have.",
+  "items": [
+    {"id":"t01","kind":"other","fixture":"greyhollow-gate","input":"Pip casts pass without trace so they can sneak past the lookout.","casts":[],"given":["pip"],"refuse":["pip"]},
+    {"id":"t02","kind":"other","fixture":"greyhollow-gate","input":"Hilde casts shield of faith on Pip.","casts":[],"given":["hilde"],"refuse":["hilde"]},
+    {"id":"t03","kind":"other","fixture":"greyhollow-gate","input":"Pip casts goodberry for their supper.","casts":[],"given":["pip"],"refuse":["pip"]},
+    {"id":"t04","kind":"cast","fixture":"greyhollow-gate","input":"Hilde casts bless on Pip and herself before they go in.","casts":[{"caster":"hilde","spell":"bless","targets":["pip","hilde"]}],"given":["hilde"],"refuse":[]},
+    {"id":"t05","kind":"cast","fixture":"greyhollow-gate","input":"Hilde casts cure wounds on Pip.","casts":[{"caster":"hilde","spell":"cure-wounds","targets":["pip"]}],"given":["hilde"],"refuse":[]},
+    {"id":"t06","kind":"other","fixture":"goblins-fight","input":"Pip casts conjure animals to set a pack of wolves on the goblin archer.","casts":[],"given":["pip"],"refuse":["pip"]},
+    {"id":"t07","kind":"cast","fixture":"lantern-road","input":"Tamsin casts Shield of Faith on Garrick.","casts":[{"caster":"tamsin","spell":"shield-of-faith","targets":["garrick"]}],"given":["tamsin"],"refuse":[]},
+    {"id":"t08","kind":"cast","fixture":"lantern-fight","input":"Tamsin casts shield of faith on herself.","casts":[{"caster":"tamsin","spell":"shield-of-faith","targets":["tamsin"]}],"given":["tamsin"],"refuse":[]},
+    {"id":"t09","kind":"cast","fixture":"greyhollow-gate","input":"Pip casts hunter's mark on the goblin lookout.","casts":[{"caster":"pip","spell":"hunters-mark","targets":["goblin-lookout"]}],"given":["pip"],"refuse":[]},
+    {"id":"t10","kind":"cast","fixture":"lantern-road","input":"Tamsin casts cure wounds on Shen.","casts":[{"caster":"tamsin","spell":"cure-wounds","targets":["shen"]}],"given":["tamsin"],"refuse":[]},
+    {"id":"t11","kind":"cast","fixture":"greyhollow-gate","input":"Hilde casts bless on the two of them at the threshold.","casts":[{"caster":"hilde","spell":"bless","targets":["hilde","pip"]}],"given":["hilde"],"refuse":[]},
+    {"id":"t12","kind":"cast","fixture":"greyhollow-gate","input":"Pip casts cure wounds on Hilde.","casts":[{"caster":"pip","spell":"cure-wounds","targets":["hilde"]}],"given":["pip"],"refuse":[]},
+    {"id":"t13","kind":"cast","fixture":"ex-market","input":"Ysolde casts bless on Fenn.","casts":[{"caster":"ysolde","spell":"bless","targets":["fenn"]}],"given":["ysolde"],"refuse":[]},
+    {"id":"t14","kind":"cast","fixture":"ex-market","input":"Fenn casts mage armor on himself before they go on.","casts":[{"caster":"fenn","spell":"mage-armor","targets":["fenn"]}],"given":["fenn"],"refuse":[]},
+    {"id":"t15","kind":"cast","fixture":"ex-market","input":"Fenn casts mage hand to lift a candle from the far stall.","casts":[{"caster":"fenn","spell":"mage-hand","targets":[]}],"given":["fenn"],"refuse":[]},
+    {"id":"t16","kind":"cast","fixture":"lantern-road","input":"Odo casts guiding bolt at the grey wolf.","casts":[{"caster":"odo","spell":"guiding-bolt","targets":["grey-wolf"]}],"given":["odo"],"refuse":[]},
+    {"id":"t17","kind":"cast","fixture":"lantern-road","input":"Lysa casts healing word on Garrick.","casts":[{"caster":"lysa","spell":"healing-word","targets":["garrick"]}],"given":["lysa"],"refuse":[]},
+    {"id":"t18","kind":"cast","fixture":"lantern-road","input":"Tamsin casts bless on Garrick, Korga and Shen.","casts":[{"caster":"tamsin","spell":"bless","targets":["garrick","korga","shen"]}],"given":["tamsin"],"refuse":[]},
+    {"id":"t19","kind":"cast","fixture":"lantern-fight","input":"Odo casts sacred flame on the scarred wolf.","casts":[{"caster":"odo","spell":"sacred-flame","targets":["scarred-wolf"]}],"given":["odo"],"refuse":[]},
+    {"id":"t20","kind":"cast","fixture":"lantern-fight","input":"Odo casts bless on himself, Garrick and Shen.","casts":[{"caster":"odo","spell":"bless","targets":["odo","garrick","shen"]}],"given":["odo"],"refuse":[]},
+    {"id":"t21","kind":"other","fixture":"greyhollow-gate","input":"Hilde casts heroism on Pip.","casts":[],"given":["hilde"],"refuse":["hilde"]},
+    {"id":"t22","kind":"other","fixture":"greyhollow-gate","input":"Pip casts ensnaring strike at the lookout.","casts":[],"given":["pip"],"refuse":["pip"]}
+  ]
+}

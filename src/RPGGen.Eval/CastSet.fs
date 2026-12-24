@@ -188,7 +188,14 @@ let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
         let view = view item
 
         let! settled, calls =
-            SideQuestions.askCasts engine view.Seen.World view.Slice item.Input [ action item ] CancellationToken.None
+            SideQuestions.askCasts
+                engine
+                view.Seen.World
+                view.Slice
+                item.Input
+                [ action item ]
+                [ action item ]
+                CancellationToken.None
 
         let made = outcome item repeat started.Elapsed.TotalSeconds (List.head settled) calls
         printfn $"""  r{repeat} {made.Id} {made.Kind} -> {made.Outcome}{if made.Right then "" else " WRONG"}"""

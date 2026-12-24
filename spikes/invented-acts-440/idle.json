@@ -1,0 +1,92 @@
+[
+ {
+  "Id": 39,
+  "Group": "idle",
+  "Run": "20261216-190103-188r1-dev-head",
+  "Scenario": "bell-canals",
+  "Seed": 1,
+  "Page": 8,
+  "Input": "Fenn follows the hooded figure at a distance."
+ },
+ {
+  "Id": 40,
+  "Group": "idle",
+  "Run": "20261216-190103-188r1-dev-head",
+  "Scenario": "bell-canals",
+  "Seed": 1,
+  "Page": 8,
+  "Input": "ysolde scrapes the fish guts off her sandals"
+ },
+ {
+  "Id": 41,
+  "Group": "idle",
+  "Run": "20261218-102022-arc-long-head-b",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "Fenn counts the seconds between one clang and the next"
+ },
+ {
+  "Id": 42,
+  "Group": "idle",
+  "Run": "20261218-102022-arc-long-head-b",
+  "Scenario": "bell-long",
+  "Seed": 1,
+  "Page": 5,
+  "Input": "Ysolde calls out a good morning to whoever is sitting in that gondola."
+ },
+ {
+  "Id": 43,
+  "Group": "idle",
+  "Run": "20261219-170151-239-new",
+  "Scenario": "compass-trouble",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "Bram picks himself up off the stones"
+ },
+ {
+  "Id": 44,
+  "Group": "idle",
+  "Run": "20261219-170151-239-new",
+  "Scenario": "compass-trouble",
+  "Seed": 3,
+  "Page": 9,
+  "Input": "Mira chucks a strip of dried meat to the wolf, maybe its just hungry"
+ },
+ {
+  "Id": 82,
+  "Group": "idle",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 1,
+  "Page": 11,
+  "Input": "Pip holds out a strip of dried meat to the creature"
+ },
+ {
+  "Id": 83,
+  "Group": "idle",
+  "Run": "20261216-190104-188r1-dev-new",
+  "Scenario": "greyhollow-descent",
+  "Seed": 1,
+  "Page": 11,
+  "Input": "Hilde talks to the poor shaking thing in a low, kind voice."
+ },
+ {
+  "Id": 84,
+  "Group": "idle",
+  "Run": "20261218-135759-arc-dev-new",
+  "Scenario": "compass-shore",
+  "Seed": 1,
+  "Page": 3,
+  "Input": "Mira goes through the dead messenger's pockets."
+ },
+ {
+  "Id": 85,
+  "Group": "idle",
+  "Run": "20261218-135759-arc-dev-new",
+  "Scenario": "compass-shore",
+  "Seed": 1,
+  "Page": 3,
+  "Input": "bram drags the body up out of the seaweed"
+ }
+]

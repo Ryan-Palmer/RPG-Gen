@@ -217,8 +217,8 @@ let tests =
 
               Expect.equal
                   (shapes outcome.Events)
-                  [ "narrating"; "PageReady"; "illustrating" ]
-                  "no PictureReady, no Failed"
+                  [ "narrating"; "PageReady"; "illustrating"; "undrawn" ]
+                  "no PictureReady, no Failed; the page hears that none comes (#479)"
 
               Expect.equal (outcome.Loaded.Pages |> List.last) asStored "stored without a picture"
               Expect.equal (List.length outcome.Logged) 1 "one line in the log"

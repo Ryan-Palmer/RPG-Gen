@@ -1,0 +1,10 @@
+{"place": 3, "group": "purchase", "input": "We pay the gondolier 4 copper to take us across to the customs house.", "acts": ["hire the gondolier for one crossing to the customs house"]}
+{"place": 7, "group": "purchase", "input": "we hire Elara to carry one letter to Saltmarsh for us, she's a courier after all", "acts": ["hire Elara to carry one letter to Saltmarsh"]}
+{"place": 8, "group": "purchase", "input": "we buy the bucket off Milo for three coppers", "acts": ["buy Milo's bucket"]}
+{"place": 11, "group": "purchase", "input": "Forget the parchment for now. We buy one smoked fish from Old Tam, big enough to share for supper.", "acts": ["buy one smoked fish from Old Tam"]}
+{"place": 13, "group": "purchase", "input": "We'd like a pot of hot herb tea from Gammer Wen, and we pay her 2 copper for it.", "acts": ["buy one pot of herb tea from Gammer Wen"]}
+{"place": 13, "group": "purchase", "input": "we buy a flask of lamp oil from captain Holt, he must have some to spare", "acts": ["buy one flask of lamp oil from Captain Holt"]}
+{"place": 15, "group": "purchase", "input": "We rent the bell-ringer's spare room for tonight, 5 silver for the lot of us.", "acts": ["pay the bell-ringer for one night's lodging"]}
+{"place": 15, "group": "purchase", "input": "We buy a lantern from Rocco", "acts": ["buy one lantern from Rocco"]}
+{"place": 17, "group": "purchase", "input": "Whoever that is in the gondola, he's got a boat and our feet hurt. We pay him for a ride back to Saint Orlas Steps.", "acts": ["hire the shadowy figure for one gondola ride to Saint Orla's Steps"]}
+{"place": 18, "group": "purchase", "input": "That climb is no good without a rope, so we buy one from Old Man Harl for 6 silver peices.", "acts": ["buy one rope from Old Man Harl"]}

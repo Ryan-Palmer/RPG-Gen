@@ -2,7 +2,7 @@
 // copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
 import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
 import type { CharacterLibrary, CreationView, LibraryCharacter } from "./api.js";
-import { button as made, el, svg } from "./dom.js";
+import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { cameo } from "./panels.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
@@ -38,6 +38,8 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
       (error: Error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))),
     );
   };
+
+  root.append(heading("The Characters")); // the panel is named by it as it opens, before the library is read
 
   const change = (one: LibraryCharacter, what: "copy" | "delete") => {
     if (what === "delete" && !confirm(`Delete ${one.Hero.Name || one.Id} from the character library? They cannot be brought back. Stories they are in keep them.`)) return;
@@ -133,7 +135,10 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
         .catch((error: Error) => [error.message])
         .then((reasons) => {
           save.disabled = leaveIt.disabled = false;
-          if (reasons.length) return refused.show(reasons);
+          if (reasons.length) {
+            focusUnlessMoved(save); // which lost the focus as it was greyed out
+            return refused.show(reasons);
+          }
           leave(`${character.Hero.Name.trim()} is in the library.`);
         });
     });
