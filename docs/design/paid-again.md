@@ -40,7 +40,7 @@ It lets the gain through when the answer starts or finishes a quest, pays a prom
 the payer was won. It is about 15 lines in `Gifts.fs`, with no question and no prompt change.
 
 **On the saved pages:** it stops all 5 coin payments in the table above, and all 9 of coin alone except one (made after the purse had been taken, and
-dropped already). It stops nothing on the other 45,000 pages and test lines, but section 2 says how little that proves.
+dropped already). It stops nothing on the 48,000 other saved pages and test lines, but section 2 says how little that proves.
 
 **What it would cost honest play:**
 
