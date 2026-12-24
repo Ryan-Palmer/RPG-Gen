@@ -719,7 +719,7 @@ It cannot stop a nameless darkness in the *words* of act 3. A line in today's on
 Twelve rows are new, for Under and Wild. A gentle world of one setting keeps 13 (City, Under, Wild) to 33 (Farm).
 
 - **It should mend mark 3.** 5 of the 6 plans that did not suit had a trouble that the labels now refuse. In 18 of the 48 plans none of the three troubles on offer suited the world, so the model had no good choice.
-- **Whether it helps mark 2 is not known.** By the labels in the table, 18 of 21 plans with a suitable trouble hang together, and 18 of 27 without. But I knew the failed plans when I labelled. By the blind reader's labels alone there is nothing: 19 of 26, and 17 of 22.
+- **Whether it helps mark 2 is not known.** By the labels in the table, 18 of 21 plans with a suitable trouble hang together, and 18 of 27 without. But I knew the failed plans when I labelled. By the blind reader's labels alone there is nothing: 19 of 26, and 17 of 22 (`suits.fsx`).
 
 ### How play would not tell one trouble twice
 
@@ -729,7 +729,7 @@ The run dealt each plan of a world other troubles, so its 0% says nothing of thi
 - A new story's three are dealt from the rows that suit, less those told in the player's saved stories, in any world.
 - If fewer than three are left, those told longest ago come back. In the thinnest worlds that is after 11 books.
 
-A new run would deal by this same rule, plan after plan. It cannot deal 24 different ones any more, and mark 1 then tests what play would do.
+A new run would deal by this same rule, plan after plan. In the thin worlds it cannot deal 24 different ones any more, and mark 1 then tests what play would do.
 
 ### The run, if it is approved
 
