@@ -610,3 +610,4 @@ The audit's "fixPrices 0 in story play" holds only because stories rarely buy an
   | both | 0.5 | 9 | 23 | 41 |
 
   The best is 77% of today's cost and the mark, written first, was 75%: it fails. On the 21 social lines it takes away 4 of 9 fair rolls, against 1 today. No blind set was drawn, no game code changed, and no second round of wordings (coordinator). `docs/design/needless-rolls.md`.
+- 2026-12-24 — Coin that pays a promise uses up the giver's purse of the same worth (#354), so the reward cannot be given twice. Why: it refuses the player nothing, and a refusal on the later page would. Evidence: offline, 1,244 saved payments, 2 changed, both double payments (`docs/design/paid-purse.md`).

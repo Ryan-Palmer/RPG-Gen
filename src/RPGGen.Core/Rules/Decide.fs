@@ -1106,7 +1106,7 @@ let private decidePromiseReward
 /// item takes that item and no coin. A member who promised it before they joined (#224) pays out of their purse, as far
 /// as it goes: nobody counted a stranger's coin, so the debt is never refused for it (#324). One bad part rejects the
 /// whole op. The events are the parts' own (items handed
-/// over, coin gained) and then the promise's.
+/// over, coin gained, the purse it came out of used up: `Promises.paidFrom`, #354) and then the promise's.
 let private decidePayPromise
     (world: World)
     (id: PromiseId, receiver: CharacterId, cp: int, items: ItemId list)
@@ -1176,6 +1176,9 @@ let private decidePayPromise
 
                     if List.contains promiser.Id world.Party && promiser.Gold > 0 then
                         GoldChanged(promiser.Id, -(min cp promiser.Gold)) ]
+            @ (Promises.paidFrom (Evolve.fold world moved) owed cp
+               |> Option.map (fun purse -> spilled world purse @ [ ItemDestroyed(purse.Id, Promises.paidOut) ])
+               |> Option.defaultValue [])
             @ [ settled ]
     }
 
@@ -1273,7 +1276,7 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> = decide
 
 /// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
 /// always its mood, which the beat already tells), no coin, the end of a condition on a living person who has none, harm to
-/// the dead, lore already known word for word (#394), and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
+/// the dead, lore already known word for word (#394), the purse whose coin has just paid a promise (#354, `Promises.paidFrom`), and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
 /// repaired: healing (the wrong person, or a beat that raises the dead), the end of the wrong condition, a sentence for a
 /// tag or a fact's key, someone from an earlier page made again, a pack's next creature (two alike are two of them).
 let private changesNothing (world: World) (accepted: Op list) (op: Op) =
@@ -1288,14 +1291,17 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
     | AddLore text -> world.Lore |> List.contains text
     | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
+    | TransferItem(item, _) ->
+        accepted |> List.exists _.IsPayPromise
+        && world.Items.TryFind item |> Option.exists _.Tags.Contains("destroyed")
     | _ -> false
 
-/// Of the ops in `Applied.Idle`, those that are the same money twice (`TreasureCoin`): `changesNothing` never takes a sum
-/// of coin or an item made.
+/// Of the ops in `Applied.Idle`, those that are the same money twice: `TreasureCoin`'s (`changesNothing` never takes a sum
+/// of coin or an item made), and the purse whose coin paid (#354).
 let sameMoney (idle: Op) =
     match idle with
     | ChangeGold(_, cp) -> cp <> 0
-    | idle -> idle.IsCreateItem
+    | idle -> idle.IsCreateItem || idle.IsTransferItem
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
 /// with the world it was decided against, in answer order (#251: by position, so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
