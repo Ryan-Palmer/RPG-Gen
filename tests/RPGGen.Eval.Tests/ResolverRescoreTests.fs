@@ -21,7 +21,7 @@ let private silverware =
               Description = "Tarnished silver spoons."
               Category = ItemCategory.Treasure
               SrdKey = None
-              ValueCp = Some 50
+              Worth = Some 1
               Destination = destination
               Quantity = 1 }
 

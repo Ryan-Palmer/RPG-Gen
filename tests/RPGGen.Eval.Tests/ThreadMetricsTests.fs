@@ -170,9 +170,9 @@ let callbackTests =
           }
 
           test "a treasure in the opening kit is a thread unless its name is an SRD item's (#237 review)" {
-              let heirloom = found "Grandmother's Locket" (Treasure 500)
+              let heirloom = found "Grandmother's Locket" (Treasure 5)
               Expect.equal (kitCallbacks [ heirloom ] [] "grandmother's locket") 1 "an heirloom the plot may turn on"
-              Expect.equal (kitCallbacks [ found "Mirror" (Treasure 500) ] [] "mirror") 0 "an SRD gear name"
+              Expect.equal (kitCallbacks [ found "Mirror" (Treasure 5) ] [] "mirror") 0 "an SRD gear name"
               Expect.equal (kitCallbacks [ found "Tinderbox" Gear ] [] "tinderbox") 0 "kit gear"
           } ]
 

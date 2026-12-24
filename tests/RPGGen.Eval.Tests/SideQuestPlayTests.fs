@@ -137,7 +137,7 @@ let private made (world: World) : Event list =
                       Description = entry.Role
                       Category = ItemCategory.Gear
                       SrdKey = None
-                      ValueCp = None
+                      Worth = None
                       Destination = Destination "here"
                       Quantity = 1 })
 
