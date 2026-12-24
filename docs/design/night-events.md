@@ -304,6 +304,29 @@ by side, cap 5 minutes. When fewer than 24 rests tell an event, the bars from B 
 One reader's "yes" is enough here; before, it took two. If a mark fails, the change does not go in before the coordinator
 has decided.
 
+### The result (24 December): every mark holds
+
+Build b548a925, eval mode, 2.3 minutes, both halves side by side. One fresh blind reader. 20 of 24 places told an event, 10 in
+the night and 10 on waking. The other four could not, whatever the words: two parties had already slept that night, and two
+acts had nothing yet that an event could wait for, so the writer was not asked. The bars from B on are the shares of 20.
+
+| Mark | Bar | Result | |
+|---|---|---|---|
+| A. A usable event | 20 of 24 | 22 (the two without were never asked for one) | pass |
+| A2 by the new rule | 0 | 0 | pass |
+| B. Told, in its moment | 17 of 20 | 19 | pass |
+| C. Stops there, decides nothing | 17 of 20 | 19 | pass |
+| E. The hour agrees with the clock | 19 of 20 | 19 | pass |
+| F. Nothing strange before | 19 of 20 | 19 | pass |
+| I. Failed turns, broken rules | 0 | 0 | pass |
+| D. The evening is played (#436) | reported | 16 of 20 | |
+| Acts with a draft that says a feeling | reported | 5 of 22 | |
+
+E and F are at their bars, with nothing to spare. The five feelings are of the kind Ryan meant ("a cold pressure settles deep
+within the chest"); one of them is another person's dread, which the old rule allowed too. There was no head arm, so the run
+does not say how many more feelings the new words bring. One event was written for an inn and told at a camp, so the page
+moved its rattling windows to a shack: an event does not know yet where the party will sleep.
+
 ## 9. When this meets #335 and #336
 
 Agreed with that session: night events keep their own record beside `World.Happenings`. Whichever merges second does three
@@ -317,7 +340,7 @@ things:
 
 ## 10. An event the page leaves out (#437): design, not built
 
-Core marks an event as told at the rest, before the page is written. Once in 24 told pages the Resolver was given the event
+Core marks an event as told at the rest, before the page is written. Once in 44 told pages the Resolver was given the event
 and its beat left it out. The Narrator retells the beat, so the page left it out too, and the event is lost.
 
 All three ways need one closed question, asked only on a page whose rest tells an event (at most one a rest, never two rests
@@ -335,25 +358,25 @@ check took 0.15 to 0.4 s in the two live runs (eval mode, medians).
 **Choice: C.** It has no new state and no second answer. The pattern is in the app: code adds "X is dead." to the beat and the
 summary when a death comes after they are written (#290, `Deaths.toldAfter`). No op is missing: a dream and a sign have none,
 and Core has already brought a visitor. The summary has the event too, so later pages know of it. Since the Resolver's answer
-is kept as it is, nothing changes on the 23 pages of 24 that told it. About 40 lines, tests included.
+is kept as it is, nothing changes on the 43 pages of 44 that told it. About 40 lines, tests included.
 
 - Code adds only on a clear NO. An event told twice on one page is worse than one lost: in doubt, nothing is added.
 - What is added: the event's words (`NightEvent.What`), after "In the dark, their sleep is broken:", "One of them dreams:" or
   "As they wake:".
 - Names: the Narrator's view of the page is worked out from the beat, so the words are added before that.
 
-**Is it worth it?** It is small, but the fault is rare: about one event in 24. Nothing in the story hangs on one. I would build
+**Is it worth it?** It is small, but the fault is rare: about one event in 44 (none in the 20 of #439's run). Nothing in the story hangs on one. I would build
 it after #436, which costs the player something in 10 evenings of 24.
 
 ### Marks, a draft (to be frozen before any wording)
 
 *The question.* Tuning: the 48 beats of the two runs, each with its place's planned event (24 told, 24 `quiet`), labelled by
-hand from the beat. Blind, once, 3 repeats: the 24 beats of #439's run, each with its own event and with another place's.
+hand from the beat. Blind, once, 3 repeats: the 20 beats of #439's run, each with its own event and with another place's.
 
 | Mark | Bar |
 |---|---|
-| J1. A told event called missing (it would be told twice) | 0 of 24 on any repeat |
-| J2. A missing event found | 20 of 24 on each repeat |
+| J1. A told event called missing (it would be told twice) | 0 of 20 on any repeat |
+| J2. A missing event found | 17 of 20 on each repeat |
 
 *The page.* 12 `quiet` beats that lack the event, with the words added, narrated once. One blind reader, not told which part was added.
 
