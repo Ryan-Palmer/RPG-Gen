@@ -128,7 +128,8 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
               DeathSaves = None
               Joined = None
               Brought = None
-              Pronouns = spec.Pronouns }
+              Pronouns = spec.Pronouns
+              FightsWith = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 
