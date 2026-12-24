@@ -88,3 +88,11 @@ No prompt changes, so no GPU is needed for any of these.
 
 The conditions were chosen on the same runs they are counted on. Most of those are from builds before 13 December, many
 without stat blocks. On recent runs the rule would have caught 4 of the 15, with 3 of the 5 fights.
+
+## Counted again at midday, 24 December
+
+The same counter over the runs started since 07:00 that day: 3,160 turn pages, 88 new characters, **1** with the name of someone alive, made on
+the page before in another place and never fought. The rule would have caught none. All 34 pairs of a new character with somebody already there were read, by one
+reader from the beat and both looks: none is plainly one being under two names. This is weak evidence that the fault is gone: at the
+earlier rate (15 of 419) about 3 were to be expected, and none of these runs is a stand-off run (#286), where all 5 fought doubles by name were. It gives
+no reason to reopen, so #425 stays parked.
