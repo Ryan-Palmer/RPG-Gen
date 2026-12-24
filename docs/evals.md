@@ -904,7 +904,7 @@ Personas (`Prompts.Persona`):
 The lone set (`evals/scenarios/lone/`, #311, 22 Dec): one hero alone, who is they, 8 scripted turns: `run lone --seeds 3`.
 Marks in `docs/design/pronouns.md`.
 
-The roads set (`evals/scenarios/roads/`, #451, 24 Dec; not run yet): one story per opening, 12 lines, places a walk away in the setup, and every
+The roads set (`evals/scenarios/roads/`, #451, 24 Dec): one story per opening, 12 lines, places a walk away in the setup, and every
 other line presses the map's button (`{ "Press": "words" }`, the words for when no road is open): `run roads --seeds 2`.
 The scorecard's `Roads` holds the journeys and their time. Marks S1 and S2 in `docs/design/travel.md`.
 
