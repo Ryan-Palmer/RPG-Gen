@@ -555,6 +555,26 @@ let fleeTests =
                         "Bram struck"
                 }
 
+                test "one who stays keeps the fight on, and the reason is told beside a blow" {
+                    let why = "Bram stays, so the party does not leave"
+
+                    let orders =
+                        [ act miraId "Mira strikes" (Attack(wolfId, None))
+                          guards bramId
+                          act miraId "leaves" (Impossible why) ]
+
+                    let play = Combat.playRoundWith None 11UL 4 (ready same) [] [] orders |> Option.get
+                    Expect.isFalse (play.Outcome.Events |> List.exists _.IsPartyMoved) "nobody left"
+
+                    Expect.equal
+                        (play.Outcome.Rolls
+                         |> List.choose (function
+                             | Refused(who, reason) -> Some(who, reason)
+                             | _ -> None))
+                        [ miraId, why ]
+                        "the reason, as it is"
+                }
+
                 test "an act and then leaving is played as the act, whichever comes first" {
                     for orders in [ [ guards miraId; flees miraId ]; [ flees miraId; guards miraId ] ] do
                         let play, parting = leaving (ready same) (orders @ [ flees bramId ])

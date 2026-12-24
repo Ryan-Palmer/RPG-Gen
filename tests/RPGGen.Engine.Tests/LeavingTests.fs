@@ -1,0 +1,141 @@
+/// Who is asked whether they go out of a fight with the others, and what the answers make of the round (#397).
+module RPGGen.Engine.Tests.LeavingTests
+
+open System.Collections.Concurrent
+open System.Net
+open System.Net.Http
+open System.Text
+open System.Threading
+open Expecto
+open RPGGen.Core
+open RPGGen.Engine
+
+let private mira = CharacterId "mira"
+let private bram = CharacterId "bram"
+
+let private world =
+    match Setup.opening Samples.compass with
+    | Ok events -> Evolve.fold Evolve.empty events
+    | Error errors -> failwithf "%A" errors
+
+/// Answers each odds question with `word`; HTTP 400 when it is empty.
+type private Answers(word: string) =
+    inherit HttpMessageHandler()
+    let asked = ConcurrentQueue<string>()
+    member _.Asked = List.ofSeq asked
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Tasks.Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            asked.Enqueue body
+
+            let reply =
+                """{"choices":[{"logprobs":{"content":[{"token":"WORD","top_logprobs":[{"token":"WORD","logprob":-0.01}]}]}}]}"""
+                    .Replace("WORD", word)
+
+            return
+                new HttpResponseMessage(
+                    (if word = "" then HttpStatusCode.BadRequest else HttpStatusCode.OK),
+                    Content = new StringContent(reply, Encoding.UTF8, "application/json")
+                )
+        }
+
+let private order actor kind : Orders.Order =
+    { Actor = MemberId actor
+      Intent = "acts"
+      Kind = kind }
+
+let private strike = Orders.OrderKind.Attack(TargetId "wolf", None)
+let private run = Orders.OrderKind.Flee(ExitId "cave")
+let private cave = LocationId "cave"
+
+let private leaving orders : Orders.RoundOrders =
+    { Orders = orders
+      Leave = Some(ExitId "cave") }
+
+let private asked input orders = Leaving.asked world input [ mira; bram ] orders
+
+/// The round's kinds of act, by hero, when each question is answered `word`, and how often the model was asked.
+let private played word input orders =
+    let answers = new Answers(word)
+    let engine = Shared.create (new HttpClient(answers)) Llm.defaults
+
+    let stay, _ =
+        (SideQuestions.askWhoStays engine world input [ mira; bram ] orders CancellationToken.None).Result
+
+    Leaving.actions world [ mira; bram ] stay orders
+    |> List.map (fun action -> action.Actor, action.Kind),
+    answers.Asked.Length
+
+let private stays name = Impossible $"{name} stays, so the party does not leave"
+
+[<Tests>]
+let tests =
+    testList
+        "who goes and who stays (#397)"
+        [ test "only a hero with an act of their own, or named and forgotten, is asked, and only when the party leaves" {
+              let orders = leaving [ order "mira" run; order "bram" strike ]
+              Expect.equal (asked "Mira runs. Bram stays and fights the wolf." orders) [ bram ] "Bram"
+              Expect.equal (asked "Mira runs for the cave." orders) [] "an order of the model's own making"
+
+              Expect.equal
+                  (asked
+                      "Mira runs; Bram is not going anywhere."
+                      { Orders = [ order "mira" run ]
+                        Leave = None })
+                  [ bram ]
+                  "named, and no order"
+
+              Expect.equal (asked "We run for the cave!" (leaving [])) [] "all run"
+
+              Expect.equal
+                  (asked
+                      "Mira runs. Bram strikes."
+                      { Orders = [ order "mira" run; order "bram" strike ]
+                        Leave = None })
+                  []
+                  "nobody leaves, so nobody is asked"
+          }
+
+          test "'I strike and we run' goes: the blow, and then both leave" {
+              let acts, questions = played "GO" "I strike the wolf and we run." (leaving [ order "bram" strike ])
+
+              Expect.equal
+                  acts
+                  [ bram, Attack(CharacterId "wolf", None); mira, Flee cave; bram, Flee cave ]
+                  "strike, then both go"
+
+              Expect.equal questions 2 "one question, in both orders"
+          }
+
+          test "a hero who stays, or an answer in doubt, keeps everyone in the fight, and the page is told why" {
+              for word in [ "STAY"; "HMM"; "" ] do
+                  let orders = leaving [ order "mira" run; order "bram" strike ]
+                  let acts, _ = played word "Mira runs. Bram stays and fights the wolf." orders
+
+                  Expect.equal
+                      acts
+                      [ mira, stays "Bram"; bram, Attack(CharacterId "wolf", None) ]
+                      $"nobody leaves on '{word}'"
+          }
+
+          test "the reason costs nobody a turn: it is beside an act when nobody has an order to run" {
+              let both = leaving [ order "mira" strike; order "bram" strike ]
+
+              Expect.equal
+                  (Leaving.actions world [ mira; bram ] [ bram ] both
+                   |> List.map (fun action -> action.Actor, action.Kind))
+                  [ mira, Attack(CharacterId "wolf", None)
+                    bram, Attack(CharacterId "wolf", None)
+                    mira, stays "Bram" ]
+                  "beside Mira's blow"
+
+              Expect.equal
+                  (Leaving.actions world [ mira; bram ] [ bram ] (leaving []))
+                  []
+                  "no act to put it beside: code's defaults play the round"
+          } ]

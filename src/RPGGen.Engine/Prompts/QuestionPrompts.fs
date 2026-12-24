@@ -116,6 +116,18 @@ let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string)
     let lines, words = rulingLines order
     $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, what does that do to {foe}?\n{lines}\nAnswer with one word: {words}."
 
+/// Whether a hero goes out of a fight with the others or stays (#397, docs/design/disengage.md): GO or STAY.
+let leaveRule =
+    "You help run a D&D 5e storybook game. The heroes are in a fight, and the player's words take at least one of them out of it. You read the player's words and say whether one named hero goes too or stays. A hero can strike a blow or do something else first and still go."
+
+let leaveOptions (hero: string) =
+    [ "GO", $"{hero} gets out of the fight as well, at once or after doing something first, or the whole party goes"
+      "STAY", $"{hero} does not go: {hero} fights on, holds the enemies back, or refuses to leave" ]
+
+let leaveQuestion (input: string) (hero: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"The player writes: {input}\nWhen this round is over, does {hero} go or stay?\n{lines}\nAnswer with one word: {words}."
+
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."
 

@@ -224,6 +224,39 @@ let askRuling (engine: Engine) (world: World) (action: PlannedAction) (ct: Cance
             return Some(odds, read odds, answers |> List.map snd)
     }
 
+/// The members who stay when the orders take the party out of the fight (#397): one question for each member of
+/// `Leaving.asked`, in both option orders; whoever does not clearly go stays, a failed call included.
+let askWhoStays (engine: Engine) (world: World) (input: string) members (answer: Orders.RoundOrders) ct =
+    task {
+        let! answered =
+            Leaving.asked world input members answer
+            |> inOrder (fun id ->
+                task {
+                    let hero = world.Characters[id].Name
+
+                    let! answers =
+                        askClosed
+                            engine
+                            "leavecheck"
+                            QuestionPrompts.leaveRule
+                            [ "GO"; "STAY" ]
+                            Rulings.leaveVerdict
+                            (QuestionPrompts.leaveQuestion input hero)
+                            (QuestionPrompts.rulingOrders (QuestionPrompts.leaveOptions hero))
+                            ct
+
+                    return id, Rulings.leaveVerdict (List.map fst answers), List.map snd answers
+                })
+
+        let stay = answered |> List.filter (fun (_, goes, _) -> not goes) |> List.map (fun (id, _, _) -> id)
+
+        return
+            stay,
+            (answered |> List.collect (fun (_, _, calls) -> calls))
+            @ markers "leaveasked" answered.Length
+            @ markers "leavestayed" stay.Length
+    }
+
 /// The skill or ability an act rolls, in one word ("Deception"); a check is all the edge question is asked about.
 let private rolledFor (kind: ActionKind) =
     match kind with

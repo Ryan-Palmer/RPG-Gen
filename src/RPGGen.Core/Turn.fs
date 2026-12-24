@@ -203,37 +203,6 @@ module Orders =
                   Kind = Attack(Id.ofTarget attack, weapon) } ]
         | _ -> [ first ]
 
-    /// The stored actions for the round: each order's (`toActions`), then, when the party leaves, a Flee for each of
-    /// `members` (those who can act) whose order was another act or who had none (#397). When the party does not leave
-    /// and another member acts, one who runs alone is turned down: the party never splits.
-    let roundActions (members: CharacterId list) (answer: RoundOrders) : PlannedAction list =
-        let actions = answer.Orders |> List.collect toActions
-
-        let going =
-            match answer.Leave with
-            | None -> []
-            | Some exit ->
-                members
-                |> List.filter (fun id ->
-                    not (actions |> List.exists (fun action -> action.Actor = id && action.Kind.IsFlee)))
-                |> List.map (fun id ->
-                    { PlannedAction.Actor = id
-                      Intent = "leaves with the party"
-                      Kind = Flee(Id.ofExit exit) })
-
-        let stays =
-            answer.Leave.IsNone
-            && actions |> List.exists (fun action -> not (action.Kind.IsFlee || isBonusFeature action.Kind))
-
-        (actions
-         |> List.map (fun action ->
-             if stays && action.Kind.IsFlee then
-                 { action with
-                     Kind = Impossible "the party leaves together" }
-             else
-                 action))
-        @ going
-
 // ---------- Mechanics (code) ----------
 
 type D20 =

@@ -12,6 +12,7 @@
     <Compile Include="CopperLogsTests.fs" />
     <Compile Include="SchemaTests.fs" />
     <Compile Include="FightSchemaTests.fs" />
+    <Compile Include="LeavingTests.fs" />
     <Compile Include="StickyDcTests.fs" />
     <Compile Include="FeatureSchemaTests.fs" />
     <Compile Include="FeatureFactsTests.fs" />

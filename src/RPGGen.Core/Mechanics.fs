@@ -27,8 +27,7 @@ let private commit (outcome: Outcome) roll events =
         Events = outcome.Events @ events }
 
 /// Does the text name this character (Cues.namesSomeone: the id, or a whole name word of 3+ letters)?
-let private names (character: Character) (text: string) =
-    Cues.namesSomeone character.Name (Id.character character.Id) text
+let names (character: Character) (text: string) = Cues.namesSomeone character.Name (Id.character character.Id) text
 
 /// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
 let private sneakMark = ", a Sneak Attack"

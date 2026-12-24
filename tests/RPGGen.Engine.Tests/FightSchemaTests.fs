@@ -224,14 +224,15 @@ let tests =
               let orders = Expect.wantOk (Json.deserialize<Orders.RoundOrders> reply) "parses"
 
               Expect.equal
-                  (Orders.roundActions [ miraId; bramId ] orders |> List.map (fun action -> action.Actor, action.Kind))
+                  (Leaving.actions fightWorld [ miraId; bramId ] [] orders
+                   |> List.map (fun action -> action.Actor, action.Kind))
                   [ miraId, Attack(wolfId, None)
                     miraId, Flee(LocationId "ledge-cave")
                     bramId, Flee(LocationId "ledge-cave") ]
                   "Mira strikes, then all leave"
 
               Expect.equal
-                  (Orders.roundActions [ miraId; bramId ] { orders with Leave = None } |> List.length)
+                  (Leaving.actions fightWorld [ miraId; bramId ] [] { orders with Leave = None } |> List.length)
                   1
                   "nobody leaves unasked"
 
@@ -242,11 +243,12 @@ let tests =
                     Kind = Orders.OrderKind.Flee(ExitId "ledge-cave") }
 
               let kinds orders =
-                  Orders.roundActions [ miraId; bramId ] { Orders = orders; Leave = None } |> List.map _.Kind
+                  Leaving.actions fightWorld [ miraId; bramId ] [] { Orders = orders; Leave = None }
+                  |> List.map _.Kind
 
               Expect.equal
                   (kinds (orders.Orders @ [ runs ]))
-                  [ Attack(wolfId, None); Impossible "the party leaves together" ]
+                  [ Attack(wolfId, None); Impossible "Mira stays, so the party does not leave" ]
                   "turned down"
 
               Expect.equal (kinds [ runs ]) [ Flee(LocationId "ledge-cave") ] "with nobody else acting, all go"
@@ -440,6 +442,16 @@ let tests =
                   "the refusal's words"
 
               Expect.isFalse (text.Contains "cannot do this") "never a try"
+
+              let why = "Bram stays, so the party does not leave"
+              let kept = turn miraId [ attack miraId wolfId true; Refused(miraId, why) ]
+
+              Expect.stringEnds (Prompts.turnAct fightWorld kept) why "who stayed, beside her blow (#397)"
+
+              Expect.exists
+                  (Prompts.roundDice fightWorld (roundOf [ kept ]))
+                  (fun line -> line.EndsWith why)
+                  "the page is told too"
 
               let extra = turn miraId [ attack miraId wolfId true; Refused(miraId, "one action per round") ]
               let text = Prompts.roundTurns fightWorld (roundOf [ extra ])

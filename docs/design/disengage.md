@@ -69,3 +69,5 @@ The 14 items are seen and written by the prompt's author, so D3 shows that the l
 - **D4, nobody is taken out.** On the stay lines of both sets (5 and the 5 with only `stays` labels for leaving), no `stays` label is wrong in any repeat.
 - **D5, leaving still works.** Of the 5 go lines of the new set, at most 1 is lost: not every `flee` label right in 2 of 3 repeats.
 - D1 to D3 stay as they are, against the same old runs.
+
+**Built (24 Dec).** When the orders take the party out, each hero with an act the player asked for, or named by the player and forgotten by the orders, is asked: go or stay? One question for each, in both option orders. Only a clear "go" goes; doubt or a failed call means stay. If one stays, nobody leaves, and the page says "Bram stays, so the party does not leave".

@@ -411,6 +411,7 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Unrolled _ -> turn |> Option.map (unrolledAct world)
     | Refused(who, why) ->
         match turn with
+        | Some told when besideAct told && Leaving.tellsWhoStayed why -> Some why
         | Some told when besideAct told ->
             if forNarrator then None else Some $"(a second order is not carried out: {why})"
         | _ -> Some $"{name who} does nothing this turn ({why})"

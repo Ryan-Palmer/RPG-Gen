@@ -794,7 +794,12 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
                 if isBonusFeature order.Kind then
                     true, actionSeen, (if bonusSeen then spare @ [ order, "one bonus action per round" ] else spare)
                 else
-                    bonusSeen, true, (if actionSeen then spare @ [ order, "one action per round" ] else spare))
+                    let reason =
+                        match order.Kind with
+                        | Impossible why when Leaving.tellsWhoStayed why -> why
+                        | _ -> "one action per round"
+
+                    bonusSeen, true, (if actionSeen then spare @ [ order, reason ] else spare))
             (false, false, [])
 
     extras |> List.fold (fun state (order, reason) -> add state (Refused(order.Actor, reason)) []) state
