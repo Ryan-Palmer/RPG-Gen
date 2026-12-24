@@ -314,3 +314,53 @@ things:
   breaks: the merge has no conflicts, and Core and Eval tests pass on it (tried 23 December).
 - "The party has seen this event happen" becomes a choice for what a night waits for, `Seen of HappeningKey`. `Told` is the
   page whose step told the event, and the party sees it on the page after, so `Told` must be earlier than the current page.
+
+## 10. An event the page leaves out (#437): design, not built
+
+Core marks an event as told at the rest, before the page is written. Once in 24 told pages the Resolver was given the event
+and its beat left it out. The Narrator retells the beat, so the page left it out too, and the event is lost.
+
+All three ways need one closed question, asked only on a page whose rest tells an event (at most one a rest, never two rests
+running, one or two events an act): *does this text tell this event?* YES or NO, both orders, as our other checks. Such a
+check took 0.15 to 0.4 s in the two live runs (eval mode, medians).
+
+| | A. Ask after the page, tell it on the next | B. Ask of the beat, the Resolver tries again | **C. Ask of the beat, code adds the event** |
+|---|---|---|---|
+| New state | an event `NightMissed`, with its place in `Evolve`, the DM screen and the players' view | none | none |
+| When it was missed | the next page's Resolver gets the note, if the party is still there; else the event waits for a later rest | a second Resolver answer, with its own ops: which of the two to keep is a new rule | the event's own words go after the beat and the summary, before the Narrator writes |
+| Seconds, each told page | 0.4, behind the page | 0.4, before the page | 0.4, before the page |
+| Seconds more when missed | 0 | about 4 (a Resolver answer: median 3.8) | 0 |
+| Weak point | the player has already answered another page; a visitor stands there untold for a page | may leave it out again | the added words may read as an afterthought, or say twice what the beat said another way |
+
+**Choice: C.** It has no new state and no second answer. The pattern is in the app: code adds "X is dead." to the beat and the
+summary when a death comes after they are written (#290, `Deaths.toldAfter`). No op is missing: a dream and a sign have none,
+and Core has already brought a visitor. The summary has the event too, so later pages know of it. Since the Resolver's answer
+is kept as it is, nothing changes on the 23 pages of 24 that told it. About 40 lines, tests included.
+
+- Code adds only on a clear NO. An event told twice on one page is worse than one lost: in doubt, nothing is added.
+- What is added: the event's words (`NightEvent.What`), after "In the dark, their sleep is broken:", "One of them dreams:" or
+  "As they wake:".
+- Names: the Narrator's view of the page is worked out from the beat, so the words are added before that.
+
+**Is it worth it?** It is small, but the fault is rare: about one event in 24. Nothing in the story hangs on one. I would build
+it after #436, which costs the player something in 10 evenings of 24.
+
+### Marks, a draft (to be frozen before any wording)
+
+*The question.* Tuning: the 48 beats of the two runs, each with its place's planned event (24 told, 24 `quiet`), labelled by
+hand from the beat. Blind, once, 3 repeats: the 24 beats of #439's run, each with its own event and with another place's.
+
+| Mark | Bar |
+|---|---|
+| J1. A told event called missing (it would be told twice) | 0 of 24 on any repeat |
+| J2. A missing event found | 20 of 24 on each repeat |
+
+*The page.* 12 `quiet` beats that lack the event, with the words added, narrated once. One blind reader, not told which part was added.
+
+| Mark | Bar |
+|---|---|
+| J3. The event is on the page, in its moment | 11 of 12 |
+| J4. It is told once, and the page stops there and decides nothing | 10 of 12 |
+| J5. It reads as part of the page, not as an added note | 10 of 12 |
+
+GPU: about 2 minutes in eval mode (some 200 short questions and 12 pages).
