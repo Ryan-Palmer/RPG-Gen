@@ -247,6 +247,20 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
+            // The events in the night (#338): written once for each act, and marked ready by what the party has done.
+            let! nights, nightProblem =
+                match calls.Arc with
+                | Some writer when last.Number > 0 && last.Round.IsNone ->
+                    task {
+                        try
+                            return! NightStep.step writer pages ct
+                        with error ->
+                            return [], Some $"the events in the night failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc nights pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
@@ -265,7 +279,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let advanced = { advanced with Danger = danger }
             let pages = withArc dangerEvents pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
+            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -327,7 +341,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     }
 
             let problems =
-                arcProblems @ Option.toList reviseProblem @ Option.toList dangerProblem @ Option.toList problem
+                arcProblems
+                @ Option.toList reviseProblem
+                @ Option.toList nightProblem
+                @ Option.toList dangerProblem
+                @ Option.toList problem
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the
