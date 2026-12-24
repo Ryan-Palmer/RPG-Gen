@@ -336,6 +336,31 @@ How they are counted (written before any run). P6 and J3 count the 22 pages told
 
 - *After a camp the walk begins at dusk* (pages 3, 25, 26, 27, 29: every N, T and X, and five of the S). A camp is always sixteen hours long (section 7), so a party that set out at half past five in the afternoon goes on at half past five each day. Given the true hours, the Narrator told them; the run before had hidden it behind a morning that the clock did not have.
 - *Nothing says that the walk stopped* (pages 5, 6, 8, 20, 21, and 25 again). Code now tells the step in one sentence before the row's words: after how long, and whether for a person or a thing (`stoppedFor`).
+
+**The join itself: three designs, compared on paper** (24 December, no GPU). Five rounds on these pages each mended one fault and found another, so the join is looked at and not its words. Two authors on one page make the seam, the repeats and the clock faults.
+
+| | A. Code tells the whole page of a stop or a night | B. The stop is a page of its own | C. The join as it is |
+|---|---|---|---|
+| The player reads | One sentence on who set out, the road and the weather, the nights if any, then the encounter: about 80 words | A walk that ends nowhere, then a second page with the encounter | A paragraph of walking, then the encounter: about 125 words |
+| Can still go wrong | It is plain, and its first sentence comes back. A name or a weather that does not fit the sentence | The facts: the Narrator had the encounter wrong on 4 of 22 pages in both blind sets (P6). The first page ends without a reason, and the second answers nothing that the player said. A stop is not in the state that the Resolver sees, so that must be built | Repeats, seams, and hours that the walk makes up |
+| Code | Out: `walkNote`, the notes about nights, the hidden places, the two streams, the parts of `Telling` (about 100 lines). In: one sentence and an arrival (about 40) | Out: the same, and the 89 told lines. In: a stop in the state, and a second page in a turn | None goes |
+| Model calls for the page's words | none | two pages, one with a Resolver | one |
+
+*The readers.* Eleven journeys from `pages-tune-3` that meet a row of the road table with no night before it, each told as A and as C (the words of run tune6 with the new step before the encounter). One fresh reader, blind to which was which: A on 6 (4 clearly), C on 5 (1 clearly). A second read each series in order: C tires at page 3 or 4, A at 5 or 6; A clearly for ten journeys or more, after allowing for having read it first. The words that are not shared are about as alike in both (0.12 and 0.11 of the content words, over all pairs of pages). Both readers lack somebody of the party in A, and found two of its openings stiff. So its first sentence now names who set out ("In cold rain off the sea, Mira and Bram left Cliff Foot by the road to Gannet Light"); no reader has seen that yet.
+
+**Recommended: A, with one author on every page.** Code tells each page with a stop from the road table, and each page with a night, an arrival or a threat after a night too. The Narrator tells the rest whole: a quiet day's journey, a threat or a change of weather on the same day; those passed their marks twice (P1 to P3, P5), and P4 once strictly.
+
+*Marks, if A is chosen* (`pages-3`, unread; 31 pages by code, 17 by the Narrator; two blind readers, the same rule for a fault). They take the place of J1 to J4, P6, P7 and P8; P1 to P5 stay as they are, for the pages they fit.
+
+| | Pages | Mark |
+|---|---|---|
+| A1 | the 31 by code | none contradicts itself, tells anything twice, or has a wrong night (X, T, N) |
+| A2 | the 31 by code | none has a fact wrong (H), and all 22 encounters are understood (W) |
+| A3 | the 31 by code | a plain seam (S) on at most one |
+| A4 | the 17 by the Narrator | no fault in A, B, C, D or F; at most one in each of E, H, X and T |
+| A5 | ten pages by code in a row, one fresh reader | does not tire before page 5, and would live with them for ten journeys |
+
+A1 to A3 and A5 need no GPU: a fault there is a fault in the code or the table, mended before the 17 pages are run.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 
