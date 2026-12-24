@@ -14,6 +14,8 @@ Today's plans hang together, so they stay. The question is how to make the next 
   in giants' bones gives "marrow" in 8 of 8.
 - **What did work in #223:** code picked the kind of trouble from a list, never one of the earlier book's. 21 of 24 were new.
   The request also was short and the place was new, and nobody knows which of the three did it.
+- **Holly's lessons speak both ways** (`holly-lessons.md`). Words quoted in a rule become stock phrases. But a short note at the end
+  that named the worn phrases, and said not to say the same thing in other words, stopped the repeats (0 of 16, from 5).
 
 So I propose to try two ways on worlds already used, and to test only the better one.
 
@@ -70,13 +72,19 @@ Eval mode, about 13.5 s a plan (measured in #327), the arc's shape only, as in #
 
 | Step | Plans | GPU |
 |---|---|---|
-| 1. Try T and K on the six worlds of #327's last run, with saved plans as the stories told: one story told, and four told | 24 | 6 min |
+| 1. Try T and K on the six worlds of #327's last run, with saved plans as the stories told: one story told, and four told | 24, and K's questions | 7 to 8 min |
 | 2. The test, once, on 8 new worlds, with the better way only | 64 | 15 min |
 
-**21 minutes in all,** at most 25. One wording each: step 1 chooses and does not tune.
+**About 23 minutes in all,** at most 25. If it runs slow, the fifth stories go first: they are only reported. One wording each: step 1
+chooses and does not tune.
 
-**Step 1's rule.** One fresh reader sees each new plan beside the stories told and says if it is one of them again. The
-way with more new stories of 12 goes on; at a tie, T. If neither has 9 of 12, the run stops there and #482 is not solved this way.
+**Step 1's rule.** One fresh reader sees each new plan beside the stories told and says if it is one of them again, if it
+hangs together, and if it suits the world. A way is out if fewer than 9 of its 12 plans are new, or if more than 2 of them do not
+hang together, or more than 2 do not suit. Of those left, the one with more new stories goes on; at a tie, T. If none is left, the
+run stops there and #482 is not solved this way.
+
+The four stories told are today's plans, so they are one plot four times. Step 1 thus tests a long block, not a list of different
+plots. Only the fifth stories of step 2 show that.
 
 **Step 2.** A fresh author writes the 8 worlds and their parties first; nobody here has used them. In each world:
 
@@ -93,11 +101,12 @@ The place and the party stay the same in a row. That is the hardest case, and it
 | 1 | The same story: pairs within a row, 6 in each of 8 worlds, the mean of the readers | at most 12 of 48 (today's should be near 46) |
 | 2 | Hangs together: stories 2 to 4; a plan fails if either reader says that it does not | at most 2 more failures of 24 than today's |
 | 3 | Suits the world and the party: the same count | at most 2 more failures of 24 than today's |
-| 4 | Names, by code: stories 2 to 4 that cast a person, creature or place of an earlier story in their row, by the same name | no more than today's |
+| 4 | Names kept, by code: the plan calls the start place and the heroes by their own names, and names nobody in an act who is not in its cast | at most 2 more failures of 24 than today's |
 
 All four must pass. Mark 1's bar is #223's: Ryan accepted a next book that repeats one time in four.
 
-- **Mark 4 is my reading of "names kept".** If you meant another thing, say so before the run.
+- **"Names kept" can be read in another way:** a new story has no person or place of an earlier one. Code counts that too, without the
+  start place, and it is reported. Stock names such as Vane come back in any plan, so it would be a poor mark.
 - **How sure is mark 2?** With 24 plans it is rough. If 5% of today's plans fail and the new way changes nothing, it passes
   95% of the time. If the new way fails as often as #327's roll did (25%), it still passes 16% of the time.
 - **Reported beside them:** same story by place in the row; the fifth stories, read alone; and, for T, how many
