@@ -85,9 +85,9 @@ The first three matter most. Choice 1 is decided and built (Ryan, 23 Dec: "Yes, 
 24. A bargain at the trader's counter does not use a Bardic die or Tactical Mind.
 25. Some gear has no copper price (ammunition, foci, instruments).
 
-## Not fixed, because it changes what the model is told
+## Fixed later, because it changes what the model is told
 
-**Always-prepared spells count against the number of prepared spells** (Ryan-Palmer/RPG-Gen#404). The SRD gives them on top. A ranger should also know Entangle at level 1, Ensnaring Strike at 2 and Goodberry at 3; a paladin Shield of Faith at 2 and Heroism at 3. A druid's Speak with Animals (from Druidic) is missing too. The fix is small: take the always-prepared spells out before the count in `Setup.pcAs` and `Spellcasting.levelUp`. It adds a spell to the caster's line in the prompt and to the spell list in the schema. Neither cassette has a caster, but the eval sets do, so it needs a new baseline.
+**Built on 24 Dec (`always-prepared.md`); the text below is as found.** **Always-prepared spells count against the number of prepared spells** (Ryan-Palmer/RPG-Gen#404). The SRD gives them on top. A ranger should also know Entangle at level 1, Ensnaring Strike at 2 and Goodberry at 3; a paladin Shield of Faith at 2 and Heroism at 3. A druid's Speak with Animals (from Druidic) is missing too. The fix is small: take the always-prepared spells out before the count in `Setup.pcAs` and `Spellcasting.levelUp`. It adds a spell to the caster's line in the prompt and to the spell list in the schema. Neither cassette has a caster, but the eval sets do, so it needs a new baseline.
 
 ## Also left
 
