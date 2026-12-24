@@ -718,7 +718,7 @@ It cannot stop a nameless darkness in the *words* of act 3. A line in today's on
 **2. A trouble says where it can happen (done, 24 December).** Every row has settings, from the set that places have, and a need `Harsh` for a trouble that a gentle world would not hold (`docs/design/roll-tables.md`). Nothing in play reads them yet.
 Twelve rows are new, for Under and Wild. A gentle world of one setting keeps 13 (City, Under, Wild) to 33 (Farm).
 
-- **It should mend mark 3.** 5 of the 6 plans that did not suit had a trouble that the labels now refuse. In 18 of the 48 plans none of the three troubles on offer suited the world, so the model had no good choice.
+- **It should mend mark 3.** 5 of the 6 plans that did not suit had a trouble that the labels now refuse (4 of 6 by the blind reader's alone). In 18 of the 48 plans none of the three troubles on offer suited the world, so the model had no good choice.
 - **Whether it helps mark 2 is not known.** By the labels in the table, 18 of 21 plans with a suitable trouble hang together, and 18 of 27 without. But I knew the failed plans when I labelled. By the blind reader's labels alone there is nothing: 19 of 26, and 17 of 22 (`suits.fsx`).
 
 ### How play would not tell one trouble twice
@@ -729,7 +729,7 @@ The run dealt each plan of a world other troubles, so its 0% says nothing of thi
 - A new story's three are dealt from the rows that suit, less those told in the player's saved stories, in any world.
 - If fewer than three are left, those told longest ago come back. In the thinnest worlds that is after 11 books.
 
-A new run would deal by this same rule, plan after plan. In the thin worlds it cannot deal 24 different ones any more, and mark 1 then tests what play would do.
+A new run would deal by this same rule, plan after plan. In the thin worlds it cannot deal 24 different ones any more, and mark 1 is then hardly more than a check that plans follow the roll.
 
 ### The run, if it is approved
 
@@ -753,11 +753,12 @@ H, and E (P with both changes): 8 plans each on six **new** worlds by a fresh au
 - *Mark 2:* 39 to 44 of 48 expected, 41 to 45 needed. This is the weak one.
 - *Mark 3:* likely to pass now. *Mark 4:* about 33 for the stricter reader, against 31, if marks 2 and 3 hold.
 
-**What would raise them: a check on the finished plan, tested first on plans we have.** One closed question to Gemma: does the last act settle the trouble that the first act began? On NO, the last act is written once more. It is worth having only if Gemma sees what the readers saw. The 144 saved plans of the
-two rolls have the readers' answers, 35 of them "does not hang together". So first ask Gemma about those, each in both orders: about 5 GPU minutes, a guess, and no new plans.
+**What could raise them: a check on the finished plan, tested first on plans we have.** One closed question to Gemma: does the last act settle the trouble that the first act began? On NO, the last act is written once more. The question adds perhaps 1 s to the start, and a rewrite about 4 (guesses).
 
-- *Pass:* it finds at least 18 of the 35, and wrongly stops at most 11 of the other 109. Then it joins E, and I would guess one in two.
-- *Fail:* no check. Then I would not spend the 33 minutes on one in three.
+- *The test:* the 144 saved plans of the two rolls, each asked in both orders, about 5 GPU minutes. The readers said "does not hang together" of 35. The question's words are committed before the test and stay as they are. *Pass:* it finds at least 18 of the 35 and wrongly stops at most 11 of the other 109.
+  48 of the plans were made on engine 2.89.0; that is no matter here, as Gemma judges them all on 2.90.0.
+- *What a pass would show:* that Gemma can see a broken plan. Not that E gains much: the closed owner already takes away most of what the check would find. Of the 35, only 14 had a last danger known from act 1, 2 of them in P. So I give no new figure.
+- *My advice:* pass, then the run with the check in E. Fail, then stop here: 33 minutes for one chance in three is a poor buy.
 
 A larger run would only make the answer surer, and easier marks would only hide the fault.
 

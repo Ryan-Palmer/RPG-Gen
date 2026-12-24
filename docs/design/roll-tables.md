@@ -58,7 +58,7 @@ Eight writers, each from another seed (trades, weather, water, law, custom, anim
 an editor kept about a third; one more read across the tables. A second round added 53 bolder rows. Two fresh readers then read the kept tables, and I took out all rows that both called
 unclear, stock or empty, and one of most pairs that both called the same idea. The brief is `spikes/tables-364/brief.md`. **All of them are one model, so they share its taste.** Ryan is the first other reader.
 
-**Threats got their settings on 24 December (#327).** Two labelled them apart: a session that knew which of #327's plans had failed, and a blind reader. A setting stays only where both named it (two rows were settled by hand). Twelve rows are new, six each for Under and Wild. A gentle world with no magic and no gods keeps:
+**Threats got their settings on 24 December (#327).** Two labelled them apart: a session that knew which of #327's plans had failed, and a blind reader. A setting stays only where both named it (two rows were settled by hand). Twelve rows are new, six each for Under and Wild; the same blind reader read their last wording too, but for one reason (the moved stones). A gentle world with no magic and no gods keeps:
 
 | City | Coast | Water | Farm | Mountain | Under | Wild |
 |---|---|---|---|---|---|---|

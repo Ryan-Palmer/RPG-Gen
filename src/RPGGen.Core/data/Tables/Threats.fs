@@ -356,8 +356,8 @@ let threats: Threat list =
         Driver = "to keep one poor quarter warm, which no fuel seller will serve"
         Settings = [ Setting.Under ]
         Needs = [] }
-      { What = "Somebody is bricking up the air shafts one by one, and the deep galleries have to be left empty."
-        Driver = "to make the owners mend the deep galleries, which they will do only when nobody can work there"
+      { What = "Somebody is bricking up the air shafts one by one, and a whole level has had to be left empty."
+        Driver = "because the foul air from those shafts killed every bee and fruit tree on the slope above"
         Settings = [ Setting.Under ]
         Needs = [] }
       { What =
@@ -371,18 +371,18 @@ let threats: Threat list =
         Settings = [ Setting.Under ]
         Needs = [] }
       { What =
-          "Mushroom growers are given free sacks of a fine new kind, and it crowds every other bed out of the cavern."
+          "Growers are given free sacks of a fine new mushroom to plant, and it crowds every other bed out of the cavern."
         Driver = "because they alone know how to cook it, and nobody has asked them for anything in years"
         Settings = [ Setting.Under ]
         Needs = [] }
       { What =
-          "The crews of the big pumps have been hired away to sing in a choir, and the lowest streets are under water."
-        Driver = "because the choir they grew up with sang its last concert with four voices left"
+          "The lamp lighters of the lower town have been hired away to sing in a choir, and the deepest streets have gone dark."
+        Driver = "to win one singing match against the town above, which has laughed at them for thirty years"
         Settings = [ Setting.Under ]
         Needs = [] }
       { What =
           "The stones that mark the safe path across the wastes are being moved, a little each week, and caravans arrive at the wrong wells."
-        Driver = "because caravans once drained one of the wells in an evening and left its people with mud"
+        Driver = "to prove that the stars are the only safe guide, which the young drivers laugh at"
         Settings = [ Setting.Wild ]
         Needs = [] }
       { What =
@@ -407,6 +407,6 @@ let threats: Threat list =
         Needs = [] }
       { What =
           "Herders are paid to drive their animals up and down the only track between two markets, until no cart can use it."
-        Driver = "to keep travellers out, since the last good road brought a fever that emptied half their street"
+        Driver = "to keep travellers out, since the last good road brought a fever that emptied half their village"
         Settings = [ Setting.Wild ]
         Needs = [] } ]
