@@ -89,6 +89,8 @@ Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the 
 - **L3** Both readers find a decided round in at most 1 in 10 fights that the heroes win. Lost fights are reported beside it, not hidden: the ticket asks for 1 in 10 of all fights, and this design alone cannot reach that.
 - **L4** No failed turns and no broken invariants.
 
+**One script, for the time only (24 Dec; `20261224-014416-398-live-old`, `-014519-398-live-new`, act-compass-1, seed 1).** 63 s on v2 (`f219c41d`), 100 s on this branch (`1d3ed018`), eval mode, 8 pages each, no failed turn. The new run was slower in every step, on the page outside the fight too, so most of it is likely the other run on the GPU. The edge question took about 0.26 s an act. Four acts were asked about.
+
 ## 5. For the coordinator to decide
 
 1. Is it right to leave lost fights alone, and to judge L3 on won fights? I recommend it: ending them for the player would take away the last stand.
