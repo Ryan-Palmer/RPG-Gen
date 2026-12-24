@@ -391,7 +391,7 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                 |> List.filter (fun id -> not (List.contains id world.Party))
                 |> List.map (fun id ->
                     let who = finished.Characters[id]
-                    who.Name, finished.Locations[who.Location].Name)
+                    who.Name, World.placeName finished who.Location)
               Tale = tale
               Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
               Others = [] }

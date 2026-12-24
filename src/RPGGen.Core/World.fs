@@ -1145,6 +1145,13 @@ module World =
     let isRoadside (world: World) (place: LocationId) =
         world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
 
+    /// What a reader calls a place: a stop's own name is ours, and not for them.
+    let placeName (world: World) (place: LocationId) =
+        if isRoadside world place then
+            "the roadside"
+        else
+            world.Locations.TryFind place |> Option.map _.Name |> Option.defaultValue (Id.location place)
+
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList
 
