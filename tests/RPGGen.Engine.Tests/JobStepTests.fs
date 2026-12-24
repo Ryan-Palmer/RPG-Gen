@@ -1,117 +1,46 @@
-/// The words of a side job (#272): the schema has only what the job needs, and one refused job costs only itself. No model.
+/// The words of a side job (#272): the model is told nothing that is hidden, and one refused job costs only itself. No model.
 module RPGGen.Engine.Tests.JobStepTests
 
-open System.Text.Json.Nodes
 open System.Threading
 open System.Threading.Tasks
 open Expecto
 open RPGGen.Core
+open RPGGen.Core.Tables
 open RPGGen.Engine
 open RPGGen.Engine.Tests.NotebookPromptTests
 
-/// Whoever asks: anybody of the fixture.
-let private asker = (Seq.head world.Characters.Values).Id
-
-let private rollOf task twist =
-    { (Jobs.rollAll (Rng.seeded 3UL) Jobs.rows [] [ asker ] [ task ]).Head with
-        Twist = twist }
-
-let private root (roll: JobRoll) =
-    match JsonNode.Parse(Schema.jobWords roll) with
-    | null -> failtest "no schema"
-    | node -> node
-
-let private fields (node: JsonNode) =
-    match node["properties"], node["required"] with
-    | (:? JsonObject as properties), (:? JsonArray as required) ->
-        let names = [ for property in properties -> property.Key ]
-
-        Expect.equal
-            [ for field in required do
-                  match field with
-                  | null -> ()
-                  | field -> field.GetValue<string>() ]
-            names
-            "every field is asked for"
-
-        names
-    | _ -> failtest "not an object"
-
-let private at (path: string list) (node: JsonNode) =
-    path
-    |> List.fold
-        (fun (node: JsonNode) name ->
-            match node["properties"] with
-            | null -> failtest $"no properties above {name}"
-            | properties ->
-                match properties[name] with
-                | null -> failtest $"no {name}"
-                | child -> child)
-        node
-
-let private words (node: JsonNode) =
-    match node["enum"] with
-    | :? JsonArray as values ->
-        [ for value in values do
-              match value with
-              | null -> ()
-              | value -> value.GetValue<string>() ]
-    | _ -> []
-
-let private job (roll: JobRoll) place : JobDraft.Job =
-    { Kind = roll.Places.Head.Name
-      PlaceName = place
-      PlaceLook = "A white tower."
-      PersonName = roll.Names.Head
-      PersonLook = "The lamp keeper."
-      PersonWants = "To leave the light."
-      Object = None
-      Beast = None
-      Why = "Nobody has said."
-      Hidden = Some "A bag is packed."
-      Goal = "Go and ask."
-      Title = "The Lamp" }
+let private rolls = Jobs.roll (Rng.seeded 3UL) Troubles.troubles [] 100 Places.places
 
 [<Tests>]
 let tests =
     testList
         "The words of a side job (#272)"
-        [ test "the schema has only the fields that the job needs" {
-              for task in Jobs.tasks do
-                  for twist in [ None; Some JobTwist.LeftOut ] do
-                      let roll = rollOf task twist
-                      let schema = root roll
-                      let names = fields schema
-                      Expect.equal (List.contains "Object" names) (Jobs.about task <> Jobs.OnlyThem) $"{task}: object"
-                      Expect.equal (List.contains "Beast" names) (task = JobTask.Hunt) $"{task}: beast"
-                      Expect.equal (List.contains "Hidden" names) (Jobs.hides roll) $"{task}: hidden"
-                      Expect.isFalse ((schema.ToJsonString()).Contains "null") $"{task}: nothing may be left out"
-                      Expect.equal (words (at [ "Kind" ] schema)) (roll.Places |> List.map _.Name) "its own places"
-                      Expect.equal (words (at [ "PersonName" ] schema)) roll.Names "a name that was rolled"
+        [ test "the request holds what the one who asks says, and nothing that is hidden" {
+              for roll in rolls do
+                  let request = JobPrompts.user world [] roll
+                  let text = Jobs.filled roll ("the " + roll.Place.Name)
+                  let trouble = roll.Trouble
 
-                      if Jobs.about task = Jobs.APerson then
-                          Expect.equal (words (at [ "Object"; "Name" ] schema)) roll.OtherNames "another name"
-          }
+                  for told in [ trouble.Why; trouble.Goal ] do
+                      Expect.stringContains request (text told) "told"
 
-          test "the request lists the names that the schema allows" {
-              let roll = rollOf JobTask.MakePeace None
-              let request = JobPrompts.user world [] roll
-
-              for name in roll.Names @ roll.OtherNames do
-                  Expect.stringContains request name "offered"
+                  for hidden in [ trouble.Really; trouble.Shown; trouble.First.Wants; trouble.Second.Wants ] do
+                      Expect.isFalse (request.Contains(text hidden)) hidden
           }
 
           testTask "a job that is refused twice does not cost the next one" {
-              let rolls = Jobs.rollAll (Rng.seeded 3UL) Jobs.rows [] [ asker ] [ JobTask.FindOut; JobTask.FindOut ]
+              let two = List.truncate 2 rolls
 
               let write: JobStep.JobWriter =
-                  fun roll _ _ -> Task.FromResult(Ok(job roll (if roll = rolls.Head then "" else "Gull Light")))
+                  fun roll _ _ ->
+                      let words = Jobs.plain roll
+                      Task.FromResult(Ok(if roll = two.Head then { words with Why = "" } else words))
 
-              let! made = JobStep.word write world [] rolls CancellationToken.None
+              let! made = JobStep.word write world [] two CancellationToken.None
 
               match made with
-              | [ (_, Error(refused: string)); (_, Ok(kept: JobDraft.Job)) ] ->
-                  Expect.stringContains refused "place name is empty" "why"
-                  Expect.equal kept.PlaceName "Gull Light" "the second job"
+              | [ (_, Error(refused: string)); (_, Ok(kept: JobWords)) ] ->
+                  Expect.stringContains refused "reason is empty" "why"
+                  Expect.equal kept (Jobs.plain two[1]) "the second job"
               | other -> failtestf "%A" other
           } ]

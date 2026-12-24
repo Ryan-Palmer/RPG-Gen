@@ -21,6 +21,7 @@
     <Compile Include="data/Tables/Camp.fs" />
     <Compile Include="data/Tables/Rumours.fs" />
     <Compile Include="data/Tables/Things.fs" />
+    <Compile Include="data/Tables/Troubles.fs" />
     <Compile Include="Odds.fs" />
     <Compile Include="data/Spells.fs" />
     <Compile Include="data/Features.fs" />

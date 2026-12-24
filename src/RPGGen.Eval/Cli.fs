@@ -211,11 +211,14 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "jobs-drafts"
         Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))
     | [ "jobs"; "samples" ], [] ->
-        if has "--check" then
-            Ok JobsCommand.samplesCheck
-        else
-            let label = text "--label" |> Option.defaultValue "jobs-samples"
-            Ok(fun () -> Context.wait (JobsCommand.samplesRun label))
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "blind" as set when has "--check" -> Ok(JobsCommand.samplesCheck set)
+        | "tune"
+        | "blind" as set ->
+            Ok(fun () ->
+                Context.wait (JobsCommand.samplesRun set (text "--label" |> Option.defaultValue "jobs-samples")))
+        | other -> Error $"unknown set '{other}' (use tune or blind)"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).

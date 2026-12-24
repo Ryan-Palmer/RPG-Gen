@@ -1,4 +1,4 @@
-/// Side jobs' call (#272, docs/design/jobs.md section 3): the words of a job that code rolled, one call for each.
+/// Side jobs' call (#272, docs/design/jobs-place.md section 4): the words of a job that code rolled, one call for each.
 module RPGGen.Engine.JobStep
 
 open System
@@ -8,7 +8,7 @@ open RPGGen.Core
 open RPGGen.Engine.Shared
 
 /// The call: the job, the request.
-type JobWriter = JobRoll -> string -> CancellationToken -> Task<Result<JobDraft.Job, string>>
+type JobWriter = JobRoll -> string -> CancellationToken -> Task<Result<JobWords, string>>
 
 let writer (engine: Engine) : JobWriter =
     let agent = Llm.agent (Llm.chatClient engine.Http engine.Settings) "jobwriter" JobPrompts.writer 0.8f
@@ -20,7 +20,7 @@ let writer (engine: Engine) : JobWriter =
             let! result =
                 task {
                     try
-                        let! result, _, _ = Llm.runJson<JobDraft.Job> agent "job" (Schema.jobWords roll) prompt ct
+                        let! result, _, _ = Llm.runJson<JobWords> agent "job" Schema.jobWords prompt ct
 
                         return result
                     with
@@ -44,21 +44,19 @@ let taken (world: World) =
 
 /// The words of `rolls` in order, each checked by code with one retry. One that fails costs only itself.
 let word (write: JobWriter) (world: World) (pages: Page list) (rolls: JobRoll list) (ct: CancellationToken) =
-    let names (job: JobDraft.Job) =
-        job.PlaceName :: job.PersonName :: (job.Object |> Option.map _.Name |> Option.toList)
-
     let rec go (used: string list) (left: JobRoll list) =
         task {
             match left with
             | [] -> return []
             | roll :: rest ->
-                let check job =
-                    match Jobs.problems used roll job with
-                    | [] -> Ok job
+                let check words =
+                    match Jobs.problems used words with
+                    | [] -> Ok words
                     | problems -> Error problems
 
                 let! made = ArcStep.twice (write roll) check (JobPrompts.user world pages roll) ct
-                let! others = go (used @ (made |> Result.map names |> Result.defaultValue [])) rest
+                let own = made |> Result.map (_.PlaceName >> List.singleton) |> Result.defaultValue []
+                let! others = go (used @ own) rest
                 return (roll, made) :: others
         }
 

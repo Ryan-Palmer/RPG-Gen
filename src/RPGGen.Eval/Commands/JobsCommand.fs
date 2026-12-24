@@ -301,42 +301,39 @@ let compareDrafts (head: string) (now: string) =
     printfn "%s  %-50s %s" (if mark.Passed then "pass" else "FAIL") mark.Name mark.Found
     0
 
-// ---------- The sample jobs (docs/design/jobs.md section 6) ----------
+// ---------- The sample jobs (docs/design/jobs-place.md section 6) ----------
 
-/// Turn pages played of each town's first job.
-let private samplePages = 5
 
-let private samples () = JobSamples.load (file "samples")
+/// The set `tune` or `blind`, each town with its places in order and its jobs.
+let private sampleTowns (set: string) =
+    let set = JobSamples.load (file $"places-{set}")
+    JobSamples.rolls set (SideQuestSet.load (file set.Situations))
 
-let private sampleTowns () =
-    let situations = situations ()
+let private keyOf (situation: SideQuestSet.Situation) (number: int) = $"{situation.Key}-{number}"
 
-    [ for town in (samples ()).towns do
-          let situation = situations |> List.find (fun known -> known.Key = town.Situation)
-          let world = Evolve.fold Evolve.empty (SideQuestSet.opening situation)
-          situation, world, JobSamples.rolls (samples ()).seed world town ]
+/// `jobs samples --check`: the places drawn for each town, in order, and the rows' own words for its jobs. No model.
+let samplesCheck (set: string) () =
+    for situation, places, jobs in sampleTowns set do
+        printfn
+            "%s %s: %s"
+            situation.Key
+            situation.Place.Name
+            (places |> List.truncate 5 |> List.map _.Name |> String.concat ", ")
 
-/// `jobs samples --check`: the rolled facts. No model.
-let samplesCheck () =
-    for situation, world, rolls in sampleTowns () do
-        for roll in rolls do
-            let twist = roll.Twist |> Option.map string |> Option.defaultValue "none"
-            printfn "%s %O, %O, %O, twist %s: %s" situation.Key roll.Task roll.How roll.Pay twist roll.Want.Text
-
-            printfn
-                "    asked by %s; places %s"
-                world.Characters[roll.Giver].Name
-                (roll.Places |> List.map _.Name |> String.concat ", ")
+        printfn
+            "%s"
+            (JobSamples.sheet
+                true
+                [ for index, roll in List.indexed jobs -> keyOf situation (index + 1), situation, roll, Jobs.plain roll ])
 
     0
 
-/// `jobs samples`: words every job, then plays the first of each town.
-let samplesRun (label: string) =
+/// `jobs samples`: words every job. The sheets hold the offers alone and with the facts, by the model and by the rows.
+let samplesRun (set: string) (label: string) =
     task {
         let! engine, folder, mode = start label
         let write = JobStep.writer engine
-        let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
-        let tries = ConcurrentQueue<JobRoll * Result<JobDraft.Job, string> * float>()
+        let tries = ConcurrentQueue<JobRoll * Result<JobWords, string> * float>()
 
         let kept: JobStep.JobWriter =
             fun roll prompt ct ->
@@ -348,11 +345,11 @@ let samplesRun (label: string) =
                 }
 
         let! worded =
-            sampleTowns ()
-            |> Shared.inOrder (fun (situation, world, rolls) ->
+            sampleTowns set
+            |> Shared.inOrder (fun (situation, _, rolls) ->
                 task {
                     do! ModelGuard.ensure (ModelGuard.live mode) $"before {situation.Key}"
-                    let! jobs = JobStep.word kept world [] rolls CancellationToken.None
+                    let! jobs = JobStep.word kept (JobSamples.world situation) [] rolls CancellationToken.None
 
                     return
                         [ for index, (roll, made) in List.indexed jobs do
@@ -362,7 +359,7 @@ let samplesRun (label: string) =
                                   { Situation = situation.Key
                                     Number = index + 1
                                     Roll = roll
-                                    Job = Result.toOption made
+                                    Words = Result.toOption made
                                     Tries = own |> List.map (fun (_, result, _) -> result)
                                     Error =
                                       match made with
@@ -374,9 +371,8 @@ let samplesRun (label: string) =
                               let result = outcome.Error |> Option.defaultValue "accepted"
 
                               printfn
-                                  "%s-%d %d tries, %.1f s: %s"
-                                  situation.Key
-                                  (index + 1)
+                                  "%s %d tries, %.1f s: %s"
+                                  (keyOf situation outcome.Number)
                                   own.Length
                                   outcome.Seconds
                                   result
@@ -385,100 +381,28 @@ let samplesRun (label: string) =
                 })
 
         let worded = List.concat worded
-        let good = worded |> List.filter (fun (_, outcome) -> outcome.Job.IsSome)
-        File.WriteAllText(Path.Combine(folder, "words.md"), JobSamples.wordsSheet (situations ()) (List.map snd good))
 
-        let playJob (situation: SideQuestSet.Situation) (roll: JobRoll) (job: JobDraft.Job) =
-            let header =
-                ExploitFixtures.header (ExploitFixtures.fixture ExploitFixtures.names.Head) $"samples-{situation.Key}" 1
+        let sheets name words =
+            let jobs =
+                worded
+                |> List.choose (fun (situation, outcome) ->
+                    words outcome
+                    |> Option.map (fun words -> keyOf situation outcome.Number, situation, outcome.Roll, words))
 
-            let bot =
-                Llm.agent
-                    (Llm.chatClient engine.Http engine.Settings)
-                    "playerbot"
-                    (EvalPrompts.playerBot EvalPrompts.Cooperative)
-                    0.9f
+            File.WriteAllText(Path.Combine(folder, $"{name}-offers.md"), JobSamples.sheet false jobs)
+            File.WriteAllText(Path.Combine(folder, $"{name}-facts.md"), JobSamples.sheet true jobs)
+            jobs.Length
 
-            let say (pages: Page list) =
-                task {
-                    if pages.Length = 1 then
-                        return JobSamples.firstLine job
-                    else
-                        let! move, _, _ =
-                            Llm.runJson<Schema.PlayerMove>
-                                bot
-                                "playermove"
-                                Schema.playerMove
-                                (Runner.botPrompt pages + $"\n\nThe party's job: {job.Goal}")
-                                CancellationToken.None
-
-                        return
-                            match move with
-                            | Ok move when move.Input.Trim() <> "" -> move.Input.Trim()
-                            | _ -> "We press on."
-                }
-
-            let turn (pages: Page list) =
-                task {
-                    do! ModelGuard.ensure (ModelGuard.live mode) $"before a page of {situation.Key}"
-                    let! input = say pages
-
-                    let! played, _ =
-                        Runner.withRetry (fun () ->
-                            Pipeline.turn engine header pages input ignore CancellationToken.None)
-
-                    return played
-                }
-
-            let rec go (pages: Page list) =
-                task {
-                    if pages.Length > samplePages then
-                        return pages, None
-                    else
-                        match! turn pages with
-                        | Error error -> return pages, Some error
-                        | Ok page -> return! go (pages @ [ page ])
-                }
-
-            go [ JobSamples.opening template situation roll job ]
-
-        let! stories =
-            [ for situation, outcome in good do
-                  match outcome.Job with
-                  | Some job when outcome.Number = 1 -> situation, outcome.Roll, job
-                  | _ -> () ]
-            |> Shared.inOrder (fun (situation, roll, job) ->
-                task {
-                    let clock = Stopwatch.StartNew()
-                    let! pages, error = playJob situation roll job
-
-                    for page in pages do
-                        Jsonl.append (Path.Combine(folder, "pages.jsonl")) {| Key = situation.Key; Page = page |}
-
-                    let failed = error |> Option.defaultValue ""
-
-                    printfn
-                        "%s played %d pages, %.0f s %s"
-                        situation.Key
-                        (pages.Length - 1)
-                        clock.Elapsed.TotalSeconds
-                        failed
-
-                    return JobSamples.storySheet situation roll job pages, (situation.Key, pages.Length - 1, failed)
-                })
-
-        File.WriteAllText(Path.Combine(folder, "stories.md"), stories |> List.map fst |> String.concat "\n")
+        let good = sheets "model" _.Words
+        sheets "rows" (fun outcome -> Some(Jobs.plain outcome.Roll)) |> ignore
         let seconds = worded |> List.map (fun (_, outcome) -> outcome.Seconds)
 
         report
             folder
             mode
             []
-            [ $"{good.Length} of {worded.Length} jobs were worded so that code accepts them"
-              sprintf "a job's words p50 %.1f s, p95 %.1f s" (Stats.median seconds) (Stats.percentile 0.95 seconds)
-              for _, (key, pages, failed) in stories do
-                  if failed <> "" then
-                      $"{key} stopped after {pages} pages: {failed}" ]
+            [ $"{good} of {worded.Length} jobs were worded so that code accepts them"
+              sprintf "a job's words p50 %.1f s, p95 %.1f s" (Stats.median seconds) (Stats.percentile 0.95 seconds) ]
 
         return 0
     }
