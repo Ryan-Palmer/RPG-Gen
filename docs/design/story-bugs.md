@@ -165,6 +165,26 @@ stories' rate, the mark is the smallest count of 24 that an unchanged build keep
 
 Reported, not a mark: the whole-story scorecard of the 24 against `386-new`, and how often the first chronicle entry keeps the event (19 of 24 before).
 
+**Result (24 Dec): marks 1, 2, 3 and 5 pass, mark 4 fails.** Runs `433-new-s1` to `s3` and `433-open-s4` to `s12`, the build of 0b887d6d (its files say
+33a6d42-dirty: it was built just before the commit). Read blind on 8 sheets, each with stories of all builds.
+
+| Mark | This build, of 96 | Passes at | `386-new`, of 24 | No line (`406-dev`), of 48 |
+|---|---|---|---|---|
+| 1. DROPPED | 18 (19%) | 27 | 5 (21%) | 26 (54%) |
+| 2. AGAIN | 7 (7%) | 11 | 3 | 4 (8%) |
+| 3. The player went toward it, and nothing was said | 5 (5%) | 12 | 2 | 7 (15%) |
+| 5. AGAIN on pages 3 to 7 | 0 of 24 | 3 | 4 of 72, all in `406-dev` stories | |
+| 4. By code | **92 right, 4 wrong** | 96 | | |
+
+**Mark 4's fault is in the check, not in the idea.** It took a hyphen for a part of the word, so "Tide-Takers", "Marrow-Eater" and "Silt-Walker" on
+the page did not count as told: 3 records lost their event for nothing. One word of a name was enough, so "deep" in another sense told of the
+Deep-Staircase. The count above (48 of 901, none missed) came from the same check, so it is wrong too. The corrected check asks that the page says every word of the
+name that the event uses. By code (`opening-check.fsx`) it differs from the run on just those 4 records, and it keeps 29 of 1,020 saved events off the record,
+where the run's build kept 39. It was made after the run, so no story has been played with it.
+
+Reported: the first chronicle entry kept the event in 24 of 24 whole stories (19 of 24 before; read by one reader who knew the build). Scorecard of the 24 against
+`386-new`: pages where the party is stuck 7% against 10%; stories that gave XP 1 against 3, too few to say anything. No turn failed.
+
 The recordings: compass and skirmish both (later pages of both read page 0's record). 14 replay tests fail until then (12 Engine, 1 Eval, 1 Server).
 
 Not done: the "short list of what was left open"; it belongs with the notebook.

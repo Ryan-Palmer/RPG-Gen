@@ -67,7 +67,7 @@ let recorded =
           match opening story with
           | Some event ->
               let bare = { first with Summary = first.Summary.Replace($" As it began: {event}", "") }
-              let due = (ArcPrompts.openingRecord (Evolve.ofPages [ first ]) bare).Contains event
+              let due = (ArcPrompts.openingRecord (Evolve.ofPages [ { first with Arced = None } ]) bare).Contains event
               due, first.Summary.Contains event
           | None -> () ]
 

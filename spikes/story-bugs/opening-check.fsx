@@ -8,7 +8,7 @@ open RPGGen.Engine
 for run, story in Saved.stories fsi.CommandLineArgs[1] do
     if run.Contains fsi.CommandLineArgs[2] then
         let first = List.head story.Pages
-        let world = Evolve.ofPages [ first ]
+        let world = Evolve.ofPages [ { first with Arced = None } ] // the world as it was when page 0 was recorded
 
         match world.Arc with
         | Some arc when arc.Opening.Situation <> "" ->
