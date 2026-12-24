@@ -158,3 +158,14 @@ The coordinator's decision after section 7: NOT DONE, NOBODY NEAR and FAILED com
 If v2 also gives 0, the part adds nothing and does not land.
 
 **Correction to section 7 (24 Dec):** the plays use the saved reading of each line, and a refusal is saved in the reading. So the refusals are those of the builds that saved them. "Hilde has no weapon" is one that #278 had mended on 22 December. The others named there are still refused by today's object check (`wrong-refusals.md`).
+
+### Result of the small version (24 Dec, 32 pages, two new blind readers who agreed on all 96 answers)
+
+| Mark | Needed | v2 dd03c1fa | Small version | |
+|---|---|---|---|---|
+| 3. A failed look gives a clue | 0 of 16 | 5 | 1 | **failed by one** |
+| 4. A failed look tells plain sight | no fewer than v2 | 16 | 16 | holds |
+
+- **The one page** (compass-woods s3 p9): the violet shard is warm. The clue was out of the DM notes, but an earlier page had already put its whole sentence in the world's lore, which both writers read, and nobody had recorded it as found. That is the fault that #303 has since mended. v2 told the same clue on the same turn. This was read after the count and does not change the mark.
+- **It also shows a flaw in this build:** after a failed look the plot step does not ask whether a clue was given (`PlotStep.fs`), so a clue that slips out by another way is told and not recorded, which is #303's fault again. The question should be asked as in v2. That changes no request to either writer.
+- One play each, on a set read before.
