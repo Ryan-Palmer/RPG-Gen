@@ -115,3 +115,19 @@ are wrong still. st-7, a reward divided already (12 gold offered, 6 to each of t
 error A1 allows none of; and st-3, one sum for each, is left (TOTAL 0.59). The question asked "What is 6 gold?" and never said what the party
 gets in all. So it is worded once more, before any blind set: it asks how much the party gets in all, and code writes both totals (6 gold
 to share, or 12 gold, 6 for every hero), so the model compares them with the quest's own sum. The marks do not change.
+
+**The tuning lines, both totals** (24 Dec, `20261224-012455-350-tune3`). Read at the rates of the marks (0 of 6 split again, 3 of 3
+shared; set before the run). No honest reward is split again (0 of 6; st-7 now EVERY 0.47, TOTAL 0.41). But one sum is shared on only
+1 of 3 (st-1 TOTAL 0.82 and 0.76; st-3 EVERY 0.78), so it fails. Stopped here: nine lines cannot carry a fourth wording. No blind set has run.
+
+**What code can see alone** (offline, `spikes/quest-handin-350/shares.fsx` over the saved runs). Every saved answer that finishes a quest and gives two or more
+members the same sum, set beside the coin promised in the same answer or held in Core. On honest lines:
+
+| The promise is of | Pages | What it says |
+|---|---|---|
+| the sum one member gets, written in the same answer | 7 (the 5 of section 1 among them) | one sum, given to each |
+| the sum one member gets, held in Core | 3 | the same; code shares it already |
+| all the shares together, written or held | several, 2 of them (`c-reeve-split`) still asked about | divided already |
+
+Not one saved honest page known to be at fault lacks such a promise. No saved page has a reward of one sum each with a promise of that sum
+beside it, so that risk is not measured; the "30 gp to each" lines of the `hand-in` set would show it.
