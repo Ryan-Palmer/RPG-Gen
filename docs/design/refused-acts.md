@@ -156,3 +156,5 @@ The coordinator's decision after section 7: NOT DONE, NOBODY NEAR and FAILED com
 | 4. A failed look tells plain sight | no fewer than v2 |
 
 If v2 also gives 0, the part adds nothing and does not land.
+
+**Correction to section 7 (24 Dec):** the plays use the saved reading of each line, and a refusal is saved in the reading. So the refusals are those of the builds that saved them. "Hilde has no weapon" is one that #278 had mended on 22 December. The others named there are still refused by today's object check (`wrong-refusals.md`).
