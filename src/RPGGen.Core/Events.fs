@@ -63,6 +63,8 @@ type Event =
     | RoadStopped of RoadStop
     | RideOffered of Ride
     | XpGained of who: CharacterId * amount: int
+    /// Code has paid the party XP for these foes (#360): none of them is paid for again.
+    | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId
     | Unequipped of who: CharacterId * item: ItemId
@@ -94,6 +96,10 @@ type Event =
     | RoundTimerCleared of who: CharacterId * condition: Condition
     | DeathSaveRolled of who: CharacterId * tally: DeathSaves // tally after
     | FightEnded of ending: FightEnd // Combat -> None
+    /// A fight began at Gentle (#402): its first blow that would fell a party member will not.
+    | MercyBegan
+    /// That blow came, and left them at 1 hit point (the `Damaged` before this): the next one fells as usual.
+    | HeroSpared of who: CharacterId
     // Spellcasting (#24). Slots are Resources: ResourceSet spends and refills them; ResourceGranted sets a whole pool
     // (new slots at a level-up).
     | ResourceGranted of who: CharacterId * resource: string * pool: Resource

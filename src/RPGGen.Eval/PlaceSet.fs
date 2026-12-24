@@ -5,7 +5,6 @@ module RPGGen.Eval.PlaceSet
 open System.IO
 open System.Text.Json
 open System.Threading
-open System.Threading.Tasks
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -93,33 +92,29 @@ let marks (outcomes: Outcome list) =
         Found = string under
         Passed = under <= 1 } ]
 
-let run (guard: unit -> Task<Result<unit, string>>) (engine: Shared.Engine) (items: Item list) (repeats: int) =
-    [ for repeat in 1..repeats do
-          for item in items -> repeat, item ]
-    |> Shared.inOrder (fun (repeat, item) ->
-        task {
-            do! ModelGuard.ensure guard $"before {item.Id}"
+/// The question for one item and for each place next to it, then the rules of play.
+let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
+    task {
+        let ask agent rule question words =
+            task {
+                let! odds, _ = Shared.askOdds engine agent rule question words CancellationToken.None
+                return odds
+            }
 
-            let ask agent rule question words =
+        let! odds = PlaceStep.askKind ask item.Name item.Description
+
+        let! ways =
+            item.Near
+            |> Shared.inOrder (fun (name, description) ->
                 task {
-                    let! odds, _ = Shared.askOdds engine agent rule question words CancellationToken.None
-                    return odds
-                }
+                    let! odds = PlaceStep.askKind ask name description
+                    return PlaceStep.kind odds
+                })
 
-            let! odds = PlaceStep.askKind ask item.Name item.Description
-
-            let! ways =
-                item.Near
-                |> Shared.inOrder (fun (name, description) ->
-                    task {
-                        let! odds = PlaceStep.askKind ask name description
-                        return PlaceStep.kind odds
-                    })
-
-            return
-                { Id = item.Id
-                  Repeat = repeat
-                  Wanted = item.Kinds
-                  Said = PlaceStep.kind odds |> Option.map (PlaceStep.settle ways)
-                  Odds = odds }
-        })
+        return
+            { Id = item.Id
+              Repeat = repeat
+              Wanted = item.Kinds
+              Said = PlaceStep.kind odds |> Option.map (PlaceStep.settle ways)
+              Odds = odds }
+    }

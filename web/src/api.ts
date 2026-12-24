@@ -261,6 +261,8 @@ export interface StoryView {
   Recap?: Recap;
   /** Every player character is dead (#126), or the book has closed (#211): the server refuses new turns. */
   Ended: boolean;
+  /** The last page's picture has still to be drawn (#363); any other plate without one stays without. */
+  PlateToCome: boolean;
   Dice: PageDice[];
   /** Each page's music mood, in page order (#47). */
   Moods: string[];
@@ -948,8 +950,9 @@ export interface CounterReply {
   Counter: Counter;
 }
 
-const counterPost = <T>(id: string, path: string, body: object) =>
+const counterPost = <T>(id: string, path: string, body: object, signal?: AbortSignal) =>
   getJson<T>(`/api/stories/${encodeURIComponent(id)}/counter${path}`, {
+    signal,
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -961,10 +964,12 @@ const seen = ({ Trader, Page, Seen }: Counter) => ({ Trader, Page, Seen });
 export const counterLook = (id: string, trader: string) => counterPost<Counter>(id, "", { Trader: trader });
 export const counterTerms = (id: string, counter: Counter, deal: Deal) =>
   counterPost<Terms>(id, "/terms", { ...seen(counter), Deal: deal });
-/** Refused (409) when the counter is not as `counter` shows it, or the page is still being finished. */
-export const counterOffer = (id: string, counter: Counter, deal: Deal) =>
-  counterPost<CounterReply>(id, "/offer", { ...seen(counter), Deal: deal });
-export const counterUndo = (id: string, counter: Counter) => counterPost<CounterReply>(id, "/undo", seen(counter));
+/** Refused (409) when the counter is not as `counter` shows it. Answered once the page's last steps are done, which can
+ *  take a while: `signal` takes the offer back until then. */
+export const counterOffer = (id: string, counter: Counter, deal: Deal, signal: AbortSignal) =>
+  counterPost<CounterReply>(id, "/offer", { ...seen(counter), Deal: deal }, signal);
+export const counterUndo = (id: string, counter: Counter, signal: AbortSignal) =>
+  counterPost<CounterReply>(id, "/undo", seen(counter), signal);
 
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id: string, input: string): Promise<string | undefined> {

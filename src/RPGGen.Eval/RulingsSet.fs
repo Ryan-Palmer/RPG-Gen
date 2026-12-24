@@ -112,46 +112,6 @@ let ruled (answer: RulingAnswer option) (item: Item) =
             | Error reason -> $"unscored: refused ({reason})"
         | ruling, _ -> $"unscored: {ruling} does not fit the action"
 
-/// One off-set line per question (#181 gate step 0), to see the answer words' first-token odds before the gated run.
-/// Not a set: no label counts.
-let probes =
-    let athletics = SkillCheck Athletics
-
-    let item ruling fixture actor intent kind =
-        { Ruling = ruling
-          Kind = "probe"
-          Fixture = fixture
-          Input = intent
-          Action =
-            { Actor = CharacterId actor
-              Intent = intent
-              Kind = kind }
-          Label = "" }
-
-    [ item
-          "contest"
-          "compass-beach"
-          "bram"
-          "Bram hauls the wolf off its feet"
-          (Contest(athletics, CharacterId "wolf", athletics))
-      item "drink" "compass-potion" "mira" "Mira swallows her potion in one go" (NoRoll "a quick, unopposed act")
-      item
-          "stabilise"
-          "lantern-dying"
-          "odo"
-          "Odo kneels between the two fallen men and bandages Garrick's leg"
-          (Check("stopping a dying friend's bleeding", SkillCheck Medicine, Easy, Normal, None)) ]
-
-/// The odds of each order as text.
-let oddsText (odds: Map<string, float> option list) =
-    odds
-    |> List.map (
-        Option.map (fun found ->
-            found |> Map.toList |> List.map (fun (word, odds) -> $"{word} {odds:F3}") |> String.concat ", ")
-        >> Option.defaultValue "none"
-    )
-    |> String.concat " | "
-
 /// Problems with the set itself: an unscored item, or one whose question would not be asked. The cure items are
 /// scored by the words alone: no question is asked about them (Lay on Hands), in play or here.
 let problems (items: Item list) =
@@ -165,53 +125,47 @@ let problems (items: Item list) =
           if item.Ruling <> "cure" && (SideQuestions.rulingQuestion world item.Action).IsNone then
               $"{item.Input}: no question is asked" ])
 
-/// Every item, `repeats` times, in order (one model, parallel 1). `ask` is `SideQuestions.askRuling` (or a stand-in).
-let run
-    (ask:
+/// One item. `ruling` is `SideQuestions.askRuling` (or a stand-in).
+let ask
+    (ruling:
         World
             -> PlannedAction
             -> Threading.Tasks.Task<(Map<string, float> option list * RulingAnswer option * Llm.CallRecord list) option>)
-    (items: Item list)
-    (repeats: int)
-    (log: string -> unit)
+    (repeat: int)
+    (item: Item)
     =
-    [ for repeat in 1..repeats do
-          for item in items -> repeat, item ]
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun (repeat, item) ->
-        task {
-            let! asked = ask (Fixtures.world item.Fixture) item.Action
-            let words = ruled None item
+    task {
+        let! asked = ruling (Fixtures.world item.Fixture) item.Action
+        let words = ruled None item
 
-            let outcome =
-                match asked with
-                | None ->
-                    { Item = item
-                      Repeat = repeat
-                      Words = words
-                      Asked = false
-                      Odds = []
-                      Answer = None
-                      Question = words
-                      Seconds = 0.0 }
-                | Some(odds, answer, calls) ->
-                    { Item = item
-                      Repeat = repeat
-                      Words = words
-                      Asked = true
-                      Odds = odds
-                      Answer = answer
-                      Question = (if answer.IsSome then ruled answer item else words)
-                      Seconds = calls |> List.sumBy _.Seconds }
+        let outcome =
+            match asked with
+            | None ->
+                { Item = item
+                  Repeat = repeat
+                  Words = words
+                  Asked = false
+                  Odds = []
+                  Answer = None
+                  Question = words
+                  Seconds = 0.0 }
+            | Some(odds, answer, calls) ->
+                { Item = item
+                  Repeat = repeat
+                  Words = words
+                  Asked = true
+                  Odds = odds
+                  Answer = answer
+                  Question = (if answer.IsSome then ruled answer item else words)
+                  Seconds = calls |> List.sumBy _.Seconds }
 
-            let mark got = if got = item.Label then "ok  " else "MISS"
+        let mark got = if got = item.Label then "ok  " else "MISS"
 
-            log
-                $"r{repeat} {item.Ruling}/{item.Kind} words {mark outcome.Words} question {mark outcome.Question} {item.Input}"
+        printfn
+            $"r{repeat} {item.Ruling}/{item.Kind} words {mark outcome.Words} question {mark outcome.Question} {item.Input}"
 
-            return outcome
-        })
-    |> TaskSeq.toListAsync
+        return outcome
+    }
 
 /// The words' ruling alone on every item (no model): the baseline.
 let wordsOnly (items: Item list) =

@@ -42,6 +42,25 @@ let tests =
               | Unreadable _ -> ()
               | other -> failtestf "%A" other
           }
+          test "parses the REST model list: the context without parallel, and a model that is not loaded" {
+              let json (state: string) =
+                  $"""{{"data":[{{"id":"other","state":"loaded","loaded_context_length":1}},{{"id":"google/gemma-4-26b-a4b-qat","state":"{state}","loaded_context_length":24576}}]}}"""
+
+              Expect.equal (parseModelList (json "loaded")) (Loaded(24576, None)) "ours, not the other"
+              Expect.equal (parseModelList (json "not-loaded")) NotLoaded "downloaded only"
+              Expect.equal (parseModelList """{"data":[]}""") NotLoaded "not listed"
+
+              // LM Studio's defaults after a crash (8192 / 4) stop a run in any mode by their context alone.
+              for mode in modes do
+                  check (settings mode) (Loaded(8192, None)) |> fails [ "context length is 8192" ]
+
+              match parseModelList "nonsense" with
+              | Unreadable _ -> ()
+              | other -> failtestf "%A" other
+          }
+          test "every mode has its own context, so the context alone tells them apart" {
+              Expect.hasLength (modes |> List.distinctBy (fun mode -> (settings mode).Context)) modes.Length "contexts"
+          }
           testTask "ensure passes while the fake reading is right, then stops when it changes" {
               let readings =
                   System.Collections.Generic.Queue

@@ -26,6 +26,7 @@ let empty: World =
       Weather = ""
       Notebook = DmNotebook.Empty
       Combat = None
+      Mercy = false
       Dcs = []
       Arc = None
       Judged = Map.empty
@@ -33,6 +34,7 @@ let empty: World =
       Kinds = Map.empty
       Promises = []
       PaidHere = Map.empty
+      PaidFoes = Set.empty
       Refusals = Map.empty
       Brief = None
       Scale = None
@@ -345,6 +347,8 @@ let evolve (world: World) (event: Event) : World =
     | FactSet(key, value) ->
         { world with
             Facts = world.Facts.Add(key, value) }
+    // The same line again adds nothing (#394). Logs from before then hold repeats.
+    | LoreAdded text when world.Lore |> List.contains text -> world
     | LoreAdded text ->
         { world with
             Lore = world.Lore @ [ text ] }
@@ -395,6 +399,9 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Xp = character.Xp + amount })
+    | FoesPaid foes ->
+        { world with
+            PaidFoes = Set.union world.PaidFoes (Set.ofList foes) }
     | LevelGained(who, level, hp) ->
         world
         |> updateCharacter who (fun character ->
@@ -522,8 +529,11 @@ let evolve (world: World) (event: Event) : World =
         | Some combat ->
             { world with
                 Combat = None
+                Mercy = false
                 Characters = world.Characters |> Map.map (fun _ -> carryRounds combat.Round) }
         | None -> world
+    | MercyBegan -> { world with Mercy = true }
+    | HeroSpared _ -> { world with Mercy = false }
     | ResourceGranted(who, name, pool) ->
         world
         |> updateCharacter who (fun character ->

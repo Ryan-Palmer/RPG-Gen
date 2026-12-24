@@ -42,7 +42,6 @@
     <Compile Include="InterpreterViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
-    <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="BlowTests.fs" />
     <Compile Include="CastQuestionTests.fs" />
@@ -59,6 +58,7 @@
     <Compile Include="CharacterStoreTests.fs" />
     <Compile Include="MusicTests.fs" />
     <Compile Include="ClipsTests.fs" />
+    <Compile Include="PitchTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

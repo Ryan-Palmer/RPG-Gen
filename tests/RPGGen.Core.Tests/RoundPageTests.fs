@@ -109,7 +109,7 @@ let startTests =
     testList
         "a fight starts"
         [ test "a party attack on a hostile foe that passes the guards" {
-              Expect.equal (Combat.partyAttacks 7UL 3 arena [ miraStrikes wolfId "wolf" ]) [ wolfId ] "the wolf"
+              Expect.equal (Combat.partyAttacks 7UL 3 arena [ miraStrikes wolfId "wolf" ]) [ wolfId, Close ] "the wolf"
           }
 
           test "no attack, or a refused one, starts nothing" {
@@ -131,11 +131,11 @@ let startTests =
           test "a named bystander can be attacked, and joins alone with the hostiles" {
               Expect.equal
                   (Combat.partyAttacks 7UL 3 arena [ act miraId "Mira strikes Old Tam" (Attack(tamId, None)) ])
-                  [ tamId ]
+                  [ tamId, Close ]
                   "named"
 
               Expect.equal
-                  (Combat.startingFoes arena [ tamId ])
+                  (Combat.startingFoes arena [ tamId, Close ])
                   [ tamId, Close; greyId, Near; wolfId, Near ]
                   "the attacked close, the hostiles near"
           }
@@ -150,8 +150,8 @@ let startTests =
                             if character.Concept.StartsWith "Rat" then
                                 AttitudeChanged(character.Id, Hostile) ]
 
-              Expect.hasLength (Combat.startingFoes crowd [ wolfId ]) 6 "two members and six foes"
-              Expect.equal (Combat.startingFoes crowd [ wolfId ]).Head (wolfId, Close) "the attacked first"
+              Expect.hasLength (Combat.startingFoes crowd [ wolfId, Close ]) 6 "two members and six foes"
+              Expect.equal (Combat.startingFoes crowd [ wolfId, Close ]).Head (wolfId, Close) "the attacked first"
           }
 
           test "no fight and no foes: no round to play" {
@@ -326,14 +326,21 @@ let endTests =
               Expect.contains (Combat.close calm) (FightEnded FightEnd.Won) "won"
           }
 
-          test "a foe alive and hostile somewhere else: the fight ends Routed, with no XP" {
+          test "a foe alive and hostile somewhere else: the fight ends Routed, with XP only for the one beaten (#360)" {
               // Seed 12: Mira misses, so the wolf stays above half HP and its morale holds (#27: with Sneak Attack, seed 11 drives it off).
               let play = roundOne 12UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
               let elsewhere = play.Outcome.World |> fresh miraId |> kill wolfId
 
               let gone = Evolve.fold elsewhere [ CharacterMoved(greyId, LocationId "ledge-cave") ]
 
-              Expect.equal (Combat.close gone) [ SecondsPassed 6; FightEnded FightEnd.Routed ] "routed, no XP"
+              Expect.equal
+                  (Combat.close gone)
+                  [ SecondsPassed 6
+                    FightEnded FightEnd.Routed
+                    XpGained(miraId, 25)
+                    XpGained(bramId, 25)
+                    FoesPaid [ wolfId ] ]
+                  "the dead wolf's 50 XP, shared; none for the one that got away"
           }
 
           test "a party that moves off is not a won fight" {
@@ -379,7 +386,7 @@ let fleeTests =
     testList
         "the party flees (#99, §3.2, #109)"
         [ property
-              "everyone flees by one way: opportunity attacks, then the party moves and the fight ends Fled, with no XP"
+              "everyone flees by one way: opportunity attacks, then the party moves and the fight ends Fled, with XP only for foes gone before (#360)"
               (Gen.choose (1, 400))
               (fun seed ->
                   let play = roundTwo (uint64 seed) [ flees miraId; flees bramId ]
@@ -401,17 +408,31 @@ let fleeTests =
                            | _ -> false))
                       "no flee is refused"
 
-                  Expect.isEmpty
-                      (play.Outcome.Events
-                       |> List.filter (function
-                           | XpGained _ -> true
-                           | _ -> false))
-                      "no XP"
-
                   if standing then
+                      // A foe whose morale broke before the party left (#100) counts as beaten.
+                      let gone =
+                          [ wolfId; greyId ]
+                          |> List.filter (fun foe ->
+                              play.Fight.Fled |> Option.defaultValue [] |> List.contains foe
+                              || play.Outcome.Events |> List.contains (CombatantLeft(foe, LeftHow.Fled)))
+
+                      let xp =
+                          [ if not gone.IsEmpty then
+                                for who in world.Party do
+                                    XpGained(who, 25 * gone.Length)
+
+                                FoesPaid(gone) ]
+
+                      let left =
+                          play.Outcome.Events
+                          |> List.skipWhile (_.IsPartyMoved >> not)
+                          |> List.map (function
+                              | FoesPaid foes -> FoesPaid(List.sort foes |> List.rev)
+                              | event -> event)
+
                       Expect.equal
-                          (play.Outcome.Events |> List.rev |> List.take 3 |> List.rev)
-                          [ PartyMoved(cave, world.Party); SecondsPassed 12; FightEnded FightEnd.Fled ]
+                          left
+                          ([ PartyMoved(cave, world.Party); SecondsPassed 12; FightEnded FightEnd.Fled ] @ xp)
                           "the party leaves; Fled"
 
                       Expect.equal world.PartyLocation cave "the party is at the cave"
@@ -731,6 +752,7 @@ let turnTests =
                     Rolls = skipped @ [ Skipped(bramId, "stunned") ]
                     Events = []
                     Fallbacks = []
+                    Added = []
                     Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ] }
 
               let slain = Evolve.fold arena [ LifeChanged(wolfId, Dead) ]

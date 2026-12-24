@@ -180,8 +180,11 @@ let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rn
                 standing before id
                 && after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive))
 
-        let wayOut (world: World) =
-            world.Locations.TryFind world.PartyLocation
+        // A foe that is Grappled or Restrained has no way out (#360).
+        let wayOut (world: World) (foe: Character) =
+            Some world.PartyLocation
+            |> Option.filter (fun _ -> not (Sheet.held foe))
+            |> Option.bind world.Locations.TryFind
             |> Option.bind (fun location ->
                 location.Exits |> List.tryFind (fun exit -> not (exit.Tags.Contains "locked")))
             |> Option.map _.To
@@ -212,7 +215,7 @@ let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rn
                     let broke =
                         match save with
                         | Checked(_, _, _, _, false) ->
-                            match Tactics.broken rng temperament (now.Zone = Some Close) (wayOut world) with
+                            match Tactics.broken rng temperament (now.Zone = Some Close) (wayOut world foe) with
                             | Flees toward -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
                             | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
                             | FightsOn -> []
