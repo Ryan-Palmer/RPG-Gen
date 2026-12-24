@@ -1,6 +1,7 @@
 // #380 step 1: the readers' cards from the plans of every arm, mixed; then the marks. No model.
-// dotnet fsi plans-score.fsx cards <folder> <plans.jsonl>...   writes cards.jsonl and key.tsv
-// dotnet fsi plans-score.fsx marks <folder> <plans.jsonl>...   reads reader-a.jsonl and reader-b.jsonl too
+// dotnet fsi plans-score.fsx cards <folder> <plans.jsonl>...   writes cards.jsonl and key.tsv (sheet 3), and whole.md and
+// whole-key.tsv (sheet 4: the plans of #469's 20 blind worlds)
+// dotnet fsi plans-score.fsx marks <folder> <plans.jsonl>...   reads reader-a.jsonl, reader-b.jsonl, whole-a.tsv, whole-b.tsv too
 open System
 open System.IO
 open System.Text.Json
@@ -65,7 +66,20 @@ let private cards () =
                       |> List.map (text "What") |} ]
     )
 
-    printfn "%d cards of %d plans" named.Length plans.Length
+    let whole =
+        made
+        |> List.filter (fun plan -> Text.RegularExpressions.Regex.IsMatch(text "Id" plan, @"^w\d+$"))
+        |> List.sortBy (fun _ -> rng.Next())
+        |> List.indexed
+
+    File.WriteAllLines(at "whole.md", whole |> List.map (fun (index, plan) -> $"""## plan {index + 1}{"\n\n"}{text "Shape" plan}{"\n"}"""))
+
+    File.WriteAllLines(
+        at "whole-key.tsv",
+        whole |> List.map (fun (index, plan) -> $"""{index + 1}{"\t"}{text "Arm" plan}{"\t"}{text "Id" plan}""")
+    )
+
+    printfn "%d cards of %d plans; %d whole plans" named.Length plans.Length whole.Length
 
 let private median (values: float list) =
     match List.sort values with
@@ -79,6 +93,14 @@ let private marks () =
               parts[0], parts[1] ]
 
     let reader (file: string) = lines (at file) |> List.map (fun answer -> text "id" answer, answer) |> Map.ofList
+    let pairs (file: string) =
+        [ for line in File.ReadLines(at file) do
+              match line.Split '\t' |> List.ofArray with
+              | id :: said :: _ when id <> "id" && id.Trim() <> "" -> id.Trim(), said.Trim()
+              | _ -> () ]
+
+    let wholeKey = pairs "whole-key.tsv"
+    let wholes = [ Map.ofList (pairs "whole-a.tsv"); Map.ofList (pairs "whole-b.tsv") ]
     let both = [ reader "reader-a.jsonl"; reader "reader-b.jsonl" ]
 
     for arm in arms do
@@ -96,8 +118,6 @@ let private marks () =
             |> List.averageBy (fun answers ->
                 ids |> List.sumBy (fun id -> answers[id].GetProperty(name).GetDouble()))
 
-        let turns = own |> List.collect (beats >> List.filter isTurn)
-        let placed = turns |> List.filter (fun beat -> text "Goal" beat <> "")
         printfn "== %s: %d plans" arm own.Length
         printfn "T1 says who or what: %s" (agreed (fun answer -> text "label" answer <> "SIGN"))
         printfn "T2 says why too: %s" (agreed (fun answer -> text "label" answer = "CAUSE"))
@@ -105,9 +125,9 @@ let private marks () =
         printfn "T4 bad scenes: %.1f" (sum "bad")
         printfn "T6 seconds: p50 %.1f" (own |> List.map _.GetProperty("Seconds").GetDouble() |> median)
         printfn "T7 clues that tell it all: %.1f; T8 secret and scene fit: %s" (sum "told") (agreed _.GetProperty("fits").GetBoolean())
-        printfn "T9 turning points with a good place: %d of %d" placed.Length turns.Length
-        let named = placed |> List.filter (fun beat -> (text "What" beat).Contains(text "Goal" beat))
-        printfn "   and its event names the place: %d" named.Length
+        let whole = wholeKey |> List.filter (fun (_, held) -> held = arm) |> List.map fst
+        let hangs = whole |> List.map (fun id -> wholes |> List.filter (fun (answers: Map<string, string>) -> answers[id] = "yes") |> List.length)
+        printfn "T9 hangs together: %d of %d by both, %d by one or both" (hangs |> List.filter ((=) 2) |> List.length) whole.Length (hangs |> List.filter ((<) 0) |> List.length)
         printfn "B1 what the opening shows: %s" (agreed _.GetProperty("shown").GetBoolean())
         printfn "clues only a noise: %.1f" (sum "noise")
 

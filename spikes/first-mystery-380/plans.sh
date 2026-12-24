@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# #380 step 1: three arms, two at a time (eval mode), ten starts a turn, so each arm works under the same load.
-# plans.sh <head tree> <A tree> <B tree> <out folder> <minutes>   (each tree built; at most <minutes>, less the plan in hand)
-declare -A tree=([head]=$1 [a]=$2 [b]=$3)
-out=$4; stop=$(($(date +%s) + $5 * 60)); mkdir -p "$out"
-turn() { dotnet fsi "${tree[$1]}/spikes/first-mystery-380/plans.fsx" "$1" "$out/$1-$2.jsonl" "$2" $(($2 + 10)) "$stop" >>"$out/$1.log" 2>&1; }
-for pair in "head:0 a:0" "b:0 head:10" "a:10 b:10" "head:20 a:20" "b:20 head:30" "a:30 b:30"; do
-  for one in $pair; do turn "${one%%:*}" "${one##*:}" & done
-  wait
+# #380 step 1: one lane of two (eval mode). Each start is planned by every arm, five starts a turn, so the arms work under
+# the same load, and a lane cut short leaves whole starts out. The 20 blind worlds (0 to 19) come first.
+# plans.sh <1|2> <trees> <out folder> <minutes>   (<trees>/arm-<name>, each built; no plan starts after <minutes>)
+trees=$2; out=$3; stop=$(($(date +%s) + $4 * 60)); mkdir -p "$out"
+[ "$1" = 1 ] && blocks="0 5 20 25" || blocks="10 15 30 35"
+for from in $blocks; do
+  for arm in head a b c; do
+    dotnet fsi "$trees/arm-$arm/spikes/first-mystery-380/plans.fsx" "$arm" "$out/$arm-$from.jsonl" "$from" $((from + 5)) "$stop" >>"$out/$arm.log" 2>&1
+  done
 done
-cat "$out"/{head,a,b}-*.jsonl | wc -l
+echo "lane $1 done $(date +%H:%M:%S)"
