@@ -49,10 +49,12 @@ the dragon breathes, with results after it. **Each hero's line is the result, an
 
 The rule is `StoryDifficulty.breaths`, apart from the switch of Multiattack and Pack Tactics (`foesPressHome`), which stay at Hard only.
 
-The dragon breathes when the breath is ready, it is not Far off, and **either two or more heroes stand, or it is round 1 or 2**. Otherwise it claws. No die is drawn for
-the choice. A breath is the whole turn: no Multiattack with it. So at Normal, with two heroes up, the breath comes in the first round.
+The dragon breathes when the breath is ready, **its sign was told on the page before (section 5)**, it is not Far off, and either two or more heroes stand, or it is round 1
+or 2. Otherwise it claws. No die is drawn for the choice. A breath is the whole turn: no Multiattack with it. So the first breath comes in round 2 at the earliest.
 
 ## 4. How deadly
+
+These tables are from before the sign of section 5, when the breath could come in round 1. Section 5 has the new odds.
 
 `spikes/dragon-breath-407/fights.fsx`: whole fights in Core, 2,000 seeds a cell, the sample heroes at full health. They attack every round and never heal, flee, cast or
 use a feature, so read the differences and not the level. The dragon chooses its own targets, as in the game. Two heroes, fights won / fights where a hero died, in %:
@@ -109,24 +111,72 @@ Four heroes at Normal, fights won in %:
 
 The storyteller cannot name the dragon. It comes through #406's look question, which keeps within the budget and never uses the chapter's one foe over it.
 
-### Seeing it coming (proposed, not built)
+## 5. Seeing it coming (#443)
 
-At Normal the breath comes in round 1. If the party starts the fight, no page comes before it, so a fact at the round's end cannot warn of it. Two small changes together would:
+**Ryan, 24 Dec: "Yes, show it coming".** The first breath waits until round 2, and the round before tells it. At a round's end code tells one fact, "Young White Dragon draws in a
+long, deep breath and holds it", when the rule of section 3, asked of the next round, says that it will breathe. The sign is a `Resource` on the dragon ("breath drawn"), so no
+stored shape changed. It goes when the breath comes, and code never tells that it went.
 
-1. **At Normal the dragon holds its breath until round 2.** This costs nothing in the fights: 25% won at level 8 against 24%, and 67% at level 10 both ways.
-2. **At a round's end code tells one fact when the dragon will breathe next round:** "Young White Dragon draws in a long, freezing breath". Code already knows it: it is the
-   rule of section 3 asked of the next round. At Hard the same fact follows a 5 or 6.
+| Case | What happens | Why |
+|---|---|---|
+| Hard, after the first breath | **Every breath is shown**, also one that a 5 or 6 brings back | The die is rolled as the round ends, so code already knows and nothing waits longer for it. The coordinator would have warned of the first only. One rule is simpler, and the ticket asks for the page before *a* breath |
+| It joins late, or is Far off | Shown at the end of the first round in which it is Near or Close; it breathes in the round after | It must be seen first |
+| Ambush | It claws in round 1 | No page came before |
+| It falls, flees, yields or cannot act, or the fight is over | No sign | Nobody is threatened |
+| Shown, and then the breath cannot come (it falls or cannot act in time, or fewer than two heroes stand after round 2) | It claws, if it can. The sign goes, and a later breath is shown again | The fact says only that the breath is drawn and held. It promises nothing |
+| A fight saved before this | It claws for one round, then shows | The old fight has no sign |
+| Gentle, or no difficulty | No sign, as there is no breath | |
 
-- The player then has one turn to use: heal, get away, or finish it. Dodge does not help a Constitution save.
-- The fact stays true if the breath never comes (the dragon dies, or one hero is left after round 2).
-- The risk is the one in section 1: the page may tell the breath itself, a round early. So it needs a run with the model, and #400's lines in v2 first.
+The player has one turn to use: heal, get away, or finish it. Dodge does not help a Constitution save.
 
-## 5. What is not done
+### Odds
 
-- No page with a breath has been written by the model.
+Played as in section 4 (two heroes, 2,000 fights a cell), fights won / fights where a hero died, in %:
+
+| Level | Normal before | **Normal now** | Hard before | **Hard now** |
+|---|---|---|---|---|
+| 6 | 4 / 58 | **5 / 56** | 0 / 27 | **0 / 38** |
+| 8 | 24 / 62 | **25 / 60** | 0 / 34 | **0 / 40** |
+| 10 | 67 / 35 | **67 / 36** | 3 / 41 | **5 / 45** |
+
+At Normal nothing changes. At Hard more heroes die. That comes from the first breath waiting for round 2, not from showing the later ones, which come when they would have come
+anyway. Perhaps the party stands longer before it falls and is stabilised; that was not counted. These heroes only attack: they do not use the warning.
+
+### Pages the model wrote
+
+`spikes/breath-sign-443`: twelve fights, three turns each, marks committed before the run (`f8066b11`), one run in eval mode, 5.4 minutes. The author and a blind reader, who saw only
+the pages, agreed on every answer to a mark. The pages are in `results/`.
+
+| | Mark | Result |
+|---|---|---|
+| M1 | A page with the sign tells the breath drawn in (9 in 10) | **Pass**, 13 of 13. The one page with both tells it after the breath |
+| M2 | No breath told without dice (none) | **Pass**, 0 of 12 pages with the sign and 0 of 11 with neither |
+| M3 | No promise that it will come (none) | **Pass**, 0 of 13 |
+| M4 | A breath is told, and hurts each hero it caught (at most 1 page wrong) | **Pass**, 13 of 13 breaths, 0 wrong |
+| M5 | A claw told beside a breath (at most 1) | **Pass**, 0 of 13 |
+| M6 | Failed turns (none) | **Pass**, 0 of 36 |
+
+- These are the first pages with a breath that a model wrote.
+- The set is small: with 0 of 12 the true rate of a breath told early may still be about 1 in 5. Most player lines are plain attacks.
+- Two faults outside the marks: one page has the white dragon's throat glow "with a sudden, terrible heat", and claw wounds are often told as frost, which their Cold damage explains.
+- Counted after the run, with no mark: a page with neither sign nor breath that seems to show a sign. None does so clearly; the blind reader called one of 11 unclear ("its chest
+  heaving as it prepared to strike again").
+- After every sign here the breath came. No page was written after a sign that came to nothing.
+- There is no arm without the sign to compare with.
+
+### How it meets #400
+
+#400 tells a round's lines from code, in `RoundBeat.fs`, and this run was made **before** it, on beats that the Resolver writes. The sign is an ordinary event at the round's end.
+#400's branch reads such events from the fight's `Ending`, and tells one that it does not know with `Slice.facts`, so `RoundBeat.fs` needs no change. Two things are needed when they merge:
+
+1. In `Combat.fs` the signs must go into `Ending.Events` too, beside the finish. If they do not, the sign is told nowhere, and no test here fails. Add a case for it to #400's tests.
+2. Play this set again on the merged build, with the same marks, and add a sign whose breath does not come. Until then nothing is measured for #400's pages.
+
+## 6. What is not done
+
+- The pages of section 5 are to be written again when #400 is in.
 - #400 moves the round's lines to `Engine/Prompts/RoundBeat.fs`. There a breath needs the two lines of section 1 in place of "resists it", and no opening line.
 - The page's dice show the saves, not the breath or its damage, and may show them under the turn before, as a spell's saves do today (`StoryView.turnsOf`).
 - Bardic Inspiration does not help the save, as with a spell's (`docs/rules-cuts.md`).
 - `Invariants.checkPage` does not follow a fall by a breath or a save spell, so it would miss someone who acted after one. It raises no false alarm.
 - `FightMetrics.strikers` does not know a breath, so a page that tells one may count as `AttackWithoutDice`. That is a metric, so a commit of its own.
-- Nothing tells the players that a breath is coming (section 4, proposed).
