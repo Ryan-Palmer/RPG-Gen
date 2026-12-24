@@ -161,7 +161,7 @@ let tests =
 
               Expect.stringContains
                   strike
-                  "a Strength saving throw: on a failure, it is restrained. A miss spends no slot."
+                  "a Strength saving throw: on a failure, it is restrained, in a fight until the end of its next turn. A miss spends no slot."
                   "its save"
           }
 

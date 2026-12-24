@@ -239,7 +239,7 @@ let private effectText (effect: Spells.SpellEffect) =
         let hold =
             hit.Hold
             |> Option.map (fun (ability, given) ->
-                $". The target makes a {string ability} saving throw: on a failure, it is {conditions given}")
+                $". The target makes a {string ability} saving throw: on a failure, it is {conditions given}, in a fight until the end of its next turn")
             |> Option.defaultValue ""
 
         let slot = if hit.Swing = Spells.GuidedWeapon then "" else " A miss spends no slot."

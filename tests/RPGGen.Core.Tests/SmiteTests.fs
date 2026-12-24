@@ -181,7 +181,11 @@ let smites =
           test "a miss spends nothing" {
               let outcome = play [ 2 ] plain (cast pell "Pell smites the ogre" "divine-smite" [ ogre ])
 
-              Expect.equal (hitOf outcome.Rolls) (ogre, "Longsword", false, false, 0) "a miss"
+              Expect.equal
+                  (hitOf outcome.Rolls)
+                  (ogre, "Longsword (Divine Smite not spent)", false, false, 0)
+                  "a miss, told plainly"
+
               Expect.isEmpty outcome.Events "no slot, no wound"
           }
 
@@ -191,7 +195,12 @@ let smites =
               let outcome = play [ 15; 6 ] weak (cast pell "Pell smites the wolf" "divine-smite" [ wolfId ])
 
               Expect.equal outcome.World.Characters[wolfId].Life Dead "felled"
-              Expect.equal (hitOf outcome.Rolls) (wolfId, "Longsword", true, false, 9) "by the sword"
+
+              Expect.equal
+                  (hitOf outcome.Rolls)
+                  (wolfId, "Longsword (Divine Smite not spent)", true, false, 9)
+                  "by the sword"
+
               Expect.equal (slots pell 1 outcome.World) (slots pell 1 plain) "the slot is kept"
           }
 
@@ -335,6 +344,9 @@ let strikes =
               | other -> failtestf "%A" other
 
               Expect.equal (wounds low.Events) [ ogre, 5, Piercing ] "1d4 + 3"
+
+              let _, missed, _, _, _ = hitOf (swing [ 2 ] party).Rolls
+              Expect.equal missed "Dagger" "a cantrip has no slot to keep"
               let high = swing [ 15; 2; 6 ] (atLevel 5 party)
               Expect.equal (wounds high.Events |> List.last) (ogre, 6, Radiant) "1d6 more"
           }
@@ -436,6 +448,66 @@ let fights =
               Expect.equal name "Shortsword and Ensnaring Strike" "a blade for a foe that stands close"
           }
 
+          test "Ensnaring Strike's hold ends after the target's next turn" {
+              let isHeld (current: World) = current.Characters[wolfId].Conditions.ContainsKey Restrained
+
+              let shoot (start: World) =
+                  (round
+                      (Map [ rhea, [ 15; 4; 2 ] ])
+                      start
+                      [ cast rhea "Rhea's vines hold the wolf" "ensnaring-strike" [ wolfId ] ])
+                      .World
+
+              let nextRound current = Evolve.fold current (Round.endRound current)
+
+              let held = shoot (fighting Close party)
+              Expect.isTrue (isHeld held) "through the wolf's turn, later in the round"
+              Expect.isFalse (isHeld (nextRound held)) "free at the round's end"
+              Expect.isNone (nextRound held).Characters[rhea].Concentration "and the spell is over"
+
+              let start = fighting Close party
+
+              let wolfFirst =
+                  { start with
+                      Combat =
+                          start.Combat
+                          |> Option.map (fun combat ->
+                              { combat with
+                                  Order =
+                                      combatant wolfId FoeSide (Some Close) 25
+                                      :: (combat.Order |> List.filter (fun other -> other.Id <> wolfId)) }) }
+
+              let held = shoot wolfFirst |> nextRound
+              Expect.isTrue (isHeld held) "its turn was over: the hold covers the next"
+              Expect.isFalse (isHeld (nextRound held)) "then it is free"
+          }
+
+          test "a hero whose Bonus Action a feature took makes a plain blow" {
+              let play orders = round (Map [ pell, [ 15; 6; 4; 5 ] ]) (fighting Close plain) orders
+
+              let sense = act pell "Pell opens his divine sense" (UseFeature(FeatureId "divine-sense", None))
+
+              let outcome =
+                  play [ sense; cast pell "Pell smites the ogre with his longsword" "divine-smite" [ ogre ] ]
+
+              Expect.equal (hitOf outcome.Rolls) (ogre, "Longsword", true, false, 9) "the sword alone"
+              Expect.equal (slots pell 1 outcome.World) (slots pell 1 plain) "no slot"
+
+              Expect.equal
+                  (refusal outcome.Rolls)
+                  (Some "no Divine Smite is cast: one bonus action per round")
+                  "told plainly"
+
+              let truly =
+                  round
+                      (Map [ wren, [ 15; 2 ] ])
+                      (Evolve.evolve (fighting Close plain) (CombatantJoined(combatant wren PartySide None 18)))
+                      [ cast wren "Wren strikes the ogre true" "true-strike" [ ogre ] ]
+
+              let _, name, _, _, _ = hitOf truly.Rolls
+              Expect.equal name "Dagger and True Strike" "an action, not a Bonus Action"
+          }
+
           test "a smite starts the fight Close, a shot with Ensnaring Strike starts it Near" {
               let start actor spell = Combat.partyAttacks 7UL 4 plain [ cast actor "the ogre" spell [ ogre ] ]
 
@@ -499,6 +571,48 @@ let words =
                   "I smite the ogre"
                   pell
                   (plain |> spend pell (Spellcasting.slotPool 1) |> spend pell (Spellcasting.slotPool 2))
+          }
+
+          test "the word counts only in the hero's own act" {
+              let struck = [ attack "Pell attacks the ogre" ]
+
+              let smitten input = Expect.equal (settle input struck |> kinds) [ smite "divine-smite" ] input
+
+              let kept input = Expect.equal (settle input struck) struck input
+
+              smitten "Pell steps in front of Rhea and smites the ogre"
+              smitten "Rhea hides, and Pell smites the ogre"
+              smitten "Rhea hides and I smite the ogre"
+              smitten "Pell strikes the ogre, smiting it"
+              smitten "Pell, smite the ogre while Rhea casts searing smite"
+
+              kept "Pell hits the ogre while Rhea smites the wolf"
+              kept "Pell hits the ogre as Rhea smites the wolf"
+              kept "Pell hits the ogre and then Rhea, too, will smite it"
+              kept "Pell hits the ogre. The priest smites the wolf"
+              kept "Pell hits the ogre while she smites the wolf"
+              kept "Pell hits the ogre instead of using a smite"
+              kept "Pell hits the ogre and refuses to smite"
+          }
+
+          test "of two attacks by one hero, the one whose words say smite is the smite" {
+              let wolf = act pell "Pell hits the wolf" (Attack(wolfId, None))
+              let ogres = attack "Pell smites the ogre"
+
+              Expect.equal
+                  (settle "Pell hits the wolf and smites the ogre" [ wolf; ogres ] |> kinds)
+                  [ wolf.Kind; smite "divine-smite" ]
+                  "not the first one"
+          }
+
+          test "with several smites known and none named it is Divine Smite" {
+              let known = plain.Characters[pell].Spells |> Option.defaultValue Set.empty
+              Expect.isTrue (Set.isSubset (set [ "divine-smite"; "searing-smite"; "shining-smite" ]) known) "all three"
+
+              Expect.equal
+                  (settle "I smite the ogre" [ attack "Pell attacks the ogre" ] |> kinds)
+                  [ smite "divine-smite" ]
+                  "the default"
           }
 
           test "an attack and a smite at one foe are one swing" {

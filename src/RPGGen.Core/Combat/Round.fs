@@ -699,8 +699,18 @@ let private fortitude (rng: Rng) (before: State) (after: State) =
 /// A combatant who can act plays its orders: a Bonus Action feature, then the action; Flurry of Blows after the
 /// action, so its strikes land on the foe the action closed with (#27).
 let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
-    let action = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
-    let after, before = bonusOf plan.Orders combatant.Id |> Option.toList |> List.partition strikes
+    let bonus = bonusOf plan.Orders combatant.Id
+
+    let action, state =
+        let first = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
+
+        // A smite is a Bonus Action too (#405): a feature has taken it, so the blow is a plain one.
+        match bonus |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
+        | Some(spell, blow) ->
+            Some blow, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one bonus action per round")) []
+        | None -> first, state
+
+    let after, before = bonus |> Option.toList |> List.partition strikes
 
     match before @ Option.toList action @ (after |> List.map (aimFlurry action)) with
     | [] when plan.World.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct ->

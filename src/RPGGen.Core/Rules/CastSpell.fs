@@ -499,6 +499,15 @@ let castLanding
             | Spells.OnHit { Hold = Some _ }, Some(Checked(_, _, _, _, true)) -> true
             | _ -> false
 
+        // Nothing in code lets a foe break free, so Ensnaring Strike's hold ends in a fight after the target's next turn
+        // (docs/rules-cuts.md): this round if that turn is still to come, else the next.
+        let lastRound duration =
+            match world.Combat, spell.Effect, aimed with
+            | Some combat, Spells.OnHit { Hold = Some _ }, target :: _ ->
+                let turnOf id = combat.Order |> List.tryFindIndex (fun other -> other.Id = id)
+                Some(if turnOf target > turnOf caster.Id then combat.Round else combat.Round + 1)
+            | _ -> Spellcasting.untilRound world duration
+
         let started =
             [ if spell.Concentration && not isHeld && not isOver then
                   let duration = Spells.durationAt spell slotLevel
@@ -507,7 +516,7 @@ let castLanding
                       caster.Id,
                       { Spell = spell.Key
                         Until = Spellcasting.until world duration
-                        EndsAfterRound = Spellcasting.untilRound world duration
+                        EndsAfterRound = lastRound duration
                         Holds = resolvedState.Holds }
                   ) ]
 

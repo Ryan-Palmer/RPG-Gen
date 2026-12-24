@@ -371,6 +371,23 @@ let readySwing
     |> Result.bind (fun _ -> swingWeapon world actor intent hit aimed)
     |> Result.mapError (notCast spell)
 
+/// In a round whose Bonus Action a feature has taken (#405): the spell of this order that needs one too, and the plain
+/// blow that is left. True Strike is the action itself.
+let plainBlow (world: World) (order: PlannedAction) =
+    match order.Kind with
+    | Cast(SpellId(Spells.Carried(spell, hit)), target :: _) when spell.CastingTime = Spells.BonusAction ->
+        let weapon =
+            world.Characters.TryFind order.Actor
+            |> Option.bind (fun actor -> swingWeapon world actor order.Intent hit (Some target) |> Result.toOption)
+            |> Option.flatten
+
+        Some(
+            spell,
+            { order with
+                Kind = Attack(target, weapon) }
+        )
+    | _ -> None
+
 /// `strike` for the blow that carries a spell, or for a plain attack with none.
 let strikeFor
     (carried: (Spells.SpellData * Spells.HitSpell) option)
@@ -390,8 +407,14 @@ let strikeFor
 
 /// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
 /// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
-/// a blow that felled the target by itself, spends nothing. `world`: after the blow.
+/// a blow that felled the target by itself, spends nothing, and the roll says so. `world`: after the blow.
 let landSpell (rng: Rng) (world: World) (spell: Spells.SpellData) (roll: RollResult) =
+    let kept =
+        match roll with
+        | Attacked(attacker, target, weapon, d20, armorClass, hit, critical, amount) when spell.Level > 0 ->
+            Attacked(attacker, target, $"{weapon} ({spell.Name} not spent)", d20, armorClass, hit, critical, amount)
+        | _ -> roll
+
     match roll with
     | Attacked(attacker, target, weapon, d20, armorClass, true, critical, amount) when
         world.Characters[target].Life <> Dead
@@ -416,8 +439,8 @@ let landSpell (rng: Rng) (world: World) (spell: Spells.SpellData) (roll: RollRes
 
             Attacked(attacker, target, told, d20, armorClass, true, critical, amount + more) :: outcome.Rolls,
             outcome.Events
-        | Error _ -> [ roll ], []
-    | _ -> [ roll ], []
+        | Error _ -> [ kept ], []
+    | _ -> [ kept ], []
 
 /// The blow and the spell it carries, outside a round (`Round` has its own zones).
 let private swing rng world (actor: Character) intent (spell: Spells.SpellData, hit) (targets: CharacterId list) =
