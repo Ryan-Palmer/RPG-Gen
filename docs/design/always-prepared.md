@@ -88,6 +88,36 @@ Against v2 `23282352`, the same six of now 1,396 saved requests differ. Both cas
 
 If a mark fails, #404 stops here: no third round on this design.
 
+### Result of round 2 (24 Dec): Q1 fails, so #404 stops
+
+Runs `20261224-105438-404-r2-head-a`, `20261224-105909-404-r2-head-b`, `20261224-110317-404-r2-new-a` and `20261224-110728-404-r2-new-b`; 216 answers for each build.
+
+| Mark | Needed | Got | |
+|---|---|---|---|
+| Q1 new spells cast | 48 of 54, each line 4 of 6, no false "has no spell" | 42 of 54 (head 6); two of nine lines under 4; 6 false refusals | fails |
+| Q2 ordinary words cast nothing | at most 1 of 72 | 0 (head 0) | passes |
+| Q3 nothing else lost | no line lost; total at most 3 of 90 below head | no line lost; 54 against 57 | passes, at the limit |
+| Q4 no errors | 0 | 0 | passes |
+| Q5 `casts` seen set | at most one line below head | not run yet: the job named a set that does not exist; queued again | open |
+
+- **Q1.** Six lines are right 6 of 6 and two Heroism lines 5 of 6 (one of the nine, Ensnaring Strike, is right at head too). "Pip uses his Entangle spell on the goblin" is 0 of 6: the Interpreter itself answers "Pip has no Entangle", though the spell is offered. The no-magic question is not the cause this time, so round 2's second change cannot reach it. "Casts goodberry and shares the berries out" is 2 of 6: a Wisdom or a Survival check, or no roll.
+- **Q3.** All three lost answers are "casts healing word on Garrick", 3 of 6 at head and 0 at new ("ordinary, no roll needed"). Head was under 4, so the line is not counted as lost. Six answers cannot say whether this is noise.
+
+**Known spells, head and new (no mark).** Right answers of 6:
+
+| Line | Head | New |
+|---|---|---|
+| Outside a fight: Mage Armor, Bless (three lines), Cure Wounds on Hilde, Guiding Bolt | 6 each | 6 each |
+| Outside: Healing Word on a companion | 3 | 0 |
+| Outside: Light on her staff ("does not have a staff") | 0 | 0 |
+| Outside: Mage Hand to lift a candle ("no roll needed") | 0 | 0 |
+| Outside: Cure Wounds on a miner who is dead | 0 | 0 |
+| In a fight: Sacred Flame (read as an attack with a holy symbol or a lute) | 0 | 0 |
+| In a fight: Bless on three | 0 | 0 |
+| **Outside / in a fight** | **39 of 60 / 0 of 12** | **36 of 60 / 0 of 12** |
+
+The dead miner is a fault of the set: that refusal is fair, so its label is wrong. Without that line it is 39 and 36 of 54 outside. The weakness is at head, and is separate from always-prepared spells. Two lines in a fight are few, but none of their 24 answers was right.
+
 ## #409
 
 Ask the DM's answer about a spell is written by code and sent to the player; no model reads it, and it is not stored. So the Revivify line needs no run.
