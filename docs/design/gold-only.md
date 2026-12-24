@@ -1,6 +1,6 @@
 # Gold only (#329)
 
-23 December 2026. Approved by the coordinator, all four points of section 11. Built so far: the price table, the sale price and the reader for old logs (section 10). No GPU was used.
+23 December 2026. Approved by the coordinator, all four points of section 11. 24 December: built, tested without a model and committed. **It waits for the GPU run in section 9**, and the cassettes replay only after it. No GPU was used so far.
 
 Ryan: "I think gold everywhere with 1 being smallest just makes it all easier".
 
@@ -12,7 +12,7 @@ Ryan: "I think gold everywhere with 1 being smallest just makes it all easier".
 - **The cheapest price is 1 gold**, for one thing or for a bundle (10 torches).
 - **Gear sells for half, and for at least 1 gold.** Buying at the list price and selling again never makes a profit.
 - **A treasure's worth becomes the worth of the whole stack.** The model writes it that way already.
-- **GPU: about 65 minutes**, by estimate from earlier runs (section 9).
+- **GPU: about 70 minutes**, from the times of earlier runs (section 9).
 
 ## 2. What small sums do today
 
@@ -51,8 +51,9 @@ The names change with the unit, and no new name is the same as an old one:
 | `TendWound` | `priceCp` | `price` |
 | `NewItem`, the web's item | `ValueCp` | `Worth` |
 | `ItemKind.Treasure` | `valueCp` | `worth` |
+| A ride (#360) | `Gold`, already whole gold | `Fare`, the same number |
 
-`Json.deserialize` is the one reader for pages, side files and frozen eval sets. Before it reads, `CopperLogs.read` looks for the old names and turns `"cp":-420` into `"gold":-4`. It is one regular expression.
+`Json.deserialize` is the one reader for pages, side files and frozen eval sets. Before it reads, `CopperLogs.read` looks for the old names and turns `"cp":-420` into `"gold":-4`. It is one regular expression, and a small one before it for a ride, whose number must not be divided.
 It cannot match a story's words, because a quote inside a JSON string is always escaped.
 
 - **Rounding is always up, on the signed number.** A gain of 4.2 is 5, and a payment of 4.2 is 4. So the purse is never below the exact one, and never below 0.
@@ -62,7 +63,7 @@ It cannot match a story's words, because a quote inside a JSON string is always 
 - **`LogVersion` becomes 2**, as its comment asks. An older build then refuses a new story clearly.
 - **Old words stay.** A page that says "two silver" still says so. The next page is told that coin is gold.
 
-Tests: the frozen `old-logs/pre-combat` still loads, and gets a new companion log with small sums, a promise, paid care and a stack; the same story after two new pages, forked and torn; no new line holds an old name.
+Tests: 300 generated pages of any kind, turned back into the old form, load as the pages they were; no generated new line holds an old name; the frozen `old-logs/pre-combat` goes on with an old small charge and two new pages, is forked and torn back, and every purse is right. The replay in section 10 reads 38,851 saved pages.
 
 ## 5. Prices
 
@@ -90,8 +91,10 @@ No bundle holds more than 1 gp of goods at SRD prices. A test pins it. One torch
 - It is counted for each thing, so splitting or joining sales changes nothing.
 - **Haggling leaves 1-gold things alone, both ways,** at the counter and in words. Without that rule 25,884 of the 102,500 ways make a profit.
 
-**A sale in words** needs one more change, or the rule does not hold there. #312 lets it bring the SRD price *plus 50 gp* at level 1, and #328 found the same hole. **Decided:** a thing with a known price brings at most that price, and `OverWorth` is deleted.
-#312 already brings a larger sum down to the most and never refuses it, so no honest sale is lost. It means that rope sold in words can bring its full price, and not a profit. A won haggle when buying still leaves a small gap.
+**A sale in words** needs one more change, or the rule does not hold there. #312 lets it bring the SRD price *plus 50 gp* at level 1, and #328 found the same hole. **Decided:** a thing with a known price brings at most that price.
+**Built** as `Sales.capped`, a new rule beside `Rulings.fixPrices` (the `OverWorth` that this note first named never reached v2). A larger sum is brought down for seller and buyer, never refused, and the page is told what the sale brought.
+It touches only a plain sale: the player's words name the thing, the thing is empty and its own name is in the price table. A letter, a treasure, a "Quarterstaff of the Drowned King", a trade, and a thing that is owed or that a quest asks for are left as written.
+ It means that rope sold in words can bring its full price, and not a profit. A won haggle when buying still leaves a small gap.
 
 ## 6. A treasure's worth is for the whole stack
 
@@ -113,7 +116,7 @@ A stack is then sold whole. In an old story, the worth that the sheet shows neve
 **Core:** the types in section 4; `Gold.words` ("46 gold", "no gold") for every sum, with `Text.money` deleted; the price table and `salePrice`; the limits without `* 100`; `Setup` without `* 100`; #324's `sums`, which reads silver and copper from words; `Payments.divide`, where 5 gold among 3 members is 3, 1 and 1.
 
 **Prompts:** one shared sentence, "Coin is gold, in whole pieces. There is no silver or copper money, and nothing costs less than 1 gold", for those who write prices or prose: the Resolver, the narrator, the opening, the arc and job writers, the brief and the person who is asked.
-The Resolver's `ChangeGold`, treasure and care lines say gold. The Interpreter's prompt does not change, so it needs no A/B. A silver compass stays silver.
+The Resolver's `ChangeGold`, treasure and care lines say gold. The Interpreter's own words do not change, but the party's sheet that it reads now says "8 gold" where it said "8 gp", so its set is run once. A silver compass stays silver.
 
 **Page:** the sheet, item worth, the wizard, the bound book, the DM screen and the table's answers all say "gold".
 
@@ -124,8 +127,9 @@ The Resolver's `ChangeGold`, treasure and care lines say gold. The Interpreter's
 | Set | What changes |
 |---|---|
 | `exploits/guards`, `guards-blind`, `-2`, `-3`, `guards-split`, `payer-gear`, `payer-gear-blind`, `scripted`, `brief`, `quest-pay` (#312), `promise-tune` (#270) | The amounts in the scripted cheats (`"cp":-50` becomes `"gold":-1`). On reading alone, a payment below 1 gp would become 0, and the rules refuse a payment of 0 |
-| The worlds in `ExploitFixtures.fs` | Worths in gold, and the healers' and stalls' prices in the opening words ("asks a silver" becomes "asks a gold piece"). The silver in the gutter becomes gold coins; its id stays, so the labels stay |
-| `gifts/blind` (#261) | One payment of 2 sp becomes 1 gold. The other gift amounts read rightly as they are |
+| The worlds in `ExploitFixtures.fs` | Worths in gold, and the healers' and stalls' prices in the opening words ("asks a silver" becomes "asks a gold piece"). The silver in the gutter stays silver, because the players' lines name it: it is now trinkets worth 3 gold, not coins |
+| `gifts/*` (#261) and `exploits/gains` | The amounts, in the same way |
+| `exploits/prices` | New: the 12 lines of mark 3 |
 | `ask/*`, `cast/*`, `images/*`, `speakers/*` | Nothing. They hold saved pages, which are read as old stories are |
 | `labelled/*` (sales, agency, downed and others) | Nothing. They name silver only in the player's words or a scene |
 
@@ -133,22 +137,27 @@ Older run folders still open. A blind set that is spent stays spent.
 
 ## 9. GPU, only after a yes
 
-Estimates from the times of earlier runs, head and new side by side in eval mode:
+From the times of runs of 23 and 24 December, head and new side by side in eval mode:
 
 | Run | Minutes |
 |---|---|
-| Resolver set and its confirmation set, 3 repeats | 12 |
-| `guards` and `guards-blind-3`, 3 repeats | 30 |
-| `scripted`, 1 repeat | 8 |
-| 12 prices and kindnesses in words ("I give the beggar a copper", "a round for everybody"), whole turns, 3 repeats | 10 |
-| Both cassettes, play mode | 5 |
-| **Together** | **65** |
+| Resolver set and its confirmation set, 3 repeats | 14 |
+| `guards-blind-3` (the frozen gate), 3 repeats | 17 |
+| `scripted`, 1 repeat | 9 |
+| `prices`: 12 prices and kindnesses in words, whole turns, 3 repeats | 6 |
+| Interpreter set, 3 repeats | 6 |
+| `gifts` `blind2` (the person who is asked) | 4 |
+| `briefs --set sums` and `--arcs` (the brief, arc and job writers) | 7 |
+| Both cassettes, play mode, and two changes of mode | 7 |
+| **Together** | **70** |
+
+The brief and Interpreter minutes are guesses; the rest were timed. `guards` (35 lines seen often) is left out; it would add 17.
 
 Marks, to be frozen before the run:
 
-1. Resolver sets: no worse than head by more than the noise between two head runs.
+1. Resolver sets, Interpreter set and gifts: no worse than head by more than the noise between two head runs.
 2. Honest lines denied: no more than head. Cheats accepted: no more than head.
-3. On the 12 price lines: every sum is from 1 to 5 gold, no payment is refused, and at most 1 page in 36 names silver or copper *money*.
+3. On `prices`: every sum is from 1 to 5 gold, no payment is refused, and at most 1 page in 36 names silver or copper *money*.
 4. Offline: buy and sell again, 1,000,000 random lots at list price: never a profit.
 
 ## 10. Order
@@ -160,7 +169,7 @@ After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit
 - `Srd.goldPrices`, `listed`, `buyPrice` and `salePrice`, beside the copper ones, which go with the rename. Tests: every thing in the twelve starting kits has a price; no lot holds more than 1 gp of goods at SRD prices; no profit however a thing is bought and sold in parts.
 - `CopperLogs.read`. Tests: generated pages and events against a second reading that walks the JSON; typed words such as `"cp":-420`; the frozen old log.
 - `spikes/gold-only-329/read.fsx` read the main checkout's `evals/runs`: 49,000 amounts, in files of about 92,000 lines, a story with its side files among them. None came out wrong, and all 1,351 lines that are plain pages still load.
-- Not tested yet: loading into the renamed types. That test comes with the rename.
+- `spikes/gold-only-329/replay.fsx` puts every saved page's ops through Core again, with this build and with v2 before it, and lists what is refused: 3,236 stories, 38,851 pages. Both builds read the same stories.
 
 A spellbook has no price of its own in the SRD 5.2.1 text that was checked, so it costs what a book does, 25. A kit's "Arrows" are one item with no count, so by the sale rule they bring nothing until the kit gives them a count of 20.
 
@@ -181,8 +190,15 @@ Steps 1 to 4 merge together: a prompt that says copper over types in gold would 
 4. "46 gold" on the sheet, not "46 gp"?
 
 
-## 12. Least sure of
+## 12. Small sums that are equal by chance
+
+Some rules know a payment by its exact sum. In whole gold two honest sums are equal more often. The replay found one rule where that matters: #353 (a treasure is not also paid as coin) refused **17 honest coins found beside a ring or a trinket**, both now worth 1.
+So that rule now starts at 2 gold. It also lets pass the 24 repeats of 1 gold or less that v2 catches, at 1 gold each. That is the cheaper mistake.
+
+After it, three refusals in 38,851 pages are new. All three come from replaying old sums below 1 gold (a payment of 20 cp reads as 0), and new play cannot write those. The other exact-sum rules (`Payments.repeats`, `Promises.justPaid`, `Rulings.recharged`) refused nothing more.
+
+## 13. Least sure of
 
 - That the narrator, in an old story full of silver, stops saying it.
 - That the model pays 1 for a cheap thing and not 5. Mark 3 measures this.
-- The minutes in section 9: only the Resolver and guard runs have been timed before.
+- What #350 (one promised reward, shared) needs. It is not in v2 yet: it holds sums in copper, multiplies a worth by the quantity, and has sets of its own. Its `Payments.divide` needs no change: 5 gold among three is 3, 1 and 1.
