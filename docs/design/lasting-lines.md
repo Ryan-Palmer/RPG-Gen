@@ -62,6 +62,28 @@ them (92%): 110 lasting, 73 for now. The other 17 are not scored.
 
 One order alone is reported beside them, because the Resolver will choose once, not twice.
 
+### Measured: step 1 fails on the tuning lines, so the gate was not run (24 Dec)
+
+Two wordings on the 150 lines of `seen.json` (85 lasting and 56 for now to both readers), eval mode. The second was agreed to be
+the last. `gate.json` has not been shown to the model.
+
+| | Mark | First wording | Second wording |
+|---|---|---|---|
+| Lasting, called "for now" | at most 3% | 1 of 85 (1.2%) | 7 of 85 (8.2%), **failed** |
+| For now, called "for now" | at least 60% | 28 of 56 (50.0%), **failed** | 48 of 56 (85.7%) |
+| Lasting, called "for now", each order alone | reported | 1.2%, 2.4% | 8.2%, 49.4% |
+| For now, called "for now", each order alone | reported | 53.6%, 55.4% | 85.7%, 100% |
+
+- The first wording misses how somebody is at the moment, loose things, and lines named "clue". The second names those cases, and
+  then takes real clues too: a trail that was found, an overturned stall, who was seen unloading crates.
+- With the second wording the answer hangs on which option comes first (8% or 49%). The Resolver would choose once, in one
+  order, so step 2 would get that fault in full.
+- A cut-off on the odds (`cutoff.mjs`, saved answers) meets both marks only narrowly: the first wording above 0.1 (1 of 85, 35 of
+  56), the second above 0.95 (2 of 85, 38 of 56). Those were picked after the run from 26 tried, and a choice in the schema has no
+  odds to cut. It would have to be a question of its own behind the page.
+
+Not built. The gate set stays good for another try.
+
 ## Step 2: the schema, only if step 1 passes
 
 Marks to freeze before its run: the first three again on lines the Resolver itself writes; the record on pages 31 on at least 15%
