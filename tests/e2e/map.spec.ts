@@ -116,6 +116,14 @@ test("a journey left while it was written is still one when its kept words are s
   await page.locator("#input").press("Enter");
   await expect.poll(() => sent.length).toBe(2);
   expect(sent[1]).toMatchObject({ Input: sent[0]!.Input, Toward: sent[0]!.Toward });
+
+  // That try failed too: the words are still there, and still a journey.
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toBeEnabled();
+  await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
+  await page.locator("#input").press("Enter");
+  await expect.poll(() => sent.length).toBe(3);
+  expect(sent[2]).toMatchObject({ Toward: sent[0]!.Toward });
 });
 
 test("where the way has miles, Go back there is a page of its own: the journey (#348)", async ({ page, request }) => {

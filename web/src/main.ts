@@ -643,7 +643,6 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
   const storyId = view.Header.Id;
   const turn = `${storyId}/${page.Number}`;
   if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed) toward ??= givenBack.toward;
-  givenBack = undefined;
   keepSent({ storyId, number: page.Number, typed, toward });
   let question: { question: string; invites?: string } | undefined;
   // The server holds this turn until the last page's picture is drawn.

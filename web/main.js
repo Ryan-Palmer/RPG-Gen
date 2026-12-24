@@ -630,7 +630,6 @@ async function play(typed, answer, toward) {
     const turn = `${storyId}/${page.Number}`;
     if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed)
         toward ??= givenBack.toward;
-    givenBack = undefined;
     keepSent({ storyId, number: page.Number, typed, toward });
     let question;
     // The server holds this turn until the last page's picture is drawn.
