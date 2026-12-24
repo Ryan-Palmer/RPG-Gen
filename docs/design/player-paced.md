@@ -590,6 +590,27 @@ Two fresh readers.
   turning point is due on that page. Same rules, reported beside the 24: at least 7 of 8 told (7 in 8 of what remains,
   rounded up, at least 6 remaining), none contradicting the arrival.
 
+**The call's run, 24 December: not met.** `evals/runs/20261224-080602-336-call/`, eval mode, 5.5 minutes, the readers in
+`spikes/events-336/call-read-*.tsv`. 4 of the 32 turns made no model call: the script had no scenario for them (1 of the
+24, 3 travel starts).
+
+| Mark | Bar | Result |
+|---|---|---|
+| Told (both readers) | 22 of 24 | 21 of 23; the unrun one decides |
+| The player's action is still played (both) | 22 of 24 | 23 of 23 |
+| Followed a party that left (either) | 0 | **5** |
+| Contradicts the text above (both) | at most 2 | 2 |
+| Added time, p95 | at most 1.5 s | **3.0 s** (median 2.5; GPU shared, eval mode, so not a latency measurement) |
+| Broken rules | 0 | 0 |
+| Travel: told | 7 of 8 | **2 of 5**; the 3 unrun cannot reach the bar |
+
+- **Followed away:** in each of the 5 the earlier pages or the player's line had taken the party elsewhere (the customs
+house, a boat, the path), and Core still had them at the waiting place. The call trusts Core's place.
+- **Travel:** in the 3 not told the Resolver did not move the party on this replay, so nothing was due. The readers saw
+the party at the place in 2 of them and short of it in 1. One of the 2 told was told to a party already past the place.
+- One start not at the place (Core moved them, the page does not show it, #410) stays in the count as not told. No start
+dropped out.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
