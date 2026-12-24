@@ -298,6 +298,7 @@ A small place is listed on the card of the place it is in, and is not drawn on t
 **The ways have a length (#348, travel).** Code rolls two facts for each way and logs them once, after the places are made (`WayMeasured`):
 
 - **Miles**, a whole number: mostly 2 to 12, and a few of 15 to 25, which is a day. Inside a town the ways are 1 mile or less: a walk, on which nothing happens.
+  From #347 (24 December): 3 miles or less is a short walk with no journey page; 4 or more gets one. So a few rolled ways are walks, which is fine.
 - **Land**, Open or Rough. It follows from the terrain of the two places; Rough when either is rough. Rough doubles the time.
 - No danger is rolled for a way. #348 reads it from its ends: whether they are judged safe, and whether a hostile creature lives there. The roll judges each place safe or not, and hub or
   not. It has no foes yet; an unsafe place could be given one from a table.
