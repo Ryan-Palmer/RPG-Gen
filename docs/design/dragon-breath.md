@@ -139,7 +139,8 @@ Played as in section 4 (two heroes, 2,000 fights a cell), fights won / fights wh
 | 8 | 24 / 62 | **25 / 60** | 0 / 34 | **0 / 40** |
 | 10 | 67 / 35 | **67 / 36** | 3 / 41 | **5 / 45** |
 
-At Normal nothing changes. At Hard the party lasts longer, so more heroes die before it falls. These heroes only attack: they do not use the warning.
+At Normal nothing changes. At Hard more heroes die. That comes from the first breath waiting for round 2, not from showing the later ones, which come when they would have come
+anyway. Perhaps the party stands longer before it falls and is stabilised; that was not counted. These heroes only attack: they do not use the warning.
 
 ### Pages the model wrote
 
@@ -158,6 +159,9 @@ the pages, agreed on every answer to a mark. The pages are in `results/`.
 - These are the first pages with a breath that a model wrote.
 - The set is small: with 0 of 12 the true rate of a breath told early may still be about 1 in 5. Most player lines are plain attacks.
 - Two faults outside the marks: one page has the white dragon's throat glow "with a sudden, terrible heat", and claw wounds are often told as frost, which their Cold damage explains.
+- Counted after the run, with no mark: a page with neither sign nor breath that seems to show a sign. None does so clearly; the blind reader called one of 11 unclear ("its chest
+  heaving as it prepared to strike again").
+- After every sign here the breath came. No page was written after a sign that came to nothing.
 - There is no arm without the sign to compare with.
 
 ### How it meets #400
@@ -166,7 +170,7 @@ the pages, agreed on every answer to a mark. The pages are in `results/`.
 #400's branch reads such events from the fight's `Ending`, and tells one that it does not know with `Slice.facts`, so `RoundBeat.fs` needs no change. Two things are needed when they merge:
 
 1. In `Combat.fs` the signs must go into `Ending.Events` too, beside the finish. If they do not, the sign is told nowhere, and no test here fails. Add a case for it to #400's tests.
-2. Play this set again on the merged build, with the same marks. Until then nothing is measured for #400's pages.
+2. Play this set again on the merged build, with the same marks, and add a sign whose breath does not come. Until then nothing is measured for #400's pages.
 
 ## 6. What is not done
 
