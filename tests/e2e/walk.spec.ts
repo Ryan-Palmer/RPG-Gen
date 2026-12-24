@@ -159,3 +159,12 @@ test("the blow's cause is told in the Bestiary", async ({ page, request }) => {
   await page.click("[data-panel=bestiary]");
   await expect(page.locator("#panel")).toContainText(/Took \d+ damage \(Mira's Shortsword\)/);
 });
+
+test("the DM screen does not call the DM's question a failure", async ({ page, request }) => {
+  await open(page, `/#/${await newStory(request)}`);
+  await turn(page, "Wolves come out of the dusk: Mira draws her sword", 1);
+  await write(page, "keep fighting");
+  await expect(page.locator("#table-talk")).toContainText("What do Mira and Bram do?");
+  await page.click("[data-panel=screen]");
+  await expect(page.locator("#panel")).toContainText("a run that left no page (it failed, it was left, the DM asked first, or the page was torn out)");
+});

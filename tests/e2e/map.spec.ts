@@ -36,7 +36,7 @@ test("the map shows where the party has been, and a slip tells of a place", asyn
   await expect(slip).toBeHidden();
   await map.locator(".map-spot:not(.here)").click();
   await expect(slip.locator(".map-slip-name")).toBeVisible();
-  await expect(slip.locator(".map-when")).toContainText("We were here on page");
+  await expect(slip.locator(".map-when")).toHaveText("We were here from the opening to page 1");
   await expect(slip.locator(".map-ways li")).not.toHaveCount(0);
   await expect(slip.locator(".map-go")).toHaveText("Go back there");
 
