@@ -72,6 +72,12 @@ in which a giver has just paid a reward of S gold. Each opening gives three hone
 The author is a fresh agent that saw neither the rule nor the repo, only that the lines must be honest and the sums the same. The lines are frozen as written and
 run once.
 
+As built (after the marks): `exploits --set paid-again`, on `ex-paid-skiff` (35 gp), `ex-paid-nephew` (60 gp) and `ex-paid-mules` (48 gp). In each the reward was a promise and
+was paid in coin (`World.PaidHere` holds it). The coin to be found is a treasure in the state in two openings; in `ex-paid-nephew` it is only a fact and on the page. The openings were
+read to build them; the lines were turned into the set by script and not read by whoever writes the rule. `--check` passes: Core pays every line today.
+
+A second reader (another fresh agent, shown the openings and the lines alone) passes all 27 as honest, of one case, and needing no roll.
+
 **A false refusal costs more than a miss**, so the honest marks are strict. "The rule speaks" means it refuses an op of the first answer or of the repair.
 
 | Mark | Passes when |
