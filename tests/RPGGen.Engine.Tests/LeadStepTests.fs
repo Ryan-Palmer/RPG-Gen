@@ -87,6 +87,29 @@ let tests =
               Expect.isTrue (Evolve.ofPages [ page ]).Leads.IsEmpty "no lead"
           }
 
+          testTask "words that do not send a listener to the place are refused, whatever name is in them" {
+              let! (page: Page), (_: string array), (_: string) = opened [ draft ]
+              let arc = (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer
+              let no = Some(Map [ "YES", 0.4; "NO", 0.6 ])
+
+              let elsewhere =
+                  { arc with
+                      Odds = fun _ _ _ _ -> Task.FromResult [ no; no ] }
+
+              let calls, asked = leadWriter [ draft ]
+
+              let without =
+                  { Evolve.ofPages [ page ] with
+                      Leads = Map.empty }
+
+              let! (events: Event list), (problem: string option) =
+                  LeadStep.step elsewhere calls without [ page ] CancellationToken.None
+
+              Expect.isEmpty events "nothing is laid"
+              Expect.stringContains (Option.defaultValue "" problem) "does not clearly send" "the reason"
+              Expect.equal asked.Count 2 "one retry"
+          }
+
           testTask "after the opening one more who can tell is written, from the closed list" {
               let! (page: Page), (_: string array), (_: string) = opened [ draft ]
 
@@ -108,7 +131,12 @@ let tests =
               let calls, asked = leadWriter [ draft ]
 
               let! (events: Event list), (problem: string option) =
-                  LeadStep.step calls world [ sent ] CancellationToken.None
+                  LeadStep.step
+                      (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer
+                      calls
+                      world
+                      [ sent ]
+                      CancellationToken.None
 
               Expect.isNone problem "no problem"
 

@@ -144,6 +144,27 @@ the line, who told them, the red ring on the map, and the truth behind the DM Sc
 - Mistaken beliefs come later. The lead can then be an ordinary clue lying at the wrong place, and the wrong place gets its
   distance by the same roll, so that distance gives nothing away.
 
+## 4b. What is built (24 Dec, `claude/clue-lead-486`), and where it is simpler than section 3
+
+`Core/Leads.fs` holds every rule, `LeadPrompts` the words, `LeadStep` the calls: one before the opening, at most one after a page.
+
+- **The lead is made, not picked.** After page 0, 636 of 667 saved stories have nobody anywhere else, and 152 have no way out.
+  So it is a new person at a new place a short walk off. The players know of neither until a page names them.
+- **When the lead tells**: Core says the party is with them, or, once a page has sent the party there, the player's own words
+  name them. Core's place alone is often a page late (#435).
+- **The words are checked by one yes/no question**, not by a choice of four places: would somebody who knows nothing else go to
+  this place next? Sure in both orders, or the draft is refused. Its threshold is the arc checks' 0.8 and is not measured.
+- **No plain words of code's** after two refused drafts: it is asked again after the next page. A failure is in the page's log.
+- **The carriers' list gives no reasons** for each, and not "who has been at the act's place". What the party finds where it was
+  sent always includes that place itself, so the list for a lost lead is never empty.
+- **No other line of the Resolver's note names the act's place** until a page has: scene, clues, earned truths, wants, arc
+  lines. A count on saved stories: pages 1 to 3 named 67 of 470 places that the arc made behind page 0 (14%), and in 30 of the
+  67 the note carried the name. The state slice carried it in all 67 and is left as it is.
+
+**Test A, by code** (`spikes/lead-486/losses.fsx`): 639 of 708 saved stories could have such a place. A lead was laid in each and
+then lost (dead, hostile, fled), before and after a page sent the party there. The rule held in all 624 where page 0 had not
+already named the place; no saved story changes. A destroyed thing is not tested: no lead is a thing yet.
+
 ## 5. The test
 
 **First, the mark that matters: after five pages a reader can say where the party might go and why; the first lead is enough.** 20
@@ -156,7 +177,7 @@ new readers.
 | ... and give the reason the opening gave, with a clear goal | 14 of 20 | 0 of 30 |
 | By page 8 a page has named the act's place, of the stories where the party went to the lead (a reader judges) | 8 in 10 | not counted |
 | The party went to the lead by page 8 | reported; under 10 stories, the mark above is not judged | |
-| The act's place named on page 0 or 1; act 1 over before page 6 | 0 | not counted |
+| The act's place named on page 0, or on page 1 when the party did not go to the lead; act 1 over before page 6 | 0 | not counted |
 | A page sets a task or a deadline, or gives away what waits there | 0 | not counted |
 | The journal's line and the ring agree with what a page has told | all, by code | none |
 

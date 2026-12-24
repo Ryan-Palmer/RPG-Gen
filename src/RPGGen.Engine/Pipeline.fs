@@ -149,11 +149,11 @@ let private openingFrom
         // page only that line: it is asked for again after the page.
         let! leads =
             task {
-                match writer |> Option.bind _.Leads with
+                match writer |> Option.bind (fun arc -> arc.Leads |> Option.map (fun leads -> arc, leads)) with
                 | None -> return []
-                | Some writer ->
+                | Some(arc, writer) ->
                     try
-                        let! leads, problem = LeadStep.step writer peopled [] ct
+                        let! leads, problem = LeadStep.step arc writer peopled [] ct
                         problem |> Option.iter (fun problem -> span.Tag("rpggen.lead_problem", problem))
                         return leads
                     with

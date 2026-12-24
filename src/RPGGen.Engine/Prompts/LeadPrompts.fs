@@ -66,6 +66,15 @@ let pointerUser
               "- Holder: the id of the one who could most naturally know it, or where it could most naturally be found."
           yield saysLine destination.Entry.Name ]
 
+/// Do the words send somebody to the act's place? A name in them is not enough: three of six drafts that named the right
+/// place pointed elsewhere (docs/design/clues-heal.md section 5).
+let sendsQuestion (says: string) (place: string) =
+    ArcPrompts.yesNo
+        $"What the party hears or finds: {says}"
+        $"Would somebody who knows nothing else go to {place} next?"
+        $"the words send them to {place}"
+        "the words send them somewhere else, or nowhere clear"
+
 /// The reason, and who to ask where, as a page is asked to tell them.
 let private sending (reason: string) (who: string) (at: string) (near: bool) =
     let find =

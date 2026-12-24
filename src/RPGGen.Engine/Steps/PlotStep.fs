@@ -275,11 +275,11 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             // Who can tell the party where the act leads (#486): laid, added to or mended.
             let! leads, leadProblem =
-                match calls.Arc |> Option.bind _.Leads with
-                | Some writer when last.Round.IsNone ->
+                match calls.Arc |> Option.bind (fun arc -> arc.Leads |> Option.map (fun leads -> arc, leads)) with
+                | Some(arc, writer) when last.Round.IsNone ->
                     task {
                         try
-                            return! LeadStep.step writer (Evolve.ofPages pages) pages ct
+                            return! LeadStep.step arc writer (Evolve.ofPages pages) pages ct
                         with error ->
                             return [], Some $"the way to the act's place failed: {error.Message}"
                     }

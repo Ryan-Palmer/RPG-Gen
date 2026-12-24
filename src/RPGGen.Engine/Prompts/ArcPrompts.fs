@@ -357,7 +357,7 @@ let reviseUser (world: World) (pages: Page list) (arc: Arc) (cause: Revision) =
 // Three narrow yes/no questions on what the arc writer drafted; a part that fails is redrafted once with the failed
 // question named (ArcStep). Read from odds in both option orders, as the other side questions.
 
-let private yesNo (fact: string) (question: string) (yes: string) (no: string) (order: string list) =
+let yesNo (fact: string) (question: string) (yes: string) (no: string) (order: string list) =
     let options = Map [ "YES", yes; "NO", no ]
 
     String.concat
