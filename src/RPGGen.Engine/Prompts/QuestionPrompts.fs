@@ -486,7 +486,7 @@ let dealQuestion (deals: (string * string) list) (input: string) (order: string 
             [ "NEW",
               "a further trade: the party buys, sells, swaps or gives back something now, even if it is more of the same goods"
               "ENDED",
-              "only the finished deal: paying for it, taking, handing over, using or admiring its goods, or thanking for it"
+              "only the finished deal, as if it happens now: the coin for it is paid or received, its goods are handed over, taken, used or admired, or the trader is thanked"
               "OTHER", "something else: coin or goods for another reason, or no trade at all" ]
 
     [ for trader, deal in deals do
