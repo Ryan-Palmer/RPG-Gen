@@ -47,9 +47,14 @@ Only deletions, in three commits:
 The second mark is the one for "can acts still end": it is exact. A played run cannot show it, because an act ended on
 only 3 of the 2,324 pages.
 
+**Result (24 December, tips `4bc5ac06` to `54efb74c` on v2 `303ad7d7`): all three pass.** No clock moves in 1,677 stories
+(unchanged v2: 1,464 of 1,663). The beats of all 1,663 stories of the baseline are the same, line for line (2,134 lines,
+1,110 stories with a push). All 3,661 saved stories fold as before; the same 19 cannot be read. The cassettes replay as
+they are, so none is recorded again.
+
 **Marks for one run**: the long set's three openings, 15 pages each, a player who acts (`run long --turns 15`). Four arms:
 head twice, the clocks gone, and the clocks and the scene line gone. 180 pages. Two readers who do not know which is
-which. The gap is the difference between the two head runs, and at least 5 points.
+which (`spikes/clocks-339/reader.md`, frozen before the run). The gap is the difference between the two head runs, and at least 5 points.
 
 | Mark, for each new arm | Bar |
 |---|---|
