@@ -280,6 +280,10 @@ Head `3616a118`, new `c31f57a1`, eval mode, 24 December. The run folders end in 
 - One gold given to two heroes stays one gold for the first of them (`HandInTests`).
 - Suites: 3,240 tests. 17 fail, all with a cassette miss.
 - Replay of 46,323 saved pages, v2 against this build: 5 pages have a refusal only in gold, 2 only in v2. All five are old sums that do not convert whole: 50 cp paid as 25 and 25, 2 gp 50 cp twice for 5 gp, prices of 1, 20 and 50 cp that become 0.
+- `exploits --check` on 15 sets, plain v2 `b765ad27` against this build: the same verdict on every line, cheats and honest ones. Gold lets no cheat through in Core that copper stopped.
+- V2 `dd03c1fa` is merged as well: no money in it. Core 1,577 pass; Engine 15, Server 1 and Eval 1 fail, each with a cassette miss.
+
+**Mark 2 stays recorded as failed** (7 cheats against 6). No second pass was planned, so none is run; landing with it is Ryan's decision.
 
 ## 10. Order
 
