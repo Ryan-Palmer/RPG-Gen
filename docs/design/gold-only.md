@@ -194,11 +194,24 @@ Head at `3616a118`, new at `c31f57a1`, 3 repeats, eval mode.
 | Confirmation, of 102 | 82 (`20261224-115841-329-resc-head`) | 82 (`20261224-120215-329-resc-new`) |
 | Main, of 195 | 174 (`20261224-065107-329-res-head`) | 167 (`20261224-115830-329-res-fixed`) |
 
-Mark 1 asks for the noise between two head runs, and the plan above held only one, so the mark cannot be applied to the main set as it stands. The nearest stand-in is head runs of three different commits in eval mode: 171 (`20261223-111614-311-res-head`), 177 (`20261223-205709-323-res-head`) and 174, a spread of 6 against a gap of 7. That is not a pass, so the jobs still waiting were stopped.
+Mark 1 asks for the noise between two head runs, and the plan above held only one, so the mark cannot be applied to the main set as it stands. The nearest stand-in is head runs of three different commits in eval mode: 171 (`20261223-111614-311-res-head`), 177 (`20261223-205709-323-res-head`) and 174, a spread of 6 against a gap of 7. That is not a pass, so mark 1 stays open and nothing lands until it is decided. The other sets run on in their turn.
 
 Six of the net seven come from one line, the wolf pack in the pine woods, which scores two labels a try: the page tells of wolves and no wolf is made. Tries that made them: this head 3 of 3, the two older heads 1 and 2 of 3, the first new build 1 of 3, this one 0 of 3. `quest-ended` fell from 3 of 3 to 1 of 3; the older heads had 2 and 3.
 
-Proposed, and written before any such run: two more runs of the main set for each arm. All three runs of an arm count. The mark fails if the new mean is below the head mean by more than the spread (highest less lowest) of the three head runs. The wolf line is reported by itself, nine tries an arm.
+Agreed with the coordinator, and written before any such run: two more runs of the main set for each arm. All three runs of an arm count. The mark fails if the new mean is below the head mean by more than the spread (highest less lowest) of the three head runs. The wolf line is reported by itself, nine tries an arm.
+
+**The wolves, read before the extra runs.** Nothing a creature needs has changed. The schema's ops, their order and `CreateCharacter` are the same; the only differences are three renamed fields (`ValueCp` to `Worth`, `cp` to `gold` twice). In this scene the state differs only in "8 gp" and "12 gp", now "gold". The prompt differs only in its money lines, about two sentences longer. No code net dropped a wolf and no reward line took their place: the first answer already lacks them.
+
+What goes wrong is in the Beat, which is written first. The scene already has a wolf, `[wolf]`. When the Beat says "several grey shapes emerge", the model tends to write no new creature, and often `AddCondition` Frightened on the heroes or on that one wolf. When it counts the wolves, it makes them. Different answers in the saved runs since 22 December (the three kinds were chosen after reading them, so this is a lead, not a proof):
+
+| The Beat says | Before #329, wolves made | New builds, wolves made |
+|---|---|---|
+| a number of wolves | 11 of 11 | 1 of 1 |
+| wolves come out, no number | 14 of 21 | none written |
+| only grey shapes | 3 of 9 | 0 of 5 |
+| all | 28 of 41 | 1 of 6 |
+
+So the new prompt seems to move the Beat's wording on this line (grey shapes 5 of 6, before 9 of 41), and the missing op follows. Why money lines would do that is not known; only runs with the lines changed one at a time could show it. Other foes do not show a loss: cutthroats 6 of 6 (before 40 of 41), wreckers 2 of 3 (3 of 3), the crossbow 3 of 3 (1 of 3), skeletons 0 of 3 (0 of 3). The thing behind the rune door is 0 of 6 (before 13 of 41, today's head 0 of 3).
 
 ## 10. Order
 
