@@ -1,31 +1,75 @@
-# One place far away, told early (#469)
+# The act's place lies down a road, and somebody speaks of it (#469)
 
-*24 December 2026. Where it belongs; nothing is built. Read with `travel.md` section 13 and #327's `world-first.md`.*
+*24 December 2026. Paper only. It replaces the half page of the same name, which kept the place out of the plan. Ryan, 24 December: "The acts will have a narrative of a journey to a place / event and
+the world will inform and encourage the quest right?" and "we should go to the place where the act happens, as in most games".*
 
-**The need.** The map offers a journey only to a place that is a road or days off and that the players know of. None of 16 ordinary stories would offer one. Today's plan does make a far place now
-and then: two of the 16 have Saltmarsh 8 miles off, and in both nobody ever names it. So the place is the easy part, and the telling is what is missing.
+**Advice: two steps.** First, every turning point has a place from the start of its act, and somebody speaks of it. Then, with the work on how the turn starts, that place moves a road or a day away.
+Distance alone does not help: 93 of 238 parties had been to their act's place, and the turn was told in 1 of the 238 stories.
 
-**It belongs in two parts, joined by one id.**
+## 1. Where the place is made today
 
-| Part | Where | Now | With #327's roll |
+Act 1's turning point in 961 different story arcs, saved since 20 December:
+
+| Its place | Stories |
+|---|---|
+| none is needed: the arc writer may leave it out | 303 (32%) |
+| the start place | 233 (24%) |
+| another place, in the world. Of the 214 with 9 pages or more, 40 name it by page 4 and 135 never do | 238 (25%) |
+| another place, never made. The share is much the same in long stories (9 of 56) | 187 (19%) |
+
+- **Code makes it only when a clue leads through it, or when the turning point opens.** Most stories never get there.
+- **It is one way from the party by construction.** The model is asked how long that way is since today, and sees only a name. No saved story has such a length yet.
+- **Whoever the turn needs is made beside the party too.** With a far place they would stand at home, and the turn waits until all it needs is with the party.
+
+**So the writer can be asked for a far place, but code must set the distance:**
+
+1. Code rolls it before the draft. Act 1: a road (4 to 10 miles, a few hours). Acts 2 and 3: half a road, half a day or two (22 to 44 miles). The shares are my judgement.
+2. The writer is told it in words. It gives each turning point one `Place`, never the start, and one line `Known`: what anybody nearby knows of it. Code refuses a `Known` that names anything else
+   hidden. After two refusals the act is as today.
+3. Code makes the place with its way and length when the act is detailed, from the start (act 1) or from where the party stands. What the turn needs and nobody has met is made there. Clues stay near the party.
+
+The risk: the cast holds eight at most, and three places take three (mark A2).
+
+## 2. Who speaks of it
+
+Code picks the teller: a person with the party who is neither hostile nor behind the act, else a thing (a milestone, a carter's board). The Narrator gets one line, for example:
+
+> *Bram mentions Cinder Quarry, a few hours' walk away, as a part of their own day. What people know: no cart has come down since the flood. Bram asks nothing of the party.*
+
+- **An invitation:** what people know, never what waits there. No task and no deadline.
+- **It stops by itself:** the line stays in the note until a page has named the place, then never again. It keeps quiet in a fight, on a journey and during a side quest. Side quests stay as they are.
+- **After that, only if asked:** a person the party asks may name it. That is one more allowed name in #426's rule, not a second rule.
+- **"Encourage"** is this telling, then the clues, then the journal's goal (#337). With #337, the teller names the place the party *believes* in. Before it lands, the turning point's own.
+
+## 3. What the map shows before they go
+
+| When | The map |
+|---|---|
+| nobody has spoken of it | nothing |
+| a page has named it | its name only, and "Go there", which is a journey with its own pages (#348). New and small: the slip says how far ("a few hours on foot") |
+| with #337 | also the mark of the goal |
+
+## 4. Borders (proposed to both sessions; no answer yet)
+
+- **Here:** how far, that the place is made, who speaks of it once, the distance on the slip.
+- **#337:** what the party believes, who told them, the journal, the mark, leads and clues.
+- **How the turn starts (`act-endings.md`):** what begins it at its place, and what replaces the pushes. A pushed turning point is offered wherever the party stands, so an event at a quarry a day off would
+  happen at home. **Step 2 therefore lands with that part or after it.** Step 1 needs neither session.
+
+## 5. Marks and GPU minutes
+
+| Step | Set | Marks | Minutes |
 |---|---|---|---|
-| **The place** and its way | Page 0. Code picks a row of `Tables/Places.fs` that suits the setting, and rolls a road or days (`Road.miles`) | An ordinary `LocationCreated`, `ExitAdded` and `WayMeasured`, no new kind of place | The roll picks one of its own places; nothing else changes |
-| **The telling** | The page | Code picks who tells: a person where the party starts, else a thing there (a milestone, a letter). It gives the Narrator one line until a page has named the place, then never again | The same |
+| **1a, the draft** (new arc prompt and schema) | 20 drafts, new build and today's | A1: all three places given, none the start: 18 of 20. A2: people and creatures in the cast, on average at most one fewer than today. A3: a `Known` gives away what waits: 0 of 60. A4: failed drafts no more than today | 20 |
+| **1b, the telling** | 24 saved pages with an unnamed act 1 place, one turn each, new build and today's | B1: the page names it: 20 of 24. B2: the map then shows the name only: all. B3: it sets a task or a deadline, or gives a secret away: 0. B4: a wrong distance: at most 1. B5: the new page is the worse one: at most 14 of 24 | 15 |
+| **2, the distance** (with the turn's session) | seeded tests, then 6 stories of 10 pages that set out once the place is named | C1: the map offers the journey by page 6: 5 of 6. C2: all that set out arrive. C3: a turn told away from its place: 0 | 20 |
 
-So nothing is built twice. #327's session agrees (24 December): its roll writes data and makes no page tell of a place, its full map waits for #288, and its smaller roll has no result yet. We need not wait for it.
+Two blind readers judge A3, B3, B4 and B5. The minutes are estimates from today's calls (28 s for a draft, 8.5 s for a turn and about as much behind it). Both cassettes must be recorded again as well.
+Saved stories open as before: the new fields are optional.
 
-**The map should need nothing new.** A place shows once a page names it, and the button then offers the journey. Tried offline on a saved story whose first page names Saltmarsh (`379-dev-a-new`, compass-trouble): with its way set to 8 miles by hand, the map offers the journey from page 0.
+## 6. For Ryan
 
-**What keeps it an invitation** (Ryan explores slowly and wants no clock):
+1. **Is act 1's place always a few hours away?** I advise yes, and a day's march waits for act 2.
+2. **May an act stay at home (a siege, a murder in one house)?** I advise not yet.
 
-- The plan does not know of it. No act, clock or turning point is there, and it is not in the plan's `Cast`, which holds eight at most and once lost its places to six rolled people.
-- It is told once, as something of the teller's own life ("my sister keeps bees at the Kiln, a day up the road"), never as a task.
-- Nothing asks again, and nothing is lost if they never go. The place waits as it is.
-- If nobody can tell of it by page 4, code stops trying. The story is as today.
-
-**The weak point is the telling.** The Narrator may leave the line out, or make an errand of it. So measure before wiring it in, with the marks written first:
-
-1. Code counts the stories in which a page names the place by page 4 (`PlayersView.told`), and those whose map then offers the journey.
-2. Blind readers say whether it reads as a mention or as a task, and whether the page is worse for it.
-
-**Open, for Ryan:** should something wait there from the start (a missable event, #288), or is an ordinary place enough? Suggested: ordinary first, since an empty place far off is a poor reward only if the page promised one.
+**Least sure of:** whether players go. The place is seldom named today, so nobody has counted it, and step 2's stories set out on purpose. Ryan's own play will show it.
