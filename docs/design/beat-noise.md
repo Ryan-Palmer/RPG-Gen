@@ -1,5 +1,7 @@
 # Beats that end on an unseen noise (#472)
 
+**Result, 24 December: step 1 failed, so this is not built. Section 4 has the figures.** Sections 1 to 3 are as they were written before the run.
+
 24 December 2026. Written before any run. The counts, with their tables: `spikes/beat-noise-472/findings.md`.
 
 ## 1. What was found (no GPU)
@@ -61,3 +63,26 @@ One line of the Resolver's prompt, on turn pages outside fights (a round keeps t
 - **Not shown:** stories played on, where fewer noises in beats should mean fewer in the plan. If all marks pass I ask for play runs before it lands.
 - **If a mark fails,** the ticket goes back to the Backlog with the record. No rule is added to save it.
 - **Guess, written first:** signs to about 15%, empty endings to about 35%. H2 and H3 are the risk, then the place, as in #387.
+
+## 4. Result: step 1 failed (24 December, 12 GPU minutes)
+
+Run `20261224-233856-472-step1`: 60 pages, 240 beats, two blind readers (the same kind on 224). Steps 2 and 3 were not run.
+
+| Stops the work unless | Head, twice | New, twice | Fall | |
+|---|---|---|---|---|
+| beats that end on a sign: 5 points fewer | 34, 27% | 38, 23% | 0.0 (error 5.0) | **fails** |
+| beats that end empty: 10 points fewer | 53, 40% | 53, 41% | -0.8 (error 6.0) | **fails** |
+| 2.3 sentences or fewer | 3.1, 3.0 | 1.9, 2.0 | 1.1 | passes |
+
+- **The model did as it was told, and the noise stayed.** Beats lost a third of their words, but the last sentence that was left ended on a noise as often. So the third sentence is not the cause. Section 1's cut beats
+  showed only where the noise stands in a beat of three. The 21 saved beats with two sentences, which I counted as too few to tell, were right.
+- **Nothing was clearly lost either:** every act told 95% and 95%, something to go on from 65% and 61% (error 4), ops the same. A noise anywhere fell from 43% to 38% (error 5): not shown.
+- **What it cannot rule out:** a true fall of up to about 10 points in signs. That is about the least that would have been worth a gate.
+- **No second wording,** as agreed. `gate-pages.json` (120 pages) is unread and can serve another design; `tune-pages.json` is spent.
+
+**A mark on the page itself, for any later design.** From #387's run `20261224-155452-387-tune1` (72 pages, the Resolver and the Narrator run twice):
+
+- A page ends on a sign in 72% when its beat does, and in 28% when it does not. So a fall of 10 points in beats gives about 4 on the page.
+- With 120 pages, each build run twice, the standard error is 3.7 points for signs and 3.5 for empty endings. The least that a mark of twice the error can show is about 7.
+- **So 120 pages cannot measure a page gain from better beats alone,** unless signs in beats fall by about 17 points, which is more than half of them. 240 pages can show about 5.
+- A later design should act on the page's own ending as well, and be marked there.

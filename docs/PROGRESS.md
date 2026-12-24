@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#472** (24 Dec, design only, no run yet): one beat in four ends on an unseen noise. The plan names most of them, but a quiet plan only trades noise for mood. The third sentence is often filler. Proposed: ask for one or two. `docs/design/beat-noise.md`.
+- **#472** (24 Dec, tried, parked): we asked for beats of one or two sentences. They got shorter (3.1 to 1.9), but as many end on an unseen noise (30% and 30%, run `20261224-233856-472-step1`). Nothing changed in play. `docs/design/beat-noise.md` § 4.
 - **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, a repair is being built (`never-made-gift.md`); #454 parked. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
@@ -63,8 +63,9 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
 | #253 people as their own agents | `npc-agents.md` § 13 | — |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
-| #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | The beats first (#472); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
-| #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again after #472 and #339; then a different design |
+| #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | A design that quiets the beats (#472's did not); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
+| #472 beats that end on a noise | `docs/design/beat-noise.md` § 4: shorter beats end on a noise as often | A design that is not about length, with a mark on the page's own ending; 120 unread pages wait in `gate-pages.json` |
+| #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again after #339 (#472 changed nothing); then a different design |
 | #435 moved, but still on the way | `on-the-way.md` § 7, `on-the-way-cause.md` | the Storyteller's line and "did they all go?" both failed; #336 tries it without a question |
 | #327 the world first: a story planned over rolled parts | `world-first.md` §§ 14 to 16 | another way to stop today's plans of one world from being nearly all one story |
 
