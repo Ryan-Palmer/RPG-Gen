@@ -397,6 +397,17 @@ Three of the four are among the seven threats, one among the eight quiet journey
 *Marks for the code's pages* (written before the reading): one fresh reader, nine threats of all kinds and the eight arrivals. No sure fault, at most one page doubted. **Passed** (24 December): no sure fault; one page doubted, the seam before "Patched leather, and a cloth over the lower face so that nobody could swear to it afterwards". Every threat was plainly a danger, some way off, with nothing done yet. What would tire: the threats all end on "nothing had happened yet", and "The weather was ..." is flat.
 
 *The last set, `pages-4`* (frozen here, before any of its pages was written): 16 pages on four new maps, ten quiet walks and six changes of weather, one seed each. Two blind readers, one after the other. A fault that one is sure of, or that both doubt, counts. **Marks, as A4's: no fault in A, B, C, D or F; at most one in each of E, H, X and T.** Eval mode, through the queue. There is no further round: if it fails, it goes to Ryan as it is.
+
+***Failed**, by one page on one letter* (`20261224-123640-348-pages4`, build `553c5472`, eval mode, 41 s; the set is spent). Neither of the two blind readers had a sure fault; both doubted the same two things, on one page of sixteen, r4-11, a change of weather:
+
+| Letter | Limit | Found | |
+|---|---|---|---|
+| A, B, D, F | 0 | 0 | |
+| C, a deed of the party | 0 | **1** | "Hilde and Pip pulled together under the shelter of a small outcrop to escape the deluge" |
+| E, H, T | 1 | 0 | |
+| X, contradicts | 1 | 1 | boots over a far-off door, seen through rain that blurs everything |
+
+The ten quiet walks have no counted fault. The readers' tables are the same in every cell, and both are the same model, so the second reading adds little. No further round: Ryan decides.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 
