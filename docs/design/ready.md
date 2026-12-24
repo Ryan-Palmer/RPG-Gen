@@ -177,3 +177,9 @@ saw the first set's result and #416's title, not the wording; the reader saw the
 line on bracing or guarding may have been doubted less than it should.
 
 **If a mark fails,** the change does not land and #322 goes back to the backlog with what was found.
+
+**The seen check missed (24 Dec, on v2 3616a118, build of 8a90a8be):** attacks 61 of 64 (63 needed), getting ready 33 of 41 (35
+needed), and attacks of the spent set were lost against its run of 24 Dec (16 of 18 now, 17 then; run
+`20261224-072517-322-seen4-spent`). The third wording is taken back. By the rule above the second wording, untouched, goes to the
+blind set, with #416's fix beside it. It has no seen check of its own on this v2: v2's changes do not touch what the
+Interpreter is sent.

@@ -37,10 +37,9 @@ Kinds:
   wrestling: Athletics against Athletics or Acrobatics).
 - Attack: a blow struck at someone now, a lunge or a charge at them included. Give the target and the weapon item
   the actor holds (null for unarmed or a creature's natural weapon). Attacks are for real violence only.
-- Ready: getting ready for danger and no more: drawing or raising a weapon or a shield, bracing for an attack,
-  standing guard over someone, preparing to strike, holding a blow back until something comes. It needs no roll: no
-  blow is struck yet and nothing has come yet. If they also strike, search, sneak or sway someone, it is that kind
-  instead.
+- Ready: getting ready for danger and no more: drawing or raising a weapon or a shield, guarding someone, preparing
+  to strike, holding a blow back until something comes. No blow is struck yet. If they also strike, search, sneak or
+  sway someone, it is that kind instead.
 - TakeRest: ShortRest (one hour) or LongRest (eight hours).
 - NoRoll: only for talking, asking, looking around, easy or safe actions, walking along a known exit, or
   stepping back, taking cover or changing place with nothing hard in the way.
