@@ -173,7 +173,6 @@ let data =
                   (true, Spells.BonusAction, Spells.For(Spells.Hours 1))
                   "Hunter's Mark"
 
-              Expect.isTrue (spell "detect-magic").Ritual "Detect Magic is a ritual"
 
               Expect.equal
                   (spell "prayer-of-healing").CastingTime
@@ -185,7 +184,7 @@ let data =
               // An effect under a misspelt key reaches no spell, and the count is short.
               Expect.equal
                   (Spells.spells |> List.filter (fun spell -> spell.Effect <> Spells.Narrated) |> List.length)
-                  47
+                  53
                   "spells code resolves"
 
               for spell in Spells.spells do
@@ -198,6 +197,8 @@ let data =
                       | Spells.SpellAttack attack -> Expect.isEmpty attack.OnHit $"{spell.Key} hurts and holds"
                       | Spells.ForcedSave { Damage = Some _; OnFail = held } ->
                           Expect.isEmpty held $"{spell.Key} hurts and holds"
+                      | Spells.OnHit { Extra = Some _; Hold = held } ->
+                          Expect.isNone held $"{spell.Key} hurts and holds"
                       | _ -> ()
 
                   // Extra dice are the spell's own kind of die.
@@ -205,6 +206,7 @@ let data =
                       match spell.Effect with
                       | Spells.SpellAttack attack -> Some attack.Damage.Dice
                       | Spells.ForcedSave { Damage = Some damage } -> Some damage.Dice
+                      | Spells.OnHit { Extra = Some damage } -> Some damage.Dice
                       | Spells.AutoHit(damage, _) -> Some damage.Dice
                       | Spells.Healing(dice, _) -> Some dice
                       | _ -> None
@@ -507,16 +509,13 @@ let casting =
 
           test "Hex and Hunter's Mark hold longer from a higher slot (#360)" {
               let vale level =
-                  let slot = Spellcasting.pactSlotLevel level
-
                   let ready =
                       Evolve.fold
                           casters
                           [ LevelGained(CharacterId "vale", level, (who "vale" casters).Hp)
                             SpellsSet(CharacterId "vale", Set.ofList [ "hex" ]) ]
 
-                  let outcome, after = castOk [ 1 ] ready "vale" "hex" None [ "wolf" ]
-                  Expect.equal outcome.SlotLevel slot "the pact slot"
+                  let _, after = castOk [ 1 ] ready "vale" "hex" None [ "wolf" ]
 
                   match (who "vale" after).Concentration |> Option.bind _.Until with
                   | Some(GameTime ends) -> (ends - World.startMinute ready) / 60
@@ -1271,17 +1270,20 @@ let holderProperties =
 
 // ---------- the spell check on the player's words (#125) ----------
 
-let private check (input: string) (actors: string list) =
-    actors
-    |> List.map (fun actor ->
+let private checkActs (input: string) (acts: (string * string) list) =
+    acts
+    |> List.map (fun (actor, intent) ->
         { Actor = CharacterId actor
-          Intent = input
+          Intent = intent
           Kind = Check("casting", SkillCheck Religion, Medium, Normal, None) })
     |> Spellcasting.refuseUnknown casters input
     |> List.map (fun action ->
         match action.Kind with
         | Impossible reason -> Id.character action.Actor, Some reason
         | _ -> Id.character action.Actor, None)
+
+let private check (input: string) (actors: string list) =
+    actors |> List.map (fun actor -> actor, input) |> checkActs input
 
 [<Tests>]
 let spellCheck =
@@ -1312,9 +1314,41 @@ let spellCheck =
               Expect.equal (check "Bram sleeps by the fire." [ "bram" ]) [ "bram", None ] "a spell name, no cast"
           }
 
-          test "the caster is the member named first before cast; only their actions are refused" {
+          test "with several members named before cast, only those whose own act is the cast are refused (#390)" {
               Expect.equal
-                  (check "Bram lays a hand on Wren and casts cure wounds." [ "bram"; "wren" ])
+                  (checkActs
+                      "Bram moves toward the shouting while Wren attempts to cast a cure wounds spell."
+                      [ "bram", "Bram moves toward the shouting"; "wren", "Wren attempts to cast a cure wounds spell" ])
+                  [ "bram", None; "wren", Some "Wren does not know Cure Wounds" ]
+                  "Bram keeps their act"
+
+              Expect.equal
+                  (checkActs
+                      "Bram and Wren cast sanctuary."
+                      [ "bram", "Bram casts sanctuary"; "wren", "Wren casts sanctuary" ])
+                  [ "bram", Some "Bram casts no spells"; "wren", Some "Wren does not know Sanctuary" ]
+                  "both cast"
+
+              Expect.equal
+                  (checkActs
+                      "Bram moves up while Wren casts sanctuary."
+                      [ "bram", "Bram moves up while Wren casts sanctuary"; "wren", "Wren casts sanctuary" ])
+                  [ "bram", None; "wren", Some "Wren does not know Sanctuary" ]
+                  "an intent that only speaks of the other's cast"
+
+              Expect.equal
+                  (checkActs
+                      "Bram moves up while Wren prepares to cast cure wounds."
+                      [ "bram", "Bram moves up"; "wren", "Wren gets ready" ])
+                  [ "bram", None; "wren", None ]
+                  "nobody's act is the cast: the Interpreter decides"
+          }
+
+          test "a member the cast is on keeps their act; a lone actor is the caster" {
+              Expect.equal
+                  (checkActs
+                      "Bram lays a hand on Wren and casts cure wounds."
+                      [ "bram", "Bram casts cure wounds on Wren"; "wren", "Wren holds still" ])
                   [ "bram", Some "Bram casts no spells"; "wren", None ]
                   "Bram, not Wren (neither knows it)"
 

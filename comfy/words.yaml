@@ -1,0 +1,4 @@
+# ConditioningLoader reads the words our own SaveConditioning wrote (Illustrate.wordsGraph, #34). The path is from this
+# file to dev.ps1's output folder. dev.ps1 empties it when it starts ComfyUI.
+rpggen:
+  embeddings: ../.run/comfy-output/words

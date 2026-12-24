@@ -1,7 +1,7 @@
 // The storybook page: library, the open book, the ribbons, and the quill line where the player writes.
 import * as api from "./api.js";
 import { Book } from "./book.js";
-import { byId, focusUnlessMoved } from "./dom.js";
+import { byId, focusUnlessMoved, keepFocus } from "./dom.js";
 import { LivePage, leftPage, redrawPlate, redrawTraders, rightPage, sketch, stageText } from "./pages.js";
 import { panelContent } from "./panels.js";
 import { Previously } from "./previously.js";
@@ -33,6 +33,7 @@ const previous = byId("previous");
 const next = byId("next");
 const panel = byId("panel");
 const panelBody = byId("panel-body");
+const panelNote = byId("panel-note");
 // The narration read aloud (#14): live as it is spoken, and again from its saved audio.
 const voice = new Voice(byId("voice"), byId("voice-mute"), byId("voice-replay"));
 // Music for the mood of the page on view (#47), if the reader turned it on.
@@ -89,7 +90,7 @@ const quill = new Quill(form, input, {
         return undefined;
     },
 });
-const state = { stories: [], tales: [], pages: [], index: 0, writing: false };
+const state = { stories: [], tales: [], pages: [], index: 0, writing: false, tearing: false };
 const latest = () => state.pages.length - 1;
 /** Counts the stories asked for (and the turns begun): a story's answer that arrives after a later one was asked for,
  *  or after a turn began, is stale and is dropped. */
@@ -104,6 +105,7 @@ function context(page) {
         round: dice?.Round,
         order: dice?.Order,
         engraving: state.engraving?.storyId === storyId && state.engraving.number === page.Number,
+        toCome: state.view?.PlateToCome === true && page.Number === latest(),
         chapter: state.view?.Chapters?.find((chapter) => chapter.First === page.Number),
         // The tale's last page, once the whole party is dead (#126) or the book has closed; not a page being written.
         ended: state.view?.Ended === true && !state.writing && page.Number === latest(),
@@ -134,13 +136,13 @@ function updateControls() {
     // when someone is alive to go on), tear-out and fork; the server refuses turns.
     const ended = state.view?.Ended === true && onLatest && !state.writing;
     // Disabled as well as hidden once the tale has ended, so nothing is asked of it (suggested moves, #153).
-    input.disabled = state.writing || !onLatest || !state.view || ended;
+    input.disabled = state.writing || state.tearing || !onLatest || !state.view || ended;
     go.disabled = input.disabled;
     latestButton.hidden = onLatest || state.pages.length === 0;
     latestButton.disabled = state.writing;
     // Not while the page's picture is drawn (the server would hold the tear-out until it is), nor while a leaf turns.
     const engravingHere = state.engraving !== undefined && state.engraving.storyId === state.view?.Header.Id;
-    tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || engravingHere || turning;
+    tearOutButton.hidden = !onLatest || state.index === 0 || state.writing || state.tearing || engravingHere || turning;
     taleEnd.hidden = !ended;
     const mayFollow = state.view?.Header.MayFollow === true;
     endNext.hidden = !mayFollow;
@@ -212,6 +214,7 @@ function readHash() {
 function say(text, error = false) {
     statusLine.textContent = text;
     statusLine.classList.toggle("error", error);
+    panelNote.textContent = state.panel ? text : "";
 }
 // ---------- Paging ----------
 async function goTo(index) {
@@ -231,18 +234,22 @@ async function goTo(index) {
     updateControls();
     // A corner that went at the first or last page hands the focus on: to the quill on the latest page, else across.
     if ((focused === previous || focused === next) && focused.disabled) {
-        if (state.index === latest() && !input.disabled)
-            input.focus({ preventScroll: true });
+        if (state.index === latest() && !(input.disabled && taleEnd.hidden))
+            quillOrEnd().focus({ preventScroll: true });
         else
             (focused === previous ? next : previous).focus({ preventScroll: true });
     }
 }
-/** Put the focus back on the quill, unless the reader has moved it somewhere else meanwhile. */
-const focusQuill = () => focusUnlessMoved(input);
+/** Go to a page named outright (not the next or the last from here): a leaf in the air lands first (#361). */
+const goToNamed = (index) => book.landed.then(() => goTo(index));
+/** Where the reader goes on from: the quill, or once the tale has ended the first of the buttons in its place. */
+const quillOrEnd = () => (taleEnd.hidden ? undefined : taleEnd.querySelector("button:not([hidden])")) ?? input;
+/** Put the focus back there, unless the reader has moved it somewhere else meanwhile. */
+const focusQuill = () => focusUnlessMoved(quillOrEnd());
 previous.addEventListener("click", () => void goTo(state.index - 1));
 next.addEventListener("click", () => void goTo(state.index + 1));
 // The button goes once the latest page is reached: the quill takes the focus.
-latestButton.addEventListener("click", () => void goTo(latest()).then(() => state.index === latest() && input.focus({ preventScroll: true })));
+latestButton.addEventListener("click", () => void goToNamed(latest()).then(() => state.index === latest() && quillOrEnd().focus({ preventScroll: true })));
 document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey)
         return;
@@ -261,8 +268,16 @@ document.addEventListener("keydown", (event) => {
     }
     // The page keys rest while a panel is open (it has the focus, and its own lists and fields), and in any field.
     const target = event.target;
-    if (state.panel)
+    if (state.panel) {
+        // An open panel scrolls by the keys at once, before Tab has gone into it.
+        const page = panelBody.clientHeight * 0.9;
+        const by = { ArrowDown: 40, ArrowUp: -40, PageDown: page, PageUp: -page, " ": page, Home: -panelBody.scrollHeight, End: panelBody.scrollHeight }[event.key];
+        if (by === undefined || target !== panel)
+            return;
+        event.preventDefault();
+        panelBody.scrollBy({ top: event.key === " " && event.shiftKey ? -by : by });
         return;
+    }
     if (target && (["TEXTAREA", "INPUT", "SELECT"].includes(target.tagName) || target.isContentEditable))
         return;
     const moves = {
@@ -316,8 +331,10 @@ async function openStory(id, page, recap = false) {
     return true;
 }
 /** The latest page of a story just opened may have its plate being drawn still, for a turn this tab no longer hears (it
- *  was reloaded, #341): look again for a minute, and show the plate once it is there. */
+ *  was reloaded, #341, or its connection dropped, #361): look again for a minute, and show the plate once it is there. */
 async function awaitPlate(id) {
+    if (state.view?.Header.Id !== id)
+        return;
     const number = latest();
     for (let look = 0; look < 20; look++) {
         if (state.pages[number]?.Image)
@@ -330,14 +347,17 @@ async function awaitPlate(id) {
             return void (await refresh(id).catch(() => undefined));
     }
 }
+/** A fork is on its way: a second click makes no second telling (#361). */
+let forking = false;
 /** Fork the open story at `page` and open the new story there (Journal: "Tell it another way from here"). */
 async function forkHere(page) {
     const id = state.view?.Header.Id;
-    if (!id)
+    if (!id || forking)
         return;
     // A turn in progress holds the story's pen: the server would refuse.
     if (state.writing)
         return say("Wait for the page being written to finish.", true);
+    forking = true;
     try {
         const fork = await api.forkStory(id, page);
         await loadLibrary();
@@ -347,6 +367,9 @@ async function forkHere(page) {
     }
     catch (error) {
         say(error.message, true);
+    }
+    finally {
+        forking = false;
     }
 }
 /** Reload the story after a turn: same spread (or the latest, `toLatest`), the finished page replacing its draft without
@@ -473,20 +496,27 @@ function pictureDone(storyId, number) {
     if (state.engraving?.storyId !== storyId || state.engraving.number !== number)
         return;
     state.engraving = undefined;
+    if (state.view?.Header.Id === storyId)
+        state.view = { ...state.view, PlateToCome: false }; // drawn, or never will be
     if (!state.writing && statusLine.textContent === stageText("illustrating"))
         say("");
     showPlate(storyId, number);
     updateControls();
 }
-/** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come). */
+/** A turn's page is stored: the quill is free at once, and the page is shown as stored (its plate still to come).
+ *  False if it could not be read. */
 async function turnShown(storyId, typed) {
     if (input.value.trim() === typed)
         input.value = ""; // words written while the DM asked (#224) are kept
     sessionStorage.removeItem(sentKey);
     say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
     state.writing = false;
-    await refresh(storyId).catch((error) => say(error.message, true));
+    const read = await refresh(storyId).then(() => true, (error) => {
+        say(error.message, true);
+        return false;
+    });
     focusQuill();
+    return read;
 }
 const draft = (number, typed) => ({
     Number: number,
@@ -502,7 +532,7 @@ function screenState() {
     if (!id)
         return undefined;
     if (state.screen?.storyId !== id)
-        state.screen = { storyId: id, spoilers: false, open: new Map() };
+        state.screen = { storyId: id, spoilers: false, open: new Map(), raw: new Set() };
     return state.screen;
 }
 /** Read the DM screen from the log (and the spoilers, if the reader asked for them), then redraw it if it is open. */
@@ -568,7 +598,7 @@ function giveBackSent() {
 /** Send the words for a page. `answer`: what the reader chose when the DM asked about them (#224). */
 async function play(typed, answer) {
     const view = state.view;
-    if (!view || state.writing)
+    if (!view || state.writing || state.tearing)
         return;
     asked++; // a story asked for before this turn began is not opened over it
     previously.hide();
@@ -589,17 +619,27 @@ async function play(typed, answer) {
     let failed = false;
     // Set once the page is stored and shown; the engraver's events after it wait for it.
     let shown;
+    let unread = false; // stored, but it could not be fetched when it was ready
+    const show = async () => {
+        unread = !(await turnShown(storyId, typed));
+    };
+    // The stream broke, or closed with neither the page nor a failure. The page counts only if it was stored after all
+    // (else the reader would send it twice).
+    const storedAnyway = () => api.getStory(storyId).then((stored) => stored.Pages.length > page.Number, () => false);
+    let heard = false; // the turn was taken (a refusal has no events)
+    let dropped = false;
     // The DM screen's events only while it is open (they carry what the players never see).
     const watched = state.panel === "screen";
     try {
         await book.turn("forward", spreadAt(state.index));
         await api.takeTurn(storyId, view.Pages.at(-1), typed, answer, (event) => {
+            heard = true;
             if (event.kind === "Screen")
                 onScreen(storyId, page.Number, event.screen);
             else if (shown)
                 shown = shown.then(() => onPicture(storyId, page.Number, event));
             else if (event.kind === "PageReady")
-                shown = turnShown(storyId, typed);
+                shown = show();
             else if (event.kind === "Questioned")
                 question = event;
             else {
@@ -609,11 +649,8 @@ async function play(typed, answer) {
             }
         }, watched);
         if (!shown && !failed && question === undefined) {
-            // The stream closed with neither the page nor a failure. The page counts only if it was stored after all
-            // (else the reader would send it twice); otherwise say so, and keep the words to send again.
-            const stored = await api.getStory(storyId).then((stored) => stored.Pages.length > page.Number, () => false);
-            if (stored)
-                shown = turnShown(storyId, typed);
+            if (await storedAnyway())
+                shown = show();
             else {
                 failed = true;
                 live.fail("the story stopped answering before the page was written");
@@ -622,7 +659,10 @@ async function play(typed, answer) {
         }
     }
     catch (error) {
-        if (!shown) {
+        dropped = heard;
+        if (!shown && heard && !failed && (await storedAnyway()))
+            shown = show();
+        else if (!shown) {
             failed = true;
             live.fail(error.message);
             say(error.message, true);
@@ -634,6 +674,11 @@ async function play(typed, answer) {
         if (shown) {
             await shown;
             pictureDone(storyId, page.Number);
+            // Once more (#361), unless the reader has gone on meanwhile.
+            if (unread && !state.writing && state.view?.Header.Id === storyId && state.view.Pages.length <= page.Number)
+                await refresh(storyId).then((read) => read && say(""), (error) => say(error.message, true));
+            if (dropped)
+                void awaitPlate(storyId); // its picture is still drawn, and nobody tells this tab
             await refreshAfter(storyId);
         }
         else {
@@ -695,8 +740,10 @@ async function askNextBook(id) {
 }
 /** Begin a story: `ask` streams its opening. True once it has begun. */
 async function begin(title, ask) {
-    if (state.writing)
+    if (state.writing) {
+        say("Wait for the page being written to finish.", true);
         return false;
+    }
     asked++; // a story asked for before this one began is not opened over it
     previously.hide();
     closePanel();
@@ -777,6 +824,7 @@ async function begin(title, ask) {
         if (shown && storyId) {
             await shown; // the story began; only its picture's stream broke
             pictureDone(storyId, 0);
+            void awaitPlate(storyId);
             await refreshAfter(storyId);
             return true;
         }
@@ -822,15 +870,28 @@ tearOutButton.addEventListener("click", async () => {
     if (!view || !confirm("Tear out the last page? It cannot be put back."))
         return;
     const id = view.Header.Id;
+    // Nothing else may touch the last page until the answer: the server may wait for its picture first.
+    state.tearing = true;
+    updateControls();
+    let refusal;
     try {
         await api.tearOut(id, view.Pages.at(-1));
-        if (await refresh(id, true))
-            input.focus(); // the button may be gone (no page left to tear out)
     }
     catch (error) {
-        say(error.message, true);
-        await refresh(id, true).catch(() => undefined); // another tab may have moved the story on (#324): show it
+        refusal = error.message;
     }
+    state.tearing = false;
+    if (refusal !== undefined)
+        say(refusal, true);
+    // After a refusal too: another tab may have moved the story on (#324).
+    const read = await refresh(id, true).catch((error) => {
+        if (refusal === undefined)
+            say(error.message, true);
+        return false;
+    });
+    updateControls(); // another story was opened meanwhile, or this one could not be read
+    if (read)
+        focusQuill(); // the button may be gone (no page left to tear out)
 });
 // The tale's end offers the same tear-out, and a fork from the page before the last (the last page may be the fall).
 endNext.addEventListener("click", () => {
@@ -920,7 +981,7 @@ function renderPanel() {
         if (current && !state.writing && current.readAt !== state.view?.Pages.length)
             void loadScreen();
         const scroll = panelBody.scrollTop;
-        panelBody.replaceChildren(...screenContent(screenState(), {
+        const content = screenContent(screenState(), {
             toggleSpoilers: () => {
                 const screen = screenState();
                 if (!screen)
@@ -930,14 +991,16 @@ function renderPanel() {
                 void loadScreen();
             },
             setOpen: (number, open) => state.screen?.open.set(number, open),
-        }));
+            setRaw: (list, open) => (open ? state.screen?.raw.add(list) : state.screen?.raw.delete(list)),
+        });
+        keepFocus(panelBody, () => panelBody.replaceChildren(...content), panel);
         panelBody.scrollTop = scroll;
         return;
     }
     const content = panelContent(state.panel, state.view, state.stories, state.tales, state.index, {
         goToPage: (number) => {
             closePanel();
-            void goTo(number);
+            void goToNamed(number);
         },
         openStory: (id) => {
             // A turn in progress would land its refresh on top of the other story.
@@ -965,7 +1028,7 @@ function renderPanel() {
                 return say("Wait for the page being written to finish.", true);
             closePanel();
             // The panel may have been opened from an earlier page: the turn is taken on the latest.
-            void goTo(latest()).then(() => {
+            void goToNamed(latest()).then(() => {
                 if (input.disabled)
                     return say("Go to the latest page to do that.", true);
                 void quill.submit(typed, play); // not written in the quill, which may hold words not sent yet (#341)
@@ -976,27 +1039,38 @@ function renderPanel() {
     // What the reader has chosen in a card's form stays through a redraw, and the focus with it (#341).
     const choices = () => new Map([...panelBody.querySelectorAll("select")].map((select) => [`${select.closest("[data-id]")?.dataset.id} ${select.getAttribute("aria-label")}`, select]));
     const before = choices();
-    const focused = document.activeElement;
-    panelBody.replaceChildren(...content);
+    keepFocus(panelBody, () => panelBody.replaceChildren(...content), panel);
     for (const [key, select] of choices()) {
         const old = before.get(key);
         if (!old)
             continue;
         if ([...select.options].some((option) => option.value === old.value))
             select.value = old.value;
-        if (old === focused)
-            select.focus();
     }
     panelBody.scrollTop = scroll;
 }
 /** What had the focus before a panel opened, to give it back when the panel closes. */
 let beforePanel;
+/** What an open panel lies over is out of the keyboard's reach: the pages, the quill under the map, and on a narrow
+ *  screen all the rest. The status line stays, for it is still read aloud. */
+const narrow = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
+function coverUnderPanel() {
+    const open = state.panel !== undefined;
+    for (const part of [byId("spread"), previous, next])
+        part.inert = open;
+    document.querySelectorAll(".masthead, .ribbons").forEach((part) => (part.inert = open && narrow.matches));
+    document.querySelectorAll("#where, #quill-row, #tale-end, #table-talk").forEach((part) => (part.inert = open && (narrow.matches || state.panel === "places")));
+}
+narrow.addEventListener("change", coverUnderPanel);
 function openPanel(name) {
     const focused = document.activeElement;
     if (!state.panel && focused instanceof HTMLElement && !panel.contains(focused))
         beforePanel = focused;
     previously.hide(); // it would stick out from under the panel
+    if (!state.panel)
+        panelNote.textContent = "";
     state.panel = name;
+    coverUnderPanel();
     panel.hidden = false;
     panel.dataset.panel = name;
     panelBody.scrollTop = 0;
@@ -1010,6 +1084,13 @@ function openPanel(name) {
         state.screen.readAt = undefined;
     panelBody.replaceChildren(); // opened anew: no choice is kept from last time
     renderPanel();
+    // The Journal opens at the page being read, which may be far down a long tale (#363).
+    const reading = name === "journal" ? panelBody.querySelector(".entry.current") : null;
+    if (reading) {
+        const [body, entry] = [panelBody.getBoundingClientRect(), reading.getBoundingClientRect()];
+        if (entry.bottom > body.bottom)
+            panelBody.scrollTop = entry.top - body.top - (body.height - entry.height) / 2;
+    }
     if (name === "library")
         void loadLibrary().catch((error) => say(error.message, true));
     panel.setAttribute("aria-label", panelBody.querySelector(".panel-title")?.textContent ?? "Story panel");
@@ -1019,6 +1100,7 @@ function openPanel(name) {
 function closePanel() {
     const hadFocus = panel.contains(document.activeElement) || document.activeElement === document.body;
     state.panel = undefined;
+    coverUnderPanel();
     panel.hidden = true;
     delete panel.dataset.panel;
     ribbons.forEach((ribbon) => {
@@ -1028,7 +1110,7 @@ function closePanel() {
     const giveBack = beforePanel;
     beforePanel = undefined;
     if (hadFocus)
-        (giveBack?.isConnected && !giveBack.closest("[hidden]") ? giveBack : input).focus();
+        (giveBack?.isConnected && !giveBack.closest("[hidden]") && !giveBack.matches(":disabled") ? giveBack : quillOrEnd()).focus();
 }
 ribbons.forEach((ribbon) => ribbon.addEventListener("click", () => {
     const name = ribbon.dataset.panel;
@@ -1079,6 +1161,6 @@ window.addEventListener("hashchange", () => {
     if (id !== state.view?.Header.Id)
         void openStory(id, page).catch((error) => say(error.message, true));
     else if (page !== undefined && page !== state.index)
-        void goTo(page);
+        void goToNamed(page);
 });
 start().catch((error) => say(error.message, true));

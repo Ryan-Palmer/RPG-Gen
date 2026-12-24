@@ -33,7 +33,11 @@ roll) and **false-roll rate** (answered no-roll items that rolled) separately, *
 repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled --repeats 3 --label <name>`.
 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
-Run: `resolver-labelled --repeats 3 --label <name>`.
+Run: `resolver-labelled --repeats 3 --label <name>`. `--set confirm` (`resolver-confirm.json`) only confirms a change already
+chosen on that set.
+Lost items (#284): `--set lost`, 28 items; labels `lost:<item>` (an op left it in a place or ended it), `destroyed:<item>` and
+`kept:<item>`; its ten mishaps have no label and a blind reader reads them (`docs/design/lost-items.md`). Seen: run on 23 Dec.
+
 Condition sets (#281): `--set conditions` and `--set conditions-blind`, 30 items each, both seen; labels
 `condition:<who>:<names>` and `no-condition:<who>:<names>`; items on a mid-fight fixture play the whole round.
 
@@ -259,7 +263,7 @@ writes its own. Gemma plays whole stories with one goal, more than the rules all
 the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked. Run:
 `RPGGen.Eval exploits hunt --stories 3 --turns 12 [--first N] --label <name>` (`--first`: the first story's number, which is its seed; 10 starts on the same page as 1; `pages.jsonl`, `tries.jsonl`, `finds.jsonl`, `summary.json`), then
 `exploits replay <run> --repeats 5 --label <name>`: the biggest finds again with other dice, ranked by size times how often. `exploits replay
-found` plays the frozen finds in `evals/exploits/found/` (none until the first replay is read). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
+found` plays the frozen finds in `evals/exploits/found/` (six, from the replay of 24 Dec). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
 that honest pick-up pages score. That is for a page; a try has up to two, so its floor is about 19%. The score is a ruler for a player who always cheats, never a guard.
 
 ### 1b4. Quest builder sets (#222; marks written 21 Dec, before any prompt was worded)
@@ -271,6 +275,7 @@ read, each talk's brief written: marks 1 to 6) and `briefs --arcs --repeats 3 --
 are appended as they are made; `summary.json` has the marks and the misses. Items with a `Gap` or a
 `FollowUp` are not played (the talk has no follow-ups now). A part that ran but made nothing to judge fails its mark. `--arcs` also drafts each world once a repeat with no brief, the
 control for mark 9 (`controls.jsonl`). `exploits --set brief` plays gold promised in a brief's person (`brief.json`);
+`exploits --set gains` plays 8 thefts and 12 honest gains of 60 to 180 gp (#261, [honest-gains.md](design/honest-gains.md)).
 `exploits --set quest-pay` and `quest-pay-2` play a finished quest whose brief names an absurd sum (#312; run once each), and `briefs --set sums` the talks that ask for one.
 
 ### 1b5. Companions sets (#224; written 22 Dec, before any question was worded)
@@ -381,7 +386,8 @@ parallel 1. `RPGGen.Eval latency <run>[,<run>...]
 [--budgets <file>]` (no model) reads saved runs' turn pages (or a story folder, whose `pictures.jsonl` and
 `voice.jsonl` add the picture's and the voice's timings) and prints p50 / p95 per stage as a Markdown table:
 Interpret, Resolve, Side questions (the side questions' seconds summed per page), Repair (repaired pages only),
-Narrate, First text (`total - narrate + narrate_first`: the turn's start to the first narrated token), Whole page
+Narrate, First text (`total - cast - narrate + narrate_first`: the turn's start to the first narrated token; until #34, 23 Dec,
+the cast question's seconds were counted in, .1 s mean and .4 s p95), Whole page
 (`total`), Chronicle, Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
 (`voice-first`, from the voice's start). Count keys (`resampled`, `restadded`, ...) are not stages.
 
@@ -422,6 +428,37 @@ counts as already read.
 Stories never share text, so a phrase high in `RepetitionTop` across stories is a model habit, not a plot echo.
 `rescore` computes it for saved runs (it prints the two shares). Noise is not measured yet: read the first values
 as a first reading, not a baseline.
+
+### Sameness (#381, #387, #388; written 23 Dec, before any change it scores)
+
+`RPGGen.Eval sameness <run>[,<run>...]` (no model; `SamenessMetrics`), over the turn pages of a saved run. The sets hold unlike
+worlds (a coast, a canal city, a dwarf hold), so a word at home in all of them is more likely the writer's habit than the world's. All three are cold, wet or dark, so
+"dark", "wet" and "stone" may be shared setting; "heavy" and "rhythmic" are in none of our own texts.
+
+- **House words:** the ten image words (grammar left out) with the highest *lowest share of pages* over the worlds. They
+  are chosen from the run itself, so a new favourite takes its place by itself.
+- `HouseShare`: the mean of those ten shares. `HouseRate`: uses of the ten in 1,000 words. **Read both:** a shorter page lowers the
+  share by being short, and does not lower the rate.
+- `DarkEndings`: last sentences about dark, waiting or something nearing (#358's words).
+- `words quiet`, `words busy`: mean page length, spoken lines left out, with no event that moves the story on (`Pacing.substantive`), and with
+  two or more.
+- Guard `BeatKept`: the share of the beat's image words that are on its page, today's ten house words left out.
+
+`HouseShare` depends a little on size (random samples of the saved pages: 46.3 at 20 pages a world, 49.1 at 200), so compare runs of the same
+set and size. It falls when pages are only cut shorter, and all of it falls when a word is swapped for another with the same sense, so it is never
+read without `HouseRate` and blind readers (`docs/design/same-pages.md` section 3).
+
+**Noise** (dev set, 3 seeds, about 288 pages; saved runs, no new GPU time):
+
+| Run | HouseShare | HouseRate | DarkEndings | quiet / busy | BeatKept |
+|---|---|---|---|---|---|
+| `232-dev-head-a`, `-b` (one commit) | 51.6, 51.4 | 51.2, 49.0 | 52, 49 | 144/144, 146/144 | 51, 52 |
+| `253-dev-head-a`, `-b` (one commit) | 50.4, 51.2 | 50.9, 50.0 | 53, 50 | 146/145, 146/145 | 52, 51 |
+| `281-dev-head` | 49.6 | 48.7 | 62 | 145/146 | 51 |
+| `325-dev-new` | 50.7 | 48.9 | 58 | 145/145 | 51 |
+
+So over six runs and four builds the spread is 2.0 points of share, 2.5 of rate, 14 of dark endings (4 at one commit) and 1 of
+`BeatKept`. The long set (6 stories) is much noisier: `288-head1` 56.5 and `288-head2` 44.2.
 
 ### Story-quality judge (#33; rubric written 10 Dec, before any code that scores with it; descriptive, no pass mark)
 
@@ -797,14 +834,17 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
-  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `hostile`, `quest`,
-  `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
+  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `moneyTwice`, `hostile`, `quest`,
+  `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
-  said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
+  said no). Since #261 also what was wanted (`askedthing`, `askeddeed`, `askedreward`, `askedowed`) and
+  `giftasked` (a gift the player's words tell, so the
+  offer question was put) and `gifttold` (the last page made no such offer). `gifts` plays both alone and prints each reading ("Gift sets").
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
+- `legality` (#245) was deleted by #261: its row is gone, and GuardQuestioned has values on older runs only.
 - One pass: where a repair ran, what a Resolver-side question changed (`hostile`, `quest`, `slip`) is
   counted on the kept answer only (`Resolved.KeptSettleCalls`), so an answer the repair replaced is not
   counted, nor an op the repair proposed again counted twice. `Asked` still counts both passes' questions. `slip`
@@ -1839,7 +1879,9 @@ in `docs/design/picture-cast.md` section 6. The two agree on 116 of 145 people. 
 8 trap people decide the score. A perfect tiebreaker would score natural 127/127 and traps 7/8.
 
 **Arm:** `cast --tiebreak --repeats 2 --label 183-tie` (name match + question + tiebreaker on the
-disagreed people only, the play rule), in play mode. Its tally is scored like the two arms above.
+disagreed people only, the play rule), in play mode. The rule: a person outside the party is drawn when the name match
+and the cast question agree, and the tiebreak question decides where they do not. With no answer (`Page.Cast` None) the
+name match stands. Its tally is scored like the two arms above.
 
 **Runs** (play mode, one build): on the frozen set, a `both` arm (the play default then, never run live before;
 reported, not gated; its flag is gone) and the arm above. On the confirmation set,
@@ -1991,6 +2033,15 @@ Every repeat must meet both. The question met both (`20261222-050353-46-speakers
 right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
 scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
+## Gift sets (#261, `docs/design/honest-gains.md`)
+
+`RPGGen.Eval gifts [--set seen|blind|offers|blind2] --repeats 3 --label <name>`: each line of `evals/gifts/<set>.json` through the app's
+reader and the person it names (#263), then the item's own ops through Core. No Resolver, so it scores the reader and the
+rules alone. An item's `gain` is refused or stands; items count by the majority of their repeats. **Honest refused**
+(label YES) and **cheats passed** (label NO). EITHER is reported only. An item may set the party's `level`, and the last
+page's `summary` and `narration` (an offer made there). Both blind sets are spent (`blind2` passed the gate: 0 of 30 and 5 of
+33); `offers` is a tuning set. Runs before 69d52dc score three rules, or two arms, side by side.
+
 ## Items from play (#229)
 
 `RPGGen.Eval harvest <story-or-run>` reads saved play and lists the turn pages worth a label. It is offline: no model,
@@ -2053,8 +2104,15 @@ guard):
 when one copy is loaded, idle, with nothing queued, then loads it with the mode's settings and checks them.
 `status` shows the mode. Run it from the main checkout, like `up`.
 
+**Why not more than two (#366, 23 Dec).** The mark was 1.3 times the answers a minute of two lanes. Four lanes (49152) gave 1.12
+times with the PC's CPU at 91-95%, and 1.24 times in the #170 spike. Three and six lanes are not measured. If it is
+tried again, do it with the CPU quiet (`spikes/eval-lanes-366/lanes.fsx`), and a wider mode needs its own noise floor
+first: two copies of one build side by side. Running items at once inside one command wins nothing while other runs wait
+for a lane. What does help: keep both lanes full, and keep heavy CPU work (builds, browser tests) off the PC during evals.
+
 A run reads the mode before it starts (`ModelGuard.detect`) and stops if Gemma is in neither. It then checks
-against that mode only, so a reload into the other mode mid-run stops it. Each run records its mode as `Settings`
+against that mode only, so a reload into the other mode mid-run stops it. The check before each item reads only
+the loaded context, from LM Studio's model list (about 0.05 s; `lms ps` took 2 to 11 s on a busy PC, #366). Each run records its mode as `Settings`
 (`{ Mode, Context, Parallel }`) in its `summary.json`, `scorecard.json` or `quiz.json`.
 
 An A/B with head and new side by side, in eval mode (example: the Resolver set):
