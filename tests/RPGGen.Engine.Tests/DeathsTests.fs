@@ -70,6 +70,7 @@ let private resolution ops : Resolution =
     { Beat = "Mira's breath is shallow."
       Time = Moments 6
       Ops = ops
+      Reply = None
       Illustration = { Shot = "Bram kneels"; Mood = "grim" }
       Summary = "Bram watches over the unconscious Mira." }
 

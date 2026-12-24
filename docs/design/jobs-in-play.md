@@ -1,0 +1,69 @@
+# One job in play, and paid (#334, #272)
+
+**Status (24 Dec): a plan. Not built, and no GPU asked for.** The jobs come from `jobs-place.md`. This replaces slice 4 of `side-quests-in-play.md` and its marks P0 to P5, which were never run.
+
+## 1. What the player sees
+
+In a town, two people each have a trouble at a place nearby. The party hears an offer with its pay when they ask about work or talk to one of the two. They take it or leave it. At the place, two people want opposite things, and something is so that nobody in town knows. When the
+goal is met, the job is over, and the one who asked pays when the party is back.
+
+**Ryan's wishes.** Gold only. No clock: a job never runs out, pushes or follows the party. Everything waits at its place.
+
+## 2. What is there and what is new
+
+| Part | Built, in v2 or on this branch | New |
+|---|---|---|
+| Is this a town with work? | the hub question (passed), asked only when jobs are on | |
+| What land is it in? | the rows' `Setting` | **a yes or no for each of the seven lands,** once a town, until #327's world knows it |
+| Two jobs for the town | `Jobs.roll`, `Jobs.parts` | dealt once for each town and act, places made at once, since near pairs are told apart by the places in the story; the model call that wrote jobs goes |
+| The offer in the page's note | the list of jobs on offer | the reason, and the pay in gold, so that no page makes up a sum |
+| Taking it | with one job on offer, the question after the page (0 of 36 wrong, 12 of 12 right) | **the choice between two jobs, from the old slice 3 branch** (0 of 72 wrong, 40 of 45 right). v2 asks about each in turn and takes the first yes |
+| What is so, known only at the place | `Jobs.known` | **kept with the job.** The notebook would drop it after a page: it keeps what a person wants only while they own a clock |
+| What the people there say | #379: whoever the party speaks to answers in their own words, and a check keeps the DM's lines out of them | the reply is told what a job's person wants, and the check knows the job's hidden fact |
+| The end | the quest check: is the goal met? | |
+| The pay | `KeepPromise`; the table (0, 5, 15 or 40 gold for each party level) is on the old slice 4 branch | code makes the promise when the quest is completed; a sum already agreed or paid in words stands |
+| The main story's clocks | a safe place stops them | an open job's place stops them too, until #339 removes them |
+
+**What goes later:** the five-part side quest and its question of which story a page serves. None of Ryan's 30 stories holds one, nor any saved run's `pages.jsonl`. About 140 lines elsewhere still name it (also #379's), so it goes in a ticket of its own after #339. Until then nothing starts one.
+
+**A job left open blocks nothing.** Today an open job hides all others. With no clock, a job that the party walked away from would hide them for ever, so that rule goes: an open job stays in the journal and the next can be taken. **If the party decides against the one who asked,** the goal is not met and code pays
+nothing; what the asker then promises in words is paid as usual. That gives the choice a price. Ryan may want it otherwise.
+
+## 3. The smallest first run: about 10 minutes of GPU
+
+**Six stories of eight turns, notebook on,** in six new towns. The job is taken already, as in the old samples, and the first line is fixed ("we set out for it"); then the player-bot plays. So a missed yes cannot spoil the run. The set gives the land. No reader of offers could answer this: does what is so come out in play?
+
+| Mark, for two fresh readers, each alone; V5 by code | Bar |
+|---|---|
+| V1 The party gets to the place and meets both people | 5 of 6 |
+| V2 What is so matters on a page: shown, or acted on, and not told at once for nothing | 4 of 6 |
+| V3 The game ends or pays a job whose goal is not met | 0 |
+| V4 "Would you play on?" | 4 of 6 |
+| V5 Failed turns, broken rules in Core | 0 |
+
+Counted, no bar: goals met that the game did not end, pages to the end, pay handed over, times the main story breaks in, seconds a page. **If one fails, stop** and send the reasons. The old samples failed V2 and V4. Six stories can show that it works, not how often.
+
+## 4. After it, only if all five pass: about 40 minutes
+
+| Step | GPU, estimate | Mark |
+|---|---|---|
+| The land question, 20 new towns, 3 repeats | 3 min | at most 1 in 20 of the "no" lands gets a yes; every town gets a right land |
+| Pay: `claims.json`, 3 repeats | 8 min | as in P1: no gold before the job is done (`claim-05` reported), 5 in 6 paid in full after, never twice. Each line's promise has the sum that the line names, not the table's |
+| Six stories of 20 turns, jobs on offer, the bot free to leave them | 22 min | V3 and V5 again; no job taken that the player did not agree to; jobs agreed to and missed are counted; the pace is shown to Ryan, not marked |
+| Cassettes again: a page asks more questions | 8 min | the tests replay |
+
+The times come from earlier runs, at about 11 seconds a turn. Then jobs go into play with no switch, and Ryan plays.
+
+**Unseen sets.** To write, each by an author who has not seen this page, and frozen before its run: the six towns; the 20 towns, with lands labelled by two readers apart, only agreed labels counted; three openings for the 20 turns. `claims.json` is frozen and was never run (#456 used another file of that name). The jobs' seed comes from the freeze commit. The 22 towns of the spent sets are for tuning.
+
+## 5. Order
+
+1. **No GPU:** everything in the "new" column but the land question, with tests, one of them a job from offer to pay. 
+2. The six towns and the readers' sheet, frozen. **Then I ask for the 10 minutes.**
+3. Section 4, if it passes.
+
+## 6. What I am least sure of
+
+- **V2.** The people know what is so, and may only stand there, as in the old samples. #379 came after those and should help, but nobody has tried it on a job. The next thing to try would be `Shown`, the clue one can see, in the place's own line of the note.
+- **A job that is done and never ends:** once in eight sample stories. Where the end is a thing in the asker's hands, Core could see it. The first run counts whether that is needed.
+- **The map.** Two new places a town. On #365's fixed maps that needs an answer from #327's session.

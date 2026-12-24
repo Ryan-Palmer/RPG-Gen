@@ -359,7 +359,7 @@ let private sum =
     )
 
 /// Every sum the text names, in gold: smaller coin counts as gold, rounded up (#329).
-let private sums (text: string) =
+let sums (text: string) =
     sum.Matches text
     |> Seq.choose (fun found ->
         let count = if found.Groups["count"].Success then Text.numberOf found.Groups["count"].Value else Some 1

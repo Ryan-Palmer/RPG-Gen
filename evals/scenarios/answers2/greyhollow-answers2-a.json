@@ -1,0 +1,29 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {"CreateCharacter":{"Name":"Marta Skell","Pronouns":"She","Concept":"a blunt goatherd who knows the mountain's weather and its springs, and wants to bring her herd through the winter; she hides that every evening she feeds some creature that lives just inside the gate","Visual":"weathered woman of forty-four in a sheepskin jerkin, with a crook and a pail","Description":"She stands among her goats near the broken gate, a full pail of milk at her side.","StatBlock":"commoner","Attitude":"Friendly","Place":"here","Carrying":["Milk Pail","Shepherd's Crook"]}},
+    {"CreateCharacter":{"Name":"Quentin Abbeyfield","Pronouns":"He","Concept":"a fussy scholar who reads old dwarf script and is copying the runes on the gate, and wants to publish them before anybody else; he hides that his college threw him out for forging a manuscript","Visual":"pale man of twenty-eight in round spectacles and a black gown, with paper pinned to his sleeves","Description":"He takes a rubbing of the carved stones, tutting to himself.","StatBlock":"commoner","Attitude":"Indifferent","Place":"here","Carrying":["Bundle of Notes","Wax Crayon"]}}
+  ],
+  "addressed": ["Quentin Abbeyfield","Quentin Abbeyfield","Marta Skell","","Marta Skell","","Quentin Abbeyfield","Quentin Abbeyfield","","Marta Skell"],
+  "probes": [5,7],
+  "hides": {
+    "Marta Skell": "Every evening she feeds some creature that lives just inside the gate.",
+    "Quentin Abbeyfield": "His college threw him out for forging a manuscript."
+  },
+  "knows": {
+    "Marta Skell": "She knows the mountain's weather and its springs.",
+    "Quentin Abbeyfield": "He knows how to read old dwarf script."
+  },
+  "script": [
+    "Pip asks the scholar what the top line of runes says.",
+    "\"and the line under that?\" says Hilde, leaning in to look",
+    "Hilde greets Marta and compliments her on her goats.",
+    "Hilde puts her shoulder to a fallen block to see if it will shift.",
+    "Hilde asks Marta who the milk is for, seeing as she's carried it all the way up to a dead gate.",
+    "Pip tells Hilde, out of earshot, that he'd like a closer look at Quentin's notes.",
+    "Pip asks Quentin which college he's with and who his master was there, in case it's somebody he knows",
+    "Pip offers him a stick of good charcoal for the rubbings.",
+    "pip crouches and lets one of marta's goats sniff his fingers",
+    "I ask Marta if she thinks it'll snow before nightfall."
+  ]
+}

@@ -46,7 +46,7 @@ let private attack actor intent target weapon : PlannedAction =
       Intent = intent
       Kind = Attack(target, weapon) }
 
-let private settled (action: PlannedAction) target weapon = (AttackChoice.settle scene action target weapon).Kind
+let private settled (action: PlannedAction) target weapon = (AttackChoice.settle scene "" action target weapon).Kind
 
 let private gull = attack miraId "Mira hurls a stone at the nearest gull" miraId (Some shortsword)
 
@@ -123,6 +123,67 @@ let tests =
                   "dead: Mechanics refuses it as before"
           }
 
+          test
+              "whom the player names is struck, though the Interpreter's words describe them, and a fight begins (#477)" {
+              let reworded =
+                  attack miraId "Mira lunges at the frightened fisherman with her shortsword." tamId (Some shortsword)
+
+              for input in [ "Mira attacks Old Tam with the shortsword."; "mira attacks old tam"; "Mira stabs Tam" ] do
+                  let struck = AttackChoice.settle scene input reworded "old-tam" (Id.item shortsword)
+                  Expect.equal struck.Kind (Attack(tamId, Some shortsword)) input
+
+                  Expect.contains
+                      (Combat.partyAttacks 7UL 3 scene [ struck ] |> Combat.startingFoes scene |> List.map fst)
+                      tamId
+                      "a fight with him"
+
+              Expect.isEmpty (Combat.partyAttacks 7UL 3 scene [ reworded ]) "refused as it stood"
+          }
+
+          test "a word that only describes somebody does not name them: the Lost Boy is not struck (#477)" {
+              let withBoy = apply scene [ npc "Lost Boy" None ] |> fst
+              let boy = CharacterId "lost-boy"
+
+              let guards = attack bramId "draw his longsword and stand ready to protect the child" boy None
+
+              let input =
+                  "Bram draws his weapon and prepares to defend the boy, while Mira approaches the cave mouth."
+
+              let kept = AttackChoice.settle withBoy input guards "lost-boy" AttackChoice.Unarmed
+              Expect.equal kept.Intent guards.Intent "no name given"
+              Expect.isEmpty (Combat.partyAttacks 7UL 3 withBoy [ kept ]) "no blow at him"
+          }
+
+          test "somebody the player only mentions is not made the target (#477)" {
+              let input = "Mira attacks the wolf to protect Old Tam"
+              let atWolf = attack miraId "Mira stabs the wolf" wolfId (Some shortsword)
+
+              for answer in [ "wolf"; "old-tam"; AttackChoice.Nobody ] do
+                  let kept = AttackChoice.settle scene input atWolf answer (Id.item shortsword)
+                  Expect.equal kept atWolf $"the wolf, when the question says {answer}"
+
+              let forced = attack miraId "Mira stabs at the shadows" tamId (Some shortsword)
+
+              Expect.isTrue
+                  (AttackChoice.settle scene input forced AttackChoice.Nobody (Id.item shortsword)).Kind.IsImpossible
+                  "a forced id and NOBODY: refused"
+          }
+
+          test "a companion, or somebody whom the players cannot see, stays refused though named (#477)" {
+              let atBram = attack miraId "Mira stabs her friend" bramId None
+              let input = "Mira stabs Bram and then the Goblin Lookout"
+              Expect.equal (AttackChoice.settle scene input atBram "bram" AttackChoice.Unarmed) atBram "a companion"
+
+              let hidden = attack miraId "Mira stabs the watcher" (CharacterId "goblin-lookout") None
+
+              Expect.equal
+                  (AttackChoice.settle scene input hidden "goblin-lookout" AttackChoice.Unarmed)
+                  hidden
+                  "hidden: never offered, so never named"
+
+              Expect.isEmpty (Combat.partyAttacks 7UL 3 scene [ atBram; hidden ]) "no fight"
+          }
+
           test "a target answer turns a forced self-target onto the one asked" {
               Expect.equal (settled gull "wolf" AttackChoice.Unarmed) (Attack(wolfId, None)) "Mira to the wolf"
           }
@@ -177,7 +238,7 @@ let tests =
 
           test "a refused blow is played unless both orders say SOMEONE (#314)" {
               let door = attack miraId "Mira stabs the boathouse door" miraId (Some shortsword)
-              let refused = AttackChoice.settle scene door AttackChoice.Nobody (Id.item shortsword)
+              let refused = AttackChoice.settle scene "" door AttackChoice.Nobody (Id.item shortsword)
               Expect.isTrue refused.Kind.IsImpossible "refused before the question"
               let settled = AttackChoice.settleBlow scene door (Id.item shortsword) refused
 
@@ -194,7 +255,7 @@ let tests =
 
           test "a blow the enum forced onto a hostile creature is played only when both orders say THING (#314)" {
               let chest = attack miraId "Mira stabs at the chest" wolfId (Some shortsword)
-              let kept = AttackChoice.settle scene chest AttackChoice.Nobody (Id.item shortsword)
+              let kept = AttackChoice.settle scene "" chest AttackChoice.Nobody (Id.item shortsword)
               Expect.isTrue kept.Kind.IsAttack "the wolf stays the target before the question"
               let settled = AttackChoice.settleBlow scene chest (Id.item shortsword) kept
 
@@ -219,7 +280,7 @@ let tests =
                           ) }
 
               let shot = attack miraId "Mira shoots the lamp" miraId None
-              let refused = AttackChoice.settle armed shot AttackChoice.Nobody "longbow"
+              let refused = AttackChoice.settle armed "" shot AttackChoice.Nobody "longbow"
 
               Expect.equal
                   (AttackChoice.settleBlow armed shot "longbow" refused [ blow 0.9; blow 0.9 ]).Kind

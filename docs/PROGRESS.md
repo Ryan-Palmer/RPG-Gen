@@ -20,6 +20,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
+- **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, a repair is being built (`never-made-gift.md`); #454 parked. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
 - **#445** (24 Dec): after each page a voice is made for everybody present who has none; a player who acts stops it. Marks 4 and 7 failed, 8 and 9 pass (9 narrowly), Ryan accepts it. A player who acts within 10 s still meets the pause. `docs/design/voice-ahead.md`.
 - **#439** (24 Dec): an event in the night may say what someone feels, never what the party does, says, thinks or decides; every mark holds. **Left:** #437, an event the page leaves out (designed, not built). `docs/design/night-events.md`.
@@ -27,13 +29,14 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#470** (merged 24 Dec): the status line on a phone, panel text on a large monitor, the page behind the trade counter; each with a browser test.
 - **#461** (merged 24 Dec): 179 things to meet on the road, more ways to tell a journey; blind readers 6 to 7, before 4 to 5. Not seen in play. `docs/design/travel.md`.
 - **Bug hunt 2** (merged 24 Dec): 14 bugs in travel, nights, trade and rewards, each with a test. #464 to #468 followed the same day. Left: in #465, goods newly made and refused are still paid for.
-- **#456** (merged 24 Dec): a missing thing refuses an act only when the act needs it; hiding with no opponent here is a DC 15 check. The cheating check beside head found no harm (scripted cheats 5 of 44 on both, honest guards refused 0 of 45, head 2); only 1 refusal was let go, an honest one. `docs/design/wrong-refusals.md`. **Left:** #473.
-- #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** #379's build still loses 4 of 36 gifts.
+- **#456** (merged 24 Dec): a missing thing refuses an act only when the act needs it; hiding with no opponent here is a DC 15 check. The cheating check beside head found no harm (scripted cheats 5 of 44 on both, honest guards refused 0 of 45, head 2); only 1 refusal was let go, an honest one. `docs/design/wrong-refusals.md`. Left: #473, counted at 1 in 1,900 answers and parked (`docs/design/refused-changes.md`).
+- #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** with #379 2 of 36 gifts are lost, before it 3 (#474).
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
-- #272 side jobs from the place: 58 of 149 places have a trouble, all marks of the second blind set pass (24 Dec, not in play; `docs/design/jobs-place.md`). **Next:** Ryan reads six jobs.
-- #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). **Left:** 20 fight openings on the GPU.
+- #272 side jobs from the place: 58 of 149 places have a trouble, all marks of the second blind set pass (24 Dec, not in play; `docs/design/jobs-place.md`). **Next:** Ryan reads six jobs; one job in play and paid, first run (`docs/design/jobs-in-play.md`).
+- #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
+- #435 moved, but still on the way: the line for the Storyteller failed 3 of 5 marks and is taken out (24 Dec; `docs/design/on-the-way.md` § 7, `on-the-way-cause.md`). **Next:** one pass of the question "did they all go?", for #336.
 - #436 small acts the player writes that no page tells (24 Dec, counted, nothing built; `docs/design/lost-acts.md`). A third of the lines with several acts lose one. Proposed: one closed check between the beat and the page.
-- #434 the opening's crate or boat is not in the state (24 Dec, counted; `docs/design/opening-thing.md`). **Next:** replay the 39 tries (`spikes/opening-thing-434/replay.fsx`, 35 min GPU).
+- #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
 - #414, #362 smaller web page, Core and Engine (24 Dec; two parts of #414 and groups 1 and 2 of #362 are live). The rest waits for #328, #329, #433 and the branches that change `Resolve.fs`.
 - #328 trade in real stories, step 1b and step 3 (24 Dec; `docs/design/trade-1b.md`). The plot step asks what a new person sells; the next page is told of the deals; a finished deal is not charged again; a sale in words to a shopkeeper pays what the counter pays. Marks 1 to 5 pass, mark 4 on its limit; mark 6 holds for priced things. **Next:** Ryan tries the screen; the deal's line could say plainly who paid.
 - #365 a map for each act (24 Dec, live; `docs/design/map-acts.md`). Nothing opens a second map until #327 does.
@@ -61,6 +64,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
 | #253 people as their own agents | `npc-agents.md` § 13 | — |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
+| #387 pages that end on a noise | `docs/design/page-endings.md`: two designs; the second passed seven gate marks and failed the place | The beats first (#472); then "end where the beat ends" (`efb60fad`) with something that keeps the place |
+| #383 threats only heard | `docs/design/heard-threats.md`: the question failed two of five blind marks | Count again after #472 and #339; then a different design |
 
 ## Next step
 
@@ -68,14 +73,13 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 
 | Work | Branch |
 |---|---|
-| #327 the world first | `world-first-327-60f3ed` |
+| #327 the world first: the run failed marks 2 to 5 (`docs/design/world-first.md` § 14); § 15 is the next design, first a 5-minute test | `world-first-327-60f3ed` |
 | #335 the turning point at its place; #336 events that wait; #337 a wrong belief; #339 no clocks | `act-one-arrival-288`, `events-336`, `belief-337`, `clocks-go-339` |
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
-| #379 people answer in words (still loses gifts) | `peaceful-maxwell-ca7c5f`, `gift-ground-449-reply` |
 | #382, #392 refused and false acts | `refused-acts-392` |
-| #440 acts nobody wrote | `invented-acts-440` |
-| #387 how a page ends; #393 the last page's words | `page-endings-387`, `funny-curie-c2ec0c` |
+| #440 acts nobody wrote; #435 on the way | `invented-acts-440`, `on-the-way-435-cause` |
+| #393 the last page's words | `funny-curie-c2ec0c` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
 | In progress with no branch pushed yet | #441 |
 

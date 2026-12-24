@@ -336,6 +336,7 @@ let tests =
                       let resolution =
                           { Ops = ops
                             Time = Moments 30
+                            Reply = None
                             Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "They got forty."
                             Beat = "Oda gives them both forty gold." }

@@ -6,6 +6,8 @@
 //   dotnet fsi spikes/opening-thing-434/replay.fsx check <runs folder>       (no model: every try reads; what the Resolver is told)
 //   dotnet fsi spikes/opening-thing-434/replay.fsx cassette <out folder>     (no model: the compass cassette through the same steps)
 //   dotnet fsi spikes/opening-thing-434/replay.fsx play <runs folder> <label> <pass: 1|2> <cap minutes>   (Gemma, through gpu.sh)
+//   dotnet fsi spikes/opening-thing-434/replay.fsx resume <runs folder> <run> <label> <cap minutes>   (Gemma: the pages a cap cut off)
+//   dotnet fsi spikes/opening-thing-434/replay.fsx missing <runs folder> <run>                        (no model: what resume would play)
 #load "case.fsx"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 
@@ -39,8 +41,9 @@ let scenarios =
     |> List.map (fun scenario -> scenario.Name, scenario)
     |> Map.ofList
 
-/// Page 0 as this build would have saved it. #433 writes the event into its record.
-let today (page: Page) = page
+/// Page 0 as this build would have saved it: #433 writes the event into its record, from the world before the plot step.
+let today (page: Page) =
+    { page with Summary = ArcPrompts.openingRecord (Evolve.ofPages [ { page with Arced = None } ]) page }
 
 /// The two passes throw other dice.
 let tries (runs: string) (pass: int) =
@@ -95,17 +98,21 @@ let further (engine: Shared.Engine) (say: Try -> Task<string>) (story: Try) : Ta
     }
 
 /// Three pages of every try, a page of each at a time. A try whose turn fails stops there and keeps its pages.
+/// A page that a try has already (`resume`) is not played again.
 let playAll (step: Try -> Task<Try option>) (goOn: unit -> Task<bool>) (stories: Try list) =
     [ 1..3 ]
     |> TaskSeq.ofList
     |> TaskSeq.foldAsync
-        (fun (stories: (Try * bool) list) _ ->
+        (fun (stories: (Try * bool) list) wanted ->
             stories
             |> Shared.inOrder (fun (story, open') ->
                 task {
-                    let! may = if open' then goOn () else Task.FromResult false
+                    let there = story.Pages.Length >= story.Number + wanted
+                    let! may = if open' && not there then goOn () else Task.FromResult false
 
-                    if may then
+                    if there then
+                        return story, open'
+                    elif may then
                         match! step story with
                         | Some longer -> return longer, true
                         | None -> return story, false
@@ -135,6 +142,64 @@ let save (folder: string) (stories: Try list) (summary: obj) =
 let pagesPlayed (stories: Try list) =
     [ 0..2 ] |> List.map (fun later -> stories |> List.filter (fun story -> story.Pages.Length > story.Number + later) |> List.length)
 
+/// The tries of a run that its cap cut short, as they stood, and its pass (for the same dice).
+let saved (runs: string) (run: string) =
+    let folder = Path.Combine(runs, run)
+    let pass = (Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "summary.json")))).RootElement.GetProperty("Pass").GetInt32()
+
+    let pages =
+        File.ReadAllLines(Path.Combine(folder, "stories.jsonl"))
+        |> Array.map (Json.deserialize<{| Id: string; Pages: Page list |}> >> Result.defaultWith failwith)
+        |> Array.map (fun story -> story.Id, story.Pages)
+        |> Map.ofArray
+
+    tries runs pass |> List.map (fun story -> { story with Pages = pages[story.Id] }), pass
+
+let playLive (stories: Try list) (label: string) (pass: int) (minutes: float) =
+    task {
+        use http = Cassette.httpClient Cassette.Live
+        let engine = Shared.create http Llm.defaults
+        let! mode = ModelGuard.detect "before the run"
+        let clock = Stopwatch.StartNew()
+        let cap = TimeSpan.FromMinutes minutes
+
+        let bot (story: Try) =
+            task {
+                let agent = Llm.agent (Llm.chatClient engine.Http engine.Settings) "playerbot" (EvalPrompts.playerBot story.Persona) 0.9f
+                let! move, _, _ = Llm.runJson<Schema.PlayerMove> agent "playermove" Schema.playerMove (Runner.botPrompt story.Pages) CancellationToken.None
+
+                return
+                    match move with
+                    | Ok move when move.Input.Trim() <> "" -> move.Input.Trim()
+                    | Ok _ -> failwith "the player bot wrote nothing"
+                    | Error error -> failwith error
+            }
+
+        let say (story: Try) = if story.Pages.Length = story.Number then Task.FromResult story.Line else bot story
+
+        let goOn () =
+            task {
+                if clock.Elapsed > cap then
+                    return false
+                else
+                    do! ModelGuard.ensure (ModelGuard.live mode) "before a page"
+                    return true
+            }
+
+        let! played = stories |> playAll (further engine say) goOn
+        let stories = List.map fst played
+
+        save
+            (Path.Combine(RunsRoot.folder root, RunsRoot.runId label))
+            stories
+            {| Settings = ModelGuard.recorded mode
+               Tries = stories.Length
+               Pages = pagesPlayed stories
+               Pass = pass
+               Seconds = clock.Elapsed.TotalSeconds |}
+    }
+    |> _.GetAwaiter().GetResult()
+
 match arguments with
 | [ "check"; runs ] ->
     let stories = tries runs 1
@@ -142,10 +207,15 @@ match arguments with
     let told =
         stories |> List.filter (fun story -> (Slice.resolversState (Evolve.ofPages story.Pages) story.Pages).Contains(event story))
 
+    let recorded = stories |> List.filter (fun story -> story.Pages.Head.Summary.Contains(event story))
+    printfn $"{recorded.Length} of {stories.Length} have the event in page 0's record"
     printfn $"{stories.Length} tries read; on {told.Length} the Resolver is told of the event"
 
     for story in List.except (told |> List.map _.Id) (stories |> List.map _.Id) do
         printfn $"  not told: {story}"
+
+    for story in List.except (recorded |> List.map _.Id) (stories |> List.map _.Id) do
+        printfn $"  not in the record: {story}"
 | [ "cassette"; folder ] ->
     task {
         let cassette = Path.Combine(root, "tests", "RPGGen.Engine.Tests", "cassettes", "compass")
@@ -177,48 +247,12 @@ match arguments with
         save folder (List.map fst played) {| Pages = pagesPlayed (List.map fst played) |}
     }
     |> _.GetAwaiter().GetResult()
-| [ "play"; runs; label; pass; minutes ] ->
-    task {
-        use http = Cassette.httpClient Cassette.Live
-        let engine = Shared.create http Llm.defaults
-        let! mode = ModelGuard.detect "before the run"
-        let clock = Stopwatch.StartNew()
-        let cap = TimeSpan.FromMinutes(float minutes)
-
-        let bot (story: Try) =
-            task {
-                let agent = Llm.agent (Llm.chatClient engine.Http engine.Settings) "playerbot" (EvalPrompts.playerBot story.Persona) 0.9f
-                let! move, _, _ = Llm.runJson<Schema.PlayerMove> agent "playermove" Schema.playerMove (Runner.botPrompt story.Pages) CancellationToken.None
-
-                return
-                    match move with
-                    | Ok move when move.Input.Trim() <> "" -> move.Input.Trim()
-                    | Ok _ -> failwith "the player bot wrote nothing"
-                    | Error error -> failwith error
-            }
-
-        let say (story: Try) = if story.Pages.Length = story.Number then Task.FromResult story.Line else bot story
-
-        let goOn () =
-            task {
-                if clock.Elapsed > cap then
-                    return false
-                else
-                    do! ModelGuard.ensure (ModelGuard.live mode) "before a page"
-                    return true
-            }
-
-        let! played = tries runs (int pass) |> playAll (further engine say) goOn
-        let stories = List.map fst played
-
-        save
-            (Path.Combine(RunsRoot.folder root, RunsRoot.runId label))
-            stories
-            {| Settings = ModelGuard.recorded mode
-               Tries = stories.Length
-               Pages = pagesPlayed stories
-               Pass = int pass
-               Seconds = clock.Elapsed.TotalSeconds |}
-    }
-    |> _.GetAwaiter().GetResult()
-| _ -> eprintfn "usage: replay.fsx check <runs> | cassette <out> | play <runs> <label> <pass> <cap minutes>"
+| [ "play"; runs; label; pass; minutes ] -> playLive (tries runs (int pass)) label (int pass) (float minutes)
+| [ "resume"; runs; run; label; minutes ] ->
+    let stories, pass = saved runs run
+    playLive stories label pass (float minutes)
+| [ "missing"; runs; run ] ->
+    let stories, pass = saved runs run
+    let missing = stories |> List.sumBy (fun story -> story.Number + 3 - story.Pages.Length)
+    printfn $"pass {pass}: {stories.Length} tries, pages {Json.serialize (pagesPlayed stories)}, {missing} pages missing"
+| _ -> eprintfn "usage: replay.fsx check <runs> | cassette <out> | play <runs> <label> <pass> <cap minutes> | resume <runs> <run> <label> <cap minutes> | missing <runs> <run>"
