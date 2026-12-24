@@ -1884,15 +1884,14 @@ let missedCasts =
                   Expect.equal (asked input actor) expected input
           }
 
-          test "not asked for a cast, a feature, a rest or a refusal, nor for a spell already cast on the page" {
+          test "not asked for a cast, a feature or a rest, nor for a spell already cast on the page" {
               let input = "Cora casts cure wounds on Bram."
               let act kind = { easy "cora" "acts" with Kind = kind }
 
               for kind in
                   [ ActionKind.Cast(SpellId "bless", [])
                     UseFeature(FeatureId "divine-spark", None)
-                    TakeRest ShortRest
-                    Impossible "no" ] do
+                    TakeRest ShortRest ] do
                   Expect.isEmpty (askedFor casters input (act kind)) $"%A{kind}"
 
               let cure = ActionKind.Cast(SpellId "cure-wounds", [ CharacterId "bram" ])
@@ -1952,6 +1951,9 @@ let missedCasts =
                     light, check Medicine Easy, []
                     cure, check Medicine Easy, [ "cure-wounds" ]
                     light, check Perception Easy, [ "light" ]
+                    light, Impossible "no", [ "light" ]
+                    "Cora works her light.", Impossible "no", []
+                    light, Dodge "on guard", []
                     light, Check("ordinary", AbilityCheck Wisdom, Easy, Normal, None), [ "light" ]
                     light, Check("ordinary", SavingThrow Wisdom, Easy, Normal, None), []
                     light, check Perception Medium, []

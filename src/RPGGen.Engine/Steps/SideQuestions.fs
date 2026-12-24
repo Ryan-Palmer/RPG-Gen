@@ -693,22 +693,28 @@ let private askCast (engine: Engine) (world: World) (input: string) (action: Pla
 
 /// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
 /// could be the cast is asked about, and the act becomes a `Cast` when it alone says yes and `CastChoice.settle` has no
-/// doubt. `story` is the slice the named-target check reads. Returns the actions and the calls.
+/// doubt. `story` is the slice the named-target check reads, `answer` the Interpreter's own acts: a refusal that code's
+/// checks wrote stands, and only the Interpreter's is asked about (#441). Returns the actions and the calls.
 let askCasts
     engine
     (world: World)
     (story: string)
     (input: string)
+    (answer: PlannedAction list)
     (actions: PlannedAction list)
     (ct: CancellationToken)
     =
+    let isOpen (action: PlannedAction) =
+        not action.Kind.IsImpossible
+        || answer |> List.exists (fun given -> given.Actor = action.Actor && given.Kind = action.Kind)
+
     let ask (current: PlannedAction list, calls) (actor, spell) =
         task {
             let! answers =
                 current
                 |> List.indexed
                 |> List.filter (fun (_, action) ->
-                    action.Actor = actor && CastChoice.canBeCast world input spell action)
+                    action.Actor = actor && isOpen action && CastChoice.canBeCast world input spell action)
                 |> inOrder (fun (index, action) ->
                     task {
                         let! targets, asked = askCast engine world input action spell ct
@@ -726,7 +732,9 @@ let askCasts
             return next, calls @ (answers |> List.collect snd) @ made
         }
 
-    CastChoice.missedCasts world input actions |> TaskSeq.ofList |> TaskSeq.foldAsync ask (actions, [])
+    CastChoice.missedCasts world input (List.filter isOpen actions)
+    |> TaskSeq.ofList
+    |> TaskSeq.foldAsync ask (actions, [])
 
 /// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in the option orders asked
 /// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a

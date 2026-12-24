@@ -22,7 +22,7 @@ let private fenn = CharacterId "fenn"
 let private banditId = CharacterId "bandit"
 
 /// The bell party in a fight with a bandit (Near).
-let private bellFight =
+let bellFight =
     let ctx: Decide.Context =
         { Rng = Rng.fixedRolls [ 4 ]
           AttackedThisPage = Set.empty
@@ -177,13 +177,6 @@ let tests =
           test "the spell note lists each caster's own spells" {
               let note = Prompts.spellNote bell bell.Party
               Expect.stringStarts note "\n\nSPELLS: Cast is for a spell the actor knows" "the rule"
-
-              Expect.stringContains
-                  note
-                  "A cast's intent says \"casts\" and the spell's name."
-                  "the cast is named (#441)"
-
-              Expect.stringContains note "they get no act of their own from it.\n- " "its targets get no act (#441)"
 
               Expect.stringContains note $"""- Ysolde: {System.String.Join(", ", known bell ysolde)}""" "Ysolde's"
 

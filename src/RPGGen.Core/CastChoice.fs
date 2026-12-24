@@ -68,15 +68,23 @@ let private saysCast (world: World) (input: string) (spell: Spells.SpellData) (a
 /// - an act with no roll, unless code would read it as drinking a potion;
 /// - an easy Religion or Arcana check, or Medicine when the spell heals (never a check to stabilise otherwise);
 /// - any other easy check of a skill or an ability, when the player's words say outright that the member casts it (#441);
-/// - an attack, when the spell harms ("casts hunter's mark and shoots" stays the shot).
+/// - an attack, when the spell harms ("casts hunter's mark and shoots" stays the shot);
+/// - when the words say outright that the member casts it, a refusal (Core then judges whether they can, and says why not)
+///   and, in a fight, standing on guard.
+/// In a fight, every one of them only when the words say so outright.
 let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: PlannedAction) =
-    match action.Kind with
-    | NoRoll _ -> spell.Effect.IsHealing || (Rulings.drinkAsked world action).IsNone
-    | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> true
-    | Check(_, SkillCheck Medicine, (VeryEasy | Easy), _, _) -> spell.Effect.IsHealing
-    | Check(_, (SkillCheck _ | AbilityCheck _), (VeryEasy | Easy), _, _) -> saysCast world input spell action.Actor
-    | Attack _ -> Spells.harms spell
-    | _ -> false
+    let isSaid = lazy (saysCast world input spell action.Actor)
+
+    (world.Combat.IsNone || isSaid.Value)
+    && match action.Kind with
+       | NoRoll _ -> spell.Effect.IsHealing || (Rulings.drinkAsked world action).IsNone
+       | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> true
+       | Check(_, SkillCheck Medicine, (VeryEasy | Easy), _, _) -> spell.Effect.IsHealing
+       | Check(_, (SkillCheck _ | AbilityCheck _), (VeryEasy | Easy), _, _) -> isSaid.Value
+       | Impossible _ -> isSaid.Value
+       | Dodge _ -> world.Combat.IsSome
+       | Attack _ -> Spells.harms spell
+       | _ -> false
 
 /// The spells to ask about, each with the member who may be casting it: they know it, the player's words name it outside
 /// quotes, they do not hold it already, none of their acts casts it, and one of their acts could be it (`canBeCast`).
