@@ -26,8 +26,15 @@ goal is met, the job is over, and the one who asked pays when the party is back.
 
 **What goes later:** the five-part side quest and its question of which story a page serves. None of Ryan's 30 stories holds one, nor any saved run's `pages.jsonl`. About 140 lines elsewhere still name it (also #379's), so it goes in a ticket of its own after #339. Until then nothing starts one.
 
-**A job left open blocks nothing.** Today an open job hides all others. With no clock, a job that the party walked away from would hide them for ever, so that rule goes: an open job stays in the journal and the next can be taken. **If the party decides against the one who asked,** the goal is not met and code pays
-nothing; what the asker then promises in words is paid as usual. That gives the choice a price. Ryan may want it otherwise.
+**A job left open blocks nothing.** Today an open job hides all others. With no clock, a job that the party walked away from would hide them for ever, so that rule goes: an open job stays in the journal and the next can be taken. **If the party decides against the one who asked, the asker pays nothing** (Ryan, 24 Dec: "No pay"). One function in `JobPayment.fs` says so.
+
+**Another reward may come** (Ryan: "You might get another reward, either the thing you kept or the person you pleased when you betrayed them"). It comes from the story, never by rule. The smallest form, for the pay step of section 4 and **not in the first run**, whose marks do not ask about it:
+
+- **The row says it.** A trouble gets one new field: which of the two people at the place is pleased if the party decides for them, and what they could give (gold from the pay table, a thing, a favour, their friendship), or that nobody can give anything. Many rows should say nothing.
+- **The thing itself** gets a worth in the row where it would have one, so a party that keeps it can sell it. 25 of 58 rows have a thing. Today it is made with no worth, so nobody would pay for it.
+- **The page tells it.** The page's note gives the pleased person's line at the place: they may offer this, once, if the party has plainly chosen their side. The page writes gold as an ordinary promise or payment, so every rule on promises, double pay and the page's limit holds. A favour or a friend is words and a changed attitude, with nothing to count.
+- **Code allows it once a job,** no more than the row's sum, and never beside the asker's own pay for the same job. No new question to the model.
+- Marks to add in section 4: in the pay set, six lines after a choice against the asker (no gold from the asker, at most one reward from the other); over the 20-turn stories, how often a reward comes is counted, not marked.
 
 ## 3. The smallest first run: about 10 minutes of GPU
 

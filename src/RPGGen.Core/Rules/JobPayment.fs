@@ -3,7 +3,7 @@
 module RPGGen.Core.JobPayment
 
 /// What the one who asked owes the party for a job that ended so, in whole gold. The one place that says so: a party that
-/// decides against them has not met the goal, and is owed nothing (Ryan is asked, 24 Dec).
+/// decides against them has not met the goal, and is owed nothing by them (Ryan, 24 Dec: "No pay").
 let private owed (world: World) (hook: Hook) (ending: QuestStatus) =
     match ending with
     | Completed _ -> SideQuests.gold world hook.Pay
