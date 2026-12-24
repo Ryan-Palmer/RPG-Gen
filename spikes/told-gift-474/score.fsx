@@ -60,7 +60,10 @@ for id, plays in played |> List.groupBy _.Id do
         let made = play.Made |> List.map _.Name |> String.concat ", "
         printfn "  %-34s r%-3s made [%s] moved %A%s%s" play.Run play.Repeat made play.Moved (if play.Unmade.IsEmpty then "" else $" WRONG MOVE {play.Unmade}") (if play.Kept then " (repair asked)" else "")
 
-// The sheet, shuffled by a hash of the page's words, so the order tells no arm; its key is another file.
-let sheet = played |> List.filter (fun play -> not (play.Id.StartsWith "own")) |> List.sortBy (fun play -> hash (play.Page.Narration + play.Repeat))
+// The sheet, in the order of a digest of the page's words: the same each time, and it tells no arm. Its key is another file.
+let digest (play: Played) =
+    System.Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(play.Page.Narration + play.Run + play.Repeat)))
+
+let sheet = played |> List.filter (fun play -> not (play.Id.StartsWith "own")) |> List.sortBy digest
 File.WriteAllLines(Path.Combine(folder, "sheet.jsonl"), sheet |> List.mapi (fun n play -> JsonSerializer.Serialize {| n = n; asked = play.Input; page = play.Page.Narration |}))
 File.WriteAllLines(Path.Combine(folder, "key.jsonl"), sheet |> List.mapi (fun n play -> JsonSerializer.Serialize {| n = n; run = play.Run; id = play.Id; repeat = play.Repeat; made = play.Made |> List.map _.Name; wrong = not play.Unmade.IsEmpty; beat = play.Page.Beat |}))

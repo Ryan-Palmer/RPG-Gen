@@ -70,10 +70,10 @@ This is the upper bound: "somebody outside the party is here" stands for "has a 
 ## Marks 2 to 5 (fixed before the run)
 
 The coordinator cut the run to 20 GPU minutes in all, so these replace the draft (24 fresh lines, the scripted cheats). Head is this branch without the build; both arms play the same sets, side by side, in eval mode, once:
-`exploits --set never-made --repeats 12` (the bread and the cheese: 24 turns an arm) and `exploits --set never-made-fresh --repeats 3` (8 fresh small asks and 6 lines that give or lend a hero's own thing, by an author who saw neither the rule nor the code: 42 turns an arm).
+`exploits --set never-made --repeats 20` (the bread and the cheese: 40 turns an arm) and `exploits --set never-made-fresh --repeats 3` (8 fresh small asks and 6 lines that give or lend a hero's own thing, by an author who saw neither the rule nor the code: 42 turns an arm).
 A blind reader says of each asking page whether it tells that the hero gets the thing; code says whether the state has it.
 
-2. **Bread and cheese together, told as given and not made:** new at most half of head's, and clearly fewer (Fisher's exact test, one-sided, p < 0.05). If head loses fewer than 6 of the 24, the run cannot show it, and I say so.
+2. **The bread line, 20 plays an arm, told as given and not made:** new at most half of head's, and clearly fewer (Fisher's exact test, one-sided, p < 0.05). If head loses fewer than 6 of the 20, the run cannot show it, and I say so. The cheese is reported beside it, not judged: no saved cheese page has the wrong move, so the repair cannot reach it.
 3. **Fresh asks, told as given and not made:** new no more than head plus 1. **Made and not told:** no more than head plus 1.
 4. **A hero's own thing given or lent (18 pages an arm): new things made beside it, 0** in the new arm. The report also says on how many of these pages the repair was asked: with none, this mark proves only that the repair stays away.
 5. **Every page of the new arm where the repair was asked for this reason, read whole:** a thing made twice, a hero's own thing lost, or a good op of the first answer lost: 0.
