@@ -570,7 +570,7 @@ type NightEvent =
         What: string
         /// The page that made it ready.
         Ready: int option
-        /// The end of the rest that told it.
+        /// The end of the rest that told it; None again when its page left it out (#437, `Night.missed`).
         Told: GameTime option
     }
 
