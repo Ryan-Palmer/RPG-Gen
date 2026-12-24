@@ -70,6 +70,10 @@ The coordinator's decision, 24 Dec: replay first. It waits until #433 is in v2 o
 **#433 is in** (9a6e47cc, merged here 24 Dec): page 0's record is written as the new build would have saved it (`today` in `replay.fsx`, #433's own `openingRecord`). `check` now: 38 of 39 have the
 event in the record and the Resolver is told of it, the try on page 3 among them. In the other (a `compass-chaotic` story) #433's rule keeps the event off, as it would in play.
 
+**Pass 1 was cut short** (`20261224-185457-434-replay-1`, eval mode, no turn failed): pages took about 13 s with two evals at once, not 8, so the 17 minutes gave the first two pages of all 39 tries and one third page.
+By the rule above it does not count as it stands, and nobody has read it. `replay.fsx resume` plays only the missing pages, from the saved stories with the same dice, on the same build; the marks and the 36 of 39 do not change.
+It needs more GPU minutes than were approved, so it waits for the coordinator's word.
+
 ## The smallest fix, if it is needed
 
 1. The arc writer's Present line also asks for the thing that the event is about, if there is one. By the rule that is there, it is then in the cast.
