@@ -169,3 +169,26 @@ Every answer of both arms is first read by an agent that is not told the arm, th
     larger. On the other lines and the unseen set more is no fault, since they meet somebody (#415); it is reported.
 14. **Stories** (`bell-canals` and `compass-woods`, two seeds, both arms): at most 5 more people than head; no choice as the list writes it ("a stranger, she", "already told") and no id in a page or
     beat; nobody of the arc brought in whom the page had no reason to meet; and for each person made the pages use the pronouns of their field. If nobody is made it is not proven, and so not passed.
+
+## 9. Result of the second version (24 Dec): it fails, and #323 is parked
+
+Runs `20261224-032447-323-blind-head` (1a19d458) and `20261224-033117-323-blind-new` (7c1ef5fd): the unseen set, two repeats, eval mode, one after the other, 104 answers each.
+Stage 2 (the Resolver set and the stories) was not run: the stop rule. The blind reading was not done either, since the counts below settle it; the beats quoted here were read by the
+session that wrote the version, knowing the arm.
+
+| Mark | Result |
+|---|---|
+| 8 what was said wins | **Fail**: no miss allowed, and at least 4 of 44. The player asks a nurse "what he has": the beat says she. A gondola painter (twice) and a mason, both "their" in the page before, are a man in the beat. Only 2 of the 44 answers made the person (head 16) |
+| 9 the deal is followed | **Fails by the picks**, the beats not counted blind: the pick has the dealt pronoun in 7 of 24 answers dealt she, none of 10 dealt they, 15 of 26 dealt he |
+| 10 beat and record agree | Not judged: 12 people made in 104 answers |
+| 11 the way out is not used | **Fail**: "already told" in 56 of 60 undescribed answers (at most 6): he 37, she 19. "A stranger" once, "nobody new" three times |
+| 12, 13, 14 | Not run |
+
+**It also makes fewer people**: 12 on the whole set, head 46. The set asks for somebody new on every line, so this is worse than head (#415).
+
+**What it shows.** The choice does steer the beat: she was picked for 19 undescribed people, where head recorded one she among 29 made. But the model takes "already told" for nearly
+anybody the player's words mention, a "ferry hand" as much as "his old friend Marta", so the deal is hardly ever used. *Likely, not proven:* it reads "told" as "mentioned", and
+the way out for an honest player is then a way out for every page. Whether somebody was described is a question of its own, and this list let the model answer it wrongly at no cost.
+
+**What stays on the branch**: `Pronouns.deal` (for #327, if its roll is built; nothing else calls it), a new name clearing the old pronouns (`Evolve.ReplaceCast`), both people sets
+(both seen now, for tuning only), the pronoun labels of `resolver-labelled`, and the counts. The field, its list and its scorer (`score.fsx`) are at 7c1ef5fd.
