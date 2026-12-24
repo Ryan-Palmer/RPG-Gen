@@ -74,11 +74,10 @@ let isPlain (narration: string) (character: Character) =
 let private tellings: (string -> bool -> string) list =
     [ fun names _ -> $"{names} did not live through it."
       fun names isOne -> $"""{names} {if isOne then "was" else "were"} dead."""
-      fun names _ -> $"{names} did not live to see another day."
+      fun names _ -> $"{names} had died."
       fun names _ -> $"Death had taken {names}."
       fun names _ -> $"{names} had not survived."
-      fun names isOne ->
-          $"""Nothing more could be done for {names}. {if isOne then names else "They"} {if isOne then "was" else "were"} dead.""" ]
+      fun names _ -> $"There was no life left in {names}." ]
 
 /// The sentence code adds under a page's narration (#296) for those of `died` whom the page does not plainly say have died;
 /// None when it says so of each. `seed`: the story's, for where to begin; `earlier`: the story so far. Each page with a
