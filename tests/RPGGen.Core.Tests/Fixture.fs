@@ -32,12 +32,15 @@ let mira: Setup.PcSpec =
       Gear =
         [ { Name = "Shortsword"
             Kind = Weapon "shortsword"
+            Count = 1
             Equip = true }
           { Name = "Leather Armor"
             Kind = Armor "leather-armor"
+            Count = 1
             Equip = true }
           { Name = "Rope"
             Kind = Gear
+            Count = 1
             Equip = false } ]
       GoldGp = 8 }
 
@@ -60,12 +63,15 @@ let bram: Setup.PcSpec =
       Gear =
         [ { Name = "Longsword"
             Kind = Weapon "longsword"
+            Count = 1
             Equip = true }
           { Name = "Chain Mail"
             Kind = Armor "chain-mail"
+            Count = 1
             Equip = true }
           { Name = "Shield"
             Kind = Armor "shield"
+            Count = 1
             Equip = true } ]
       GoldGp = 4 }
 
@@ -77,7 +83,8 @@ let opening: Setup.OpeningSpec =
       Party = [ mira; bram ]
       Weather = "cold rain"
       StartMinutes = 17 * 60 + 40
-      Brief = None }
+      Brief = None
+      Given = [] }
 
 let openingEvents = Expect.wantOk (Setup.opening opening) "the fixture opening is valid"
 

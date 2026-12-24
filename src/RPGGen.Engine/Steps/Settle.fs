@@ -175,6 +175,43 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
                 (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
     }
 
+/// The deal check (Core/DealTalk.fs, #328): on the page after a deal at the counter (`deals`: each with its trader, in the
+/// ledger's words), when the answer moves coin or goods between the party and that trader, ask from the player's words
+/// whether they start another trade or speak of the finished one; a clear ENDED drops what moves. Returns the ops, the
+/// odds in each order when asked, and the calls. Public for the deal-talk set (Eval), so it measures this code.
+let judgeDeal (engine: Engine) (world: World) deals (input: string) (ops: Op list) ct =
+    task {
+        match DealTalk.asked world deals ops with
+        | [] -> return ops, None, []
+        | repeated ->
+            let named =
+                deals
+                |> List.map (fun (trader, deal) ->
+                    (world.Characters.TryFind trader |> Option.map _.Name |> Option.defaultValue (Id.character trader)),
+                    deal)
+
+            let! answers =
+                askClosed
+                    engine
+                    "dealcheck"
+                    QuestionPrompts.dealRule
+                    DealTalk.answers
+                    DealTalk.isEnded
+                    (QuestionPrompts.dealQuestion named input)
+                    QuestionPrompts.dealOrders
+                    ct
+
+            let odds = answers |> List.map fst
+            let ended = DealTalk.isEnded odds
+
+            return
+                (if ended then ops |> List.filter (fun op -> not (List.contains op repeated)) else ops),
+                Some odds,
+                (answers |> List.map snd)
+                @ [ marker "dealasked" ]
+                @ markers "dealdropped" (if ended then repeated.Length else 0)
+    }
+
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
 /// None where there were none), the gone question's odds and the where question's when they were asked, what code
 /// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
@@ -290,12 +327,22 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
 
 /// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
 /// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
-/// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the slip check, the payer's
-/// gear check (#280), the sale check (#274), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
+/// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the finish and reward checks (#347, #350), the slip check, the payer's
+/// gear check (#280), the sale check (#274), then the party-move check (#182). The deal check (#328) goes first: what it drops
+/// needs no other question. `deals`: those settled at a counter since the last page. Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
-let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
+let settle
+    (engine: Engine)
+    (world: World)
+    (deals: (CharacterId * string) list)
+    (actions: PlannedAction list)
+    (input: string)
+    (resolution: Resolution)
+    ct
+    =
     task {
-        let written = Payments.fill world resolution.Ops
+        let! undealt, _, dealCalls = judgeDeal engine world deals input resolution.Ops ct
+        let written = Payments.fill world undealt
 
         let parts =
             resolution.Ops
@@ -311,8 +358,12 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
         let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat) afterHostile ct
 
+        // One reward written whole for every member (#350): shared by code.
+        let oneSum = HandIn.oneSum world input beat afterQuests
+        let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) afterQuests
+
         let! afterSlips, slips, slipCalls =
-            settleOps engine (slipCheck world input beat afterQuests) afterQuests ct
+            settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
         let! afterGear, _, gearCalls = judgeGear engine world input afterSlips ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
@@ -320,9 +371,27 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterMove, moveCheck, moveCalls =
             settleMove engine world input { resolution with Ops = afterSales } ct
 
+        // The beat and the summary were written of the whole sum for each (#350).
+        let settled =
+            if oneSum.IsNone then
+                afterMove
+            else
+                { afterMove with
+                    Beat = $"{afterMove.Beat} {HandIn.told}"
+                    Summary = $"{afterMove.Summary} {HandIn.told}" }
+
         return
-            afterMove,
+            settled,
             slips |> List.filter (fun (_, _, dropped) -> dropped) |> List.map (fun (op, _, _) -> op),
             moveCheck,
-            parts @ repeated @ hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
+            dealCalls
+            @ parts
+            @ repeated
+            @ hostileCalls
+            @ questCalls
+            @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
+            @ slipCalls
+            @ gearCalls
+            @ saleCalls
+            @ moveCalls
     }

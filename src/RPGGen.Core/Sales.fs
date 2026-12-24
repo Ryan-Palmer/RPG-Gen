@@ -4,6 +4,8 @@
 /// orders) asks which it is, only when an answer has that shape, and a clear SELL turns the coin round.
 module RPGGen.Core.Sales
 
+open FsToolkit.ErrorHandling
+
 /// A thing a member holds, handed to someone outside the party.
 type Sale =
     { Item: Item
@@ -39,8 +41,8 @@ let asked (world: World) (input: string) (ops: Op list) : Sale option =
     let goods, others = ops |> List.filter exchanges |> List.partition _.IsTransferItem
 
     match goods, others with
-    | [ handover ], [ ChangeGold(one, oneCp); ChangeGold(other, otherCp) ] when oneCp = -otherCp && oneCp <> 0 ->
-        let payer, payee = if oneCp < 0 then one, other else other, one
+    | [ handover ], [ ChangeGold(one, oneGold); ChangeGold(other, otherGold) ] when oneGold = -otherGold && oneGold <> 0 ->
+        let payer, payee = if oneGold < 0 then one, other else other, one
 
         handedOver world input handover
         |> Option.filter (fun sale -> sale.Seller.Id = payer && sale.Buyer.Id = payee)
@@ -73,5 +75,172 @@ let toHeroes (world: World) (ops: Op list) : Op list =
 let turn (ops: Op list) : Op list =
     ops
     |> List.map (function
-        | ChangeGold(who, cp) -> ChangeGold(who, -cp)
+        | ChangeGold(who, gold) -> ChangeGold(who, -gold)
         | op -> op)
+
+/// A sale in words as it stands: the ops, those it changed as the Resolver wrote them, and what to tell of that ("" if
+/// nothing changed). `ToShop`: the shopkeeper who bought, and what.
+type Capped =
+    { Ops: Op list
+      Changed: Op list
+      Told: string
+      ToShop: (CharacterId * Item list) option }
+
+let private isNothing =
+    function
+    | ChangeGold(_, 0) -> true
+    | _ -> false
+
+/// The gold of the ops, on each side, brought down to `most`: the first sums keep what fits.
+let private bringDown (most: int) (ops: Op list) =
+    let fit (left: int) (gold: int) =
+        let kept = min left (abs gold)
+        kept * sign gold, left - kept
+
+    ops
+    |> List.mapFold
+        (fun (gain, charge) op ->
+            match op with
+            | ChangeGold(who, gold) when gold > 0 ->
+                let kept, left = fit gain gold
+                ChangeGold(who, kept), (left, charge)
+            | ChangeGold(who, gold) ->
+                let kept, left = fit charge gold
+                ChangeGold(who, kept), (gain, left)
+            | _ -> op, (gain, charge))
+        (most, most)
+    |> fst
+
+/// Listed gear sold in words brings at most its list price (#329, docs/design/gold-only.md section 5), so buying a thing
+/// and selling it again never makes a profit, whatever was said or rolled. A larger sum is brought down, never refused.
+/// Only a plain sale: every thing the party hands over is one the words name, empty, and listed under its own name (a
+/// special blade, a letter or a treasure has no list price), no coin leaves the party, and nothing is made, promised, paid
+/// as promised or finished beside it. A thing owed to somebody, or that a quest asks for, is a delivery, not a sale.
+///
+/// Somebody who keeps a shop pays what their counter pays (#328, `Trade.mostInWords`), for treasure and special things
+/// too, and out of their till, not their purse. What the counter does not take is not sold. `won`: the party won a bargaining roll on the page.
+let capped (world: World) (won: bool) (input: string) (ops: Op list) : Capped option =
+    let inParty who = List.contains who world.Party
+    let empty id = world.Items.Values |> Seq.forall (fun item -> item.Holder <> InContainer id)
+
+    let awaited (sale: Sale) =
+        Promises.opened world |> List.exists (fun promise -> promise.From = sale.Buyer.Id)
+        || world.Quests.Values
+           |> Seq.exists (fun quest -> quest.Status = Active && Cues.namesThing quest.Goal sale.Item)
+
+    let sold (op: Op) =
+        handedOver world input op |> Option.filter (fun sale -> empty sale.Item.Id && not (awaited sale))
+
+    let coin, others =
+        ops
+        |> List.filter (fun op -> exchanges op || op.IsKeepPromise || op.IsCompleteQuest)
+        |> List.partition _.IsChangeGold
+
+    let gains, charges =
+        coin
+        |> List.choose (function
+            | ChangeGold(who, gold) -> Some(who, gold)
+            | _ -> None)
+        |> List.partition (fun (who, _) -> inParty who)
+
+    let plain =
+        not gains.IsEmpty
+        && List.forall (fun (_, gold) -> gold > 0) gains
+        && List.forall (fun (_, gold) -> gold < 0) charges
+
+    let brought = gains |> List.sumBy (snd >> int64)
+
+    /// The answer's sums brought down to `most`, and those that were changed.
+    let lower most ops =
+        if brought <= int64 most then
+            ops, []
+        else
+            let lowered = bringDown most ops
+
+            lowered |> List.filter (isNothing >> not),
+            List.zip ops lowered |> List.filter (fun (before, after) -> before <> after) |> List.map fst
+
+    let told changed most =
+        if List.isEmpty changed then "" else $"The sale brings {Gold.words most} in all, and no more."
+
+    let toShop (trader: Character) (sales: Sale list) =
+        let shop = world.Shops[trader.Id]
+
+        let taken, refused =
+            sales |> List.map _.Item |> List.partition (fun item -> shop.Till > 0 && Trade.buys world item)
+
+        let stays =
+            function
+            | TransferItem(id, _) -> refused |> List.exists (fun item -> item.Id = id)
+            | _ -> false
+
+        if taken.IsEmpty then
+            { Ops = ops |> List.filter (exchanges >> not)
+              Changed = ops |> List.filter exchanges
+              Told = $"{trader.Name} does not buy it: nothing is handed over, and no gold is paid."
+              ToShop = None }
+        else
+            let most = Trade.mostInWords world shop won taken
+
+            let left, changed =
+                ops
+                |> List.filter (function
+                    | ChangeGold(who, _) -> who <> trader.Id
+                    | op -> not (stays op))
+                |> lower most
+
+            let keeps =
+                match refused with
+                | [] -> ""
+                | refused ->
+                    $"{trader.Name} does not buy the {refused |> List.map _.Name |> Names.joinAnd}, which the party keeps."
+
+            { Ops = left
+              Changed = (ops |> List.filter stays) @ changed
+              Told = $"{told changed most} {keeps}".Trim()
+              ToShop = Some(trader.Id, taken) }
+
+    match others |> List.traverseOptionM sold with
+    | Some(first :: _ as sales) when plain ->
+        let toOne = sales |> List.forall (fun sale -> sale.Buyer.Id = first.Buyer.Id)
+
+        if toOne && world.Shops.ContainsKey first.Buyer.Id then
+            Some(toShop first.Buyer sales)
+        else
+            sales
+            |> List.traverseOptionM (fun sale ->
+                Srd.listed sale.Item.Name |> Option.map (Srd.buyPrice sale.Item.Quantity))
+            |> Option.bind (fun prices ->
+                let most = List.sum prices
+
+                match lower most ops with
+                | _, [] -> None
+                | left, changed ->
+                    Some
+                        { Ops = left
+                          Changed = changed
+                          Told = told changed most
+                          ToShop = None })
+    | _ -> None
+
+/// What the shop keeps of a sale in words, once the ops are applied: `events` are theirs, and `after` is the world with
+/// them. Nothing if the rules refused the handover.
+let shopAfter (won: bool) (after: World) (events: Event list) (sale: Capped) : Event list =
+    match sale.ToShop with
+    | Some(trader, goods) ->
+        let taken =
+            goods
+            |> List.filter (fun item ->
+                after.Items.TryFind item.Id |> Option.exists (fun now -> now.Holder = HeldBy trader))
+
+        let gold =
+            events
+            |> List.sumBy (function
+                | GoldChanged(who, gold) when List.contains who after.Party -> max 0 gold
+                | _ -> 0)
+
+        if taken.IsEmpty then
+            []
+        else
+            [ ShopSet(trader, Trade.afterWords after after.Shops[trader] won taken gold) ]
+    | None -> []

@@ -27,8 +27,7 @@ let private commit (outcome: Outcome) roll events =
         Events = outcome.Events @ events }
 
 /// Does the text name this character (Cues.namesSomeone: the id, or a whole name word of 3+ letters)?
-let private names (character: Character) (text: string) =
-    Cues.namesSomeone character.Name (Id.character character.Id) text
+let names (character: Character) (text: string) = Cues.namesSomeone character.Name (Id.character character.Id) text
 
 /// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
 let private sneakMark = ", a Sneak Attack"
@@ -371,11 +370,10 @@ let readySwing
     |> Result.bind (fun _ -> swingWeapon world actor intent hit aimed)
     |> Result.mapError (notCast spell)
 
-/// In a round whose Bonus Action a feature has taken (#405): the spell of this order that needs one too, and the plain
-/// blow that is left. True Strike is the action itself.
+/// The spell that this order's blow carries (#405), and the same blow without it.
 let plainBlow (world: World) (order: PlannedAction) =
     match order.Kind with
-    | Cast(SpellId(Spells.Carried(spell, hit)), target :: _) when spell.CastingTime = Spells.BonusAction ->
+    | Cast(SpellId(Spells.Carried(spell, hit)), target :: _) ->
         let weapon =
             world.Characters.TryFind order.Actor
             |> Option.bind (fun actor -> swingWeapon world actor order.Intent hit (Some target) |> Result.toOption)
@@ -530,7 +528,8 @@ let standUp (actor: Character) (kind: ActionKind) =
         | Cast _
         | Dodge _
         | Flee _
-        | Yield _ -> true
+        | Yield _
+        | Breathe _ -> true
         | TakeRest _
         | Impossible _ -> false
 
@@ -542,6 +541,17 @@ let standUp (actor: Character) (kind: ActionKind) =
           && actor.Conditions.ContainsKey Prone
       then
           ConditionRemoved(actor.Id, Prone) ]
+
+/// Somebody could still find the one who hides: the person they named lives, wherever that is, or anybody outside the
+/// party who is not a friend is here and can act.
+let private mayNotice (world: World) (actor: Character) (named: CharacterId) =
+    world.Characters.TryFind named |> Option.exists (fun person -> person.Life = Alive)
+    || world.Characters.Values
+       |> Seq.exists (fun person ->
+           person.Location = actor.Location
+           && person.Attitude <> Friendly
+           && not (List.contains person.Id world.Party)
+           && Sheet.canAct person)
 
 let private act
     (story: StoryDifficulty option)
@@ -562,7 +572,8 @@ let private act
     // Fight orders (model-hidden; Round.round plays them). Outside a fight they mean nothing.
     | Dodge _
     | Flee _
-    | Yield _ -> refuse outcome actor.Id "there is no fight"
+    | Yield _
+    | Breathe _ -> refuse outcome actor.Id "there is no fight"
     | Check(reason, kind, asked, advantage, against) ->
         // Sticky DCs (#135): a DC already set on what the check is against stands; otherwise this roll sets it.
         // The store keeps the Interpreter's pick; the story's bias (#154) is applied here, at the roll, so a Gentle
@@ -586,6 +597,14 @@ let private act
             // A won shove knocks the loser Prone, a won grapple holds them (#133).
             let roll, spent = rollContest rng world actor kind opponent opposing Normal
             commit outcome roll (spent @ Rulings.contestWonWith answer world action.Intent kind roll)
+        // Hiding needs no opponent who is here (#456): the SRD's Hide action, a DC 15 Dexterity (Stealth) check. With
+        // nobody left to notice, failing would change nothing, so there is no roll (#403's rule).
+        | _ when kind = SkillCheck Stealth && not (mayNotice world actor opponentId) ->
+            commit outcome (Unrolled actor.Id) []
+        | _ when kind = SkillCheck Stealth ->
+            let difficulty = StoryDifficulty.biasDc story Medium
+            let roll, inspired = rollCheck rng world actor kind difficulty Normal
+            commit outcome roll inspired
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | UseFeature(feature, target) ->
         let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
@@ -647,7 +666,7 @@ let private act
         | Some reason -> refuse outcome actor.Id reason
         | None ->
             // One rest per page covers the whole party, however many members asked for it.
-            let events = if outcome.Rested then [] else Rest.rest rng world kind
+            let events = if outcome.Rested then [] else Night.rest rng world kind
 
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
@@ -655,6 +674,10 @@ let private act
 /// The refusal of an act by someone who cannot act.
 let private unableToAct (actor: Character) =
     Refused(actor.Id, (if actor.Life = Dead then $"{actor.Name} is dead" else $"{actor.Name} cannot act right now"))
+
+/// Whether this act is refused because its actor cannot act. A living member may still ask for a rest.
+let private refusedFor (actor: Character) (action: PlannedAction) =
+    not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead)
 
 let private step
     (story: StoryDifficulty option)
@@ -665,9 +688,14 @@ let private step
     =
     match outcome.World.Characters.TryFind action.Actor with
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
+    // The page ends where the night's event comes (#338): what was ordered for after the sleep is not played.
+    | Some actor when
+        outcome.Events |> List.exists _.IsNightTold && not (action.Kind.IsTakeRest || action.Kind.IsNoRoll)
+        ->
+        refuse outcome actor.Id "something comes before this can be done; it waits for the next page"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Rest.rest wakes
     // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
-    | Some actor when not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead) ->
+    | Some actor when refusedFor actor action ->
         { outcome with
             Rolls = outcome.Rolls @ [ unableToAct actor ] }
     | Some actor ->
@@ -872,6 +900,27 @@ let hideUnable (world: World) (outcome: Outcome) (actions: PlannedAction list) =
 
     actions |> List.filter (fun action -> not (List.contains action acts)),
     outcome.Rolls |> List.filter (fun roll -> not (List.contains roll refusals))
+
+/// The acts of a stored turn page without those `hideUnable` hides, read from its log. `world`: the world before the
+/// page. A member's refusals are their first acts: once somebody has them up again, their later acts are played.
+let shownActs (world: World) (page: Page) =
+    let refused =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (Sheet.canAct >> not)
+        |> List.collect (fun actor ->
+            let refusals = page.Rolls |> List.filter ((=) (unableToAct actor)) |> List.length
+
+            page.Actions
+            |> List.indexed
+            |> List.filter (fun (_, action) -> action.Actor = actor.Id && refusedFor actor action)
+            |> List.truncate refusals
+            |> List.map fst)
+
+    page.Actions
+    |> List.indexed
+    |> List.filter (fun (index, _) -> not (List.contains index refused))
+    |> List.map snd
 
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:

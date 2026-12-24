@@ -33,8 +33,8 @@ let check (before: World) (world: World) : string list =
           if character.Exhaustion < 0 || character.Exhaustion > 6 then
               $"{character.Name} exhaustion {character.Exhaustion}"
 
-          if character.Gold < 0 then
-              $"{character.Name} gold {character.Gold}"
+          if character.Purse < 0 then
+              $"{character.Name} purse {character.Purse}"
 
           if not (world.Locations.ContainsKey character.Location) then
               $"{character.Name} is nowhere"

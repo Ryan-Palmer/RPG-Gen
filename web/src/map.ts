@@ -2,12 +2,14 @@
 // uncovered (Chart.ofPages) and where each place stands; everything here is drawn by code from that, so neither the hills
 // nor the clouds can tell what is still hidden. Names are model output: they are set as text, never as markup.
 import type { MapPlace, MapSpot, StoryView } from "./api.js";
-import { el, svg, type Child } from "./dom.js";
+import { far, groundOf, line, lot, mark, path, seeded, seedOf, short, travellers } from "./engrave.js";
+import type { Point, Random } from "./engrave.js";
+import { button, el, svg, type Child } from "./dom.js";
 
 export interface MapActions {
   goToPage: (page: number) => void;
-  /** Take a turn with these words. */
-  command: (typed: string) => void;
+  /** Set out for a place (#348). */
+  travel: (to: string, name: string, back: boolean) => void;
 }
 
 // The sheet of Core/Layout.fs.
@@ -15,64 +17,10 @@ const WIDTH = 1500;
 const HEIGHT = 940;
 const EDGE = 46;
 
-type Point = [number, number];
-type Random = () => number;
-
-// ---------- Small tools ----------
-
-function seeded(seed: number): Random {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const seedOf = (text: string) => [...text].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) | 0, 7);
-const short = (value: number) => Math.round(value * 10) / 10;
-const line = (points: Point[], close = false) => `M${points.map(([x, y]) => `${short(x)} ${short(y)}`).join("L")}${close ? "Z" : ""}`;
-const far = (one: Point, other: Point) => Math.hypot(one[0] - other[0], one[1] - other[1]);
-const path = (name: string, d: string, more = "") => `<path class="${name}" d="${d}"${more}/>`;
-/** Ink on paper, then its colour a little off the line, as a hand-coloured print has it. */
-const inked = (d: string, colour: string, strength: number) =>
-  path("map-shape", d) + path("map-wash", d, ` fill="${colour}" fill-opacity="${strength}" transform="translate(1 .8)"`);
-
-// ---------- What an engraver draws ----------
-
-/** Stones and pen strokes: ground of any kind, above or below it. */
-function ground(x: number, y: number, random: Random): string {
-  if (random() < 0.55)
-    return path("map-ink fine soft", [0, 1, 2].map((row) => `M${short(x - 9 + row * 3 + random() * 4)} ${short(y - 6 + row * 4)}h${short(9 + random() * 9)}`).join(""));
-  return [0, 1, 2]
-    .slice(random() < 0.4 ? 1 : 0)
-    .map((index) => {
-      const [wide, high] = [4 + random() * 4, 3 + random() * 2.5];
-      const left = x - 12 + index * 9;
-      return path("map-shape map-stone", `M${short(left)} ${short(y)}q${short(wide * 0.1)} ${short(-high * 1.5)} ${short(wide)} ${short(-high * 1.4)}t${short(wide)} ${short(high * 1.4)}Z`);
-    })
-    .join("");
-}
-
-/** The mark of a place whose kind the log does not tell (map.md, section 6): old maps use it for any place. */
-const mark = '<circle class="map-shape map-mark" cy="4" r="15"/><circle class="map-mark-heart" cy="4" r="7.500"/>';
-
-/** The party: two travellers, one with a staff. They stand in the room of Layout.figures. */
-const travellers =
-  path("map-ink fine", "M-20 15h42M-10 18h26") +
-  inked("M4 14q-2-26 7-30q10 4 9 30Z", "#3f6076", 0.95) +
-  '<circle class="map-shape" cx="11" cy="-20" r="5.600"/>' +
-  path("map-solid", "M5-22q1-7 7-7t6 8q-5-4-13-1Z") +
-  inked("M-20 15q-1-28 9-33q11 5 10 33Z", "#b8402a", 0.95) +
-  '<circle class="map-shape" cx="-11" cy="-23" r="6"/>' +
-  path("map-solid", "M-21-24h20l-4-3q-1-8-6-8t-6 8Z") +
-  path("map-ink", "M-24 16v-44", ' style="stroke-width:2"') +
-  path("map-ink fine", "M-11-14q4 14 3 27M-7-12q5 12 4 25M13-12q3 12 3 25");
-
 // ---------- The land, the roads and the clouds ----------
 
 type Placed = MapPlace & { At: MapSpot };
-interface Road { points: Point[]; walked: boolean }
+interface Road { points: Point[]; walked: boolean; passage: boolean; /** Drawn to both its ends. */ whole?: boolean }
 
 /** A road as Layout.road has it: it leans to one side, most in the middle. */
 function roadsOf(view: StoryView["Map"], places: Map<string, Placed>): Road[] {
@@ -86,12 +34,72 @@ function roadsOf(view: StoryView["Map"], places: Map<string, Placed>): Road[] {
       const lean = road.Bend * 4 * part * (1 - part);
       return [from.At.X + across * part - down * lean, from.At.Y + 14 + down * part + across * lean];
     });
-    return [{ points, walked: from.State === "visited" && to.State === "visited" }];
+    return [{ points, walked: from.State === "visited" && to.State === "visited", passage: from.Kind === "under" && to.Kind === "under" }];
   });
 }
 
-/** The ground round a place, from its own name: it says nothing about it. */
-function land(place: Placed, places: Placed[], roads: Road[]): { y: number; drawing: string }[] {
+/** A name inside a sentence: "the High Moors". */
+const within = (name: string) => name.replace(/^The /, "the ");
+
+/** A road to another region, with its words and the room they take together. */
+interface Away extends Road { label: string; at: Point; anchor: string; box: number[] }
+
+/** A road to another region: straight to the nearest edge that no place or ornament is in the way of. None: the slips tell it. */
+function roadOut(from: Placed, region: string, places: Placed[], party: MapSpot | undefined, others: Away[]): Away | undefined {
+  const { X: x, Y: y } = from.At;
+  const label = `to ${within(region)}`;
+  const wide = label.length * 9.5;
+  const under = y + 26 + 20 * broken(from.Name).length;
+  const [left, right, top, bottom] = [EDGE + 6, WIDTH - EDGE - 6, EDGE + 6, HEIGHT - EDGE - 6];
+  const ways: { start: Point; end: Point; at: Point; anchor: string }[] = [
+    // Beside the place the words stand over the road, or under the place's name.
+    ...[y - 16, under + 22].flatMap((row): { start: Point; end: Point; at: Point; anchor: string }[] => [
+      { start: [x - 54, y], end: [left, y], at: [left + 8, row], anchor: "start" },
+      { start: [x + 54, y], end: [right, y], at: [right - 8, row], anchor: "end" },
+    ]),
+    { start: [x, y - 60], end: [x, top], at: [x + 14, top + 26], anchor: "start" },
+    { start: [x, under + 8], end: [x, bottom], at: [x + 14, bottom - 14], anchor: "start" },
+  ];
+  const taken = [
+    ...places.filter((place) => place !== from).map((place) => [place.At.X - 96, place.At.Y - 70, place.At.X + 96, place.At.Y + 34 + 20 * broken(place.Name).length]),
+    ...(party ? [[party.X - 30, party.Y - 50, party.X + 30, party.Y + 20]] : []),
+    ...others.map((other) => other.box),
+    [0, 0, 480, 290],
+    [1270, 680, WIDTH, HEIGHT],
+  ];
+  const start = (way: (typeof ways)[number]) => (way.anchor === "end" ? way.at[0] - wide : way.at[0]);
+  const free = (way: (typeof ways)[number]) => {
+    const boxes = [
+      [Math.min(way.start[0], way.end[0]) - 8, Math.min(way.start[1], way.end[1]) - 8, Math.max(way.start[0], way.end[0]) + 8, Math.max(way.start[1], way.end[1]) + 8],
+      [start(way), way.at[1] - 20, start(way) + wide, way.at[1] + 6],
+    ];
+    const apart = (box: number[], one: number[]) => box[2] < one[0] || box[0] > one[2] || box[3] < one[1] || box[1] > one[3];
+    const long = Math.abs(way.end[0] - way.start[0]) + Math.abs(way.end[1] - way.start[1]);
+    const outward = (way.end[0] - way.start[0]) * (way.start[0] - x) + (way.end[1] - way.start[1]) * (way.start[1] - y) > 0;
+    return outward && long > 36 && start(way) > left && start(way) + wide < right && apart(boxes[1], [x - 70, y - 62, x + 70, under]) && boxes.every((box) => taken.every((one) => apart(box, one)));
+  };
+  const [best] = ways.filter(free).sort((one, other) => far(one.start, one.end) - far(other.start, other.end));
+  if (!best) return undefined;
+  const lean = Math.min(26, far(best.start, best.end) * 0.12);
+  const flat = best.start[1] === best.end[1];
+  const points = Array.from({ length: 41 }, (_, index): Point => {
+    const [part, bow] = [index / 40, lean * Math.sin((Math.PI * index) / 40)];
+    return [best.start[0] + (best.end[0] - best.start[0]) * part + (flat ? 0 : bow), best.start[1] + (best.end[1] - best.start[1]) * part + (flat ? bow : 0)];
+  });
+  return { points, walked: true, passage: false, whole: true, label, at: best.at, anchor: best.anchor, box: [
+    Math.min(best.start[0], best.end[0], start(best)) - 8, Math.min(best.start[1], best.end[1], best.at[1] - 20) - 8,
+    Math.max(best.start[0], best.end[0], start(best) + wide) + 8, Math.max(best.start[1], best.end[1], best.at[1] + 6) + 8,
+  ] };
+}
+
+/** Most of the places whose kind is known lie under the ground. */
+const below = (places: Placed[]) => {
+  const told = places.filter((place) => place.Kind && place.Kind !== "other");
+  return told.length > 0 && told.filter((place) => place.Kind === "under").length * 2 > told.length;
+};
+
+/** The ground round a place, from its own name and its kind. */
+function land(place: Placed, places: Placed[], roads: Road[], rock: boolean): { y: number; drawing: string }[] {
   const random = seeded(seedOf(place.Id));
   const wanted = place.State === "visited" ? 20 : 9;
   const put: Point[] = [];
@@ -111,7 +119,7 @@ function land(place: Placed, places: Placed[], roads: Road[]): { y: number; draw
   const thin = place.State === "visited" ? "" : " thin";
   return put.map(([x, y]) => ({
     y,
-    drawing: `<g class="map-lot${thin}">${ground(x, y, random)}</g>`,
+    drawing: `<g class="map-lot${thin}">${groundOf(place.Kind, rock, x, y, random)}</g>`,
   }));
 }
 
@@ -202,13 +210,26 @@ function compass(): string {
   );
 }
 
+/** A road, or a passage between two places under the ground: its walls, then its floor. */
+function way(road: Road): string {
+  const between = line(road.points.slice(1, -1).filter((at) => road.whole || (far(at, road.points[0]) > 40 && far(at, road.points[40]) > 40)));
+  const walls = road.passage ? path("map-passage", between) + path("map-passage floor", between) : "";
+  return walls + path(`map-road${road.walked ? " walked" : ""}`, between);
+}
+
 function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefined, title: string): SVGSVGElement {
-  const roads = roadsOf(view, new Map(places.map((place) => [place.Id, place])));
+  const out = view.Leaving.reduce<Away[]>((all, way) => {
+    const from = places.find((place) => place.Id === way.From);
+    const road = from && roadOut(from, way.Region, places, party, all);
+    return road ? [...all, road] : all;
+  }, []);
+  const roads = [...roadsOf(view, new Map(places.map((place) => [place.Id, place]))), ...out];
+  const rock = below(places);
   const uncovered = places.filter((place) => place.State !== "heard");
   const drawings = uncovered
     .flatMap((place) => [
-      ...land(place, places, roads),
-      { y: place.At.Y + 12, drawing: `<g class="map-lot${place.State === "visited" ? "" : " thin"}" transform="translate(${place.At.X} ${place.At.Y})">${mark}</g>` },
+      ...land(place, places, roads, rock),
+      { y: place.At.Y + 12, drawing: `<g class="map-lot${place.State === "visited" ? "" : " thin"}" transform="translate(${place.At.X} ${place.At.Y})">${lot(place.Kind)}</g>` },
     ])
     .sort((one, other) => one.y - other.y);
   const map = svg(`<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" class="map-sheet" role="group" aria-label="The map, as far as the party knows it">
@@ -218,7 +239,7 @@ function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefi
       <clipPath id="map-inside"><rect x="${EDGE}" y="${EDGE}" width="${WIDTH - EDGE * 2}" height="${HEIGHT - EDGE * 2}"/></clipPath>
     </defs>
     <g clip-path="url(#map-inside)">
-      <g filter="url(#map-hand)">${roads.map((road) => path(`map-road${road.walked ? " walked" : ""}`, line(road.points.slice(1, -1).filter((at) => far(at, road.points[0]) > 40 && far(at, road.points[40]) > 40)))).join("")}${drawings.map((one) => one.drawing).join("")}</g>
+      <g filter="url(#map-hand)">${roads.map(way).join("")}${drawings.map((one) => one.drawing).join("")}</g>
       ${shroud(places, roads)}
     </g>
     ${frame()}<g transform="translate(66 64)">${scroll}</g><g transform="translate(1352 786)">${compass()}</g>
@@ -228,8 +249,22 @@ function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefi
   const heading = map.querySelector<SVGTextElement>(".map-title")!;
   heading.textContent = title;
   heading.setAttribute("font-size", String(short(Math.min(35, 640 / Math.max(1, title.length)))));
-  map.append(...places.map(spot));
+  map.append(
+    ...out.map((road) => {
+      const [x, y] = road.at;
+      return written("text", { class: "map-label map-away", x, y, style: `text-anchor:${road.anchor}` }, road.label);
+    }),
+    ...places.map(spot),
+  );
   return map;
+}
+
+/** Words on the sheet, set as text. */
+function written(tag: "text" | "tspan", attributes: Record<string, string | number>, words: string): SVGElement {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+  element.textContent = words;
+  return element;
 }
 
 /** A long name on two lines or more, as Layout.lines counts them. */
@@ -252,13 +287,7 @@ function spot(place: Placed): SVGElement {
   group.classList.add(place.State, ...(place.Here ? ["here"] : []));
   group.setAttribute("aria-label", `${place.Name}, ${place.Here ? "we are here" : known[place.State]}`);
   group.querySelector("text")!.append(
-    ...broken(place.Name).map((row, index) => {
-      const text = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-      text.setAttribute("x", "0");
-      text.setAttribute("dy", index ? "20" : "0");
-      text.textContent = row;
-      return text;
-    }),
+    ...broken(place.Name).map((row, index) => written("tspan", { x: 0, dy: index ? 20 : 0 }, row)),
   );
   return group;
 }
@@ -272,8 +301,7 @@ function pageLinks(pages: number[], actions: MapActions): Child[] {
     return last && last[1] === page - 1 ? [...all.slice(0, -1), [last[0], page]] : [...all, [page, page]];
   }, []);
   const links = runs.flatMap(([first, last], index): Child[] => {
-    const link = el("button", { type: "button", class: "map-page", "data-page": first, text: first === last ? `${first}` : `${first} to ${last}` });
-    link.addEventListener("click", () => actions.goToPage(first));
+    const link = button({ class: "map-page", "data-page": first, text: first === last ? `${first}` : `${first} to ${last}` }, () => actions.goToPage(first));
     return [index === 0 ? null : index === runs.length - 1 ? " and " : ", ", link];
   });
   return [pages.length === 1 ? "page " : "pages ", ...links];
@@ -282,7 +310,7 @@ function pageLinks(pages: number[], actions: MapActions): Child[] {
 const listed = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 
 /** What the slip of a place tells. `look` turns to another place: the end of a way is a link, on whichever sheet it is. */
-function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id: string) => void): Child[] {
+function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id: string) => void, tell: (place: MapPlace, setOut: () => void) => void): Child[] {
   const from = view.Map.Places.filter((other) => other.Ways.some((way) => way.To === place.Id));
   // Why there is no button: the way is not known, or it leaves from somewhere else.
   const barred =
@@ -291,13 +319,10 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
       : place.State === "sight" && !from.some((other) => other.Here)
         ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
         : "We cannot set out for it now.";
-  const go = el("button", { type: "button", class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" });
-  go.addEventListener("click", () => actions.command(`We go ${place.State === "visited" ? "back " : ""}to ${place.Name}.`));
-  const end = (to: string, name: string) => {
-    const link = el("button", { type: "button", class: "map-page", text: name });
-    link.addEventListener("click", () => look(to));
-    return link;
-  };
+  const setOut = () => actions.travel(place.Id, place.Name, place.State === "visited");
+  const go = button({ class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" }, () =>
+    place.Leaf ? tell(place, setOut) : setOut(),
+  );
   return [
     el("h3", { class: "map-slip-name", text: place.Name }),
     el(
@@ -309,10 +334,30 @@ function about(place: MapPlace, view: StoryView, actions: MapActions, look: (id:
     ),
     place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
     place.Ways.length
-      ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", end(way.To, way.ToName))))
+      ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)))))
       : null,
     place.Here || view.Ended ? null : place.SetOut ? go : el("p", { class: "map-barred", text: barred }),
   ];
+}
+
+/** Before the party first leaves a region (#365): what they know they leave open there. `shut` puts the leaf away. */
+function leafOf(leaf: NonNullable<MapPlace["Leaf"]>, setOut: () => void, shut: () => void): HTMLElement {
+  const list = (heading: string, lines: string[]) => (lines.length ? el("div", {}, el("h4", { text: heading }), el("ul", {}, ...lines.map((text) => el("li", { text })))) : null);
+  const days = ["", "a day", "two days", "three days", "four days", "five days", "six days", "a week"][leaf.Days ?? 0] ?? `${leaf.Days} days`;
+  const road = days ? `The road to ${within(leaf.Toward)} takes ${days}.` : `This is the road to ${within(leaf.Toward)}.`;
+  return el(
+    "div",
+    { class: "map-veil" },
+    el(
+      "section",
+      { class: "map-leaf", role: "dialog", tabindex: "-1", "aria-modal": "true", "aria-labelledby": "map-leaf-title" },
+      el("h3", { id: "map-leaf-title", text: `Before you leave ${within(leaf.Leaving)}` }),
+      el("p", { text: `${road} It stays open: you may come back the same way, and what waits here goes on waiting.` }),
+      el("div", { class: "map-left" }, list("Still open here", leaf.Open), list("Seen, and not yet visited", leaf.Unseen)),
+      el("p", { text: "There may be more here that you have not heard of." }),
+      el("p", { class: "map-leaf-choice" }, button({ class: "map-go", text: "Set out" }, setOut), button({ class: "map-stay", text: "Not yet" }, shut)),
+    ),
+  );
 }
 
 // ---------- The panel ----------
@@ -333,12 +378,11 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
   const spotAt = (id: string | undefined) => (id ? map.querySelector<SVGElement>(`[data-place="${CSS.escape(id)}"]`) : null);
 
   const turner = (by: number, label: string, arrow: string) => {
-    const button = el("button", { type: "button", class: `map-turn ${by < 0 ? "back" : "on"}`, "aria-label": label, text: arrow });
-    button.addEventListener("click", () => {
+    const made = button({ class: `map-turn ${by < 0 ? "back" : "on"}`, "aria-label": label, text: arrow }, () => {
       turnTo(number + by);
-      if (button.hidden) root.querySelector<HTMLElement>(".map-turn:not([hidden])")?.focus();
+      if (made.hidden) root.querySelector<HTMLElement>(".map-turn:not([hidden])")?.focus();
     });
-    return button;
+    return made;
   };
   const back = turner(-1, "The sheet before", "\u2039");
   const on = turner(1, "The next sheet", "\u203a");
@@ -351,15 +395,28 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     slip.hidden = true;
   };
 
+  const region = () => view.Map.Regions.find((one) => one.Sheet === number)?.Name;
+
+  const leaf = () => root.querySelector(".map-veil");
+  const shutLeaf = () => {
+    leaf()?.remove();
+    slip.querySelector<HTMLElement>(".map-go")?.focus();
+  };
+  const tell = (place: MapPlace, setOut: () => void) => {
+    root.append(leafOf(place.Leaf!, setOut, shutLeaf));
+    root.querySelector<HTMLElement>(".map-stay")!.focus();
+  };
+  const told = before?.querySelector(".map-veil");
+
   const turnTo = (to: number) => {
     if (to === number) return;
     if (number) shut();
     number = to;
     root.dataset.sheet = String(number);
-    map = sheet(view.Map, placed.filter((place) => place.At.Sheet === number), view.Map.Party?.Sheet === number ? view.Map.Party : undefined, view.Header.Title);
+    map = sheet(view.Map, placed.filter((place) => place.At.Sheet === number), view.Map.Party?.Sheet === number ? view.Map.Party : undefined, region() ?? view.Header.Title);
     pane.replaceChildren(map);
     [back.hidden, on.hidden] = [number === 1, number === last];
-    which.textContent = `Sheet ${number} of ${last}`;
+    which.textContent = `${region() ? `${region()}, sheet` : "Sheet"} ${number} of ${last}`;
   };
 
   const show = (id: string) => {
@@ -367,9 +424,8 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     if (!place) return;
     turnTo(place.At.Sheet);
     spotAt(root.dataset.open)?.classList.remove("open");
-    const close = el("button", { type: "button", class: "map-shut", "aria-label": "Put the slip away", text: "\u00d7" });
-    close.addEventListener("click", shut);
-    slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }).filter((part): part is HTMLElement => part instanceof HTMLElement));
+    const close = button({ class: "map-shut", "aria-label": "Put the slip away", text: "\u00d7" }, shut);
+    slip.replaceChildren(close, ...about(place, view, actions, (toward) => { show(toward); spotAt(toward)?.focus(); }, tell).filter((part): part is HTMLElement => part instanceof HTMLElement));
     slip.setAttribute("aria-label", place.Name);
     slip.hidden = false;
     root.dataset.open = id;
@@ -432,8 +488,17 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     slip,
     elsewhere.length ? el("p", { class: "map-elsewhere", text: `Not on the map: ${elsewhere.map((place) => place.Name).join(", ")}` }) : null,
   );
-  // Escape puts the slip away first, then the map.
+  // Escape puts the leaf away first, then the slip, then the map.
   root.addEventListener("keydown", (event) => {
+    const choices = leaf()?.querySelectorAll<HTMLElement>("button");
+    if (choices && event.key === "Tab") {
+      event.preventDefault();
+      choices[document.activeElement === choices[0] ? 1 : 0].focus();
+    }
+    if (choices && event.key === "Escape") {
+      event.stopPropagation();
+      return shutLeaf();
+    }
     if (event.key !== "Escape" || slip.hidden || small.matches) return;
     event.stopPropagation();
     shut();
@@ -450,6 +515,8 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
       if (open) show(open);
       pane.scrollTo({ left, top });
       spotAt(focused)?.focus();
+      // The leaf too, but only where there still is one: else the button would take a turn.
+      if (told && placed.find((place) => place.Id === open)?.Leaf) slip.querySelector<HTMLElement>(".map-go")?.click();
       return;
     }
     // On a narrow screen the sheet slides under the thumb: it opens where the party is, with their place's slip.

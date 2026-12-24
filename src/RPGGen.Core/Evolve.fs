@@ -31,19 +31,25 @@ let empty: World =
       Arc = None
       Judged = Map.empty
       Hubs = Map.empty
+      Kinds = Map.empty
+      Regions = []
       Promises = []
       PaidHere = Map.empty
       PaidFoes = Set.empty
       Refusals = Map.empty
       Brief = None
+      Given = []
+      KeptPeople = []
       Scale = None
       Hooks = []
       Seeded = Map.empty
       Serving = None
       Sides = []
+      Nights = Map.empty
       Factions = Map.empty
       Links = []
       Shops = Map.empty
+      Shopless = Set.empty
       Ways = []
       Stops = []
       Ride = None
@@ -51,12 +57,34 @@ let empty: World =
       Passed = Set.empty
       March = None }
 
+/// `place`, in no region yet, belongs to the one of `beside`.
+let private joinRegion (beside: LocationId) (place: LocationId) (world: World) =
+    if (World.regionOf place world).IsSome then
+        world
+    else
+        { world with
+            Regions =
+                world.Regions
+                |> List.map (fun region ->
+                    if region.Places.Contains beside then
+                        { region with
+                            Places = region.Places.Add place }
+                    else
+                        region) }
+
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
     | Some character ->
         { world with
             Characters = world.Characters.Add(id, update character) }
     | None -> world
+
+let private updateNight key update (world: World) =
+    { world with
+        Nights =
+            world.Nights
+            |> Map.map (fun _ nights ->
+                nights |> List.map (fun night -> if night.Key = key then update night else night)) }
 
 let private updateItem id update (world: World) =
     match world.Items.TryFind id with
@@ -123,6 +151,18 @@ let private letGo (hold: HeldCondition) (world: World) =
 
 let private sameTimer who condition (timer: RoundTimer) = timer.Who = who && timer.Condition = condition
 
+/// A fight's edges without the one of this kind on this combatant (#398).
+let private withoutEdge who kind (combat: Combat) =
+    combat.Edges
+    |> Option.defaultValue []
+    |> List.filter (fun edge -> not (edge.On = who && edge.Kind = kind))
+
+let private withoutHiding who (combat: Combat) =
+    { combat with
+        Edges =
+            combat.Edges
+            |> Option.map (List.filter (fun edge -> not (edge.On = who && edge.Kind = EdgeKind.Hidden))) }
+
 let private tags target update (world: World) =
     match target with
     | Character id ->
@@ -174,7 +214,9 @@ let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
             { entry with
                 Name = name
                 Role = role
-                Wants = wants })
+                Wants = wants
+                // Somebody else has no pronouns yet: whoever makes them on a page chooses (#323).
+                Pronouns = if Names.nameKey entry.Name = Names.nameKey name then entry.Pronouns else None })
     | NewFrontOwner(number, owner) ->
         arc
         |> updateAct number (fun act ->
@@ -220,8 +262,8 @@ let private closed (id: PromiseId) (world: World) =
             |> List.map (fun promise -> if promise.Id = id then { promise with Open = false } else promise) }
 
 /// The coin paid on a promise, with this much more.
-let private paidMore (id: PromiseId) (cp: int) (paid: Map<PromiseId, int>) =
-    paid.Add(id, cp + (paid.TryFind id |> Option.defaultValue 0))
+let private paidMore (id: PromiseId) (gold: int) (paid: Map<PromiseId, int>) =
+    paid.Add(id, gold + (paid.TryFind id |> Option.defaultValue 0))
 
 let evolve (world: World) (event: Event) : World =
     match event with
@@ -244,6 +286,8 @@ let evolve (world: World) (event: Event) : World =
         |> updateLocation from (fun location ->
             { location with
                 Exits = location.Exits @ [ exit ] })
+        |> joinRegion from exit.To
+        |> joinRegion exit.To from
     | CharacterMoved(who, toward) ->
         world |> updateCharacter who (fun character -> { character with Location = toward })
     | CompanionJoined character ->
@@ -302,6 +346,8 @@ let evolve (world: World) (event: Event) : World =
     // ends it.
     | LifeChanged(who, life) ->
         world
+        // Nobody who falls is hidden still (#398).
+        |> (if life = Alive then id else updateCombat (withoutHiding who))
         |> updateCharacter who (fun character ->
             { character with
                 Life = life
@@ -363,19 +409,19 @@ let evolve (world: World) (event: Event) : World =
     | PromiseMade promise ->
         { world with
             Promises = world.Promises @ [ promise ] }
-    | PromisePaid(id, cp) ->
+    | PromisePaid(id, gold) ->
         { world with
             Promises =
                 world.Promises
                 |> List.map (fun promise ->
                     if promise.Id = id then
                         { promise with
-                            Cp = max 0 (promise.Cp - cp) }
+                            Amount = max 0 (promise.Amount - gold) }
                     else
                         promise)
-            PaidHere = world.PaidHere |> paidMore id cp }
+            PaidHere = world.PaidHere |> paidMore id gold }
     | PromiseKept id ->
-        let rest = world.Promises |> List.filter (fun promise -> promise.Id = id) |> List.sumBy _.Cp
+        let rest = world.Promises |> List.filter (fun promise -> promise.Id = id) |> List.sumBy _.Amount
 
         { closed id world with
             PaidHere = world.PaidHere |> paidMore id rest }
@@ -391,7 +437,10 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Clock = GameTime(World.minutes world.Clock + total / 60)
             Seconds = total % 60 }
-    | LongRestEnded at -> { world with LastLongRest = Some at }
+    | LongRestEnded at ->
+        { world with
+            LastLongRest = Some at
+            March = None }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
@@ -416,6 +465,11 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Equipped = character.Equipped.Add id })
+    | TookUp(who, thing) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                FightsWith = Some thing })
     | Unequipped(who, id) ->
         world
         |> updateCharacter who (fun character ->
@@ -441,11 +495,14 @@ let evolve (world: World) (event: Event) : World =
     | ShopSet(trader, shop) ->
         { world with
             Shops = world.Shops.Add(trader, shop) }
-    | GoldChanged(who, cp) ->
+    | SellsNothing who ->
+        { world with
+            Shopless = world.Shopless.Add who }
+    | GoldChanged(who, gold) ->
         world
         |> updateCharacter who (fun character ->
             { character with
-                Gold = character.Gold + cp })
+                Purse = character.Purse + gold })
     | DescriptionUpdated(target, text) ->
         match target with
         | Character id -> world |> updateCharacter id (fun character -> { character with Description = text })
@@ -518,6 +575,16 @@ let evolve (world: World) (event: Event) : World =
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+    | EdgeWon edge ->
+        world
+        |> updateCombat (fun combat ->
+            { combat with
+                Edges = Some(withoutEdge edge.On edge.Kind combat @ [ edge ]) })
+    | EdgeEnded(who, kind) ->
+        world
+        |> updateCombat (fun combat ->
+            { combat with
+                Edges = Some(withoutEdge who kind combat) })
     | DeathSaveRolled(who, tally) ->
         world
         |> updateCharacter who (fun character ->
@@ -585,6 +652,19 @@ let evolve (world: World) (event: Event) : World =
     | HubJudged(place, hub) ->
         { world with
             Hubs = world.Hubs.Add(place, hub) }
+    | KindJudged(place, kind) ->
+        { world with
+            Kinds = world.Kinds.Add(place, kind) }
+    | RegionOpened region ->
+        // Its places were joined to the road there first, and so to the region that the road leaves.
+        let others =
+            world.Regions
+            |> List.map (fun other ->
+                { other with
+                    Places = other.Places - region.Places })
+
+        { world with
+            Regions = others @ [ region ] }
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> moveBeat key (fun beat -> { beat with Opened = Some page })
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })
@@ -606,6 +686,8 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Brief = Some brief
             Scale = Some brief.Scale }
+    | PeopleGiven people -> { world with Given = people }
+    | PeopleKept people -> { world with KeptPeople = people }
     | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
     | MapDrawn _
@@ -633,6 +715,11 @@ let evolve (world: World) (event: Event) : World =
         |> fun ended ->
             { ended with
                 Serving = ended.Serving |> Option.filter ((<>) key) }
+    | NightsWritten(act, nights) ->
+        { world with
+            Nights = world.Nights.Add(act, nights) }
+    | NightReady(key, page) -> world |> updateNight key (fun night -> { night with Ready = Some page })
+    | NightTold(key, morning) -> world |> updateNight key (fun night -> { night with Told = Some morning })
     | WayMeasured way ->
         { world with
             Ways = world.Ways @ [ way ] }

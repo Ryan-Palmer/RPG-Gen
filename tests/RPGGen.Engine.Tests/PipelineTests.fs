@@ -83,6 +83,18 @@ let tests =
                   "Cast is Some on every turn page: re-record compass after a cast prompt change"
           }
 
+          testTask "the picture's setting is answered on the recording (#373: the setting questions replay)" {
+              // A cassette miss reads as "no odds", which would leave Setting None silently. An unclear answer is None too,
+              // so not every page is held to it.
+              let! (pages: Page list), _ = playAll ()
+              let answered = pages |> List.filter _.Setting.IsSome |> List.length
+
+              Expect.isGreaterThan
+                  (2 * answered)
+                  pages.Length
+                  "most pages have a Setting: re-record compass after a change to the setting questions"
+          }
+
           testTask "the recorded story replays page for page" {
               let! (pages: Page list), events = playAll ()
               Expect.equal pages.Length 6 "opening + 5 turns"

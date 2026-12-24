@@ -42,7 +42,7 @@ let private price name = Srd.listed name |> Option.defaultWith (fun () -> failte
 [<Tests>]
 let tests =
     testList
-        "prices in whole gold (#329)"
+        "prices (#329)"
         [ test "names are read as they were, and give a price and a lot" {
               Expect.equal (Srd.listed "Bundle of Torches") (Some { Gold = 1; Lot = 10 }) "a bundle word"
               Expect.equal (Srd.listed "a Potion of Healing") (Some { Gold = 50; Lot = 1 }) "an article"
@@ -52,9 +52,9 @@ let tests =
           }
 
           test "each name is in the table once, at 1 gold or more" {
-              Expect.hasLength (Srd.goldPrices |> List.distinctBy fst) Srd.goldPrices.Length "no name twice"
+              Expect.hasLength (Srd.prices |> List.distinctBy fst) Srd.prices.Length "no name twice"
 
-              for name, price in Srd.goldPrices do
+              for name, price in Srd.prices do
                   Expect.isTrue (price.Gold >= 1 && price.Lot >= 1) name
           }
 
@@ -80,6 +80,32 @@ let tests =
               Expect.isEmpty unpriced "all twelve classes"
           }
 
+          test "what a starting kit holds that is sold in lots is whole lots, and sells for at least 1 gold" {
+              let sold =
+                  [ for entry in Srd.classes do
+                        for thing in (Creation.kit entry.Key |> Option.get).Gear do
+                            let found =
+                                match thing.Kind with
+                                | Weapon key
+                                | Armor key -> Srd.listedKey key
+                                | _ -> Srd.listed thing.Name
+
+                            match found with
+                            | Some price when price.Lot > 1 ->
+                                Expect.equal (thing.Count % price.Lot) 0 $"{entry.Key}: {thing.Name} in whole lots"
+                                (entry.Key, thing.Name), Srd.salePrice thing.Count price
+                            | _ -> () ]
+
+              Expect.equal
+                  (Map sold)
+                  (Map
+                      [ ("fighter", "Javelins"), 4
+                        ("paladin", "Javelins"), 3
+                        ("ranger", "Arrows"), 1
+                        ("rogue", "Arrows"), 1 ])
+                  "every such thing in the twelve kits (#419)"
+          }
+
           test "buying is by whole lots, rounded up; selling is half, by whole lots, and at least 1 gold for each" {
               Expect.equal
                   ([ 1; 10; 11 ] |> List.map (fun count -> Srd.buyPrice count (price "torch")))
@@ -102,7 +128,7 @@ let tests =
                   let count = List.sum parts
 
                   count = 0
-                  || Srd.goldPrices
+                  || Srd.prices
                      |> List.forall (fun (_, price) ->
                          let sold = parts |> List.sumBy (fun part -> Srd.salePrice part price)
                          sold <= Srd.salePrice count price && Srd.salePrice count price <= Srd.buyPrice count price)) ]

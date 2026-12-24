@@ -447,6 +447,7 @@ let tests =
               let plate =
                   { Name = "Plate"
                     Kind = Armor "plate-armor"
+                    Count = 1
                     Equip = true }
                   : Setup.GearSpec
 
@@ -455,6 +456,7 @@ let tests =
               let shield =
                   { Name = "Buckler"
                     Kind = Armor "shield"
+                    Count = 1
                     Equip = true }
                   : Setup.GearSpec
 
@@ -807,7 +809,7 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination destination
                         Quantity = 1 }
 
@@ -848,7 +850,7 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination destination
                         Quantity = 1 }
 
@@ -900,7 +902,7 @@ let tests =
                                   Description = ""
                                   Category = ItemCategory.Gear
                                   SrdKey = None
-                                  ValueCp = None
+                                  Worth = None
                                   Destination = Destination "here"
                                   Quantity = 1 } ]
 
@@ -1167,12 +1169,12 @@ let tests =
               Expect.isEmpty (Invariants.check shovedWorld down) "sound"
           }
 
-          test "a long rest restores HP and takes eight hours" {
+          test "a long rest restores HP and lasts until morning" {
               let hurt = Evolve.fold world (Harm.damage (bram' world) 5 Slashing "cut")
               let before = World.minutes hurt.Clock
               let rested = Evolve.fold hurt (Rest.rest (Rng.fixedRolls [ 1 ]) hurt LongRest)
               Expect.equal (bram' rested).Hp.Current 12 ""
-              Expect.equal (World.minutes rested.Clock) (before + 480) ""
+              Expect.equal (World.minutes rested.Clock) (before + 480 + 260) "eight hours end at 01:40; up at 06:00"
           }
 
           test "a short rest spends Hit Dice" {
@@ -1215,7 +1217,7 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination "mira"
                         Quantity = 1 }
 

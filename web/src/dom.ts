@@ -18,6 +18,13 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/** A button that does `act` when pressed. */
+export function button(attributes: Parameters<typeof el>[1], act: () => void, ...children: Child[]): HTMLButtonElement {
+  const made = el("button", { type: "button", ...attributes }, ...children);
+  made.addEventListener("click", act);
+  return made;
+}
+
 export function append(parent: Node, children: Child[]): void {
   for (const child of children) {
     if (child === null || child === undefined || child === false) continue;
@@ -62,13 +69,9 @@ export function roman(value: number): string {
 
 export const signed = (value: number) => (value >= 0 ? `+${value}` : `−${-value}`);
 
-/** Copper pieces as "8 gp 5 sp". */
-export function coin(copper: number): string {
-  const gold = Math.floor(copper / 100);
-  const silver = Math.floor((copper % 100) / 10);
-  const rest = copper % 10;
-  const parts = [gold ? `${gold} gp` : "", silver ? `${silver} sp` : "", rest ? `${rest} cp` : ""].filter(Boolean);
-  return parts.length ? parts.join(" ") : "no coin";
+/** A sum of coin in words: gold is the only coin. */
+export function coin(gold: number): string {
+  return gold ? `${gold} gold` : "no gold";
 }
 
 /** The OS setting, or the reader's own switch (settings.ts sets data-motion on <html>). */

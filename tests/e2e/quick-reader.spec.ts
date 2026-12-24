@@ -3,23 +3,9 @@
 // so nothing here depends on how fast the machine is.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage, Route } from "@playwright/test";
+import { book, fork, open, quill, still, viewOf, write } from "./helpers.js";
 
-const story = "silver-compass";
-const book = (page: BrowserPage) => page.locator("#book");
-const quill = (page: BrowserPage) => page.locator("#input");
 const status = (page: BrowserPage) => page.locator("#status");
-
-/** A story of the test's own: the canned one, told another way from page `at`. */
-async function telling(request: APIRequestContext, at = 2): Promise<string> {
-  const forked = await request.post(`/api/stories/${story}/fork`, { data: { Page: at } });
-  expect(forked.status()).toBe(201);
-  return ((await forked.json()) as { Id: string }).Id;
-}
-
-async function open(page: BrowserPage, id: string) {
-  await page.goto(`/#/${id}`);
-  await expect(book(page)).toHaveAttribute("data-state", "still");
-}
 
 /** Hold every POST to `url` until `release` is called; `asked` counts them. */
 async function hold(page: BrowserPage, url: string) {
@@ -34,7 +20,7 @@ async function hold(page: BrowserPage, url: string) {
 }
 
 const inputs = async (request: APIRequestContext, id: string) =>
-  ((await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] }).Pages.map((page) => page.Input);
+  (await viewOf<{ Pages: { Input: string }[] }>(request, id)).Pages.map((page) => page.Input);
 
 /** Break each turn's stream as if the connection dropped: just before its first `event`, or just after it. */
 const breakTurns = (page: BrowserPage, event: string, when: "before" | "after") =>
@@ -67,7 +53,7 @@ const breakTurns = (page: BrowserPage, event: string, when: "before" | "after") 
   );
 
 test("a second click on a fork begins no second telling", async ({ page, request }) => {
-  await open(page, await telling(request));
+  await open(page, `/#/${await fork(request, 2)}`);
   const forks = await hold(page, "**/fork");
   await page.getByRole("button", { name: "Journal" }).click();
   await page.locator('[data-fork="1"]').dblclick();
@@ -96,7 +82,7 @@ test("a second click on Copy makes no second copy", async ({ page, request }) =>
   const made = await request.post("/api/characters", { data: hero });
   expect(made.ok()).toBe(true);
   const { Id: id } = (await made.json()) as { Id: string };
-  await open(page, story);
+  await open(page);
   const copies = await hold(page, "**/api/characters/*/copy");
   await page.locator("#library").click();
   await page.locator("[data-characters]").click();
@@ -108,8 +94,8 @@ test("a second click on Copy makes no second copy", async ({ page, request }) =>
 });
 
 test("while a page is torn out nothing can be written after it", async ({ page, request }) => {
-  const id = await telling(request);
-  await open(page, id);
+  const id = await fork(request, 2);
+  await open(page, `/#/${id}`);
   const tears = await hold(page, "**/undo");
   page.on("dialog", (dialog) => void dialog.accept());
   await page.locator("#undo").click();
@@ -125,7 +111,7 @@ test("while a page is torn out nothing can be written after it", async ({ page, 
 });
 
 test("a tear-out that is refused gives the quill back", async ({ page, request }) => {
-  await open(page, await telling(request));
+  await open(page, `/#/${await fork(request, 2)}`);
   await page.route("**/undo", (route) => route.fulfill({ status: 503, json: { error: "the story is not answering; try again" } }));
   page.on("dialog", (dialog) => void dialog.accept());
   await page.locator("#undo").click();
@@ -136,22 +122,21 @@ test("a tear-out that is refused gives the quill back", async ({ page, request }
 });
 
 test("the way back to the latest page works while a leaf is still turning", async ({ page, request }) => {
-  await open(page, await telling(request));
+  await open(page, `/#/${await fork(request, 2)}`);
   // Both clicks land in one task, so the leaf is in the air at the second however slow the machine is.
   await page.evaluate(() => {
     document.getElementById("previous")!.click();
     document.getElementById("latest")!.click();
   });
   await expect(book(page)).toHaveAttribute("data-page", "2");
-  await expect(book(page)).toHaveAttribute("data-state", "still");
+  await still(page);
   await expect(quill(page)).toBeFocused();
 });
 
 test("a tale chosen while a page is written says why it does not begin", async ({ page, request }) => {
-  await open(page, await telling(request));
+  await open(page, `/#/${await fork(request, 2)}`);
   const turns = await hold(page, "**/turns");
-  await quill(page).fill("look around");
-  await quill(page).press("Enter");
+  await write(page, "look around");
   await expect.poll(() => turns.asked).toBe(1);
   await page.locator("#library").click();
   await page.locator('[data-tale="canned"]').click();
@@ -161,11 +146,10 @@ test("a tale chosen while a page is written says why it does not begin", async (
 });
 
 test("a connection that drops after the page still brings the page its picture", async ({ page, request }) => {
-  const id = await telling(request);
+  const id = await fork(request, 2);
   await breakTurns(page, "PageReady", "after");
-  await open(page, id);
-  await quill(page).fill("look around");
-  await quill(page).press("Enter");
+  await open(page, `/#/${id}`);
+  await write(page, "look around");
   await expect(quill(page)).toHaveValue("");
   await expect(quill(page)).toBeEnabled();
   await expect(page.locator("#left-page .plate img")).toBeVisible();
@@ -173,11 +157,10 @@ test("a connection that drops after the page still brings the page its picture",
 });
 
 test("a page stored as the connection dropped is shown, and its words are not sent twice", async ({ page, request }) => {
-  const id = await telling(request);
+  const id = await fork(request, 2);
   await breakTurns(page, "PageReady", "before");
-  await open(page, id);
-  await quill(page).fill("look around");
-  await quill(page).press("Enter");
+  await open(page, `/#/${id}`);
+  await write(page, "look around");
   await expect(quill(page)).toHaveValue("");
   await expect(quill(page)).toBeEnabled();
   await expect(book(page)).toHaveAttribute("data-page", "3");
@@ -185,8 +168,8 @@ test("a page stored as the connection dropped is shown, and its words are not se
 });
 
 test("a page that could not be fetched when it was ready is fetched again", async ({ page, request }) => {
-  const id = await telling(request);
-  await open(page, id);
+  const id = await fork(request, 2);
+  await open(page, `/#/${id}`);
   await quill(page).fill("look around");
   // The first look at the finished page fails, as on a connection that blinks.
   let failed = false;
@@ -202,8 +185,7 @@ test("a page that could not be fetched when it was ready is fetched again", asyn
   await expect(page.locator("#undo")).toBeVisible();
   await expect(status(page)).toHaveText("");
   expect(failed).toBe(true);
-  await quill(page).fill("walk on");
-  await quill(page).press("Enter");
+  await write(page, "walk on");
   await expect(quill(page)).toHaveValue("");
   expect((await inputs(request, id)).slice(3)).toEqual(["look around", "walk on"]);
 });

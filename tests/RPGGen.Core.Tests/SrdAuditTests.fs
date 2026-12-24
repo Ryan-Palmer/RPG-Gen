@@ -112,7 +112,8 @@ let private fight zones (current: World) =
                 Order = members @ foes
                 Timers = []
                 StartedOnPage = 1
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
         current
 
 let private strike rolls name target weapon (current: World) =
@@ -383,7 +384,7 @@ let private conditionTests =
                   let wolf = who "wolf" before
                   let after = before |> set (Harm.damage wolf (wolf.Hp.Current - 1) Slashing "a test")
 
-                  let _, events = FoeAi.moraleWith None (fun _ -> Rng.seeded 1UL) before after
+                  let _, events = FoeAi.moraleWith None (fun _ -> Rng.seeded 1UL) [] before after
 
                   events
                   |> List.exists (function

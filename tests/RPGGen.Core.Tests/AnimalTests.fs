@@ -29,7 +29,7 @@ let private gear (name: string) (category: ItemCategory) (key: string option) (t
           Description = ""
           Category = category
           SrdKey = key
-          ValueCp = None
+          Worth = None
           Destination = Destination toward
           Quantity = 1 }
 
@@ -55,7 +55,8 @@ let private withFight (foes: string list) (current: World) =
                   combatant FoeSide (CharacterId id) (5 - index) (Some Close) ]
           Timers = []
           StartedOnPage = 1
-          Fled = None }
+          Fled = None
+          Edges = None }
 
     Evolve.fold
         current
@@ -137,11 +138,37 @@ let tests =
               Expect.isEmpty (asked "The tide turns.") "not named"
           }
 
+          test "with every hero down the aftermath comes, though the wolf still stands" {
+              let fallen =
+                  World.heroes joinedWolf
+                  |> List.fold
+                      (fun current hero ->
+                          current
+                          |> change hero.Id (fun who ->
+                              { who with
+                                  Life = Down
+                                  Hp = { who.Hp with Current = 0 } }))
+                      joinedWolf
+
+              Expect.isTrue (Sheet.canAct fallen.Characters[wolfId]) "the wolf is up"
+              Expect.isSome (Aftermath.after (fun _ -> true) 7UL 3 fallen) "a page of its own"
+              Expect.isNone (Aftermath.after (fun _ -> true) 7UL 3 joinedWolf) "not while a hero stands"
+          }
+
+          test "nobody asks what the wolf does this round, and nothing is handed to it" {
+              let current = withFight [ "old-tam" ] joinedWolf
+              let fight = Expect.wantSome current.Combat "a fight"
+              let left = CombatOrders.leftOut current fight []
+              Expect.contains left mira "a hero is asked about"
+              Expect.isFalse (List.contains wolfId left) "the wolf is not"
+              Expect.isFalse (Handed.members joinedWolf |> List.exists World.isAnimal) "heroes only"
+          }
+
           test "it has no purse, and coming back is no rest" {
-              let rich = world |> change stray (fun who -> { who with Gold = 70 })
+              let rich = world |> change stray (fun who -> { who with Purse = 70 })
               let joined, _ = apply rich [ JoinParty(stray, "mastiff") ]
-              Expect.equal joined.Characters[stray].Gold 0 "the dog has none"
-              Expect.equal joined.Characters[mira].Gold (rich.Characters[mira].Gold + 70) "a hero took it"
+              Expect.equal joined.Characters[stray].Purse 0 "the dog has none"
+              Expect.equal joined.Characters[mira].Purse (rich.Characters[mira].Purse + 70) "a hero took it"
               Expect.equal (Invariants.check rich joined) [] "invariants"
 
               let spent =

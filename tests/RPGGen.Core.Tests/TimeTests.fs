@@ -98,7 +98,8 @@ let tests =
                                 Order = []
                                 Timers = []
                                 StartedOnPage = 1
-                                Fled = None } }
+                                Fled = None
+                                Edges = None } }
 
               Expect.isEmpty (Clock.pageTime fighting false (Minutes 5)) "rounds keep the time in a fight"
           }

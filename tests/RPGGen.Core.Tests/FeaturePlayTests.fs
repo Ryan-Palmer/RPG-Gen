@@ -30,6 +30,7 @@ let private scores str dex con int wis cha =
 let private greataxe: Setup.GearSpec =
     { Name = "Greataxe"
       Kind = Weapon "greataxe"
+      Count = 1
       Equip = true }
 
 let private id = CharacterId
@@ -491,7 +492,8 @@ let private fighting (order: Combatant list) (current: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 /// Fixed dice per combatant; drawing for anyone else fails the test.
 let private dice (rolls: (CharacterId * int list) list) =
@@ -568,6 +570,31 @@ let rounds =
 
               Expect.equal (refusals outcome.Rolls) [ cora, "one action per round" ] "the attack"
               Expect.equal (who wolfId outcome.World).Hp.Current ((who wolfId level2).Hp.Current - 8) "the spark landed"
+          }
+
+          test "Divine Spark on a foe ends the cleric's hiding; one that mends a friend does not (#398)" {
+              let hidden =
+                  Evolve.evolve
+                      (fighting [ member' cora 18; member' bramId 12; foe wolfId 10 Close ] level2)
+                      (EdgeWon
+                          { On = cora
+                            Kind = EdgeKind.Hidden
+                            By = cora
+                            EndsAfterRound = 9 })
+
+              let endings target =
+                  (Round.round
+                      (fun _ -> Rng.fixedRolls [ 5; 2; 2; 2 ])
+                      Set.empty
+                      hidden
+                      [ act cora "Cora's divine spark" (feature "divine-spark" (Some target))
+                        act bramId "waits" (NoRoll "waits")
+                        act wolfId "waits" (Dodge "waits") ])
+                      .Events
+                  |> List.filter _.IsEdgeEnded
+
+              Expect.equal (endings wolfId) [ EdgeEnded(cora, EdgeKind.Hidden) ] "seen"
+              Expect.isEmpty (endings bramId) "still hidden"
           }
 
           test "a member whose only order is a Bonus Action feature still gets code's default action" {

@@ -22,7 +22,7 @@ let private willing = "The party asks you to join them"
 
 /// A model that answers each odds question by the first of `answers` whose words it holds, else NO. The questions are
 /// kept.
-type private Answers(answers: (string * string) list) =
+type Answers(answers: (string * string) list) =
     inherit HttpMessageHandler()
     let asked = ConcurrentQueue<string>()
     member _.Asked = List.ofSeq asked
@@ -158,7 +158,8 @@ let private playAnswering
                 send
                     { Input = input
                       Answering = true
-                      Invites = if click = Ask then Some who else None }
+                      Invites = if click = Ask then who else None
+                      Toward = None }
             | written -> Task.FromResult written
 
         let page =
@@ -333,7 +334,8 @@ let tests =
               let sent: Shared.PlayerTurn =
                   { Input = "Come on, Tam, join us."
                     Answering = true
-                    Invites = Some tam }
+                    Invites = Some tam
+                    Toward = None }
 
               let action =
                   { Actor = (Evolve.ofPages refused).Party.Head

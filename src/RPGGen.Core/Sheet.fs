@@ -238,8 +238,26 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
               DamageType = Bludgeoning
               Ranged = false })
 
+    // A commoner's one line has the name of the thing they took up, while they have it (#442).
+    let ownThing =
+        match character.FightsWith with
+        | Some(OwnThing.Thing id) ->
+            world.Items.TryFind id
+            |> Option.filter (fun item -> item.Holder = HeldBy character.Id && not (item.Tags.Contains "destroyed"))
+        | _ -> None
+
+    let own (line: AttackProfile) =
+        match character.FightsWith, ownThing with
+        | None, _ -> line
+        | Some _, Some item ->
+            { line with
+                Name = item.Name
+                DamageType = Arms.hurts item }
+        | Some _, None -> { line with Name = "Bare Hands" }
+
     match improvised, fromItem, character.Attacks with
     | _ when destroyed -> unarmed
+    | _, _, first :: _ when ownThing.IsSome && ownThing = held -> own first
     | Some profile, _, _ -> profile
     | None, Some weaponData, profiles ->
         // An NPC with a matching stat-block line uses the stat block's numbers.
@@ -275,7 +293,7 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
               Damage = dice |> Dice.plus (bonus + rageDamage character ability)
               DamageType = weaponData.DamageType
               Ranged = weaponData.Ranged }
-    | None, None, first :: _ -> first
+    | None, None, first :: _ -> own first
     | None, None, [] -> unarmed
 
 /// The conditions that stop a character acting, the heaviest first.

@@ -13,7 +13,7 @@ diagnosis, like Holly's monitor (`I:\Repos\Holly\app\monitor.py`). It is **read-
 | Dice | one line per roll, as the Resolver reads them | `Page.Rolls` through `Prompts.rolls` |
 | Refused orders | who, and the reason | `RollResult.Refused` in `Page.Rolls` |
 | Ops | each op asked for (JSON, short), folded under a line that counts them (#363) | `Page.Requested` |
-| Rejections | the op and every reason the rules gave | `Page.Rejected` |
+| Rejections | the op and every reason the rules gave; also an op left out because it takes a hero's thing nobody spoke of (#284, `LetGo`), which asks for no repair | `Page.Rejected` |
 | Repair | "repaired", with the first attempt's ops and rejections | `Page.Repaired`, `FirstOps`, `FirstRejected` |
 | Events | every committed event in plain words, with numbers (HP after, DCs, minutes) | `Page.Events` |
 | Asides | each table question and the events its answer set | `Page.Asides` |

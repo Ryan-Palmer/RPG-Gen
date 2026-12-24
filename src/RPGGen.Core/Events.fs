@@ -44,8 +44,8 @@ type Event =
     | PromiseMade of Promise
     /// A promise was paid in full (#245).
     | PromiseKept of promise: PromiseId
-    /// Part of a promise of coin was paid (#245): it owes `cp` less.
-    | PromisePaid of promise: PromiseId * cp: int
+    /// Part of a promise of coin was paid (#245): it owes that much less.
+    | PromisePaid of promise: PromiseId * gold: int
     /// A promise can no longer be kept (#251): its promiser died or the promised item left them. It stays closed.
     | PromiseLapsed of promise: PromiseId
     | TimeAdvanced of minutes: int
@@ -67,15 +67,19 @@ type Event =
     | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId
+    /// What a commoner fights with from now on (#442).
+    | TookUp of who: CharacterId * thing: OwnThing
     | Unequipped of who: CharacterId * item: ItemId
     | ArmorClassSet of who: CharacterId * ac: int
     | ResourceSet of who: CharacterId * resource: string * current: int
     | HitDiceSet of who: CharacterId * remaining: int
-    | GoldChanged of who: CharacterId * cp: int
+    | GoldChanged of who: CharacterId * gold: int
     /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
     | QuantitySet of item: ItemId * count: int
     /// A trader's shop as it is now (#328).
     | ShopSet of trader: CharacterId * shop: Shop
+    /// This person sells nothing as their trade (#328).
+    | SellsNothing of CharacterId
     | DescriptionUpdated of target: EntityRef * text: string
     /// The look written for something the DM's arc made (#243, docs/design/revealed-look.md): it replaces the plain
     /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a
@@ -94,6 +98,9 @@ type Event =
     | ZoneChanged of who: CharacterId * zone: Zone
     | RoundTimerSet of RoundTimer
     | RoundTimerCleared of who: CharacterId * condition: Condition
+    /// A hero's won act gave an edge (#398); it replaces one of the same kind on the same combatant.
+    | EdgeWon of Edge
+    | EdgeEnded of who: CharacterId * kind: EdgeKind
     | DeathSaveRolled of who: CharacterId * tally: DeathSaves // tally after
     | FightEnded of ending: FightEnd // Combat -> None
     /// A fight began at Gentle (#402): its first blow that would fell a party member will not.
@@ -129,6 +136,11 @@ type Event =
     | PlaceJudged of place: LocationId * safe: bool
     /// Whether a place has work on offer (#272): the hub question's answer, or the arc writer's choice for its own.
     | HubJudged of place: LocationId * hub: bool
+    /// What a place is, for the map (#349). Written by code that knows it, never asked of the model.
+    | KindJudged of place: LocationId * kind: PlaceKind
+    /// An act's own map is ready, and the road to it known (#365). Its places are made before
+    /// this, on the same page: else they are drawn on the old map.
+    | RegionOpened of Region
     /// What the book's map gained (#340): each new place's sheet and spot, and the new roads with how far each leans. Only of
     /// what the players know. Kept so that nothing on a map ever moves (Chart.drawn). It changes nothing in the world.
     | MapDrawn of spots: (LocationId * int * Layout.Spot) list * roads: (LocationId * LocationId * float) list
@@ -148,6 +160,10 @@ type Event =
     | ArcRevised of cause: Revision * page: int
     /// What the player asked for in the quest builder (#222), among the opening page's setup events.
     | BriefGiven of QuestBrief
+    /// Who is given to the arc (#331), among the opening page's setup events.
+    | PeopleGiven of GivenPerson list
+    /// On a sequel's page 0 (#343): those given to the arc of an earlier book whom the party met. The new arc need not have them.
+    | PeopleKept of GivenPerson list
     /// On a sequel's page 0: the length the earlier book was asked to be (#222), all that goes on of its brief.
     | ScaleKept of StoryScale
     /// On a sequel's page 0 (#223): of what its events make, what the earlier book's arc made and no page named. A secret
@@ -170,6 +186,13 @@ type Event =
     /// The job is settled, and only the reward is left.
     | SideQuestReturning of side: SideKey * page: int
     | SideQuestEnded of side: SideKey * how: SideEnd * page: int
+    // Events in the night (#338, docs/design/night-events.md). Night.fs decides each before it is made.
+    /// Those written for this act, once; none is an answer too.
+    | NightsWritten of act: int * nights: NightEvent list
+    /// The party has done what it waits for: a long rest may tell it.
+    | NightReady of night: NightKey * page: int
+    /// Told on this page, by the long rest that ends (or would) at `morning`.
+    | NightTold of night: NightKey * morning: GameTime
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.

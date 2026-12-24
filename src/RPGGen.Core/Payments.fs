@@ -9,7 +9,7 @@ let divide (owed: int) (shares: PromiseShare list) : PromiseShare list =
     let written =
         shares
         |> List.groupBy _.Member
-        |> List.map (fun (who, own) -> who, own |> List.sumBy (fun share -> int64 (max 0 share.Cp)))
+        |> List.map (fun (who, own) -> who, own |> List.sumBy (fun share -> int64 (max 0 share.Amount)))
 
     let weights =
         match written with
@@ -26,10 +26,10 @@ let divide (owed: int) (shares: PromiseShare list) : PromiseShare list =
     let left = owed - List.sumBy snd shared
 
     shared
-    |> List.mapi (fun index (who, cp) ->
+    |> List.mapi (fun index (who, gold) ->
         { Member = who
-          Cp = if index = 0 then cp + left else cp })
-    |> List.filter (fun share -> share.Cp > 0)
+          Amount = if index = 0 then gold + left else gold })
+    |> List.filter (fun share -> share.Amount > 0)
 
 /// The payment of one promise as Core's ops. One no longer owed, or with nobody of the party to take it, is left for the
 /// rules to refuse with their reason. A promiser who has joined the party (#224) takes no share: it goes to the others. Nor
@@ -52,28 +52,28 @@ let private pay (world: World) (id: PromiseId) (inFull: bool) (shares: PromiseSh
             |> List.truncate 1
             |> List.map (fun who ->
                 { Member = who
-                  Cp = ofAnimals |> List.sumBy _.Cp })
+                  Amount = ofAnimals |> List.sumBy _.Amount })
         | [] -> shares
         | members -> members
 
     match promise, taking with
     | _, [] -> []
-    | None, first :: _ -> [ PayPromise(id, first.Member, max 0 first.Cp, []) ]
+    | None, first :: _ -> [ PayPromise(id, first.Member, max 0 first.Amount, []) ]
     | Some { Item = Some item }, first :: _ -> [ PayPromise(id, first.Member, 0, [ item ]) ]
     | Some promise, _ ->
-        let whole = inFull || shares.IsEmpty || List.sumBy _.Cp inParty >= promise.Cp
+        let whole = inFull || shares.IsEmpty || List.sumBy _.Amount inParty >= promise.Amount
 
         // In part, what was meant for an animal is the first hero's.
         let inPart =
             match taking with
             | first :: others when List.contains first inParty ->
                 { first with
-                    Cp = first.Cp + List.sumBy _.Cp ofAnimals }
+                    Amount = first.Amount + List.sumBy _.Amount ofAnimals }
                 :: others
             | _ -> taking
 
-        (if whole then divide promise.Cp taking else inPart)
-        |> List.map (fun share -> PayPromise(id, share.Member, share.Cp, []))
+        (if whole then divide promise.Amount taking else inPart)
+        |> List.map (fun share -> PayPromise(id, share.Member, share.Amount, []))
 
 /// The payment written a second time: the promiser's purse (their treasure worth exactly the sum paid, or that sum out
 /// of their coin, whole or share by share), or a member's own share as loose coin. The share is no repeat when the coin may have another
@@ -83,22 +83,22 @@ let private repeats (world: World) (payments: Op list) (ops: Op list) : Op list 
     let paid =
         payments
         |> List.choose (function
-            | PayPromise(id, who, cp, []) when cp > 0 ->
+            | PayPromise(id, who, gold, []) when gold > 0 ->
                 world.Promises
                 |> List.tryFind (fun promise -> promise.Id = id)
-                |> Option.map (fun promise -> promise.From, who, cp)
+                |> Option.map (fun promise -> promise.From, who, gold)
             | _ -> None)
 
     let sums =
         paid
         |> List.groupBy (fun (from, _, _) -> from)
-        |> List.map (fun (from, own) -> from, own |> List.sumBy (fun (_, _, cp) -> cp))
+        |> List.map (fun (from, own) -> from, own |> List.sumBy (fun (_, _, gold) -> gold))
 
     let isPurse op =
         match op with
-        | ChangeGold(who, cp) ->
-            sums |> List.contains (who, -cp)
-            || paid |> List.exists (fun (from, _, share) -> from = who && share = -cp)
+        | ChangeGold(who, gold) ->
+            sums |> List.contains (who, -gold)
+            || paid |> List.exists (fun (from, _, share) -> from = who && share = -gold)
         | TransferItem(id, _) ->
             sums
             |> List.exists (fun (from, sum) -> Promises.holds world from id && Promises.worth world.Items[id] = sum)
@@ -106,7 +106,7 @@ let private repeats (world: World) (payments: Op list) (ops: Op list) : Op list 
 
     let isShare op =
         match op with
-        | ChangeGold(who, cp) -> paid |> List.exists (fun (_, member', share) -> member' = who && share = abs cp)
+        | ChangeGold(who, gold) -> paid |> List.exists (fun (_, member', share) -> member' = who && share = abs gold)
         | _ -> false
 
     let sold = ops |> List.exists (Promises.sells world (List.map fst sums))
@@ -115,7 +115,7 @@ let private repeats (world: World) (payments: Op list) (ops: Op list) : Op list 
         ops
         |> List.filter (fun op ->
             match op with
-            | ChangeGold(who, cp) -> cp < 0 && List.contains who world.Party && not (isPurse op)
+            | ChangeGold(who, gold) -> gold < 0 && List.contains who world.Party && not (isPurse op)
             | _ -> false)
 
     let onlyShares =
@@ -147,7 +147,7 @@ let private purses (world: World) (kept: Set<PromiseId>) (ops: Op list) : Op lis
                     |> List.tryFind (fun promise ->
                         not (paid.Contains promise.Id)
                         && Promises.holds world promise.From id
-                        && Promises.worth world.Items[id] = promise.Cp)
+                        && Promises.worth world.Items[id] = promise.Amount)
 
                 let isOwing who = promise |> Option.exists (fun promise -> promise.From = who)
 

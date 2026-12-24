@@ -1,9 +1,10 @@
 // A companion on the Party ribbon (#224), against the fake engine: words that say Wren joins bring her into the party,
-// and words that say she parts send her off. Its own new story, so no other test's party changes.
+// and words that say she parts send her off. Each test's own telling of the canned story, so no other test's party changes.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fork } from "./helpers.js";
 
 const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
 const takeScreens = process.env.RPGGEN_SCREENS === "1";
@@ -17,9 +18,7 @@ async function turn(page: BrowserPage, words: string, number: number) {
 }
 
 test("a companion joins the party on its ribbon, and is gone from it when they part", async ({ page, request }) => {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await response.body(); // the opening's events, streamed to the end
-  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await page.goto(`/#/${await fork(request, 0)}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
 
   const panel = page.locator("#panel");
@@ -50,9 +49,7 @@ test("a companion joins the party on its ribbon, and is gone from it when they p
 });
 
 test("someone here is asked to join from the Bestiary: and a no holds", async ({ page, request }) => {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await response.body();
-  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await page.goto(`/#/${await fork(request, 0)}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   const panel = page.locator("#panel");
   const ribbon = (name: string) => page.getByRole("button", { name });
@@ -97,9 +94,7 @@ test("someone here is asked to join from the Bestiary: and a no holds", async ({
 });
 
 test("the recruit command brings someone into the party", async ({ page, request }) => {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await response.body();
-  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await page.goto(`/#/${await fork(request, 0)}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await turn(page, "Wren arrives on the shingle", 1);
   await turn(page, "/recruit Wren", 2);
@@ -108,9 +103,7 @@ test("the recruit command brings someone into the party", async ({ page, request
 });
 
 test("typed words that ask someone to join: the DM asks first, and the reader asks or carries on", async ({ page, request }) => {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await response.body();
-  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await page.goto(`/#/${await fork(request, 0)}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await turn(page, "Wren arrives on the shingle", 1);
   const asks = page.locator("#table-talk .dm-asks");
@@ -201,9 +194,7 @@ test("an animal is won over with food, and its card is an animal's (#319)", asyn
 });
 
 test("asking from the Bestiary keeps the quill's words, the reader's choices and the right one of two of a name (#341)", async ({ page, request }) => {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await response.body();
-  const id = response.headers()["x-story-id"]!;
+  const id = await fork(request, 0);
   // A second Wren stands beside the first.
   await page.route(`**/api/stories/${id}`, async (route) => {
     const answer = await route.fetch();
@@ -268,9 +259,7 @@ test("asking from the Bestiary keeps the quill's words, the reader's choices and
 });
 
 test("the DM's question never takes the focus from a form the reader types in (#341)", async ({ page, request }) => {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await response.body();
-  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await page.goto(`/#/${await fork(request, 0)}`);
   await turn(page, "Wren arrives on the shingle", 1);
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));

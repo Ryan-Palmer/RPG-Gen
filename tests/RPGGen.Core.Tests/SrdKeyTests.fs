@@ -9,7 +9,7 @@ let private item category key : NewItem =
       Description = ""
       Category = category
       SrdKey = key
-      ValueCp = None
+      Worth = None
       Destination = Destination "here"
       Quantity = 1 }
 

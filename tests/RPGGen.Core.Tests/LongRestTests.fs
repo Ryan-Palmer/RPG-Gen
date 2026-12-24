@@ -44,7 +44,8 @@ let tests =
         [ test "the first long rest heals and notes when it ended" {
               Expect.isEmpty (refusals (rest LongRest hurt)) "allowed"
               Expect.equal rested.Characters[mira].Hp.Current rested.Characters[mira].Hp.Max "healed"
-              Expect.equal rested.LastLongRest (Some rested.Clock) "ended at the clock"
+              Expect.equal rested.LastLongRest (Some(Rest.restedAt hurt)) "eight hours after they lay down, at 01:40"
+              Expect.equal (World.minutes rested.Clock % 1440) (6 * 60) "and up in the morning"
           }
 
           test "a second one straight away is refused, with the time left, and heals nothing" {
@@ -63,7 +64,7 @@ let tests =
 
               Expect.equal
                   (refusals outcome)
-                  [ "the party cannot take another long rest yet: 16 hours must pass after the last one ended (16 hours left)" ]
+                  [ "the party cannot take another long rest yet (11 hours 40 minutes left)" ]
                   "refused"
 
               Expect.equal outcome.World.Characters[mira].Hp.Current 2 "no healing"
@@ -94,7 +95,8 @@ let tests =
           }
 
           test "the time left counts down; at 16 hours it is allowed" {
-              let reason hours = refusals (rest LongRest (later hours rested)) |> List.tryHead
+              // From the eight hours, over at 01:40; the party got up at 06:00.
+              let reason minutes = refusals (rest LongRest (later (minutes - 260) rested)) |> List.tryHead
 
               Expect.stringContains (reason (5 * 60)).Value "(11 hours left)" "after 5 hours"
               Expect.stringContains (reason (15 * 60 + 30)).Value "(30 minutes left)" "after 15.5 hours"

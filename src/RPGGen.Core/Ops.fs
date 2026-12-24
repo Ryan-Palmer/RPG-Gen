@@ -40,7 +40,7 @@ type NewItem =
       Description: string
       Category: ItemCategory
       SrdKey: string option // for a weapon or armour: its SRD key ("longsword", "chain-mail", "shield")
-      ValueCp: int option // for treasure
+      Worth: int option // for treasure: all of it, in gold
       Destination: Destination
       Quantity: int }
 
@@ -56,8 +56,8 @@ type NewLocation =
         PartyEntersNow: bool
     }
 
-/// What one party member gets of a promised payment (`KeepPromise`), in copper.
-type PromiseShare = { Member: CharacterId; Cp: int }
+/// What one party member gets of a promised payment (`KeepPromise`), in gold.
+type PromiseShare = { Member: CharacterId; Amount: int }
 
 type Op =
     | CreateCharacter of NewCharacter
@@ -76,8 +76,8 @@ type Op =
     | Fall of who: CharacterId * feet: int * reason: string
     | Heal of who: CharacterId * reason: string * size: HealSize
     /// Someone outside the party tends a member's wound for coin (#250, docs/design/paid-care.md): the payer, a member,
-    /// gives the healer the price in copper and code rolls the little it heals (`Srd.careDice`), or neither happens.
-    | TendWound of healer: HealerId * patient: CharacterId * payer: CharacterId * priceCp: int
+    /// gives the healer the price in gold and code rolls the little it heals (`Srd.careDice`), or neither happens.
+    | TendWound of healer: HealerId * patient: CharacterId * payer: CharacterId * price: int
     | AddCondition of who: CharacterId * condition: Condition * minutes: int option
     | RemoveCondition of who: CharacterId * condition: Condition
     | AddExhaustion of who: CharacterId * levels: int // negative removes
@@ -97,16 +97,16 @@ type Op =
     | Equip of who: CharacterId * item: ItemId
     | Unequip of who: CharacterId * item: ItemId
     | SpendResource of who: CharacterId * resource: string * amount: int
-    | ChangeGold of who: CharacterId * cp: int // negative spends
-    /// Someone here promises the party a reward now (#245): coin in copper, or an item they hold (cp 0), for a reason.
+    | ChangeGold of who: CharacterId * gold: int // negative spends
+    /// Someone here promises the party a reward now (#245): coin, or an item they hold (gold 0), for a reason.
     /// Paying it later is a KeepPromise.
-    | PromiseReward of who: CharacterId * cp: int * item: ItemId option * reason: string
+    | PromiseReward of who: CharacterId * gold: int * item: ItemId option * reason: string
     /// A promise still owed is paid (#270): which one, whether in full, and how the members share it. Code writes the
     /// payment from what Core knows of the promise (`Payments.fill`), as `PayPromise` ops.
     | KeepPromise of promise: PromiseId * inFull: bool * shares: PromiseShare list
-    /// The payment itself, as the rules judge it (#251): coin in copper and the items its promiser hands over, to the party
+    /// The payment itself, as the rules judge it (#251): coin and the items its promiser hands over, to the party
     /// member who receives them. It settles the promise, or the part it pays. Written by code, never by the Resolver (#270).
-    | [<ModelHidden>] PayPromise of promise: PromiseId * receiver: CharacterId * cp: int * items: ItemId list
+    | [<ModelHidden>] PayPromise of promise: PromiseId * receiver: CharacterId * gold: int * items: ItemId list
     | UpdateDescription of target: EntityRef * text: string
     /// Foes who strike first, or an ambush (#101, docs/combat-rounds.md §3.1): present, alive, Hostile NPCs. Code
     /// rolls initiative at commit (the surprised party at Disadvantage); round 1 is the next page. Hidden from the
@@ -122,6 +122,6 @@ module Op =
     /// Who pays coin in this op: a charge, or the price of care (#250).
     let payer (op: Op) =
         match op with
-        | ChangeGold(who, cp) when cp < 0 -> Some who
+        | ChangeGold(who, gold) when gold < 0 -> Some who
         | TendWound(_, _, who, _) -> Some who
         | _ -> None

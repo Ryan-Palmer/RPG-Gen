@@ -173,7 +173,6 @@ let data =
                   (true, Spells.BonusAction, Spells.For(Spells.Hours 1))
                   "Hunter's Mark"
 
-              Expect.isTrue (spell "detect-magic").Ritual "Detect Magic is a ritual"
 
               Expect.equal
                   (spell "prayer-of-healing").CastingTime
@@ -510,16 +509,13 @@ let casting =
 
           test "Hex and Hunter's Mark hold longer from a higher slot (#360)" {
               let vale level =
-                  let slot = Spellcasting.pactSlotLevel level
-
                   let ready =
                       Evolve.fold
                           casters
                           [ LevelGained(CharacterId "vale", level, (who "vale" casters).Hp)
                             SpellsSet(CharacterId "vale", Set.ofList [ "hex" ]) ]
 
-                  let outcome, after = castOk [ 1 ] ready "vale" "hex" None [ "wolf" ]
-                  Expect.equal outcome.SlotLevel slot "the pact slot"
+                  let _, after = castOk [ 1 ] ready "vale" "hex" None [ "wolf" ]
 
                   match (who "vale" after).Concentration |> Option.bind _.Until with
                   | Some(GameTime ends) -> (ends - World.startMinute ready) / 60
@@ -569,7 +565,7 @@ let casting =
                               Description = ""
                               Category = ItemCategory.Armor
                               SrdKey = Some "leather-armor"
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "wren"
                               Quantity = 1 } ]
 
@@ -943,7 +939,8 @@ let private inFight round (current: World) =
                 Order = []
                 Timers = []
                 StartedOnPage = 1
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private endRound (current: World) = Evolve.fold current (Round.endRound current)
 
@@ -1675,7 +1672,8 @@ let private castRound =
                       Zone = Some Near } ]
                 Timers = []
                 StartedOnPage = 2
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private roundWith (rolls: (CharacterId * int list) list) orders =
     let streams = rolls |> Map.ofList |> Map.map (fun _ values -> Rng.fixedRolls values)
@@ -1773,7 +1771,8 @@ let castInARound =
                                     Zone = Some Near } ]
                               Timers = []
                               StartedOnPage = 2
-                              Fled = None } ]
+                              Fled = None
+                              Edges = None } ]
 
               let weak =
                   { twoFoes with

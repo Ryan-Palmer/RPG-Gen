@@ -2,32 +2,13 @@
 // member by Core's rules. The page closes the book under the last page and offers tear-out and fork in place of the
 // quill; the server refuses a new turn; tear-out and fork still work, so the reader can go back.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-
-/** A new story from the fake engine's tale (its opening is the canned story's: Mira and Bram at the cliff foot). */
-async function newStory(request: APIRequestContext): Promise<string> {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  expect(response.ok()).toBeTruthy();
-  await response.body(); // the opening's events, streamed to the end
-  const id = response.headers()["x-story-id"];
-  expect(id).toBeTruthy();
-  return id!;
-}
+import type { Page as BrowserPage } from "@playwright/test";
+import { fork, turn } from "./helpers.js";
 
 const right = (page: BrowserPage) => page.locator("#right-page");
 
-/** Write a turn in the quill and wait for its page to settle. */
-async function turn(page: BrowserPage, words: string, number: number) {
-  await expect(page.locator("#input")).toBeEnabled();
-  await page.locator("#input").fill(words);
-  await page.locator("#input").press("Enter");
-  await expect(right(page).locator(".live")).toHaveCount(0);
-  await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
-}
-
 test("the whole party dead ends the tale: a closing line, tear-out and fork in place of the quill, no new turn", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await expect(page.locator("#tale-end")).toBeHidden();
@@ -85,7 +66,7 @@ test("the whole party dead ends the tale: a closing line, tear-out and fork in p
 });
 
 test("once the tale has ended the quill is disabled and no moves are asked for (#153)", async ({ page, request }) => {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   const fell = await request.post(`/api/stories/${id}/turns`, { data: { Input: "An avalanche thunders down the pass" } });
   expect(fell.ok()).toBeTruthy();
   await fell.body(); // the page, its picture

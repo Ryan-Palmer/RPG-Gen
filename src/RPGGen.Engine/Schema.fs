@@ -643,6 +643,13 @@ let arcRoutes (beats: string list) (sites: string list) =
     |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
     |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
 
+/// An act's events in the night (#338): each After from this list, each Who one of these people or nobody.
+let nights (afters: string list) (people: string list) =
+    forType<Night.NightDraft.Nights> Ids.Empty
+    |> sizeAt [ "Nights" ] 1 Night.maxNights
+    |> enumAt [ "Nights"; "After" ] afters
+    |> enumAt [ "Nights"; "Who" ] (people @ [ StoryArc.nobody ])
+
 /// The words a reviser's fields may hold (§8), built by code from the arc and the world.
 type ReviseIds =
     {

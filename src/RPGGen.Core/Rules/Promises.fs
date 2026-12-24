@@ -22,15 +22,22 @@ let opened (world: World) = world.Promises |> List.filter (fun promise -> promis
 
 /// `who` has paid the party this very reward (the same coin in all, or the same item) and the party has not moved since
 /// (#332, docs/design/promised-again.md): promised now, it is the same reward again.
-let justPaid (world: World) (who: CharacterId) (cp: int) (item: ItemId option) =
+let justPaid (world: World) (who: CharacterId) (gold: int) (item: ItemId option) =
     world.Promises
     |> List.exists (fun promise ->
         promise.From = who
         && not promise.Open
         && match world.PaidHere.TryFind promise.Id, promise.Item with
            | Some _, Some paid -> item = Some paid
-           | Some paid, None -> item.IsNone && cp = paid
+           | Some paid, None -> item.IsNone && gold = paid
            | None, _ -> false)
+
+/// The id of `who`'s next promise: the next number not taken, for a sequel's world holds only the promises still open (#223).
+let nextId (world: World) (who: CharacterId) =
+    let made = world.Promises |> List.filter (fun promise -> promise.From = who)
+
+    Seq.initInfinite (fun index -> PromiseId $"{Id.character who}-{made.Length + 1 + index}")
+    |> Seq.find (fun id -> made |> List.forall (fun promise -> promise.Id <> id))
 
 /// The `PromiseLapsed` events the world now calls for (#251): each promise still marked open that can no longer be
 /// kept. Recorded once, so a lapsed promise stays closed if its item later comes back. Only `Decide.applyInOrder` records
@@ -75,10 +82,10 @@ let duplicates (accepted: (int * Op * World) list) =
         accepted
         |> List.collect (fun (_, op, world) ->
             match op with
-            | PayPromise(id, _, cp, _) ->
+            | PayPromise(id, _, gold, _) ->
                 world.Promises
                 |> List.filter (fun promise -> promise.Id = id)
-                |> List.map (fun promise -> promise.From, cp)
+                |> List.map (fun promise -> promise.From, gold)
             | _ -> [])
 
     let promisers = payments |> List.map fst
@@ -87,7 +94,7 @@ let duplicates (accepted: (int * Op * World) list) =
         accepted
         |> List.sumBy (fun (_, op, world) ->
             match op with
-            | ChangeGold(who, cp) when cp < 0 && party world who -> -cp
+            | ChangeGold(who, gold) when gold < 0 && party world who -> -gold
             | _ -> 0)
 
     let sale = accepted |> List.exists (fun (_, op, world) -> sells world promisers op)
@@ -101,9 +108,9 @@ let duplicates (accepted: (int * Op * World) list) =
         |> List.fold
             (fun (left, uncovered) (index, op, world) ->
                 match op with
-                | ChangeGold(who, cp) when cp > 0 && party world who ->
-                    if sale || cp <= left then
-                        left - (if sale then 0 else cp), uncovered
+                | ChangeGold(who, gold) when gold > 0 && party world who ->
+                    if sale || gold <= left then
+                        left - (if sale then 0 else gold), uncovered
                     else
                         left, uncovered @ [ index ]
                 | _ -> left, uncovered)
@@ -111,7 +118,7 @@ let duplicates (accepted: (int * Op * World) list) =
 
     let duplicate (index: int) (world: World) (op: Op) =
         match op with
-        | ChangeGold(who, cp) when cp < 0 -> party world who && List.contains (who, -cp) payments
+        | ChangeGold(who, gold) when gold < 0 -> party world who && List.contains (who, -gold) payments
         | ChangeGold _ -> List.contains index uncovered
         | TransferItem(item, destination) ->
             toMember world destination
@@ -120,7 +127,7 @@ let duplicates (accepted: (int * Op * World) list) =
             && unspent = 0
         | CreateItem spec ->
             spec.Category = ItemCategory.Treasure
-            && defaultArg spec.ValueCp 0 > 0
+            && defaultArg spec.Worth 0 > 0
             && toMember world spec.Destination
         | _ -> false
 
@@ -131,20 +138,33 @@ let duplicates (accepted: (int * Op * World) list) =
         |> List.filter (fun (index, op, world) -> duplicate index world op)
         |> List.map (fun (index, _, _) -> index, again)
 
-/// What a treasure item is worth in all: its value (per unit) times its quantity.
+/// What a treasure is worth, the whole stack of it.
 let worth (item: Item) =
     match item.Kind with
-    | Treasure value ->
-        // No sum is too large to compare: it stops at the largest an int holds.
-        int (min (int64 value * int64 (max 1 item.Quantity)) (int64 System.Int32.MaxValue))
+    | Treasure worth -> worth
     | _ -> 0
 
-/// The SRD price of a thing, all its pieces together, in cp; None for anything the tables do not list.
-let price (item: Item) =
-    let each =
-        match item.Kind with
-        | Weapon key
-        | Armor key -> Srd.priceOfKey key
-        | _ -> Srd.priceOf item.Name
+/// Why a purse is gone when its coin has paid a promise (`paidFrom`). Nobody is told of it: the page tells of the coin.
+let paidOut = "its coin paid the promise"
 
-    each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity)
+/// The purse `gold` paid on a promise of coin came out of (#354, docs/design/paid-purse.md): a treasure the promiser holds
+/// that is worth exactly this coin, or, when the coin settles the promise, all that was promised. The same reward held twice, so
+/// it goes with the payment and cannot be given again. None when the promiser is in the party: they pay from their own coin.
+let paidFrom (world: World) (promise: Promise) (gold: int) =
+    let all = promise.Amount + (world.PaidHere.TryFind promise.Id |> Option.defaultValue 0)
+
+    if gold <= 0 || List.contains promise.From world.Party then
+        None
+    else
+        world.Items.Values
+        |> Seq.tryFind (fun item ->
+            holds world promise.From item.Id
+            && (worth item = gold || gold >= promise.Amount && worth item = all))
+
+/// What a thing costs to buy, all its pieces together; None for anything the table does not list.
+let price (item: Item) =
+    match item.Kind with
+    | Weapon key
+    | Armor key -> Srd.listedKey key
+    | _ -> Srd.listed item.Name
+    |> Option.map (Srd.buyPrice item.Quantity)

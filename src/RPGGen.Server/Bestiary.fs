@@ -47,8 +47,7 @@ type PersonView =
         Trades: bool
     }
 
-let private placeName (world: World) =
-    world.Locations.TryFind world.PartyLocation |> Option.map _.Name |> Option.defaultValue ""
+let private placeName (world: World) = World.placeName world world.PartyLocation
 
 /// A non-player character standing with the party, not hidden.
 let private withParty (world: World) (id: CharacterId) =

@@ -63,6 +63,24 @@ let tests =
               Expect.contains notes (6, "Slain by Bram") "who slew him"
           }
 
+          test "somebody met at a stop on the road was met at the roadside, not at our name for it (#451)" {
+              let spot =
+                  { fixture.World.Locations[landing] with
+                      Id = LocationId "spot"
+                      Name = "Roadside between Cliff Foot and Old Ferry Landing"
+                      Tags = Set.singleton World.roadside }
+
+              let story =
+                  withPages
+                      [ [ LocationCreated spot
+                          PartyMoved(spot.Id, fixture.World.Party)
+                          CharacterCreated(stranger "pell" "Pell" spot.Id []) ] ]
+
+              let pell = people story |> named "Pell"
+              Expect.equal (pell.MetAt, pell.LastSeenAt) ("the roadside", "the roadside") "where"
+              Expect.isFalse (pell.Notes |> List.exists (fun note -> note.Text.Contains "between")) "nor in a note"
+          }
+
           test "the view carries the people, with a drawn portrait" {
               let drawn (CharacterId id) = if id = "old-tam" then Some "portraits/old-tam.png" else None
               let view = StoryView.ofStoryWith drawn fixture

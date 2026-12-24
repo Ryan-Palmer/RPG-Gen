@@ -24,6 +24,7 @@ let private blank: Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -194,7 +195,7 @@ let tests =
                   played
                       [ Damage(CharacterId "mira", "rocks", Nuisance, Cold)
                         AddCondition(CharacterId "bram", Poisoned, None)
-                        ChangeGold(CharacterId "mira", 500)
+                        ChangeGold(CharacterId "mira", 5)
                         AwardXp("deeds", High) ]
 
               let before = Evolve.fold world events
@@ -204,7 +205,7 @@ let tests =
 
               for id in world.Party do
                   let was, now = before.Characters[id], next.Characters[id]
-                  Expect.equal now.Gold was.Gold "gold"
+                  Expect.equal now.Purse was.Purse "gold"
                   Expect.equal (now.Xp, now.Level) (was.Xp, was.Level) "xp and level"
                   Expect.equal now.Hp.Current now.Hp.Max "whole"
                   Expect.isEmpty now.Conditions "nothing in effect"
@@ -391,10 +392,10 @@ let tests =
           }
 
           test "what code wrote about the last book names nothing of this one" {
-              let ledger =
+              let bell =
                   { (Seq.head world.Items.Values) with
-                      Id = ItemId "drowned-ledger"
-                      Name = "The Drowned Ledger"
+                      Id = ItemId "drowned-bell"
+                      Name = "The Drowned Bell"
                       Holder = InLocation(LocationId "bell-cellar") }
 
               let cellar =
@@ -411,19 +412,22 @@ let tests =
                         Narration = $"{recall}\n\n{rest}" }
                     { blank with
                         Number = 1
-                        Arced = Some [ ItemCreated ledger; LocationCreated cellar ] } ]
+                        Arced = Some [ ItemCreated bell; LocationCreated cellar ] } ]
 
               let unknown pages = PlayersView.unrevealed pages "" (Evolve.ofPages pages)
               let began = [ SequelBegan("a sickness", [], recall) ]
-              let made = set [ Item ledger.Id; Location cellar.Id ]
+              let made = set [ Item bell.Id; Location cellar.Id ]
               Expect.equal (unknown (pages began "They came to an inn.")) made "both unmet"
 
               Expect.equal
                   (unknown (pages began "They came to an inn, and a cellar under it, the Bell Cellar."))
-                  (set [ Item ledger.Id ])
+                  (set [ Item bell.Id ])
                   "the storyteller's own words do name it"
 
-              Expect.isEmpty (unknown (pages [] "They came to an inn.")) "without the event, as any page's words"
+              Expect.equal
+                  (unknown (pages [] "They came to an inn."))
+                  (set [ Location cellar.Id ])
+                  "without the event, as any page's words"
           }
 
           test "the kinds of threat of every earlier book are ruled out, while a kind is left" {
@@ -476,7 +480,7 @@ let tests =
                   PromiseMade
                       { Id = PromiseId "old-tam-1"
                         From = tam
-                        Cp = 2000
+                        Amount = 20
                         Item = None
                         For = "the boat"
                         Made = world.Clock
@@ -735,7 +739,7 @@ let tests =
                     PromiseMade
                         { Id = PromiseId "old-tam-1"
                           From = tam
-                          Cp = 2000
+                          Amount = 20
                           Item = None
                           For = "bringing Pell home"
                           Made = world.Clock
@@ -747,7 +751,10 @@ let tests =
                     HookTaken(hook.Key, job, 1)
                     SideQuestDrafted side
                     QuestServed(Some side.Key, 1)
-                    SideQuestReturning(side.Key, 1) ]
+                    SideQuestReturning(side.Key, 1)
+                    RegionOpened
+                        { Name = "The Low Country"
+                          Places = Set.ofList [ world.PartyLocation; LocationId "nowhere" ] } ]
 
               // The way back is all that is left: the side quest waits when the book closes.
               let finished = Evolve.ofPages (closedBook taken "" plot)
@@ -755,17 +762,24 @@ let tests =
 
               let next = (sequelOf (closedBook taken "" plot)).World
               Expect.equal (next.Hooks, next.Seeded, next.Sides) ([], Map.empty, []) "not carried"
+
+              Expect.equal
+                  next.Regions
+                  [ { Name = "The Low Country"
+                      Places = Set.singleton world.PartyLocation } ]
+                  "the map is, without a place that is not (#365)"
+
               Expect.equal (next.Hubs.TryFind world.PartyLocation) (Some true) "a hub stays one"
               Expect.isNone next.Serving "the new book starts with its own story"
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"
 
               let owed = Promises.opened next |> List.exactlyOne
-              let paid, _ = apply next [ PayPromise(owed.Id, next.Party.Head, owed.Cp, []) ]
+              let paid, _ = apply next [ PayPromise(owed.Id, next.Party.Head, owed.Amount, []) ]
               Expect.isEmpty (Promises.opened paid) "paid"
 
               Expect.equal
-                  (paid.Characters[next.Party.Head].Gold - next.Characters[next.Party.Head].Gold)
-                  owed.Cp
+                  (paid.Characters[next.Party.Head].Purse - next.Characters[next.Party.Head].Purse)
+                  owed.Amount
                   "the whole reward"
 
               // Killed by a round's dice, with no accepted op after it to record the lapse.
@@ -889,6 +903,43 @@ let tests =
                   next.Characters[CharacterId "netta-crane"].Concept
                   "someone the party knows from \"Mill Ford\""
                   "met: the role is gone"
+          }
+
+          test "someone picked from the library whom the party met keeps their back story and way of talking (#343)" {
+              let given name =
+                  { Name = name
+                    Pronouns = None
+                    Role = "a ferrywoman (a ranger)"
+                    Look = None
+                    Talk = Some "Never says please." }
+
+              let here = world.PartyLocation
+              let netta, oriel = given "Netta Crane", given "Oriel Vane"
+
+              let made =
+                  [ netta; oriel ]
+                  |> List.map (fun one ->
+                      CharacterCreated
+                          { person one.Name here with
+                              Concept = one.Role })
+
+              let pages =
+                  match closedBook [] "Netta Crane waves from the boat." made with
+                  | first :: rest ->
+                      { first with
+                          Events = first.Events @ [ PeopleGiven [ netta; oriel ] ] }
+                      :: rest
+                  | [] -> failtest "no pages"
+
+              // A plan drafted only now (the first try failed) must still have them, though the story has made them.
+              Expect.equal (StoryArc.askedPeople (Evolve.ofPages pages)) [ netta; oriel ] "asked for in their own book"
+
+              let sequel = sequelOf pages
+              let next = sequel.World
+              Expect.equal next.KeptPeople [ netta ] "the one they met, and not the one they never did"
+              Expect.equal next.Characters[CharacterId "netta-crane"].Concept netta.Role "who the player says they are"
+              Expect.isEmpty (StoryArc.askedPeople next) "but the new arc need not have them"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) next "fold is state"
           }
 
           test "a companion the arc made goes on as one, and may still leave (#224)" {

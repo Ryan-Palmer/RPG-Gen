@@ -290,6 +290,8 @@ let drafts (repeats: int) (label: string) =
 
 /// `jobs drafts-compare`: H2 from two saved runs.
 let compareDrafts (head: string) (now: string) =
+    [ head; now ] |> List.map (RunsRoot.resolve Context.repoRoot) |> SameEngine.warn SameEngine.runFiles
+
     let read (run: string) =
         Path.Combine(RunsRoot.resolve Context.repoRoot run, "outcomes.jsonl")
         |> Jsonl.read<JobSets.DraftOutcome>
@@ -297,4 +299,28 @@ let compareDrafts (head: string) (now: string) =
 
     let mark = JobSets.draftMark (read head) (read now)
     printfn "%s  %-50s %s" (if mark.Passed then "pass" else "FAIL") mark.Name mark.Found
+    0
+
+// ---------- The sample jobs (docs/design/jobs-place.md section 6) ----------
+
+
+/// The set `tune`, `blind` or `blind2`, each town with its jobs.
+let private sampleTowns (set: string) =
+    let set = JobSamples.load (file $"places-{set}")
+    JobSamples.rolls set (SideQuestSet.load (file set.Situations))
+
+let private keyOf (situation: SideQuestSet.Situation) (number: int) = $"{situation.Key}-{number}"
+
+/// `jobs samples`: the sheets of a set's jobs: the offers alone, and with the facts. No model.
+let samples (set: string) (label: string) () =
+    let folder = Path.Combine(RunsRoot.folder Context.repoRoot, RunsRoot.runId label)
+    Directory.CreateDirectory folder |> ignore
+
+    let jobs =
+        [ for situation, jobs in sampleTowns set do
+              for index, roll in List.indexed jobs -> keyOf situation (index + 1), situation, roll ]
+
+    File.WriteAllText(Path.Combine(folder, "offers.md"), JobSamples.sheet false jobs)
+    File.WriteAllText(Path.Combine(folder, "facts.md"), JobSamples.sheet true jobs)
+    printfn "%d jobs written: %s" jobs.Length folder
     0

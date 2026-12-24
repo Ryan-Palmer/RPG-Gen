@@ -79,7 +79,10 @@ let private classSheet (world: World) (classData: Srd.ClassData) (person: Charac
             { Name = person.Name
               Pronouns = person.Pronouns
               // Never the arc's words for them (#238): a member's Concept is shown to the players.
-              Concept = $"a {classData.Name.ToLowerInvariant()} who joined the party"
+              Concept =
+                StoryArc.given world person.Name
+                |> Option.map _.Role
+                |> Option.defaultValue $"a {classData.Name.ToLowerInvariant()} who joined the party"
               Visual = person.Visual
               Description = person.Description
               Class = classData.Key
@@ -204,15 +207,15 @@ let join (world: World) (key: string) (person: Character) : Checked<Event list> 
                 Conditions = person.Conditions
                 Exhaustion = person.Exhaustion
                 Attitude = Friendly
-                Gold = person.Gold
+                Purse = person.Purse
                 Tags = person.Tags
                 Joined = Some world.Clock }
 
         // An animal has no purse: a hero takes the coin a stray was made with.
         let kit =
             match World.heroes world |> List.tryFind Sheet.canAct with
-            | Some hero when World.isAnimal joined && joined.Gold > 0 ->
-                kit @ [ GoldChanged(person.Id, -joined.Gold); GoldChanged(hero.Id, joined.Gold) ]
+            | Some hero when World.isAnimal joined && joined.Purse > 0 ->
+                kit @ [ GoldChanged(person.Id, -joined.Purse); GoldChanged(hero.Id, joined.Purse) ]
             | _ -> kit
 
         let after = Evolve.fold world (CompanionJoined joined :: kit)
@@ -307,7 +310,7 @@ let givenForGood (accepted: (Op * World) list) : Event list =
     let coin =
         accepted
         |> List.choose (function
-            | ChangeGold(who, cp), _ -> Some(who, cp)
+            | ChangeGold(who, gold), _ -> Some(who, gold)
             | _ -> None)
 
     let paysFor (keeper: CharacterId option) (taker: CharacterId) =
@@ -315,7 +318,7 @@ let givenForGood (accepted: (Op * World) list) : Event list =
         |> List.exists (fun (who, paid) ->
             who = taker
             && paid < 0
-            && not (coin |> List.exists (fun (other, cp) -> cp = -paid && Some other <> keeper)))
+            && not (coin |> List.exists (fun (other, gold) -> gold = -paid && Some other <> keeper)))
 
     /// The things the op gives to a member for good, and that member.
     let given (op: Op) (before: World) =
