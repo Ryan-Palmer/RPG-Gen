@@ -421,6 +421,24 @@ let private dueTests =
               Expect.isEmpty (home after) "once"
           }
 
+          test "somebody who walks away on the page of an event that did not bring them stays away" {
+              for kind in [ Sign; Comes(keyOf "Old Tam") ] do
+                  let before =
+                      page
+                          0
+                          ""
+                          (setupEvents
+                           @ [ ArcDrafted arc
+                               CastBound(keyOf "Old Tam", Character tam, 0)
+                               CastBound(keyOf "The Gull Inn", Location cave, 0)
+                               NightsWritten(1, [ night kind (Met(keyOf "Old Tam")) InTheNight ]) ])
+
+                  let slept = (sleep (Evolve.ofPages [ before ])).Events
+                  Expect.exists slept _.IsNightTold "told"
+                  let pages = [ before; page 1 "Old Tam went up to the cave." (slept @ [ CharacterMoved(tam, cave) ]) ]
+                  Expect.isEmpty (Night.home pages (Evolve.ofPages pages)) $"{kind}: he is where he went"
+          }
+
           test "a stranger is made there, and stays the arc's secret until a page names them" {
               let visit = having [ night (Comes(keyOf "Pell")) (Met(keyOf "Old Tam")) InTheNight ]
               let outcome = sleep visit
