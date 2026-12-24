@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#494, #492 in part** (24 Dec): who joins the party keeps their own concept, not their class; a move to where somebody already stands tells nothing. **Left:** #492 a guard should challenge first (12 of 33 struck fights are guards), #495 a torch that is out, #499 a failed look: each needs a prompt or a question, three lines on the ticket.
 - **#481** (24 Dec): twelve whole stories of today's build read blind. Would play on: talk stories 3.17, exploring stories 2.25, older 2.28 (of 5). Ten new faults, #490 to #499. **Next:** why exploring leads to nothing. `docs/design/night-reading.md`.
 - **#469** (24 Dec): the map's slip says how far a journey is. **Left:** the act's place, on `act-journey-469` with #486; blind plans running.
 - **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
