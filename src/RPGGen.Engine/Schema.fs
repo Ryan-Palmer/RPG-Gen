@@ -8,7 +8,6 @@ module RPGGen.Engine.Schema
 open System
 open System.Collections.Generic
 open System.Text.Json.Nodes
-open System.Text.Json.Serialization
 open Microsoft.FSharp.Reflection
 open FsToolkit.ErrorHandling
 open RPGGen.Core
@@ -227,13 +226,6 @@ let private visible (scope: Scope) (unionCase: UnionCaseInfo) =
     unionCase.GetCustomAttributes(typeof<ModelHiddenAttribute>).Length = 0
     && not (scope.Hidden |> List.contains (unionCase.DeclaringType, unionCase.Name))
 
-/// The name the model writes for a case: the last of its `JsonName`s (#351), or its own.
-let private modelName (unionCase: UnionCaseInfo) =
-    unionCase.GetCustomAttributes typeof<JsonNameAttribute>
-    |> Array.tryHead
-    |> Option.map (fun name -> (name :?> JsonNameAttribute).AllNames |> Array.last |> _.AsString())
-    |> Option.defaultValue unionCase.Name
-
 /// Free-string fields the grammar keeps to SRD data (#184), by record type and field name: the keys, then the none
 /// word (`Srd.noKey`; no JSON null, since given a free string the Resolver wrote the string "null"). The F# field stays
 /// `string option`, so stored answers read as before and code still checks the key (`Srd.chosen` reads the word).
@@ -327,7 +319,7 @@ and private unionSchema scope unionType =
                     else
                         fieldsObj scope fields
 
-                body |> Option.map (fun bodySchema -> objectSchema [ modelName unionCase, bodySchema ]))
+                body |> Option.map (fun bodySchema -> objectSchema [ unionCase.Name, bodySchema ]))
 
         // Cases with fields first: the model leans toward whatever is listed first, and the fieldless ones
         // (NoRoll) are the lazy choice.

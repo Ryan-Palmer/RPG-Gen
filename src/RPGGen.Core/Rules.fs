@@ -1,7 +1,5 @@
 namespace RPGGen.Core
 
-open System.Text.Json.Serialization
-
 /// D&D 5e (SRD 5.2.1, CC-BY-4.0) vocabulary. Numbers live in Srd.fs.
 
 type Ability =
@@ -35,10 +33,7 @@ type Skill =
 /// The kind of d20 test an action asks for (the Interpreter picks it; code rolls).
 type CheckKind =
     | SkillCheck of skill: Skill
-    /// A raw check with no skill, e.g. Strength to heave a stone. The models call it `BareAbility` (#351), since
-    /// a name that begins like Athletics and Acrobatics may take their place, and the hero then rolls untrained. Stored under the
-    /// first name; both are read.
-    | [<JsonName("AbilityCheck", "BareAbility")>] AbilityCheck of ability: Ability
+    | AbilityCheck of ability: Ability // a raw check with no skill, e.g. Strength to force a door
     | SavingThrow of ability: Ability
 
 /// SRD conditions. Exhaustion is a level on the character, not a member here.

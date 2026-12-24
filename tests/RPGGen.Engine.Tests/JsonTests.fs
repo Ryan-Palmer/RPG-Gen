@@ -130,17 +130,6 @@ let tests =
               Expect.isOk (Json.deserialize<StoryHeader> header) "max uint64 seed"
           }
 
-          test "a plain ability check is stored as AbilityCheck, and read by the models' name for it too (#351)" {
-              Expect.equal
-                  (Json.serialize (AbilityCheck Strength))
-                  """{"AbilityCheck":{"ability":"Strength"}}"""
-                  "stored"
-
-              for json in
-                  [ """{"AbilityCheck":{"ability":"Strength"}}"""; """{"BareAbility":{"ability":"Strength"}}""" ] do
-                  Expect.equal (Json.deserialize<CheckKind> json) (Ok(AbilityCheck Strength)) json
-          }
-
           // The combat log shape (#95). Later combat tickets write these into stories, so the shape is pinned here.
           test "combat events, roll results and a round page have a fixed JSON shape" {
               let mira = CharacterId "mira"
