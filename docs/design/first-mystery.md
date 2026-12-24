@@ -48,8 +48,8 @@ Some replies in the test cassettes hold a plan, so `compass` and `skirmish` may 
 
 ## Marks, and GPU minutes
 
-**Step 1, plans only: head, A, and A with B, each on the same 40 starts** (#469's 28 written worlds, 6 typed briefs, the three samples twice; `plans.fsx`). At most 40 minutes, eval mode, the three side by side.
-It runs only when #469's blind worlds have passed, with #469's newest tip as head. At #444's 25 s a plan it may not finish: no plan starts after 37 minutes, and each bar then counts as a share of the starts that all three arms have.
+**Step 1, plans only: head, A, and A with B, each on the same 40 starts** (#469's 28 written worlds, 6 typed briefs, the three samples twice; `plans.fsx`). At most 40 minutes, eval mode. Two arms at a time, ten starts a turn, so that each arm works under the same load (`plans.sh`).
+It runs only when #469's blind worlds have passed, with #469's newest tip as head. At #444's 25 s a plan it may not finish: no plan starts after 37 minutes, and only the starts that all three arms have are scored, and each bar counts as a share of them.
 Two new blind readers on mixed cards (`plans-sheet.md`, `plans-score.fsx`). A card counts when both say so.
 
 | Mark | Passes when |
@@ -65,7 +65,7 @@ Two new blind readers on mixed cards (`plans-sheet.md`, `plans-score.fsx`). A ca
 | T9 turning points with a good place (#469's M2), of 120 | at least head less 3 |
 | B1 (arm B) the first secret is what the opening shows | 30 of 40, and 5 more than arm A |
 
-Reported: clues that are only a noise; plans with the same truth on two beats. **If only T9 fails, the one rewording is `Place` before `Truth`.**
+Reported: clues that are only a noise; events that name their place (#469's rule); beats left with no truth of their own. **If only T9 fails, the one rewording is `Place` before `Truth`.**
 
 **Step 2, in play: `dev`, 3 seeds, head and new.** About 60 GPU minutes, both side by side (a seed took about 20 this morning). 24 stories each, so only a large gain can be seen. Asked for only if step 1 passes.
 
@@ -75,6 +75,7 @@ Reported: clues that are only a noise; plans with the same truth on two beats. *
 | P2 stories whose pages say why | at least 5 more of 24 |
 | P3 `SecretLeaks`, by hand; the `secrets` set | no real leak; no worse than head |
 | P4 pages that go against what an earlier page told | no more than head, plus 2 |
+| P6 beats reached | no fewer than head: an earned secret now tells the cause and no longer the way there, which only the clues tell |
 | P5 failed turns; p50 of a turn | none; at most 0.5 s more |
 
 One rewording at most, and only after step 1. If a mark fails after that, the work stops.
@@ -82,13 +83,14 @@ Guess, written first: T1 passes. T2 and T5 are the ones at risk. In play the gai
 
 ## As built (24 December, coordinator: go; no model run yet)
 
-On #469's tip `a18ff648`: arm A is `claude/beat-truth-380`, arm B one commit more on `claude/beat-truth-380-b`.
+The order is put to #469's session, which has not answered yet. On #469's tip `a18ff648`: arm A is `claude/beat-truth-380`, arm B one commit more on `claude/beat-truth-380-b`.
 
 - **The order:** a turning point is `Truth, Place, What, Lead, Needs, Barrier`, a node beat `Truth, What, Lead, Needs`. #469 found that the place must come before the event; that stays. T9 tests whether the truth may come before both.
 - **Who sees a truth:** the calls that plan (an act's beats, the clues, the reviser). Not the calls that write words which players read (#486's lead, night events, job offers), nor the Resolver or the storyteller. A spoken reply that holds an untold truth is caught by the check that already catches secrets.
 - **Side quests** keep their leads as secrets: another request, another ticket.
-- Beats of older stories have no truth and keep their lead.
-- `compass` and `skirmish` do not replay on #469's branch already (its request changed). They are recorded once, when all of this lands.
+- Beats of older stories have no truth and keep their lead. So does a beat whose truth an earlier beat already has: a secret is found by its truth, so two beats may not share one.
+- **Known gap:** when the reviser rewords or recasts a beat, its truth stays as first written.
+- `compass` and `skirmish` do not replay on #469's tip already: the same 17 tests fail there and here. They are recorded once, when all of this lands.
 
 ## With #444's `Hides` as one change?
 

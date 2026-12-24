@@ -17,7 +17,20 @@ let private lines (file: string) =
 let private text (name: string) (from: JsonElement) = from.GetProperty(name).GetString() |> string
 let private texts (from: JsonElement) = [ for held in from.EnumerateArray() -> string (held.GetString()) ]
 
-let private plans = args |> Array.skip 2 |> List.ofArray |> List.collect lines
+let private written = args |> Array.skip 2 |> List.ofArray |> List.collect lines
+let private arms = written |> List.map (text "Arm") |> List.distinct
+
+/// Only the starts that every arm has: a run cut short by the clock leaves some out.
+let private plans =
+    let shared =
+        written
+        |> List.groupBy (text "Id")
+        |> List.filter (fun (_, held) -> held.Length = arms.Length)
+        |> List.map fst
+        |> Set.ofList
+
+    written |> List.filter (fun plan -> shared.Contains(text "Id" plan))
+
 let private made = plans |> List.filter (fun plan -> text "First" plan <> "")
 let private beats (plan: JsonElement) = List.ofSeq (plan.GetProperty("Beats").EnumerateArray())
 let private isTurn (beat: JsonElement) = beat.GetProperty("Turn").GetBoolean()
@@ -68,7 +81,7 @@ let private marks () =
     let reader (file: string) = lines (at file) |> List.map (fun answer -> text "id" answer, answer) |> Map.ofList
     let both = [ reader "reader-a.jsonl"; reader "reader-b.jsonl" ]
 
-    for arm in plans |> List.map (text "Arm") |> List.distinct do
+    for arm in arms do
         let own = plans |> List.filter (fun plan -> text "Arm" plan = arm)
         let ids = key |> List.filter (fun (_, held) -> held = arm) |> List.map fst
         /// Cards on which both readers say so, and on which one does.
@@ -84,7 +97,7 @@ let private marks () =
                 ids |> List.sumBy (fun id -> answers[id].GetProperty(name).GetDouble()))
 
         let turns = own |> List.collect (beats >> List.filter isTurn)
-        let placed = turns |> List.filter (fun beat -> beat.GetProperty("Goal").GetBoolean())
+        let placed = turns |> List.filter (fun beat -> text "Goal" beat <> "")
         printfn "== %s: %d plans" arm own.Length
         printfn "T1 says who or what: %s" (agreed (fun answer -> text "label" answer <> "SIGN"))
         printfn "T2 says why too: %s" (agreed (fun answer -> text "label" answer = "CAUSE"))
@@ -93,16 +106,13 @@ let private marks () =
         printfn "T6 seconds: p50 %.1f" (own |> List.map _.GetProperty("Seconds").GetDouble() |> median)
         printfn "T7 clues that tell it all: %.1f; T8 secret and scene fit: %s" (sum "told") (agreed _.GetProperty("fits").GetBoolean())
         printfn "T9 turning points with a good place: %d of %d" placed.Length turns.Length
+        let named = placed |> List.filter (fun beat -> (text "What" beat).Contains(text "Goal" beat))
+        printfn "   and its event names the place: %d" named.Length
         printfn "B1 what the opening shows: %s" (agreed _.GetProperty("shown").GetBoolean())
         printfn "clues only a noise: %.1f" (sum "noise")
 
-        printfn
-            "same truth on two beats: %d"
-            (own
-             |> List.filter (fun plan ->
-                 let truths = beats plan |> List.map (text "Truth") |> List.filter ((<>) "")
-                 (List.distinct truths).Length < truths.Length)
-             |> List.length)
+        // In a build with truths: another beat had the same one (StoryArc.ownTruths).
+        printfn "beats with no truth: %d" (own |> List.collect beats |> List.filter (fun beat -> text "Truth" beat = "") |> List.length)
 
         // T5 is counted by hand from these.
         for id in ids do

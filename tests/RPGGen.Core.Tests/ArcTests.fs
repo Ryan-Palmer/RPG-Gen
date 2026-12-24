@@ -429,6 +429,28 @@ let private playTests =
               Expect.equal (StoryArc.aim twoReached |> Option.map _.Key) (Some(BeatKey "a1")) "the turn"
           }
 
+          test "two beats never share a truth (#380): the later one keeps its lead" {
+              let start = arcWorld ()
+
+              let same =
+                  { detail with
+                      Beats =
+                          detail.Beats
+                          |> List.map (fun beat ->
+                              { beat with
+                                  Truth = "Oriel sank the barge." }) }
+
+              let undetailed =
+                  { arcOf start with
+                      Beats = (arcOf start).Beats |> List.filter _.Turn }
+
+              let beats, _ = Expect.wantOk (StoryArc.ofDetail start 1 1 undetailed same) "kept, with no redraft"
+
+              Expect.equal (beats |> List.map _.Truth) [ Some "Oriel sank the barge."; None; None ] "the first holds it"
+
+              Expect.equal (beats |> List.map World.secretTruth |> List.distinct |> List.length) 3 "three secrets"
+          }
+
           test "a beat drafted before beats had a truth (#380) keeps its lead as its secret" {
               let start = arcWorld ()
 
