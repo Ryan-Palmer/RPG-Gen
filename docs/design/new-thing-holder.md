@@ -116,3 +116,18 @@ One reader and bot players. A handover that only the Narrator tells stays unmend
 | | 0 of 20 given to another member | 3: pass |
 
 One question takes 0.28 seconds in both orders together (eval mode).
+
+**The turn set** (24 lines, 3 repeats; `20261224-144335-449-turns-head`, `...-449-turns-379` and `...-449-turns-with`), counted by `turns.mjs`:
+
+| | Head | #379 alone | #379 with this | Mark |
+|---|---|---|---|---|
+| Gifts a hero holds at the end, of 36 | 32 | 29 | 31 | 4: at least 29, pass |
+| Gifts told as given that lie on the ground, of 36 | 0 | 4 | 0 | 5: at most 1, pass |
+| Things that must stay, and a hero holds, of 36 | 3 | 0 | 1 | 6: at most 4, pass |
+| Of these, unpaid goods in a hero's hands | 1 | 0 | 1 | reported |
+| Pages asked; things handed over | - | - | 23; 3 | - |
+
+- **Correction:** the count first took one hero's own thing in another hero's hands for a gift (33, 31 and 32 held). It was corrected on every arm after the runs; no mark changes.
+- **The benefit is shown, just:** #379 alone left 4 gifts on the ground, the least that counts. Three are one line (paper for Bram), one a handkerchief. The question handed over all three papers that it was asked about. Two blind readers judged the pages.
+- **It handed over nothing that must stay:** 19 of the 23 pages asked were such lines, with 0 handed over. The one hero who holds unpaid goods was given them by the answer itself (gloves for "a favour").
+- **A second fault this does not touch:** on some pages the gift is told and no thing is made at all (the heel of bread: once on head, once on #379 alone, 3 times with this). In its place Mira's sword often goes to Bram: a ticket of its own.
