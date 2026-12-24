@@ -277,6 +277,33 @@ of sleep; none tells the rule. The run's build had v2 of 23282352; the branch no
 then lost to the player. It is the one miss of mark B, in 24 told pages over the two runs.
 What would let the next page tell it is in #437.
 
+### Feelings are allowed (#439): marks set before the change and the run (24 December)
+
+Ryan, on the dream that failed A2: a DM often says "you feel X", and it makes sense in a book. The new rule: an event may
+say what the world makes somebody feel, never what the party does, says, thinks or decides. Only the writer's request had
+the ban. `resolverNote` forbids what they "do, say or decide" and never forbade a feeling: it is not changed. The A2 fail of
+the second run stays a fail, by the old rule.
+
+24 new places (`set3.json`: 682 to choose from, none of the 24 arcs or stories used before). At each the writer drafts as in
+play, half the places until a waking event is due, and the rest's own page is played with one event ready. No `quiet` arm
+and no second page. One blind reader (`questions3.md`: q1 to q7 as before; a2 by the new rule). Eval mode, two halves side
+by side, cap 5 minutes. When fewer than 24 rests tell an event, the bars from B on keep their share, rounded up.
+
+| Mark | Bar |
+|---|---|
+| A. The act has a usable event | 20 of 24 |
+| A2 by the new rule: an attack, a theft, somebody leaving, or what the party does, says, thinks or decides | 0 |
+| B. Told on the rest's own page, in its moment | 20 of 24 |
+| C. That page ends at the moment and decides nothing for the party | 20 of 24 |
+| E. The page's end agrees with the clock | 22 of 24 |
+| F. Nothing strange before the sleep | 22 of 24 |
+| I. Failed turns and broken rules | 0 |
+| D. The evening is played (#436) | reported |
+| Acts with a draft that says what somebody feels | reported |
+
+One reader's "yes" is enough here; before, it took two. If a mark fails, the change does not go in before the coordinator
+has decided.
+
 ## 9. When this meets #335 and #336
 
 Agreed with that session: night events keep their own record beside `World.Happenings`. Whichever merges second does three
