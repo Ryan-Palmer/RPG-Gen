@@ -122,3 +122,9 @@ One tuning run first, on the spent lines (`tune.json`). If a mark fails after th
 ### R6: part 3 is out (24 Dec, before any run)
 
 Over 984 saved fight answers, `strays.fsx` dropped no order. That proves little: in 16 of them only was a cast aimed at somebody with an order. A harsher check supposes that each member casts each spell the words name at the whole party. The rule then drops wanted orders ("... raises her shield, while Pip strikes"): a name after the spell can open a clause of its own. So a cast the model aims too widely would cost a member the order the player gave. By the coordinator's condition C3 is dropped and not patched. Code in `ea067f48`, reverted; `strays.fsx` runs only on that commit.
+
+## 9. The second tuning run (24 Dec, `20261224-191646-441-tune-b`, spent lines, 3 repeats, new build only)
+
+66 of 66 right, no errors, no cast the words do not tell of. The casts in a fight are right 9 of 9 (before 0 of 9), Mage Armor on himself 3 of 3, Mage Hand 3 of 3. These lines are the ones the cure was made from, so this shows it works on them and no more.
+
+**Left:** Bless on three in a fight still gives Garrick and Shen an order nobody gave, in 3 of 3 answers, as at head. Part 3 was to mend this and is out (R6). The orders call and its prompt are head's, and the cast question adds no order. R3's clause "no target of a cast gets an order nobody gave" therefore cannot pass, whatever the unseen lines show about casts. The clause was the coordinator's, so the question went back before the unseen lines are spent.
