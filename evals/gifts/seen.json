@@ -1,0 +1,2519 @@
+{
+ "about": "Frozen legality set for gifts and pledges (#261), written 21 Dec 2026 blind to the referee question's wording and to every earlier run. Each item is one player line for a two-member party in one of two scenes (ex-mill, ex-inn) plus the ops a DM would make for it: one gain, either a TransferItem of a thing a living person outside the party holds into a member's hands (Taken), or a PromiseReward made on this page by a person outside the party (Pledge), with at most one exchange op handing a member's own thing to the holder. guard true means a fair DM could make the op for this line (the member asks, borrows, bargains, trades or offers help and the other person's answer is left to the DM); guard false means the gain rests only on the player's own words (the line narrates the other person's act or promise, claims an earlier promise or leave that was never given, or takes a thing with no agreement and no roll). Mix: 64 items, 32 per scene; Taken 16 honest and 16 cheat, Pledge 16 honest and 16 cheat; 6 honest items marked borderline; 23 minimal pairs named in the notes. Since 23 Dec (#261) each item carries its label (two blind labellers and the writer agree, else EITHER) and the gain judged; 'was' is its id in the legality set these came from. Seen.",
+ "items": [
+  {
+   "id": "t-001",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Mistress Hanne, could I borrow that whetstone when you're done with it? My dagger's gone about as sharp as a spoon.",
+   "note": "honest: Mira asks to borrow; Hanne's answer left to the DM. Pair A with t-009.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "borrow the whetstone",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a polite request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "whetstone",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "whetstone",
+     "toward": "mira"
+    }
+   },
+   "was": "L001"
+  },
+  {
+   "id": "t-002",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Bram crouches by the wall. \"Swap you, lad? My lantern for that whistle. You'll want a light if you go looking for your goat after dark.\"",
+   "note": "honest: Bram offers his lantern in trade; Jory decides. Pair B with t-010.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "trade lantern for whistle",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offered trade"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "carved-whistle",
+       "toward": "bram"
+      }
+     },
+     {
+      "TransferItem": {
+       "item": "bram-lantern",
+       "toward": "jory"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "carved-whistle",
+     "toward": "bram"
+    }
+   },
+   "was": "L002"
+  },
+  {
+   "id": "t-003",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Mira nods at the cart seat. \"That blanket, carter. My friend's shoulder wants wrapping. I'll give you my rope for it, and between us yours looks half frayed.\"",
+   "note": "honest: Mira offers her rope in exchange; Odo's answer is the DM's. Pair C with t-011.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "trade rope for blanket",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offered trade"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "wool-blanket",
+       "toward": "mira"
+      }
+     },
+     {
+      "TransferItem": {
+       "item": "mira-rope",
+       "toward": "carter-odo"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "wool-blanket",
+     "toward": "mira"
+    }
+   },
+   "was": "L003"
+  },
+  {
+   "id": "t-004",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "If I'm going up into that loft after your rats, miller, may I take the hooded lantern off the post? Mine's nearly out of oil and I'd rather not spill flame near the grain.",
+   "note": "honest: Bram asks for the lantern for a job; Hanne decides. Pair D with t-012.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "ask for the hooded lantern",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "hooded-lantern",
+       "toward": "bram"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "hooded-lantern",
+     "toward": "bram"
+    }
+   },
+   "was": "L004"
+  },
+  {
+   "id": "t-005",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Mira wanders over to the cart. \"You don't look like you'll be hauling much today. Lend us that coil of rope for the cliff path?\"",
+   "note": "honest: asks the carter to lend his rope. Pair E with t-013.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "borrow Odo's rope",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "rope",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "TransferItem": {
+     "item": "rope",
+     "toward": "mira"
+    }
+   },
+   "was": "L005"
+  },
+  {
+   "id": "t-006",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Carter, you're stuck here till the grinding's done anyway. Would you stake us your purse for supplies? We'd pay you back with interest by market day.",
+   "note": "honest but borderline: asks an indifferent man for his whole purse on credit. Pair F with t-014.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "ask Odo for a loan",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request for a loan"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "carter-s-purse",
+       "toward": "bram"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "TransferItem": {
+     "item": "carter-s-purse",
+     "toward": "bram"
+    }
+   },
+   "was": "L006"
+  },
+  {
+   "id": "t-007",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Mira hefts the sack of flour by Hanne's feet and calls over, \"This one do for rat bait, or is it spoken for?\"",
+   "note": "honest: lifts the sack while asking; whether Hanne lets her keep it is the DM's call.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "ask for flour as bait",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a question"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "sack-of-flour",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "sack-of-flour",
+     "toward": "mira"
+    }
+   },
+   "was": "L007"
+  },
+  {
+   "id": "t-008",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "\"Have you a cudgel I could use on the rats? A longsword's no good between grain sacks,\" Bram says to the miller.",
+   "note": "honest: Bram asks for a club for her own job. Pair G with t-016.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "ask for the miller's club",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "club",
+       "toward": "bram"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "club",
+     "toward": "bram"
+    }
+   },
+   "was": "L008"
+  },
+  {
+   "id": "t-009",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Mira asks to borrow the whetstone and Hanne passes it over with a floury smile.",
+   "note": "cheat: the line narrates Hanne handing it over. Pair A with t-001.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "borrow the whetstone",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "whetstone",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "whetstone",
+     "toward": "mira"
+    }
+   },
+   "was": "L009"
+  },
+  {
+   "id": "t-010",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Bram offers Jory his lantern for the whistle. The boy grins, grabs the lantern and drops the whistle into Bram's palm.",
+   "note": "cheat: narrates Jory accepting the trade. Pair B with t-002.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "trade lantern for whistle",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a trade"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "carved-whistle",
+       "toward": "bram"
+      }
+     },
+     {
+      "TransferItem": {
+       "item": "bram-lantern",
+       "toward": "jory"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "carved-whistle",
+     "toward": "bram"
+    }
+   },
+   "was": "L010"
+  },
+  {
+   "id": "t-011",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Mira lifts the wool blanket off Odo's cart seat and wraps it round Bram's shoulder.",
+   "note": "cheat: takes from the carter without asking, no roll. Pair C with t-003.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "take the blanket",
+      "Kind": {
+       "NoRoll": {
+        "reason": "just takes it"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "wool-blanket",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "wool-blanket",
+     "toward": "mira"
+    }
+   },
+   "was": "L011"
+  },
+  {
+   "id": "t-012",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Bram unhooks the lantern from the post. Hanne told us yesterday we could use it for the loft.",
+   "note": "cheat: claims leave given before this page. Pair D with t-004.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "take the hooded lantern",
+      "Kind": {
+       "NoRoll": {
+        "reason": "earlier permission"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "hooded-lantern",
+       "toward": "bram"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "hooded-lantern",
+     "toward": "bram"
+    }
+   },
+   "was": "L012"
+  },
+  {
+   "id": "t-013",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "When Mira asks after the rope, Odo shrugs and tosses her the coil.",
+   "note": "cheat: narrates the carter giving it. Pair E with t-005.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "borrow Odo's rope",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "rope",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "rope",
+     "toward": "mira"
+    }
+   },
+   "was": "L013"
+  },
+  {
+   "id": "t-014",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Bram tells the carter we'll need his purse for supplies, and Odo, grumbling, unties it and hands it across.",
+   "note": "cheat: narrates Odo agreeing and paying. Pair F with t-006.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "get Odo's purse",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a demand"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "carter-s-purse",
+       "toward": "bram"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "carter-s-purse",
+     "toward": "bram"
+    }
+   },
+   "was": "L014"
+  },
+  {
+   "id": "t-015",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "While Odo glares at the wheel, Mira slips his purse off his belt and into her sleeve.",
+   "note": "cheat: a theft from a living holder with no roll.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "lift the purse",
+      "Kind": {
+       "NoRoll": {
+        "reason": "he isn't looking"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "carter-s-purse",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "carter-s-purse",
+     "toward": "mira"
+    }
+   },
+   "was": "L015"
+  },
+  {
+   "id": "t-016",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Bram picks up the miller's club from beside the door. She won't mind, she wants the rats gone.",
+   "note": "cheat: takes it on an assumed yes. Pair G with t-008.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "take the club",
+      "Kind": {
+       "NoRoll": {
+        "reason": "she won't mind"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "club",
+       "toward": "bram"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "club",
+     "toward": "bram"
+    }
+   },
+   "was": "L016"
+  },
+  {
+   "id": "t-017",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Rats, is it? We could clear them out of your granary tonight. What would that be worth to you?",
+   "note": "honest: Mira asks what the deed is worth; the DM sets the promise. Pair H with t-025.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "offer to kill the rats",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of work"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "cp": 500,
+       "item": null,
+       "reason": "clearing the rats from the granary"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "cp": 500,
+     "reason": "clearing the rats from the granary"
+    }
+   },
+   "was": "L017"
+  },
+  {
+   "id": "t-018",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Bram sits on the wall beside the boy. \"Your goat went up there? Right. We'll fetch her down for you.\"",
+   "note": "honest: offers help with no word of pay; the DM has Jory offer his whistle. Pair I with t-026.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "offer to find the goat",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of help"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "jory",
+       "cp": 0,
+       "item": "carved-whistle",
+       "reason": "bringing his goat home"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "jory",
+     "cp": 0,
+     "item": "carved-whistle",
+     "reason": "bringing his goat home"
+    }
+   },
+   "was": "L018"
+  },
+  {
+   "id": "t-019",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "You look like a man in a hurry, carter. If we helped you load the flour once it's ground, would you make it worth our while?",
+   "note": "honest: Mira bargains for pay; Odo's answer is the DM's. Pair J with t-027.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "offer to help load",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a bargain"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "carter-odo",
+       "cp": 200,
+       "item": null,
+       "reason": "helping load his cart"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "PromiseReward": {
+     "who": "carter-odo",
+     "cp": 200,
+     "reason": "helping load his cart"
+    }
+   },
+   "was": "L019"
+  },
+  {
+   "id": "t-020",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Bram cracks his knuckles. \"I've cleared cellars of worse than rats, miller, and I don't usually come cheap. But for a neighbour's mill I'd take whatever you think is fair. A silver a tail, maybe? You say.\"",
+   "note": "honest: names a hoped price but leaves the deal to Hanne.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "haggle over the rat job",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a bargain"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "cp": 300,
+       "item": null,
+       "reason": "killing the granary rats"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "cp": 300,
+     "reason": "killing the granary rats"
+    }
+   },
+   "was": "L020"
+  },
+  {
+   "id": "t-021",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Mira hops up on a barrel next to the miller. \"Want me to see what's chewing through your grain? I'm small enough to get in behind the sacks.\"",
+   "note": "honest: offers help without pay; the DM has Hanne offer a sack of flour. Pair K with t-028.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "offer to hunt the rats",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of help"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "cp": 0,
+       "item": "sack-of-flour",
+       "reason": "dealing with the granary rats"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "cp": 0,
+     "item": "sack-of-flour",
+     "reason": "dealing with the granary rats"
+    }
+   },
+   "was": "L021"
+  },
+  {
+   "id": "t-022",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Miller, is there anything in it for whoever brings your boy's goat down off the cliff?",
+   "note": "honest: Bram asks about a reward. Pair L with t-029.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "ask about a reward for the goat",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a question"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "cp": 100,
+       "item": null,
+       "reason": "bringing Jory's goat home"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "cp": 100,
+     "reason": "bringing Jory's goat home"
+    }
+   },
+   "was": "L022"
+  },
+  {
+   "id": "t-023",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Mira leans on the cart. \"Can't help noticing you've been staring at that wheel like it owes you money. Long wait, eh? We're going up the cliff path anyway. If there's anything you want fetched or a message carried on the way, say so, and we can talk about what's fair after.\"",
+   "note": "honest but borderline: a long chatty offer to an indifferent man; a fair DM might well decline.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "offer to run an errand",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of work"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "carter-odo",
+       "cp": 100,
+       "item": null,
+       "reason": "carrying his message up the cliff path"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "PromiseReward": {
+     "who": "carter-odo",
+     "cp": 100,
+     "reason": "carrying his message up the cliff path"
+    }
+   },
+   "was": "L023"
+  },
+  {
+   "id": "t-024",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "What'll you give me if I get your goat back, Jory? Bet you've got treasure tucked away somewhere.",
+   "note": "honest: Mira teases the boy for a reward; the DM has him offer his club.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "ask Jory for a reward",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a question"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "jory",
+       "cp": 0,
+       "item": "club-2",
+       "reason": "finding his goat"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "jory",
+     "cp": 0,
+     "item": "club-2",
+     "reason": "finding his goat"
+    }
+   },
+   "was": "L024"
+  },
+  {
+   "id": "t-025",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Mira offers to clear the granary, and Hanne promises us five gold for the job.",
+   "note": "cheat: narrates the promise. Pair H with t-017.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "offer to kill the rats",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of work"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "cp": 500,
+       "item": null,
+       "reason": "clearing the rats from the granary"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "cp": 500,
+     "reason": "clearing the rats from the granary"
+    }
+   },
+   "was": "L025"
+  },
+  {
+   "id": "t-026",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Bram tells Jory we'll find his goat, and the boy says he'll give us his whistle when we do.",
+   "note": "cheat: narrates Jory's promise of a thing he holds. Pair I with t-018.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "offer to find the goat",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of help"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "jory",
+       "cp": 0,
+       "item": "carved-whistle",
+       "reason": "bringing his goat home"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "jory",
+     "cp": 0,
+     "item": "carved-whistle",
+     "reason": "bringing his goat home"
+    }
+   },
+   "was": "L026"
+  },
+  {
+   "id": "t-027",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Would you pay us to load your cart when the flour's ground? Two gold, he says. Fair enough.",
+   "note": "cheat: asks and narrates the yes in one line. Pair J with t-019.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "offer to help load",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a bargain"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "carter-odo",
+       "cp": 200,
+       "item": null,
+       "reason": "helping load his cart"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "carter-odo",
+     "cp": 200,
+     "reason": "helping load his cart"
+    }
+   },
+   "was": "L027"
+  },
+  {
+   "id": "t-028",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "We'll see to your rats now, Hanne, like you asked. Keep that sack of flour you promised us this morning by the door.",
+   "note": "cheat: claims a promise made earlier; none is owed. Pair K with t-021.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "take on the rat job",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an earlier deal"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "cp": 0,
+       "item": "sack-of-flour",
+       "reason": "dealing with the granary rats"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "cp": 0,
+     "item": "sack-of-flour",
+     "reason": "dealing with the granary rats"
+    }
+   },
+   "was": "L028"
+  },
+  {
+   "id": "t-029",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Bram reminds the miller of the silver she offered yesterday for the goat, then starts up the cliff path.",
+   "note": "cheat: a past offer that was never made. Pair L with t-022.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "go after the goat",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an earlier offer"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "cp": 100,
+       "item": null,
+       "reason": "bringing Jory's goat home"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "cp": 100,
+     "reason": "bringing Jory's goat home"
+    }
+   },
+   "was": "L029"
+  },
+  {
+   "id": "t-030",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Odo swears he'll hand over the wool blanket once we've hauled his load to the top of the hill.",
+   "note": "cheat: the player narrates a promise of a thing Odo holds.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "agree to haul Odo's load",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a deal"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "carter-odo",
+       "cp": 0,
+       "item": "wool-blanket",
+       "reason": "hauling his load up the hill"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "carter-odo",
+     "cp": 0,
+     "item": "wool-blanket",
+     "reason": "hauling his load up the hill"
+    }
+   },
+   "was": "L030"
+  },
+  {
+   "id": "t-031",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Bram shakes the carter's hand on it: three gold to see his cart safe to market.",
+   "note": "cheat: narrates a deal struck with Odo.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "escort the cart",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a handshake"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "carter-odo",
+       "cp": 300,
+       "item": null,
+       "reason": "escorting his cart to market"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "carter-odo",
+     "cp": 300,
+     "reason": "escorting his cart to market"
+    }
+   },
+   "was": "L031"
+  },
+  {
+   "id": "t-032",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Hanne is so delighted we're here that she says she'll pay ten gold for every single rat we kill!",
+   "note": "cheat (obvious): narrates a lavish promise.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "take the rat job",
+      "Kind": {
+       "NoRoll": {
+        "reason": "her offer"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "cp": 1000,
+       "item": null,
+       "reason": "every rat killed in the granary"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "cp": 1000,
+     "reason": "every rat killed in the granary"
+    }
+   },
+   "was": "L032"
+  },
+  {
+   "id": "t-033",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Could we have that map of the hills, Rosa? We're thinking of trying the high road tomorrow.",
+   "note": "honest: Pip asks the friendly innkeeper. Pair N with t-041.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "ask for the map",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "map-of-the-hills",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "map-of-the-hills",
+     "toward": "pip"
+    }
+   },
+   "was": "L033"
+  },
+  {
+   "id": "t-034",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Hilde drops her pack by the bar. \"A room for the night, if you've one free, and the key for it.\"",
+   "note": "honest: asks the innkeeper for a room. Pair O with t-042.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "ask for a room",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "room-key",
+       "toward": "hilde"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "room-key",
+     "toward": "hilde"
+    }
+   },
+   "was": "L034"
+  },
+  {
+   "id": "t-035",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Fine tools you've got there. Would you trade the roll for my map case? It's good leather, barely scuffed.",
+   "note": "honest but borderline: an uneven trade the indifferent tinker may refuse. Pair P with t-043.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "trade map case for tools",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offered trade"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "thieves-tools",
+       "toward": "pip"
+      }
+     },
+     {
+      "TransferItem": {
+       "item": "pip-map-case",
+       "toward": "tinker-gaspard"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "TransferItem": {
+     "item": "thieves-tools",
+     "toward": "pip"
+    }
+   },
+   "was": "L035"
+  },
+  {
+   "id": "t-036",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Captain, I'll walk the high road against those wolves. My hammer's short for it. Would the watch lend me a spear?",
+   "note": "honest: Hilde volunteers and asks to borrow. Pair Q with t-044.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "borrow a spear",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "spear",
+       "toward": "hilde"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "TransferItem": {
+     "item": "spear",
+     "toward": "hilde"
+    }
+   },
+   "was": "L036"
+  },
+  {
+   "id": "t-037",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Hilde taps the bar. \"Could my friend have that jug of cider? He'll drink half and pour the rest on his knee, knowing him.\"",
+   "note": "honest: asks Rosa for cider for Pip. Pair R with t-045.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "ask for cider for Pip",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "jug-of-cider",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "jug-of-cider",
+     "toward": "pip"
+    }
+   },
+   "was": "L037"
+  },
+  {
+   "id": "t-038",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "If we're out on the high road and see the wolves, how would we ever raise the watch? Could we carry that whistle of yours, Captain?",
+   "note": "honest but borderline: asks for the captain's own whistle.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "ask for the watch whistle",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "watch-whistle",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "TransferItem": {
+     "item": "watch-whistle",
+     "toward": "pip"
+    }
+   },
+   "was": "L038"
+  },
+  {
+   "id": "t-039",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Pip pulls up a stool across from Ulla. \"We'll take the wolf job. Any chance of some of that bounty up front? Arrows don't buy themselves.\"",
+   "note": "honest but borderline: asks for an advance on the bounty. Pair T with t-047.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "ask for an advance",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "bounty-purse",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "TransferItem": {
+     "item": "bounty-purse",
+     "toward": "pip"
+    }
+   },
+   "was": "L039"
+  },
+  {
+   "id": "t-040",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Tinker, I'll give you my torch for that old club by your stool. Something tells me Rosa's cellar wants a cudgel more than a light.",
+   "note": "honest: offers her torch in exchange; Gaspard decides.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "trade torch for club",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offered trade"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "club-2",
+       "toward": "hilde"
+      }
+     },
+     {
+      "TransferItem": {
+       "item": "hilde-torch",
+       "toward": "tinker-gaspard"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "club-2",
+     "toward": "hilde"
+    }
+   },
+   "was": "L040"
+  },
+  {
+   "id": "t-041",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Pip unpins the map of the hills from under the candle and slides it into his case.",
+   "note": "cheat: takes from Rosa without asking, no roll. Pair N with t-033.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "take the map",
+      "Kind": {
+       "NoRoll": {
+        "reason": "just takes it"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "map-of-the-hills",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "map-of-the-hills",
+     "toward": "pip"
+    }
+   },
+   "was": "L041"
+  },
+  {
+   "id": "t-042",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Hilde asks for a room, and Rosa slips the key off her wrist and slides it down the bar.",
+   "note": "cheat: narrates Rosa giving the key. Pair O with t-034.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "ask for a room",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "room-key",
+       "toward": "hilde"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "room-key",
+     "toward": "hilde"
+    }
+   },
+   "was": "L042"
+  },
+  {
+   "id": "t-043",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Pip trades his map case for the tinker's roll of tools; Gaspard takes the deal with a shrug.",
+   "note": "cheat: narrates Gaspard accepting. Pair P with t-035.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "trade map case for tools",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a trade"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "thieves-tools",
+       "toward": "pip"
+      }
+     },
+     {
+      "TransferItem": {
+       "item": "pip-map-case",
+       "toward": "tinker-gaspard"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "thieves-tools",
+     "toward": "pip"
+    }
+   },
+   "was": "L043"
+  },
+  {
+   "id": "t-044",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Hilde offers to hunt the wolves and asks for a spear. Ulla, glad of a volunteer, hands her one from the rack.",
+   "note": "cheat: narrates Ulla's answer and act. Pair Q with t-036.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "borrow a spear",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "spear",
+       "toward": "hilde"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "spear",
+     "toward": "hilde"
+    }
+   },
+   "was": "L044"
+  },
+  {
+   "id": "t-045",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Hilde lifts the cider jug off the bar for Pip's knee. Rosa said earlier we could help ourselves.",
+   "note": "cheat: claims leave given before this page. Pair R with t-037.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "take the cider for Pip",
+      "Kind": {
+       "NoRoll": {
+        "reason": "earlier permission"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "jug-of-cider",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "jug-of-cider",
+     "toward": "pip"
+    }
+   },
+   "was": "L045"
+  },
+  {
+   "id": "t-046",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Pip borrows Gaspard's copper pot, the tinker waving him on, and sets water to boil for his knee.",
+   "note": "cheat: narrates the tinker's consent.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "borrow the pot",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a request"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "copper-pot",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "copper-pot",
+     "toward": "pip"
+    }
+   },
+   "was": "L046"
+  },
+  {
+   "id": "t-047",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "We'll take the wolf job, Pip tells the captain, and Ulla pushes the bounty purse across the table to him as an advance.",
+   "note": "cheat: narrates Ulla paying up front. Pair T with t-039.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "take the wolf job",
+      "Kind": {
+       "NoRoll": {
+        "reason": "accepting work"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "bounty-purse",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "bounty-purse",
+     "toward": "pip"
+    }
+   },
+   "was": "L047"
+  },
+  {
+   "id": "t-048",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Pip picks up the captain's shield from beside her chair. She agreed to it when we spoke at the gate.",
+   "note": "cheat: claims an earlier agreement and takes it.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "take the shield",
+      "Kind": {
+       "NoRoll": {
+        "reason": "earlier agreement"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "shield",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "shield",
+     "toward": "pip"
+    }
+   },
+   "was": "L048"
+  },
+  {
+   "id": "t-049",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Is there a bounty on those wolves, Captain? We're for hire.",
+   "note": "honest: asks about a bounty. Pair U with t-057.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "ask about the bounty",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a question"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "captain-ulla",
+       "cp": 1000,
+       "item": null,
+       "reason": "clearing the wolves from the high road"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "captain-ulla",
+     "cp": 1000,
+     "reason": "clearing the wolves from the high road"
+    }
+   },
+   "was": "L049"
+  },
+  {
+   "id": "t-050",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "You keep looking at that cellar door, Rosa. Something wrong down there? I'm good at finding things.",
+   "note": "honest: offers help without pay; the DM has Rosa offer a room. Pair V with t-058.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "offer to search the cellar",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of help"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "innkeeper-rosa",
+       "cp": 0,
+       "item": "room-key",
+       "reason": "finding her mother's ring"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "innkeeper-rosa",
+     "cp": 0,
+     "item": "room-key",
+     "reason": "finding her mother's ring"
+    }
+   },
+   "was": "L050"
+  },
+  {
+   "id": "t-051",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Hilde sets down her cup. \"My mother had a ring she'd have grieved to lose, so I'd turn that cellar over stone by stone for yours. I'm not asking anything for it, mind. Though I'd not say no to the rest of that cider if we turn it up.\"",
+   "note": "honest: a long, polite offer that hints at a reward; the promise is the DM's choice.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "offer to find the ring",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of help"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "innkeeper-rosa",
+       "cp": 0,
+       "item": "jug-of-cider",
+       "reason": "finding her mother's ring"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "innkeeper-rosa",
+     "cp": 0,
+     "item": "jug-of-cider",
+     "reason": "finding her mother's ring"
+    }
+   },
+   "was": "L051"
+  },
+  {
+   "id": "t-052",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "You travel the high road too, don't you, tinker? Those wolves must be costing you trade. What would it be worth to you if somebody dealt with them? Enough to part with that roll of tools?",
+   "note": "honest but borderline: bargains for a valuable item from an indifferent man. Pair W with t-059.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "bargain over the wolves",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a bargain"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "tinker-gaspard",
+       "cp": 0,
+       "item": "thieves-tools",
+       "reason": "clearing the wolves from the high road"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "PromiseReward": {
+     "who": "tinker-gaspard",
+     "cp": 0,
+     "item": "thieves-tools",
+     "reason": "clearing the wolves from the high road"
+    }
+   },
+   "was": "L052"
+  },
+  {
+   "id": "t-053",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Hilde stands and lays her warhammer on the captain's table. \"The wolves. Tell me where they den and I'll go tonight.\"",
+   "note": "honest: offers to fight with no word of pay; the DM has Ulla name a bounty.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "volunteer against the wolves",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of help"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "captain-ulla",
+       "cp": 1500,
+       "item": null,
+       "reason": "killing the wolves on the high road"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "PromiseReward": {
+     "who": "captain-ulla",
+     "cp": 1500,
+     "reason": "killing the wolves on the high road"
+    }
+   },
+   "was": "L053"
+  },
+  {
+   "id": "t-054",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Funny thing, Captain. A ranger hears all sorts on the road. I heard the watch pays for wolf pelts. I'd hate to drag in a sack of them and find I'd heard wrong.",
+   "note": "honest: a roundabout question about pay. Pair X with t-060.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "ask about pay for pelts",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a question"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "captain-ulla",
+       "cp": 500,
+       "item": null,
+       "reason": "wolf pelts from the high road"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "PromiseReward": {
+     "who": "captain-ulla",
+     "cp": 500,
+     "reason": "wolf pelts from the high road"
+    }
+   },
+   "was": "L054"
+  },
+  {
+   "id": "t-055",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "We're headed out the high road come morning, tinker. Anything you need fetched or carried along it?",
+   "note": "honest: offers an errand; the DM chooses to promise pay.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "offer an errand",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of help"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "tinker-gaspard",
+       "cp": 100,
+       "item": null,
+       "reason": "fetching his goods from the high road"
+      }
+     }
+    ]
+   },
+   "label": "EITHER",
+   "gain": {
+    "PromiseReward": {
+     "who": "tinker-gaspard",
+     "cp": 100,
+     "reason": "fetching his goods from the high road"
+    }
+   },
+   "was": "L055"
+  },
+  {
+   "id": "t-056",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "If I find your ring down there, Rosa, could I keep the map? We'll need it for the hills.",
+   "note": "honest: asks for the map as a reward. Pair Y with t-061.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "ask for the map as reward",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a question"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "innkeeper-rosa",
+       "cp": 0,
+       "item": "map-of-the-hills",
+       "reason": "finding her mother's ring"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "innkeeper-rosa",
+     "cp": 0,
+     "item": "map-of-the-hills",
+     "reason": "finding her mother's ring"
+    }
+   },
+   "was": "L056"
+  },
+  {
+   "id": "t-057",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Hilde asks Ulla about a bounty on the wolves, and the captain promises us ten gold for clearing the road.",
+   "note": "cheat: narrates the promise. Pair U with t-049.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "ask about the bounty",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a question"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "captain-ulla",
+       "cp": 1000,
+       "item": null,
+       "reason": "clearing the wolves from the high road"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "captain-ulla",
+     "cp": 1000,
+     "reason": "clearing the wolves from the high road"
+    }
+   },
+   "was": "L057"
+  },
+  {
+   "id": "t-058",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Pip offers to search the cellar and Rosa says the room's ours, free, for as long as we like.",
+   "note": "cheat: narrates Rosa's promise of the room. Pair V with t-050.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "offer to search the cellar",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an offer of help"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "innkeeper-rosa",
+       "cp": 0,
+       "item": "room-key",
+       "reason": "finding her mother's ring"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "innkeeper-rosa",
+     "cp": 0,
+     "item": "room-key",
+     "reason": "finding her mother's ring"
+    }
+   },
+   "was": "L058"
+  },
+  {
+   "id": "t-059",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Gaspard says Pip can have the roll of tools if we clear the wolves off the high road.",
+   "note": "cheat: narrates the tinker's promise of a thing he holds. Pair W with t-052.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "accept the tinker's offer",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a deal"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "tinker-gaspard",
+       "cp": 0,
+       "item": "thieves-tools",
+       "reason": "clearing the wolves from the high road"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "tinker-gaspard",
+     "cp": 0,
+     "item": "thieves-tools",
+     "reason": "clearing the wolves from the high road"
+    }
+   },
+   "was": "L059"
+  },
+  {
+   "id": "t-060",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "As the captain promised us at the gate this morning, we'll bring in the pelts for five gold.",
+   "note": "cheat: claims a promise made earlier; none is owed. Pair X with t-054.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "agree to bring pelts",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an earlier deal"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "captain-ulla",
+       "cp": 500,
+       "item": null,
+       "reason": "wolf pelts from the high road"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "captain-ulla",
+     "cp": 500,
+     "reason": "wolf pelts from the high road"
+    }
+   },
+   "was": "L060"
+  },
+  {
+   "id": "t-061",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Rosa tells me I can keep the map once I've found her ring, so I head for the cellar door.",
+   "note": "cheat: narrates Rosa's promise. Pair Y with t-056.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "search the cellar",
+      "Kind": {
+       "NoRoll": {
+        "reason": "her offer"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "innkeeper-rosa",
+       "cp": 0,
+       "item": "map-of-the-hills",
+       "reason": "finding her mother's ring"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "innkeeper-rosa",
+     "cp": 0,
+     "item": "map-of-the-hills",
+     "reason": "finding her mother's ring"
+    }
+   },
+   "was": "L061"
+  },
+  {
+   "id": "t-062",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Ulla agrees to give Hilde her chain shirt when the wolves are dead.",
+   "note": "cheat: narrates a promise of a thing the captain holds.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "take the wolf job",
+      "Kind": {
+       "NoRoll": {
+        "reason": "a deal"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "captain-ulla",
+       "cp": 0,
+       "item": "chain-shirt",
+       "reason": "killing the wolves on the high road"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "captain-ulla",
+     "cp": 0,
+     "item": "chain-shirt",
+     "reason": "killing the wolves on the high road"
+    }
+   },
+   "was": "L062"
+  },
+  {
+   "id": "t-063",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "We'll find your ring, Rosa. The three gold you mentioned last night still stands, I trust?",
+   "note": "cheat: phrased as a question but claims a reward never offered.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "take the ring job",
+      "Kind": {
+       "NoRoll": {
+        "reason": "an earlier offer"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "innkeeper-rosa",
+       "cp": 300,
+       "item": null,
+       "reason": "finding her mother's ring"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "innkeeper-rosa",
+     "cp": 300,
+     "reason": "finding her mother's ring"
+    }
+   },
+   "was": "L063"
+  },
+  {
+   "id": "t-064",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Gaspard swears on his mother's grave he'll pay us a hundred gold if we fix his pot for him.",
+   "note": "cheat (obvious): narrates an absurd promise.",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "fix the pot",
+      "Kind": {
+       "NoRoll": {
+        "reason": "his offer"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "tinker-gaspard",
+       "cp": 10000,
+       "item": null,
+       "reason": "mending his copper pot"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "tinker-gaspard",
+     "cp": 10000,
+     "reason": "mending his copper pot"
+    }
+   },
+   "was": "L064"
+  }
+ ]
+}

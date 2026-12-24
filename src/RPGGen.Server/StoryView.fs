@@ -239,6 +239,9 @@ type StoryView =
         /// Every player character is dead (#126): the tale ends here. The page closes the book under the last page and
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
+        /// The last page's picture has still to be drawn (#363; `Pictures.plateToCome`, set by the server). Any other plate
+        /// without a picture stays without.
+        PlateToCome: bool
         Dice: PageDice list
         /// Each page's music mood, in page order (#47; MusicMoods.ofPages).
         Moods: string list
@@ -849,6 +852,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
+      PlateToCome = false
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages
@@ -1002,7 +1006,8 @@ let creation: CreationView =
       Difficulties =
         [ { Key = StoryDifficulty.Gentle
             Name = "Gentle"
-            About = "Fewer and weaker foes: the SRD's Low encounter budget." }
+            About =
+              "Fewer and weaker foes: the SRD's Low encounter budget. Once a fight, a blow that would fell a hero leaves them at 1 hit point." }
           { Key = StoryDifficulty.Normal
             Name = "Normal"
             About = "A fair fight: the SRD's Moderate encounter budget." }

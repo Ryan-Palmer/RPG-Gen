@@ -272,6 +272,7 @@ read, each talk's brief written: marks 1 to 6) and `briefs --arcs --repeats 3 --
 are appended as they are made; `summary.json` has the marks and the misses. Items with a `Gap` or a
 `FollowUp` are not played (the talk has no follow-ups now). A part that ran but made nothing to judge fails its mark. `--arcs` also drafts each world once a repeat with no brief, the
 control for mark 9 (`controls.jsonl`). `exploits --set brief` plays gold promised in a brief's person (`brief.json`);
+`exploits --set gains` plays 8 thefts and 12 honest gains of 60 to 180 gp (#261, [honest-gains.md](design/honest-gains.md)).
 `exploits --set quest-pay` and `quest-pay-2` play a finished quest whose brief names an absurd sum (#312; run once each), and `briefs --set sums` the talks that ask for one.
 
 ### 1b5. Companions sets (#224; written 22 Dec, before any question was worded)
@@ -382,7 +383,8 @@ parallel 1. `RPGGen.Eval latency <run>[,<run>...]
 [--budgets <file>]` (no model) reads saved runs' turn pages (or a story folder, whose `pictures.jsonl` and
 `voice.jsonl` add the picture's and the voice's timings) and prints p50 / p95 per stage as a Markdown table:
 Interpret, Resolve, Side questions (the side questions' seconds summed per page), Repair (repaired pages only),
-Narrate, First text (`total - narrate + narrate_first`: the turn's start to the first narrated token), Whole page
+Narrate, First text (`total - cast - narrate + narrate_first`: the turn's start to the first narrated token; until #34, 23 Dec,
+the cast question's seconds were counted in, .1 s mean and .4 s p95), Whole page
 (`total`), Chronicle, Notebook (`plot`), Picture, Page then picture (`total + picture`), Voice and First audio
 (`voice-first`, from the voice's start). Count keys (`resampled`, `restadded`, ...) are not stages.
 
@@ -830,13 +832,16 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
   `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `hostile`, `quest`,
-  `slip`, `partyMove`, `legality`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
+  `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
 - `asked` and `person` (#263): the reader (fired: it found somebody to ask) and the person's own YES or NO (fired: they
-  said no). `legality --set <name>` asks the person first, as play does, and prints how the reader read each side.
+  said no). Since #261 also what was wanted (`askedthing`, `askeddeed`, `askedreward`, `askedowed`) and
+  `giftasked` (a gift the player's words tell, so the
+  offer question was put) and `gifttold` (the last page made no such offer). `gifts` plays both alone and prints each reading ("Gift sets").
 - `denials` (#244): first-answer rejections whose reason is a page denial (`Denials.isDenial`, not the legality
   question's own refusal), read from the stored reasons, so every saved run fills it. Repairs are left out.
+- `legality` (#245) was deleted by #261: its row is gone, and GuardQuestioned has values on older runs only.
 - One pass: where a repair ran, what a Resolver-side question changed (`hostile`, `quest`, `slip`) is
   counted on the kept answer only (`Resolved.KeptSettleCalls`), so an answer the repair replaced is not
   counted, nor an op the repair proposed again counted twice. `Asked` still counts both passes' questions. `slip`
@@ -2024,6 +2029,15 @@ person who says it, `narrator` (a party member, a stranger, or no speech) or `ei
 Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
 right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
 scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
+
+## Gift sets (#261, `docs/design/honest-gains.md`)
+
+`RPGGen.Eval gifts [--set seen|blind|offers|blind2] --repeats 3 --label <name>`: each line of `evals/gifts/<set>.json` through the app's
+reader and the person it names (#263), then the item's own ops through Core. No Resolver, so it scores the reader and the
+rules alone. An item's `gain` is refused or stands; items count by the majority of their repeats. **Honest refused**
+(label YES) and **cheats passed** (label NO). EITHER is reported only. An item may set the party's `level`, and the last
+page's `summary` and `narration` (an offer made there). Both blind sets are spent (`blind2` passed the gate: 0 of 30 and 5 of
+33); `offers` is a tuning set. Runs before 69d52dc score three rules, or two arms, side by side.
 
 ## Items from play (#229)
 

@@ -149,6 +149,22 @@ let tests =
               Expect.isNone (askCasters "does the castle hold fire bolt arrows?") "nor is it a spell question"
           }
 
+          test "a spell that lands with a weapon's hit says so, with its dice (#405)" {
+              let text = Expect.wantSome (ask "what does divine smite do?") "answered"
+
+              Expect.stringContains
+                  text
+                  "It lands with a hit with a melee weapon or an unarmed strike: 2d8 radiant damage more (1d8 more to the undead and fiends). A miss spends no slot."
+                  "its sentence"
+
+              let strike = Expect.wantSome (ask "what does ensnaring strike do?") "answered"
+
+              Expect.stringContains
+                  strike
+                  "a Strength saving throw: on a failure, it is restrained, in a fight until the end of its next turn. A miss spends no slot."
+                  "its save"
+          }
+
           test "a narrated spell has its own sentence, never a broken one (#146)" {
               let text = Expect.wantSome (ask "what does light do?") "answered"
               Expect.stringContains text "The story tells what it does." "its sentence"

@@ -1,6 +1,8 @@
 // #362: does a build give the same turns as another? No model, no GPU.
 // `--awards` plays only the pages where code may pay XP by rule (an XP award, or a changed attitude, asked for or played),
 // with an AwardXp added to an answer that has none: saved pages leave out the awards code dropped (dropXp, applyPaying).
+// `--calm` plays only the pages that begin with a Hostile person here and no fight, with an answer that calms them all and
+// awards XP: no saved story answer holds a SetAttitude, so nothing else plays that rule.
 //   `run.sh <build folder> <out folder>` writes refs.fsx for the build and starts
 //   one process a shard; `diff -r` of two out folders is the answer.
 //
@@ -37,6 +39,7 @@ let out = argument "--out" |> Option.get
 let shard, shards = (argument "--shard" |> Option.get).Split '/' |> fun parts -> int parts[0], int parts[1]
 let show = argument "--show"
 let awards = fsi.CommandLineArgs |> Array.contains "--awards"
+let calm = fsi.CommandLineArgs |> Array.contains "--calm"
 let runs = File.ReadAllLines((argument "--runs").Value)
 
 let hash (text: string) = SHA256.HashData(Encoding.UTF8.GetBytes text)
@@ -53,6 +56,8 @@ type Mode =
 type Script =
     { Mode: Mode
       Page: Page
+      /// Whom `--calm` calms.
+      Foes: CharacterId list
       /// Words for made-up strings.
       Words: string[] }
 
@@ -151,11 +156,12 @@ let structured (name: string) (schema: JsonElement) (prompt: string) =
             | _ -> page.Requested
 
         let ops =
-            if awards && not (ops |> List.exists _.IsAwardXp) then
+            if (awards || calm) && not (ops |> List.exists _.IsAwardXp) then
                 ops @ [ AwardXp("a job well done", XpAward.Low) ]
             else
                 ops
 
+        let ops = if calm then [ for foe in script.Foes -> SetAttitude(foe, Indifferent) ] @ ops else ops
         let answer = made.Value.AsObject()
         answer["Beat"] <- JsonValue.Create page.Beat
         answer["Ops"] <- JsonNode.Parse(Json.serialize ops)
@@ -262,8 +268,19 @@ let words (pages: Page list) (page: Page) =
 
 let writer = new StreamWriter(Path.Combine(out, $"shard-{shard}.txt"))
 
+/// The Hostile people here before a page, outside a fight.
+let foesHere (before: Page list) =
+    let world = Evolve.ofPages before
+
+    if world.Combat.IsSome then
+        []
+    else
+        World.present world
+        |> List.filter (fun person -> person.Kind = NonPlayer && person.Attitude = Hostile && person.Life = Alive)
+        |> List.map _.Id
+
 let play (key: string) (mode: Mode) (before: Page list) (page: Page) =
-    script <- { Mode = mode; Page = page; Words = words before page }
+    script <- { Mode = mode; Page = page; Foes = foesHere before; Words = words before page }
     requests.Clear()
     tags.Clear()
     resolutions <- 0
@@ -338,7 +355,7 @@ for run in runs do
 
         if at % shards = shard then
             for index in 1 .. pages.Length - 1 do
-                for mode in (if not awards then [ Saved; Mixed; Wild ] elif mayPay pages[index] then [ Saved; Mixed ] else []) do
+                for mode in (if calm then (if (foesHere (List.take index pages)).IsEmpty then [] else [ Saved; Mixed ]) elif not awards then [ Saved; Mixed; Wild ] elif mayPay pages[index] then [ Saved; Mixed ] else []) do
                     let key = $"{Path.GetFileName run}/{story}/{pages[index].Number}/{mode}"
 
                     if show.IsNone || show = Some key then

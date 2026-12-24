@@ -24,11 +24,14 @@ export interface ScreenState {
   readAt?: number;
   /** Pages the reader folded or unfolded; any other page is unfolded only if it is the latest. */
   open: Map<number, boolean>;
+  /** The lists of raw orders the reader unfolded (`rawOrders` names them). */
+  raw: Set<string>;
 }
 
 export interface ScreenActions {
   toggleSpoilers: () => void;
   setOpen: (number: number, open: boolean) => void;
+  setRaw: (list: string, open: boolean) => void;
 }
 
 const section = (heading: string, ...content: (HTMLElement | false | undefined)[]) =>
@@ -36,6 +39,21 @@ const section = (heading: string, ...content: (HTMLElement | false | undefined)[
 
 const lines = (items: string[], className = "screen-lines") =>
   el("ul", { class: className }, ...items.map((text) => el("li", { text })));
+
+/** The orders as the model wrote them: for diagnosis, so folded away under a line that counts them (#363). */
+function rawOrders(list: string, orders: string[], raw: Set<string>, actions: ScreenActions): HTMLElement {
+  const open = raw.has(list);
+  const folded = el(
+    "details",
+    { class: "screen-raw", open },
+    el("summary", { text: `${orders.length} raw ${orders.length === 1 ? "order" : "orders"}` }),
+    lines(orders, "screen-ops"),
+  );
+  folded.addEventListener("toggle", () => {
+    if (folded.open !== open) actions.setRaw(list, folded.open);
+  });
+  return folded;
+}
 
 const rejections = (rejected: ScreenRejected[]) =>
   el(
@@ -94,7 +112,7 @@ function tree(value: unknown): HTMLElement {
   return el("span", { text: String(value) });
 }
 
-function pageBody(page: PageScreen, notebook: NotebookLine | undefined): HTMLElement[] {
+function pageBody(page: PageScreen, notebook: NotebookLine | undefined, raw: Set<string>, actions: ScreenActions): HTMLElement[] {
   const timings = Object.entries(page.Timings).map(([stage, value]) => `${stage}: ${seconds(value)}`);
   return [
     section("Calls", callsTable(page.Calls)),
@@ -105,10 +123,10 @@ function pageBody(page: PageScreen, notebook: NotebookLine | undefined): HTMLEle
       section(
         "Repair",
         el("p", { class: "screen-repaired", text: "The first ops broke the rules; the Resolver was asked once more." }),
-        page.FirstOps.length > 0 && lines(page.FirstOps, "screen-ops"),
+        page.FirstOps.length > 0 && rawOrders(`${page.Number} first`, page.FirstOps, raw, actions),
         page.FirstRejected.length > 0 && rejections(page.FirstRejected),
       ),
-    page.Ops.length > 0 && section("Ops", lines(page.Ops, "screen-ops")),
+    page.Ops.length > 0 && section("Ops", rawOrders(`${page.Number}`, page.Ops, raw, actions)),
     page.Rejected.length > 0 && section("Rejected", rejections(page.Rejected)),
     section("Events", page.Events.length ? lines(page.Events, "screen-lines screen-events") : el("p", { class: "screen-none", text: "No events." })),
     ...page.Asides.map((aside) =>
@@ -138,7 +156,7 @@ function counts(page: PageScreen): string {
   return parts.filter(Boolean).join(" · ");
 }
 
-function pageCard(page: PageScreen, open: boolean, notebook: NotebookLine | undefined, actions: ScreenActions): HTMLElement {
+function pageCard(page: PageScreen, open: boolean, notebook: NotebookLine | undefined, raw: Set<string>, actions: ScreenActions): HTMLElement {
   const card = el(
     "details",
     { class: "screen-page", "data-number": page.Number, open },
@@ -149,7 +167,7 @@ function pageCard(page: PageScreen, open: boolean, notebook: NotebookLine | unde
       page.Input && el("span", { class: "screen-input", text: `“${page.Input}”` }),
       el("span", { class: "screen-counts", text: counts(page) }),
     ),
-    ...pageBody(page, notebook),
+    ...pageBody(page, notebook, raw, actions),
   );
   // Built open fires a toggle too: only the reader's own folding is kept.
   card.addEventListener("toggle", () => {
@@ -159,12 +177,12 @@ function pageCard(page: PageScreen, open: boolean, notebook: NotebookLine | unde
 }
 
 /** The page a watched turn is writing: its calls so far, then the page as stored. */
-function liveCard(live: NonNullable<ScreenState["live"]>): HTMLElement {
+function liveCard(live: NonNullable<ScreenState["live"]>, raw: Set<string>, actions: ScreenActions): HTMLElement {
   return el(
     "section",
     { class: "screen-live", "data-number": live.number },
     el("h3", { text: `Page ${live.number}: being written` }),
-    ...(live.page ? pageBody({ ...live.page, Calls: live.calls }, undefined) : [section("Calls", callsTable(live.calls))]),
+    ...(live.page ? pageBody({ ...live.page, Calls: live.calls }, undefined, raw, actions) : [section("Calls", callsTable(live.calls))]),
   );
 }
 
@@ -273,10 +291,10 @@ export function screenContent(screen: ScreenState | undefined, actions: ScreenAc
   return [
     ...head,
     ...(screen.spoilers && screen.arc ? [arcCard(screen.arc.Arc)] : []),
-    ...(live ? [liveCard(live)] : []),
+    ...(live ? [liveCard(live, screen.raw, actions)] : []),
     ...(!live && screen.unwritten ? [unwrittenCard(screen.unwritten)] : []),
     ...[...screen.pages]
       .reverse()
-      .map((page) => pageCard(page, screen.open.get(page.Number) ?? page.Number === latest, notebookOf(page.Number), actions)),
+      .map((page) => pageCard(page, screen.open.get(page.Number) ?? page.Number === latest, notebookOf(page.Number), screen.raw, actions)),
   ];
 }

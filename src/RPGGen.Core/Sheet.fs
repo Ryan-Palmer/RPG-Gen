@@ -275,6 +275,9 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
     | None, None, first :: _ -> first
     | None, None, [] -> unarmed
 
+/// The conditions that stop a character acting, the heaviest first.
+let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
+
 /// SRD 5.2.1 Heavy: Disadvantage with a Heavy weapon for a Strength score under 13 (Melee) or a Dexterity score under
 /// 13 (Ranged). Not for a stat block's own line, which has its numbers already (#360).
 let heavyHampers (world: World) (character: Character) (weapon: ItemId option) =
@@ -295,11 +298,7 @@ let held (character: Character) =
 
 /// Characters who can still act.
 let canAct (character: Character) =
-    character.Life = Alive
-    && not (
-        [ Incapacitated; Paralyzed; Petrified; Stunned; Unconscious ]
-        |> List.exists character.Conditions.ContainsKey
-    )
+    character.Life = Alive && not (incapacitating |> List.exists character.Conditions.ContainsKey)
 
 // ---------- Stat-block strikes (#97, docs/combat-rounds.md §6) ----------
 

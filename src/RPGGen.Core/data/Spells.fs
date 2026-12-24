@@ -76,9 +76,32 @@ type SaveSpell =
       Half: bool // half the damage on a successful save
       OnFail: Condition list }
 
+/// The weapon attack that carries a spell.
+type Swing =
+    /// "a Melee weapon or an Unarmed Strike" (the smites).
+    | MeleeOrUnarmed
+    /// "a weapon" (Ensnaring Strike).
+    | AnyWeapon
+    /// Any weapon, with the spellcasting ability for the attack and damage rolls (True Strike).
+    | GuidedWeapon
+
+/// What a spell adds to a weapon attack that hits (#405, docs/design/smites.md).
+type HitSpell =
+    {
+        Swing: Swing
+        /// Damage on top of the weapon's.
+        Extra: SpellDamage option
+        /// More of the same dice against a Fiend or an Undead.
+        Bane: int
+        /// The save the target makes, and the conditions a failure gives.
+        Hold: (Ability * Condition list) option
+    }
+
 type SpellEffect =
     | SpellAttack of AttackSpell
     | ForcedSave of SaveSpell
+    /// The caster strikes with a weapon; on a hit the spell is cast and lands with the blow.
+    | OnHit of HitSpell
     /// Damage that always hits, `darts` darts each dealing the dice (Magic Missile).
     | AutoHit of damage: SpellDamage * darts: int
     /// Hit points regained by each target: the dice, plus the spellcasting modifier when `addModifier`.
@@ -1166,6 +1189,14 @@ let private saveOr ability conditions =
 
 let private more count sides = ExtraDice(Dice.d count sides)
 
+/// A spell that lands with a weapon's hit.
+let private onHit swing extra bane hold =
+    OnHit
+        { Swing = swing
+          Extra = extra
+          Bane = bane
+          Hold = hold }
+
 /// Key, targets, effect and scaling of each spell code resolves, from its SRD description. Choices of damage type
 /// (Chromatic Orb, Sorcerous Burst) take the first type listed; riders the engine has no state for (pushes,
 /// speed, light, "next attack has Advantage", a second save) are left to the story (docs/rules-cuts.md).
@@ -1183,6 +1214,7 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "shocking-grasp", Creatures 1, melee 1 8 Lightning, more 1 8
       "sorcerous-burst", Creatures 1, ranged 1 8 Acid, more 1 8
       "starry-wisp", Creatures 1, ranged 1 8 Radiant, more 1 8
+      "true-strike", Creatures 1, onHit GuidedWeapon (Some(hurt 0 6 Radiant)) 0 None, more 1 6
       "vicious-mockery", Creatures 1, saveFor Wisdom 1 6 Psychic false, more 1 6
       // Level 1
       "burning-hands", Area, saveFor Dexterity 3 6 Fire true, more 1 6
@@ -1191,6 +1223,8 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "color-spray", Area, saveOr Constitution [ Blinded ], NoScaling
       "cure-wounds", Creatures 1, Healing(Dice.d 2 8, true), more 2 8
       "dissonant-whispers", Creatures 1, saveFor Wisdom 3 6 Psychic true, more 1 6
+      "divine-smite", Creatures 1, onHit MeleeOrUnarmed (Some(hurt 2 8 Radiant)) 1 None, more 1 8
+      "ensnaring-strike", Creatures 1, onHit AnyWeapon None 0 (Some(Strength, [ Restrained ])), NoScaling
       "entangle", Area, saveOr Strength [ Restrained ], NoScaling
       "guiding-bolt", Creatures 1, ranged 4 6 Radiant, more 1 6
       "healing-word", Creatures 1, Healing(Dice.d 2 4, true), more 2 4
@@ -1210,6 +1244,7 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
           { strike (hurt 2 8 Poison) with
               OnHit = [ Poisoned ] },
       more 1 8
+      "searing-smite", Creatures 1, onHit MeleeOrUnarmed (Some(hurt 1 6 Fire)) 0 None, more 1 6
       "sleep", Area, saveOr Wisdom [ Incapacitated ], NoScaling
       "thunderwave", Area, saveFor Constitution 2 8 Thunder true, more 1 8
       "goodberry", Area, Narrated, NoScaling
@@ -1219,6 +1254,17 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "pass-without-trace", Area, Narrated, NoScaling
       "acid-arrow", Creatures 1, ranged 4 4 Acid, more 1 4
       "blindness-deafness", Creatures 1, saveOr Constitution [ Blinded ], ExtraTarget
+      "flame-blade",
+      Creatures 1,
+      SpellAttack
+          { AttackSpell.Damage =
+              { hurt 3 6 Fire with
+                  AddModifier = true }
+            Rays = 1
+            Melee = true
+            OnHit = []
+            Drain = false },
+      more 1 6
       "flaming-sphere", Creatures 1, saveFor Dexterity 2 6 Fire true, more 1 6
       "hold-person", Creatures 1, saveOr Wisdom [ Paralyzed ], ExtraTarget
       "mind-spike", Creatures 1, saveFor Wisdom 3 8 Psychic true, more 1 8
@@ -1226,6 +1272,7 @@ let private effects: (string * Targets * SpellEffect * Scaling) list =
       "prayer-of-healing", Creatures 5, Healing(Dice.d 2 8, false), more 1 8
       "scorching-ray", Creatures 3, SpellAttack { strike (hurt 2 6 Fire) with Rays = 3 }, ExtraRay
       "shatter", Area, saveFor Constitution 3 8 Thunder true, more 1 8
+      "shining-smite", Creatures 1, onHit MeleeOrUnarmed (Some(hurt 2 6 Radiant)) 0 None, more 1 6
       "spiritual-weapon",
       Creatures 1,
       SpellAttack
@@ -1273,15 +1320,24 @@ let spells: SpellData list =
 
 let tryFind (key: string) = spells |> List.tryFind (fun spell -> spell.Key = key)
 
-/// The spell is aimed against its targets (#119): a spell attack, a forced save or darts. Healing and narrated spells
+/// The spell is aimed against its targets (#119): a spell attack, a forced save, darts or a blow. Healing and narrated spells
 /// are not (a narrated spell's harm, if any, is the story's).
 let harms (spell: SpellData) =
     match spell.Effect with
     | SpellAttack _
     | ForcedSave _
+    | OnHit _
     | AutoHit _ -> true
     | Healing _
     | Narrated -> false
+
+/// The spell of this key, when it lands with a weapon's hit (#405).
+let (|Carried|_|) (key: string) =
+    tryFind key
+    |> Option.bind (fun spell ->
+        match spell.Effect with
+        | OnHit hit -> Some(spell, hit)
+        | _ -> None)
 
 /// How long a spell lasts from a slot of this level. Hex and Hunter's Mark hold longer from a higher one (#360): "a
 /// spell slot of level 2 (up to 4 hours), 3-4 (up to 8 hours), or 5+ (24 hours)", and for the Mark from level 3. The
