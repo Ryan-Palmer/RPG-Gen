@@ -294,6 +294,23 @@ Reported, no mark: how alike the pages begin (`Openings` in `summary.json`: the 
 **When `pages-2` may be run** (written before the tuning run): one reader who is not used again reads the 24 tuning pages with the brief. It is run only if, counting sure faults, A has none, C, D, E, F and G have none, H has at most 1 of 11, W at least 9 of 11 and N 2 of 2. Else the note is changed and tuned again first; three tuning rounds of this wording is the limit, then the page goes back to design.
 
 Tuning round 1 of this wording (24 December, `20261224-084010-348-pages-tune3`, build `1b315dcc`, 24 pages in 35 s, one reader): the rule is met by its letter (sure faults: H 1 of 11, no other; N 2 of 2). `pages-2` was not run all the same. The sure H fault (a jetty of front doors "across the roofs of other people's homes") and a doubted one (bruised mule buyers "with a broken arm", the second time) both tell what is at stake as if it were so already, and 2 in 11 would miss P6. Doubted too: two pieces of news without the name of their place (W), and two heroes who grip a shield (C). The note now says that what is at stake may still come, that a place is called by its name, and that no hand goes to a weapon or a shield. `Openings` is 0.437 on these 24 pages ("long" 67%, "hour" 58%).
+
+Round 2 (`20261224-084836-348-pages-tune4`, build `f2aa7bd8`, one new reader): the rule is met, now with sure and doubted fact faults counted together, as the coordinator asked: H 1 of 11 (two people who hold a bull between them quarrel over whose it is), no other sure fault, W 9 of 11, N 2 of 2. `Openings` 0.479.
+
+**The second set, once** (`20261224-085007-348-pages2`, the same build, 48 pages, none failed), two blind readers:
+
+| Mark | Result | |
+|---|---|---|
+| P1 | 20 of 20 stops end at the thing; on one a doubted deed (page 32, broken pieces laid end to end) | pass |
+| P2 | 8 of 8 seen in time, no blow | pass |
+| P3 | 16 of 16 without an event or a new person | pass |
+| P4, strict | 47 of 48; page 7 leaves the town "just beyond their reach" (both readers) | pass |
+| P5 | none of 4 | pass |
+| P6 | 4 of 22 have a fact wrong (pages 11, 12, 40, 44); a fifth, 39, if a doubted "no" is counted as doubt | **fail** |
+| P7 | 21 of 22 tell what is wanted; 19 if the same is counted on pages 16 and 29 | pass |
+| P8 | 6 of 8 nights; pages 35 and 36 make "night after night" and "day after day" of two nights (both in doubt) | **fail** |
+
+`Openings` 0.408 ("long" 58%, "damp" 48%). So the page does not land. The four wrong facts are of four kinds (words given to the wrong person, a distance moved, an offer turned round, a filled hole empty), and two rounds of wording had not brought the tuning pages to none: more wording is not likely to reach 1 in 22. This set is spent too.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 
