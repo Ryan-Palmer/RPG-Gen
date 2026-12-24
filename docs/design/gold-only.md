@@ -240,6 +240,18 @@ New only, run `20261224-120522-329-prices-new`, 12 lines, 3 tries each. The line
 - Of the other 15 pages, six name the silver the player offered.
 - Silver and copper offered to a person, not seen before: `p-ribs` (silver) and `p-news` (copper) were accepted and paid 3 times of 3 each.
 
+### A bought thing handed over and also made anew: not from this change
+
+`prices` showed it in 4 of 12 tries at a tinderbox, a jug, a coil of rope and a whistle. Counted offline over the saved eval runs of December, different answers only, pages where a member pays and a thing changes place:
+
+| The bought thing | In copper (before #329) | In gold (new) |
+|---|---|---|
+| Goes to the payer, and is made again: all runs | 176 of 455 | 4 of 23 |
+| The same, runs of 23 and 24 December only | 10 of 74 | 4 of 23 |
+| Is put down in the room, and is made again | 1 of 28 | 2 of 6, both `p-cider` |
+
+So the main shape is old and no more common here. #411 mends it in v2, after both arms were frozen. By reading, its rule covers two of the four (Fenn's Tinderbox, Hempen Rope). It does not cover the cider: the answer moves the jug to "here", not to a member. That line has never run on head, so whether the change matters there is not known.
+
 ## 10. Order
 
 After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
