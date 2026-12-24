@@ -154,10 +154,15 @@ places (#378) failed their own marks (`docs/design/portraits.md` on branch `clau
 
 ### The clean branch (24 Dec, `claude/shot-line-371`)
 
-Wording A, unchanged, on v2 with #432. Out: wording B, the hands question and the portrait wordings (#376, #377), the change of places (#378). The two inputs that caused three of A's four untold lines:
+Wording A, unchanged, on v2 with #432. Out: wording B, the hands question and the portrait wordings (#376, #377), the change of places (#378). The two inputs that caused three of A's four untold lines are mended:
 
 - **A secret name:** #432 closes it. "The Saltmarsh guild" no longer puts the Saltmarsh Smugglers on the list.
-- **Someone unconscious or dead** is on the list only when the page speaks of them, by name or as "the dwarf", "the ranger" (`ShotStep.people`). The wording still says what it said about them.
+- **"Unconscious" and "dead"** no longer stand after a name in the request. They made "Hilde lies unconscious" and "Pip lies there" on pages that do not say so.
+- With them goes a third, small thing: someone down whom the page passes over is not on the list (`ShotStep.people`), so the picture does not stand them up beside the others.
+
+Checked without a model on the 80 tuning pages (`spikes/shots-371/people.fsx`): the Smugglers are off the list of the page that had them, and one page loses a hero it passes over (Ysolde, bell-bandits seed 1, page 9). The other 78 lists are as they were.
+
+The rule that no two pages running have the same distance (it began with #378) is in arm A as it was marked, so it stays.
 
 **Who waits for the call.** Its input is the finished page, so it cannot start sooner. But the reader needs none of its answer: the line, the cast question and the place question are read only by the picture.
 Today the last two run before `PageReady`, which opens the quill: .61 s in the middle, 1.54 s at p95 (332 saved pages). All three can run after `PageReady`, at the start of the drawing:
@@ -168,7 +173,8 @@ Today the last two run before `PageReady`, which opens the quill: .61 s in the m
 
 The answers would be kept with the picture (`pictures.jsonl`) and not with the page, and with pictures off the calls are not made at all. This is not built: it is worth it only if the lines pass the gate.
 
-**The timing, planned before it runs** (play mode, 1 minute): `shots --label 371-play`, the 40 tuning pages, which the wording has seen; only the seconds are read. The limit is 1 s, on the middle call. At 1 s or less the call may stay where
+**The timing, planned before it runs** (play mode, about 2 minutes): `shots --set tune2 --label 371-play`, the 40 pages of round 4. The seconds decide. The lines are looked at for one thing only, whether the untold words that our request
+caused are gone (Hilde, Pip, the Smugglers); that is a check of the repair, not a mark. The limit is 1 s, on the middle call. At 1 s or less the call may stay where
 it is. Over it, the call may land only after `PageReady`, and the coordinator says first whether the later picture and voice are accepted. If not, the ticket ends here and the gate pages stay unread.
 
 **After a gate that passes: the drawing check.** A better line is worth nothing if the picture is not better. Marks 8 to 10 above, drawn once on the gate's 48 pages, old line against new, same seeds, both with v2's portraits; two blind readers.

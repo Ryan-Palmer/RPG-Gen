@@ -4,20 +4,29 @@ module RPGGen.Engine.ShotStep
 
 open System
 open System.Diagnostics
+open System.Text.RegularExpressions
 open System.Threading
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
 /// Who someone is, as a page may call them ("the dwarf", "the ranger"): what a picture's prompt says of them too
-/// (`Illustrate.lead`), and a hero's class.
+/// (`Illustrate.lead`), and a hero's class. Never that they are down: only the page tells that. Told "unconscious", the model wrote "Hilde
+/// lies unconscious" for a page that did not say so.
 let private callings (seen: World) (character: Character) =
     Option.toList (Illustrate.lead character)
     @ (if List.contains character.Id seen.Party then Option.toList character.Class else [])
 
+/// Words of a calling that fit half the world.
+let private anyone = [ "man"; "woman"; "person"; "boy"; "girl"; "child"; "grown"; "male"; "female" ]
+
+/// Words a page has for someone who is down and whom it does not name ("her fallen companion").
+let private fallen =
+    Regex(@"\b(fallen|companions?|friends?|unconscious|senseless|motionless|lifeless|prone)\b", RegexOptions.IgnoreCase)
+
 /// The people a line may hold, the party first: of those the players can see in `seen` (PlayersView.worldWith), the party,
 /// whoever is in the fight, and anyone else only if the page's words name them. The model put a bystander whom the page
-/// leaves out, and a watcher it only hints at, into the picture. Someone unconscious or dead is in it only when the page speaks of them, by name or as "the ranger":
-/// a list that held them drew them into pages about others.
+/// leaves out, and a watcher it only hints at, into the picture. Someone unconscious or dead whom the page passes over is
+/// left out too: it names them, calls them "the ranger", or speaks of someone fallen.
 let people (seen: World) (narration: string) =
     let fighting = seen.Combat |> Option.map (_.Order >> List.map _.Id) |> Option.defaultValue []
 
@@ -27,29 +36,26 @@ let people (seen: World) (narration: string) =
 
     let named character = Illustrate.namedInShot narration character || several character
 
+    // "the dwarf", "the ranger", but not "the woman": that may be anyone.
     let called character =
         callings seen character
         |> List.collect (Cues.words >> Set.toList)
+        |> List.filter (fun word -> word.Length > 2 && not (List.contains word anyone))
         |> List.exists (fun word -> Cues.hasWord $"the {word}" (narration.ToLowerInvariant()))
 
-    PlayersView.present seen
-    |> List.filter (fun character ->
-        let ours = List.contains character.Id (seen.Party @ fighting)
+    let shown =
+        PlayersView.present seen
+        |> List.filter (fun character -> List.contains character.Id (seen.Party @ fighting) || named character)
 
-        match character.Life with
-        | Alive -> ours || named character
-        | Down
-        | Dead -> named character || (ours && called character))
+    let isTold (character: Character) =
+        character.Life.IsAlive || named character || called character || fallen.IsMatch narration
+
+    // Both heroes down, and the page says "they": all of them.
+    (match List.filter isTold shown with
+     | [] -> shown
+     | told -> told)
     |> List.sortBy (fun character ->
         seen.Party |> List.tryFindIndex ((=) character.Id) |> Option.defaultValue Int32.MaxValue)
-
-/// Who someone is, for the request, and whether they are down.
-let private words (seen: World) (character: Character) =
-    [ yield! callings seen character
-      match character.Life with
-      | Alive -> ()
-      | Down -> yield "unconscious"
-      | Dead -> yield "dead" ]
 
 /// The answer's schema: these people, and every distance but the last page's.
 let schema (people: Character list) (last: string option) =
@@ -83,7 +89,7 @@ let write (engine: Engine) (seen: World) (narration: string) (last: string optio
                     engine.ShotWriter
                     "Shot"
                     (schema here last)
-                    (ShotPrompts.user narration place (here |> List.map (fun person -> person, words seen person)))
+                    (ShotPrompts.user narration place (here |> List.map (fun person -> person, callings seen person)))
                     ct
 
             let shot = answer |> Result.bind (ShotLine.shot here)

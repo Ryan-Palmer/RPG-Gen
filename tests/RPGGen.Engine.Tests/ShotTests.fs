@@ -243,7 +243,7 @@ let tests =
                   "a foe unnamed"
           }
 
-          testTask "the request says who is who and who is down, so a page's 'the dwarf' is known" {
+          testTask "the request says who is who, never who is down, so a page's 'the dwarf' is known" {
               let server = new Server(HttpStatusCode.OK, Json.serialize draft)
 
               let fallen =
@@ -259,7 +259,8 @@ let tests =
 
               let! _ = asked server seen "The dwarf lies still." None
               let body = Expect.wantSome (List.tryExactlyOne server.Bodies) "one call"
-              Expect.stringContains body "[bram] Bram: a man, a dwarf, fighter, unconscious" "who he is"
+              Expect.stringContains body "[bram] Bram: a man, a dwarf, fighter" "who he is"
+              Expect.isFalse (body.Contains "fighter, unconscious") "his state is the page's to tell"
           }
 
           testTask "an answer that cannot be read is an error after one call, and the page goes on" {
@@ -285,9 +286,27 @@ let tests =
 
               for life in [ Down; Dead ] do
                   Expect.equal (ids life "Mira runs for the rope.") [ mira ] "not a word of him"
+                  Expect.equal (ids life "Mira bows to the man at the bar.") [ mira ] "that is anyone"
                   Expect.equal (ids life "Mira kneels by Bram.") [ mira; bram ] "by name"
                   Expect.equal (ids life "Mira kneels by the dwarf.") [ mira; bram ] "by his people"
+                  Expect.equal (ids life "Mira stands over her fallen companion.") [ mira; bram ] "as someone fallen"
                   Expect.equal (ids life "Mira drags the fighter away.") [ mira; bram ] "by his class"
+
+              let bothDown =
+                  let before = brought Down
+
+                  { before with
+                      Characters =
+                          before.Characters.Add(
+                              mira,
+                              { before.Characters[mira] with
+                                  Life = Down }
+                          ) }
+
+              Expect.equal
+                  (ShotStep.people bothDown "They tumble down the stairs." |> List.map _.Id)
+                  [ mira; bram ]
+                  "a page about both"
 
               Expect.equal (ids Alive "Mira runs for the rope.") [ mira; bram ] "on his feet"
           } ]
