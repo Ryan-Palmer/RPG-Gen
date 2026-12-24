@@ -20,6 +20,7 @@ let private held =
     [ item "bow" "Longbow" (Weapon "longbow")
       item "hammer" "Warhammer" (Weapon "warhammer")
       item "knife" "Dagger" (Weapon "dagger")
+      item "sword" "Shortsword" (Weapon "shortsword")
       item "tools" "Thieves' Tools" Gear
       item "book" "Spellbook" Gear
       item "sign" "Holy Symbol" Gear
@@ -55,6 +56,7 @@ let tests =
                 "tools", "Beneath a rotting crate he finds a heavy leather satchel and pulls it free."
                 "tools", "She pulls a few coins from her pouch, offering them to the shadows."
                 "ledger", "He walks to the edge of the pier."
+                "sword", "He takes the coin without a word."
                 "sign", "Her calm manner and silver pendant win over the gondolier."
                 "mail", "Her satchel slips into the canal."
                 "hammer", "A thief snatches a heavy satchel from a nearby mooring." ]
@@ -63,6 +65,7 @@ let tests =
               true
               [ "bow", "She leaves her bow on the ferry landing."
                 "hammer", "The hammer slips from her hand and is gone."
+                "sword", "The sword slips from her hand."
                 "tools", "Her last pick snaps in the lock."
                 "book", "The book falls into the canal."
                 "ledger", "He sells the ledger to the clerk."

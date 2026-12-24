@@ -53,12 +53,15 @@ let private fitsBag (item: Item) =
     | Weapon key -> key = "dagger"
     | _ -> true
 
-/// "Her bow" is a longbow and "the hammer" a warhammer: the end of a compound, as the object check reads it (`Objects`).
+/// "Her bow" is a longbow and "the hammer" a warhammer: the end of a compound, as the object check reads it (`Objects`); but no "word" is a sword.
 let private endsName (spoken: Set<string>) (word: string) =
     spoken
     |> Set.exists (fun said ->
         let said = if said.Length > 4 then said.TrimEnd 's' else said
-        (said.Length >= 4 || said = "bow" || said = "axe") && word.EndsWith(said, StringComparison.Ordinal))
+
+        said <> "word"
+        && (said.Length >= 4 || said = "bow" || said = "axe")
+        && word.EndsWith(said, StringComparison.Ordinal))
 
 /// Do these words speak of the thing as one that could leave its owner: by its name, by a word that takes it in, or as what is in a bag
 /// that is lost?
@@ -103,7 +106,7 @@ let private taken (world: World) (op: Op) =
 
 /// The ops that take a hero's thing nobody spoke of, each with its reason, and the others. `texts`: the player's words, the acts
 /// and the plan of the page, never its prose; `input`: the player's words alone. An answer that pays a member coin keeps its ops: the thing
-/// may be what was sold. So does a handover beside a payment, which the payer's gear question has judged (`PayerGear`, #280).
+/// may be what was sold. So does a handover beside a payment: the payer's gear question has judged it by now (`PayerGear`, #280; `Settle` runs first).
 let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list) : Op list * Rejection list =
     let texts = input :: texts
 
