@@ -100,7 +100,7 @@ Runs `20261224-105438-404-r2-head-a`, `20261224-105909-404-r2-head-b`, `20261224
 | Q4 no errors | 0 | 0 | passes |
 | Q5 `casts` seen set | at most one line below head | not run yet: the job named a set that does not exist; queued again | open |
 
-- **Q1.** Six lines are right 6 of 6 and two Heroism lines 5 of 6 (one of the nine, Ensnaring Strike, is right at head too). "Pip uses his Entangle spell on the goblin" is 0 of 6: the Interpreter itself answers "Pip has no Entangle", though the spell is offered. The no-magic question is not the cause this time, so round 2's second change cannot reach it. "Casts goodberry and shares the berries out" is 2 of 6: a Wisdom or a Survival check, or no roll.
+- **Q1.** Five lines are right 6 of 6 and two Heroism lines 5 of 6 (one of the five, Ensnaring Strike, is right at head too). "Pip uses his Entangle spell on the goblin" is 0 of 6: the Interpreter itself answers "Pip has no Entangle", though the spell is offered. The no-magic question is not the cause this time, so round 2's second change cannot reach it. "Casts goodberry and shares the berries out" is 2 of 6: a Wisdom or a Survival check, or no roll.
 - **Q3.** All three lost answers are "casts healing word on Garrick", 3 of 6 at head and 0 at new ("ordinary, no roll needed"). Head was under 4, so the line is not counted as lost. Six answers cannot say whether this is noise.
 
 **Known spells, head and new (no mark).** Right answers of 6:
