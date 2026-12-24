@@ -1,0 +1,9 @@
+[
+  {"case":0,"first":6,"again":false,"left":false,"fits":true},
+  {"case":1,"first":2,"again":false,"left":false,"fits":true},
+  {"case":4,"first":null,"again":false,"left":false,"fits":null},
+  {"case":5,"first":null,"again":false,"left":false,"fits":null},
+  {"case":7,"first":2,"again":false,"left":false,"fits":true},
+  {"case":8,"first":null,"again":false,"left":false,"fits":null},
+  {"case":9,"first":null,"again":false,"left":false,"fits":null}
+]

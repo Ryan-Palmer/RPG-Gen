@@ -421,6 +421,26 @@ party stands.
 event was told there, and what then ends the act. If it happens even once in seven, propose the smallest cure, for
 example: told and answered by one reply counts as happened, unless the party left.
 
+**Result, 24 December: not met.** Run on `2909789d`, to the end (`evals/runs/20261224-000500-336-events/`; readers'
+marks in `spikes/events-336/turn-read-*.json`).
+
+| Mark | Bar | Result |
+|---|---|---|
+| Openings with two usable drafts | 8 of 10 | **3 of 10** (code check alone; readers not asked) |
+| Stories that reach the event's place; told once | 5; all but one | only 3 stories had an event: **says nothing** |
+| #335: stories that reach the turning point's place, with a page after | 4 | 5 |
+| #335: told exactly once, none twice | all but one | **3 of 5**, none twice |
+| #335: the act ends before page 3 | at most 1 | 0 |
+| The telling page's question said no to a told event | counted | 0 of 3 |
+| Failed turns, broken rules | 0 | 0 |
+
+- **Drafting:** the code check threw away both events when one was bad: two at one place, the turning point's place,
+  where the party stands, a place not in the cast, or over 200 characters (replayed from the model server's log,
+  `spikes/events-336/why.fsx`).
+- **Telling:** in two stories the page given the note did not tell the event, and nothing tells it again. The note's
+  wording was new for this run ("if their action takes them away ... do not tell it yet"); the first experiment's
+  wording told 23 of 24 and #335's rerun 6 of 7. The wording is the suspect, not shown.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
