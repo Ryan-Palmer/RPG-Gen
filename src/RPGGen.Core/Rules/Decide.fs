@@ -1262,7 +1262,6 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | ChangeGold(who, gold) -> decideChangeGold world (who, gold)
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
-    | NamePrice(who, gold, forWhat) -> Prices.decide world (who, gold, forWhat)
     | PromiseReward(who, gold, item, reason) ->
         // Beside a new quest, the same sum again is for the new one (#350).
         let newJob = ctx.Denials |> Option.exists (fun denials -> denials.Ops |> List.exists _.IsStartQuest)
@@ -1299,8 +1298,6 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     match op with
     | UpdateDescription(Location _, _) -> true
     | ChangeGold(_, gold) -> gold = 0
-    // A price of nothing, or for nothing said (#287).
-    | NamePrice _ -> true
     | RemoveCondition(who, _) -> who |> holds (fun person -> person.Life <> Dead && person.Conditions.IsEmpty)
     | AddCondition(who, _, _)
     | Fall(who, _, _)
@@ -1343,7 +1340,7 @@ type private Verdict =
     | Unjudged
     | Refused of reasons: string list
     /// The same money as a treasure in the answer (`TreasureCoin`), or a thing it hands over made again (`FoundTwice`):
-    /// dropped, not repaired. So are a paid reward's own promise (`Rewards.paidHere`, #350) and a price's (`Prices.isPrice`, #287).
+    /// dropped, not repaired. So is a paid reward's own promise (`Rewards.paidHere`, #350).
     | Repeats of reason: string
 
 /// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
@@ -1487,8 +1484,6 @@ let rec private settled
     let found =
         [ fun () -> refuse (refusedExcuses world judged applied accepted)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
-          fun () ->
-              onPage (fun _ -> Prices.promised accepted |> List.map (fun (index, reason) -> index, Repeats reason))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
           if not down then
               fun () ->

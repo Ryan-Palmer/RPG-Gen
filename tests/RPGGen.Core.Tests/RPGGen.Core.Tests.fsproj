@@ -13,7 +13,6 @@
     <Compile Include="NoHoldsCases.fs" />
     <Compile Include="AskedTests.fs" />
     <Compile Include="PromisesTests.fs" />
-    <Compile Include="PriceTests.fs" />
     <Compile Include="GiftsTests.fs" />
     <Compile Include="HelpingTests.fs" />
     <Compile Include="FoundTwiceTests.fs" />

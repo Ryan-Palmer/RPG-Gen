@@ -87,12 +87,8 @@ Op rules:
   completed or a dangerous foe overcome).
 - ChangeGold when coin changes hands; negative to pay. {Slice.goldOnly}
   A meal, a round of drinks, a night's bed for the party or some other small thing costs 1 gold.
-- NamePrice when someone says what they want from the party for a thing or a service (Who: the seller, or null if
-  they are not in the state). Asking a price or haggling over it buys nothing, even after a won roll: write
-  NamePrice alone, and the beat ends with the price named. Only when the player's words buy, pay or take the thing
-  do coin and thing change hands.
-- PromiseReward when someone here offers the party a reward now for something the party does or brings: gold, or an
-  Item they hold (gold 0), and a short Reason.
+- PromiseReward when someone here offers the party a reward now: gold, or an Item they hold (gold 0), and a
+  short Reason.
 - KeepPromise when a promise listed in PROMISES is paid, whether coin is counted out or a purse handed over. InFull:
   true, or false if they agree to pay less than is owed for now. Shares: the one member who takes it and the Amount they
   get; more members only when the player's words divide it, each with their own part. This op moves the coin or the item

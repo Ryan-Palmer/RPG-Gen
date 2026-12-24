@@ -79,7 +79,6 @@
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Rewards.fs" />
-    <Compile Include="Rules/Prices.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Handed.fs" />

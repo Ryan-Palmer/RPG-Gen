@@ -143,10 +143,6 @@ let genOp (current: World) : Gen<Op> =
               (pick [ Hostile; Indifferent; Friendly ])
           Gen.map2 (fun target tag -> SetTag(target, tag)) anyTarget anyTag
           Gen.map2 (fun target tag -> RemoveTag(target, tag)) anyTarget anyTag
-          Gen.map2
-              (fun who gold -> NamePrice(who, gold, "a ride"))
-              (Gen.oneof [ Gen.constant None; anyCharacter |> Gen.map Some ])
-              (pick [ -1; 0; 3 ])
           Gen.map2 (fun key value -> SetFact(key, value)) (pick [ "bridge"; "Bad Key" ]) (pick [ "burned"; "" ])
           anyName |> Gen.map (fun title -> StartQuest(title, "a goal"))
           anyQuest |> Gen.map (fun quest -> UpdateQuest(quest, "a note"))

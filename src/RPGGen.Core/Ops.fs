@@ -98,9 +98,6 @@ type Op =
     | Unequip of who: CharacterId * item: ItemId
     | SpendResource of who: CharacterId * resource: string * amount: int
     | ChangeGold of who: CharacterId * gold: int // negative spends
-    /// Someone says what the party would pay for a thing or a service (#287, #490): no coin moves, nothing is bought and
-    /// nothing is promised (`Prices`). None: a seller who is not in the state.
-    | NamePrice of who: CharacterId option * gold: int * forWhat: string
     /// Someone here promises the party a reward now (#245): coin, or an item they hold (gold 0), for a reason.
     /// Paying it later is a KeepPromise.
     | PromiseReward of who: CharacterId * gold: int * item: ItemId option * reason: string
