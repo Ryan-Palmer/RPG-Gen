@@ -915,11 +915,11 @@ The roads set (`evals/scenarios/roads/`, #451, 24 Dec): one story per opening, 1
 other line presses the map's button (`{ "Press": "words" }`, the words for when no road is open): `run roads --seeds 2`.
 The scorecard's `Roads` holds the journeys and their time. Marks S1 and S2 in `docs/design/travel.md`.
 
-The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
-`greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
 `run answers` (90 turns with `--seeds 3`) and `run answers2` (100 with `--seeds 1`): lines spoken to a person, and lines spoken to nobody (#379, `docs/design/people-answer.md`). Each was a blind
 set and is spent; `run talk` is the set the wording was changed on.
 
+The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
+`greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
 `RPGGen.Eval run passive --seeds 3 --label <name>` (9 stories, 135 turns plus about 135 short bot calls). Not run
 yet. Before #30's pacing changes: two runs at one commit for the noise of `Stalls`, `StalledPages` and
 `StuckPages`, then the pacing change is judged against that spread.
