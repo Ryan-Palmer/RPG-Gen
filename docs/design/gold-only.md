@@ -213,6 +213,23 @@ What goes wrong is in the Beat, which is written first. The scene already has a 
 
 So the new prompt seems to move the Beat's wording on this line (grey shapes 5 of 6, before 9 of 41), and the missing op follows. Why money lines would do that is not known; only runs with the lines changed one at a time could show it. Other foes do not show a loss: cutthroats 6 of 6 (before 40 of 41), wreckers 2 of 3 (3 of 3), the crossbow 3 of 3 (1 of 3), skeletons 0 of 3 (0 of 3). The thing behind the rune door is 0 of 6 (before 13 of 41, today's head 0 of 3).
 
+### Mark 1 on the main Resolver set: passes, exactly on the limit
+
+Three runs an arm, side by side, 195 labels each:
+
+| Run | Head `3616a118` | New `c31f57a1` |
+|---|---|---|
+| 1 | 174 (`20261224-065107-329-res-head`) | 167 (`20261224-115830-329-res-fixed`) |
+| 2 | 173 (`20261224-122051-329-res2-head`) | 178 (`20261224-122339-329-res2-new`) |
+| 3 | 172 (`20261224-122914-329-res3-head`) | 168 (`20261224-123100-329-res3-new`) |
+| Mean | 173 | 171 |
+
+The gap is 2 and head's spread is 2. The rule fails a gap larger than the spread, so this passes with nothing to spare. The new build also varies more: 11 between its runs.
+
+- **Wolves made:** head 7 of 9 tries, new 4 of 9 (0, 3 and 1 of 3). The 0 of 3 did not hold, so the table above overstated the loss, but the line is still behind, and its six labels equal the whole net gap (519 against 513). The Beat says only "grey shapes" in 7 of the new build's 9 tries and in 3 of head's 9. Wolves came from such a Beat in 2 of 7 and 1 of 3, and from every other Beat in 2 of 2 and 6 of 6.
+- **`quest-ended`:** head 9 of 9, new 6 of 9, one line.
+- **`subdued`:** head 12 of 18, new 15 of 18.
+
 ## 10. Order
 
 After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
