@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#427 comparing runs says when LM Studio's engine changed (24 Dec, branch `claude/runtime-line`, not merged; `docs/evals.md` "Never across an engine change"). `Eval/SameEngine.fs`: a warning above `compare`, `jobs compare`, `images compare`, `latency` and `sameness`. No model used.
+
 #384, #391, #410 who moved (24 Dec; `docs/design/who-moved.md` sections 7 and 8). The full design failed its tuning marks, and its fallback D could not be judged: 9 pages from 4 player lines, 10 from 5 needed. No code landed (it stays on branch `claude/who-moved-391-4918c3`); the gate and blind sets are still unasked. Next, if anybody takes it up: pages from new player lines.
 #406 the creature question (23 Dec, branch `claude/creature-question-406`, not merged; `docs/design/more-creatures.md` section 7). After the Resolver, a new creature is asked about by its look and gets one of the 59 blocks, within the encounter budget; a person keeps a person's. Marks and sets are committed. The blind half passed its marks on its one run (`20261224-020557-406-blind`: right block 41 of 48 against 20 today, no person of 27 given a creature's), C1 with nothing to spare; C5 (time) passes in play mode, 0.45 s. The dev A/B meets S1 to S6, but only 2 blocks changed and neither creature was fought. At Normal the budget lets about a third of the changes through, at Hard nearly all. **Next:** the dev A/B, head against new, when the coordinator agrees.
 
