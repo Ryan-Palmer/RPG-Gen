@@ -189,6 +189,19 @@ new readers.
 | A page sets a task or a deadline, or gives away what waits there | 0 | not counted |
 | The journal's line and the ring agree with what a page has told | all, by code | none |
 
+**How it is scored** (frozen on 24 Dec 2026, before any run; `spikes/lead-486/five-play.fsx`, `five-score.fsx`):
+
+- The new build plays all 20 worlds for 8 pages. v2 plays the first 10 (w01 to w10) for 5. One try each. A story that stops early, or never opens, counts as a miss in each mark that
+  has a bar "of 20"; it is not played again.
+- Two readers get both builds mixed, with no word of which is which (`spikes/clues-486/reader.md`, the brief of the count of 30). A third
+  reader, who judges no story, matches each answer with the key (`matcher.md`). The first mark is met when both readers' answers match `LEAD` or `ACT`; the second
+  when both match the reason too and both say the goal is clear.
+- Two other readers get the new build's eight pages with the act's place and its secret (`eight-reader.md`). "By page 8 a page has named the act's place" needs
+  both. A task, a deadline or a secret counts when both say so; when one does, I read it and report it beside the count.
+- Went to the lead, named early, act 1 over, and the journal and ring: code. "Named" is a plain text search over what a player can read
+  (narration, journal line, the DM's answers), not the rule that the journal itself uses, so a fault in that rule shows. (A planted one did, before the run: the journal named a place that only the picture's prompt had named. Mended.)
+- "The party went to the lead" is Core's place, which can be wrong (#435): the stories where Core and the second readers disagree are listed.
+
 **A. By code.** A loss planted in every saved story (killed, angered, fled, destroyed): the rule holds after the step, no
 found clue moves, the list is never empty, and stories with no loss fold as now.
 

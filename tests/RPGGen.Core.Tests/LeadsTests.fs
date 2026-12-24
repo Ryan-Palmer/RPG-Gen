@@ -129,6 +129,28 @@ let tests =
               Expect.isNone (Leads.due pages world "Hello.") "a page has named it"
           }
 
+          test "a place that only the picture's prompt names is not known to the party" {
+              let drawn =
+                  { page 1 "They look out over the marsh." [ PartyMoved(lead.At, start.Party) ] with
+                      Shot =
+                          Some
+                              { Shot = "The Tallow Foundry smokes far off"
+                                Mood = "grey" } }
+
+              let pages = [ sent; drawn ]
+              let world = Evolve.ofPages pages
+              let words = Leads.belief pages world |> Option.map _.Words
+
+              Expect.equal
+                  words
+                  (Leads.belief [ sent ] start |> Option.map _.Words)
+                  "the journal says no more than before"
+
+              Expect.isTrue
+                  (Option.isSome (Leads.due pages world "Hello."))
+                  "and whoever they are with still tells the way"
+          }
+
           test "the page says how far it is in the words of the map's slip" {
               let foundry = LocationId "tallow-foundry"
 

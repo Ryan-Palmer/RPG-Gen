@@ -62,7 +62,8 @@ let destination (world: World) : Destination option =
 let private unnamed (pages: Page list) (world: World) : Destination option =
     destination world
     |> Option.filter (fun destination ->
-        not (PlayersView.told pages destination.Entry.Name) && destination.Place <> Some world.PartyLocation)
+        not (PlayersView.couldRead pages destination.Entry.Name)
+        && destination.Place <> Some world.PartyLocation)
 
 /// Whether a line of the DM's notes would give the act's place away: none may, but the one of somebody who tells of it.
 let givesAway (pages: Page list) (world: World) (line: string) =
@@ -80,7 +81,8 @@ let private lost (world: World) (pointer: Pointer) =
     | Quest _ -> true
 
 /// A page has sent the party to the lead: it named the place where the lead is to be found.
-let private sent (pages: Page list) (world: World) (lead: Lead) = PlayersView.told pages (World.placeName world lead.At)
+let private sent (pages: Page list) (world: World) (lead: Lead) =
+    PlayersView.couldRead pages (World.placeName world lead.At)
 
 /// Who or what tells it, by name.
 let holderName (world: World) (pointer: Pointer) =
@@ -412,7 +414,7 @@ let belief (pages: Page list) (world: World) : Belief option =
     |> Option.bind (fun (destination, lead) ->
         let name = destination.Entry.Name
 
-        match pages |> List.tryFindIndex (fun page -> PlayersView.told [ page ] name) with
+        match pages |> List.tryFindIndex (fun page -> PlayersView.couldRead [ page ] name) with
         | Some index ->
             let before = List.truncate index pages
             let page = pages[index]

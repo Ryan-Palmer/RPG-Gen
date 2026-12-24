@@ -105,11 +105,13 @@ let private ownWords (page: Page) =
         | _ -> None)
     |> Option.defaultValue page.Narration
 
-/// The words a page puts before the players: its narration, its margin summary (the journal), its picture's shot (the
-/// picture's prompt) and the answers given at the table while it was the latest page.
-let private shown (page: Page) =
-    ownWords page :: page.Summary :: (page.Shot |> Option.map _.Shot |> Option.toList)
-    @ (page.Asides |> Option.defaultValue [] |> List.map _.Answer)
+/// The words of a page that the players can read: its narration, its margin summary (the journal) and the answers given at
+/// the table while it was the latest page.
+let private readable (page: Page) =
+    ownWords page :: page.Summary :: (page.Asides |> Option.defaultValue [] |> List.map _.Answer)
+
+/// The words a page puts before the players: what they can read, and its picture's shot (the picture's prompt).
+let private shown (page: Page) = readable page @ (page.Shot |> Option.map _.Shot |> Option.toList)
 
 /// Is the item in a party member's hands, or in something that is (a pack, a chest they carry)?
 [<TailCall>]
@@ -666,6 +668,9 @@ let namesWhole (name: string) (text: string) =
 /// Whether a page's words name a place in full. One word of a name (`named`) is not enough here, as the map then shows
 /// the whole name.
 let told (pages: Page list) (name: string) = pages |> List.exists (shown >> List.exists (namesWhole name))
+
+/// Whether the players could read a place's name in full: a name that only the picture's prompt has tells them nothing.
+let couldRead (pages: Page list) (name: string) = pages |> List.exists (readable >> List.exists (namesWhole name))
 
 /// Whether a players'-view prompt may show this person: a party member or anyone in the fight always; anyone else
 /// not hidden (in `Seen.World`) and not in an unknown place.
