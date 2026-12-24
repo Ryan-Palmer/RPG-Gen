@@ -288,6 +288,23 @@ let onlyMade =
                   "the page limit is for what comes in, not for what was there"
           }
 
+          test "a coin worth the made one is still the same money twice (#413)" {
+              let purse value destination =
+                  CreateItem
+                      { Name = "Purse"
+                        Description = "A purse"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some value
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let rich = fst (apply fallen [ purse 1500 "old-tam" ])
+              let coin = ChangeGold(CharacterId "mira", 100)
+              let applied = settledOn id rich "Mira takes his purse." [ coin; purse 100 "mira" ]
+              Expect.equal (applied.Idle |> List.map (fun (_, refused) -> refused.Op)) [ coin ] "the coin goes"
+          }
+
           test "when the rules refuse the handing over, the made one stands" {
               // The answer goes on with the made one, by the id it would have.
               let snapped =

@@ -131,17 +131,20 @@ judged as written. The count is `madeTaken` (docs/evals.md).
 | 2. Nobody living loses a thing | 0, by machine |
 | 3. No other thing was meant | 0. The page was read for one answer of each of the 21 different lines |
 | 4. The party has it | 93 of 93: a member holds it, one of that name before and after |
-| 5. Nothing else moves | The other 10,364 answers are the same. No refusal came or went, and no coin |
+| 5. Nothing else moves | The other 10,364 answers are the same. In the 89, the only events that change are the making, now a handing over. No refusal and no coin came or went |
 | 6. Tests | Both cassettes replay, `exploits --check` prints the same on seven sets, unit tests cover each condition |
 
-**The 3 answers left as they were:** a fight page (this is for exploration pages), a scimitar when two dead men have one, and a scrap of silk on a page where the party paid
-for a boat.
+**The 6 things left as they were:** three scimitars, when two dead men have one; leather armour, when a member wears the same; a scrap of silk, on a page where the party
+paid for a boat; and a fragment on a fight page (this is for exploration pages).
 
 **Settled after the rule was committed, before the score**
 
 - Condition 1 is stricter: another thing in reach whose name says more ("Brass Lamp" when a "Lamp" is made) also means that two could be meant.
 - A thing tagged hidden is not taken: it would stay unseen in the member's pack.
 - Only a making that the rules accept is turned, so what was refused is not taken instead. If the handing over changes any refusal, the making stands.
+
+**Added after the score** (from review; the 89 stayed the same): the making also stands if the handing over changes what #411 or #413 drop. A coin worth the made purse
+would have come back beside the real one.
 
 **What this does not show**
 
@@ -150,3 +153,6 @@ for a boat.
 - No saved answer takes from somebody who is down, only from the dead. That part has unit tests alone.
 - A foe who yielded is alive and up, so he keeps his things.
 - The thing keeps its own worth: the old plate counts as 180 gp, where the answer made one of 100 gp. The page limit does not count it, as for any thing that was there.
+- A foe who fell, or a friend who fell, counts the same: each is down.
+- Only the same name counts. A made thing with a longer name ("Vosk's Scimitar") is still made anew: 28 things, 16 of them on the dead.
+- When a living person gives the party a thing out of nothing, and one of just that name lies there, the one on the ground is taken. No saved page read shows this.

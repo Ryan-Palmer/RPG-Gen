@@ -1508,7 +1508,7 @@ let rec private settled
         settled ctx world judged down (applyPass ctx world judged)
 
 /// Take each thing itself where the answer only made it (`FoundTwice.instead`, #424), one at a time. The answer is judged as written first, so what the
-/// rules refuse to make is never taken, and again with each handing over: when that changes any refusal, the made one stands.
+/// rules refuse to make is never taken, and again with each handing over: when that changes any refusal or dropped op, the made one stands.
 let private takingThings (ctx: Context) (world: World) (judged: (Op * Verdict) list) (written: Applied, accepted) =
     match ctx.Denials with
     | Some denials when written.Lowered.IsNone ->
@@ -1520,6 +1520,7 @@ let private takingThings (ctx: Context) (world: World) (judged: (Op * Verdict) l
 
             if
                 tried.Rejected = applied.Rejected
+                && tried.Idle = applied.Idle
                 && tried.Lowered.IsNone
                 && stood |> List.exists (fun (at, _, _) -> at = index)
             then
