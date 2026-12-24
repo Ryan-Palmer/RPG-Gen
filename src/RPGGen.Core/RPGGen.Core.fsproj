@@ -110,6 +110,7 @@
     <Compile Include="Combat/Round.fs" />
     <Compile Include="Combat.fs" />
     <Compile Include="Combat/Losses.fs" />
+    <Compile Include="Combat/ToldBlows.fs" />
   </ItemGroup>
 
   <ItemGroup>
