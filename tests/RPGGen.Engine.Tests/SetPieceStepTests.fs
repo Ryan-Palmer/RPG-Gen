@@ -253,8 +253,8 @@ let private withFits (suits: string -> bool) (choices: Result<ArcDraft.Obstacle,
     let writer =
         { (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer with
             Obstacle =
-                fun offered _ prompt _ ->
-                    allowed.Enqueue offered
+                fun offered prompt _ ->
+                    allowed.Enqueue(offered |> List.map SetPieces.choiceKey)
                     let index = min prompts.Count (choices.Length - 1)
                     prompts.Enqueue prompt
                     Task.FromResult choices[index]
@@ -290,7 +290,7 @@ let private choiceTests =
               let again, _, prompts, _ = withChoices [ bad; Ok choice ] plain
               Expect.isSome again.Head.SetPiece "the retry passes"
               Expect.equal prompts.Length 2 "two calls"
-              Expect.stringContains prompts[1] "Setting 'a mill, long shut'" "told why"
+              Expect.stringContains prompts[1] "the Setting of chapel is one of" "told why"
 
               for failing in [ bad; Error "no answer" ] do
                   let beats, guards, prompts, noted = withChoices [ failing ] plain
@@ -330,10 +330,19 @@ let private choiceTests =
           }
 
           test "the schema's lists are code's, and an answer in its shape reads" {
-              let text = Schema.arcObstacle [ "a2 chapel"; "a2 other" ] [ "warden"; "monk" ]
+              let fits: SetPieces.Fit list =
+                  [ for key in [ "chapel"; "quay" ] do
+                        ({ Beat = plain.Beats.Head
+                           Shape = (Shapes.tryShape key).Value }
+                        : SetPieces.Fit) ]
 
-              for word in [ "\"a2 other\""; "\"monk\""; "\"Feature\"" ] do
-                  Expect.stringContains text word word
+              let text = Schema.arcObstacle fits
+
+              for word in [ "a1 chapel"; "a1 quay"; "temple"; "jetty"; "saint"; "swan"; "warden"; "ferryman" ] do
+                  Expect.stringContains text $"\"{word}\"" word
+
+              for word in [ "a1 market"; "alley"; "giant"; "porter" ] do
+                  Expect.isFalse (text.Contains $"\"{word}\"") $"{word}: of a shape that does not fit"
 
               Expect.equal (Json.deserialize<ArcDraft.Obstacle>(Json.serialize choice)) (Ok choice) "round trip"
           } ]

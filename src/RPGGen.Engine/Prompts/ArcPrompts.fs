@@ -249,7 +249,7 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
 /// The set-piece call (#275, docs/design/set-pieces.md section 13), after an act's routes: which beat with which hand-made
-/// shape, of those that suit each other, and the nouns that make it part of the story.
+/// shape, of those that suit each other, and which of its listed nouns make it part of the story.
 let obstacleUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (fits: SetPieces.Fit list) =
     String.concat
         "\n"
@@ -270,19 +270,20 @@ let obstacleUser (about: string option) (world: World) (pages: Page list) (arc: 
               yield $"- [{SetPieces.choiceKey fit}] the {fit.Shape.Key} obstacle at {place}. Behind it: {fit.Beat.What}"
 
           yield ""
-          yield "The obstacles, with gaps for you to name:"
+          yield "The obstacles, with gaps for you to fill:"
 
           for shape in fits |> List.map _.Shape |> List.distinctBy _.Key do
-              let guards = shape.Guards |> List.map _.Noun |> String.concat ", "
+              let oneOf = String.concat ", "
               yield $"- {shape.Key}. It suits {shape.Suits}. What the party sees: {Shapes.gaps shape}"
-              yield $"  Setting: {shape.MustSetting}."
-              yield $"  Feature: {shape.MustFeature}."
-              yield $"  Guard, one of: {guards}."
+              yield $"  Setting, one of: {oneOf shape.Settings}."
+              yield $"  Feature, one of: {oneOf shape.Features}."
+              yield $"  Guard, one of: {oneOf (shape.Guards |> List.map _.Noun)}."
 
           yield ""
           yield "Choice: the one that belongs best in this story."
           yield
-              $"Setting and Feature: what stands in that obstacle's gaps here. Each is a common noun of one to {SetPieces.maxNoun} words in small letters, never a name, with no article and nothing else, and it must read well wherever its gap is in the sentences above. Setting is what the beat's place is, by its description."
+              "Setting: the one of that obstacle's settings that says best what the beat's place is, by its description."
+          yield "Feature: the one of that obstacle's features that belongs best at the place and in the story."
           yield "Guard: the one of that obstacle's guards who belongs best at the place and in the story." ]
 
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party

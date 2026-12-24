@@ -450,33 +450,6 @@ type Fit = { Beat: Beat; Shape: Shapes.Shape }
 
 let choiceKey (fit: Fit) = $"{StoryArc.beatKey fit.Beat.Key} {fit.Shape.Key}"
 
-/// The most words, and the most letters in all, a gap's noun may have.
-let maxNoun = 3
-
-let maxNounLength = 30
-
-/// A noun for a gap: small letters, no article. None when it is not one.
-let private noun (text: string) =
-    let words =
-        text.ToLowerInvariant().Split([| ' '; '\t'; '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries)
-        |> Array.toList
-
-    let bare =
-        match words with
-        | ("a" | "an" | "the") :: rest -> rest
-        | words -> words
-
-    let letters =
-        bare
-        |> List.forall (Seq.forall (fun letter -> System.Char.IsLetter letter || letter = '-' || letter = '\''))
-
-    let joined = String.concat " " bare
-
-    if bare.IsEmpty || bare.Length > maxNoun || joined.Length > maxNounLength || not letters then
-        None
-    else
-        Some joined
-
 /// The writer's choice among `fits` as its beat's set piece, with the guard it adds to the cast. Every problem is a line, for the retry.
 let ofDraft
     (world: World)
@@ -486,10 +459,11 @@ let ofDraft
     (fits: Fit list)
     (draft: ArcDraft.Obstacle)
     : Result<Beat list * CastEntry list, string list> =
-    let named gap text =
-        noun text
-        |> Result.requireSome
-            $"{gap} '{text}' is not a plain noun of one to {maxNoun} words and at most {maxNounLength} letters, with letters only"
+    /// The listed noun chosen for a gap of this shape.
+    let listed (shape: Shapes.Shape) gap nouns chosen =
+        let all = String.concat ", " nouns
+
+        List.contains chosen nouns |> Result.requireTrue $"the {gap} of {shape.Key} is one of: {all}"
 
     validation {
         let! fit =
@@ -497,27 +471,18 @@ let ofDraft
             |> List.tryFind (fun fit -> choiceKey fit = draft.Choice)
             |> Result.requireSome $"there is no choice '{draft.Choice}'"
 
-        and! setting = named "Setting" draft.Setting
-        and! feature = named "Feature" draft.Feature
-
         let shape = fit.Shape
-        let nouns = shape.Guards |> List.map _.Noun |> String.concat ", "
+        let! _ = listed shape "Setting" shape.Settings draft.Setting
+        and! _ = listed shape "Feature" shape.Features draft.Feature
+        and! _ = listed shape "Guard" (shape.Guards |> List.map _.Noun) draft.Guard
 
-        let! guard =
-            shape.Guards
-            |> List.tryFind (fun guard -> guard.Noun = draft.Guard)
-            |> Result.requireSome $"the Guard of {shape.Key} is one of: {nouns}"
-
+        let guard = shape.Guards |> List.find (fun guard -> guard.Noun = draft.Guard)
         let! block = blockFor world guard.Kind |> Result.requireSome $"no {guard.Noun} fits this party"
 
         let nouns: Shapes.Nouns =
-            { Setting = setting
-              Feature = feature
+            { Setting = draft.Setting
+              Feature = draft.Feature
               Guard = guard.Noun }
-
-        do!
-            (List.distinct [ setting; feature; guard.Noun ]).Length = 3
-            |> Result.requireTrue "Setting, Feature and Guard are three different nouns"
 
         let name, look = Shapes.guardOf shape nouns
 

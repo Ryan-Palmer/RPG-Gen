@@ -724,7 +724,7 @@ let private beats =
 
 let private choice: ArcDraft.Obstacle =
     { Choice = "a2 chapel"
-      Setting = "the Abbey"
+      Setting = "temple"
       Feature = "king"
       Guard = "warden" }
 
@@ -803,15 +803,25 @@ let private shapeTests =
                           Expect.isLessThanOrEqual line.Length Notebook.maxLine $"{shape.Key}: a notebook line"
           }
 
-          test "with the longest nouns a hint still fits its notebook line" {
-              let long letter = String.replicate SetPieces.maxNounLength letter
-
-              let nouns: Shapes.Nouns =
-                  { Setting = long "s"
-                    Feature = long "f"
-                    Guard = long "g" }
-
+          test "the listed nouns: small letters, no two of a shape the same, and every hint fits its notebook line" {
               for shape in Shapes.all do
+                  let guards = shape.Guards |> List.map _.Noun
+                  let nouns = shape.Settings @ shape.Features @ guards
+                  Expect.equal (List.distinct nouns) nouns $"{shape.Key}: each once"
+                  Expect.contains shape.Settings shape.Usual.Setting $"{shape.Key}: the usual setting"
+
+                  for noun in nouns do
+                      Expect.isTrue
+                          (noun <> "" && noun |> Seq.forall (fun letter -> System.Char.IsLower letter || letter = ' '))
+                          $"{shape.Key}: '{noun}'"
+
+                  let longest = List.maxBy String.length
+
+                  let nouns: Shapes.Nouns =
+                      { Setting = longest shape.Settings
+                        Feature = longest shape.Features
+                        Guard = longest guards }
+
                   for part in (Shapes.dress shape nouns (CastKey "s2") "skeleton").Parts do
                       for line in part.Hint.Lesson :: part.Hint.Clues do
                           Expect.isLessThanOrEqual line.Length Notebook.maxLine $"{shape.Key}: {line}"
@@ -860,7 +870,7 @@ let private shapeTests =
               Expect.equal (guards |> List.map _.Name) [ "Drowned Warden" ] "the guard"
               Expect.equal piece.Guards (guards |> List.map _.Key) "guards it"
               Expect.equal piece.Shape (Some "chapel") "its shape is kept"
-              Expect.stringStarts piece.Situation "The abbey stands" "small letters, one article"
+              Expect.stringStarts piece.Situation "The temple stands" "the setting"
               Expect.equal piece.Parts.Head.Effect "the king's lamp is burning" "the feature"
               Expect.equal (after |> List.filter _.SetPiece.IsSome |> List.length) 1 "one"
           }
@@ -879,7 +889,6 @@ let private shapeTests =
               for shape in Shapes.all do
                   let nouns = shape.Guards |> List.map _.Noun
                   Expect.isGreaterThanOrEqual nouns.Length 4 shape.Key
-                  Expect.equal (List.distinct nouns) nouns $"{shape.Key}: each once"
                   Expect.contains nouns shape.Usual.Guard $"{shape.Key}: the usual one"
 
                   Expect.isFalse
@@ -898,18 +907,8 @@ let private shapeTests =
               refused "another beat" "no choice 'a3 chapel'" { choice with Choice = "a3 chapel" }
               refused "no such shape" "no choice 'a2 nope'" { choice with Choice = "a2 nope" }
               refused "another shape's guard" "the Guard of chapel is one of" { choice with Guard = "wolf" }
-
-              for bad in
-                  [ ""
-                    "the"
-                    "mill. The way is open"
-                    "old mill by the sea"
-                    "mill, wet"
-                    "mill2"
-                    String.replicate 31 "a" ] do
-                  refused bad "Setting" { choice with Setting = bad }
-
-              refused "one noun twice" "three different" { choice with Feature = "abbey" }
+              refused "another shape's setting" "the Setting of chapel is one of" { choice with Setting = "forest" }
+              refused "a noun of its own" "the Feature of chapel is one of" { choice with Feature = "the Abbot" }
 
               let named name =
                   { Fixture.world with

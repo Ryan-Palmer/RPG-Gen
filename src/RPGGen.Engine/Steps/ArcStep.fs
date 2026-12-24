@@ -21,8 +21,8 @@ type ArcWriter =
         Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
-        /// The choices (a beat with a shape) and the guards a set piece may have, and the prompt (#275).
-        Obstacle: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Obstacle, string>>
+        /// What a set piece may be chosen from (a beat with a shape), and the prompt (#275).
+        Obstacle: SetPieces.Fit list -> string -> CancellationToken -> Task<Result<ArcDraft.Obstacle, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
@@ -65,9 +65,7 @@ let writer (engine: Engine) : ArcWriter =
       Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
-      Obstacle =
-        fun choices guards prompt ct ->
-            run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle choices guards) prompt ct
+      Obstacle = fun fits prompt ct -> run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle fits) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
       Hooks = None
       Odds =
@@ -291,11 +289,9 @@ let withObstacle
                 calls.Noted "setPiece none fits"
                 return beats, []
             | fits ->
-                let guards = fits |> List.collect (_.Shape >> _.Guards) |> List.map _.Noun |> List.distinct
-
                 let! chosen =
                     twice
-                        (calls.Obstacle (fits |> List.map SetPieces.choiceKey) guards)
+                        (calls.Obstacle fits)
                         (SetPieces.ofDraft world page arc.Cast beats fits)
                         (ArcPrompts.obstacleUser about world pages arc fits)
                         ct

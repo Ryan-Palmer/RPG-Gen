@@ -66,12 +66,13 @@ type Shape =
         Key: string
         /// The places and stories it fits, for the model's choice.
         Suits: string
-        /// What the place must be: for the question whether it suits a place, and for the noun.
+        /// What the place must be, for the question whether it suits a place.
         MustSetting: string
-        MustFeature: string
-        /// The guards it may have: the model picks one.
+        /// The nouns its gaps may have: the model picks one of each.
+        Settings: string list
+        Features: string list
         Guards: Guard list
-        /// Nouns that fit, for the tests and the evals.
+        /// Nouns for the tests, the question sets and the fit question. Frozen with them: play uses only the lists.
         Usual: Nouns
         /// The guard as somebody in the story.
         GuardName: string
@@ -107,8 +108,8 @@ let private chapel =
         "Any old built place with a high roof that water has got into: a chapel, temple, tomb, guildhall or castle hall; stories of floods, drowned towns, rivers and the sea.. It needs two people to act together"
       MustSetting =
         "one large, long room or hall, with a roof well over twelve feet high and only one storey: a chapel, a temple, a great hall; not a cave, a cellar, a ship or a building of many rooms"
-      MustFeature =
-        "a person or person-like being with hands and a head, which could be carved in stone holding a lamp: a saint, a king, an angel; the noun must not say stone or statue"
+      Settings = [ "chapel"; "temple"; "church"; "hall" ]
+      Features = [ "saint"; "angel"; "king"; "queen"; "monk"; "priest" ]
       Guards =
         [ guard GuardKind.Dead Pronouns.She "warden"
           guard GuardKind.Dead Pronouns.He "watchman"
@@ -204,13 +205,12 @@ let private thorns =
         "Any outdoor journey: forest, moor, mountains, coast; stories of a fey, cursed, hidden or long-forgotten place beyond the thorns"
       MustSetting =
         "a wide outdoor place that people travel through, one that could have cliffs in it: a forest, a moor, a valley; not a building, a road or open water"
-      MustFeature =
-        "a person, animal or legendary being that has two eyes and could be carved in stone much larger than life: a queen, a stag, a giant; the noun must not say stone or statue"
+      Settings = [ "forest"; "wood"; "moor"; "valley" ]
+      Features = [ "queen"; "king"; "lion"; "owl" ]
       Guards =
         [ guard GuardKind.Living Pronouns.She "hunter"
           guard GuardKind.Living Pronouns.He "traveller"
           guard GuardKind.Dead Pronouns.It "skeleton"
-          guard GuardKind.Dead Pronouns.She "dead traveller"
           guard GuardKind.Beast Pronouns.It "wolf" ]
       Usual =
         { Setting = "forest"
@@ -272,7 +272,7 @@ let private thorns =
       Teams = []
       Alarm =
         [ "The thorns rustle, though the wind has dropped."
-          "The briar {guard} turns toward the party, and the briars wound about it creak."
+          "The briar {guard} turns toward the party, and the briars on {its} back creak."
           "The briar {guard} comes away from the thorns, and long spikes push out through the briars on {its} body."
           "The briar {guard} attacks." ] }
 
@@ -283,8 +283,8 @@ let private draught =
         "Any built or dug place with a long room: crypt, temple, cellar, castle, mine, wizard's tower; stories of a vault, a prison, a tomb or a secret way in"
       MustSetting =
         "one long indoor or underground room or passage with walls, a floor and a roof: a crypt, a cellar, a throne room; not a whole building"
-      MustFeature =
-        "a thing that burns with a real flame and stands on the floor on its own foot, heavy but possible for one person to drag, with a flame that a skin of water puts out: a brazier, a candle stand, a fire basket; not a lamp, a hearth, a torch or a magic light"
+      Settings = [ "crypt"; "cellar"; "hall"; "chamber"; "cavern"; "passage"; "tunnel" ]
+      Features = [ "brazier"; "fire basket" ]
       Guards =
         [ guard GuardKind.Living Pronouns.She "warden"
           guard GuardKind.Living Pronouns.He "watchman"
@@ -296,7 +296,7 @@ let private draught =
           Feature = "brazier"
           Guard = "ghoul" }
       GuardName = "Gatebound {guard}"
-      GuardLook = "a gatebound {guard}, silent, which follows the light"
+      GuardLook = "a gatebound {guard}, silent, always turned toward the light"
       Situation =
         "Brass chimes hang low in the arch across this long {setting}, ringing in the draught from a crack beside it. Beyond, only a few paces short of a huge iron gate, the only way on, a gatebound {guard} walks in the glow of a tall {feature}. The gate lifts slightly when the {guard} steps away, and drops when {it} returns. One small lamp burns on this side."
       Parts =
@@ -359,13 +359,12 @@ let private market =
         "any built-up place in the open air in a town or village: a street, market, alley, square or yard; stories of a hidden yard, a back way, a secret house or a thief's trail. Not a room, a cellar, open country or a waterside"
       MustSetting =
         "an open-air place between buildings in a town: a market, an alley, a square; not a building, a room, a whole town or a waterside"
-      MustFeature =
-        "a person or person-like being with two hands, which could be carved in stone holding something up: a merchant, a saint, a giant; the noun must not say stone or statue"
+      Settings = [ "market"; "street"; "lane"; "alley"; "square"; "yard" ]
+      Features = [ "saint"; "angel"; "king"; "queen" ]
       Guards =
         [ guard GuardKind.Living Pronouns.She "porter"
           guard GuardKind.Living Pronouns.He "watchman"
           guard GuardKind.Dead Pronouns.It "skeleton"
-          guard GuardKind.Dead Pronouns.He "dead watchman"
           guard GuardKind.Beast Pronouns.It "mastiff" ]
       Usual =
         { Setting = "market"
@@ -435,13 +434,12 @@ let private quay =
         "any open-air place where a boat can tie up, of wood or stone: a quay, pier, wharf, landing, jetty or canal side; stories of smugglers, ferries, islands, rivers and the sea. Not a ship at sea, a cave, a building, or a street away from the water"
       MustSetting =
         "an open-air place where a boat can tie up: a wharf, a pier, a landing; not a boat, a building, a street or the water itself"
-      MustFeature =
-        "a person, animal or legendary being with a face and two eyes, which could be carved in wood at the front of a boat: a mermaid, a swan, a dragon; the noun must not say wooden or figurehead"
+      Settings = [ "wharf"; "quay"; "pier"; "jetty"; "landing"; "dock" ]
+      Features = [ "mermaid"; "swan"; "dragon"; "lion"; "bear" ]
       Guards =
         [ guard GuardKind.Living Pronouns.He "ferryman"
           guard GuardKind.Living Pronouns.He "boatman"
           guard GuardKind.Dead Pronouns.It "skeleton"
-          guard GuardKind.Dead Pronouns.He "dead ferryman"
           guard GuardKind.Beast Pronouns.It "mastiff" ]
       Usual =
         { Setting = "wharf"
@@ -501,7 +499,7 @@ let private quay =
       Alarm =
         [ "A chain clinks, though nothing has touched it."
           "The chainbound {guard} lifts {its} head, and the chain tightens round {its} chest."
-          "The chainbound {guard} comes away from the barge toward the party, and the chain drags along behind it."
+          "The chainbound {guard} comes away from the barge toward the party, with the heavy chain dragging behind."
           "The chainbound {guard} attacks." ] }
 
 /// Every shape, by hand.
@@ -527,7 +525,7 @@ let guardOf (shape: Shape) (nouns: Nouns) =
     let title = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase
     title (fill shape nouns shape.GuardName), fill shape nouns shape.GuardLook
 
-/// What the party sees, with its three gaps open, for the model to name them. No guard is chosen yet, so it is "it".
+/// What the party sees, with its three gaps open, for the model to fill. No guard is chosen yet, so it is "it".
 let gaps (shape: Shape) = gendered Pronouns.It shape.Situation
 
 /// What the party sees of it, at a place not named.

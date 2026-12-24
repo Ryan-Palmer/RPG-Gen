@@ -803,3 +803,7 @@ number of stories.
 | F3d | Where a shape is picked, the names make sense: at least 80% |
 | F4d | The situation or a clue gives the solution away: none. As before, the solution is the parts; that the guard's fall opens the way is meant to be seen |
 | F5d | A shape is picked on at least 8 of 24 |
+
+**The nouns, read before the run (24 Dec).** One agent read all 79 listed nouns in every sentence they land in. Five read badly and are gone: `thorns` giant and dead traveller, `draught` candle stand,
+`market` merchant and giant ("a stone merchant" reads as a living trader, "stone giant" as a monster). Four of the doubtful ones are gone too: heath, gorge, dead watchman, dead ferryman. Three shared
+sentences that did not suit a guard who is she or he are changed. "Merchant" is still in the scene that the frozen fit question shows; play never uses it.

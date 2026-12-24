@@ -210,14 +210,42 @@ type private PlaceItem =
       Role: string
       Fits: Map<string, string> }
 
+let private placeItems () =
+    Path.Combine(Context.repoRoot, "evals", "setpieces", "places.json")
+    |> File.ReadAllText
+    |> Json.deserialize<PlaceItem list>
+    |> Result.defaultWith failwith
+
+/// A name's or a description's words, to compare: no case, punctuation or articles.
+let private wordsOf (text: string) =
+    text.ToLowerInvariant()
+    |> String.map (fun letter -> if System.Char.IsLetterOrDigit letter then letter else ' ')
+    |> _.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
+    |> Array.filter (fun word -> not (List.contains word [ "a"; "an"; "the" ]))
+    |> String.concat " "
+
+/// The first acts that are new to the fit question: no place of theirs shares its name or its description with the tuning
+/// set or with an act before it (section 13: the first fit test ran on the tuning places by mistake).
+let private unseen (acts: (string * (World * Arc * Beat list)) list) =
+    let tuned = placeItems () |> List.collect (fun item -> [ wordsOf item.Place; wordsOf item.Role ])
+
+    ((Set.ofList tuned, []), acts)
+    ||> List.fold (fun (seen, kept) (story, (world, arc, beats)) ->
+        let texts =
+            SetPieces.sites arc.Cast beats
+            |> List.choose (StoryArc.obstaclePlace arc)
+            |> List.collect (fun place -> [ wordsOf place.Name; wordsOf place.Role ])
+
+        if texts |> List.exists seen.Contains then
+            seen, kept
+        else
+            Set.union seen (Set.ofList texts), kept @ [ story, (world, arc, beats) ])
+    |> snd
+
 /// `setpieces places`: the question whether a shape suits a place (section 13), on the tuning set, `repeats` times.
 let places (repeats: int) (label: string) =
     task {
-        let items =
-            Path.Combine(Context.repoRoot, "evals", "setpieces", "places.json")
-            |> File.ReadAllText
-            |> Json.deserialize<PlaceItem list>
-            |> Result.defaultWith failwith
+        let items = placeItems ()
 
         use http = Cassette.httpClient Cassette.Live
         let writer = ArcStep.writer (Shared.create http Llm.defaults)
@@ -329,7 +357,10 @@ let fit (runs: string) (take: int) (label: string) =
                     SetPieceStories.beforeDraft pages
                     |> Option.filter (fun (_, arc, beats) -> not (SetPieces.sites arc.Cast beats).IsEmpty)
                     |> Option.map (fun start -> story, start))
+                |> unseen
                 |> List.truncate take
+
+            printfn "%d first acts with places new to the question" ready.Length
 
             use http = Cassette.httpClient Cassette.Live
             let engine = Shared.create http Llm.defaults
@@ -355,10 +386,10 @@ let fit (runs: string) (take: int) (label: string) =
                         let writer =
                             { play with
                                 Obstacle =
-                                    fun choices guards prompt ct ->
+                                    fun fits prompt ct ->
                                         task {
-                                            offered.Enqueue choices
-                                            let! reply = play.Obstacle choices guards prompt ct
+                                            offered.Enqueue(fits |> List.map SetPieces.choiceKey)
+                                            let! reply = play.Obstacle fits prompt ct
                                             replies.Enqueue reply
                                             return reply
                                         }

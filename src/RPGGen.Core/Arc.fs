@@ -114,9 +114,9 @@ module ArcDraft =
         {
             /// A beat and a shape that suits its place (`SetPieces.choiceKey`), from an enum.
             Choice: string
+            /// Three nouns of the shape's written lists, from enums.
             Setting: string
             Feature: string
-            /// One of the shape's written guards, from an enum.
             Guard: string
         }
 

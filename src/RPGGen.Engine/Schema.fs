@@ -640,9 +640,15 @@ let arcRoutes (beats: string list) (sites: string list) =
     |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
     |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
 
-/// The act's set piece (#275): the beat with its shape, and the guard, from code's lists.
-let arcObstacle (choices: string list) (guards: string list) =
-    forType<ArcDraft.Obstacle> Ids.Empty |> enumAt [ "Choice" ] choices |> enumAt [ "Guard" ] guards
+/// The act's set piece (#275): the beat with its shape, and its nouns, from the lists of the shapes that fit.
+let arcObstacle (fits: SetPieces.Fit list) =
+    let nouns (listOf: Shapes.Shape -> string list) = fits |> List.collect (_.Shape >> listOf) |> List.distinct
+
+    forType<ArcDraft.Obstacle> Ids.Empty
+    |> enumAt [ "Choice" ] (fits |> List.map SetPieces.choiceKey)
+    |> enumAt [ "Setting" ] (nouns _.Settings)
+    |> enumAt [ "Feature" ] (nouns _.Features)
+    |> enumAt [ "Guard" ] (nouns (_.Guards >> List.map _.Noun))
 
 /// The words a reviser's fields may hold (§8), built by code from the arc and the world.
 type ReviseIds =
