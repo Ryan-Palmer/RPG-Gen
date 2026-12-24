@@ -190,10 +190,7 @@ let readHistory (promptId: string) (body: string) : Result<Progress, string> =
         | Some entry ->
             match property "status" entry |> Option.bind (textAt "status_str") with
             | Some "error" -> Failed(statusError entry |> Option.defaultValue "ComfyUI reported an error")
-            | Some "success" ->
-                match outputImages entry with
-                | [] -> Failed "the prompt finished without an image"
-                | images -> Succeeded images
+            | Some "success" -> Succeeded(outputImages entry)
             | _ -> Pending)
 
 /// /upload/image's reply: the name LoadImage takes ("subfolder/name" when it went into a subfolder).
@@ -401,13 +398,19 @@ let wait (client: Client) (promptId: string) (ct: CancellationToken) =
 /// A finished image: its bytes and the seconds from queueing to having them.
 type Made = { Bytes: byte array; Seconds: float }
 
+/// Queue a graph and wait for it: its images (none when it saves only words, Illustrate.wordsGraph).
+let finish (client: Client) (graph: Graph) (ct: CancellationToken) =
+    taskResult {
+        let promptId = Guid.NewGuid().ToString()
+        let! _ = queue client promptId graph ct
+        return! wait client promptId ct
+    }
+
 /// Queue a graph, wait for it and fetch its first image.
 let run (client: Client) (graph: Graph) (ct: CancellationToken) =
     taskResult {
         let started = Diagnostics.Stopwatch.StartNew()
-        let promptId = Guid.NewGuid().ToString()
-        let! _ = queue client promptId graph ct
-        let! images = wait client promptId ct
+        let! images = finish client graph ct
         let! image = List.tryHead images |> Result.requireSome "the prompt finished without an image"
         let! bytes = view client image ct
 

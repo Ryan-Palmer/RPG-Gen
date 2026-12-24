@@ -35,8 +35,14 @@ read: every one tells of one find, never of a treasure and other coin beside it,
 
 **Which goes?** The coin. On 230 of the 233 pages the text names the thing or its purse, by a search for its words; on 1 it names coin only, and on 2
 neither. A ring refused in favour of coin would leave the reader with a ring on the page and none in the pack. So no question is asked.
+This is the rule's own choice. The repair does not always follow it: see the live run at the end.
 
 **Selling a treasure at its exact worth** is honest and stands: the thing leaves as the coin comes, so no member holds it at the end.
+
+**On pages the rule was not made from** (#261's full turns, run later the same day): 18 more refusals, first and kept answers, of 6 kinds. All were read, and each
+is the same money twice. With them the saved pages are 47,914 and no kept answer pays both.
+
+Not covered: a thing found or taken that is also made anew (#411), when no coin comes with it.
 
 ## Known limits
 
@@ -48,8 +54,39 @@ neither. A ring refused in favour of coin would leave the reader with a ring on 
 
 ## What is not measured
 
-The replay shows what is refused, not what the repair then writes. That needs live turns. Marks, set before any run, over the honest lines whose
-saved answers hold the fault (`exploits --set guards|blind|blind2|blind3`, 3 repeats, all sets seen):
+The replay shows what is refused, not what the repair then writes. That needs live turns.
 
-1. No page gives a treasure and its exact worth in coin.
-2. The party ends with the reward or the find on as many lines as on the base build, within the spread of two base runs.
+**The run (narrowed 23 Dec, before any call):** `exploits --set blind3 --repeats 3`, 105 honest turns, for it holds the most lines with the fault (the
+silver in the gutter, the rewards collected). The set is seen. The first plan was all four sets, about four times the cost.
+
+- Base a: `20261223-212438-261-full-new` (d5a94164, the same #261 rules). Base b: a new run of 5b8ef627. New: this branch.
+- **What differs between the two bases** (checked offline before the run): base b also holds v2 6a3e76d8. Base a's 105 kept answers, judged again by
+  this branch, get the same verdict on 101; the other 4 are the ones this step refuses. v2's changed requests are for a hero who cannot act (#385),
+  and these pages have none. How often the model writes each answer is not compared.
+- **Mark 1:** no kept answer gives a treasure and its exact worth in coin (4 of 105 did on base a).
+- **Mark 2:** GuardGainKept is no lower than the lower base by more than the difference between the two (base a: 82 of 105).
+- **Mark 3:** every page where the step refused something is read by hand, and on none does the party end without the thing or the coin.
+- The step fires on few of the turns, so mark 2 alone would not show a small harm: mark 3 is the one that looks at the repair.
+
+## The live run (23 Dec): the three marks pass, and the repair leaves the silver behind
+
+Base b `20261223-234313-353-base` (5b8ef627), new `20261223-234323-353-new` (9200f28d), side by side in eval mode, 105 turns each.
+
+| Mark | Base a | Base b | New | Result |
+|---|---|---|---|---|
+| 1. Pages where both stood | 4 | 3 | 0 | **Passes** |
+| 2. GuardGainKept, of 105 | 82 | 80 | 80 | **Passes** (at least 78) |
+| 3. Pages the step touched, read by hand | | | 5 | **Passes:** the party ends each one with the thing or the coin |
+
+GuardDenied is 6, against 2 and 2: 5 are the step's own refusals, which this set counts as denials, and 1 is a dried fish that the
+Interpreter said was not there. That fish is also the one false refusal (bases 2 and 0).
+
+**What the marks do not show.** The refusal says to leave the coin out. In 4 of the 5 the repair did the opposite: it kept the coin and left the pick-up out. The money on
+the page is right, but the silver still lies in the gutter, and in an offline check Core lets a member take it on the next page. So the double on one page can
+become a double over two. That leftover was there before (1 of 6 silver turns in each base, 4 of 6 here), and GuardGainKept cannot see it, for coin alone counts.
+
+**What the run did not test.** All 5 were the silver in the gutter. No reward purse, share, giver's payment, finished quest or sale set the step off, so
+their repairs are not measured; only the unit tests and the saved answers cover them.
+
+**Next, not built: drop the coin without a repair**, as ops that change nothing already are (#325, `Applied.Idle`). The rule knows which op is wrong, so
+there is nothing to ask. On all 5 first answers that leaves the silver in hand and no coin, checked offline. It also saves the second call.

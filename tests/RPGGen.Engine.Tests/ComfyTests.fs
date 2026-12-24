@@ -141,8 +141,8 @@ let tests =
                   (readHistory
                       "p"
                       """{"p":{"outputs":{},"status":{"status_str":"success","completed":true,"messages":[]}}}""")
-                  (Ok(Failed "the prompt finished without an image"))
-                  "success with no image is a failure"
+                  (Ok(Succeeded []))
+                  "success with no image: words were saved, or `run` says so"
 
               Expect.equal
                   (readHistory

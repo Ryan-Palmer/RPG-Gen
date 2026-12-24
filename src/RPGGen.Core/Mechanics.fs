@@ -81,7 +81,9 @@ let strikeLine rng world actor target line sources = land rng world actor target
 /// `sneak`: whether this attack may carry Sneak Attack (#27, SRD 5.2.1: once per turn). On a hit that qualifies
 /// (`UseFeature.sneakAttack`) the Rogue's extra d6s, doubled on a Critical Hit, are rolled and added to the hit: one
 /// damage of the weapon's type, and the roll shows the total.
-let strikeWith
+/// `ability`: the ability of the attack and damage rolls in place of the weapon's (True Strike, #405).
+let private strikeBy
+    (ability: Ability option)
     (sneak: bool)
     (rng: Rng)
     (world: World)
@@ -109,8 +111,21 @@ let strikeWith
               if Sheet.heavyHampers world actor weapon then
                   Disadvantage ]
 
-        land rng world actor target (Sheet.attackWith world actor weapon) sources (fun roll ->
+        let wielder =
+            match ability |> Option.map (Sheet.score actor.Abilities) with
+            | Some score ->
+                { actor with
+                    Abilities =
+                        { actor.Abilities with
+                            Str = score
+                            Dex = score } }
+            | None -> actor
+
+        land rng world actor target (Sheet.attackWith world wielder weapon) sources (fun roll ->
             if sneak then UseFeature.sneakAttack rng world actor weapon roll else 0))
+
+/// `strikeBy` with the weapon's own ability.
+let strikeWith sneak rng world actor target weapon sources = strikeBy None sneak rng world actor target weapon sources
 
 /// `strikeWith` for a turn's one attack: Sneak Attack applies if it qualifies (a round's turn has one attack roll with
 /// a weapon; Flurry of Blows' Unarmed Strikes never qualify).
@@ -291,6 +306,156 @@ let useFeature
 
         played |> Result.mapError (featureRefusal entry)
 
+/// The feature's pool that pays for this spell in place of a slot, while it has a use left: Favored Enemy and Paladin's
+/// Smite (#360).
+let private freeUse (actor: Character) (spell: string) =
+    Spellcasting.featurePool actor spell
+    |> Option.filter (fun pool -> actor.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
+
+let private notCast (spell: Spells.SpellData) (reason: string) = $"no {spell.Name} is cast: {reason}"
+
+/// The weapon that carries the spell (#405), since a cast names none: of the actor's weapons that suit the spell, one
+/// the words name, then one that suits the distance (no bow at a foe Close, no blade at one Far), then one equipped, then
+/// the best dice. None: an Unarmed Strike.
+let private swingWeapon (world: World) (actor: Character) (intent: string) (hit: Spells.HitSpell) target =
+    let said = Cues.words intent
+
+    let isNamed (item: Item) =
+        Cues.namingWords item.Name |> List.exists (fun word -> said.Contains(word.ToLowerInvariant()))
+
+    let zone =
+        world.Combat
+        |> Option.bind (fun combat -> combat.Order |> List.tryFind (fun other -> Some other.Id = target))
+        |> Option.bind _.Zone
+
+    let weapons =
+        World.itemsHeldBy actor.Id world
+        |> List.choose (fun item ->
+            match item.Kind with
+            | Weapon key when not (item.Tags.Contains "destroyed") ->
+                Srd.tryWeapon key |> Option.map (fun data -> item, data)
+            | _ -> None)
+
+    let suits (_, data: Srd.WeaponData) = hit.Swing <> Spells.MeleeOrUnarmed || not data.Ranged
+
+    let rank (item: Item, data: Srd.WeaponData) =
+        let isAwkward = (data.Ranged && zone = Some Close) || (not data.Ranged && zone = Some Far)
+        not (isNamed item), isAwkward, not (actor.Equipped.Contains item.Id), -(Srd.average data.Damage)
+
+    let named = weapons |> List.filter (fst >> isNamed)
+
+    match weapons |> List.filter suits |> List.sortBy rank with
+    | _ when not named.IsEmpty && not (List.exists suits named) -> Error "it needs a melee weapon or a bare hand"
+    | (item, _) :: _ -> Ok(Some item.Id)
+    | [] when hit.Swing = Spells.MeleeOrUnarmed -> Ok None
+    | [] -> Error "it needs a weapon in hand"
+
+/// Before the blow that carries a spell (#405): whether the actor can cast it (`CastSpell.castLanding`, tried on dice
+/// that count for nothing), and the weapon to strike with. `targets`: none when the attack's own guards check the target.
+let readySwing
+    (world: World)
+    (actor: Character)
+    (intent: string)
+    (spell: Spells.SpellData, hit)
+    (targets: CharacterId list)
+    aimed
+    =
+    let request: CastSpell.Cast =
+        { Caster = actor.Id
+          Spell = spell.Key
+          SlotLevel = None
+          Targets = targets }
+
+    CastSpell.castPaid Set.empty targets.IsEmpty (freeUse actor spell.Key) (Rng.seeded 0UL) world request
+    |> Result.mapError (String.concat "; ")
+    |> Result.bind (fun _ -> swingWeapon world actor intent hit aimed)
+    |> Result.mapError (notCast spell)
+
+/// In a round whose Bonus Action a feature has taken (#405): the spell of this order that needs one too, and the plain
+/// blow that is left. True Strike is the action itself.
+let plainBlow (world: World) (order: PlannedAction) =
+    match order.Kind with
+    | Cast(SpellId(Spells.Carried(spell, hit)), target :: _) when spell.CastingTime = Spells.BonusAction ->
+        let weapon =
+            world.Characters.TryFind order.Actor
+            |> Option.bind (fun actor -> swingWeapon world actor order.Intent hit (Some target) |> Result.toOption)
+            |> Option.flatten
+
+        Some(
+            spell,
+            { order with
+                Kind = Attack(target, weapon) }
+        )
+    | _ -> None
+
+/// `strike` for the blow that carries a spell, or for a plain attack with none.
+let strikeFor
+    (carried: (Spells.SpellData * Spells.HitSpell) option)
+    rng
+    world
+    (actor: Character)
+    target
+    weapon
+    sources
+    =
+    let ability =
+        match carried with
+        | Some(_, { Swing = Spells.GuidedWeapon }) -> Sheet.casting actor |> Option.map _.Ability
+        | _ -> None
+
+    strikeBy ability true rng world actor target weapon sources
+
+/// The spell carried by a blow, once the blow is rolled (#405). A hit that left the target standing casts it: the slot
+/// goes and the spell lands. The attack's roll names both, with the damage of both; then the spell's own rolls. A miss, or
+/// a blow that felled the target by itself, spends nothing, and the roll says so. `world`: after the blow.
+let landSpell (rng: Rng) (world: World) (spell: Spells.SpellData) (roll: RollResult) =
+    let kept =
+        match roll with
+        | Attacked(attacker, target, weapon, d20, armorClass, hit, critical, amount) when spell.Level > 0 ->
+            Attacked(attacker, target, $"{weapon} ({spell.Name} not spent)", d20, armorClass, hit, critical, amount)
+        | _ -> roll
+
+    match roll with
+    | Attacked(attacker, target, weapon, d20, armorClass, true, critical, amount) when
+        world.Characters[target].Life <> Dead
+        ->
+        let request: CastSpell.Cast =
+            { Caster = attacker
+              Spell = spell.Key
+              SlotLevel = None
+              Targets = [ target ] }
+
+        let free = freeUse world.Characters[attacker] spell.Key
+
+        match CastSpell.castLanding critical Set.empty false free rng world request with
+        | Ok outcome ->
+            let more =
+                outcome.Events
+                |> List.sumBy (function
+                    | Damaged(who, dealt, _, _, _) when who = target -> dealt
+                    | _ -> 0)
+
+            let told = $"{weapon} and {spell.Name}"
+
+            Attacked(attacker, target, told, d20, armorClass, true, critical, amount + more) :: outcome.Rolls,
+            outcome.Events
+        | Error _ -> [ kept ], []
+    | _ -> [ kept ], []
+
+/// The blow and the spell it carries, outside a round (`Round` has its own zones).
+let private swing rng world (actor: Character) intent (spell: Spells.SpellData, hit) (targets: CharacterId list) =
+    result {
+        let! target = List.tryHead targets |> Result.requireSome (notCast spell "it needs a foe to strike")
+        let! weapon = readySwing world actor intent (spell, hit) targets (Some target)
+
+        let! roll, events =
+            strikeFor (Some(spell, hit)) rng world actor world.Characters[target] weapon []
+            |> Result.mapError (notCast spell)
+
+        let rolls, landed = landSpell rng (Evolve.fold world events) spell roll
+        return rolls, events @ landed
+    }
+
 /// A cast (#119), shared by the party's turn and a round page's turns. A spell aimed against its targets
 /// (`harmfulCast`) has an attack's guards: never on a companion (`ally`), and someone not hostile must be named, since
 /// the id enum forces some target even when the words name nobody here. A harmful spell with no target is aimed at a
@@ -299,6 +464,7 @@ let useFeature
 /// none: darts, healing, a narrated spell) and events; Error is the refusal reason, which says the spell is not cast
 /// (a refusal about a target alone read as the spell going off elsewhere, dev story 10 Dec).
 /// `dodging`: who dodges on a round page (none outside a fight).
+/// A spell that lands with a weapon's hit (`Spells.OnHit`, #405) is a weapon attack first (`swing`).
 let castSpell
     (dodging: Set<CharacterId>)
     (rng: Rng)
@@ -336,18 +502,18 @@ let castSpell
     let spellName =
         Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
 
-    guarded
-    |> Result.bind (fun () ->
-        // Favored Enemy and Paladin's Smite cast their spell without a slot while they have a use left (#360).
-        let free =
-            Spellcasting.featurePool actor request.Spell
-            |> Option.filter (fun pool -> actor.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0))
+    match guarded, request.Spell with
+    | Ok(), Spells.Carried carried -> swing rng world actor intent carried targets
+    | _ ->
+        guarded
+        |> Result.bind (fun () ->
+            let free = freeUse actor request.Spell
 
-        CastSpell.castPaid dodging (harmful && targets.IsEmpty) free rng world request
-        |> Result.mapError (String.concat "; ")
-        |> Result.map (fun outcome ->
-            (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls), outcome.Events))
-    |> Result.mapError (fun reason -> $"no {spellName} is cast: {reason}")
+            CastSpell.castPaid dodging (harmful && targets.IsEmpty) free rng world request
+            |> Result.mapError (String.concat "; ")
+            |> Result.map (fun outcome ->
+                (if outcome.Rolls.IsEmpty then [ Unrolled actor.Id ] else outcome.Rolls), outcome.Events))
+        |> Result.mapError (fun reason -> $"no {spellName} is cast: {reason}")
 
 /// A Prone character who can act stands up as part of their next action (#87, Ryan 9 Dec: as in the rules): the
 /// event to emit before the action, so its roll is made standing. Not for a rest (the rest stands them up), an
