@@ -101,7 +101,9 @@ the question names the place the answer sent them to and the places around; with
 | W6 false moves taken out, of 31 | 23 | 21 | 27 | 25 | 25 | 25 (81%) | 63% |
 | **W7 right state** (298 before), of 372 | 321 | 314 | 326 | 321 | 334 | **336 (90%)** | 92.5% |
 
-Before round 3 the set was corrected: 6 moves that the old question made are asked about as play would ask them. The set scores of a to d are from before that. The p95 of the question in f is 0.70 s (L1: 0.5 s).
+Before round 3 the set was corrected: 6 moves that the old question made are asked about as play would ask them. The rows of a to d are from before that, so W3 is not alike across the table. Counting only moves
+the Resolver made, a lost 4 of 30, c 12, e 5 and f 4: round 3 bought W1 and W5, and nothing on W3. Three of the lost moves (p01282, p01405, p02481) are lost in c, d, e and f, with GONE near 0: a steady mistake that repeats would not mend.
+The question took 0.70 s at p95 in f, but in eval mode; L1 needs play mode, and the time to first words is not measured.
 
 **The fallbacks**, computed from f's saved answers (`spikes/who-moved-391/fallback.mjs`), not run as builds. "False moves left" are of the 329 pages where the party did not all go (54 before).
 
