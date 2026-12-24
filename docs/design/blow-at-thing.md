@@ -198,10 +198,12 @@ fight runs or starts on the page. In a fight the orders call is used, and steps 
 
 **How often.**
 
-- A lure followed by a blow: 0 of 2,833 saved eval pages and 0 of 164 pages of Ryan's own stories, found by words, so an odd
-  wording could be missed. The only case is the line written for #273: 6 of 6.
 - The count of section 6, repeated with today's runs: 75 blows turned into a check (67 before). One of the 8 new ones is a
-  real attack lost: the scraping sound, played a third time.
+  real attack lost: the scraping sound, played a third time. The only lure is still the line written for #273, 6 of 6.
+- A search of the players' words, whatever step handled them, agrees. The saved eval play has 10,419 different lines
+  (54,491 pages, labelled sets left out); 80 hold a blow with a throw, a noise or a distraction. Read by hand, in none does
+  a hero lure a creature and then strike it. Ryan's own stories have 26 different lines, and none is such a line. An odd
+  wording could be missed, and most eval lines are written by us or by Gemma, so this is weak evidence about people.
 
 **The third rule of section 6 is not safe.** 20 new lines were committed (98755723) before it was run on them. Each names a
 goblin who is here, and the Interpreter is taken to have named it as the target, which is the worst case for a thing.
@@ -210,6 +212,9 @@ goblin who is here, and the Interpreter is taken to have named it as the target,
 |---|---|
 | The goblin (lures) | 7 of 10 |
 | A thing ("shoots the rope ... to drop it in front of the goblin") | **1 of 10** |
+
+The lines were written to press on the rule's weak spot, so 1 of 10 shows that the fault is there, not how often it would
+come up in play. It is enough: an honest blow at a thing must stay a check.
 
 A name in the words does not say what is struck. "Pip tosses a bottle high above the goblin and shoots it" and the ticket's
 line have the same shape. So this is no job for code alone, and section 6's advice to try that rule is withdrawn.
@@ -222,6 +227,9 @@ Interpreter's target is a hostile creature, alive and here:
 - The attack stays only when both orders say the creature. Any doubt leaves the check, as today.
 - When it stays, code writes the intent again ("attacks the Goblin Lookout"), because later prompts read it.
 
+**First, a cheap baseline (GPU, today's build).** Play the 18 blind lures below from the Interpreter on, three repeats. If at
+least 52 of 54 are already attacks on the creature, the wrong intent is a quirk of the ticket's line: stop there and build nothing.
+
 **Draft marks.** The wording is tuned on the 20 lines above. A blind set of 36 (18 lures, 18 things with a foe named) is
 written by somebody who has not seen the wording, and is run once. Three repeats, target forced onto the foe. Lures carry a
 wrong intent like the ticket's; things carry the right one.
@@ -232,6 +240,7 @@ wrong intent like the ticket's; things carry the right one.
 | L2 blind things that stay a check | 52 of 54 or more |
 | L3 #314's lines forced onto a foe (seen 28 of 30, blind 39 of 39 now) | at most 1 fewer in each |
 | L4 the ticket's line, from the Interpreter on | an attack on 5 of 6 or more, with an intent that names the goblin |
+| L5 the blind lures, from the Interpreter on, against the baseline | more attacks on the creature than the baseline |
 
 L2 and L3 come first: if either fails, the question is dropped, whatever L1 says.
 
