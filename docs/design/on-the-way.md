@@ -86,3 +86,7 @@ If A1 fails, the line does not land, and the Resolver's rule of section 5 gets a
 
 **Cost.** One line of code and its tests; the call count stays the same. 56 pages x 2 arms x 2 seeds is 224 pages, and the tuning round about 50. At 1.3 to 2 s a page that is 7 to 10 minutes (an estimate). Every page that moves the party gets a new request, so `compass`
 must join the next shared recording.
+
+**How it is counted** (written 24 December, before any run). The pages: `spikes/on-the-way-435/set.json` and `tune.json`, drawn by `draw.mjs`. Both arms are written by one build in turns, page by page; head's request is the new one with today's words put back, so nothing else
+differs. A page "ends at the state's place" when the reader answers `AT` and names that place (A1, A3), and "tells both heroes as arrived" when the reader answers `AT` (A2). A4 has its own sheet, `brief-added.md`, and counts what the reader is sure of and what
+they doubt alike; its reader never sees which arm a page is from. A call that gives no page counts as a miss in A1 and A3.
