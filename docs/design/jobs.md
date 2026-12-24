@@ -330,17 +330,24 @@ Counted: one job was done and never ended by the game (`sit-01`, the boots hande
 
 ## 10. After the run (24 Dec)
 
-**The two failures: one is now impossible, the other is not. Not run on the model yet.** Both jobs of a town were worded in one call, in one shape for all nine tasks, where some fields were "empty when it says so". The model also made up every
+**The two failures: one is now impossible, the other is not.** Both jobs of a town were worded in one call, in one shape for all nine tasks, where some fields were "empty when it says so". The model also made up every
 person's name. Now each job has its own call, and the call has only the fields that the job needs:
 
 - **A name used twice:** two people can no longer share one. Code rolls names from the names table (#364), none of them for two people, and the schema allows only those. A place or a thing could still take a used name; the check and the retry stay for that.
-- **An empty field:** not made impossible. The job that failed (`sit-02`, make peace) needs its object, and a schema that asks for a string still takes an empty one. `minLength` would stop that, but we have never
-  tried it on LM Studio, so it needs a short probe first. What is gone is the field where a job needs none: the model wrote "Empty" or "none" into it in 5 of the 16 accepted jobs.
+- **An empty field:** not made impossible. The job that failed (`sit-02`, make peace) needs its object, and a schema that asks for a string still takes an empty one. `minLength` does not stop it either (probe below): the check and the retry
+  stay for that. What is gone is the field where a job needs none: the model wrote "Empty" or "none" into it in 5 of the 16 accepted jobs.
 - One failed job no longer costs the town its other job. The eval keeps every try, so the next failure can be read.
 - To look at in the next run: the table's names (Velk, Kranix) beside towns whose people have English names, and the time of two calls instead of one.
 
 **This does not mend S2, S3, S6 or S7.** Those come from the roll. One more fault of it, seen in a request: the table's wants for "make peace" are between the giver and one other person, while the task
 says between two people at the place, so three people are in it.
+
+**The probe (24 Dec, `spikes/side-quests-272/min-length.fsx`, run `20261224-071928-272-min-length`).** LM Studio takes `minLength: 1` and keeps to it, but a model told to leave the field empty writes one space (3 of 3; without it, an empty
+string, 3 of 3). So it is not in the schema. A `pattern` might do it; not tried. Ten jobs with the new request (the first five towns, seed 488) were all accepted, 2.3 to 5.1 s for a town's two jobs.
+
+**The ten beside the best six samples.** Two fresh readers ranked the 16 offers, shuffled and unlabelled, on the offer alone. Both would take three of the ten new ones (The Empty Workshops, The Rising Water, The Blue Shell) and three of the
+six. Those six are on Ryan's page now, the new ones marked. This is no mark passed: the towns were seen before, and no story was played. The other new jobs have the old fault, a reason that does not explain why the giver cares
+(a puppy goes to a farrier because a customer was seen pricing baskets). The readers also differ from the first two, who would both take The House Price; these two would not.
 
 **Proposal, for Ryan: start from the place.** Each of the 151 places in the table already has something going on, with people on two sides of it ("The farrier refuses to shoe one carter's horse for any more work, and has offered to buy it instead"). Roll the place first. The giver has a
 stake in what goes on there, the person there is on one side of it, and what is hidden is why. Then want, place and people come from one fact and need no joining. The people act on what they want when the party is there. It is
