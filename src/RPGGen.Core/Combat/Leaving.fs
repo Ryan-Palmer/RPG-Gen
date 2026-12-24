@@ -22,9 +22,11 @@ let private isOwnAct (action: PlannedAction) = not (action.Kind.IsFlee || isBonu
 let private flees (actions: PlannedAction list) id =
     actions |> List.exists (fun action -> action.Actor = id && action.Kind.IsFlee)
 
-/// Whether these orders take the party out: they name an exit, or the only acts in them are to run.
+/// Whether these orders take the party out: they name an exit, or the only acts in them are to run. Not when a member
+/// gives up the fight: nobody runs from a surrender.
 let private goes (answer: Orders.RoundOrders) (actions: PlannedAction list) =
-    answer.Leave.IsSome || (List.exists _.Kind.IsFlee actions && not (List.exists isOwnAct actions))
+    not (List.exists _.Kind.IsYield actions)
+    && (answer.Leave.IsSome || (List.exists _.Kind.IsFlee actions && not (List.exists isOwnAct actions)))
 
 /// The members to ask about, each "go or stay?", when the orders take the party out: one with an act of their own that
 /// the player asked for, or one whom the words name and the orders forget. One who runs, or whom nobody names, is not
@@ -68,6 +70,7 @@ let actions
             []
 
     match held, answer.Leave with
+    | [], Some _ when not leaves -> given
     | [], None -> given
     | [], Some exit ->
         given

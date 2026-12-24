@@ -124,6 +124,17 @@ let tests =
                       $"nobody leaves on '{word}'"
           }
 
+          test "a surrender is not a way out, whatever exit the orders name" {
+              let gives = Orders.OrderKind.Yield "Enough"
+              let yields = leaving [ order "mira" gives; order "bram" gives ]
+              Expect.equal (asked "We surrender." yields) [] "nobody is asked"
+
+              Expect.equal
+                  (Leaving.actions world [ mira; bram ] [] yields |> List.map (fun action -> action.Actor, action.Kind))
+                  [ mira, Yield "Enough"; bram, Yield "Enough" ]
+                  "both yield, and no more is told"
+          }
+
           test "the reason costs nobody a turn: it is beside an act when nobody has an order to run" {
               let both = leaving [ order "mira" strike; order "bram" strike ]
 

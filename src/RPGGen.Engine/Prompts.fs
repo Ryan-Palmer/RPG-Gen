@@ -192,6 +192,7 @@ intent, then the kind.
 
 Kinds:
 - Attack: striking a foe in the fight. Give the target and the weapon item the actor holds (null for unarmed).
+  A member told only to fight strikes with the weapon they hold, a spellcaster too: never add a spell.
 - Check: something that could fail and is not an attack. The reason, then the skill (SkillCheck), a raw ability
   (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Tending a
   fallen friend is Medicine. Standing up is never an order or a check: the code stands a prone member up as part
