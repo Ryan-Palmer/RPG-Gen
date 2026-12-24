@@ -401,7 +401,7 @@ let private idText (CharacterId id) = id
 /// Does the shot name this person? Their id, their name's last word (the noun: "Tam", "the guards") or any other name
 /// word written as the name writes it ("Old" in "Old Tam"). A common word of a name in lower case ("an old jetty") names
 /// nobody (#153); Cues.namesSomeone is looser, for rules that read a player's words.
-let private namedInShot (shot: string) (character: Character) =
+let namedInShot (shot: string) (character: Character) =
     let nameWords = Regex.Matches(character.Name, "[A-Za-z0-9]+") |> Seq.map _.Value |> List.ofSeq
 
     let writtenAsNamed (word: string) = Regex.IsMatch(shot, Cues.boundedPattern "A-Za-z0-9" word)
@@ -488,7 +488,8 @@ let chosenFrom (odds: (CharacterId * Map<string, float> option list) list) =
         | None -> None)
     |> Option.map (List.filter snd >> List.map fst)
 
-/// The page's shot, or for the opening page (which has none) the party arriving at the starting place.
+/// The page's shot, or for a page without one (an opening before #372, or whose shot call failed) the party arriving at
+/// the starting place.
 let shotOf (page: Page) (world: World) =
     match page.Shot with
     | Some shot -> shot

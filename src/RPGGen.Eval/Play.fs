@@ -16,7 +16,7 @@ let print (event: Shared.TurnEvent) =
         actions
         |> List.iter (fun action -> printfn "  action: %s -> %s" action.Intent (Json.serialize action.Kind))
     | Shared.Rolled text -> printfn "%s" text
-    | Shared.Resolved(beat, summary, rejected, _) ->
+    | Shared.Resolved(beat, summary, rejected) ->
         printfn "  beat: %s\n  summary: %s (rejected %d)" beat summary rejected
     | Shared.NarrationDelta delta -> Console.Write delta
     | Shared.PageReady page ->

@@ -30,7 +30,6 @@ let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round opti
                 { Beat = beat
                   Time = Moments 6
                   Ops = answer.Ops
-                  Illustration = answer.Illustration
                   Summary = answer.Summary },
                 (missing, extra)
 

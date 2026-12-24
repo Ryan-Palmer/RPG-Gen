@@ -103,7 +103,6 @@ let private turnOn (ops: Op list) (pages: Page list) (input: string) (acts: Plan
                     { Beat = "The rain falls."
                       Time = Moments 6
                       Ops = ops
-                      Illustration = { Shot = "The beach"; Mood = "grim" }
                       Summary = "It rained." }
             )
 

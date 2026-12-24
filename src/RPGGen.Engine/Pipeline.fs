@@ -214,11 +214,20 @@ let private openingFrom
                 emit
                 ct
 
-        // The shot of an opening page is code's (Illustrate.shotOf).
-        let! setting = askSetting (settingOdds engine) world (Illustrate.shotOf draft world).Shot ct
+        // The opening's picture (#372): from the storyteller's own words, not a sequel's recall above them.
+        let! written, shotSeconds =
+            ShotStep.write engine (PlayersView.worldWith [ draft ] narration world) narration None ct
+
+        let shown =
+            { draft with
+                Shot = Result.toOption written }
+
+        // Where it is set (#373, #374).
+        let settingClock = Diagnostics.Stopwatch.StartNew()
+        let! setting = askSetting (settingOdds engine) world (Illustrate.shotOf shown world).Shot ct
 
         let page =
-            { draft with
+            { shown with
                 Setting = setting
                 Events = events @ (following |> Option.map _.Told |> Option.defaultValue [])
                 Narration = above + narration
@@ -226,6 +235,8 @@ let private openingFrom
                     Map
                         [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
                           "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                          "shot", shotSeconds
+                          "setting", seconds settingClock
                           if writer.IsSome then
                               "arc", arcSeconds
                           "total", seconds total ] }
@@ -481,7 +492,7 @@ let private closeStage
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
-/// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
+/// page's beat or summary names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
 /// reads; `given`: whom the player gave an act.
 let private narrationRequest
     (before: World)
@@ -494,7 +505,7 @@ let private narrationRequest
     (play: RoundPlay option)
     =
     let beat = resolution.Beat
-    let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
+    let writing = String.concat "\n" [ beat; resolution.Summary ]
     let seen = PlayersView.seenOn pages allEvents writing after
 
     // The next round's start is the next page's business, not a fact of this one.
@@ -686,7 +697,7 @@ let private writeTurn
                 Beat = Deaths.toldAfter died answered.Beat
                 Summary = Deaths.toldAfter died answered.Summary }
 
-        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
+        emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length))
 
         // 4. Narrate
         emit (Stage "narrating")
@@ -705,7 +716,7 @@ let private writeTurn
         if above <> "" then
             emit (NarrationDelta above)
 
-        let! narration, narrateCall =
+        let! prose, narrateCall =
             narrate
                 engine
                 (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
@@ -713,27 +724,28 @@ let private writeTurn
                  + aftermathNote)
                 emit
                 ct
-            |> TaskResult.map (fun (narration, call) -> above + narration, call)
             |> TaskResult.mapError Broke
 
-        // The picture cast (#183): who the picture's shot shows, kept on the page.
-        // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
-        // summary and shot.
-        let seen =
-            PlayersView.worldWith
-                pages
-                (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
-                after
+        let narration = above + prose
 
-        let! chosen, castSeconds, castCounts =
-            castChoiceCounted (castOdds engine) seen resolution.Illustration.Shot ct
+        // What the picture shows (#371), then its cast (#183): who that line shows, both kept on the page. Asked of the
+        // people the players can see once this page is read (PlayersView.worldWith, #238): its narration and summary.
+        let seen = PlayersView.worldWith pages (String.concat "\n" [ narration; resolution.Summary ]) after
+
+        let last = pages |> List.tryLast |> Option.bind _.Shot |> Option.map _.Shot
+        let! written, shotSeconds = ShotStep.write engine seen prose last ct
+
+        let shot = written |> Result.defaultValue { Shot = resolution.Summary; Mood = "" }
+
+        let! chosen, castSeconds, castCounts = castChoiceCounted (castOdds engine) seen shot.Shot ct
 
         // Where the picture is set (#373, #374), for its weather and its walls.
         let settingClock = Diagnostics.Stopwatch.StartNew()
-        let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
+        let! setting = askSetting (settingOdds engine) seen shot.Shot ct
 
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
+            |> Map.add "shot" shotSeconds
             |> Map.add "setting" (seconds settingClock)
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
@@ -765,7 +777,7 @@ let private writeTurn
               Beat = resolution.Beat
               Summary = resolution.Summary
               Narration = narration
-              Shot = Some resolution.Illustration
+              Shot = Some shot
               ImagePrompt = None
               Image = None
               Audio = None

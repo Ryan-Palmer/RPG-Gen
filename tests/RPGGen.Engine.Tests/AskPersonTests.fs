@@ -325,7 +325,6 @@ let private resolution ops : Resolution =
     { Beat = "beat"
       Time = Moments 6
       Ops = ops
-      Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 
 let private giveKnife = TransferItem(knife.Id, Destination(Id.character world.Party.Head))

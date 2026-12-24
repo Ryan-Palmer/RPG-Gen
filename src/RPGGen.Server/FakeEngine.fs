@@ -490,7 +490,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         let resolving = Telemetry.span "resolve"
                         do! pause pauses.Resolve cancel
                         (resolving :> IDisposable).Dispose()
-                        emit (Shared.Resolved(page.Beat, page.Summary, page.Rejected.Length, page.Shot))
+                        emit (Shared.Resolved(page.Beat, page.Summary, page.Rejected.Length))
                         let! written = narrate page emit cancel
                         return written |> Result.map Shared.Written
             }

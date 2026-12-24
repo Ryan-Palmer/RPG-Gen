@@ -13,7 +13,7 @@ type TurnEvent =
     | Stage of name: string
     | Interpreted of actions: PlannedAction list
     | Rolled of text: string
-    | Resolved of beat: string * summary: string * rejected: int * shot: Shot option
+    | Resolved of beat: string * summary: string * rejected: int
     | NarrationDelta of text: string
     | PageReady of Page
     /// The stored page's picture, drawn after its PageReady (the server's engraver; never from the pipeline itself).
@@ -88,6 +88,8 @@ type Engine =
         Asked: Llm.Agent
         Resolver: Llm.Agent
         Narrator: Llm.Agent
+        /// What a page's picture shows (#371), from its finished words.
+        ShotWriter: Llm.Agent
         /// Three moves for a hesitating reader (#43); never part of a turn.
         Suggester: Llm.Agent
         /// A new world and party from one line (#42); never part of a story.
@@ -131,6 +133,11 @@ let create (http: HttpClient) (settings: Llm.Settings) =
       Asked = Llm.agent client "asked" AskedPrompts.reader 0.0f
       Resolver = Llm.agent client "resolver" Prompts.resolver 0.4f
       Narrator = Llm.agent client "narrator" Prompts.narrator 0.9f
+      // One try: a page keeps its summary as the line sooner than hold its picture back.
+      ShotWriter =
+        { Llm.agent client "shotwriter" ShotPrompts.shotWriter 0.2f with
+            MaxTokens = 400
+            AsksAgain = false }
       Suggester = Llm.agent client "suggester" TablePrompts.suggester 0.9f
       WorldRoller = Llm.agent client "worldroller" TablePrompts.worldRoller 0.9f
       Asker = Llm.agent client "asker" TablePrompts.asker 0.4f

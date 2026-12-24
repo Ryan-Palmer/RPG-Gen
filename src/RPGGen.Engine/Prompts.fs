@@ -97,7 +97,6 @@ Op rules:
 - SetFact, SetTag, AddLore for anything else worth remembering.
 An empty ops list is fine when nothing lasting changes.
 
-Illustration.Shot: one line for the illustrator: who does what, where, seen from where. Mood: a few words.
 Summary: one sentence, past tense, for the table of contents."""
 
 let narrator =

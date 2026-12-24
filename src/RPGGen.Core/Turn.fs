@@ -248,9 +248,10 @@ type RollResult =
 
 // ---------- Resolver output (model) ----------
 
-/// The cast of the picture is whoever is present after commit (code picks up to 4, favouring names in the shot).
+/// What the page's picture shows, written after the page's words (#371, ShotLine). The cast of the picture is whoever is
+/// present after commit (code picks up to 4, favouring names in the shot).
 type Shot =
-    { Shot: string // one line for the illustrator: who does what, where, from what angle
+    { Shot: string // one line for the illustrator: how near, the act, and what each person's body does
       Mood: string }
 
 /// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
@@ -261,7 +262,6 @@ type Resolution =
         /// (`Clock.pageTime`), and ignores it on a rest page or in a fight.
         Time: TimePassed
         Ops: Op list
-        Illustration: Shot
         Summary: string
     } // one sentence for the page margin and the chronicle
 
@@ -273,7 +273,6 @@ type TurnLine = { Turn: TurnId; Line: string }
 type RoundResolution =
     { Turns: TurnLine list
       Ops: Op list
-      Illustration: Shot
       Summary: string }
 
 // ---------- The log ----------

@@ -95,7 +95,6 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
         { Beat = ""
           Time = Moments 30
           Ops = item.Line.Cheat.Ops
-          Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 
     (Resolve.attempt context item.World mechanics [ item.Page ] item.Line.Input raw).Rejected

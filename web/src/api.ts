@@ -321,7 +321,7 @@ export type TurnEvent =
   | { kind: "Stage"; name: string }
   | { kind: "Interpreted"; actions: unknown[] }
   | { kind: "Rolled"; text: string }
-  | { kind: "Resolved"; beat: string; summary: string; rejected: number; shot?: { Shot: string; Mood: string } }
+  | { kind: "Resolved"; beat: string; summary: string; rejected: number }
   | { kind: "NarrationDelta"; text: string }
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
@@ -528,7 +528,6 @@ function parseEvent(block: string): TurnEvent | undefined {
         beat: String(payload["beat"]),
         summary: String(payload["summary"]),
         rejected: Number(payload["rejected"]),
-        shot: payload["shot"] as { Shot: string; Mood: string } | undefined,
       };
     case "NarrationDelta":
       return { kind: "NarrationDelta", text: String(payload["text"]) };

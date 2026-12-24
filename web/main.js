@@ -2,7 +2,7 @@
 import * as api from "./api.js";
 import { Book } from "./book.js";
 import { byId, focusUnlessMoved, keepFocus } from "./dom.js";
-import { LivePage, leftPage, redrawPlate, rightPage, sketch, stageText } from "./pages.js";
+import { LivePage, leftPage, redrawPlate, rightPage, stageText } from "./pages.js";
 import { panelContent } from "./panels.js";
 import { Previously } from "./previously.js";
 import { bookAddress } from "./bind.js";
@@ -409,8 +409,6 @@ function feed(live, event) {
             break;
         case "Resolved":
             live.settle();
-            if (event.shot)
-                sketch(byId("book"), Number(live.root.dataset.number), event.shot);
             break;
         case "NarrationDelta":
             live.addNarration(event.text);

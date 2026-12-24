@@ -102,17 +102,6 @@ function heading(page, title) {
 function chapterHead(chapter) {
     return el("p", { class: "chapter-head", role: "heading", "aria-level": "2", "data-chapter": chapter.Number }, el("span", { class: "chapter-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "chapter-name", text: chapter.Title }));
 }
-/** Once the page's shot is known (before its picture): the empty plate describes the picture to come. */
-export function sketch(container, number, shot) {
-    const plate = container.querySelector(`.plate-page[data-number="${number}"] .plate-placeholder`);
-    const text = plate?.querySelector(".plate-shot");
-    if (!plate || !text)
-        return;
-    text.textContent = shot.Shot;
-    plate.querySelector(".plate-mood")?.remove();
-    if (shot.Mood)
-        text.after(el("p", { class: "plate-mood", text: shot.Mood }));
-}
 /** Draw the page's plate again wherever it is on show: its picture arrived, or the engraver began or stopped
  *  (`context.engraving`: the empty plate shows the engraver at work). */
 export function redrawPlate(container, page, context) {
