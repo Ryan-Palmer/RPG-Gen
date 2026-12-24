@@ -570,10 +570,9 @@ called a hint; plate armour and the page limit; the need for #288 first; and the
 |---|---|---|
 | Places, each with something to see and to ask about | #364's places that suit the world's settings | 7 of the region's 14: the start's neighbours and the next nearest |
 | People, one at each of the first five places | names of one sound for each world; pronouns 4 she, 4 he, 1 they; a trade of that place | 5 |
-| A small want for each, but the one behind the trouble | #364's wants, with the other rolled names put in | 4 |
 | The trouble, and what drives the one behind it | #364's threats; the model picks the one of three that suits the world | 1 |
 
-No stake is rolled: in 5 of the 11 tuned plans that failed, the rolled stake was named and never used.
+No stake is rolled, and since the smoke run no small wants either (below). The stake: in 5 of the 11 tuned plans that failed, the rolled stake was named and never used.
 
 One call puts it into the world's words (each place's own name, two sentences, the trade) and picks the trouble. Then today's plan is asked for over it: each act's turning point is at one of these places, and the cast takes
 only what the story needs. The world's settings (coast, farm ...) are labelled by hand here (`settings.fsx`). In the app that is one closed question, which is **not tested by this run**.
@@ -606,6 +605,8 @@ only what the story needs. The world's settings (coast, farm ...) are labelled b
 N asks if names and pronouns can go into the app alone. Runs 1 and 2 cannot say: names were always sent with a threat and an owner, their list pushed the places out, and pronouns were not saved, so nobody has counted them.
 
 - **Smoke first:** P and N once on each of run 1's six worlds (12 plans). Read for plain faults only; one repair is allowed, and it is written here. To look for: wants that need a neighbour or family who lives elsewhere, wants copied into the cast and never used, a trade that does not fit the pronoun, and pronouns counted right by the scorer. The time of the run is given again from the smoke's seconds.
+- **What the smoke run showed (24 December, `20261224-035845-327-places-smoke`):** 12 of 12 plans; P 16.4 s, of it 4.2 for the words, N 11.5. Names exact but for one N plan, which joined two of its names. **The repair:** each person came with a small want from #364's wants. Plans copied them into the cast and mostly did nothing with them (in 3 of 6: a jam pan, a blue shell, a statue), as with the stake of the short roll. They are out of the plan's request; a want belongs in play, when the party meets the person (#272's jobs).
+  *Left as it is:* some place lines are mood rather than a thing to see ("it smells of kerosene and loneliness"), which mark 7a will count; one P plan made two places of its own; and one N plan calls a band a Person, which mark 5 counts as a wrong name, though N may name its own bands.
 - **The run:** 8 plans in each arm on each of the six worlds of `worlds2.json`, which no run has used, and P on the six typed briefs: 150 plans. It is run once. No tuning on these worlds after it.
 - **Readers:** two fresh ones with run 1's words, on H and P mixed and masked. New for them: every place of both arms in one shuffled list, each with "is there a reason to go there: something to see, to find out, to do, or somebody to meet? yes or no".
   Two others read H and N for "hangs together" alone. A reader of another model reads three of the worlds; reported, not counted.
@@ -641,4 +642,4 @@ about what readers alone do in 9 runs of 10. The plans themselves vary too. With
 4. All pass: the region goes into Core with #365's type, and the settings question gets its own small test.
 5. N by itself: all its marks pass, and names with pronouns go in alone, for #323's arc half. One fails: they do not.
 
-**Time:** eval mode, in the normal queue. A plan took 12 s in the last run and 15 s in run 1; the new call is guessed at 8 to 10 s. Smoke 4 to 5 minutes; the run 40 to 50.
+**Time:** eval mode, in the normal queue. A plan took 12 s in the last run and 15 s in run 1; the new call is guessed at 8 to 10 s. Smoke 4 to 5 minutes; the run 40 to 50. *From the smoke's seconds:* about 35, in four jobs of 8 to 10.

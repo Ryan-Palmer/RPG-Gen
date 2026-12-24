@@ -17,13 +17,11 @@ let peopleCount = 5
 type Person =
     { Name: string
       Pronouns: Pronouns
-      Trade: string
-      Want: string }
+      Trade: string }
 
 type Roll =
     { /// The model picks the one that suits the world best.
       Troubles: Rows.Threat list
-      Things: Rows.Thing list
       Places: Rows.Place list
       /// The first `peopleCount` places have one each, in order.
       People: Person list }
@@ -63,15 +61,12 @@ let roll (id: string) (repeat: int) (have: int) : Roll =
 
     let names = Rows.names family |> shuffled rng
     let pronouns = hand rng
-    let wants = Wants.wants |> List.filter (fun row -> fits row.Needs) |> shuffled rng
 
     { Troubles = threats |> List.skip ((repeat - 1) * 3) |> List.truncate 3
-      Things = Things.things |> List.filter (fun row -> Rows.suits row.Settings settings && fits row.Needs) |> shuffled rng |> List.truncate peopleCount
       Places = places
       People =
         [ for index in 0 .. (min peopleCount places.Length) - 1 ->
               // The first trade of the place that nobody before has, so that a story never has two camp cooks.
               { Name = names[index]
                 Pronouns = pronouns[index]
-                Trade = trades[index]
-                Want = wants[index].Text } ] }
+                Trade = trades[index] } ] }

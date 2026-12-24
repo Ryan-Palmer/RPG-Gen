@@ -116,13 +116,6 @@ let wordsRequest (world: World) (rolled: PlacesRoll.Roll) =
 
 // ---------- The spine's request ----------
 
-let fill (rolled: PlacesRoll.Roll) (words: Words) (index: int) (want: string) =
-    let count = rolled.People.Length
-    want
-        .Replace("{other}", rolled.People[(index + 1) % count].Name)
-        .Replace("{thing}", rolled.Things[index].Nature)
-        .Replace("{place}", words.Places[(index + 2) % words.Places.Length].Name)
-
 let settled (world: World) (rolled: PlacesRoll.Roll) (words: Words) =
     let trouble = rolled.Troubles[match words.Trouble with First -> 0 | Second -> 1 | Third -> 2]
     let hasBrief = world.Brief.IsSome
@@ -131,10 +124,8 @@ let settled (world: World) (rolled: PlacesRoll.Roll) (words: Words) =
         let who =
             match List.tryItem index rolled.People with
             | Some person ->
-                let want =
-                    if index = 0 && not hasBrief then "is behind the trouble"
-                    else "wants " + fill rolled words index person.Want
-                $" There: {person.Name} ({subject person.Pronouns}), {named.Trade}; {want}."
+                let behind = if index = 0 && not hasBrief then "; is behind the trouble" else ""
+                $" There: {person.Name} ({subject person.Pronouns}), {named.Trade}{behind}."
             | None -> ""
 
         let safe = if row.Safe then "safe" else "dangerous"
@@ -195,8 +186,8 @@ if mode = "check" then
                             Places = rolled.Places |> List.mapi (fun index row -> { Name = $"PLACE {index + 1}"; Line = row.See; Trade = "trade" }) }
                       let text = wordsRequest world rolled + request world (Some(settled world rolled words)) + request world (Some(offered rolled))
                       if text.Contains '{' || text.Contains '}' then $"{id} {repeat} {trouble}: an unfilled slot"
-                      if rolled.Troubles.Length <> 3 || rolled.People.Length <> PlacesRoll.peopleCount || rolled.Things.Length <> PlacesRoll.peopleCount then
-                          $"{id} {repeat}: {rolled.Troubles.Length} troubles, {rolled.People.Length} people, {rolled.Things.Length} things"
+                      if rolled.Troubles.Length <> 3 || rolled.People.Length <> PlacesRoll.peopleCount then
+                          $"{id} {repeat}: {rolled.Troubles.Length} troubles, {rolled.People.Length} people"
                       if (rolled.People |> List.distinctBy _.Trade).Length < rolled.People.Length then $"{id} {repeat}: a trade twice"
                   with error -> $"{id} {repeat} {trouble}: {error.Message}" ]
     printfn $"{all.Length} rolls, {problems.Length} problems"
