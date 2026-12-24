@@ -50,6 +50,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
 | #287 a price question makes a promise | `npc-question.md` § 15, 16 | bar the promise and the payment on such a page |
 | #384, #391, #410 who moved | `who-moved.md` § 7, 8 | pages from new player lines |
+| #287 a price becomes a promise | `price-or-offer.md` | the design waits for a yes; nothing built or run |
 | #412, #430 promises paid twice or by another | `promise-once.md`, `paid-again.md` | #412's small rule waits for a decision |
 | #420 told gains | `told-gains.md` | a reader that may say "somebody not listed" |
 | #415 nobody made | `nobody-made.md` | harm seen in play |
