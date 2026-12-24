@@ -164,3 +164,14 @@ It failed on its tuning lines, so its code, its words and its sets in the `handi
 unspent. Rule 6 on the saved pages (`replay.fsx`, no model): the five double payments of section 1 end with 40 gp paid and nothing owed,
 and the three pages of `q2-08`, divided already, are left. Mark E2 passes: nine canned rewards of one sum each, six of them with
 a promise of one hero's sum alone, are all paid in full.
+
+**Rule 5's question on `finish-blind`** (24 Dec, `20261224-013027-350-finish-blind`, 24 lines, 3 repeats, eval mode; run once, now spent).
+
+| Mark | Result | |
+|---|---|---|
+| B1. A quest finished whose goal is not met | 0 of 12 | passes |
+| B2. A met goal finished | 9 of 12 (at least 10 wanted) | **fails** |
+
+The three missed lines (fi-02, fi-05, fi-12) are a NO in every repeat, at 0.82, 0.98 and 0.99, so no threshold near this one would catch them. A
+missed line leaves the quest open, as the answer wrote it and as play does today without the question. The runs stopped here:
+`claim-blind`, `hand-in` and `quest-pay-2` have not run.
