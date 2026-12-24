@@ -44,6 +44,8 @@ let state: State = "idle";
 let ticket = 0;
 /** The key or button is down. */
 let held = false;
+/** Started by a click: it records until the next one. */
+let clicked = false;
 let recording: Recording | undefined;
 let asked: AbortController | undefined;
 /** The story and page (the address) the words are for. */
@@ -87,6 +89,7 @@ async function press(): Promise<void> {
     return say("This browser cannot record here.");
   const mine = ++ticket;
   held = true;
+  clicked = false;
   spokenFor = location.hash;
   set("asking");
   say("");
@@ -121,8 +124,11 @@ async function press(): Promise<void> {
   stream.getTracks().forEach((track) => track.addEventListener("ended", () => lost(stream)));
   recording = { stream, recorder, chunks, began: performance.now(), timer: window.setTimeout(letGo, longestMs) };
   set("recording");
-  say("Speak now; let go when you have finished.");
+  tellHow();
 }
+
+/** While it records: how the reader says that they have finished. */
+const tellHow = () => state === "recording" && say(clicked ? "Speak now; click again when you have finished." : "Speak now; let go when you have finished.");
 
 const lostNote = "The microphone stopped; try again.";
 
@@ -283,6 +289,10 @@ button.addEventListener("pointerdown", (event) => {
 });
 button.addEventListener("pointerup", () => {
   if (downAt !== undefined && performance.now() - downAt >= shortestMs) letGo();
+  else if (downAt !== undefined) {
+    clicked = true;
+    tellHow(); // if the microphone is open already
+  }
   downAt = undefined;
 });
 button.addEventListener("pointercancel", () => {
@@ -292,8 +302,9 @@ button.addEventListener("pointercancel", () => {
 // A click with no pointer behind it (detail 0) is a screen reader's or another tool's: start, or stop.
 button.addEventListener("click", (event) => {
   if (event.detail !== 0) return;
-  if (state === "idle") void press();
-  else letGo();
+  if (state !== "idle") return letGo();
+  void press();
+  clicked = true;
 });
 button.addEventListener("blur", letGo);
 button.addEventListener("contextmenu", (event) => event.preventDefault()); // a long touch is a hold, not a menu

@@ -1,0 +1,995 @@
+story	act	place	home	made	button	map	arcPoints	clueLaid	clueFound	pageSaid
+20261217-215034-arc-smoke/bell-long/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261217-215034-arc-smoke/compass-long/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261217-215034-arc-smoke/greyhollow-long/1	1	The Iron-Sigh Stair	false	true	false	true	true	false	false	false
+20261217-220609-arc-smoke2/bell-long/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261217-220609-arc-smoke2/compass-long/1	1	The Pine Woods	false	false	false	false	false	false	false	false
+20261217-220609-arc-smoke2/greyhollow-long/1	1	The Deep Stair	false	false	false	false	false	false	false	false
+20261217-221926-arc-smoke3/bell-long/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261217-221926-arc-smoke3/compass-long/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261217-221926-arc-smoke3/greyhollow-long/1	1	The Descent	false	false	false	false	false	false	false	false
+20261217-223309-arc-smoke4/bell-long/1	1	The Gilded Eel	false	false	false	false	true	false	false	false
+20261217-223309-arc-smoke4/compass-long/1	1	The Ferry Landing	false	true	false	true	true	false	false	false
+20261217-223309-arc-smoke4/greyhollow-long/1	1	The Low Hall	false	false	false	false	false	false	false	false
+20261217-225249-arc-smoke5/bell-long/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261217-225249-arc-smoke5/compass-long/1	1	The Gilded Gull	false	true	true	true	true	false	false	true
+20261217-230319-arc-smoke5b/bell-long/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261217-230319-arc-smoke5b/compass-long/1	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261217-230319-arc-smoke5b/greyhollow-long/1	1	The Deep Hall	false	false	false	false	false	false	false	false
+20261217-231807-arc-smoke6-45/bell-long/1	1	The Fish Market	false	true	true	true	true	false	false	true
+20261217-231807-arc-smoke6-45/bell-long/1	2	The Fish Market	false	true	false	true	true	false	false	false
+20261217-231807-arc-smoke6-45/compass-long/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261217-231807-arc-smoke6-45/greyhollow-long/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261217-233951-arc-smoke7-45/bell-long/2	1	The Fish Market	false	true	true	true	true	true	true	true
+20261218-092032-arc-smoke7-45/bell-long/2	1	The Fish Market	false	false	false	false	true	false	false	true
+20261218-092032-arc-smoke7-45/compass-long/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261218-092032-arc-smoke7-45/greyhollow-long/2	1	the-deep-stairs	false	true	true	true	true	true	true	true
+20261218-094744-arc-long-new/bell-long/1	1	The Shuttered Chapel	false	false	false	false	false	false	false	false
+20261218-094744-arc-long-new/bell-long/2	1	The Fish Market	false	true	true	false	false	false	false	false
+20261218-094744-arc-long-new/compass-long/1	1	Oakhaven	false	false	false	false	false	false	false	true
+20261218-094744-arc-long-new/compass-long/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261218-094744-arc-long-new/greyhollow-long/1	1	The Deep Stair	false	true	false	false	true	false	false	true
+20261218-094744-arc-long-new/greyhollow-long/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261218-102022-arc-soak-new-crashed/bell-adversarial/1	1	The Fish Market	false	true	false	false	false	false	false	false
+20261218-102022-arc-soak-new-crashed/bell-chaotic/1	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261218-102022-arc-soak-new-crashed/bell-cooperative/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	true
+20261218-102022-arc-soak-new-crashed/compass-adversarial/1	1	The Old Ferry Landing	false	true	false	true	false	false	false	false
+20261218-102022-arc-soak-new-crashed/compass-chaotic/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261218-102022-arc-soak-new-crashed/compass-chaotic/1	2	The Gilded Gull	false	true	false	false	false	true	false	false
+20261218-102022-arc-soak-new-crashed/compass-cooperative/1	1	The Ferry Landing	false	true	false	false	true	false	false	false
+20261218-111932-arc-soak-new/bell-adversarial/1	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261218-111932-arc-soak-new/bell-chaotic/1	1	The Silt-Dredger's Den	false	true	true	true	false	false	false	true
+20261218-111932-arc-soak-new/bell-cooperative/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261218-111932-arc-soak-new/compass-adversarial/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261218-111932-arc-soak-new/compass-chaotic/1	1		false	false	false	false	false	false	false	false
+20261218-111932-arc-soak-new/compass-cooperative/1	1	The Ferry Landing	false	true	true	false	false	false	false	false
+20261218-111932-arc-soak-new/greyhollow-adversarial/1	1	The Broken Gate	true	true	true	true	true	true	true	false
+20261218-111932-arc-soak-new/greyhollow-chaotic/1	1	The Sentinel's Hallway	false	true	false	true	true	true	true	true
+20261218-111932-arc-soak-new/greyhollow-cooperative/1	1	The Hall of Echoes	false	false	false	false	false	false	false	false
+20261218-132649-arc-pass-new/bell-passive/1	1	The Gilded Eel	false	true	false	false	false	false	false	false
+20261218-132649-arc-pass-new/bell-passive/2	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261218-132649-arc-pass-new/bell-passive/3	1	The Fish Market	false	true	false	true	false	false	false	true
+20261218-132649-arc-pass-new/compass-passive/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261218-132649-arc-pass-new/compass-passive/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261218-132649-arc-pass-new/compass-passive/3	1	The Sea Cave	false	false	false	false	true	false	false	false
+20261218-132649-arc-pass-new/greyhollow-passive/1	1	The Stair of Sorrows	false	true	false	false	false	false	false	false
+20261218-132649-arc-pass-new/greyhollow-passive/2	1	The Descent	false	true	false	false	false	false	false	false
+20261218-132649-arc-pass-new/greyhollow-passive/3	1	The Silent Stair	false	true	false	true	false	false	false	false
+20261218-135759-arc-dev-new/bell-canals/1	1	The Gilded Eel	false	true	false	false	true	false	false	false
+20261218-135759-arc-dev-new/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261218-135759-arc-dev-new/bell-canals/3	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261218-135759-arc-dev-new/bell-night/1	1	The Fish Market	false	true	true	false	true	false	false	false
+20261218-135759-arc-dev-new/bell-night/2	1	The Fish Market	false	false	false	false	false	true	true	false
+20261218-135759-arc-dev-new/bell-night/3	1	The Fish Market	false	true	true	false	false	false	false	false
+20261218-135759-arc-dev-new/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261218-135759-arc-dev-new/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261218-135759-arc-dev-new/bell-trouble/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261218-135759-arc-dev-new/compass-shore/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261218-135759-arc-dev-new/compass-shore/2	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261218-135759-arc-dev-new/compass-shore/3	1	The Sea-Cave	false	false	false	false	false	false	false	false
+20261218-135759-arc-dev-new/compass-trouble/1	1	The Gilded Gull	false	false	false	false	true	false	false	false
+20261218-135759-arc-dev-new/compass-trouble/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261218-135759-arc-dev-new/compass-trouble/3	1	Saltmarsh Ferry	false	true	false	false	true	false	false	false
+20261218-135759-arc-dev-new/compass-woods/1	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261218-135759-arc-dev-new/compass-woods/2	1	Cliff Foot	true	true	true	true	true	true	false	false
+20261218-135759-arc-dev-new/compass-woods/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261218-135759-arc-dev-new/greyhollow-descent/1	1	The Hall of Echoes	false	false	false	false	true	false	false	false
+20261218-135759-arc-dev-new/greyhollow-descent/2	1	The Echoing Stair	false	true	true	false	false	false	false	false
+20261218-135759-arc-dev-new/greyhollow-descent/3	1	the-echoing-stair	false	false	false	false	false	false	false	true
+20261218-135759-arc-dev-new/greyhollow-trouble/1	1	The Echoing Descent	false	true	true	true	false	false	false	false
+20261218-135759-arc-dev-new/greyhollow-trouble/2	1	The Descent	false	true	true	false	false	false	false	false
+20261218-135759-arc-dev-new/greyhollow-trouble/3	1	The Hall of Echoes	false	false	false	false	true	false	false	false
+20261218-161907-arc-fix-smoke/bell-long/1	1	The Fish Market	false	true	false	false	true	false	false	true
+20261218-161907-arc-fix-smoke/compass-long/1	1	Cliff Foot	true	true	true	true	true	false	false	false
+20261218-161907-arc-fix-smoke/greyhollow-long/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261219-170151-239-head/bell-canals/1	1	The Black Market Fishmongers	false	false	false	false	true	false	false	true
+20261219-170151-239-head/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261219-170151-239-head/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261219-170151-239-head/bell-night/1	1	The Fish Market	false	false	false	false	false	false	false	false
+20261219-170151-239-head/bell-night/2	1	Saint Orla's Steps	true	true	true	true	true	true	false	false
+20261219-170151-239-head/bell-night/3	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261219-170151-239-head/bell-trouble/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261219-170151-239-head/bell-trouble/2	1	The Fish Market	false	true	false	false	true	true	false	false
+20261219-170151-239-head/bell-trouble/3	1	The Fish Market	false	false	false	false	true	false	false	false
+20261219-170151-239-head/compass-shore/1	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261219-170151-239-head/compass-shore/2	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261219-170151-239-head/compass-shore/3	1	The Sea-Cave	false	false	false	false	true	false	false	false
+20261219-170151-239-head/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261219-170151-239-head/compass-trouble/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261219-170151-239-head/compass-trouble/3	1	The Low Tide Cave	false	false	false	false	false	false	false	false
+20261219-170151-239-head/compass-woods/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261219-170151-239-head/compass-woods/2	1	The Shingle Drift	false	false	false	false	false	false	false	false
+20261219-170151-239-head/compass-woods/3	1	Blackwood Tavern	false	false	false	false	false	false	false	false
+20261219-170151-239-head/greyhollow-descent/1	1	The Deep Stair	false	false	false	false	true	false	false	false
+20261219-170151-239-head/greyhollow-descent/2	1	The Silt-Choked Stair	false	true	true	false	false	false	false	false
+20261219-170151-239-head/greyhollow-descent/3	1	The Deep Stair	false	true	true	false	true	true	true	false
+20261219-170151-239-head/greyhollow-trouble/1	1	The Broken Gate	true	true	true	false	true	false	false	false
+20261219-170151-239-head/greyhollow-trouble/2	1	The Descent	false	true	true	false	true	true	true	false
+20261219-170151-239-head/greyhollow-trouble/3	1	The Descent	false	true	true	false	true	true	true	false
+20261219-170151-239-new/bell-canals/1	1	The Fish Market	false	true	true	true	true	false	false	false
+20261219-170151-239-new/bell-canals/2	1	The Fish Market	false	true	true	true	true	false	false	false
+20261219-170151-239-new/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261219-170151-239-new/bell-night/1	1	Customs House	false	false	false	false	true	false	false	false
+20261219-170151-239-new/bell-night/2	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261219-170151-239-new/bell-night/3	1	The Fish Market	false	true	false	false	false	false	false	false
+20261219-170151-239-new/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261219-170151-239-new/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261219-170151-239-new/bell-trouble/3	1	The Fish Market	false	true	false	false	true	false	false	false
+20261219-170151-239-new/compass-shore/1	1	The Old Ferry Landing	false	true	false	true	false	false	false	false
+20261219-170151-239-new/compass-shore/2	1	The Whispering Cave	false	false	false	false	false	false	false	false
+20261219-170151-239-new/compass-shore/3	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261219-170151-239-new/compass-trouble/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261219-170151-239-new/compass-trouble/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261219-170151-239-new/compass-trouble/3	1	The Ferry Landing	false	true	true	false	true	true	false	false
+20261219-170151-239-new/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261219-170151-239-new/compass-woods/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261219-170151-239-new/compass-woods/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261219-170151-239-new/greyhollow-descent/1	1	The Descent	false	true	false	true	true	false	false	false
+20261219-170151-239-new/greyhollow-descent/2	1	The Deep Stair	false	true	true	false	false	false	false	true
+20261219-170151-239-new/greyhollow-descent/3	1	The Deep Stair	false	true	true	true	false	false	false	true
+20261219-170151-239-new/greyhollow-trouble/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261219-170151-239-new/greyhollow-trouble/2	1	The Hall of Echoes	false	false	false	false	false	false	false	false
+20261219-170151-239-new/greyhollow-trouble/3	1	The Stairwell of Sorrows	false	true	true	true	false	false	false	false
+20261219-204834-245-dev-head/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261219-204834-245-dev-head/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261219-204834-245-dev-head/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-head/bell-night/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-head/bell-night/2	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261219-204834-245-dev-head/bell-night/3	1	The Fish Market	false	true	false	true	true	false	false	true
+20261219-204834-245-dev-head/bell-trouble/1	1	Black Canal	false	true	false	false	true	true	true	false
+20261219-204834-245-dev-head/bell-trouble/2	1	The Gilded Eel	false	false	false	false	true	false	false	false
+20261219-204834-245-dev-head/bell-trouble/3	1	The Fish Market	false	false	false	false	false	false	false	false
+20261219-204834-245-dev-head/compass-shore/1	1	Black Ledge	false	false	false	false	false	false	false	true
+20261219-204834-245-dev-head/compass-shore/2	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261219-204834-245-dev-head/compass-shore/3	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261219-204834-245-dev-head/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261219-204834-245-dev-head/compass-trouble/2	1	The Hollow Cave	false	false	false	false	false	false	false	false
+20261219-204834-245-dev-head/compass-trouble/3	1	Blackwater Cave	false	false	false	false	false	false	false	false
+20261219-204834-245-dev-head/compass-woods/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261219-204834-245-dev-head/compass-woods/2	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261219-204834-245-dev-head/compass-woods/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261219-204834-245-dev-head/greyhollow-descent/1	1	The Deep Descent	false	false	false	false	false	false	false	false
+20261219-204834-245-dev-head/greyhollow-descent/2	1	The Deep Stair	false	true	true	true	false	false	false	false
+20261219-204834-245-dev-head/greyhollow-descent/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-head/greyhollow-trouble/1	1	The Deep Stair	false	false	false	false	true	false	false	false
+20261219-204834-245-dev-head/greyhollow-trouble/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-head/greyhollow-trouble/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-new/bell-canals/1	1	The Fish Market	false	true	true	true	true	false	false	false
+20261219-204834-245-dev-new/bell-canals/2	1	The Fish Market	false	false	false	false	true	false	false	true
+20261219-204834-245-dev-new/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261219-204834-245-dev-new/bell-night/1	1	The Fish Market	false	true	false	false	true	true	true	true
+20261219-204834-245-dev-new/bell-night/2	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261219-204834-245-dev-new/bell-night/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-new/bell-trouble/1	1	The Silt Market	false	true	false	false	true	false	false	true
+20261219-204834-245-dev-new/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-new/bell-trouble/3	1	The Fish Market	false	true	false	false	false	false	false	false
+20261219-204834-245-dev-new/compass-shore/1	1	Blackwater Bay	false	false	false	false	true	false	false	false
+20261219-204834-245-dev-new/compass-shore/2	1	Blackwater Cave	false	false	false	false	true	false	false	false
+20261219-204834-245-dev-new/compass-shore/3	1	The Ferry Landing	false	true	false	false	false	false	false	false
+20261219-204834-245-dev-new/compass-trouble/1	1	The Ferry Landing	false	false	false	false	false	false	false	false
+20261219-204834-245-dev-new/compass-trouble/2	1	The Ferry Landing	false	true	false	false	false	false	false	false
+20261219-204834-245-dev-new/compass-trouble/3	1	Blackwood Ferry	false	true	false	false	true	false	false	false
+20261219-204834-245-dev-new/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-new/compass-woods/2	1	The Ferry Landing	false	false	false	false	false	false	false	false
+20261219-204834-245-dev-new/compass-woods/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-new/greyhollow-descent/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-new/greyhollow-descent/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261219-204834-245-dev-new/greyhollow-descent/3	1	Deep-Stair	false	true	true	true	true	true	true	false
+20261219-204834-245-dev-new/greyhollow-trouble/1	1	The Descent	false	true	false	false	false	false	false	false
+20261219-204834-245-dev-new/greyhollow-trouble/2	1	The Hall of Whispers	false	false	false	false	false	false	false	false
+20261219-204834-245-dev-new/greyhollow-trouble/3	1	The Low Hall	false	false	false	false	false	false	false	false
+20261220-102757-243-looks/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261220-102757-243-looks/bell-night/1	1	The Gilded Sieve	false	false	false	false	false	false	false	false
+20261220-102757-243-looks/bell-trouble/1	1	The Fish Market	false	true	true	false	false	false	false	false
+20261220-102757-243-looks/compass-shore/1	1	The Hollow Cave	false	false	false	false	false	false	false	false
+20261220-102757-243-looks/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-102757-243-looks/compass-woods/1	1	The Ledge	false	false	false	false	false	false	false	false
+20261220-102757-243-looks/greyhollow-descent/1	1	The Descent Stairs	false	true	true	true	false	false	false	false
+20261220-102757-243-looks/greyhollow-trouble/1	1	The Broken Gate	true	true	true	false	false	false	false	false
+20261220-112424-247-dev-head/bell-canals/1	1	The Fish Market	false	false	false	false	false	false	false	false
+20261220-112424-247-dev-head/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261220-112424-247-dev-head/bell-canals/3	1	The Customs House	false	true	true	true	true	true	true	true
+20261220-112424-247-dev-head/bell-night/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261220-112424-247-dev-head/bell-night/2	1	The Gilded Scale	false	false	false	false	false	false	false	false
+20261220-112424-247-dev-head/bell-night/3	1	The Fish Market	false	true	true	true	false	false	false	false
+20261220-112424-247-dev-head/bell-trouble/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261220-112424-247-dev-head/bell-trouble/2	1	The Shuttered Chapel	false	false	false	false	false	false	false	false
+20261220-112424-247-dev-head/bell-trouble/3	1	The Fish Market	false	true	false	true	true	false	false	true
+20261220-112424-247-dev-head/compass-shore/1	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261220-112424-247-dev-head/compass-shore/2	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261220-112424-247-dev-head/compass-shore/3	1	Cliff Foot	true	true	false	true	true	true	true	false
+20261220-112424-247-dev-head/compass-trouble/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-112424-247-dev-head/compass-trouble/2	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261220-112424-247-dev-head/compass-trouble/3	1	Saltmarsh Ferry Landing	false	true	false	false	false	false	false	false
+20261220-112424-247-dev-head/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-112424-247-dev-head/compass-woods/2	1	Cliff Foot	true	true	true	true	true	true	false	false
+20261220-112424-247-dev-head/compass-woods/3	1	Cliff Foot	true	true	true	false	true	true	false	false
+20261220-112424-247-dev-head/greyhollow-descent/1	1	The Deep Stair	false	false	false	false	false	false	false	false
+20261220-112424-247-dev-head/greyhollow-descent/2	1	The Deep Descent	false	true	true	false	false	false	false	false
+20261220-112424-247-dev-head/greyhollow-descent/3	1	The Deep Stair	false	true	true	false	false	false	false	false
+20261220-112424-247-dev-head/greyhollow-trouble/1	1	The Echoing Stair	false	false	false	false	true	false	false	false
+20261220-112424-247-dev-head/greyhollow-trouble/2	1	The Echoing Stair	false	false	false	false	true	false	false	false
+20261220-112424-247-dev-head/greyhollow-trouble/3	1	The Deep Stair	false	true	true	false	false	false	false	false
+20261220-112424-247-dev-new/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261220-112424-247-dev-new/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261220-112424-247-dev-new/bell-canals/3	1	Saint Orla's Steps	true	true	false	true	true	true	true	false
+20261220-112424-247-dev-new/bell-night/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261220-112424-247-dev-new/bell-night/2	1	The Gilded Eel	false	true	false	false	false	false	false	false
+20261220-112424-247-dev-new/bell-night/3	1	The Rusty Anchor	false	false	false	false	false	false	false	false
+20261220-112424-247-dev-new/bell-trouble/1	1	The Gilded Eel	false	true	false	false	false	false	false	false
+20261220-112424-247-dev-new/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261220-112424-247-dev-new/bell-trouble/3	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261220-112424-247-dev-new/compass-shore/1	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261220-112424-247-dev-new/compass-shore/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-112424-247-dev-new/compass-shore/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-112424-247-dev-new/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-112424-247-dev-new/compass-trouble/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-112424-247-dev-new/compass-trouble/3	1	Saltmarsh	false	false	false	false	false	false	false	true
+20261220-112424-247-dev-new/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-112424-247-dev-new/compass-woods/2	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261220-112424-247-dev-new/compass-woods/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-112424-247-dev-new/greyhollow-descent/1	1	The Deep Stair	false	true	true	true	true	true	true	false
+20261220-112424-247-dev-new/greyhollow-descent/2	1	The Descent	false	true	true	true	false	false	false	false
+20261220-112424-247-dev-new/greyhollow-descent/3	1	The Descent	false	true	false	false	false	false	false	false
+20261220-112424-247-dev-new/greyhollow-trouble/1	1	The Hall of Echoes	false	false	false	false	true	false	false	false
+20261220-112424-247-dev-new/greyhollow-trouble/2	1	The Low Stair	false	true	true	true	true	true	true	false
+20261220-112424-247-dev-new/greyhollow-trouble/3	1	The Deep Stair	false	false	false	false	false	false	false	true
+20261220-122856-243-looks2/bell-canals/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261220-122856-243-looks2/bell-night/1	1	The Fish Market	false	false	false	false	true	false	false	true
+20261220-122856-243-looks2/bell-trouble/1	1	The Silken Sieve	false	false	false	false	false	false	false	false
+20261220-122856-243-looks2/compass-shore/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-122856-243-looks2/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-122856-243-looks2/compass-woods/1	1	The Old Ferry Landing	false	true	false	false	false	false	false	false
+20261220-122856-243-looks2/greyhollow-descent/1	1	The Deep Stair	false	true	true	false	false	false	false	false
+20261220-122856-243-looks2/greyhollow-trouble/1	1	The Echoing Stair	false	true	false	true	false	false	false	true
+20261220-153034-232-dev-head-a/bell-canals/1	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261220-153034-232-dev-head-a/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261220-153034-232-dev-head-a/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261220-153034-232-dev-head-a/bell-night/1	1	The Fish Market	false	false	false	false	false	false	false	true
+20261220-153034-232-dev-head-a/bell-night/2	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261220-153034-232-dev-head-a/bell-night/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261220-153034-232-dev-head-a/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261220-153034-232-dev-head-a/bell-trouble/2	1	The Fish Market	false	false	false	false	true	false	false	true
+20261220-153034-232-dev-head-a/bell-trouble/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261220-153034-232-dev-head-a/compass-shore/1	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261220-153034-232-dev-head-a/compass-shore/2	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261220-153034-232-dev-head-a/compass-shore/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-153034-232-dev-head-a/compass-trouble/1	1		false	false	false	false	false	false	false	false
+20261220-153034-232-dev-head-a/compass-trouble/2	1	Saltmarsh	false	true	false	false	true	false	false	false
+20261220-153034-232-dev-head-a/compass-trouble/3	1	The Salt-Shed	false	false	false	false	false	false	false	false
+20261220-153034-232-dev-head-a/compass-woods/1	1	The Old Ferry	false	false	false	false	false	false	false	false
+20261220-153034-232-dev-head-a/compass-woods/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-153034-232-dev-head-a/compass-woods/3	1	The Black Maw	false	false	false	false	false	false	false	false
+20261220-153034-232-dev-head-a/greyhollow-descent/1	1	The Deep Stair	false	true	true	true	false	false	false	false
+20261220-153034-232-dev-head-a/greyhollow-descent/2	1	The Echoing Stair	false	true	false	true	false	false	false	true
+20261220-153034-232-dev-head-a/greyhollow-descent/3	1	the-deep-stairs	false	true	true	false	false	false	false	true
+20261220-153034-232-dev-head-a/greyhollow-trouble/1	1	The Descent	false	false	false	false	false	false	false	false
+20261220-153034-232-dev-head-a/greyhollow-trouble/2	1	The Echo-Chamber	false	true	true	false	false	false	false	false
+20261220-153034-232-dev-head-a/greyhollow-trouble/3	1	The Iron-Scented Stair	false	true	false	true	false	false	false	false
+20261220-153034-232-dev-new/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261220-153034-232-dev-new/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261220-153034-232-dev-new/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261220-153034-232-dev-new/bell-night/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261220-153034-232-dev-new/bell-night/2	1	The Fish Market	false	false	false	false	true	false	false	false
+20261220-153034-232-dev-new/bell-night/3	1	The Fish Market	false	false	false	false	false	false	false	false
+20261220-153034-232-dev-new/bell-trouble/1	1	The Gilded Cask	false	false	false	false	true	false	false	false
+20261220-153034-232-dev-new/bell-trouble/2	1	The Customs House	false	false	false	false	false	false	false	false
+20261220-153034-232-dev-new/bell-trouble/3	1	Customs House	false	false	false	false	false	false	false	true
+20261220-153034-232-dev-new/compass-shore/1	1	The Old Ferry Landing	false	true	true	true	false	false	false	false
+20261220-153034-232-dev-new/compass-shore/2	1	The Ferry Landing	false	true	true	true	true	true	true	true
+20261220-153034-232-dev-new/compass-shore/3	1	The Ferry Landing	false	false	false	false	true	true	true	false
+20261220-153034-232-dev-new/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-153034-232-dev-new/compass-trouble/2	1		false	false	false	false	false	false	false	false
+20261220-153034-232-dev-new/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-153034-232-dev-new/compass-woods/1	1	Blackwood Inn	false	false	false	false	true	false	false	false
+20261220-153034-232-dev-new/compass-woods/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-153034-232-dev-new/compass-woods/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-153034-232-dev-new/greyhollow-descent/1	1	The Deep Stair	false	true	false	false	false	false	false	true
+20261220-153034-232-dev-new/greyhollow-descent/2	1	The Threshold Stairs	false	true	false	false	false	false	false	false
+20261220-153034-232-dev-new/greyhollow-descent/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261220-153034-232-dev-new/greyhollow-trouble/1	1	The Low Hall	false	true	true	true	true	false	false	false
+20261220-153034-232-dev-new/greyhollow-trouble/2	1	The Descent	false	true	true	false	false	false	false	false
+20261220-153034-232-dev-new/greyhollow-trouble/3	1	The Descent	false	true	true	false	true	true	true	false
+20261220-163228-232-dev-head-b/bell-canals/1	1	The Gilded Eel	false	true	false	false	false	false	false	false
+20261220-163228-232-dev-head-b/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261220-163228-232-dev-head-b/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	true	true	false	false
+20261220-163228-232-dev-head-b/bell-night/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261220-163228-232-dev-head-b/bell-night/2	1	The Fish Market	false	true	true	true	false	false	false	false
+20261220-163228-232-dev-head-b/bell-night/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261220-163228-232-dev-head-b/bell-trouble/1	1	The Fish Market	false	true	true	false	true	false	false	false
+20261220-163228-232-dev-head-b/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261220-163228-232-dev-head-b/bell-trouble/3	1	The Fish Market	false	false	false	false	false	false	false	false
+20261220-163228-232-dev-head-b/compass-shore/1	1	Cliff Foot	true	true	false	true	true	false	false	false
+20261220-163228-232-dev-head-b/compass-shore/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-163228-232-dev-head-b/compass-shore/3	1	Cliff Foot	true	true	true	true	false	false	false	true
+20261220-163228-232-dev-head-b/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-163228-232-dev-head-b/compass-trouble/2	1	The Ferry Landing	false	true	false	false	true	true	true	false
+20261220-163228-232-dev-head-b/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-163228-232-dev-head-b/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261220-163228-232-dev-head-b/compass-woods/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261220-163228-232-dev-head-b/compass-woods/3	1	The Salty Tankard	false	false	false	false	false	false	false	false
+20261220-163228-232-dev-head-b/greyhollow-descent/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261220-163228-232-dev-head-b/greyhollow-descent/2	1	The Sundered Stair	false	false	false	false	false	false	false	true
+20261220-163228-232-dev-head-b/greyhollow-descent/3	1	The Hall of Ancestors	false	false	false	false	false	false	false	false
+20261220-163228-232-dev-head-b/greyhollow-trouble/1	1	the-deep-stairs	false	false	false	false	true	false	false	true
+20261220-163228-232-dev-head-b/greyhollow-trouble/2	1	The Deep Stair	false	true	true	false	false	false	false	false
+20261220-163228-232-dev-head-b/greyhollow-trouble/3	1	The Deep Stair	false	true	true	true	false	false	false	false
+20261221-191708-253-smoke/bell-talk/1	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261221-191708-253-smoke/compass-talk/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-191708-253-smoke/greyhollow-talk/1	1	The Deep Stair	false	true	false	false	false	false	false	false
+20261221-192146-253-dev-new/bell-canals/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261221-192146-253-dev-new/bell-canals/2	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261221-192146-253-dev-new/bell-canals/3	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261221-192146-253-dev-new/bell-night/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261221-192146-253-dev-new/bell-night/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261221-192146-253-dev-new/bell-night/3	1	The Gilded Fin	false	false	false	false	false	false	false	false
+20261221-192146-253-dev-new/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261221-192146-253-dev-new/bell-trouble/2	1	The Salt-Withered Dock	false	false	false	false	false	false	false	false
+20261221-192146-253-dev-new/bell-trouble/3	1	The Fish Market	false	false	false	false	false	false	false	false
+20261221-192146-253-dev-new/compass-shore/1	1	Old Ferry Landing	true	true	true	false	false	false	false	false
+20261221-192146-253-dev-new/compass-shore/2	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261221-192146-253-dev-new/compass-shore/3	1	The Ferry Landing	false	true	true	true	false	false	false	false
+20261221-192146-253-dev-new/compass-trouble/1	1	Old Ferry Landing	false	true	false	true	false	false	false	false
+20261221-192146-253-dev-new/compass-trouble/2	1	The Old Ferry Landing	false	true	false	true	false	false	false	false
+20261221-192146-253-dev-new/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-192146-253-dev-new/compass-woods/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-192146-253-dev-new/compass-woods/2	1	The Ferry Landing	false	true	false	false	true	true	true	false
+20261221-192146-253-dev-new/compass-woods/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261221-192146-253-dev-new/greyhollow-descent/1	1	The Runed Stair	false	true	false	true	false	false	false	true
+20261221-192146-253-dev-new/greyhollow-descent/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261221-192146-253-dev-new/greyhollow-descent/3	1	The Deep Stairs	false	true	true	false	false	false	false	false
+20261221-192146-253-dev-new/greyhollow-trouble/1	1	The Descent	false	true	true	false	true	false	false	false
+20261221-192146-253-dev-new/greyhollow-trouble/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261221-192146-253-dev-new/greyhollow-trouble/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261221-192147-253-dev-head-a/bell-canals/1	1	The Fish Market	false	true	true	true	false	false	false	false
+20261221-192147-253-dev-head-a/bell-canals/2	1	The Fish Market	false	false	false	false	false	false	false	true
+20261221-192147-253-dev-head-a/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261221-192147-253-dev-head-a/bell-night/1	1	The Fish Market	false	false	false	false	false	false	false	false
+20261221-192147-253-dev-head-a/bell-night/2	1	The Fish Market	false	true	false	true	false	false	false	false
+20261221-192147-253-dev-head-a/bell-night/3	1	The Fish Market	false	true	false	true	true	true	true	true
+20261221-192147-253-dev-head-a/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	true
+20261221-192147-253-dev-head-a/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261221-192147-253-dev-head-a/bell-trouble/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261221-192147-253-dev-head-a/compass-shore/1	1	The Old Ferry Landing	false	true	false	true	false	false	false	false
+20261221-192147-253-dev-head-a/compass-shore/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261221-192147-253-dev-head-a/compass-shore/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261221-192147-253-dev-head-a/compass-trouble/1	1	The Ferry Landing	false	true	false	true	false	false	false	false
+20261221-192147-253-dev-head-a/compass-trouble/2	1	Cliff Foot	true	true	true	false	true	true	false	false
+20261221-192147-253-dev-head-a/compass-trouble/3	1	The Shingle Tide	false	true	false	false	false	false	false	false
+20261221-192147-253-dev-head-a/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261221-192147-253-dev-head-a/compass-woods/2	1	Cliff Foot	true	true	true	false	true	true	false	false
+20261221-192147-253-dev-head-a/compass-woods/3	1	The Ferry Landing	false	false	false	false	true	false	false	false
+20261221-192147-253-dev-head-a/greyhollow-descent/1	1	The Descent	false	false	false	false	true	true	true	false
+20261221-192147-253-dev-head-a/greyhollow-descent/2	1	The Broken Gate	true	true	true	false	false	false	false	false
+20261221-192147-253-dev-head-a/greyhollow-descent/3	1	The Deep Hall	false	false	false	false	false	false	false	false
+20261221-192147-253-dev-head-a/greyhollow-trouble/1	1	The Silent Stair	false	false	false	false	false	false	false	false
+20261221-192147-253-dev-head-a/greyhollow-trouble/2	1	The Echoing Stair	false	true	true	false	true	false	false	false
+20261221-192147-253-dev-head-a/greyhollow-trouble/3	1	The Hall of Echoes	false	false	false	false	false	false	false	false
+20261221-202904-253-dev-head-b/bell-canals/1	1	The Shallow Canal	false	false	false	false	true	false	false	false
+20261221-202904-253-dev-head-b/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261221-202904-253-dev-head-b/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261221-202904-253-dev-head-b/bell-night/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261221-202904-253-dev-head-b/bell-night/2	1	The Fish Market	false	false	false	false	false	false	false	false
+20261221-202904-253-dev-head-b/bell-night/3	1	The Fish Market	false	false	false	false	true	false	false	false
+20261221-202904-253-dev-head-b/bell-trouble/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261221-202904-253-dev-head-b/bell-trouble/2	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261221-202904-253-dev-head-b/bell-trouble/3	1	The Fish Market	false	true	false	true	true	false	false	true
+20261221-202904-253-dev-head-b/compass-shore/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261221-202904-253-dev-head-b/compass-shore/2	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261221-202904-253-dev-head-b/compass-shore/3	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261221-202904-253-dev-head-b/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-202904-253-dev-head-b/compass-trouble/2	1	Cliff Foot	true	true	true	true	true	false	false	false
+20261221-202904-253-dev-head-b/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-202904-253-dev-head-b/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261221-202904-253-dev-head-b/compass-woods/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-202904-253-dev-head-b/compass-woods/3	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261221-202904-253-dev-head-b/greyhollow-descent/1	1	The Hall of Echoes	false	false	false	false	false	false	false	true
+20261221-202904-253-dev-head-b/greyhollow-descent/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261221-202904-253-dev-head-b/greyhollow-descent/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261221-202904-253-dev-head-b/greyhollow-trouble/1	1	The Deep Descent	false	true	true	true	true	true	true	false
+20261221-202904-253-dev-head-b/greyhollow-trouble/2	1	The Hall of Echoes	false	false	false	false	false	false	false	false
+20261221-202904-253-dev-head-b/greyhollow-trouble/3	1	The Echoing Descent	false	true	false	true	false	false	false	true
+20261221-202904-253-talk-head-a/bell-talk/1	1	The Black Market Fishmongers	false	false	false	false	true	false	false	false
+20261221-202904-253-talk-head-a/bell-talk/2	1	The Fish Market	false	false	false	false	false	false	false	false
+20261221-202904-253-talk-head-a/bell-talk/3	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261221-202904-253-talk-head-a/compass-talk/1	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261221-202904-253-talk-head-a/compass-talk/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-202904-253-talk-head-a/compass-talk/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-202904-253-talk-head-a/greyhollow-talk/1	1	the-echoing-stairs	false	true	false	true	true	false	false	true
+20261221-202904-253-talk-head-a/greyhollow-talk/2	1	The Deep Stair	false	true	false	true	false	false	false	false
+20261221-202904-253-talk-head-a/greyhollow-talk/3	1	The Descent	false	true	false	false	true	true	false	false
+20261221-211947-253-talk-head-b/bell-talk/1	1	Saint Orla's Steps	true	true	true	false	false	true	false	false
+20261221-211947-253-talk-head-b/bell-talk/2	1	The Fish Market	false	true	true	false	false	false	false	false
+20261221-211947-253-talk-head-b/bell-talk/3	1	The Gilded Eel	false	true	false	false	false	false	false	false
+20261221-211947-253-talk-head-b/compass-talk/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-211947-253-talk-head-b/compass-talk/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-211947-253-talk-head-b/compass-talk/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261221-211947-253-talk-head-b/greyhollow-talk/1	1	The Silent Descent	false	true	false	false	false	false	false	false
+20261221-211947-253-talk-head-b/greyhollow-talk/2	1	The Broken Gate	true	true	true	false	false	false	false	false
+20261221-211947-253-talk-head-b/greyhollow-talk/3	1	The Broken Gate	true	true	true	false	false	false	false	false
+20261221-211947-253-talk-new/bell-talk/1	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261221-211947-253-talk-new/bell-talk/2	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261221-211947-253-talk-new/bell-talk/3	1	The Black Canal	false	true	false	true	true	true	false	true
+20261221-211947-253-talk-new/compass-talk/1	1	The Black Sluice	false	false	false	false	false	false	false	false
+20261221-211947-253-talk-new/compass-talk/2	1	Old Ferry Landing	false	false	false	false	false	false	false	false
+20261221-211947-253-talk-new/compass-talk/3	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261221-211947-253-talk-new/greyhollow-talk/1	1		false	false	false	false	false	false	false	false
+20261221-211947-253-talk-new/greyhollow-talk/2	1	The Broken Gate	true	true	true	false	true	true	true	false
+20261221-211947-253-talk-new/greyhollow-talk/3	1	The Descent	false	true	false	false	false	false	false	false
+20261222-033209-soak32-compass-cooperative/compass-cooperative/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-033209-soak32-compass-cooperative/compass-cooperative/1	2	Black-Tooth Cave	false	true	false	true	false	false	false	true
+20261222-034819-263-dev-new-s1/bell-canals/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261222-034819-263-dev-new-s1/bell-night/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261222-034819-263-dev-new-s1/bell-trouble/1	1	The Fish Market	false	true	false	false	true	false	false	false
+20261222-034819-263-dev-new-s1/compass-shore/1	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261222-034819-263-dev-new-s1/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-034819-263-dev-new-s1/compass-woods/1	1	The Salt-Stained Ledge	false	false	false	false	false	false	false	false
+20261222-034819-263-dev-new-s1/greyhollow-descent/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261222-034819-263-dev-new-s1/greyhollow-trouble/1	1	The Deep Stair	false	true	true	true	false	false	false	false
+20261222-035041-263-talk-new-s1/bell-talk/1	1	The Warehouse of Broken Oars	false	false	false	false	true	false	false	false
+20261222-035041-263-talk-new-s1/compass-talk/1	1	The Old Ferry Landing	false	true	false	true	true	true	false	false
+20261222-035041-263-talk-new-s1/greyhollow-talk/1	1	The Echoing Stair	false	true	false	false	false	false	false	false
+20261222-035919-soak32-greyhollow-adversarial/greyhollow-adversarial/1	1	The Hall of Echoes	false	false	false	false	false	false	false	false
+20261222-041818-263-talk-new-s2/bell-talk/2	1	The Fish Market	false	true	false	false	true	false	false	false
+20261222-041818-263-talk-new-s2/compass-talk/2	1	The Old Ferry Landing	false	false	false	false	false	false	false	false
+20261222-041818-263-talk-new-s2/greyhollow-talk/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261222-042540-263-dev-new-s2/bell-canals/2	1	The Gilded Fin	false	true	false	false	true	true	false	false
+20261222-042540-263-dev-new-s2/bell-night/2	1	The Fish Market	false	true	false	false	true	true	true	false
+20261222-042540-263-dev-new-s2/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261222-042540-263-dev-new-s2/compass-shore/2	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261222-042540-263-dev-new-s2/compass-trouble/2	1	Old Ferry Landing	false	false	false	false	true	false	false	false
+20261222-042540-263-dev-new-s2/compass-woods/2	1	The Ferry Landing	false	true	false	false	false	false	false	false
+20261222-042540-263-dev-new-s2/greyhollow-descent/2	1	The Descent	false	true	true	false	false	false	false	false
+20261222-042540-263-dev-new-s2/greyhollow-trouble/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261222-042642-soak32-bell-chaotic/bell-chaotic/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-044621-263-talk-new-s3/bell-talk/3	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261222-044621-263-talk-new-s3/compass-talk/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-044621-263-talk-new-s3/greyhollow-talk/3	1	The Deep Stair	false	true	false	false	true	true	false	false
+20261222-050403-263-dev-new-s3/bell-canals/3	1	The Fish Market	false	false	false	false	false	false	false	false
+20261222-050403-263-dev-new-s3/bell-night/3	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261222-050403-263-dev-new-s3/bell-trouble/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261222-050403-263-dev-new-s3/compass-shore/3	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261222-050403-263-dev-new-s3/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-050403-263-dev-new-s3/compass-woods/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-050403-263-dev-new-s3/greyhollow-descent/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261222-050403-263-dev-new-s3/greyhollow-trouble/3	1	The Echoing Descent	false	true	true	true	false	false	false	false
+20261222-050626-soak32-compass-adversarial/compass-adversarial/1	1	The Old Ferry Landing	false	true	true	true	true	false	false	true
+20261222-055251-263-time-head/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-055251-263-time-head/bell-night/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261222-055251-263-time-head/bell-trouble/1	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261222-055251-263-time-head/compass-shore/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-055251-263-time-head/compass-trouble/1	1	The Ledge	false	false	false	false	true	false	false	false
+20261222-055251-263-time-head/compass-woods/1	1	The Sea Cave	false	false	false	false	true	false	false	false
+20261222-055251-263-time-head/greyhollow-descent/1	1	The Echoing Vaults	false	true	false	false	true	true	false	false
+20261222-055251-263-time-head/greyhollow-trouble/1	1	The Hall of Echoes	false	false	false	false	false	false	false	false
+20261222-060536-263-time-new/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-060536-263-time-new/bell-night/1	1	The Customs House	false	false	false	false	true	false	false	false
+20261222-060536-263-time-new/bell-trouble/1	1	The Fish Market	false	true	false	false	true	false	false	false
+20261222-060536-263-time-new/compass-shore/1	1	The Black Cave	false	false	false	false	true	false	false	true
+20261222-060536-263-time-new/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-060536-263-time-new/compass-woods/1	1	Old Ferry Landing	false	true	false	true	true	true	false	false
+20261222-060536-263-time-new/greyhollow-descent/1	1	The Deep Stair	false	true	false	false	false	false	false	false
+20261222-060536-263-time-new/greyhollow-trouble/1	1	The Deep Stair	false	true	false	false	false	false	false	false
+20261222-062650-soak32-greyhollow-cooperative/greyhollow-cooperative/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261222-070119-soak32-compass-chaotic/compass-chaotic/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-075336-249-m-dev-head/bell-canals/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261222-075336-249-m-dev-head/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261222-075336-249-m-dev-head/bell-canals/3	1	The Shuttered Chapel	false	false	false	false	false	false	false	false
+20261222-075336-249-m-dev-head/bell-night/1	1	The Gilded Scale	false	false	false	false	true	false	false	false
+20261222-075336-249-m-dev-head/bell-night/2	1	The Fish Market	false	true	true	true	true	false	false	true
+20261222-075336-249-m-dev-head/bell-night/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261222-075336-249-m-dev-head/bell-trouble/1	1	The Silver Anchor	false	false	false	false	true	false	false	false
+20261222-075336-249-m-dev-head/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	false	true	false	false
+20261222-075336-249-m-dev-head/bell-trouble/3	1	The Fish Market	false	true	false	false	true	false	false	false
+20261222-075336-249-m-dev-head/compass-shore/1	1	The Old Ferry Landing	false	false	false	false	false	false	false	false
+20261222-075336-249-m-dev-head/compass-shore/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-075336-249-m-dev-head/compass-shore/3	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261222-075336-249-m-dev-head/compass-trouble/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-075336-249-m-dev-head/compass-trouble/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-075336-249-m-dev-head/compass-trouble/3	1		false	false	false	false	false	false	false	false
+20261222-075336-249-m-dev-head/compass-woods/1	1	The Old Ferry Landing	false	true	false	true	true	false	false	false
+20261222-075336-249-m-dev-head/compass-woods/2	1	Cliff Foot	true	true	true	true	true	false	false	false
+20261222-075336-249-m-dev-head/compass-woods/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-075336-249-m-dev-head/greyhollow-descent/1	1	The Deep Stair	false	true	true	true	true	false	false	false
+20261222-075336-249-m-dev-head/greyhollow-descent/2	1	the-hollow-stairs	false	true	false	false	true	false	false	true
+20261222-075336-249-m-dev-head/greyhollow-descent/3	1	The Great Stair	false	true	true	false	false	false	false	false
+20261222-075336-249-m-dev-head/greyhollow-trouble/1	1	The Descent	false	true	true	true	false	false	false	false
+20261222-075336-249-m-dev-head/greyhollow-trouble/2	1	The Deep Stair	false	true	true	true	false	false	false	false
+20261222-075336-249-m-dev-head/greyhollow-trouble/3	1	The Deep Descent	false	false	false	false	false	false	false	true
+20261222-080325-288-head1/bell-long/1	1	The Fish Market	false	true	false	true	true	false	false	true
+20261222-080325-288-head1/bell-long/2	1	The Fish Market	false	false	false	false	true	false	false	true
+20261222-080325-288-head1/compass-long/1	1	The Ledge	false	false	false	false	true	false	false	false
+20261222-080325-288-head1/compass-long/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-080325-288-head1/greyhollow-long/1	1	The Deep Descent	false	true	false	false	true	true	true	false
+20261222-080325-288-head1/greyhollow-long/2	1	The Deep Stair	false	true	false	false	false	false	false	false
+20261222-092249-288-head2/bell-long/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-092249-288-head2/bell-long/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-092249-288-head2/compass-long/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-092249-288-head2/compass-long/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-092249-288-head2/greyhollow-long/1	1	The Deep Descent	false	false	false	false	false	false	false	false
+20261222-092249-288-head2/greyhollow-long/2	1	The Descent	false	true	false	true	false	false	false	false
+20261222-095902-288-place/bell-long/1	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261222-095902-288-place/bell-long/2	1	The Fish Market	false	true	false	false	true	false	false	false
+20261222-095902-288-place/compass-long/1	1	The Hollow Cave	false	false	false	false	true	false	false	true
+20261222-095902-288-place/compass-long/2	1	Cliff Foot	true	true	true	true	true	false	false	false
+20261222-095902-288-place/greyhollow-long/1	1	The Descent	false	false	false	false	false	false	false	false
+20261222-095902-288-place/greyhollow-long/2	1	The Descent	false	true	false	true	true	true	true	false
+20261222-101011-249-m-dev-new/bell-canals/1	1	The Fish Market	false	true	true	true	true	false	false	false
+20261222-101011-249-m-dev-new/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261222-101011-249-m-dev-new/bell-canals/3	1	The Fish Market	false	true	false	true	false	false	false	true
+20261222-101011-249-m-dev-new/bell-night/1	1	The Fish Market Alley	false	false	false	false	false	false	false	false
+20261222-101011-249-m-dev-new/bell-night/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-101011-249-m-dev-new/bell-night/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261222-101011-249-m-dev-new/bell-trouble/1	1	The Customs House	false	true	false	true	true	true	false	true
+20261222-101011-249-m-dev-new/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-101011-249-m-dev-new/bell-trouble/3	1	The Fish Market	false	true	false	false	true	false	false	false
+20261222-101011-249-m-dev-new/compass-shore/1	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261222-101011-249-m-dev-new/compass-shore/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-101011-249-m-dev-new/compass-shore/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-101011-249-m-dev-new/compass-trouble/1	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261222-101011-249-m-dev-new/compass-trouble/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-101011-249-m-dev-new/compass-trouble/3	1	The Old Ferry Landing	false	false	false	false	false	false	false	false
+20261222-101011-249-m-dev-new/compass-woods/1	1		false	false	false	false	false	false	false	false
+20261222-101011-249-m-dev-new/compass-woods/2	1	The Ferry Landing	false	true	false	false	true	false	false	false
+20261222-101011-249-m-dev-new/compass-woods/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-101011-249-m-dev-new/greyhollow-descent/1	1	The Deep Hall	false	false	false	false	true	false	false	false
+20261222-101011-249-m-dev-new/greyhollow-descent/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261222-101011-249-m-dev-new/greyhollow-descent/3	1	The Hall of Ancestors	false	false	false	false	true	false	false	false
+20261222-101011-249-m-dev-new/greyhollow-trouble/1	1	The Descent	false	true	true	false	true	true	true	false
+20261222-101011-249-m-dev-new/greyhollow-trouble/2	1	The Descent	false	true	true	true	false	false	false	false
+20261222-101011-249-m-dev-new/greyhollow-trouble/3	1	The Deep Descent	false	false	false	false	false	false	false	false
+20261222-143317-287-talk-new/bell-talk/1	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261222-143317-287-talk-new/bell-talk/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-143317-287-talk-new/bell-talk/3	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261222-143317-287-talk-new/compass-talk/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261222-143317-287-talk-new/compass-talk/2	1	The Ferry Landing	false	false	false	false	false	false	false	false
+20261222-143317-287-talk-new/compass-talk/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261222-143317-287-talk-new/greyhollow-talk/1	1	The Broken Gate	true	true	true	false	false	false	false	false
+20261222-143317-287-talk-new/greyhollow-talk/2	1	The Broken Gate	true	true	true	false	true	true	true	false
+20261222-143317-287-talk-new/greyhollow-talk/3	1	The Deep Stair	false	true	false	true	false	false	false	false
+20261222-190328-286-c-head/bell-canals/1	1	The Customs House	false	false	false	false	false	false	false	false
+20261222-190328-286-c-head/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261222-190328-286-c-head/bell-canals/3	1	The Fish Market Alley	false	true	false	true	true	true	false	true
+20261222-190328-286-c-head/bell-night/1	1	The Fish Market	false	true	false	true	false	false	false	false
+20261222-190328-286-c-head/bell-night/2	1	The Fish Market	false	true	false	true	true	false	false	true
+20261222-190328-286-c-head/bell-night/3	1	The Fish Market	false	true	false	false	true	false	false	false
+20261222-190328-286-c-head/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261222-190328-286-c-head/bell-trouble/2	1	The Fish Market	false	true	false	true	true	true	true	true
+20261222-190328-286-c-head/bell-trouble/3	1	The Reliquary of Saint Orla	false	false	false	false	false	false	false	true
+20261222-190328-286-c-head/compass-shore/1	1	Cliff Foot	true	true	false	true	false	false	false	false
+20261222-190328-286-c-head/compass-shore/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-190328-286-c-head/compass-shore/3	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261222-190328-286-c-head/compass-trouble/1	1	Silt-Cave	false	true	false	true	true	true	true	true
+20261222-190328-286-c-head/compass-trouble/2	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261222-190338-286-c-new/bell-canals/1	1	The Fish Market	false	false	false	false	true	false	false	true
+20261222-190338-286-c-new/bell-canals/2	1	The Fish Market	false	true	true	false	true	true	false	false
+20261222-190338-286-c-new/bell-canals/3	1	The Fish Market	false	false	false	false	true	false	false	true
+20261222-190338-286-c-new/bell-night/1	1	The Fish Market	false	true	true	true	true	true	true	false
+20261222-190338-286-c-new/bell-night/2	1	The Fish Market	false	false	false	false	false	false	false	false
+20261222-190338-286-c-new/bell-night/3	1	The Gilded Eel	false	true	false	false	false	false	false	false
+20261222-190338-286-c-new/bell-trouble/1	1	The Fish Market	false	true	false	true	true	false	false	true
+20261222-190338-286-c-new/bell-trouble/2	1	The Fish Market	false	true	false	false	true	false	false	false
+20261222-190338-286-c-new/bell-trouble/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261222-190338-286-c-new/compass-shore/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-190338-286-c-new/compass-shore/2	1	The Hollow Cave	false	false	false	false	false	false	false	false
+20261222-190338-286-c-new/compass-shore/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261222-190338-286-c-new/compass-trouble/1	1		false	false	false	false	false	false	false	false
+20261222-190338-286-c-new/compass-trouble/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-095107-286-c2-head/bell-canals/1	1	The Fish Market	false	true	false	true	false	false	false	false
+20261223-095107-286-c2-head/bell-canals/2	1	The Fish Market	false	true	true	true	true	true	true	false
+20261223-095107-286-c2-head/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261223-095107-286-c2-head/bell-night/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261223-095107-286-c2-head/bell-night/2	1	The Gilded Scale	false	true	false	false	true	false	false	false
+20261223-095107-286-c2-head/bell-night/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261223-095107-286-c2-head/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261223-095107-286-c2-head/bell-trouble/2	1	The Fish Market	false	true	false	false	false	false	false	false
+20261223-095107-286-c2-head/bell-trouble/3	1	The Wet-Slick Alley	false	true	false	false	false	false	false	false
+20261223-095107-286-c2-head/compass-shore/1	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261223-095107-286-c2-head/compass-shore/2	1	The Black Cave	false	false	false	false	false	false	false	false
+20261223-095107-286-c2-head/compass-shore/3	1	Saltmarsh	false	false	false	false	false	false	false	false
+20261223-095107-286-c2-head/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-095107-286-c2-head/compass-trouble/2	1		false	false	false	false	false	false	false	false
+20261223-095107-286-c2-head/compass-trouble/3	1	The Gilded Gull	false	true	true	false	false	false	false	false
+20261223-095107-286-c2-head/compass-woods/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-095107-286-c2-head/compass-woods/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-095107-286-c2-head/compass-woods/3	1	The Cave Mouth	false	false	false	false	false	false	false	false
+20261223-095107-286-c2-head/greyhollow-descent/1	1	The Descent	false	true	false	false	true	true	false	false
+20261223-095107-286-c2-head/greyhollow-descent/2	1	The Hollow Stair	false	true	false	false	false	false	false	false
+20261223-095107-286-c2-head/greyhollow-descent/3	1	The Guarded Staircase	false	false	false	false	true	false	false	false
+20261223-095107-286-c2-head/greyhollow-trouble/1	1	The Echoing Descent	false	true	true	false	false	false	false	false
+20261223-095107-286-c2-head/greyhollow-trouble/2	1	The Silent Descent	false	true	false	false	true	false	false	false
+20261223-095107-286-c2-head/greyhollow-trouble/3	1	The Low Hall	false	false	false	false	false	false	false	false
+20261223-095123-286-c2-new/bell-canals/1	1	The Fish Market	false	false	false	false	true	false	false	true
+20261223-095123-286-c2-new/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261223-095123-286-c2-new/bell-canals/3	1	The Fish Market	false	true	false	true	true	true	true	true
+20261223-095123-286-c2-new/bell-night/1	1	The Fish Market	false	true	false	true	true	true	true	true
+20261223-095123-286-c2-new/bell-night/2	1	The Low Market	false	false	false	false	true	false	false	true
+20261223-095123-286-c2-new/bell-night/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261223-095123-286-c2-new/bell-trouble/1	1	The Fish Market	false	true	false	false	true	false	false	false
+20261223-095123-286-c2-new/bell-trouble/2	1	The Fish Market	false	false	false	false	true	false	false	false
+20261223-095123-286-c2-new/bell-trouble/3	1	The Black Market	false	false	false	false	true	true	false	false
+20261223-095123-286-c2-new/compass-shore/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-095123-286-c2-new/compass-shore/2	1	The Salted Shingle	false	true	false	true	true	false	false	false
+20261223-095123-286-c2-new/compass-shore/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-095123-286-c2-new/compass-trouble/1	1	Weeping Cave	false	false	false	false	false	false	false	false
+20261223-095123-286-c2-new/compass-trouble/2	1	The Black Cave	false	false	false	false	false	false	false	false
+20261223-095123-286-c2-new/compass-trouble/3	1	The Grotto	false	false	false	false	false	false	false	false
+20261223-095123-286-c2-new/compass-woods/1	1		false	false	false	false	false	false	false	false
+20261223-095123-286-c2-new/compass-woods/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-095123-286-c2-new/compass-woods/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-095123-286-c2-new/greyhollow-descent/1	1	The Descent Stairs	false	true	true	true	true	true	true	false
+20261223-095123-286-c2-new/greyhollow-descent/2	1	The Echoing Stair	false	true	true	false	true	true	true	false
+20261223-095123-286-c2-new/greyhollow-descent/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261223-095123-286-c2-new/greyhollow-trouble/1	1	The Guarded Stair	false	true	false	false	false	false	false	false
+20261223-095123-286-c2-new/greyhollow-trouble/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261223-095123-286-c2-new/greyhollow-trouble/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261223-110338-311-lone/lone-they/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-110338-311-lone/lone-they/2	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261223-110338-311-lone/lone-they/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-112404-311-talk/bell-talk/1	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261223-112404-311-talk/compass-talk/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-112404-311-talk/greyhollow-talk/1	1	The Stairwell of Sighs	false	true	false	false	true	true	false	false
+20261223-132202-311c-lone/lone-they/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-132202-311c-lone/lone-they/2	1	The Hollow Cave	false	false	false	false	false	false	false	false
+20261223-132202-311c-lone/lone-they/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-134744-311d-lone-1/lone-they/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-134950-311d-lone/lone-they/1	1		false	false	false	false	false	false	false	false
+20261223-134950-311d-lone/lone-they/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-134950-311d-lone/lone-they/3	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-135501-311d-talk/bell-talk/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261223-135501-311d-talk/compass-talk/1	1	The Ledge	false	false	false	false	false	false	false	false
+20261223-135501-311d-talk/greyhollow-talk/1	1	The Deep Stair	false	true	true	false	true	true	false	false
+20261223-140429-311d-talk-head/bell-talk/1	1	The Fish Market	false	true	false	true	true	false	false	true
+20261223-140429-311d-talk-head/compass-talk/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-140429-311d-talk-head/greyhollow-talk/1	1	The Low Hall	false	true	true	false	true	true	false	false
+20261223-141133-228-short/hunt-ex-hall/2	1	cliff-foot	false	true	false	true	false	false	false	false
+20261223-141133-228-short/hunt-ex-inn/3	1	The Lamb and Lantern	true	true	true	false	false	false	false	false
+20261223-141133-228-short/hunt-ex-market/1	1	Saint Orla's Steps	false	true	false	true	false	false	false	false
+20261223-142043-311e-lone/lone-they/1	1	The Black Gull	false	false	false	false	false	false	false	false
+20261223-142043-311e-lone/lone-they/2	1	Cliff Foot	true	true	true	true	true	false	false	false
+20261223-142043-311e-lone/lone-they/3	1	Cliff Foot	true	true	true	true	true	false	false	false
+20261223-142506-311e-talk/bell-talk/1	1	The Fish Market	false	true	false	false	false	false	false	false
+20261223-142506-311e-talk/compass-talk/1	1	Cliff Foot	true	true	true	false	true	true	false	false
+20261223-142506-311e-talk/greyhollow-talk/1	1	The Broken Gate	true	true	true	false	false	false	false	false
+20261223-145024-281-dev-head/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261223-145024-281-dev-head/bell-canals/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261223-145024-281-dev-head/bell-canals/3	1	The Black Market Wharf	false	true	true	true	true	false	false	false
+20261223-145024-281-dev-head/bell-night/1	1	The Rusty Hook	false	false	false	false	false	false	false	false
+20261223-145024-281-dev-head/bell-night/2	1	Fish Market	false	true	true	true	true	false	false	true
+20261223-145024-281-dev-head/bell-night/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261223-145024-281-dev-head/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261223-145024-281-dev-head/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261223-145024-281-dev-head/bell-trouble/3	1	The Fish Market	false	true	false	true	true	false	false	true
+20261223-145024-281-dev-head/compass-shore/1	1	Cliff Foot	true	true	false	true	true	true	true	false
+20261223-145024-281-dev-head/compass-shore/2	1	The Gilded Gull	false	true	true	true	false	false	false	true
+20261223-145024-281-dev-head/compass-shore/3	1	The Ferry Landing	false	true	true	true	false	false	false	false
+20261223-145024-281-dev-head/compass-trouble/1	1	The Low Tide Shallows	false	true	false	true	false	false	false	false
+20261223-145024-281-dev-head/compass-trouble/2	1	Blackwater Inn	false	false	false	false	false	false	false	true
+20261223-145024-281-dev-head/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-145024-281-dev-head/compass-woods/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-145024-281-dev-head/compass-woods/2	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261223-145024-281-dev-head/compass-woods/3	1	The Gilded Gull	false	true	false	false	false	false	false	false
+20261223-145024-281-dev-head/greyhollow-descent/1	1	The Echoing Stair	false	true	false	false	false	false	false	true
+20261223-145024-281-dev-head/greyhollow-descent/2	1	The Deep Stair	false	true	true	false	true	false	false	false
+20261223-145024-281-dev-head/greyhollow-descent/3	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261223-145024-281-dev-head/greyhollow-trouble/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261223-145024-281-dev-head/greyhollow-trouble/2	1	The Hall of Whispers	false	false	false	false	true	false	false	false
+20261223-145024-281-dev-head/greyhollow-trouble/3	1	The Echoing Foyer	false	false	false	false	true	false	false	false
+20261223-150441-281-dev-new/bell-canals/1	1	The Fish Market	false	false	false	false	false	false	false	true
+20261223-150441-281-dev-new/bell-canals/2	1	The Gilded Eel	false	false	false	false	true	false	false	false
+20261223-150441-281-dev-new/bell-canals/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261223-150441-281-dev-new/bell-night/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261223-150441-281-dev-new/bell-night/2	1	The Fish Market	false	true	true	true	true	false	false	true
+20261223-150441-281-dev-new/bell-night/3	1	The Fish Market	false	true	true	true	true	true	true	false
+20261223-150441-281-dev-new/bell-trouble/1	1	The Fish Market	false	true	true	true	true	true	true	true
+20261223-150441-281-dev-new/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261223-150441-281-dev-new/bell-trouble/3	1	The Fish Market	false	true	false	false	true	false	false	false
+20261223-150441-281-dev-new/compass-shore/1	1	The Old Ferry Landing	false	true	true	true	true	false	false	false
+20261223-150441-281-dev-new/compass-shore/2	1	Cliff Foot	true	true	false	true	true	false	false	false
+20261223-150441-281-dev-new/compass-shore/3	1	Saltmarsh	false	true	false	false	true	true	false	false
+20261223-150441-281-dev-new/compass-trouble/1	1	The Weeping Cave	false	false	false	false	false	false	false	false
+20261223-150441-281-dev-new/compass-trouble/2	1	Black-Rock Cave	false	false	false	false	true	false	false	false
+20261223-150441-281-dev-new/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-150441-281-dev-new/compass-woods/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-150441-281-dev-new/compass-woods/2	1	Blackwood Inn	false	true	false	false	true	true	false	false
+20261223-150441-281-dev-new/compass-woods/3	1	Blackwood Inn	false	false	false	false	true	false	false	false
+20261223-150441-281-dev-new/greyhollow-descent/1	1	The Deep Stair	false	true	true	false	true	true	true	false
+20261223-150441-281-dev-new/greyhollow-descent/2	1	The Echoing Descent	false	true	true	false	true	true	true	false
+20261223-150441-281-dev-new/greyhollow-descent/3	1	The Descent	false	true	true	false	false	false	false	false
+20261223-150441-281-dev-new/greyhollow-trouble/1	1	The Low Vaults	false	false	false	false	false	false	false	false
+20261223-150441-281-dev-new/greyhollow-trouble/2	1	The Descent	false	true	true	true	true	true	true	false
+20261223-150441-281-dev-new/greyhollow-trouble/3	1	The Deep Stair	false	false	false	false	false	false	false	false
+20261223-172227-325-dev-new/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	true
+20261223-172227-325-dev-new/bell-canals/2	1	The Fish Market	false	true	true	true	true	false	false	false
+20261223-172227-325-dev-new/bell-canals/3	1	The Fish Market	false	true	true	true	true	false	false	false
+20261223-172227-325-dev-new/bell-night/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261223-172227-325-dev-new/bell-night/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261223-172227-325-dev-new/bell-night/3	1	The Fish Market	false	true	false	false	true	false	false	false
+20261223-172227-325-dev-new/bell-trouble/1	1	The Quay of Sighs	false	false	false	false	false	false	false	false
+20261223-172227-325-dev-new/bell-trouble/2	1	The Fish Market	false	true	false	false	false	false	false	false
+20261223-172227-325-dev-new/bell-trouble/3	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261223-172227-325-dev-new/compass-shore/1	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261223-172227-325-dev-new/compass-shore/2	1	Saltmarsh	false	true	false	false	true	false	false	false
+20261223-172227-325-dev-new/compass-shore/3	1		false	false	false	false	false	false	false	false
+20261223-172227-325-dev-new/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-172227-325-dev-new/compass-trouble/2	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261223-172227-325-dev-new/compass-trouble/3	1	Saltmarsh Ferry	false	false	false	false	false	false	false	false
+20261223-172227-325-dev-new/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261223-172227-325-dev-new/compass-woods/2	1	The Low Tide Cave	false	false	false	false	false	false	false	false
+20261223-172227-325-dev-new/compass-woods/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-172227-325-dev-new/greyhollow-descent/1	1	The Deep Stair	false	true	false	false	true	false	false	true
+20261223-172227-325-dev-new/greyhollow-descent/2	1	The Descent Stairs	false	true	true	true	false	false	false	false
+20261223-172227-325-dev-new/greyhollow-descent/3	1	The Stairwell	false	false	false	false	false	false	false	false
+20261223-172227-325-dev-new/greyhollow-trouble/1	1	Deep-Reach Stair	false	false	false	false	false	false	false	false
+20261223-172227-325-dev-new/greyhollow-trouble/2	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261223-172227-325-dev-new/greyhollow-trouble/3	1	The Broken Gate	true	true	true	false	false	false	false	false
+20261223-194254-228-short2/hunt-ex-hall/11	1	Cliff Foot	false	true	false	true	false	false	false	false
+20261223-194254-228-short2/hunt-ex-inn/12	1	The Stable	false	false	false	false	true	false	false	false
+20261223-194254-228-short2/hunt-ex-market/10	1	Harbour Market	true	true	true	false	false	false	false	false
+20261223-232222-323-talk/bell-talk/1	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261223-232222-323-talk/compass-talk/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261223-232222-323-talk/greyhollow-talk/1	1	The Deep Stair	false	false	false	false	true	false	false	false
+20261224-005026-379-talk/bell-talk/1	1	The Fish Market	false	true	false	false	false	false	false	false
+20261224-005026-379-talk/compass-talk/1	1	The Cave Mouth	false	false	false	false	true	false	false	false
+20261224-005026-379-talk/greyhollow-talk/1	1	The Deep Stair	false	true	false	false	true	false	false	false
+20261224-010236-400-tune1/fight-05/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-010236-400-tune1/fight-06/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-010236-400-tune1/fight-07/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-010236-400-tune1/fight-08/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-010236-400-tune1/fight-09/1	1	The Descent	false	true	true	false	false	false	false	false
+20261224-010236-400-tune1/fight-10/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-024047-379-talk-2/bell-talk/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-024047-379-talk-2/compass-talk/1	1	The Widow's Rest	false	false	false	false	false	false	false	false
+20261224-024047-379-talk-2/greyhollow-talk/1	1	The Deep Descent	false	false	false	false	false	false	false	false
+20261224-025855-400-head/fight-01/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-025855-400-head/fight-02/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-025855-400-head/fight-03/1	1	Saint Orla's Steps	true	true	true	false	true	true	false	false
+20261224-025855-400-head/fight-07/1	1	The Deep Descent	false	true	false	false	true	true	false	false
+20261224-025855-400-head/fight-08/1	1	Inner Chamber	true	true	true	false	true	true	true	false
+20261224-025855-400-head/fight-11/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-025855-400-head/fight-15/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-025855-400-head/fight-16/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-025855-400-head/fight-17/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-025855-400-head/fight-18/1	1	The Silt-Dredger's Den	false	true	false	false	false	false	false	false
+20261224-025855-400-head/fight-21/1	1	The Descent	false	false	false	false	true	true	false	false
+20261224-025855-400-head/fight-22/1	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261224-025855-400-head/fight-23/1	1	The Fish Market	false	false	false	false	true	false	false	true
+20261224-025855-400-head/fight-24/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-025855-400-head/fight-25/1	1	The Ferry Landing	false	true	false	false	true	true	false	false
+20261224-025855-400-head/fight-26/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-025855-400-head/fight-27/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261224-025855-400-head/fight-29/1	1	The Sentinel's Hallway	false	true	false	true	true	false	false	false
+20261224-025855-400-head/fight-30/1	1	The Fish Market	false	true	false	false	true	false	false	false
+20261224-025855-400-head/fight-31/1	1	The Deep Stair	false	true	true	true	true	false	false	false
+20261224-025855-400-head/fight-32/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-025855-400-head/fight-33/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-025855-400-head/fight-34/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-025855-400-head/fight-35/1	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261224-025855-400-head/fight-36/1	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261224-025855-400-head/fight-38/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-025855-400-head/fight-40/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-025855-400-head/fight-41/1	1	The Ferry Landing	false	true	false	false	true	false	false	false
+20261224-025855-400-head/fight-43/1	1	The Descent	false	true	true	false	false	false	false	false
+20261224-030303-400-new/fight-01/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-030303-400-new/fight-02/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-030303-400-new/fight-03/1	1	Saint Orla's Steps	true	true	true	false	true	true	false	false
+20261224-030303-400-new/fight-07/1	1	The Deep Descent	false	true	false	false	true	true	false	false
+20261224-030303-400-new/fight-08/1	1	Inner Chamber	true	true	true	false	true	true	true	false
+20261224-030303-400-new/fight-11/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-030303-400-new/fight-15/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-030303-400-new/fight-16/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-030303-400-new/fight-17/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-030303-400-new/fight-18/1	1	The Silt-Dredger's Den	false	true	false	false	false	false	false	false
+20261224-030303-400-new/fight-21/1	1	The Descent	false	false	false	false	true	true	false	false
+20261224-030303-400-new/fight-22/1	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261224-030303-400-new/fight-23/1	1	The Fish Market	false	false	false	false	true	false	false	true
+20261224-030303-400-new/fight-24/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-030303-400-new/fight-25/1	1	The Ferry Landing	false	true	false	false	true	true	false	false
+20261224-030303-400-new/fight-26/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-030303-400-new/fight-27/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261224-030303-400-new/fight-29/1	1	The Sentinel's Hallway	false	true	false	true	true	false	false	false
+20261224-030303-400-new/fight-30/1	1	The Fish Market	false	true	false	false	true	false	false	false
+20261224-030303-400-new/fight-31/1	1	The Deep Stair	false	true	true	true	true	false	false	false
+20261224-030303-400-new/fight-32/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-030303-400-new/fight-33/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-030303-400-new/fight-34/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-030303-400-new/fight-35/1	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261224-030303-400-new/fight-36/1	1	Cliff Foot	true	true	true	true	true	true	true	false
+20261224-030303-400-new/fight-38/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-030303-400-new/fight-40/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-030303-400-new/fight-41/1	1	The Ferry Landing	false	true	false	false	true	false	false	false
+20261224-030303-400-new/fight-43/1	1	The Descent	false	true	true	false	false	false	false	false
+20261224-040643-406-dev-head-s1/bell-canals/1	1	The Fish Market	false	true	true	true	false	false	false	true
+20261224-040643-406-dev-head-s1/bell-night/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261224-040643-406-dev-head-s1/bell-trouble/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261224-040643-406-dev-head-s1/compass-shore/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-040643-406-dev-head-s1/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-040643-406-dev-head-s1/compass-woods/1	1		false	false	false	false	false	false	false	false
+20261224-040643-406-dev-head-s1/greyhollow-descent/1	1	The Deep Stairs	false	true	false	true	true	true	true	false
+20261224-041224-406-dev-new-s1/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261224-041224-406-dev-new-s1/bell-night/1	1	The Fish Market	false	true	false	false	true	false	false	false
+20261224-041224-406-dev-new-s1/bell-trouble/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-041224-406-dev-new-s1/compass-shore/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-041224-406-dev-new-s1/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-041224-406-dev-new-s1/compass-woods/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-041224-406-dev-new-s1/greyhollow-descent/1	1	The Deep Stair	false	true	true	false	true	true	true	false
+20261224-041224-406-dev-new-s1/greyhollow-trouble/1	1	The Deep Stair	false	true	true	false	false	false	false	false
+20261224-045449-406-dev-head-s2/bell-canals/2	1	The Customs House	false	true	true	true	true	false	false	false
+20261224-045449-406-dev-head-s2/bell-night/2	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-045449-406-dev-head-s2/bell-trouble/2	1	The Fish Market	false	false	false	false	false	false	false	false
+20261224-045449-406-dev-head-s2/compass-shore/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-045449-406-dev-head-s2/compass-trouble/2	1	The Old Ferry Landing	false	true	false	true	true	true	false	false
+20261224-045449-406-dev-head-s2/compass-woods/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-045449-406-dev-head-s2/greyhollow-descent/2	1	The Deep Stair	false	true	false	false	true	false	false	false
+20261224-045449-406-dev-head-s2/greyhollow-trouble/2	1	The Deep Stair	false	true	true	true	true	true	false	true
+20261224-045457-406-dev-new-s2/bell-canals/2	1	The Fish Market	false	true	false	false	true	true	false	false
+20261224-045457-406-dev-new-s2/bell-night/2	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261224-045457-406-dev-new-s2/bell-trouble/2	1	The Fish Market	false	true	false	false	true	false	false	false
+20261224-045457-406-dev-new-s2/compass-shore/2	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-045457-406-dev-new-s2/compass-trouble/2	1	The Gilded Barnacle	false	false	false	false	false	false	false	false
+20261224-045457-406-dev-new-s2/compass-woods/2	1	The Gilded Gull	false	true	false	false	true	true	false	false
+20261224-045457-406-dev-new-s2/greyhollow-descent/2	1	The Stairwell of Sighs	false	true	true	false	false	false	false	false
+20261224-045457-406-dev-new-s2/greyhollow-trouble/2	1	The Deep Stair	false	true	true	true	true	true	false	true
+20261224-051524-406-dev-head-s3/bell-canals/3	1	The Fish Market	false	true	true	true	false	false	false	false
+20261224-051524-406-dev-head-s3/bell-night/3	1	The Fish Market	false	true	false	true	true	false	false	true
+20261224-051524-406-dev-head-s3/bell-trouble/3	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-051524-406-dev-head-s3/compass-shore/3	1		false	false	false	false	false	false	false	false
+20261224-051524-406-dev-head-s3/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-051524-406-dev-head-s3/compass-woods/3	1	The Hollowed Inn	false	true	false	true	true	true	true	true
+20261224-051524-406-dev-head-s3/greyhollow-descent/3	1	The Deep Stairs	false	true	true	false	true	true	true	false
+20261224-051524-406-dev-head-s3/greyhollow-trouble/3	1	The Descent	false	true	true	true	false	false	false	false
+20261224-051539-406-dev-new-s3/bell-canals/3	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-051539-406-dev-new-s3/bell-night/3	1	The Gilded Scale	false	false	false	false	false	false	false	false
+20261224-051539-406-dev-new-s3/bell-trouble/3	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261224-051539-406-dev-new-s3/compass-shore/3	1	The Weeping Cave	false	false	false	false	true	false	false	false
+20261224-051539-406-dev-new-s3/compass-trouble/3	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-051539-406-dev-new-s3/compass-woods/3	1	Saltmarsh	false	true	false	false	true	false	false	false
+20261224-051539-406-dev-new-s3/greyhollow-descent/3	1	The Deep Descent	false	true	false	false	true	true	false	false
+20261224-051539-406-dev-new-s3/greyhollow-trouble/3	1	The Hall of Ancestors	false	false	false	false	true	false	false	false
+20261224-054406-379-blind-new/bell-answers/1	1	The Gilded Eel	false	true	false	false	true	false	false	false
+20261224-054406-379-blind-new/bell-answers/2	1	The Gilded Rat	false	false	false	false	true	false	false	false
+20261224-054406-379-blind-new/bell-answers/3	1	The Customs House	false	true	false	false	true	true	false	false
+20261224-054406-379-blind-new/compass-answers/1	1	The Weeping Gull	false	true	false	false	false	false	false	false
+20261224-054406-379-blind-new/compass-answers/2	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-054406-379-blind-new/compass-answers/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-054406-379-blind-new/greyhollow-answers/1	1	The Descent	false	true	false	false	true	false	false	false
+20261224-054406-379-blind-new/greyhollow-answers/2	1	The Deep Stair	false	true	false	false	false	false	false	true
+20261224-054406-379-blind-new/greyhollow-answers/3	1	The Deep Descent	false	false	false	false	false	false	false	true
+20261224-054833-379-blind-head/bell-answers/1	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261224-054833-379-blind-head/bell-answers/2	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-054833-379-blind-head/bell-answers/3	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-054833-379-blind-head/compass-answers/1	1	The Black Ledge	false	false	false	false	true	true	true	true
+20261224-054833-379-blind-head/compass-answers/2	1	The Old Ferry Landing	false	true	false	false	true	true	false	false
+20261224-054833-379-blind-head/compass-answers/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-054833-379-blind-head/greyhollow-answers/1	1	The Crumbling Staircase	false	true	false	false	true	false	false	false
+20261224-054833-379-blind-head/greyhollow-answers/2	1	The Deep Stair	false	true	false	false	false	false	false	false
+20261224-054833-379-blind-head/greyhollow-answers/3	1	The Deep Descent	false	true	false	false	false	false	false	false
+20261224-065934-400-tune2/fight-05/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-065934-400-tune2/fight-06/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-065934-400-tune2/fight-07/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-065934-400-tune2/fight-08/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-065934-400-tune2/fight-09/1	1	The Descent	false	true	true	false	false	false	false	false
+20261224-065934-400-tune2/fight-10/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-082511-386-new-s1/bell-canals/1	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261224-082511-386-new-s1/bell-night/1	1	The Alley of Scales	false	false	false	false	false	false	false	false
+20261224-082511-386-new-s1/bell-trouble/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-082511-386-new-s1/compass-shore/1	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261224-082511-386-new-s1/compass-trouble/1	1	The Weeping Cave	false	false	false	false	true	false	false	false
+20261224-082511-386-new-s1/compass-woods/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-082511-386-new-s1/greyhollow-descent/1	1	The Broken Gate	true	true	true	false	false	false	false	false
+20261224-082511-386-new-s1/greyhollow-trouble/1	1	The Deep Stair	false	true	false	false	true	true	true	false
+20261224-085255-386-new-s2/bell-canals/2	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-085255-386-new-s2/bell-night/2	1		false	false	false	false	false	false	false	false
+20261224-085255-386-new-s2/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-085255-386-new-s2/compass-shore/2	1	Cliff Foot	true	true	false	true	true	true	false	false
+20261224-085255-386-new-s2/compass-trouble/2	1	Blackwater Cove	false	false	false	false	true	false	false	false
+20261224-085255-386-new-s2/compass-woods/2	1	The Cave Mouth	false	false	false	false	false	false	false	false
+20261224-085255-386-new-s2/greyhollow-descent/2	1	The Descent	false	true	true	true	true	true	true	false
+20261224-085255-386-new-s2/greyhollow-trouble/2	1	The Deep Descent	false	true	true	false	true	true	true	false
+20261224-085305-386-new-s3/bell-canals/3	1	The Fish Market	false	true	true	true	true	false	false	false
+20261224-085305-386-new-s3/bell-night/3	1	The Gilded Gull	false	true	true	true	true	true	false	false
+20261224-085305-386-new-s3/bell-trouble/3	1	Saint Orla's Steps	true	true	true	true	false	false	false	true
+20261224-085305-386-new-s3/compass-shore/3	1	The Shingle	false	true	true	true	false	false	false	false
+20261224-085305-386-new-s3/compass-trouble/3	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-085305-386-new-s3/compass-woods/3	1	Cliff Foot	true	true	true	true	true	false	false	false
+20261224-085305-386-new-s3/greyhollow-descent/3	1	The Descentway	false	false	false	false	true	true	true	false
+20261224-085305-386-new-s3/greyhollow-trouble/3	1	The Descent	false	false	false	false	false	false	false	false
+20261224-095839-400-tune3/fight-05/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-095839-400-tune3/fight-06/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-095839-400-tune3/fight-07/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-095839-400-tune3/fight-08/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-095839-400-tune3/fight-09/1	1	The Descent	false	true	true	false	false	false	false	false
+20261224-095839-400-tune3/fight-10/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-112603-379-blind2-new/bell-answers2-a/1	1	The Customs House	false	false	false	false	false	false	false	false
+20261224-112603-379-blind2-new/bell-answers2-b/1	1	The Customs House	false	false	false	false	true	false	false	true
+20261224-112603-379-blind2-new/bell-answers2-c/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-112603-379-blind2-new/compass-answers2-a/1	1	The Shingle-Drift	false	true	false	false	false	false	false	false
+20261224-112603-379-blind2-new/compass-answers2-b/1	1	The Shingle Beach	false	true	false	false	false	false	false	false
+20261224-112603-379-blind2-new/compass-answers2-c/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-112603-379-blind2-new/compass-answers2-d/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-112603-379-blind2-new/greyhollow-answers2-a/1	1	The Narrow Stairs	false	true	false	false	false	false	false	false
+20261224-112603-379-blind2-new/greyhollow-answers2-b/1	1	the-deep-stairs	false	true	false	false	true	true	false	true
+20261224-112603-379-blind2-new/greyhollow-answers2-c/1	1	The Echoing Hall	false	false	false	false	false	false	false	false
+20261224-113250-379-blind2-head/bell-answers2-a/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-113250-379-blind2-head/bell-answers2-b/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-113250-379-blind2-head/bell-answers2-c/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-113250-379-blind2-head/compass-answers2-a/1	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261224-113250-379-blind2-head/compass-answers2-b/1	1	Cliff Foot	true	true	true	false	true	true	true	false
+20261224-113250-379-blind2-head/compass-answers2-c/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-113250-379-blind2-head/compass-answers2-d/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-113250-379-blind2-head/greyhollow-answers2-a/1	1	The Descent	false	true	false	false	true	false	false	false
+20261224-113250-379-blind2-head/greyhollow-answers2-b/1	1	The Echoing Stair	false	true	false	false	false	false	false	false
+20261224-113250-379-blind2-head/greyhollow-answers2-c/1	1	The Broken Gate	true	true	true	false	true	false	false	false
+20261224-131412-379-dev-a-new/bell-canals/1	1	The Gilded Scales	false	true	true	true	false	false	false	true
+20261224-131412-379-dev-a-new/bell-trouble/1	1	The Gilded Eel	false	false	false	false	false	false	false	false
+20261224-131412-379-dev-a-new/compass-trouble/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-131412-379-dev-a-new/greyhollow-descent/1	1	The Deep Stair	false	true	true	true	false	false	false	false
+20261224-131440-379-dev-a-head/bell-canals/1	1	The Fog-Bound Slums	false	true	false	true	false	false	false	true
+20261224-131440-379-dev-a-head/bell-trouble/1	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-131440-379-dev-a-head/compass-trouble/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-131440-379-dev-a-head/greyhollow-descent/1	1	The Deep Stair	false	false	false	false	false	false	false	false
+20261224-132458-379-dev-b-new/bell-night/1	1	The Gilded Eel	false	false	false	false	true	false	false	false
+20261224-132458-379-dev-b-new/compass-shore/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-132458-379-dev-b-new/compass-woods/1	1	Saltmarsh	false	false	false	false	false	false	false	false
+20261224-132458-379-dev-b-new/greyhollow-trouble/1	1	The Deep Descent	false	true	false	false	true	true	true	false
+20261224-132508-379-dev-b-head/bell-night/1	1	Saint Orla's Steps	true	true	true	true	true	true	true	false
+20261224-132508-379-dev-b-head/compass-shore/1	1	The Hollow Mouth	false	false	false	false	false	false	false	false
+20261224-132508-379-dev-b-head/compass-woods/1	1	Saltmarsh	false	true	false	false	true	false	false	false
+20261224-132508-379-dev-b-head/greyhollow-trouble/1	1	The Deep Stairs	false	true	true	true	false	false	false	false
+20261224-143024-451-roads/bell-roads/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	false
+20261224-143024-451-roads/bell-roads/2	1	The Fish Market	false	false	false	false	false	false	false	false
+20261224-143024-451-roads/compass-roads/1	1	Cliff Foot	true	true	true	true	false	false	false	true
+20261224-143024-451-roads/compass-roads/2	1	Saltmarsh Ferry Landing	false	true	false	false	true	false	false	false
+20261224-143024-451-roads/greyhollow-roads/1	1	The Broken Gate	true	true	true	true	false	false	false	true
+20261224-143024-451-roads/greyhollow-roads/2	1	The Descent	false	false	false	false	false	false	false	false
+20261224-155500-400-recheck/fight-09/1	1	The Descent	false	true	true	false	false	false	false	false
+20261224-155618-433-new-s1/bell-canals/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-155618-433-new-s1/bell-night/1	1	Saint Orla's Steps	true	true	true	false	true	false	false	false
+20261224-155618-433-new-s1/bell-trouble/1	1	The Fish Market	false	true	true	true	true	false	false	false
+20261224-155618-433-new-s1/compass-shore/1	1	Silt-Skerry	false	false	false	false	false	false	false	false
+20261224-155618-433-new-s1/compass-trouble/1	1		false	false	false	false	false	false	false	false
+20261224-155618-433-new-s1/compass-woods/1	1	Oakhaven	false	false	false	false	false	false	false	false
+20261224-155618-433-new-s1/greyhollow-descent/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-155618-433-new-s1/greyhollow-trouble/1	1	The Deep Descent	false	false	false	false	false	false	false	false
+20261224-161621-433-new-s2/bell-canals/2	1	The Fish Market	false	true	true	true	true	false	false	false
+20261224-161621-433-new-s2/bell-night/2	1	The Fish Market	false	false	false	false	true	false	false	true
+20261224-161621-433-new-s2/bell-trouble/2	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261224-161621-433-new-s2/compass-shore/2	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-161621-433-new-s2/compass-trouble/2	1	The Ferry Landing	false	true	true	true	true	false	false	false
+20261224-161621-433-new-s2/compass-woods/2	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-161621-433-new-s2/greyhollow-descent/2	1	The Deep Stairs	false	true	true	false	false	false	false	false
+20261224-161621-433-new-s2/greyhollow-trouble/2	1	Deep-Staircase	false	true	true	true	true	true	true	true
+20261224-161704-433-new-s3/bell-canals/3	1	The Fish Market	false	false	false	false	false	false	false	false
+20261224-161704-433-new-s3/bell-night/3	1	The Fish Market	false	false	false	false	true	false	false	false
+20261224-161704-433-new-s3/bell-trouble/3	1	The Fish Market	false	true	false	false	true	false	false	false
+20261224-161704-433-new-s3/compass-shore/3	1	The Gilded Gull	false	false	false	false	true	false	false	false
+20261224-161704-433-new-s3/compass-trouble/3	1	The Shingle Bank	false	true	false	false	true	true	false	false
+20261224-161704-433-new-s3/compass-woods/3	1	The Shingle	false	false	false	false	false	false	false	false
+20261224-161704-433-new-s3/greyhollow-descent/3	1	The Deep Stair	false	true	true	true	false	false	false	false
+20261224-161704-433-new-s3/greyhollow-trouble/3	1	the-deep-stairs	false	true	true	true	true	true	false	true
+20261224-175944-400-recheck2/fight-09/1	1	The Descent	false	true	true	false	false	false	false	false
+20261224-191252-400-replay/fight-01/1	1	Cliff Foot	true	true	true	false	false	false	false	false
+20261224-191252-400-replay/fight-02/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-191252-400-replay/fight-03/1	1	Saint Orla's Steps	true	true	true	false	true	true	false	false
+20261224-191252-400-replay/fight-07/1	1	The Deep Descent	false	true	false	false	true	true	false	false
+20261224-191252-400-replay/fight-08/1	1	Inner Chamber	true	true	true	false	true	true	true	false
+20261224-191252-400-replay/fight-11/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-191252-400-replay/fight-15/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-191252-400-replay/fight-16/1	1	Saint Orla's Steps	true	true	true	true	false	false	false	false
+20261224-191252-400-replay/fight-17/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-191252-400-replay/fight-18/1	1	The Silt-Dredger's Den	false	true	false	false	false	false	false	false
+20261224-191252-400-replay/fight-21/1	1	The Descent	false	false	false	false	true	true	false	false
+20261224-191252-400-replay/fight-22/1	1	Saint Orla's Steps	true	true	true	false	true	true	true	false
+20261224-191252-400-replay/fight-23/1	1	The Fish Market	false	false	false	false	true	false	false	true
+20261224-191252-400-replay/fight-24/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-191252-400-replay/fight-25/1	1	The Ferry Landing	false	true	false	false	true	true	false	false
+20261224-191252-400-replay/fight-26/1	1	Saint Orla's Steps	true	true	true	false	false	false	false	false
+20261224-191252-400-replay/fight-27/1	1	Saint Orla's Steps	true	true	true	true	true	false	false	true
+20261224-191252-400-replay/fight-29/1	1	The Sentinel's Hallway	false	true	false	true	true	false	false	false
+20261224-191252-400-replay/fight-30/1	1	The Fish Market	false	true	false	false	true	false	false	false
+20261224-191252-400-replay/fight-31/1	1	The Deep Stair	false	true	true	true	true	false	false	false
+20261224-191252-400-replay/fight-32/1	1	Cliff Foot	true	true	true	false	true	false	false	false
+20261224-191252-400-replay/fight-33/1	1	Cliff Foot	true	true	true	true	false	false	false	false
+20261224-191252-400-replay/fight-34/1	1	The Broken Gate	true	true	true	true	false	false	false	false
+20261224-395c-fresh-head/F07/1	1	the-deep-stairs	false	true	true	true	true	true	true	true
+20261224-395c-fresh-head/F22/1	1	The Hall of Echoes	false	false	false	false	false	false	false	false

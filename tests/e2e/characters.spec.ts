@@ -156,6 +156,50 @@ test("a file dropped into the folder appears; one that breaks a rule says what t
   await expect(page.locator(".library-mend")).toHaveCount(0);
 });
 
+test("a form left open is back after a reload, and is gone once it is saved", async ({ page }) => {
+  drop("tamsin.json", JSON.stringify(tamsin));
+  await openCharacters(page);
+  await page.getByRole("button", { name: "Make a character" }).click();
+  await page.fill("[name=name]", "Odo Marsh");
+  await page.fill("[name=talk]", "hums");
+  await page.locator(".skills-choice input").first().check();
+  await page.reload();
+  await openCharacters(page);
+  await expect(page.locator(".characters .panel-title")).toHaveText("A New Character");
+  await expect(page.locator(".characters")).toContainText("This is as you left it.");
+  await expect(page.locator("[name=name]")).toHaveValue("Odo Marsh");
+  await expect(page.locator("[name=talk]")).toHaveValue("hums");
+  await expect(page.locator(".skills-choice input").first()).toBeChecked();
+  await page.getByRole("button", { name: "Leave it" }).click();
+
+  // One being changed is still the same one, and nothing is left behind once they are saved.
+  await someone(page, "tamsin").getByRole("button", { name: "Edit" }).click();
+  await page.fill("[name=concept]", "a ferrywoman with a new boat");
+  await page.reload();
+  await openCharacters(page);
+  await expect(page.locator(".characters .panel-title")).toHaveText("Changing Tamsin Reed");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(someone(page, "tamsin")).toContainText("a ferrywoman with a new boat");
+  await expect(page.locator("[data-character]")).toHaveCount(1);
+  await page.reload();
+  await openCharacters(page);
+  await expect(someone(page, "tamsin")).toBeVisible();
+});
+
+test("someone deleted in another tab while they are changed can be kept as somebody new", async ({ page }) => {
+  drop("tamsin.json", JSON.stringify(tamsin));
+  await openCharacters(page);
+  await someone(page, "tamsin").getByRole("button", { name: "Edit" }).click();
+  await page.fill("[name=concept]", "a ferrywoman with a new boat");
+  rmSync(path.join(folder, "tamsin.json"));
+  const save = page.getByRole("button", { name: "Save" });
+  await save.click();
+  await expect(page.locator(".characters .wizard-errors")).toContainText("saving once more, as somebody new: Tamsin Reed was deleted in another tab");
+  await expect(page.locator("[data-character]")).toHaveCount(0); // not brought back unasked
+  await save.click();
+  await expect(page.locator("[data-character]")).toContainText("a ferrywoman with a new boat");
+});
+
 test("a hero kept from a story begins another tale with the same sheet, look and back story", async ({ page, request }) => {
   const drawn = path.join(stories, "silver-compass", "portraits", "mira.png");
   mkdirSync(path.dirname(drawn), { recursive: true });

@@ -218,6 +218,29 @@ let tests =
                   "no word is said alone"
           }
 
+          test "a dash before the last word of a sentence is sent as a comma; every other dash stays (#447)" {
+              for sentence, sent in
+                  [ "Through the silt, a shadow moved—Fenn.", "Through the silt, a shadow moved, Fenn."
+                    "There is only one thing left to say — run.", "There is only one thing left to say, run."
+                    "\"One thing is left – run!\"", "\"One thing is left, run!\""
+                    "It came from someone—or something—unwelcome.", "It came from someone—or something, unwelcome."
+                    "The latch was \"stuck\"—half-open.", "The latch was \"stuck\", half-open."
+                    // Two words or more after it, none after it, a range of numbers, a hyphen, or nothing before it.
+                    "The guard did not reach for it—not yet.", "The guard did not reach for it—not yet."
+                    "\"Wait, that is not—\"", "\"Wait, that is not—\""
+                    "The ledger covers 1412–1415.", "The ledger covers 1412–1415."
+                    "The door stood half-open.", "The door stood half-open."
+                    "—Run.", "—Run." ] do
+                  Expect.equal (Speech.sentences sentence) [ sent ] sentence
+          }
+
+          test "the comma for a dash is no new place to cut the page's first sentence (#447)" {
+              Expect.equal
+                  (Speech.lines ([]: (Speakers.Quote * unit) list) "Out in the silt a shadow moved—Fenn. He waved.")
+                  [ "Out in the silt a shadow moved, Fenn.", None; "He waved.", None ]
+                  "one sentence, whole"
+          }
+
           testProperty "whoever speaks, the words are those of the page, in order (#46)"
           <| fun (voices: bool list) (parts: NonEmptyArray<int>) ->
               let pool =

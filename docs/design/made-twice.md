@@ -96,3 +96,24 @@ the page before in another place and never fought. The rule would have caught no
 reader from the beat and both looks: none is plainly one being under two names. This is weak evidence that the fault is gone: at the
 earlier rate (15 of 419) about 3 were to be expected, and none of these runs is a stand-off run (#286), where all 5 fought doubles by name were. It gives
 no reason to reopen, so #425 stays parked.
+
+## Since 22 December, and which step (24 December, evening)
+
+Offline, the same counter, runs started from 22 December to 21:20 on the 24th. Pages that a replay copied are left out by hand where the counter took them for new.
+
+| | |
+|---|---|
+| Different turn pages | 10,299 |
+| New characters | 423 |
+| With the name of someone alive (same place, or made up to 3 pages before) | 12 |
+| Of these, in the same place | 8 |
+| Fought beside the first one | 5, all in #286's stand-offs of 22 December |
+| The parked rule would have caught | 4 of the 12, 3 of the 5 fought |
+
+- **The Resolver makes the second one.** It asks for a new character with a name it has used, and `Decide` lets it through, because #55 refuses only a named person and #356 looks only at the arc's cast.
+  In all 8 in the same place, the first one stood with the party before the page, alive and not hidden, so nothing kept it from the answer. In the other 4 it was in another place.
+- **One of the 8 is a real second one** ("a second skeleton is closing in"). The rule's word list lets it stay.
+- **Since midday on the 24th:** one double by name, a gondolier in another place, not fought. #317's two stand-off runs were still going: none in their first 382 pages. No fought double has been made since 22 December.
+- **Another name:** since midday, the counter found 4 pairs whose first one was rewritten on the same page (some copied by replays). I read them: none is one being made twice.
+
+**Advice: leave it parked.** The rule needs no GPU time, and its marks above still stand. But it would act about 4 times in 10,000 pages, and not on the case the ticket was filed for.
