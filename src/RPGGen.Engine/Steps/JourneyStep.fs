@@ -75,6 +75,8 @@ type Telling =
         Note: string
         /// The page's events as the Narrator may know them: not what code tells after its words.
         Events: Event list
+        /// The places that the page is about; the Narrator is given no other.
+        Places: Set<LocationId>
     }
 
 /// The page's words, once the Narrator has written its own.
@@ -173,12 +175,16 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             | RoadStopped stop -> Some stop
             | _ -> None)
 
-    // To the Narrator the days before the last are over: code has told them.
+    let places = [ before.PartyLocation; after.PartyLocation; journey.Goal ] @ through |> Set.ofList
+
+    // To the Narrator the days before the last are over, since code has told them; it gets the hours of the last.
     let setOut toward =
         if nights = 0 then
             $"The party leaves {start} on the road to {toward}.{past}"
         else
-            $"The party is on the road from {start} to {toward}.{past} It is a new day on the road."
+            let from = Illustrate.partOfDay (GameTime(World.minutes after.Clock - lastDay))
+
+            $"The party is on the road from {start} to {toward}.{past} This walk begins {from} and ends {Illustrate.partOfDay after.Clock}."
 
     let beat, summary, shot, telling =
         match stop with
@@ -206,13 +212,15 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                       Beat = $"{setOut goal} They walk for {lastWalk} and are still on the way."
                       Note = RoadPrompts.walkNote (nights > 0) (nameOf stop.Place)
                       Events =
-                        events |> List.filter (fun event -> not (event.IsCharacterCreated || event.IsRoadStopped)) }
+                        events |> List.filter (fun event -> not (event.IsCharacterCreated || event.IsRoadStopped))
+                      Places = places }
                 | None ->
                     { Nights = nightsTold
                       Met = ""
                       Beat = $"{setOut goal} After {lastWalk} of walking, before they are there, {stopped}"
                       Note = RoadPrompts.stopNote (nights > 0) stop.Kind.IsThreat (nameOf stop.Place)
-                      Events = events }
+                      Events = events
+                      Places = places }
 
             $"The party leaves {start} on the road to {goal}.{past}{camped} {onTheWay} {stopped}",
             $"On the road from {start} to {goal} the party stopped. {text}",
@@ -239,7 +247,8 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
               Met = ""
               Beat = $"{setOut arrival} They walk {arrived}"
               Note = RoadPrompts.arrivalNote (nights > 0) arrival
-              Events = events }
+              Events = events
+              Places = places }
 
     { Number = pages.Length
       Input = input

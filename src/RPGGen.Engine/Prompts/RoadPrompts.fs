@@ -60,11 +60,11 @@ let private journeyNote (afterNight: bool) =
         else
             ""
 
-    $"\n\nJOURNEY: This page is a journey, and code has decided all of it.{goOn} Write in the past tense to the last word. Name no place that the beat does not name. The weather is the one above, the same from the first step to the last, unless the beat changes it. Do not begin with how long or how hard the walk is."
+    $"\n\nJOURNEY: This page is a journey, and code has decided all of it.{goOn} Write in the past tense to the last word. The weather is the one above, the same from the first step to the last, unless the beat changes it. Do not begin with how long or how hard the walk is."
 
 /// `arrival`: the place they come to.
 let arrivalNote (afterNight: bool) (arrival: string) =
-    $"{journeyNote afterNight} Tell the way in a few sentences. Nothing happens on the way: they meet nobody (do not say so), and nobody new is named. Then they arrive: say plainly that they have come to {arrival} and are there. The page ends in the place itself, close enough to touch it, never with the place still ahead of them."
+    $"{journeyNote afterNight} Tell the way in a few sentences. Nothing happens on the way: they meet nobody (do not say so), and no new person, and no place but those of the beat, is named. Then they arrive: say plainly that they have come to {arrival} and are there. The page ends in the place itself, close enough to touch it, never with the place still ahead of them."
 
 /// A stop that code tells after the Narrator's words. The Narrator is not told what it is, only that its own part is the
 /// walk. `spot`: the roadside's name, which is ours and not for the page.

@@ -483,7 +483,9 @@ let private closeStage
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
 /// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
 /// reads; `given`: whom the player gave an act.
+/// `hidden`: places that the request may not hold, though the players know of them (a journey's page, #348).
 let private narrationRequest
+    (hidden: Set<LocationId>)
     (before: World)
     (after: World)
     (pages: Page list)
@@ -495,7 +497,12 @@ let private narrationRequest
     =
     let beat = resolution.Beat
     let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
-    let seen = PlayersView.seenOn pages allEvents writing after
+
+    let seen =
+        let seen = PlayersView.seenOn pages allEvents writing after
+
+        { seen with
+            Unknown = Set.union seen.Unknown hidden }
 
     // The next round's start is the next page's business, not a fact of this one.
     let facts =
@@ -715,7 +722,16 @@ let private writeTurn
         let! narration, narrateCall =
             narrate
                 engine
-                (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
+                (narrationRequest
+                    Set.empty
+                    before
+                    after
+                    pages
+                    told
+                    (played |> List.map _.Actor)
+                    resolution
+                    allEvents
+                    play
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote)
                 emit
@@ -815,7 +831,10 @@ let private journeyPage
 
         let request =
             let known = Evolve.fold before telling.Events
-            narrationRequest before known pages input [] resolution (JourneyStep.told telling.Events) None
+
+            let hidden = Set.difference (Set.ofSeq known.Locations.Keys) telling.Places
+
+            narrationRequest hidden before known pages input [] resolution (JourneyStep.told telling.Events) None
 
         if telling.Nights <> "" then
             emit (NarrationDelta(telling.Nights + "\n\n"))

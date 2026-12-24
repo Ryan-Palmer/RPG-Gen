@@ -77,7 +77,7 @@ let private measured answer =
     List.ofSeq asked
 
 /// One turn on the road to the ford, played with a Narrator that says one thing: the page and what it was asked.
-let private played seed (narration: string) =
+let private playedOn pages seed (narration: string) =
     task {
         let requests = System.Collections.Concurrent.ConcurrentQueue<string>()
         let narrator = new NarrationTests.StubChat([ narration ]) :> IChatClient
@@ -103,7 +103,7 @@ let private played seed (narration: string) =
             Pipeline.turnOrAsk
                 engine
                 { header with Seed = seed }
-                (pagesWith [ road 8 ])
+                pages
                 { Shared.PlayerTurn.first "We go to Far Ford." with
                     Toward = Some ford }
                 (function
@@ -115,6 +115,8 @@ let private played seed (narration: string) =
         | Ok(Shared.Written page) -> return page, String.concat "\n" requests, String.concat "" shown
         | other -> return failtest $"no page: {other}"
     }
+
+let private played seed narration = playedOn (pagesWith [ road 8 ]) seed narration
 
 [<Tests>]
 let tests =
@@ -181,6 +183,7 @@ let tests =
 
                       Expect.isFalse (telling.Note.Contains telling.Nights) "the Narrator is not shown them, to copy"
                       Expect.isFalse (telling.Beat.Contains "camp") "and is given only the last day"
+                      Expect.stringContains telling.Beat "This walk begins" "with its hours"
                       Expect.equal (JourneyStep.whole telling "On.") $"{telling.Nights}\n\nOn." "first on the page"
           }
 
@@ -270,6 +273,31 @@ let tests =
               Expect.equal page.Narration "The road is long, and then the ford." "told"
               Expect.isEmpty page.Actions "nothing was interpreted"
               Expect.stringContains request "JOURNEY:" "with its note"
+          }
+
+          testTask
+              "a place that the journey is not about is not in what the Narrator is sent, though they have been there" {
+              let mill = LocationId "old-mill"
+
+              let went =
+                  [ road 8
+                    LocationCreated
+                        { world.Locations[here] with
+                            Id = mill
+                            Name = "Gorse Mill"
+                            Exits = [] }
+                    ExitAdded(
+                        here,
+                        { To = mill
+                          Label = "the lane to Gorse Mill"
+                          Tags = Set.empty }
+                    )
+                    PartyMoved(mill, world.Party)
+                    PartyMoved(here, world.Party) ]
+
+              let! _, (request: string), _ = playedOn (pagesWith went) header.Seed "The road ran on."
+              Expect.isFalse (request.Contains "Gorse Mill") "not listed, not a way out"
+              Expect.stringContains request "Far Ford" "the goal is"
           }
 
           testTask "what the road table stops them with is code's to tell: nothing the Narrator is sent holds any of it" {
