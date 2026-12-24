@@ -173,7 +173,7 @@ Interpreter had named a living hostile creature. Read by hand:
 
 **Recommendation.** Not the first rule. Try the third, on new lines with marks fixed first: lures followed by a shot at the
 foe, and blows at things with a foe named elsewhere in the sentence. Check the page as well: the kept attack still carries the
-Interpreter's wrong intent ("shoot the falling helmet"), which the Narrator reads. The sound is a separate case.
+Interpreter's wrong intent ("shoot the falling helmet"), which later prompts read. The sound is a separate case.
 
 **The shield blows** never reach this step: the Interpreter writes an Athletics contest. That is a fair shove, not an attack
 lost: a shield is no weapon in the SRD, and neither line asks for a wound. Let #273's two labels accept a contest.
