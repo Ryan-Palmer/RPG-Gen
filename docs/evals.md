@@ -906,6 +906,8 @@ Personas (`Prompts.Persona`):
   instructions do not forbid saying how a try turns out. The passive and cooperative instructions are unchanged
   (byte for byte), so the passive and long sets send the same requests as before.
 
+The openings set (`evals/scenarios/openings/`, #433, 24 Dec): the dev scenarios cut to pages 0 to 2, to read how an opening is kept: `run openings --from-seed 4 --seeds 9`. Sheets, questions and marks: `docs/design/story-bugs.md` section 3.
+
 The lone set (`evals/scenarios/lone/`, #311, 22 Dec): one hero alone, who is they, 8 scripted turns: `run lone --seeds 3`.
 Marks in `docs/design/pronouns.md`.
 

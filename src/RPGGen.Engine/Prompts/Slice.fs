@@ -319,23 +319,8 @@ let private pronounLine (shown: Character -> bool) (world: World) =
     | [] -> ""
     | lines -> "\nPRONOUNS, always: " + String.concat " " lines + "\n"
 
-/// The event the book opens with (#386), on pages 1 and 2: only the opening's storyteller was told of it. An arc drafted
-/// after page 0 has an opening that no page told, and a fight is no place for it. Not in the players' view, nor in the
-/// summary, since the page may not have said all of it.
-let private bookOpened (world: World) (pages: Page list) =
-    match pages, world.Arc with
-    | first :: later, Some arc when
-        later.Length < 2
-        && world.Combat.IsNone
-        && first.Events |> List.exists _.IsArcDrafted
-        && arc.Opening.Situation <> ""
-        ->
-        $"\nAS THE BOOK OPENED, on page 0 (the pages above tell what has happened since): {arc.Opening.Situation}\n"
-    | _ -> ""
-
 /// The Resolver's state: the slice, then its people's pronouns.
-let resolversState (world: World) (pages: Page list) =
-    stateSlice world pages + bookOpened world pages + pronounLine (fun _ -> true) world
+let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
 
 /// The Narrator's: the players' slice, then the pronouns of the people it shows.
 let narratorsState (seen: PlayersView.Seen) (pages: Page list) =
