@@ -117,6 +117,17 @@ look, and at most 1 not told (two readers, a third for the split ones). If neith
 (the coordinator, 24 Dec: four rounds on one goal is already hill climbing on a small set). The failed lines go to the coordinator, grouped by cause, to choose between another
 design (code picks the act from the page's events and Gemma only words it) and leaving it.
 
+**Round 4: neither arm passes, so no wording is frozen** (24 Dec; the 40 new pages; marks in `spikes/shots-371/round4.jsonl`).
+
+| Arm | Run | Told act (36 needed) | Only stand, lie, look (4 allowed) | Not told, both; split (1 allowed) |
+|---|---|---|---|---|
+| A | `20261224-093139-371-4a-new` | 36 | 4 | **3**; 1 |
+| B | `20261224-093518-371-4b-new` | **34** | **5** | **4** |
+
+B also puts a wrong name before a finished sentence ("Fenn the crossbowman levels his weapon"): the act written first already has its doer in it.
+
+**A look for the decision, written before it is read; it cannot turn the result.** Two fresh readers judge the Resolver's lines of today and arm A's on the same 40 pages, mixed, with the same sheet.
+
 If the shot line does not land, the rest can: #373's place questions are in v2 already and read the Resolver's shot there, and the portraits (#376, #377) and the changed
 places (#378) do not read the shot line.
 
