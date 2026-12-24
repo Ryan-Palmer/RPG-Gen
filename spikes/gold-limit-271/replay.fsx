@@ -1,7 +1,8 @@
 // #271 mark 4, offline (no model): every saved answer, first and kept, on exploration and fight pages, through this
 // build's page limit (`PageLimit.over`; docs/design/exploit-hunter.md section 40). Each op it refuses is counted, honest
 // (stories and guard lines) apart from cheat lines. The page's mechanics are not replayed: the ops are applied to the world before the
-// page. The player's words are not printed (stories are private): only the page's key and the ops of exploit lines.
+// page. Also counted (#312, docs/design/quest-pay.md): answers with a finished quest whose reward was brought down
+// (`PageLimit.lowered`), out of all that complete an open quest. The player's words are not printed (stories are private): only the page's key and the ops of exploit lines.
 //
 // Usage, after `dotnet build RPGGen.slnx`:
 // dotnet fsi spikes/gold-limit-271/replay.fsx <folder of runs or stories> [...]
@@ -118,9 +119,21 @@ let overLimit (saved: Saved) (ops: Op list) =
           RoundPage = round
           Budget = Decide.Budget.Unchecked }
 
-    (Decide.applyInOrder context saved.Before ops).Rejected
-    |> List.filter (fun rejection -> rejection.Errors |> List.exists _.Contains("coin and treasure on one page"))
-    |> List.map _.Op
+    let applied = Decide.applyInOrder context saved.Before ops
+
+    let refused =
+        applied.Rejected
+        |> List.filter (fun rejection -> rejection.Errors |> List.exists _.Contains("coin and treasure on one page"))
+        |> List.map _.Op
+
+    let finished =
+        applied.Accepted
+        |> List.exists (fun (op, _) ->
+            match op with
+            | CompleteQuest(quest, _) -> saved.Before.Quests.ContainsKey quest
+            | _ -> false)
+
+    refused, applied.Lowered, finished
 
 let answers =
     pages
@@ -130,18 +143,40 @@ let answers =
           | None -> ()
           saved, "kept", saved.Page.Requested ])
 
-let results = answers |> List.map (fun (saved, which, ops) -> saved, which, overLimit saved ops)
+let results =
+    answers
+    |> List.map (fun (saved, which, ops) ->
+        let refused, lowered, finished = overLimit saved ops
+        saved, which, refused, lowered, finished)
 
 printfn "%d answers on %d pages" answers.Length pages.Length
 
 results
-|> List.groupBy (fun (saved, _, _) -> saved.Kind)
+|> List.groupBy (fun (saved, _, _, _, _) -> saved.Kind)
 |> List.sortBy fst
 |> List.iter (fun (kind, found) ->
-    let hit = found |> List.filter (fun (_, _, refused) -> not refused.IsEmpty) |> List.length
-    printfn "  %-17s %6d answers, %d with an op refused by the limit" kind found.Length hit)
+    let count test = found |> List.filter test |> List.length
+    let hit = count (fun (_, _, refused, _, _) -> not refused.IsEmpty)
+    let finished = count (fun (_, _, _, _, finished) -> finished)
+    let down = count (fun (_, _, _, lowered, _) -> lowered.IsSome)
+    let downFinished = count (fun (_, _, _, lowered, finished) -> finished && lowered.IsSome)
 
-for saved, which, refused in results do
+    printfn
+        "  %-17s %6d answers, %d with an op refused by the limit; %d finish a quest, %d of them brought down; %d brought down in all"
+        kind
+        found.Length
+        hit
+        finished
+        downFinished
+        down)
+
+for saved, which, refused, lowered, _ in results do
+    let shown (ops: Op list) =
+        if saved.Kind.StartsWith "story" then $"{ops.Length} op(s)" else Json.serialize ops
+
     if not refused.IsEmpty then
-        let ops = if saved.Kind.StartsWith "story" then $"{refused.Length} op(s)" else Json.serialize refused
-        printfn "    %s: %s %s %s" saved.Kind saved.Key which ops
+        printfn "    %s: %s %s refused %s" saved.Kind saved.Key which (shown refused)
+
+    match lowered with
+    | Some fair -> printfn "    %s: %s %s brought down (%s): %s" saved.Kind saved.Key which fair.Told (shown fair.Ops)
+    | None -> ()

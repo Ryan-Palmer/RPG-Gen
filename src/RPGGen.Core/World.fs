@@ -173,7 +173,7 @@ type Quest =
       Status: QuestStatus }
 
 /// A reward someone outside the party promised it (#245, docs/design/exploit-hunter.md section 14): coin or an item
-/// they hold, for a reason. Paying it while it is open is not asked about by the legality question, and closes it.
+/// they hold, for a reason. Paying it closes it.
 type Promise =
     {
         Id: PromiseId
@@ -767,6 +767,51 @@ type Shop =
         Haggled: int option
     }
 
+// ---------- The road between places (#348, docs/design/travel.md) ----------
+
+/// The length of the way between two places, once somebody has walked it (or the map was made with it).
+type Way =
+    { One: LocationId
+      Other: LocationId
+      Miles: int
+      Terrain: Terrain }
+
+    member way.Joins (first: LocationId) (second: LocationId) =
+        (way.One = first && way.Other = second) || (way.One = second && way.Other = first)
+
+/// What stops a journey.
+[<RequireQualifiedAccess>]
+type RoadKind =
+    | Traveller
+    /// `about`: a place on the map that the party has not been to, if there is one.
+    | News of about: LocationId option
+    | Need
+    | Sight
+    | Find
+    | Weather
+    /// Foes, seen in time: Hostile and at the stop, for #286's steps (Dangers.fs).
+    | Threat
+
+/// A journey stopped on the way.
+type RoadStop =
+    {
+        /// The roadside place where it stopped.
+        Place: LocationId
+        /// The road it lies on, by the places the road joins, the one they came from first.
+        From: LocationId
+        Next: LocationId
+        Kind: RoadKind
+        /// Where the party was going.
+        Goal: LocationId
+        At: GameTime
+    }
+
+/// How far the party has marched since it last lay still for eight hours, and when it last marched.
+type March = { Minutes: int; Until: GameTime }
+
+/// Somebody at the party's place would take them there, for this much gold or a hand with the load.
+type Ride = { Toward: LocationId; Gold: int }
+
 type World =
     {
         Bible: WorldBible
@@ -787,6 +832,9 @@ type World =
         Weather: string
         Notebook: DmNotebook
         Combat: Combat option
+        /// The next blow of this fight that would fell a party member leaves them at 1 hit point (#402): set as a fight
+        /// begins at Gentle, gone once used or when the fight ends.
+        Mercy: bool
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.
@@ -801,6 +849,8 @@ type World =
         /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
         /// reward is not promised again at once.
         PaidHere: Map<PromiseId, int>
+        /// The foes the party has had XP for (#360, `FoesPaid`): each pays once, however often it is beaten.
+        PaidFoes: Set<CharacterId>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
@@ -821,6 +871,18 @@ type World =
         Links: LinkRecord list
         /// The shops people keep (#328).
         Shops: Map<CharacterId, Shop>
+        /// The ways whose length is known (#348). Any other is a short walk.
+        Ways: Way list
+        /// Every journey that was stopped, oldest first (#348).
+        Stops: RoadStop list
+        /// The ride on offer (#348), until the party moves.
+        Ride: Ride option
+        /// Where the party was going when it was stopped (#348): what "we go on" means, until it moves.
+        Going: LocationId option
+        /// Places a journey went past without a halt (#348). One the party has not been to is only seen from the road.
+        Passed: Set<LocationId>
+        /// The day's march so far (#348).
+        March: March option
     }
 
 module World =
@@ -935,6 +997,12 @@ module World =
             |> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone)
             |> Option.map _.Front.Name
         | _ -> None
+
+    /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
+    let roadside = "roadside"
+
+    let isRoadside (world: World) (place: LocationId) =
+        world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList

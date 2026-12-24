@@ -153,7 +153,7 @@ test.describe("the book", () => {
     // Narration arrives in pieces: catch it part-written, then finished.
     await expect(page.locator("#right-page .live .narration p").first()).not.toBeEmpty();
     await shot(page, "turn-streaming");
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
 
     const after = await pages(request);
     expect(after.length).toBe(before.length + 1);
@@ -173,7 +173,7 @@ test.describe("the book", () => {
     await page.locator("#input").press("Enter");
 
     // The page is shown as soon as its text is written; the fake engraver takes a few seconds more.
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
     const number = before.length;
     await settledOn(page, number);
     const plate = page.locator("#left-page .plate-placeholder.engraving");
@@ -188,9 +188,7 @@ test.describe("the book", () => {
     const next = "Bram keeps watch on the cliff path.";
     await page.locator("#input").fill(next);
     const image = page.locator("#left-page img.plate-image");
-    await expect(image).toHaveAttribute("src", new RegExp(`^/story-files/${story}/pages/${number}\\.png\\?v=[0-9a-z]+$`), {
-      timeout: 15_000,
-    });
+    await expect(image).toHaveAttribute("src", new RegExp(`^/story-files/${story}/pages/${number}\\.png\\?v=[0-9a-z]+$`));
     await expect(page.locator("#left-page .plate-placeholder")).toHaveCount(0);
     await expect(page.locator("#input")).toHaveValue(next);
     await expect(page.locator("#status")).toHaveText("");
@@ -209,7 +207,7 @@ test.describe("the book", () => {
     await settledOn(page, before.length - 1);
     await page.locator("#input").fill("We follow the gulls along the strand.");
     await page.locator("#input").press("Enter");
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
     const pictured = before.length;
     await expect(page.locator("#left-page .plate-placeholder.engraving")).toBeVisible();
 
@@ -217,7 +215,7 @@ test.describe("the book", () => {
     await page.locator("#input").fill("We climb to the lighthouse.");
     await page.locator("#input").press("Enter");
     await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate");
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, pictured + 1);
     expect((await pages(request)).length).toBe(before.length + 2);
 
@@ -252,17 +250,7 @@ test.describe("the book", () => {
     await snap(page, "quests");
 
     await page.getByRole("button", { name: "Places" }).click();
-    await expect(panel.locator(".place.here")).toHaveCount(1);
-    await expect(panel.locator(".place")).toHaveCount(2);
-    // the atlas: a dot per place, the party's place marked, a road, a compass; a click scrolls to the entry
-    await expect(panel.locator(".atlas .map-place")).toHaveCount(2);
-    await expect(panel.locator(".atlas .map-place.here")).toHaveCount(1);
-    await expect(panel.locator(".atlas .map-road")).toHaveCount(1);
-    await expect(panel.locator(".atlas .map-compass")).toHaveCount(1);
-    const dot = panel.locator(".atlas .map-place:not(.here)");
-    const target = await dot.getAttribute("data-place");
-    await dot.click();
-    await expect(panel.locator(`.place[data-place="${target}"]`)).toHaveClass(/flash/);
+    await expect(panel.locator(".map-spot")).toHaveCount(2); // the rest: map.spec.ts
     await snap(page, "places");
 
     await page.getByRole("button", { name: "Journal" }).click();
@@ -389,7 +377,7 @@ test.describe("the book", () => {
     page.once("dialog", (dialog) => void dialog.accept());
     await page.locator("[data-tale]").click();
     await expect(page.locator("#right-page .live")).toBeVisible();
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, 0);
     await expect(page).not.toHaveURL(new RegExp(`#/${story}/`));
     await expect(page.locator("#right-page .narration p").first()).not.toBeEmpty();
@@ -460,7 +448,7 @@ test.describe("the book", () => {
     await page.locator("[data-tale]").click(); // no story open, so no confirmation
     await expect(book(page)).not.toHaveClass(/closed/);
     await expect(page.locator("#right-page .live")).toBeVisible();
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, 0);
     await expect(page.locator("#input")).toBeEnabled();
   });
@@ -468,12 +456,6 @@ test.describe("the book", () => {
   test("story files never include the page log (it holds the DM's notebook) or the header (the dice seed)", async ({ request }) => {
     expect((await request.get(`/story-files/${story}/pages.jsonl`)).status()).toBe(404);
     expect((await request.get(`/story-files/${story}/story.json`)).status()).toBe(404);
-  });
-
-  test("the Phase 1 text page still works at /text.html", async ({ page }) => {
-    await page.goto("/text.html");
-    await expect(page.locator("#pages article.page").first()).toBeVisible();
-    await expect(page.locator("#sheet-text")).toContainText("PARTY");
   });
 
   test("every request stays on 127.0.0.1 (no web fonts, no CDN)", async ({ page }) => {
@@ -626,7 +608,7 @@ test.describe("the new-story wizard", () => {
 
     // The fake engine writes its canned opening, but the story is the wizard's: its title, its own folder.
     await expect(page.locator("#story-title")).toHaveText("The Lantern Road");
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, 0);
     await expect(page).toHaveURL(/#\/\d{8}-\d{6}-the-lantern-road\/0$/);
     await expect(page.locator("#panel")).toBeHidden();
@@ -680,7 +662,7 @@ test.describe("the new-story wizard", () => {
     expect(body.World.StartHour).toBe(21);
     expect(body.World.Party.map((pc) => [pc.Name, pc.Class])).toEqual([["Nell Vane", "rogue"], ["Aldo Brine", "wizard"], ["Brisa", "fighter"]]);
     await expect(page.locator("#story-title")).toHaveText("The Gull Steps Job");
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
   });
 
   test("surprise me: a rolled world Core refuses still fills the form, with every reason shown (#42)", async ({ page }) => {
@@ -696,7 +678,7 @@ test.describe("the new-story wizard", () => {
     await card(page, 1).locator("[name=name]").fill("Lia");
     await form.getByRole("button", { name: "Begin this tale" }).click();
     await expect(page.locator("#story-title")).toHaveText("The Canal Job");
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
   });
 });
 
@@ -800,13 +782,13 @@ test("the open Gallery shows a picture as soon as it arrives (#153)", async ({ p
 
   await page.locator("#input").fill("We walk along the shore");
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
   await settledOn(page, 1);
   // The page is shown; its plate follows (the fake engraver's pause): open the Gallery meanwhile.
   await page.getByRole("button", { name: "Gallery" }).click();
   const plate = page.locator('#panel .gallery-plate[data-number="1"]');
   await expect(plate).toHaveCount(1);
   await expect(plate).not.toHaveClass(/drawn/);
-  await expect(plate).toHaveClass(/drawn/, { timeout: 20_000 });
+  await expect(plate).toHaveClass(/drawn/);
   await expect(plate.locator("img")).toHaveAttribute("src", new RegExp(`^/story-files/${id}/pages/1\\.png`));
 });

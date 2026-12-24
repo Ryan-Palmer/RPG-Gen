@@ -549,6 +549,87 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 return action, [ call ]
     }
 
+/// The cast question (#333, docs/design/plain-casts.md) for one spell: whether the act is the member casting it now, and
+/// on whom, asked again in the other order when the first says it is. Some people when both say so and name the same ones
+/// (none for a thing or a place); None otherwise: somebody who is not here, or a failed call, included.
+let private askCast (engine: Engine) (world: World) (input: string) (action: PlannedAction) spell ct =
+    task {
+        use span = Telemetry.span "caster"
+        let actor = world.Characters[action.Actor]
+
+        let schema =
+            Schema.forType<CastReply>
+                { Schema.Ids.Empty with
+                    AttackTargets = actor :: AttackChoice.offeredTargets world actor |> List.map (_.Id >> Id.character) }
+
+        let ask flipped =
+            task {
+                let prompt = Prompts.casterUser world input action spell flipped
+                let! reply, call = tryJson<CastReply> engine.Caster "CastReply" schema prompt ct
+
+                let targets =
+                    match reply with
+                    | Ok { Answer = OnThing } -> Some []
+                    | Ok { Answer = OnPeople; People = ids } ->
+                        ids
+                        |> List.map (fun (AttackTargetId id) -> id)
+                        |> List.filter ((<>) AttackChoice.Nobody)
+                        |> List.distinct
+                        |> List.sort
+                        |> Some
+                        |> Option.filter (List.isEmpty >> not)
+                    | _ -> None
+
+                return targets, call
+            }
+
+        let! answers = [ false; true ] |> untilShort (List.forall Option.isSome) ask
+
+        let targets =
+            match answers |> List.map fst with
+            | [ Some first; Some second ] when first = second -> Some first
+            | _ -> None
+
+        span.Tag("rpggen.cast", $"{Id.character action.Actor} {spell.Key} %A{targets}")
+        return targets |> Option.map (List.map CharacterId), answers |> List.map snd
+    }
+
+/// The casts the Interpreter missed (#333), for each member and spell of `CastChoice.missedCasts`: every act of theirs that
+/// could be the cast is asked about, and the act becomes a `Cast` when it alone says yes and `CastChoice.settle` has no
+/// doubt. `story` is the slice the named-target check reads. Returns the actions and the calls.
+let askCasts
+    engine
+    (world: World)
+    (story: string)
+    (input: string)
+    (actions: PlannedAction list)
+    (ct: CancellationToken)
+    =
+    let ask (current: PlannedAction list, calls) (actor, spell) =
+        task {
+            let! answers =
+                current
+                |> List.indexed
+                |> List.filter (fun (_, action) -> action.Actor = actor && CastChoice.canBeCast world spell action)
+                |> inOrder (fun (index, action) ->
+                    task {
+                        let! targets, asked = askCast engine world input action spell ct
+                        return (index, action, targets), asked @ [ marker "spellasked" ]
+                    })
+
+            let next =
+                match answers |> List.map fst |> List.filter (fun (_, _, targets) -> targets.IsSome) with
+                | [ index, action, Some targets ] ->
+                    List.updateAt index (CastChoice.settle world story input spell targets action) current
+                | _ -> current
+
+            // Counted in the page timings (#259): asked, and the casts made.
+            let made = markers "spellmade" (if next <> current then 1 else 0)
+            return next, calls @ (answers |> List.collect snd) @ made
+        }
+
+    CastChoice.missedCasts world input actions |> TaskSeq.ofList |> TaskSeq.foldAsync ask (actions, [])
+
 /// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in the option orders asked
 /// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a
 /// fake in tests). Nothing is asked when nobody outside the party could have spoken (Speakers.words).

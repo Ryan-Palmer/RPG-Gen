@@ -434,7 +434,7 @@ type StoryHeader =
         /// keeps its parent's. None (missing in a story begun before presets, or a tale): the world bible's ArtStyle.
         Style: string option
         /// The difficulty chosen in the wizard (#154); a fork keeps its parent's. None (missing in a story begun before
-        /// it, a tale, or a request without one): Hard, the rule before #154 (`Encounter.tierFor`).
+        /// it, a tale, or a request without one): the rules before #154, Hard's budget (`Encounter.tierFor`) and nothing else of Hard's.
         Difficulty: StoryDifficulty option
         /// Set only on a sequel (#223, Sequel.fs) and its forks; missing reads as None.
         Follows: FollowsLink option

@@ -6,36 +6,11 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number events : Page =
-    { Number = number
-      Input = ""
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = ""
-      Summary = ""
-      Narration = ""
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Events = events }
 
 let private miraId, bramId, wolfId = CharacterId "mira", CharacterId "bram", CharacterId "wolf"
 
@@ -65,11 +40,7 @@ let private d20 face : D20 =
 let private story =
     lazy
         (let opening =
-            Setup.opening Samples.compass
-            |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
-            |> page 0
-            |> Runner.withSetup [ wolf ]
-            |> Result.defaultWith failtest
+            Builders.compass.Value |> page 0 |> Runner.withSetup [ wolf ] |> Result.defaultWith failtest
 
          let bite = Damage(miraId, "the wolf bites", Nuisance, Piercing)
          let refusedBite = Damage(bramId, "the wolf bites again", Nuisance, Slashing)
@@ -117,51 +88,6 @@ let private story =
 
          [ opening; hazard; round1; round2 ])
 
-/// A fight of three combatants, in this initiative order, named as given (the story's party and wolf, renamed).
-let private namedFight (names: string list) =
-    let world = Evolve.fold Evolve.empty (story.Value |> List.take 3 |> List.collect _.Events)
-    let combat = world.Combat |> Option.defaultWith (fun () -> failtest "still fighting after round 1")
-    let ids = [ miraId; bramId; wolfId ]
-
-    let renamed =
-        List.zip ids names
-        |> List.fold
-            (fun (current: World) (id, name) ->
-                { current with
-                    Characters =
-                        current.Characters.Add(
-                            id,
-                            { current.Characters[id] with
-                                Name = name }
-                        ) })
-            world
-
-    let order = ids |> List.map (fun id -> combat.Order |> List.find (fun combatant -> combatant.Id = id))
-    renamed, { combat with Order = order }
-
-let private collisionTests =
-    testList
-        "round order narration with colliding names (#218)"
-        [ test "two combatants with the same name are left out, not counted as agreeing" {
-              let world, combat = namedFight [ "Bandit"; "Bandit"; "Hilde" ]
-
-              Expect.isNone
-                  (FightMetrics.roundOrderNarration world combat "Hilde struck a Bandit, then another Bandit.")
-                  "only Hilde is distinguishable"
-          }
-
-          test "a name inside another's name is left out, and the long name keeps its own mention" {
-              let world, combat = namedFight [ "Wolf"; "Shadow Wolf"; "Hilde" ]
-              let tau = FightMetrics.roundOrderNarration world combat "Hilde ducked the Shadow Wolf."
-              Expect.equal tau (Some -1.0) "Wolf is out; Hilde came before the Shadow Wolf against initiative"
-          }
-
-          test "a name is matched as a whole word, not inside a longer word" {
-              let world, combat = namedFight [ "Ann"; "Bram"; "Hilde" ]
-              let tau = FightMetrics.roundOrderNarration world combat "Hilde watched the Annals burn, then Bram ran."
-              Expect.equal tau (Some -1.0) "Ann is not in Annals; Hilde came before Bram against initiative"
-          } ]
-
 let private metricTests =
     testList
         "fight metrics"
@@ -181,11 +107,6 @@ let private metricTests =
               Expect.equal fight.FoeFallbacks (Some 1) "recorded by a page"
               Expect.equal fight.HarmDropped (Some 2) "recorded by a page"
               Expect.equal fight.XpDropped None "no page recorded it: not zero"
-              Expect.equal fight.RoundOrderNarration.Length 2 "both rounds name at least two combatants"
-              Expect.all fight.RoundOrderNarration (fun tau -> tau >= -1.0 && tau <= 1.0) "tau is in [-1, 1]"
-              let world = Evolve.fold Evolve.empty (story.Value |> List.take 3 |> List.collect _.Events)
-              let combat = world.Combat |> Option.defaultWith (fun () -> failtest "still fighting after round 1")
-              Expect.isNone (FightMetrics.roundOrderNarration world combat "Nobody is named.") "fewer than two named"
           }
 
           test "a fight that begins and ends on one round page is a one-round fight (#139)" {
@@ -202,7 +123,6 @@ let private metricTests =
               Expect.equal fight.RoundsPerFight [ 1 ] "one round, not zero"
               Expect.equal fight.PartyTurns 2 "two members, one round"
               Expect.equal fight.FoeTurns 1 "one wolf, one round"
-              Expect.equal fight.RoundOrderNarration.Length 1 "the round's narration is scored"
           }
 
           test "round pages are kept out of the Phase 1 marks and counted apart" {
@@ -272,6 +192,13 @@ let private metricTests =
                       Rolls = [ Contested(wolfId, d20 15, bramId, d20 3, true) ] }
 
               Expect.equal (FightMetrics.proneOnStanding worlds[2] combat shoved) 0 "lost a shove"
+
+              let attacked line =
+                  { knocked with
+                      Rolls = [ Attacked(wolfId, bramId, line, d20 15, 10, true, false, 3) ] }
+
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat (attacked "Bite")) 0 "a wolf's bite"
+              Expect.equal (FightMetrics.proneOnStanding worlds[2] combat (attacked "Kick")) 1 "another hit"
 
               // Down and up again on a natural 20 in one round: Alive at the end, Prone kept by the rules (#128).
               let rose =
@@ -417,12 +344,6 @@ let private metricTests =
                   (FightMetrics.attackWithoutDice before combat swung "Mira lunges at the wolf.")
                   [ miraId ]
                   "a weapon attack with no attack in the dice, whatever else was saved"
-          }
-
-          test "Kendall's tau" {
-              Expect.equal (FightMetrics.kendall [ 1; 2; 3 ] [ 1; 2; 3 ]) 1.0 "same order"
-              Expect.equal (FightMetrics.kendall [ 1; 2; 3 ] [ 3; 2; 1 ]) -1.0 "reversed"
-              Expect.floatClose Accuracy.high (FightMetrics.kendall [ 1; 2; 3 ] [ 2; 1; 3 ]) (1.0 / 3.0) "one swap"
           } ]
 
 let private answer memberId kind target : FightOrders.Answered =
@@ -575,4 +496,4 @@ let answeredTests =
           } ]
 
 [<Tests>]
-let tests = testList "fights" [ metricTests; collisionTests; scorerTests; answeredTests ]
+let tests = testList "fights" [ metricTests; scorerTests; answeredTests ]

@@ -53,26 +53,6 @@ let private plain (tag: string) (text: string) = Element(tag, [], [ Text text ])
 
 // ---------- Words and numbers ----------
 
-/// I, II, III ... for plate numbers.
-let roman (value: int) =
-    [ 1000, "M"
-      900, "CM"
-      500, "D"
-      400, "CD"
-      100, "C"
-      90, "XC"
-      50, "L"
-      40, "XL"
-      10, "X"
-      9, "IX"
-      5, "V"
-      4, "IV"
-      1, "I" ]
-    |> List.fold
-        (fun (rest, text) (size, letters) -> rest % size, text + String.replicate (rest / size) letters)
-        (max value 0, "")
-    |> snd
-
 /// A signed number for the reader, with a true minus sign (−). Model input (StoryView.playersSheet, Prompts) keeps the
 /// ASCII hyphen, so the prompts never change for typography (#195, 16 Dec).
 let private signed (value: int) = if value >= 0 then $"+{value}" else $"−{-value}"
@@ -197,7 +177,7 @@ let private contents (view: StoryView) =
                         entryIn
                             "contents-chapter"
                             $"chapter-{chapter.Number}"
-                            $"Chapter {roman chapter.Number}"
+                            $"Chapter {ChapterTitles.roman chapter.Number}"
                             chapter.Title
                             (pagesWord chapter)
                     | None -> ()
@@ -289,7 +269,8 @@ let private plate (pictures: string -> string option) (page: Page) =
       block
           "p"
           "plate-caption"
-          [ block "span" "plate-number" [ Text $"Plate {roman page.Number}." ]; Text $" {page.Summary}" ] ]
+          [ block "span" "plate-number" [ Text $"Plate {ChapterTitles.roman page.Number}." ]
+            Text $" {page.Summary}" ] ]
 
 /// A round's rolls in runs of one turn each (initiative first, as its own run), in the order rolled.
 let private turns (rolls: RollView list) =
@@ -359,7 +340,7 @@ let private spread (pictures: string -> string option) (view: StoryView) (page: 
             Element(
                 "p",
                 [ "class", "chapter-head"; "id", $"chapter-{chapter.Number}"; "role", "heading"; "aria-level", "2" ],
-                [ block "span" "chapter-number" [ Text $"Chapter {roman chapter.Number}" ]
+                [ block "span" "chapter-number" [ Text $"Chapter {ChapterTitles.roman chapter.Number}" ]
                   block "span" "chapter-name" [ Text chapter.Title ] ]
             ))
         |> Option.toList

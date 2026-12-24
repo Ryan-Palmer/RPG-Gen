@@ -1,6 +1,6 @@
 /// Pictures for a story: a full-length portrait per character and look (made once per look, kept for the sheet and as a reference; Portraits) and
 /// one image per page with up to four portrait references. Defaults decided in Phase 0 (docs/phase0-findings.md,
-/// "Image bake-off 2" and "FLUX.3 action-staging rerun"): FLUX.3 klein int8, 16 steps, text encoder on the CPU;
+/// "Image bake-off 2" and "FLUX.3 action-staging rerun"): FLUX.3 klein int8, 16 steps;
 /// page references are the top half of each portrait, plus a staging line and each character's `visual` text.
 module RPGGen.Engine.Illustrate
 
@@ -11,6 +11,7 @@ open System.Security.Cryptography
 open System.Text
 open System.Text.RegularExpressions
 open System.Threading
+open FSharp.Control
 open FsToolkit.ErrorHandling
 open RPGGen.Core
 open RPGGen.Engine.Comfy
@@ -125,22 +126,42 @@ type Picture =
         References: Reference list
     }
 
+let private textEncoder (device: string) =
+    node "text-encoder" "CLIPLoader" [ "clip_name", Text textEncoderModel; "type", Text "flux3"; "device", Text device ]
+
+/// The text encoder, on the GPU, reads each prompt into a file of its own (a name never used before, and the prompt).
+/// `scripts/dev.ps1` starts ComfyUI with this output subfolder as a place `ConditioningLoader` reads (comfy/words.yaml).
+let wordsGraph (prompts: (string * string) list) : Graph =
+    textEncoder "default"
+    :: (prompts
+        |> List.collect (fun (name, prompt) ->
+            [ node $"prompt-{name}" "CLIPTextEncode" [ "clip", link "text-encoder"; "text", Text prompt ]
+              node
+                  $"words-{name}"
+                  "SaveConditioning"
+                  [ "conditioning", link $"prompt-{name}"; "filename_prefix", Text $"words/{name}" ] ]))
+
+/// The file SaveConditioning makes for a name it has not seen.
+let wordsFile (name: string) = $"{name}_00001_.safetensors"
+
 /// FLUX.3 klein (distilled, int8), from the official image_flux3_klein_distilled_image_edit template (prompt
 /// upsampler and layout boxes left out). With references: each is loaded, cropped to its top `keptFromTop` and fed
 /// to ReferenceMultiLatent, whose outputs 0 and 1 are the positive and negative conditioning.
-let graph (picture: Picture) : Graph =
+/// `words`: the file its prompt was read into (`wordsGraph`). The graph then names no text encoder, so ComfyUI cannot
+/// load one beside FLUX.3. None: the text encoder reads the prompt on the CPU, ~7 s slower.
+let graph (words: string option) (picture: Picture) : Graph =
     let loaders =
         [ node "model" "UNETLoader" [ "unet_name", Text unetModel; "weight_dtype", Text "default" ]
-          // On the CPU: ~3.5 GB less at peak for ~7 s more per image (S4 follow-up).
-          node
-              "text-encoder"
-              "CLIPLoader"
-              [ "clip_name", Text textEncoderModel; "type", Text "flux3"; "device", Text "cpu" ]
           node "vae" "VAELoader" [ "vae_name", Text vaeModel ] ]
 
-    let text =
-        [ node "prompt" "CLIPTextEncode" [ "clip", link "text-encoder"; "text", Text picture.Prompt ]
-          node "negative" "ConditioningZeroOut" [ "conditioning", link "prompt" ] ]
+    let prompt =
+        match words with
+        | Some file -> [ node "prompt" "ConditioningLoader" [ "conditioning_name", Text file ] ]
+        | None ->
+            [ textEncoder "cpu"
+              node "prompt" "CLIPTextEncode" [ "clip", link "text-encoder"; "text", Text picture.Prompt ] ]
+
+    let text = prompt @ [ node "negative" "ConditioningZeroOut" [ "conditioning", link "prompt" ] ]
 
     let references =
         picture.References
@@ -539,47 +560,20 @@ type Illustration =
         Cast: CharacterId list
         /// Portraits made by this call (the others were on disk already).
         Portraits: string list
-        Timings: Map<string, float> // portrait-<id>, page, free (seconds)
-        /// MiB in use on the GPU before the pictures.
+        Timings: Map<string, float> // words, portrait-<id>, page, free (seconds)
+        /// Why the text encoder worked on the CPU for one of the pictures; None when the GPU did them all.
+        WordsOnCpu: string option
+        /// MiB in use on the GPU before the pictures (0: no reading).
         GpuBefore: int
         /// MiB in use after the eviction, or why ComfyUI did not give the memory back (the pictures are made either way).
         Freed: Result<int, string>
     }
 
+/// MiB in use on the device: Gpu.used outside tests.
+type private GpuReading = CancellationToken -> Threading.Tasks.Task<Result<int, string>>
+
 /// ComfyUI's input subfolder for our references.
 let private inputFolder = "rpggen"
-
-/// Make the portrait (`relative`, the character's look's: Portraits.at) of a character drawn as that look, unless it
-/// is on disk. Every look has the same seed. Some (seconds) when made.
-let private ensurePortrait
-    client
-    (folder: string)
-    (storyId: string)
-    (style: string)
-    (relative: string)
-    (character: Character)
-    ct
-    =
-    taskResult {
-        let path = absolute folder relative
-
-        // A 0-byte or cut-short portrait (a crash mid-write) is missing, and drawn again (#240).
-        if Store.isWholePng path then
-            return None
-        else
-            let width, height = portraitSize
-
-            let picture: Picture =
-                { Prompt = portraitPrompt style character
-                  Seed = portraitSeed storyId character.Id
-                  Width = width
-                  Height = height
-                  References = [] }
-
-            let! made = Comfy.run client (graph picture) ct
-            do! writeFile path made.Bytes
-            return Some made.Seconds
-    }
 
 /// The name a portrait is uploaded under: unique to the story (every story has its own "mira") and to the look
 /// (portraits/mira.png -> <story>-mira.png, portraits/mira/<hash>.png -> <story>-mira-<hash>.png).
@@ -603,9 +597,150 @@ let private uploadReference client (folder: string) (storyId: string) (relative:
             : Reference)
     }
 
-/// The cast of a picture drawn as they look on page `number` (#44): their missing portraits made, then uploaded as the
-/// picture's references in cast order. The cast as drawn, the portraits made (with seconds) and the references.
-let private sit client (folder: string) (story: Store.Story) (style: string) (number: int) (people: Character list) ct =
+/// After /free, the GPU must come back to within this of where it was before the page (PLAN: idle + 1.5 GB; ComfyUI
+/// keeps ~0.6 GB of CUDA context once it has run).
+let freedMargin = 1536
+
+/// Evict ComfyUI's models and wait until the device's memory is back to `before` + `freedMargin` MiB. Sent again each second
+/// (FreeTimeout / 30): ComfyUI misses a /free that comes while it tidies up after a prompt, and one failed reading says
+/// little. Without a reading `before` nothing shows when the memory is back, so it takes the whole FreeTimeout. On its own
+/// token: a caller who cancelled the pictures still needs the memory back.
+let private freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
+    task {
+        let limit = client.Settings.FreeTimeout
+        let again = limit / 30.0
+        use bounded = new CancellationTokenSource(limit + TimeSpan.FromSeconds 5.0)
+        let clock = Diagnostics.Stopwatch.StartNew()
+
+        let! last =
+            taskSeq {
+                while clock.Elapsed < limit && not bounded.IsCancellationRequested do
+                    let next = Threading.Tasks.Task.Delay again
+
+                    let! back =
+                        taskResult {
+                            do! Comfy.free client bounded.Token
+                            let! before = before
+
+                            return!
+                                Gpu.waitUntilAtMost
+                                    gpuUsed
+                                    (before + freedMargin)
+                                    (TimeSpan.FromMilliseconds 200.0)
+                                    again
+                                    bounded.Token
+                        }
+
+                    yield back
+
+                    if Result.isError back then
+                        do! next
+            }
+            |> TaskSeq.takeWhileInclusive Result.isError
+            |> TaskSeq.tryLast
+
+        return
+            last
+            |> Option.defaultValue (Error "no time")
+            |> Result.mapError (fun error -> $"{error}; /free sent for {limit.TotalSeconds} s")
+    }
+
+/// Room the text encoder needs on the GPU, MiB: 4,632 of weights, ~600 of CUDA context, and space to work.
+let encoderRoom = 6144
+
+/// What FLUX.3 adds at its highest, MiB: 7,417 measured (#34), with one to four references.
+let fluxRoom = 7500
+
+/// How the Error starts when FLUX.3 would go over the ceiling: nothing was drawn, and later there may be room.
+let noRoom = "no room for FLUX.3"
+
+/// Wait a moment until FLUX.3 fits under the hard ceiling. The ceiling comes before a picture: the text encoder still on the
+/// card, or another program, means none now (#34). With no reading at all before the pictures there is nothing to judge by.
+let private roomForFlux (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) (ct: CancellationToken) =
+    match before with
+    | Error _ -> TaskResult.ok ()
+    | Ok _ ->
+        Gpu.waitUntilAtMost
+            gpuUsed
+            (Gpu.ceilingMiB - fluxRoom)
+            (TimeSpan.FromMilliseconds 200.0)
+            (client.Settings.FreeTimeout / 6.0)
+            ct
+        |> TaskResult.map ignore
+        |> TaskResult.mapError (fun error -> if ct.IsCancellationRequested then error else $"{noRoom}: {error}")
+
+/// The way through the GPU's text encoder gets less time than a picture may take: past it the CPU still has its turn.
+let private briefly (client: Client) =
+    { client with
+        Settings =
+            { client.Settings with
+                ImageTimeout = min client.Settings.ImageTimeout (TimeSpan.FromMinutes 2.0) } }
+
+/// Have the GPU's text encoder read every prompt into a file and leave the card again, before FLUX.3 comes. The file of
+/// each prompt, or why the CPU must read them: no room, no reading, a failure, or memory that did not come back.
+let private readWords (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) (prompts: string list) ct =
+    taskResult {
+        let! used = before
+
+        do!
+            used + encoderRoom <= Gpu.targetMiB
+            |> Result.requireTrue $"no room for the text encoder: {used} MiB in use"
+
+        let named = prompts |> List.map (fun prompt -> Guid.NewGuid().ToString "N", prompt)
+        let! read = Comfy.finish (briefly client) (wordsGraph named) ct |> Task.map Ok
+        // Also after a failure: the encoder may be on the card.
+        let! _ = freeAndSettle client gpuUsed before
+        let! _ = read
+        return named |> List.map (fun (name, prompt) -> prompt, wordsFile name) |> Map.ofList
+    }
+
+/// Draw `picture` into `relative` (inside the story folder) from its words file, or with the CPU reading the prompt. Its
+/// seconds, and the words for the next picture: after a file that did not do, why, so the rest go straight to the CPU.
+let private draw
+    client
+    (words: Result<Map<string, string>, string>)
+    (folder: string)
+    (relative: string)
+    (picture: Picture)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let started = Diagnostics.Stopwatch.StartNew()
+
+        let! fromFile =
+            words
+            |> Result.map (Map.find picture.Prompt)
+            |> TaskResult.ofResult
+            |> TaskResult.bind (fun file -> Comfy.run (briefly client) (graph (Some file) picture) ct)
+            |> Task.map Ok
+
+        let! made =
+            match fromFile with
+            | Ok made -> TaskResult.ok made
+            | Error _ when ct.IsCancellationRequested -> TaskResult.error "cancelled"
+            | Error _ -> Comfy.run client (graph None picture) ct
+
+        do! writeFile (absolute folder relative) made.Bytes
+        return Math.Round(started.Elapsed.TotalSeconds, 2), (fromFile |> Result.bind (fun _ -> words))
+    }
+
+/// Draw a picture of `people` as they look on page `number` (#44) into `relative`: the words read first (`readWords`),
+/// then their missing portraits made, then the picture with their portraits as references, in cast order. `compose` gives
+/// it without references, from the cast as drawn; its seconds, those of reading the words included, are under `stage`.
+let private paint
+    (client: Client)
+    (gpuUsed: GpuReading)
+    (folder: string)
+    (story: Store.Story)
+    (style: string)
+    (number: int)
+    (people: Character list)
+    (relative: string)
+    (stage: string)
+    (compose: Character list -> Picture)
+    (before: Result<int, string>)
+    ct
+    =
     taskResult {
         let storyId = story.Header.Id
         let looks = Portraits.at story.Pages number
@@ -617,51 +752,63 @@ let private sit client (folder: string) (story: Store.Story) (style: string) (nu
                 | Some(path, look) -> path, Portraits.drawn look character
                 | None -> portraitPath character.Id, character)
 
-        let! portraitSeconds =
+        let picture = compose (List.map snd sitters)
+        let width, height = portraitSize
+
+        let missing =
             sitters
-            |> List.traverseTaskResultM (fun (path, character) ->
-                ensurePortrait client folder storyId style path character ct
-                |> TaskResult.map (Option.map (fun seconds -> (character.Id, path), seconds)))
-            |> TaskResult.map (List.choose id)
+            // A 0-byte or cut-short portrait (a crash mid-write) is missing, and drawn again (#240).
+            |> List.filter (fun (path, _) -> not (Store.isWholePng (absolute folder path)))
+            |> List.map (fun (path, character) ->
+                path,
+                $"portrait-{idText character.Id}",
+                { Prompt = portraitPrompt style character
+                  Seed = portraitSeed storyId character.Id
+                  Width = width
+                  Height = height
+                  References = [] })
+
+        let reading = Diagnostics.Stopwatch.StartNew()
+        let prompts = (missing |> List.map (fun (_, _, portrait) -> portrait.Prompt)) @ [ picture.Prompt ]
+        let! words = readWords client gpuUsed before prompts ct |> Task.map Ok
+        let wordsSeconds = Math.Round(reading.Elapsed.TotalSeconds, 2)
+
+        do!
+            roomForFlux client gpuUsed before ct
+            |> TaskResult.mapError (fun error ->
+                match words with
+                | Error doubt when error <> "cancelled" -> $"{error} (the text encoder: {doubt})"
+                | _ -> error)
+
+        let! words, portraitSeconds =
+            missing
+            |> List.fold
+                (fun drawn (path, stage, portrait) ->
+                    taskResult {
+                        let! words, timings = drawn
+                        let! seconds, words = draw client words folder path portrait ct
+                        return words, timings @ [ stage, seconds ]
+                    })
+                (TaskResult.ok (words, []))
 
         let! references =
             sitters |> List.traverseTaskResultM (fun (path, _) -> uploadReference client folder storyId path ct)
 
-        return List.map snd sitters, portraitSeconds, references
-    }
-
-/// Draw `picture` into `relative` (inside the story folder) and describe it, its portraits' timings beside its own
-/// under `stage`.
-let private drawInto
-    client
-    (folder: string)
-    (relative: string)
-    (stage: string)
-    (picture: Picture)
-    (cast: Character list)
-    portraitSeconds
-    ct
-    =
-    taskResult {
-        let! made = Comfy.run client (graph picture) ct
-        do! writeFile (absolute folder relative) made.Bytes
+        let! seconds, words = draw client words folder relative { picture with References = references } ct
 
         return
             { Image = relative
               Prompt = picture.Prompt
               Seed = picture.Seed
-              Cast = cast |> List.map _.Id
-              Portraits = portraitSeconds |> List.map (fst >> snd)
-              Timings =
-                Map(
-                    (stage, made.Seconds)
-                    :: (portraitSeconds |> List.map (fun ((id, _), seconds) -> $"portrait-{idText id}", seconds))
-                )
-              GpuBefore = 0 // filled in by `evicting`
-              Freed = Ok 0 }
+              Cast = sitters |> List.map (fun (_, character) -> character.Id)
+              Portraits = missing |> List.map (fun (path, _, _) -> path)
+              Timings = Map([ "words", wordsSeconds; stage, Math.Round(wordsSeconds + seconds, 2) ] @ portraitSeconds)
+              WordsOnCpu = words |> Result.either (fun _ -> None) Some
+              GpuBefore = before |> Result.defaultValue 0
+              Freed = Ok 0 } // filled in by `evicting`
     }
 
-let private illustrate client (folder: string) (story: Store.Story) (number: int) ct =
+let private illustrate client gpuUsed (folder: string) (story: Store.Story) (number: int) before ct =
     taskResult {
         let! page =
             story.Pages
@@ -674,19 +821,17 @@ let private illustrate client (folder: string) (story: Store.Story) (number: int
         let style = styleFor story.Header.Style world.Bible
         let shot = shotOf page world
 
-        let! cast, portraitSeconds, references =
-            sit client folder story style number (cast world shot.Shot page.Cast) ct
-
+        let people = cast world shot.Shot page.Cast
         let width, height = pageSize
 
-        let picture: Picture =
-            { Prompt = pagePrompt style shot (World.tryLocation world.PartyLocation world) cast
+        let compose drawn : Picture =
+            { Prompt = pagePrompt style shot (World.tryLocation world.PartyLocation world) drawn
               Seed = pageSeed story.Header.Id number
               Width = width
               Height = height
-              References = references }
+              References = [] }
 
-        return! drawInto client folder (pagePath number) "page" picture cast portraitSeconds ct
+        return! paint client gpuUsed folder story style number people (pagePath number) "page" compose before ct
     }
 
 /// Where a story's cover is drawn, relative to its folder (#38).
@@ -699,78 +844,52 @@ let coverCast (world: World) =
     |> List.filter (fun character -> character.Life = Alive)
     |> List.truncate maxCast
 
-let private drawCover client (folder: string) (story: Store.Story) ct =
+let private drawCover client gpuUsed (folder: string) (story: Store.Story) before ct =
     taskResult {
         do! Result.requireFalse $"story {story.Header.Id} has no opening page" story.Pages.IsEmpty
         // The opening page's world: a cover drawn late for an old story still shows how the tale began.
         let opening = story.Pages |> List.map _.Number |> List.min
         let world = worldAt story.Pages opening
         let style = styleFor story.Header.Style world.Bible
-        let! cast, portraitSeconds, references = sit client folder story style opening (coverCast world) ct
         let width, height = coverSize
 
-        let picture: Picture =
-            { Prompt = coverPrompt style story.Header.Title (World.tryLocation world.PartyLocation world) cast
+        let compose drawn : Picture =
+            { Prompt = coverPrompt style story.Header.Title (World.tryLocation world.PartyLocation world) drawn
               Seed = coverSeed story.Header.Id
               Width = width
               Height = height
-              References = references }
+              References = [] }
 
-        return! drawInto client folder coverPath "cover" picture cast portraitSeconds ct
+        return! paint client gpuUsed folder story style opening (coverCast world) coverPath "cover" compose before ct
     }
 
 /// The longest a page's pictures may take before the server gives up on them (#68): every image at its own
-/// ImageTimeout (the page and up to `maxCast` new portraits), the eviction, and room for the GPU readings and uploads.
+/// ImageTimeout (the page and up to `maxCast` new portraits), the eviction, and room for the GPU readings, the text encoder and uploads.
 /// Bounds a drawing whose GPU reading or HTTP call hangs, so the picture lock and the story's pen come back.
 let longestDrawing (settings: Comfy.Settings) =
     settings.ImageTimeout * float (maxCast + 1) + settings.FreeTimeout + TimeSpan.FromMinutes 5.0
 
-/// After /free, the GPU must come back to within this of where it was before the page (PLAN: idle + 1.5 GB; ComfyUI
-/// keeps ~0.6 GB of CUDA context once it has run).
-let freedMargin = 1536
-
-/// Evict FLUX.3 and wait until the device's memory is back to `before` + `freedMargin` MiB. On its own token, bounded
-/// by FreeTimeout: a caller who cancelled the pictures still needs the memory back.
-let private freeAndSettle
-    (client: Client)
-    (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
-    before
-    =
-    taskResult {
-        use bounded = new CancellationTokenSource(client.Settings.FreeTimeout + TimeSpan.FromSeconds 5.0)
-        do! Comfy.free client bounded.Token
-
-        return!
-            Gpu.waitUntilAtMost
-                gpuUsed
-                (before + freedMargin)
-                (TimeSpan.FromMilliseconds 200.0)
-                client.Settings.FreeTimeout
-                bounded.Token
-    }
-
-/// Draw with FLUX.3, then evict it (/free, then wait until `gpuUsed`, MiB in use on the device, is back near where it
-/// was), whether or not the picture was made. A made picture is returned even when the memory did not come back
-/// (`Freed` says why).
+/// Draw with FLUX.3, then evict it (/free, then wait until `gpuUsed` is back near where it was), whether or not the
+/// picture was made. A made picture is returned even when the memory did not come back or could not be read (`Freed`
+/// says why).
 let private evicting
     (client: Client)
-    (gpuUsed: CancellationToken -> Threading.Tasks.Task<Result<int, string>>)
-    (draw: unit -> Threading.Tasks.Task<Result<Illustration, string>>)
+    (gpuUsed: GpuReading)
+    (drawing: Result<int, string> -> Threading.Tasks.Task<Result<Illustration, string>>)
     (ct: CancellationToken)
     =
-    taskResult {
-        let! before = gpuUsed ct |> TaskResult.mapError (sprintf "GPU memory before illustrating: %s")
-        let! illustrated = draw () |> Task.map Ok
+    task {
+        let! before = gpuUsed ct
+        let! illustrated = drawing before
         let freeing = Diagnostics.Stopwatch.StartNew()
-        let! freed = freeAndSettle client gpuUsed before |> Task.map Ok
+        let! freed = freeAndSettle client gpuUsed before
         let freeSeconds = Math.Round(freeing.Elapsed.TotalSeconds, 2)
 
-        return!
+        return
             illustrated
             |> Result.map (fun illustration ->
                 { illustration with
                     Timings = illustration.Timings |> Map.add "free" freeSeconds
-                    GpuBefore = before
                     Freed = freed |> Result.mapError (sprintf "ComfyUI did not free its memory: %s") })
     }
 
@@ -785,7 +904,11 @@ let page
     (number: int)
     (ct: CancellationToken)
     =
-    evicting client gpuUsed (fun () -> illustrate client (Store.folder root story.Header.Id) story number ct) ct
+    evicting
+        client
+        gpuUsed
+        (fun before -> illustrate client gpuUsed (Store.folder root story.Header.Id) story number before ct)
+        ct
 
 /// Draw the story's front cover (#38) into cover.png (replaced if there): the party standing on the opening page,
 /// with their portraits as references (made if missing), at the first place, in the story's art style; then evict
@@ -797,4 +920,8 @@ let cover
     (story: Store.Story)
     (ct: CancellationToken)
     =
-    evicting client gpuUsed (fun () -> drawCover client (Store.folder root story.Header.Id) story ct) ct
+    evicting
+        client
+        gpuUsed
+        (fun before -> drawCover client gpuUsed (Store.folder root story.Header.Id) story before ct)
+        ct

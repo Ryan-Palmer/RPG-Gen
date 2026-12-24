@@ -318,7 +318,7 @@ let tendAsked (world: World) (action: PlannedAction) =
 /// A sum of money in the player's words ("for a copper", "two silver", "10 gp"): then the table set the price.
 let private namedSum =
     System.Text.RegularExpressions.Regex(
-        @"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|hundred)\s+(?:copper|silver|gold|cp|sp|gp|coins?|pieces?|crowns?|pennies|penny)\b|\bfor\s+(?:free|nothing)\b",
+        @"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|fifty|hundred)\s+(?:copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp|coins?|pieces?|crowns?|pennies|penny)\b|\bfor\s+(?:free|nothing)\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -327,7 +327,7 @@ let private sum =
     System.Text.RegularExpressions.Regex(
         @"\b(?:(?<count>"
         + Text.number
-        + @")\s*(?<coin>copper|silver|gold|cp|sp|gp)\b|an?\s+(?<coin>copper|silver|gold)\s+(?:piece|coin))",
+        + @")\s*(?<coin>copper|silver|electrum|gold|platinum|cp|sp|ep|gp|pp)\b|an?\s+(?<coin>copper|silver|electrum|gold|platinum)\s+(?:piece|coin))",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
@@ -337,7 +337,9 @@ let private sums (text: string) =
     |> Seq.choose (fun found ->
         let coin =
             match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'p' -> 1000
             | 'g' -> 100
+            | 'e' -> 50
             | 's' -> 10
             | _ -> 1
 
@@ -393,18 +395,15 @@ let private acquired (world: World) (ops: Op list) =
                 let each = key |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
                 // Ten Iron Spikes are one bundle at 1 GP (#168).
                 let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
+                // "10 Torches", quantity 1: how many there are is in doubt, so the lot has no price (#360).
+                let counted = spec.Quantity <= 1 && System.Char.IsDigit((spec.Name.Trim() + " ")[0])
 
-                buyer, spec.Quantity, each |> Option.map (Srd.lotPrice bundle spec.Quantity))
+                buyer,
+                spec.Quantity,
+                each |> Option.filter (fun _ -> not counted) |> Option.map (Srd.lotPrice bundle spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
-            | Some buyer, Some item when heldByNpc item ->
-                let each =
-                    match item.Kind with
-                    | Weapon key
-                    | Armor key -> Srd.priceOfKey key
-                    | _ -> Srd.priceOf item.Name
-
-                Some(buyer, item.Quantity, each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity))
+            | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
             | _ -> None
         | _ -> None)
 
@@ -524,8 +523,8 @@ let fixPrices
 /// Foes overcome without a fight between `before` and `after` (#133): NPCs who were Hostile, up and with the party
 /// before, and after are Down or Dead, or no longer Hostile after a party member's success on the page (a check or
 /// contest won, a hit), so a failed plea that the Resolver still rewards pays nothing. None while a fight is on
-/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). Known limit: a foe calmed, angered
-/// again and calmed again pays twice; there is no once-per-foe mark.
+/// before or after: a fight pays its own XP (Combat.close, `Xp.awardFightXp`). A foe
+/// calmed, angered again and calmed again is overcome twice and paid for once (`World.PaidFoes`, #360).
 let overcome (before: World) (after: World) (rolls: RollResult list) =
     if before.Combat.IsSome || after.Combat.IsSome then
         []
@@ -565,7 +564,7 @@ let private dropped reason op = { Op = op; Errors = [ reason ] }
 
 /// The Resolver's ops for results code already applied on this page (#133), from the mechanics' events and the world
 /// after them: an AddCondition the mechanics already added (a won shove's Prone, a grapple, the Prone of going down), a
-/// Heal for someone who drank a potion, a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
+/// Heal for someone who drank a potion or a Heal naming the spell that healed them (#333), a DestroyItem of a potion drunk. Returns the ops to apply and the dropped ones,
 /// each with the reason.
 let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
     let added =
@@ -590,10 +589,23 @@ let dropApplied (world: World) (mechanics: Event list) (ops: Op list) =
             | _ -> None)
         |> Set.ofSeq
 
+    // Everyone healed after a spell slot was spent (#333): the spell that spent it rolled its own dice.
+    let spellHealed =
+        mechanics
+        |> List.skipWhile (function
+            | ResourceSet(_, pool, _) -> not (Spellcasting.isSlotPool pool)
+            | _ -> true)
+        |> List.choose (function
+            | Healed(who, _, _) -> Some who
+            | _ -> None)
+        |> Set.ofList
+
     let reason op =
         match op with
         | AddCondition(who, condition, _) when added.Contains(who, condition) -> Some "the dice already did this"
         | Heal(who, _, _) when drinkers.Contains who -> Some "the potion already healed them"
+        | Heal(who, why, _) when spellHealed.Contains who && Spellcasting.namesHealing why ->
+            Some "the spell already healed them"
         | DestroyItem(item, _) when drunk.Contains item -> Some "the potion is already used up"
         | _ -> None
 
@@ -639,10 +651,13 @@ type Paid =
         World: World
         Events: Event list
         Rejected: Rejection list
+        /// The refused ops that would have changed nothing (`Decide.Applied.Idle`, #325), each with its position in the
+        /// page's ops (in the smaller answer when `Lowered`, whose ops leave them out). Never an AwardXp.
+        Idle: (int * Op) list
         XpDropped: Rejection list
         OvercomeXp: Event list
-        /// Each accepted op with the world it was decided against, in the order applied (#251, `Decide.Applied`).
-        Accepted: (Op * World) list
+        /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
+        Lowered: PageLimit.Lowered option
     }
 
 /// Apply the page's ops and pay the XP for foes overcome without a fight (#133). The AwardXp ops wait until the other
@@ -651,8 +666,10 @@ type Paid =
 /// otherwise they are applied after the rest, so a CompleteQuest the rules refuse leaves the award to pay.
 /// `before`: the world before the page's mechanics; `world`: the world to apply the ops to.
 let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls: RollResult list) (ops: Op list) =
-    let awards, others = ops |> List.partition _.IsAwardXp
-    let applied = Decide.applyInOrder context world others
+    let awards, others = ops |> List.indexed |> List.partition (fun (_, op) -> op.IsAwardXp)
+    let awards = awards |> List.map snd
+    let applied = Decide.applyInOrder context world (others |> List.map snd)
+    let idle = applied.Idle |> List.map (fun (index, refused) -> fst others[index], refused.Op)
     let after, events, rejected = applied.World, applied.Events, applied.Rejected
 
     let questCompleted =
@@ -662,26 +679,29 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
             | _ -> false)
 
     match overcomeXp before after rolls with
-    | [] when questCompleted ->
+    | [] when questCompleted || not (overcome before after rolls).IsEmpty ->
         { World = after
           Events = events
           Rejected = rejected
+          Idle = idle
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = []
-          Accepted = applied.Accepted }
+          Lowered = applied.Lowered }
     | [] ->
         let paid = Decide.applyInOrder context after awards
 
         { World = paid.World
           Events = events @ paid.Events
           Rejected = rejected @ paid.Rejected
+          Idle = idle
           XpDropped = []
           OvercomeXp = []
-          Accepted = applied.Accepted @ paid.Accepted }
+          Lowered = applied.Lowered }
     | xp ->
         { World = Evolve.fold after xp
           Events = events
           Rejected = rejected
+          Idle = idle
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = xp
-          Accepted = applied.Accepted }
+          Lowered = applied.Lowered }

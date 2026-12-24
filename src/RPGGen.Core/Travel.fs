@@ -1,0 +1,33 @@
+/// May the party set out for a place? The one rule for the map's button (#340); what happens on the road belongs here too.
+module RPGGen.Core.Travel
+
+open RPGGen.Core.PlayersView
+
+/// Why the party cannot set out for a place now.
+type Bar =
+    | AlreadyThere
+    | InAFight
+    /// The party is dead or the book has closed.
+    | TaleOver
+    /// Never visited, and no way there leaves from where the party is.
+    | NotNextToHere
+    /// Visited once, but the ways the party knows do not lead back.
+    | NoWayBack
+
+/// The party may go back to any place it has been to, however far, and to a new place only when a way there leaves from
+/// where it is.
+let maySetOut (seen: Seen) (visited: Set<LocationId>) (toward: LocationId) : Result<unit, Bar> =
+    let here = seen.World.PartyLocation
+
+    if toward = here then
+        Error AlreadyThere
+    elif World.partyDead seen.World || StoryArc.closed seen.World then
+        Error TaleOver
+    elif seen.World.Combat.IsSome then
+        Error InAFight
+    elif visited.Contains toward then
+        if leads (waysFrom seen visited) toward (Set.singleton here) [ here ] then Ok() else Error NoWayBack
+    elif waysFrom seen visited here |> List.exists (fun way -> way.To = toward) then
+        Ok()
+    else
+        Error NotNextToHere

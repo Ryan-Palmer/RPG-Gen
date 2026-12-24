@@ -41,13 +41,6 @@ let private inFolder (files: string list) (test: string -> unit) =
         if Directory.Exists folder then
             Directory.Delete(folder, true)
 
-/// The HTML between `id="from"` and the next section, for checks on one part of the book.
-let private section (id: string) (html: string) =
-    let start = html.IndexOf $"id=\"{id}\""
-    Expect.isGreaterThanOrEqual start 0 $"section {id} is in the book"
-    let next = html.IndexOf("<section", start)
-    if next < 0 then html.Substring start else html.Substring(start, next - start)
-
 let private count (needle: string) (html: string) = Regex.Matches(html, Regex.Escape needle).Count
 
 [<Tests>]
@@ -82,7 +75,7 @@ let tests =
               Expect.stringContains html "<title>The &lt;Silver&gt; &quot;Compass&quot;</title>" "the title, escaped"
               Expect.stringContains html "&lt;iframe src=evil&gt;" "the dice reason, escaped"
               Expect.equal (count "<script>" html) 1 "only the book's own script"
-              Expect.equal (count "<p>" (section "page-3" html)) 2 "two paragraphs from the blank line"
+              Expect.equal (count "<p>" (Fixture.section "page-3" html)) 2 "two paragraphs from the blank line"
           }
 
           test "title page, contents, every page in order, then the company and the colophon" {
@@ -97,7 +90,7 @@ let tests =
               Expect.isTrue (order |> List.forall (fun index -> index > 0)) "every part is there"
               Expect.equal order (List.sort order) "in book order"
 
-              let contents = section "contents" html
+              let contents = Fixture.section "contents" html
 
               let links = Regex.Matches(contents, "href=\"#(page-\\d+)\"") |> Seq.map _.Groups[1].Value |> Seq.toList
 
@@ -107,16 +100,16 @@ let tests =
                   "the contents list every page in order"
 
               Expect.stringContains contents (fixture.Pages[3].Input |> Bound.escape) "an entry is titled by the action"
-              Expect.stringContains (section "page-3" html) "Plate III." "plates are numbered in roman"
+              Expect.stringContains (Fixture.section "page-3" html) "Plate III." "plates are numbered in roman"
           }
 
           test "the title page names the party and the day the tale was begun; the attribution is at the back" {
               let html = bind fixture
-              let title = section "title" html
+              let title = Fixture.section "title" html
               Expect.stringContains title "The Silver Compass" "the title"
               Expect.stringContains title "Being the adventures of Mira and Bram" "the party"
               Expect.stringContains title "Begun 8 December 2026" "the date, in English whatever the machine's culture"
-              let colophon = section "colophon" html
+              let colophon = Fixture.section "colophon" html
               Expect.stringContains colophon "System Reference Document 5.2.1" "the SRD"
               Expect.stringContains colophon "Wizards of the Coast LLC" "its author"
               Expect.stringContains colophon "https://creativecommons.org/licenses/by/4.0/legalcode" "its licence"
@@ -124,12 +117,12 @@ let tests =
 
           test "dice become marginal notes beside their page's narration" {
               let html = bind fixture
-              let page = section "page-6" html
+              let page = Fixture.section "page-6" html
               Expect.stringContains page "class=\"marginalia\"" "the dice are in the margin"
               Expect.stringContains page "Bram</span>, attacks" "who rolled, then what"
               Expect.stringContains page "against AC 10" "against what"
               Expect.stringContains page "Hit, 7 damage." "the verdict"
-              Expect.isFalse ((section "page-1" html).Contains "marginalia") "no margin notes without dice"
+              Expect.isFalse ((Fixture.section "page-1" html).Contains "marginalia") "no margin notes without dice"
           }
 
           test "a link between two steps reads as words, never as a roll of 0 (#262)" {
@@ -142,7 +135,7 @@ let tests =
                               [ Chained(bram, StepLink.Helps, StepOutcome.Worked)
                                 Chained(bram, StepLink.Needs, StepOutcome.Failed) ] })
                   |> bind
-                  |> section "page-3"
+                  |> Fixture.section "page-3"
 
               Expect.stringContains html "the step before worked, so this is easier." "the link"
               Expect.stringContains html "the step before failed, so this is not tried." "the step not tried"
@@ -162,7 +155,7 @@ let tests =
                       { page with
                           Rolls = [ Contested(CharacterId "mira", roll 16, CharacterId "bram", roll 12, true) ] })
 
-              let page = section "page-2" (bind story)
+              let page = Fixture.section "page-2" (bind story)
 
               Expect.stringContains
                   page
@@ -204,28 +197,31 @@ let tests =
                               (StoryView.ofStoryWith portraitOf story)
 
                       Expect.stringContains
-                          (section "title" html)
+                          (Fixture.section "title" html)
                           "src=\"/story-files/silver-compass/pages/0.png\""
                           "the frontispiece"
 
                       Expect.stringContains
-                          (section "page-3" html)
+                          (Fixture.section "page-3" html)
                           "src=\"/story-files/silver-compass/pages/3.png\""
                           "a drawn plate"
 
                       for number in [ 4; 5; 6 ] do
-                          let page = section $"page-{number}" html
+                          let page = Fixture.section $"page-{number}" html
                           Expect.isFalse (page.Contains "<img") $"page {number} shows no picture"
 
                       Expect.isFalse (html.Contains "outside.png") "a path out of the folder is never used"
 
                       Expect.isFalse
-                          ((section "page-0" html).Contains "<img")
+                          ((Fixture.section "page-0" html).Contains "<img")
                           "the opening page's plate is the frontispiece, not repeated"
 
-                      Expect.stringContains (section "page-5" html) "Plate not engraved" "an undrawn plate says so"
+                      Expect.stringContains
+                          (Fixture.section "page-5" html)
+                          "Plate not engraved"
+                          "an undrawn plate says so"
 
-                      let company = section "company" html
+                      let company = Fixture.section "company" html
 
                       Expect.stringContains
                           company
