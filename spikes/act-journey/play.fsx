@@ -202,6 +202,21 @@ let private score (file: string) =
         (turn |> Option.exists _.Pushed.IsSome)
         (turn |> Option.bind _.Goal |> Option.map _.Barrier |> Option.defaultValue "none")
 
+    // P4's leads (#486): whoever can still tell of the act's place is alive, or is a thing or place.
+    match Map.tryFind 1 last.Leads with
+    | Some lead ->
+        let left =
+            lead.Pointers
+            |> List.filter (fun pointer ->
+                match pointer.Holder with
+                | EntityRef.Character id ->
+                    World.tryCharacter id last |> Option.exists (fun character -> character.Life <> Dead)
+                | EntityRef.Item id -> (World.tryItem id last).IsSome
+                | _ -> true)
+
+        printfn "  leads left %d of %d" left.Length lead.Pointers.Length
+    | None -> printfn "  no lead laid"
+
     for n in 1 .. pages.Length - 1 do
         if (StoryArc.atGate worlds[n - 1]).IsSome then
             let entered =
