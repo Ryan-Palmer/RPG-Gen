@@ -88,20 +88,21 @@ let private recording (reply: string) =
         member _.GetService(_, _) = null
         member _.Dispose() = () }
 
-/// A turn page on which `input` is read as `acts`, after `setup`: the page, the Resolver's request and the Narrator's.
-let private turnAfter (setup: Event list) (input: string) (acts: PlannedAction list) =
+/// A turn page on which `input` is read as `acts` and the Resolver asks for `ops`, after `setup`: the page, the
+/// Resolver's request and the Narrator's.
+let private turnWith (ops: Op list) (setup: Event list) (input: string) (acts: PlannedAction list) =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
         let agent name client = Llm.agent client name "" 0.0f
-        let _, interpreter = recording (Json.serialize { Actions = acts })
+        let read, interpreter = recording (Json.serialize { Actions = acts })
 
         let resolved, resolver =
             recording (
                 Json.serialize
                     { Beat = "The rain falls."
                       Time = Moments 6
-                      Ops = []
+                      Ops = ops
                       Illustration = { Shot = "The beach"; Mood = "grim" }
                       Summary = "It rained." }
             )
@@ -121,7 +122,13 @@ let private turnAfter (setup: Event list) (input: string) (acts: PlannedAction l
                 Narration = "The rain falls." }
 
         let! page = Pipeline.turn engine PipelineTests.header [ opening ] input ignore CancellationToken.None
-        return Expect.wantOk page "played", Seq.exactlyOne resolved, Seq.exactlyOne narrated
+        return Expect.wantOk page "played", Seq.exactlyOne resolved, Seq.exactlyOne narrated, read.Count
+    }
+
+let private turnAfter setup input acts =
+    task {
+        let! page, resolve, narrate, _ = turnWith [] setup input acts
+        return page, resolve, narrate
     }
 
 let private compass = Setup.opening Samples.compass |> Result.defaultWith (failwithf "%A")
@@ -216,4 +223,81 @@ let turnPages =
               let outcome = Mechanics.run (Rng.fixedRolls []) miraDown [ rest ]
               let shown, _ = Mechanics.hideUnable miraDown outcome [ rest ]
               Expect.equal shown [ rest ] "kept"
+          } ]
+
+[<Tests>]
+let aftermath =
+    testList
+        "aftermath page (#389)"
+        [ testTask
+              "after the whole party falls, one page wakes them; code says the words came to nothing, and no writer reads them" {
+              let goblin =
+                  CreateCharacter
+                      { Name = "Goblin"
+                        Pronouns = Some Pronouns.It
+                        Concept = "a goblin"
+                        Visual = "small and green"
+                        Description = "a goblin"
+                        StatBlock = Some "goblin-warrior"
+                        Attitude = Hostile
+                        Place = Place "here"
+                        Carrying = [] }
+
+              let context: Decide.Context =
+                  { Rng = Rng.fixedRolls [ 4 ]
+                    AttackedThisPage = Set.empty
+                    Denials = None
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let _, met, _ = Decide.applyOps context (Evolve.fold Evolve.empty compass) [ goblin ]
+
+              let fallen =
+                  [ for id in [ miraId; bramId ] do
+                        let hero = (Evolve.fold Evolve.empty compass).Characters[id]
+                        Damaged(id, 9, Slashing, "a blade", { hero.Hp with Current = 0 })
+                        LifeChanged(id, Down)
+                        ConditionAdded(id, Unconscious, None)
+                        DeathSaveRolled(id, DeathSaves.stable) ]
+
+              let input = "Bram kicks the goblin into the sea."
+              let act = order bramId input (NoRoll "ordinary")
+              let harm = Damage(bramId, "a last kick", Severity.Nuisance, Bludgeoning)
+
+              let! page, resolve, narrate, read = turnWith [ harm ] (compass @ met @ fallen) input [ act ]
+
+              Expect.equal read 0 "nobody could act, so nobody reads the words for acts"
+              Expect.isEmpty page.Actions "none is played"
+              Expect.equal page.Input input "the page keeps the words, as its heading"
+              Expect.stringStarts page.Narration (Prompts.undone + "\n\n") "and code says that they came to nothing"
+
+              for request: string in [ resolve; narrate ] do
+                  Expect.isFalse (request.Contains input) "a writer who reads the words tells them tried"
+                  Expect.stringContains request Prompts.nobodyActed "in their place"
+                  Expect.stringContains request "is alive and wakes." "who wakes"
+                  Expect.stringContains request "AFTERMATH: The whole party had fallen" "what happened"
+
+              let before = Evolve.fold Evolve.empty (compass @ met @ fallen)
+              let after = Evolve.fold before page.Events
+
+              Expect.isTrue
+                  (after.Party |> List.exists (fun id -> Sheet.canAct after.Characters[id]))
+                  "somebody can act"
+
+              Expect.isNone after.Combat "no fight"
+              Expect.isEmpty page.Requested "the Resolver's harm is gone"
+
+              Expect.isFalse
+                  (page.Events
+                   |> List.exists (function
+                       | Damaged _ -> true
+                       | _ -> false))
+                  "nothing more happens to them"
+
+              // Tearing the page out leaves the story as the fall left it, and the same seed tells it again.
+              Expect.equal
+                  (Aftermath.after (fun _ -> true) PipelineTests.header.Seed 1 before |> Option.map _.Events)
+                  (Some page.Events)
+                  "undo"
           } ]
