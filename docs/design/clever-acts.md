@@ -93,6 +93,20 @@ Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the 
 
 **The live runs, as they will be scored (written before them).** The six `acts` scripts, seeds 1 and 2 on this branch, seed 1 on v2 (`f219c41d`). The marks are for this branch; v2 is shown beside it. `spikes/clever-acts-398/live.fsx` counts L1 and L4 and writes the readers' packets; `readers.md` is their brief. L2 is the share of this branch's pages with a won act where both readers say YES; L3 the share of its won fights where both say YES.
 
+**The live runs pass all four marks (24 Dec; this branch at `6d0c6183`: `20261224-081026-398-l-new-a1`, `-081353-398-l-new-b1`, `-081847-398-l-new-a2`, `-082401-398-l-new-b2`; v2 at `f219c41d`: `-081559-398-l-old-a1`, `-082042-398-l-old-b1`).**
+
+| Mark | This branch (12 stories) | v2 (6 stories) | |
+|---|---|---|---|
+| L1 won acts that changed something, at least 8 in 10 | 14 of 15 | 2 of 10 | pass |
+| L2 both readers say the act mattered, at least 4 in 10 | 13 of 15 | 6 of 10 | pass |
+| L3 both readers find a decided round, at most 1 in 10 won fights | 0 of 7 | 0 of 3 (one reader, 1) | pass |
+| L4 failed turns, broken invariants | 0, 0 | 0, 0 | pass |
+| Lost fights | 3 | 2 | reported |
+
+**What this does not show.** L2's mark is weak: v2 passes it too, because the storyteller already told of effects that the dice did not have. 13 of 15 against 6 of 10 is not a sure difference; L1 is the one that shows the change. L3 rests on 7 won fights, and v2 had no agreed case either, so the live runs do not show that #401's fault is gone; the simulated marks do that. The readers agreed on all 25 pages and on 9 of 10 fights. The runs were made before v2's dragon's breath was merged in.
+
+**With the dragon's breath (#407):** a hindrance or a foe thrown off balance has no effect on a breath, which makes no attack roll; the edge lasts for the attacks after it. The tries that decide a won fight play the breath and its recharge too.
+
 ## 5. For the coordinator to decide
 
 1. Is it right to leave lost fights alone, and to judge L3 on won fights? I recommend it: ending them for the player would take away the last stand.

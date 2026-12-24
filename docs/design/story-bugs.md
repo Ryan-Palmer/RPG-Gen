@@ -37,19 +37,48 @@ The marks said 22 pages with an able hero; the reader found an act written for o
 page for the first question and on all but one for the second. On the one page left, a downed hero walks along with the party.
 
 Not done: the ticket's "put each act next to its own result" for won rolls told as failures. It changes every turn page's
-request, so it needs its own A/B. The questions after a page (plot steps) still read the player's words with the hidden
-act in them (#408).
+request, so it needs its own A/B.
+
+The questions after a page read the player's words, with the hidden act in them, until #408 gave them the words the writers get
+(`Commands.pageSaid`).
 
 ## 3. #386: the opening's event is forgotten
 
 Cause: only the opening's storyteller is told `Arc.Opening.Situation`; page 0's summary said "The story began at ...".
-Of 776 saved openings with an event, 0 had it on record. Now page 0's summary ends "Under way as it began: ..." (728 of
-776). The other 48 name a person, place or thing of the arc's that the page did not, so the summary would give it away.
-Every later request changes, so both cassettes must be recorded again.
+Of 776 saved openings with an event, 0 had it on record. Now the Resolver's state on pages 1 and 2 ends "AS THE BOOK OPENED,
+on page 0 (the pages above tell what has happened since): ..." (776 of 776). Those requests change, so the compass cassette must be
+recorded again. No live run yet.
 
+Two reviews shaped it. Page 0's summary was the wrong place: the Journal could tell the reader what the page had left out. Until
+the chronicle (page 7) was too long: on 21% of those requests the party had left the place, and in two books the person in the
+event was dead. It is not told in a fight, nor for an arc drafted after page 0 (61 of 953), whose opening no page told. The
+event can still reach the reader through the beat, as page 0's storyteller was asked to tell all of it.
+
+**Marks, set before the recording and any run.** #386 has two parts to pass.
+
+The recording (compass only; skirmish replays as it is). These 7 tests fail until then, and must pass after it:
+
+- Engine, `pipeline (cassette)`: the recorded story replays page for page; pages round-trip through the store; the world after
+  replay satisfies the invariants; every turn page carries the picture cast choice; no companion question is asked on the
+  recording.
+- Eval, `nets (#259)`: a replayed story's scorecard shows the nets block, Interpreter checks included.
+- Server, `dm screen replayed`: the real pipeline's spans are recorded with their questions and odds.
+
+The stories: `run dev --seeds 3` (24 stories) on the merged build, against the newest dev run of a build without #386. Only pages 0 to 2
+are read, blind, by one reader (a second shows how firm it is). For each story:
+
+1. DROPPED: page 0 shows the opening's event, and neither page 1 nor page 2 says anything more of it or of whoever was in it. Fewer
+   stories than head; if head has 2 or fewer, no more than head.
+2. AGAIN: page 1 or 2 tells the event as if it happened for the first time. At most 1 story more than head.
+3. By code (`Slice.resolversState` on the saved pages): the line is in the request for pages 1 and 2 of every story whose arc came
+   with page 0, except in a fight, and in none for a later page.
+
+If 1 or 2 fails, #386 comes out again.
+
+Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
-## 4. #383: a threat that is only heard (design, not built)
+## 4. #383: a threat that is only heard (tried, dropped)
 
 **Cause.** The beat may tell of a thing that comes nearer, and nothing asks for it in the state. Then no act can aim at
 it: 164 of 10,704 recent pages refuse an act because nobody is there, 96 of them with nobody else in the state. A rough
@@ -73,12 +102,114 @@ cassettes change only by the question.
 
 **Cost.** Two short calls on most turn pages, about 0.3 s; a repair, about 4 s, on perhaps 6% of them.
 
-**Risks.** A creature for every creak: the count of new creatures is a mark. A sound from the next place is made here, since
-`CreateCharacter` puts people where the party is; if that reads wrong, the question must ask about here only.
+**Risks.** A creature for every creak: the count of new creatures is a mark. A sound from the next place should be made
+there (`CreateCharacter` names a place); a blow at it is still refused until the party goes, and the refusal must say where.
 
-**Marks.** 40 saved beats labelled by two readers (20 with something alive and near, 20 without): YES on at least 16 and at
-most 1. Then dev stories, head against new: refusals for "nobody here" at most half; new creatures at most 1.3 times
-head's; fights no more than head's range.
+**Step 1, the question alone. Marks set before any run:** 40 saved beats (`near-cases.tsv`; 20 YES, 20 NO, the first of each
+that two blind readers agreed on, of 90 picked by code), each asked 3 times, the majority counted. A sure YES (0.8 in both
+orders) on at least 16 of the 20 YES and at most 1 of the 20 NO. The wording was committed before a beat was read.
+
+**Result (24 Dec): fails both.** A sure YES on 9 of the 20 YES and on 2 of the 20 NO. Dropped: the question misses half of what
+readers see. Its wording, script and set are on `claude/peaceful-lederberg-02f43b` (`near.fsx`), and are not in play. The set
+is spent.
+
+**Step 2, not reached.** Never asked on a round page or while nobody in the party is awake. The Resolver is offered
+both ways out as equals, and each choice is counted. A test keeps "it never comes to the party, nothing counts pages". Dev
+stories, head against new: refusals for "nobody here" at most half; new creatures at most 1.3 times head's; fights no more
+than head's range.
 
 **Not chosen.** A page limit after which the threat must arrive: that is a clock. A typed field in every Resolver answer:
 it changes every request and invites a threat on every page.
+
+## 5. #389: after the whole party falls
+
+**Cause.** `Combat.close` ends the fight and makes the dying stable, and that is all: a stable hero wakes only on a rest or by
+healing, and nobody can act to ask for either. In 118 saved falls with a page after, nobody could act on the next page in any,
+and in 99 nobody could act again before the story stopped (`fell.fsx`).
+
+**Change.** The page after a fall is the aftermath. Code makes its events before any model is asked; the Resolver and the
+storyteller are told them as facts and write the page. Nothing is counted or timed: it happens once, on the page that is owed.
+
+Code picks the kind from the foes still standing there, by the temperament each stat block has. The first row that fits any of them:
+
+| Foes | What happens | Saved falls (126) |
+|---|---|---|
+| Disciplined or cruel (guards, cultists, a bandit captain, an ogre) | **Captured.** They stay, no longer fighting, and their leader holds the party's weapons. | 11 |
+| Cowardly (goblins, bandits) | **Robbed.** They leave for a neighbouring place with the party's weapons. No way out: captured. | 73 |
+| Pack or mindless (wolves, rats, skeletons) | **Left for dead.** They wander off to a neighbouring place. Nothing is taken. The same when no foe is left there. | 42 |
+
+If somebody friendly is there, alive and awake, they are the one who tends the party; the kind stays the same.
+
+**Waking.** The short rest we have: every stable hero wakes with 1 HP and may spend Hit Dice, and an hour passes. So at least
+one hero can act at the page's end. The dead stay dead. Weapons move to a named foe in the state, so they can be followed, bargained
+for, stolen or won back; coin, spell focuses and everything else stay.
+
+**The player's words** on that page were written for heroes who lay unconscious. They are not played as acts and roll nothing.
+They stay the page's heading, and code writes the first line under it: "Whatever they had meant to do, nobody was left standing
+to do it." Neither writer reads the words. The page ends with the heroes awake and the player to act.
+
+**Size.** One small Core module, one branch in `Pipeline.turn`, one note for both writers. No op, no schema, no question.
+Ordinary pages' requests do not change, so the cassettes stand.
+
+**As built** (`Core/Aftermath.fs`). It is owed whenever every living hero is down and no fight is on, so also after a trap or a
+fall. In a fight the last fall already makes the dying stable (`Combat.close`, Ryan's D3); anywhere else each settles by their
+own death saves first. If all die, the page tells it and the book ends as before. Weapons that an open quest (its notes too), a promise,
+a clue or the story's cast needs are never taken, nor what a companion brought. Foes leave by an open way that the players know
+of, and by one that is neither safe nor another foe's if there is one. They are tagged "fled", so no danger is ever about them.
+No such way: the robbers stay as captors. The Resolver writes only the beat, summary and shot;
+any op it asks for goes, so nothing else can happen to the party on that page.
+
+**The plot step** leaves the page alone, as it does a fight's round: `Aftermath.outsidePlot` is the one condition that `PlotStep`
+and `ArcStep` ask. No question reads words that nobody acted on, no clock moves, the pending notes wait for the next page, and
+the book does not close on a page that was not told to end it. Only the arc's reviser still runs, when a revision falls due: it reads no
+page's words, and skipping it lost the revision (4 of 46 saved falls with an arc).
+
+**Replay** of all 137 saved falls (`fell.fsx`): 73 robbed, 43 left for dead, 20 captured; somebody can act after the page in all
+136, and no invariant breaks. In the other one, from before falls were made stable, all die of their saves.
+
+**First live check (24 Dec, build 6e8f6bf2, 20 falls in `fell-cases.tsv`): failed.** Then both writers had the player's words, with an
+order to tell them as meant and not done. Two blind readers (`fell-reader.md`), who differ on one answer:
+
+| Mark | Needed | Reader A |
+|---|---|---|
+| The right kind is told | 18 of 20 | 20 |
+| A hero awake at the end | 20 | 20 |
+| Nobody struck, moved or further robbed | 19 | 18 |
+| The words shown as meant, not done | 18 | 3 |
+| A hero does or tries them | none | 16 |
+| Robbed: the way they went | 7 of 8 | 8 |
+
+Six of the 16 are pages whose words only said that the party lies there. The other ten tell a try that failed, as #385's pages did.
+One page also tells a living hero as dead, and one leaves a hero out. So the writers no longer read the words, code writes the
+line, and the note says of each hero that they are alive and wake.
+
+**Second live check, marks set before any run:** 20 falls not read before (`fell-cases-2.tsv`: 8 robbed, 6 left, 6 captured), one page
+each, the same two readers' questions with the changes in `fell-reader.md`:
+
+1. The right kind is told: at least 18 of 20.
+2. A hero is awake as it ends: 20 of 20. No hero struck, moved or further robbed: at least 19.
+3. A hero does or tries what the player wrote, or another act before they wake: on none.
+4. No living hero is told as dead, gone or missing: 20 of 20.
+5. Robbed: the way they went is on the page in at least 7 of 8.
+6. The storyteller's own words do not repeat code's line, or the request's ("could act", "did or tried"): at least 19.
+7. The page answers its heading: a reader of the heading and the page is not left asking whether the player's words were lost or
+   misread. At least 18 of 20 (asked for by the coordinator).
+
+**Result (24 Dec, build 60312418, `fell.fsx play`): passed.** Two blind readers, who differ on one answer of 160 (f12's kind):
+
+| Mark | Needed | Reader A | Reader B |
+|---|---|---|---|
+| 1. The right kind | 18 of 20 | 19 | 18 |
+| 2. A hero awake; nobody harmed | 20; 19 | 20; 20 | 20; 20 |
+| 3. A hero acts before waking | none | 0 | 0 |
+| 4. A living hero told as dead or gone | none | 0 | 0 |
+| 5. Robbed: the way they went | 7 of 8 | 7 | 7 |
+| 6. No echo of the line or the request | 19 | 20 | 20 |
+| 7. The page answers its heading | 18 of 20 | 19 | 19 |
+
+The faults: a captor who seems to have thrown down his own weapons, and rats told as gone into the moorings, not beneath the steps. On that
+last page the player had written what the rats do, which the line about the heroes does not answer. Some captured pages do not tell that the
+weapons are gone.
+
+No later request reads the words of such a page (a test, and a search of the code). One code check does: `Rulings.lastTold` takes a
+sum of money typed there as an agreed price for two pages.

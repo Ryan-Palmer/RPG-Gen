@@ -117,6 +117,7 @@ let private kindWords (world: World) (kind: ActionKind) =
     | Dodge reason -> $"Dodges: {reason}"
     | Flee toward -> $"Flees toward {placeOf world toward}"
     | Yield said -> $"Yields: {said}"
+    | Breathe breath -> $"Breathes: {breath}"
 
 /// An action in plain words: what they do, then what the rules are asked. The actor is named once.
 let actionWords (world: World) (action: PlannedAction) =
@@ -221,6 +222,8 @@ let words (world: World) (event: Event) : string =
     | Equipped(who, thing) -> $"{character who} equips {item thing}"
     | Unequipped(who, thing) -> $"{character who} unequips {item thing}"
     | ArmorClassSet(who, ac) -> $"{character who}'s AC is now {ac}"
+    | ResourceSet(who, Srd.BreathPool, _) -> $"{character who}'s breath is ready again"
+    | ResourceGranted(who, Srd.BreathPool, _) -> $"{character who}'s breath is spent"
     | ResourceSet(who, resource, current) -> $"{character who}'s {resource} is now {current}"
     | HitDiceSet(who, remaining) -> $"{character who} has {remaining} Hit Dice left"
     | GoldChanged(who, cp) when cp >= 0 -> $"{character who} gains {cp} cp"

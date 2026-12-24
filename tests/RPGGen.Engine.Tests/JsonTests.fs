@@ -214,6 +214,7 @@ let tests =
                     Arced = None
                     Interpreted = None
                     Cast = None
+                    Setting = None
                     FirstOps = None
                     FirstRejected = None
                     Events = [ RoundBegan 3 ]

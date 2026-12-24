@@ -87,6 +87,7 @@ let private page number narration events : Page =
       ChapterTitle = None
       Chronicle = None
       Cast = None
+      Setting = None
       Plotted = None
       Arced = None
       Interpreted = None }

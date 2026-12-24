@@ -321,6 +321,29 @@ let tests =
               Expect.equal made (Error "cancelled") "cancelled"
           }
 
+          testTask "a cancel while the prompt is being queued still reaches ComfyUI, and is over once it has let go" {
+              let cancel = new CancellationTokenSource()
+
+              let slowToStop (request: Seen) (earlier: Seen list) =
+                  match request.Path, request.Method with
+                  | "/prompt", _ ->
+                      cancel.Cancel()
+                      200, utf8 """{"prompt_id":"x"}"""
+                  | "/queue", "GET" when count "/queue" earlier < 3 ->
+                      200, utf8 $"""{{"queue_running":[[1,"{promptIdIn earlier}"]],"queue_pending":[]}}"""
+                  | "/queue", "GET" -> 200, utf8 """{"queue_running":[],"queue_pending":[]}"""
+                  | _ -> 200, utf8 "{}"
+
+              let fake = new FakeComfy(slowToStop)
+              let! made = run (clientOf fake) tinyGraph cancel.Token
+              Expect.equal made (Error "cancelled") "cancelled"
+              Expect.equal (count "/interrupt" fake.Seen) 3 "interrupted each time, in case one was lost"
+              Expect.equal (count "/queue" fake.Seen) 4 "dropped, then asked until it had gone"
+              let! made = run (clientOf fake) tinyGraph cancel.Token
+              Expect.equal made (Error "cancelled") "cancelled before it began"
+              Expect.equal (count "/prompt" fake.Seen) 1 "and never queued"
+          }
+
           testTask "ComfyUI not running is an Error, not an exception" {
               let refused _ _ : int * byte array = raise (HttpRequestException "connection refused")
               let! made = run (clientOf (new FakeComfy(refused))) tinyGraph CancellationToken.None

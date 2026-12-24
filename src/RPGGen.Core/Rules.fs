@@ -125,9 +125,9 @@ module StoryDifficulty =
     /// (`Harm.stabiliseDying`). Normal, Hard and a story without a difficulty keep them.
     let rollsDeathSaves (difficulty: StoryDifficulty option) = difficulty <> Some StoryDifficulty.Gentle
 
-    /// Whether creatures play their Multiattack, Pack Tactics and Undead Fortitude (#346): at Hard only. More attacks, most
-    /// of them with Advantage, or a foe that gets up again are the deadliest of the creatures' rules
-    /// (docs/design/creature-abilities.md, section 6).
+    /// Whether creatures play their Multiattack, Pack Tactics and Undead Fortitude (#346) and use their breath
+    /// (#407): at Hard only. More attacks, most of them with Advantage, a foe that gets up again, or a breath over every hero
+    /// are the deadliest of the creatures' rules (docs/design/creature-abilities.md, section 6; dragon-breath.md, section 4).
     let foesPressHome (difficulty: StoryDifficulty option) = difficulty = Some StoryDifficulty.Hard
 
     /// Whether the first blow of a fight that would fell a hero leaves them at 1 hit point (#402, Ryan, 23 Dec): at

@@ -692,6 +692,7 @@ let forPlayers (page: Page) : Page =
         Arced = None
         Interpreted = None
         Cast = None
+        Setting = None
         Timings = Map.empty
         // An aside's question and answer are the table's; its ops and rejections (a refused fact's key) are the DM's.
         Asides =

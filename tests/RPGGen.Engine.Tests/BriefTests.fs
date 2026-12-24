@@ -185,7 +185,7 @@ let tests =
                       "the portrait is drawn from them"
 
                   Expect.stringContains
-                      (Illustrate.pagePrompt "ink" { Shot = "A quay"; Mood = "" } None [ drawn ])
+                      (Illustrate.pagePrompt "ink" { Shot = "A quay"; Mood = "" } [] [ drawn ])
                       "Netta Crane is the person in <ref_image_0>"
                       "a person, not a figure known by name alone"
 

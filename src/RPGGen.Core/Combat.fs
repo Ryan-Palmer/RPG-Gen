@@ -194,17 +194,19 @@ module Combat =
     /// One round of a fight under way: the foes' orders, code's defaults, every turn, then morale. Returns every order,
     /// who was defaulted, and the round.
     let private playBegun answers difficulty streamOf (world: World) (fight: Combat) lastRound orders =
-        let chosen = foeOrders streamOf world fight lastRound orders
+        let chosen = foeOrders difficulty streamOf world fight lastRound orders
         let all, defaulted = withDefaults world fight lastRound (orders @ chosen)
         let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) world all
         let saves, broke = moraleWith difficulty streamOf played.Demanded world played.World
+        let steadied = Evolve.fold played.World broke
+        let recharged = recharge streamOf steadied
 
         all,
         defaulted,
         { played with
-            World = Evolve.fold played.World broke
+            World = Evolve.fold steadied recharged
             Rolls = played.Rolls @ saves
-            Events = played.Events @ broke }
+            Events = played.Events @ broke @ recharged }
 
     /// The tries at playing a fight on, and how many of them must be won with no more heroes down.
     let private tries, private triesWon = 60, 54
@@ -314,7 +316,8 @@ module Combat =
 
                 let angered = Evolve.fold world hostile
                 let began, rolls = start storySeed page angered false foes
-                Some(hostile @ began :: mercy difficulty @ atInitiative storySeed page angered, rolls)
+                let ready = freshBreaths angered (foes |> List.map fst)
+                Some(hostile @ began :: mercy difficulty @ atInitiative storySeed page angered @ ready, rolls)
 
         started
         |> Option.bind (fun (startEvents, initiative) ->
@@ -427,7 +430,7 @@ module Combat =
             let began, rolls =
                 start storySeed page world (starts |> List.exists snd) (foes |> List.map (fun id -> id, Near))
 
-            began :: mercy difficulty @ atInitiative storySeed page world, rolls
+            began :: mercy difficulty @ atInitiative storySeed page world @ freshBreaths world foes, rolls
 
     /// `ambushWith` a story that has no difficulty.
     let ambush storySeed page world ops = ambushWith None storySeed page world ops

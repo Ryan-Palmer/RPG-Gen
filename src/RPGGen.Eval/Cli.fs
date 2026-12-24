@@ -219,6 +219,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "dev" | "blind" as set, false ->
             Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown set-piece set '{other}' (dev or blind)"
+    | [ "creatures" ], [] ->
+        // The creature questions' sets (#406): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "creatures"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" as set, true -> Ok(fun () -> CreaturesCommand.check set)
+        | "tune" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (CreaturesCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown creature set '{other}' (tune or blind)"
     | [ "dangers" ], [] ->
         // The danger questions' sets (#286): `--check` the sets' counts (no model).
         let label = text "--label" |> Option.defaultValue "dangers"

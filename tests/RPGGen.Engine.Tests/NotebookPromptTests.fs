@@ -34,6 +34,22 @@ let setupEvents =
 /// The world after the opening page.
 let world = Evolve.fold Evolve.empty setupEvents
 
+/// The whole party of `world` down and stable, as a lost fight leaves them.
+let allFall (world: World) =
+    [ for id in world.Party do
+          Damaged(
+              id,
+              9,
+              Slashing,
+              "a blade",
+              { world.Characters[id].Hp with
+                  Current = 0 }
+          )
+
+          LifeChanged(id, Down)
+          ConditionAdded(id, Unconscious, None)
+          DeathSaveRolled(id, DeathSaves.stable) ]
+
 let clue text site : Clue =
     { Text = text
       Site = site
@@ -84,6 +100,7 @@ let blank number : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []
