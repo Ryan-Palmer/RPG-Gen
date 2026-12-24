@@ -31,7 +31,7 @@ Without the four odd players it is 10, 3 and 3. "If anything moves in the dark, 
 
 ## The design: who looks, finds
 
-1. **One closed question** for a hero's act on a turn page off a fight, when they won a roll, needed none, or struck at nobody (at most 62% of pages; 1.4% strike at nobody). It reads the player's words, that hero's act,
+1. **One closed question** for a hero's act on a turn page off a fight, when they won a roll, needed none, or struck at nobody (at most 62% of pages, and more with the failed looks below: count them before step 2; 1.4% strike at nobody). It reads the player's words, that hero's act,
    the last two pages and who is here, never the new beat. *What does this hero do?*
    `GO` goes to, looks or listens for, calls to or strikes somebody or something those pages let the party hear or glimpse and have not shown; `READY` only gets ready for it, guards, hides or waits;
    `OTHER` anything else: somebody or something known, or a thing only the player speaks of. (The words must be ones the model writes as one token, #417.)
@@ -52,7 +52,7 @@ Without the four odd players it is 10, 3 and 3. "If anything moves in the dark, 
 party has already heard. So the question is asked of a failed look too, and on a sure GO that line becomes: they could not make out what it is, and why; it is still there; no clue, and nothing new about it.
 The player may try again another way. `Found` is not asked for. Any other lost roll keeps #382's words.
 
-**Who changes the refusal.** "Nobody here is its target" stays as it is (#322 owns it, and #456 leaves it alone). A sure GO replaces it on that page, after all refusals are settled.
+**Who changes the refusal** (proposed to #456 on 24 December, no answer yet; needed before step 2). "Nobody here is its target" stays as it is (#322 owns it, and #456 leaves it alone). A sure GO replaces it on that page, after all refusals are settled.
 
 **Kept.** Nothing counts pages and nothing arrives by itself: a party that does not look is not met. The one found does not attack on that page, and #286's warning comes first. A blow is not rolled on that page:
 they stand face to face. Other pages keep their requests.
@@ -77,6 +77,10 @@ The wording was committed before any act was drawn; it may change on the 65 tuni
 
 **The set as it came out** (no model asked yet). The readers agree on 172 of 173 (both are one model, so this says little about people). Saved acts: 14 GO, 7 READY, 30 OTHER. Written: 14 `go`, 16 `invented`, 15 `other`; none dropped.
 So the marks are: **saved, a sure GO on at least 11 of 14 and on none of the 37 others; written, on at least 11 of 14 `go`, none of 16 `invented`, at most 1 of 15 `other`.** All five must hold.
+Where the pages come from (checked before any model was asked): all bots' play, none from a player's own story. 28 of the 96 blind acts are from #395's runs, which tell again soak stories of 17 and 18 December; the count above left such runs out because
+they are not since 20 December, but none is a story read for it, so they stay.
+**Tuning, fixed now:** the first tuning run is also the dry run. A sure GO on at least 7 of the 9 GO acts and at most 2 of the 56 others: the wording goes to the blind set as it is. Otherwise it may be changed, twice at most.
+If the best wording then has fewer than 6 of 9, or more than 4 of 56 wrong, the blind set is not spent and the work stops.
 Files: `tune.jsonl`, `blind.jsonl` (ids: `b` saved, `g` go, `i` invented, `o` other).
 
 Each step runs only if the one before passes. Guess, written first: step 1 finds 14 to 17 and is the likeliest to fail.
