@@ -252,6 +252,21 @@ let private metricTests =
               Expect.equal (told "Mira lunges at the wolf.") [ miraId ] "a lunge at someone"
               Expect.equal (told "Bram kneels as the wolf bites at him. It misses its mark.") [] "the wolf has dice"
               Expect.equal (told "Mira lunges toward him.") [] "a lunge that is a move"
+
+              // #400: three pages the measure misread.
+              Expect.equal
+                  (told "Mira lunged toward the vessel's edge, but her footing betrayed her and she missed her mark.")
+                  []
+                  "the mark of a move"
+
+              Expect.equal
+                  (told "Bram waited. The man lunged forward, but the blade found only rain as he missed his mark.")
+                  []
+                  "he is the man, not Bram"
+
+              Expect.equal (told "Bram knelt. The man fell back. Bram swung his blade.") [ bramId ] "a name again"
+              Expect.equal (told "Bram stood his ground. He offered no strike of his own.") [] "no strike"
+              Expect.equal (told "Bram saw the gap, but he held his strike.") [] "a strike held back"
               Expect.equal (told "Bram catches a clumsy, sweeping strike.") [] "a noun"
               Expect.equal (told "Bram is struck hard.") [] "done to him"
               Expect.equal (told "Bram did not strike back.") [] "not done"

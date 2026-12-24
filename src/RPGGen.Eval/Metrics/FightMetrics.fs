@@ -308,7 +308,12 @@ let private attackWords =
       "bites"
       "bit"
       // A miss only of a mark ("misses the subtle shift" is a failed look).
-      @"miss(?:es|ed)?\s+(?:his|her|its|their)\s+mark" ]
+      // Nor the mark of a move ("lunged toward the vessel's edge, but missed his mark", #400).
+      @"(?<!\blung(?:e|es|ed|ing)\s+(?:toward|towards|for)\b[^.!?]*)miss(?:es|ed)?\s+(?:his|her|its|their)\s+mark" ]
+
+/// Someone told by no name ("the man", "the heavy creature"): "he" and "it" after it are nobody we can tell (#400).
+let private nameless =
+    @"the\s+(?:\w+\s+)?(?:man|woman|figure|creature|beast|attacker|assailant|stranger|brute)"
 
 /// A text cut where its subject can change: a sentence end, a semicolon, or a joining word ("but", "as", "while",
 /// "and" after a comma).
@@ -368,6 +373,7 @@ let unarmedTurns (before: World) (page: Page) (combat: Combat) =
 /// written as the subject of an attack word. The subject of an attack word is the nearest mention before it in its
 /// clause: a name (in full, or its first or last word, so "the wolf" stands for every wolf in the fight; "Bram's
 /// blade" is Bram) or "he", "she" or "it", which stand for the latest named mention in the text ("it" only for foes).
+/// After someone told by no name ("the man") a pronoun stands for nobody until the next name (#400).
 /// "his" and "her" are no subject: "her robes ... bit" is a blade. A word naming several
 /// combatants counts only when none of the standing ones attacked. Members down all round are left out (#115's
 /// DownedActing). A heuristic: information, read by hand before it is trusted.
@@ -413,7 +419,7 @@ let attackWithoutDice (before: World) (combat: Combat) (page: Page) (text: strin
     else
         let token =
             Regex(
-                $@"\b(?:(?<name>{nameAlternatives})(?:['’]s)?|(?<person>he|she)|(?<thing>it)|(?<article>a|an|the|another|of|in|to|could|would|might|can|cannot|not|never|is|was|are|were|been)|(?<attack>{attackAlternatives}))\b",
+                $@"\b(?:(?<name>{nameAlternatives})(?:['’]s)?|(?<nameless>{nameless})|(?<person>he|she)|(?<thing>it)|(?<article>(?:hold|holds|held|holding)\s+(?:his|her|its|their)|a|an|the|another|no|of|in|to|could|would|might|can|cannot|not|never|is|was|are|were|been)|(?<attack>{attackAlternatives}))\b",
                 RegexOptions.IgnoreCase
             )
 
@@ -430,7 +436,7 @@ let attackWithoutDice (before: World) (combat: Combat) (page: Page) (text: strin
         let clauseOf position = breaks |> Set.filter (fun cut -> cut < position) |> Set.count
 
         // The fold's state: the latest named mention (for pronouns), the clause's subject so far, whether an article,
-        // "of", "in", "to", a modal, "not" or a form of "be" came after it (then the next attack word is a noun, "a
+        // "held her" (a strike), "no", "of", "in", "to", a modal, "not" or a form of "be" came after it (then the next attack word is a noun, "a
         // clumsy swing", or not done, "ready to strike", "before he could swing", "did not strike", or done to the
         // subject, "Hilde is struck"), and the subjects told attacking.
         let folder
@@ -449,6 +455,8 @@ let attackWithoutDice (before: World) (combat: Combat) (page: Page) (text: strin
             if found.Groups["name"].Success then
                 let ids = nameMap[found.Groups["name"].Value.ToLowerInvariant()]
                 ids, Some(clause, ids), false, hits
+            elif found.Groups["nameless"].Success then
+                [], None, false, hits
             elif found.Groups["person"].Success then
                 latest, (if latest.IsEmpty then subject else Some(clause, latest)), false, hits
             elif found.Groups["thing"].Success then
