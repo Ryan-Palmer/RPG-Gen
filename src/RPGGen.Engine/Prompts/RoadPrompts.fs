@@ -57,6 +57,9 @@ let goingQuestion (here: string) (places: (string * string * string) list) (inpu
     let options =
         Map
             [ yield Road.nowhere, "none of these"
+              yield
+                  Road.later,
+                  "they go to one of these, but the words also do something here before they leave: speak with somebody, take, pay, search, fight or use a thing"
               for word, name, description in places -> word, described name description ]
 
     String.concat
@@ -66,5 +69,5 @@ let goingQuestion (here: string) (places: (string * string * string) list) (inpu
           yield "Which place does the whole party set out for now?"
           yield! optionLines options order
           yield
-              $"Choose {Road.nowhere} when they only talk, ask or make plans about a place, when they do something else first, when only some of them go or they send somebody, when they stay or move about where they are, or when the place they go to is not here."
+              $"Choose {Road.nowhere} when they only talk, ask or make plans about a place, when only some of them go or they send somebody, when they stay or move about where they are, or when the place they go to is not here. How they travel, and what they say as they leave, is part of setting out."
           yield oneWord order ]

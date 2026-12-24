@@ -788,11 +788,12 @@ let tests =
                 }
 
                 test "in doubt they stay" {
-                    let words = [ "A"; "B"; Road.nowhere ]
+                    let words = [ "A"; "B" ] @ Road.stayWords
                     let sure share = odds [ "B", share; Road.nowhere, 1.0 - share ]
                     Expect.equal (Road.goingTo words [ sure 0.9; sure 0.85 ]) (Some 1) "the second place"
                     Expect.isNone (Road.goingTo words [ sure 0.9; sure 0.7 ]) "one order is not sure"
                     Expect.isNone (Road.goingTo words [ sure 0.1 ]) "they stay"
+                    Expect.isNone (Road.goingTo words [ odds [ Road.later, 1.0 ] ]) "something else comes first"
                     Expect.isNone (Road.goingTo words [ None ]) "no answer"
                 } ]
 

@@ -210,8 +210,8 @@ rolls. The model never gives a number.
 For ROAD and DAYS a second question asks if the land is rough. Ways in stories from before this stay short walks. Of the ways that code itself makes, #327's map rolls its miles, and the road to the next book is about a week,
 as the page says.
 
-**2. Where are they going?** The map's button gives the place, so nothing is asked. For typed words, `setoutcheck` offers the places the players know, and NONE. **It is asked only when one of them is half an hour or more off by a way
-with miles**, so a story without roads pays nothing. A page that is only a journey skips the Resolver: code has decided it all. Words that also do something else first ("pay him, then set out") are NONE, and
+**2. Where are they going?** The map's button gives the place, so nothing is asked. For typed words, `setoutcheck` offers the places the players know, LATER (they go, but do something else first) and NONE. **It is asked only when one of them is half an hour or more off by a way
+with miles**, so a story without roads pays nothing. A page that is only a journey skips the Resolver: code has decided it all. Words that also do something else first ("pay him, then set out") are LATER, and
 the page goes as it does now. **In doubt they stay:** a place needs 80% of the odds in both option orders to send them off (coordinator, 23 Dec: a wrong "going" must never take the party away from a scene).
 
 **3. The page.** The Narrator gets a note: the ends, the hour, the nights, places gone past, and what stopped them.
@@ -248,3 +248,6 @@ goes back to design and is not patched. If only G fails, the map's button can la
 | **All** | **about 45** | the first in eval mode, the others in play mode; LM Studio only, no pictures |
 
 It goes in three asks: the questions (10), the pages (15), then stories and cassette (21).
+
+**Results, part 1.** Tuning round 1 (24 December, `20261224-000924-348-tune1`, build `9ea3bf9a`, one repeat): L1 22 of 24, L2, L3 and L4 with no miss, G1 11 of 12. **G2 failed: 2 of 12 were sent off**, both mixed acts, with 94% or more
+of the odds on the place, so a stricter limit would not help. NONE said only "none of these", and the mixed act was one clause among six. Round 2 gives it an answer word of its own, LATER, which code reads as staying.

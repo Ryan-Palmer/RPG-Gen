@@ -123,19 +123,22 @@ let miles (rng: Rng) (stretch: Stretch) =
     | Stretch.Road -> Some(2 + rng.Next 4 + rng.Next 4)
     | Stretch.Days -> Some(20 + rng.Next 12 + rng.Next 12)
 
-/// The answer words of the places a party may set out for, and of none. One letter each: two may not begin alike.
+/// The answer words of the places a party may set out for, and of staying. One letter each: two may not begin alike.
 let placeWords = [ "A"; "B"; "C"; "D"; "E"; "F"; "G"; "H"; "I" ]
 
 let nowhere = "NONE"
 
+/// They go to a place on the list, but do something else first, which a page must play.
+let later = "LATER"
+
+let stayWords = [ later; nowhere ]
+
 /// How sure the words must be, in every order, to send the party away: in doubt they stay where they are.
 let private sure = 0.8
 
-/// The place the words surely send the party to, by its number in the list (`words`: those offered, and none).
+/// The place the words surely send the party to, by its number in the list (`words`: those offered, and `stayWords`).
 let goingTo (words: string list) (odds: Map<string, float> option list) =
-    match Odds.verdict sure words odds with
-    | Some word when word <> nowhere -> Some(List.findIndex ((=) word) placeWords)
-    | _ -> None
+    Odds.verdict sure words odds |> Option.bind (fun word -> placeWords |> List.tryFindIndex ((=) word))
 
 // ---------- What they may set out for ----------
 

@@ -44,7 +44,7 @@ let going (ask: Ask) (here: string) (places: (string * string) list) (input: str
         let named =
             List.zip (List.truncate places.Length Road.placeWords) (List.truncate Road.placeWords.Length places)
 
-        let words = List.map fst named @ [ Road.nowhere ]
+        let words = List.map fst named @ Road.stayWords
         let listed = named |> List.map (fun (word, (name, description)) -> word, name, description)
 
         let! odds =
