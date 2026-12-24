@@ -95,6 +95,21 @@ Runs `20261224-225411-474-head-known`, `20261224-230125-474-new-known`, `2026122
 
 What the pages show, seen after the run, so no reason to move a mark:
 
-- **The repair works about half the time.** On the bread it was asked 11 times and made the bread 6 times. The other 5 times the Resolver moved Mira's shortsword again. On a fresh line it was asked once, and made the lavender.
+- **The Resolver made the bread on 9 of the 11 plays where it was asked again; code threw 3 of the 9 away.** The page saves only the kept answer; the raw ones are from LM Studio's log.
+
+  | Play | The repair's answer | Kept |
+  |---|---|---|
+  | 3, 4, 8, 15, 16, 20 | the bread (all but 8 also "move" Bram's longsword to Bram) | yes |
+  | 1 | the bread alone | no: one op against one (a tag for the mill), a tie |
+  | 18 | the bread alone | no: one op against one (a wrong coin), a tie |
+  | 11 | the bread, and Mira's shortsword "to Mira" | no: it names the shortsword again |
+  | 9, 19 | only Mira's shortsword "to Mira" | no, rightly: no bread |
+
 - **The 4 fresh losses are not from the repair.** It was not asked on any of them (no hero's thing was moved), and without it both builds do the same. Head loses the same kind of page (the widow's pin). So mark 3 measured chance, with 3 plays a line.
-- **A fault in the build: a move that changes nothing counts as an op.** 5 of the 7 kept repairs also "move" Bram's longsword to Bram. `betterMade` counts it, and on two pages (plays 4 and 20) only that let the repair past the rule against a lost op. What was lost there was a wrong coin (the bread was free), so no harm, but the rule can be fooled. With the fault mended and nothing else changed, those two pages would lose their bread again.
+- **So the weak part is `betterMade`, not the question.** It counts ops, and a move of a thing to its own holder counts as one (the state stays the same; checked). On plays 4 and 20 only that let the repair in; what was lost there was a wrong coin, by my own reading. On plays 1 and 18 the same count kept the bread out.
+
+## Proposed, not built
+
+Do not choose between the two answers. When nothing else was refused, keep the first answer whole and take from the repair only the new things it puts in a member's hands. Then no good op can be lost, no hero's thing can move, and no op is counted: less code than now. A wrong coin of the first answer stays, as it does today. It needs its own marks and one more run, with fresh asks nobody has seen: both sets of this run are now seen.
+
+Faults seen on the way, not from this build: for "a pin", the widow hands over the promised reward itself, on both arms; Core accepts a move of a thing to its own holder.

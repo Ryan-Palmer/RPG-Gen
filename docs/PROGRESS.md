@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#474** (24 Dec, on `claude/never-made-474`, not merged): a repair for a gift told and never made; marks 2 and 3 failed (bread lost 13 of 20 before, 7 after; 6 allowed). **Next:** park it or accept it. `docs/design/never-made-gift.md`.
+- **#474** (24 Dec, on `claude/never-made-474`, not merged): a repair for a gift told and never made; marks 2 and 3 failed (bread lost 13 of 20 before, 7 after; 6 allowed). **Next:** the coordinator chooses: keep the first answer and add only the repair's new thing (one more run), or park it. `docs/design/never-made-gift.md`.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, #454 a price that becomes a "bounty" thing. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
 - **#445** (24 Dec): after each page a voice is made for everybody present who has none; a player who acts stops it. Marks 4 and 7 failed, 8 and 9 pass (9 narrowly), Ryan accepts it. A player who acts within 10 s still meets the pause. `docs/design/voice-ahead.md`.
