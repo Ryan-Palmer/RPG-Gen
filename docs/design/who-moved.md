@@ -1,6 +1,6 @@
 # Who moved? (#384, #391)
 
-23 December. Nothing is built and no model has run. The marks in section 4 are set now and do not move.
+23 December. Built and tuned (section 7): **the tuning marks failed on 24 December, so nothing has landed**. The gate and blind sets are unrun and unread. The marks in section 4 were set before any run and do not move.
 
 ## 1. What the saved stories show
 
@@ -25,6 +25,8 @@ Over the whole sample both had gone on 33 such pages, and only 11 had what makes
 **Other people.** On about one page in 40 somebody leaves and stays in the state. When the Resolver moves a person to where they already are, they have really gone in 6 of 26.
 
 ## 2. The question
+
+(As first designed. Rounds 2 and 3 ask one question for each hero instead: HERE or GONE, after the last pages' summaries. Code puts the answers together.)
 
 One closed question on the beat replaces today's two (`stillHere`, `gone`):
 
@@ -83,3 +85,32 @@ already are. Whether to ask on every page with people depends on its false alarm
 
 About 0.15 s on a quiet page and 0.3 to 0.5 s where something moved (estimates). `PartyMove.fs`, `Settle.fs`, `Slice.fs`, one hidden op and one event (older stories open as before). Both cassettes break. GPU: tuning 3 x 3 minutes, gate
 and blind 6, dev 25 (estimates).
+
+## 7. Tuning, 24 December: three rounds used
+
+Runs `20261224-011918-391-tune-a` and `012028-b` (round 1: one question, ALL / a hero / NOBODY), `024141-c` and `024353-d` (round 2: one question for each hero, with and without the last pages), `054354-e` and `054610-f` (round 3:
+the question names the place the answer sent them to and the places around; without and with the description of HERE). One repeat each, 372 pages.
+
+| | a | b | c | d | e | f | The gate mark as a share |
+|---|---|---|---|---|---|---|---|
+| W1 new false moves, of 275 | 6 | 4 | 0 | 0 | 1 | 1 | 0.8% |
+| W2 false lines, of 338 | 0 | 1 | 1 | 3 | 3 | 3 | 1.3% |
+| **W3 true moves lost, of 34** | 4 | 4 | 13 | 15 | 6 | **5 (15%)** | 7% |
+| **W4 missed moves found, of 9** | 3 | 3 | 0 | 0 | 1 | **1 (11%)** | 58% |
+| **W5 one hero right, of 34** | 7 | 1 | 14 | 15 | 17 | **19 (56%)** | 64% |
+| W6 false moves taken out, of 31 | 23 | 21 | 27 | 25 | 25 | 25 (81%) | 63% |
+| **W7 right state** (298 before), of 372 | 321 | 314 | 326 | 321 | 334 | **336 (90%)** | 92.5% |
+
+Before round 3 the set was corrected: 6 moves that the old question made are asked about as play would ask them. The set scores of a to d are from before that. The p95 of the question in f is 0.70 s (L1: 0.5 s).
+
+**The fallbacks**, computed from f's saved answers (`spikes/who-moved-391/fallback.mjs`), not run as builds. "False moves left" are of the 329 pages where the party did not all go (54 before).
+
+| | W1 | W2 | W3 lost | W5 | W6 | Right | False moves left |
+|---|---|---|---|---|---|---|---|
+| A. No found moves; the old question is gone | 0 | 3 | 8 | 19 | 25 | 333 | 10 |
+| B. As A, but the old question stays | 0 | 3 | 4 | 19 | 23 | 335 | 12 |
+| **C. As B, and asked only when the answer moved the party** | 0 | 2 | 4 | 14 | 23 | 331 | 12 |
+| D. As C, but only a move of one hero is taken out | 0 | 2 | 0 | 14 | 0 | 312 | 38 |
+
+A, B and C fail W3 here too (4 of 34 is 12%). D loses nothing, but leaves the false moves where nobody went (#410). C asks on about 8% of pages. No fallback finds the moves that the state misses (#384).
+These were picked after seeing the answers, so only the unread gate set can judge one of them.
