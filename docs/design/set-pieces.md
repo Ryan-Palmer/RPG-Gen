@@ -907,3 +907,9 @@ mentions the obstacle. The fit question, the shapes, the checks and the marks ar
 **The check before the test** (the coordinator's yes, 24 Dec; written before it runs). The same 8 tuning stories once more with the frozen wording (`7f1efc6d`). At 6 or more of 8 obstacles placed, and nothing
 broken (an act without a result, an answer that cannot be read, or an act that head's own checks refuse twice), the test runs next. Below 6, or anything broken: stop and report before the test is used. The
 wording does not change, whatever it shows. These are the stories the wording was tuned on, so the check is **no evidence for the marks**.
+
+**The check's result: 5 of 8, below the line, so the test has not been run** (`20261224-144144-275-acts-check`). Nothing was broken: every answer could be read and all 16 acts were accepted. Of the three misses, two
+were places of another kind (a wrecked skiff for a landing) and one had no new place. This is no evidence for the marks.
+
+Two faults the wording did not mend, counted by code over both runs. The writer picks **beat 1** almost every time (34 of 35 answers), before it has written any place. And **6 of the 8 new places** in the acts with an
+obstacle have a Role of one or two words ("place", "passage", "An alley"); in head's acts none of 3 has. In the first run it was 5 of 10 against none of 5. So asking for an obstacle makes the act's places poorer.
