@@ -369,7 +369,8 @@ let tests =
                                 Order = []
                                 Timers = []
                                 StartedOnPage = 1
-                                Fled = None } }
+                                Fled = None
+                                Edges = None } }
 
               Expect.isEmpty (Rulings.overcome fighting dead []) "a fight on before"
           }

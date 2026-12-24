@@ -22,6 +22,8 @@ type RoundOutcome =
         /// where a roll names someone else (a spell's saving throw names its target). The rolls outside every turn
         /// (an opportunity attack as the party leaves, a refusal of someone outside the fight) are in `Rolls` only.
         Turns: (CharacterId * RollResult list) list
+        /// The foes a hero's won act told to give up (#398): they may make a morale save at the round's end.
+        Demanded: CharacterId list
     }
 
 /// One round page as played by code (#99): the fight started first on round 1, the defaults filled in, every turn

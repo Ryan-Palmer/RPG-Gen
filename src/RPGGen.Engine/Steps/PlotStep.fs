@@ -31,6 +31,8 @@ type Plotter =
         Arc: ArcStep.ArcWriter option
         /// The look writer (#243): what the arc made gets its look. None: no looks are written (fakes, older tests).
         Looks: LookStep.Writer option
+        /// The questions about the ways a page made (#348, RoadStep). None: they stay short walks (fakes, older tests).
+        Ways: (CancellationToken -> RoadStep.Ask) option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -51,7 +53,13 @@ let plotter (engine: Engine) : Plotter =
                 return result |> Result.mapError firstLine
             }
       Arc = Some(ArcStep.writer engine)
-      Looks = Some(LookStep.writer engine) }
+      Looks = Some(LookStep.writer engine)
+      Ways =
+        Some(fun ct agent rule question words ->
+            task {
+                let! odds, _ = askSecretOdds engine agent rule question words ct
+                return odds
+            }) }
 
 /// What the plot step did after a page.
 type PlotStep =
@@ -86,7 +94,8 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 ///    or `ct` passes during the plan the step gives up on the plan, not the notebook.
 /// 4. The looks of what the arc made and a page has named (#243, LookStep), after the plan, with their own deadline;
 ///    never after a round page. They are recorded with the arc's events but are not themselves a notebook change.
-/// After a round page only step 3 runs. A call that times out on its own (an HttpClient's timeout) is a failure like
+/// After a page outside the plot (Aftermath.outsidePlot: a round page or an aftermath) only step 3 runs, and after an
+/// aftermath 4 and the arc's reviser. A call that times out on its own (an HttpClient's timeout) is a failure like
 /// any other. `ct` cancels the step only during the questions, before code has moved anything.
 let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
@@ -101,8 +110,17 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                   Problem = None
                   Looks = []
                   LookProblems = [] }
-        | Some last ->
+        | Some written ->
+            // Every question below reads the words the writers read (#408), not an act nobody did: `last.Input` is those.
+            let earlier = List.truncate (pages.Length - 1) pages
+
+            let last =
+                { written with
+                    Input = Commands.pageSaid (Evolve.ofPages earlier) written }
+
+            let pages = earlier @ [ last ]
             let before = (Evolve.ofPages pages).Notebook
+            let outsidePlot = Aftermath.outsidePlot pages
 
             let ask accepted agent rule question =
                 task {
@@ -152,7 +170,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let world = Evolve.ofPages pages
 
             let! advanced =
-                if last.Number = 0 || last.Round.IsSome || Notebook.isEmpty before then
+                if last.Number = 0 || outsidePlot || Notebook.isEmpty before then
                     Threading.Tasks.Task.FromResult before
                 else
                     task {
@@ -178,7 +196,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                             Notebook.yes
                                             "cluecheck"
                                             NotebookPrompts.clueRule
-                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat)
+                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat last.Narration)
 
                                     return if got then Some place else None
                                 })
@@ -220,6 +238,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let! revised, reviseProblem =
                 match calls.Arc, List.rev pages with
+                // Also outside the plot: it reads no page's words, and a revision that falls due now would be lost.
                 | Some writer, last :: earlier ->
                     task {
                         try
@@ -236,12 +255,31 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
+            // The events in the night (#338): written once for each act, and marked ready by what the party has done.
+            let! nights, nightProblem =
+                match calls.Arc with
+                | Some writer when last.Number > 0 && last.Round.IsNone ->
+                    task {
+                        try
+                            return! NightStep.step writer pages ct
+                        with error ->
+                            return [], Some $"the events in the night failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc nights pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
                 task {
                     try
-                        let! danger, events = DangerStep.step ask pages advanced
+                        let! danger, events =
+                            if outsidePlot then
+                                Threading.Tasks.Task.FromResult(advanced.Danger, [])
+                            else
+                                DangerStep.step ask pages advanced
+
                         return danger, events, None
                     with error ->
                         return advanced.Danger, [], Some $"the danger failed: {error.Message}"
@@ -249,7 +287,22 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let advanced = { advanced with Danger = danger }
             let pages = withArc dangerEvents pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
+
+            // How long the ways are that the page or its arc made (#348). A fault leaves them short walks.
+            let! ways, wayProblem =
+                match calls.Ways with
+                | Some ask when not outsidePlot ->
+                    task {
+                        try
+                            let! ways = (RoadStep.measureNew (ask ct) pages).WaitAsync ct
+                            return ways, None
+                        with error ->
+                            return [], Some $"the ways were not measured: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc ways pages
+            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -311,7 +364,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     }
 
             let problems =
-                arcProblems @ Option.toList reviseProblem @ Option.toList dangerProblem @ Option.toList problem
+                arcProblems @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

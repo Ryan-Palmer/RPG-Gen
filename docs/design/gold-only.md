@@ -274,6 +274,13 @@ Head `3616a118`, new `c31f57a1`, eval mode, 24 December. The run folders end in 
 - Two of the new build's nine arcs speak of silver or copper as money ("sell secrets for a handful of silver", "earn enough copper for a warm meal"); one of head's nine does. The sentence in their prompts does not prevent it.
 - A treasure worth 1 beside 1 gold, which the floor of 2 gold would let pass: none in any page of the new build's runs.
 
+### After the merge of v2 `b765ad27` (24 December, no model)
+
+- #350's shared reward, #354's paid purse, #411 and #284's letting go are in gold. A treasure's worth is the whole stack's in `Rewards.payments` too: it no longer multiplies by the quantity. No GPU run above covers this code.
+- One gold given to two heroes stays one gold for the first of them (`HandInTests`).
+- Suites: 3,240 tests. 17 fail, all with a cassette miss.
+- Replay of 46,323 saved pages, v2 against this build: 5 pages have a refusal only in gold, 2 only in v2. All five are old sums that do not convert whole: 50 cp paid as 25 and 25, 2 gp 50 cp twice for 5 gp, prices of 1, 20 and 50 cp that become 0.
+
 ## 10. Order
 
 After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
@@ -285,7 +292,7 @@ After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit
 - `spikes/gold-only-329/read.fsx` read the main checkout's `evals/runs`: 49,000 amounts, in files of about 92,000 lines, a story with its side files among them. None came out wrong, and all 1,351 lines that are plain pages still load.
 - `spikes/gold-only-329/replay.fsx` puts every saved page's ops through Core again, with this build and with v2 before it, and lists what is refused: 3,247 stories, 38,971 pages, both builds one straight after the other. V2 refuses 3,130 ops and this build 3,107.
 
-A spellbook has no price of its own in the SRD 5.2.1 text that was checked, so it costs what a book does, 25. A kit's "Arrows" are one item with no count, so by the sale rule they bring nothing until the kit gives them a count of 20.
+A spellbook has no price of its own in the SRD 5.2.1 text that was checked, so it costs what a book does, 25. A new hero's kit holds 20 arrows, and 8 or 6 javelins (#419); in a story begun before that they are one piece, a broken lot, and bring nothing.
 
 **Then:**
 

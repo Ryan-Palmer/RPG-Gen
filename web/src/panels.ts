@@ -23,6 +23,8 @@ export interface PanelActions {
   fork: (page: number) => void;
   /** Send words or a slash command, as if they were written in the quill. */
   command: (typed: string) => void;
+  /** Set out for a place by its id (#348). */
+  travel: (to: string, name: string, back: boolean) => void;
 }
 
 const title = (text: string, icon: string) =>

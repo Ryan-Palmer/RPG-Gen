@@ -156,11 +156,15 @@ let turnPages (folder: string) : Result<(string * Page) list, string> =
 
 /// `sameness <run>[,<run>...]`: one line for each run (no model).
 let run (repoRoot: string) (runs: string) =
-    runs.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
-    |> Array.toList
-    |> List.map (fun name ->
-        let folder = RunsRoot.resolve repoRoot name
+    let folders =
+        runs.Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        |> Array.toList
+        |> List.map (RunsRoot.resolve repoRoot)
 
+    SameEngine.warn SameEngine.runFiles folders
+
+    folders
+    |> List.map (fun folder ->
         let pages =
             if File.Exists(Path.Combine(folder, "pages.jsonl")) then
                 turnPages folder

@@ -32,6 +32,13 @@ let justPaid (world: World) (who: CharacterId) (gold: int) (item: ItemId option)
            | Some paid, None -> item.IsNone && gold = paid
            | None, _ -> false)
 
+/// The id of `who`'s next promise: the next number not taken, for a sequel's world holds only the promises still open (#223).
+let nextId (world: World) (who: CharacterId) =
+    let made = world.Promises |> List.filter (fun promise -> promise.From = who)
+
+    Seq.initInfinite (fun index -> PromiseId $"{Id.character who}-{made.Length + 1 + index}")
+    |> Seq.find (fun id -> made |> List.forall (fun promise -> promise.Id <> id))
+
 /// The `PromiseLapsed` events the world now calls for (#251): each promise still marked open that can no longer be
 /// kept. Recorded once, so a lapsed promise stays closed if its item later comes back. Only `Decide.applyInOrder` records
 /// it, after an accepted op: a promiser killed by a round page's dice is recorded at the next accepted op, and `opened`
@@ -136,6 +143,23 @@ let worth (item: Item) =
     match item.Kind with
     | Treasure worth -> worth
     | _ -> 0
+
+/// Why a purse is gone when its coin has paid a promise (`paidFrom`). Nobody is told of it: the page tells of the coin.
+let paidOut = "its coin paid the promise"
+
+/// The purse `gold` paid on a promise of coin came out of (#354, docs/design/paid-purse.md): a treasure the promiser holds
+/// that is worth exactly this coin, or, when the coin settles the promise, all that was promised. The same reward held twice, so
+/// it goes with the payment and cannot be given again. None when the promiser is in the party: they pay from their own coin.
+let paidFrom (world: World) (promise: Promise) (gold: int) =
+    let all = promise.Amount + (world.PaidHere.TryFind promise.Id |> Option.defaultValue 0)
+
+    if gold <= 0 || List.contains promise.From world.Party then
+        None
+    else
+        world.Items.Values
+        |> Seq.tryFind (fun item ->
+            holds world promise.From item.Id
+            && (worth item = gold || gold >= promise.Amount && worth item = all))
 
 /// What a thing costs to buy, all its pieces together; None for anything the table does not list.
 let price (item: Item) =

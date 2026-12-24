@@ -170,7 +170,8 @@ let tests =
                                       Zone = None } ]
                                 Timers = []
                                 StartedOnPage = 1
-                                Fled = None } }
+                                Fled = None
+                                Edges = None } }
 
               Expect.stringContains
                   (Slice.playersSlice (PlayersView.seen pages "" fight) pages)

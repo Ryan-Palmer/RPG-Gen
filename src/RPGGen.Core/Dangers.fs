@@ -237,7 +237,8 @@ let strikes (pages: Page list) (world: World) (rolls: RollResult list) =
         last.Number = on + 1 + waits
         && not (heroDown world)
         && not (won world rolls)
-        && world.LastLongRest = (Evolve.ofPages pages).LastLongRest
+        && (let before = Evolve.ofPages pages
+            world.LastLongRest = before.LastLongRest && World.nightLeft world = World.nightLeft before)
     | _ -> false
 
 /// What the page did to the foe, or gave it, that may be the party's answer though no dice were rolled: a condition or

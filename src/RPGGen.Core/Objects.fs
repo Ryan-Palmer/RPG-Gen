@@ -337,8 +337,9 @@ let private shooting =
     )
 
 /// A general word for what the actor holds, alone, is met by the thing and not by its name (#278): "Bram reaches for his
-/// weapon" with a Longsword at his side. With an adjective ("her enchanted blade") it claims more, and is checked as any
-/// other object.
+/// weapon" with a Longsword at his side. So is an everyday name for a weapon the SRD calls something else (#416): a dagger
+/// is a knife, and a rapier or a scimitar is a sword. With an adjective ("her enchanted blade") it claims more, and is
+/// checked as any other object.
 let private heldAs (world: World) (actor: Character) (objectWords: string) =
     let holds (choose: Item -> bool) =
         World.itemsHeldBy actor.Id world |> List.exists (fun item -> live item && choose item)
@@ -352,6 +353,10 @@ let private heldAs (world: World) (actor: Character) (objectWords: string) =
             match item.Kind with
             | Weapon key -> Srd.tryWeapon key |> Option.exists (fun weapon -> weapon.DamageType <> Bludgeoning)
             | _ -> false)
+    | "knife"
+    | "knives" -> holds (fun item -> item.Kind = Weapon "dagger")
+    | "sword"
+    | "swords" -> holds (fun item -> item.Kind = Weapon "rapier" || item.Kind = Weapon "scimitar")
     | "gear" -> holds (fun _ -> true)
     | _ -> false
 

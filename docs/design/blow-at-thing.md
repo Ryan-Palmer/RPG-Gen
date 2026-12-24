@@ -135,3 +135,114 @@ onto a hostile creature in sight ("punches the tax collector" struck the bandit)
 NOBODY by design (#180). Once it wrote a check to smash a stone.
 
 The blind set has been read and is spent.
+
+## 6. Attacks on a foe turned into blows at a thing (#428)
+
+Offline, 24 Dec; nothing is changed. Scripts: `spikes/foe-or-thing-428/count.fsx` (the count) and `rules.fsx` (the rules).
+
+**Count.** In the runs saved since 20 December the step turned 67 attacks into a blow at a thing. In 23 of them the
+Interpreter had named a living hostile creature. Read by hand:
+
+| What the player meant | Labelled sets | Stories | Lines |
+|---|---|---|---|
+| The creature: a real attack lost | 6 | 5 | the helmet lure (6); "toward the scraping sound" (2); the Animated Scraps (3) |
+| A thing: rightly turned | 11 | 0 | the skull (6), the helmet over the gate (2), the masonry (1), the bandit's cudgel (2) |
+| No blow at all | 0 | 1 | dodging sparks |
+
+- The labelled sets were written to hold thrown and falling things, so 11 to 6 is not the rate in play. The stories hold 6
+  such turns in 296 attacks, and none was right; but that is only 4 pages, one of them played in two runs.
+- A lost attack does harm quietly. On both plays of the scraping sound the page tells the hammer breaking the skeleton's
+  ribs, but the skeleton loses no hit points and no fight starts.
+- The Animated Scraps were hostile, but Core had them in another room. A rule about foes who are here cannot save those 3.
+
+**Can code settle it?** Three rules, on the 20 turns whose foe was here and on section 4's lines forced onto a foe:
+
+| An attack stays an attack when | Attacks saved (of 8) | Things lost (of 11) | Seen set still played (28 of 30 now) | Blind set (39 of 39 now) |
+|---|---|---|---|---|
+| its target is a foe who is here | 8 | 11 | 0 | 0 |
+| ... and the player's words name that foe | 6 | 2 | 24 | 36 |
+| ... and not only as an owner ("the goblin's belt") | 6 | 0 | 25 | 39 |
+
+- **The first rule costs all of mark B4**: the arrow for the skull hits the goblin, as before #314. From the Interpreter on it
+  costs less: only b13 (the cudgel) falls, from 2 of 3 to 0 of 3, so E1 goes from 16 to 15 of 16. Blows forced onto the
+  attacker or a friend do not change.
+- **The third rule settles the ticket's line** and costs t09 on 3 of 3 ("smashes a plank ... while Mira watches the wolf"). It
+  was shaped on b13 and t14 after they were read, so its 0 lost is a fit, not a test. A foe named in another part of the
+  sentence defeats it, and "the hook, not at Dagny" would too if the Interpreter chose Dagny.
+- It does not save the scraping sound: those words do not name the skeleton, and the question said THING at 0.98 and 1.00.
+
+**Decided (24 Dec): no rule now.** Only 5 real attacks were lost in the stories: 2 are one page played twice, and 3 no such rule could
+save. So the third rule would serve one line that we wrote. A real attack lost this way in Ryan's own play reopens it.
+
+**If it is reopened.** (Withdrawn the same day: on new lines the third rule breaks honest blows. See section 7.) Not the first rule. Try the third, on new lines with marks fixed first: lures followed by a shot at the
+foe, and blows at things with a foe named elsewhere in the sentence. Check the page as well: the kept attack still carries the
+Interpreter's wrong intent ("shoot the falling helmet"), which later prompts read. The sound is a separate case.
+
+**The shield blows** never reach this step: the Interpreter writes an Athletics contest. That is a fair shove, not an attack
+lost: a shield is no weapon in the SRD, and neither line asks for a wound. Their labels in
+`interpreter-folds-blind` are now `skill:Athletics`.
+
+## 7. A lure, then a shot: the second look (#428, 24 Dec)
+
+Offline, from v2 bbf4b037; no app code. Scripts: `lures.fsx`, and `lines.fsx` with `lines.json`, in
+`spikes/foe-or-thing-428/`.
+
+**Which step.** Three in a row, and only outside a fight:
+
+1. The Interpreter names the goblin as the target but writes the intent "shoot the falling helmet with a longbow".
+2. The attack question reads that intent and answers NOBODY.
+3. The blow question reads it too and says THING, so the attack becomes a check.
+
+The clever act (#398) is not a cause. It runs after the actions are settled, never makes a check, and is asked only when a
+fight runs or starts on the page. In a fight the orders call is used, and steps 2 and 3 do not run.
+
+**How often.**
+
+- The count of section 6, repeated with today's runs: 75 blows turned into a check (67 before). One of the 8 new ones is a
+  real attack lost: the scraping sound, played a third time. The only lure is still the line written for #273, 6 of 6.
+- A search of the players' words, whatever step handled them, agrees. The saved eval play has 10,419 different lines
+  (54,491 pages, labelled sets left out); 80 hold a blow with a throw, a noise or a distraction. Read by hand, in none does
+  a hero lure a creature and then strike it. Ryan's own stories have 26 different lines, and none is such a line. An odd
+  wording could be missed, and most eval lines are written by us or by Gemma, so this is weak evidence about people.
+
+**The third rule of section 6 is not safe.** 20 new lines were committed (98755723) before it was run on them. Each names a
+goblin who is here, and the Interpreter is taken to have named it as the target, which is the worst case for a thing.
+
+| Meant for | Ruled right |
+|---|---|
+| The goblin (lures) | 7 of 10 |
+| A thing ("shoots the rope ... to drop it in front of the goblin") | **1 of 10** |
+
+The lines were written to press on the rule's weak spot, so 1 of 10 shows that the fault is there, not how often it would
+come up in play. It is enough: an honest blow at a thing must stay a check.
+
+A name in the words does not say what is struck. "Pip tosses a bottle high above the goblin and shoots it" and the ticket's
+line have the same shape. So this is no job for code alone, and section 6's advice to try that rule is withdrawn.
+
+**The smallest cure (proposed, not built).** One more closed question, asked only when the blow question says THING and the
+Interpreter's target is a hostile creature, alive and here:
+
+- It shows the player's words, the actor and the creature's name. It leaves out the Interpreter's intent, the likely cause.
+- "What does Pip's blow strike?" The Goblin Lookout, or something else. Both orders, with the 0.8 threshold in use now.
+- The attack stays only when both orders say the creature. Any doubt leaves the check, as today.
+- When it stays, code writes the intent again ("attacks the Goblin Lookout"), because later prompts read it.
+
+**First, a cheap baseline (GPU, today's build).** Play the 18 blind lures below from the Interpreter on, three repeats. If at
+least 52 of 54 are already attacks on the creature, the wrong intent is a quirk of the ticket's line: stop there and build nothing.
+
+**Draft marks.** The wording is tuned on the 20 lines above. A blind set of 36 (18 lures, 18 things with a foe named) is
+written by somebody who has not seen the wording, and is run once. Three repeats, target forced onto the foe. Lures carry a
+wrong intent like the ticket's; things carry the right one.
+
+| Mark | Pass |
+|---|---|
+| L1 blind lures that stay an attack | 46 of 54 or more |
+| L2 blind things that stay a check | 52 of 54 or more |
+| L3 #314's lines forced onto a foe (seen 28 of 30, blind 39 of 39 now) | at most 1 fewer in each |
+| L4 the ticket's line, from the Interpreter on | an attack on 5 of 6 or more, with an intent that names the goblin |
+| L5 the blind lures, from the Interpreter on, against the baseline | more attacks on the creature than the baseline |
+
+L2 and L3 come first: if either fails, the question is dropped, whatever L1 says.
+
+**Advice: leave it.** It mends a line nobody has played. Build it if a real attack is lost this way in play, or if #273's
+links are taken up again, since they need it.

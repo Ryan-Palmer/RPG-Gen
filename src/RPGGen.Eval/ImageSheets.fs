@@ -129,9 +129,8 @@ let private pageFigure (sheet: StorySheet) (page: Page) =
             drawn.Prompt, drawn.Seed, timings + gpu, error
         | None ->
             let style = Illustrate.styleFor sheet.Style world.Bible
-            let place = World.tryLocation world.PartyLocation world
 
-            Illustrate.pagePrompt style shot place cast,
+            Illustrate.pagePrompt style shot (Illustrate.settingOf world shot page.Setting) cast,
             Illustrate.pageSeed sheet.Story page.Number,
             "",
             "<div class=note>prompt and seed recomputed (no drawn.jsonl)</div>"

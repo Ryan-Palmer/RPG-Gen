@@ -89,7 +89,15 @@ type Character =
         /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
         /// only in logs written before #311.
         Pronouns: Pronouns option
+        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, and kept for life. None for
+        /// everyone else, and in logs written before #442.
+        FightsWith: OwnThing option
     }
+
+/// Somebody's own thing to fight with, or their bare hands (#442).
+and [<RequireQualifiedAccess>] OwnThing =
+    | Thing of ItemId
+    | BareHands
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
 and FeatureEffect =
@@ -159,6 +167,23 @@ type Location =
       Visual: string // frozen like a character's (and, like one, written once if the arc made it: LookWritten)
       Exits: Exit list
       Tags: Set<string> }
+
+/// What a place is, as the map draws it (#349, docs/design/map.md section 9).
+[<RequireQualifiedAccess>]
+type PlaceKind =
+    | Building
+    | Town
+    | Wood
+    /// A cave, a cellar, a mine, and any stair or room down there.
+    | Under
+    | Ruin
+    | Water
+    | Road
+    | Camp
+    | Height
+    | Open
+    /// Not a place to draw, or its words do not tell.
+    | Other
 
 type QuestStatus =
     | Active
@@ -340,6 +365,20 @@ type QuestBrief =
       Places: BriefPlace list
       Scale: StoryScale }
 
+/// Someone code puts in the arc's cast before the story is written (#331): so far those the player picked from the
+/// character library. The players may know all of it, so nothing secret belongs here.
+type GivenPerson =
+    {
+        Name: string
+        Pronouns: Pronouns option
+        /// Who they are, in a line.
+        Role: string
+        /// None: they get a look as anyone else the arc makes.
+        Look: string option
+        /// How they talk.
+        Talk: string option
+    }
+
 // ---------- The story arc (#211, docs/design/story-arc.md §4) ----------
 // Hidden from the players, like the notebook. Written by the arc writer before the opening and at act breaks, moved
 // by code after each page (Arc.fs). Every part a page has shown carries the page that showed it, so code can refuse
@@ -497,6 +536,44 @@ type Revision =
     | Drift of pages: int
     | ActBreak of act: int
 
+// ---------- Events in the night (#338, docs/design/night-events.md) ----------
+// Hidden from the players until the long rest that tells one. Written once for each act.
+
+/// "n1", "n2": given by code, never reused in a story.
+type NightKey = NightKey of string
+
+type NightKind =
+    /// A person of the arc's cast comes to the party, or speaks if they are in it.
+    | Comes of CastKey
+    /// Shows; tells no fact as certain, and nothing in it is real.
+    | Dream
+    /// Something seen or heard at the camp, or news.
+    | Sign
+
+/// What the party must have done first. Code reads it from the log.
+type NightAfter =
+    | Met of CastKey
+    | Been of CastKey
+    /// This person is in the party.
+    | Joined of CastKey
+
+type NightMoment =
+    | InTheNight
+    | OnWaking
+
+type NightEvent =
+    {
+        Key: NightKey
+        Kind: NightKind
+        After: NightAfter
+        Moment: NightMoment
+        What: string
+        /// The page that made it ready.
+        Ready: int option
+        /// The end of the rest that told it.
+        Told: GameTime option
+    }
+
 // ---------- Side quests (#227, docs/design/side-quests-in-play.md) ----------
 // Hidden from the players, like the arc. Made of the main arc's own beats, routes and cast; code's rules for them read
 // whichever story the page serves (StoryArc.serving).
@@ -622,6 +699,28 @@ type RoundTimer =
       Condition: Condition
       EndsAfterRound: int }
 
+/// What a hero's won act gave (#398, docs/design/clever-acts.md): something the dice of the next attacks use.
+[<RequireQualifiedAccess>]
+type EdgeKind =
+    /// On a foe, one pushed away too: the party's attacks on it have Advantage.
+    | Open
+    /// On a foe: its attacks have Disadvantage.
+    | Hindered
+    /// On a foe told to give up: its next attack has Disadvantage.
+    | Unbalanced
+    /// On a hero who hid (the SRD's Hide): attacks on them have Disadvantage and their next attack has Advantage.
+    | Hidden
+    /// On a foe that held its nerve when told to give up: it is not asked again this fight.
+    | Steeled
+
+/// An edge, whom it is on and whose act won it. It is gone after `EndsAfterRound`; Unbalanced and Hidden end sooner,
+/// with the attack that uses them.
+type Edge =
+    { On: CharacterId
+      Kind: EdgeKind
+      By: CharacterId
+      EndsAfterRound: int }
+
 /// A fight in progress.
 type Combat =
     {
@@ -632,6 +731,9 @@ type Combat =
         /// The foes that fled this fight (`CombatantLeft Fled`, #136): out of the order, but they count for its XP.
         /// None: nobody yet (and logs from before #136).
         Fled: CharacterId list option
+        /// The edges won by the heroes' acts that still count (#398), one of each kind on anyone. None: none (and logs
+        /// from before #398).
+        Edges: Edge list option
     }
 
 /// How a combatant leaves a fight that goes on without them.
@@ -773,6 +875,13 @@ type Way =
     member way.Joins (first: LocationId) (second: LocationId) =
         (way.One = first && way.Other = second) || (way.One = second && way.Other = first)
 
+// ---------- A map for each act (#365, docs/design/map-acts.md) ----------
+
+/// A part of the world with a map of its own. A place made later belongs to the region of the place it is joined to.
+type Region =
+    { Name: string
+      Places: Set<LocationId> }
+
 /// What stops a journey.
 [<RequireQualifiedAccess>]
 type RoadKind =
@@ -795,6 +904,8 @@ type RoadStop =
         From: LocationId
         Next: LocationId
         Kind: RoadKind
+        /// The row of the road table that was told (`Tables.OnTheRoad`); None for weather and threats, which have none.
+        Row: string option
         /// Where the party was going.
         Goal: LocationId
         At: GameTime
@@ -820,8 +931,9 @@ type World =
         Clock: GameTime
         /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
         Seconds: int
-        /// The clock when the party's last long rest ended (#158: the SRD asks 16 hours between long rests). None:
-        /// none yet, and logs written before #158.
+        /// The clock when the eight hours of the party's last long rest were over (#158: the SRD asks 16 hours between
+        /// long rests), or will be, when the party was woken in the night (#338, `World.nightLeft`). None: none yet, and logs written before
+        /// #158.
         LastLongRest: GameTime option
         Weather: string
         Notebook: DmNotebook
@@ -838,6 +950,10 @@ type World =
         Judged: Map<LocationId, bool>
         /// Places judged a hub (true) or not (#272, `HubJudged`). A place not here has no jobs on offer.
         Hubs: Map<LocationId, bool>
+        /// What each place is (#349, `KindJudged`). A place not here has the plain mark.
+        Kinds: Map<LocationId, PlaceKind>
+        /// The regions opened so far, in order (#365). None: the whole world is on one map.
+        Regions: Region list
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
         /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
@@ -849,6 +965,10 @@ type World =
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
         Brief: QuestBrief option
+        /// The people given to the arc as the story began (#331).
+        Given: GivenPerson list
+        /// Those given to an earlier book's arc whom the party met (#343): how they talk goes on with them.
+        KeptPeople: GivenPerson list
         /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
         Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.
@@ -859,6 +979,8 @@ type World =
         Sides: SideQuest list
         /// The side quest the last turn page served; None for the main arc.
         Serving: SideKey option
+        /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
+        Nights: Map<int, NightEvent list>
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
@@ -888,6 +1010,22 @@ module World =
         |> Option.map (fun arc -> arc.Acts |> List.filter _.Ended.IsSome |> List.length)
         |> Option.defaultWith (fun () -> world.Quests.Values |> Seq.filter _.Status.IsCompleted |> Seq.length)
 
+    /// When a party wakes whose long rest has its eight hours at `rested`: then, or at 06:00 if that is in the dark (from
+    /// 20:00), so that a night ends in the morning (#338).
+    let morningAfter (GameTime rested) =
+        let hour = rested % 1440
+        let dawn, dusk = 6 * 60, 20 * 60
+
+        if hour < dawn then GameTime(rested + dawn - hour)
+        elif hour >= dusk then GameTime(rested + dawn + 1440 - hour)
+        else GameTime rested
+
+    /// Minutes until the morning of the last long rest: the party was woken in the night (#338). 0 at any other time.
+    let nightLeft (world: World) =
+        match world.LastLongRest with
+        | Some rested -> max 0 (minutes (morningAfter rested) - minutes world.Clock)
+        | None -> 0
+
     /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
     let secondsPerRound = 6
 
@@ -912,6 +1050,9 @@ module World =
         | _ -> None
 
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id
+    /// The region a place is in.
+    let regionOf (place: LocationId) (world: World) = world.Regions |> List.tryFind _.Places.Contains(place)
+
     let tryQuest id (world: World) = world.Quests |> Map.tryFind id
 
     /// Everyone at the party's location (party members first).

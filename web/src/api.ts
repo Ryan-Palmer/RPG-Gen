@@ -121,11 +121,16 @@ export interface MapSpot {
   Y: number;
 }
 
+/** What a place is (#349); "other" is drawn as an unknown one. */
+export type PlaceKind = "building" | "town" | "wood" | "under" | "ruin" | "water" | "road" | "camp" | "height" | "open" | "other";
+
 /** A place on the book's map (#340). The server sends only what the party knows of it. */
 export interface MapPlace {
   Id: string;
   Name: string;
   State: "visited" | "sight" | "heard";
+  /** Left out while the party does not know it. */
+  Kind?: PlaceKind;
   Here: boolean;
   /** Its spot, on one of the map's sheets (numbered from 1). */
   At?: MapSpot;
@@ -134,6 +139,8 @@ export interface MapPlace {
   Pages: number[]; // the pages the party was there on
   /** Whether the party may set out for it now. */
   SetOut: boolean;
+  /** What to tell before setting out, the first time it leads to another region (#365). */
+  Leaf?: { Leaving: string; Toward: string; Days?: number; Open: string[]; Unseen: string[] };
 }
 
 export interface MapView {
@@ -141,6 +148,10 @@ export interface MapView {
   Roads: { From: string; To: string; Bend: number }[];
   /** Where the party's figures stand. */
   Party?: MapSpot;
+  /** The region each sheet belongs to (#365); none in a book with one map. */
+  Regions: { Sheet: number; Name: string }[];
+  /** The places a road leaves from for another region. */
+  Leaving: { From: string; Region: string }[];
 }
 
 /** A chapter (#39): code decides where it begins (Server/Chapters.fs). First and Last are page numbers. */
@@ -251,6 +262,8 @@ export interface StoryView {
   Party: MemberView[];
   Quests: QuestView[];
   Map: MapView;
+  /** Where a journey that was stopped on the road was going (#348). */
+  Going?: { Id: string; Name: string };
   Journal: JournalEntry[];
   Chapters: ChapterView[];
   Recap?: Recap;
@@ -315,8 +328,9 @@ export type TurnEvent =
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
   | { kind: "ChronicleReady"; number: number }
-  /** The DM asks whether the words ask this person to join the party (#224): no page was written. */
-  | { kind: "Questioned"; question: string; invites: string }
+  /** The DM asks about the words, and no page was written: do they ask `invites` to join the party (#224), or, with
+   *  nobody named, what do the heroes do (#297)? */
+  | { kind: "Questioned"; question: string; invites?: string }
   | { kind: "Failed"; error: string }
   /** The DM screen's events (#212), only on a stream that asked for them. */
   | { kind: "Screen"; screen: ScreenEvent };
@@ -528,7 +542,7 @@ function parseEvent(block: string): TurnEvent | undefined {
     case "ChronicleReady":
       return { kind: "ChronicleReady", number: Number(payload["Number"]) };
     case "Questioned":
-      return { kind: "Questioned", question: String(payload["question"]), invites: String(payload["invites"]) };
+      return { kind: "Questioned", question: String(payload["question"]), invites: payload["invites"] as string | undefined };
     case "Failed":
       return { kind: "Failed", error: String(payload["error"]) };
     default:
@@ -584,7 +598,7 @@ async function streamPost(
 export type Answer = { Invites?: string };
 
 /** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
- *  stream carries the DM screen's events too. */
+ *  stream carries the DM screen's events too; `toward`: the place that the map's button sets out for (#348). */
 export const takeTurn = (
   id: string,
   last: ShownPage,
@@ -592,10 +606,11 @@ export const takeTurn = (
   answer: Answer | undefined,
   onEvent: (event: TurnEvent) => void,
   screen = false,
+  toward?: string,
 ) =>
   streamPost(
     `/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`,
-    { Input: input, Answering: answer !== undefined, ...answer, LastPage: shownPage(last) },
+    { Input: input, Answering: answer !== undefined, ...answer, Toward: toward, LastPage: shownPage(last) },
     onEvent,
   );
 
@@ -722,9 +737,9 @@ export interface WorldChoice {
 
 /**
  * A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle) and
- * the quest builder's brief, if there was a talk (#222).
+ * the quest builder's brief, if there was a talk (#222). People: the library ids of those who may turn up (#331).
  */
-export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief };
+export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief; People?: string[] };
 
 /** What a new story begins from: one of the tales, or a world written in the wizard. */
 export type Beginning = { Tale: string } | Written;

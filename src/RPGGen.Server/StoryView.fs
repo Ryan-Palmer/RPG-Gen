@@ -102,6 +102,7 @@ type MapPlace =
         Id: string
         Name: string
         State: string // "visited", "sight" or "heard"
+        Kind: string option // "building", "under" and so on; None draws the plain mark
         Here: bool
         At: SpotView option
         Description: string // "" until visited
@@ -109,6 +110,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// What to tell before setting out, the first time it leads to another region (#365).
+        Leaf: Chart.Leaf option
     }
 
 type RoadView =
@@ -116,17 +119,28 @@ type RoadView =
       To: string
       Bend: float }
 
+/// A region's name on one of its sheets (#365).
+type RegionView = { Sheet: int; Name: string }
+
+/// A road from a place to another region (#365).
+type LeavingView = { From: string; Region: string }
+
 /// The book's map (Chart.ofPages): only what is uncovered, and no word or number of the rest.
 type MapView =
     { Places: MapPlace list
       Roads: RoadView list
-      Party: SpotView option }
+      Party: SpotView option
+      Regions: RegionView list
+      Leaving: LeavingView list }
 
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
 
 /// A deal made at a trader's counter (#328), in the ledger's words.
 type DealView = { Trader: string; Line: string }
+
+/// Where the party was going when the road stopped it (#348): the button under the page goes on.
+type GoingView = { Id: string; Name: string }
 
 /// A chronicle entry (#29) as the Journal shows it: what happened on pages From to Through.
 type ChronicleView =
@@ -231,6 +245,8 @@ type StoryView =
         Party: MemberView list
         Quests: QuestView list
         Map: MapView
+        /// Where the stopped journey was going, while the party may go on (#348).
+        Going: GoingView option
         Journal: JournalEntry list
         /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
         Chapters: Chapters.ChapterView list
@@ -422,6 +438,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                   | Chart.Visited -> "visited"
                   | Chart.InSight -> "sight"
                   | Chart.HeardOf -> "heard"
+                Kind = place.Kind |> Option.map (fun kind -> (string kind).ToLowerInvariant())
                 Here = place.Here
                 At = place.Spot |> Option.map spotView
                 Description = place.Description
@@ -431,13 +448,21 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           To = Id.location way.To
                           ToName = world.Locations[way.To].Name } ]
                 Pages = place.Pages
-                SetOut = place.MaySetOut } ]
+                SetOut = place.MaySetOut
+                Leaf = place.Leaf } ]
       Roads =
         [ for (one, other), bend in chart.Roads do
               { From = Id.location one
                 To = Id.location other
                 Bend = bend } ]
-      Party = chart.Party |> Option.map spotView }
+      Party = chart.Party |> Option.map spotView
+      Regions =
+        [ for KeyValue(sheet, name) in chart.Regions do
+              { Sheet = sheet; Name = name } ]
+      Leaving =
+        [ for from, region in chart.Leaving do
+              { From = Id.location from
+                Region = region } ] }
 
 let private checkName =
     function
@@ -672,6 +697,7 @@ let forPlayers (page: Page) : Page =
         Arced = None
         Interpreted = None
         Cast = None
+        Setting = None
         Timings = Map.empty
         // An aside's question and answer are the table's; its ops and rejections (a refused fact's key) are the DM's.
         Asides =
@@ -822,6 +848,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Party = party
       Quests = quests
       Map = map
+      Going =
+        world.Going
+        |> Option.filter (fun toward ->
+            map.Places |> List.exists (fun place -> place.Id = Id.location toward && place.SetOut))
+        |> Option.map (fun toward ->
+            { Id = Id.location toward
+              Name = world.Locations[toward].Name })
       Journal =
         story.Pages
         |> List.map (fun page ->

@@ -101,6 +101,10 @@ let all: Net list =
       net "rest" (count "restasked") (seconds "restcheck") None (count "restadded")
       acts "noMagic" (count "magicasked") (seconds "magiccheck") (count "magicrefused")
       net "ruling" (count "rulingasked") (seconds "rulingcheck") (count "rulingused") None
+      // What a hero's won act gives in a fight (#398).
+      net "edge" (count "edgeasked") (seconds "edgecheck") (count "edgeused") None
+      // Whether a hero goes out of a fight with the others (#397): it fires when they stay.
+      net "leave" (count "leaveasked") (seconds "leavecheck") (count "leavestayed") None
       // Damage beside the same character's Fall, which does that damage (`Mechanics.fallDamage`).
       acts "fallDamage" None None (drops "falldropped")
       // Moves to where the party already is (#131, `Mechanics.shapeMoves`).
@@ -112,10 +116,18 @@ let all: Net list =
       // `Sales.capped`), as the Resolver wrote them.
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
-      // Coin that repeats a treasure's worth (#413, `TreasureCoin`).
+      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`).
+      acts "untoldTaking" None None (drops "untolddropped")
+      // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")
+      // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
+      acts "foundTwice" None None (drops "copydropped")
+      // A thing there to be taken that the answer only made, taken instead (#424, `FoundTwice.instead`).
+      acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
+      // A reward given whole to each member (#350).
+      acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
@@ -123,6 +135,12 @@ let all: Net list =
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
+      // What a new creature is by its look, and so its stat block (#406).
+      acts
+          "creature"
+          (count "creatureasked")
+          (secondsOf "kindcheck" [ "kindcheck"; "creaturecheck" ])
+          (count "creaturechanged")
       // The question and its new-place call; "movemade": it made the kept answer's party move (#182).
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
@@ -173,4 +191,4 @@ let read (counted: Counted) =
     |> List.choose (fun key -> key.Read |> Option.map (fun read -> key.Name, read counted))
 
 /// The names of the side questions' seconds.
-let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass" ]
+let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass"; "setting" ]

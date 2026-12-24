@@ -32,7 +32,8 @@ let private applied: Resolve.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
-      Dropped = [] }
+      Dropped = []
+      Untold = [] }
 
 let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
@@ -83,7 +84,7 @@ let attempt context (world: World) (rested: bool) raw =
 
     Resolve.attempt context world mechanics [] "" raw
 
-/// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
+/// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gold when `promised`.
 let withTam (promised: bool) =
     let tam =
         CreateCharacter
@@ -294,6 +295,97 @@ let tests =
                       1.0
 
               Expect.equal timings["idledropped"] 6.0 "the count marker"
+          }
+
+          test "a hero's thing that nobody spoke of stays theirs: no repair, and shown with the rejected ops (#284)" {
+              let take = TransferItem(ItemId "mira-dagger", Destination "old-tam")
+              let words = answer [ SetFact("tide", "out"); take ]
+
+              let shared =
+                  attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { words with
+                          Beat = "Mira breaks her bread and hands Old Tam the bigger half." }
+
+              Expect.isEmpty shared.Rejected "nothing to repair"
+              Expect.equal shared.Resolution.Ops [ SetFact("tide", "out") ] "not among the ops that stand"
+              Expect.equal (shared.Untold |> List.map _.Op) [ take ] "left out, with its reason"
+              Expect.stringContains shared.Untold.Head.Errors.Head "Dagger" "the reason names the thing"
+              Expect.equal shared.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "mira")) "still hers"
+              Expect.equal (Nets.droppedAs "untolddropped" shared.Dropped) [ take ] "counted"
+
+              let given =
+                  attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { words with
+                          Beat = "Mira hands Old Tam her dagger." }
+
+              Expect.isEmpty given.Untold "told, so it goes"
+              Expect.equal given.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "old-tam")) "his now"
+          }
+
+          test "a thing taken and made again is dropped once, under its own counter (#411)" {
+              let horn destination =
+                  CreateItem
+                      { Name = "Signal Horn"
+                        Description = "A brass horn."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let before = Evolve.fold world (attempt (context ()) world false (answer [ horn "here" ])).Events
+              let take = TransferItem(ItemId "signal-horn", Destination "mira")
+
+              let exploring =
+                  { context () with
+                      Denials = Some(Denials.ofPage before []) }
+
+              let first = attempt exploring before false (answer [ horn "mira"; take ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (Nets.droppedAs "copydropped" first.Dropped) [ horn "mira" ] "the made one"
+              Expect.isEmpty (Nets.droppedAs "moneydropped" first.Dropped) "it is no money"
+              Expect.equal first.Resolution.Ops [ take ] "the page asks for the horn once"
+
+              let horns = first.World.Items.Values |> Seq.filter (fun item -> item.Name = "Signal Horn") |> Seq.length
+              Expect.equal horns 1 "one horn in the world"
+          }
+
+          test "a thing lying there that is only made is taken instead, and the page asks for that (#424)" {
+              let horn destination =
+                  CreateItem
+                      { Name = "Signal Horn"
+                        Description = "A brass horn."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let before = Evolve.fold world (attempt (context ()) world false (answer [ horn "here" ])).Events
+              let xp = AwardXp("They found it.", Low)
+
+              let exploring =
+                  { context () with
+                      Denials = Some(Denials.ofPage before []) }
+
+              // The award is applied after the rest, so the positions are the page's own.
+              let first = attempt exploring before false (answer [ xp; horn "mira" ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (Nets.droppedAs "madetaken" first.Dropped) [ horn "mira" ] "the made one"
+
+              Expect.equal
+                  first.Resolution.Ops
+                  [ xp; TransferItem(ItemId "signal-horn", Destination "mira") ]
+                  "the page asks for the horn itself"
+
+              let horns = first.World.Items.Values |> Seq.filter (fun item -> item.Name = "Signal Horn")
+              Expect.hasLength horns 1 "one horn in the world"
           }
 
           test "coin that repeats a treasure is dropped, and nobody is told of it (#413)" {
@@ -664,6 +756,81 @@ let tests =
               Expect.hasLength short 2 "the second does not"
               let! failed = asked [ None; yes ]
               Expect.hasLength failed 1 "the first gave no odds"
+          }
+
+          testTask
+              "an op that takes a thing nobody spoke of asks for no repair, and is on the page with its reason (#284)" {
+              let take = TransferItem(ItemId "mira-dagger", Destination "here")
+              let sent = System.Collections.Concurrent.ConcurrentQueue<unit>()
+
+              // The answer leaves Mira's dagger on the ground, and no words say so; every later call is an HTTP error.
+              let http =
+                  new HttpClient(
+                      { new HttpMessageHandler() with
+                          override _.SendAsync(_, _) =
+                              sent.Enqueue()
+
+                              let content = Json.serialize (answer [ AddLore "The rope is sound."; take ])
+
+                              let completion =
+                                  Json.serialize
+                                      {| id = "x"
+                                         ``object`` = "chat.completion"
+                                         created = 0
+                                         model = Llm.defaults.Model
+                                         choices =
+                                          [ {| index = 0
+                                               finish_reason = "stop"
+                                               message =
+                                                {| role = "assistant"
+                                                   content = content |} |} ] |}
+
+                              let status, body =
+                                  if sent.Count = 1 then
+                                      HttpStatusCode.OK, completion
+                                  else
+                                      HttpStatusCode.BadRequest, "{}"
+
+                              Task.FromResult(
+                                  new HttpResponseMessage(
+                                      status,
+                                      Content = new StringContent(body, Encoding.UTF8, "application/json")
+                                  )
+                              ) }
+                  )
+
+              let mechanics: Mechanics.Outcome =
+                  { World = world
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let! kept =
+                  Resolve.resolveStep
+                      (Shared.create http Llm.defaults)
+                      world
+                      mechanics
+                      []
+                      "Mira coils the rope"
+                      [ { Actor = world.Party.Head
+                          Intent = "coils the rope"
+                          Kind = NoRoll "easy" } ]
+                      (Rng.fixedRolls [ 4 ])
+                      ignore
+                      CancellationToken.None
+
+              let (page: Resolve.Resolved) = Expect.wantOk kept "the page is kept"
+              Expect.equal sent.Count 1 "one call: no repair"
+              Expect.isFalse page.Repaired "not marked as repaired"
+              Expect.equal (page.Rejected |> List.map _.Op) [ take ] "the DM screen's list of rejected ops has it"
+              Expect.contains page.Resolution.Ops take "beside the ops asked for"
+
+              Expect.equal
+                  page.World.Items[ItemId "mira-dagger"].Holder
+                  (HeldBy(CharacterId "mira"))
+                  "and it stays hers"
           }
 
           testTask "a repair call that throws keeps the first answer (#341)" {

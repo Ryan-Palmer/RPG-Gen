@@ -106,6 +106,48 @@ let private offers =
                   "the ledger"
           }
 
+          test "a new ranger's arrows are sold as their lot of 20; a few arrows are not" {
+              let arrows (world: World) =
+                  Trade.pack world world.Characters[mira] |> List.find (fun good -> good.Item.Name = "Arrows")
+
+              let ranger =
+                  { Fixture.mira with
+                      Name = "Wren"
+                      Class = "ranger"
+                      Expertise = []
+                      Skills = [ Survival; Stealth; Perception ]
+                      Gear = (Creation.kit "ranger" |> Option.get).Gear }
+
+              // Mira carries what a new ranger starts with.
+              let armed =
+                  Expect.wantOk (Setup.newPc market ranger market.PartyLocation) "a ranger"
+                  |> List.choose (function
+                      | ItemCreated item when item.Name = "Arrows" ->
+                          Some(ItemCreated { item with Holder = HeldBy mira })
+                      | _ -> None)
+                  |> Evolve.fold market
+
+              let quiver = arrows armed
+              Expect.equal (quiver.Item.Quantity, quiver.Lots, quiver.Given, quiver.Barred) (20, 1, 1, None) "one lot"
+
+              let _, entry, after =
+                  taken
+                      []
+                      armed
+                      hesper
+                      { empty with
+                          Sold = Map [ quiver.Item.Id, 1 ]
+                          Coin = -1 }
+
+              Expect.equal (gold after mira) (gold armed mira + 1) "1 gold for them"
+              Expect.stringStarts (Expect.wantSome entry.Line "a line") "You gave 20 arrows" "the ledger"
+
+              // A few left of them, and the single "Arrows" of a story from before #419.
+              for left in [ 5; 1 ] do
+                  let few = arrows (Evolve.fold armed [ QuantitySet(quiver.Item.Id, left) ])
+                  Expect.equal (few.Lots, few.Barred) (0, Some "sells by 20") $"{left} left"
+          }
+
           test "a stack is sold in part, joins the shelf, and can be bought back" {
               let sell =
                   { empty with

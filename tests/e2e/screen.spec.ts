@@ -59,11 +59,17 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
   await expect(cards.first().locator(".screen-none").first()).toHaveText("No calls recorded for this page.");
 
   // A turn while the screen is open: its calls arrive as they happen, then the page is read back from the log.
+  // At a quick pace the live part is gone before a second look at it, so the page itself notes the moment.
+  await panel.evaluate((element) => {
+    new MutationObserver(() => {
+      const live = element.querySelector(".screen-live");
+      if (live?.querySelector(".screen-call")) document.documentElement.dataset.live = live.querySelector("h3")?.textContent ?? "";
+    }).observe(element, { subtree: true, childList: true });
+  });
   await page.locator("#input").fill("We look along the shore for the compass.");
   await page.locator("#input").press("Enter");
   const live = panel.locator(".screen-live");
-  await expect(live.locator(".screen-call").first()).toBeVisible();
-  await expect(live.locator("h3")).toHaveText("Page 9: being written");
+  await expect(page.locator("html")).toHaveAttribute("data-live", "Page 9: being written");
   await expect(cards.first()).toHaveAttribute("data-number", "9");
   await expect(live).toHaveCount(0);
 

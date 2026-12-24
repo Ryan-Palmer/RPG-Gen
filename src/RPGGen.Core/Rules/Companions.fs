@@ -79,7 +79,10 @@ let private classSheet (world: World) (classData: Srd.ClassData) (person: Charac
             { Name = person.Name
               Pronouns = person.Pronouns
               // Never the arc's words for them (#238): a member's Concept is shown to the players.
-              Concept = $"a {classData.Name.ToLowerInvariant()} who joined the party"
+              Concept =
+                StoryArc.given world person.Name
+                |> Option.map _.Role
+                |> Option.defaultValue $"a {classData.Name.ToLowerInvariant()} who joined the party"
               Visual = person.Visual
               Description = person.Description
               Class = classData.Key

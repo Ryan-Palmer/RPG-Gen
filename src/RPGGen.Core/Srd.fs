@@ -679,6 +679,16 @@ type Trait =
     | Resists of DamageType
     | Immune of DamageType
 
+/// A breath a creature takes in place of its attacks (#407, docs/design/dragon-breath.md): a saving throw for everyone it
+/// catches, half the damage on a success. Once used it comes back on a d6 of `RechargesOn` or more.
+type Breath =
+    { Name: string
+      Save: Ability
+      Dc: int
+      Damage: Dice
+      DamageType: DamageType
+      RechargesOn: int }
+
 type StatBlock =
     {
         Key: string
@@ -693,6 +703,7 @@ type StatBlock =
         Gear: string list // SRD weapon/armour keys
         Multiattack: Multiattack option // None: one attack per turn
         Traits: Trait list
+        Breath: Breath option
         /// Its Languages line gives it one to speak.
         Talks: bool
         Xp: int
@@ -731,6 +742,7 @@ let private statBlock
       Gear = gear
       Multiattack = None
       Traits = []
+      Breath = None
       Talks = true
       Xp = xp
       Temperament = temperament }
@@ -747,6 +759,8 @@ let private withMultiattack multiattack (block: StatBlock) =
         Multiattack = Some multiattack }
 
 let private withTraits traits (block: StatBlock) = { block with Traits = traits }
+
+let private withBreath breath (block: StatBlock) = { block with Breath = Some breath }
 
 let private silent (block: StatBlock) = { block with Talks = false }
 
@@ -765,8 +779,8 @@ let offeredBlocks: StatBlock list =
           []
           []
           []
-          [ attack "Club" 2 (Dice.d 1 4) Bludgeoning false ]
-          [ "club" ]
+          [ attack "Bare Hands" 2 (Dice.d 1 4) Bludgeoning false ] // or their own thing's name (`Arms`)
+          []
           10
           Cowardly
       statBlock
@@ -1643,7 +1657,14 @@ let private waitingBlocks: StatBlock list =
           2300
           Cruel
       |> withMultiattack (AnyOf(3, [ "Rend" ]))
-      |> withTraits [ AddsDamage("Rend", Dice.d 1 4, Cold); Immune Cold ] ]
+      |> withTraits [ AddsDamage("Rend", Dice.d 1 4, Cold); Immune Cold ]
+      |> withBreath
+          { Name = "Cold Breath"
+            Save = Constitution
+            Dc = 15
+            Damage = Dice.d 9 8
+            DamageType = Cold
+            RechargesOn = 5 } ]
 
 /// Every stat block: those the storyteller may name, then those that wait.
 let statBlocks: StatBlock list = offeredBlocks @ waitingBlocks
@@ -1697,6 +1718,13 @@ let addedDamage (line: string) (key: string option) =
     |> List.choose (function
         | AddsDamage(name, dice, damageType) when name = line -> Some(dice, damageType)
         | _ -> None)
+
+/// The breath of a creature with this stat block (#407).
+let breathOf (key: string option) = key |> Option.bind tryStatBlock |> Option.bind _.Breath
+
+/// The pool that holds a used breath (0 of 1). A creature with none stored has not used it yet.
+[<Literal>]
+let BreathPool = "breath"
 
 /// Whether a creature with this stat block can speak: someone with none, or with a key no block has, can.
 let talks (key: string option) = key |> Option.bind tryStatBlock |> Option.forall _.Talks

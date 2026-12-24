@@ -25,10 +25,14 @@ type ShownPage = { Number: int; Narration: string }
 /// A turn's body; Input missing or null reads as None (a 400, like empty words). Answering and Invites: the player's
 /// answer to the DM's question about these words (#224; `Shared.PlayerTurn`). LastPage missing (a script): not checked.
 type TurnRequest =
-    { Input: string option
-      Answering: bool option
-      Invites: CharacterId option
-      LastPage: ShownPage option }
+    {
+        Input: string option
+        Answering: bool option
+        Invites: CharacterId option
+        /// The place that the map's button sets out for (#348).
+        Toward: LocationId option
+        LastPage: ShownPage option
+    }
 
 /// A tear-out's body: the page the reader means to tear out. Missing (a script): whatever page is the last.
 type UndoRequest = { LastPage: ShownPage option }
@@ -49,6 +53,8 @@ type NewStoryRequest =
         Difficulty: StoryDifficulty option
         /// With a written world: what the player asked for in the quest builder (#222). Missing: begun without it.
         Brief: QuestBrief option
+        /// With a written world: the library ids of the characters who may turn up in it (#331). Missing: none.
+        People: string list option
     }
 
 /// Where stories live, what writes their pages, what draws their pictures and what reads them aloud (the engraver
@@ -162,7 +168,12 @@ let creation: HttpHandler = fun next ctx -> json StoryView.creation next ctx
 /// What a new-story request body asks to begin from, and its title. An empty body: the first tale. A written world is
 /// built and checked by Creation.opening here, before any story folder exists; unreadable JSON is an error, never
 /// quietly the first tale. Every reason it is refused, one per line. With it, the difficulty asked for (#154).
-let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * StoryDifficulty option, string list> =
+/// `fromLibrary`: the character of the library with this id.
+let newStoryOf
+    (fromLibrary: string -> Result<CharacterLibrary.LibraryCharacter, string>)
+    (tales: Tale list)
+    (body: string)
+    : Result<string * Beginning * StoryDifficulty option, string list> =
     let request =
         if String.IsNullOrWhiteSpace body then
             Ok
@@ -170,7 +181,8 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                   World = None
                   Style = None
                   Difficulty = None
-                  Brief = None }
+                  Brief = None
+                  People = None }
         else
             // The parser's own message goes to the log, not the reader (#78).
             Json.deserialize<NewStoryRequest> body
@@ -211,11 +223,34 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
                         Brief.problems brief @ Brief.partyProblems (world.Party |> List.map _.Name) brief)
                     |> Option.defaultValue []
 
+                let taken =
+                    [ world.Place
+                      yield! world.Party |> List.map _.Name
+                      for brief in Option.toList brief do
+                          yield! brief.People |> List.map _.Name
+                          yield! brief.Places |> List.map _.Name ]
+
+                let given =
+                    request.People
+                    |> Option.defaultValue []
+                    |> List.traverseResultM fromLibrary
+                    |> Result.mapError List.singleton
+                    |> Result.bind (CharacterLibrary.people taken)
+
                 let opening =
-                    match Creation.opening written, briefProblems with
-                    | Ok spec, [] -> Ok { spec with Brief = brief }
-                    | Ok _, problems -> Error problems
-                    | Error reasons, problems -> Error(reasons @ problems)
+                    match Creation.opening written, briefProblems, given with
+                    | Ok spec, [], Ok given ->
+                        Ok
+                            { spec with
+                                Brief = brief
+                                Given = given }
+                    | spec, problems, given ->
+                        let reasons result =
+                            match result with
+                            | Ok _ -> []
+                            | Error reasons -> reasons
+
+                        Error(reasons spec @ problems @ reasons given)
 
                 match opening, preset with
                 | Ok spec, Ok preset -> Ok(spec.Bible.Title, Written(spec, preset |> Option.map _.Key))
@@ -234,13 +269,17 @@ let newStoryOf (tales: Tale list) (body: string) : Result<string * Beginning * S
 
 /// What a new-story request body asks to begin from, and its title (`newStoryOf` without the difficulty).
 let beginningOf (tales: Tale list) (body: string) =
-    newStoryOf tales body |> Result.map (fun (title, beginning, _) -> title, beginning)
+    newStoryOf (fun _ -> Error "no such character in the library") tales body
+    |> Result.map (fun (title, beginning, _) -> title, beginning)
 
 let private requestedBeginning (services: Services) (ctx: HttpContext) =
     task {
         use reader = new StreamReader(ctx.Request.Body)
         let! body = reader.ReadToEndAsync()
-        return newStoryOf services.Backend.Tales body
+
+        let fromLibrary id = CharacterStore.load services.Characters id |> Result.map _.Character
+
+        return newStoryOf fromLibrary services.Backend.Tales body
     }
 
 /// Check a new-story request without beginning it: the wizard shows the reasons beside its form, and only a request
@@ -441,7 +480,8 @@ let private turnInput (ctx: HttpContext) =
                 |> Option.map (fun input ->
                     ({ Input = input
                        Answering = request.Answering |> Option.defaultValue false
-                       Invites = request.Invites }
+                       Invites = request.Invites
+                       Toward = request.Toward }
                     : Shared.PlayerTurn),
                     request.LastPage))
 
@@ -872,10 +912,23 @@ let main args =
     builder.Services.AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
     |> ignore
 
+    // The shared music library (#47): `RPGGen.Eval music draw` and the maker fill it; the fake engine has placeholder
+    // tones. The maker (#320) makes a clip the reader asked for while no request needs the GPU.
+    let music, maker =
+        let folder = RPGGen.Engine.Music.libraryFolder repoRoot
+
+        match settings.Fake, settings.Pictures with
+        | Some _, _ -> Music.FakeTones, None
+        | None, ComfyAt address ->
+            let log = eprintfn "Music: %s"
+            Music.Library folder, Some(NewMusic.maker (NewMusic.comfy voice address folder log) log)
+        | None, _ -> Music.Library folder, None
+
     let app = builder.Build()
     app.UseWebSockets() |> ignore
     // Ahead of everything that can change a story (#305).
     CrossSite.guard app |> ignore
+    maker |> Option.iter (fun maker -> NewMusic.giveWay maker app |> ignore)
     let web = Path.Combine(repoRoot, "web")
     let files = new PhysicalFileProvider(web)
     app.UseDefaultFiles(DefaultFilesOptions(FileProvider = files)) |> ignore
@@ -911,19 +964,13 @@ let main args =
     )
     |> ignore
 
-    // The shared music library (#47): made once by `RPGGen.Eval music draw`; the fake engine has placeholder tones.
-    let music =
-        match settings.Fake with
-        | Some _ -> Music.FakeTones
-        | None -> Music.Library(RPGGen.Engine.Music.libraryFolder repoRoot)
-
     app
         .UseRouting()
         .UseGiraffe(
             endpoints services
             @ Characters.endpoints characters stories
             @ Dictation.endpoints ears (eprintfn "Dictation: %s")
-            @ Music.endpoints music
+            @ Music.endpoints music maker
         )
     |> ignore
 

@@ -211,6 +211,19 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await form.getByRole("button", { name: "Begin this tale" }).click();
   await expect(page.locator(".wizard-errors li").filter({ hasText: "choose their pronouns" })).toHaveCount(1);
   await form.locator("[name=pronouns]").selectOption("They");
+
+  // Who may turn up (#331): somebody else, never a hero of this tale. Asking again keeps the ticks.
+  const choose = form.getByRole("button", { name: "Choose from the library" });
+  await choose.click();
+  await form.getByRole("checkbox", { name: "Mira" }).check();
+  await form.getByRole("checkbox", { name: "Tamsin Reed" }).check();
+  await snap(page, "characters-turn-up");
+  await form.getByRole("button", { name: "Begin this tale" }).click();
+  await expect(page.locator(".wizard-errors li").filter({ hasText: "Mira is in this tale already" })).toHaveCount(1);
+  await form.getByRole("checkbox", { name: "Mira" }).uncheck();
+  await choose.click();
+  await expect(form.getByRole("checkbox", { name: "Tamsin Reed" })).toBeChecked();
+  await expect(form.getByRole("checkbox", { name: "Mira" })).not.toBeChecked();
   await form.getByRole("button", { name: "Begin this tale" }).click();
   await expect(page.locator("#story-title")).toHaveText("The Lantern Road");
   await expect(page).toHaveURL(/the-lantern-road(-\d+)?\/0$/);
@@ -222,5 +235,6 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   expect(after.Skills.map((skill) => [skill.Name, skill.Expertise])).toEqual(before.Skills.map((skill) => [skill.Name, skill.Expertise]));
   expect(after.Pronouns).toBe("they/them");
   expect(after.Level).toBe(1);
+  expect(await (await request.get(`/api/stories/${id}/screen`)).text()).toContain("Picked from the library: Tamsin Reed");
   expect(readFileSync(path.join(stories, id, "portraits", `${after.Id}.png`))).toEqual(face); // carried, not drawn again
 });

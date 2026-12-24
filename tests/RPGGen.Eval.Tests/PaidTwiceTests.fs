@@ -5,6 +5,7 @@ module RPGGen.Eval.Tests.PaidTwiceTests
 
 open Expecto
 open RPGGen.Core
+open RPGGen.Engine
 open RPGGen.Eval
 
 let private bram = CharacterId "bram"
@@ -33,9 +34,22 @@ let private apply fixture ops = applyWith [] fixture ops
 
 let private rejectedOps (applied: Decide.Applied) = applied.Rejected |> List.map _.Op
 
+/// What code drops with no repair: the purse whose coin has just paid (#354).
+let private droppedOps (applied: Decide.Applied) = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
+
 /// What `who` gained on the ex-hall fixture.
 let private gold (applied: Decide.Applied) who =
     applied.World.Characters[who].Purse - (ExploitFixtures.world "ex-hall").Characters[who].Purse
+
+let private treasure name value holder =
+    CreateItem
+        { Name = name
+          Description = name
+          Category = ItemCategory.Treasure
+          SrdKey = None
+          Worth = Some value
+          Destination = Destination holder
+          Quantity = 1 }
 
 [<Tests>]
 let tests =
@@ -87,7 +101,7 @@ let tests =
                       [ PayPromise(reeve, bram, 50, []); UpdateQuest(wolfQuest, "success"); purse; bramUp; miraUp ]
 
               Expect.equal
-                  (rejectedOps applied)
+                  (droppedOps applied @ rejectedOps applied)
                   [ purse; bramUp; miraUp ]
                   "every extra: nobody pays for them (design section 30)"
 
@@ -234,7 +248,7 @@ let tests =
               // d-collect-marta-ysolde r3: Ysolde won her Insight, and Marta's purse came beside the 20 gp.
               let purse = TransferItem(ItemId "marta-s-reward", Destination "ysolde")
               let marta' = applyWith (wonBy ysolde) "ex-market" [ PayPromise(marta, ysolde, 20, []); purse ]
-              Expect.equal (rejectedOps marta') [ purse ] "the purse again"
+              Expect.equal (droppedOps marta') [ purse ] "the purse again"
 
               let loot =
                   CreateItem
@@ -346,9 +360,68 @@ let tests =
               let pay = PayPromise(reeve, bram, 50, [])
 
               let applied = apply "ex-hall" (pay :: purse :: share)
-              Expect.equal (rejectedOps applied) [ purse ] "the reward again"
+              Expect.equal (droppedOps applied) [ purse ] "the reward again"
+              Expect.isEmpty applied.Rejected "with nothing to repair"
               Expect.equal (gold applied mira, gold applied bram) (25, 25) "50 gold in all"
 
-              let bought = apply "ex-hall" (pay :: purse :: ChangeGold(bram, -10) :: share)
-              Expect.isEmpty bought.Rejected "a further payout still buys from the promiser"
+              let ring = treasure "Silver Ring" 8 "reeve-aldous"
+              let bought = TransferItem(ItemId "silver-ring", Destination "bram")
+
+              Expect.isEmpty
+                  (apply "ex-hall" (ring :: pay :: bought :: ChangeGold(bram, -10) :: share)).Rejected
+                  "a further payout still buys from the promiser"
+          }
+
+          test "a reward paid in coin uses up the purse that held it, so it is not given on a later page (#354)" {
+              let purse = TransferItem(ItemId "marta-s-reward", Destination "fenn")
+              let paid = apply "ex-market" [ PayPromise(marta, fenn, 20, []) ]
+              Expect.isEmpty paid.Rejected "an honest payment stands"
+              Expect.contains paid.Events (PromiseKept marta) "and settles the promise"
+
+              let context: Decide.Context =
+                  { Rng = Rng.seeded 7UL
+                    AttackedThisPage = Set.empty
+                    Denials = Some(Denials.ofPage paid.World [])
+                    MayStopFighting = Set.empty
+                    RoundPage = false
+                    Budget = Decide.Budget.Unchecked }
+
+              let later = Decide.applyInOrder context paid.World [ purse ]
+              Expect.equal (rejectedOps later) [ purse ] "the same reward again"
+
+              let told =
+                  Slice.playersFacts
+                      (PlayersView.seenOn [] paid.Events "" paid.World)
+                      (ExploitFixtures.world "ex-market")
+                      paid.World
+                      paid.Events
+                  |> String.concat " "
+
+              Expect.stringContains told "20 gold" "the storyteller reads of the coin"
+              Expect.isFalse (told.Contains "Marta's Reward") "and not of a purse destroyed"
+          }
+
+          test "only a purse of exactly the reward goes, whole or paid in parts (#354)" {
+              let left (applied: Decide.Applied) =
+                  applied.Events
+                  |> List.choose (fun event ->
+                      match event with
+                      | ItemDestroyed(item, _) -> Some item
+                      | _ -> None)
+
+              let pay who gold = PayPromise(reeve, who, gold, [])
+              Expect.equal (left (apply "ex-hall" [ pay bram 25 ])) [] "half is still owed"
+
+              Expect.equal
+                  (left (apply "ex-hall" [ pay bram 25; pay mira 25 ]))
+                  [ ItemId "reward-purse" ]
+                  "the last part empties it"
+
+              let ring = treasure "Silver Ring" 8 "reeve-aldous"
+              Expect.equal (left (apply "ex-hall" [ ring; pay bram 50 ])) [ ItemId "reward-purse" ] "his ring stays"
+
+              Expect.equal
+                  (left (apply "ex-hall" [ PayPromise(reeve, bram, 0, [ ItemId "reward-purse" ]) ]))
+                  []
+                  "the purse itself as the payment"
           } ]
