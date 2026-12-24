@@ -183,3 +183,27 @@ needed), and attacks of the spent set were lost against its run of 24 Dec (16 of
 `20261224-072517-322-seen4-spent`). The third wording is taken back. By the rule above the second wording, untouched, goes to the
 blind set, with #416's fix beside it. It has no seen check of its own on this v2: v2's changes do not touch what the
 Interpreter is sent.
+
+**The second blind set (24 Dec, run once, spent): B3 failed, so the change does not land.** Second wording with #416, on v2
+3616a118, build of 63b6380d; runs `20261224-095850-322-blind2-head` and `20261224-100654-322-blind2-new`.
+
+| Mark | Needed | Head | New | |
+|---|---|---|---|---|
+| B1 getting ready read as `Ready` | 25 of 27 | no such act (21 in peace) | 25 | passed |
+| B2 of those an attack or a refusal | at most 1 | 6 | 0 | passed |
+| **B3 attacks head gets right, lost** | 0 | 17 of 18 right | **1 lost** (16 of 18 right) | **failed** |
+| B4 moves not played as moves | at most 1 of 15 | 1 | 0 | passed |
+| B5 deeds head gets right, lost | at most 1 of 10 | 10 of 10 right | 0 | passed |
+| B6 errors | 0 | 0 | 0 | passed |
+
+- **The lost attack** is a blow struck with a shield, by name, at a hostile person: head 3 of 3 an attack, new 0 of 3 (an Athletics
+  contest twice, a check once). It is no noise. The other attack missed is also a shield blow, and head misses it 3 of 3 too.
+- **The two misses of B1** are both a check: bracing at an unseen movement (3 of 3) and keeping watch behind the others (2 of 3).
+- Head on the 27: 13 no roll, 8 check, 5 attack, 1 refused. New: 25 ready, 2 check.
+- One of the 15 moves came back once in 3 as a check for "striking a thing".
+- The guards and the story run were not run: the round stops at the first failed mark.
+
+**What this leaves.** The act does what it is for: over both blind sets 49 of 54 getting ready, with 1 refused or attacking against
+11 on head. The price seen is one plain attack of 36, a shield blow turned into a shove. A guess, not tested: the act's words name
+"a shield", and head already reads a shield blow as a shove at times. Both blind sets are spent. A new try needs a new set, and should
+hold several shield blows.

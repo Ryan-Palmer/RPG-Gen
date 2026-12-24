@@ -610,3 +610,4 @@ The audit's "fixPrices 0 in story play" holds only because stories rarely buy an
   | both | 0.5 | 9 | 23 | 41 |
 
   The best is 77% of today's cost and the mark, written first, was 75%: it fails. On the 21 social lines it takes away 4 of 9 fair rolls, against 1 today. No blind set was drawn, no game code changed, and no second round of wordings (coordinator). `docs/design/needless-rolls.md`.
+- 2026-12-24 — **An act for getting ready (#322) does not land: it failed one mark on each of its two blind sets.** First 24 of 27 getting ready (25 needed); then 25 of 27, but one plain attack, a blow with a shield, became a shove (none may be lost). A third wording missed its seen check and was taken back. No other act or name cures #317 either. Evidence: `20261224-001749-322-blind-new`, `20261224-072517-322-seen4-spent`, `20261224-095850-322-blind2-head`, `20261224-100654-322-blind2-new`; `docs/design/ready.md` sections 5 and 6, `docs/design/forced-names.md`.
