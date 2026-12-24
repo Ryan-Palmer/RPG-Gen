@@ -108,13 +108,18 @@ No sentence of code's is on a page word for word.
 
 **What the nine pages were given.** Four (and a fifth that one reader lists) had an act told as a fact and then "It works" or "It fails", with no word of what
 that means: the storyteller made it a strike, told it as done, or left the result out. Two had a false line from code: a hero with 5 hit points
-called unconscious because the player's words said so, and a hold on one man in the order and on another in the dice. Three are the storyteller's own (a hit told as
-a hit on the guard, "his breath stilled", a refused act left out).
+called unconscious because the player's words said so, and a hold on one man in the order and on another in the dice. Of the other three, two have a small cause: the line of a
+dying hero never said that he breathes ("his breath stilled"), and the closing request never asked for what could not be done (a refused act left out). The third is a
+plain miss: a hit told as a blow on the guard.
 
 **The second try.** The lines change, nothing else:
 - The result comes first, and no blow is claimed: "Ysolde tries this and fails, so it does not come about: Ysolde throws herself over her companion. No blow is struck in this."
 - Words that name another foe than the dice are not told: "Bram gets the better of Shadow Pursuer."
+- A dying hero is "unconscious but still breathing", and the request asks also for "what could not be done at all".
 - A hero who is up is "awake, and does nothing", whatever the order says.
+
+`AttackWithoutDice` was mended before the second run, in a commit of its own (seven of 828 saved pages change, all misread before). Rescored, the first pair
+reads head 0, new 1, which is inside mark 8. The mark stays, and `LengthOk` is left alone.
 
 It is measured on `evals/scenarios/rounds-2/`: 43 saved fights in none of the other sets and read by nobody. Head and new again, all marks of section 4 as they stand,
 new readers. The first 43 fights are spent.

@@ -301,7 +301,7 @@ let private lineTests =
 
               Expect.equal
                   (linesFrom fallen [ miraId, [ dying ] ] nothing)
-                  [ "Mira lies unconscious, between life and death." ]
+                  [ "Mira lies unconscious but still breathing, between life and death." ]
                   "down since before"
 
               let last = { Successes = 0; Failures = 3 }

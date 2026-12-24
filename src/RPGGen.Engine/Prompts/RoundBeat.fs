@@ -379,7 +379,7 @@ let private lost (scene: Scene) (fell: bool) (act: RoundAct) =
         | Skipped(_, ("stable" | "dead" | "down")) when fell && ofParty ->
             [ $"{who} fell before their turn came, and does nothing in it" ]
         | DeathSave(_, _, tally) when tally <> DeathSaves.none && tally.Successes < 3 && not (DeathSaves.isDead tally) ->
-            [ $"{who} lies unconscious, between life and death" ]
+            [ $"{who} lies unconscious but still breathing, between life and death" ]
         | Skipped(_, "stable") -> [ $"{who} is out of danger, but unconscious" ]
         | Skipped(_, "dead") when ofParty -> [ $"{who} is dead, and does not move or breathe" ]
         | Skipped(_, "down") -> [ $"{who} lies unconscious" ]
@@ -497,7 +497,7 @@ let resolveUser (slice: string) (round: int) (lines: string list) =
 let narrateUser (slice: string) (round: int) (lines: string list) (facts: string list) (worn: string) =
     let after = if facts.IsEmpty then "" else $"\n\nAND AFTER IT:\n{listed facts}"
 
-    $"{slice}\nROUND {round} OF A FIGHT. What happened, in turn order:\n{listed lines}{after}\n\nTell it in this order and in your own words, never in the words of these lines. Each result above must be plain to the reader: who was hit and who was missed, what worked and what did not, who fell, died, gave up or ran. Nothing else happened: nobody else struck, was hurt or did anything that matters.{worn}"
+    $"{slice}\nROUND {round} OF A FIGHT. What happened, in turn order:\n{listed lines}{after}\n\nTell it in this order and in your own words, never in the words of these lines. Each result above must be plain to the reader: who was hit and who was missed, what worked and what did not, what could not be done at all, who fell, died, gave up or ran. Nothing else happened: nobody else struck, was hurt or did anything that matters.{worn}"
 
 /// The one call for a page that leaves a loss out: a sentence or two to follow it.
 let missingUser (narration: string) (missing: string list) =
