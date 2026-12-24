@@ -180,13 +180,99 @@ let private address =
           "man"
           "woman" ]
 
+/// Trades and groups that end a name which is no person's own ("Saltmarsh Smugglers", "Blackwood Crew"), beside the kinds and roles
+/// of `Names.isGeneric`. From the names the saved eval stories gave.
+let private trades =
+    set
+        [ "accomplice"
+          "agent"
+          "assassin"
+          "assistant"
+          "boatman"
+          "boy"
+          "brawler"
+          "butcher"
+          "caretaker"
+          "child"
+          "citizen"
+          "clerk"
+          "collector"
+          "company"
+          "contact"
+          "courier"
+          "crew"
+          "crewman"
+          "debt"
+          "dreg"
+          "drifter"
+          "enforcer"
+          "ferryman"
+          "fishermen"
+          "fishmonger"
+          "fishwife"
+          "follower"
+          "fugitive"
+          "gang"
+          "girl"
+          "guild"
+          "hand"
+          "hauler"
+          "informant"
+          "laborer"
+          "labourer"
+          "men"
+          "messenger"
+          "mob"
+          "oarsman"
+          "observer"
+          "occupant"
+          "official"
+          "passenger"
+          "patrol"
+          "patrolman"
+          "pilot"
+          "preacher"
+          "pursuer"
+          "rower"
+          "runner"
+          "scribe"
+          "sergeant"
+          "skiffman"
+          "smuggler"
+          "spy"
+          "survivor"
+          "syndicate"
+          "thieve"
+          "traveler"
+          "traveller"
+          "urchin"
+          "vendor"
+          "victim"
+          "voice"
+          "wanderer"
+          "watch"
+          "watchman"
+          "watchmen"
+          "women" ]
+
+/// Does this name end in a role, a kind or a group? Then its other words describe, and no one is called by them.
+let private isRole (last: string) =
+    let word = last.ToLowerInvariant()
+    let single = if isPlural word then word[.. word.Length - 2] else word
+    // "Saltmarsh Silt-Walkers" too.
+    let final = single.Split '-' |> Array.last
+
+    [ word; single; final ]
+    |> List.exists (fun word -> Names.isGeneric word || trades.Contains word || address.Contains word)
+
 /// What people may call someone for short: by a first name (Silas the Mute, Captain Mirelle Voss) and by the last word.
 type private ShortNames =
     {
+        /// Every written word before the last that does not only describe: they may mean this one.
+        Before: string list
+        /// Those of `Before` that are a person's own name.
         First: string list
         Last: string
-        /// Many, by a plural: the Saltmarsh Smugglers, but Tobias Reeves too.
-        Many: bool
     }
 
 let private shortNames (name: string) =
@@ -194,21 +280,23 @@ let private shortNames (name: string) =
 
     match List.rev words with
     | last :: _ :: _ ->
-        let before = words |> List.truncate (words.Length - 1) |> List.takeWhile startsUpper
+        let before =
+            words
+            |> List.truncate (words.Length - 1)
+            |> List.takeWhile startsUpper
+            |> List.filter (fun word -> not (Cues.describes word || address.Contains(word.ToLowerInvariant())))
 
-        { First =
-            if hasArticle || words |> List.exists isOwner then
-                []
-            else
-                before
-                |> List.filter (fun word -> not (Cues.describes word || address.Contains(word.ToLowerInvariant())))
-          Last = last
-          Many = isPlural last }
+        // "Silas the Smuggler" is Silas; "Saltmarsh Smugglers" is nobody called Saltmarsh.
+        let isOwn = words |> List.exists (startsUpper >> not) || not (isRole last)
+
+        { Before = before
+          First = if isOwn && not hasArticle && not (words |> List.exists isOwner) then before else []
+          Last = last }
     | [ only ] ->
-        { First = [ only ]
-          Last = only
-          Many = false }
-    | [] -> { First = []; Last = ""; Many = false }
+        { Before = [ only ]
+          First = [ only ]
+          Last = only }
+    | [] -> { Before = []; First = []; Last = "" }
 
 /// How sure the words must be. To open a name to the players they must mean this one; to keep a line from a prompt it is
 /// enough that they may.
@@ -219,12 +307,10 @@ type private Reading =
 
 /// A first name standing as a name does: never right after an article or before another name, and to open it, not after a word
 /// of place ("the Saltmarsh guild", "a weary Customs Watchman", "back in Saltmarsh").
-let private givesFirst (reading: Reading) (many: bool) (word: string) (text: string) =
+let private givesFirst (reading: Reading) (word: string) (text: string) =
     let places =
         match reading with
         | MayTell -> ""
-        // A gang's first word is often a place's name, and people do things "in the shadows of Saltmarsh".
-        | Opens _ when many -> "|in|into|through|across|outside|beyond|of|at|near|around|from"
         | Opens _ -> "|in|into|through|across|outside|beyond"
 
     let notAfter = $@"(?<!\b(?i:the|an?{places})\s+)"
@@ -245,17 +331,32 @@ let private givesPerson (reading: Reading) (name: string) (text: string) =
                 && not (fst (nameWords other) |> List.exists isOwner)
                 && List.contains word (pick (shortNames other)))
 
-    // "the Sentinel" for the Silent Sentinel; "the ferryman" for Joss the ferryman; one of the Silt-Walkers, never one Reeve.
+    // "They sail for Saltmarsh", with a Saltmarsh Quay on the map.
+    let isPlaces (word: string) =
+        match reading with
+        | MayTell -> false
+        | Opens others ->
+            others
+            |> List.exists (fun (entity, other) -> entity.IsLocation && List.contains word (fst (nameWords other)))
+
+    // "the Sentinel" for the Silent Sentinel; "the ferryman" for Joss the ferryman; one of the Silt-Walkers, never one Reeve; not "the
+    // Saltgrave Foundry" for Wenna Saltgrave.
     let last =
-        if not (startsUpper short.Last) then $@"\b[Tt]he\s+{alone (Regex.Escape short.Last)}"
-        elif hasArticle || short.Last.Contains '-' then alone (orOne short.Last)
-        else alone (Regex.Escape short.Last)
+        if not (startsUpper short.Last) then
+            $@"\b[Tt]he\s+{alone (Regex.Escape short.Last)}"
+        elif hasArticle || short.Last.Contains '-' then
+            alone (orOne short.Last)
+        elif reading.IsOpens && not short.First.IsEmpty then
+            alone (Regex.Escape short.Last) + @"(?!\s+[A-Z])"
+        else
+            alone (Regex.Escape short.Last)
 
     givesWhole false words text
     || (words.Length >= 2
         && ((Regex.IsMatch(text, last) && not (isShared (fun other -> [ other.Last ]) short.Last))
-            || short.First
-               |> List.exists (fun word -> givesFirst reading short.Many word text && not (isShared _.First word))))
+            || (if reading.IsOpens then short.First else short.Before)
+               |> List.exists (fun word ->
+                   givesFirst reading word text && not (isShared _.First word) && not (isPlaces word))))
 
 /// A place or a thing: by its whole name, in any case for three words or more ("the wreckage of the Gull"); without a describing
 /// word before two or more others ("the Ferry Landing" for the Old Ferry Landing); or by "the" and its last word written as a

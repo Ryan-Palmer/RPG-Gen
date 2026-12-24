@@ -71,6 +71,14 @@ let tests =
               [ "Saltmarsh Smugglers", "a smear of red wax, the property of the Saltmarsh guild"
                 "Saltmarsh Smugglers", "the smoky taverns back in Saltmarsh, where voices are low"
                 "Saltmarsh Smugglers", "a messenger from the Saltmarsh thieves' guild"
+                "Saltmarsh Smugglers", "They sail for Saltmarsh."
+                "Saltmarsh Smugglers", "Saltmarsh sleeps."
+                "Saltmarsh Smugglers", "Boats crowd Saltmarsh's quay."
+                "Saltmarsh Thieves", "They sail for Saltmarsh."
+                "Shadowy Figure", "Shadowy shapes move in the fog."
+                "Cloaked Man", "Cloaked in mist, the pier is still."
+                "Wenna Saltgrave", "the Saltgrave Foundry smokes"
+                "Silas Vane", "Silas Reed says no."
                 "The Blackwood Crew", "a wary Blackwood lookout in the treeline"
                 "Customs Guard", "A weary Customs Watchman stepped into the light."
                 "Customs Guard", "the official seal of the Customs House"
@@ -103,6 +111,9 @@ let tests =
                 "Silas Vane", "The dying Silas gasps."
                 "Silas Vane", "Tell her Silas sent you."
                 "Captain Mirelle Voss", "Mirelle nods."
+                "Tobias Reeves", "Tobias nods."
+                "Silas the Smuggler", "Silas nods."
+                "Dockhand Kael", "Kael nods."
                 "Old Tam Reed", "Tam nods."
                 "Elric, the Smuggler", "Elric nods."
                 "Wenna O'Malley", "Old O’Malley nods."
@@ -122,6 +133,12 @@ let tests =
               Expect.isTrue (givesPerson [ "Captain Vane" ] "Silas Vane" "Silas smiles.") "only one Silas"
               Expect.isTrue (givesPerson [ "Captain Vane" ] "Silas Vane" "Silas Vane smiles.") "the whole name"
               Expect.isTrue (givesPerson [ "Silas Vane's Men" ] "Silas Vane" "Vane smiles.") "his men are no other Vane"
+          }
+
+          test "a word of a place on the map is nobody's first name" {
+              let opens others = PlayersView.opens others (person "Rook Harrow") "They sail for Rook."
+              Expect.isTrue (opens []) "a name"
+              Expect.isFalse (opens [ place "Rook Landing" ]) "a place"
           }
 
           test "a place is given by its whole name, not by a common word" {
