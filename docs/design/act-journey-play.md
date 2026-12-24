@@ -19,4 +19,4 @@
 
 **Cost.** Up to 8 stories, at most 144 pages at about 15 s: **20 to 35 GPU minutes, stop at 35**, in eval mode. The 15 minutes first named covers about 60 pages, too few for six followers to end an act.
 
-**Not ready yet:** the follower and wanderer players and the code for P1 to P4; they are written and tried on the fake engine before the run.
+**Ready:** the players and the code for P1 to P4 are `spikes/act-journey/play.fsx` (the players see the pages, the journal and the map only), one story a GPU job; the eight openings are `play-worlds.json`. P4's leads wait for #486's `Lead` record. None of it has met the model.
