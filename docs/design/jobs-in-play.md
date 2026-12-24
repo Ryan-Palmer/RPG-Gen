@@ -95,16 +95,22 @@ A job then takes one or two more turns. What is so is still never told unasked, 
 
 **Not covered:** a copy of the thing made after that (cause 3), the goal's moment played twice (cause 4), pay given again as plain coin (#430). In the 19 rows a party that never looks well never sees the sign.
 
-### 3b. The next run: about 16 minutes of GPU, not yet asked for
+### 3b. The next run: about 16 minutes of GPU (approved by the coordinator, 24 Dec; marks frozen before it)
 
-1. **Tuning, about 5 minutes:** three jobs of 8 turns in spent towns, one of them with a sign that is not in view. Read by the author of the rules, no marks. Wording may change after it, rules too.
-2. **Six new towns,** by an author who has not seen the design, frozen before the run; the jobs' seed comes from their commit. **The marks, bars, readers' sheet and reading rules are those of section 3, unchanged.** About 11 minutes.
+1. **Tuning, about 5 minutes** (`jobs play --tune`): three jobs of 8 turns in spent towns, one of them with a sign that is not in view (`places-play-tune.json`). Read by the author of the rules, no marks. Wording may change after it, rules too.
+2. **Six new towns** (`situations-play2.json`), by an author who has not seen the design, frozen before the run; the jobs' seed comes from their commit. The nine jobs that the rules were built or tuned on are not dealt. The marks, bars and reading rules are those of section 3, and one mark more. About 11 minutes.
 
-**V2 is now easier to pass, and that must be said.** The readers' sheet counts "the party saw what shows it" as a yes, and code now writes that sight in 39 of 58 rows. All three readers gave 05 its weak yes for just that. The sheet stays as it is, so that the runs compare. Beside it, counted with no bar: in how many stories the party learnt what is so, or somebody acted because of it. In the first run that was 2 of 6 (01 in part, and 06). **Proposed: read V2 as passed only if this count is 3 or more too.** The coordinator decides before the run.
+| Mark | Bar |
+|---|---|
+| V1, V3, V4, V5 | as in section 3 |
+| **V2b What is so is learnt, in whole or in a part one can name, or somebody plainly acts because of it.** Seeing the sign alone is no. Question F of the readers' sheet, asked last | **3 of 6** |
+| V2 as before (question C) | 4 of 6. **Reported beside the first run, and it still has to hold; but it is easier to pass than it was, since code now writes the sign** in 39 of 58 rows |
+
+In the first run V2b was 2 of 6 (01 in part, and 06), counted by the rules' author from the three readers' sheets, before the question was written.
 
 Counted by code, no bar: pages on which the person in the way speaks in their own words, or code has to say it; goals stopped; sights told by the storyteller, or added by code.
 
-**If V2 or V4 fails a third time,** the design is wrong, not its rules: back to paper, with no third try on this one.
+**If V2, V2b or V4 fails,** the design is wrong, not its rules: back to paper, with no third try on this one.
 
 ## 4. After it, only if all five pass: about 40 minutes
 
