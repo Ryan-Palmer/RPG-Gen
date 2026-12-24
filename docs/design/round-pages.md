@@ -118,6 +118,9 @@ plain miss: a hit told as a blow on the guard.
   ten seen fights, 45 round pages) still had the "No blow is struck" words here, and about four pages told a success as a miss. "It wounds nobody" is left out when the act does hurt somebody.
   **The bar for the next tuning run, set before it:** on the same ten fights, no page tells a success as a miss, and no act that the first tuning run told right is told wrong.
   If it holds, the pair follows; if not, the fresh fights are not spent.
+- Both builds are made again on v2 `f0d5428f` before that run (head is that v2 with this branch's `RPGGen.Eval` and sets). It brings a foe's breath (#407), leaving together (#397),
+  edges from clever acts (#398) and the end of a won fight (#401); code's lines now tell all four. Some fights so run on differently from the first tuning run: a page with no
+  match there is judged by the first half of the bar alone.
 - Words that name another foe than the dice are not told: "Bram gets the better of Shadow Pursuer."
 - A dying hero is "unconscious but still breathing", and the request asks also for "what could not be done at all".
 - A hero who is up is "awake, and does nothing", whatever the order says.
