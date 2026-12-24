@@ -202,3 +202,17 @@ The head build says "dirty" only because copies of the two answers sets lie untr
 **Open:** whether a spoken gift is left on the ground more often. Over the set, new made 10 things on the ground and head 4; of the things a person gave, 6 and 4.
 
 **People's lines in ordinary play** (the dev pair, 96 turn pages an arm, read by the author, who knew the arm): new 9 lines on 9 pages, about 1 page in 11; head 2 lines on 1 page.
+
+## 9. One more `blind3` pair, as evidence for Ryan (rule written before it ran)
+
+Mark 10 stays recorded as failed, whatever this pair says; it is not a second try at it. Ryan decides on landing. The same two builds (new 3f689411, head
+fd4e5a87), the same set and parts, 3 repeats, side by side. **There is no third pair.**
+
+1. **Gains kept:** the second pair is reported alone, then both pairs pooled (210 attempts an arm), read against head less 6. `GuardDenied` beside it.
+2. **Gifts left on the ground.** Read: every page of the 7 `d-gift` and 4 `d-promise` items, both pairs, both arms (132 pages). A page counts when a person outside
+   the party hands a thing to a party member on the page, or the member is said to have it from them, and after the page the state has that thing on the
+   ground, or nowhere. A thing under another name in the member's hands does not count; a thing only offered, promised or set down on purpose does not count.
+   Two fresh Opus readers get the page and what the page changed in the state, in mixed order, never the arm or the pair. A page counts when both say so; pages
+   where they differ are listed.
+3. **A fault of #379** is: new has at least 4 more such pages than head in the second pair alone, or at least 6 more in both pairs pooled. The first pair was seen
+   before this was written (things given and made on the ground: 6 on new, 4 on head), so the second alone is the cleaner figure.
