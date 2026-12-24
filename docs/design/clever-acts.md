@@ -78,7 +78,7 @@ If S1 or S2 fails, the edge gets weaker; the mark stays.
 
 - **Q1** At least 85% get the labelled answer. **Q2** At most 15% of the OTHER acts get an edge.
 
-Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the first): Q1 76.7%, Q2 56.4%. Acts that only watch, study, get up or take something were read as an opening. The second wording names the roll and says that watching an enemy does nothing to it: Q1 87.5%, Q2 17.9% (`20261224-012400-398-seen-2`). The third says that an act to scare off or calm is "stop" and one that blocks or disarms is "weak", even when it also distracts. **The rule for the choice, set before the third run:** of the two wordings, the one with fewer wrong answers on the seen set goes to the blind set, as it is; on a tie, the second.
+Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the first): Q1 76.7%, Q2 56.4%. Acts that only watch, study, get up or take something were read as an opening. The second wording names the roll and says that watching an enemy does nothing to it: Q1 87.5%, Q2 17.9% (`20261224-012400-398-seen-2`). The third says that an act to scare off or calm is "stop" and one that blocks or disarms is "weak", even when it also distracts. **The rule for the choice, set before the third run:** of the two wordings, the one with fewer wrong answers on the seen set goes to the blind set, as it is; on a tie, the second. The third: Q1 94.2%, Q2 10.3%, unclear 14.2% (`20261224-012518-398-seen-3`), 7 wrong against 15. **It is frozen here, and the blind set is run once with it.**
 
 **Live,** on a new frozen set of fights whose scripts try clever acts, the old build beside the new:
 
