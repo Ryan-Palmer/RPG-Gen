@@ -52,12 +52,12 @@ module ArcDraft =
 
     type TurningPoint =
         {
+            /// The cast name of the place where it happens (#469). First, so the writer picks it before the event.
+            Place: string
             What: string
             Lead: string
             /// Cast names.
             Needs: string list
-            /// The cast name of the place where it happens (#469).
-            Place: string
             /// One sentence: what keeps people out of that place when the party arrives.
             Barrier: string
         }
