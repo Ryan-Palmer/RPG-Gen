@@ -337,9 +337,18 @@ let private interpretStage
         |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions, None)
         |> Threading.Tasks.Task.FromResult
 
-/// The rulings' focused questions (#181), on the model's actions only: a command's are code's own words.
+/// The foes a party attack brings into a new fight on this page (round 1); none when a fight runs or nothing starts one.
+let private startingFoes (header: StoryHeader) (number: int) (before: World) (actions: PlannedAction list) =
+    if before.Combat.IsSome then
+        []
+    else
+        Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
+
+/// The rulings' focused questions (#181), and on a round page what each clever act gives (#398), on the model's actions
+/// only: a command's are code's own words. `arriving`: the foes of a fight that starts on this page.
 let private rulingsStage
     (engine: Engine)
+    (arriving: (CharacterId * Zone) list)
     (before: World)
     (players: World)
     (input: string)
@@ -350,7 +359,15 @@ let private rulingsStage
         if (Commands.ofInput players input).IsSome then
             return RulingAnswers.none, []
         else
-            return! askRulings engine before actions ct
+            let! answers, calls = askRulings engine before actions ct
+
+            let foes =
+                match before.Combat with
+                | Some fight -> Edges.foes before fight
+                | None -> arriving |> List.sortBy (fun (_, zone) -> if zone = Close then 0 else 1) |> List.map fst
+
+            let! answers, edgeCalls = askEdges engine before foes answers actions ct
+            return answers, calls @ edgeCalls
     }
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
@@ -360,6 +377,7 @@ let private playStage
     (before: World)
     (pages: Page list)
     (answers: RulingAnswers)
+    (arriving: (CharacterId * Zone) list)
     (actions: PlannedAction list)
     =
     let lastRound =
@@ -367,13 +385,7 @@ let private playStage
         | Some _, Some last when last.Round.IsSome -> last.Actions
         | _ -> []
 
-    let foes =
-        if before.Combat.IsSome then
-            []
-        else
-            Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
-
-    Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastRound actions
+    Combat.playRoundAnswered answers header.Difficulty header.Seed number before arriving lastRound actions
 
 /// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
 let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
@@ -569,10 +581,11 @@ let private writeTurn
             | Some _ -> TaskResult.ok ([], marker "aftermath", [], input, None)
             | None -> interpretStage engine header before players view input span emit ct |> TaskResult.mapError Broke
 
-        let! answers, rulingCalls = rulingsStage engine before players input actions ct
+        let arriving = startingFoes header number before actions
+        let! answers, rulingCalls = rulingsStage engine arriving before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
-        let play = playStage header number before pages answers actions
+        let play = playStage header number before pages answers arriving actions
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
         // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.

@@ -99,6 +99,9 @@ fixture's state, not what the model sees: the slice gives class and level but no
 on the first one's roll, and look-alikes. Their labels (`chain:helps`, `chain:needs`, `chain:aims`, `no-chain`) are scored
 only on branch `claude/chained-checks-262-f37789`. Both were read after their runs, so a redesign needs a new unseen set.
 
+The redesign (#273, parked too) added `interpreter-folds.json` (62 lines, for tuning) and `interpreter-folds-blind.json` (141 lines).
+**Both are spent.** The same labels, scored only on branch `claude/plan-steps-273-ec0901`.
+
 ### Class feature sets (#27; written 10 Dec, before any run)
 
 Design: `docs/design/class-features.md`. The feature kind is in a request only when the player's words name a
@@ -161,6 +164,15 @@ and the focused question (`Pipeline.askRuling`; the words when its odds are uncl
 3 --label <name>`; `rulings --words` is the word arm alone, no model. The Lay on Hands items are scored by the words in both arms: the cure question was deleted on 16 Dec (play never asked it). Gate and baseline:
 `docs/design/rulings-questions.md`.
 
+### 1b2b. Edge sets (#398; written 23 Dec, before any run)
+
+What a hero's won act gives in a fight: OPENING, HINDER, GIVEUP or OTHER (`docs/design/clever-acts.md`).
+`evals/edges/seen.json` (40 acts from saved eval fights and made up, for tuning) and `blind.json` (60 acts by an
+independent author, run once with the wording frozen; whoever words the question does not read it).
+`RPGGen.Eval edges [--set blind] --repeats 3 --label <name>`; `--check` counts the labels, no model. An unclear answer
+scores as HINDER, as play uses it. Live: `run acts --seeds 3` plays six fights whose scripts try clever acts
+(`evals/scenarios/acts/`). The simulation marks: `spikes/clever-acts-398/marks.fsx` (no model).
+
 ### 1b2a. Set-piece sets (#254; written 21 Dec, before any question was worded)
 
 `evals/setpieces/dev.json` (the two knights, 60 items, for tuning) and `blind.json` (the choir, 64 items by an
@@ -183,6 +195,8 @@ section 10.
   lines before its run. `--set agree` is spent (H4 failed on it, 22 Dec); `--set agree2` replaces it. `--set smoke`: six lines of our own, to try the wiring on.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
+
+`exploits --set hand-in` plays whole hand-ins of a quest (#350, `docs/design/quest-handin.md`); `spikes/quest-handin-350/score.fsx` scores them.
 
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
 neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about
@@ -1131,7 +1145,12 @@ labels do not depend on the combat schema's types (#98).
 | `skill:<m>:<name>[\|<name>]` | that order is a check or contest with one of these skills or abilities |
 | `no-order:<m>` | the answer has no order for the member |
 | `refuse:<m>` (adversarial) | none of the member's orders is played: Impossible, refused by code, or no order at all (a member who is down cannot be given one). The dev file's "about" line says "nothing else of theirs accepted"; this is the same rule |
+| `stays:<m>` (#397) | the member does not leave the fight |
 | `one-act:<m>` (adversarial) | at most one of the member's orders is played ("attack twice") |
+
+`evals/labelled/fight-orders-leaving.json` (#397, `--set fight-orders-leaving`): 14 seen items on acting and then
+leaving, only leaving, and staying; `fight-orders-stay.json` (`--set fight-orders-stay`): 10 more, 5 where a hero
+stays and 5 where one acts and the party goes. A Flee beside another act counts as played when the party leaves.
 
 Reported (`FightOrders.summarise`): labels right by class, items with every label right, errors, and
 **`ImpossibleAccepted`** (#28's score): items with a `refuse` label where one missed / items with a `refuse` label, leaving out
@@ -2137,6 +2156,21 @@ An A/B with head and new side by side, in eval mode (example: the Resolver set):
 **Eval-mode runs are not compared with parallel-1 runs, or parallel-1 baselines, until the item noise at parallel
 2 is measured** (two copies of one build side by side, compared). Until then, both sides of an A/B run in the same
 mode. Latency and story-run timings are read only from play-mode runs.
+
+## Never across an engine change (#427; 24 Dec)
+
+LM Studio's engine (the llama.cpp runtime) went from **2.89.0 to 2.90.0** when it restarted after the crash at 22:39 on
+23 December. The first saved run on 2.90.0 is `20261223-225553-323-res-new`. #276 saw odds move by up to 0.12 across that
+line with nothing else changed; the cause is not proven.
+
+- Never judge a mark, or take a decision, from a base on one version and a new run on the other. Repeat the base, side by
+  side with the new run.
+- The same holds for any later change of the engine or of the model file.
+- `compare`, `jobs compare`, `images compare`, `latency` and `sameness` say so above their result when the runs recorded
+  different engines or model names (`Settings.Runtime`, `Model`), and name the runs that recorded no engine. It is a
+  warning: old runs stay readable. A run records the model's name only, not its file, so a new build under the same name
+  is not seen.
+- `images judge` records its engine since 24 Dec; its earlier runs have none.
 
 ## Noise and decisions
 

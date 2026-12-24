@@ -29,7 +29,8 @@ let private fighting (order: Combatant list) (current: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private partyAt id initiative =
     { Id = id

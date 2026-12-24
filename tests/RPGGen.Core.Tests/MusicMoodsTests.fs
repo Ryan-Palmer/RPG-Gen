@@ -45,7 +45,8 @@ let private fight: Combat =
       Order = []
       Timers = []
       StartedOnPage = 1
-      Fled = None }
+      Fled = None
+      Edges = None }
 
 [<Tests>]
 let tests =

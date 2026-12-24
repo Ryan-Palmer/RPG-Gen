@@ -192,6 +192,7 @@ intent, then the kind.
 
 Kinds:
 - Attack: striking a foe in the fight. Give the target and the weapon item the actor holds (null for unarmed).
+  A member told only to fight strikes with the weapon they hold, a spellcaster too: never add a spell.
 - Check: something that could fail and is not an attack. The reason, then the skill (SkillCheck), a raw ability
   (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Tending a
   fallen friend is Medicine. Standing up is never an order or a check: the code stands a prone member up as part
@@ -199,12 +200,15 @@ Kinds:
 - Contest: acting against a foe who resists: a shove or grapple is Athletics against Athletics or Acrobatics; a
   feint or trick is Deception against Insight.
 - Dodge: the member only defends this round.
-- Flee: the party breaks off and leaves by an exit.
+- Flee: the member does nothing this round but leave by an exit with the party.
 - Yield: the party gives up the fight.
 - Talk: words to the foes with no roll. A threat or plea meant to change their minds is a Check (Intimidation,
   Persuasion or Deception).
 - Impossible: the rules or the sheet forbid it (an item nobody holds, a foe who is not here, magic the
   character does not have, a second action in the same round). Say why.
+Leave: the exit the party goes out by at the end of this round, when the player's words take the party out of the
+fight; else null. A member who strikes, casts or does anything else and then leaves keeps that order: only Leave says
+that they go. The party leaves together, so Leave is null when a member stays behind to fight.
 Use only the ids in the lists you are given. One order per member."""
 
 /// How someone looks in a fight, never their numbers.
@@ -360,7 +364,12 @@ let aftermathNote (after: World) (aftermath: Aftermath.Aftermath option) =
 let private unrolledAct (world: World) (turn: RoundTurns.Told) =
     let name = Slice.name world turn.Who
 
-    match turn.Orders |> List.tryFind (fun order -> not (isBonusFeature order.Kind)) with
+    let own = turn.Orders |> List.filter (fun order -> not (isBonusFeature order.Kind))
+
+    // Beside a leaving, the act that was played is not always the first written (#397).
+    let played = if own |> List.exists _.Kind.IsFlee then own |> List.sortBy Leaving.rank else own
+
+    match List.tryHead played with
     | None -> $"{name} keeps on guard"
     | Some order ->
         match order.Kind with
@@ -480,6 +489,14 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Unrolled _ -> turn |> Option.map (unrolledAct world)
     | Refused(who, why) ->
         match turn with
+        | Some told when besideAct told && Leaving.tellsWhoStayed why -> Some why
+        // Forbidden, and all they do is leave: the player asked for it, so the page says why it did not happen.
+        | Some told when
+            besideAct told
+            && told.Orders |> List.exists _.Kind.IsFlee
+            && not (told.Orders |> List.exists Leaving.takesAction)
+            ->
+            Some $"{name who} does nothing else ({why})"
         | Some told when besideAct told ->
             if forNarrator then None else Some $"(a second order is not carried out: {why})"
         | _ -> Some $"{name who} does nothing this turn ({why})"
@@ -505,6 +522,26 @@ let private turnActs (world: World) (forNarrator: bool) (turn: RoundTurns.Told) 
 
     if RoundTurns.struck turn then acts else acts @ [ $"{Slice.name world turn.Who} does not attack" ]
 
+/// The party's leaving in words (#397): who got away, who was carried, and whether any foe struck as they went.
+let private leavingAct (world: World) (leaving: RoundTurns.Leaving) =
+    let names ids = ids |> List.map (Slice.name world) |> Names.joinAnd
+    let verb (ids: CharacterId list) = if ids.Length = 1 then "gets" else "get"
+
+    let carried = if leaving.Carried.IsEmpty then "" else $", carrying {names leaving.Carried}"
+
+    let struck =
+        match leaving.Strikers |> List.distinct with
+        | [] -> "no foe strikes at them as they go"
+        | [ one ] -> $"only {names [ one ]} struck at them as they went"
+        | foes -> $"{names foes} struck at them as they went"
+
+    $"{names leaving.Away} {verb leaving.Away} away from the fight{carried}; {struck}"
+
+/// What came after every turn, in order: its dice, then the party's leaving.
+let private endActs (world: World) (forNarrator: bool) (round: RoundTurns.Round) =
+    (round.End |> List.choose (act world forNarrator None))
+    @ (round.Leaving |> Option.map (leavingAct world) |> Option.toList)
+
 /// One turn's act in the Resolver's request on a round page (#210): its id, then what it did (`act`).
 let turnAct (world: World) (turn: RoundTurns.Told) =
     $"""- {Id.turn turn.Id}: {String.Join("; ", turnActs world false turn)}"""
@@ -516,10 +553,10 @@ let roundTurns (world: World) (round: RoundTurns.Round) =
         if round.Initiative.IsEmpty then "" else $"INITIATIVE:\n{Slice.rolls world round.Initiative}\n\n"
 
     let ending =
-        if round.End.IsEmpty then
+        if round.End.IsEmpty && round.Leaving.IsNone then
             []
         else
-            [ $"""- {Id.turn RoundTurns.endId}: after every turn: {String.Join("; ", round.End |> List.choose (act world false None))}""" ]
+            [ $"""- {Id.turn RoundTurns.endId}: after every turn: {String.Join("; ", endActs world false round)}""" ]
 
     let acts = (round.Turns |> List.map (turnAct world)) @ ending |> String.concat "\n"
     $"{initiative}TURNS, in turn order:\n{acts}"
@@ -527,8 +564,7 @@ let roundTurns (world: World) (round: RoundTurns.Round) =
 /// The round's dice as plain facts for the Narrator (#210), misses included, in turn order, with no numbers: each
 /// turn's acts (`turnActs`), then the dice after every turn.
 let roundDice (world: World) (round: RoundTurns.Round) =
-    (round.Turns |> List.collect (turnActs world true))
-    @ (round.End |> List.choose (act world true None))
+    (round.Turns |> List.collect (turnActs world true)) @ endActs world true round
 
 /// Appended to the narrator's request on a round page (§7): the round's dice in words (`roundDice`, #210) and who is
 /// down (`downNote`).

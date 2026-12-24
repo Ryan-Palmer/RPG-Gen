@@ -132,7 +132,8 @@ let private fighting (order: Combatant list) (world: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private wolvesOrder =
     [ partyAt "mira" 17; foeAt "grey-wolf" 14 Close; foeAt "scarred-wolf" 14 Near; partyAt "bram" 9 ]
@@ -214,6 +215,7 @@ let private member' name pronouns concept classKey (str, dex, con, int, wis, cha
         |> List.map (fun (name, kind, equip) ->
             { Name = name
               Kind = kind
+              Count = 1
               Equip = equip })
       GoldGp = 10 }
 

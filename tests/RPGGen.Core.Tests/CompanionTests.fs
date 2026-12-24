@@ -36,7 +36,8 @@ let private wolfFight: Combat =
             Zone = None } ]
       Timers = []
       StartedOnPage = 1
-      Fled = None }
+      Fled = None
+      Edges = None }
 
 let private levelled = Evolve.fold world (Xp.gain (mira' world) 2700 @ Xp.gain (bram' world) 2700)
 
