@@ -91,6 +91,8 @@ Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the 
 
 **One script, for the time only (24 Dec; `20261224-014416-398-live-old`, `-014519-398-live-new`, act-compass-1, seed 1).** 63 s on v2 (`f219c41d`), 100 s on this branch (`1d3ed018`), eval mode, 8 pages each, no failed turn. The new run was slower in every step, on the page outside the fight too, so most of it is likely the other run on the GPU. The edge question took about 0.26 s an act. Four acts were asked about.
 
+**The live runs, as they will be scored (written before them).** The six `acts` scripts, seeds 1 and 2 on this branch, seed 1 on v2 (`f219c41d`). The marks are for this branch; v2 is shown beside it. `spikes/clever-acts-398/live.fsx` counts L1 and L4 and writes the readers' packets; `readers.md` is their brief. L2 is the share of this branch's pages with a won act where both readers say YES; L3 the share of its won fights where both say YES.
+
 ## 5. For the coordinator to decide
 
 1. Is it right to leave lost fights alone, and to judge L3 on won fights? I recommend it: ending them for the player would take away the last stand.
