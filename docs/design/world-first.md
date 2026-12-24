@@ -591,9 +591,9 @@ only what the story needs. The world's settings (coast, farm ...) are labelled b
 - **Which places adjoin:** their exits; miles and land from `WayMeasured`. The long road is an ordinary way with miles.
 - **Kind of place:** `KindJudged(place, kind)`, as with `PlaceJudged` and `HubJudged` (in v2 after #349). Land stays on the ways, as `Terrain`.
 - **Spots:** the roll writes them in `MapDrawn`, on the first sheet number not in use, without the roads (the map bends those). A spot is good when its room is within the frame and touches no kept room and no other place's room (`Layout.room`, `frame`, `kept`, `touch`). At least one place goes near an edge with nothing between, for the road that leads on.
-- **Order of writing:** the places, their ways and miles, the spots, `RegionOpened` last. The first region is written too, at page 0.
+- **Order of writing:** the places, their ways and miles, the spots, `RegionOpened` last. The first region is written too, at page 0. All of it is on one page: places written a page earlier are drawn on the old map for good. So the 7 places worded behind the first page are made, with their spots, at page 0 too; only their words come later.
 - **Its name** comes from the call that words the places. The spike asks for it already; no plan reads it.
-- **Not before:** hidden spots are not written in play until the map session says that the map hides them (their names on the DM screen and in the view).
+- **Not before the merge:** the map hides what nobody has seen (built on `claude/map-acts-365` from `bba09d85`, not in v2 yet). No hidden spots are written in play until it is in v2.
 
 ### The run
 
