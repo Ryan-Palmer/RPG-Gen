@@ -1,0 +1,93 @@
+# The clocks go alone (#339)
+
+24 December 2026, on v2 `303ad7d7`. #335 and #336 are in the Backlog, so this asks what can go without them. No code is
+written for it yet. It replaces the page of the same name on `claude/clocks-go-339`.
+
+**Answer: the clocks can go alone. The pushes and the beats cannot.**
+
+## 1. What still counts pages
+
+64 different saved stories with an arc and 20 or more turn pages, 2,324 turn pages, played by bots
+(`spikes/clocks-339/pushes.fsx`; the same story saved in several runs is counted once).
+
+| What | How often | If it simply went | Verdict |
+|---|---|---|---|
+| A clock steps every 2, 3 or 5 pages ("MEANWHILE, away from the party") | told on 15.9% of pages | the villain's plan stays where it is | **goes** |
+| The stall nudge: two stuck pages bring a complication | 6.0%, with the late push | a party that waits is left to wait | **goes** |
+| "Did the party set this plan back?" | asked for each running clock, each page | nothing: it only delays a step | **goes** |
+| The reviser is asked because a front filled | 21 stories | nothing: no front fills | **goes** |
+| "This scene has run N pages. Let this page bring it to one of its endings" | told on 54% | scenes end only when their question is answered | **goes** (agreed 23 December; changes a prompt) |
+| An opened beat comes to the party after 4 pages; the aim after 16 idle pages | 45 of 64 stories | **acts could never end** | section 3 |
+| After 8 idle pages the aim's clues can turn up anywhere, and the reviser is asked | reviser: 18 stories | a lost pointer | with the pushes |
+| "Bring back" someone, every 8th page | 5.9% | old faces return less | stays for now (agreed) |
+
+A long rest already moves nothing (#338). What people want ("WHAT THEY WANT") stays: it needs a clock that has not
+ended, and now none ends except by its owner's death. The plotter still writes a plan with steps, which then waits.
+
+## 2. The clocks: what I would build
+
+Only deletions, in three commits:
+
+1. **The clocks**: `tick`, `fullest`, the nudge, `hindered`, the hinder question, `World.waitingFront`, the
+   front-filled trigger. The same deletion on the older branch was about 160 lines of app code and 260 of tests. Kept:
+   the event and note types, for old stories; `Complication`, which the late push still writes; #348's notes that wait
+   through a journey; #389's pages outside the plot.
+2. **The eval runner** records a plot step that changed nothing, as the server does. On its own, because
+   `MissingPlotSteps` counts it.
+3. **The scene line** and `sceneLong`. A prompt change, so the cassettes are recorded again if they no longer replay.
+
+**Marks without a model**
+
+| Mark | Bar |
+|---|---|
+| 90 saved stories go on for 18 quiet pages (`goon.fsx`): stories where a clock moves | 0 (unchanged v2: **80**) |
+| The same pages: beats opened, pushed and reached | the same, page by page, as unchanged v2 (which pushes a beat in 53 of the 90) |
+| Every saved story that loads today folds to the same worlds (`folds.fsx`) | all (3,642; 19 files do not load today) |
+
+The second mark is the one for "can acts still end": it is exact. A played run cannot show it, because an act ended on
+only 3 of the 2,324 pages.
+
+**Marks for one run**: the passive set (3 openings, 15 pages, a player who mostly waits), head twice and new once, 135
+pages. Two readers who do not know which is which.
+
+| Mark | Bar |
+|---|---|
+| Failed turns, broken rules, missing plot steps | 0 |
+| Pages with nothing new to see, hear or answer (both readers) | at most 10 points above the worse head run |
+| Reported, not marks: `StuckPages`, `Stalls`, scenes answered, seconds for a plot step | |
+
+`StuckPages` is no mark, because the nudge was built on that count and a party may dither.
+
+**GPU: about 34 minutes** (15 s a page, from #336's second run), and about 5 for the cassettes, a guess. If the reader
+mark fails, the scene line goes back first and the clocks are judged again.
+
+## 3. The pushes: not without a rule in their place
+
+- **In the code:** a beat's line is due only when everybody and everything it needs that is in the world is with the
+  party, or when it was pushed. On v2 nothing else brings them together (that was #335). A turning point whose person is
+  in another place than its own could then never come, and only a turning point ends an act.
+- **In the stories** (`spikes/clocks-339/acts.fsx`): 7 turning points opened, and 2 were due at some page with no push.
+  3 acts ended, all after their turning point was pushed. That is few, and a push after 4 pages hides what would have
+  come by itself. Of the 88 node beats that opened, 44 were due with no push.
+
+**What it needs, one of these:**
+
+| | Rule | Gain | Cost |
+|---|---|---|---|
+| A | An opened beat is due at once, wherever the party is, outside a safe place. It opens only by clues the party found | no page count left; `drift`, `comesHome`, `Pushed` go; no dependence on Core's place | the story's turn can come away from its place, up to 4 pages sooner than now. 12 of 88 node beats and 1 of 7 turning points opened without clues, and would not |
+| B | It waits at its place (#335) | what `player-paced.md` wants | blocked: Core's place is often wrong (#435) |
+| C | Leave the pushes | nothing breaks | a count of pages still moves the story in most stories |
+
+I advise C now and A next, with its own marks. **A is Ryan's to choose:** may the story's turn come as soon as the party
+knows enough, though they are somewhere else?
+
+## 4. The beats, routes and clues: not yet
+
+They are the only pointer to the turning point, and the only key that opens it. #337's belief replaces the pointer and
+#335 the key.
+
+## 5. A correction
+
+The first `goon.fsx` (23 December) had no arc writer in its fake, so the arc's part of the plot step never ran. Its "no
+beat is pushed" showed nothing. The check now runs that part, and finds the pushes on unchanged v2. `claude/clocks-go-339`
+deletes the pushes too, so it must not land without #335.
