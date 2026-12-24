@@ -32,6 +32,7 @@
     <Compile Include="Cues.fs" />
     <Compile Include="Objects.fs" />
     <Compile Include="Targets.fs" />
+    <Compile Include="LetGo.fs" />
     <Compile Include="Obstacles.fs" />
     <Compile Include="Evolve.fs" />
     <Compile Include="Arms.fs" />

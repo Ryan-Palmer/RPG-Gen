@@ -32,7 +32,8 @@ let private applied: Resolve.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
-      Dropped = [] }
+      Dropped = []
+      Untold = [] }
 
 let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
@@ -294,6 +295,37 @@ let tests =
                       1.0
 
               Expect.equal timings["idledropped"] 6.0 "the count marker"
+          }
+
+          test "a hero's thing that nobody spoke of stays theirs: no repair, and shown with the rejected ops (#284)" {
+              let take = TransferItem(ItemId "mira-dagger", Destination "old-tam")
+              let words = answer [ SetFact("tide", "out"); take ]
+
+              let shared =
+                  attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { words with
+                          Beat = "Mira breaks her bread and hands Old Tam the bigger half." }
+
+              Expect.isEmpty shared.Rejected "nothing to repair"
+              Expect.equal shared.Resolution.Ops [ SetFact("tide", "out") ] "not among the ops that stand"
+              Expect.equal (shared.Untold |> List.map _.Op) [ take ] "left out, with its reason"
+              Expect.stringContains shared.Untold.Head.Errors.Head "Dagger" "the reason names the thing"
+              Expect.equal shared.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "mira")) "still hers"
+              Expect.equal (Nets.droppedAs "untolddropped" shared.Dropped) [ take ] "counted"
+
+              let given =
+                  attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { words with
+                          Beat = "Mira hands Old Tam her dagger." }
+
+              Expect.isEmpty given.Untold "told, so it goes"
+              Expect.equal given.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "old-tam")) "his now"
           }
 
           test "a thing taken and made again is dropped once, under its own counter (#411)" {
