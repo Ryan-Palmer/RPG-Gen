@@ -83,4 +83,4 @@ Marks, head against new on the same scenarios and seeds, in one run, with two pa
 2. Tries that a player could notice going wrong: at most half of head's.
 3. Tries answered, and doubles in the record: no worse than head by more than head's own two passes differ.
 4. Events kept off page 0's record (#433, `spikes/story-bugs/opening-names.fsx`): no more than head's by more than 3 in 100. #433 keeps an event off when it names something of the cast that
-   page 0 does not, so casting every crate could hold back more of them (today 48 of 901, by its author's count).
+   page 0 does not, so casting every crate could hold back more of them (today 29 of 1,020, by its author's corrected count of 24 Dec; recount with the spike as #433 lands it).
