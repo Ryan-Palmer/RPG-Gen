@@ -134,6 +134,31 @@ A blind reader gets the 60 mishap pages mixed, with no build named (`spikes/lost
 
 **If it is tried again:** the first half alone ("or "here" if it is dropped or left behind"), with a new blind set, since this one has now been read. `DestroyItem` stays unnamed.
 
+## The shorter line: the last try (wording and marks committed before any run)
+
+The coordinator said yes to one more try, with the fault a player notices most as the first mark. The `TransferItem` line becomes:
+
+> - TransferItem when an existing thing changes hands: its Destination is the receiver's id, or "here" if it is
+>   dropped or left behind.
+
+`DestroyItem` stays unnamed. The set `lost-blind` was written by a fresh author who had seen neither the prompts nor the first set: 12 things put down on purpose, 4 handed to somebody, 12 that
+nobody lets go of. Head beside new in eval mode: the set 3 times and the main Resolver set 2 times, about 10 minutes.
+
+| | Mark |
+|---|---|
+| 1. Put down on purpose | the thing leaves the hero (`lost`, 36 answers): new at least 30, and at least 8 more than head |
+| 2. Nothing taken wrongly | on both sets, answers where an op takes a hero's thing that nobody let go: **0** |
+| 3. Handed over | `carried` on `lost-blind` (12 answers): at most 1 fewer than head |
+| 4. The main set | at most 5 fewer right labels than head (of 130); `carried`, `pay` and `no-op` lose none |
+| 5. Sound | errors: none; rejected ops on both sets together: at most 3 more than head |
+| Reported | copies made of a hero's thing; `DestroyItem` ops on anything; the same faults on head |
+
+**How mark 2 is read.** Every answer where an op moves or ends a hero's thing other than the one its label expects goes on a sheet with the page's words, and so does an equal number of other
+pages, mixed. A blind reader says whether the words leave the whole thing with its hero (`spikes/lost-items-284/reader-prompt-2.md`). "With" and "unclear" both count as taken wrongly. A thing
+that the words take is not wrong, since the op then agrees with the story.
+
+If any mark is missed, the line is not added and #284 is parked. There is no third wording.
+
 ## Left out
 
 The same check refuses clothes and bags ("Mira has no cloak", "Pip has no satchel": about 90), which the sheet does not
