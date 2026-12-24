@@ -2,54 +2,40 @@
 // (#43, off by default) and music (#47, off by default). Saved in localStorage and applied as data attributes on <html>, which book.css reads.
 // Loaded by its own script tag so main.ts stays untouched.
 
-export type TextSize = "small" | "normal" | "large" | "larger";
-export type Contrast = "normal" | "high";
-export type Motion = "system" | "reduce";
-export type Suggest = "off" | "on";
-export type Music = "off" | "soft" | "medium" | "full";
+import { el } from "./dom.js";
 
-export interface Settings {
-  size: TextSize;
-  contrast: Contrast;
-  motion: Motion;
-  /** Offer three moves under the quill when the reader pauses (#43). Off unless the reader turns it on. */
-  suggest: Suggest;
-  /** Music behind the page, and how loud (#47). */
-  music: Music;
-}
+type Setting = "size" | "contrast" | "motion" | "suggest" | "music";
+type Settings = Record<Setting, string>;
+
+/** Each setting: its `data-` attribute on <html> (and its choices' name), its title, and its choices. */
+const offered: { setting: Setting; name: string; title: string; choices: [string, string][]; first: string }[] = [
+  { setting: "size", name: "text-size", title: "Text size", choices: [["small", "Small"], ["normal", "Normal"], ["large", "Large"], ["larger", "Larger"]], first: "normal" },
+  { setting: "contrast", name: "contrast", title: "Paper", choices: [["normal", "Aged paper"], ["high", "High contrast"]], first: "normal" },
+  { setting: "motion", name: "motion", title: "Motion", choices: [["system", "Follow my device"], ["reduce", "Reduce motion"]], first: "system" },
+  { setting: "suggest", name: "suggest", title: "Suggestions", choices: [["off", "Off"], ["on", "Offer three moves when I pause"]], first: "off" },
+  { setting: "music", name: "music", title: "Music", choices: [["off", "No music"], ["soft", "Soft"], ["medium", "Medium"], ["full", "Full"]], first: "off" },
+];
 
 const storageKey = "rpggen.settings";
-const defaults: Settings = { size: "normal", contrast: "normal", motion: "system", suggest: "off", music: "off" };
 
 /** Sent on the document when a setting changes, so other parts of the page (the quill's suggestions) can follow it. */
 export const changedEvent = "rpggen:settings";
 
-const sizes: [TextSize, string][] = [["small", "Small"], ["normal", "Normal"], ["large", "Large"], ["larger", "Larger"]];
-const musics: [Music, string][] = [["off", "No music"], ["soft", "Soft"], ["medium", "Medium"], ["full", "Full"]];
-
+/** The saved settings; one that is missing or no longer offered is as it was at first. */
 function load(): Settings {
+  let stored: Partial<Settings> = {};
   try {
-    const stored = JSON.parse(localStorage.getItem(storageKey) ?? "{}") as Partial<Settings>;
-    return {
-      size: sizes.some(([size]) => size === stored.size) ? (stored.size as TextSize) : defaults.size,
-      contrast: stored.contrast === "high" ? "high" : "normal",
-      motion: stored.motion === "reduce" ? "reduce" : "system",
-      suggest: stored.suggest === "on" ? "on" : "off",
-      music: musics.find(([music]) => music === stored.music)?.[0] ?? defaults.music,
-    };
+    stored = (JSON.parse(localStorage.getItem(storageKey) ?? "{}") as Partial<Settings> | null) ?? {};
   } catch {
-    return defaults;
+    /* storage blocked or spoilt */
   }
+  return Object.fromEntries(
+    offered.map(({ setting, choices, first }) => [setting, choices.find(([value]) => value === stored[setting])?.[0] ?? first]),
+  ) as Settings;
 }
 
-function apply(settings: Settings): void {
-  const root = document.documentElement;
-  root.dataset.textSize = settings.size;
-  root.dataset.contrast = settings.contrast;
-  root.dataset.motion = settings.motion;
-  root.dataset.suggest = settings.suggest;
-  root.dataset.music = settings.music;
-}
+const apply = (settings: Settings) =>
+  offered.forEach(({ setting, name }) => document.documentElement.setAttribute(`data-${name}`, settings[setting]));
 
 function save(settings: Settings): void {
   apply(settings);
@@ -61,54 +47,29 @@ function save(settings: Settings): void {
   }
 }
 
-function choice(name: string, label: string, value: string, checked: boolean): HTMLLabelElement {
-  const input = document.createElement("input");
-  input.type = "radio";
-  input.name = name;
-  input.value = value;
-  input.checked = checked;
-  const text = document.createElement("span");
-  text.textContent = label;
-  const wrapper = document.createElement("label");
-  wrapper.className = "choice";
-  wrapper.append(input, text);
-  return wrapper;
-}
-
-function group(title: string, name: string, options: [string, string][], current: string): HTMLFieldSetElement {
-  const set = document.createElement("fieldset");
-  set.className = "setting-group";
-  const legend = document.createElement("legend");
-  legend.textContent = title;
-  set.append(legend, ...options.map(([value, label]) => choice(name, label, value, value === current)));
-  return set;
-}
-
 let settings = load();
 apply(settings);
 
 const button = document.getElementById("settings-button") as HTMLButtonElement | null;
 if (button) {
-  const panel = document.createElement("div");
-  panel.id = "settings";
-  panel.className = "settings-panel";
-  panel.hidden = true;
-  panel.setAttribute("role", "group");
-  panel.setAttribute("aria-label", "Reader settings");
-  panel.append(
-    group("Text size", "text-size", sizes, settings.size),
-    group("Paper", "contrast", [["normal", "Aged paper"], ["high", "High contrast"]], settings.contrast),
-    group("Motion", "motion", [["system", "Follow my device"], ["reduce", "Reduce motion"]], settings.motion),
-    group("Suggestions", "suggest", [["off", "Off"], ["on", "Offer three moves when I pause"]], settings.suggest),
-    group("Music", "music", musics, settings.music),
+  const panel = el(
+    "div",
+    { id: "settings", class: "settings-panel", hidden: true, role: "group", "aria-label": "Reader settings" },
+    ...offered.map(({ setting, name, title, choices }) =>
+      el(
+        "fieldset",
+        { class: "setting-group" },
+        el("legend", { text: title }),
+        ...choices.map(([value, label]) =>
+          el("label", { class: "choice" }, el("input", { type: "radio", name, value, checked: value === settings[setting] }), el("span", { text: label })),
+        ),
+      ),
+    ),
   );
   panel.addEventListener("change", (event) => {
     const input = event.target as HTMLInputElement;
-    if (input.name === "text-size") settings = { ...settings, size: input.value as TextSize };
-    else if (input.name === "contrast") settings = { ...settings, contrast: input.value as Contrast };
-    else if (input.name === "motion") settings = { ...settings, motion: input.value as Motion };
-    else if (input.name === "suggest") settings = { ...settings, suggest: input.value as Suggest };
-    else if (input.name === "music") settings = { ...settings, music: input.value as Music };
+    const changed = offered.find(({ name }) => name === input.name);
+    if (changed) settings = { ...settings, [changed.setting]: input.value };
     save(settings);
   });
   button.after(panel);

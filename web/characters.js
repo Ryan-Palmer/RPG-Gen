@@ -1,7 +1,7 @@
 // The character library (#330, docs/design/character-library.md): characters kept outside the stories, to see, make, change,
 // copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
 import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
-import { el, svg } from "./dom.js";
+import { button as made, el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { cameo } from "./panels.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
@@ -11,11 +11,7 @@ export function createCharacters(offer, back) {
     let writing = false;
     const heading = (text) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
     /** `whom`: said after the button's words to a screen reader, where many buttons have the same ones. */
-    const button = (text, act, name = "plain-button", whom) => {
-        const made = el("button", { type: "button", class: name, text, "aria-label": whom && `${text} ${whom}` });
-        made.addEventListener("click", act);
-        return made;
-    };
+    const button = (text, act, name = "plain-button", whom) => made({ class: name, text, "aria-label": whom && `${text} ${whom}` }, act);
     /** `said`: what was just done, told once the page is drawn again; the keyboard then starts from the heading. */
     const load = (said) => {
         if (writing)

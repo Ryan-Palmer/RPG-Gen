@@ -40,10 +40,6 @@ export class Book {
         this.left.replaceChildren(spread.left());
         this.right.replaceChildren(spread.right());
     }
-    /** Replace only the right page (a finished page replacing its live draft, same spread). */
-    showRight(content) {
-        this.right.replaceChildren(content);
-    }
     /** Turn to a spread. Resolves when the leaf has landed. A turn asked for while a leaf is in the air waits for it
      *  to land, then turns (unless a spread was shown meanwhile). */
     turn(direction, spread) {
@@ -70,7 +66,7 @@ export class Book {
         under.replaceChildren(forward ? spread.right() : spread.left());
         const front = el("div", { class: `face front page ${forward ? "right" : "left"}` }, old);
         const back = el("div", { class: `face back page ${forward ? "left" : "right"}` }, forward ? spread.left() : spread.right());
-        const leaf = el("div", { class: `leaf ${direction}`, "aria-hidden": "true" }, front, back, el("div", { class: "leaf-shade" }));
+        const leaf = el("div", { class: `leaf ${direction}`, "aria-hidden": "true" }, front, back);
         this.spread.appendChild(leaf);
         this.root.dataset.state = "turning";
         this.turning = new Promise((resolve) => {

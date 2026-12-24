@@ -2,7 +2,7 @@
 // and the scales come from Core (GET /api/creation); the page keeps the answers and sends each one to be read. The
 // talk ends in a brief, which the wizard sends with the new story.
 import type { BriefTalk, CreationView, QuestBrief, StoryScale, TalkAnswer, TopicReply } from "./api.js";
-import { el, svg } from "./dom.js";
+import { button as made, el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 export interface TalkActions {
@@ -33,11 +33,7 @@ export function createTalk(offer: CreationView, actions: TalkActions): Talk {
   const now = el("div", { class: "talk-now" });
   const status = el("p", { class: "wizard-hint talk-status", role: "status" });
 
-  const button = (text: string, act: () => void, main = false) => {
-    const made = el("button", { type: "button", class: main ? "surprise talk-main" : "talk-choice", text });
-    made.addEventListener("click", act);
-    return made;
-  };
+  const button = (text: string, act: () => void, main = false) => made({ class: main ? "surprise talk-main" : "talk-choice", text }, act);
   /** The talk's next view; what was said of the last one (a failure, perhaps) goes with it. */
   const show = (...parts: HTMLElement[]) => {
     status.textContent = "";
