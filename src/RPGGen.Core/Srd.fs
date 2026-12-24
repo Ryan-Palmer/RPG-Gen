@@ -945,8 +945,8 @@ let offeredBlocks: StatBlock list =
           []
           []
           []
-          [ attack "Club" 2 (Dice.d 1 4) Bludgeoning false ]
-          [ "club" ]
+          [ attack "Bare Hands" 2 (Dice.d 1 4) Bludgeoning false ] // or their own thing's name (`Arms`)
+          []
           10
           Cowardly
       statBlock

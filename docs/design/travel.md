@@ -407,7 +407,7 @@ Three of the four are among the seven threats, one among the eight quiet journey
 | E, H, T | 1 | 0 | |
 | X, contradicts | 1 | 1 | boots over a far-off door, seen through rain that blurs everything |
 
-The ten quiet walks have no counted fault. The readers' tables are the same in every cell, and both are the same model, so the second reading adds little. No further round: Ryan decides.
+The ten quiet walks have no counted fault. The readers' tables are the same in every cell, and both are the same model, so the second reading adds little. No further round. Ryan, told of the failed mark: "Yes, put it in" (24 December).
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 

@@ -1,6 +1,7 @@
 // The book's map (#340) behind the Places ribbon, against the fake engine: what is drawn, a place's slip, and setting out.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
+import { fork } from "./helpers.js";
 
 const story = "silver-compass";
 const panel = (page: BrowserPage) => page.locator("#panel");
@@ -65,9 +66,7 @@ test("the map by keyboard: Enter opens a slip, Escape puts it away, then the map
 });
 
 test("Go back there takes a turn", async ({ page, request }) => {
-  const made = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await made.body();
-  const id = made.headers()["x-story-id"]!;
+  const id = await fork(request, 0);
   await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We walk along the shore to the old ferry landing." } })).body();
 
   await openMap(page, id);

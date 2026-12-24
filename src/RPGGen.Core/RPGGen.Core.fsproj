@@ -21,6 +21,7 @@
     <Compile Include="data/Tables/Camp.fs" />
     <Compile Include="data/Tables/Rumours.fs" />
     <Compile Include="data/Tables/Things.fs" />
+    <Compile Include="data/Tables/WorkThings.fs" />
     <Compile Include="Odds.fs" />
     <Compile Include="data/Spells.fs" />
     <Compile Include="data/Features.fs" />
@@ -29,11 +30,11 @@
     <Compile Include="Events.fs" />
     <Compile Include="Turn.fs" />
     <Compile Include="Cues.fs" />
-    <Compile Include="Arms.fs" />
     <Compile Include="Objects.fs" />
     <Compile Include="Targets.fs" />
     <Compile Include="Obstacles.fs" />
     <Compile Include="Evolve.fs" />
+    <Compile Include="Arms.fs" />
     <Compile Include="Deaths.fs" />
     <Compile Include="Chapters.fs" />
     <Compile Include="Encounter.fs" />

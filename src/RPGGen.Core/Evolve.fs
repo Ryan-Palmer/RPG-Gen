@@ -461,6 +461,11 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Equipped = character.Equipped.Add id })
+    | TookUp(who, thing) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                FightsWith = Some thing })
     | Unequipped(who, id) ->
         world
         |> updateCharacter who (fun character ->
