@@ -42,3 +42,26 @@ let run (set: string) (repeats: int) (label: string) =
                 $"""{verdict}  {mark.Name}: {Stats.format mark.Found} {String.concat " " mark.Misses}""")
             |> SetRun.finish run marks
     }
+
+/// `--check` of the journey pages (marks P): what each will tell. No model.
+let checkPages (set: string) =
+    for item in JourneySet.items set do
+        printfn "%-10s %-9s %s" item.Id item.Want item.Beat
+
+    0
+
+/// The journey pages, written as play writes them, and `reader.md` for a blind reader.
+let runPages (set: string) (label: string) =
+    task {
+        let items = JourneySet.items set
+        let! run = SetRun.start "roads" set $"{items.Length} pages" 1 label
+        let! outcomes = items |> SetRun.ask run (JourneySet.write run.Engine)
+        File.WriteAllText(Path.Combine(run.Folder, "reader.md"), JourneySet.sheet outcomes)
+
+        let summary =
+            {| Failed = outcomes |> List.filter _.Failed.IsSome |> List.map _.Id
+               Named = outcomes |> List.filter (_.Named.IsEmpty >> not) |> List.map _.Id
+               Seconds = outcomes |> List.map _.Seconds |> List.sort |}
+
+        return SetRun.finish run summary summary
+    }

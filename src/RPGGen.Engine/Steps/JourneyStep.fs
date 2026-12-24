@@ -52,7 +52,7 @@ let private rowOf (world: World) (stop: RoadStop) =
 let private met (after: World) (stop: RoadStop) =
     match rowOf after stop, stop.Kind with
     | Some row, _ -> row.Text, $" At stake: {row.Choice}"
-    | None, RoadKind.Weather -> $"The weather turns on them: {after.Weather}.", ""
+    | None, RoadKind.Weather -> $"The weather changes: {after.Weather}.", ""
     | None, RoadKind.Threat ->
         let foes =
             Encounter.foesAt after stop.Place
@@ -120,7 +120,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 else
                     $" It is a stage on the way: {nameOf journey.Goal} is further off."
 
-            $"The party walks from {start} to {arrival}.{past}{slept} They are {onTheWay} on the road, nothing stops them, and they come to {arrival}.{onward}",
+            $"The party walks from {start} to {arrival}.{past}{slept} They walk for {onTheWay}, nothing stops them, and they come to {arrival}.{onward}",
             $"The party travelled from {start} to {arrival}.",
             $"A wide shot: {party} arrive at {arrival}.",
             RoadPrompts.arrivalNote

@@ -136,7 +136,7 @@ let commands =
           [ "roads" ]
           []
           [ set; "--check", Switch; repeats; label ]
-          "[--set tune|blind] [--check | [--repeats N] [--label L]]"
+          "[--set tune|blind|pages|pages-tune] [--check | [--repeats N] [--label L]]"
       spec
           [ "exploits" ]
           []

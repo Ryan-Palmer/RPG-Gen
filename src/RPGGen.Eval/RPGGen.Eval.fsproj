@@ -26,6 +26,7 @@
     <Compile Include="SetPieceSet.fs" />
     <Compile Include="DangerSet.fs" />
     <Compile Include="RoadSet.fs" />
+    <Compile Include="JourneySet.fs" />
     <Compile Include="SideQuestSet.fs" />
     <Compile Include="Metrics\ProseMetrics.fs" />
     <Compile Include="Metrics\FightMetrics.fs" />

@@ -249,6 +249,17 @@ goes back to design and is not patched. If only G fails, the map's button can la
 
 It goes in three asks: the questions (10), the pages (15), then stories and cassette (21).
 
+**Built, 24 December (no GPU).** The map's button sends the place's id with the turn (`Toward`), and `Pipeline.journeyOf` decides what the turn is. It is a page of its own (`JourneyStep.draft`) when `Road.alone` finds half an hour's march or more, nobody dying, no foe standing
+there and no danger to answer. Else the words are played as before, so a story without miles changes nothing. The Narrator is the only writer called; code writes the beat, the summary and the shot. After a stop the page has a "Go on" button for the same goal.
+Behind each page, `RoadStep.measureNew` asks the lengths of the ways that it made; a fault leaves them short walks.
+
+What stops them is told from the road table (#364): a row for the kind of stop and the land, not told before in the story, its people made as ordinary strangers. Three limits: rows that need magic or gods, or that ask what kind of place the road ends at, are left out, because we know neither;
+weather keeps code's own sky, because a row may contradict it; threats keep code's own foes, because the rows fix how many and who.
+
+**The pages' set** (`roads --set pages`, `JourneySet.fs`, frozen before any page was written): 24 cases on three made-up maps, two seeds each: 12 quiet, 4 with nights, 8 threats, 4 pieces of news about a place, 20 other stops. `pages-tune` is 8 pages on a fourth map, for wording the note.
+A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
+places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
+
 **Results, part 1.** Tuning round 1 (24 December, `20261224-000924-348-tune1`, build `9ea3bf9a`, one repeat): L1 22 of 24, L2, L3 and L4 with no miss, G1 11 of 12. **G2 failed: 2 of 12 were sent off**, both mixed acts, with 94% or more
 of the odds on the place, so a stricter limit would not help. NONE said only "none of these", and the mixed act was one clause among six.
 
