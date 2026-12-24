@@ -37,6 +37,7 @@ let private sets =
       "resolver-confirm"
       "resolver-falls"
       "resolver-lost"
+      "resolver-lost-blind"
       "resolver-conditions"
       "resolver-conditions-blind" ]
 

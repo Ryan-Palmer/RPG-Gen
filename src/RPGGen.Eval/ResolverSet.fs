@@ -44,13 +44,14 @@ let setName (set: string option) =
     | Some "confirm" -> Ok "resolver-confirm"
     | Some "falls" -> Ok "resolver-falls"
     | Some "lost" -> Ok "resolver-lost"
+    | Some "lost-blind" -> Ok "resolver-lost-blind"
     | Some "conditions" -> Ok "resolver-conditions"
     | Some "conditions-blind" -> Ok "resolver-conditions-blind"
     | Some "play" -> Ok "resolver-play"
     | Some "play-confirm" -> Ok "resolver-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, falls, lost, conditions, conditions-blind, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, falls, lost, lost-blind, conditions, conditions-blind, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
