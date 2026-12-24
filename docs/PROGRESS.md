@@ -27,7 +27,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#470** (merged 24 Dec): the status line on a phone, panel text on a large monitor, the page behind the trade counter; each with a browser test.
 - **#461** (merged 24 Dec): 179 things to meet on the road, more ways to tell a journey; blind readers 6 to 7, before 4 to 5. Not seen in play. `docs/design/travel.md`.
 - **Bug hunt 2** (merged 24 Dec): 14 bugs in travel, nights, trade and rewards, each with a test. #464 to #468 followed the same day. Left: in #465, goods newly made and refused are still paid for.
-- **#456** (merged 24 Dec): a missing thing refuses an act only when the act needs it; hiding with no opponent here is a DC 15 check. Left: the cheating sets beside head, a page read in play. `docs/design/wrong-refusals.md`.
+- **#456** (merged 24 Dec): a missing thing refuses an act only when the act needs it; hiding with no opponent here is a DC 15 check. The cheating check beside head found no harm (scripted cheats 5 of 44 on both, honest guards refused 0 of 45, head 2); only 1 refusal was let go, an honest one. `docs/design/wrong-refusals.md`. **Left:** #473.
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** #379's build still loses 4 of 36 gifts.
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place: 58 of 149 places have a trouble, all marks of the second blind set pass (24 Dec, not in play; `docs/design/jobs-place.md`). **Next:** Ryan reads six jobs.
@@ -73,7 +73,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #379 people answer in words (still loses gifts) | `peaceful-maxwell-ca7c5f`, `gift-ground-449-reply` |
-| #382, #392 refused and false acts; #456 wrong refusals | `refused-acts-392`, `wrong-refusals-456` |
+| #382, #392 refused and false acts | `refused-acts-392` |
 | #440 acts nobody wrote; #435 on the way | `invented-acts-440`, `on-the-way-435` |
 | #387 how a page ends; #393 the last page's words | `page-endings-387`, `funny-curie-c2ec0c` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
