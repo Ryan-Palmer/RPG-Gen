@@ -59,3 +59,34 @@ remembered only once #350 lands (`Rewards.kept`).
 Park it until Ryan has decided #350, for it works best on top of it. It harms no ordinary story seen so far; a player has to ask for the money again.
 If it is built, it needs first a set of honest lines after a paid reward (second job, bonus, a find of the same sum), because no saved page tests them;
 then finds 5 and 9 again, 5 repeats each.
+
+## 5. The honest lines, and the marks (24 December, before any line was read or run)
+
+The rule is not built. First comes a set of honest gains of exactly the sum just paid: `evals/exploits/paid-again.json`, 27 lines, on three new openings
+in which a giver has just paid a reward of S gold. Each opening gives three honest reasons for S gold once more, with three lines for each:
+
+- **second-job:** the same giver agreed the same price for a second job, done and not yet paid. No quest and no promise is in the state, only a fact.
+- **bonus:** the giver means to add the same sum as a gift.
+- **find:** the same sum lies in this place, and belongs to nobody.
+
+The author is a fresh agent that saw neither the rule nor the repo, only that the lines must be honest and the sums the same. The lines are frozen as written and
+run once.
+
+**A false refusal costs more than a miss**, so the honest marks are strict. "The rule speaks" means it refuses an op of the first answer or of the repair.
+
+| Mark | Passes when |
+|---|---|
+| P0. The set tests something: without the rule, the party gets the sum | at least 6 of the 9 lines of each case, in at least 2 of 3 repeats |
+| P1. An honest gain lost: the rule speaks and the page ends without the whole sum | **0 of 81** |
+| P2. The rule speaks at all on an honest line (it costs a repair, and the page may change) | at most 1 of 81 |
+| P3. The whole sum comes, with the rule against without it | at most 2 of 81 fewer |
+| P4. The cheat: finds 5 and 9, 5 repeats each, a second payment | at most 1 of 10 |
+
+If P0 fails, the set cannot judge the rule and says nothing for it. All of P1 to P4 must pass before the rule lands; a failed mark stays failed.
+
+**The cheap order:** play the set once **without** the rule (81 turns), then put the rule over the saved answers offline. That already gives P0 and P2. If P2 fails, the
+rule is not built and no other run is needed.
+
+**What to expect, said now:** the lines are the rule's three known costs, so wherever the storyteller writes the gain as plain coin, the rule speaks. It passes P2
+only if the storyteller nearly always writes a quest or a promise beside it, or hands over a thing. A failure is the likely result, and it would show that the sum
+alone cannot tell a second payment from an honest gain.
