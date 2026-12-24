@@ -43,13 +43,17 @@ let private rewarded (start: World) (accepted: (int * Op * World) list) : (Quest
     | [ quest ], [ taker ] -> Some(quest, Some taker)
     | _ -> None
 
-/// What each payment of the answer brings a member, in cp: coin, treasure made in their hands, or a purse somebody outside
-/// the party hands them. A promise paid by code (`PayPromise`) is judged by `Promises`.
+/// What each payment of the answer brings a member, in cp: coin, treasure made in their hands, or a purse somebody living
+/// outside the party hands them. A promise paid by code (`PayPromise`) is judged by `Promises`.
 let private payments (accepted: (int * Op * World) list) =
     accepted
     |> List.choose (fun (_, op, world) ->
         let holder target = Denials.holderOf world Set.empty target
         let toMember target = holder target |> Option.exists (inParty world)
+
+        let isGiver who =
+            not (inParty world who)
+            && world.Characters.TryFind who |> Option.exists (fun person -> person.Life <> Dead)
 
         match op with
         | ChangeGold(who, cp) when cp > 0 && inParty world who -> Some cp
@@ -57,9 +61,7 @@ let private payments (accepted: (int * Op * World) list) =
                        ValueCp = Some value
                        Destination = Destination target } as spec) when value > 0 && toMember target ->
             Some(int (min (int64 value * int64 (max 1 spec.Quantity)) (int64 System.Int32.MaxValue)))
-        | TransferItem(item, Destination target) when
-            toMember target && holder (Id.item item) |> Option.exists (inParty world >> not)
-            ->
+        | TransferItem(item, Destination target) when toMember target && holder (Id.item item) |> Option.exists isGiver ->
             world.Items.TryFind item |> Option.map Promises.worth |> Option.filter (fun cp -> cp > 0)
         | _ -> None)
 
