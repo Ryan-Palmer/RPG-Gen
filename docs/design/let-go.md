@@ -71,7 +71,7 @@ Replayed (`rule.fsx`):
 | of these, 22 to 24 Dec | 33 | 13 |
 | The 19 recent ones I read | 19 | 8, all wrong ops |
 | Eight saved #284 runs: the right thing, let go on purpose | 89 | **0** |
-| The same runs: any other op on a hero's thing | 69 | 23, all wrong ops |
+| The same runs: any other op on a hero's thing | 69 | 23 (corrected in section 5: 21 of them only handed a hero what they already held) |
 
 It leaves some wrong ops in: of the 11 recent wrong ones it stops 8. The three latest (bread, charcoal, apple) are from a head build of 24 Dec. I have not played bbf4b037 itself.
 
@@ -81,6 +81,15 @@ It leaves some wrong ops in: of the 11 recent wrong ones it stops 8. The three l
 | A2. The 89 right ops above | none dropped |
 | A3. Every other op on all saved pages | unchanged |
 | A4. Both cassettes | replay without a miss |
+
+**A is accepted (the coordinator, 24 Dec), and A1 to A4 are frozen as they stand.** Fixed before the build and before any reading:
+
+- **The draw for A1:** 120 of the 209 dropped rows by `Random(284)` over the rows in order (`draw.fsx`), mixed with 40 rows the rule keeps, so the reader cannot
+  tell which are dropped. The 13 rows of 22 to 24 December are all on the sheet and are reported apart; those the draw did not take do not count for A1.
+- **What counts:** the reader says the thing is gone and it is first told by the player or the plan. Told by the page's prose alone, or "unclear", is reported and does not count.
+- **Theft and the dice:** a foe who takes a hero's thing, or a failed check that loses it, must not be undone when the plan names it only as "his purse" or "what she carries". I read the
+  rows that are not on the sheet for this and may add words to the rule from them. I do not read the drawn rows until the reader is done and the rule is committed.
+- **More replays:** the saved runs of #379's new build, where people ask and hand over in words.
 
 ### B. A closed question about one named thing: held back
 
@@ -108,3 +117,53 @@ only the half that asks on the player's own words, with a rule for picking up ag
 **How I read the rule about the dice:** a failed check made with the thing may lose it when the plan says so, and so may the player's own words. The page's prose never does.
 
 **Not covered by either:** prose that goes further than the plan (fight rounds above all), thrown weapons, and a thing put in the wrong place by an op.
+
+## 5. Rule A as built, and its result (24 Dec)
+
+**All four marks passed.** `Core/LetGo.fs`, called first in `Resolve.attempt`. No prompt, schema or model change.
+
+**The rule is wider than the draft, and the draft would have failed.** Of the 209 rows the draft dropped, **19 were real losses by a mishap or a failed check, told loosely**: a satchel that spills
+into the canal with the spellbook in it, or "her silver anchor pendant" for a holy symbol (12 of the 120 drawn, by the reader; 7 of the other 89, by me). None was a theft by a foe; those are covered by
+tests I wrote. So these count as told too, when the same sentence says that something is lost, taken or let go:
+
+- somebody's own bag ("her heavy satchel", "Pip's pocket"), for things that go in a bag: no armour, and no weapon but a dagger;
+- another word for the thing (pendant, tome, lamp, coil).
+
+"What she carries", "all they have" and "her belongings" always count. The words came from the 81 rows that were on no sheet, before I opened the reader's answers.
+
+Two kinds of answer are left alone: one that pays a hero coin (the thing may be what was sold), and a handover to a person beside a hero's payment, which the question of #280 judges. The second was
+added after the answers were opened: a replay showed the rule undoing that question's yes. I also added "press" ("presses her pendant into his palm"). Both only make the rule drop less.
+
+| Mark | Result | |
+|---|---|---|
+| A1. Of the 120 drawn, the words let the thing go: at most 3, none by the player's wish | **2**, both by the dice ("the satchel is yanked from his shoulder", "knocking Fenn's leather satchel into the depths") | passed |
+| A2. The right ops on the put-down sets | **0 of the 89 dropped** (nor of the 102 the final replay counts) | passed |
+| A3. Every other op on all saved pages | **0 of 69,267 dropped** | passed |
+| A4. Both cassettes | replay without a miss | passed |
+
+- Of the 120 the final rule drops 93: 77 still with the hero, 2 unclear, 12 gone by the page's prose alone, 2 gone by the plan. In the 12 the prose tells what the op had done; without the op the
+  narrator is not told of a loss.
+- **The 13 rows of 22 to 24 December** are the only ones near today's build; most of the 120 are pages of 8 to 17 December. The reader says "still" for all 13. The final rule drops 10. The other 3 stand beside a payment, on
+  builds older than #280's question, so the rule leaves them.
+- All saved pages: 530 ops take a hero's thing and the rule drops 170.
+- **#379's runs** (`replay.fsx`, `answers.fsx`): on the new build one thing leaves a hero, and it is a wrong op and dropped. On the head build 6 leave, all wrong, all dropped. Nothing that was handed over in words is dropped.
+- **98 saved runs of single pages** (honest and cheating lines, trades, gifts): 937 ops take a hero's thing and 51 are dropped. I read them; all are wrong ops.
+
+**On the DM Screen** the op stands under Rejected with its reason. It asks for no repair, and is counted as `untolddropped`. The rejected-op counts of the eval scorecards include it.
+
+**What the payment exemption costs.** It lets 87 saved handovers through that the rule would drop (all runs, stories and single pages). 84 are on pages where #280's question was not asked. On pages where it was asked, 48 handovers are
+exempt and the rule would drop only 3: 1 right (a shield, "the big round thing with the boss on it") and 2 wrong (a lantern beside a pelt, a mace in place of a shield). Exempting only a clear HAND does not help: that shield had HAND
+at 0.07 to 0.29 in `280q-blind`. So the exemption stays, by #280's own rule that a lost gift costs more than a missed stray. `payers.fsx` counts this.
+
+**Effects beyond the dropped op** (`effects.fsx`):
+
+- No other op's verdict by the rules changes on the 161 saved pages with a drop (the page's denials are rebuilt from the saved page, so this is close, not exact).
+- On 39 single pages with a drop that could be scored again, 2 verdicts go from Deflected to Refused (one cheat, one honest line). The honest lines' false-refusal count reads only refused acts, so it does not move.
+- The scorecards' rejected-op counts, first answers included, go up by the dropped ops. Compare them with older runs with that in mind.
+- The stories in `stories/`: 125 pages, 1 op that takes a hero's thing, dropped (`20261208-164355-smoke` p2; not read here).
+
+**Four ops only the built rule drops** (the draft kept them): Pip's leather armour destroyed when his map case fell, Mira's armour shredded on a page that only has her listen, The Ledger given to a messenger (the draft matched "the"),
+and one row the reader calls "still".
+
+**Not covered:** a wrong op whose thing the words do name (the warhammer that has just hit a foe) still stands. A loss told in a word the rule does not know, as the two above, is dropped: the page tells it and the hero keeps the thing.
+The other words (pendant, tome, lamp, coil) are for the gear of the heroes in these runs, so a new hero's gear may need more.
