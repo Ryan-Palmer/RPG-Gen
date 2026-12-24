@@ -70,6 +70,23 @@ let tests =
               Expect.equal (others |> List.map (Mechanics.biasDc gentle world)) others "unchanged"
           }
 
+          test "hiding with nobody here to hide from is a DC 15 Stealth check (#456)" {
+              let hide kind =
+                  let action =
+                      { checkAt (SkillCheck Stealth) Medium with
+                          Kind = Contest(kind, CharacterId "nobody", SkillCheck Perception) }
+
+                  (Mechanics.run (Rng.fixedRolls [ 10 ]) world [ action ]).Rolls
+
+              match hide (SkillCheck Stealth) with
+              | [ Checked(_, SkillCheck Stealth, dc, _, _) ] -> Expect.equal dc 15 "the SRD's Hide"
+              | rolls -> failtest $"%A{rolls}"
+
+              match hide (SkillCheck Athletics) with
+              | [ RollResult.Refused(_, reason) ] -> Expect.equal reason "the opponent is not here" "nobody to wrestle"
+              | rolls -> failtest $"%A{rolls}"
+          }
+
           test "the stabilising Medicine check keeps the SRD's DC 10 at Gentle" {
               let mira = mira' world
               let dying = Evolve.fold world (Harm.damage mira mira.Hp.Current Bludgeoning "a fall")

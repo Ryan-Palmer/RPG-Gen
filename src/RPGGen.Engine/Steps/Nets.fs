@@ -89,6 +89,7 @@ let all: Net list =
       net "stickyDc" None None (count "dckept") (count "dcchanged")
       acts "objects" None (seconds "objects") (count "objectrefused")
       net "owner" (count "ownerasked") (seconds "ownercheck") (count "ownerother") None
+      net "lack" (count "lackasked") (seconds "lackcheck") (count "lackfreed") None
       // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
       net "asked" None (secondsOf "askedcheck" [ "asked" ]) (count "personasked") None
       net "person" (count "personasked") (seconds "personcheck") (count "personno") None

@@ -342,6 +342,28 @@ let objects =
               Expect.isFalse (other "bram" "Bram opens the chest with its key while Old Tam watches." "key") "Tam after"
           }
 
+          test "the lack question is asked of ordinary things only (#456)" {
+              let bram = world.Characters[CharacterId "bram"]
+              Expect.isTrue (Objects.asksLack bram "his ribs" "Bram has no ribs") "a thing"
+              Expect.isFalse (Objects.asksLack bram "his money" "Bram has no money") "the sheet settles money"
+
+              Expect.isFalse
+                  (Objects.asksLack bram "his arrows" "Bram has no weapon that shoots arrows")
+                  "and ammunition"
+
+              Expect.isFalse
+                  (Objects.asksLack bram "his legendary blade" "Bram has no legendary blade")
+                  "a claim of more than an ordinary thing"
+          }
+
+          test "a refusal is let go only when every order is sure (#456)" {
+              let odds none has other = Some(Map [ "NONE", none; "HAS", has; "OTHER", other ])
+              Expect.isTrue (Objects.notLacking [ odds 0.1 0.5 0.4; odds 0.3 0.0 0.7 ]) "HAS and OTHER count together"
+              Expect.isFalse (Objects.notLacking [ odds 0.1 0.5 0.4; odds 0.4 0.3 0.3 ]) "one order unsure"
+              Expect.isFalse (Objects.notLacking [ odds 0.0 0.0 1.0; None ]) "no odds"
+              Expect.isFalse (Objects.notLacking []) "not asked"
+          }
+
           test "the owner question says someone else's only when every order is sure" {
               let odds (own: float) (other: float) = Some(Map [ "OWN", own; "OTHER", other ])
               Expect.isTrue (Objects.someoneElses [ odds 0.0 1.0; odds 0.2 0.8 ]) "both sure"

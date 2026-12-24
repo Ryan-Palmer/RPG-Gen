@@ -92,6 +92,32 @@ let ownerQuestion (actor: string) (thing: string) (input: string) (order: string
     let words = String.Join(", ", order)
     $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
 
+/// The lack question (#456, docs/design/wrong-refusals.md), asked only when the object check is about to refuse an act: is
+/// the thing one that the hero needs for it and has not got? Two orders.
+let lackRule =
+    "You help run a D&D storybook game. A hero cannot use a thing that they do not carry. You read what the player wrote and say whether the hero's act needs a thing that the hero has not got."
+
+let lackOrders = [ Objects.lackAnswers; List.rev Objects.lackAnswers ]
+
+/// `carries`: the names of everything the hero holds. `thing`: the words copied from the player's.
+let lackQuestion (hero: string) (carries: string list) (intent: string) (thing: string) (input: string) order =
+    let options =
+        Map
+            [ "NONE", $"{hero} must have it in hand or pack for this act, and nothing that {hero} carries is it"
+              "HAS", $"it is only another word for something that {hero} carries"
+              "OTHER",
+              $"{hero} need not carry it: it is part of the body, on the skin, something said or felt, a thing of somebody else's or a thing that is simply there; or {hero} only puts it away or is done with it, and the act goes on without it" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"{hero}'s act: {intent}"
+          yield $"""{hero} carries: {(if carries.IsEmpty then "nothing" else String.concat ", " carries)}."""
+          yield $"What is \"{thing}\" to this act?"
+          for word in order -> $"{word}: {options[word]}"
+          yield $"""Answer with one word: {String.concat ", " order}.""" ]
+    )
+
 // ---------- The rulings' focused questions (#181, docs/design/rulings-questions.md) ----------
 // Each sees one action's Intent (what the ruling reads) and a few facts code knows, never the state slice. Asked in
 // two option orders (forward and reversed); odds from logprobs (Llm.firstWordOdds), verdicts in Core/Rulings.fs.

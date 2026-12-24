@@ -586,6 +586,11 @@ let private act
             // A won shove knocks the loser Prone, a won grapple holds them (#133).
             let roll, spent = rollContest rng world actor kind opponent opposing Normal
             commit outcome roll (spent @ Rulings.contestWonWith answer world action.Intent kind roll)
+        // Hiding needs nobody to hide from (#456): the SRD's Hide action, a DC 15 Dexterity (Stealth) check.
+        | _ when kind = SkillCheck Stealth ->
+            let difficulty = StoryDifficulty.biasDc story Medium
+            let roll, inspired = rollCheck rng world actor kind difficulty Normal
+            commit outcome roll inspired
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | UseFeature(feature, target) ->
         let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
