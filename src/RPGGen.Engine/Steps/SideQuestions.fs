@@ -617,7 +617,7 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 let (WieldId weapon) = reply.Weapon
                 span.Tag("rpggen.attack.target", target)
                 span.Tag("rpggen.attack.weapon", weapon)
-                let settled = AttackChoice.settle world action target weapon
+                let settled = AttackChoice.settle world input action target weapon
 
                 if target <> AttackChoice.Nobody then
                     return settled, [ call ]
