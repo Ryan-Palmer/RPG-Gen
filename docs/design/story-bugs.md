@@ -162,3 +162,8 @@ each, the same two readers' questions with the changes in `fell-reader.md`:
 4. No living hero is told as dead, gone or missing: 20 of 20.
 5. Robbed: the way they went is on the page in at least 7 of 8.
 6. The storyteller's own words do not repeat code's line, or the request's ("could act", "did or tried"): at least 19.
+7. The page answers its heading: a reader of the heading and the page is not left asking whether the player's words were lost or
+   misread. At least 18 of 20 (asked for by the coordinator).
+
+No later request reads the words of such a page (a test, and a search of the code): the only questions that read a page's words are
+the plot step's about the page just written, and it leaves this one alone.

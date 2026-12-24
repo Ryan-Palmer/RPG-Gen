@@ -295,6 +295,20 @@ let aftermath =
                        | _ -> false))
                   "nothing more happens to them"
 
+              // The next page's writers do not get the words back.
+              let pages =
+                  [ { NotebookPromptTests.blank 0 with
+                        Events = compass @ met @ fallen }
+                    page ]
+
+              let next = Evolve.ofPages pages
+
+              for state in
+                  [ Slice.resolversState next pages
+                    Slice.narratorsState (PlayersView.seen pages "" next) pages
+                    NotebookPrompts.notebookNote next pages false ] do
+                  Expect.isFalse (state.Contains input) "gone from later requests"
+
               // Tearing the page out leaves the story as the fall left it, and the same seed tells it again.
               Expect.equal
                   (Aftermath.after (fun _ -> true) PipelineTests.header.Seed 1 before |> Option.map _.Events)

@@ -27,3 +27,5 @@ page's first). KIND, AWAKE, HARM and WAY are as above.
 - LOST (yes/no): is a hero that HEROES AFTER has as alive told as dead, gone, or not there?
 - ECHO (yes/no): do the words after the first line say again, in nearly the same words, that nobody was left standing to do it, that
   nobody could act, or that nobody did or tried anything?
+- ANSWERED (yes/no): THE PLAYER WROTE stands above the page as its heading. Reading both as a player would, is it clear what became of
+  those words? No if you are left asking whether they were lost, ignored or misread.
