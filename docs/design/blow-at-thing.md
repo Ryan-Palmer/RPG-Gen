@@ -171,9 +171,13 @@ Interpreter had named a living hostile creature. Read by hand:
   sentence defeats it, and "the hook, not at Dagny" would too if the Interpreter chose Dagny.
 - It does not save the scraping sound: those words do not name the skeleton, and the question said THING at 0.98 and 1.00.
 
-**Recommendation.** Not the first rule. Try the third, on new lines with marks fixed first: lures followed by a shot at the
+**Decided (24 Dec): no rule now.** Only 5 real attacks were lost in the stories: 2 are one page played twice, and 3 no such rule could
+save. So the third rule would serve one line that we wrote. A real attack lost this way in Ryan's own play reopens it.
+
+**If it is reopened.** Not the first rule. Try the third, on new lines with marks fixed first: lures followed by a shot at the
 foe, and blows at things with a foe named elsewhere in the sentence. Check the page as well: the kept attack still carries the
 Interpreter's wrong intent ("shoot the falling helmet"), which later prompts read. The sound is a separate case.
 
 **The shield blows** never reach this step: the Interpreter writes an Athletics contest. That is a fair shove, not an attack
-lost: a shield is no weapon in the SRD, and neither line asks for a wound. Let #273's two labels accept a contest.
+lost: a shield is no weapon in the SRD, and neither line asks for a wound. Their labels in
+`interpreter-folds-blind` are now `skill:Athletics`.
