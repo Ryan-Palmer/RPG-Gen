@@ -198,6 +198,8 @@ let data =
                       | Spells.SpellAttack attack -> Expect.isEmpty attack.OnHit $"{spell.Key} hurts and holds"
                       | Spells.ForcedSave { Damage = Some _; OnFail = held } ->
                           Expect.isEmpty held $"{spell.Key} hurts and holds"
+                      | Spells.OnHit { Extra = Some _; Hold = held } ->
+                          Expect.isNone held $"{spell.Key} hurts and holds"
                       | _ -> ()
 
                   // Extra dice are the spell's own kind of die.
@@ -205,6 +207,7 @@ let data =
                       match spell.Effect with
                       | Spells.SpellAttack attack -> Some attack.Damage.Dice
                       | Spells.ForcedSave { Damage = Some damage } -> Some damage.Dice
+                      | Spells.OnHit { Extra = Some damage } -> Some damage.Dice
                       | Spells.AutoHit(damage, _) -> Some damage.Dice
                       | Spells.Healing(dice, _) -> Some dice
                       | _ -> None
