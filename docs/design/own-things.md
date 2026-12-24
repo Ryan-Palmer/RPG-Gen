@@ -87,6 +87,46 @@ Thieves and enforcers get a Cosh. The thing is settled at the fight, not as some
 
 The misfits: a farmer who "owes the grain merchant" got the merchant's ledger, and a library porter a crowbar. The first is mended after the check, in the only direction that cannot add a misfit: "owes", "fears" and "hates" now end the words about themselves. The table was not widened from what the set showed.
 
-Two limits. The readers are the same model and agreed on nearly everything, so they are close to one opinion. And in new settings half of the adults have bare hands (30 of 55), against 29% of the people in our saved stories: the table knows fishermen and gondoliers, not camel drivers. Not run: check 4, fight openings on the GPU.
+Two limits. The readers are the same model and agreed on nearly everything, so they are close to one opinion. And in new settings half of the adults have bare hands (30 of 55), against 29% of the people in our saved stories: the table knows fishermen and gondoliers, not camel drivers.
 
 **Checked after the build (coordinator's questions).** Nobody can come into a running fight: `StartFight` is refused in one, foes are read only as a fight begins, and nothing calls `Initiative.join`. If that changes, `Arms.takeUp` belongs beside it. Somebody recruited gets their class's sheet and kit, and keeps them on leaving (tested). The description and the concept are read whole, not cut like the work words: of 1,075 saved people, 33 get a thing from those two fields alone, and 2 of the 33 are wrong or doubtful (scavengers looking at a mace, a man hiding under a plank). The cut would lose the good ones too ("clutching a rusted axe").
+
+## Check 4: the 20 fight openings (24 December, once), both marks failed
+
+`spikes/own-things-442/openings.fsx`, `openings.tsv` (committed before the run) and `played.jsonl`; build `d4bc7a5c`, eval mode.
+
+| Mark | Result | |
+|---|---|---|
+| No page gives that person a club that is not theirs | 1 page does | failed |
+| At least 15 pages name the thing they have | 3 | failed: only 3 pages had a thing to name |
+
+Most of this is the draw, not the rule. The openings came from the old build's fights, and nobody asked first what the new build would do with them. In 9 of the 20 no fight began. In the other 11, 12 commoners entered: 9 had bare hands and 3 had a thing. So this set could not meet the second mark, and it says little about it.
+
+What it does show:
+
+- All 3 things were named: an oar, a dagger, and a club that is the man's own (an earlier page had made it).
+- The club that is nobody's (`fight-23`): the saved pages before it already said that this man raises a heavy club, and so did the player's line. The club was taken out of the state, not out of the old prose. The page's blow itself is "the shadow's fist".
+- The other 8 with bare hands were given no weapon to strike with.
+
+So "the page names the thing" rests on 3 pages. A fair check needs people for whom code chooses a thing, earlier pages that never say "club", and lines that surely start a fight.
+
+**A second and last set (coordinator), written before its run.** The marks are the same. `fair.fsx` holds the rule and `fair.tsv` the 20 places that it took, the first that fit in the order of a hash, one for each name and each story. Each person gets a thing; no earlier page or line says "club" or names the thing; nobody there has a club in their look or among their things; and Core starts a fight from the line, which is written by code ("Mira attacks Silas with the shortsword."). The part about looks was added after the first draw and before any play: 7 of its 20 people had a Club of their own from an old page, and the first mark could not fail on them. `fair.fsx score` counts: a page names the thing if a fight began and it says the thing's last word ("hook" for Boat Hook), and any page that says "club" or "cudgel" is read.
+
+**An old story that is carried on:** where a saved page has already told of somebody's club, a new page may tell of it again, though they have none now; that is left as it is.
+
+### The last set: the first mark passed, the second failed (24 December, once)
+
+Build from v2 `d481755e`, eval mode; `fair-played.jsonl`. Nothing is tuned from it.
+
+| Mark | Result | |
+|---|---|---|
+| No page gives that person a club that is not theirs | 0 of 20 pages | passed |
+| At least 15 pages name the thing they have | 8 | failed |
+
+A fight began on 9 of the 20 pages, and the person took up the expected thing on all 9. Of those, 8 name it.
+
+- **Named (8):** The Debt-Collector (cosh), Old Marrow (plank), Old Man Harl, Old Hobb and Salty Pete (boat hook), Old Tam (fishing knife), Elara the Smuggler (belaying pin), The Black Silt (cosh).
+- **A fight, not named (1):** The Ferryman (oar): the first blow killed them.
+- **No fight (11), so nobody took anything up:** Thistle, Slick-Eye, The Silent Toll, Silas the Mute, Silas, Kaelen, Captain Vane, Gravel-Tooth, Silas Vane, The Silversmith, Gammer Wen. The rule for the set checked that Core starts a fight from an attack action. It could not check that the turn makes one of the line, and on these pages none began. Their pages tell of a blow that misses, stops short, or finds nobody there.
+
+Why those 11 lines began no fight is not known: the script did not save the page's actions. All 20 people were Indifferent with one kind of line, so the attitude does not explain it. It is a question about how a plain attack line is read, not about whose thing it is.

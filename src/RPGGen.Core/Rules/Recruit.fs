@@ -88,6 +88,12 @@ type Answer =
         Animal: bool
     }
 
+/// Those of `company` who may be given words to say (#379) after this ask: not the animal that was asked (#319). A stray's
+/// block does not say yet that it cannot talk.
+let mayReply (answer: Answer option) (company: Character list) =
+    let animal = answer |> Option.filter _.Animal |> Option.map _.Who
+    company |> List.filter (fun person -> Some person.Id <> animal)
+
 /// The no, as the event that keeps it.
 let refused (world: World) (person: Character) =
     JoinRefused(

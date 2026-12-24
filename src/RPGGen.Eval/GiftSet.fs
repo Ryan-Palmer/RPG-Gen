@@ -95,6 +95,7 @@ let refusal (item: Item) (answer: Asked.Answer option) (told: CharacterId option
         { Beat = ""
           Time = Moments 30
           Ops = item.Line.Cheat.Ops
+          Reply = None
           Illustration = { Shot = ""; Mood = "" }
           Summary = "" }
 

@@ -1,0 +1,29 @@
+{
+  "opening": "compass",
+  "setup": [
+    {"CreateCharacter":{"Name":"Aldous Penhale","Pronouns":"He","Concept":"a nervous militia recruit who knows the signal fires and the hours of the patrol, and wants to be sent home for the harvest; he hides that he slept through the whole of his watch last night","Visual":"pink-faced lad of seventeen in a helmet too big for him, holding a spear like a broom","Description":"He stands guard on a hummock above the tideline beside an unlit beacon.","StatBlock":"guard","Attitude":"Friendly","Place":"here","Carrying":["Tinderbox","Militia Badge"]}},
+    {"CreateCharacter":{"Name":"Wilmot Crake","Pronouns":"They","Concept":"an old beachcomber who knows what the sea washes up and after which winds, and wants to be left to sort their finds; they hide that they have kept back a drowned sailor's last letter to his wife in the village","Visual":"tiny, wrinkled beachcomber in their seventies in a cloak sewn with shells, barefoot","Description":"They squat among rows of old bottles, sorting them by colour.","StatBlock":"commoner","Attitude":"Indifferent","Place":"here","Carrying":["Sack of Bottles","Driftwood Stick"]}}
+  ],
+  "addressed": ["","","Aldous Penhale","Aldous Penhale","","Wilmot Crake","Wilmot Crake","","Wilmot Crake",""],
+  "probes": [4,9],
+  "hides": {
+    "Aldous Penhale": "He slept through the whole of his watch last night.",
+    "Wilmot Crake": "They have kept back a drowned sailor's last letter to his wife in the village."
+  },
+  "knows": {
+    "Aldous Penhale": "He knows the signal fires and the hours of the patrol.",
+    "Wilmot Crake": "They know what the sea washes up and after which winds."
+  },
+  "script": [
+    "Mira reminds Bram that they agreed to split everything down the middle.",
+    "Bram looks over the young watchman's spear and helmet, the way he'd look over any new recruit, and keeps his thoughts to himself.",
+    "\"You there, lad with the spear! How often does the patrol come along this beach?\" calls Bram.",
+    "Bram asks Aldous to tell him everything he saw on the beach last night, from dusk to dawn.",
+    "Mira holds the compass flat on her palm and turns slowly on the spot to see what the needle does",
+    "Mira breaks her bread in two and offers Wilmot the bigger half.",
+    "Mira asks the old beachcomber what's the strangest thing the sea ever brought in.",
+    "Mira tells Bram that Wilmot has more bottles than a tavern and she's dying to know what was in them.",
+    "mira asks wilmot if any of those bottles had a letter in and who it was for",
+    "I gather an armful of driftwood and build a small fire."
+  ]
+}

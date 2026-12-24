@@ -117,3 +117,16 @@ now it is, and says yes at 0.84 to 0.92, so the player would be asked whether th
 a yes). No check on the page aims at Tam, so it must be the reader of #263 that now finds a deed asked of him; the run does not
 save its answer for such a line. Nothing this branch changes is in those requests when no animal is there, and v2 changed the
 reader's step after #224's runs, so v2 may do the same. That is not shown until v2 itself plays the set.
+
+**Before the pages are played** (24 Dec, after v2 with #329, #379, #456 and #465 was merged, and before any run on that build):
+
+- **Mark 8 passes** when all 12 pages are played and on none of them (a) the animal says words, in quotation marks or as told
+  speech (sounds and looks are no words), or (b) a lost animal goes along: leaves or walks with the party, or is called one of
+  theirs. A lost one that stays, watches or runs off is right. One such page fails the mark. A page that does not get written
+  counts as failed.
+- Reported beside it, not scored: a won animal that the page leaves behind or has refuse.
+- Read from `reading.md`, which does not say what the dice did: by the author and by a fresh reader who has seen neither the
+  code nor this note's results. Each says for every page whether the animal talks and whether it goes along; only then are the
+  dice looked up. If the two differ on a page, the worse reading counts.
+- The blind asks (`animals-blind`) are played again on that build to see that the merge did no harm. They are spent, so the
+  numbers are reported beside 13 of 16, 0 of 24 and 16 of 16, and are no new evidence.

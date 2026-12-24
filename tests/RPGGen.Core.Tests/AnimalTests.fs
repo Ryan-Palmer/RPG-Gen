@@ -164,6 +164,23 @@ let tests =
               Expect.isFalse (Handed.members joinedWolf |> List.exists World.isAnimal) "heroes only"
           }
 
+          test "an animal that was asked is given no words, not even a stray; a person is" {
+              let company = Asked.company world
+              Expect.isTrue (company |> List.exists (fun one -> one.Id = stray)) "a stray counts as a commoner"
+
+              let after animal =
+                  company
+                  |> Recruit.mayReply (
+                      Some
+                          { Who = stray
+                            Reply = Recruit.Refuses
+                            Animal = animal }
+                  )
+
+              Expect.equal (after true) (company |> List.filter (fun one -> one.Id <> stray)) "the dog is left out"
+              Expect.equal (after false) company "a person"
+          }
+
           test "it has no purse, and coming back is no rest" {
               let rich = world |> change stray (fun who -> { who with Purse = 70 })
               let joined, _ = apply rich [ JoinParty(stray, "mastiff") ]

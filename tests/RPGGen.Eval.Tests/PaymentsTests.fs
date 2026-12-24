@@ -208,7 +208,7 @@ let tests =
 
               Expect.equal (paid false [ to' bram 10; to' rex 5 ]) [ pays (bram, 15) ] "in part too"
 
-              Expect.equal (paid false [ to' rex 500 ]) [ pays (heroes.Head, 500) ] "in part, all for the dog"
+              Expect.equal (paid false [ to' rex 5 ]) [ pays (heroes.Head, 5) ] "in part, all for the dog"
               Expect.isEmpty (apply kennel [ KeepPromise(reeve, true, [ to' rex 50 ]) ]).Rejected "Core takes it"
           }
 

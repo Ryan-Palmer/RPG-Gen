@@ -352,7 +352,8 @@ let settle
             |> List.length
             |> markers "promisepart"
 
-        let beat = resolution.Beat
+        // The words of the person spoken to (#379) may hold what these checks look for.
+        let beat = Replies.heard world resolution
         let once = Care.once written
         let repeated = markers "caredropped" (written.Length - once.Length)
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct

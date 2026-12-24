@@ -330,6 +330,7 @@ let private resolution ops : Resolution =
     { Beat = "beat"
       Time = Moments 6
       Ops = ops
+      Reply = None
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 

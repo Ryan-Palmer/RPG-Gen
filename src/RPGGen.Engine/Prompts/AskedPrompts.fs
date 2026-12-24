@@ -76,6 +76,37 @@ let offerQuestion (page: string) (input: string) (name: string) (order: string l
           yield QuestionPrompts.oneWord order ]
     )
 
+// ---------- The spoken-to question (#379, docs/design/people-answer.md section 6) ----------
+// Asked before the Resolver when somebody here could answer: only a clear no leaves the page without a reply.
+
+let spokenToRule =
+    "You help run a D&D 5e storybook game. You read the last page of the story and the player's next words, and say whether the player's characters now speak to somebody else, or only act or talk among themselves."
+
+let spokenToQuestion (page: string) (input: string) (party: string list) (others: string list) (order: string list) =
+    let party, others = String.Join(", ", party), String.Join(", ", others)
+
+    let options =
+        Map
+            [ "YES",
+              "they speak or call out to one of the others, by name or not, answer them, or deal with them face to face"
+              "NO",
+              $"they only do something themselves, look, listen or search, or talk to each other ({party}) or to nobody; one of the others may hear it, or be spoken about" ]
+
+    String.Join(
+        "\n",
+        [ yield "THE LAST PAGE:"
+          yield page
+          yield ""
+          yield $"THE PLAYER'S CHARACTERS: {party}"
+          yield $"THE OTHERS HERE: {others}"
+          yield ""
+          yield $"THE PLAYER WRITES: {input}"
+          yield ""
+          yield "Do the player's words have a character speak to one of the others?"
+          yield! QuestionPrompts.optionLines options order
+          yield QuestionPrompts.oneWord order ]
+    )
+
 // ---------- The person's own answer (section 4) ----------
 
 let personRule =

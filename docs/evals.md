@@ -923,6 +923,9 @@ The roads set (`evals/scenarios/roads/`, #451, 24 Dec): one story per opening, 1
 other line presses the map's button (`{ "Press": "words" }`, the words for when no road is open): `run roads --seeds 2`.
 The scorecard's `Roads` holds the journeys and their time. Marks S1 and S2 in `docs/design/travel.md`.
 
+`run answers` (90 turns with `--seeds 3`) and `run answers2` (100 with `--seeds 1`): lines spoken to a person, and lines spoken to nobody (#379, `docs/design/people-answer.md`). Each was a blind
+set and is spent; `run talk` is the set the wording was changed on.
+
 The passive set (`evals/scenarios/passive/`, frozen 10 Dec): `bell-passive`, `compass-passive`,
 `greyhollow-passive`, one per opening, 15 turns each, no setup. Run with
 `RPGGen.Eval run passive --seeds 3 --label <name>` (9 stories, 135 turns plus about 135 short bot calls). Not run
@@ -2083,7 +2086,9 @@ person who says it, `narrator` (a party member, a stranger, or no speech) or `ei
 
 Every repeat must meet both. The question met both (`20261222-050353-46-speakers`, eval mode): 0 wrong in each, and 26, 25 and 25 of 30
 right. The confirmation set `evals/speakers/talk.jsonl` (13 talk pages, 19 quotations, labelled twice blind, all a person's)
-scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
+scored 0 wrong and 18 right in each repeat (`20261222-054829-46-talk`).
+`answers.jsonl` and `answers2.jsonl` (#379, pages with spoken replies: 83 and 72 quotations, run once each, 3 repeats): all right, 0 wrong
+(`20261224-092227-379-speakers`, `20261224-190739-379-speakers2`). The text rules scored 2 of 110 and 15 of 30, so they are not used (`docs/design/npc-voices.md`).
 
 ## Gift sets (#261, `docs/design/honest-gains.md`)
 
