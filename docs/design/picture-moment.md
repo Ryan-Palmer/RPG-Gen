@@ -1,6 +1,7 @@
 # The picture shows the page's act (#371, #372, #376, #377, #378)
 
-23 Dec 2026. A design; nothing is built or run. The faults and their numbers are in `picture-reading.md`.
+24 Dec 2026. **Nothing of this is in the app. The shot line (#371) failed its gate, so it ended there** ("The gate: fail", below). The code, with the `shots` command, stays on
+branch `claude/shot-line-371`. Take nothing from this page as how the app works. The faults and their numbers are in `picture-reading.md`.
 
 ## 1. The changes, in order of gain
 
@@ -189,6 +190,38 @@ Two blind readers read one after the other, a third only the split pages. A fail
 
 **After a gate that passes: the drawing check.** A better line is worth nothing if the picture is not better. Marks 8 to 10 above, drawn once on the gate's 48 pages, old line against new, same seeds, both with v2's portraits; two blind readers.
 Their limits stand. The hint from #378 (the first portrait is the person the line names first) is not in it: it needs its own mark and pages no one has seen.
+
+### The gate: fail (24 Dec, run `20261224-172635-371-gate`, eval mode, once)
+
+104 lines written, no call failed. Two blind readers read the 48 pages one after the other (`spikes/shots-371/gate.jsonl`, counted by `gate.cjs`).
+
+| Mark | Needed | Result | |
+|---|---|---|---|
+| 1. Shows one act that the page tells, both readers | 43 of 48 | **35** | fail |
+| 2. People only stand, sit, lie, wait or look | at most 5 | **11** | fail |
+| 2. Something the page does not tell | at most 2 | **5**, and 3 pages split | fail |
+| 14. Outdoor pages taken for covered; covered for outdoor | at most 5% each | 2 of 66; 0 of 33 | pass |
+| 14. No answer on the place | at most 15% | 10 of 99 | pass |
+
+No third reader was asked: the three split pages could only add to a count that is over already. 31 of the 48 lines are clean to both readers.
+
+**Why the lines fail:**
+
+- *A pose or a look in place of an act (11).* "Mira leans back against the rough bark", "Bram stares out at the churning sea". On the tuning pages it was 4 of 40. Nobody has counted how many of these pages tell an act that the line could have shown.
+- *A deed changed or added (4).* Pip "reaches for" shards he only sees; he "fanned out into the darkness" where the page says the mountain would not allow it; Mira scrapes "with a heavy tool" where the page has her fingers; Pip strikes a flint that the page gives to nobody.
+- *A hero stood up where the page has nobody (1).* "Ysolde stands by the marble stairs".
+- *The call's reasoning in the line (1).* "Fenn is not mentioned in the text. Ysolde." FLUX would have been given that sentence.
+
+The wording had 36 of 40 on pages near those it was tuned on (90%), and 35 of 48 here (73%). The mended inputs did what they were for: no line says "unconscious", and none names a secret.
+
+**So #371 ends** (the coordinator's rule, before the run): no other wording, no second gate, no pictures drawn, and the call behind `PageReady` is not built. The Resolver writes the shot line as before.
+
+**What it leaves:**
+
+- The openings, 8 of the 48, did better: an act on 7, a pose on 1, nothing untold. That was seen after the fact and on 8 pages, so it is no result. #372 (the first picture is always the party walking in) is a ticket of its own;
+  the same call for the opening alone would need its own mark and new pages.
+- Any later try starts from other pages: the frozen image set has now been read for this.
+- Today's lines have not been read on the gate pages. On 40 other pages they showed a told act on 21, and arm A on 35. So the new lines may well be better than today's and still not good enough; the marks asked for good, not for better.
 
 ### Results
 
