@@ -10,7 +10,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 
 **How we work**
 - Restart as v2, stack, push freely, VRAM limits: 7 Dec. `task` outside Core: 7 Dec. F# style pass: 8 Dec. Tests and CI: Expecto 7 Dec, #52 → #90, browser tests #299.
-- Code decides, the model makes simple choices, prose is for the story: #130 (10 Dec), design principle (11 Dec), prose audit #179.
+- Code decides, the model makes simple choices, prose is for the story: #130 (10 Dec), design principle (11 Dec).
 - Features: no permanent switches (#129), unwanted ones are deleted (#31, #30, #190). Clean-ups: #326, #359, #362. Code reviews: 9 Dec (8541fc6, and since cb0f607), #147, #153.
 - This PC's crashes: #209.
 
@@ -42,7 +42,7 @@ Dated one-line entries: what was decided, why, and the evidence (eval run id or 
 - How many foes: budget #134, #154; no limit #396. Warnings before a strike #286, a threat only heard #383 (not built). Creatures #346, #367, #406; dragon #407; own things #429, #442.
 
 **Goods, gold and promises**
-- What a page may give: legality question #245, #252, #261 → page limit #271, #312, #313. Denials #244, a no by a person #289, #265.
+- What a page may give: legality question #245, #252, #261 → page limit #271, #312, #313. Denials #244, a no by a person #263, #265.
 - Promises: #245 → `PayPromise` #251, #270; paid once #264, #332, #350, #354; purses #257. Sales #274, #282, #302, #295. A payer's gear #280. Price questions #287 (not built).
 - Treasure and coin #353, #413. Things made twice or taken #411, #424, #370. Things that leave a hero #284. Gold only #329. Lots #419. Trade screen #328.
 

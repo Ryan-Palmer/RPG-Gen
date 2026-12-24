@@ -20,14 +20,14 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-#442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). **Left:** 20 fight openings on the GPU.
-#435 moved, but still on the way (24 Dec; `docs/design/on-the-way.md`). The line for the Storyteller is on its branch, not run.
-#436 small acts the player writes that no page tells (24 Dec, counted, nothing built; `docs/design/lost-acts.md`). A third of the lines with several acts lose one. Proposed: one closed check between the beat and the page.
-#434 the opening's crate or boat is not in the state (24 Dec, counted; `docs/design/opening-thing.md`). **Next:** when #433 is in or out, replay the 39 tries (`spikes/opening-thing-434/replay.fsx`, 35 min GPU).
-#414, #362 smaller web page, Core and Engine (24 Dec; two parts of #414 and groups 1 and 2 of #362 are live). The rest waits for #328, #329, #433 and the branches that change `Resolve.fs`.
-#328 trade screen, step 1a (23 Dec, live with the fake engine only; `docs/design/trade-screen.md`). Write "We go into Hesper Pell's shop". **Next:** Ryan tries it, then step 1b.
-#365 a map for each act (24 Dec, live; `docs/design/map-acts.md`). Nothing opens a second map until #327 does.
-#381, #387, #393 why every page sounds the same (23 Dec, offline part live; `docs/design/same-pages.md`). `RPGGen.Eval sameness <run>` measures it. The wordings are being tried on the branches below.
+- #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). **Left:** 20 fight openings on the GPU.
+- #435 moved, but still on the way (24 Dec; `docs/design/on-the-way.md`). The line for the Storyteller is on its branch, not run.
+- #436 small acts the player writes that no page tells (24 Dec, counted, nothing built; `docs/design/lost-acts.md`). A third of the lines with several acts lose one. Proposed: one closed check between the beat and the page.
+- #434 the opening's crate or boat is not in the state (24 Dec, counted; `docs/design/opening-thing.md`). **Next:** when #433 is in or out, replay the 39 tries (`spikes/opening-thing-434/replay.fsx`, 35 min GPU).
+- #414, #362 smaller web page, Core and Engine (24 Dec; two parts of #414 and groups 1 and 2 of #362 are live). The rest waits for #328, #329, #433 and the branches that change `Resolve.fs`.
+- #328 trade screen, step 1a (23 Dec, live with the fake engine only; `docs/design/trade-screen.md`). Write "We go into Hesper Pell's shop". **Next:** Ryan tries it, then step 1b.
+- #365 a map for each act (24 Dec, live; `docs/design/map-acts.md`). Nothing opens a second map until #327 does.
+- #381, #387, #393 why every page sounds the same (23 Dec, offline part live; `docs/design/same-pages.md`). `RPGGen.Eval sameness <run>` measures it. The wordings are being tried on the branches below.
 
 **Counted or tried, then parked. Read the design before you take one up:**
 
