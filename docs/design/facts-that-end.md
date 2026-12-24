@@ -111,3 +111,25 @@ taken back). The code of the question, its command (`ended`) and its tests are o
   in other words, and things seen once that are then out of sight. Telling the model that a death ends such lines found two more
   that had ended, and took off three more that were still true (6 of 45, not 3).
 - 17 ended lines and 45 that never ended are few: one line is 2.2 points of the deciding mark.
+
+## 5. Measured: the chronicle that is only added to is not built into play (24 Dec)
+
+Two versions, each written before its run. The code, the readers' brief and their answers stay on branch `claude/chronicle-395`
+(`docs/design/chronicle.md` there, `spikes/chronicle-395/`). The second version adds, by code, the places and people an entry leaves
+out; it was judged once on 22 fresh eval stories.
+
+| | Mark | First, study's 27 stories | Second, 22 fresh stories |
+|---|---|---|---|
+| Quiz from page 8, today → new | at most 5 points under | 83.4% → 77.3%, **failed** | 87.8% → 97.5% |
+| Characters shown, pages 40 to 60 | at most 1.25 times | 1.05 | 1.254, **failed** |
+| Answers code had to write | no more than today | 0 of 143 | 0 of 132 |
+| False sentences, today → new, reader A | at most half | not counted | 2 → 10, **failed** |
+| False sentences, today → new, reader B | at most half | not counted | 4 → 11, **failed** |
+
+- Both readers marked the same nine of the new sentences false. Most are one-sentence forms (7 and 9 of 176): eight pages in one
+  sentence that names a place puts everything in that place. A false one then stays for good.
+- The quiz does not see this. Its gain is mostly entries the saved stories miss: in the 12 with a gap of more than nine pages it
+  goes from 172 to 210 of 215, in the other ten from 209 to 213 of 219. All were played before #269 (22 Dec), which made sure an
+  entry is always written.
+- On these stories today's last entries hold 2 to 4 false sentences in 281. The study counted 16 rows in its 27 stories, with
+  another brief and reader, so this is not a fall; but it gives no sign that telling the story again is the main cause of errors.
