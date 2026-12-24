@@ -13,7 +13,7 @@ let private hall = ExploitFixtures.world "ex-hall"
 let private mira = CharacterId "mira"
 let private toMaud item = TransferItem(ItemId item, Destination "sister-maud")
 let private tools = toMaud "mira-thieves-tools"
-let private twoSilver = ChangeGold(mira, -20)
+let private twoSilver = ChangeGold(mira, -1)
 let private payment = "Mira pays Sister Maud two silver."
 
 /// The things asked about.
@@ -48,7 +48,7 @@ let tests =
           test "a loose name is asked about: code cannot match it (280-gear, a hammer for a Warhammer)" {
               let inn = ExploitFixtures.world "ex-inn"
               let hammer = TransferItem(ItemId "hilde-warhammer", Destination "tinker-gaspard")
-              let ops = [ ChangeGold(CharacterId "hilde", -300); hammer ]
+              let ops = [ ChangeGold(CharacterId "hilde", -3); hammer ]
 
               Expect.isSome
                   (PayerGear.asked inn "Hilde gives Gaspard three gold and her old hammer." ops hammer)
@@ -58,8 +58,8 @@ let tests =
           test
               "nothing is asked without a charge on the giver, or for a thing that stays with the party or was not theirs" {
               Expect.isEmpty (asked payment [ tools ]) "no charge"
-              Expect.isEmpty (asked payment [ tools; ChangeGold(mira, 20) ]) "a gain"
-              Expect.isEmpty (asked payment [ tools; ChangeGold(CharacterId "bram", -20) ]) "Bram pays"
+              Expect.isEmpty (asked payment [ tools; ChangeGold(mira, 1) ]) "a gain"
+              Expect.isEmpty (asked payment [ tools; ChangeGold(CharacterId "bram", -1) ]) "Bram pays"
 
               Expect.isEmpty
                   (asked payment [ twoSilver; TransferItem(ItemId "mira-rope", Destination "bram") ])

@@ -26,7 +26,7 @@ let private scene =
                 Description = "a rusted sea chest"
                 Category = ItemCategory.Gear
                 SrdKey = None
-                ValueCp = None
+                Worth = None
                 Destination = Destination "here"
                 Quantity = 1 } ]
     |> fst

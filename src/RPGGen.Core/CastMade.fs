@@ -37,7 +37,7 @@ let creation (entry: CastEntry) : Op =
               Description = entry.Name
               Category = ItemCategory.Gear
               SrdKey = None
-              ValueCp = None
+              Worth = None
               Destination = Destination "here"
               Quantity = 1 }
 

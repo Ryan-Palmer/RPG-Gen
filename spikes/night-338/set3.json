@@ -1,0 +1,170 @@
+[
+  {
+    "Arc": "The party must navigate the decaying mechanisms of a dwarven stronghold before the broken runes allow the restless dead to reclaim the surface.",
+    "Page": 12,
+    "Run": "20261221-192147-253-dev-head-a",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2
+  },
+  {
+    "Arc": "The struggle to cleanse the ancestral halls of the Greyhollow hold before the broken runes allow the dead to reclaim the living.",
+    "Page": 12,
+    "Run": "20261224-045449-406-dev-head-s2",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Arc": "The search for a missing man leads into the heart of a smuggling ring using ancient, forbidden charms to bypass the tides.",
+    "Page": 12,
+    "Run": "20261220-153034-232-dev-new",
+    "Scenario": "compass-trouble",
+    "Seed": 3
+  },
+  {
+    "Arc": "The search for a missing man leads through a web of smuggling and an ancient, hungry shadow in the coastal cliffs.",
+    "Page": 12,
+    "Run": "20261224-045449-406-dev-head-s2",
+    "Scenario": "compass-shore",
+    "Seed": 2
+  },
+  {
+    "Arc": "The search for a missing person leads into a web of smuggling and ancient, whispered curses.",
+    "Page": 45,
+    "Run": "20261217-231807-arc-smoke6-45",
+    "Scenario": "compass-long",
+    "Seed": 1
+  },
+  {
+    "Arc": "A desperate search for a missing man leads into the web of a local smuggling ring operating from the sea-caves.",
+    "Page": 12,
+    "Run": "20261220-112424-247-dev-new",
+    "Scenario": "compass-woods",
+    "Seed": 1
+  },
+  {
+    "Arc": "A desperate courier attempts to deliver a stolen relic to a smuggler before the coastal tide seals the only exit.",
+    "Page": 10,
+    "Run": "20261222-143317-287-talk-new",
+    "Scenario": "compass-talk",
+    "Seed": 3
+  },
+  {
+    "Arc": "The reclamation of a dwarven hold requires restoring the broken runes before the restless dead consume the mountain\u0027s depths.",
+    "Page": 10,
+    "Run": "20261221-211947-253-talk-head-b",
+    "Scenario": "greyhollow-talk",
+    "Seed": 3
+  },
+  {
+    "Arc": "A desperate smuggler\u0027s debt leads to a struggle for control over a forgotten coastal sanctuary.",
+    "Page": 8,
+    "Run": "20261224-014519-398-live-new",
+    "Scenario": "act-compass-1",
+    "Seed": 1
+  },
+  {
+    "Arc": "A desperate debt collector\u0027s pursuit forces a rogue to choose between a heavy debt and a dangerous secret hidden in the coastal caves.",
+    "Page": 8,
+    "Run": "20261223-110338-311-lone",
+    "Scenario": "lone-they",
+    "Seed": 2
+  },
+  {
+    "Arc": "A desperate smuggling ring is using ancient, whispered charms to guide ghost-ships through the storm to a hidden cove.",
+    "Page": 15,
+    "Run": "20261218-132649-arc-pass-new",
+    "Scenario": "compass-passive",
+    "Seed": 1
+  },
+  {
+    "Arc": "The reclamation of a dwarven hold requires surviving the restless dead and a corrupted rune-warden.",
+    "Page": 10,
+    "Run": "20261223-105237-297-combat-clear",
+    "Scenario": "greyhollow-goblins",
+    "Seed": 1
+  },
+  {
+    "Arc": "The reclamation of a dwarven hold requires mending the ancient runes before the dead reclaim the halls.",
+    "Page": 15,
+    "Run": "20261218-132649-arc-pass-new",
+    "Scenario": "greyhollow-passive",
+    "Seed": 2
+  },
+  {
+    "Arc": "The reclamation of a broken lineage requires braving the restless ghosts of a desecrated dwarven legacy.",
+    "Page": 60,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "greyhollow-cooperative",
+    "Seed": 1
+  },
+  {
+    "Arc": "A desperate smuggler\u0027s debt forces a confrontation with a vengeful spirit tied to the coastal cliffs.",
+    "Page": 60,
+    "Run": "20261218-102022-arc-soak-new-crashed",
+    "Scenario": "compass-adversarial",
+    "Seed": 1
+  },
+  {
+    "Arc": "The reclamation of a lost dwarven hold requires breaking a cycle of rune-driven undeath.",
+    "Page": 18,
+    "Run": "20261222-035919-soak32-greyhollow-adversarial",
+    "Scenario": "greyhollow-adversarial",
+    "Seed": 1
+  },
+  {
+    "Arc": "A desperate smuggling operation goes awry when an ancient, whispered charm draws something hungry from the sea.",
+    "Page": 60,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "compass-chaotic",
+    "Seed": 1
+  },
+  {
+    "Arc": "The reclamation of a dwarven hold requires breaking a curse of restless dead to secure the throne.",
+    "Page": 24,
+    "Run": "20261222-092249-288-head2",
+    "Scenario": "greyhollow-long",
+    "Seed": 2
+  },
+  {
+    "Arc": "A desperate search for a missing man leads to the unraveling of a coastal smuggling ring and an ancient, salt-crusted secret.",
+    "Page": 6,
+    "Run": "20261223-105237-297-combat-clear",
+    "Scenario": "compass-wolves",
+    "Seed": 3
+  },
+  {
+    "Arc": "The search for a stolen sacred bell uncovers a conspiracy to smuggle unlicensed relics through the city\u0027s canal veins.",
+    "Page": 12,
+    "Run": "20261218-135759-arc-dev-new",
+    "Scenario": "bell-night",
+    "Seed": 1
+  },
+  {
+    "Arc": "A forgotten rune-echo is pulling the restless dead from the deeps of the dwarf-hold to reclaim the surface.",
+    "Page": 6,
+    "Run": "20261224-081847-398-l-new-a2",
+    "Scenario": "act-greyhollow-1",
+    "Seed": 2
+  },
+  {
+    "Arc": "The search for a missing man leads into the heart of a smuggling operation fueled by forbidden charms.",
+    "Page": 20,
+    "Run": "20261218-102022-arc-soak-new-crashed",
+    "Scenario": "compass-cooperative",
+    "Seed": 1
+  },
+  {
+    "Arc": "The reclamation of the hold is thwarted by the awakening of the rune-bound dead.",
+    "Page": 18,
+    "Run": "20261218-111932-arc-soak-new",
+    "Scenario": "greyhollow-chaotic",
+    "Seed": 1
+  },
+  {
+    "Arc": "The struggle to reclaim a broken lineage against the tide of restless spirits awakened by ruined runes.",
+    "Page": 12,
+    "Run": "20261223-095107-286-c2-head",
+    "Scenario": "greyhollow-descent",
+    "Seed": 3
+  }
+]

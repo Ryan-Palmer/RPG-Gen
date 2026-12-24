@@ -27,7 +27,7 @@ and it does not say what the party does, feels or decides.
 - Magic, gods at work, undead or monsters, unless you set `needs`. At most one row in ten may need them.
 - Sexual matters, harm to children, real peoples or faiths.
 
-`needs`: [] for nearly all rows; "Magic" if it only works in a world with magic; "Gods" if it needs gods that people worship (a shrine, a festival or a priest is fine without it).
+`needs`: [] for nearly all rows; "Magic" if it only works in a world with magic; "Gods" if it needs gods that people worship (a shrine, a festival or a priest is fine without it); "Harsh", threats only, if it holds people in chains, poisoned or forced from their homes, or the dead laid in the street.
 `settings`: where it can be. [] means it truly fits anywhere, a city and a mine included. Else from: City, Coast, Water (rivers, lakes, marsh), Farm, Mountain, Under (under the ground), Wild.
 Slots, only where a table allows them: {other} another person, {thing} an object, {place} a place. Each is filled with words like "Tamfred", "the ledger with a page cut out", "the tide mill", so the sentence must read well with those.
 
@@ -35,10 +35,10 @@ Slots, only where a table allows them: {other} another person, {thing} an object
 
 Write each file as JSON lines: one object a line, UTF-8, no blank lines, no comments, exactly these fields.
 
-**threats** `{"what","driver","needs"}` The trouble at the heart of a whole story, and what drives the person behind it.
+**threats** `{"what","driver","settings","needs"}` The trouble at the heart of a whole story, and what drives the person behind it.
 `what`: what is happening, big enough to need several places and people, seen from outside. `driver`: starts with "to" or "because", a human reason that would suit a baker as much as a judge.
 Do not name the trade or sex of the one behind it. "What" must be able to grow: somebody is doing it, on purpose, and it can still be stopped, bargained over or joined. No plain "wants power", "revenge" or "greed".
-Good: {"what":"Somebody is buying every well in the district and locking the lids.","driver":"because the water made their brother ill and nobody would listen","needs":[]}
+Good: {"what":"Somebody is buying every well in the district and locking the lids.","driver":"because the water made their brother ill and nobody would listen","settings":["Farm"],"needs":[]}
 
 **wants** `{"kind","text","needs"}` What one ordinary person privately wants. Small. Never a scheme, a threat or a danger to others. `text` starts with "to ", no he/she/they/his/her/their for the wanter
 (word round it), slots {other} {thing} {place} allowed, at most two. `kind`: Fetch (get a thing back or from somewhere), Deliver, Bring (somebody somewhere), FindOut, WinOver (somebody agrees),

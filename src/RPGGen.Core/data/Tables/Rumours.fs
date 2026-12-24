@@ -358,7 +358,7 @@ let rumours: Rumour list =
         Settings = [ Setting.Farm; Setting.City ]
         Needs = [] }
       { Truth = Truth.False
-        Text = "The harbour office will give you a copper for every rat tail. There's a notice up."
+        Text = "The harbour office will give you a gold piece for every sack of rat tails. There's a notice up."
         Really =
           "The notice asks for rope tails, the short ends of old rope, and a woman with a full sack of rats is arguing with the clerk."
         Settings = [ Setting.Coast ]

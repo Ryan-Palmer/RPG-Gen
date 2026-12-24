@@ -1,6 +1,6 @@
 # Music behind the page (#47)
 
-Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down keep a record without a sound and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); full precision without MP3 did not win a second one (section 6). The sampler is the last thing to try (section 7, a proposal).
+Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down keep a record without a sound and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); full precision without MP3 did not win a second one (section 6). The sampler was the last thing to try, and the new settings won (section 7).
 
 ## 1. Decisions
 
@@ -14,9 +14,9 @@ Status, 22 December 2026: player, mood choice and generator built and tested; te
 
 ## 2. A page's mood
 
-1. **What happened decides first:** the whole party is dead: Sorrow. A fight is on as the page ends: Battle, whoever falls in it. A party member died on the page, or in the fight that ends on it: Sorrow. A fight is won or a quest completed: Triumph. A long rest ends: Calm.
+1. **What happened decides first:** the whole party is dead: Sorrow. A fight is on as the page ends: Battle, whoever falls in it. A party member died on the page, or in the fight that ends on it: Sorrow. A fight is won or a quest completed: Triumph. Foes stop the party on the road: Tension, also after a night on the way. A long rest ends: Calm.
 2. **Otherwise the Resolver's mood words for the illustrator** (`Shot.Mood`): the first word that names a mood. "Tense" and "claustrophobic" count only when no other word names one, because 58% of saved pages with a shot say "tense" (18,919 of 32,666 in `evals/runs`).
-3. **Words change the music only on a new scene** (the party moved, or the last mood came from rule 1) or when two pages running agree. A page that names no mood keeps the last one.
+3. **Words change the music only on a new scene** (the party moved, or the last mood came from rule 1) or when two pages running agree. A page that names no mood keeps the last one. A journey's page names none, so the next page's words are heard at once.
 
 Measured with `RPGGen.Eval music moods <run>` (no model):
 
@@ -44,7 +44,7 @@ So the music changes about every four or five pages. Tension and Calm need the m
 
 ## 4. Making the library
 
-`comfy/workflows/ace-step-v1-music.json` is ComfyUI's own ACE-Step v1 instrumental template with our words; `Engine/Music.fs` builds it and a test keeps the two equal. The model is `ace_step_v1_3.5b.safetensors` (7.7 GB, already installed). Prompts name moods and instruments only. Seeds are fixed by mood and take.
+`comfy/workflows/ace-step-v1-music.json` is ComfyUI's own ACE-Step v1 instrumental template with our words and, since 24 December, a sampler like ACE-Step's own (section 7); `Engine/Music.fs` builds it and a test keeps the two equal. The model is `ace_step_v1_3.5b.safetensors` (7.7 GB, already installed). Prompts name moods and instruments only. Seeds are fixed by mood and take.
 
 `RPGGen.Eval music draw [--moods a,b] [--takes 3] [--seconds 60]` makes the clips that are missing, prints each one's seconds and peak GPU memory, and frees ComfyUI at the end. It does not start unless 9.5 GB is free under the 30.5 GB target, and it interrupts a clip as soon as a reading (two a second) goes over or fails. Measured on 22 December over ten 60-second clips: a clip adds about 8.0 GB (highest total 27,701 MiB, with Gemma in eval mode loaded), so 9.5 GB leaves a margin. The first clip took 30 s with the model load, the others 7 to 11 s.
 
@@ -98,9 +98,9 @@ Ryan rated 16 clips blind: four pieces, each decoded at both precisions from one
 
 If fp32 is ever wanted: ComfyUI's `VAEComputeDtype` node cannot decode v1 at fp32 (it leaves the vocoder's weight-normalised layers in bf16 and stops with an error). Its `--fp32-vae` option can (tried on the CPU, about 40 seconds a clip).
 
-## 7. The sampler: a proposal (23 December; not approved, nothing made)
+## 7. The sampler: one last test (proposed 23 December, approved by Ryan 24 December)
 
-**What differs.** ACE-Step's own defaults, read from its public code, against ComfyUI's template, which we use:
+**What differs.** ACE-Step's own defaults, read from its public code, against ComfyUI's template, which we used until this test:
 
 | Setting | Ours | ACE-Step's own | In ComfyUI, with nothing new installed |
 |---|---|---|---|
@@ -125,6 +125,28 @@ So this tests settings **like** ACE-Step's own. A loss would not prove that its 
 3. If they do not, ComfyUI's template stays and the search for a better sound ends. More seeds and the votes are then the way to a better library.
 
 Ten pairs find a large difference only: settings that Ryan truly prefers 8 times in 10 would pass about 2 times in 3. The settings are fixed by the table before any clip is heard, with the `APG` node's limit at 7 (2.5 for each of 8 channels taken together), and are not tuned on these clips.
+
+**Frozen before any clip was made (24 December):** `spikes/sampler-47/pairs.fsx` (deleted after the test; in git at f4a77279) holds the words, the ten seeds (980001 to 980042, far from the library's), the shuffle (each setting is heard first in five pairs) and both workflows. `check` prints them, `make` makes the clips, `pack` makes the page's files.
+
+- **Guided steps:** 15 to 44 of 60, the same as ACE-Step's. ComfyUI counts a step that lies on a bound as inside, so the bounds are set half a step early (0.242 and 0.742).
+- **One more difference:** ACE-Step adds its correction 14 times (15 less 1); ComfyUI's node adds it 15 times.
+- **Heard:** seconds 10 to 22 of a clip of a minute, at one loudness. ComfyUI saves without loss, so the page's V0 MP3 is the only one, as in the library.
+- **Tried on the CPU first** (a ComfyUI of its own, 5 seconds of sound, a seed that is not in the test): it takes both workflows, guides the middle steps only, and gives sound without faults. Nobody listened to it.
+
+**Result (24 December): the new settings win, 8 picks of 10.** That is exactly the mark. All ten picks were made on a blind page; `pairs.fsx` is the key.
+
+| Mood | New settings | Template |
+|---|---|---|
+| Calm | 2 | 0 |
+| Tension | 2 | 0 |
+| Battle | 2 | 0 |
+| Peril | 1 | 1 |
+| Triumph | 1 | 1 |
+
+- **How sure:** luck alone gives 8 or more 1 time in 18. Two pairs a mood say nothing sure about one mood. Mystery and Sorrow were not tested.
+- **Sides:** the second clip was picked in 7 pairs of 10. Each setting was second in five pairs, so this favours neither.
+- **Time and memory (20 clips in 127 s):** 6.4 s a clip against 5.5 s for the template, the first clip left out (11.4 s with the model's loading). The memory rose by 8,741 MiB at most, under the 9,000 that `Music.neededMiB` allows.
+- **Next, by rule 2:** `Music.graph` takes the new settings, for new clips only. This also holds for the clip that "Play another tune" asks for (#320), which came after the rule was written. **Built 24 December:** the workflow is the one Ryan heard, but for the seed, the words and the MP3. A library clip whose sound file is lost would now come back as another tune.
 
 ## 8. Licence
 

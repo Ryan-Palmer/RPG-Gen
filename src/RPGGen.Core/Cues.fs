@@ -173,8 +173,11 @@ let namesSomeone (name: string) (id: string) (text: string) =
 /// Whose it is, in a thing's name: "Fenn's Quarterstaff" is named by "quarterstaff", never by "Fenn".
 let private owner = Regex(@"\b\w+['’]s\b", RegexOptions.CultureInvariant)
 
+/// A thing's name without its owner's.
+let ownName (item: Item) = owner.Replace(item.Name, " ")
+
 /// Does the text name this thing, by any word of its name that is not its owner's?
-let namesThing (text: string) (item: Item) = namesSomeone (owner.Replace(item.Name, " ")) (Id.item item.Id) text
+let namesThing (text: string) (item: Item) = namesSomeone (ownName item) (Id.item item.Id) text
 
 /// Words about poison ("draws the poison out", "the poisoned guard"): Lay on Hands then ends the Poisoned condition
 /// rather than healing (#27).

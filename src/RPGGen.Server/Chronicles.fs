@@ -22,12 +22,12 @@ let deadline = TimeSpan.FromMinutes 2.0
 let recorder
     (write: string -> CancellationToken -> Task<Result<Schema.ChronicleReply, string>>)
     (root: Store.StoriesRoot)
-    (log: string -> unit)
+    (log: Log.Note -> unit)
     : Chronicler =
     fun header pages ->
         task {
             let number = pages |> List.tryLast |> Option.map _.Number |> Option.defaultValue 0
-            let missing (reason: string) = log $"story {header.Id}, page {number}: no chronicle ({reason})"
+            let missing (reason: string) = log (Log.because $"story {header.Id}, page {number}: no chronicle" reason)
 
             try
                 use limit = new CancellationTokenSource(deadline)
@@ -41,7 +41,7 @@ let recorder
                 | Some(Ok(chronicle, refused)) ->
                     refused
                     |> Option.iter (fun reason ->
-                        log $"story {header.Id}, page {number}: the chronicle was written by code ({reason})")
+                        log (Log.because $"story {header.Id}, page {number}: the chronicle was written by code" reason))
 
                     match Store.appendChronicle root header.Id number chronicle with
                     | Ok() ->

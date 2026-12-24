@@ -6,9 +6,11 @@ module RPGGen.Core.TreasureCoin
 /// repair (#413). A treasure counts
 /// when an op of the answer puts it in a member's hands or pack and a member still holds it at the end, so a purse
 /// counted out and gone is no second payment. Coin to members of exactly its worth is dropped, as one sum or as shares
-/// that add up to it; any other sum stands (a ring and a few coppers). Coin the members pay out in the answer covers as
+/// that add up to it; any other sum stands (a ring and a few coins). Coin the members pay out in the answer covers as
 /// much coin up. Someone else's payment of a dropped sum goes with it, or they would lose coin that nobody gets.
 /// In a sale the coin is the price, so the newly made treasure is what is dropped.
+/// A worth of 1 gold is left alone: it is what most small finds are worth, so a coin beside one is no sign (#329: 17 honest
+/// finds in the saved runs).
 /// `idle`: the answer's ops that change nothing, for a purse taken again is one; `accepted`: as `Promises.duplicates`
 /// takes them; `after`: the world after them all.
 let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : int list =
@@ -24,7 +26,7 @@ let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : i
         let held =
             after.Items.Values
             |> Seq.filter (fun item ->
-                Promises.worth item > 0
+                Promises.worth item > 1
                 && not (item.Tags.Contains "destroyed")
                 && Denials.holderOf after Set.empty (Id.item item.Id) |> Option.exists party)
             |> Seq.map (fun item -> item.Id, item)
@@ -57,19 +59,20 @@ let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : i
             accepted
             |> List.choose (fun (index, op, _) ->
                 match op with
-                | ChangeGold(who, cp) -> Some(index, who, cp)
+                | ChangeGold(who, gold) -> Some(index, who, gold)
                 | _ -> None)
 
-        let paidOut = coin |> List.sumBy (fun (_, who, cp) -> if party who && cp < 0 then -(int64 cp) else 0L)
+        let paidOut =
+            coin |> List.sumBy (fun (_, who, gold) -> if party who && gold < 0 then -(int64 gold) else 0L)
 
         /// The coin ups the members' own payments do not cover: the smallest are covered first.
         let ups =
             coin
-            |> List.filter (fun (_, who, cp) -> party who && cp > 0)
-            |> List.sortBy (fun (_, _, cp) -> cp)
+            |> List.filter (fun (_, who, gold) -> party who && gold > 0)
+            |> List.sortBy (fun (_, _, gold) -> gold)
             |> List.fold
-                (fun (left, uncovered) (index, _, cp) ->
-                    if int64 cp <= left then left - int64 cp, uncovered else left, uncovered @ [ index, cp ])
+                (fun (left, uncovered) (index, _, gold) ->
+                    if int64 gold <= left then left - int64 gold, uncovered else left, uncovered @ [ index, gold ])
                 (paidOut, [])
             |> snd
 
@@ -87,7 +90,7 @@ let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : i
                 int64 worth = total || ups |> List.exists (snd >> (=) worth))
             |> List.map fst
         else
-            let isWorth (cp: int64) = treasures |> List.exists (Promises.worth >> int64 >> (=) cp)
+            let isWorth (gold: int64) = treasures |> List.exists (Promises.worth >> int64 >> (=) gold)
 
             let same =
                 match ups |> List.filter (snd >> int64 >> isWorth) with
@@ -99,11 +102,11 @@ let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : i
             /// Coin someone outside the party pays: a dropped sum, or all of them together.
             let theirs =
                 coin
-                |> List.filter (fun (_, who, cp) ->
+                |> List.filter (fun (_, who, gold) ->
                     not (party who)
-                    && cp < 0
+                    && gold < 0
                     && not same.IsEmpty
-                    && (-(int64 cp) = sum || same |> List.exists (fun (_, up) -> up = -cp)))
+                    && (-(int64 gold) = sum || same |> List.exists (fun (_, up) -> up = -gold)))
                 |> List.map (fun (index, _, _) -> index)
 
             List.map fst same @ theirs

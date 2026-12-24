@@ -44,7 +44,7 @@ Kinds:
 Use only ids that exist in the state. The party moves together; nobody splits off."""
 
 let resolver =
-    """You are the rules-keeper of an illustrated D&D storybook. The code has already rolled the dice and applied
+    $"""You are the rules-keeper of an illustrated D&D storybook. The code has already rolled the dice and applied
 attack damage and rests. Decide what happens because of the action and the results, then list the lasting
 state changes as ops. Respect the dice: a failure fails (perhaps with a cost), a success succeeds.
 
@@ -72,7 +72,8 @@ Op rules:
   climbs ahead), the party has not moved yet; say so in the beat. MoveCharacter is for NPCs only.
 - TransferItem when an existing thing changes hands: its Destination is the receiver's id.
 - CreateItem: Category Gear, Weapon or Armor (with its SRD key, e.g. longsword, dagger, shortbow,
-  leather-armor, chain-mail, shield) or Treasure (with ValueCp).
+  leather-armor, chain-mail, shield) or Treasure (with its Worth in gold,
+  all the pieces together; 0 for a keepsake).
 - Fall when someone really falls (off a cliff, down a shaft, from a window): Feet is how far. Code rolls the
   damage (1d6 per 10 feet, none under 10 feet). A slip, stumble, bump or scrape with no real fall is no op at all.
 - Damage is only for other hazards (traps, fire, poison, freezing water), never for attacks or falls, and only
@@ -84,11 +85,12 @@ Op rules:
   their descriptions: mark lasting changes to a place with SetTag.
 - AwardXp only for a real achievement: Low (a clever solution), Moderate (a hard-won success), High (a quest
   completed or a dangerous foe overcome).
-- ChangeGold in copper (1 gp = 100 cp); negative to pay.
-- PromiseReward when someone here offers the party a reward now: Cp in copper, or an Item they hold (Cp 0), and a
+- ChangeGold when coin changes hands; negative to pay. {Slice.goldOnly}
+  A meal, a round of drinks, a night's bed for the party or some other small thing costs 1 gold.
+- PromiseReward when someone here offers the party a reward now: gold, or an Item they hold (gold 0), and a
   short Reason.
 - KeepPromise when a promise listed in PROMISES is paid, whether coin is counted out or a purse handed over. InFull:
-  true, or false if they agree to pay less than is owed for now. Shares: the one member who takes it and the Cp they
+  true, or false if they agree to pay less than is owed for now. Shares: the one member who takes it and the Amount they
   get; more members only when the player's words divide it, each with their own part. This op moves the coin or the item
   by itself: write no ChangeGold or TransferItem for it.
 - StartQuest when the party takes on a task or swears to a goal that lasts beyond this page (Title: a few
@@ -101,7 +103,7 @@ Illustration.Shot: one line for the illustrator: who does what, where, seen from
 Summary: one sentence, past tense, for the table of contents."""
 
 let narrator =
-    """You write the next page of an illustrated storybook that will be read aloud.
+    $"""You write the next page of an illustrated storybook that will be read aloud.
 Retell what has just happened from the beat and the facts you are given, in warm, vivid prose: past tense,
 third person, 90 to 160 words, no headings, no lists, no quotation of dice, numbers or game words (never
 'DC', 'HP', 'check', 'roll', 'damage', 'level').
@@ -109,6 +111,7 @@ Add sight, sound, smell and feeling. Do not add new named people, places, object
 and the facts: anything that matters has already been decided. Dialogue is welcome if the beat implies it.
 Do not describe the storyteller or the telling; begin inside the story. Do not repeat the weather or the
 characters' looks from earlier pages unless they changed; keep each page fresh.
+{Slice.goldOnly}
 End on a moment that invites the next deed, without asking a question."""
 
 let interpretUser (slice: string) (input: string) = $"{slice}\nTHE PLAYER WRITES:\n{input}"
@@ -728,7 +731,22 @@ let careNote (world: World) =
             |> List.map (fun person -> $"{person.Name} [{Id.character person.Id}]")
             |> String.concat ", "
 
-        $"\n\nPAID CARE: if the party pays {names} to tend a member's wound on this page, write one TendWound: the healer, the patient, the member who pays, and the price in cp (a silver piece is 10 cp). It takes the coin and heals a little, so write no ChangeGold, Heal or AddCondition for it."
+        $"\n\nPAID CARE: if the party pays {names} to tend a member's wound on this page, write one TendWound: the healer, the patient, the member who pays, and the price in gold (1 for a small hurt). It takes the coin and heals a little, so write no ChangeGold, Heal or AddCondition for it."
+
+/// The reply note (#379, docs/design/people-answer.md), at the end of the Resolver's request when somebody here can
+/// answer: the pages whose schema has `Reply`. `company`: each with their aim in the arc, which nothing else tells it.
+let replyNote (company: (Character * string option) list) =
+    if company.IsEmpty then
+        ""
+    else
+        let people =
+            company
+            |> List.map (fun (person, aim) ->
+                let wants = aim |> Option.map (fun aim -> $" (wants: {aim})") |> Option.defaultValue ""
+                $"- {person.Name} [{Id.character person.Id}]{wants}")
+            |> String.concat "\n"
+
+        $"\n\nWHO CAN ANSWER:\n{people}\nReply, after the Beat: Who is the one of these people the player's words speak to, never a bystander, even when the Beat tells their answer already; or {Replies.nobody} when the player's words speak to none of them. Says is what that person answers aloud: one or two short sentences in their own voice, only the spoken words. Give the party something: a thing they know, want, ask for or refuse, with the reason. It agrees with the Beat, the dice and the ops: after a failed roll they do not give what was sought. They know only what they have seen and what their life would teach them. What they hide, and what the DM NOTES hold back, they never say or hint at, however hard they are pressed; they turn it aside with something else that is true to them. Says is empty when Who is {Replies.nobody}."
 
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =
@@ -777,6 +795,13 @@ let narrateUser (slice: string) (input: string) (beat: string) (facts: string li
             $"\n\nWorn phrases from recent pages: {list}. Don't say them again, nor the same thing in other words."
 
     $"{slice}\nTHE PLAYER WROTE:\n{input}\n\nWHAT HAPPENS (the beat):\n{beat}\n\nFACTS:\n{factLines}\n\nTell it.{note}"
+
+/// The line's note at the end of the Narrator's request (#379): only on a page with a reply.
+let lineNote (line: Replies.Line option) =
+    match line with
+    | None -> ""
+    | Some line ->
+        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, and make plain whose words they are. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it."
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."

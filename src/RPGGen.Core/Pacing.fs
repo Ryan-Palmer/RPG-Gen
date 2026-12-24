@@ -100,6 +100,7 @@ let substantive (event: Event) =
     | RoadStopped _
     | RideOffered _
     | Equipped _
+    | TookUp _
     | Unequipped _
     | ArmorClassSet _
     | ResourceSet _
@@ -107,6 +108,7 @@ let substantive (event: Event) =
     | GoldChanged _
     | QuantitySet _
     | ShopSet _
+    | SellsNothing _
     | BroughtGiven _
     | PromiseKept _
     | PromisePaid _

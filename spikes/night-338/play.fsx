@@ -4,7 +4,8 @@
 // Everyone's first page is played before any second, so a run cut short by the cap still has whole pages. Needs Gemma in
 // eval mode.
 //   dotnet build src/RPGGen.Eval -o .run/night-build
-//   dotnet fsi --lib:.run/night-build -r:.run/night-build/<each dll> spikes/night-338/play.fsx <out.jsonl> <half: 0|1> <cap minutes> <set.json>
+//   dotnet fsi --lib:.run/night-build -r:.run/night-build/<each dll> spikes/night-338/play.fsx <out.jsonl> <half: 0|1> <cap minutes> <set.json> [told]
+// `told` plays only the rest's own page of the arm `told`.
 
 open System
 open System.Diagnostics
@@ -26,6 +27,7 @@ let args = fsi.CommandLineArgs |> Array.skip 1
 let out = args[0]
 let half = int args[1]
 let cap = TimeSpan.FromMinutes(float args[2])
+let toldOnly = args.Length > 4 && args[4] = "told"
 let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults
 let mode = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
 let none = CancellationToken.None
@@ -217,14 +219,15 @@ let guarded (work: 'item -> Task<'result option>) (items: 'item list) =
                     Arm = "told"
                     Pages = arced (events @ [ NightReady(night.Key, start.Page) ]) pages }
 
-              { Index = index
-                Start = start
-                Arm = "quiet"
-                Pages = pages } ]
+              if not toldOnly then
+                  { Index = index
+                    Start = start
+                    Arm = "quiet"
+                    Pages = pages } ]
 
     let! first = stories |> guarded (step 1)
     printfn "half %d: first pages done at %.1f min" half clock.Elapsed.TotalMinutes
-    let! second = first |> List.filter (fun story -> story.Arm = "told") |> guarded (step 2)
+    let! second = first |> List.filter (fun story -> story.Arm = "told" && not toldOnly) |> guarded (step 2)
     printfn "half %d: %d second pages done at %.1f min" half second.Length clock.Elapsed.TotalMinutes
 })
     .GetAwaiter()

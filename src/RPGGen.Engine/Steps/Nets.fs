@@ -89,6 +89,7 @@ let all: Net list =
       net "stickyDc" None None (count "dckept") (count "dcchanged")
       acts "objects" None (seconds "objects") (count "objectrefused")
       net "owner" (count "ownerasked") (seconds "ownercheck") (count "ownerother") None
+      net "lack" (count "lackasked") (seconds "lackcheck") (count "lackfreed") None
       // The person asked (#263): the reader fires when it finds an ask, the person when they say no.
       net "asked" None (secondsOf "askedcheck" [ "asked" ]) (count "personasked") None
       net "person" (count "personasked") (seconds "personcheck") (count "personno") None
@@ -112,9 +113,12 @@ let all: Net list =
       // Results code already applied by rule (#133, `Rulings.dropApplied`, `Rulings.dropXp`), or that code alone starts
       // (#272, `SideQuests.dropStarts`).
       acts "ruleDrops" None None (drops "ruledropped")
-      // Charges for SRD gear set to the SRD price, as the Resolver wrote them (#133, `Rulings.fixPrices`).
+      // Charges for SRD gear set to the SRD price (#133, `Rulings.fixPrices`), and a sale above it brought down (#329,
+      // `Sales.capped`), as the Resolver wrote them.
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
+      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`).
+      acts "untoldTaking" None None (drops "untolddropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")
       // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
@@ -128,7 +132,12 @@ let all: Net list =
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
+      // A finished deal charged again (#328).
+      acts "dealTalk" (count "dealasked") (seconds "dealcheck") (kept "dealdropped")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
+      // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
+      acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
+      acts "handedBack" None None (drops "handedback")
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
@@ -151,6 +160,10 @@ let all: Net list =
       // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
       net "cast" (elsewhere "castasked") None None None
       net "tiebreak" (elsewhere "tiebreakasked") None None (elsewhere "tiebreakoverturned")
+      // Do the player's words speak to somebody here (#379)? It fires when they speak to nobody: no reply is asked for.
+      acts "spokenTo" (count "spokenasked") (seconds "spokencheck") (count "spokennobody")
+      // The words of the person spoken to (#379): told, and added to the page by code.
+      net "reply" None None (elsewhere "replied") (elsewhere "replyadded")
       acts "foeOrders" None None (elsewhere "foefallbacks")
       acts "fightHarm" None None (elsewhere harmDropped)
       acts "fightXp" None None (elsewhere xpDropped)
@@ -189,3 +202,12 @@ let read (counted: Counted) =
 
 /// The names of the side questions' seconds.
 let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass"; "setting" ]
+
+/// Keep a reply that code dropped (#379), and why: a span of the turn, so calls.jsonl has it. Hidden from the DM screen
+/// until the spoilers are asked for: it may say what the players must not know.
+let replyDropped (why: string) (reply: Reply option) =
+    match reply with
+    | Some { Who = ReplierId who; Says = says } when who <> Replies.nobody ->
+        use span = Telemetry.spoilerSpan "replydrop"
+        span.Tag("rpggen.question", $"{why}: {who} says: {says}")
+    | _ -> ()

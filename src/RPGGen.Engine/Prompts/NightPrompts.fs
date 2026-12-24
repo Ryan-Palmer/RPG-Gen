@@ -26,7 +26,7 @@ let nightsUser (world: World) (pages: Page list) (arc: Arc) (act: Act) (afters: 
           yield
               "- Moment: InTheNight if it wakes them in the dark; OnWaking if it is there when they wake. A Dream is InTheNight."
           yield
-              "- What: one or two sentences saying what happens or what is there, and why it comes now. It opens something that the party can answer or leave alone. Never say what the party does, says, feels or decides. Nobody attacks, nothing is taken from the party, and nobody leaves the party. A Dream shows; it never tells a truth outright. Do not give away the act's turning point or the ending." ]
+              "- What: one or two sentences saying what happens or what is there, and why it comes now. It opens something that the party can answer or leave alone. It may say what the world makes someone feel, in body or mood, but never what the party does, says, thinks or decides. Nobody attacks, nothing is taken from the party, and nobody leaves the party. A Dream shows; it never tells a truth outright. Do not give away the act's turning point or the ending." ]
 
 /// The Resolver's note on the page of a rest that tells an event; "" on any other.
 let resolverNote (world: World) (events: Event list) =

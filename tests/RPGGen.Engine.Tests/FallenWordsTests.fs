@@ -70,7 +70,7 @@ let tests =
           } ]
 
 /// Answers with `reply` and keeps each request's user prompt.
-let private recording (reply: string) =
+let recording (reply: string) =
     let requests = ResizeArray<string>()
 
     let keep (messages: ChatMessage seq) = requests.Add(messages |> Seq.map _.Text |> String.concat "\n")
@@ -103,6 +103,7 @@ let private turnOn (ops: Op list) (pages: Page list) (input: string) (acts: Plan
                     { Beat = "The rain falls."
                       Time = Moments 6
                       Ops = ops
+                      Reply = None
                       Illustration = { Shot = "The beach"; Mood = "grim" }
                       Summary = "It rained." }
             )

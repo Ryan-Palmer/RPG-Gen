@@ -148,6 +148,12 @@ let private meets (first: Spot list) (second: Spot list) =
 let private roadOf (sheet: Sheet) (first, second) =
     road sheet.Spots[first] sheet.Spots[second] sheet.Bends[first, second]
 
+/// The middle of the road between two places, when it is drawn on this sheet.
+let halfway (sheet: Sheet) (from: LocationId) (toward: LocationId) : Spot option =
+    let ends = way from toward
+
+    if sheet.Bends.ContainsKey ends then roadOf sheet ends |> List.tryItem 4 else None
+
 // ---------- finding a spot ----------
 
 /// A place that stands somewhere, with the room it takes.

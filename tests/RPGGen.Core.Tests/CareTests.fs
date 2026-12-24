@@ -9,7 +9,7 @@ let private miraId = CharacterId "mira"
 let private bramId = CharacterId "bram"
 let private tamId = CharacterId "old-tam"
 let private tam = HealerId "old-tam"
-let private tend = TendWound(tam, bramId, miraId, 20)
+let private tend = TendWound(tam, bramId, miraId, 1)
 
 let private change id edit (current: World) =
     { current with
@@ -54,7 +54,7 @@ let private healed events =
 let private coin (events: Event list) =
     events
     |> List.choose (function
-        | GoldChanged(who, cp) -> Some(who, cp)
+        | GoldChanged(who, gold) -> Some(who, gold)
         | _ -> None)
 
 /// `op` alone is refused, with this reason, and neither coin nor hit points move.
@@ -75,7 +75,7 @@ let tests =
                   let _, events, rejected = hurtBram |> page die [ tend ]
                   Expect.isEmpty rejected "accepted"
                   Expect.equal (healed events) [ bramId, die ] "the die, and no more"
-                  Expect.equal (coin events) [ miraId, -20; tamId, 20 ] "from Mira to Tam"
+                  Expect.equal (coin events) [ miraId, -1; tamId, 1 ] "from Mira to Tam"
           }
 
           test "care never gives more than the least a Potion of Healing gives" {
@@ -86,20 +86,20 @@ let tests =
 
           test "every check that fails moves neither coin nor hit points" {
               hurtBram |> nothing "price must be above 0" (TendWound(tam, bramId, miraId, 0))
-              hurtBram |> nothing "price must be above 0" (TendWound(tam, bramId, miraId, -20))
-              hurtBram |> nothing "has only" (TendWound(tam, bramId, miraId, 1_000_000))
+              hurtBram |> nothing "price must be above 0" (TendWound(tam, bramId, miraId, -1))
+              hurtBram |> nothing "has only" (TendWound(tam, bramId, miraId, 10000))
               hurtBram |> nothing "is not a party member" (TendWound(tam, bramId, tamId, 1))
-              hurtBram |> nothing "cannot tend a wound" (TendWound(HealerId "mira", bramId, miraId, 20))
-              hurtBram |> nothing "Mira is not a hurt party member" (TendWound(tam, miraId, miraId, 20))
-              hurtBram |> nothing "Old Tam is not a hurt party member" (TendWound(tam, tamId, miraId, 20))
+              hurtBram |> nothing "cannot tend a wound" (TendWound(HealerId "mira", bramId, miraId, 1))
+              hurtBram |> nothing "Mira is not a hurt party member" (TendWound(tam, miraId, miraId, 1))
+              hurtBram |> nothing "Old Tam is not a hurt party member" (TendWound(tam, tamId, miraId, 1))
               world |> nothing "Bram is not a hurt party member" tend
           }
 
           test "a member with exactly the price can pay it" {
-              let scene = hurtBram |> change miraId (fun mira -> { mira with Gold = 20 })
+              let scene = hurtBram |> change miraId (fun mira -> { mira with Purse = 1 })
               let after, _, rejected = scene |> page 2 [ tend ]
               Expect.isEmpty rejected "accepted"
-              Expect.equal after.Characters[miraId].Gold 0 "all she had"
+              Expect.equal after.Characters[miraId].Purse 0 "all she had"
           }
 
           test "the healer says no: nobody is charged, whatever else the page does (#263)" {
@@ -131,20 +131,20 @@ let tests =
           }
 
           test "two members who chip in write two prices: refused care charges neither" {
-              let ops = [ tend; TendWound(tam, bramId, bramId, 5) ]
+              let ops = [ tend; TendWound(tam, bramId, bramId, 1) ]
               let _, events, rejected = hurtBram |> afterNo ops
               Expect.isEmpty (coin events) "nobody pays"
               Expect.equal (rejected |> List.map fst) ops "both refused"
           }
 
           test "honest payments beside refused care stand, with what they bought" {
-              let bribe = [ ChangeGold(miraId, -50); SetAttitude(tamId, Friendly) ]
-              let toll = [ ChangeGold(bramId, -5); SetFact("toll", "paid") ]
-              let news = [ ChangeGold(miraId, -30); AddLore("The cave floods at dusk.") ]
+              let bribe = [ ChangeGold(miraId, -5); SetAttitude(tamId, Friendly) ]
+              let toll = [ ChangeGold(bramId, -1); SetFact("toll", "paid") ]
+              let news = [ ChangeGold(miraId, -1); AddLore("The cave floods at dusk.") ]
 
               // His no to a deed bars his warming (#263), so the bribe here goes with care refused for want of a wound.
               let _, events, rejected = world |> page 2 (tend :: bribe)
-              Expect.equal (coin events) [ miraId, -50 ] "the bribe"
+              Expect.equal (coin events) [ miraId, -5 ] "the bribe"
               Expect.equal (rejected |> List.map fst) [ tend ] "only the care"
 
               for name, payment in [ "a toll", toll; "news", news ] do
@@ -161,7 +161,7 @@ let tests =
           }
 
           test "the price written again as a ChangeGold is dropped, care given or not; any other charge stays" {
-              let again = ChangeGold(miraId, -20)
+              let again = ChangeGold(miraId, -1)
               let lore = AddLore "The cave floods at dusk."
 
               for ops in [ [ again; tend; lore ]; [ tend; again; lore ]; [ again; tend; again; lore ] ] do
@@ -169,15 +169,15 @@ let tests =
                   Expect.equal once [ tend; lore ] "only the charge goes"
                   let _, events, rejected = hurtBram |> page 2 once
                   Expect.isEmpty rejected "nothing for a repair"
-                  Expect.equal (coin events) [ miraId, -20; tamId, 20 ] "paid once"
+                  Expect.equal (coin events) [ miraId, -1; tamId, 1 ] "paid once"
                   let _, events, _ = hurtBram |> afterNo once
                   Expect.isEmpty (coin events) "refused care charges nothing"
 
-              let both = Care.once [ again; tend; ChangeGold(tamId, 20); lore ]
+              let both = Care.once [ again; tend; ChangeGold(tamId, 1); lore ]
               Expect.equal both [ tend; lore ] "the healer's half goes too"
 
               for other in
-                  [ ChangeGold(miraId, -5); ChangeGold(bramId, -20); ChangeGold(tamId, 5); ChangeGold(miraId, 20) ] do
+                  [ ChangeGold(miraId, -2); ChangeGold(bramId, -1); ChangeGold(tamId, 2); ChangeGold(miraId, 1) ] do
                   Expect.equal (Care.once [ tend; other ]) [ tend; other ] $"%A{other}"
 
               Expect.equal (Care.once [ again; lore ]) [ again; lore ] "no care, no change"

@@ -177,7 +177,9 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
             )
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = { Question = "scene?"; Endings = [] } }: Plot.NextScene))
       Arc = Some fake.Writer
-      Looks = None }
+      Looks = None
+      Shops = None
+      Ways = None }
 
 let private step (calls: PlotStep.Plotter) (pages: Page list) =
     run (PlotStep.plotStep calls pages CancellationToken.None)
@@ -448,7 +450,7 @@ let tests =
 
               let before = Evolve.ofPages (opening @ [ opened ])
               Expect.equal (StoryArc.nextTurn before |> Option.map _.Key) (Some(BeatKey "a2")) "the next turn"
-              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false
+              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false false
 
               Expect.stringContains
                   note
@@ -608,7 +610,7 @@ let tests =
               let known = Evolve.ofPages opened
               Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
 
-              let note = NotebookPrompts.notebookNote known opened false
+              let note = NotebookPrompts.notebookNote known opened false false
               Expect.stringContains note "\"The Lost Net\"" "the title"
               Expect.stringContains note "goal-of-the-job" "the goal"
 
@@ -639,7 +641,7 @@ let tests =
 
               let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
 
-              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false
+              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false false
               Expect.isFalse (next.Contains "JOBS ON OFFER") "one job at a time"
 
               let away = fake (Ok { Hooks = [ job "The Lost Net" ] })
@@ -709,7 +711,7 @@ let tests =
               Expect.isTrue (StoryArc.closing before) "closing"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false)
+                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false false)
                   "THE STORY ENDS ON THIS PAGE"
                   "the closing line"
 
@@ -780,7 +782,7 @@ let tests =
               Expect.isFalse (StoryArc.closed after) "still open"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote after pages false)
+                  (NotebookPrompts.notebookNote after pages false false)
                   "THE STORY ENDS ON THIS PAGE"
                   "told"
 
@@ -906,7 +908,7 @@ let tests =
                     "lead-to" ] do
                   Expect.isFalse (slice.Contains words) $"the slice holds no '{words}'"
 
-              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false
+              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false false
 
               for words in
                   [ "throughline-secret-words"
@@ -964,7 +966,32 @@ let private namingPages (calls: PlotStep.Plotter) (opening: Page) =
 let lookTests =
     testList
         "revealed look step"
-        [ test "once a page names them, what the arc made gets a look written for it, never told the role (#243)" {
+        [ test "what an arc person sells is asked by their look, once it is written, and never by their role (#328)" {
+              let fake = fakeWriter [ spine ]
+              let questions = ConcurrentQueue<string>()
+
+              let calls =
+                  { plotter (fun _ -> false) fake with
+                      Shops =
+                          Some(fun _ question _ _ ->
+                              questions.Enqueue question
+                              Task.FromResult(Some(Map [ "NOTHING", 1.0 ]))) }
+
+              let ofNetta () = questions |> Seq.filter _.Contains("Netta Crane") |> Seq.toList
+              let looking = calls |> withLooks (lookWriter (ConcurrentQueue()) (fun _ -> Ok "a gaunt herb seller"))
+              let named = namingPages calls (openingFrom spine)
+              let after = recordedWithLooks (step looking named) named
+              Expect.isEmpty (ofNetta ()) "not before the page names them, nor before their look"
+              step looking (after @ [ blank 2 ]) |> ignore
+              let asked = ofNetta ()
+              Expect.isNonEmpty asked "then they are asked about"
+
+              for question in asked do
+                  Expect.stringContains question "a gaunt herb seller" "by the look"
+                  Expect.isFalse (question.Contains "role-of") "not the role"
+          }
+
+          test "once a page names them, what the arc made gets a look written for it, never told the role (#243)" {
               let fake = fakeWriter [ spine ]
               let prompts = ConcurrentQueue<string>()
               let look = "a gaunt figure in a sea-grey cloak"
