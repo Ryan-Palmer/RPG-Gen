@@ -44,8 +44,8 @@ type Event =
     | PromiseMade of Promise
     /// A promise was paid in full (#245).
     | PromiseKept of promise: PromiseId
-    /// Part of a promise of coin was paid (#245): it owes `cp` less.
-    | PromisePaid of promise: PromiseId * cp: int
+    /// Part of a promise of coin was paid (#245): it owes that much less.
+    | PromisePaid of promise: PromiseId * gold: int
     /// A promise can no longer be kept (#251): its promiser died or the promised item left them. It stays closed.
     | PromiseLapsed of promise: PromiseId
     | TimeAdvanced of minutes: int
@@ -67,11 +67,13 @@ type Event =
     | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId
+    /// What a commoner fights with from now on (#442).
+    | TookUp of who: CharacterId * thing: OwnThing
     | Unequipped of who: CharacterId * item: ItemId
     | ArmorClassSet of who: CharacterId * ac: int
     | ResourceSet of who: CharacterId * resource: string * current: int
     | HitDiceSet of who: CharacterId * remaining: int
-    | GoldChanged of who: CharacterId * cp: int
+    | GoldChanged of who: CharacterId * gold: int
     /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
     | QuantitySet of item: ItemId * count: int
     /// A trader's shop as it is now (#328).

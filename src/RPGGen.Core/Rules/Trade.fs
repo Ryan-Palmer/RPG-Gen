@@ -1,13 +1,10 @@
 /// A trader's counter (#328, docs/design/trade-screen.md): what is for sale and for how much, what an offer brings, and
-/// the events of a deal. Pure. The page only shows what these say. Everything here is in whole gold.
+/// the events of a deal. Pure. The page only shows what these say. All sums are gold.
 module RPGGen.Core.Trade
 
 open System
 open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
-
-/// `Character.Gold` and a treasure's worth are still in copper; both go to gold with #329, and this goes with them.
-let private copper = 100
 
 let private day (world: World) = World.minutes world.Clock / 1440
 
@@ -67,7 +64,7 @@ let private good (item: Item) =
 
     match item.Kind, price with
     // One worth for the stack, however many pieces.
-    | Treasure cp, _ -> whole (max 1 ((cp + copper - 1) / copper))
+    | Treasure worth, _ -> whole (max 1 worth)
     | _, Some price ->
         { Item = item
           Lot = price.Lot
@@ -129,10 +126,15 @@ let shelf (world: World) (trader: CharacterId) (shop: Shop) =
     |> List.filter (fun item -> item.Holder = HeldBy trader && inSight item)
     |> List.map (good >> emptyFirst world)
 
+/// The companion whose own thing it is, also when they have lent it to somebody else of the party. The dead never leave, so
+/// nothing is kept for them.
+let private owner (world: World) (item: ItemId) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.tryFind (fun one -> one.Life <> Dead && one.Brought |> Option.exists (Set.contains item))
+
 /// What a member of the party carries, packs and pouches included.
 let pack (world: World) (member': Character) =
-    let brought = member'.Brought |> Option.defaultValue Set.empty
-
     /// An open quest names it, and it is no plain thing that any shop has.
     let wanted (item: Item) =
         let named = Cues.wholeWords [ Regex.Escape item.Name ]
@@ -148,18 +150,16 @@ let pack (world: World) (member': Character) =
 
         { good with
             Barred =
-                if brought.Contains item.Id then Some $"it is {member'.Name}'s own"
-                elif wanted item then Some "a quest needs it"
-                else good.Barred })
+                match owner world item.Id with
+                | Some companion -> Some $"it is {companion.Name}'s own"
+                | None when wanted item -> Some "a quest needs it"
+                | None -> good.Barred })
     |> Seq.toList
 
 let party (world: World) = world.Party |> List.choose world.Characters.TryFind
 
 /// Whether what the party gets can go to them.
 let mayCarry (member': Character) = member'.Life <> Dead
-
-/// The whole gold in a purse.
-let purse (character: Character) = character.Gold / copper
 
 // ---------- The offer ----------
 
@@ -262,7 +262,7 @@ let private termsOf (world: World) (shop: Shop) (stock, goods, sold) =
     let kindness = if mood world shop = Warm then gear / 10 else 0
     let price = got - given - kindness
     let fair = max -shop.Till price
-    let purse = party world |> List.sumBy purse
+    let purse = party world |> List.sumBy _.Purse
 
     let firm =
         if (mood world shop).IsCool then Some "marked prices only today"
@@ -413,18 +413,18 @@ let private hand (pieces: int) (toward: CharacterId) (joins: ItemId -> bool) (wo
 /// The receiver's purse first, then the others'.
 let private pay (world: World) (receiver: CharacterId) (coin: int) =
     if coin < 0 then
-        [ GoldChanged(receiver, -coin * copper) ]
+        [ GoldChanged(receiver, -coin) ]
     else
         party world
         |> List.sortBy (fun member' -> member'.Id <> receiver)
         |> List.mapFold
             (fun due member' ->
-                let part = min due (purse member')
+                let part = min due (member'.Purse)
                 (member'.Id, part), due - part)
             coin
         |> fst
         |> List.filter (fun (_, part) -> part > 0)
-        |> List.map (fun (who, part) -> GoldChanged(who, -part * copper))
+        |> List.map (fun (who, part) -> GoldChanged(who, -part))
 
 let private close (world: World) (trader: CharacterId) (shop: Shop) (deal: Deal) goods sold =
     let step change (world: World, events: Event list) =
@@ -432,8 +432,7 @@ let private close (world: World) (trader: CharacterId) (shop: Shop) (deal: Deal)
         Evolve.fold world made, events @ made
 
     // Nothing bought joins what is a companion's own, and nothing sold what the trader keeps.
-    let joins (id: ItemId) =
-        world.Characters[deal.Receiver].Brought |> Option.forall (fun brought -> not (brought.Contains id))
+    let joins (id: ItemId) = (owner world id).IsNone
 
     let onShelf (id: ItemId) = List.contains id shop.Goods
 

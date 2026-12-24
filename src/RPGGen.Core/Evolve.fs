@@ -261,8 +261,8 @@ let private closed (id: PromiseId) (world: World) =
             |> List.map (fun promise -> if promise.Id = id then { promise with Open = false } else promise) }
 
 /// The coin paid on a promise, with this much more.
-let private paidMore (id: PromiseId) (cp: int) (paid: Map<PromiseId, int>) =
-    paid.Add(id, cp + (paid.TryFind id |> Option.defaultValue 0))
+let private paidMore (id: PromiseId) (gold: int) (paid: Map<PromiseId, int>) =
+    paid.Add(id, gold + (paid.TryFind id |> Option.defaultValue 0))
 
 let evolve (world: World) (event: Event) : World =
     match event with
@@ -408,19 +408,19 @@ let evolve (world: World) (event: Event) : World =
     | PromiseMade promise ->
         { world with
             Promises = world.Promises @ [ promise ] }
-    | PromisePaid(id, cp) ->
+    | PromisePaid(id, gold) ->
         { world with
             Promises =
                 world.Promises
                 |> List.map (fun promise ->
                     if promise.Id = id then
                         { promise with
-                            Cp = max 0 (promise.Cp - cp) }
+                            Amount = max 0 (promise.Amount - gold) }
                     else
                         promise)
-            PaidHere = world.PaidHere |> paidMore id cp }
+            PaidHere = world.PaidHere |> paidMore id gold }
     | PromiseKept id ->
-        let rest = world.Promises |> List.filter (fun promise -> promise.Id = id) |> List.sumBy _.Cp
+        let rest = world.Promises |> List.filter (fun promise -> promise.Id = id) |> List.sumBy _.Amount
 
         { closed id world with
             PaidHere = world.PaidHere |> paidMore id rest }
@@ -436,7 +436,10 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Clock = GameTime(World.minutes world.Clock + total / 60)
             Seconds = total % 60 }
-    | LongRestEnded at -> { world with LastLongRest = Some at }
+    | LongRestEnded at ->
+        { world with
+            LastLongRest = Some at
+            March = None }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
@@ -461,6 +464,11 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Equipped = character.Equipped.Add id })
+    | TookUp(who, thing) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                FightsWith = Some thing })
     | Unequipped(who, id) ->
         world
         |> updateCharacter who (fun character ->
@@ -486,11 +494,11 @@ let evolve (world: World) (event: Event) : World =
     | ShopSet(trader, shop) ->
         { world with
             Shops = world.Shops.Add(trader, shop) }
-    | GoldChanged(who, cp) ->
+    | GoldChanged(who, gold) ->
         world
         |> updateCharacter who (fun character ->
             { character with
-                Gold = character.Gold + cp })
+                Purse = character.Purse + gold })
     | DescriptionUpdated(target, text) ->
         match target with
         | Character id -> world |> updateCharacter id (fun character -> { character with Description = text })

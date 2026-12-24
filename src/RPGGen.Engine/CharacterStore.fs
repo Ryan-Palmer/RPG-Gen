@@ -204,7 +204,7 @@ let keep (root: LibraryRoot) (stories: Store.StoriesRoot) (story: Store.Story) (
 /// Give the characters a new story makes, and those given to its arc (#331), the portraits the library has of them: drawn
 /// from the same look and pronouns, in the same art style. The others are drawn when they are needed. A copy that fails
 /// costs only that picture; it is told to `log`.
-let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: string) (setup: Event list) =
+let carryPortraits (log: Log.Note -> unit) (root: LibraryRoot) stories (story: string) (setup: Event list) =
     let style =
         setup
         |> List.tryPick (fun event ->
@@ -235,6 +235,6 @@ let carryPortraits (log: string -> unit) (root: LibraryRoot) stories (story: str
             onDisk $"story '{story}': the library's portrait of {Id.character id} could not be copied" (fun () ->
                 File.ReadAllBytes(pictureOf root one.Id)
                 |> Store.writeWhole (Path.Combine(Store.folder stories story, Portraits.original id)))
-            |> Result.teeError log
+            |> Result.teeError (Log.fault >> log)
             |> ignore
         | None -> ()

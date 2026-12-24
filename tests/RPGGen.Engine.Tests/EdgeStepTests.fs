@@ -146,6 +146,23 @@ let tests =
               Expect.equal asked.Length 2 "only the edge question"
           }
 
+          test "what somebody new fights with is told only when they fight at once (#467)" {
+              let made = world.Characters[CharacterId "wolf"]
+
+              let before =
+                  { world with
+                      Characters = world.Characters.Remove made.Id }
+
+              let took = [ TookUp(made.Id, OwnThing.BareHands) ]
+              Expect.isEmpty (Slice.facts before world took) "nobody has seen them fight"
+
+              let fighting =
+                  Combat.ambush 7UL 3 world [ StartFight([ wolf ], false, "it springs") ] |> fst |> Evolve.fold world
+
+              Expect.equal (Slice.facts before fighting took) [ "Wolf fights with bare hands" ] "in a fight"
+              Expect.equal (Slice.facts world world took) [ "Wolf fights with bare hands" ] "known before"
+          }
+
           test "an edge and the end of a won fight are told as plain facts" {
               let edge kind =
                   EdgeWon

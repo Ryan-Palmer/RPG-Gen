@@ -1,0 +1,12 @@
+{"Seed":501,"Situations":"situations","Jobs":1,"Towns":[
+{"Situation":"sit-01","Settings":["Farm"],"Places":["wall of letters"]},
+{"Situation":"sit-02","Settings":["City","Coast"],"Places":["cliff edge row"]},
+{"Situation":"sit-03","Settings":["City","Mountain"],"Places":["hay cliff"]},
+{"Situation":"sit-04","Settings":["Farm","Wild"],"Places":["cockle sands"]},
+{"Situation":"sit-05","Settings":["Farm","Wild"],"Places":["swallow hole"]},
+{"Situation":"sit-06","Settings":["City"],"Places":["almshouse row"]},
+{"Situation":"sit-07","Settings":["Farm"],"Places":["coffin road"]},
+{"Situation":"sit-08","Settings":["Water"],"Places":["underwater crawl"]},
+{"Situation":"sit-09","Settings":["City"],"Places":["book bindery"]},
+{"Situation":"sit-10","Settings":["Farm","Mountain"],"Places":["castle for sale"]}
+]}

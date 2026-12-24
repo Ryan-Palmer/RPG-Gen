@@ -356,7 +356,7 @@ module Notebook =
     /// - While a side quest is served, the main front's clock stands still the same way (#227, `World.waitingFront`).
     /// - An agenda is kept only while its owner has a running clock (#164).
     /// - An answered scene is closed.
-    /// The pending notes are replaced. After a round page nothing moves: a fight is not judged, and the notes wait.
+    /// The pending notes are replaced, but wait through a journey's page (#348): code writes it, so no Resolver read them. After a round page nothing moves: a fight is not judged, and the notes wait.
     let advance (pages: Page list) (answers: Answers) : DmNotebook =
         let world = Evolve.ofPages pages
         let notebook = world.Notebook
@@ -411,11 +411,13 @@ module Notebook =
             let planning (owner: CharacterId) =
                 clocks |> List.exists (fun clock -> running clock && clock.Owner = Some owner)
 
+            let unread = if page.Events |> List.exists _.IsRoadTaken then marked.Pending else []
+
             { marked with
                 Clocks = clocks
                 Agendas = marked.Agendas |> Map.filter (fun owner _ -> planning owner)
                 Scene = scene
-                Pending = over @ complication @ List.choose id notes }
+                Pending = unread @ over @ complication @ List.choose id notes |> List.distinct }
 
     // ---------- The plotter ----------
 

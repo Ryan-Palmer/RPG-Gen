@@ -100,6 +100,7 @@ let substantive (event: Event) =
     | RoadStopped _
     | RideOffered _
     | Equipped _
+    | TookUp _
     | Unequipped _
     | ArmorClassSet _
     | ResourceSet _

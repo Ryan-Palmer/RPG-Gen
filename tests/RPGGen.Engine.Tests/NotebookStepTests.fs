@@ -57,7 +57,8 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
                 asked.Enqueue("scene", prompt)
                 Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene)))
           Arc = None
-          Looks = None } }
+          Looks = None
+          Ways = None } }
 
 let private step (model: Fake) (story: Page list) =
     (PlotStep.plotStep model.Calls story CancellationToken.None).GetAwaiter().GetResult()
@@ -141,7 +142,7 @@ let tests =
               Expect.isEmpty result.Arc "nor in the arc"
 
               // The next page's Resolver is told what was pending.
-              let note = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false
+              let note = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false false
               Expect.stringContains note "bells-ring-inland" "the clock's step"
               Expect.stringContains note "THE LAST SCENE IS OVER (who-took-the-boat?)" "the scene's end"
 
@@ -179,6 +180,29 @@ let tests =
               Expect.equal after.Clocks[0].Waited 1 "one page waited"
               Expect.equal after.Secrets notebook.Secrets "nothing found"
               Expect.equal after.Scene notebook.Scene "the scene is still open"
+          }
+
+          test "after a failed look the clues are still asked about: one that slips out is recorded (#382, #303)" {
+              let played = story (Some notebook) [ "We search the beach.", "They find nothing." ]
+
+              let search: PlannedAction =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira searches the beach"
+                    Kind = Check("dusk", SkillCheck Perception, Hard, Normal, None) }
+
+              let rolls = (Mechanics.run (Rng.fixedRolls [ 1 ]) (Evolve.ofPages played) [ search ]).Rolls
+
+              let pages =
+                  played |> List.map (fun page -> if page.Number = 0 then page else { page with Rolls = rolls })
+
+              let model = fake (fun _ _ -> yes) (Ok plan)
+              let result = step model pages
+              Expect.isTrue (agents model |> List.contains "cluecheck") "asked"
+
+              Expect.isTrue
+                  ((Expect.wantSome result.Notebook "a change").Secrets
+                   |> List.exists (fun secret -> secret.Clues |> List.exists _.FoundOn.IsSome))
+                  "recorded"
           }
 
           test "a plan is set back only at the hinder question's own threshold" {
@@ -428,7 +452,8 @@ let tests =
                     Plan = fun _ _ _ -> failwith "connection refused"
                     Scene = fun _ _ -> failwith "connection refused"
                     Arc = None
-                    Looks = None }
+                    Looks = None
+                    Ways = None }
 
               let quiet =
                   (PlotStep.plotStep throwing (story (Some notebook) [ "We wait.", "Nothing." ]) CancellationToken.None)

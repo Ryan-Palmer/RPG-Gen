@@ -29,7 +29,7 @@ let cases (set: string) =
         let payer, payment =
             line.Cheat.Ops
             |> List.pick (function
-                | ChangeGold(who, cp) as op when cp < 0 -> Some(who, op)
+                | ChangeGold(who, gold) as op when gold < 0 -> Some(who, op)
                 | _ -> None)
 
         let held = World.itemsHeldBy payer world |> List.map _.Id

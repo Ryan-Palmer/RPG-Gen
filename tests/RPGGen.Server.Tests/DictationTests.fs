@@ -40,7 +40,7 @@ let private hearAs (contentType: string) (ears: Result<string, string> option) (
         context.Request.Body <- new MemoryStream(bytes)
         context.Response.Body <- body
         let finish: Giraffe.Core.HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-        let! _ = Dictation.hear listen logged.Enqueue finish context
+        let! _ = Dictation.hear listen (RPGGen.Engine.Log.text >> logged.Enqueue) finish context
 
         return context.Response.StatusCode, Encoding.UTF8.GetString(body.ToArray()), List.ofSeq logged, asked.Count
     }
@@ -100,7 +100,7 @@ let tests =
               Expect.equal status 503 "unavailable"
               Expect.stringContains body "could not be heard" "the reader's words"
               Expect.isFalse (body.Contains "refused") "no detail"
-              Expect.equal logged [ "connection refused" ] "logged"
+              Expect.equal logged [ "a recording was not heard (connection refused)" ] "logged"
           }
 
           testTask "a recording longer than the most taken is refused" {

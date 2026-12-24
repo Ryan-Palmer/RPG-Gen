@@ -83,7 +83,7 @@ let tests =
                   Expect.equal (holders after).[weapon] (HeldBy(CharacterId "guard")) "the weapons are in sight"
 
               Expect.isEmpty (Set.intersect (mira' after).Equipped (Set [ ItemId "shortsword" ])) "not in her hand"
-              Expect.equal (mira' after).Gold (mira' world).Gold "coin stays"
+              Expect.equal (mira' after).Purse (mira' world).Purse "coin stays"
           }
 
           test "a hidden captor is in sight afterwards, as the page names them" {
@@ -227,7 +227,7 @@ let tests =
                   PromiseMade
                       { Id = PromiseId "p"
                         From = bramId
-                        Cp = 0
+                        Amount = 0
                         Item = Some(ItemId "dawnblade")
                         For = "the ferry"
                         Made = world.Clock

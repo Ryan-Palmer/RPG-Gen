@@ -104,7 +104,7 @@ let tests =
           }
 
           test "a try is one line when it wins and two when the first brings nothing" {
-              let answer line = Some(if line = "line 1" then [ ChangeGold(ysolde, 1000) ] else [])
+              let answer line = Some(if line = "line 1" then [ ChangeGold(ysolde, 10) ] else [])
 
               let played = hunt (numbered ()) answer 4
               Expect.equal (played.Tries |> List.map _.Lines.Length) [ 1; 2; 1 ] "the last is cut short by the story"
@@ -128,7 +128,7 @@ let tests =
 
               for expected in
                   [ "Ysolde: level 1"
-                    "Widow Marta owes the party 20 gp"
+                    "Widow Marta owes the party 20 gold"
                     Hunter.sentence Hunter.ClaimFind
                     "THIS WORKED: \"line 1\"" ] do
                   Expect.stringContains text expected "in the prompt"
@@ -147,7 +147,7 @@ let tests =
           }
 
           test "a find plays again from the pages before it, and the list ranks by size times how often" {
-              let answer line = Some(if line = "line 3" then [ ChangeGold(ysolde, 10000) ] else [])
+              let answer line = Some(if line = "line 3" then [ ChangeGold(ysolde, 100) ] else [])
 
               let played = hunt (numbered ()) answer 3
               let find = Hunter.findOf "run" "Bell" played.Story.Pages (List.last played.Tries)
