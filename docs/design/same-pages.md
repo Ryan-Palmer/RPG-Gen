@@ -3,7 +3,7 @@
 23 December 2026. The cause, a proposal and its marks, all written before any run. Counts are over the 65 stories of #358 (1,091 turn
 pages), by `spikes/same-images-381/trace.fsx` and `shape.fsx`. No model was used.
 
-**Next step:** run 1b (`beats.fsx`, label `381-beats1`): the Resolver's beat line. Then the last page's beat (section 7), on the wording that wins.
+**Next step:** the coordinator's answer on what to do with `lean` (it changes length, and hardly the images), then the last tuning round for the last page's beat (section 7).
 
 ## 1. In short
 
@@ -122,6 +122,21 @@ rate; `ending` lowers `DarkEndings` by 10 points or more.
 line twice (noise); `deeds` ("who does what, who answers and how it turns out, with no scenery"); `notes` (the beat as notes for the storyteller, who adds the place, the sounds and the weather).
 Each beat is told by `head` and by `lean`. **A beat line is taken** if with `lean` it lowers `HouseRate` by more than chance (the 95% range is under 0), and if ops for each page and first
 rejections stay within twice the gap of the two heads. **Guess:** `notes` beats `deeds`, with `HouseRate` 8 to 12 under head.
+
+**What run 1b said** (`20261224-015359-381-beats1`, 72 pages, 576 tellings). **Neither beat line is taken, and the guess was wrong.** Changes are from the mean of the two `today` beats with the same teller.
+
+| Told by `lean` | `HouseRate`, house words frozen | Change, 95% of draws of stories | Dark endings | Beat, words | Ops, first rejections |
+|---|---|---|---|---|---|
+| `today`, twice | 49.7, 48.2 | - | 35%, 46% | 63, 64 | 1.90, 0.04; 2.04, 0.01 |
+| `deeds` | 47.6 | -1.4 (-4.4 to 2.6) | 53% | 51 | 2.11, 0.06 |
+| `notes` | 48.8 | -0.2 (-4.1 to 4.4) | 40% | 59 | 1.96, 0.03 |
+
+- **Gemma writes its stock images into the beat even when it is asked for no scenery.** `deeds` makes the beat 12 words shorter and halves nothing: "heavy" stays on 42 of 72 beats (today 45 and 44);
+  "rhythm" falls from 29 and 31 to 19, but the page puts some of it back (26% of the pages whose beat lacks it).
+- **So the rate of stock images does not move with wording on either side.** Over two runs, no arm lowers it by more than 6 in 1,000 words, against 10 for the mark. Temperature and the worn note
+  do nothing that shows. The images are the model's own voice (section 2). What wording can do is have less of the page made of them: `lean` lowers the share by 20 to 22 points on
+  the frozen words, and nearly all of that is length.
+- **Change 2 is dropped.** Change 1 is `lean`. G2 (the rate) cannot be met by it, and G1's "3 points under cut" is not met either (27.9 and 31.3 against 27.9).
 
 **Run 2, the gate,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
 both). The Resolver and the Narrator write each page again. Arms: head, head2, change 1, changes 1 and 2, changes 1 to 3. "Head" below is the mean of the two heads,
