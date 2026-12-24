@@ -99,6 +99,9 @@ fixture's state, not what the model sees: the slice gives class and level but no
 on the first one's roll, and look-alikes. Their labels (`chain:helps`, `chain:needs`, `chain:aims`, `no-chain`) are scored
 only on branch `claude/chained-checks-262-f37789`. Both were read after their runs, so a redesign needs a new unseen set.
 
+The redesign (#273, parked too) added `interpreter-folds.json` (62 lines, for tuning) and `interpreter-folds-blind.json` (141 lines).
+**Both are spent.** The same labels, scored only on branch `claude/plan-steps-273-ec0901`.
+
 ### Class feature sets (#27; written 10 Dec, before any run)
 
 Design: `docs/design/class-features.md`. The feature kind is in a request only when the player's words name a
