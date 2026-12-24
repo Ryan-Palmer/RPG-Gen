@@ -258,6 +258,13 @@ let left =
 for pair in left do
     printfn "  %s %s %d->%d %s" pair.Run pair.Story pair.FirstPage pair.Page pair.Made.Name
 
+let recentMade =
+    turns
+    |> List.filter (fun (run, _) -> run >= "20261220")
+    |> List.sumBy (fun (_, page) ->
+        page.Events |> List.filter (function CharacterCreated who when who.Kind = NonPlayer -> true | _ -> false) |> List.length)
+
+printfn "new characters since 20 December: %d" recentMade
 printfn "every same name"
 pairs |> List.filter _.SameName |> report "  all"
 
