@@ -52,6 +52,27 @@ the chronicle (page 7) was too long: on 21% of those requests the party had left
 event was dead. It is not told in a fight, nor for an arc drafted after page 0 (61 of 953), whose opening no page told. The
 event can still reach the reader through the beat, as page 0's storyteller was asked to tell all of it.
 
+**Marks, set before the recording and any run.** #386 has two parts to pass.
+
+The recording (compass only; skirmish replays as it is). These 7 tests fail until then, and must pass after it:
+
+- Engine, `pipeline (cassette)`: the recorded story replays page for page; pages round-trip through the store; the world after
+  replay satisfies the invariants; every turn page carries the picture cast choice; no companion question is asked on the
+  recording.
+- Eval, `nets (#259)`: a replayed story's scorecard shows the nets block, Interpreter checks included.
+- Server, `dm screen replayed`: the real pipeline's spans are recorded with their questions and odds.
+
+The stories: `run dev --seeds 3` (24 stories) on the merged build, against the newest dev run of a build without #386. Only pages 0 to 2
+are read, blind, by one reader (a second shows how firm it is). For each story:
+
+1. DROPPED: page 0 shows the opening's event, and neither page 1 nor page 2 says anything more of it or of whoever was in it. Fewer
+   stories than head; if head has 2 or fewer, no more than head.
+2. AGAIN: page 1 or 2 tells the event as if it happened for the first time. At most 1 story more than head.
+3. By code (`Slice.resolversState` on the saved pages): the line is in the request for pages 1 and 2 of every story whose arc came
+   with page 0, except in a fight, and in none for a later page.
+
+If 1 or 2 fails, #386 comes out again.
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
