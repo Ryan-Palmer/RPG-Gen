@@ -30,8 +30,8 @@ let ofPages (pages: Page list) : (Character * int) list =
               | None -> () ]
 
 /// Words that can only mean that somebody has died, said of `name` or of a pronoun: "the wolf died" is not hers. Chosen on
-/// the pages that #290's readers judged, on the strict side (docs/design/plain-death.md): "lay still", "her life slipping
-/// away" and "the light left her eyes" are not here.
+/// the pages that #290's readers judged, on the strict side (docs/design/plain-death.md): "lay still", "her breath
+/// vanished", "her life slipping away" and "the light left her eyes" are not here.
 let private plainWords (name: string) =
     let named =
         Cues.namingWords name
@@ -47,7 +47,7 @@ let private plainWords (name: string) =
       $@"{who} (?:was|were) gone(?=[.!,]? *$)"
       $@"{who} no longer (?:breathed|lived)"
       $@"{whose} (?:corpse|dead body|lifeless (?:body|form)|passing)"
-      $@"{whose} (?:[\w-]+ ){{0,2}}breath(?:s|ing)?,? (?:[\w-]+ ){{0,3}}(?:ceased|stopped|gone|vanished|forever)"
+      $@"{whose} (?:[\w-]+ ){{0,2}}breath(?:s|ing)?,? (?:[\w-]+ ){{0,3}}(?:ceased|stopped|forever)"
       $@"{whose} life (?:had |having )?(?:[\w-]+ )?(?:left|departed|fled|slipped away|extinguished|surrendered|flickered out)"
       $@"life (?:had |having )?(?:departed|fled|left|ebbed) (?:from )?(?:{named}|him|her|them)"
       $@"{whose} spirit (?:had )?departed"
@@ -69,15 +69,16 @@ let isPlain (narration: string) (character: Character) =
     |> List.windowed 3
     |> List.exists (fun near -> plain.IsMatch(List.last near) && List.exists names near)
 
-/// How code tells it on the page itself, in the storyteller's tense. None speaks of breath, blood or a last word, which
-/// the page above it may have told otherwise.
+/// How code tells it on the page itself, in the storyteller's tense. None points back at the page ("that", "there") nor
+/// speaks of breath or blood: its last words may be about somebody else, or tell of the death otherwise.
 let private tellings: (string -> bool -> string) list =
     [ fun names _ -> $"{names} did not live through it."
-      fun names _ -> $"That was how {names} died."
-      fun names isOne -> $"""Nothing more could be done for {names}, who {if isOne then "was" else "were"} dead."""
-      fun names _ -> $"It was there that {names} died."
-      fun names isOne -> $"""So ended the {if isOne then "life" else "lives"} of {names}."""
-      fun names isOne -> $"""And with that, {names} {if isOne then "was" else "were"} dead.""" ]
+      fun names isOne -> $"""{names} {if isOne then "was" else "were"} dead."""
+      fun names _ -> $"{names} did not live to see another day."
+      fun names _ -> $"Death had taken {names}."
+      fun names _ -> $"{names} had not survived."
+      fun names isOne ->
+          $"""Nothing more could be done for {names}. {if isOne then names else "They"} {if isOne then "was" else "were"} dead.""" ]
 
 /// The sentence code adds under a page's narration (#296) for those of `died` whom the page does not plainly say have died;
 /// None when it says so of each. `seed`: the story's, for where to begin; `earlier`: the story so far. Each page with a

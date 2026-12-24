@@ -159,7 +159,8 @@ let tests =
               Expect.equal paragraphs[0] told "the storyteller's words, untouched"
               Expect.equal paragraphs.Length 2 "and one paragraph more"
               Expect.stringContains paragraphs[1] "Mira" "her name"
-              Expect.equal shown page.Narration "what the open page shows is what is kept, and what the voice reads"
+              Expect.equal shown page.Narration "what the open page shows is what is kept"
+              Expect.equal (List.last (Speech.sentences page.Narration)) paragraphs[1] "and the voice reads it, last"
           }
 
           testTask "a page that says it plainly, or on which nobody dies, is left as it is (#296)" {
@@ -216,7 +217,7 @@ let tests =
 
               for sentence in List.choose id both do
                   Expect.stringContains sentence "Mira and Bram" sentence
-                  Expect.isFalse (sentence.Contains "who was" || sentence.Contains "Bram was") $"two are not one: {sentence}"
+                  Expect.isFalse (sentence.Contains " was ") $"two are not one: {sentence}"
           }
 
           test "only those the page leaves in doubt are named (#296)" {
