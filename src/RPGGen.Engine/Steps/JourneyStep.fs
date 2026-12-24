@@ -318,15 +318,14 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                     elif isName && not (words.StartsWith "The ") then $": {words.TrimEnd '.'}."
                     else $": {words[..0].ToLowerInvariant()}{words[1..].TrimEnd '.'}."
 
-                let slots =
-                    [ "passing", turn way Journeys.passing + weather; "place", there ] @ slots (nameOf journey.Goal)
+                let slots = [ "passing", turn way Journeys.passing; "place", there ] @ slots (nameOf journey.Goal)
 
                 let came = filled slots (turn way Journeys.quiet)
 
                 let further =
                     if journey.Goal = after.PartyLocation then "" else " " + filled slots (turn way Journeys.further)
 
-                $"{came}{atHour}{look}{further}"
+                $"{came}{atHour}{look}{weather}{further}"
 
             let walking = if nights = 0 then "They walk" else "The day after, they walk"
 

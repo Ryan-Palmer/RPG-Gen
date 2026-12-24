@@ -198,19 +198,22 @@ let tests =
                   |> List.truncate 3
 
               for page in arrivalAt "A ford of flat stones. The water is cold." do
-                  Expect.isMatch page.Narration "Far Ford(, at \\w+)?: a ford of flat stones\\.$" "its first sentence"
+                  Expect.isMatch
+                      page.Narration
+                      "Far Ford(, at \\w+)?: a ford of flat stones\\.( |$)"
+                      "its first sentence"
 
               for page in arrivalAt "Three huts by the water." do
                   Expect.isMatch
                       page.Narration
-                      "Far Ford(, at \\w+)?: three huts by the water\\.$"
+                      "Far Ford(, at \\w+)?: three huts by the water\\.( |$)"
                       "no verb, so no sentence of its own"
 
               for page in arrivalAt "Far End smokes on the other bank." do
-                  Expect.stringEnds page.Narration ": Far End smokes on the other bank." "a name keeps its capital"
+                  Expect.stringContains page.Narration ": Far End smokes on the other bank." "a name keeps its capital"
 
               for page in arrivalAt "" do
-                  Expect.isMatch page.Narration "Far Ford(, at \\w+)?\\.$" "nothing to show"
+                  Expect.isMatch page.Narration "Far Ford(, at \\w+)?\\.( |$)" "nothing to show"
           }
 
           test "every way to tell a journey has its slots, and one hero or six fit it" {
@@ -244,11 +247,38 @@ let tests =
                       Expect.isEmpty (List.except (needed @ allowed) slots) text
 
                       Expect.isFalse
-                          (Regex.IsMatch(text, @"(^|[.,] |and )\{party\} (was|were|is|are|has|have)\b|[;–—]"))
+                          (Regex.IsMatch(
+                              text,
+                              @"(^|[.,] |and )\{party\} (was|were|is|are|has|have)\b|\b(they|them)\b|[;–—]"
+                          ))
                           text
 
               for text in Journeys.quiet do
                   Expect.stringEnds text "{place}" "what it looks like may follow"
+          }
+
+          test "a journey with nights that nothing stopped tells the weather in every way it is told, after the place" {
+              let pages =
+                  [ 1UL .. 60UL ]
+                  |> List.map (fun seed -> draftWith seed (pagesWith [ road 33 ]) |> fst)
+                  |> List.filter (stopIn >> Option.isNone)
+
+              let begins (page: Page) = page.Narration.Split("Far Ford") |> Array.head
+
+              Expect.isGreaterThanOrEqual
+                  (pages |> List.map begins |> List.distinct).Length
+                  Journeys.quiet.Length
+                  "every way is met"
+
+              for page in pages do
+                  Expect.isMatch page.Narration "Far Ford.*cold rain off the sea" page.Narration
+          }
+
+          test "every journey's page has the march in its events, however it is told: the browser's test reads that" {
+              for miles in [ 8; 33; 60 ] do
+                  for seed in 1UL .. 60UL do
+                      let page, _ = draftWith seed (pagesWith [ road miles ])
+                      Expect.exists page.Events _.IsRoadTaken $"{miles} miles, seed {seed}"
           }
 
           test "every threat is a danger, some way off, and nothing has happened yet" {

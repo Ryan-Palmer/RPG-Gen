@@ -26,7 +26,7 @@ let along =
           "On the road to {goal}, at {hour}, {party} slowed to a stop."
       byLight
           "{party} set out for {goal}, and did not get there at once."
-          "{party} set out for {goal}, and at {hour} had some way to go."
+          "{party} set out for {goal}, and at {hour} had come only part of the way."
       byLight
           "{party} still had some road to walk to {goal}."
           "At {hour}, {party} still had some road to walk to {goal}."
@@ -41,8 +41,8 @@ let along =
 /// Where the party is when something stops it on a later day, with its nights.
 let laterDay =
     [ byLight
-          "{party} had come to the {day} day of the road to {goal}."
-          "{party} had come to {hour} on the {day} day of the road to {goal}."
+          "{party} had come to the {day} day on the road to {goal}."
+          "{party} had come to {hour} on the {day} day on the road to {goal}."
       byLight
           "{party} had slept {nights} beside the road to {goal}, and had walked on."
           "{party} had slept {nights} beside the road to {goal}, and now it was {hour} on the {day} day."
@@ -61,7 +61,7 @@ let laterDay =
 
 /// The whole of a journey with nights that nothing stopped, each in a shape of its own: told always as a night, a sight
 /// and an arrival, five of them were one page to four readers. What the place looks like may follow, so each ends with
-/// the place; when it is not day, its hour goes between. One is short, with no sight.
+/// the place; when it is not day, its hour goes between, and any news of the weather comes after. One is short, with no sight.
 let quiet =
     [ "{party} slept {nights} on the way. {passing} On the {day} day the road came to {place}"
       "{passing} After that {party} had only road, and {nights} in camp, and then {place}"
@@ -79,7 +79,7 @@ let passing =
       "There was a boot on top of a post, and a mile further on there was the other one."
       "Somebody had cut a chair into a boulder, with a place for a cup."
       "A dog with no master in sight came along for a mile, and then went home."
-      "A signpost on the way had three arms, and somebody had carved a hand on the end of each, one of them with a ring on."
+      "A signpost on the way had three arms, and somebody had carved a hand on the end of each, one with a ring on."
       "Somebody had left a ladder against a boulder no higher than a table."
       "There was a neat heap of stones with a flat one on top, and scratched into the flat one was the word 'enough'."
       "A fox sat and watched the road, as if it had paid for its seat."
@@ -100,15 +100,15 @@ let passing =
 
 /// The arrival was only at a stage.
 let further =
-    [ "That was only a stage on the way: {goal} lay further off."
+    [ "The road did not end there: {goal} lay further off."
       "{Goal} lay further on."
-      "That was not the end of the road: {goal} still lay ahead." ]
+      "The way went on from there, and {goal} still lay ahead." ]
 
 /// The weather, when it is another than on the last journey: any words of the state's ("cold rain off the sea").
 let weather =
     [ "The weather came along too: {weather}."
-      "There was weather on the way: {weather}."
-      "The weather that went with it: {weather}." ]
+      "There was weather along the road: {weather}."
+      "The weather on the road was this: {weather}." ]
 
 /// The weather stops the party on a later day: one of the road's own skies ("thick fog").
 let weatherTurned =
@@ -148,7 +148,7 @@ let robbers =
 let others =
     [ "Some way ahead, {who} stood on the road and meant harm. Nothing had happened yet."
       "Still some way off, {who} stood on the road ahead, and meant harm to whoever came along it. So far there had been no blow."
-      "The road ahead was not safe. It had not come to blows yet, but some way off {who} had caught sight of {party}, and did not make room."
+      "The road ahead was not safe. There had been no blows yet, but some way off {who} had caught sight of {party}, and did not make room."
       "No harm had been done yet. But some way ahead {who} stood on the road, and meant to do it."
       "No blow had been struck yet. But some way off, {who} stood in the middle of the road, ready for a fight."
       "Some way ahead, {who} had seen {party} already, and plainly meant harm. There had been no word and no move yet." ]

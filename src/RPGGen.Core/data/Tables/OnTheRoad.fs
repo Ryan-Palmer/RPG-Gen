@@ -295,7 +295,7 @@ let met: OnRoad list =
           "A weaver walking from {place} has learned from a clerk there that the tax roll has listed her as dead for seven years. She cannot decide whether to correct it."
         Told =
           Some
-              "On a milestone sat a cheerful weaver, eating an apple. A clerk at {place} had told her that the tax roll had listed her as dead for seven years, and she could not decide whether to correct it."
+              "On a milestone sat a cheerful weaver, eating an apple, and dead for seven years by the tax roll, as a clerk at {place} had told her. To put it right would cost her seven years of tax, and to leave it meant owning nothing."
         Choice = "Alive, she owes seven years of tax. Dead, she owns nothing."
         People =
           [ { Look = "a cheerful weaver eating an apple on a milestone"
@@ -1974,7 +1974,7 @@ let met: OnRoad list =
           "Two apprentice chair carriers stand beside a gilded sedan chair with wet cushions. To pass their test they must carry a stranger for a mile, holding a full cup of tea, without spilling a drop."
         Told =
           Some
-              "Two apprentice carriers stood beside a gilded sedan chair with very wet cushions. To pass their test, they had to carry a stranger for a mile with a full cup of tea, and not a drop could be spilled."
+              "Two apprentice carriers stood beside a gilded sedan chair with very wet cushions. To pass their test, they had to carry a stranger holding a full cup of tea for a mile, and not a drop could be spilled."
         Choice = "Whoever holds the cup can pass them, fail them or drink the tea."
         People =
           [ { Look = "a chair carrier with tea down his shirt"
@@ -1993,7 +1993,7 @@ let met: OnRoad list =
           "A tooth puller works beside the road with a drummer, who plays loudly to cover the screams. The drummer has a badly swollen cheek, and is begging her customers in whispers not to tell her."
         Told =
           Some
-              "At a tooth puller's chair beside the road, a drummer played loudly to cover the screams. He had a badly swollen cheek of his own, and between customers he begged everybody in a whisper not to tell her."
+              "At a tooth puller's chair beside the road, a drummer played loudly to cover the screams. He had a badly swollen cheek of his own, and between customers he begged everybody in a whisper not to tell the tooth puller."
         Choice = "His secret keeps him from the chair, and the tooth is getting worse."
         People =
           [ { Look = "a drummer with a scarf round his jaw"
@@ -2255,7 +2255,7 @@ let met: OnRoad list =
           "A hunting horn hangs from a branch beside the road, its mouthpiece worn bright. Under it stand four bowls as wide as cartwheels, licked clean, and the bark round them is rubbed off to shoulder height."
         Told =
           Some
-              "A hunting horn hung from a branch beside the road, its mouthpiece worn bright with use. Beneath it stood four feeding bowls as wide as shields, all licked clean, with coarse grey hairs stuck to the rims."
+              "A hunting horn hung from a branch beside the road, its mouthpiece worn bright with use. Beneath it stood four feeding bowls as wide as cartwheels, all licked clean, with coarse grey hairs stuck to the rims."
         Choice = "One note may bring something hungry, or something that expects a friend."
         People = []
         Ride = false
@@ -2324,7 +2324,7 @@ let met: OnRoad list =
         Told =
           Some
               "On a flat rock a huge quarryman was dancing with a broom in his arms, counting aloud. He had promised his daughter one dance at her wedding, and so far he had learned only the steps that went left."
-        Choice = "He has not asked for help, and he is nearly at the edge."
+        Choice = "He has not asked for help, and the wedding needs a step to the right."
         People =
           [ { Look = "a quarryman with a broom"
               Pronouns = Pronouns.He } ]
@@ -2555,7 +2555,7 @@ let met: OnRoad list =
           "A coil of climbing rope hangs on a spike of rock, ready for use. In the middle it has been cut half through, and the cut is filled with wax and rubbed with dirt."
         Told =
           Some
-              "A good climbing rope hung coiled on a spike of rock beside the road, ready for the next climber. Halfway along, a plug of brown wax had begun to crack, and under it the rope had been cut nearly through."
+              "A good climbing rope hung coiled on a spike of rock beside the road, ready for the next climber. Halfway along, a plug of brown wax had begun to crack, and under it the rope had been cut half through."
         Choice = "A climber should be warned, and the one with the knife may be watching."
         People = []
         Ride = false
@@ -2710,7 +2710,7 @@ let met: OnRoad list =
           "A barber has shaved exactly half of a huge drover's beard and then caught the hiccups. The drover sits very still and wants somebody with a steadier hand to take the razor and finish."
         Told =
           Some
-              "On a stool by the road sat a huge drover with exactly half a beard, keeping very still. His barber had caught the hiccups, and he wanted somebody with a steadier hand to take the razor and finish."
+              "On a stool by the road sat a huge drover with exactly half a beard, keeping very still. His barber had caught the hiccups, and the drover wanted somebody with a steadier hand to take the razor and finish."
         Choice = "He would rather risk a stranger's hand than go home with half a beard."
         People =
           [ { Look = "a drover with half a beard"
@@ -2991,7 +2991,7 @@ let met: OnRoad list =
           "A line of people far apart in the fields passes on a message from {place} by waving flags. The nearest, a woman with two pillowcases, reads it as forty trousers and wants advice before she waves it on."
         Told =
           Some
-              "Across the open fields stood a long line of people, passing on a message from {place} by waving flags. The last of them, a woman with two pillowcases, had just read it as forty trousers, and she wanted advice before waving it on."
+              "Across the open fields stood a long line of people, passing on a message from {place} by waving flags. The nearest of them, a woman with two pillowcases, had just read it as forty trousers, and she wanted advice before waving it on."
         Choice = "She can pass on forty trousers faithfully, or guess what was meant."
         People =
           [ { Look = "a flag waver with two pillowcases"
@@ -3078,7 +3078,7 @@ let met: OnRoad list =
           "A loaded cannon points straight down the road, and a wren has nested in its mouth. The gunner has built the bird a tiny porch, and left the powder and the match beside the wheel."
         Told =
           Some
-              "The cannon beside the road pointed straight along it, loaded, with a wren's old nest in its mouth. Somebody had built a tiny wooden porch for the bird, and yet powder and a match lay ready beside the wheel."
+              "The cannon beside the road pointed straight along it, loaded, with a wren's nest in its mouth. The gunner had built a tiny wooden porch for the bird, and yet powder and a match lay ready beside the wheel."
         Choice = "The wren keeps the gun quiet, but only while the gunner stays fond of her."
         People = []
         Ride = false
@@ -3387,7 +3387,7 @@ let met: OnRoad list =
           "Two wells stand side by side. One has new paint, a silver cup and a rope that has never been wet, but the worn path leads to the other, which is nailed shut with one plank pulled up."
         Told =
           Some
-              "Two wells stood side by side near the road. The first had new paint, a silver cup and a rope that had never been wet, but all the wear in the grass led to the second, which somebody had nailed shut."
+              "Two wells stood side by side near the road. The first had new paint, a silver cup and a rope that had never been wet, but all the wear in the grass led to the second, which was nailed shut, with one plank pulled up."
         Choice = "One well looks safe and the other gets used."
         People = []
         Ride = false
