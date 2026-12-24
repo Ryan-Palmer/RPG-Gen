@@ -170,4 +170,20 @@ let tests =
 
               Expect.equal (made (arcCasting (Some Pronouns.She))) (Some Pronouns.She) "as the arc cast her"
               Expect.equal (made (arcCasting None)) (Some Pronouns.They) "an older arc says nothing"
+          }
+
+          test "a hand of pronouns is nine people, always the same mix, in an order of its own (#323)" {
+              let hands = [ for seed in 1UL .. 200UL -> Pronouns.deal (Rng.seeded seed) ]
+
+              for hand in hands do
+                  Expect.equal
+                      (hand |> List.countBy id |> Map.ofList)
+                      (Map [ Pronouns.She, 4; Pronouns.He, 4; Pronouns.They, 1 ])
+                      "4 she, 4 he, 1 they"
+
+              Expect.equal (Pronouns.deal (Rng.seeded 7UL)) hands[6] "the same seed deals the same hand"
+
+              let first pronouns = hands |> List.filter (fun hand -> hand.Head = pronouns) |> List.length
+              Expect.isGreaterThan (min (first Pronouns.She) (first Pronouns.He)) 60 "she and he are first alike"
+              Expect.isGreaterThan (first Pronouns.They) 8 "and they now and then"
           } ]

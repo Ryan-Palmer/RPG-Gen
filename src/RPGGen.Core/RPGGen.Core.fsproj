@@ -64,6 +64,7 @@
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
     <Compile Include="Rules/Gifts.fs" />
+    <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />
     <Compile Include="Payments.fs" />
     <Compile Include="Setup.fs" />
@@ -73,7 +74,9 @@
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Rewards.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Trade.fs" />
+    <Compile Include="Aftermath.fs" />
     <Compile Include="Road.fs" />
     <Compile Include="Chart.fs" />
     <Compile Include="Rules/CastSpell.fs" />

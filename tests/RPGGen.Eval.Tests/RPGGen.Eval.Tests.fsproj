@@ -51,6 +51,7 @@
     <Compile Include="RulingsSetTests.fs" />
     <Compile Include="SetPieceSetTests.fs" />
     <Compile Include="DangerSetTests.fs" />
+    <Compile Include="CreatureSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="PaymentsTests.fs" />
@@ -70,6 +71,7 @@
     <Compile Include="RunsRootTests.fs" />
     <Compile Include="NoMagicTests.fs" />
     <Compile Include="ResolverSetTests.fs" />
+    <Compile Include="SameEngineTests.fs" />
     <Compile Include="CompareTests.fs" />
     <Compile Include="LatencyRunTests.fs" />
     <Compile Include="FaultsReportTests.fs" />

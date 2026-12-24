@@ -75,22 +75,26 @@ let clip (source: Source) (file: string) : HttpHandler =
     | Some _, Library folder -> setContentType "audio/mpeg" >=> streamFile true (Path.Combine(folder, file)) None None
     | None, _ -> problem 404 "no such clip"
 
-/// POST /api/music/<file>/ended and /refreshed (#320): count the vote; the clip as it now stands.
-let vote (source: Source) (vote: Music.Vote) (file: string) : HttpHandler =
+/// POST /api/music/<file>/ended and /refreshed (#320): count the vote; the clip as it now stands. A refresh also asks
+/// `maker` for a new clip of the mood.
+let vote (source: Source) (maker: NewMusic.Maker option) (vote: Music.Vote) (file: string) : HttpHandler =
     match files source |> List.tryFind (fun (_, name) -> name = file), source with
     | None, _ -> problem 404 "no such clip"
     | Some(mood, _), FakeTones -> json (view mood file Music.unheard)
     | Some(mood, _), Library folder ->
+        if vote.IsRefreshed then
+            maker |> Option.iter (NewMusic.want mood)
+
         match Music.vote folder file vote with
         | Ok record -> json (view mood file (Music.liking record))
         | Error error ->
             eprintfn "Music: %s: %s" file error
             problem 500 error
 
-let endpoints (source: Source) =
+let endpoints (source: Source) (maker: NewMusic.Maker option) =
     [ EndpointRouting.Routers.GET
           [ EndpointRouting.Routers.route "/api/music" (list source)
             EndpointRouting.Routers.routef "/api/music/%s" (clip source) ]
       EndpointRouting.Routers.POST
-          [ EndpointRouting.Routers.routef "/api/music/%s/ended" (vote source Music.Ended)
-            EndpointRouting.Routers.routef "/api/music/%s/refreshed" (vote source Music.Refreshed) ] ]
+          [ EndpointRouting.Routers.routef "/api/music/%s/ended" (vote source maker Music.Ended)
+            EndpointRouting.Routers.routef "/api/music/%s/refreshed" (vote source maker Music.Refreshed) ] ]

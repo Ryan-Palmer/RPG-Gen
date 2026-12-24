@@ -177,6 +177,58 @@ let private foeAttacks (rng: Rng) start (state: State) (attacker: Combatant) tar
         (state, true)
     |> fst
 
+/// A foe with nobody to fight keeps on guard.
+let private onGuard (state: State) (attacker: Combatant) =
+    let state = fallback state attacker.Id
+
+    { add state (Unrolled attacker.Id) [] with
+        Dodgers = state.Dodgers.Add attacker.Id }
+
+/// A foe's breath (#407, docs/design/dragon-breath.md): it catches every hero standing, or from Far off the turn is spent
+/// coming Near. The damage is rolled once, then a saving throw for each, half on a success; every die is the foe's.
+let private breatheTurn (rng: Rng) (start: Combat) (state: State) (attacker: Combatant) (actor: Character) =
+    let world = state.Outcome.World
+    let combat = currentCombat state start
+    let zone = combatantOf combat attacker.Id |> Option.bind _.Zone
+
+    match Srd.breathOf actor.StatBlock, standingOn world combat PartySide with
+    | None, _ -> add state (Refused(actor.Id, "it has no such breath")) []
+    | _, [] -> onGuard state attacker
+    | _, nearest :: _ when zone = Some Far ->
+        add state (Closed(actor.Id, nearest.Id, Near)) [ ZoneChanged(actor.Id, Near) ]
+    | Some breath, caught ->
+        let _, full = Rng.roll rng breath.Damage
+
+        let spent =
+            ResourceGranted(
+                actor.Id,
+                Srd.BreathPool,
+                { Current = 0
+                  Max = 1
+                  Recharge = Never }
+            )
+
+        caught
+        |> List.fold
+            (fun (state: State, before) hero ->
+                let world = Evolve.fold state.Outcome.World before
+                let target = world.Characters[hero.Id]
+                // A Dodge helps Dexterity saves only.
+                let asked = if breath.Save = Dexterity && dodges state target then Advantage else Normal
+                let roll = Checks.checkDc rng world target (SavingThrow breath.Save) breath.Dc asked
+
+                let amount =
+                    match roll with
+                    | Checked(_, _, _, _, true) -> full / 2
+                    | _ -> full
+
+                let hurt =
+                    Harm.damageRolled rng world false target amount breath.DamageType $"{actor.Name}'s {breath.Name}"
+
+                add state roll (before @ hurt), [])
+            (state, [ spent ])
+        |> fst
+
 let private attackTurn
     (rng: Rng)
     (start: Combat)
@@ -207,11 +259,7 @@ let private attackTurn
         else
             match foeTarget world combat with
             | Some other -> foeAttacks rng start (fallback state attacker.Id) attacker other weapon
-            | None ->
-                let state = fallback state attacker.Id
-
-                { add state (Unrolled attacker.Id) [] with
-                    Dodgers = state.Dodgers.Add attacker.Id }
+            | None -> onGuard state attacker
     | PartySide ->
         let fellThisRound =
             standingAtStart.Contains targetId
@@ -347,6 +395,7 @@ let private takeTurn
     | Dodge _ ->
         { add state (Unrolled actor.Id) [] with
             Dodgers = state.Dodgers.Add actor.Id }
+    | Breathe _ -> breatheTurn rng start state attacker actor
     | NoRoll _ -> add state (Unrolled actor.Id) []
     | Impossible reason -> add state (Refused(actor.Id, reason)) []
     | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
@@ -706,9 +755,9 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
 
         // A smite is a Bonus Action too (#405): a feature has taken it, so the blow is a plain one.
         match bonus |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
-        | Some(spell, blow) ->
+        | Some(spell, blow) when spell.CastingTime = Spells.BonusAction ->
             Some blow, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one bonus action per round")) []
-        | None -> first, state
+        | _ -> first, state
 
     let after, before = bonus |> Option.toList |> List.partition strikes
 

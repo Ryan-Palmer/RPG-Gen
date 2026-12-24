@@ -113,6 +113,10 @@ let all: Net list =
       acts "idleOps" None None (drops "idledropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")
+      // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
+      acts "foundTwice" None None (drops "copydropped")
+      // A thing there to be taken that the answer only made, taken instead (#424, `FoundTwice.instead`).
+      acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       // A reward given whole to each member (#350).
@@ -124,6 +128,12 @@ let all: Net list =
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")
+      // What a new creature is by its look, and so its stat block (#406).
+      acts
+          "creature"
+          (count "creatureasked")
+          (secondsOf "kindcheck" [ "kindcheck"; "creaturecheck" ])
+          (count "creaturechanged")
       // The question and its new-place call; "movemade": it made the kept answer's party move (#182).
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
@@ -174,4 +184,4 @@ let read (counted: Counted) =
     |> List.choose (fun key -> key.Read |> Option.map (fun read -> key.Name, read counted))
 
 /// The names of the side questions' seconds.
-let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass" ]
+let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass"; "setting" ]

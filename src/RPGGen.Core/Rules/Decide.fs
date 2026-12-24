@@ -306,7 +306,7 @@ let conditionAdded (world: World) (character: Character) (condition: Condition) 
 
 /// The arc's own person whom `spec` makes again (#356): a named, living non-player bound to the cast of the arc or of a
 /// side quest, by the same name.
-let private castNamesake (world: World) (spec: NewCharacter) : Character option =
+let castNamesake (world: World) (spec: NewCharacter) : Character option =
     let cast =
         (world.Arc |> Option.map _.Cast |> Option.defaultValue []) @ (world.Sides |> List.collect _.Cast)
 
@@ -1040,7 +1040,8 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
                   // A slot is spent by the cast itself (#119), never by an op.
                   not (Spellcasting.isSlotPool name), "spell slots are spent by casting, not by an op"
                   // A feature's uses are spent by the feature itself (#27, `useFeature`), never by an op.
-                  not (Features.isPool name), "a class feature's uses are spent by using it, not by an op" ]
+                  not (Features.isPool name), "a class feature's uses are spent by using it, not by an op"
+                  name <> Srd.BreathPool, "a breath is spent by breathing, not by an op" ]
 
         return [ ResourceSet(character.Id, name, resource.Current - amount) ]
     }
@@ -1314,10 +1315,13 @@ type Applied =
         Events: Event list
         Rejected: Rejection list
         /// Refused ops the answer is right without, each with its position in it: those that would have changed nothing
-        /// (`changesNothing`, #325), the same money twice (`TreasureCoin`, #413) and a paid reward's own promise
-        /// (`Rewards.paidHere`, #350). Not in Rejected, so not repaired.
+        /// (`changesNothing`, #325), the same money twice (`TreasureCoin`, #413), a thing made twice (`FoundTwice`, #411) and a paid
+        /// reward's own promise (`Rewards.paidHere`, #350). Not in Rejected, so not repaired.
         Idle: (int * Rejection) list
         Accepted: (Op * World) list
+        /// The ops that hand over a thing the answer only made (`FoundTwice.instead`, #424), each with the position of the CreateItem it took the
+        /// place of. None of them in a `Lowered` answer.
+        Taken: (int * Op) list
         Lowered: PageLimit.Lowered option
     }
 
@@ -1325,8 +1329,9 @@ type Applied =
 type private Verdict =
     | Unjudged
     | Refused of reasons: string list
-    /// The same money as a treasure in the answer (`TreasureCoin`): dropped, not repaired.
-    | Repeats
+    /// The same money as a treasure in the answer (`TreasureCoin`), or a thing it hands over made again (`FoundTwice`):
+    /// dropped, not repaired. So is a paid reward's own promise (`Rewards.paidHere`, #350).
+    | Repeats of reason: string
 
 /// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
 /// Also returns each accepted op with its position.
@@ -1374,7 +1379,7 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
             match verdict with
             | Unjudged -> decideFrom start ctx world op
             | Refused reasons -> Error reasons
-            | Repeats -> Error [ "the same money as a treasure in this answer" ]
+            | Repeats reason -> Error [ reason ]
 
         match decided with
         | Ok decided ->
@@ -1398,9 +1403,7 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
 
             let refusals =
                 if
-                    verdict = Repeats
-                    || List.contains Rewards.paidHere errors
-                    || changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
+                    verdict.IsRepeats || changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
                 then
                     rejections, idle @ [ index, refused ]
                 else
@@ -1416,6 +1419,7 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
       Rejected = rejections
       Idle = idle
       Accepted = accepted |> List.map (fun (_, op, before) -> op, before)
+      Taken = []
       Lowered = None },
     accepted
 
@@ -1442,37 +1446,48 @@ let private refusedEnds (judged: (Op * Verdict) list) (applied: Applied) accepte
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
 /// quest's end the rules refused (`refusedEnds`), the
 /// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
-/// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), all on an
-/// exploration page, then a finished quest's reward promised beside its payment (`Rewards.repeated`, #350: dropped, not
-/// repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
+/// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
+/// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
+/// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
 /// the repair is then asked for the whole answer again. `judged`: the ops, each with what was found of it so far;
-/// `down`: a sum was lowered already.
+/// `down`: a sum was lowered already. Returns the accepted ops too, by position.
 [<TailCall>]
 let rec private settled
     (ctx: Context)
     (world: World)
     (judged: (Op * Verdict) list)
     (down: bool)
-    (applied: Applied, accepted)
-    =
+    (applied: Applied, accepted: (int * Op * World) list)
+    : Applied * (int * Op * World) list =
     let onPage find = ctx.Denials |> Option.map find |> Option.defaultValue []
     let refuse = List.map (fun (index, reason) -> index, Refused [ reason ])
+    let repeats reason = List.map (fun index -> index, Repeats reason)
+    let idle = applied.Idle |> List.map snd
 
     let found =
         [ fun () -> refuse (refusedEnds judged applied accepted)
           fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
           fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
-          fun () ->
-              onPage (fun _ ->
-                  if down then
-                      []
-                  else
-                      let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
-                      TreasureCoin.again idle accepted applied.World |> List.map (fun index -> index, Repeats))
-          fun () -> if down then [] else refuse (Rewards.repeated accepted)
+          if not down then
+              fun () ->
+                  onPage (fun _ ->
+                      TreasureCoin.again (idle |> List.map _.Op) accepted applied.World
+                      |> repeats "the same money as a treasure in this answer")
+
+              fun () ->
+                  onPage (fun denials ->
+                      let copies =
+                          idle |> List.filter (fun refused -> refused.Errors = [ FoundTwice.reason ]) |> List.map _.Op
+
+                      FoundTwice.again denials.Said copies accepted applied.World |> repeats FoundTwice.reason)
+
+              fun () ->
+                  Rewards.repeated accepted
+                  |> List.map (fun (index, reason) ->
+                      index, (if reason = Rewards.paidHere then Repeats reason else Refused [ reason ]))
           fun () -> refuse (PageLimit.over accepted applied.World) ]
         |> List.tryPick (fun find ->
             match find () with
@@ -1487,8 +1502,9 @@ let rec private settled
         match PageLimit.lowered accepted applied.World ops with
         | None when down ->
             { applied with
-                Lowered = Some(PageLimit.told world accepted applied.World (withoutIdle applied ops)) }
-        | None -> applied
+                Lowered = Some(PageLimit.told world accepted applied.World (withoutIdle applied ops)) },
+            accepted
+        | None -> applied, accepted
         | Some fair ->
             let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
             let idle = Map.ofList applied.Idle
@@ -1499,7 +1515,7 @@ let rec private settled
                 |> List.mapFold
                     (fun (rejected: Rejection list) (index, (_, verdict)) ->
                         match idle.TryFind index with
-                        | Some _ when verdict = Repeats -> Repeats, rejected
+                        | Some _ when verdict.IsRepeats -> verdict, rejected
                         | Some refused -> Refused refused.Errors, rejected
                         | None when stood.Contains index -> Unjudged, rejected
                         | None -> Refused rejected.Head.Errors, rejected.Tail)
@@ -1519,13 +1535,39 @@ let rec private settled
 
         settled ctx world judged down (applyPass ctx world judged)
 
+/// Take each thing itself where the answer only made it (`FoundTwice.instead`, #424), one at a time. The answer is judged as written first, so what the
+/// rules refuse to make is never taken, and again with each handing over: when that changes any refusal or dropped op, the made one stands.
+let private takingThings (ctx: Context) (world: World) (judged: (Op * Verdict) list) (written: Applied, accepted) =
+    match ctx.Denials with
+    | Some denials when written.Lowered.IsNone ->
+        let swap (ops: (Op * Verdict) list, applied: Applied) (index, take) =
+            let swapped =
+                ops |> List.mapi (fun at (op, verdict) -> (if at = index then take, verdict else op, verdict))
+
+            let tried, stood = settled ctx world swapped false (applyPass ctx world swapped)
+
+            if
+                tried.Rejected = applied.Rejected
+                && tried.Idle = applied.Idle
+                && tried.Lowered.IsNone
+                && stood |> List.exists (fun (at, _, _) -> at = index)
+            then
+                swapped,
+                { tried with
+                    Taken = applied.Taken @ [ index, take ] }
+            else
+                ops, applied
+
+        FoundTwice.instead denials.Said accepted |> List.fold swap (judged, written) |> snd
+    | _ -> written
+
 /// Apply ops in order, each against the world left by the ones before. Rejected ops change nothing. On a Resolver's
 /// exploration page (denials on), an accepted op that pays a promise again beside the answer's `PayPromise`
 /// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
 /// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
 /// payout failed once her coin was rejected, and it had covered Bram's). There and on a round page, so are the gains over
-/// the page's limit (#271); the story's setup, the arc and table answers are neither. A finished quest's payment is then
-/// kept as a promise paid (`Rewards.kept`, #350). Last, what a companion sold to the
+/// the page's limit (#271), and there a thing only made is taken instead (`takingThings`, #424); the story's setup, the arc and table answers are neither. A
+/// finished quest's payment is then kept as a promise paid (`Rewards.kept`, #350). Last, what a companion sold to the
 /// party or paid it as a reward is no longer theirs to take back (`Companions.givenForGood`, #324).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let judged = ops |> List.map (fun op -> op, Unjudged)
@@ -1533,7 +1575,7 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
 
     let applied =
         if ctx.Denials.IsSome || ctx.RoundPage then
-            settled ctx world judged false (applied, accepted)
+            settled ctx world judged false (applied, accepted) |> takingThings ctx world judged
         else
             applied
 
