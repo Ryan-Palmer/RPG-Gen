@@ -119,7 +119,6 @@ let private turn (plotted: DmNotebook) ops =
 
         let resolution: Resolution =
             { Beat = "Bram waits."
-              Ending = None
               Time = Moments 6
               Ops = ops
               Illustration = { Shot = "Bram waits"; Mood = "grim" }

@@ -395,7 +395,6 @@ let tests =
                       Shot = None
                       Asides = None
                       Counter = None
-                      EndsOn = None
                       Arced = Some made }
 
               let hiddenAfter (page: Page) (events: Event list) (changeWorld: World -> World) =

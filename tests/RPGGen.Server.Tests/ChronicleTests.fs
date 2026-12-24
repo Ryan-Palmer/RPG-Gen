@@ -30,7 +30,6 @@ let private page (number: int) : Page =
         Narration = $"the words of page {number}"
         Asides = None
         Counter = None
-        EndsOn = None
         Chronicle = None
         Plotted = None }
 

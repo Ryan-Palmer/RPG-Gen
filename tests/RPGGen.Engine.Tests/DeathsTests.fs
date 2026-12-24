@@ -68,7 +68,6 @@ let private answering (reply: string) =
 
 let private resolution ops : Resolution =
     { Beat = "Mira's breath is shallow."
-      Ending = None
       Time = Moments 6
       Ops = ops
       Illustration = { Shot = "Bram kneels"; Mood = "grim" }

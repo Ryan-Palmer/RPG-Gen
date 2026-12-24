@@ -13,21 +13,13 @@ open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
 /// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
-/// `endings`: the page endings on offer (#387); the chosen one's line ends the beat.
-let private resolve
-    (engine: Engine)
-    (world: World)
-    (told: RoundTurns.Round option)
-    (endings: PageEnd list)
-    (prompt: string)
-    ct
-    =
+let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round option) (prompt: string) ct =
     task {
         match told with
         | None ->
-            let schema = Schema.forType<Resolution>((Schema.Ids.ofWorld world).ending endings)
+            let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
-            return result |> Result.map (fun resolution -> Endings.joined resolution, (0, 0)), raw, call
+            return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
         | Some round ->
             let schema = Schema.roundResolution world round
             let! result, raw, call = Llm.runJson<RoundResolution> engine.Resolver "Resolution" schema prompt ct
@@ -36,7 +28,6 @@ let private resolve
                 let beat, missing, extra = RoundTurns.beat round answer.Turns
 
                 { Beat = beat
-                  Ending = None
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
@@ -100,12 +91,9 @@ let attempt
     let lateDropped = paid.XpDropped |> List.map _.Op
     let xpDropped = xpDropped @ paid.XpDropped
 
-    let requested, told =
+    let requested, beat, summary =
         match paid.Lowered with
-        | Some fair ->
-            fair.Ops,
-            { Endings.closedBy fair.Told raw with
-                Summary = fair.Summary }
+        | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
             let taken = Map.ofList paid.Taken
@@ -116,7 +104,7 @@ let attempt
                 |> List.filter (fst >> idle.Contains >> not)
                 |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
 
-            kept, raw
+            kept, raw.Beat, raw.Summary
 
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
@@ -124,7 +112,9 @@ let attempt
     let twice, idle = idle |> List.map _.Op |> List.partition Decide.sameMoney
 
     { Resolution =
-        { told with
+        { raw with
+            Beat = beat
+            Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
       World = paid.World
       Events = time @ paid.Events @ paid.OvercomeXp
@@ -197,7 +187,6 @@ let private requestFor
     (actions: PlannedAction list)
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
-    (endings: PageEnd list)
     =
     let resolverSlice = Slice.resolversState mechanics.World pages
 
@@ -243,7 +232,6 @@ let private requestFor
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
-    + Prompts.endingNote endings
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -360,7 +348,6 @@ let private repairStage
     (firstDrops: (string * Op) list)
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
-    (endings: PageEnd list)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -372,7 +359,7 @@ let private repairStage
         let! unsettledRepair, _, repairCall =
             task {
                 try
-                    return! resolve engine mechanics.World told endings (Prompts.repairUser prompt first.Rejected) ct
+                    return! resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
                 with
                 | :? OperationCanceledException when ct.IsCancellationRequested ->
                     return raise (OperationCanceledException ct)
@@ -409,13 +396,12 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `endings`: how the page may end (#387, `Endings.offered`); with none the request is as it was before them.
+/// same way.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
-    (endings: PageEnd list)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -437,11 +423,11 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions answer joining endings
+        let prompt = requestFor fight told engine before mechanics pages input actions answer joining
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World told endings prompt ct |> Task.map withExtras
+            resolve engine mechanics.World told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
@@ -484,7 +470,6 @@ let resolveWith
                     firstDrops
                     moveCheck
                     creatures
-                    endings
                     emit
                     ct
 
@@ -526,7 +511,7 @@ let aftermath
             + note
 
         let! (raw, turnGaps), _, resolveCall =
-            resolve engine mechanics.World None [] prompt ct |> Task.map withExtras
+            resolve engine mechanics.World None prompt ct |> Task.map withExtras
 
         let first =
             { Resolution = { raw with Ops = [] }
@@ -542,22 +527,7 @@ let aftermath
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith
-        None
-        None
-        None
-        None
-        (Endings.offered pages before)
-        Encounter.defaultTier
-        engine
-        before
-        mechanics
-        pages
-        input
-        actions
-        rng
-        emit
-        ct
+    resolveWith None None None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
 /// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;

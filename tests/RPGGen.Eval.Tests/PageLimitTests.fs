@@ -330,48 +330,6 @@ let rewards =
               Expect.isSome applied.Lowered "brought down"
           }
 
-          test "a page whose reward was brought down ends on the sum, not on the chosen line (#387)" {
-              let mechanics: Mechanics.Outcome =
-                  { World = hall
-                    Rolls = []
-                    Events = []
-                    Attacked = Set.empty
-                    Rested = false
-                    Played = [] }
-
-              let answer ops : Resolution =
-                  Endings.joined
-                      { Beat = "The reeve pays."
-                        Ending =
-                          Some
-                              { Ends = PageEnd.Answer
-                                Line = "He bows." }
-                        Time = Moments 6
-                        Ops = ops
-                        Illustration = { Shot = ""; Mood = "" }
-                        Summary = "He paid." }
-
-              let applied ops =
-                  RPGGen.Engine.Resolve.attempt
-                      { context with
-                          Denials = Some(Denials.ofPage hall won) }
-                      hall
-                      mechanics
-                      []
-                      ""
-                      (answer ops)
-
-              let cut =
-                  applied [ finished; treasure "Crown" (reward * 2) (Id.character mira); ChangeGold(mira, reward * 2) ]
-
-              Expect.stringStarts cut.Resolution.Beat "The reeve pays. He bows. " "the sum follows"
-              Expect.isNone cut.Resolution.Ending "nothing else is told last"
-
-              let plain = applied []
-              Expect.equal plain.Resolution.Beat "The reeve pays. He bows." "no sum"
-              Expect.isSome plain.Resolution.Ending "the line is the last"
-          }
-
           test "a promise paid beside a finished quest is paid whole" {
               let world = setUp []
 

@@ -1,3 +1,4 @@
+// Runs only with the first design's code, taken out on 24 December: check out 32b9c330 to use it.
 // Saved turns told again, with the ending the Resolver chooses (#387) and without it. Both arms are one build: `head` offers no
 // endings, and the requests are then today's.
 //   dotnet fsi spikes/page-endings-387/tell.fsx dry <tune|gate> <arms>          (no model: the pages kept and one request)

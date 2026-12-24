@@ -234,8 +234,6 @@ let run
             let mechanics, round, said, played = playedItem rng world item
             let stopwatch = Diagnostics.Stopwatch.StartNew()
 
-            let told = item.Told |> Option.map Fixtures.told |> Option.toList
-
             let! resolved =
                 task {
                     try
@@ -245,12 +243,11 @@ let run
                                 None
                                 None
                                 None
-                                (if round.IsSome then [] else Endings.offered told world)
                                 Encounter.defaultTier
                                 engine
                                 world
                                 mechanics
-                                told
+                                (item.Told |> Option.map Fixtures.told |> Option.toList)
                                 said
                                 played
                                 rng
@@ -330,7 +327,6 @@ let rescore (outcomes: Outcome list) =
 
             let answer: Resolution =
                 { Beat = outcome.Beat
-                  Ending = None
                   Time = Moments 6
                   Ops = outcome.Ops
                   Illustration = { Shot = ""; Mood = "" }

@@ -1,3 +1,4 @@
+// Runs only with the first design's code, taken out on 24 December: check out 32b9c330 to use it.
 // The blind readers' packets for tell.fsx's runs (#387) and their scores. No model.
 //   dotnet fsi spikes/page-endings-387/readers.fsx make <run folder> <head> <head again> <new> <packet folder>
 //   dotnet fsi spikes/page-endings-387/readers.fsx score <packet folder>
