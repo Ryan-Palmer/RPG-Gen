@@ -86,7 +86,8 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 ///    or `ct` passes during the plan the step gives up on the plan, not the notebook.
 /// 4. The looks of what the arc made and a page has named (#243, LookStep), after the plan, with their own deadline;
 ///    never after a round page. They are recorded with the arc's events but are not themselves a notebook change.
-/// After a round page only step 3 runs. A call that times out on its own (an HttpClient's timeout) is a failure like
+/// After a page outside the plot (Aftermath.outsidePlot: a round page or an aftermath) only step 3 runs, and 4 after an
+/// aftermath. A call that times out on its own (an HttpClient's timeout) is a failure like
 /// any other. `ct` cancels the step only during the questions, before code has moved anything.
 let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) (ct: CancellationToken) =
     task {
@@ -103,6 +104,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                   LookProblems = [] }
         | Some last ->
             let before = (Evolve.ofPages pages).Notebook
+            let outsidePlot = Aftermath.outsidePlot pages
 
             let ask accepted agent rule question =
                 task {
@@ -152,7 +154,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let world = Evolve.ofPages pages
 
             let! advanced =
-                if last.Number = 0 || last.Round.IsSome || Notebook.isEmpty before then
+                if last.Number = 0 || outsidePlot || Notebook.isEmpty before then
                     Threading.Tasks.Task.FromResult before
                 else
                     task {
@@ -220,7 +222,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let! revised, reviseProblem =
                 match calls.Arc, List.rev pages with
-                | Some writer, last :: earlier ->
+                | Some writer, last :: earlier when not outsidePlot ->
                     task {
                         try
                             return!
@@ -241,7 +243,12 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
             let! danger, dangerEvents, dangerProblem =
                 task {
                     try
-                        let! danger, events = DangerStep.step ask pages advanced
+                        let! danger, events =
+                            if outsidePlot then
+                                Threading.Tasks.Task.FromResult(advanced.Danger, [])
+                            else
+                                DangerStep.step ask pages advanced
+
                         return danger, events, None
                     with error ->
                         return advanced.Danger, [], Some $"the danger failed: {error.Message}"
