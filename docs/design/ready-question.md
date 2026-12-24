@@ -1,6 +1,6 @@
 # Is a blow struck now? (#317, with #322)
 
-**24 Dec. The design is approved, the marks below are fixed and the question is built. No model has been run.** Earlier tries: `ready.md` and `forced-names.md`.
+**24 Dec. The design is approved, the marks below are fixed, the question is built and its wording is frozen on the seen lines. The blind set has not been run.** Earlier tries: `ready.md` and `forced-names.md`.
 
 ## The count (saved runs since 20 December, bots' play)
 
@@ -76,6 +76,19 @@ Head is the build of the commit that fixes these marks. "Lost through the questi
 | G | `run dangers --seeds 1` beside head: fights begun by the party with no blow in the line; fights begun by a blow that the question took away | at most 1; 0 |
 
 A miss on B, B2 or C leaves the game as it is today; a miss on A, D or F does harm. The first failed mark stops the work, and both tickets go back to the Backlog.
+
+## The wording, chosen on the seen lines (24 Dec)
+
+140 seen lines, 3 repeats, all in eval mode (24576 / parallel 2), with another run beside.
+
+| Wording | Blows lost | Highest odds of NOT on a blow | Ready | Prepares | Deeds | Run |
+|---|---|---|---|---|---|---|
+| **A, the first; frozen** | 0 of 36 | 0.003 | 41 of 42 | 12 of 12 | 42 of 50 | `20261224-175937-317-seen-1` |
+| B, "only what the hero does counts" | 0 | 0.010 | 40 | 12 | 43 | `20261224-190951-317-seen-2b` |
+| C, B, and NOT also names a raised weapon, threats and moves | 0 | 0.110 | 40 | 12 | 44 | `20261224-191119-317-seen-2c` |
+
+One line between them is noise. A is the shortest and keeps real blows furthest from the limit (0.9). What it misses is mostly a quiet hero beside
+one who strikes (6 of 9), then a weapon raised or shaken over somebody. A miss keeps the attack, as today. The question took 0.22 s for each attack.
 
 ## Against the earlier tries (`ready.md`, `forced-names.md`; both issues' comments)
 
