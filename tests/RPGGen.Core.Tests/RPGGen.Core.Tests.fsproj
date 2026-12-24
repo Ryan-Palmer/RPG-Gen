@@ -14,6 +14,7 @@
     <Compile Include="AskedTests.fs" />
     <Compile Include="PromisesTests.fs" />
     <Compile Include="GiftsTests.fs" />
+    <Compile Include="FoundTwiceTests.fs" />
     <Compile Include="TreasureCoinTests.fs" />
     <Compile Include="PropertyTests.fs" />
     <Compile Include="SrdPropertyTests.fs" />
@@ -26,6 +27,7 @@
     <Compile Include="JumpsTests.fs" />
     <Compile Include="HostilityTests.fs" />
     <Compile Include="EncounterTests.fs" />
+    <Compile Include="CreatureChoiceTests.fs" />
     <Compile Include="CompletionTests.fs" />
     <Compile Include="SlipsTests.fs" />
     <Compile Include="CommandsTests.fs" />
@@ -36,6 +38,7 @@
     <Compile Include="CombatTests.fs" />
     <Compile Include="CombatRoundTests.fs" />
     <Compile Include="CreatureAbilityTests.fs" />
+    <Compile Include="DragonBreathTests.fs" />
     <Compile Include="CreatureTests.fs" />
     <Compile Include="StatBlockTests.fs" />
     <Compile Include="SpellTests.fs" />
@@ -79,6 +82,7 @@
     <Compile Include="ArcCopyTests.fs" />
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
+    <Compile Include="AftermathTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

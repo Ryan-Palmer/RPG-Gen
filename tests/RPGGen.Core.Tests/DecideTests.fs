@@ -447,6 +447,7 @@ let tests =
               let plate =
                   { Name = "Plate"
                     Kind = Armor "plate-armor"
+                    Count = 1
                     Equip = true }
                   : Setup.GearSpec
 
@@ -455,6 +456,7 @@ let tests =
               let shield =
                   { Name = "Buckler"
                     Kind = Armor "shield"
+                    Count = 1
                     Equip = true }
                   : Setup.GearSpec
 

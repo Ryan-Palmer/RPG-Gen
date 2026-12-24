@@ -42,7 +42,7 @@ This is the rule's own choice. The repair does not always follow it: see the liv
 **On pages the rule was not made from** (#261's full turns, run later the same day): 18 more refusals, first and kept answers, of 6 kinds. All were read, and each
 is the same money twice. With them the saved pages are 47,914 and no kept answer pays both.
 
-Not covered: a thing found or taken that is also made anew (#411), when no coin comes with it.
+A thing found or taken that is also made anew is dropped by its own rule (#411, `docs/design/found-twice.md`).
 
 ## Known limits
 
