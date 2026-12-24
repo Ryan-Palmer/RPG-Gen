@@ -241,11 +241,20 @@ let score (run: string) =
         let unlike = pages |> List.averageBy (fun page -> pown (shares["head"][page] - shares["head2"][page]) 2)
         max gap (200.0 * sqrt (unlike / 2.0 / count))
 
+    /// Above this many points of noise the readers' question cannot show harm: the mark is not measured, and does not pass.
+    let cap = 8.0
+
     /// `sign`: 1 when more is worse, -1 when less is.
     let noWorse (name: string) (sign: float) (shares: Map<string, Map<string * int, float>>) =
         tell name (points shares)
         let worse = sign * (both (points shares) "new" "new2" - both (points shares) "head" "head2")
-        verdict name (worse <= spread shares) $"{worse:F1} points worse; allowed {spread shares:F1}"
+        let limit = spread shares
+        let told = $"{worse:F1} points worse; limit {limit:F1}"
+
+        if limit > cap then
+            printfn "%s: NOT MEASURED (does not pass). %s, over the cap of %.0f" name told cap
+        else
+            verdict name (worse <= limit) told
 
     let endings =
         halves

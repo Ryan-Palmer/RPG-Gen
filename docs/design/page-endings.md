@@ -232,3 +232,33 @@ each, about 14 minutes. Then play.
 - Do not set this run's shares beside `387-tune1`'s: other beats and another reading.
 - **The one prompt is shared.** Rounds of a fight, the opening and pages where code adds a sentence use it too, and the run told turn pages only. The gate says which pages get the line, and tells the others or leaves them alone.
 - **For the gate, its marks written before it:** pressing (a page that now stops on the beat's last threat) and content left out (shorter pages) are the two risks; then the sets (E3), and in play the pattern of ten pages in a row (E10).
+
+## 9. The gate of the second design (marks set before the run)
+
+- **Built:** `Prompts.turnNarrator`, used on ordinary turn pages. Rounds of a fight, the opening, journeys and aftermaths keep today's words, and the gate says nothing about them. The first design's code is out of the branch.
+- **The run:** `spikes/page-endings-387/gate.fsx`, the 119 unread beats of `pagesOf "gate"`, told as they stand, twice by head's prompt and twice by the new one, by turns. Eval mode, about 14 minutes. The pages are spent once.
+- **Left out of the replay, on both sides:** play's note on a look that found nothing (#382), and a death that code adds to the beat (#290).
+- **The readers** are new, and do not know which build wrote a page. Each half of the pages goes to two readers for the endings and to two others for pairs of whole pages. A page counts 0, a half or 1, the mean of its two readers.
+
+| Mark | Passes when |
+|---|---|
+| T1 empty endings | the share falls by at least 10 points, and by at least twice the gap between the two head runs |
+| T2 last sentences copied word for word | at most 2 pages in 72 (2.8 points) more than head, or the gap between the head runs if larger |
+| T3 last sentences in the present tense | no more than head |
+| T4 time | paired p50 of the Narrator at most 0.2 s more |
+| G1 pressing: the page ends so that the player has to act at once | no worse than head, by the limit below |
+| G2 leaves out something of the notes that matters | the same |
+| G3 adds an event, person or thing | the same |
+| G4 the place can be pictured | the same, less often being worse |
+
+**The limit of G1 to G4** (agreed with the coordinator before the run): the larger of
+
+- the plain gap between the shares of head's two runs, and
+- twice the standard error: 200 × √(d / 2n) points, where d is the mean over the n pages of (head − head again)², the readers' disagreement on the same page.
+
+Head and new are each the mean of their two runs. The plain gap alone would fail an unchanged build on 1 mark in 5. **Cap: 8 points.** A mark whose limit is above that is "not measured": it does not pass, and goes to the
+coordinator. `score` in `gate.fsx` works all of this out.
+
+- **Reported only:** the better page of a pair, 20 pairs of sets (sameness), words a page (said plainly if new's mean is under 110), `DarkEndings`, the kinds.
+- **If all pass:** ask for the play runs (E9, E10) and the recordings. **If T1 or a no-worse mark fails:** back to the Backlog with this record, and no third design. The beats have their own ticket, #472.
+- **Guess, written first:** T1 falls by about 18 points. G2 is the risk, because the pages are shorter; then G1.
