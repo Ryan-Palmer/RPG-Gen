@@ -9,7 +9,7 @@
 here=$(cd "$(dirname "$0")" && pwd); cd "$here/../.." || exit 2
 out=${1:-.run/445-ahead}; try=$2
 python=I:/Repos/RPGGen/voice/.venv/Scripts/python.exe
-[ -e "$out" ] && { echo "NOT BEGUN: $out is there already"; exit 2; }
+[ -e "$out/marks" ] && { echo "NOT BEGUN: $out/marks is there already"; exit 2; }
 mkdir -p "$out"; exec > >(tee -a "$out/log.txt") 2>&1
 echo "$(date +%T) build $(git rev-parse --short HEAD), $(ls -l --time-style=+%F_%T src/RPGGen.Server/bin/Debug/net11.0/RPGGen.Server.dll | awk '{print $6}')"
 
@@ -23,12 +23,13 @@ else
   port=8766; fake=; server=("$python" -m uvicorn server:app --app-dir voice --host 127.0.0.1 --port $port); ready=/health; looks='"has_reference": *true'
   # Without it the sidecar starts and cannot speak.
   [ -f voice/data/narrator/reference.wav ] || { echo "NOT BEGUN: no narrator voice in voice/data"; exit 2; }
-  curl -s -m 5 http://127.0.0.1:1234/v1/models | grep -q gemma-4-26b || { echo "NOT BEGUN: no Gemma on 1234"; exit 2; }
+  # Loaded, not only listed: play mode is 12288 tokens and one request at a time.
+  loaded=$(lms ps 2>/dev/null | grep gemma-4-26b); echo "$loaded"
+  echo "$loaded" | grep -qE ' 12288 +1 ' || { echo "NOT BEGUN: Gemma is not loaded in play mode"; exit 2; }
   curl -s -m 5 -o /dev/null http://127.0.0.1:8188/system_stats || { echo "NOT BEGUN: no ComfyUI on 8188"; exit 2; }
-  lms ps 2>/dev/null | grep -i gemma
   used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | tr -d '\r ')
   echo "$used MiB in use before"
-  [ "${used:-99999}" -le 22000 ] || { echo "NOT BEGUN: the voice needs about 8 GB more"; exit 2; }
+  [ "${used:-99999}" -le 22500 ] || { echo "NOT BEGUN: the voice needs about 7 GB more, and the limit is 30.5"; exit 2; }
 fi
 curl -s -m 2 -o /dev/null "http://127.0.0.1:$port/" && { echo "NOT BEGUN: something answers on $port already"; exit 2; }
 

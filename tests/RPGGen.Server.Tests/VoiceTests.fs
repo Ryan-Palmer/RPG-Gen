@@ -715,6 +715,56 @@ let tests =
                       })
           }
 
+          testTask
+              "someone whose look the page's own plot step writes has a voice after that page; a page finished later makes none (#445)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let anna = called "Anna"
+
+                          let page =
+                              bringing
+                                  [ { anna with
+                                        Visual = PlayersView.publicLook } ]
+
+                          let order = ConcurrentQueue<string>()
+                          let voice = Voice.start (recording order) nobody stories ignore
+
+                          // The look is only on disk, as Plots.recorder leaves it.
+                          let plotter: Plots.Plotter =
+                              fun header pages ->
+                                  task {
+                                      order.Enqueue "plot"
+                                      let look = LookWritten(EntityRef.Character anna.Id, anna.Visual, "someone new")
+
+                                      Expect.isOk
+                                          (Store.appendPlot
+                                              stories
+                                              header.Id
+                                              (List.last pages).Number
+                                              (Evolve.ofPages pages).Notebook
+                                              [ look ])
+                                          "recorded"
+                                  }
+
+                          let engraver, turn = pageWith voice plotter stories header page
+                          let! _ = turn
+
+                          Expect.equal
+                              (order |> Seq.skipWhile ((<>) "plot") |> List.ofSeq)
+                              [ "plot"; "design: A man, the look of Anna" ]
+                              "from the look just written"
+
+                          // The server stopped before the plot step; it runs before the next turn, which must not wait for voices.
+                          File.Delete(Path.Combine(Store.folder stories header.Id, Clips.path anna))
+                          File.Delete(Path.Combine(Store.folder stories header.Id, "notebook.jsonl"))
+                          order.Clear()
+                          let stored = Expect.wantOk (Store.load stories header.Id) "loads"
+                          let! _ = Pictures.finishLastPage engraver stories header stored.Pages ignore
+                          Expect.equal (List.ofSeq order) [ "plot" ] "the plot step alone"
+                      })
+          }
+
           testTask "a player who goes on stops the voice made ahead: nothing of it is kept, and no other begins (#445)" {
               // Stopped during a first take, and during a child's second.
               for first, takes in

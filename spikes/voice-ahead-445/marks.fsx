@@ -76,8 +76,12 @@ let smi =
         |> Process.Start
         |> Option.ofObj
 
-/// The one way out: ComfyUI keeps no model, and nothing of ours runs on.
+/// The one way out: the memory mark is told however far the run came, ComfyUI keeps no model, and nothing of ours runs on.
 let finish (code: int) =
+    if not readings.IsEmpty then
+        let most = Seq.max readings
+        printfn "mark 6, GPU memory: %d MiB (%d): %s" most Gpu.targetMiB (if most <= Gpu.targetMiB then "pass" else "FAIL")
+
     if not isFake then
         (Comfy.free comfy CancellationToken.None).GetAwaiter().GetResult() |> printfn "ComfyUI freed: %A"
 
@@ -210,7 +214,16 @@ let seconds (count: float) = Task.Delay(TimeSpan.FromSeconds(max 0.0 count))
 let clipOf (person: Character) = Path.Combine(Store.folder stories header.Id, Clips.path person)
 let people = Speakers.people pages |> List.filter (fun person -> List.contains person.Name speakers)
 
-let work =
+/// A part that fails is told, and the parts after it still run.
+let part (name: string) (work: unit -> Task<unit>) =
+    task {
+        try
+            do! work ()
+        with error ->
+            printfn "%s: NOT MEASURED, %s" name error.Message
+    }
+
+let chain () =
     task {
         if people.Length <> speakers.Length then failwithf "not the three people: %A" (people |> List.map _.Name)
 
@@ -240,6 +253,7 @@ let work =
 
                     // Until the reading is over: no sound for 3 s after some came (between sentences it is under 1 s).
                     while sounds.IsEmpty || now () - fst (Seq.last sounds) < 3.0 do
+                        if now () - shown > 240.0 then failwith $"page {index} was not read in four minutes"
                         do! Task.Delay 100
 
                     let first, length = fst (Seq.head sounds), sounds |> Seq.sumBy snd
@@ -269,25 +283,28 @@ let work =
         let times = chain |> List.filter _.Made |> List.map (fun design -> design.To - design.From) |> List.sort
         printfn "  voices made in %A s" (times |> List.map (fun time -> Math.Round(time, 1)))
 
-        // ---------- Mark 1: an act at ten moments of a voice ----------
-        let stored = Store.load stories header.Id |> Result.defaultWith failwith
+    }
 
-        /// A voice being made for `moment` seconds, then the player's act: how long until the turn may begin.
-        let stopped (moment: float) =
-            task {
-                people |> List.iter (clipOf >> File.Delete)
-                do! wake ()
-                let ahead = Voice.makeAhead voice header.Id stored.Pages
-                do! seconds moment
-                let running = isMaking ()
-                let act = now ()
-                do! Voice.hurried voice ahead
-                let settled = now () - act
-                if not running then printfn "  %.1f s in: NO VOICE WAS RUNNING" moment
-                if people |> List.exists (clipOf >> File.Exists) then printfn "  %.1f s in: A CLIP WAS KEPT" moment
-                return act, settled, running
-            }
+// ---------- Mark 1: an act at ten moments of a voice ----------
 
+/// A voice being made for `moment` seconds, then the player's act: how long until the turn may begin.
+let stopped (moment: float) =
+    task {
+        people |> List.iter (clipOf >> File.Delete)
+        do! wake ()
+        let ahead = Voice.makeAhead voice header.Id pages
+        do! seconds moment
+        let running = isMaking ()
+        let act = now ()
+        do! Voice.hurried voice ahead
+        let settled = now () - act
+        if not running then printfn "  %.1f s in: NO VOICE WAS RUNNING" moment
+        if people |> List.exists (clipOf >> File.Exists) then printfn "  %.1f s in: A CLIP WAS KEPT" moment
+        return act, settled, running
+    }
+
+let acts () =
+    task {
         printfn "An act at ten moments of a voice"
 
         let! acts =
@@ -306,8 +323,13 @@ let work =
         let running = acts |> List.filter snd |> List.map fst
         tell $"1, until the turn may begin: {running.Length} of 10 with a voice running, most %.3f{List.max running} s (0.3)" (running.Length = 10 && List.max running <= 0.3)
 
-        // ---------- Marks 2 and 3: text and picture, with a voice stopped and with none ----------
-        let last = List.last pages
+    }
+
+// ---------- Marks 2 and 3: text and picture, with a voice stopped and with none ----------
+
+let pairs () =
+    task {
+        let story: Store.Story = { Header = header; Pages = pages }
 
         let arm (moment: float option) (drawn: bool) =
             task {
@@ -326,12 +348,16 @@ let work =
                 let! _, letters = text ()
                 let told = now () - act
 
-                if drawn then
-                    match! Voice.quietWhile voice log (fun () -> draw stored last.Number CancellationToken.None) with
-                    | Ok _ -> ()
-                    | Error error -> failwith $"no picture: {error}"
+                let! picture =
+                    task {
+                        if drawn then
+                            return! Voice.quietWhile voice log (fun () -> draw story 3 CancellationToken.None)
+                        else
+                            return Error "not asked for"
+                    }
 
-                return told, now () - act, letters
+                match picture with Error error when drawn -> printfn "  NO PICTURE: %s" error | _ -> ()
+                return told, (if picture.IsOk then Some(now () - act) else None), letters
             }
 
         // Not counted: the first picture may load more than the others.
@@ -359,25 +385,27 @@ let work =
                                 return one, two
                         }
 
-                    printfn "  stopped %.0f s in: text %.2f s (%d letters), none %.2f s (%d)%s" moment told letters toldNone lettersNone (if drawn then sprintf "; picture %.2f s, none %.2f s" seen seenNone else "")
-                    return told - toldNone, (if drawn then Some(seen - seenNone) else None), (toldNone, seenNone)
+                    printfn "  stopped %.0f s in: text %.2f s (%d letters), none %.2f s (%d)%s" moment told letters toldNone lettersNone (match seen, seenNone with Some seen, Some none -> sprintf "; picture %.2f s, none %.2f s" seen none | _ -> "")
+                    return told - toldNone, Option.map2 (-) seen seenNone, (toldNone, seenNone)
                 })
             |> TaskSeq.toListAsync
 
         let texts = pairs |> List.map (fun (text, _, _) -> text)
         let pictures = pairs |> List.choose (fun (_, picture, _) -> picture)
-        let spread (values: float list) = List.max values - List.min values
-        printfn "  with none, text differs by %.2f s from run to run, the picture by %.2f s" (pairs |> List.map (fun (_, _, (text, _)) -> text) |> spread) (pairs |> List.truncate 3 |> List.map (fun (_, _, (_, picture)) -> picture) |> spread)
+        let spread (values: float list) = if values.IsEmpty then nan else List.max values - List.min values
+        printfn "  with none, text differs by %.2f s from run to run, the picture by %.2f s" (pairs |> List.map (fun (_, _, (text, _)) -> text) |> spread) (pairs |> List.choose (fun (_, _, (_, picture)) -> picture) |> spread)
         tell $"2, text later by: mean %.2f{mean texts} s (0.5), most %.2f{List.max texts} s (1)" (mean texts <= 0.5 && List.max texts <= 1.0)
-        tell $"3, picture later by: mean %.2f{mean pictures} s (1), most %.2f{List.max pictures} s (2)" (mean pictures <= 1.0 && List.max pictures <= 2.0)
-        if not readings.IsEmpty then tell $"6, GPU memory: {Seq.max readings} MiB ({Gpu.targetMiB})" (Seq.max readings <= Gpu.targetMiB)
+        let worst = if pictures.IsEmpty then nan else List.max pictures
+        tell $"3, picture later by, {pictures.Length} of 3 pairs: mean %.2f{mean pictures} s (1), most %.2f{worst} s (2)" (pictures.Length = 3 && mean pictures <= 1.0 && worst <= 2.0)
         printfn "mark 7: work it out from the times above (count.fsx)"
     }
 
-try
-    work.GetAwaiter().GetResult()
-with error ->
-    printfn "stopped: %O" error
-    finish 1
+(task {
+    do! part "marks 4 and 5" chain
+    do! part "mark 1" acts
+    do! part "marks 2 and 3" pairs
+})
+    .GetAwaiter()
+    .GetResult()
 
 finish 0
