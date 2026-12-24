@@ -300,54 +300,7 @@ let tests =
               Expect.isFalse (heard.Contains "new book") "the storyteller"
           }
 
-          testTask "the event the book opens with is told to the Resolver on pages 1 and 2 (#386)" {
-              let! (page: Page), (_: (string * string) list), (_: string) =
-                  open' (fun writer engine ->
-                      let opens (spine: ArcDraft.Spine) =
-                          { spine with
-                              Opening =
-                                  { spine.Opening with
-                                      Situation = "Netta Crane runs up the shore path." } }
-
-                      let writer =
-                          { writer with
-                              Spine =
-                                  fun request ct ->
-                                      task {
-                                          let! spine = writer.Spine request ct
-                                          return spine |> Result.map opens
-                                      } }
-
-                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
-
-              let world = Evolve.ofPages [ page ]
-              let line = "AS THE BOOK OPENED, on page 0"
-              let told = Slice.resolversState world [ page ]
-              Expect.stringContains told line "told on page 1"
-              Expect.stringContains told "Netta Crane runs up the shore path." "in its own words"
-              Expect.isFalse (page.Summary.Contains "shore path") "not in the Journal: the page may not have said it"
-
-              let seen = PlayersView.seenOn [ page ] [] "" world
-              Expect.isFalse ((Slice.narratorsState seen [ page ]).Contains line) "nor to the Narrator"
-
-              let next number =
-                  { NotebookPromptTests.blank number with
-                      Summary = "On they went." }
-
-              let has pages = (Slice.resolversState (Evolve.ofPages pages) pages).Contains line
-              Expect.isTrue (has [ page; next 1 ]) "and on page 2"
-              Expect.isFalse (has [ page; next 1; next 2 ]) "the story has moved on by page 3"
-
-              // An arc drafted after page 1: no page told its opening.
-              let drafted, others = page.Events |> List.partition _.IsArcDrafted
-
-              let late = [ { page with Events = others }; { next 1 with Arced = Some drafted } ]
-
-              Expect.isSome (Evolve.ofPages late).Arc "the arc is there"
-              Expect.isFalse (has late) "but its opening was never told"
-          }
-
-          testTask "a book from the quest builder and a later book are told their own opening's event too (#386)" {
+          testTask "page 0's record tells the event the book opens with, to every step that reads it (#433)" {
               let brief: QuestBrief =
                   { Premise = "The tides no longer go out."
                     MainQuest = "Find the Tide Witch."
@@ -355,23 +308,146 @@ let tests =
                     Places = []
                     Scale = StoryScale.Campaign }
 
-              let built writer engine =
-                  let spec =
-                      { Samples.compass with
-                          Brief = Some brief }
-
+              let opens spec writer engine =
                   Pipeline.openingWith (Some writer) engine spec ignore CancellationToken.None
 
               let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" book) "a sequel"
+              let event = "As it began: situation-at-the-opening"
 
-              for name, begin' in [ "quest builder", built; "a later book", sequelBy sequel ] do
-                  let! (page: Page), (_: (string * string) list), (_: string) = open' begin'
-                  Expect.isTrue (page.Events |> List.exists _.IsArcDrafted) $"{name}: the arc is in page 0's own events"
+              for name, begin' in
+                  [ "a new book", opens Samples.compass
+                    "the quest builder's",
+                    opens
+                        { Samples.compass with
+                            Brief = Some brief }
+                    "a later book", sequelBy sequel ] do
+                  let! (page: Page), (_: (string * string) list), (heard: string) = open' begin'
+                  let pages = [ page ]
+                  let world = Evolve.ofPages pages
+                  Expect.stringStarts page.Summary "The story began at " $"{name}: where and who first"
+                  Expect.stringEnds page.Summary event $"{name}: then the event, in the Journal too"
+                  Expect.isFalse (heard.Contains event) $"{name}: page 0's storyteller is asked as before"
 
-                  Expect.stringContains
-                      (Slice.resolversState (Evolve.ofPages [ page ]) [ page ])
-                      "has happened since): situation-at-the-opening"
-                      name
+                  let wanted: Notebook.Needs =
+                      { Scene = true
+                        Secret = false
+                        Clock = false }
+
+                  for reader, request in
+                      [ "Resolver", Slice.resolversState world pages
+                        "Narrator", Slice.narratorsState (PlayersView.seen pages "" world) pages
+                        "plotter", NotebookPrompts.plotUser world pages wanted None
+                        "chronicler", TablePrompts.chronicleUser "Mill Ford" [] pages ] do
+                      Expect.stringContains request event $"{name}: the {reader}"
+          }
+
+          testTask "an event that names somebody page 0 left out stays off the record (#433)" {
+              let opens (spine: ArcDraft.Spine) =
+                  { spine with
+                      Opening =
+                          { spine.Opening with
+                              Situation = "Netta Crane runs up the shore path." } }
+
+              let change (writer: ArcStep.ArcWriter) =
+                  { writer with
+                      Spine =
+                          fun request ct ->
+                              task {
+                                  let! spine = writer.Spine request ct
+                                  return spine |> Result.map opens
+                              } }
+
+              let! outcome, (_: (string * string) list), (_: string) =
+                  openedBy change (fun writer engine ->
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
+
+              let page: Page = Expect.wantOk outcome "opened"
+              Expect.isFalse (page.Summary.Contains "Netta") "the players have not read of her"
+              let world = Evolve.ofPages [ page ]
+
+              Expect.isTrue
+                  (PlayersView.namesHidden (PlayersView.seen [ page ] "" world) "Netta Crane")
+                  "and she is still hidden from them"
+          }
+
+          testTask "page 0's own words decide which names its record may use (#433)" {
+              let! (page: Page), (_: (string * string) list), (_: string) =
+                  open' (fun writer engine ->
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
+
+              let world = Evolve.ofPages [ page ]
+              let arc = Expect.wantSome world.Arc "an arc"
+
+              /// Is an event with `words` recorded, when page 0 says `narration`?
+              let recorded (words: string) (narration: string) =
+                  let world =
+                      { world with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Opening = { arc.Opening with Situation = words } } }
+
+                  let bare =
+                      { page with
+                          Summary = "The story began at Cliff Foot."
+                          Narration = narration }
+
+                  (ArcPrompts.openingRecord world bare).Contains words
+
+              // One of the cast who is in the world, and one whom the arc makes later.
+              let unmade =
+                  arc.Cast
+                  |> List.filter (fun entry -> entry.Bound.IsNone)
+                  |> List.map _.Name
+                  |> List.find (fun name -> not (Cues.namingWords name).IsEmpty)
+
+              for name in [ "Netta Crane"; unmade ] do
+                  let event = $"Smoke rises by {name}."
+                  Expect.isTrue (recorded event $"Smoke rose by {name}.") $"{name}: the page names it"
+                  Expect.isFalse (recorded event "Smoke rose.") $"{name}: the page left the name out"
+
+              Expect.isTrue
+                  (recorded $"Smoke rises by {unmade}." $"Smoke rose by {unmade.ToLowerInvariant()}.")
+                  "in any case"
+          }
+
+          testTask "a name with a hyphen counts by the words the event uses (#433)" {
+              let! (page: Page), (_: (string * string) list), (_: string) =
+                  open' (fun writer engine ->
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
+
+              let world = Evolve.ofPages [ page ]
+              let arc = Expect.wantSome world.Arc "an arc"
+
+              let unmade = arc.Cast |> List.find _.Bound.IsNone
+
+              let recorded name (words: string) (narration: string) =
+                  let world =
+                      { world with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Cast = [ { unmade with Name = name } ]
+                                      Opening = { arc.Opening with Situation = words } } }
+
+                  let bare =
+                      { page with
+                          Summary = "The story began."
+                          Narration = narration }
+
+                  (ArcPrompts.openingRecord world bare).Contains words
+
+              Expect.isTrue
+                  (recorded "The Tide-Takers" "The Tide-Takers circle a boat." "The Tide-Takers circled the boat.")
+                  "the page names them"
+
+              Expect.isTrue
+                  (recorded "The Silt-Walkers" "A Silt-Walker is hauled out." "They hauled a Silt-Walker up.")
+                  "one of them, in the event and on the page"
+
+              Expect.isFalse
+                  (recorded "Deep-Staircase" "Bones spill from the Deep-Staircase." "A deep roar; bones on the stairs.")
+                  "a stray word of the name does not tell it"
           }
 
           test "a sequel is titled by its number" {

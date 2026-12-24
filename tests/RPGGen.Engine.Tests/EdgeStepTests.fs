@@ -146,6 +146,23 @@ let tests =
               Expect.equal asked.Length 2 "only the edge question"
           }
 
+          test "what somebody new fights with is told only when they fight at once (#467)" {
+              let made = world.Characters[CharacterId "wolf"]
+
+              let before =
+                  { world with
+                      Characters = world.Characters.Remove made.Id }
+
+              let took = [ TookUp(made.Id, OwnThing.BareHands) ]
+              Expect.isEmpty (Slice.facts before world took) "nobody has seen them fight"
+
+              let fighting =
+                  Combat.ambush 7UL 3 world [ StartFight([ wolf ], false, "it springs") ] |> fst |> Evolve.fold world
+
+              Expect.equal (Slice.facts before fighting took) [ "Wolf fights with bare hands" ] "in a fight"
+              Expect.equal (Slice.facts world world took) [ "Wolf fights with bare hands" ] "known before"
+          }
+
           test "an edge and the end of a won fight are told as plain facts" {
               let edge kind =
                   EdgeWon
@@ -164,4 +181,23 @@ let tests =
               Expect.stringContains facts "Wolf is open to the party's blows, thanks to Mira" "an opening"
               Expect.stringContains facts "Wolf is hampered by Mira and strikes badly" "hindered"
               Expect.stringContains facts "from the heroes' last blows and falls" "the end"
+          }
+
+          test
+              "a breath to come is told as held, once, and nothing is told when the sign goes or the breath is back (#443)" {
+              let sign: Resource =
+                  { Current = 1
+                    Max = 1
+                    Recharge = Never }
+
+              let told events = Slice.facts world world events
+              let drawn = ResourceGranted(wolf, Srd.BreathSign, sign)
+              Expect.equal (told [ drawn; drawn ]) [ "Wolf draws in a long, deep breath and holds it" ] "the sign"
+
+              let silent =
+                  [ ResourceSet(wolf, Srd.BreathSign, 0)
+                    ResourceSet(wolf, Srd.BreathPool, 1)
+                    ResourceGranted(wolf, Srd.BreathPool, { sign with Current = 0 }) ]
+
+              Expect.isEmpty (told silent) "nothing"
           } ]

@@ -89,8 +89,8 @@ type Character =
         /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
         /// only in logs written before #311.
         Pronouns: Pronouns option
-        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, and kept for life. None for
-        /// everyone else, and in logs written before #442.
+        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, or as they are made when their
+        /// look names it (#467), and kept for life. None for everyone else, and in logs written before #442.
         FightsWith: OwnThing option
     }
 
@@ -849,6 +849,16 @@ type TradeMood =
     /// A tenth off gear.
     | Warm
 
+/// What somebody sells as their trade (#328, docs/design/trade-1b.md).
+type Wares =
+    /// Everyday goods and travellers' supplies.
+    | General
+    /// Weapons and armour.
+    | Smith
+    | Apothecary
+    /// Food and drink.
+    | Inn
+
 /// What a trader has at the counter (#328, docs/design/trade-screen.md). A person without one keeps no shop.
 type Shop =
     {
@@ -987,6 +997,8 @@ type World =
         Links: LinkRecord list
         /// The shops people keep (#328).
         Shops: Map<CharacterId, Shop>
+        /// The people known to sell nothing (#328): nobody asks again.
+        Shopless: Set<CharacterId>
         /// The ways whose length is known (#348). Any other is a short walk.
         Ways: Way list
         /// Every journey that was stopped, oldest first (#348).

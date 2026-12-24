@@ -78,6 +78,8 @@ type Event =
     | QuantitySet of item: ItemId * count: int
     /// A trader's shop as it is now (#328).
     | ShopSet of trader: CharacterId * shop: Shop
+    /// This person sells nothing as their trade (#328).
+    | SellsNothing of CharacterId
     | DescriptionUpdated of target: EntityRef * text: string
     /// The look written for something the DM's arc made (#243, docs/design/revealed-look.md): it replaces the plain
     /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a

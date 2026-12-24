@@ -58,6 +58,7 @@ let private fake (answer: string -> string -> Map<string, float> option) (planne
                 Task.FromResult(planned |> Result.map (fun whole -> ({ Scene = whole.Scene }: Plot.NextScene)))
           Arc = None
           Looks = None
+          Shops = None
           Ways = None } }
 
 let private step (model: Fake) (story: Page list) =
@@ -453,6 +454,7 @@ let tests =
                     Scene = fun _ _ -> failwith "connection refused"
                     Arc = None
                     Looks = None
+                    Shops = None
                     Ways = None }
 
               let quiet =

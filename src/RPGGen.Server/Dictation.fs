@@ -109,7 +109,18 @@ let hear (listen: Listen option) (log: Log.Note -> unit) : HttpHandler =
                         use limit = CancellationTokenSource.CreateLinkedTokenSource ctx.RequestAborted
                         limit.CancelAfter deadline
 
-                        match! listen wav limit.Token with
+                        let! heard =
+                            task {
+                                use span = Telemetry.workSpan "dictation"
+                                let! heard = listen wav limit.Token
+
+                                if heard.IsError then
+                                    span.Fail "not heard"
+
+                                return heard
+                            }
+
+                        match heard with
                         | Ok text -> return! words (text.Trim()) next ctx
                         | Error detail ->
                             log (Log.because "a recording was not heard" detail)

@@ -108,6 +108,13 @@ let private paid (start: World) (accepted: (int * Op * World) list) =
         | ChangeGold(who, gold) when gold < 0 && List.contains who start.Party -> -(int64 gold)
         | _ -> 0L)
 
+/// What the answer uses up of the party's own treasure, or of what was theirs to take, in gold: a purse opened and its coins counted.
+let private usedUp (start: World) (after: World) =
+    things start
+    |> List.filter (fun item ->
+        free start item.Id && after.Items.TryFind item.Id |> Option.exists _.Tags.Contains("destroyed"))
+    |> List.sumBy (Promises.worth >> int64)
+
 /// The quests the answer finishes that were there before it.
 let private finished (start: World) (accepted: (int * Op * World) list) =
     accepted
@@ -128,9 +135,12 @@ let private own (start: World) (accepted: (int * Op * World) list) =
 /// A sum in words.
 let private money (gold: int64) = Gold.words (int (min gold (int64 System.Int32.MaxValue)))
 
-/// What the party may gain, in gold: `own`, and what they pay and hand over.
+/// What the party may gain, in gold: `own`, and what they pay, hand over and use up.
 let private room (start: World) (accepted: (int * Op * World) list) (after: World) =
-    own start accepted + paid start accepted + (handedOver start accepted after |> List.sumBy snd)
+    own start accepted
+    + paid start accepted
+    + (handedOver start accepted after |> List.sumBy snd)
+    + usedUp start after
 
 /// Each accepted op with the world it left.
 let private steps (accepted: (int * Op * World) list) (after: World) =

@@ -49,6 +49,7 @@ let empty: World =
       Factions = Map.empty
       Links = []
       Shops = Map.empty
+      Shopless = Set.empty
       Ways = []
       Stops = []
       Ride = None
@@ -494,6 +495,9 @@ let evolve (world: World) (event: Event) : World =
     | ShopSet(trader, shop) ->
         { world with
             Shops = world.Shops.Add(trader, shop) }
+    | SellsNothing who ->
+        { world with
+            Shopless = world.Shopless.Add who }
     | GoldChanged(who, gold) ->
         world
         |> updateCharacter who (fun character ->

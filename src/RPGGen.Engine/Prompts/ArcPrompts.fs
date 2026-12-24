@@ -4,6 +4,7 @@
 module RPGGen.Engine.ArcPrompts
 
 open System
+open System.Text.RegularExpressions
 open RPGGen.Core
 
 /// The arc writer: the DM drafting the story's shape before play and at act breaks. It writes words only; code gives
@@ -477,6 +478,30 @@ let openingBrief (world: World) =
     | Some arc when arc.Opening.Situation <> "" ->
         $"\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: {arc.Opening.Situation}"
     | _ -> ""
+
+/// The opening page's record (#433): where the story began and with whom, then the event `openingBrief` asked for. Every
+/// later step reads the record, not the page. The Journal shows it, so an event stays off when it names what the page left
+/// out: somebody hidden in the world, or one of the arc's cast, who may not be in the world yet.
+let openingRecord (world: World) (page: Page) =
+    /// In any case, "Tide" in "Tide-Takers" too.
+    let says (text: string) (word: string) =
+        Regex.IsMatch(text, Cues.boundedPattern "A-Za-z0-9" word, RegexOptions.IgnoreCase)
+
+    match world.Arc with
+    | Some arc when arc.Opening.Situation <> "" ->
+        let event = arc.Opening.Situation
+
+        /// The event names it, with a word that the page does not say.
+        let leftOut (entry: CastEntry) =
+            PlayersView.named entry.Name event
+            && Cues.namingWords entry.Name
+               |> List.exists (fun word -> says event word && not (says $"{page.Summary}\n{page.Narration}" word))
+
+        if PlayersView.namesHidden (PlayersView.seen [ page ] "" world) event || List.exists leftOut arc.Cast then
+            page.Summary
+        else
+            $"{page.Summary} As it began: {event}"
+    | _ -> page.Summary
 
 /// The Narrator's opening request in a sequel (#223), after the usual one. It does not quote the words code put at the page's
 /// top (Sequel.recall): quoted, they were written again in 5 of 6 openings.
