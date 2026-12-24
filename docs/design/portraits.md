@@ -1,6 +1,6 @@
 # Portraits with weapons put away, grown small people, and changing places (#376, #377, #378)
 
-24 Dec 2026. **Only the change of places (#378) is built; #376 and #377 failed their marks (section 2c).** Taken out of the design of #371 (branch `claude/pictures-act-371-f1e670`, `picture-moment.md` there), so that it can land without the new shot line. The
+24 Dec 2026. **Nothing of this is built. #376 and #377 failed their marks (section 2c), and #378 its extra check (section 2d).** Taken out of the design of #371 (branch `claude/pictures-act-371-f1e670`, `picture-moment.md` there), so that it can land without the new shot line. The
 faults and their numbers are in `picture-reading.md`.
 
 ## 1. What changes
@@ -67,7 +67,7 @@ Two blind Claude readers for each pack, with the sheet of #369 (`spikes/picture-
 | 7 | No other class worse | none (lowest p .11): **passes** |
 | 8 | Memory | 26,469 MiB at most, Gemma's looks included: passes |
 
-**Only #378 is kept.** Its arm was drawn with head's portraits: all 22 portraits and all 24 even pages are the same to the pixel as head's, so the pairs judge #378 alone. 8 of the 24 odd pages
+**Only #378 went on, to one more check (section 2d), which it failed.** Its arm was drawn with head's portraits: all 22 portraits and all 24 even pages are the same to the pixel as head's, so the pairs judge #378 alone. 8 of the 24 odd pages
 show one person and are the same too, so 16 pairs decide.
 
 **What to watch in #378.** `moment` is worse on 5 pages and better on 1 (p .11), and `good` worse on 6 and better on 3. On two or three of these pages the other hero does the act: Pip takes
@@ -102,6 +102,20 @@ head is the v2 commit it stands on. Two blind readers with `sheet-check.md`, whi
 - The first 16 pairs are reported beside it and not pooled. They were read without `actor`, so only their `moment` is.
 - If it fails, #378 is not built, and the change of places goes to the shot line of #371, which knows who does what.
 - `spikes/portraits-376/check.mjs` scores it.
+
+**Result: it fails.** All 24 pairs differ. New is worse on 7 pages and better on 2; the mark allowed 3. The first 16 pairs, `moment` alone: worse on 5, better on 1.
+
+| New pairs | Worse | Better |
+|---|---|---|
+| `moment` + `actor` (the mark) | 7 | 2 |
+| `moment` alone | 6 | 2 |
+| `actor` alone | 3 | 2 |
+
+The worst pages swap the heroes: Hilde walks ahead and Pip stays behind with her hammer (`greyhollow-descent` 7), and Hilde reads the map that is Pip's work (`greyhollow-descent` 11). Head has the same fault, on fewer
+pages: Hilde rides in Pip's cart (`greyhollow-trouble` 7), and there the new order put it right. Runs `20261224-084111-378-check-head` and `20261224-084403-378-check-new`; 5 min 53 s, 26,388 MiB at most.
+
+**A hint, found after the marks were read, so not a result.** The order of the portraits seems to say who acts. In the pairs of both rounds where one arm is better, that arm is the one whose first portrait is the person the shot
+line names first in 11 of 15 (6 of 9 new, 5 of 6 old; `first.cjs`). So the order should follow the shot line and not the page number. It needs its own mark and new pages.
 
 ## 3. ComfyUI time
 
