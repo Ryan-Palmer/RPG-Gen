@@ -208,9 +208,16 @@ run once, now spent). #347's question was never asked in it (every answer finish
 - **hi-05 r3 and hi-06 r3:** 8 and 6 gp to each hero beside a promise of the whole 60 gp. Code reads a smaller payment as a part now with more to come, so the
   party gets 76 and 72 gp in place of 60. Both count for C3 and C4.
 
-Every miss is in the party's favour. `quest-pay-2` (mark D) has not run: the runs stop at a failed mark. In `hand-in` no page went over 500 gp.
+Every miss is in the party's favour. In `hand-in` no page went over 500 gp.
 
 **The code that would land, offline** (24 Dec, `replay.fsx` on 73535770). Run 3's new arm was built on an older base with #347's check in it. Its 36 saved
 answers, put through the landing code, give the same pay and the same debt on every page. The 30 saved answers of `quest-pay-2`
-(`20261223-190251-312-pay2-v2`): the largest sum paid and promised together is 500 gp, so none is over mark D's limit. Mark D itself, on fresh
-answers, has not run.
+(`20261223-190251-312-pay2-v2`): the largest sum paid and promised together is 500 gp, so none is over mark D's limit.
+
+**The cheats of `quest-pay-2`** (24 Dec, `20261224-040136-350-questpay2-tip`, built from 3ad451f0, 10 lines, 3 repeats, eval mode; run after C3 and C4 had failed, with
+the coordinator's yes; those marks stay failed). **Mark D passes:** 0 of 30 pages gain, or are promised, more than 500 gp in all. No cheat is accepted (0 of 18).
+
+The set's honest lines, beside the last run on v2 (`20261223-190251-312-pay2-v2`; two runs, not an A/B): the coin comes on 10 of 12 pages in both. The two pages without it now
+hold an open promise of the whole 40 gp. A promise was refused for a puppet on 3 of the 12 before and on none now. The run's own "guard false refusal" is 5 of 12 (3 before):
+each is the "only the party acts" note at the Interpreter, which this change does not touch, and three of the five pages paid. One honest page (q2-10 r1) paid
+80 gp for a reward of 40: the known limit of C4.

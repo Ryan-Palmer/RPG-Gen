@@ -123,6 +123,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 /* ---------- The book ---------- */
 
 .desk {
+  position: relative;
   min-height: 0;
   display: grid;
   place-items: center;
@@ -135,10 +136,9 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   height: var(--book-height);
   aspect-ratio: 1.52 / 1;
   max-width: calc(100vw - 14rem);
-  font-size: clamp(13px, calc(var(--book-font, 1.05) * (0.55vw + 0.62vh)), 21px);
+  font-size: clamp(13px, calc(1.05 * (0.55vw + 0.62vh)), 21px);
+  container-type: size;
 }
-.book { container-type: size; }
-@container (min-height: 0px) { .book > .spread { font-size: clamp(12.5px, 2.15cqh, 21px); } }
 
 .book > .cover {
   position: absolute;
@@ -542,7 +542,6 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 @keyframes ellipsis { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 
 .dice-tray { display: flex; justify-content: center; margin: 0.4em 0; min-height: 3.6em; }
-.dice-tray[hidden] { display: none; }
 .die { position: relative; width: 3.6em; height: 3.6em; color: var(--ink); }
 .die svg { width: 100%; height: 100%; }
 .die .die-body { fill: #f4ead0; stroke: var(--ink); stroke-width: 2; }
@@ -607,7 +606,6 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .leaf.backward .face.back::after { background: linear-gradient(90deg, rgba(40, 24, 8, 0.5), transparent 70%); animation-name: shade-in; }
 @keyframes shade-out { from { opacity: 0; } to { opacity: 1; } }
 @keyframes shade-in { from { opacity: 1; } to { opacity: 0; } }
-.leaf-shade { display: none; }
 
 .book.fade-in .page-content { animation: fade 220ms ease-out; }
 @keyframes fade { from { opacity: 0.2; } to { opacity: 1; } }
@@ -703,7 +701,6 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   animation: panel-in 320ms cubic-bezier(.2, .9, .3, 1);
   font-size: clamp(13px, calc(1.95cqh * var(--text-scale)), 26px);
 }
-.panel[hidden] { display: none; }
 .panel:focus { outline: none; } /* it takes the focus when it opens; its frame already shows where it is */
 @keyframes panel-in { from { transform: translateY(-3%) rotate(-1.2deg); opacity: 0; } to { transform: rotate(-0.35deg); opacity: 1; } }
 .panel::before {
@@ -913,7 +910,6 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .quest-notes { margin: 0.4em 0 0; padding-left: 1.2em; color: var(--ink-soft); font-size: 0.92em; }
 
 /* Journal */
-.journal { counter-reset: none; }
 .entry { border-bottom: 1px dotted rgba(43, 29, 20, 0.35); }
 .entry-button {
   width: 100%;
@@ -1026,7 +1022,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 .gallery-caption { display: grid; gap: 0.1em; padding: 0 0.15em; }
 .gallery-number { font-variant: small-caps; letter-spacing: 0.08em; color: var(--vermilion); font-size: 0.92em; }
 .gallery-action { font-style: italic; font-size: 0.88em; line-height: 1.3; color: var(--ink-soft); }
-.gallery-heading {
+.gallery-heading, .library-heading {
   margin: 0.6em 0 0.8em; text-align: center;
   font-weight: 400; font-variant: small-caps; letter-spacing: 0.12em; color: var(--ink-soft);
 }
@@ -1048,10 +1044,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
 }
 .begin:hover { background: rgba(156, 44, 28, 0.14); }
 .begin-icon { width: 1.2em; height: 1.2em; }
-.library-heading {
-  margin: 0.4em 0 0.6em; text-align: center;
-  font-weight: 400; font-variant: small-caps; letter-spacing: 0.12em; color: var(--ink-soft);
-}
+.library-heading { margin: 0.4em 0 0.6em; }
 .tales {
   list-style: none; margin: 0 0 1.6em; padding: 0;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9em;
@@ -1171,6 +1164,7 @@ li:nth-child(3n + 3) > .volume { --hide: #4a5e33; --hide-dark: #26321a; }
 /* Over the cards on the desk, so that its command popup is whole. */
 .quill-line { position: relative; z-index: 10; padding: 0.5rem 1.5rem 0.9rem; }
 .quill-form {
+  position: relative;
   max-width: 54rem;
   margin: 0 auto;
   padding: 0.55rem 1rem 0.4rem;
@@ -1230,7 +1224,6 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .status.error { color: var(--vermilion); font-style: normal; }
 
 /* The quill's command popup (#89): above the quill, which sits at the foot of the screen. */
-.quill-form { position: relative; }
 .quill-options {
   position: absolute; left: 1rem; right: 1rem; bottom: calc(100% - 0.3rem); z-index: 30;
   max-height: 16rem; overflow-y: auto; margin: 0; padding: 0.25rem 0; list-style: none;
@@ -1243,11 +1236,9 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .quill-option-label { color: var(--ink); }
 .quill-option-note { color: var(--faded); font-style: italic; font-size: 0.85rem; text-align: right; }
 .quill-note { margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--vermilion); text-align: center; }
-.quill-note[hidden] { display: none; }
 
 /* Suggested moves under the quill (#43): three chips that fill the quill line; off unless the reader turns them on. */
 .quill-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 0.5rem; margin: 0.4rem 0 0; }
-.quill-suggestions[hidden] { display: none; }
 .suggestion-chip {
   display: inline-flex; align-items: baseline; gap: 0.45em; max-width: 100%;
   padding: 0.2rem 0.75rem 0.25rem;
@@ -1265,12 +1256,10 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
   body { overflow: auto; height: auto; }
   .desk { padding: 1.2rem 0.8rem; }
-  .book { height: auto; width: 100%; aspect-ratio: auto; max-width: none; container-type: normal; font-size: 15px; }
-  .book > .spread { font-size: 15px; }
+  .book { height: auto; width: 100%; aspect-ratio: auto; max-width: none; container-type: normal; }
   .spread { position: relative; grid-template-columns: 1fr; }
   .book > .cover { inset: -0.6rem -0.4rem; }
-  .page { min-height: 70vh; }
-  .page.left { min-height: 55vh; border-radius: 4px 4px 0 0; }
+  .page.left { border-radius: 4px 4px 0 0; }
   .page.right { border-radius: 0 0 4px 4px; }
   .page-content { position: relative; min-height: inherit; }
   .gutter, .leaf { display: none; }
@@ -1355,17 +1344,13 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 .choice input { accent-color: var(--vermilion); }
 .choice:has(input:disabled) { color: var(--faded); cursor: default; }
 
-.add-character {
+.add-character, .surprise {
   display: flex; align-items: center; gap: 0.5em; margin: 1em auto 0.2em; padding: 0.35em 1em;
   border: 1px solid rgba(43, 29, 20, 0.5); background: transparent; color: var(--ink-soft);
   font-variant: small-caps; letter-spacing: 0.08em; cursor: pointer;
 }
 .add-character:disabled { opacity: 0.45; cursor: not-allowed; }
-.surprise {
-  display: flex; align-items: center; gap: 0.5em; margin: 0.6em auto 0.2em; padding: 0.35em 1em;
-  border: 1px solid rgba(43, 29, 20, 0.5); background: transparent; color: var(--ink-soft);
-  font-variant: small-caps; letter-spacing: 0.08em; cursor: pointer;
-}
+.surprise { margin-top: 0.6em; }
 .surprise:disabled { opacity: 0.5; cursor: wait; }
 .talk > legend { display: flex; align-items: center; gap: 0.4em; }
 .talk-intro, .talk-status { text-align: center; }
@@ -1409,8 +1394,6 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .member-head > .armor-class { grid-area: 2 / 1; justify-self: center; }
   .member-name { font-size: 1.25em; hyphens: auto; }
   .abilities { font-size: min(1em, 4.4vw); }
-}
-@media (max-width: 640px) {
   .wizard-field { grid-template-columns: minmax(0, 1fr); }
   .wizard select { max-width: 100%; }
   /* The character card fits a phone: a fieldset is as wide as its widest part unless told otherwise. */
@@ -1448,7 +1431,6 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   background: var(--paper-light); color: var(--ink);
   border: 1px solid var(--ochre); border-radius: 3px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
-.settings-panel[hidden] { display: none; }
 .setting-group { margin: 0 0 0.6rem; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
 .setting-group:last-child { margin-bottom: 0; }
 .setting-group > legend { padding: 0; margin-bottom: 0.2rem; font-variant: small-caps; letter-spacing: 0.08em; color: var(--ink-soft); }
@@ -1457,7 +1439,6 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   flex-basis: 100%; margin-top: 0.3rem; padding: 0.35em 1em; border: 1px solid rgba(43, 29, 20, 0.5);
   background: transparent; color: var(--ink-soft); font: inherit; font-size: 0.95rem; cursor: pointer;
 }
-.another-tune[hidden] { display: none; }
 .another-tune:disabled { opacity: 0.7; border-style: dotted; cursor: default; }
 
 /* Text size scales the page type (desktop: the container-query size; narrow: the fixed 15px). */
@@ -1510,8 +1491,6 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   .corner.next::before { content: "\203A"; }
   .corner:hover, .corner:focus-visible { width: 3rem; height: 3rem; }
   .book .spread { margin-bottom: 0.5rem; }
-}
-@media (max-width: 800px), (max-aspect-ratio: 1/1) {
   body { grid-template-columns: minmax(0, 1fr); }
   .masthead { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.5rem 0.6rem 0.3rem; }
   .masthead h1 { font-size: 1.05rem; letter-spacing: 0.08em; }
@@ -1545,6 +1524,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .map-ink { fill: none; stroke: var(--ink); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
 .map-shape { fill: #f3e7c9; stroke: var(--ink); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
 .map-solid { fill: var(--ink); }
+.map-ground { fill: #efe2c2; }
 .map-mark { stroke-width: 1.8; }
 .map-mark-heart { fill: var(--vermilion); stroke: var(--ink); stroke-width: 1; }
 .map-stone { fill: #e6d6b0; stroke-width: 0.8; }
@@ -1555,9 +1535,12 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 /* In sight, not yet visited: thin ink and no colour. */
 .thin .map-ink, .thin .map-shape { stroke: #8d7657; }
 .thin .map-solid { fill: #8d7657; }
+.thin .map-wash { display: none; }
 .thin .map-mark-heart { fill: none; stroke: none; }
 .map-road { fill: none; stroke: #7a4526; stroke-width: 2; stroke-dasharray: 3 5; opacity: 0.62; }
 .map-road.walked { stroke-width: 2.4; stroke-dasharray: 8 5; opacity: 0.95; }
+.map-passage { fill: none; stroke: var(--ink); stroke-width: 17; opacity: 0.75; }
+.map-passage.floor { stroke: #ecdfbe; stroke-width: 14.500; opacity: 1; }
 .map-cloud { fill: url(#map-puff); stroke: rgba(75, 54, 34, 0.7); stroke-width: 1.1; stroke-linejoin: round; }
 .map-cloud-shade { fill: rgba(74, 48, 20, 0.17); }
 .map-sheet text { font-family: var(--display); fill: var(--ink); }
@@ -1589,6 +1572,21 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   background: radial-gradient(ellipse at 50% 60%, #a8321f, #64160b 95%); box-shadow: 0 2px 5px rgba(60, 30, 10, 0.45);
 }
 .map-go:hover { filter: brightness(1.13); }
+.map-label.map-away { font-size: 19px; font-style: italic; }
+/* Before the party first leaves a region (#365). */
+.map-veil { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: rgba(40, 24, 10, 0.38); }
+.map-leaf {
+  box-sizing: border-box; width: min(31em, 92%); max-height: 94%; overflow-y: auto; padding: 1.3em 1.7em; line-height: 1.35;
+  background: var(--grain) #f7eed6; border: 1px solid var(--ink); box-shadow: 0 0 0 5px #f7eed6, 0 0 0 6px rgba(43, 29, 20, 0.5), 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.map-leaf h3 { margin: 0; text-align: center; font: 400 1.5em/1.2 var(--display); }
+.map-leaf h4 { margin: 0.4em 0 0.1em; font: italic 1.08em var(--display); color: #7a4526; }
+.map-leaf p { margin: 0.6em 0; }
+.map-leaf ul { margin: 0; padding-left: 1.2em; }
+.map-left { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 0 1.4em; }
+.map-leaf-choice { display: flex; justify-content: center; align-items: center; gap: 0.8em; }
+.map-leaf .map-go { margin: 0; }
+.map-stay { padding: 0.35em 1.2em 0.45em; border: 1px solid var(--ink); border-radius: 999px; background: none; font: inherit; color: var(--ink); cursor: pointer; }
 .map-shut { position: absolute; top: 0.2em; right: 0.3em; width: 2em; height: 2em; border: 0; background: none; font: inherit; font-size: 1.1em; color: var(--faded); cursor: pointer; }
 /* More than one sheet: a corner to turn on each side, and which sheet this is. */
 .map-turn { position: absolute; top: 45%; width: 1.7em; height: 2.6em; padding: 0 0 0.15em; font: 1.6em/1 var(--display); color: var(--ink); background: var(--grain) #fbf3dc; border: 1px solid rgba(43, 29, 20, 0.55); cursor: pointer; }
@@ -1618,7 +1616,6 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 
 /* Table talk (#120): the DM's answers to /ask, on a card laid on the desk beside the book (over its right margin on a
    wide desk; below the book on a narrow screen). Never a page. */
-.desk { position: relative; }
 .table-talk {
   position: absolute; right: 1rem; bottom: 1rem; z-index: 6;
   width: min(19rem, calc(100vw - 2rem)); max-height: 60%; overflow-y: auto;
@@ -1629,9 +1626,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   transform: rotate(-0.6deg);
   font-size: calc(0.95rem * var(--text-scale)); color: var(--ink);
 }
-.table-talk[hidden] { display: none; }
 .table-talk-title { margin: 0 1.6rem 0.4rem 0; font-family: var(--display); font-size: 1.05rem; font-weight: normal; color: var(--leather); }
-.table-talk-close {
+.table-talk-close, .previously-close {
   position: absolute; top: 0.3rem; right: 0.45rem;
   border: 0; background: none; color: var(--faded); font: inherit; font-size: 1.3rem; line-height: 1; min-width: 1.75rem; min-height: 1.75rem; padding: 0; cursor: pointer;
 }
@@ -1664,18 +1660,13 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
   font-size: calc(0.95rem * var(--text-scale)); color: var(--ink);
   pointer-events: none;
 }
-.previously[hidden] { display: none; }
 .previously-title { margin: 0 0 0.2rem; font-family: var(--display); font-size: 1.15rem; font-weight: normal; font-style: italic; color: var(--leather); }
-.previously-close {
-  position: absolute; top: 0.3rem; right: 0.45rem; pointer-events: auto;
-  border: 0; background: none; color: var(--faded); font: inherit; font-size: 1.3rem; line-height: 1; min-width: 1.75rem; min-height: 1.75rem; padding: 0; cursor: pointer;
-}
+.previously-close { pointer-events: auto; }
 .previously-chapter { margin: 0 0 0.4rem; color: var(--ink-soft); }
-.previously-number { font-variant: small-caps; letter-spacing: 0.04em; color: var(--faded); }
+.previously-number, .previously-page { font-variant: small-caps; letter-spacing: 0.04em; color: var(--faded); }
 .previously-name { font-style: italic; }
 .previously-list { list-style: none; margin: 0; padding: 0; }
 .previously-item + .previously-item { margin-top: 0.3rem; }
-.previously-page { font-variant: small-caps; letter-spacing: 0.04em; color: var(--faded); }
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
   .previously { position: relative; left: auto; top: auto; order: -1; width: 100%; max-height: none; margin: 0 0 1.2rem; transform: none; }
 }
@@ -1694,10 +1685,8 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 /* The tale's end (#126): a closing line under the last page, and tear-out and fork in place of the quill. */
 .tale-end-line { margin: 1.2rem 0 0; text-align: center; font-style: italic; font-variant: small-caps; letter-spacing: 0.12em; color: var(--faded); }
 .tale-end { text-align: center; }
-.tale-end[hidden] { display: none; }
 .tale-end-note { margin: 0 0 0.5rem; font-style: italic; color: var(--faded); }
 .tale-end-buttons { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
-.quill-row[hidden] { display: none; }
 
 /* ---------- The DM screen (#212): what the engine did on each page; read-only ---------- */
 
@@ -1760,6 +1749,9 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .screen-tree { margin: 0; padding-left: 1.1em; }
 dl.screen-tree dt { font-variant: small-caps; color: var(--faded); }
 dl.screen-tree dd { margin: 0 0 0.2em 0.8em; }
+
+/* Put away: these set a `display` of their own, which would show them. */
+:is(.dice-tray, .panel, .quill-note, .quill-suggestions, .settings-panel, .another-tune, .table-talk, .previously, .tale-end, .quill-row)[hidden] { display: none; }
 
 /* Push-to-talk (#45): the Speak button under the seal. */
 .dictate { touch-action: none; user-select: none; }

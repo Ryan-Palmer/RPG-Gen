@@ -232,19 +232,24 @@ let refusedNow =
     |> List.toArray
     |> Array.Parallel.choose (fun (saved, which, ops) ->
         let now = applied saved true ops
-        let same = now.Rejected |> List.filter (fun rejection -> rejection.Errors |> List.exists _.Contains("is the same money again"))
-        if same.IsEmpty then None else Some(saved, which, ops, same))
+        let twice (refusal: Rejection) = refusal.Errors |> List.exists _.Contains("the same money")
+        // Refused for the repair before #413; dropped since.
+        let same = now.Rejected @ List.map snd now.Idle |> List.filter twice
+        let others = now.Rejected |> List.filter (twice >> not)
+        if same.IsEmpty then None else Some(saved, which, ops, same, others, now))
 
-printfn "\npages %d; answers the step refuses something of: %d" pages.Length refusedNow.Length
-refusedNow |> Array.countBy (fun (saved, which, _, _) -> saved.Kind, which) |> Array.sort |> Array.iter (fun (key, count) -> printfn "%A %d" key count)
+printfn "\npages %d; answers with the same money twice: %d (kind, answer, no repair asked for, no other fault)" pages.Length refusedNow.Length
+refusedNow |> Array.countBy (fun (saved, which, _, _, others, now) -> saved.Kind, which, now.Rejected.IsEmpty, others.IsEmpty) |> Array.sort |> Array.iter (fun (key, count) -> printfn "%A %d" key count)
 
 File.WriteAllLines(
     fsi.CommandLineArgs[1] + ".refused",
     refusedNow
-    |> Array.map (fun (saved, which, ops, same) ->
+    |> Array.map (fun (saved, which, ops, same, others, now) ->
         [ saved.Key; saved.Kind; which; saved.Page.Input; saved.Page.Narration
           ops |> List.map Json.serialize |> String.concat " "
-          same |> List.map (_.Op >> Json.serialize) |> String.concat " " ]
+          same |> List.map (_.Op >> Json.serialize) |> String.concat " "
+          others |> List.map (_.Op >> Json.serialize) |> String.concat " "
+          Json.serialize now.Events ]
         |> List.map clean
         |> String.concat "\t")
 )
