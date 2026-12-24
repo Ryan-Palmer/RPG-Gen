@@ -231,6 +231,20 @@ let tests =
               Expect.equal (line (fst (begins old))).Name "Club" "and her blow is its"
           }
 
+          test "who joins the party fights with their class's kit, and still does after leaving" {
+              for concept in [ "a baker"; "a stranger" ] do
+                  let fought, _ = met { person with Concept = concept } |> begins
+                  let calm = Evolve.fold fought [ FightEnded FightEnd.Surrendered ]
+
+                  let joined =
+                      apply calm [ JoinParty(who, "fighter") ] |> fst
+
+                  let left = apply joined [ LeaveParty(who, Hostile) ] |> fst
+                  let kit = left.Characters[who].Attacks.Head
+                  Expect.notEqual kit.Name "Bare Hands" "a fighter's weapon"
+                  Expect.equal (line left) kit concept
+          }
+
           test "every row is whole: a thing for each, no word twice, and each thing can strike when carried" {
               let words = WorkThings.workThings |> List.collect _.Work
               Expect.equal words (List.distinct words) "no word twice"
