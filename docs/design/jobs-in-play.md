@@ -82,12 +82,23 @@ The first two readers agreed on V1, V2 and V4 in every story. They differed only
 
 06 is the story that worked, and the two causes do not touch it: what gives it away was in plain view as soon as the party spoke to somebody, the party asked about it, and somebody had a reason to hide it.
 
-**Proposed, not built.** This is the second time that V2 and V4 fail, so not another wording of the note. Two rules in code:
+**Built after it, not yet run** (the coordinator's go-ahead, 24 Dec). This is the second time that V2 and V4 fail, so not another wording of the note but two rules in code (`Core/Rules/JobVisit.fs`):
 
-- **What gives it away is seen on arrival,** with no roll. It is written as a sight, so it tells nothing by itself. A failed roll may leave it unexplained, never unseen.
-- **The one who is against the goal speaks first.** The row says which of the two that is (the same field as the other reward of section 2). When the party first goes for the goal at the place, that person answers with what they want, in the way #379 has people answer, and the goal cannot be met on that page. After that the party does as it likes.
+- **No failed look hides what is plain to see.** The fault was ours: after a failed look, code told both writers "found nothing" and "no hint that there is something to find" (#382). Now code tells what gives the trouble away, word for word from the row, on the page that walks in. It is in view in 39 of the 58 rows. In the other 19 it is in a drawer or behind a door, and a good look finds it. Once told it stays: a failed look tells it again, and both writers are told never to write it away.
+- **The one who is against the goal speaks first.** The row says which of the two that is. The first page that begins at the place is theirs: they alone can answer, "nobody" is no choice, and if their words are left out code writes that they stand in the way. Until that page is over the rules refuse the job's ending, its thing in the party's hands, and a copy of it under a shorter name. Not if they are dead, gone, helpless or in the party. After it the party does as it likes.
 
-A job then takes at least one more turn, and big things can still be missed: what is so is never told unasked. Before building, print both rules' notes for the spent towns. Then about 5 minutes of tuning on spent towns, and six new towns with the same marks (about 10).
+A job then takes at least one more turn. What is so is still never told unasked, so big things can be missed. The odds of a "yes" from that person wait a page too.
+
+**Not covered:** a copy of the thing made after that page (cause 3), the goal's moment played twice (cause 4), pay given again as plain coin (#430). In the 19 rows a party that never looks well never sees the sign.
+
+### 3b. The next run: about 16 minutes of GPU, not yet asked for
+
+1. **Tuning, about 5 minutes:** three jobs of 8 turns in spent towns, one of them with a sign that is not in view. Read by the author of the rules, no marks. Wording may change after it, rules too.
+2. **Six new towns,** by an author who has not seen the design, frozen before the run; the jobs' seed comes from their commit. **The marks, bars, readers' sheet and reading rules are those of section 3, unchanged.** About 11 minutes.
+
+Counted by code, no bar: pages on which the person in the way speaks in their own words, or code has to say it; goals refused while they are unheard; signs told on the way in, after a look, or never.
+
+**If V2 or V4 fails a third time,** the design is wrong, not its rules: back to paper, with no third try on this one.
 
 ## 4. After it, only if all five pass: about 40 minutes
 
