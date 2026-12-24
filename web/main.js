@@ -617,6 +617,7 @@ function send(typed, toward) {
     leavePanel();
     // The panel may have been opened from an earlier page: the turn is taken on the latest.
     void goToNamed(latest()).then(() => {
+        focusQuill(); // if nothing is written after all, the reader is there
         if (input.disabled)
             return say("Go to the latest page to do that.", true);
         void quill.submit(typed, (typed) => play(typed, undefined, toward));
@@ -754,7 +755,7 @@ async function play(typed, answer, toward) {
     }
 }
 /** Begin a story from a tale or a written world. True once it has begun. */
-const beginStory = (beginning) => begin("World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale", (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen));
+const beginStory = (beginning) => begin("World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale", (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen), "World" in beginning);
 /** Begin the book after a closed one, with its world and party (#223). */
 const beginSequel = (id, lines) => begin("The Next Book", (onEvent, onOpen) => api.beginSequel(id, lines, onEvent, onOpen));
 /** Ask who the heroes are now, then begin the next book. A failed opening gives the form back as it was filled in. */
@@ -789,7 +790,9 @@ const showBegun = (id) => {
         .catch((error) => say(`The story began, but could not be shown. ${error.message} Reload to open it.`, true));
 };
 /** Begin a story: `ask` streams its opening. True once it has begun. */
-async function begin(title, ask) {
+async function begin(title, ask, 
+/** The world is the reader's own, from the form. */
+own = false) {
     if (state.writing) {
         say(wait, true);
         return false;
@@ -797,7 +800,7 @@ async function begin(title, ask) {
     asked++; // a story asked for before this one began is not opened over it
     previously.hide();
     leavePanel();
-    sessionStorage.setItem(beginningKey, "1");
+    keepBeginning({ own });
     const previousId = state.view?.Header.Id;
     const page = draft(0, "");
     state.view = undefined;
@@ -833,6 +836,7 @@ async function begin(title, ask) {
             }
         }, (opened) => {
             storyId = opened.headers.get("X-Story-Id") ?? undefined;
+            keepBeginning({ id: storyId, own });
             // The opening is read aloud as it is written: listen for it now.
             if (storyId)
                 voice.show(storyId, 0, undefined);
@@ -887,6 +891,7 @@ async function begin(title, ask) {
         byId("book").classList.add("closed");
         updateControls();
     }
+    focusUnlessMoved(state.view ? quillOrEnd() : byId("new-story"));
     return false;
 }
 form.addEventListener("submit", (event) => {
@@ -995,12 +1000,30 @@ window.addEventListener("pagehide", () => {
     else
         sessionStorage.removeItem(worldKey);
 });
-/** Tell of a tale whose opening was left while it was written, with its world back in the form if there was one. */
+const keepBeginning = (beginning) => sessionStorage.setItem(beginningKey, JSON.stringify(beginning));
+/** Its opening is stored, or is a moment later: the server may have been at its last line as the page was left. */
+async function begunAnyway(id) {
+    const stored = () => api.getStory(id).then((view) => view.Pages.length > 0, () => false);
+    if (await stored())
+        return true;
+    await pause(700);
+    return stored();
+}
+/** Tell of a tale whose opening was left while it was written, with its world back in the form if it was the reader's
+ *  own. One that was stored after all is opened instead. */
 async function tellLeftOpening() {
-    if (!sessionStorage.getItem(beginningKey))
+    const { id, own } = JSON.parse(sessionStorage.getItem(beginningKey) ?? "{}");
+    if (own === undefined)
         return;
     sessionStorage.removeItem(beginningKey);
-    const own = sessionStorage.getItem(worldKey) !== null;
+    if (id && (await begunAnyway(id))) {
+        if (own)
+            sessionStorage.removeItem(worldKey);
+        await loadLibrary();
+        if (await openStory(id, 0))
+            closePanel();
+        return;
+    }
     if (own)
         await writeOwn();
     say(own ? "That tale's opening was not written. Your world is kept: begin it again." : "That tale's opening was not written. Begin it again from the library.");

@@ -151,6 +151,35 @@ test("a tale left while its opening is written is told of once, and a story that
   await expect(page.locator("#status")).not.toContainText("was not written");
 });
 
+test("a tale left as its opening is written is told of truly: it opens if it was stored after all", async ({ page, request }) => {
+  await open(page);
+  // The server takes this one, and is left in the middle of it.
+  await page.click("#new-story");
+  const answered = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/api/stories"));
+  await page.getByRole("button", { name: /^Begin this tale/ }).first().click();
+  const left = (await answered).headers()["x-story-id"]!;
+  await page.reload();
+  await expect(page.locator("#status")).toHaveText("That tale's opening was not written. Begin it again from the library.");
+  expect((await request.get(`/api/stories/${left}`)).ok()).toBeFalsy();
+
+  // This one is stored, though the page was left before it heard so.
+  const stored = await newStory(request);
+  await page.evaluate((id) => sessionStorage.setItem("rpggen.beginning", JSON.stringify({ id, own: false })), stored);
+  await page.reload();
+  await expect(page).toHaveURL(new RegExp(`${stored}/0$`));
+  await expect(page.locator("#status")).not.toContainText("was not written");
+});
+
+test("a story that cannot begin gives the focus back", async ({ page }) => {
+  await open(page);
+  await page.route("**/api/stories", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await page.click("#new-story");
+  await page.getByRole("button", { name: /^Begin this tale/ }).first().press("Enter");
+  await expect(page.locator("#status")).toContainText("The story could not begin");
+  await expect(quill(page)).toBeEnabled();
+  await expect(quill(page)).toBeFocused();
+});
+
 test("the blow's cause is told in the Bestiary", async ({ page, request }) => {
   await open(page, `/#/${await newStory(request)}`);
   await write(page, "Wolves come out of the dusk: Mira draws her sword");

@@ -640,6 +640,7 @@ function send(typed: string, toward?: string): void {
   leavePanel();
   // The panel may have been opened from an earlier page: the turn is taken on the latest.
   void goToNamed(latest()).then(() => {
+    focusQuill(); // if nothing is written after all, the reader is there
     if (input.disabled) return say("Go to the latest page to do that.", true);
     void quill.submit(typed, (typed) => play(typed, undefined, toward));
   });
@@ -770,8 +771,10 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
 
 /** Begin a story from a tale or a written world. True once it has begun. */
 const beginStory = (beginning: api.Beginning): Promise<boolean> =>
-  begin("World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale", (onEvent, onOpen) =>
-    api.newStory(beginning, onEvent, onOpen),
+  begin(
+    "World" in beginning ? beginning.World.Title.trim() || "A New Tale" : "A New Tale",
+    (onEvent, onOpen) => api.newStory(beginning, onEvent, onOpen),
+    "World" in beginning,
   );
 
 /** Begin the book after a closed one, with its world and party (#223). */
@@ -818,6 +821,8 @@ const showBegun = (id: string): Promise<void> => {
 async function begin(
   title: string,
   ask: (onEvent: (event: TurnEvent) => void, onOpen: (response: Response) => void) => Promise<Response>,
+  /** The world is the reader's own, from the form. */
+  own = false,
 ): Promise<boolean> {
   if (state.writing) {
     say(wait, true);
@@ -826,7 +831,7 @@ async function begin(
   asked++; // a story asked for before this one began is not opened over it
   previously.hide();
   leavePanel();
-  sessionStorage.setItem(beginningKey, "1");
+  keepBeginning({ own });
   const previousId = state.view?.Header.Id;
   const page = draft(0, "");
   state.view = undefined;
@@ -861,6 +866,7 @@ async function begin(
       },
       (opened) => {
         storyId = opened.headers.get("X-Story-Id") ?? undefined;
+        keepBeginning({ id: storyId, own });
         // The opening is read aloud as it is written: listen for it now.
         if (storyId) voice.show(storyId, 0, undefined);
       },
@@ -911,6 +917,7 @@ async function begin(
     byId("book").classList.add("closed");
     updateControls();
   }
+  focusUnlessMoved(state.view ? quillOrEnd() : byId("new-story"));
   return false;
 }
 
@@ -1016,11 +1023,31 @@ window.addEventListener("pagehide", () => {
   else sessionStorage.removeItem(worldKey);
 });
 
-/** Tell of a tale whose opening was left while it was written, with its world back in the form if there was one. */
+/** The tale whose opening is being written: its id, once the server has given it one, and whether its world is the
+ *  reader's own. */
+interface Beginning { id?: string; own: boolean }
+const keepBeginning = (beginning: Beginning) => sessionStorage.setItem(beginningKey, JSON.stringify(beginning));
+
+/** Its opening is stored, or is a moment later: the server may have been at its last line as the page was left. */
+async function begunAnyway(id: string): Promise<boolean> {
+  const stored = () => api.getStory(id).then((view) => view.Pages.length > 0, () => false);
+  if (await stored()) return true;
+  await pause(700);
+  return stored();
+}
+
+/** Tell of a tale whose opening was left while it was written, with its world back in the form if it was the reader's
+ *  own. One that was stored after all is opened instead. */
 async function tellLeftOpening(): Promise<void> {
-  if (!sessionStorage.getItem(beginningKey)) return;
+  const { id, own } = JSON.parse(sessionStorage.getItem(beginningKey) ?? "{}") as Partial<Beginning>;
+  if (own === undefined) return;
   sessionStorage.removeItem(beginningKey);
-  const own = sessionStorage.getItem(worldKey) !== null;
+  if (id && (await begunAnyway(id))) {
+    if (own) sessionStorage.removeItem(worldKey);
+    await loadLibrary();
+    if (await openStory(id, 0)) closePanel();
+    return;
+  }
   if (own) await writeOwn();
   say(own ? "That tale's opening was not written. Your world is kept: begin it again." : "That tale's opening was not written. Begin it again from the library.");
 }
