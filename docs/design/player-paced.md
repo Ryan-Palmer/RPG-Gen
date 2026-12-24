@@ -592,24 +592,26 @@ Two fresh readers.
 
 **The call's run, 24 December: not met.** `evals/runs/20261224-080602-336-call/`, eval mode, 5.5 minutes, the readers in
 `spikes/events-336/call-read-*.tsv`. 4 of the 32 turns made no model call: the script had no scenario for them (1 of the
-24, 3 travel starts).
+24, 3 travel starts). They cannot change the result and were not run again.
 
 | Mark | Bar | Result |
 |---|---|---|
-| Told (both readers) | 22 of 24 | 21 of 23; the unrun one decides |
+| Told (both readers) | 22 of 24 | 21 of 23 |
 | The player's action is still played (both) | 22 of 24 | 23 of 23 |
 | Followed a party that left (either) | 0 | **5** |
 | Contradicts the text above (both) | at most 2 | 2 |
-| Added time, p95 | at most 1.5 s | **3.0 s** (median 2.5; GPU shared, eval mode, so not a latency measurement) |
-| Broken rules | 0 | 0 |
-| Travel: told | 7 of 8 | **2 of 5**; the 3 unrun cannot reach the bar |
+| Added time, p95 | at most 1.5 s | not judged: eval mode on a shared GPU. 2.5 s median and 3.0 s p95, against 1.6 and 2.6 s for writing the same pages |
+| Failed turns, broken rules | 0 | 0 of 28 played; 4 not run |
+| Travel: told | 7 of 8 | says nothing: 5 ran, under the floor of 6 |
 
-- **Followed away:** in each of the 5 the earlier pages or the player's line had taken the party elsewhere (the customs
-house, a boat, the path), and Core still had them at the waiting place. The call trusts Core's place.
-- **Travel:** in the 3 not told the Resolver did not move the party on this replay, so nothing was due. The readers saw
-the party at the place in 2 of them and short of it in 1. One of the 2 told was told to a party already past the place.
-- One start not at the place (Core moved them, the page does not show it, #410) stays in the count as not told. No start
-dropped out.
+- **Told:** one miss never names the bell (fresh 23); the other is the #410 kind (fresh 6: Core moved them on, the page
+does not show it), counted as not told. No start dropped out.
+- **Followed away (fresh 2, 7, 16, 20, 23):** in all five the page BEFORE the test turn has a `PartyMoved` to the
+waiting place while its words still have the party on the way (in a boat, on a path). The next line takes them
+elsewhere, nothing moves them, and the call trusts Core's place. Four are one scenario family (the stolen bell).
+- **Travel:** 2 of the 5 had the arrival due on the travel page; both were written, one to a party the page has above
+the place. In the other 3 the line that moved the party in the saved story moved nothing on replay (the move check
+did not run: `movecheck` 0).
 
 ### Slice 2: belief
 
