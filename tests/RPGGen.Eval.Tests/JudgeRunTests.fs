@@ -15,10 +15,7 @@ open RPGGen.Eval
 open RPGGen.Eval.Vision
 
 let private character (id: string) (name: string) (visual: string) =
-    let world =
-        match Setup.opening Samples.compass with
-        | Ok events -> Evolve.fold Evolve.empty events
-        | Error errors -> failwithf "%A" errors
+    let world = Evolve.fold Evolve.empty Builders.compass.Value
 
     { (World.tryCharacter (CharacterId "mira") world |> Option.get) with
         Id = CharacterId id
@@ -26,26 +23,19 @@ let private character (id: string) (name: string) (visual: string) =
         Visual = visual }
 
 let private present (index: int) =
-    { Scenario = "s"
-      Story = "s"
-      Image = $"pages/{index}.png"
-      Page = Some index
-      Character = Some "mira"
-      Name = Some "Mira"
-      Attribute = None
-      Control = false
-      Kind = Present
-      Asked = [ "a"; "b" ]
-      Answers = [ "YES"; "NO" ] }
+    { Builders.shown "" with
+        Image = $"pages/{index}.png"
+        Page = Some index
+        Attribute = None
+        Kind = Present
+        Asked = [ "a"; "b" ]
+        Answers = [ "YES"; "NO" ] }
 
 let private answered (repeat: int) (question: Question) (p: float option) (errors: string list) =
-    { Repeat = repeat
-      Question = question
-      P = p
-      Count = None
-      Odds = []
-      Errors = errors
-      Seconds = 0.0 }
+    { Builders.judged question 0.0 with
+        Repeat = repeat
+        P = p
+        Errors = errors }
 
 /// Answers every call with this HTTP status and body.
 type private Refusing(status: HttpStatusCode, body: string) =
@@ -128,36 +118,29 @@ let tests =
           }
 
           testTask "LM Studio's refusal is kept with the answer" {
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-refused-{Guid.NewGuid():N}")
+              let folder = Capture.tempFolder "refused"
               Directory.CreateDirectory(Path.Combine(folder, "pages")) |> ignore
               File.WriteAllBytes(Path.Combine(folder, "pages", "1.png"), [| 1uy |])
 
-              try
-                  let http = new HttpClient(new Refusing(HttpStatusCode.BadRequest, "model has no vision"))
-                  let! line = ask http Llm.defaults folder 1 (present 1) CancellationToken.None
-                  Expect.isNone line.P "unanswered"
-                  Expect.equal line.Errors [ "HTTP 400: model has no vision" ] "the status and the reply, once"
-              finally
-                  Directory.Delete(folder, true)
+              let http = new HttpClient(new Refusing(HttpStatusCode.BadRequest, "model has no vision"))
+              let! line = ask http Llm.defaults folder 1 (present 1) CancellationToken.None
+              Expect.isNone line.P "unanswered"
+              Expect.equal line.Errors [ "HTTP 400: model has no vision" ] "the status and the reply, once"
           }
 
           test "drawing from a story run takes one seed" {
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-from-{Guid.NewGuid():N}")
-              Directory.CreateDirectory folder |> ignore
+              let folder = Capture.tempFolder "from"
 
-              try
-                  let lines = File.ReadAllLines(Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl"))
-                  let seedTwo = lines |> Array.map (fun line -> line.Replace("\"Seed\":1}", "\"Seed\":2}"))
-                  File.WriteAllLines(Path.Combine(folder, "pages.jsonl"), Array.append lines seedTwo)
+              let lines = File.ReadAllLines(Path.Combine(Context.repoRoot, "evals", "images", "dev.jsonl"))
+              let seedTwo = lines |> Array.map (fun line -> line.Replace("\"Seed\":1}", "\"Seed\":2}"))
+              File.WriteAllLines(Path.Combine(folder, "pages.jsonl"), Array.append lines seedTwo)
 
-                  let stories =
-                      Images.storiesOf Context.repoRoot (Images.StoryRun(folder, 2)) |> Result.defaultWith failwith
+              let stories =
+                  Images.storiesOf Context.repoRoot (Images.StoryRun(folder, 2)) |> Result.defaultWith failwith
 
-                  Expect.equal stories.Length 8 "one story per scenario"
-                  Expect.isTrue (stories |> List.forall (fun (_, seed, _) -> seed = 2)) "seed 2"
+              Expect.equal stories.Length 8 "one story per scenario"
+              Expect.isTrue (stories |> List.forall (fun (_, seed, _) -> seed = 2)) "seed 2"
 
-                  let frozen = Images.storiesOf Context.repoRoot (Images.FrozenSet "dev") |> Result.defaultWith failwith
-                  Expect.equal frozen.Length 8 "the frozen set"
-              finally
-                  Directory.Delete(folder, true)
+              let frozen = Images.storiesOf Context.repoRoot (Images.FrozenSet "dev") |> Result.defaultWith failwith
+              Expect.equal frozen.Length 8 "the frozen set"
           } ]

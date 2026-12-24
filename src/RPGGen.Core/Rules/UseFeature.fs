@@ -144,6 +144,11 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
                    | FeatureUse.BardicInspiration _, Some found -> not (Active.has (Inspired(0, user.Id)) found)
                    | _ -> true),
                   "a creature can have only one Bardic Inspiration die at a time"
+                  // "who can see or hear you": the Unconscious are "unaware of [their] surroundings" (#360).
+                  (match request.Use, targetCharacter with
+                   | FeatureUse.BardicInspiration _, Some found -> not (found.Conditions.ContainsKey Unconscious)
+                   | _ -> true),
+                  "an unconscious creature hears no inspiration"
                   (match request.Use, targetCharacter with
                    | FeatureUse.LayOnHandsCure _, Some found -> found.Conditions.ContainsKey Poisoned
                    | _ -> true),
@@ -175,7 +180,8 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
 
         let freeCast spell targets =
             castPaid
-                false
+                Set.empty
+                (List.isEmpty targets)
                 (Some pool)
                 rng
                 world
@@ -338,6 +344,32 @@ let inspire (rng: Rng) (world: World) (roll: RollResult) =
 
                 boosted world roll rolled
                 |> Option.map (fun raised -> raised, [ FeatureEnded(actor, held.Feature, "spent on a failed roll") ])
+            | _ -> None)
+    | _ -> None
+
+/// Bardic Inspiration in a contest (a shove, a grapple), whose actor's side is an ability check (#360): the actor's lost
+/// contest rolls a held die and adds it, and must then beat the opponent. The die is spent either way. None, with no
+/// dice drawn, when the contest was won, the actor holds no die, or the actor fails automatically.
+let inspireContest (rng: Rng) (world: World) (kind: CheckKind) (contest: RollResult) =
+    match contest with
+    | Contested(actor, actorRoll, opponent, opposingRoll, false) ->
+        world.Characters.TryFind actor
+        |> Option.filter (fun character -> not (Checks.autoFail character kind))
+        |> Option.bind (Active.tryFind (Inspired(0, actor)))
+        |> Option.bind (fun held ->
+            match held.Feature with
+            | Inspired(sides, _) ->
+                let _, rolled = Rng.roll rng (Dice.d 1 sides)
+
+                let raised =
+                    { actorRoll with
+                        Modifier = actorRoll.Modifier + rolled
+                        Total = actorRoll.Total + rolled }
+
+                Some(
+                    Contested(actor, raised, opponent, opposingRoll, raised.Total > opposingRoll.Total),
+                    [ FeatureEnded(actor, held.Feature, "spent on a failed roll") ]
+                )
             | _ -> None)
     | _ -> None
 

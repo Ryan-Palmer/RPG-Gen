@@ -495,15 +495,53 @@ let private decideCreateItem (world: World) (spec: NewItem) : Checked<Event list
                     Tags = Set.empty } ]
     }
 
+/// The place a CreateLocation names that is already there (#368): the same name but for case and "the". Two inns may
+/// each have a Common Room, so the name is enough only for the place it is to be joined to (the party's when it names
+/// none) or one right beside that; farther off the description must be word for word the same too. Numbers count: "Vault
+/// 2" is not "Vault".
+let private placeNamed (world: World) (spec: NewLocation) (connect: LocationId option) =
+    let key (name: string) =
+        (Slug.ofName name).Split '-'
+        |> Array.filter (fun word -> word <> "the" && word <> "")
+        |> String.concat "-"
+
+    let joint = connect |> Option.defaultValue world.PartyLocation
+
+    let leadsTo toward (location: Location) = location.Exits |> List.exists (fun way -> way.To = toward)
+
+    let beside (location: Location) =
+        leadsTo joint location || world.Locations.TryFind joint |> Option.exists (leadsTo location.Id)
+
+    let toldTheSame (location: Location) =
+        spec.Description.Trim() <> "" && location.Description.Trim() = spec.Description.Trim()
+
+    let named =
+        world.Locations.Values
+        |> Seq.filter (fun location -> key spec.Name <> "" && key location.Name = key spec.Name)
+        |> Seq.toList
+
+    [ (fun (location: Location) -> location.Id = joint); beside; toldTheSame ]
+    |> List.tryPick (fun isIt -> named |> List.tryFind isIt)
+
 let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Event list> =
     validation {
-        let! id = newId world spec.Name
+        let joint = spec.ConnectTo |> Option.traverseResult (place world)
+        let known = joint |> Result.toOption |> Option.bind (placeNamed world spec)
 
-        and! connect = spec.ConnectTo |> Option.traverseResult (place world)
+        let! id =
+            match known with
+            | Some place -> Ok place.Id
+            | None -> newId world spec.Name |> Result.map LocationId
+
+        and! connect = joint
 
         and! () = require [ notBlank "Name" spec.Name; notBlank "Visual" spec.Visual ]
 
-        let here = LocationId id
+        let enters = spec.PartyEntersNow && id <> world.PartyLocation
+
+        let routed =
+            (connect |> Option.exists (reachable world world.PartyLocation))
+            || (known.IsSome && reachable world world.PartyLocation id)
 
         // Entering needs a route from the party's place (#83): the new place must join one the party can reach
         // by exits, here included. That is MoveParty's rule, so it allows exactly what CreateLocation (not
@@ -511,39 +549,42 @@ let private decideCreateLocation (world: World) (spec: NewLocation) : Checked<Ev
         // than the two.
         let! () =
             require
-                [ not spec.PartyEntersNow || world.Combat.IsNone,
-                  "the party is in a fight; it leaves only by a Flee order (#99)"
-                  not spec.PartyEntersNow || connect.IsSome,
+                [ not enters || world.Combat.IsNone, "the party is in a fight; it leaves only by a Flee order (#99)"
+                  not enters || connect.IsSome || routed,
                   "the party can only enter a new place connected to a known one"
-                  not spec.PartyEntersNow || connect |> Option.forall (reachable world world.PartyLocation),
+                  not enters || connect.IsNone || routed,
                   "the party can only enter a new place joined to here or to a place it can reach from here" ]
 
-        return
-            [ LocationCreated
-                  { Id = here
-                    Name = spec.Name
-                    Description = spec.Description
-                    Visual = spec.Visual
-                    Exits = []
-                    Tags = Set.empty }
-              match connect with
-              | Some from ->
-                  ExitAdded(
-                      from,
-                      { To = here
-                        Label = spec.WayThere
-                        Tags = Set.empty }
-                  )
+        let way from toward label =
+            let there =
+                world.Locations.TryFind from |> Option.exists (_.Exits >> List.exists (fun way -> way.To = toward))
 
-                  ExitAdded(
-                      here,
-                      { To = from
-                        Label = spec.WayBack
+            if there then
+                []
+            else
+                [ ExitAdded(
+                      from,
+                      { To = toward
+                        Label = label
                         Tags = Set.empty }
-                  )
-              | None -> ()
-              if spec.PartyEntersNow then
-                  PartyMoved(here, world.Party) ]
+                  ) ]
+
+        return
+            [ if known.IsNone then
+                  LocationCreated
+                      { Id = id
+                        Name = spec.Name
+                        Description = spec.Description
+                        Visual = spec.Visual
+                        Exits = []
+                        Tags = Set.empty }
+              match connect with
+              | Some from when from <> id ->
+                  yield! way from id spec.WayThere
+                  yield! way id from spec.WayBack
+              | _ -> ()
+              if enters then
+                  PartyMoved(id, world.Party) ]
     }
 
 let private decideAddExit (world: World) (from, toward, label) : Checked<Event list> =
@@ -724,6 +765,12 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
                     | LifeChanged(_, Dead) -> true
                     | _ -> false)
 
+            let unhurt =
+                hurt
+                |> List.forall (function
+                    | Damaged(_, taken, _, _, _) -> taken = 0
+                    | _ -> true)
+
             // The SRD's fall leaves a creature that took damage Prone (going Down already adds it).
             let proneAlready =
                 hurt
@@ -732,7 +779,7 @@ let private decideFall (ctx: Context) (world: World) (who, feet, reason) : Check
                     | _ -> false)
 
             return
-                if dead || proneAlready || character.Conditions.ContainsKey Prone then
+                if dead || proneAlready || unhurt || character.Conditions.ContainsKey Prone then
                     hurt
                 else
                     hurt @ [ ConditionAdded(character.Id, Prone, None) ]
@@ -875,9 +922,10 @@ let private decideSetFact (key, value) : Checked<Event list> =
         return [ FactSet(key, value) ]
     }
 
-let private decideAddLore text : Checked<Event list> =
+let private decideAddLore (world: World) text : Checked<Event list> =
     result {
-        do! require [ notBlank "text" text ]
+        do! require [ notBlank "text" text; not (List.contains text world.Lore), "that is already in the lore" ]
+
         return [ LoreAdded text ]
     }
 
@@ -1063,7 +1111,7 @@ let private decidePayPromise
     (world: World)
     (id: PromiseId, receiver: CharacterId, cp: int, items: ItemId list)
     : Checked<Event list> =
-    let money = Legality.money
+    let money = Text.money
 
     validation {
         let! owed =
@@ -1188,7 +1236,7 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | SetTag(target, tag) -> decideSetTag world (target, tag)
     | RemoveTag(target, tag) -> decideRemoveTag world (target, tag)
     | SetFact(key, value) -> decideSetFact (key, value)
-    | AddLore text -> decideAddLore text
+    | AddLore text -> decideAddLore world text
     | StartQuest(title, goal) -> decideStartQuest world (title, goal)
     | UpdateQuest(id, note) -> decideUpdateQuest world (id, note)
     | CompleteQuest(id, outcome) -> decideQuestEnd world op (id, outcome)
@@ -1213,10 +1261,7 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
 let private decideFrom (start: World) (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     let own = decideOp ctx start world op
 
-    let denied =
-        ctx.Denials
-        |> Option.bind (fun denials ->
-            Denials.contradiction denials world op |> Option.orElse (Legality.echoed denials world op))
+    let denied = ctx.Denials |> Option.bind (fun denials -> Denials.contradiction denials world op)
 
     match denied, own with
     | None, _ -> own
@@ -1228,7 +1273,7 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> = decide
 
 /// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
 /// always its mood, which the beat already tells), no coin, the end of a condition on a living person who has none, harm to
-/// the dead, and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
+/// the dead, lore already known word for word (#394), and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
 /// repaired: healing (the wrong person, or a beat that raises the dead), the end of the wrong condition, a sentence for a
 /// tag or a fact's key, someone from an earlier page made again, a pack's next creature (two alike are two of them).
 let private changesNothing (world: World) (accepted: Op list) (op: Op) =
@@ -1241,12 +1286,12 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | AddCondition(who, _, _)
     | Fall(who, _, _)
     | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
+    | AddLore text -> world.Lore |> List.contains text
     | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
     | _ -> false
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
-/// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
-/// so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
+/// with the world it was decided against, in answer order (#251: by position, so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
 /// reward was brought down (`PageLimit.lowered`, #312).
 type Applied =
     {
@@ -1347,7 +1392,8 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: the
-/// duplicates of a payment (on an exploration page), then the gains over the page's limit (`PageLimit.over`, #271), so a
+/// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), all on an exploration page, then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
@@ -1361,9 +1407,20 @@ let rec private settled
     (down: bool)
     (applied: Applied, accepted)
     =
-    let duplicates = if ctx.Denials.IsSome then Promises.duplicates accepted else []
+    let unearned =
+        match ctx.Denials with
+        | Some denials ->
+            match Promises.duplicates accepted with
+            | [] ->
+                match Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op) with
+                | [] when not down ->
+                    let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
+                    TreasureCoin.again idle accepted applied.World
+                | unearned -> unearned
+            | duplicates -> duplicates
+        | None -> []
 
-    let found = if duplicates.IsEmpty then PageLimit.over accepted applied.World else duplicates
+    let found = if unearned.IsEmpty then PageLimit.over accepted applied.World else unearned
 
     match found with
     | [] ->

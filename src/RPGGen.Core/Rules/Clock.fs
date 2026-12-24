@@ -1,13 +1,10 @@
 /// Game time: expiries, passing time, conditions and their spans, the end of a fight, and a page's time.
 module RPGGen.Core.Clock
 
-open FsToolkit.ErrorHandling
-open RPGGen.Core.Harm
-
 /// What is over in a world whose clock has moved: conditions whose minute has come and that nothing else keeps
 /// (`Spellcasting.stands`), Concentration spells whose duration is up, with what they held (#24), and class features
 /// (#27).
-let expiries (world: World) =
+let private expiries (world: World) =
     let timed =
         [ for character in world.Characters.Values do
               for KeyValue(condition, until) in character.Conditions do

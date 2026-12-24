@@ -94,6 +94,7 @@ let substantive (event: Event) =
     | LongRestEnded _
     | SecondsPassed _
     | WeatherSet _
+    | FoesPaid _
     | WayMeasured _
     | RoadTaken _
     | RoadStopped _
@@ -120,6 +121,8 @@ let substantive (event: Event) =
     | RoundTimerSet _
     | RoundTimerCleared _
     | DeathSaveRolled _
+    | MercyBegan
+    | HeroSpared _
     | ResourceGranted _
     | SpellsSet _
     | ConcentrationStarted _

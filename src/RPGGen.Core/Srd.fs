@@ -257,6 +257,15 @@ let weapons: WeaponData list =
       weapon "musket" "Musket" true true (Dice.d 1 12) Piercing [ "ammunition"; "loading"; "two-handed" ]
       weapon "pistol" "Pistol" true true (Dice.d 1 10) Piercing [ "ammunition"; "loading" ] ]
 
+/// The damage of a weapon held in both hands (the Versatile property's number in brackets): each of the seven Versatile
+/// weapons goes up one die size, 1d6 to 1d8 or 1d8 to 1d10 (#360).
+let twoHandedDamage (weapon: WeaponData) =
+    if weapon.Properties |> List.contains "versatile" then
+        { weapon.Damage with
+            Sides = weapon.Damage.Sides + 2 }
+    else
+        weapon.Damage
+
 let tryWeapon key = weapons |> List.tryFind (fun weaponData -> weaponData.Key = key)
 
 /// Unarmed strike: 1 + Strength modifier Bludgeoning damage (SRD).
@@ -1816,6 +1825,34 @@ let temperament (key: string option) =
 /// hero, who has no stat block, has none.
 let hasTrait (it: Trait) (key: string option) =
     key |> Option.bind tryStatBlock |> Option.exists (fun block -> List.contains it block.Traits)
+
+/// The stat blocks whose type is Undead. None here is a Fiend.
+let private undead = set [ "ghost"; "ghoul"; "shadow"; "skeleton"; "specter"; "wight"; "zombie" ]
+
+/// The stat blocks whose size is Large or Huge.
+let private large =
+    set
+        [ "brown-bear"
+          "crocodile"
+          "dire-wolf"
+          "giant-octopus"
+          "giant-spider"
+          "griffon"
+          "hill-giant"
+          "hunter-shark"
+          "ogre"
+          "owlbear"
+          "polar-bear"
+          "shield-guardian"
+          "troll"
+          "winter-wolf"
+          "young-white-dragon" ]
+
+/// Whether a creature with this stat block is Undead (#405).
+let isUndead (key: string option) = key |> Option.exists undead.Contains
+
+/// Whether a creature with this stat block is Large or larger (#405).
+let isLarge (key: string option) = key |> Option.exists large.Contains
 
 /// The damage of another type that a hit with this line adds (#367).
 let addedDamage (line: string) (key: string option) =
