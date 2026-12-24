@@ -99,17 +99,21 @@ let private nightsTold (way: int) (first: int) (nights: int) =
             $"The first day's walk was {walk} long, and the night was a camp beside the road.",
             "All the next day went by in walking, and the second night in another camp."
 
-    let firstNight =
+    let more = opening (howMany (nights - 1))
+
+    let firstNight, secondNight, moreNights =
         if first < 15 then
-            "There was no walking left in the first day, and the night was a camp beside the road."
+            "There was no walking left in the first day, and the night was a camp beside the road.",
+            "The next day was all walking, and ended in another camp.",
+            $"{more} more days were all walking, each with a camp at its end."
         else
-            firstNight
+            firstNight, secondNight, $"{more} more days went the same way, each with its camp at the end."
 
     match nights with
     | 0 -> ""
     | 1 -> firstNight
     | 2 -> $"{firstNight} {secondNight}"
-    | _ -> $"{firstNight} {opening (howMany (nights - 1))} more days went the same way, each with its camp at the end."
+    | _ -> $"{firstNight} {moreNights}"
 
 /// The page as code makes it, not yet told, and how it is told.
 let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) : Page * Telling =

@@ -324,9 +324,11 @@ Round 2 (`20261224-084836-348-pages-tune4`, build `f2aa7bd8`, one new reader): t
 | J3 | the 22 told from the road table | on at most 1 the walk meets anybody or anything, or brings news (E) |
 | J4 | pages with a join | the seam is plain to see on at most one in five (S) |
 
-`pages-3` is run only if one reader of the 24 tuning pages lists, sure and doubted together: none under A, C, D, F and G, at most 1 under each of E, H, X, T, W and N, and at most 3 under S.
+How they are counted (written before any run). P6 and J3 count the 22 pages told from the road table. P8 counts the eight pages that arrive after nights (k3, k4, m3, n1). The pages with a join are 31: those 22, those eight, and k5-14, a threat after a night; so J4 allows 6. A wrong night (N) on k5-14, k7-8 or k7-12 counts under J1.
 
-**Built, not yet run.** A fresh agent compared all 89 lines with their rows: 74 had no fault; the 15 others were mended, 14 more got another opening (72 of the 89 began with "A" or "An"), and a second reading of those 29 found 5 to mend again. The Narrator's request for such a page holds neither the encounter nor who is there; the stored page keeps both, so later pages know them.
+`pages-3` is run only if one reader of the 29 pages of `pages-tune-3` (`pages-tune-2` and five more, four of them with nights: six nights in all) lists, sure and doubted together: none under A, C, D, F and G, at most 1 under each of E, H, X, T, W and N, and at most 3 under S.
+
+**Built, not yet run.** A fresh agent compared all 89 lines with their rows: 74 had no fault; the 15 others were mended, 14 more got another opening (72 of the 89 began with "A" or "An"), and a second reading of those 29 found 5 to mend again. The Narrator's request for such a page holds neither the encounter nor who is there; the stored page keeps both, so later pages know them. A test plays a turn for each kind of row and looks through all that the Narrator is sent.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 

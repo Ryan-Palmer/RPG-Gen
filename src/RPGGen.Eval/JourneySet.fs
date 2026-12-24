@@ -246,6 +246,14 @@ let private tuningCases =
       case "t8" lone Goal (8, 6) Terrain.Open "news"
       case "t9" lone Goal (8, 6) Terrain.Open "weather" ]
 
+/// More tuning pages for the join: stops on a second or third day.
+let private tuningNights =
+    [ case "u1" lone Goal (60, 23) Terrain.Open "traveller"
+      case "u2" lone Goal (24, 23) Terrain.Open "news"
+      case "u3" lone Goal (48, 23) Terrain.Open "sight"
+      case "u4" lone Goal (60, 23) Terrain.Open "threat"
+      case "u5" lone Goal (24, 30) Terrain.Open "night" ]
+
 let private id (place: Place) = LocationId(Slug.ofName place.Name)
 
 let private pagesOf (case: Case) : Page list =
@@ -446,17 +454,21 @@ let private picked (cases: Case list) (seeds: int) (told: Set<string>) =
     |> fun (items, (told, _)) -> items, told
 
 /// The pages of a set. `pages` was read on 24 December and is spent: the first page of each of its cases is
-/// `pages-tune-2`. `pages-3` is the one to be read next, and tells nothing that a tuning page tells. (`pages-2`, spent
+/// `pages-tune-2`. `pages-3` is the one to be read next, and tells nothing that a tuning page tells;
+/// `pages-tune-3` is `pages-tune-2` with more nights. (`pages-2`, spent
 /// too, is in the history: commit f2aa7bd8.)
 let items (set: string) : Item list =
     let tuning, told = picked tuningCases 1 Set.empty
     let spent = picked blindCases 2 told |> fst
     let tuningAgain = spent |> List.chunkBySize 2 |> List.map List.head
 
-    match set with
-    | "pages-3" ->
+    let third () =
         let told = told + (tuningAgain |> List.collect (_.Told >> Option.toList) |> Set.ofList)
-        picked thirdCases 2 told |> fst
+        picked thirdCases 2 told
+
+    match set with
+    | "pages-3" -> third () |> fst
+    | "pages-tune-3" -> tuningAgain @ (picked tuningNights 1 (third () |> snd) |> fst)
     | "pages" -> spent
     | "pages-tune-2" -> tuningAgain
     | _ -> tuning

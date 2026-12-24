@@ -76,6 +76,46 @@ let private measured answer =
         | _ -> false),
     List.ofSeq asked
 
+/// One turn on the road to the ford, played with a Narrator that says one thing: the page and what it was asked.
+let private played seed (narration: string) =
+    task {
+        let requests = System.Collections.Concurrent.ConcurrentQueue<string>()
+        let narrator = new NarrationTests.StubChat([ narration ]) :> IChatClient
+
+        let listening =
+            { new IChatClient with
+                member _.GetResponseAsync(messages, options, ct) = narrator.GetResponseAsync(messages, options, ct)
+
+                member _.GetStreamingResponseAsync(messages, options, ct) =
+                    messages |> Seq.iter (fun message -> requests.Enqueue message.Text)
+                    narrator.GetStreamingResponseAsync(messages, options, ct)
+
+                member _.GetService(_, _) = null
+                member _.Dispose() = () }
+
+        let engine =
+            { Shared.create (new HttpClient(new JoinStepTests.Answers([]))) Llm.defaults with
+                Narrator = Llm.agent listening "narrator" "" 0.0f }
+
+        let shown = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+        let! turned =
+            Pipeline.turnOrAsk
+                engine
+                { header with Seed = seed }
+                (pagesWith [ road 8 ])
+                { Shared.PlayerTurn.first "We go to Far Ford." with
+                    Toward = Some ford }
+                (function
+                | Shared.NarrationDelta delta -> shown.Enqueue delta
+                | _ -> ())
+                CancellationToken.None
+
+        match turned with
+        | Ok(Shared.Written page) -> return page, String.concat "\n" requests, String.concat "" shown
+        | other -> return failtest $"no page: {other}"
+    }
+
 [<Tests>]
 let tests =
     testList
@@ -142,6 +182,17 @@ let tests =
                       Expect.stringContains telling.Note telling.Nights "the Narrator has read them"
                       Expect.isFalse (telling.Beat.Contains "camp") "and is given only the last day"
                       Expect.equal (JourneyStep.whole telling "On.") $"{telling.Nights}\n\nOn." "first on the page"
+          }
+
+          test "a first day with no walking left in it is not called a day's walk, nor are the days after it like it" {
+              for miles in [ 60; 84 ] do
+                  let _, telling =
+                      [ 1UL .. 400UL ]
+                      |> List.map (fun seed -> draftWith seed (pagesWith [ road miles; RoadTaken([], 470) ]))
+                      |> List.find (fst >> stopIn >> Option.isNone)
+
+                  Expect.stringStarts telling.Nights "There was no walking left in the first day" $"{miles} miles"
+                  Expect.isFalse (telling.Nights.Contains "same way" || telling.Nights.Contains "too") telling.Nights
           }
 
           test "one that is stopped tells the thing and leaves the choice; the world holds after each" {
@@ -215,43 +266,37 @@ let tests =
           }
 
           testTask "in a turn only the Narrator writes, and it is told the journey" {
-              let requests = System.Collections.Concurrent.ConcurrentQueue<string>()
-              let narrator = new NarrationTests.StubChat([ "The road is long, and then the ford." ]) :> IChatClient
+              let! page, request, _ = played header.Seed "The road is long, and then the ford."
+              Expect.equal page.Narration "The road is long, and then the ford." "told"
+              Expect.isEmpty page.Actions "nothing was interpreted"
+              Expect.stringContains request "JOURNEY:" "with its note"
+          }
 
-              let listening =
-                  { new IChatClient with
-                      member _.GetResponseAsync(messages, options, ct) =
-                          narrator.GetResponseAsync(messages, options, ct)
+          testTask "what the road table stops them with is code's to tell: nothing the Narrator is sent holds any of it" {
+              let isKind kind (page: Page, _) =
+                  stopIn page |> Option.exists (fun stop -> stop.Row.IsSome && kind stop.Kind)
 
-                      member _.GetStreamingResponseAsync(messages, options, ct) =
-                          messages |> Seq.iter (fun message -> requests.Enqueue message.Text)
-                          narrator.GetStreamingResponseAsync(messages, options, ct)
+              for kind in [ (fun (kind: RoadKind) -> kind.IsTraveller); _.IsNews; _.IsNeed; _.IsSight; _.IsFind ] do
+                  let index = fst drafts.Value |> List.findIndex (isKind kind)
+                  let draft = (fst drafts.Value)[index] |> fst
 
-                      member _.GetService(_, _) = null
-                      member _.Dispose() = () }
+                  let seed =
+                      [ 1UL .. 400UL ]
+                      |> List.find (fun seed -> (draftWith seed (pagesWith [ road 8 ]) |> fst).Beat = draft.Beat)
 
-              let engine =
-                  { Shared.create (new HttpClient(new JoinStepTests.Answers([]))) Llm.defaults with
-                      Narrator = Llm.agent listening "narrator" "" 0.0f }
+                  let! (page: Page), (request: string), (shown: string) = played seed "The road ran on."
+                  let row = Tables.OnTheRoad.met |> List.find (fun row -> Some row.Id = (stopIn page).Value.Row)
 
-              let pages = pagesWith [ road 8 ]
+                  for words in
+                      [ row.Text; row.Text.Split(". ")[0]; row.Choice ]
+                      @ (row.People |> List.map (fun (met: Tables.Rows.Met) -> met.Look)) do
+                      Expect.isFalse (request.Contains words) $"{row.Id}: {words}"
 
-              let! turned =
-                  Pipeline.turnOrAsk
-                      engine
-                      header
-                      pages
-                      { Shared.PlayerTurn.first "We go to Far Ford." with
-                          Toward = Some ford }
-                      ignore
-                      CancellationToken.None
+                  for CharacterId person in page.Cast.Value do
+                      Expect.isFalse (request.Contains $"[{person}]") $"{row.Id}: who is there"
 
-              match turned with
-              | Ok(Shared.Written page) ->
-                  Expect.equal page.Narration "The road is long, and then the ford." "told"
-                  Expect.isEmpty page.Actions "nothing was interpreted"
-                  Expect.stringContains (String.concat "\n" requests) "JOURNEY:" "with its note"
-              | other -> failtest $"no page: {other}"
+                  Expect.stringStarts page.Narration "The road ran on.\n\n" "the walk first"
+                  Expect.equal shown page.Narration "what the reader saw come in is the page"
           }
 
           test "a new way is measured from the answer: a few steps has no miles, a day is asked about its land" {

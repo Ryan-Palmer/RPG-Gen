@@ -39,7 +39,7 @@ let tests =
           test "the tuning pages tell none of the same things" {
               let told set = JourneySet.items set |> List.collect (_.Told >> Option.toList) |> Set.ofList
               Expect.isEmpty (Set.intersect (told "pages") (told "pages-tune")) "no row in both"
-              let known = told "pages-tune" + told "pages-tune-2"
+              let known = told "pages-tune" + told "pages-tune-3"
               Expect.isEmpty (Set.intersect (told "pages-3") known) "nor what a tuning page tells"
           }
 
