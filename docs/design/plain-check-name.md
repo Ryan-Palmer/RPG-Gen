@@ -81,7 +81,7 @@ A mark that fails is recorded and not moved.
 
 ## 5. Not proven yet
 
-"Athletics" seems to start as the token "Ath", which the grammar bars for both names, and Arcana lost none of 6. So the shared
+(Answered in section 6: the shared "A" is not the main cause.) "Athletics" seems to start as the token "Ath", which the grammar bars for both names, and Arcana lost none of 6. So the shared
 "A" may not be the whole cause. The replay prints the odds from before the grammar where each kind of check begins. They show
 whether the model wanted a skill there, and whether "Balance" or "Bluff" now leads to `BareAbility`.
 
@@ -100,6 +100,19 @@ Log: `.run/351/seen.log` (not committed). One run each, 140 lines.
 
 So the name mends the lost skill and takes the plain check away from raw force. **The blind set was not run**, and stays unspent.
 
-**What the odds show.** Where the first check of an answer begins, the model wants to write `skill`, in small letters, for raw force
-as well as for a climb. The grammar bars it and leaves only our names. So the plain check on raw force came mostly from our name, not
-from the model's own reading, and the new name lost it.
+**What the odds show** (they are from before the grammar; an answer can hold several checks):
+
+| | Head | `BareAbility` |
+|---|---|---|
+| First check of an answer, written plain | 16 of 134 | **0 of 134** |
+| Later checks, written plain | 47 of 83 | 12 of 85 |
+
+- **The new name cannot be reached first.** There the model wants a small-letter key: `skill` (median 0.78 on raw force, 0.91 on a
+  climb), then `ability` (0.07 on raw force, 0.01 on a climb). The grammar bars both. What is left goes to our names, and
+  `AbilityCheck` seems to take it from `ability`; `BareAbility` takes it from nothing. So the model does read force differently, and
+  the new name hides that.
+- **#351 is mostly not a swallowed word.** On 43 of head's 47 later plain checks, `Ability` itself was the likeliest, and on one it
+  was "Ath". The model chose that name; the grammar did not force it.
+
+Another name has the same trouble. What is left of section 2 is the shape: one closed choice that offers the skills and raw strength
+side by side. It needs a note, marks and a seen run of its own.
