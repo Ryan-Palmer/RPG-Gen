@@ -1,10 +1,11 @@
 // #327, the roll with places (docs/design/world-first.md section 14). Three arms on the same worlds:
 //   H: today's spine request.  P: a roll of 7 places and 5 people who live at them, one call that names them for the world and
 //   picks one of three troubles, then the spine over them.  N: today's request with names and their pronouns on offer, no more.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/world-first-327/run2.fsx <check | dry | smoke | gate>
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/world-first-327/run2.fsx <check | dry | smoke | gate <part 1 to 4>>
 //   check: no model; builds every request of both runs and lists what is missing.
 //   dry: no model. smoke: P and N once on each of run 1's six worlds (seen). gate: H, P and N 8 times on each of the six of
-//   worlds2.json (never run before), and P on the typed briefs. Writes evals/runs/<stamp>-327-places-<mode>/drafts.jsonl.
+//   worlds2.json (never run before), and P on the typed briefs. Writes evals/runs/<stamp>-327-places-<mode><part>/drafts.jsonl;
+//   the four parts are put into one folder for marks2.fsx.
 #load "../refs.fsx"
 #load "places.fsx"
 
@@ -164,10 +165,13 @@ let request (world: World) (added: string option) =
 let jobs =
     match mode with
     | "gate" ->
-        [ for repeat in 1..8 do
+        // Four jobs of two plans a world and arm, so that others get a turn on the GPU; the briefs go with the last.
+        let part = int fsi.CommandLineArgs[2]
+        [ for repeat in part * 2 - 1 .. part * 2 do
               for id, spec in unseen do
                   for arm in [ "H"; "P"; "N" ] -> id, id, repeat, arm, spec
-          for id, opening, spec in briefs -> id, opening, 1, "P", spec ]
+          if part = 4 then
+              for id, opening, spec in briefs -> id, opening, 1, "P", spec ]
     | _ ->
         [ for id, spec in seen do
               for arm in [ "P"; "N" ] -> id, id, 1, arm, spec ]
@@ -220,7 +224,7 @@ elif mode = "dry" then
 else
     let live = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
     let root = Path.GetFullPath(Path.Combine(__SOURCE_DIRECTORY__, "..", ".."))
-    let folder = Path.Combine(RunsRoot.folder root, RunsRoot.runId $"327-places-{mode}")
+    let folder = Path.Combine(RunsRoot.folder root, RunsRoot.runId $"""327-places-{String.concat "" fsi.CommandLineArgs[1..]}""")
     Directory.CreateDirectory folder |> ignore
     File.WriteAllText(Path.Combine(folder, "settings.json"), Json.serialize (ModelGuard.recorded live))
     use http = new HttpClient(Timeout = TimeSpan.FromMinutes 3.0)
