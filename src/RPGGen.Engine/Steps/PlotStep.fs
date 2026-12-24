@@ -188,7 +188,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                             Notebook.yes
                                             "cluecheck"
                                             NotebookPrompts.clueRule
-                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat)
+                                            (NotebookPrompts.clueQuestion clue last.Input last.Beat last.Narration)
 
                                     return if got then Some place else None
                                 })
