@@ -46,6 +46,14 @@ Two blind Claude readers for each pack, with the sheet of #369 (`spikes/picture-
 - **On 7:** twelve classes at 5% give a false alarm often. A class that fails is drawn again in both arms with other seeds, and fails for good only if it is worse there too.
 - Reported, not marked: how many portraits were drawn twice (`portrait-<id>-again` in the timings), and the seconds a new portrait takes.
 
+## 2b. In the slot, 24 Dec: #376 fails, and what is drawn after it (written before those drawings)
+
+- **Mark 1 fails.** `held` is marked on 24 of 24 new portraits and on 16 of 24 of head's; a 2 on 23 and 9. FLUX adds weapons nobody asked for. So #376 stays out: the prompt's words
+  and the second drawing.
+- **Mark 3 fails for the first wording:** 1 of 8 is grown to both readers.
+- So nothing more is drawn with #376 in it. Mira's two other wordings, the small people and the new arm of the 48 pages are drawn with #377 and #378 alone. Head's arm stands. Seeds, pages and
+  marks 3 to 7 are unchanged. If no wording passes mark 3, #377 stays out too, and the pages test #378 alone.
+
 ## 3. ComfyUI time
 
 From #373's 180 pages (7.2 s a page, everything in; a portrait 2.3 s).
