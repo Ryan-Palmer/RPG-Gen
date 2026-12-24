@@ -913,3 +913,28 @@ were places of another kind (a wrecked skiff for a landing) and one had no new p
 
 Two faults the wording did not mend, counted by code over both runs. The writer picks **beat 1** almost every time (34 of 35 answers), before it has written any place. And **6 of the 8 new places** in the acts with an
 obstacle have a Role of one or two words ("place", "passage", "An alley"); in head's acts none of 3 has. In the first run it was 5 of 10 against none of 5. So asking for an obstacle makes the act's places poorer.
+
+## 15. A note, not built: code picks the obstacle and its place from hand-written rows (24 Dec)
+
+Written while the test of section 14 ran, before its result was known. #272's side jobs went this way (`jobs-place.md` on its branch): people write a place and its trouble together, code picks a row, and no model
+words it.
+
+**The idea.** A row is one obstacle *at* one place, written as one thing: the place's name and look, the scene, the two parts, the clues, the guard, the lands it suits, and what may lie past it. Obstacle and place cannot
+clash, because one person wrote both. Code picks a row that suits the land and that the story has not used. No model call, no nouns to fill in, no fit question.
+
+**Where it stands.** Not across a beat of the main story: that is what makes the writer bend its act. Two better homes:
+
+1. *A place worth finding.* Code puts it one way from a place the party knows (with #327, among the rolled places). It waits there, and a party that never goes misses it and nothing breaks.
+2. *A side job's place.* What the asker wants lies past the obstacle, so there is a reason to get by. This needs a job row that says so, and #272 in v2 first.
+
+*Recommended: 1 first.* It is the smaller, and it needs nothing from the story.
+
+| Stays | Goes |
+|---|---|
+| From #254, in v2 but not in play: the part and state types, what counts as a try, the two frozen questions and their sets | `Obstacle` in the act-detail call. Its prompt and schema are v2's again, so `compass` and `skirmish` need no new recording for this |
+| From this branch: the group check, the alarm and guard rules, the turn's use of them, the five puzzles' texts | The fit question, its tuning sets, `setpieces places` and `setpieces acts` |
+| Each guard's stat block, chosen by the party's strength | The noun lists and the gaps in the texts: each puzzle becomes one to three finished rows |
+
+**What it costs, and what is not known.** A new puzzle needs its own question set and about 5 GPU minutes; a puzzle in other clothes at another place may not, but that is to be checked. Five puzzles are few, so
+a reader of several stories would meet one again. An obstacle at a side place matters less to the story. If it feels forced *there* is unknown, but it can be asked first with no GPU: ten rows, each beside a saved story's
+place, two new readers.
