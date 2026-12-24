@@ -43,17 +43,22 @@ type Kit =
 let private weapon name key equip : Setup.GearSpec =
     { Name = name
       Kind = Weapon key
+      Count = 1
       Equip = equip }
 
 let private armor name key : Setup.GearSpec =
     { Name = name
       Kind = Armor key
+      Count = 1
       Equip = true }
 
 let private gear name : Setup.GearSpec =
     { Name = name
       Kind = Gear
+      Count = 1
       Equip = false }
+
+let private many count (gear: Setup.GearSpec) = { gear with Count = count }
 
 /// The class's starting equipment (option A in the SRD's class tables). The first weapon, the armour and the shield
 /// are equipped; a set (4 Handaxes, 20 Arrows) is one item; "of your choice" items are a sensible pick.
@@ -96,7 +101,7 @@ let kit (classKey: string) : Kit option =
                 [ armor "Chain Mail" "chain-mail"
                   weapon "Greatsword" "greatsword" true
                   weapon "Flail" "flail" false
-                  weapon "Javelins" "javelin" false
+                  many 8 (weapon "Javelins" "javelin" false)
                   gear "Dungeoneer's Pack" ]
               GoldGp = 4 }
     | "monk" ->
@@ -113,7 +118,7 @@ let kit (classKey: string) : Kit option =
                 [ armor "Chain Mail" "chain-mail"
                   armor "Shield" "shield"
                   weapon "Longsword" "longsword" true
-                  weapon "Javelins" "javelin" false
+                  many 6 (weapon "Javelins" "javelin" false)
                   gear "Holy Symbol"
                   gear "Priest's Pack" ]
               GoldGp = 9 }
@@ -124,7 +129,7 @@ let kit (classKey: string) : Kit option =
                   weapon "Scimitar" "scimitar" true
                   weapon "Shortsword" "shortsword" false
                   weapon "Longbow" "longbow" false
-                  gear "Arrows"
+                  many 20 (gear "Arrows")
                   gear "Quiver"
                   gear "Sprig of Mistletoe"
                   gear "Explorer's Pack" ]
@@ -136,7 +141,7 @@ let kit (classKey: string) : Kit option =
                   weapon "Shortsword" "shortsword" true
                   weapon "Daggers" "dagger" false
                   weapon "Shortbow" "shortbow" false
-                  gear "Arrows"
+                  many 20 (gear "Arrows")
                   gear "Quiver"
                   gear "Thieves' Tools"
                   gear "Burglar's Pack" ]
