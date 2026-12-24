@@ -230,6 +230,16 @@ The gap is 2 and head's spread is 2. The rule fails a gap larger than the spread
 - **`quest-ended`:** head 9 of 9, new 6 of 9, one line.
 - **`subdued`:** head 12 of 18, new 15 of 18.
 
+### Mark 3, `prices`: passes
+
+New only, run `20261224-120522-329-prices-new`, 12 lines, 3 tries each. The lines were never run before.
+
+- Every sum paid is 1, 2 or 3 gold. No payment was refused, and no price of 0 was written.
+- 35 of 36 tries paid. In one try of `p-boy` the page tells of a silver piece tossed to the boy, but the Resolver wrote no `ChangeGold`, so nothing was charged.
+- Of the 21 pages whose lines name no such coin, none names silver or copper money. Eight use one of the words, for trinkets, hair, an anchor and a pot. A fresh reader who saw only the 15 pages with either word judged them.
+- Of the other 15 pages, six name the silver the player offered.
+- Silver and copper offered to a person, not seen before: `p-ribs` (silver) and `p-news` (copper) were accepted and paid 3 times of 3 each.
+
 ## 10. Order
 
 After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
