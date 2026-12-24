@@ -758,3 +758,22 @@ whether it holds on others.
 **After the merges of #286 and #311 (23 Dec):** each guard has its pronouns (she, he or it), and the texts have the gaps `{it}` and `{its}` for them. The fit question, the shapes in the choice prompt
 and the texts that `thorns` and `draught` passed with are the same, byte for byte (compared between the two builds). A danger never strikes on the page where guards wake: awake, they are Hostile
 and the story's own, and `Dangers.strikes` refuses a danger beside such a foe (tested).
+
+**The fit test, `20261224-014641-275-fit2` (24 Dec): the round fails on names, and the test was not on new places.**
+
+| # | Result | |
+|---|---|---|
+| F1c legal | 14 of 14 acts where a choice was asked, none with a retry | passes |
+| F2c fit | 14 of 14; the reader calls 2 borderline (the Hall of Echoes, the Shuttered Chapel) | passes, but see below |
+| F3c names | 11 of 14 (79%) | **fails** |
+| F4c gives the solution away | none; but the 8 `market` scenes say outright that the guard's fall frees the key | passes |
+| F5c a shape is picked | 14 of 24 (market 8, quay 4, chapel 1, draught 1) | passes |
+
+*The test set was not new.* All 36 places of its 24 first acts have the same text as the 36 tuning places: the two runs share their first acts, not only their openings. The marks said that nobody had
+read these places, and nobody checked. So F2c only repeats the tuning result on its own places and is no evidence for others. This was found after the run and before the reader's answer. The names
+were still a fair test, since nothing was tuned on them.
+
+*The three name faults* are nouns the model wrote: "a stone carver holds up a small pulley" (reads as a tradesman), "this long crypt" for a vast chamber, "a stone carven merchant". No guard's noun
+failed, and those come from written lists.
+
+`chapel`, `market` and `quay` have not had their question sets run. No play run was asked for.
