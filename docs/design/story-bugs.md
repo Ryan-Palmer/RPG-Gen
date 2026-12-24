@@ -121,6 +121,17 @@ Limits: one reader for each older story, and the builds differ in more than this
 
 **Decision (Ryan, 24 Dec): keep it.** Asked with the missed mark and this base rate, Ryan answered "Yes, keep it". The line stays in v2.
 
+**The dropped stories, read one by one (24 Dec, for Ryan's question; one reader, who knew which arm each was).** `dropped.fsx`, `first-entry.fsx`, `opening-record.fsx`:
+
+| | With the line, 5 | Head, 13 |
+|---|---|---|
+| (a) The player's scripted line went elsewhere | 1 (o07) | 8 (o05 o10 o22 o26 o31 o32 o46 o47) |
+| (b) The line went toward the event and the page ignored it | 2 (o35 o48) | 4 (o06 o12 o15 o38) |
+| (c) The event was over on page 0 (a tremor) | 2 (o28 o30) | 1 (o43) |
+
+In both (b) stories with the line the Resolver had the event and its beat left it out. The storyteller never gets the line. The hole in page 0's record, and
+its mend, are ticket #433.
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
