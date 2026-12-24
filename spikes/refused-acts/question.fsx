@@ -1,3 +1,4 @@
+// History: runs only on the build of 852cc9de. Mark 6 failed (11 of 20 false claims found, 12 needed) and the claims part came out.
 // #392: the claim question alone, in both orders. Gemma, through gpu.sh.
 //   dotnet fsi spikes/refused-acts/question.fsx tune <runs folder>   tune-claims.tsv: lines of saved stories, labelled by hand
 //   dotnet fsi spikes/refused-acts/question.fsx blind                blind-lines.jsonl: mark 6, read once

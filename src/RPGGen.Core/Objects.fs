@@ -193,7 +193,8 @@ let words (text: string) =
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// What the head noun is: the last content word, in its spellings. "Two silver" is money, a "silver dagger" is not.
-let headWords (text: string) = contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
+let private headWords (text: string) =
+    contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
 
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
 let private indexOfWord (text: string) (thing: string) =
@@ -228,7 +229,7 @@ let known (world: World) =
 
 /// The object words without a leading article or possessive ("his oilskin coat" -> "oilskin coat").
 let bare (objectWords: string) =
-    Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my|our|your)\s+", "", RegexOptions.IgnoreCase)
+    Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "", RegexOptions.IgnoreCase)
 
 /// The player sells or swaps `thing` itself, or names a price for it: an assumed garment never becomes coin. "Sells the
 /// fish and wipes her hands on her cloak" deals in the fish.
@@ -325,11 +326,6 @@ let private cued (world: World) (actor: Character) (input: string) (objectWords:
     | _ when thing.Length = 0 -> false
     | at -> cuedAt world actor text thing at
 
-/// `input` holds these copied words, whole.
-let says (input: string) (objectWords: string) =
-    let thing = (bare objectWords).ToLowerInvariant()
-    thing <> "" && indexOfWord (input.ToLowerInvariant()) thing >= 0
-
 /// Words that are ammunition only when something is shot: a door's bolt, a stone, a sewing needle (#147).
 let private ammunitionOrNot = set [ "bolt"; "stone"; "needle" ]
 
@@ -347,10 +343,7 @@ let private heldAs (world: World) (actor: Character) (objectWords: string) =
     let holds (choose: Item -> bool) =
         World.itemsHeldBy actor.Id world |> List.exists (fun item -> live item && choose item)
 
-    // "His own blade" is his blade (#392).
-    let general = Regex.Replace((bare objectWords).ToLowerInvariant(), @"^own\s+", "")
-
-    match general with
+    match (bare objectWords).ToLowerInvariant() with
     | "weapon"
     | "weapons" -> holds _.Kind.IsWeapon
     | "blade"
@@ -361,24 +354,6 @@ let private heldAs (world: World) (actor: Character) (objectWords: string) =
             | _ -> false)
     | "gear" -> holds (fun _ -> true)
     | _ -> false
-
-/// What a caster works spells with: theirs by their class, whether or not the sheet names it.
-let private spellGear = set [ "symbol"; "focus"; "spellbook"; "component"; "spell"; "magic"; "prayer" ]
-
-/// Custom vouches for the thing (#392): food and the like, ordinary clothes, the body, a hurt, money and ammunition (which
-/// `check` judges), what a caster casts with, or a general word for something the actor does hold.
-let assumed (world: World) (actor: Character) (input: string) (objectWords: string) =
-    let head = headWords objectWords
-    let is (category: Set<string>) = not (Set.intersect head category).IsEmpty
-
-    is everyday
-    || is body
-    || is hurts
-    || is coins
-    || is ammunition
-    || (is spellGear && actor.Spells.IsSome)
-    || ordinaryClothing input objectWords
-    || heldAs world actor objectWords
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them. `cued`
 /// says whether the player marked it as the actor's own (`cued`, or something the action itself shows).

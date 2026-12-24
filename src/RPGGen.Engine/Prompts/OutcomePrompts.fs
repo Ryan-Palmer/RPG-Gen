@@ -1,69 +1,20 @@
 /// What came of the party's acts, told to both writers in plain words (#382, #392, docs/design/refused-acts.md): an act
-/// refused and why, a thing the line claims that its hero does not have, a look that finds nothing, and what stopped any
-/// other failed try. Code writes it from the dice, the sheets and what the players can see. Empty on a page with none of
+/// refused and why, a look that finds nothing, and what stopped any other failed try. Code writes it from the dice, the sheets and what the players can see. Empty on a page with none of
 /// these, whose requests are then as they were. Never on a round page, which has its own note.
 module RPGGen.Engine.OutcomePrompts
 
 open System
 open RPGGen.Core
 
-/// The claim copier (#392): every thing the line puts in a hero's hands. Like the object copier it sees the words and who
-/// acts, never the state.
-let claimCopier =
-    """You copy words. For each actor listed, copy, word for word from the player's text, the name of every object that
-the text says or takes for granted the actor has with them: a thing in their hands, a thing they use, a thing called
-theirs. One entry for each object, the name of the object alone. Copy the player's words even if nobody carries such a
-thing. Leave out an object that they only look for, look at, ask for or find. Write no entries when there is no such object.
-For each entry say its sort: Thing for something a person can hold, wear or carry; NotAThing for a part of the body, a
-skill, knowledge, a plan, a feeling, a voice, a place or anything else that nobody carries."""
-
-/// The player's words and who acts, by name alone. Never the acts' intents: the Interpreter puts the gear right in them
-/// ("draws her blade" becomes "draws her warhammer"), and a copier shown them copies that, so the claim is lost.
-let claimUser (world: World) (input: string) (acts: PlannedAction list) =
-    let actors =
-        acts
-        |> List.map _.Actor
-        |> List.distinct
-        |> List.map (fun actor -> $"- {Id.character actor} ({Slice.name world actor})")
-        |> String.concat "\n"
-
-    $"THE PLAYER WRITES:\n{input}\nACTORS:\n{actors}"
-
-let claimRule =
-    "You help run a D&D storybook game. The player writes what the heroes do. You say whether the player's line gives a hero a thing that the hero does not have. A thing is theirs when their list has it, under any name, or when the story so far shows them get it or carry it."
-
-let claimOrders = [ Claims.answers; List.rev Claims.answers ]
-
-/// `carried`: what the hero's sheet lists. `told`: the story's own sentences that name the thing.
-let claimQuestion (name: string) (carried: string list) (told: string list) (input: string) (thing: string) order =
-    let options =
-        Map
-            [ "FALSE", $"the line takes it that {name} has the {thing}, but no list or story gives it to {name}"
-              "HAS", $"{name} has it, by the list or by the story"
-              "OTHER",
-              $"the line does not say that {name} has it: {name} looks for it, takes it, asks for it or meets it there; or it is somebody else's, or is not a thing that one carries" ]
-
-    let list (things: string list) = if things.IsEmpty then "nothing" else String.concat ", " things
-
-    let story =
-        if told.IsEmpty then
-            [ $"The story so far never names a {thing}." ]
-        else
-            "The story so far says:" :: (told |> List.map (fun sentence -> $"- {sentence}"))
-
-    String.concat
-        "\n"
-        [ yield $"The player's line: {input}"
-          yield $"{name} carries: {list carried}."
-          yield! story
-          yield $"Thing: {thing}"
-          yield $"Which is true of {name} and the {thing}?"
-          yield! QuestionPrompts.optionLines options order
-          yield QuestionPrompts.oneWord order ]
-
 /// What the hero does have, for an act refused: gear and spells by name.
 let private instead (world: World) (actor: Character) =
-    let gear = Claims.keptBy world actor.Id |> List.map _.Name |> List.distinct
+    // Also what lies inside something they hold.
+    let gear =
+        world.Items.Values
+        |> Seq.filter (fun item -> not (item.Tags.Contains "destroyed") && World.keeperOf world item = Some actor.Id)
+        |> Seq.map _.Name
+        |> Seq.distinct
+        |> List.ofSeq
 
     let spells =
         actor.Spells
@@ -151,16 +102,8 @@ let private outcomes (before: World) (mechanics: Mechanics.Outcome) =
         | _ -> None)
 
 /// The note, at the end of the Resolver's request and of the storyteller's. `now`: the world its reader is shown (after
-/// the dice, and for the storyteller after the page's ops too), which says what is in plain sight. `claims`: the false
-/// ones. `answer`: what the person asked said, which stands in place of a refusal of their act.
-let note
-    (before: World)
-    (now: World)
-    (mechanics: Mechanics.Outcome)
-    (pages: Page list)
-    (claims: Claims.Claim list)
-    (answer: Asked.Answer option)
-    =
+/// the dice, and for the storyteller after the page's ops too), which says what is in plain sight. `answer`: what the person asked said, which stands in place of a refusal of their act.
+let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) (answer: Asked.Answer option) =
     let hasAnswered (actor: Character) =
         answer |> Option.exists (fun answer -> answer.Ask.Named && answer.Ask.Person = actor.Id)
 
@@ -171,10 +114,6 @@ let note
             | _ -> true)
 
     let seen = lazy (PlayersView.seen pages "" now)
-
-    // The fact is of the line, so of the world it was played in; a thing handed over on this page is no longer missing.
-    let claims = claims |> List.filter (Claims.holds now >> not)
-    let atDice = lazy (PlayersView.seen pages "" mechanics.World)
 
     // The rules may name someone the players have not met ("Captain Orrin Vesk is not here", of the player's "Orrin").
     let why actor reason =
@@ -227,11 +166,6 @@ let note
           if notDone then
               yield
                   "Let the page say once, in the story's own words, why it cannot be done, so that the reader knows the true cause. It is neither done nor a hard try that fades. No talk of levels, classes or rules."
-          for claim in claims do
-              yield $"NOT SO: {Claims.fact atDice.Value claim}."
-          if not claims.IsEmpty then
-              yield
-                  "The player's line is wrong about this. The page never puts it in their hands: they go on with what they do have, or it must change hands first. Show it lightly, in a few words."
           yield! looks
           if not looks.IsEmpty then
               yield

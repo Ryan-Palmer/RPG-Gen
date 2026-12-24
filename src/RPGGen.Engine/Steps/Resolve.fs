@@ -174,7 +174,6 @@ let private requestFor
     (actions: PlannedAction list)
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
-    (claims: Claims.Claim list)
     =
     let resolverSlice = Slice.resolversState mechanics.World pages
 
@@ -191,7 +190,7 @@ let private requestFor
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
-            + OutcomePrompts.note before mechanics.World mechanics pages claims answer)
+            + OutcomePrompts.note before mechanics.World mechanics pages answer)
 
     let pacing =
         match fight with
@@ -377,13 +376,12 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way. `claims`: the things the line gives a hero who does not have them (#392).
+/// same way.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
-    (claims: Claims.Claim list)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -405,7 +403,7 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions answer joining claims
+        let prompt = requestFor fight told engine before mechanics pages input actions answer joining
         let context = contextFor tier rng before mechanics pages actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
@@ -468,7 +466,7 @@ let resolveWith
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None None None [] Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith None None None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
 /// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;

@@ -594,15 +594,6 @@ let private writeTurn
             | Some _ -> Commands.roundSaid before played
             | None -> said
 
-        // What the line says the heroes have (#392); a round page plays the orders, and a command names what is there.
-        let! claims, claimCalls =
-            if play.IsSome || Commands.isCommand input then
-                Threading.Tasks.Task.FromResult([], [])
-            else
-                SideQuestions.falseClaims engine before (Schema.Ids.ofSeen view.Seen) pages input mechanics ct
-
-        let extraCalls = extraCalls @ claimCalls
-
         // 3. Resolve, with one repair pass
         let! resolverStep =
             resolveWith
@@ -610,7 +601,6 @@ let private writeTurn
                 asked.Answer
                 asked.Told
                 joinAnswer
-                claims
                 (Encounter.tierFor header.Difficulty)
                 engine
                 before
@@ -665,7 +655,7 @@ let private writeTurn
 
         // How the acts came out (#382, #392), in the same words as the Resolver read.
         let outcomeNote =
-            if play.IsSome then "" else OutcomePrompts.note before after mechanics pages claims asked.Answer
+            if play.IsSome then "" else OutcomePrompts.note before after mechanics pages asked.Answer
 
         let! narration, narrateCall =
             narrate

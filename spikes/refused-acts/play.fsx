@@ -2,6 +2,7 @@
 // (so the same act is refused and the same dice fall). Head: this script and sets.tsv copied into a checkout of head.
 //   dotnet fsi spikes/refused-acts/play.fsx check <runs folder> <out.jsonl> <gate|tune>   no model: the requests, with a canned beat
 //   dotnet fsi spikes/refused-acts/play.fsx play  <runs folder> <out.jsonl> <gate|tune>   Gemma, through gpu.sh
+//   A last argument, a file of cases (run|story|page), takes those alone: the pages that the claims part had changed.
 #load "../story-bugs/saved.fsx"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 
@@ -18,6 +19,8 @@ open RPGGen.Eval
 
 let part, runs, out, set' = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2], fsi.CommandLineArgs[3], fsi.CommandLineArgs[4]
 let live = part = "play"
+/// A file of cases (run|story|page) to take alone; without one, every row of the set.
+let only = fsi.CommandLineArgs |> Array.tryItem 5 |> Option.map (File.ReadAllLines >> Set.ofArray)
 
 type Told =
     { Case: string
@@ -71,7 +74,7 @@ let stories = Collections.Generic.Dictionary<string, StoryJudge.Story list>()
 
 for line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "sets.tsv")) do
     match line.Split '\t' with
-    | [| set; kind; run; name; number; who; about |] when set = set' ->
+    | [| set; kind; run; name; number; who; about |] when set = set' && (only |> Option.forall _.Contains(String.Join("|", run, name, number))) ->
         if not (stories.ContainsKey run) then
             stories[run] <- StoryJudge.readStories (Path.Combine(runs, run)) |> Result.defaultWith failwith
         let scenario, seed = let parts = name.Split '/' in parts[0], int parts[1]
