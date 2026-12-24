@@ -31,21 +31,30 @@ Without the four odd players it is 10, 3 and 3. "If anything moves in the dark, 
 
 ## The design: who looks, finds
 
-1. **One closed question** on a turn page off a fight, when a hero won a roll, needed none, or struck at nobody (at most 62% of pages; 1.4% strike at nobody). It reads the player's words, the last two pages and
-   who is here, never the new beat. *What does this act do?*
-   `SEEKS` goes to, looks for, calls or strikes something those pages let the party hear or glimpse and have not shown; `WAITS` only gets ready for it; `KNOWN` is about somebody or something in the list;
-   `OTHER` anything else, or a thing only the player speaks of.
-2. **On a sure SEEKS** (0.8 in both orders) the Resolver is told that the party finds out on this page what it is, gets no clue on offer, and must fill in `Found`. Code wants the op with it; a missing one goes back once, in the repair we have.
+1. **One closed question** for a hero's act on a turn page off a fight, when they won a roll, needed none, or struck at nobody (at most 62% of pages; 1.4% strike at nobody). It reads the player's words, that hero's act,
+   the last two pages and who is here, never the new beat. *What does this hero do?*
+   `GO` goes to, looks or listens for, calls to or strikes somebody or something those pages let the party hear or glimpse and have not shown; `READY` only gets ready for it, guards, hides or waits;
+   `OTHER` anything else: somebody or something known, or a thing only the player speaks of. (The words must be ones the model writes as one token, #417.)
+2. **On a sure GO** (0.8 in both orders) the Resolver is told that the party finds out on this page what it is, gets no clue on offer, and must fill in `Found`: a kind, and one plain sentence `What`. Code wants the op with it; a missing one goes back once, in the repair we have.
 
 | Found | Needs |
 |---|---|
 | Somebody | `CreateCharacter` where the party is, not hidden, or `MoveCharacter` of somebody known |
 | AThing | `CreateItem`, or a tag on the place |
-| Nothing | `AddLore`: what made the sound, and that it is over |
+| Nothing | no op from the model: `What` says what made the sound ("the tide knocks a loose plank"), and code writes it down as lore |
+
+   **Nothing is a real answer.** The page tells `What` as a plain fact and that it is settled. It is never "you find nothing", and it may not bring another sign: the Narrator gets the sentence as something the
+   party now knows, and the lore stands in every later request, so the sound cannot turn into a creature again.
 
 3. **The scene ends with it,** so that its question stops asking for the sound.
 
-**Kept.** Nothing counts pages and nothing arrives by itself: a party that does not look is not met, and a lost roll finds nothing. The one found does not attack on that page, and #286's warning comes first. A blow is not rolled on that page:
+**A lost roll is not "nothing is there".** #382 (`OutcomePrompts`, not merged yet) tells a failed look as `FOUND NOTHING` with "no hint that there is something to find". That is right for a search, and wrong for a thing the
+party has already heard. So the question is asked of a failed look too, and on a sure GO that line becomes: they could not make out what it is, and why; it is still there; no clue, and nothing new about it.
+The player may try again another way. `Found` is not asked for. Any other lost roll keeps #382's words.
+
+**Who changes the refusal.** "Nobody here is its target" stays as it is (#322 owns it, and #456 leaves it alone). A sure GO replaces it on that page, after all refusals are settled.
+
+**Kept.** Nothing counts pages and nothing arrives by itself: a party that does not look is not met. The one found does not attack on that page, and #286's warning comes first. A blow is not rolled on that page:
 they stand face to face. Other pages keep their requests.
 
 **Not cured:** the 9 that nobody looked for, or looked for and lost. #387 (fewer signs) and #339 (no MEANWHILE) should thin those out; count again after them.
@@ -58,12 +67,12 @@ Fresh pages only: none of these 36 stories, none of the first try's.
 
 | Step | Passes when |
 |---|---|
-| **1. The question alone.** 60 saved pages labelled by two blind readers (20 SEEKS, 40 not, 10 of them WAITS), and 15 invented foes by a writer who has not seen this; 3 times each, majority | SEEKS sure on 15 of 20; wrong on at most 1 of 40; 0 of 15 invented |
-| **2. Played on** from 20 saved SEEKS pages, 4 pages each, head and new | shown or told as over on that page: new 16 of 20, head reported. The same sign back later: at most 2. Blind readers mark "goes nowhere" on at most half as many as head |
+| **1. The question alone.** 60 saved pages labelled by two blind readers (20 GO, 40 not, 10 of them READY), and 15 invented foes by a writer who has not seen this; 3 times each, majority | GO sure on 15 of 20; wrong on at most 1 of 40; 0 of 15 invented |
+| **2. Played on** from 20 saved GO pages, 4 pages each, head and new | shown or told as over on that page: new 16 of 20, head reported. The same sign back later: at most 2. Blind readers mark "goes nowhere" on at most half as many as head |
 | **3. In play.** `dev`, 3 seeds, head and new | fights and fallen heroes within head's range; new creatures at most 1.3 times head's; new preferred in at least 45% of page pairs; no failed turn; p50 of a turn at most 0.5 s more |
 
 Each step runs only if the one before passes. Guess, written first: step 1 finds 14 to 17 and is the likeliest to fail.
 
-**To decide:** the ticket's "no more than 3 pages" cannot be met without a clock. I suggest: *when the party goes to it, that page shows it or ends it.*
+**Done when** (changed on 24 December, coordinator): when the party goes to it, that page shows it or ends it.
 
 Files, in `spikes/heard-threats-383/`: `pick.fsx`, `key.tsv`, `sheet.md`, `readings/`, `score.fsx`, `earned.tsv`, `moments.fsx`.
