@@ -370,6 +370,47 @@ let tests =
                   "and she is still hidden from them"
           }
 
+          testTask "page 0's own words decide which names its record may use (#433)" {
+              let! (page: Page), (_: (string * string) list), (_: string) =
+                  open' (fun writer engine ->
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
+
+              let world = Evolve.ofPages [ page ]
+              let arc = Expect.wantSome world.Arc "an arc"
+
+              /// Is an event with `words` recorded, when page 0 says `narration`?
+              let recorded (words: string) (narration: string) =
+                  let world =
+                      { world with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Opening = { arc.Opening with Situation = words } } }
+
+                  let bare =
+                      { page with
+                          Summary = "The story began at Cliff Foot."
+                          Narration = narration }
+
+                  (ArcPrompts.openingRecord world bare).Contains words
+
+              // One of the cast who is in the world, and one whom the arc makes later.
+              let unmade =
+                  arc.Cast
+                  |> List.filter (fun entry -> entry.Bound.IsNone)
+                  |> List.map _.Name
+                  |> List.find (fun name -> not (Cues.namingWords name).IsEmpty)
+
+              for name in [ "Netta Crane"; unmade ] do
+                  let event = $"Smoke rises by {name}."
+                  Expect.isTrue (recorded event $"Smoke rose by {name}.") $"{name}: the page names it"
+                  Expect.isFalse (recorded event "Smoke rose.") $"{name}: the page left the name out"
+
+              Expect.isTrue
+                  (recorded $"Smoke rises by {unmade}." $"Smoke rose by {unmade.ToLowerInvariant()}.")
+                  "in any case"
+          }
+
           test "a sequel is titled by its number" {
               Expect.equal (Store.sequelTitle 0 (header "a" "Mill Ford" None)) (2, "Mill Ford, book 2") "the second"
 

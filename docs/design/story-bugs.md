@@ -138,8 +138,9 @@ Every later step reads page 0's record (`Summary`), not the page, and the record
 with the arc's opening event (`ArcPrompts.openingRecord`), so the Resolver, the storyteller, the plotter, the chronicler, the Journal and Ask the DM
 all have it. #386's own line, for the Resolver on pages 1 and 2, goes.
 
-**The Journal must not tell what the page left out** (the trap that #386's review found). By code: of 895 saved openings, 25 name something of the arc's that
-the page left out (`opening-names.fsx`); those records stay as they were (`PlayersView.namesHidden`). By a blind reader (`opening-extra.fsx`, 71
+**The Journal must not tell what the page left out** (the trap that #386's review found). By code (`opening-names.fsx`): of 901 saved openings, 48 name
+somebody or something of the arc's that the page left out, in the world already or only in the arc's cast; those records stay as they were, and
+no step is told the event there (`openingRecord`). None of the other 853 has such a name. By a blind reader (`opening-extra.fsx`, 71
 other openings): the page tells the event in 71; nothing is missing in 54, a small detail in 13, something to notice in 4 (carved signs on a crate, a motive, a
 quarrel, a second man), and none of them a secret. So the event is the record, and no question is asked about it.
 
@@ -156,12 +157,16 @@ The questions are those of `openings-reader.md`, with one more (WHY) for a story
 | 3. DROPPED and the player went toward it, the (b) fault (base: 2 of 24) | 12 or fewer | 94% | 17% at twice the base |
 | 4. By code: the event is in page 0's record, but where it names what the page left out | all 96 | | |
 
-Mark 3 is the weakest: its base is 2 stories, sorted by one reader who knew the arms. A fail by chance alone in marks 1 to 3 together is about 1 in 8.
+Mark 3 is the weakest: its base is 2 stories, sorted by one reader who knew the arms. A fail by chance alone in marks 1, 2, 3 and 5 together is about 1 in 6.
+
+5. **AGAIN on pages 3 to 7** (added after the review, before any run: the record is read until the first chronicle entry, #386's line only to page 2). Read blind
+in the 24 whole stories and the 72 older ones, the older ones giving the base. The rule is fixed now, the number follows from the base: with the older
+stories' rate, the mark is the smallest count of 24 that an unchanged build keeps to at least 95% of the time. It sees only a large rise.
+
 Reported, not a mark: the whole-story scorecard of the 24 against `386-new`, and how often the first chronicle entry keeps the event (19 of 24 before).
 
 The recordings: compass and skirmish both (later pages of both read page 0's record). 14 replay tests fail until then (12 Engine, 1 Eval, 1 Server).
 
-Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
 ## 4. #383: a threat that is only heard (tried, dropped)

@@ -478,12 +478,20 @@ let openingBrief (world: World) =
     | _ -> ""
 
 /// The opening page's record (#433): where the story began and with whom, then the event `openingBrief` asked for. Every
-/// later step reads the record, not the page. The Journal shows it, so an event that names what the page left out stays off.
+/// later step reads the record, not the page. The Journal shows it, so an event stays off when it names what the page left
+/// out: somebody hidden in the world, or one of the arc's cast, who may not be in the world yet.
 let openingRecord (world: World) (page: Page) =
+    let told = $"{page.Summary}\n{page.Narration}".ToLowerInvariant()
+
+    /// In any case: "the ferry landing" tells of the Ferry Landing.
+    let tells name = Cues.namingWords name |> List.exists (fun word -> Cues.hasWord (word.ToLowerInvariant()) told)
+
     match world.Arc with
     | Some arc when
         arc.Opening.Situation <> ""
         && not (PlayersView.namesHidden (PlayersView.seen [ page ] "" world) arc.Opening.Situation)
+        && arc.Cast
+           |> List.forall (fun entry -> tells entry.Name || not (PlayersView.named entry.Name arc.Opening.Situation))
         ->
         $"{page.Summary} As it began: {arc.Opening.Situation}"
     | _ -> page.Summary

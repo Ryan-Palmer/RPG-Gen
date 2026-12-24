@@ -1,4 +1,4 @@
-// #386's dev stories: pages 0 to 2 as one mixed sheet for the readers of openings-reader.md, and mark 3 by code. No model.
+// #386's dev stories: pages 0 to 2 as one mixed sheet for the readers of openings-reader.md, and mark 4 of #433 by code. No model.
 //   dotnet fsi spikes/story-bugs/openings-sheet.fsx <runs folder> <head,head,...> <new,new,...> <sheet.txt> <key.tsv>
 #load "saved.fsx"
 
@@ -9,7 +9,6 @@ open RPGGen.Engine
 open RPGGen.Eval
 
 let args = fsi.CommandLineArgs
-let told = "AS THE BOOK OPENED"
 
 let storiesOf arm (names: string) =
     [ for name in names.Split ',' do
@@ -60,14 +59,16 @@ for arm, stories in [ "head", head; "new", made ] do
     let events = stories |> List.filter (fun (_, _, story) -> (opening story).IsSome)
     printfn $"{arm}: {stories.Length} stories, {events.Length} with an event on page 0"
 
-// Mark 3: what this build's Resolver was told before each page of the new stories.
-let requests =
+// Mark 4 (#433): the event is in page 0's record, but where this build's rule leaves it out.
+let recorded =
     [ for _, _, story in made do
-          for index in 1 .. story.Pages.Length - 1 do
-              let earlier = List.take index story.Pages
-              let world = Evolve.ofPages earlier
-              let due = index <= 2 && (opening story).IsSome && world.Combat.IsNone
-              $"{story.Scenario}/{story.Seed} page {index}", due, (Slice.resolversState world earlier).Contains told ]
+          let first = List.head story.Pages
 
-let count due present = requests |> List.filter (fun (_, isDue, has) -> isDue = due && has = present) |> List.length
-printfn $"the line: due and there {count true true}, due and missing {count true false}, not due and there {count false true}, neither {count false false}"
+          match opening story with
+          | Some event ->
+              let bare = { first with Summary = first.Summary.Replace($" As it began: {event}", "") }
+              let due = (ArcPrompts.openingRecord (Evolve.ofPages [ first ]) bare).Contains event
+              due, first.Summary.Contains event
+          | None -> () ]
+
+printfn $"the event in the record (due, there): %A{List.countBy id recorded}"
