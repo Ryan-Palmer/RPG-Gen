@@ -115,6 +115,7 @@ let private stranger name attitude statBlock place =
             Id = CharacterId(Slug.ofName name)
             Name = name
             Attitude = attitude
+            StatBlock = statBlock |> Option.orElse made.StatBlock
             Location = place }
 
 /// A place of the arc's that no page has named, on the road from the mill.
@@ -425,6 +426,53 @@ let tests =
                         "a foe is here"
 
                     Expect.isNone (alone pages vault) "no way they may go"
+                }
+
+                test "prisoners do not walk away: not until the party has moved, or nobody is left to hold them (#466)" {
+                    let alone pages = Road.alone pages (Evolve.ofPages pages) mill
+
+                    let down hero =
+                        [ Damaged(
+                              hero,
+                              99,
+                              Slashing,
+                              "a sword",
+                              { world.Characters[hero].Hp with
+                                  Current = 0 }
+                          )
+                          LifeChanged(hero, Down)
+                          DeathSaveRolled(hero, { Successes = 3; Failures = 0 }) ]
+
+                    let fallen = [ [ stranger "Captor" Hostile (Some "guard") foot ]; List.collect down heroes ]
+
+                    let taken =
+                        Expect.wantSome
+                            (Aftermath.after (fun _ -> true) 1UL 3 (Evolve.ofPages (story fallen)))
+                            "the page after the fall"
+
+                    Expect.isTrue taken.Kind.IsCaptured "a guard takes prisoners"
+                    let held = fallen @ [ taken.Events ]
+                    Expect.isNone (alone (story held)) "he stands over them"
+                    Expect.isNone (alone (story (held @ [ [] ]))) "and still does a page later"
+
+                    let captor = CharacterId "captor"
+                    let isFree events why = Expect.isSome (alone (story (held @ [ events ]))) why
+                    isFree [ LifeChanged(captor, Dead) ] "he is dead"
+                    isFree [ AttitudeChanged(captor, Friendly) ] "he was won over"
+                    isFree [ CharacterMoved(captor, mill) ] "he left"
+                    isFree [ ConditionAdded(captor, Restrained, None) ] "he is tied up"
+                    let after pages why = Expect.isSome (alone (story (held @ pages))) why
+                    after [ [ went kiln ]; [ went foot ] ] "they got away, and came back"
+
+                    after
+                        [ [ AttitudeChanged(captor, Hostile) ]; [ AttitudeChanged(captor, Indifferent) ] ]
+                        "they fought him, and he yielded"
+
+                    after [ [ went kiln ] ] "a road leads back from the kiln"
+
+                    Expect.isNone
+                        (alone (story (held @ [ [ went kiln; CharacterMoved(captor, kiln) ] ])))
+                        "he marched them off"
                 }
 
                 test "a short walk is no journey, however many come one after another (#451)" {

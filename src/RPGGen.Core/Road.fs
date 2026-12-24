@@ -465,10 +465,37 @@ let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World
 let private enemiesAt (world: World) (place: LocationId) =
     Encounter.foesAt world place |> List.filter Dangers.mayThreaten
 
-/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nobody dying, somebody on
-/// their feet, no foe here who could attack, and no danger that the party was warned of and must answer. Else the player's
-/// words are played like any
-/// others.
+/// Who holds the party after their fall (#466): the foes whom that page (`Aftermath`) left standing by them to take them
+/// prisoner, for as long as they stay with the party, wherever it goes, and are neither won over nor fought again. The
+/// state has no mark for a prisoner.
+let private captors (pages: Page list) =
+    let stays (world: World) (who: CharacterId) =
+        world.Characters.TryFind who
+        |> Option.exists (fun person ->
+            person.Attitude = Indifferent
+            && person.Location = world.PartyLocation
+            && Dangers.mayThreaten { person with Attitude = Hostile })
+
+    ((Evolve.empty, []), pages)
+    ||> List.fold (fun (before, held) page ->
+        let after = Evolve.fold before (Evolve.pageEvents page)
+
+        let held =
+            if Aftermath.owed before then
+                page.Events
+                |> List.choose (function
+                    | AttitudeChanged(who, Indifferent) when Aftermath.takesPrisoners before.Characters[who] ->
+                        Some who
+                    | _ -> None)
+            else
+                held
+
+        after, List.filter (stays after) held)
+    |> snd
+
+/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nobody dying, somebody
+/// on their feet, no foe here who could attack, nobody who holds them prisoner, and no danger that the party was warned of
+/// and must answer. Else the player's words are played like any others.
 let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
     let party = world.Party |> List.choose world.Characters.TryFind
     let dying = party |> List.exists DeathSaves.rolling
@@ -477,6 +504,7 @@ let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option 
         dying
         || not (List.exists Sheet.canAct party)
         || not (enemiesAt world world.PartyLocation).IsEmpty
+        || not (captors pages).IsEmpty
         || (Dangers.live pages world).IsSome
     then
         None
