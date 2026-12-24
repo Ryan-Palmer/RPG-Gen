@@ -100,3 +100,33 @@ A mark that fails is recorded and not moved.
 in cost. The social skills (Persuasion, Deception, Intimidation, Performance) are shown apart. Lines on which the readers differ do not count. One tuning
 round and one blind run; if the blind run fails, the question stays as it is and #403 closes. The labels are about the act, not its
 skill, so #351's change to the choice of skill does not touch the sets (`tuning.tsv`: where each line is, and both readers' answers).
+
+## 5. The tuning run: no wording passes (24 Dec)
+
+`replay.fsx`, once, on Gemma in eval mode: 141 Easy lines (74 fair, 67 needless) on which both readers agree. Each wording at its cheapest limit:
+
+| Wording | Limit | Fair rolls lost, of 74 | Needless rolls kept, of 67 | Cost | Of today's |
+|---|---|---|---|---|---|
+| **today** | **0.7** | **9** | **35** | **53** | |
+| today | 0.9 | 2 | 44 | 48 | 91% |
+| scene | 0.5 | 4 | 40 | 48 | 91% |
+| plainer | 0.7 | 12 | 18 | 42 | 79% |
+| both | 0.5 | 9 | 23 | 41 | 77% |
+
+**The choice by section 4 is "both" at 0.5. It loses no more fair rolls than today, but its cost is 77% of today's and the mark was 75%.**
+It misses by two points of cost. The mark is not moved, the blind set is not drawn, and **the question stays as it is**.
+
+Two more reasons not to stretch it:
+
+- **It only moves the fault among the social skills.** Of 21 Easy social lines (9 fair, 12 needless), "both" at 0.5 keeps 5 needless rolls against
+  10 today, but takes away 4 fair ones against 1.
+- **It is the best of 20 tries on the lines it was chosen on**, so fresh lines would probably show less.
+
+**Medium checks** (120 fair, 15 needless): asked with "both" at 0.5, the question stops 6 needless rolls and takes away 4 fair ones. The mark wanted more
+than twice as many, so they are not asked about.
+
+**What it shows.** The page alone makes the model roll more: fewer fair rolls lost, more needless ones kept. Plainer answers make it roll less.
+Together they are a little better than today, not clearly so.
+
+**Left as it is.** About one roll in six needs no roll, and one in twelve is a needless failure. #382 (failed acts give empty pages) is the
+other way to make those failures cost less.
