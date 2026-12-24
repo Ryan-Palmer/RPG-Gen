@@ -400,10 +400,15 @@ let facts (before: World) (after: World) (events: Event list) =
           | CharacterMoved(who, toward) -> $"{characterName who} goes to {locationName toward}"
           | PartyMoved(toward, _) -> $"the party goes to {locationName toward}"
           | WentAhead went ->
-              let where =
-                  went.Place |> Option.map (fun place -> $" to {locationName place}") |> Option.defaultValue ""
+              let where word =
+                  went.Place |> Option.map (fun place -> $" {word} {locationName place}") |> Option.defaultValue ""
 
-              $"{characterName went.Who} goes on alone{where}; the others stay at {locationName after.PartyLocation}"
+              let others = $"the others stay at {locationName after.PartyLocation}"
+
+              if went.Pages = 1 then
+                  $"""{characterName went.Who} goes on alone{where "to"}; {others}"""
+              else
+                  $"""{characterName went.Who} is still alone{where "at"}; {others}"""
           | Reunited -> "the party is together again"
           | CompanionJoined joined -> $"{joined.Name} joins the party and goes with them from now on"
           | CompanionLeft(who, Hostile, _) -> $"{characterName who} turns on the party and is no longer one of them"

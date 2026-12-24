@@ -237,6 +237,83 @@ let tests =
               Expect.equal after.PartyLocation beach "and the party stays"
           }
 
+          test "one hero went: every thing said to be here is where they were by then" {
+              let enters name = seen name true
+              let ahead ops = PartyMove.choose (asked ops) (PartyMove.Alone bram) []
+              let play before ops = apply before (PartyMove.rewrite before ops (ahead ops) None).Value |> fst
+              let pool = LocationId "deep-pool"
+
+              let two = play world [ MoveParty cave; npc "Hermit" None; enters "Deep Pool" ]
+              Expect.equal two.Characters[CharacterId "hermit"].Location cave "met on the way, before the pool"
+              Expect.equal (two.Apart |> Option.bind _.Place) (Some pool) "the hero is at the pool"
+              let leads from towards = two.Locations[from].Exits |> List.exists (fun way -> way.To = towards)
+              Expect.isTrue (leads cave pool) "the pool lies beyond the cave"
+              Expect.isFalse (leads beach pool) "not beyond the beach"
+
+              let tam = CharacterId "old-tam"
+              let followed = play world [ enters "Old Mill"; MoveCharacter(tam, Place "here") ]
+              Expect.equal followed.Characters[tam].Location (LocationId "old-mill") "Tam went with him"
+
+              let lampIn place =
+                  CreateItem
+                      { Name = "Iron Hatch"
+                        Description = "a lamp"
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination place
+                        Quantity = 1 }
+
+              let named = play world [ lampIn "here"; enters "Iron Hatch"; npc "Hermit" None ]
+              let place = named.Apart |> Option.bind _.Place |> Option.get
+              Expect.equal named.Locations[place].Name "Iron Hatch" "a name an item has already"
+              Expect.equal named.Characters[CharacterId "hermit"].Location place "and who is met there"
+
+              let lit, _ = apply world [ lampIn "ledge-cave" ]
+              let lamp = lit.Items.Values |> Seq.find (fun item -> item.Name = "Iron Hatch") |> _.Id
+              let took = play lit [ MoveParty cave; TransferItem(lamp, Destination "bram") ]
+              Expect.equal took.Items[lamp].Holder (HeldBy bram) "he may pick up what is there"
+              Expect.equal took.PartyLocation beach "and the party stays"
+
+              let away, _ = apply lit [ GoAhead(bram, Some cave) ]
+              let _, _, rejected = Decide.applyOps (ctx []) away [ TransferItem(lamp, Destination "mira") ]
+              Expect.isNonEmpty rejected "Mira is not there"
+          }
+
+          test "a hero who fell while away, a place that could not be made, a fight that starts" {
+              let away, _ = apply world [ GoAhead(bram, Some cave) ]
+
+              let fallen =
+                  { away with
+                      Characters = away.Characters.Add(bram, { bram' away with Life = Dead }) }
+
+              let question = (PartyMove.question fallen []).Value
+              let still = PartyMove.Ahead(bram, Some(PartyMove.Known cave))
+              Expect.equal (PartyMove.choose question PartyMove.Nobody []) still "nobody fetched him"
+
+              Expect.equal
+                  (PartyMove.rewrite away [] (PartyMove.Go None) None)
+                  (Some [ GoAhead(bram, Some cave) ])
+                  "no new place: he is still away, and the page counts"
+
+              Expect.isNone
+                  (PartyMove.question world [ MoveParty cave; StartFight([], false, "x") ])
+                  "a fight takes all"
+          }
+
+          test "leaving is news, still being away is not" {
+              let news pages =
+                  Pacing.substantive (
+                      WentAhead
+                          { Who = bram
+                            Place = None
+                            Pages = pages }
+                  )
+
+              Expect.isTrue (news 1) "gone"
+              Expect.isFalse (news 2) "still gone"
+          }
+
           test "the line: counts its pages, and goes when they are together, move or fight" {
               let once, _ = apply world [ GoAhead(bram, Some cave) ]
               let twice, _ = apply once [ GoAhead(bram, None) ]

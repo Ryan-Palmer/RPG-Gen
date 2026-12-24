@@ -149,6 +149,22 @@ let tests =
               Expect.equal ops [ MoveParty cave ] "the answer stands"
           }
 
+          testTask "a hero who fell while away: an unclear answer is not a lost turn" {
+              let away = apply world [ GoAhead(hero, Some cave) ]
+
+              let fallen =
+                  { away with
+                      Characters =
+                          away.Characters.Add(
+                              hero,
+                              { away.Characters[hero] with
+                                  Life = Dead }
+                          ) }
+
+              let! ops, _, _, _ = settled fallen "HM" "HM" []
+              Expect.equal ops [ GoAhead(hero, Some cave) ] "still away"
+          }
+
           test "the next page is told who is away; the Resolver is asked once to bring them together" {
               let once = apply world [ GoAhead(hero, Some cave) ]
               let twice = apply once [ GoAhead(hero, Some cave) ]
@@ -173,6 +189,13 @@ let tests =
                   (Slice.facts world after events)
                   (fun fact -> fact.Contains $"{heroName} goes on alone to Ledge Cave")
                   "the fact"
+
+              let again, more, _ = Decide.applyOps (ResolveTests.context ()) after [ GoAhead(hero, Some cave) ]
+
+              Expect.exists
+                  (Slice.facts after again more)
+                  (fun fact -> fact.Contains $"{heroName} is still alone at Ledge Cave")
+                  "not a second departure"
 
               let seen =
                   { PlayersView.seen [] "" after with

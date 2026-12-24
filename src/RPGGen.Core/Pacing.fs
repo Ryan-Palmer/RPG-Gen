@@ -57,6 +57,8 @@ let stallLength = 3
 /// An event that moves the story on. Exhaustive on purpose: a new event case must be classed here.
 let substantive (event: Event) =
     match event with
+    // Leaving is news; still being away is not (#391).
+    | WentAhead apart -> apart.Pages = 1
     | CharacterCreated _
     | ItemCreated _
     | LocationCreated _
@@ -66,7 +68,6 @@ let substantive (event: Event) =
     | CompanionLeft _
     | JoinRefused _
     | PartyMoved _
-    | WentAhead _
     | ItemTransferred _
     | ItemDestroyed _
     | Damaged _

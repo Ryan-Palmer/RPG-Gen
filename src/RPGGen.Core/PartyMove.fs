@@ -84,7 +84,14 @@ let private movedTo (world: World) (ops: Op list) =
         Decide.applyOps
             context
             world
-            (shaped |> List.filter (fun op -> op.IsCreateLocation || op.IsAddExit || op.IsMoveParty))
+            (shaped
+             |> List.filter (fun op ->
+                 op.IsCreateLocation
+                 || op.IsAddExit
+                 || op.IsMoveParty
+                 // They share the ids: a place named like a thing made before it gets another.
+                 || op.IsCreateItem
+                 || op.IsCreateCharacter))
 
     Some after.PartyLocation |> Option.filter (fun place -> place <> world.PartyLocation)
 
@@ -95,7 +102,7 @@ let withWords (places: (Place * string) list) =
     List.zip (List.truncate places.Length numbers) places
     |> List.map (fun (word, (place, name)) -> word, place, name)
 
-/// None when nothing is asked: in a fight, or with nobody who can walk.
+/// None when nothing is asked: in a fight or as one starts (it takes everyone), or with nobody who can walk.
 let question (world: World) (ops: Op list) =
     let here = world.PartyLocation
 
@@ -105,7 +112,7 @@ let question (world: World) (ops: Op list) =
         |> List.filter (fun character -> character.Life = Alive)
         |> List.map (fun character -> character.Id, character.Name)
 
-    if world.Combat.IsSome || walking.IsEmpty then
+    if world.Combat.IsSome || walking.IsEmpty || ops |> List.exists _.IsStartFight then
         None
     else
         // Only a place joined to here (or to nothing, which code joins to here) is offered: entering one joined elsewhere
@@ -222,7 +229,13 @@ let choose (question: Question) (who: Who) (whereOdds: Map<string, float> option
     let choice =
         match who with
         | Unclear -> Leave
-        | Nobody -> if question.Moved.IsSome || question.Apart.IsSome then Stay else Leave
+        // A hero who fell while away was not asked about, so "nobody" does not bring them back.
+        | Nobody ->
+            let isBack =
+                question.Apart
+                |> Option.exists (fun apart -> question.Walking |> List.exists (fst >> (=) apart.Who))
+
+            if question.Moved.IsSome || isBack then Stay else Leave
         | Alone hero ->
             let known =
                 question.Apart
@@ -262,45 +275,6 @@ let newPlace (sketch: Sketch) =
                   PartyEntersNow = true }
         )
 
-/// The answer without its party moves: a new place it entered stays made, joined to here if it was joined to nothing.
-let private unmoved (world: World) (ops: Op list) =
-    ops
-    |> List.filter (isMove world >> not)
-    |> List.map (function
-        | CreateLocation location when location.PartyEntersNow ->
-            CreateLocation
-                { location with
-                    PartyEntersNow = false
-                    ConnectTo = location.ConnectTo |> Option.orElse (Some(Place "here")) }
-        | other -> other)
-
-/// People and things the answer makes "here" after its move are where the hero went, not where the party stays.
-let private madeThere (world: World) (place: LocationId) (ops: Op list) =
-    let isHere (text: string) = text.Trim().ToLowerInvariant() = "here"
-    let there = Id.location place
-
-    ops
-    |> List.mapFold
-        (fun gone op ->
-            let moves =
-                match op with
-                | CreateLocation location -> location.PartyEntersNow
-                | op -> isMove world op
-
-            let op' =
-                match op with
-                | CreateCharacter person when gone && person.Place |> (fun (Place text) -> isHere text) ->
-                    CreateCharacter { person with Place = Place there }
-                | CreateItem item when gone && item.Destination |> (fun (Destination text) -> isHere text) ->
-                    CreateItem
-                        { item with
-                            Destination = Destination there }
-                | other -> other
-
-            op', gone || moves)
-        false
-    |> fst
-
 /// Enter the first place the answer made with this name, joined to "here" if it was joined to nothing.
 let private entering (name: string) (ops: Op list) =
     ops
@@ -323,6 +297,60 @@ let private idOf (world: World) (ops: Op list) (place: Place) =
     | Known id -> Some id
     | Made name -> movedTo world (entering name (ops |> List.filter (isMove world >> not)))
 
+let private enters (op: Op) =
+    match op with
+    | CreateLocation location -> location.PartyEntersNow
+    | _ -> false
+
+/// The answer without its party moves. A new place it entered stays made, not entered. "Here" after a move is where the
+/// answer had taken the party by then: a way on from there still leads on from there, and when a hero went
+/// (`someoneThere`) so are the people and things put "here".
+let private unmoved (world: World) (someoneThere: bool) (ops: Op list) =
+    ops
+    |> List.mapi (fun index op ->
+        let there =
+            if ops |> List.truncate index |> List.exists (fun op -> isMove world op || enters op) then
+                movedTo world (List.truncate index ops) |> Option.map Id.location
+            else
+                None
+
+        let moved (text: string) =
+            match there with
+            | Some id when text.Trim().ToLowerInvariant() = "here" -> id
+            | _ -> text
+
+        let place (Place text) = Place(moved text)
+        let destination (Destination text) = Destination(moved text)
+
+        match op with
+        | op when isMove world op -> None
+        | CreateLocation location ->
+            Some(
+                CreateLocation
+                    { location with
+                        PartyEntersNow = false
+                        ConnectTo =
+                            match location.ConnectTo with
+                            | Some way -> Some(place way)
+                            | None when location.PartyEntersNow -> Some(place (Place "here"))
+                            | None -> None }
+            )
+        | CreateCharacter person when someoneThere ->
+            Some(
+                CreateCharacter
+                    { person with
+                        Place = place person.Place }
+            )
+        | CreateItem item when someoneThere ->
+            Some(
+                CreateItem
+                    { item with
+                        Destination = destination item.Destination }
+            )
+        | MoveCharacter(who, toward) when someoneThere -> Some(MoveCharacter(who, place toward))
+        | TransferItem(item, toward) when someoneThere -> Some(TransferItem(item, destination toward))
+        | other -> Some other)
+
 /// The answer's ops with the choice made: None when nothing changes. The answer's MoveParty and party members'
 /// MoveCharacter ops go. A move goes where the first MoveParty stood, so ops before it happen where the party was and
 /// ops after it where it arrives (at the end if there was none). `sketched`: the new place for `Go None`.
@@ -330,6 +358,8 @@ let rewrite (world: World) (ops: Op list) (choice: Choice) (sketched: Op option)
     match choice with
     | Leave -> None
     | Go(Some(Made name)) -> Some(entering name (ops |> List.filter (isMove world >> not)))
+    // The new place could not be made, so nobody moves; a hero who was away still is, and the page counts.
+    | Go None when sketched.IsNone -> world.Apart |> Option.map (fun apart -> ops @ [ GoAhead(apart.Who, apart.Place) ])
     | Go place ->
         place
         |> Option.bind (function
@@ -347,16 +377,22 @@ let rewrite (world: World) (ops: Op list) (choice: Choice) (sketched: Op option)
             @ (after |> List.filter (isMove world >> not)))
     | Stay ->
         Some(
-            unmoved world ops
+            (unmoved world false ops |> List.choose id)
             @ [ if world.Apart.IsSome then
                     Reunite ]
         )
     | Ahead(hero, place) ->
         let there = place |> Option.bind (idOf world ops)
 
-        let kept =
-            match there with
-            | Some id -> madeThere world id ops
-            | None -> ops
+        // Where the answer's last move stood, or once the place is made: what the hero picks up there comes after.
+        let arrives (op: Op) =
+            isMove world op
+            || enters op
+            || (match op, place with
+                | CreateLocation location, Some(Made name) -> location.Name = name
+                | _ -> false)
 
-        Some(unmoved world kept @ [ GoAhead(hero, there) ])
+        let last = ops |> List.tryFindIndexBack arrives |> Option.map ((+) 1) |> Option.defaultValue 0
+        let before, after = unmoved world true ops |> List.splitAt last
+
+        Some(List.choose id before @ [ GoAhead(hero, there) ] @ List.choose id after)

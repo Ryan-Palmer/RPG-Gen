@@ -252,7 +252,7 @@ let evolve (world: World) (event: Event) : World =
             Party = world.Party @ [ character.Id ] }
     | CompanionLeft(who, attitude, attacks) ->
         { world with
-            Apart = world.Apart |> Option.filter (fun apart -> apart.Who <> who)
+            Apart = world.Apart |> Option.filter (fun apart -> apart.Who <> who && world.Party.Length > 2)
             Party = world.Party |> List.filter ((<>) who)
             Refusals =
                 world.Refusals.Add(

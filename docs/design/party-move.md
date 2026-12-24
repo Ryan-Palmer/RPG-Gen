@@ -1,5 +1,7 @@
 # Party movement as a focused question (#182)
 
+**Replaced on 23 December by `who-moved.md` (#384, #391, #410).** The questions, the sets `moves*.json` and `moves --probe` described here are gone; git keeps them.
+
 From the #179 prose audit (`docs/design/prose-audit.md`). Written 11 Dec, before any model run.
 
 ## 1. The fault

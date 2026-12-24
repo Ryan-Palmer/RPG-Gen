@@ -110,8 +110,9 @@ let words (world: World) (event: Event) : string =
         $"""{character who} gives up {String.Join(", ", things |> List.map item)} for good: sold, or a promised reward"""
     | JoinRefused(who, _) -> $"{character who} will not join the party"
     | WentAhead went ->
-        let where = went.Place |> Option.map (fun toward -> $" to {place toward}") |> Option.defaultValue ""
-        $"{character went.Who} goes on alone{where}; the party stays"
+        let where = went.Place |> Option.map (fun toward -> $" ({place toward})") |> Option.defaultValue ""
+        let goes = if went.Pages = 1 then "goes on alone" else "is still alone"
+        $"{character went.Who} {goes}{where}; the party stays"
     | Reunited -> "the party is together again"
     | ItemTransferred(thing, toward) -> $"{item thing} goes {holder toward}"
     | ItemDestroyed(thing, reason) -> $"{item thing} is destroyed ({reason})"

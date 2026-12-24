@@ -674,9 +674,18 @@ let private decideGoAhead (world: World) (who, toward: LocationId option) : Chec
     }
 
 /// The answer's ops come in any order, and the party may leave before the op that picks a thing up (#370). A thing not
-/// moved since the page began (`start`), in the place where the member who takes it stood then, was within reach.
+/// moved since the page began (`start`), in the place where the member who takes it stood then, was within reach. So is a
+/// thing where a hero has gone ahead (#391), for that hero.
 let private wasWithinReach (start: World) (world: World) (item: Item) (Destination target) =
     let placeIn (at: World) (found: Item) = placeOf at Set.empty found.Holder
+
+    let besideTheHeroAhead =
+        option {
+            let! apart = world.Apart
+            let! place = apart.Place
+            let! taker = Denials.holderOf world Set.empty target
+            return taker = apart.Who && placeIn world item = Some place
+        }
 
     option {
         let! taker = Denials.holderOf world Set.empty target
@@ -685,6 +694,7 @@ let private wasWithinReach (start: World) (world: World) (item: Item) (Destinati
         return List.contains taker world.Party && lay = stood && placeIn world item = Some lay
     }
     |> Option.defaultValue false
+    || besideTheHeroAhead = Some true
 
 let private decideTransferItem (start: World) (world: World) (id, toward) : Checked<Event list> =
     validation {

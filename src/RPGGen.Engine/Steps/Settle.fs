@@ -218,7 +218,11 @@ let askMove
     ct
     =
     task {
-        let heroName hero = question.Walking |> List.find (fst >> (=) hero) |> snd
+        // A hero who fell while away is not among those who can walk.
+        let heroName hero =
+            question.Walking
+            |> List.tryPick (fun (id, name) -> if id = hero then Some name else None)
+            |> Option.defaultValue (Id.character hero)
 
         let placeName place =
             question.Places

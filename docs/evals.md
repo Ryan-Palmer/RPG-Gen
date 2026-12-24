@@ -181,6 +181,13 @@ neither, each given the Resolver's backwards sale and put through the play check
 (no model). Sales caught (turned in most repeats), payments turned and neither lines turned (in any repeat); ids and odds
 only, never a line's text. `sale-tuning.json` is seen; `sale-blind.json` was run once, on 22 Dec, and failed; `sale-blind-2.json` is the last blind set. `sale-coins.json` (`--set coins`, #282) was run once, on 22 Dec, and passed: a thing handed over with coins about. Marks: `docs/design/sale-direction.md` section 8.
 
+### 1b2b1. Who-moved sets (#384, #391, #410; labelled 23 Dec, before any run)
+
+`RPGGen.Eval moves [--set gate|blind] [--repeats 3] --label <name>` asks who had left the party's place by the end of a page, as play asks it (`Settle.askMove`). The default
+set is `who-tune.json` (372 saved pages), for tuning. `who-gate.json` (320 pages of other scenarios) and `who-blind.json` (60 written beats) run once each. Two readers labelled every page blind and a third settled the
+rest. Each item also says what the state did that day, so the report compares the state before and after. It counts by item, by most of the repeats: new false moves (W1), false lines (W2), true moves lost (W3), missed
+moves found (W4), one hero right (W5), false moves taken out (W6), the right state in all (W7) and the place of the moves found (W9). Marks: `docs/design/who-moved.md` section 4.
+
 ### 1b2b2. Blow sets (#314; written 22 Dec, before the question was worded)
 
 `evals/labelled/interpreter-blows.json` (34 lines, seen), `interpreter-blows-blind.json` (36, by an author who saw neither
