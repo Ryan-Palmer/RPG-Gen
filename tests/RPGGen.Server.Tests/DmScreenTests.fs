@@ -615,15 +615,61 @@ let spoilers =
 
                           Expect.equal
                               (arc.Cast |> List.map (fun cast -> cast.Kind, cast.Wants.IsSome, cast.Bound.IsSome))
-                              [ "person", true, false; "place", false, true ]
+                              [ "person", true, false; "place", false, true; "place", false, true ]
                               "the cast"
 
                           Expect.all
-                              arc.Cast
+                              (List.truncate 2 arc.Cast)
                               (fun cast -> cast.Name.StartsWith(mark, StringComparison.Ordinal))
                               "names marked"
 
+                          Expect.equal arc.Acts.Head.Way.Length 2 "why, and one who can tell (#486)"
+                          Expect.stringContains arc.Acts.Head.Way[1] mark "what they tell, for the DM only"
+
                           Expect.equal arc.Acts.Head.Front.Owner (Some $"{mark} Old Keeper") "the owner by name"
+                      })
+          }
+
+          testTask "the journal and the map's ring follow the pages in two steps (#486)" {
+              do!
+                  withStory "way" (fun stories ->
+                      task {
+                          let services = services stories
+
+                          let read () =
+                              let view = Expect.wantOk (Store.load stories "way") "loads" |> StoryView.ofStory
+
+                              view.Belief |> Option.map (fun belief -> belief.Words, belief.Source),
+                              view.Map.Places |> List.filter _.Ringed |> List.map _.Name
+
+                          let turn (words: string) =
+                              task {
+                                  let context = request "POST" "" (Json.serialize {| Input = words |})
+                                  let! _ = Program.takeTurn services "way" Http.finish context
+                                  return ()
+                              }
+
+                          Expect.equal (read ()) (None, []) "nothing before"
+                          do! turn "We ask about the prophecy."
+
+                          Expect.equal
+                              (read ())
+                              (Some(
+                                  "We think we must find out who took the lamp oil.",
+                                  "There may be more to learn at the Ferry House."
+                               ),
+                               [ "The Ferry House" ])
+                              "the reason, and where to ask"
+
+                          do! turn "We ask about the far light."
+                          let belief, ringed = read ()
+
+                          Expect.equal
+                              (belief |> Option.map fst)
+                              (Some "We think we must find out who took the lamp oil, at the Far Light.")
+                              "then the place"
+
+                          Expect.equal ringed [ "The Far Light" ] "and the ring goes there"
                       })
           }
 

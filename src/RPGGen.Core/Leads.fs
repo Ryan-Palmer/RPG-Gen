@@ -82,7 +82,8 @@ let private lost (world: World) (pointer: Pointer) =
 /// A page has sent the party to the lead: it named the place where the lead is to be found.
 let private sent (pages: Page list) (world: World) (lead: Lead) = PlayersView.told pages (World.placeName world lead.At)
 
-let private holderName (world: World) (pointer: Pointer) =
+/// Who or what tells it, by name.
+let holderName (world: World) (pointer: Pointer) =
     match pointer.Holder with
     | Character id -> World.tryCharacter id world |> Option.map _.Name
     | Location id -> world.Locations.TryFind id |> Option.map _.Name
@@ -387,6 +388,10 @@ let withPointer
 
 // ---------- The journal and the map ----------
 
+/// A name inside a sentence: "at the Ferry House".
+let private within (name: string) =
+    if name.StartsWith("The ", System.StringComparison.Ordinal) then "the " + name.Substring 4 else name
+
 /// What the party thinks the act asks of them, as far as the pages have told it.
 type Belief =
     {
@@ -418,11 +423,11 @@ let belief (pages: Page list) (world: World) : Belief option =
                     |> Option.map (fun pointer -> pointer, holderName then' pointer))
 
             Some
-                { Words = $"We think we must {lead.Reason}, at {name}."
+                { Words = $"We think we must {lead.Reason}, at {within name}."
                   Source =
                     match teller with
                     | Some({ Holder = Character _ }, who) -> $"{who} told us."
-                    | Some(_, what) -> $"We learned it at {what}."
+                    | Some(_, what) -> $"We learned it at {within what}."
                     | None -> "We heard of it on the way."
                   Place = destination.Place }
         | None when sent pages world lead ->
@@ -430,13 +435,14 @@ let belief (pages: Page list) (world: World) : Belief option =
                 lead.Pointers |> List.tryHead |> Option.map (holderName world) |> Option.defaultValue "Somebody"
 
             let where = World.placeName world lead.At
+            let place = within where
 
             Some
                 { Words = $"We think we must {lead.Reason}."
                   Source =
                     if who = where then
-                        $"There may be more to learn at {where}."
+                        $"There may be more to learn at {place}."
                     else
-                        $"{who} at {where} may know more."
+                        $"{who} at {place} may know more."
                   Place = Some lead.At }
         | None -> None)

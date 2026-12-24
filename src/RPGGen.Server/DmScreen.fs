@@ -551,12 +551,16 @@ type FrontScreen =
 
 /// An act: `State` is "done", "in play" or "to come"; a `Sketch` has only its turning point so far.
 type ActScreen =
-    { Number: int
-      Question: string
-      State: string
-      Sketch: bool
-      Front: FrontScreen
-      Beats: BeatScreen list }
+    {
+        Number: int
+        Question: string
+        State: string
+        Sketch: bool
+        /// How the party learns where it leads (#486): the reason, then who can tell and what.
+        Way: string list
+        Front: FrontScreen
+        Beats: BeatScreen list
+    }
 
 /// Someone or something the arc needs. `Bound` is the page that brought it into the world; `Gone` is dead or destroyed.
 type CastScreen =
@@ -611,6 +615,12 @@ let arc (world: World) : ArcScreen option =
                 | Some _, None -> "in play"
                 | None, None -> "to come"
               Sketch = not act.Detailed
+              Way =
+                world.Leads.TryFind act.Number
+                |> Option.map (fun lead ->
+                    $"The party must {lead.Reason}. Sent to: {World.placeName world lead.At}."
+                    :: (lead.Pointers |> List.map (fun pointer -> $"{Leads.holderName world pointer}: {pointer.Says}")))
+                |> Option.defaultValue []
               Front =
                 { Name = act.Front.Name
                   Wants = act.Front.Wants

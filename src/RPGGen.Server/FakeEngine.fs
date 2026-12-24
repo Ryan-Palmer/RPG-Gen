@@ -55,6 +55,8 @@ let private asksInstead (world: World) (players: World) (input: string) =
 /// A turn whose words say "prophecy" gives the story the fake arc (#225), for the DM screen's spoiler toggle.
 let private arcStarts (input: string) = input.Contains("prophecy", StringComparison.OrdinalIgnoreCase)
 
+let private farLight = LocationId "fake-far-light"
+
 /// The fake story arc, drafted on `page` with the party at `here`: one act in play with a beat reached, one open, one
 /// not reached and its turning point; a second act still a sketch. None of its words are ever shown to the players.
 let arc (page: int) (here: LocationId) : Arc =
@@ -80,7 +82,7 @@ let arc (page: int) (here: LocationId) : Arc =
           Turn = turn
           Needs = []
           Routes = []
-          Goal = None
+          Goal = if key = "a4" then Some { Place = CastKey "c3"; Far = false } else None
           Opened = opened
           Pushed = None
           Reached = reached
@@ -115,8 +117,36 @@ let arc (page: int) (here: LocationId) : Arc =
           beat "b1" 2 "the buyer shows their hand." true None None ]
       Cast =
         [ entry "c1" CastPerson "Old Keeper" (Some(mark "to be paid and left alone.")) None
-          entry "c2" CastPlace "The Lamp Room" None (Some(EntityRef.Location here, page)) ]
+          entry "c2" CastPlace "The Lamp Room" None (Some(EntityRef.Location here, page))
+          // The players hear this name (`way`), so it bears no mark.
+          { entry "c3" CastPlace "The Far Light" None (Some(EntityRef.Location farLight, page)) with
+              Name = "The Far Light" } ]
       Closed = None }
+
+/// How the players learn where the fake arc's first act leads (#486): the turn that starts the arc sends them to the Ferry
+/// House, and one whose words say "far light" names the place. The words of both are for the players.
+let private way: Event list =
+    let place id name =
+        LocationCreated
+            { Id = id
+              Name = name
+              Description = ""
+              Visual = ""
+              Exits = []
+              Tags = Set.empty }
+
+    let ferry = LocationId "fake-ferry-house"
+
+    [ place ferry "The Ferry House"
+      place farLight "The Far Light"
+      LeadLaid(
+          1,
+          { Reason = "find out who took the lamp oil"
+            At = ferry
+            Pointers =
+              [ { Holder = EntityRef.Location ferry
+                  Says = "Fake arc: a bill for the casks names The Far Light." } ] }
+      ) ]
 
 /// The story so far follows the canned log page for page (so the canned page's events apply cleanly).
 let private followsCanned (canned: Page list) (pages: Page list) =
@@ -527,10 +557,15 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                             if arcStarts input then
                                 let drafted =
                                     [ ArcDrafted(arc page.Number world.PartyLocation)
-                                      PlaceJudged(world.PartyLocation, true) ]
+                                      PlaceJudged(world.PartyLocation, true)
+                                      yield! way ]
 
                                 { page with
-                                    Events = page.Events @ drafted }
+                                    Events = page.Events @ drafted
+                                    Summary = $"{page.Summary} There may be more to learn at the Ferry House." }
+                            elif input.Contains("far light", StringComparison.OrdinalIgnoreCase) then
+                                { page with
+                                    Summary = $"{page.Summary} The casks went to the Far Light." }
                             else
                                 page
 

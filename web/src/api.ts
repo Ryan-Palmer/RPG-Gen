@@ -141,6 +141,14 @@ export interface MapPlace {
   SetOut: boolean;
   /** What to tell before setting out, the first time it leads to another region (#365). */
   Leaf?: { Leaving: string; Toward: string; Days?: number; Open: string[]; Unseen: string[] };
+  /** The party's red ring (#486): where they think they must go. */
+  Ringed: boolean;
+}
+
+/** What the party thinks the act asks of them (#486), and who told them or may know more. */
+export interface BeliefView {
+  Words: string;
+  Source: string;
 }
 
 export interface MapView {
@@ -262,6 +270,7 @@ export interface StoryView {
   Party: MemberView[];
   Quests: QuestView[];
   Map: MapView;
+  Belief?: BeliefView;
   /** Where a journey that was stopped on the road was going (#348). */
   Going?: { Id: string; Name: string };
   Journal: JournalEntry[];
@@ -427,6 +436,8 @@ export interface ArcAct {
   Question: string;
   State: "done" | "in play" | "to come";
   Sketch: boolean;
+  /** How the party learns where it leads (#486). */
+  Way: string[];
   Front: { Name: string; Wants: string; Owner?: string; Steps: string[]; Filled?: number };
   Beats: ArcBeat[];
 }

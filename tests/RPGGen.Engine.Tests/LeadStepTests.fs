@@ -73,7 +73,10 @@ let tests =
           }
 
           testTask "a refused draft is asked for once more with the reason; a second fails only the line" {
-              let wrong = { draft with Reason = "reach Mill Yard" }
+              let wrong =
+                  { draft with
+                      Reason = "reach Mill Yard" }
+
               let! (_: Page), (asked: string array), (heard: string) = opened [ wrong; draft ]
               Expect.equal asked.Length 2 "twice"
               Expect.stringContains asked[1] "Reason must not name Mill Yard" "told why"

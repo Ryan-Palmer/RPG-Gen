@@ -78,6 +78,41 @@ test("Go back there takes a turn", async ({ page, request }) => {
   expect(view.Pages.at(-1)!.Input).toBe(`We go back to ${name}.`);
 });
 
+test("where we think we must go: the journal's top line and the red ring, in two steps (#486)", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  const turn = async (words: string) => (await request.post(`/api/stories/${id}/turns`, { data: { Input: words } })).body();
+  const journal = async () => {
+    await page.goto(`/#/${id}`);
+    await page.reload();
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+    await page.getByRole("button", { name: "Journal" }).click();
+  };
+  await journal();
+  await expect(panel(page).locator(".journal")).toBeVisible();
+  await expect(panel(page).locator(".belief")).toHaveCount(0);
+
+  await turn("We ask about the prophecy.");
+  await journal();
+  await expect(panel(page).locator(".belief-now")).toHaveText("We think we must find out who took the lamp oil.");
+  await expect(panel(page).locator(".belief-told")).toHaveText("There may be more to learn at the Ferry House.");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Places" }).click();
+  await expect(panel(page).locator(".map-chalk")).toHaveCount(1);
+  await expect(panel(page).getByRole("button", { name: "The Ferry House, we have heard of it, where we think we must go" })).toHaveCount(1);
+
+  await turn("We ask about the far light.");
+  await journal();
+  const second = "We think we must find out who took the lamp oil, at the Far Light.";
+  await expect(panel(page).locator(".belief-now")).toHaveText(second);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Places" }).click();
+  await expect(panel(page).locator(".map-chalk")).toHaveCount(1);
+  const light = panel(page).getByRole("button", { name: /^The Far Light/ });
+  await light.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel(page).locator(".map-belief")).toHaveText(second);
+});
+
 test("the map and the button under a stopped page send the place itself, not only its name (#348)", async ({ page }) => {
   await changeStory(page, (view) => {
     view.Going = { Id: "far-mill", Name: "Far Mill" };

@@ -165,7 +165,9 @@ test("the story arc is behind the spoiler toggle, and never reaches the browser 
   await expect(beats.nth(2)).toHaveAttribute("data-state", "not reached");
   await expect(beats.nth(3).locator(".arc-state")).toContainText("turning point");
   const cast = arc.locator(".arc-cast");
-  await expect(cast).toHaveCount(2);
+  // How the party learns where the act leads (#486).
+  await expect(arc.locator(".arc-way")).toContainText("The party must find out who took the lamp oil. Sent to: The Ferry House.");
+  await expect(cast).toHaveCount(3);
   await expect(cast.nth(0)).toContainText("Old Keeper");
   await expect(cast.nth(0).locator("strong")).toHaveText(`${mark} Old Keeper`);
   await expect(cast.nth(0)).toContainText("Old Keeper's part in it.");

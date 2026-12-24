@@ -19,11 +19,7 @@ let private arc =
             drafted.Beats
             |> List.map (fun beat ->
                 { beat with
-                    Goal =
-                        if beat.Act = 1 then
-                            Some { Place = foundry.Key; Far = false }
-                        else
-                            None }) }
+                    Goal = if beat.Act = 1 then Some { Place = foundry.Key; Far = false } else None }) }
 
 let private draft: Leads.LeadDraft.Lead =
     { Reason = "We must find out who took the bell."
@@ -85,8 +81,7 @@ let tests =
               Expect.equal lead.Reason "find out who took the bell" "it follows \"We think we must\""
 
               Expect.isTrue
-                  (world.Ways
-                   |> List.exists (fun way -> way.Joins world.PartyLocation lead.At && way.Miles = 1))
+                  (world.Ways |> List.exists (fun way -> way.Joins world.PartyLocation lead.At && way.Miles = 1))
                   "measured"
 
               let seen = PlayersView.seen [ quiet ] "" world
@@ -103,7 +98,11 @@ let tests =
                       Reason = "reach the Tallow Foundry" }
               |> ignore
 
-              refused { draft with Says = "Ask the ferryman." } |> ignore
+              refused
+                  { draft with
+                      Says = "Ask the ferryman." }
+              |> ignore
+
               refused { draft with Who = "Old Tam" } |> ignore
               refused { draft with Place = "Ledge Cave" } |> ignore
               refused { draft with Reason = " " } |> ignore
@@ -117,8 +116,7 @@ let tests =
               let pages, world = after [ sent ] "They climb to the loft." [ PartyMoved(lead.At, world.Party) ]
               Expect.equal (told (Leads.due pages world "Hello.")) (Some("Maren Pike", "Tallow Foundry")) "with her"
 
-              let pages, world =
-                  after pages "She says: the carts go to the Tallow Foundry." []
+              let pages, world = after pages "She says: the carts go to the Tallow Foundry." []
 
               Expect.isNone (Leads.due pages world "Hello.") "a page has named it"
           }

@@ -107,11 +107,18 @@ function contents(chapters, current, actions) {
         return null;
     return el("nav", { class: "contents", "aria-label": "Contents" }, el("h3", { class: "contents-title", text: "Contents" }), el("ol", { class: "contents-list" }, ...chapters.map((chapter) => el("li", { class: current >= chapter.First && current <= chapter.Last ? "contents-chapter current" : "contents-chapter" }, button({ class: "contents-button", "data-page": chapter.First, "data-chapter": chapter.Number }, () => actions.goToPage(chapter.First), el("span", { class: "contents-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "contents-name", text: chapter.Title }), el("span", { class: "contents-pages", text: pagesNamed(chapter.First, chapter.Last) }))))));
 }
+/** What the party thinks it must do (#486), at the Journal's top. */
+function belief(view) {
+    if (!view.Belief)
+        return null;
+    return el("section", { class: "belief", "aria-label": "What we think we must do" }, el("p", { class: "belief-now", text: view.Belief.Words }), el("p", { class: "belief-told", text: view.Belief.Source }));
+}
 function journal(view, actions, current) {
     const chapters = view.Chapters ?? [];
     return [
         title("The Journal", icons.book),
         bindLink(view.Header.Id),
+        belief(view),
         contents(chapters, current, actions),
         el("ol", { class: "journal" }, ...view.Journal.flatMap((entry) => {
             const chapter = chapters.find((chapter) => chapter.First === entry.Number);

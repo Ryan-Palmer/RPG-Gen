@@ -107,7 +107,7 @@ function actBlock(act) {
     return el("section", { class: "screen-section arc-act", "data-act": act.Number, "data-state": act.State }, el("h4", { text: `Act ${act.Number}: ${act.State}${act.Sketch ? " (a sketch: its turning point only)" : ""}` }), el("p", { class: "arc-question", text: act.Question }), el("p", {
         class: "arc-front",
         text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}.${front.Wants ? ` Wants: ${sentence(front.Wants)}` : ""}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
-    }), lines(front.Steps), el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)));
+    }), lines(front.Steps), act.Way.length ? el("p", { class: "arc-way", text: `The way there: ${act.Way.join(" ")}` }) : null, el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)));
 }
 function castItem(entry) {
     const where = entry.Bound === undefined ? "not in the world yet" : `in the world from ${onPage(entry.Bound)}`;

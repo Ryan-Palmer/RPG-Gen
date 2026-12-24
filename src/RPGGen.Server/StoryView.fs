@@ -112,6 +112,8 @@ type MapPlace =
         SetOut: bool
         /// What to tell before setting out, the first time it leads to another region (#365).
         Leaf: Chart.Leaf option
+        /// The party's red ring (#486): where they think they must go.
+        Ringed: bool
     }
 
 type RoadView =
@@ -132,6 +134,9 @@ type MapView =
       Party: SpotView option
       Regions: RegionView list
       Leaving: LeavingView list }
+
+/// What the party thinks the act asks of them (#486), as the Journal says it, and who told them or may know more.
+type BeliefView = { Words: string; Source: string }
 
 /// A question asked at the table and the DM's answer (#120), as the Journal shows it.
 type AsideView = { Question: string; Answer: string }
@@ -245,6 +250,7 @@ type StoryView =
         Party: MemberView list
         Quests: QuestView list
         Map: MapView
+        Belief: BeliefView option
         /// Where the stopped journey was going, while the party may go on (#348).
         Going: GoingView option
         Journal: JournalEntry list
@@ -421,7 +427,7 @@ let placeView (world: World) (visited: Set<LocationId>) (location: Location) : P
               To = Id.location exit.To
               ToName = nameOf exit.To }) }
 
-let private mapView (pages: Page list) (world: World) : MapView =
+let private mapView (pages: Page list) (world: World) (ringed: LocationId option) : MapView =
     let chart = Chart.ofPages pages world
 
     let spotView (number, spot: Layout.Spot) =
@@ -449,7 +455,8 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           ToName = world.Locations[way.To].Name } ]
                 Pages = place.Pages
                 SetOut = place.MaySetOut
-                Leaf = place.Leaf } ]
+                Leaf = place.Leaf
+                Ringed = ringed = Some place.Id } ]
       Roads =
         [ for (one, other), bend in chart.Roads do
               { From = Id.location one
@@ -840,7 +847,8 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 
-    let map = mapView story.Pages world
+    let belief = Leads.belief story.Pages world
+    let map = mapView story.Pages world (belief |> Option.bind _.Place)
 
     { Header =
         { headerView story.Header with
@@ -850,6 +858,11 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Party = party
       Quests = quests
       Map = map
+      Belief =
+        belief
+        |> Option.map (fun belief ->
+            { Words = belief.Words
+              Source = belief.Source })
       Going =
         world.Going
         |> Option.filter (fun toward ->

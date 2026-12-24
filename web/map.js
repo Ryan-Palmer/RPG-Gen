@@ -238,12 +238,14 @@ function broken(name) {
     }, []);
 }
 const known = { visited: "we have been here", sight: "in sight", heard: "we have heard of it" };
+/** The party's red chalk (#486): a rough ring twice round. */
+const chalk = path("map-chalk", "M-70-22C-62-66 58-70 76-22C88 20-54 34-74-6C-82-46 42-76 80-30");
 /** A place's name and the ground a click may fall on. */
 function spot(place) {
-    const group = svg(`<svg><g class="map-spot" role="button" tabindex="0" transform="translate(${place.At.X} ${place.At.Y})"><rect x="-76" y="-66" width="152" height="118"/><ellipse class="map-ring" cx="0" cy="-8" rx="84" ry="58"/><text class="map-label" y="42"></text></g></svg>`).firstElementChild;
+    const group = svg(`<svg><g class="map-spot" role="button" tabindex="0" transform="translate(${place.At.X} ${place.At.Y})"><rect x="-76" y="-66" width="152" height="118"/><ellipse class="map-ring" cx="0" cy="-8" rx="84" ry="58"/>${place.Ringed ? chalk : ""}<text class="map-label" y="42"></text></g></svg>`).firstElementChild;
     group.dataset.place = place.Id;
     group.classList.add(place.State, ...(place.Here ? ["here"] : []));
-    group.setAttribute("aria-label", `${place.Name}, ${place.Here ? "we are here" : known[place.State]}`);
+    group.setAttribute("aria-label", `${place.Name}, ${place.Here ? "we are here" : known[place.State]}${place.Ringed ? ", where we think we must go" : ""}`);
     group.querySelector("text").append(...broken(place.Name).map((row, index) => written("tspan", { x: 0, dy: index ? 20 : 0 }, row)));
     return group;
 }
@@ -289,6 +291,7 @@ function about(place, view, actions, look, tell) {
         el("p", { class: "map-when" }, ...(place.State === "visited"
             ? [place.Here ? "We are here \u00b7 " : "We were here ", ...pageLinks(place.Pages, place.Here, actions)]
             : [place.State === "sight" ? "We have not been there" : "We have only heard of it"])),
+        place.Ringed && view.Belief ? el("p", { class: "map-belief", text: view.Belief.Words }) : null,
         place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
         place.Ways.length
             ? el("ul", { class: "map-ways", "aria-label": "Ways out" }, ...place.Ways.map((way) => el("li", {}, el("i", { text: way.Label }), " \u2192 ", button({ class: "map-page", text: way.ToName }, () => look(way.To)))))

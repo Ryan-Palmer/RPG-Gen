@@ -280,11 +280,23 @@ function contents(chapters: ChapterView[], current: number, actions: PanelAction
   );
 }
 
+/** What the party thinks it must do (#486), at the Journal's top. */
+function belief(view: StoryView): HTMLElement | null {
+  if (!view.Belief) return null;
+  return el(
+    "section",
+    { class: "belief", "aria-label": "What we think we must do" },
+    el("p", { class: "belief-now", text: view.Belief.Words }),
+    el("p", { class: "belief-told", text: view.Belief.Source }),
+  );
+}
+
 function journal(view: StoryView, actions: PanelActions, current: number): HTMLElement[] {
   const chapters = view.Chapters ?? [];
   return [
     title("The Journal", icons.book),
     bindLink(view.Header.Id),
+    belief(view),
     contents(chapters, current, actions),
     el(
       "ol",

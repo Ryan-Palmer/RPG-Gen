@@ -237,6 +237,7 @@ function actBlock(act: ArcAct): HTMLElement {
       text: `Front: ${front.Name}${front.Owner ? ` (${front.Owner})` : ""}.${front.Wants ? ` Wants: ${sentence(front.Wants)}` : ""}${front.Filled === undefined ? "" : ` Step ${front.Filled} of ${front.Steps.length}.`}`,
     }),
     lines(front.Steps),
+    act.Way.length ? el("p", { class: "arc-way", text: `The way there: ${act.Way.join(" ")}` }) : null,
     el("ul", { class: "arc-beats" }, ...act.Beats.map(beatItem)),
   );
 }
