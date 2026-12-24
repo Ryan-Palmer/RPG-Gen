@@ -18,6 +18,7 @@
     <Compile Include="data/Tables/PeopleNames.fs" />
     <Compile Include="data/Tables/Places.fs" />
     <Compile Include="data/Tables/OnTheRoad.fs" />
+    <Compile Include="data/Tables/Journeys.fs" />
     <Compile Include="data/Tables/Camp.fs" />
     <Compile Include="data/Tables/Rumours.fs" />
     <Compile Include="data/Tables/Things.fs" />

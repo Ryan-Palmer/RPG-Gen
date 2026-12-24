@@ -2,11 +2,13 @@
 module RPGGen.Engine.Tests.JourneyStepTests
 
 open System.Net.Http
+open System.Text.RegularExpressions
 open System.Threading
 open System.Threading.Tasks
 open Expecto
 open Microsoft.Extensions.AI
 open RPGGen.Core
+open RPGGen.Core.Tables
 open RPGGen.Engine
 open RPGGen.Engine.Tests.NotebookPromptTests
 
@@ -75,6 +77,11 @@ let private measured answer =
         | WayMeasured way -> Set [ way.One; way.Other ] = Set [ here; ford ]
         | _ -> false),
     List.ofSeq asked
+
+/// What every threat's words must say: how far off, and that nothing has happened yet.
+let private distance = "(ay ahead|ay off|way to go|some way between)"
+
+let private notYet = "(yet|came no closer|only the stare|no blow)"
 
 /// One turn on the road to the ford, played with a Narrator that says one thing: the page and what it was asked.
 let private playedOn pages seed (narration: string) =
@@ -167,9 +174,7 @@ let tests =
 
           test "code tells the whole of a page with nights, each as many as there were, and the hour it ends at" {
               for miles, words in
-                  [ 33, [ "first day"; "second day|day after" ]
-                    60, [ "first day"; "next day"; "third day|day after" ]
-                    84, [ "Two more days"; "fourth day|day after" ] ] do
+                  [ 33, [ "a night|second day" ]; 60, [ "two nights|third day" ]; 84, [ "three nights|fourth day" ] ] do
                   let ways =
                       [ 1UL .. 60UL ]
                       |> List.map (fun seed -> draftWith seed (pagesWith [ road miles ]))
@@ -208,15 +213,67 @@ let tests =
                   Expect.isMatch page.Narration "Far Ford(, at \\w+)?\\.$" "nothing to show"
           }
 
-          test "a first day with no walking left in it is not called a day's walk, nor are the days after it like it" {
-              for miles in [ 60; 84 ] do
-                  let page, _ =
-                      [ 1UL .. 400UL ]
-                      |> List.map (fun seed -> draftWith seed (pagesWith [ road miles; RoadTaken([], 470) ]))
-                      |> List.find (fst >> stopIn >> Option.isNone)
+          test "every way to tell a journey has its slots, and one hero or six fit it" {
+              let ways =
+                  let lit =
+                      List.collect (fun (way: Journeys.ByLight) ->
+                          Expect.isFalse (way.Day.Contains "{hour}") way.Day
+                          Expect.isMatch way.Dark "\\{[hH]our\\}" "it says the hour"
+                          [ way.Day; way.Dark.Replace("{hour}", "dusk").Replace("{Hour}", "Dusk") ])
 
-                  Expect.stringContains page.Narration "There was no walking left in the first day" $"{miles} miles"
-                  Expect.isFalse (page.Narration.Contains "same way" || page.Narration.Contains "too") page.Narration
+                  [ lit Journeys.along, [ "party"; "goal" ], [ "walk" ]
+                    lit Journeys.laterDay, [ "party"; "goal" ], [ "nights"; "day" ]
+                    Journeys.quiet, [ "party"; "place" ], [ "nights"; "day"; "passing" ]
+                    Journeys.passing, [], []
+                    Journeys.further, [ "goal" ], []
+                    Journeys.weather, [ "weather" ], []
+                    Journeys.weatherTurned, [ "weather" ], []
+                    Journeys.skyCleared, [], []
+                    Journeys.wolves, [ "who" ], [ "party" ]
+                    Journeys.robbers, [ "who" ], [ "party" ]
+                    Journeys.others, [ "who" ], [ "party" ] ]
+
+              for texts, needed, allowed in ways do
+                  Expect.hasLength (List.distinct texts) texts.Length "none twice"
+
+                  for text in texts do
+                      let slots =
+                          [ for found in Regex.Matches(text, @"\{(\w+)\}") -> found.Groups[1].Value.ToLowerInvariant() ]
+
+                      Expect.isEmpty (List.except slots needed) text
+                      Expect.isEmpty (List.except (needed @ allowed) slots) text
+
+                      Expect.isFalse
+                          (Regex.IsMatch(text, @"(^|[.,] |and )\{party\} (was|were|is|are|has|have)\b|[;–—]"))
+                          text
+
+              for text in Journeys.quiet do
+                  Expect.stringEnds text "{place}" "what it looks like may follow"
+          }
+
+          test "every threat is a danger, some way off, and nothing has happened yet" {
+              for text in Journeys.wolves @ Journeys.robbers @ Journeys.others do
+                  Expect.isMatch text distance text
+                  Expect.isMatch text notYet text
+          }
+
+          test "a place that a journey's page has shown is not shown again in the same words" {
+              let pages = pagesWith [ road 33; DescriptionUpdated(EntityRef.Location ford, "A ford of flat stones.") ]
+
+              let page =
+                  [ 1UL .. 400UL ]
+                  |> List.map (fun seed -> draftWith seed pages |> fst)
+                  |> List.find (stopIn >> Option.isNone)
+
+              Expect.stringContains page.Narration "a ford of flat stones" "the first time"
+
+              let back =
+                  { blank 2 with
+                      Events = [ PartyMoved(here, world.Party) ] }
+
+              for seed in 1UL .. 40UL do
+                  let again, _ = draftWith seed (pages @ [ page; back ])
+                  Expect.isFalse (again.Narration.Contains "a ford of flat stones") again.Narration
           }
 
           test "one that is stopped has one author; the next turn is shown what the page tells, and who is there" {
@@ -257,8 +314,8 @@ let tests =
                           Expect.stringContains state $"[{person}]" $"{id}: who is there"
                   | None when stop.Kind.IsThreat ->
                       Expect.isNone note "code tells it"
-                      Expect.isMatch page.Narration "(ay ahead|some way between)" "how far off"
-                      Expect.isMatch page.Narration "(yet|only the stare|no blow)" "and nothing has happened"
+                      Expect.isMatch page.Narration distance "how far off"
+                      Expect.isMatch page.Narration notYet "and nothing has happened"
 
                       for foe in Encounter.foesAt after stop.Place do
                           Expect.stringContains page.Narration (foe.Name.ToLowerInvariant()) "who"
@@ -279,7 +336,7 @@ let tests =
                   |> List.find (fun page ->
                       page.Events |> List.exists _.IsLongRestEnded && stopIn page |> Option.exists _.Kind.IsThreat)
 
-              Expect.isMatch page.Narration "(ay ahead|some way between)" "how far off"
+              Expect.isMatch page.Narration distance "how far off"
           }
 
           test "going on from a roadside, no part of the page has our own name for it (#451)" {
@@ -307,14 +364,14 @@ let tests =
                         Goal = LocationId "old-next"
                         At = GameTime 0 }
 
-              // The page's last sentences: from the foes on.
+              // From the foes on, after the weather (cold rain off the sea).
               let told seed before =
                   let page =
                       draftWith seed (pagesWith (road 8 :: before @ [ earlier RoadKind.Sight; TimeAdvanced(48 * 60) ]))
                       |> fst
 
                   match stopIn page with
-                  | Some stop when stop.Kind.IsThreat -> Some(page.Narration.Split(". ") |> Array.last)
+                  | Some stop when stop.Kind.IsThreat -> Some(page.Narration.Split("off the sea. ") |> Array.last)
                   | _ -> None
 
               let pairs =
@@ -330,8 +387,8 @@ let tests =
 
               Expect.hasLength
                   (pairs |> List.collect (fun (first, second) -> [ first; second ]) |> List.distinct)
-                  6
-                  "three ways for wolves, three for robbers"
+                  (Journeys.wolves.Length + Journeys.robbers.Length)
+                  "every way for wolves and for robbers"
           }
 
           test "no two pages in a row that code tells begin in the same way, nor tell the same weather" {
@@ -361,13 +418,16 @@ let tests =
 
               Expect.isGreaterThan told.Length 5 "enough in a row"
 
-              let first (page: Page) =
-                  (page.Narration.Split(". ")[0]).Replace("Far Ford", "").Replace("the last stopping place", "")
+              let first (page: Page) = (page.Narration.Split(". ")[0]).Replace("Far Ford", "")
 
               for one, other in List.pairwise told do
                   Expect.notEqual (first one) (first other) "the first sentence"
 
-              let weathers = told |> List.filter _.Narration.Contains("The weather was")
+              let weathers =
+                  told
+                  |> List.filter (fun page ->
+                      Regex.IsMatch(page.Narration, "([Tt]he weather: |weather came along too)"))
+
               Expect.isLessThanOrEqual weathers.Length 1 "the same weather is told once"
           }
 
