@@ -131,6 +131,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
 
         BlowSet.setName (text "--set")
         |> Result.map (fun set -> fun () -> Context.wait (BlowsCommand.run set (count "--repeats" 3) label))
+    | [ "strikes" ], [] ->
+        // The strike sets through the strike question alone (#317).
+        let label = text "--label" |> Option.defaultValue "strikes"
+
+        StrikeSet.setName (text "--set")
+        |> Result.map (fun set -> fun () -> Context.wait (StrikesCommand.run set (count "--repeats" 3) label))
     | [ "casts" ], [] ->
         // The missed-cast sets through the cast question alone (#333).
         let label = text "--label" |> Option.defaultValue "casts"

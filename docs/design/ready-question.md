@@ -1,6 +1,6 @@
 # Is a blow struck now? (#317, with #322)
 
-**24 Dec. The design is approved and the marks below are fixed. No model has been run.** Earlier tries: `ready.md` and `forced-names.md`.
+**24 Dec. The design is approved, the marks below are fixed and the question is built. No model has been run.** Earlier tries: `ready.md` and `forced-names.md`.
 
 ## The count (saved runs since 20 December, bots' play)
 
@@ -38,7 +38,7 @@ only after a clear NOT. The act then becomes one with no roll, and the storytell
 after an attack is written, and it can only take one away. It also catches the moves that the grammar forces into `Attack`.
 
 **What it does not do:** getting ready read as a needless check stays (737 of the 1,162). Fights keep their own orders. #456 has the object check
-and the contests. It costs one short call on each attack outside a fight (about 0.15 s, not measured here), and `skirmish` must be recorded again.
+and the contests. It costs one short call on each attack outside a fight (about 0.15 s, not measured here), and `skirmish` must be recorded again: it still replays, because a request that is not in the recording counts as a failed call and keeps the attack.
 
 It also gives away a deed that was hard: an attack that was really "grabs the key off his belt" becomes an act with no roll. The count found few such lines.
 
