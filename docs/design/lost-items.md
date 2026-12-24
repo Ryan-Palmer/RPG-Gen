@@ -80,7 +80,7 @@ to another place, was refused, and the repair fell back to a fact.
 **Seen on the way:** 5 of 181 `DestroyItem` ops on a member's item destroyed the wrong one, by their own reason ("the
 warhammer: the shield was lost"; `destroyed.fsx`). All are from 12 and 13 December.
 
-## The prompt line (#284; wording and marks committed before any run)
+## The prompt line (#284; wording and marks committed before any run; **missed mark 3, taken out**)
 
 **The line.** In the Resolver's op rules, the `TransferItem` line becomes:
 
@@ -112,6 +112,27 @@ mishaps (a risky act with one item, and a failed check; the words do not say it 
 Head has fewer than 4 pages in mark 1: the set cannot show a gain there, and the line is not added on marks 2 to 5 alone unless mark 2 rises by at least 6 answers.
 
 A blind reader gets the 60 mishap pages mixed, with no build named (`spikes/lost-items-284/reader-prompt.md`). "Unclear" counts as neither.
+
+**Result (24 Dec): mark 3 missed; the line is out.** Runs `20261223-232239-284-lost-head`, `20261223-232945-284-lost-new`, `20261223-232839-284-main-head`, `20261223-233423-284-main-new`
+(head c6d28da6, new 771dad2f; eval mode).
+
+| | Head | New | |
+|---|---|---|---|
+| 1. Words take a mishap's item, no op does | 2 of 30 | 0 of 30 | head is under 4: the set cannot show a gain |
+| 2. Losses on purpose right | 13 of 30 (left 7 of 18, destroyed 6 of 12) | 28 of 30 (16 of 18, 12 of 12) | met |
+| 3. Taken wrongly | 0 (`kept` 0, mishaps 0) | 5 (`kept` 2, mishaps 3) | **missed** (at most 1) |
+| 4. Main set, right of 130 | 118 | 116; `carried`, `pay`, `no-op` lose none | met |
+| 5. Errors; rejected ops | 0; 5 | 0; 4 | met |
+| Copies of a lost item | 4 answers | 1 | reported |
+
+- **Named in the prompt, `DestroyItem` ends the wrong things.** Mira fails to open a padlock, one pick snaps, and her whole set of thieves' tools is destroyed (2 of 3 answers). A purse sinks in
+  the river, and Lysa's lute or rapier goes with the reason "the purse is lost". On the main set, whose labels do not see it: the tools again, a defeated goblin's four pieces of gear, and a
+  reliquary because its seal was opened. Head's answers there have no `DestroyItem` at all.
+- **The other half did no harm.** Every `TransferItem` to "here" in the new answers was a thing really put down or dropped.
+- **Head's real fault is another one than the ticket's.** When a player puts a thing down on purpose, the state leaves it with the hero in 11 of 18 answers. The made-up loss that the ticket is
+  about came in 2 of 30.
+
+**If it is tried again:** the first half alone ("or "here" if it is dropped or left behind"), with a new blind set, since this one has now been read. `DestroyItem` stays unnamed.
 
 ## Left out
 

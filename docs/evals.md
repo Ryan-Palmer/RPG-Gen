@@ -36,7 +36,7 @@ repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled 
 Run: `resolver-labelled --repeats 3 --label <name>`. `--set confirm` (`resolver-confirm.json`) only confirms a change already
 chosen on that set.
 Lost items (#284): `--set lost`, 28 items; labels `lost:<item>` (an op left it in a place or ended it), `destroyed:<item>` and
-`kept:<item>`; its ten mishaps have no label and a blind reader reads them (`docs/design/lost-items.md`).
+`kept:<item>`; its ten mishaps have no label and a blind reader reads them (`docs/design/lost-items.md`). Seen: run on 23 Dec.
 
 Condition sets (#281): `--set conditions` and `--set conditions-blind`, 30 items each, both seen; labels
 `condition:<who>:<names>` and `no-condition:<who>:<names>`; items on a mid-fight fixture play the whole round.
