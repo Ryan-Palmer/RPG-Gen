@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#440 acts in the plan that nobody wrote (24 Dec, branch `claude/invented-acts-440`, not merged; a proposal, nothing built; `docs/design/invented-acts.md`). Offline, 278 saved plans, two blind readers (603 of 610 actions alike): "we" lines with one act have an invented one in 41 of 126 plans, with two acts in 1 of 24, evenings in 11 of 48. This fits the prompt's "one action per party member". Word rules in code drop as many honest acts as they catch. Proposed: replace that sentence, two wordings, no new call. Next: the coordinator's answer.
+
 #436 small acts the player writes that no page tells (24 Dec, branch `claude/lost-acts-436`, not merged; a proposal, nothing built; `docs/design/lost-acts.md`). Offline count on 108 saved pages, one blind reader: not only rests. A third of the lines that give one hero or the party several acts lose one (evenings 8 of 24, others 12 of 38; one act each: 4 of 46). Of 25 lost acts the beat left out 14, the plan 10. Proposed: one closed check between the beat and the page. Also found: on 7 of 24 evenings the plan has a hero keep a watch nobody wrote. Next: the coordinator's answer.
 
 #432 one shared word no longer gives away a secret name (24 Dec, branch `claude/secret-names-432`, not merged; `docs/design/secret-names.md`). A name opens by its whole, or by the one word people use for it. On about 53,000 saved pages 63 secrets close that no page had named, and no honest name of a person is lost; 392 notes come back to the prompts, nearly all harmless. No model, no new recording. **Next:** the coordinator merges it.

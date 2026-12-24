@@ -1,0 +1,108 @@
+# Acts in the plan that nobody wrote (#440)
+
+**A proposal (24 Dec). Nothing is built and no GPU was used; the coordinator reads it first.** Base: v2 667c9311 with the #436 count.
+
+## 1. The question
+
+On 11 of 48 saved evenings the plan has a hero keep a watch nobody wrote (`lost-acts.md`, section 4). Is the cause the
+Interpreter's sentence "Write one action per party member who does something (usually just one)"? What is the smallest cure?
+
+## 2. How it was counted
+
+`spikes/invented-acts-440/draw.fsx` drew 278 saved plans by a fixed seed, as the Interpreter wrote them, before any code check:
+all 48 evenings of #338, up to three different plans for each of 51 "we" lines, 40 lines that name one hero and 40 that name two.
+Story runs since 18 December, no fights, no play stories, parties of two. Two readers who saw no code, ticket or source
+(`questions.md`) marked each of the 610 actions as asked, invented or against the line. They agree on 603; an act counts as invented
+only when both say so. Their answers are in `reading.jsonl`.
+
+**Limits.** The "we" lines are the scripted ones of the dev runs, 51 in all. Only different plans were drawn, so a line whose plan
+always comes out the same counts for less than it does in play. These are shares of plans, not of pages.
+
+## 3. The sentence fits what is seen
+
+**The number of actions follows the heroes, not the acts.** On nearly every "we" line a party of two gets exactly two actions:
+"We hire a gondola" on 50 of 50 pages, "We light a torch and start down the stair" on 44 of 44. Rests are the exception, with 2 to 4.
+
+**Acts are invented when there are fewer acts than heroes, or when a longer line is squeezed:**
+
+| Line | Plans | With an invented act | With an act missing |
+|---|---|---|---|
+| "We", one act | 126 | **41 (33%)** | 13 (10%) |
+| "We", two acts: as many as heroes | 24 | 1 (4%) | 11 (46%) |
+| Evenings, three or four acts | 48 | 11 (23%) | 24 (50%) |
+| Two heroes named | 40 | 1 (3%) | 3 (8%) |
+| One hero named | 40 | 4 (10%) | 2 (5%) |
+
+- The spare hero gets something to do: "We hire a gondola" gives Fenn "observe the customs house for any suspicious activity". The
+  one-act lines with an invention are 21 of 43, so it is not a few odd lines.
+- On 8 of the 11 evenings with an invented act, another act of the line is missing from the same plan. The hero's place went to the
+  watch and not to the food.
+- **Plans that are long enough do neither.** Six evenings got five to seven actions: none has an invented or a missing act. Of the 32
+  with four actions, 9 have an invented one and 16 a missing one. Six is few.
+- Of the 66 invented acts on these lines, 56 are checks. The player sees dice for something they never wrote.
+
+**This is strong evidence, not proof:** every saved plan was made with the same sentence. Only a run with another one can show the cause.
+
+**#262 does not speak against it.** Its sentence, "one action per step", was added further down, and the old sentence stayed. The prompt
+then said both.
+
+## 4. Cures weighed
+
+| Cure | Result or reach | Verdict |
+|---|---|---|
+| **Another sentence in place of the old one** | reaches invented and missing acts; no new call | **try first** |
+| Code: drop an act that shares no word with the line | catches 36 of 66, drops 172 honest ones | no |
+| Code: drop a second hero's check that only watches, when the line has no such word | catches 31 of 66, drops 30 honest ones on 16 lines | no |
+| A closed question for each action of a "we" line: asked, or added? | not measured; about 0.3 s an action, on 132 of 288 turns of a dev run; does nothing for missing acts | only if the sentence fails |
+
+Word rules fail because an honest act has other words than the line: "We take anything valuable" is "scans the piles for anything
+shiny". And 31 of the 66 are only a part of an action ("tends to the fire and keeps watch"), so dropping the action would lose the fire.
+
+**One action for the whole party is not proposed.** Of 74 one-act "we" plans with nothing invented, 62 have both heroes roll the same
+act. With one action the party would lose half of these rolls, which changes how hard the game is. That is another decision.
+
+## 5. The proposal
+
+Replace the one sentence. The prompt stays about as long, and nothing else changes. Two wordings, no more:
+
+- **A.** "Write an action for each thing the player writes, by the hero who does it. When the whole party does it, each hero gets that
+  same act. Never give a hero an act the player did not write; a hero with nothing to do gets no action."
+- **B.** "Write what the player writes and nothing more: one action for each act of each hero named, and for "we" the same act for
+  each of the party."
+
+`dropUnasked` stays. If a wording passes, the `compass` cassette is recorded again, and any other whose requests change.
+
+**Risks.** A change here touches every turn outside a fight. "Never" may make the model drop an honest share, so mark 2 is the
+strict one. An evening's plan gets longer, six actions for four: about half a second, not measured.
+
+## 6. Marks (a draft; frozen in a commit before the first run)
+
+**Tuning, seen lines only:** the "we" and evening lines above, head, A and B. The better wording is chosen, then frozen.
+
+**The unseen set:** 75 lines by two fresh authors who see no wording and no sample, on places from other saved stories, 2 repeats, head
+and new side by side:
+
+- 25 "we" lines with one act that one hero could do alone (ask, hire, knock, pay);
+- 25 where each hero must do it (climb, sneak, swim, search, run), as a guard for honest acts;
+- 25 with two to four acts, evenings and others.
+
+Two fresh blind readers mark each action as in `questions.md`, not knowing the arm; where they differ, a third decides.
+
+| # | Mark |
+|---|---|
+| 0 | Valid only if head invents in at least 15 of the 150 plans |
+| 1 | Plans with an invented act: at most half of head's |
+| 2 | **Honest acts.** The 25 "each must" lines: no plan leaves a hero without the act where head gave it on both repeats. All lines: plans with a missing act no more than head's |
+| 3 | Actions against the line: no more than head's, plus 1 |
+| 4 | Labelled `interpreter`, `confirm` and `adversarial`, 3 repeats, both arms: `compare` shows no item right on every repeat of head and wrong on every repeat of new. The gate marks of docs/evals.md hold wherever head holds them |
+| 5 | Dev stories, one seed, both arms: no failed turn, no broken rule. Rolls on a page are reported, and expected to fall by the invented checks only |
+| 6 | Play mode, main set: the Interpreter takes at most 0.2 s longer at the median |
+
+A failed mark is recorded and never moved, and the set is spent. If marks 1 or 2 fail, the closed question of section 4 is the next
+candidate; the 488 labelled "we" and evening actions can set its threshold.
+
+**GPU, estimated:** tuning 5 minutes, unseen set 6, labelled sets 18, dev stories 15, all in eval mode; then 8 in play mode for mark 6
+and the cassette. Each step runs only if the one before passes.
+
+**What it may do for #436.** 10 of its 25 lost acts were missing from the plan. The same readers' "missing" marks show whether this
+sentence brings them back. The 14 that the beat left out are not touched.
