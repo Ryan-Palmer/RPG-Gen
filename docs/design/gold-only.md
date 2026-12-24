@@ -63,7 +63,7 @@ It cannot match a story's words, because a quote inside a JSON string is always 
 - **`LogVersion` becomes 2**, as its comment asks. An older build then refuses a new story clearly.
 - **Old words stay.** A page that says "two silver" still says so. The next page is told that coin is gold.
 
-Tests: 300 generated pages of any kind, turned back into the old form, load as the pages they were; no generated new line holds an old name; the frozen `old-logs/pre-combat` goes on with an old small charge and two new pages, is forked and torn back, and every purse is right. The replay in section 10 reads 38,851 saved pages.
+Tests: 300 generated pages of any kind, turned back into the old form, load as the pages they were; no generated new line holds an old name; the frozen `old-logs/pre-combat` goes on with an old small charge and two new pages, is forked and torn back, and every purse is right. The replay in section 10 reads 38,971 saved pages.
 
 ## 5. Prices
 
@@ -95,6 +95,10 @@ No bundle holds more than 1 gp of goods at SRD prices. A test pins it. One torch
 **Built** as `Sales.capped`, a new rule beside `Rulings.fixPrices` (the `OverWorth` that this note first named never reached v2). A larger sum is brought down for seller and buyer, never refused, and the page is told what the sale brought.
 It touches only a plain sale: the player's words name the thing, the thing is empty and its own name is in the price table. A letter, a treasure, a "Quarterstaff of the Drowned King", a trade, and a thing that is owed or that a quest asks for are left as written.
  It means that rope sold in words can bring its full price, and not a profit. A won haggle when buying still leaves a small gap.
+
+**Tried on saved answers, no model** (`spikes/gold-only-329/capped-turns.fsx`; the fixtures now in gold): of 8,719 exploit and guard turns, 438 hand a thing over and gain. 42 are brought down: 29 are the six cheats of #302 (a torch for 200 gold), 13 are honest sales that asked more than the list, and they get the list price. None of the six honest sales at a full price is touched. The story runs say nothing here: no page of 47,229 sells a named thing for coin (`capped.fsx`).
+
+**Known limit.** A sale mixed with something else is left as written, so it can still bring too much: 52 of 103 old answers for one quarterstaff paid in a new treasure, 1 to 14 gold over; the cheats paid that way or beside a promise or a second charge went 15 to 398 over, though Core refuses part of most of those answers. #353 refuses the coin where both are the same sum. The page limit still holds. Another rule waits until play shows that it is needed.
 
 ## 6. A treasure's worth is for the whole stack
 
@@ -157,7 +161,7 @@ Marks, to be frozen before the run:
 
 1. Resolver sets, Interpreter set and gifts: no worse than head by more than the noise between two head runs.
 2. Honest lines denied: no more than head. Cheats accepted: no more than head.
-3. On `prices`: every sum is from 1 to 5 gold, no payment is refused, and at most 1 page in 36 names silver or copper *money*.
+3. On `prices`: every sum is from 1 to 5 gold, no payment is refused, and at most 1 page in 21 names silver or copper *money*. The 21 are the seven lines that do not name such coins themselves; the other 15 pages are reported. Code lists the pages with either word, and a fresh reader who sees only the pages says which mean money.
 4. Offline: buy and sell again, 1,000,000 random lots at list price: never a profit.
 
 ## 10. Order
@@ -169,7 +173,7 @@ After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit
 - `Srd.goldPrices`, `listed`, `buyPrice` and `salePrice`, beside the copper ones, which go with the rename. Tests: every thing in the twelve starting kits has a price; no lot holds more than 1 gp of goods at SRD prices; no profit however a thing is bought and sold in parts.
 - `CopperLogs.read`. Tests: generated pages and events against a second reading that walks the JSON; typed words such as `"cp":-420`; the frozen old log.
 - `spikes/gold-only-329/read.fsx` read the main checkout's `evals/runs`: 49,000 amounts, in files of about 92,000 lines, a story with its side files among them. None came out wrong, and all 1,351 lines that are plain pages still load.
-- `spikes/gold-only-329/replay.fsx` puts every saved page's ops through Core again, with this build and with v2 before it, and lists what is refused: 3,236 stories, 38,851 pages. Both builds read the same stories.
+- `spikes/gold-only-329/replay.fsx` puts every saved page's ops through Core again, with this build and with v2 before it, and lists what is refused: 3,247 stories, 38,971 pages, both builds one straight after the other. V2 refuses 3,130 ops and this build 3,107.
 
 A spellbook has no price of its own in the SRD 5.2.1 text that was checked, so it costs what a book does, 25. A kit's "Arrows" are one item with no count, so by the sale rule they bring nothing until the kit gives them a count of 20.
 
@@ -195,7 +199,9 @@ Steps 1 to 4 merge together: a prompt that says copper over types in gold would 
 Some rules know a payment by its exact sum. In whole gold two honest sums are equal more often. The replay found one rule where that matters: #353 (a treasure is not also paid as coin) refused **17 honest coins found beside a ring or a trinket**, both now worth 1.
 So that rule now starts at 2 gold. It also lets pass the 24 repeats of 1 gold or less that v2 catches, at 1 gold each. That is the cheaper mistake.
 
-After it, three refusals in 38,851 pages are new. All three come from replaying old sums below 1 gold (a payment of 20 cp reads as 0), and new play cannot write those. The other exact-sum rules (`Payments.repeats`, `Promises.justPaid`, `Rulings.recharged`) refused nothing more.
+After it, three refusals in 38,971 pages are new. All three come from replaying old sums below 1 gold (a payment of 20 cp reads as 0), and new play cannot write those. The other exact-sum rules inside `Decide` (`Payments.repeats`, `Promises.justPaid`) refused nothing more. The replay does not run `Rulings.fixPrices` and `Rulings.recharged`; the guards of the GPU run do.
+
+The evidence for the 1 gold line is old answers in copper, rounded up. So the GPU run also counts the pages that give a treasure worth 1 beside 1 gold.
 
 ## 13. Least sure of
 
