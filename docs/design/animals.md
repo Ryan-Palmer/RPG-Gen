@@ -64,6 +64,12 @@ stray a class, as before.
 
 - **#297** (`CombatOrders.leftOut`): must leave animals out, or `/attack wolf; bram: /dodge` asks "What does Rex do?".
 - **#311**: an animal keeps the pronouns it was made with. Nothing to do.
+- **#379**: the animal that was asked is not among those who may answer (`Recruit.mayReply`); a person beside it still may.
+- **#328, #329**: no trade talk and no gold for an animal.
+- **#449**: a new thing goes to a living hero, never to an animal (`Handed.members`).
+- **Travel**: animals set out only with a hero on their feet (`Road.alone`).
+- **Gentle**: its mercy is for heroes only.
+- **#440**: nothing was changed. An animal ordered to do the same act as a hero shares the roll, so it may help or be helped.
 
 ### Whom typed words ask (after the review of 23 Dec)
 
@@ -143,9 +149,12 @@ The sheet was not blind as the rule above says: its ids end in `True` or `False`
 the outcome. The author and the first reader saw that. A second fresh reader got the pages with neither, in another order, and
 read all 12 the same. The sheet is mended for the next run.
 
+**Not as the rule says:** only one of the three readings was blind, so the coordinator judges whether that is enough.
+
 **The blind asks again** on that build (`20261224-203936-319-animals-blind-replay`, spent, no new evidence): 14 of 16 asks (13
-before), **1 of 24 others** read as an ask (0 before; a claim, b31), food 16 of 16. Still within mark 1, but a false ask that
-was not there before. A false ask costs a question to the player; nobody joins without a yes.
+before), **1 of 24 others** read as an ask (0 before; a claim, b31), food 16 of 16. The same kind
+of fault as v18 in mark 6: a claim read as an ask. So the replay does not show that the merge did no harm; two repeats cannot
+tell it from noise. A false ask costs a question to the player; nobody joins without a yes.
 
 **v2 has moved since** (4bad7d8c, with #440, #441, #469 and #483, merged after these runs). No run was made on that.
 
