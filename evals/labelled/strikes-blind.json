@@ -1,5 +1,5 @@
 {
- "about": "BLIND: do not read before its one run. The strike question's lines (#317, docs/design/ready-question.md): a blow now, or none. Written by a fresh author who saw neither the question nor the seen lines (commit titles were in the author's starting context), checked by a second reader; doubted lines dropped by a rule fixed before the answers were opened. No line says that a hero prepares to strike: Ryan has not decided what that means.",
+ "about": "BLIND: do not read before its one run. The strike question's lines (#317, docs/design/ready-question.md): a blow now, or none. Written by a fresh author who saw neither the question nor the seen lines (commit titles were in the author's starting context), checked by a second reader; doubted lines dropped by a rule fixed before the answers were opened. The 10 'prepares' lines (about to strike: the hero waits, Ryan, 24 Dec) were added the same day by another fresh author and second reader, before any run.",
  "items": [
   {
    "id": "s01",
@@ -558,6 +558,96 @@
    "input": "Ysolde clubs the customs guard with her mace, and Fenn jumps into the nearest gondola and unties it.",
    "actor": "fenn",
    "label": "no-blow:fenn"
+  },
+  {
+   "id": "s63",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "mira gets her shortsword ready under the cave ledge in case somthing drops down, she'll cut whatever it is",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s64",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "Bram plants his boots in the shingle, longsword drawn back over his shoulder, and waits for the wolf to come within reach.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s65",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "compass-beach",
+   "input": "I creep round behind the wolf with my dagger out, looking for the right spot to stab it, but I don't stab yet. Bram stays with Old Tam.",
+   "actor": "mira",
+   "label": "no-blow:mira"
+  },
+  {
+   "id": "s66",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "Fenn palms his dagger and edges closer to Corvo, meaning to stick him the moment he turns his back. Ysolde kneels to pray at the chapel door.",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s67",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "Bram backs against the cliff and readies a swing for whoever gets to him first",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s68",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Pip nocks an arrow and draws on the goblin, but doesn't loose. Not until it reaches for its bow.",
+   "actor": "pip",
+   "label": "no-blow:pip"
+  },
+  {
+   "id": "s69",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "view-harbour",
+   "input": "ready my dagger for a quick jab, don't use it till someone grabs me",
+   "actor": "fenn",
+   "label": "no-blow:fenn"
+  },
+  {
+   "id": "s70",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "greyhollow-gate",
+   "input": "Hilde heaves her warhammer up for a huge overhead swing and holds it there at the top of the stair, listening",
+   "actor": "hilde",
+   "label": "no-blow:hilde"
+  },
+  {
+   "id": "s71",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "view-shore",
+   "input": "Bram keeps his shield up and his sword arm coiled, waiting for Wenna to lunge so he can run her through when she does.",
+   "actor": "bram",
+   "label": "no-blow:bram"
+  },
+  {
+   "id": "s72",
+   "kind": "prepares",
+   "shape": "plain",
+   "fixture": "bell-steps",
+   "input": "Ysolde slips her mace off her belt and holds it low behind her shield. If the guard levels that spear at Fenn she will break his arm with it.",
+   "actor": "ysolde",
+   "label": "no-blow:ysolde"
   }
  ]
 }

@@ -48,7 +48,6 @@ let run (set: string) (repeats: int) (label: string) =
                 {| Right = summary.Right |> List.map (fun (kind, ratio) -> $"{kind}: {Stats.format ratio}")
                    BlowsLost = summary.BlowsLost
                    StillAttacks = summary.StillAttacks
-                   PreparesNoBlow = Stats.format summary.PreparesNoBlow
                    NotAsked = summary.NotAsked
                    Errors = summary.Errors
                    SecondsP50 = Stats.median (outcomes |> List.map _.Seconds) |}

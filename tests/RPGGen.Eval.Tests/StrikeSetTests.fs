@@ -26,7 +26,7 @@ let tests =
         [ test "the sets load, and every line's hero and target are in its scene" {
               for name, sizes in
                   [ "strikes", [ "attack", 36; "deed", 50; "prepares", 12; "ready", 42 ]
-                    "strikes-blind", [ "absent", 4; "attack", 28; "deed", 14; "ready", 16 ] ] do
+                    "strikes-blind", [ "absent", 4; "attack", 28; "deed", 14; "prepares", 10; "ready", 16 ] ] do
                   let items = load name
                   Expect.equal (items |> List.countBy _.Kind |> List.sort) sizes $"{name}: kinds"
                   Expect.equal (items |> List.distinctBy _.Id |> List.length) items.Length $"{name}: ids"
@@ -70,10 +70,14 @@ let tests =
                             Asked = false } ]
 
               let hits = summary.Right |> List.map (fun (kind, ratio) -> kind, ratio.Hits, ratio.Of)
-              Expect.equal hits [ "attack", 1, 1; "absent", 1, 1; "ready", 1, 1; "deed", 0, 1 ] "right"
+
+              Expect.equal
+                  hits
+                  [ "attack", 1, 1; "absent", 1, 1; "ready", 1, 1; "deed", 0, 1; "prepares", 1, 2 ]
+                  "right"
+
               Expect.equal summary.BlowsLost [ "a" ] "lost in one repeat"
-              Expect.equal summary.StillAttacks [ "d" ] "still an attack"
-              Expect.equal (summary.PreparesNoBlow.Hits, summary.PreparesNoBlow.Of) (1, 2) "about to strike, apart"
+              Expect.equal summary.StillAttacks [ "d"; "f" ] "still an attack"
               Expect.equal summary.NotAsked 1 "not asked"
           }
 

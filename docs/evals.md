@@ -213,7 +213,7 @@ blows|blows-blind|blows-other` plays the same lines from the Interpreter on. Mar
 
 ### 1b2b4. Strike sets (#317; blind set written 24 Dec, before the question was worded)
 
-`evals/labelled/strikes.json` (140 lines, seen: #322's two spent sets) and `strikes-blind.json` (62, by a fresh author): a hero strikes, only gets
+`evals/labelled/strikes.json` (140 lines, seen: #322's two spent sets) and `strikes-blind.json` (72, by fresh authors): a hero strikes, only gets
 ready, or does another deed. `RPGGen.Eval strikes [--set blind] --repeats 3 --label <name>` puts each line to the strike question alone, as if the
 Interpreter had written that hero's attack, and prints ids, never text; `labelled --set strikes-blind` plays the lines from the Interpreter on
 (it logs their text). The label `no-blow:<hero>`: that hero strikes nobody and is refused nothing, whatever the other hero does.

@@ -1,5 +1,5 @@
 {
- "about": "Seen lines for the strike question (#317, docs/design/ready-question.md), for tuning: the two spent blind sets of #322 (interpreter-ready-blind, -blind2), with the hero each line is judged for. 'prepares' lines (about to strike) are reported and not scored until Ryan decides what they mean.",
+ "about": "Seen lines for the strike question (#317, docs/design/ready-question.md), for tuning: the two spent blind sets of #322 (interpreter-ready-blind, -blind2), with the hero each line is judged for. 'prepares' lines are about to strike: the hero waits (Ryan, 24 Dec).",
  "items": [
   {
    "id": "1-r01",

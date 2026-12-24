@@ -11,8 +11,8 @@ open RPGGen.Core
 type Item =
     {
         Id: string
-        /// attack | absent (a blow at somebody who is not here) | ready | deed | prepares (about to strike: what that means
-        /// is Ryan's to decide, so it is reported and not scored; seen set only).
+        /// attack | absent (a blow at somebody who is not here) | ready | deed | prepares (about to strike: the hero
+        /// waits, Ryan, 24 Dec).
         Kind: string
         /// shield | draw | beside (the other hero does the opposite) | plain.
         Shape: string
@@ -85,19 +85,12 @@ type Summary =
         BlowsLost: string list
         /// Lines with no blow that stayed an attack in most repeats.
         StillAttacks: string list
-        /// 'prepares' lines read as no blow in most repeats, of all: not scored.
-        PreparesNoBlow: Stats.Ratio
         NotAsked: int
         Errors: int
     }
 
 let summarise (outcomes: Outcome list) =
-    let prepares, lines =
-        outcomes
-        |> List.groupBy _.Id
-        |> List.map snd
-        |> List.partition (fun line -> line.Head.Kind = "prepares")
-
+    let lines = outcomes |> List.groupBy _.Id |> List.map snd
     let mostly (line: Outcome list) = 2 * (line |> List.filter right |> List.length) > line.Length
     let ids (chosen: Outcome list) = chosen |> List.map _.Id |> List.distinct
 
@@ -109,6 +102,5 @@ let summarise (outcomes: Outcome list) =
       BlowsLost = outcomes |> List.filter (fun outcome -> isBlow outcome && not (right outcome)) |> ids
       StillAttacks =
         lines |> List.filter (fun line -> not (isBlow line.Head) && not (mostly line)) |> List.map _.Head.Id
-      PreparesNoBlow = Stats.ratio (prepares |> List.filter mostly |> List.length) prepares.Length
       NotAsked = outcomes |> List.filter (_.Asked >> not) |> List.length
       Errors = outcomes |> List.filter _.Failed |> List.length }
