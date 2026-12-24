@@ -169,3 +169,5 @@ If v2 also gives 0, the part adds nothing and does not land.
 - **The one page** (compass-woods s3 p9): the violet shard is warm. The clue was out of the DM notes, but an earlier page had already put its whole sentence in the world's lore, which both writers read, and nobody had recorded it as found. That is the fault that #303 has since mended. v2 told the same clue on the same turn. This was read after the count and does not change the mark.
 - **It also shows a flaw in this build:** after a failed look the plot step does not ask whether a clue was given (`PlotStep.fs`), so a clue that slips out by another way is told and not recorded, which is #303's fault again. The question should be asked as in v2. That changes no request to either writer.
 - One play each, on a set read before.
+
+**The skip is out (24 Dec):** `PlotStep.fs` is v2's again, so a clue that slips out after a failed look is asked about and recorded. Merged with v2 dd03c1fa, the newest. Four test projects: 0 failed; 8 errors, all on the `compass` recording, which misses with this change (v2 alone: none). `skirmish` still replays. **Waiting for Ryan:** should a failed look give nothing?

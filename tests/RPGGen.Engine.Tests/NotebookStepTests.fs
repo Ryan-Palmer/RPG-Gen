@@ -182,7 +182,7 @@ let tests =
               Expect.equal after.Scene notebook.Scene "the scene is still open"
           }
 
-          test "after a failed look with nothing won, no clue was shown, so none is asked about (#382)" {
+          test "after a failed look the clues are still asked about: one that slips out is recorded (#382, #303)" {
               let played = story (Some notebook) [ "We search the beach.", "They find nothing." ]
 
               let search: PlannedAction =
@@ -197,12 +197,12 @@ let tests =
 
               let model = fake (fun _ _ -> yes) (Ok plan)
               let result = step model pages
-              Expect.isFalse (agents model |> List.contains "cluecheck") "not asked"
+              Expect.isTrue (agents model |> List.contains "cluecheck") "asked"
 
               Expect.isTrue
                   ((Expect.wantSome result.Notebook "a change").Secrets
-                   |> List.forall (fun secret -> secret.Clues |> List.forall (fun clue -> clue.FoundOn.IsNone)))
-                  "still to be found"
+                   |> List.exists (fun secret -> secret.Clues |> List.exists _.FoundOn.IsSome))
+                  "recorded"
           }
 
           test "a plan is set back only at the hinder question's own threshold" {
