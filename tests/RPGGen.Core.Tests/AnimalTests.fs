@@ -76,10 +76,10 @@ let tests =
                       block.Ac
                       $"{key}: its Armour Class is its Dexterity's"
 
-              for beast in FSharp.Reflection.FSharpType.GetUnionCases typeof<CompanionCheck.Beast> do
-                  let key = FSharp.Reflection.FSharpValue.MakeUnion(beast, [||]) |> unbox |> CompanionCheck.blockKey
-
-                  Expect.isTrue (World.animals.Contains key) $"{beast.Name} is one"
+              Expect.equal
+                  (CompanionCheck.beasts |> List.map CompanionCheck.blockKey |> Set.ofList)
+                  World.animals
+                  "one choice for each"
 
               let offered = World.animals |> Set.filter (fun key -> List.contains key Srd.statBlockKeys)
               Expect.equal offered (set [ "wolf"; "brown-bear"; "giant-rat" ]) "as before"

@@ -55,6 +55,8 @@ type Beast =
     | Wolf
     | Bear
 
+let beasts = [ Dog; Cat; Horse; Mule; Goat; Raven; Hawk; Rat; Wolf; Bear ]
+
 /// The model's pick, a small JSON answer.
 type Likeness = { Animal: Beast }
 

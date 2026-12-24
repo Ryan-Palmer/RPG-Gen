@@ -91,3 +91,10 @@ may change twice, against the first sets only, and the blind files stay closed u
 
 The first sets, `animals.json` (20 lines) and `strays.json` (15), pass at the same shares before a blind one is opened. An item
 counts by its worst repeat of 2.
+
+## 6. Results
+
+**First sets.** `animals.json` passes: 7 of 8 asks, 0 of 12 others, food 8 of 8 (`20261224-015825-319-animals-3`).
+`strays.json`, first wording: 10 of 10 animals and 0 of 5 people, but the block fits only 4 of 10
+(`20261224-025822-319-strays`): **failed**. The request never named the ten choices, only the schema did, so a plough horse and
+a ram became bears. First of the two changes of wording: the choices are listed, each with what it stands for.

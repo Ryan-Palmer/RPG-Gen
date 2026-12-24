@@ -80,11 +80,29 @@ let nature (person: Character) (order: string list) =
           QuestionPrompts.oneWord order ]
     )
 
-/// Which animal a stray is, as it joins.
+/// What each animal stands for, since a stray may be of any kind.
+let private stands (beast: CompanionCheck.Beast) =
+    match beast with
+    | CompanionCheck.Dog -> "a dog of any breed, or a fox"
+    | CompanionCheck.Cat -> "a cat, or another small hunter on four legs"
+    | CompanionCheck.Horse -> "a horse or pony"
+    | CompanionCheck.Mule -> "a mule or donkey, or an ox"
+    | CompanionCheck.Goat -> "a goat, sheep, pig or deer"
+    | CompanionCheck.Raven -> "a raven, a crow, or any other bird that does not hunt"
+    | CompanionCheck.Hawk -> "a hawk, or any other bird of prey"
+    | CompanionCheck.Rat -> "a rat, or another small creature that gnaws or burrows"
+    | CompanionCheck.Wolf -> "a wild wolf"
+    | CompanionCheck.Bear -> "a bear"
+
+/// Which animal a stray is, as it joins. The choices are in the words: with the schema alone the model did not know
+/// them, and made a horse a bear (`20261224-025822-319-strays`).
 let likenessUser (animal: Character) =
     String.Join(
         "\n",
         [ $"THE ANIMAL: {described animal}"
+          "THE CHOICES:"
+          for beast in CompanionCheck.beasts do
+              $"- {beast}: {stands beast}"
           $"Give the Animal that {animal.Name} is, or the nearest to it in shape and size." ]
     )
 
