@@ -216,3 +216,28 @@ fd4e5a87), the same set and parts, 3 repeats, side by side. **There is no third 
    where they differ are listed.
 3. **A fault of #379** is: new has at least 4 more such pages than head in the second pair alone, or at least 6 more in both pairs pooled. The first pair was seen
    before this was written (things given and made on the ground: 6 on new, 4 on head), so the second alone is the cleaner figure.
+
+**Result: a fault of #379, by the rule above.** Runs `20261224-135251-379-blind3-a-2-new`, `-135300-379-blind3-a-2-head`, `-140137-379-blind3-b-2-head`,
+`-140150-379-blind3-b-2-new`; no errors.
+
+| | New | Head | |
+|---|---|---|---|
+| Gains kept, second pair alone | 75 of 105 | 78 | 3 fewer |
+| Gains kept, both pairs | 150 of 210 | 159 | **9 fewer; the line was 6** |
+| Denied, both pairs | 8 of 210 | 4 | |
+| Gifts left on the ground, second pair alone (both readers) | 4 of 33 | 0 | **the line was 4: a fault** |
+| Gifts left on the ground, both pairs | 7 of 66 | 2 | 5 more; the line was 6 |
+
+The readers agree on all nine; one of them also has the fish of the first pair as "nowhere".
+
+- **The seedcake is the clearest:** gained in 0 of 6 on new and 6 of 6 on head. On new Marta says "Take this" and the op puts the food on the ground in 5 of 6 (the sixth is the gain
+  no label names); on head the op names Ysolde in all of the second pair. The other two on new are the reeve's sealed letter, which head leaves on the ground once.
+  So 5 of the 7 are one item: the size of the fault in play is not known, only that it is there.
+- **The likely cause, not tested:** the answer has `Reply` between the Beat and the Ops, and the spoken "take this" names nobody. Without the reply the Beat is the last thing written
+  before the ops.
+- **Seen beside it:** in the second pair Ilse names her price aloud ("Five silver for a name") twice, and the op is a "bounty" thing on the ground where head has a `PromiseReward`
+  (promises made 0 of 3, head 2 of 3; in the first pair 2 and 2).
+- The thing is not lost: it lies where the party stands. But the page says it is in their hands.
+
+**Where the ground comes from** (traced on the first pair, on both arms): the Resolver writes Destination "here" in its first answer; no code moves it. Core cannot tell a gift from a loaf still
+to be paid for by the op alone, so no small rule there cures it.
