@@ -4,7 +4,7 @@
 import type { AbilityChoice, ClassView, CreationView, Difficulty, LibraryCharacter, PcChoice, Pronouns, RolledWorld, WorldChoice, Written } from "./api.js";
 import { createTalk } from "./builder.js";
 import type { TalkActions } from "./builder.js";
-import { button, el, keepFocus, svg } from "./dom.js";
+import { button, el, focusUnlessMoved, keepFocus, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
 export interface WizardActions extends Omit<TalkActions, "rollFrom"> {
@@ -320,7 +320,14 @@ export class CharacterCard {
 }
 
 /** The wizard's form. Built once and kept by the caller, so what is typed survives the panel's re-renders. */
-export function createWizard(offer: CreationView, actions: WizardActions): HTMLElement {
+export interface Wizard {
+  root: HTMLElement;
+  /** What the reader has written, to keep over a reload; none while the form is as it was made. */
+  written: () => Written | undefined;
+}
+
+/** `kept`: a world written before a reload, put back in the form. */
+export function createWizard(offer: CreationView, actions: WizardActions, kept?: Written): Wizard {
   const world = {
     Title: line("title", offer.MaxTitle, "The Lantern Road"),
     Genre: lines("genre", offer.MaxLine, "low fantasy on a cold, foggy coast"),
@@ -481,7 +488,7 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     el("h2", { class: "panel-title" }, svg(icons.quill, "panel-icon"), el("span", { text: "A Tale of Your Own" })),
     el("p", {
       class: "wizard-intro",
-      text: "Choose a world and who travels in it. Leave anything as it is: the tale can begin at once.",
+      text: "Choose a world and who travels in it. The words in italics are only examples: write your own, or let “Surprise me” fill everything in.",
     }),
     talk.root,
     el(
@@ -536,9 +543,26 @@ export function createWizard(offer: CreationView, actions: WizardActions): HTMLE
     errors.hidden = true;
     void actions.begin(current()).then((reasons) => {
       submit.disabled = false;
-      if (reasons.length) showReasons(reasons);
+      if (!reasons.length) return;
+      focusUnlessMoved(submit); // which lost the focus as it was greyed out
+      showReasons(reasons);
     });
   });
 
-  return form;
+  // A world kept over a reload (#480). Its talk and who may turn up are not kept: the reader is told if there were any.
+  const untouched = JSON.stringify(current());
+  if (kept) {
+    style.value = kept.Style;
+    difficulty.value = kept.Difficulty;
+    fill(kept.World);
+    const lost = [kept.Brief && "the talk", kept.People?.length && "who may turn up"].filter(Boolean).join(" and ");
+    surpriseStatus.textContent = `Your world is as you left it${lost ? `, but not ${lost}` : ""}.`;
+  }
+  return {
+    root: form,
+    written: () => {
+      const written = current();
+      return JSON.stringify(written) === untouched ? undefined : written;
+    },
+  };
 }

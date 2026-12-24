@@ -481,6 +481,7 @@ let private rollerOf =
     | Skipped(who, _)
     | Closed(who, _, _) -> Some who
     | Initiative(who, _, _) -> List.tryHead who
+    | Helped _
     | Unrolled _ -> None
 
 /// Whose turn each roll belongs to: the roller's, except a saving throw, which is no turn of the saver's (Core's
@@ -577,6 +578,7 @@ let private rollViewsIn
                   outcome
                   (if hit then Some damage else None) ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
+        | Helped _
         | Unrolled _ -> []
         | Initiative(who, roll, _) ->
             [ rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None ]

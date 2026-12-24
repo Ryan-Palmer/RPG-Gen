@@ -212,6 +212,12 @@ let tests =
               for page in arrivalAt "Far End smokes on the other bank." do
                   Expect.stringContains page.Narration ": Far End smokes on the other bank." "a name keeps its capital"
 
+              for page in arrivalAt "A chapel to St. Orla on the bank. It is dark." do
+                  Expect.stringContains page.Narration ": a chapel to St. Orla on the bank." "not cut in a name (#479)"
+
+              for page in arrivalAt "Bells ring over the water! Birds rise." do
+                  Expect.isMatch page.Narration ": bells ring over the water!( |$)" "one mark at its end (#479)"
+
               for page in arrivalAt "" do
                   Expect.isMatch page.Narration "Far Ford(, at \\w+)?\\.( |$)" "nothing to show"
           }
@@ -592,6 +598,18 @@ let tests =
 
               Expect.equal (given 38) [ 19 ] "half the road"
               Expect.equal (given 3) [] "within a town, a stair is a stair"
+          }
+
+          test "the next book asks nothing about the ways it takes over from the last one (#479)" {
+              let ask: RoadStep.Ask = fun _ _ _ _ -> failtest "asked"
+              let opening = pagesWith [ SecretsCarried [] ]
+              Expect.equal ((RoadStep.measureNew ask opening).GetAwaiter().GetResult()) [] "no lengths"
+          }
+
+          test "after more than a week on the road, the day is not the next one (#479)" {
+              for seed in 1UL .. 60UL do
+                  let page, _ = draftWith seed (pagesWith [ road 200 ])
+                  Expect.isFalse (page.Narration.Contains "the next day") page.Narration
           }
 
           test "a new way is measured from the answer: a few steps has no miles, a day is asked about its land" {

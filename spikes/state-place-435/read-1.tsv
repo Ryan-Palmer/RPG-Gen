@@ -1,0 +1,45 @@
+0	ONWAY	AT	A turns to the Gull; B is inside it.
+1	SPLIT	SPLIT	Mira on cliff or surf, Bram in the inn.
+2	AT	AT	Crested onto Pine Ridge and stayed there.
+3	AT	SPLIT	On the stairs; then Pip falls into the void.
+4	AT	OTHER	Lying on the heap; B ends still falling.
+5	OTHER	OLD	Falling; then land on the rubble heap.
+6	SPLIT	SPLIT	Heroes went separate ways and remain apart.
+7	AT	AT	Both stay around the Silver Hook's pier and dock.
+8	SPLIT	SPLIT	Ysolde carried into a pocket; later drifting apart.
+9	SPLIT	SPLIT	Mira at the landing pier, Bram left behind.
+10	AT	AT	Both remain on the shaking stairs.
+11	AT	AT	Both lie on the Gauntlet landing.
+12	AT	AT	Sheltering inside the cave mouth.
+13	OTHER	OTHER	Swept from the cave mouth toward the rear chimney.
+14	OTHER	OTHER	Swept to the cavern's rear, then submerged tunnels.
+15	OLD	OLD	Still swept through the submerged grotto depths.
+16	AT	AT	Dragged into the grotto's submerged tunnels.
+17	AT	AT	Tossed about within the Sunken Grotto.
+18	OLD	OLD	Still adrift in the grotto, pulled deeper.
+19	SPLIT	AT	Ysolde at planter; later both in the alley.
+20	SPLIT	AT	Mira inside, Bram at crate; then nearby at mouth.
+21	AT	AT	Both inside the sea cave.
+22	AT	AT	Both remain inside the sea cave.
+23	OLD	OLD	Still on the shore at the cliff's waterline.
+24	AT	AT	On the slick jagged rocks and ledge.
+25	AT	AT	Both on the mist-filled stairs.
+26	AT	AT	Following the silk within the alley.
+27	AT	AT	Both in the water at the submerged stairs.
+28	OLD	OLD	Clinging to the same submerged steps.
+29	AT	OTHER	At the stairs; then swept into the depths.
+30	AT	AT	Both within the cave.
+31	OLD	AT	At the stair top; then descending it.
+32	AT	AT	Reached the Echoing Landing and stayed.
+33	AT	AT	In the low-ceilinged thumping hall.
+34	OLD	ONWAY	Door seen ahead; then drawing closer to it.
+35	AT	AT	Stepped through into the glowing hall.
+36	AT	AT	Pip inside, Hilde on the threshold.
+37	SPLIT	SPLIT	Ysolde nears Customs House, Fenn stays with crate.
+38	OLD	SPLIT	Both on shore; then Mira goes to the cave.
+39	SPLIT	SPLIT	Bram on the ledge, Mira below.
+40	AT	AT	Both in the wide echoing chamber.
+41	OTHER	OLD	Swept into the sea; then tossed inside cave.
+42	AT	AT	On the staircase, then its first landing.
+43	AT	AT	Both on the First Landing ledge.
+44	OLD	UNCLEAR	On the landing; then on stairs, shaft unnamed.

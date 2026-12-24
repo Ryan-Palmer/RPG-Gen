@@ -489,6 +489,7 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
                 $"{name actor} and {name opponent} struggle, and {name (if actorWins then actor else opponent)} prevails"
         else
             Some(Slice.rollLine world result)
+    | Helped _
     | Unrolled _ -> turn |> Option.map (unrolledAct world)
     | Refused(who, why) ->
         match turn with

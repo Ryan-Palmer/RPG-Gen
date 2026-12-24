@@ -33,6 +33,7 @@ const seconds = {
   "characters.spec.ts": 10,
   "covers.spec.ts": 9,
   "chronicle.spec.ts": 8,
+  "walk.spec.ts": 20,
   "ready.spec.ts": 4,
   "bind.spec.ts": 3,
   "fork.spec.ts": 2,

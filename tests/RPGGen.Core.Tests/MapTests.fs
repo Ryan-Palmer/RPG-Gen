@@ -651,6 +651,50 @@ let tests =
                     Expect.equal (barred onward "farm") (Error Travel.NotNextToHere) "next to the mill, not to the fort"
                 }
 
+                test
+                    "a place found from a roadside is in reach once they have gone on: the map shows no roadside (#479)" {
+                    let stop =
+                        match location "stop" "Roadside" [ "inn", []; "hut", [] ] with
+                        | LocationCreated place ->
+                            LocationCreated
+                                { place with
+                                    Tags = Set.singleton World.roadside }
+                        | other -> other
+
+                    let way toward =
+                        { To = LocationId toward
+                          Label = "a track"
+                          Tags = Set.empty }
+
+                    let gone =
+                        pages
+                        @ [ page
+                                2
+                                "A track leads to a hut."
+                                [ location "hut" "Hut" [ "stop", [] ]
+                                  stop
+                                  ExitAdded(LocationId "inn", way "stop")
+                                  PartyMoved(LocationId "stop", [ mira ]) ]
+                            page 3 "Back." [ PartyMoved(LocationId "inn", [ mira ]) ] ]
+
+                    Expect.equal (barred gone "hut") (Ok()) "past the roadside"
+
+                    let cut =
+                        RoadStopped
+                            { Kind = RoadKind.Need
+                              Place = LocationId "stop"
+                              From = LocationId "inn"
+                              Next = LocationId "hut"
+                              Goal = LocationId "hut"
+                              Row = None
+                              At = GameTime 0 }
+
+                    Expect.equal
+                        (barred (gone @ [ page 4 "" [ PartyMoved(LocationId "ford", [ mira ]); cut ] ]) "hut")
+                        (Error Travel.NotNextToHere)
+                        "the end of the road itself: only from its other end, as ever"
+                }
+
                 test "a hidden way stays hidden when the party went the long way round" {
                     let shortcut =
                         ExitAdded(
