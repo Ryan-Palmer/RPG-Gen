@@ -3,8 +3,6 @@
 /// with the new-story request.
 module RPGGen.Server.Briefs
 
-open System
-open System.IO
 open FsToolkit.ErrorHandling
 open Giraffe
 open RPGGen.Core
@@ -21,8 +19,7 @@ type AnswerReply = { Offer: string option }
 
 let private body<'T> (what: string) (ctx: Microsoft.AspNetCore.Http.HttpContext) =
     task {
-        use reader = new StreamReader(ctx.Request.Body)
-        let! text = reader.ReadToEndAsync()
+        let! text = textOf ctx
 
         return
             Json.deserialize<'T> text
@@ -37,21 +34,13 @@ let wordsOf (request: AnswerRequest) =
     | words when words.Length > Brief.maxWords -> Error $"the answer is longer than {Brief.maxWords} characters"
     | words -> Ok words
 
-/// Run a call of the builder once any picture being drawn is done (as a turn would): 502 with a line for the reader when
-/// it fails; a reader who leaves cancels it.
-let private asking (pictures: Pictures.Engraver) (what: string) work : HttpHandler =
-    fun next ctx ->
+/// Run a call of the builder; when it fails, the reader is told `what`.
+let private asking pictures what work : HttpHandler =
+    Asking.afterPictures pictures what (fun next ctx ->
         task {
-            try
-                do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
-
-                match! work ctx.RequestAborted with
-                | Ok reply -> return! json reply next ctx
-                | Error error -> return! problem 502 (Failures.ofError what error) next ctx
-            with
-            | :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested -> return Some ctx
-            | error -> return! problem 502 (Failures.ofException what error) next ctx
-        }
+            let! reply = work ctx.RequestAborted
+            return! Asking.answered what reply next ctx
+        })
 
 /// POST /api/creation/brief/answer.
 let answer (backend: Backend.Backend) (pictures: Pictures.Engraver) : HttpHandler =

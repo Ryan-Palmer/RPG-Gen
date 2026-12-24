@@ -38,7 +38,7 @@ let private numerals =
       4, "IV"
       1, "I" ]
 
-/// 1 -> "I", 4 -> "IV": a chapter's number as the book prints it.
+/// 1 -> "I", 4 -> "IV": a chapter's or a plate's number as the book prints it.
 let roman (number: int) =
     numerals
     |> List.fold

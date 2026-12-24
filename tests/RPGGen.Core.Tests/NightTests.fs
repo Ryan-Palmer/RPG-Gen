@@ -75,7 +75,7 @@ let private hourOf (world: World) = World.minutes world.Clock % 1440 / 60
 let private later hours (current: World) = Evolve.fold current (Clock.passTime current (hours * 3600))
 
 let private page number narration events =
-    { ArcTests.blankPage with
+    { ArcTests.blank with
         Number = number
         Narration = narration
         Events = events }

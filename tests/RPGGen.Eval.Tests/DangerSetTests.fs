@@ -8,7 +8,7 @@ open RPGGen.Eval
 let private items set =
     DangerSet.load (System.IO.Path.Combine(Context.repoRoot, "evals", "dangers")) set |> DangerSet.asked
 
-let private run odds = (DangerSet.run odds (items "gate") 1 ignore).GetAwaiter().GetResult()
+let private run odds = items "gate" |> List.map (fun item -> (DangerSet.ask odds 1 item).GetAwaiter().GetResult())
 
 [<Tests>]
 let tests =

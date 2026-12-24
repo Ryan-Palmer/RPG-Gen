@@ -1,0 +1,848 @@
+/// The errors the SRD 5.2.1 audit found (#360, docs/design/srd-audit.md), each with the case that showed it.
+module RPGGen.Core.Tests.SrdAuditTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private id = CharacterId
+
+let private scores str dex : AbilityScores =
+    { Str = str
+      Dex = dex
+      Con = 12
+      Int = 10
+      Wis = 14
+      Cha = 14 }
+
+let private pc name classKey abilities skills : Setup.PcSpec =
+    { Name = name
+      Pronouns = None
+      Concept = classKey
+      Visual = classKey
+      Description = classKey
+      Class = classKey
+      Abilities = abilities
+      Skills = skills
+      Expertise = []
+      Gear = []
+      GoldGp = 5 }
+
+/// Bram the fighter (longsword and Shield), Mira the rogue, Rhea the ranger, Wren the wizard, Lyra the bard, Pell the
+/// paladin; a hostile wolf and grey wolf, and a scout with a longbow.
+let private party =
+    let members =
+        [ bram
+          mira
+          pc "Rhea" "ranger" (scores 12 16) [ Nature; Stealth; Survival ]
+          pc "Wren" "wizard" (scores 8 14) [ Arcana; History ]
+          pc "Lyra" "bard" (scores 8 14) [ Performance; Persuasion; Insight ]
+          pc "Pell" "paladin" (scores 16 10) [ Athletics; Insight ] ]
+
+    let opened =
+        Evolve.fold
+            Evolve.empty
+            (Expect.wantOk (Setup.opening { opening with Party = members }) "a valid party for the audit")
+
+    let built, _ =
+        apply opened [ npc "Wolf" (Some "wolf"); npc "Grey Wolf" (Some "wolf"); npc "Scout" (Some "scout") ]
+
+    Evolve.fold built [ for foe in [ "wolf"; "grey-wolf"; "scout" ] -> AttitudeChanged(id foe, Hostile) ]
+
+let private who name (current: World) = current.Characters[id name]
+let private set events (current: World) = Evolve.fold current events
+let private under condition name = set [ ConditionAdded(id name, condition, None) ]
+
+let private withScores str dex name (current: World) =
+    { current with
+        Characters =
+            current.Characters.Change(
+                id name,
+                Option.map (fun character ->
+                    { character with
+                        Abilities =
+                            { character.Abilities with
+                                Str = str
+                                Dex = dex } })
+            ) }
+
+/// The character holds this weapon as well (nothing else changes).
+let private arm key name (current: World) =
+    let item: Item =
+        { (current.Items.Values |> Seq.find _.Kind.IsWeapon) with
+            Id = ItemId key
+            Name = key
+            Kind = Weapon key
+            Holder = HeldBy(id name) }
+
+    { current with
+        Items = current.Items.Add(item.Id, item) }
+
+let private withoutShield (current: World) =
+    { current with
+        Items =
+            current.Items
+            |> Map.filter (fun _ item ->
+                match item.Kind with
+                | Armor key -> key <> "shield"
+                | _ -> true) }
+
+let private line key name (current: World) = Sheet.attackWith current (who name current) (Some(ItemId key))
+
+let private fight zones (current: World) =
+    let foes =
+        zones
+        |> List.map (fun (name, zone) ->
+            { Id = id name
+              Side = FoeSide
+              Initiative = 5
+              Zone = Some zone })
+
+    let members =
+        current.Party
+        |> List.map (fun member' ->
+            { Id = member'
+              Side = PartySide
+              Initiative = 15
+              Zone = None })
+
+    set
+        [ FightBegan
+              { Round = 1
+                Order = members @ foes
+                Timers = []
+                StartedOnPage = 1
+                Fled = None } ]
+        current
+
+let private strike rolls name target weapon (current: World) =
+    Mechanics.strike
+        (Rng.fixedRolls rolls)
+        current
+        (who name current)
+        (who target current)
+        (weapon |> Option.map ItemId)
+        []
+    |> Result.map fst
+
+/// The Advantage an attack was rolled with, and whether it was a Critical Hit.
+let private rolled result =
+    match result with
+    | Ok(Attacked(_, _, _, d20, _, _, critical, _)) -> d20.Advantage, critical
+    | other -> failtestf "not an attack: %A" other
+
+let private order name kind : PlannedAction =
+    { Actor = id name
+      Intent = $"{name} acts against the wolf"
+      Kind = kind }
+
+let private round (rolls: (string * int list) list) dodging orders (current: World) =
+    let streams = rolls |> List.map (fun (name, faces) -> id name, Rng.fixedRolls faces) |> Map.ofList
+
+    Round.round (fun who -> streams[who]) dodging current orders
+
+/// One party member's order, with everyone else on guard and the wolf waiting.
+let private alone name rolls kind (current: World) =
+    let guards =
+        current.Party
+        |> List.filter ((<>) (id name))
+        |> List.map (fun member' ->
+            { Actor = member'
+              Intent = "waits"
+              Kind = NoRoll "waits" })
+
+    let foes =
+        (current.Combat |> Option.get).Order
+        |> List.filter (fun combatant -> combatant.Side = FoeSide)
+        |> List.map (fun combatant ->
+            { Actor = combatant.Id
+              Intent = "waits"
+              Kind = NoRoll "waits" })
+
+    round
+        [ for combatant in (current.Combat |> Option.get).Order ->
+              (Id.character combatant.Id, (if combatant.Id = id name then rolls else [])) ]
+        Set.empty
+        (order name kind :: guards @ foes)
+        current
+
+let private weaponTests =
+    testList
+        "weapons"
+        [ test "a Versatile weapon rolls its two-handed die when no Shield is equipped" {
+              let twoHanded =
+                  [ "quarterstaff", 8
+                    "spear", 8
+                    "battleaxe", 10
+                    "longsword", 10
+                    "trident", 10
+                    "warhammer", 10
+                    "war-pick", 10 ]
+
+              for key, sides in twoHanded do
+                  let armed = party |> arm key "bram"
+                  Expect.equal (line key "bram" armed).Damage.Sides (sides - 2) $"{key} beside the Shield"
+                  Expect.equal (line key "bram" (withoutShield armed)).Damage.Sides sides $"{key} in two hands"
+
+              Expect.equal
+                  (Srd.weapons
+                   |> List.filter (_.Properties >> List.contains "versatile")
+                   |> List.map _.Key
+                   |> Set.ofList)
+                  (twoHanded |> List.map fst |> Set.ofList)
+                  "the SRD's seven"
+          }
+
+          test "a Heavy weapon has Disadvantage in hands with a score under 13" {
+              let advantage key str dex =
+                  party
+                  |> arm key "bram"
+                  |> withScores str dex "bram"
+                  |> strike [ 15; 14; 1; 1; 1 ] "bram" "wolf" (Some key)
+                  |> rolled
+                  |> fst
+
+              Expect.equal (advantage "greataxe" 12 18) Disadvantage "Strength 12"
+              Expect.equal (advantage "greataxe" 13 8) Normal "Strength 13"
+              Expect.equal (advantage "longbow" 18 12) Disadvantage "Dexterity 12"
+              Expect.equal (advantage "longbow" 8 13) Normal "Dexterity 13"
+              Expect.equal (advantage "longsword" 8 8) Normal "not Heavy"
+          }
+
+          test "a Dart uses the better of Strength and Dexterity; a Blowgun adds neither" {
+              let strong = party |> arm "dart" "bram" |> withScores 18 10 "bram"
+              Expect.equal (line "dart" "bram" strong).Damage.Bonus 4 "Strength 18"
+
+              Expect.equal
+                  (line "blowgun" "mira" (party |> arm "blowgun" "mira")).Damage
+                  { Count = 0; Sides = 1; Bonus = 1 }
+                  "1 Piercing"
+          } ]
+
+let private closeQuartersTests =
+    testList
+        "close quarters"
+        [ test "a ranged attack is hampered only by a Close enemy that can see and act" {
+              let shot change =
+                  party
+                  |> arm "shortbow" "mira"
+                  |> fight [ "grey-wolf", Close; "wolf", Near ]
+                  |> change
+                  |> strike [ 15; 14; 1 ] "mira" "wolf" (Some "shortbow")
+                  |> rolled
+                  |> fst
+
+              Expect.equal (shot (fun current -> current)) Disadvantage "a wolf stands Close"
+              Expect.equal (shot (under Stunned "grey-wolf")) Normal "it is Stunned"
+              Expect.equal (shot (under Blinded "grey-wolf")) Normal "it is Blinded"
+              Expect.equal (shot (set [ AttitudeChanged(id "grey-wolf", Indifferent) ])) Normal "it yielded"
+              Expect.equal (shot (under Invisible "mira")) Advantage "it cannot see her"
+          }
+
+          test "a ranged spell attack is hampered in the same way, and a melee one is not" {
+              let cast spell zone =
+                  let outcome =
+                      party
+                      |> fight [ "wolf", zone ]
+                      |> alone "wren" [ 15; 14; 1; 1 ] (Cast(SpellId spell, [ id "wolf" ]))
+
+                  outcome.Rolls |> List.find _.IsAttacked |> Ok |> rolled |> fst
+
+              Expect.equal (cast "fire-bolt" Close) Disadvantage "Close"
+              Expect.equal (cast "fire-bolt" Near) Normal "Near"
+          }
+
+          test "within 5 feet is by zone: an arrow at a Close, Prone or Unconscious foe" {
+              let shot condition zone =
+                  party
+                  |> arm "shortbow" "mira"
+                  |> fight [ "wolf", zone ]
+                  |> under condition "wolf"
+                  // Unable to act, it hampers nobody.
+                  |> under Stunned "wolf"
+                  |> strike [ 15; 14; 1; 1 ] "mira" "wolf" (Some "shortbow")
+                  |> rolled
+
+              Expect.equal (shot Prone Close) (Advantage, false) "Prone and Close"
+              Expect.equal (shot Prone Near) (Normal, false) "Prone and Near: cancelled"
+              Expect.equal (shot Paralyzed Close) (Advantage, true) "a Critical Hit within 5 feet"
+              Expect.equal (shot Paralyzed Near) (Advantage, false) "not beyond"
+          }
+
+          test "Sneak Attack holds when Advantage and Disadvantage cancelled and an ally is beside the target" {
+              let current =
+                  party
+                  |> arm "shortsword" "mira"
+                  |> fight [ "wolf", Close ]
+                  |> under Poisoned "mira"
+                  |> under Stunned "wolf"
+
+              // d20 15 hits; the sword's 3; the Sneak Attack's 4.
+              match strike [ 15; 3; 4 ] "mira" "wolf" (Some "shortsword") current with
+              | Ok(Attacked(_, _, _, d20, _, true, _, damage)) ->
+                  Expect.equal d20.Advantage Normal "cancelled"
+                  Expect.equal damage (3 + 4 + Sheet.modifier (who "mira" current) Dexterity) "both dice"
+              | other -> failtestf "%A" other
+          } ]
+
+let private conditionTests =
+    testList
+        "conditions"
+        [ test "a Petrified creature takes half of any damage, before Vulnerability" {
+              let taken kind (character: Character) =
+                  Harm.damage character 9 kind "a test"
+                  |> List.pick (function
+                      | Damaged(_, amount, _, _, _) -> Some amount
+                      | _ -> None)
+
+              Expect.equal (taken Cold (party |> under Petrified "bram" |> who "bram")) 4 "9 halved, rounded down"
+              Expect.equal (taken Cold (who "bram" party)) 9 "not otherwise"
+          }
+
+          test "two Resistances halve once: a creature's own (#367) and Petrified's" {
+              let ooze =
+                  { who "wolf" party with
+                      StatBlock = Some "gray-ooze" }
+
+              let stone =
+                  { ooze with
+                      Conditions = ooze.Conditions.Add(Petrified, None) }
+
+              let taken kind amount (character: Character) =
+                  Harm.damage character amount kind "a test"
+                  |> List.pick (function
+                      | Damaged(_, amount, _, reason, _) -> Some(amount, reason.Contains "half harm")
+                      | _ -> None)
+
+              Expect.equal (taken Cold 9 ooze) (4, true) "its own"
+              Expect.equal (taken Cold 9 stone) (4, true) "both"
+              Expect.equal (taken Thunder 9 stone) (4, false) "Petrified alone"
+              Expect.equal (taken Cold 1 ooze) (0, false) "nothing left"
+          }
+
+          test "a held creature stays Prone; one that is free stands up" {
+              let prone = party |> under Prone "bram"
+
+              Expect.equal
+                  (Mechanics.standUp (who "bram" prone) (NoRoll "acts"))
+                  [ ConditionRemoved(id "bram", Prone) ]
+                  "free"
+
+              for hold in [ Grappled; Restrained ] do
+                  Expect.isEmpty
+                      (Mechanics.standUp (prone |> under hold "bram" |> who "bram") (NoRoll "acts"))
+                      $"{hold}"
+          }
+
+          test "a Dodge does nothing for one who is held, and hampers spell attacks" {
+              let bite change =
+                  let outcome =
+                      party
+                      |> fight [ "wolf", Close ]
+                      |> change
+                      |> round
+                          [ for name in [ "bram"; "mira"; "rhea"; "wren"; "lyra"; "pell"; "wolf" ] ->
+                                name, (if name = "wolf" then [ 15; 14; 1; 1 ] else []) ]
+                          Set.empty
+                          [ yield order "bram" (Dodge "on guard")
+                            for name in [ "mira"; "rhea"; "wren"; "lyra"; "pell" ] -> order name (NoRoll "waits")
+                            yield order "wolf" (Attack(id "bram", None)) ]
+
+                  outcome.Rolls |> List.find _.IsAttacked |> Ok |> rolled |> fst
+
+              Expect.equal (bite (fun current -> current)) Disadvantage "he dodges"
+              Expect.equal (bite (under Grappled "bram")) Normal "Speed 0"
+
+              Expect.equal (bite (under Blinded "bram")) Advantage "he cannot see it, and is easier to hit"
+
+              let bolt dodging =
+                  let current = party |> fight [ "wolf", Near ]
+
+                  match
+                      Mechanics.castSpell
+                          dodging
+                          (Rng.fixedRolls [ 15; 14; 1 ])
+                          current
+                          (who "wren" current)
+                          "fire at the wolf"
+                          (fun _ -> false)
+                          (SpellId "fire-bolt")
+                          [ id "wolf" ]
+                  with
+                  | Ok(rolls, _) -> rolls |> List.head |> Ok |> rolled |> fst
+                  | Error reason -> failtest reason
+
+              Expect.equal (bolt (Set.singleton (id "wolf"))) Disadvantage "a dodging target"
+              Expect.equal (bolt Set.empty) Normal "one that is not"
+          }
+
+          test "a foe that is held cannot run when it breaks" {
+              // The wolf goes from full HP to 1: bloodied, and the save (a 1) fails.
+              let broken change =
+                  let before = party |> fight [ "wolf", Close ] |> change
+                  let wolf = who "wolf" before
+                  let after = before |> set (Harm.damage wolf (wolf.Hp.Current - 1) Slashing "a test")
+
+                  let _, events = FoeAi.moraleWith None (fun _ -> Rng.seeded 1UL) before after
+
+                  events
+                  |> List.exists (function
+                      | CombatantLeft _ -> true
+                      | _ -> false)
+
+              Expect.isFalse (broken (under Grappled "wolf")) "Grappled"
+          }
+
+          test "initiative: Disadvantage for one who cannot act, Advantage for the Invisible, each foe by itself" {
+              let entrants =
+                  [ "bram", PartySide; "wolf", FoeSide; "grey-wolf", FoeSide ]
+                  |> List.map (fun (name, side) ->
+                      { Id = id name
+                        Side = side
+                        Zone = (if side = FoeSide then Some Near else None) }
+                      : Entrant)
+
+              let advantageOf change =
+                  let _, rolls =
+                      Initiative.rollInitiative (fun _ -> Rng.fixedRolls [ 10; 12 ]) (change party) false entrants
+
+                  fun name ->
+                      rolls
+                      |> List.pick (function
+                          | Initiative(members, d20, _) when members |> List.contains (id name) ->
+                              Some(d20.Advantage, members.Length)
+                          | _ -> None)
+
+              let plain = advantageOf (fun current -> current)
+              Expect.equal (plain "wolf") (Normal, 2) "the wolves share a roll"
+              let stunned = advantageOf (under Stunned "wolf")
+              Expect.equal (stunned "wolf") (Disadvantage, 1) "Stunned"
+              Expect.equal (stunned "grey-wolf") (Normal, 1) "the other as before"
+              Expect.equal (advantageOf (under Invisible "bram") "bram") (Advantage, 1) "Invisible"
+          }
+
+          test "a fall that does no damage leaves nobody Prone" {
+              // Raging, a 1 on the d6 is halved to 0.
+              let raging =
+                  party
+                  |> set
+                      [ FeatureStarted(
+                            id "bram",
+                            { Feature = Raging
+                              Ends = None
+                              EndsAfterRound = None }
+                        ) ]
+
+              let falls roll =
+                  let _, events, _ = Decide.applyOps (ctx [ roll ]) raging [ Fall(id "bram", 10, "a drop") ]
+                  events |> List.contains (ConditionAdded(id "bram", Prone, None))
+
+              Expect.isFalse (falls 1) "0 damage"
+              Expect.isTrue (falls 2) "1 damage"
+          } ]
+
+let private roundTests =
+    testList
+        "rounds"
+        [ test "a shove moves in from Near, and from Far only closes" {
+              let shove zone =
+                  party
+                  |> fight [ "wolf", zone ]
+                  |> alone "bram" [ 1; 20 ] (Contest(SkillCheck Athletics, id "wolf", SkillCheck Athletics))
+
+              let close = ZoneChanged(id "wolf", Close)
+              let near = shove Near
+              Expect.isTrue near.Rolls.Head.IsContested "he shoves"
+              Expect.contains near.Events close "from beside it"
+              let far = shove Far
+              Expect.contains far.Rolls (Closed(id "bram", id "wolf", Near)) "too far"
+              Expect.isFalse (far.Rolls |> List.exists _.IsContested) "no contest yet"
+              Expect.isFalse ((shove Close).Events |> List.contains close) "there already"
+          }
+
+          test "a hero healed earlier in the round acts: on their feet and on guard, not 'no order'" {
+              let bram = who "bram" party
+
+              let current =
+                  party |> set (Harm.damage bram bram.Hp.Current Slashing "a test") |> fight [ "wolf", Near ]
+
+              // Lyra comes before Bram.
+              let current =
+                  { current with
+                      Combat =
+                          current.Combat
+                          |> Option.map (fun combat ->
+                              { combat with
+                                  Order =
+                                      combat.Order
+                                      |> List.sortBy (fun combatant -> if combatant.Id = id "lyra" then 0 else 1) }) }
+
+              Expect.equal (who "bram" current).Life Down "he is down"
+
+              let outcome =
+                  round
+                      [ for name in [ "bram"; "mira"; "rhea"; "wren"; "lyra"; "pell"; "wolf" ] ->
+                            name, (if name = "lyra" then [ 4; 4 ] else []) ]
+                      Set.empty
+                      [ yield order "lyra" (Cast(SpellId "healing-word", [ id "bram" ]))
+                        for name in [ "mira"; "rhea"; "wren"; "pell"; "wolf" ] -> order name (NoRoll "waits") ]
+                      current
+
+              Expect.contains outcome.Rolls (Unrolled(id "bram")) "he acts"
+              Expect.isFalse (outcome.Rolls |> List.contains (Skipped(id "bram", "no order"))) "no lost turn"
+              Expect.contains outcome.Events (ConditionRemoved(id "bram", Prone)) "he stands up"
+
+              Expect.equal
+                  (outcome.Added |> List.map (fun added -> added.Actor, added.Kind.IsDodge))
+                  [ id "bram", true ]
+                  "code's order, for the page"
+          } ]
+
+let private knows spell name (current: World) =
+    { current with
+        Characters =
+            current.Characters.Change(
+                id name,
+                Option.map (fun character ->
+                    { character with
+                        Spells = character.Spells |> Option.defaultValue Set.empty |> Set.add spell |> Some })
+            ) }
+
+let private startTests =
+    let armed = party |> arm "longbow" "rhea" |> arm "longsword" "bram"
+
+    let opened current orders = Combat.partyAttacks 7UL 3 current orders |> Combat.startingFoes current |> Map.ofList
+
+    let shot = order "rhea" (Attack(id "wolf", Some(ItemId "longbow")))
+    let cut target = order "bram" (Attack(id target, Some(ItemId "longsword")))
+
+    testList
+        "where a fight starts"
+        [ test "a foe that is only shot at starts Near, one struck starts Close" {
+              Expect.equal (opened armed [ shot ]).[id "wolf"] Near "shot at"
+              Expect.equal (opened armed [ cut "wolf" ]).[id "wolf"] Close "struck"
+              Expect.equal (opened armed [ shot; cut "wolf" ]).[id "wolf"] Close "shot at and struck"
+              let both = opened armed [ shot; cut "grey-wolf" ]
+              Expect.equal (both[id "wolf"], both[id "grey-wolf"]) (Near, Close) "each by what was done to it"
+          }
+
+          test "a spell from a distance starts it Near; a touch or a cone from the caster's hands, Close" {
+              let zone spell =
+                  let current = party |> knows spell "wren"
+                  (opened current [ order "wren" (Cast(SpellId spell, [ id "wolf" ])) ]).[id "wolf"]
+
+              Expect.equal (zone "fire-bolt") Near "120 feet"
+              Expect.equal (zone "sacred-flame") Near "a save, 60 feet"
+              Expect.equal (zone "shocking-grasp") Close "a touch"
+              Expect.equal (zone "burning-hands") Close "a cone from the caster"
+          }
+
+          test "a refused blow brings nobody close" {
+              Expect.equal (opened armed [ shot; order "bram" (Attack(id "mira", None)) ]).[id "wolf"] Near ""
+          }
+
+          test "the opening shot has no Disadvantage, and the foe still moves in and bites in round 1" {
+              let foes = Combat.partyAttacks 7UL 3 armed [ shot ] |> Combat.startingFoes armed
+
+              let alone = foes |> List.filter (fun (foe, _) -> foe = id "wolf")
+
+              let plays =
+                  [ for seed in 1UL .. 40UL ->
+                        Combat.playRoundWith None seed 3 armed alone [] [ shot ] |> Option.get |> _.Outcome ]
+
+              let attacks who (outcome: RoundOutcome) =
+                  outcome.Rolls
+                  |> List.choose (function
+                      | Attacked(attacker, _, _, d20, _, _, _, _) when attacker = id who -> Some d20.Advantage
+                      | _ -> None)
+
+              // Before the wolf's turn it is Near; once it has moved in, a shot is hampered as the rules say.
+              for outcome in plays do
+                  let movedFirst =
+                      outcome.Rolls
+                      |> List.choose (function
+                          | Attacked(attacker, _, _, _, _, _, _, _) -> Some attacker
+                          | _ -> None)
+                      |> List.tryHead
+                          =
+                          Some(id "wolf")
+
+                  // A bite may fell her before she shoots.
+                  if outcome.World.Characters[id "rhea"].Life = Alive then
+                      Expect.equal (attacks "rhea" outcome) [ (if movedFirst then Disadvantage else Normal) ] "the shot"
+
+                  if outcome.World.Characters[id "wolf"].Life = Alive then
+                      Expect.hasLength (attacks "wolf" outcome) 1 "it bites in the round it closes in"
+
+                  Expect.isFalse (outcome.Rolls |> List.exists _.IsClosed) "no turn is lost to closing in"
+          } ]
+
+let private paid (events: Event list) =
+    events
+    |> List.sumBy (function
+        | XpGained(who, amount) when who = id "mira" -> amount
+        | _ -> 0)
+
+let private killed name = set [ LifeChanged(id name, Dead) ]
+let private calmed name = set [ AttitudeChanged(id name, Indifferent) ]
+let private angered name = set [ AttitudeChanged(id name, Hostile) ]
+
+/// Six members share a wolf's 50 XP: 8 each.
+let private xpTests =
+    let closed current =
+        let events = Combat.close current
+        paid events, set events current
+
+    testList
+        "XP for foes, once each"
+        [ test "a foe that yielded is paid for once, however often it is beaten" {
+              let first, after = party |> fight [ "wolf", Close ] |> calmed "wolf" |> closed
+              Expect.equal first 8 "it yielded"
+
+              let again, after = after |> angered "wolf" |> fight [ "wolf", Close ] |> killed "wolf" |> closed
+              Expect.equal again 0 "killed later: paid already"
+              Expect.isNone after.Combat "that fight ends all the same"
+          }
+
+          test "a foe that fled is paid for once; one new beside it still pays" {
+              let gone = [ CombatantLeft(id "wolf", LeftHow.Fled) ]
+              let first, after = party |> fight [ "wolf", Close ] |> set gone |> closed
+              Expect.equal first 8 "it fled"
+
+              let both = [ "wolf", Close; "grey-wolf", Close ]
+              let again, _ = after |> fight both |> killed "wolf" |> killed "grey-wolf" |> closed
+              Expect.equal again 8 "the grey wolf alone"
+          }
+
+          test "a foe calmed outside a fight is paid for once, and the model's award does not fill the gap" {
+              let success =
+                  [ Checked(
+                        id "mira",
+                        SkillCheck Persuasion,
+                        10,
+                        { Faces = [ 15 ]
+                          Kept = 15
+                          Modifier = 0
+                          Total = 15
+                          Advantage = Normal },
+                        true
+                    ) ]
+
+              let calm before =
+                  Rulings.applyPaying
+                      (ctx [])
+                      before
+                      before
+                      success
+                      [ SetAttitude(id "wolf", Indifferent); AwardXp("a calm word", XpAward.Moderate) ]
+
+              let first = calm party
+              Expect.equal (paid first.OvercomeXp) 8 "calmed"
+              let again = calm (angered "wolf" first.World)
+              Expect.equal (paid (again.Events @ again.OvercomeXp)) 0 "calmed again"
+              Expect.hasLength again.XpDropped 1 "the award is dropped"
+          }
+
+          test "a party that falls or yields has the XP for the foes it beat first, not for those still up" {
+              let halfWon = party |> fight [ "wolf", Close; "grey-wolf", Close ] |> killed "wolf"
+
+              let fallen = halfWon |> set [ for who in halfWon.Party -> LifeChanged(who, Down) ]
+
+              let events = Combat.close fallen
+              Expect.contains events (FightEnded FightEnd.PartyFell) "it fell"
+              Expect.equal (paid events) 8 "one wolf"
+
+              let gaveUp =
+                  round
+                      [ for who in (halfWon.Combat |> Option.get).Order -> Id.character who.Id, [] ]
+                      Set.empty
+                      [ for who in halfWon.Party -> order (Id.character who) (Yield "yields") ]
+                      halfWon
+
+              Expect.contains gaveUp.Events (FightEnded FightEnd.Surrendered) "it yielded"
+              Expect.equal (paid gaveUp.Events) 8 "one wolf"
+          }
+
+          test "a party that flees has the XP for the foe it beat first" {
+              let cave = LocationId "ledge-cave"
+
+              let current, _ =
+                  apply
+                      party
+                      [ CreateLocation
+                            { Name = "Ledge Cave"
+                              Description = "a dry cave"
+                              Visual = "dark cave mouth"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "up the slick rock"
+                              WayBack = "down to the beach"
+                              PartyEntersNow = false } ]
+
+              let halfWon = current |> fight [ "wolf", Close; "grey-wolf", Near ] |> killed "wolf"
+
+              let fled =
+                  round
+                      [ for who in (halfWon.Combat |> Option.get).Order ->
+                            Id.character who.Id, (if who.Id = id "grey-wolf" then [ 1; 1 ] else []) ]
+                      Set.empty
+                      [ yield! [ for who in halfWon.Party -> order (Id.character who) (Flee cave) ]
+                        order "grey-wolf" (NoRoll "waits") ]
+                      halfWon
+
+              Expect.contains fled.Events (FightEnded FightEnd.Fled) "it fled"
+              Expect.equal (paid fled.Events) 8 "one wolf"
+          } ]
+
+let private inspired name =
+    set
+        [ FeatureStarted(
+              id name,
+              { Feature = Inspired(6, id "lyra")
+                Ends = None
+                EndsAfterRound = None }
+          ) ]
+
+let private featureTests =
+    testList
+        "features and spells"
+        [ test "Revivify is refused with a reason and keeps its slot: nothing brings back the dead" {
+              let slot = Spellcasting.slotPool 3
+
+              let current =
+                  party
+                  |> knows "revivify" "wren"
+                  |> set
+                      [ ResourceGranted(
+                            id "wren",
+                            slot,
+                            { Current = 1
+                              Max = 1
+                              Recharge = OnLongRest }
+                        ) ]
+                  |> killed "bram"
+
+              let outcome =
+                  Mechanics.run (Rng.fixedRolls []) current [ order "wren" (Cast(SpellId "revivify", [ id "bram" ])) ]
+
+              Expect.equal
+                  outcome.Rolls
+                  [ Refused(id "wren", "no Revivify is cast: the dead cannot be called back") ]
+                  "why"
+
+              Expect.isEmpty outcome.Events "no slot spent, and Bram is as he was"
+          }
+
+          test "a lost contest spends the Bardic Inspiration die, won or not" {
+              let contest rolls current =
+                  Mechanics.rollContest
+                      (Rng.fixedRolls rolls)
+                      current
+                      (who "bram" current)
+                      (SkillCheck Athletics)
+                      (who "wolf" current)
+                      (SkillCheck Athletics)
+                      Normal
+
+              let wins roll =
+                  match roll with
+                  | Contested(_, _, _, _, won) -> won
+                  | other -> failtestf "%A" other
+
+              let holding = party |> inspired "bram"
+
+              let gap =
+                  Sheet.checkBonus (who "bram" party) (SkillCheck Athletics)
+                  - Sheet.checkBonus (who "wolf" party) (SkillCheck Athletics)
+              // The wolf ties Bram's total: a loss, and any number on the die wins it.
+              let raised, spent = contest [ 5; 5 + gap; 1 ] holding
+              Expect.isTrue (wins raised) "a tie beaten by 1"
+              Expect.equal spent.Length 1 "the die is spent"
+
+              let lost, spent = contest [ 1; 20; 6 ] holding
+              Expect.isFalse (wins lost) "still lost"
+              Expect.equal spent.Length 1 "and spent"
+
+              let _, none = contest [ 1; 20 ] party
+              Expect.isEmpty none "no die, no roll"
+          }
+
+          test "an unconscious ally cannot be inspired" {
+              let result =
+                  UseFeature.useFeature
+                      (Rng.fixedRolls [])
+                      (party |> under Unconscious "bram")
+                      { User = id "lyra"
+                        Use = UseFeature.FeatureUse.BardicInspiration(id "bram") }
+
+              Expect.isError result "he hears nothing"
+          }
+
+          test "Favored Enemy casts Hunter's Mark without a slot, then slots pay" {
+              let pool = Features.Pools.favoredEnemy
+
+              let cast current =
+                  let spent =
+                      Mechanics.castSpell
+                          Set.empty
+                          (Rng.fixedRolls [])
+                          current
+                          (who "rhea" current)
+                          "marks the wolf"
+                          (fun _ -> false)
+                          (SpellId "hunters-mark")
+                          [ id "wolf" ]
+                      |> fun result -> Expect.wantOk result "she casts it"
+                      |> snd
+
+                  set spent current
+
+              let left name (current: World) = (who "rhea" current).Resources[name].Current
+
+              let slots = Spellcasting.slotPool 1
+              let once = cast party
+              Expect.equal (left pool once, left slots once) (1, left slots party) "a use, no slot"
+              let twice = cast once
+              Expect.equal (left pool twice, left slots twice) (0, left slots party) "the last use"
+              let third = cast twice
+              Expect.equal (left pool third, left slots third) (0, left slots party - 1) "then a slot"
+          }
+
+          test "a spell of Range Self that acts on others may name them" {
+              let targets key = Spells.tryFind key |> Option.map _.Targets
+
+              for key in [ "pass-without-trace"; "gust-of-wind"; "tiny-hut"; "goodberry"; "speak-with-plants" ] do
+                  Expect.equal (targets key) (Some Spells.Area) key
+
+              Expect.equal (targets "detect-thoughts") (Some(Spells.Creatures 1)) "one mind"
+              Expect.equal (targets "false-life") (Some Spells.SelfOnly) "the caster's own"
+          }
+
+          test "a spell with a casting time of a minute or more is refused in a fight" {
+              let knowing =
+                  { party with
+                      Characters =
+                          party.Characters.Change(
+                              id "wren",
+                              Option.map (fun wren ->
+                                  { wren with
+                                      Spells = wren.Spells |> Option.map (Set.add "mending") })
+                          ) }
+
+              let cast current =
+                  CastSpell.cast
+                      (Rng.fixedRolls [])
+                      current
+                      { Caster = id "wren"
+                        Spell = "mending"
+                        SlotLevel = None
+                        Targets = [] }
+
+              Expect.isOk (cast knowing) "in quiet"
+              Expect.isError (cast (knowing |> fight [ "wolf", Near ])) "not in a round"
+          } ]
+
+[<Tests>]
+let tests =
+    testList
+        "the SRD audit (#360)"
+        [ weaponTests; closeQuartersTests; conditionTests; roundTests; startTests; xpTests; featureTests ]

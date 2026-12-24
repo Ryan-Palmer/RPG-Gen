@@ -26,12 +26,14 @@ let empty: World =
       Weather = ""
       Notebook = DmNotebook.Empty
       Combat = None
+      Mercy = false
       Dcs = []
       Arc = None
       Judged = Map.empty
       Hubs = Map.empty
       Promises = []
       PaidHere = Map.empty
+      PaidFoes = Set.empty
       Refusals = Map.empty
       Brief = None
       Scale = None
@@ -41,7 +43,14 @@ let empty: World =
       Sides = []
       Nights = Map.empty
       Factions = Map.empty
-      Links = [] }
+      Links = []
+      Shops = Map.empty
+      Ways = []
+      Stops = []
+      Ride = None
+      Going = None
+      Passed = Set.empty
+      March = None }
 
 let private updateCharacter id update (world: World) =
     match world.Characters.TryFind id with
@@ -104,6 +113,21 @@ let private carryRounds (fought: int) (character: Character) =
                     { held with
                         EndsAfterRound = left held.EndsAfterRound })
             ) }
+
+/// No spell holds this condition any more.
+let private letGo (hold: HeldCondition) (world: World) =
+    { world with
+        Characters =
+            world.Characters
+            |> Map.map (fun _ character ->
+                match character.Concentration with
+                | Some held when held.Holds |> List.contains hold ->
+                    { character with
+                        Concentration =
+                            Some
+                                { held with
+                                    Holds = held.Holds |> List.filter ((<>) hold) } }
+                | _ -> character) }
 
 let private sameTimer who condition (timer: RoundTimer) = timer.Who = who && timer.Condition = condition
 
@@ -263,6 +287,8 @@ let evolve (world: World) (event: Event) : World =
 
         { moved with
             PartyLocation = toward
+            Ride = None
+            Going = None
             PaidHere =
                 world.PaidHere
                 |> Map.filter (fun id _ ->
@@ -298,11 +324,13 @@ let evolve (world: World) (event: Event) : World =
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+    // A condition that is gone is held by no one: a spell that ends later leaves a new one alone (#344).
     | ConditionRemoved(who, condition) ->
         world
         |> updateCharacter who (fun character ->
             { character with
                 Conditions = character.Conditions.Remove condition })
+        |> letGo { Bearer = who; Effect = condition }
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
@@ -326,6 +354,8 @@ let evolve (world: World) (event: Event) : World =
     | FactSet(key, value) ->
         { world with
             Facts = world.Facts.Add(key, value) }
+    // The same line again adds nothing (#394). Logs from before then hold repeats.
+    | LoreAdded text when world.Lore |> List.contains text -> world
     | LoreAdded text ->
         { world with
             Lore = world.Lore @ [ text ] }
@@ -376,6 +406,9 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Xp = character.Xp + amount })
+    | FoesPaid foes ->
+        { world with
+            PaidFoes = Set.union world.PaidFoes (Set.ofList foes) }
     | LevelGained(who, level, hp) ->
         world
         |> updateCharacter who (fun character ->
@@ -412,6 +445,10 @@ let evolve (world: World) (event: Event) : World =
                 HitDice =
                     { character.HitDice with
                         Current = remaining } })
+    | QuantitySet(id, count) -> world |> updateItem id (fun item -> { item with Quantity = count })
+    | ShopSet(trader, shop) ->
+        { world with
+            Shops = world.Shops.Add(trader, shop) }
     | GoldChanged(who, cp) ->
         world
         |> updateCharacter who (fun character ->
@@ -499,8 +536,11 @@ let evolve (world: World) (event: Event) : World =
         | Some combat ->
             { world with
                 Combat = None
+                Mercy = false
                 Characters = world.Characters |> Map.map (fun _ -> carryRounds combat.Round) }
         | None -> world
+    | MercyBegan -> { world with Mercy = true }
+    | HeroSpared _ -> { world with Mercy = false }
     | ResourceGranted(who, name, pool) ->
         world
         |> updateCharacter who (fun character ->
@@ -576,6 +616,7 @@ let evolve (world: World) (event: Event) : World =
             Scale = Some brief.Scale }
     | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
+    | MapDrawn _
     | SecretsCarried _
     | SequelBegan _ -> world
     | HooksSeeded(place, page, hooks) ->
@@ -605,6 +646,21 @@ let evolve (world: World) (event: Event) : World =
             Nights = world.Nights.Add(act, nights) }
     | NightReady(key, page) -> world |> updateNight key (fun night -> { night with Ready = Some page })
     | NightTold(key, morning) -> world |> updateNight key (fun night -> { night with Told = Some morning })
+    | WayMeasured way ->
+        { world with
+            Ways = world.Ways @ [ way ] }
+    | RoadStopped stop ->
+        { world with
+            Stops = world.Stops @ [ stop ]
+            Going = if stop.Place = world.PartyLocation then Some stop.Goal else None }
+    | RoadTaken(through, marched) ->
+        { world with
+            Passed = Set.union world.Passed (Set.ofList through)
+            March =
+                Some
+                    { Minutes = marched
+                      Until = world.Clock } }
+    | RideOffered ride -> { world with Ride = Some ride }
     | FactionFounded faction ->
         { world with
             Factions = world.Factions.Add(faction.Id, faction) }
@@ -620,14 +676,16 @@ let evolve (world: World) (event: Event) : World =
 
 let fold (world: World) (events: Event seq) = Seq.fold evolve world events
 
-/// Everything a page committed to the log, in order: its own events, then its asides' (#120: facts told at the table
-/// while it was the latest page), then the story arc's events of the plot step (#211), then the DM's notebook as the plot
-/// step left it (#30).
+/// Everything a page committed to the log, in order: its own events, then the story arc's events of the plot step (#211),
+/// then the DM's notebook as the plot step left it (#30), then its asides' (#120: facts told at the table while it was
+/// the latest page). The asides come last because the player asks after the plot step: a look it wrote does not wipe
+/// what the table was told about it (#341). What happened at a trader's counter (#328) is last: it was judged on that world.
 let pageEvents (page: Page) =
     page.Events
-    @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
     @ (page.Arced |> Option.defaultValue [])
     @ (page.Plotted |> Option.map NotebookUpdated |> Option.toList)
+    @ (page.Asides |> Option.defaultValue [] |> List.collect _.Events)
+    @ (page.Counter |> Option.defaultValue [] |> CounterEntry.standing |> List.collect _.Events)
 
 /// The world after a list of pages (the whole story, or up to the page being viewed).
 let ofPages (pages: Page seq) = pages |> Seq.collect pageEvents |> fold empty

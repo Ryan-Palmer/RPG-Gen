@@ -1061,7 +1061,7 @@ condition that its ops record) stands whatever is built next.
 |---|---|
 | Types | `Core/World.fs` (notebook), `Core/Ids.fs` (`OwnerId`), `Core/Turn.fs` (`Page.Plotted`) |
 | Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `closedQuestions`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
-| Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
+| Storage | `Engine/Store.fs` (`appendPlot`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
 | Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`), `Engine/Schema.fs` (`plan`) |
 | Server | `Server/Plots.fs`, `Pictures.withPlotter` (always on); the fake engine's `FakeEngine.plotter` |

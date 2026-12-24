@@ -57,7 +57,8 @@ let morning (world: World) = GameTime(World.minutes world.Clock + nightOf world)
 /// every pool, one level of Exhaustion removed.
 /// A stable character who is Down wakes on a rest (docs/rules-cuts.md): on a short rest with 1 HP (the SRD's "a stable
 /// creature regains 1 HP after 1d4 hours") and may then spend Hit Dice; on a long rest, fully healed. One still
-/// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead.
+/// making death saves gains nothing from it (#26); the page's death save still comes. The dead stay dead. A long rest
+/// nobody could take only passes the time: it does not count as the last one taken (#341).
 ///
 /// `sleep`: the minutes of a long rest that pass now; less than all of it when something wakes the party in the night
 /// (#338). The recovery is whole all the same, and the rest's end is written ahead of the clock (`World.nightLeft`). A long
@@ -130,12 +131,12 @@ let restFor (sleep: int) (rng: Rng) (world: World) (kind: RestKind) =
               if character.Exhaustion > 0 && not resumed then
                   ExhaustionSet(character.Id, character.Exhaustion - 1) ]
         |> thenTime (min sleep (nightOf world))
-        |> fun events -> events @ [ LongRestEnded(morning world) ]
+        |> fun events -> if members.IsEmpty then events else events @ [ LongRestEnded(morning world) ]
 
 let rest (rng: Rng) (world: World) (kind: RestKind) = restFor (nightOf world) rng world kind
 
 /// Minutes that must pass after a long rest ends before another may start (SRD 5.2.1: 16 hours).
-let private longRestGap = 16 * 60
+let longRestGap = 16 * 60
 
 /// "11 hours", "1 hour 30 minutes", "1 minute".
 let private duration (minutes: int) =

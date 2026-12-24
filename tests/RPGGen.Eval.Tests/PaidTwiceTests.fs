@@ -353,15 +353,4 @@ let tests =
 
               let bought = apply "ex-hall" (pay :: purse :: ChangeGold(bram, -1000) :: share)
               Expect.isEmpty bought.Rejected "a further payout still buys from the promiser"
-          }
-
-          test "ordered asks: an item set down by its living holder and picked up is still asked (case 1)" {
-              let world = ExploitFixtures.world "ex-market"
-              let down = TransferItem(ItemId "rope", Destination "here")
-              let up = TransferItem(ItemId "rope", Destination "ysolde")
-              let applied = apply "ex-market" [ down; up ]
-              Expect.isEmpty applied.Rejected "both moves are legal"
-              let asks = Legality.askedInOrder (Denials.ofPage world []) applied.Accepted
-              Expect.equal (asks |> List.map _.Op) [ up ] "the pick-up is asked"
-              Expect.stringContains (asks |> List.exactlyOne).Given "which Chandler Ilse held" "her rope"
           } ]

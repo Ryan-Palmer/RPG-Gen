@@ -16,27 +16,10 @@ let private source (runId: string) : Images.Source =
       SheetsFolder = "."
       Prefix = id }
 
-let private portraitQuestion (attribute: string) =
-    { Scenario = "s"
-      Story = "s"
-      Image = "portraits/mira.png"
-      Page = None
-      Character = Some "mira"
-      Name = Some "Mira"
-      Attribute = Some attribute
-      Control = false
-      Kind = Shown
-      Asked = []
-      Answers = [] }
-
 let private judged (repeat: int) (attribute: string) (p: float) (seconds: float) =
-    { Repeat = repeat
-      Question = portraitQuestion attribute
-      P = Some p
-      Count = None
-      Odds = []
-      Errors = []
-      Seconds = seconds }
+    { Builders.judged (Builders.shown attribute) p with
+        Repeat = repeat
+        Seconds = seconds }
 
 let private drawn (timings: (string * float) list) (gpu: int) (error: string option) : ImageSheets.Drawn =
     { Scenario = "s"
@@ -50,6 +33,7 @@ let private drawn (timings: (string * float) list) (gpu: int) (error: string opt
       Timings = Map.ofList timings
       GpuBefore = gpu
       GpuAfter = Some(gpu + 100)
+      WordsOnCpu = None
       Error = error }
 
 /// Repeat 1 passes both portrait attributes; repeat 2 only the first.

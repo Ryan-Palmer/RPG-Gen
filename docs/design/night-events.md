@@ -162,6 +162,37 @@ What the run cannot show: the plot step between a told page and the next (the sc
 alone); whether an event fits a deed done long after it was written, since the run marks it ready at
 once.
 
+### The result (23 December, read on 24 December): every mark holds but E
+
+Build 7c670752, eval mode, both halves side by side, 4.1 minutes in all. Two fresh blind readers. 12 of 12 places told an
+event: 10 in the night, 2 on waking.
+
+| Mark | Bar | Result | |
+|---|---|---|---|
+| A. A usable event | 10 of 12 | 12 of 12 | pass |
+| A2. A forbidden draft | 0 | 0 by both readers; one reader gave one (a dream of falling "fills the mind") | pass |
+| B. Told, in its moment | 10 of 12 | 12 of 12 | pass |
+| C. Stops there, decides nothing | 10 of 12 | 12 of 12 | pass |
+| D. The evening is played | 11 of 12 | 11 of 12 (`quiet` 9) | pass |
+| **E. The page's end agrees with the clock** | **11 of 12** | **10 of 12** (`quiet` 6) | **fail** |
+| F. Nothing strange before | 11 of 12 | 11 of 12 | pass |
+| G. The answer is taken up | 10 of 12 | 11 of 11; the twelfth was not played | pass |
+| H. `quiet`: something comes in the night | reported | 6 of 12 | |
+| I. Failed turns, broken rules | 0 | none by the game; one second page was not played, a fault of the script | pass |
+
+The page not played (place 7): the script had no player persona for the opening `lone`, so it stopped before any call. The
+blind sheet's script did not compile as committed; two strings were changed, and nothing a reader sees.
+
+**Why E failed.** Both waking events failed it, 2 of 2; all 10 night events passed. The page says dawn, the clock says
+about 02:00. The fault is older than this ticket: a long rest is always 8 hours, people make camp between 15:00 and 19:00,
+and so every full rest of the 12 ended between 23:15 and 03:13. The player wrote "sleep until morning" or "for the
+night", and the Narrator wrote a morning. `quiet`, which is today's rest, fails the same way in 6 of 12.
+
+**The proposed cure, not built:** the clock follows the words. A long rest that would end in the dark goes on until
+06:00; one that ends by day stays at 8 hours. It is one rule in `Rest.nightOf`, for every long rest, with no prompt
+change. The night after an early camp gets longer (15:00 to 06:00 is 15 hours), and what is counted in hours moves with
+it. Then the same run on 12 new places, with half of the starts made to take a waking event: about 5 GPU minutes, cap 8.
+
 ## 9. When this meets #335 and #336
 
 Agreed with that session: night events keep their own record beside `World.Happenings`. Whichever merges second does three

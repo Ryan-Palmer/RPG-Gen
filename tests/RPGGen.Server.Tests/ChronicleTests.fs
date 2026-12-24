@@ -29,6 +29,7 @@ let private page (number: int) : Page =
         Summary = $"summary {number}"
         Narration = $"the words of page {number}"
         Asides = None
+        Counter = None
         Chronicle = None
         Plotted = None }
 
@@ -52,20 +53,13 @@ let private chronicled (number: int) (from: int) (story: Page list) =
 /// A fresh stories folder holding a story with `count` pages, removed after `test`.
 let private withStory (count: int) (test: Store.StoriesRoot -> StoryHeader -> Task<'result>) : Task<'result> =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-chronicle-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
         let story = header "chronicled"
 
-        try
-            Expect.isOk (Store.create stories story) "created"
+        Fixture.store stories story (pages count)
 
-            for one in pages count do
-                Expect.isOk (Store.append stories story.Id one) $"page {one.Number}"
-
-            return! test stories story
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        return! test stories story
     }
 
 type private Step =
@@ -314,23 +308,20 @@ let tests =
               config
               "turns, entries and tear-outs: the stored story is the model's, and so is a fork at any page"
               (fun (steps: Step list, forkAt: NonNegativeInt) ->
-                  let root = Path.Combine(Path.GetTempPath(), $"rpggen-chronicles-{Guid.NewGuid():N}")
-                  let stories = Store.StoriesRoot root
+                  use folder = new Fixture.Stories()
+                  let stories = folder.Root
                   let id = "chronicles"
 
-                  try
-                      Expect.isOk (Store.create stories (header id)) "created"
-                      Expect.isOk (Store.append stories id (page 0)) "opening"
-                      let model = play stories id steps
-                      let story = Expect.wantOk (Store.load stories id) "loads"
-                      Expect.equal (entriesOf story) model "entries on their pages"
+                  Expect.isOk (Store.create stories (header id)) "created"
+                  Expect.isOk (Store.append stories id (page 0)) "opening"
+                  let model = play stories id steps
+                  let story = Expect.wantOk (Store.load stories id) "loads"
+                  Expect.equal (entriesOf story) model "entries on their pages"
 
-                      let at = forkAt.Get % model.Length
-                      let forked = Expect.wantOk (Store.fork stories id at 2UL DateTimeOffset.UtcNow) "forked"
-                      let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
-                      Expect.equal (entriesOf child) (List.take (at + 1) model) "the fork's entries"
-                  finally
-                      Directory.Delete(root, true))
+                  let at = forkAt.Get % model.Length
+                  let forked = Expect.wantOk (Store.fork stories id at 2UL DateTimeOffset.UtcNow) "forked"
+                  let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
+                  Expect.equal (entriesOf child) (List.take (at + 1) model) "the fork's entries")
 
           testTask "after a stored page that makes an entry due: the chronicler writes it, it is recorded and sent" {
               do!

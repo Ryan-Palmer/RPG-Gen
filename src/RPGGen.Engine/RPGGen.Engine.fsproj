@@ -3,6 +3,7 @@
   <ItemGroup>
     <Compile Include="Telemetry.fs" />
     <Compile Include="RepoRoot.fs" />
+    <Compile Include="CopperLogs.fs" />
     <Compile Include="Json.fs" />
     <Compile Include="JsonPatterns.fs" />
     <Compile Include="Schema.fs" />
@@ -22,6 +23,7 @@
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
     <Compile Include="Clips.fs" />
+    <Compile Include="Pitch.fs" />
     <Compile Include="Store.fs" />
     <Compile Include="CharacterStore.fs" />
     <Compile Include="Gpu.fs" />

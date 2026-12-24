@@ -12,7 +12,7 @@ open RPGGen.Core.Tests.Fixture
 let private here = LocationId "cliff-foot"
 let private tam = CharacterId "old-tam"
 
-let blankPage: Page =
+let blank: Page =
     { Number = 0
       Input = ""
       Actions = []
@@ -23,6 +23,7 @@ let blankPage: Page =
       Rejected = []
       Repaired = false
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Plotted = None
@@ -527,7 +528,7 @@ let private playTests =
           } ]
 
 let private pageAt number events =
-    { blankPage with
+    { blank with
         Number = number
         Events = events
         Narration = $"page {number}" }
