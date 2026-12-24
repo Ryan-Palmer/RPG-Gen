@@ -7,6 +7,7 @@ open System.IO
 open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
+open RPGGen.Eval
 open Common
 
 let runs = "I:/Repos/RPGGen/evals/runs"
@@ -25,11 +26,38 @@ let looked (turn: Turn) =
         | RollResult.Checked(_, SkillCheck(Perception | Investigation), _, _, true) -> true
         | _ -> false)
 
+/// The rows of #368 that went against the page before.
+type Known =
+    { Id: string
+      Run: string
+      Scenario: string
+      Seed: int
+      Page: int }
+
+let known () =
+    File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "last-page-known.json"))
+    |> Json.deserialize<Known list>
+    |> orFail
+    |> List.map (fun row ->
+        let source =
+            { Code = row.Id; Group = "Known"; Run = row.Run; Scenario = row.Scenario; Seed = row.Seed; Pages = 0 }
+
+        let story =
+            StoryJudge.readStories (Path.Combine(runs, row.Run))
+            |> orFail
+            |> List.find (fun story -> story.Scenario = row.Scenario && story.Seed = row.Seed)
+
+        turnsOf source story.Pages |> List.find (fun turn -> turn.Number = row.Page))
+
+type Fresh = { Story: string; Page: int }
+
 /// Tune and gate share no scenario and no player's line: the scripted sets play the same line in many stories.
 /// `arrive`: every other page of the tuning stories where the party comes to a place (#388).
-let pagesOf (set: string) =
+let private storyPages (set: string) =
+    let all = load runs (Path.Combine(__SOURCE_DIRECTORY__, "..", "story-reading", "key.json"))
+
     let turns =
-        load runs (Path.Combine(__SOURCE_DIRECTORY__, "..", "story-reading", "key.json"))
+        all
         |> List.filter (fun turn ->
             // `tcggt` 10 had a join note that is not rebuilt here.
             isTurn turn && turn.Page.Beat <> "" && standing turn && (turn.Source.Code, turn.Number) <> ("tcggt", 10))
@@ -61,10 +89,18 @@ let pagesOf (set: string) =
         |> List.sortBy (fun turn -> turn.Source.Code, turn.Number)
         |> List.randomSampleWith (Random 381) (if tune then 24 else 40))
 
-    if set = "arrive" then
+    if set = "fresh" then
+        File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "last-page-rows.json"))
+        |> Json.deserialize<Fresh list>
+        |> orFail
+        |> List.map (fun row -> all |> List.find (fun turn -> turn.Source.Code = row.Story && turn.Number = row.Page))
+    elif set = "arrive" then
         turns |> List.filter (fun turn -> isTune turn && moved turn && not (List.contains turn sample))
     else
         sample
+
+/// `known`: #393's tuning rows; `fresh`: its gate rows.
+let pagesOf (set: string) = if set = "known" then known () else storyPages set
 
 // ---------- the arms ----------
 
@@ -147,7 +183,8 @@ let arms =
 
 let request (arm: Arm) (turn: Turn) =
     let parts = narratorParts turn
-    Prompts.narrateUser parts.Slice turn.Page.Input parts.Beat parts.Facts (if arm.Worn then parts.Worn else [])
+    Prompts.narrateUser parts.Slice parts.Said parts.Beat parts.Facts (if arm.Worn then parts.Worn else [])
+    + parts.Unable
     + arm.After turn
 
 /// As `Pipeline.narrate`: a text at the cap or an empty one is no page, and a lone leading "thought" is dropped.

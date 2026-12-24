@@ -2,7 +2,7 @@
 // The Resolver step is the app's own (`Resolve.resolveWith`: its notes, its repair and its side questions), on the page's own dice.
 //   dotnet fsi spikes/same-images-381/beats.fsx dry <set> <beats> <tellers>           (no model: pages kept, the prompt changed)
 //   dotnet fsi spikes/same-images-381/beats.fsx play <set> <beats> <tellers> <label>  (through the GPU queue)
-// Set `known`: the 28 pages of #393 that went against the page before (last-page-known.json), three times each.
+// Sets of `Arms.pagesOf`; `known` and `fresh` (#393) are told three times each.
 // Beats: names of `beats`; tellers: names of `Arms.arms`. Each pair is written to <beat>-<teller>.jsonl.
 #load "arms.fsx"
 
@@ -80,30 +80,8 @@ let mechanicsOf (turn: Turn) =
     difficulty, rng, Mechanics.runWith difficulty rng turn.Before turn.Page.Actions
 
 /// Pages whose dice come out as saved: a ruling's answer or a changed rule since then can make others, and those are left out.
-type Known =
-    { Id: string
-      Run: string
-      Scenario: string
-      Seed: int
-      Page: int }
-
-let known () =
-    File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "last-page-known.json"))
-    |> Json.deserialize<Known list>
-    |> orFail
-    |> List.map (fun row ->
-        let source =
-            { Code = row.Id; Group = "Known"; Run = row.Run; Scenario = row.Scenario; Seed = row.Seed; Pages = 0 }
-
-        let story =
-            StoryJudge.readStories (Path.Combine(runs, row.Run))
-            |> orFail
-            |> List.find (fun story -> story.Scenario = row.Scenario && story.Seed = row.Seed)
-
-        turnsOf source story.Pages |> List.find (fun turn -> turn.Number = row.Page))
-
-let pages = if set = "known" then known () else pagesOf set
-let repeats = if set = "known" then 3 else 1
+let pages = pagesOf set
+let repeats = if set = "known" || set = "fresh" then 3 else 1
 
 let chosen =
     pages

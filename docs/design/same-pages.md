@@ -8,7 +8,7 @@ The words are Gemma's own voice; another model or a trained one may change that.
 
 **Result for #388 (24 December): the shorter page fails** two of its marks: the place is lost on the shortened pages, and too few of the new pages are preferred (section 5, "Run 1c").
 
-**Next step:** the coordinator chooses the text of #393 (section 5, "What run 1c says about #393") before any blind run. Tuning is over.
+**Next step:** #393's gate (section 5, "The gate of #393"). Tuning is over.
 
 ## 1. In short
 
@@ -215,6 +215,25 @@ A new tag on the place is no arrival: 21% of the pages have one, and many are mo
 - What the page still leaves is on 7 rows for each reader. An empty map case that holds something and a mace blow that nobody remembers come out wrong in every arm.
 - The rows were chosen because they went wrong, and 9 of 26 came right with today's text for each reader. Only the gate, with head beside it, counts.
 - **These pages were told by `place`,** which now falls away. The gate tells them with today's storyteller, so the voice (D3) is not yet measured for the wording that would land.
+
+**The gate of #393, written on 24 December before it runs.** The text is **the whole last page**. That is not what the rule above gives. The rule was a guess about cost and copying: 80 tokens more is little, and
+the page was copied least of all. The coordinator changed it after the tuning run and before any gate page was written. That is fair because the gate is on fresh rows.
+
+- **Arms:** head twice and new. Head is the commit before the change and new the commit with it, each built in its own folder, so both send what play sends: the Resolver's step, today's storyteller, and the hidden-name check. Eval mode, wording frozen, once.
+  `beats.fsx play gate|fresh today head`: the 120 random pages once and the 35 fresh rows 3 times, on their saved dice (all 155 come out again).
+- **Readers:** two, arms hidden (`last-page-read.fsx`). They judge every page against the page before it by #368's rule, and say if it tells again, as if it happened now, what the last page told already. Below, a count is the mean of the two readers, and head is the mean of its two arms.
+
+| Mark | Passes when |
+|---|---|
+| D1 fewer contradictions | fresh rows: at most half as many pages against the last page as with head |
+| D2 none made | random pages: at most 3 more of the 120 against the last page than with head |
+| D3 the voice | random pages: `HouseShare` and `HouseRate`, with the ten words frozen from the two heads, each at most 2.5 above head |
+| D4 no copying | on the random pages and on the fresh rows, each by itself: four-word phrases shared with the last page at most 2 points above head |
+| D4b no long copy | random pages: at most 3 more of the 120 with 8 words in a row from the last page than with head |
+| D4c not told again | random pages: at most 3 more of the 120 that tell the last page again than with head |
+
+D4b and D4c are new: the coordinator asks to watch copying above all, and four-word phrases miss a retelling in other words. All six must pass. The first head beside the second is reported for each, as the noise.
+D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 
 **Run 2, the gate** (as planned before run 1c; with #381 and #388 out, only section 7's marks and its rows are left of it)**,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
 both). The Resolver and the Narrator write each page again. Arms: head, head2, change 1, changes 1 and 2, changes 1 to 3. "Head" below is the mean of the two heads,
