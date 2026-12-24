@@ -1,5 +1,7 @@
 # The act's place lies down a road, and somebody speaks of it (#469)
 
+**The design now belongs to the session of `act-endings-count.md`, which also owns the change to the draft. This page is input to it.**
+
 *24 December 2026. Paper only. It replaces the half page of the same name, which kept the place out of the plan. Ryan, 24 December: "The acts will have a narrative of a journey to a place / event and
 the world will inform and encourage the quest right?" and "we should go to the place where the act happens, as in most games".*
 
