@@ -610,8 +610,7 @@ module StoryArc =
 
         drafts |> List.fold folder ([], [])
 
-    /// Everyone the arc must have: the brief's people (#222), whose line is their look too, then those given (#331) who are
-    /// not in the world yet: someone from an earlier book (#343) comes back only if code picks them.
+    /// Everyone the arc must have: the brief's people (#222), whose line is their look too, then those given (#331).
     let askedPeople (world: World) : GivenPerson list =
         [ for brief in Option.toList world.Brief do
               for person in brief.People ->
@@ -620,13 +619,11 @@ module StoryArc =
                     Role = person.Nature
                     Look = Some(person.Nature.TrimEnd '.')
                     Talk = None }
-          for person in world.Given do
-              if not (world.Characters.Values |> Seq.exists (fun character -> sameName character.Name person.Name)) then
-                  yield person ]
+          yield! world.Given ]
 
-    /// The person given to the arc under this name (#331).
+    /// The person given to the arc, or to an earlier book's (#343), under this name (#331).
     let given (world: World) (name: string) : GivenPerson option =
-        world.Given |> List.tryFind (fun person -> sameName person.Name name)
+        world.Given @ world.KeptPeople |> List.tryFind (fun person -> sameName person.Name name)
 
     /// Those people and the brief's places as cast drafts, so the model never has to copy them.
     let private askedCast (world: World) : ArcDraft.Cast list =

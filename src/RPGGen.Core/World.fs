@@ -871,6 +871,8 @@ type World =
         Brief: QuestBrief option
         /// The people given to the arc as the story began (#331).
         Given: GivenPerson list
+        /// Those given to an earlier book's arc whom the party met (#343): how they talk goes on with them.
+        KeptPeople: GivenPerson list
         /// The length asked for: the brief's, or the earlier book's in a sequel (#223). None: as `Full`.
         Scale: StoryScale option
         /// Jobs on offer or taken (#227), oldest first.

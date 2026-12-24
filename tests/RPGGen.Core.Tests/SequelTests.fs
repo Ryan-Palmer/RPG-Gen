@@ -917,9 +917,12 @@ let tests =
                       :: rest
                   | [] -> failtest "no pages"
 
+              // A plan drafted only now (the first try failed) must still have them, though the story has made them.
+              Expect.equal (StoryArc.askedPeople (Evolve.ofPages pages)) [ netta; oriel ] "asked for in their own book"
+
               let sequel = sequelOf pages
               let next = sequel.World
-              Expect.equal next.Given [ netta ] "the one they met, and not the one they never did"
+              Expect.equal next.KeptPeople [ netta ] "the one they met, and not the one they never did"
               Expect.equal next.Characters[CharacterId "netta-crane"].Concept netta.Role "who the player says they are"
               Expect.isEmpty (StoryArc.askedPeople next) "but the new arc need not have them"
               Expect.equal (Evolve.fold Evolve.empty sequel.Setup) next "fold is state"

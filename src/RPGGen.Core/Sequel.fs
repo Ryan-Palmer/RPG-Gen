@@ -15,8 +15,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
     [ yield StoryBegan(world.Bible, world.PartyLocation)
       yield SecretsCarried(Set.toList secrets)
       yield! world.Scale |> Option.map ScaleKept |> Option.toList
-      if not world.Given.IsEmpty then
-          yield PeopleGiven world.Given
+      if not world.KeptPeople.IsEmpty then
+          yield PeopleKept world.KeptPeople
       yield! world.Locations.Values |> Seq.map LocationCreated
       yield! world.Ways |> List.map WayMeasured
       yield! world.Stops |> List.map RoadStopped
@@ -302,9 +302,8 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions
-            // Those given to the arc whom the party met: how they talk goes on with them (#343).
-            Given =
-                world.Given
+            KeptPeople =
+                world.Given @ world.KeptPeople
                 |> List.filter (fun person ->
                     world.Characters.Values
                     |> Seq.exists (fun character ->
