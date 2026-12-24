@@ -184,6 +184,12 @@ needed), and attacks of the spent set were lost against its run of 24 Dec (16 of
 blind set, with #416's fix beside it. It has no seen check of its own on this v2: v2's changes do not touch what the
 Interpreter is sent.
 
+Read later: the 61 of 64 does not speak against the third wording. In all three misses the Interpreter wrote `Attack`, and code
+or a later question lost it: the object check ("has no club", though the Interpreter had picked the driftwood he holds), #314's
+question about a thing, and an attack that began no fight (the last two also missed in the earlier replay). Head was not replayed on this v2, so
+the loss of the first may be v2's own. The spent set's lost attack is one repeat, of a line that was right 2 times of 3
+before. The take-back rests on the 33 of 41.
+
 **The second blind set (24 Dec, run once, spent): B3 failed, so the change does not land.** Second wording with #416, on v2
 3616a118, build of 63b6380d; runs `20261224-095850-322-blind2-head` and `20261224-100654-322-blind2-new`.
 
@@ -203,7 +209,7 @@ Interpreter is sent.
 - One of the 15 moves came back once in 3 as a check for "striking a thing".
 - The guards and the story run were not run: the round stops at the first failed mark.
 
-**What this leaves.** The act does what it is for: over both blind sets 49 of 54 getting ready, with 1 refused or attacking against
-11 on head. The price seen is one plain attack of 36, a shield blow turned into a shove. A guess, not tested: the act's words name
+**What this leaves.** The act does what it is for: over both blind sets 49 of 54 getting ready. Refused or attacking: 1 against
+11 on head, or 0 against 10 without the knife line that #416 has since cured on both sides. The price seen is one plain attack of 36, a shield blow turned into a shove. A guess, not tested: the act's words name
 "a shield", and head already reads a shield blow as a shove at times. Both blind sets are spent. A new try needs a new set, and should
 hold several shield blows.
