@@ -1,6 +1,6 @@
 # Who has the new thing? (#449)
 
-**Status (24 Dec): design approved by the coordinator; marks 1 to 7 of section 3 are frozen as written, before the build. Nothing built or run yet.** Scripts, the reader's brief and the joins: `spikes/gift-ground-449/`.
+**Status (24 Dec): approved by the coordinator; marks 1 to 7 of section 3 were frozen as written before the build. Built; results in section 6.** Scripts, the reader's brief and the joins: `spikes/gift-ground-449/`.
 
 ## 1. What the saved runs show
 
@@ -53,7 +53,7 @@ The 119 pages in `stories/` have no page of the first kind and 20 of the second.
 - **It misses no gift in #379's pairs:** I read every page there with a new thing here that it leaves out (for the other story runs, only the 60 drawn in section 1). All are finds, wreckage, fires or loot.
 - **The reply alone does not show a gift.** On all 6 talk pages the new thing is something washed up or lying about while somebody talks. So the reply says when to ask, and the question decides.
 
-**The question** is put in `Settle`, after the sale check and before the party's move. It reads the player's words, the beat, the reply (already joined to the beat there) and one line from code: what the party pays on this page, or that it pays nothing.
+**The question** is put after the other side questions and before the rules (`HandedStep`). It reads the player's words, the beat, the reply (already joined to the beat there) and one line from code: what the party pays on this page, or that it pays nothing.
 "When this ends, who has the <thing>?" One option for each member, one for the party with no one named, one for nobody:
 
 - **A member, or the party:** a person gives it to them now, free or paid for. Held out with "take this" counts.
@@ -64,7 +64,7 @@ The answers are letters, all in `AnswerWords.fs`, in two orders.
 **Which member gets it.** It is handed over when "nobody" has at most 0.1 in both orders. The holder is the member with the largest share in both orders. If the orders differ, or "the party" is the largest, it is the member who asked: the first member with an action
 on the page. So doubt about *who* never leaves a gift on the ground, and doubt about *whether* always does.
 
-**Then** code changes the destination and the op goes through the rules as a gain. If they refuse it, the op stands as written, with no repair, so a cheat gains nothing. Counters: `handedasked`, `handedset`. No prompt or schema change. A cassette page that meets the trigger needs the shared recording.
+**Then** code changes the destination and the op goes through the rules as a gain. If they refuse it, the op stands as written, with no repair, so a cheat gains nothing. Counters: `handedasked`, `handedset`, `handedback` (refused by the rules). No prompt or schema change. A cassette page that meets the trigger needs the shared recording.
 
 **Left out:** finds that a hero picks up (section 1). They are a separate fault, and firewood and wreckage must stay. Wrong old things: nothing more is proposed.
 
@@ -105,3 +105,14 @@ Estimated from the saved runs of #280 and #379. The question can go first alone 
 ## 5. Limits
 
 One reader and bot players. A handover that only the Narrator tells stays unmended (6 of 11 in section 1). A thing under another name, or a "bounty" made as a thing (#379, section 9), is not cured. Mark 4 with 36 tries can see a large fault, not a small one.
+
+## 6. Results
+
+| Run | Result | Mark |
+|---|---|---|
+| `20261224-143419-449-tune-1`, my 24 lines, once | 24 of 24 right; the wording was frozen after one round | - |
+| `20261224-143622-449-blind`, the 60 blind plans, 3 repeats | 0 of 30 wrongly given, no unpaid goods | 1: pass |
+| | 30 of 30 handed over in every repeat | 2: pass |
+| | 0 of 20 given to another member | 3: pass |
+
+One question takes 0.28 seconds in both orders together (eval mode).
