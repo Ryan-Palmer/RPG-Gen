@@ -33,14 +33,11 @@ let text (narration: string) (quote: Quote) = narration.Substring(quote.Start, q
 let quotes (narration: string) : Quote list =
     quotations narration |> List.filter (text narration >> endsAsSpeech.IsMatch)
 
-/// Creatures of the SRD that cannot talk (#253).
-let private speechless = set [ "wolf"; "brown-bear"; "giant-rat"; "zombie"; "skeleton" ]
-
-/// Those who can talk, people of one name once: they share a voice.
+/// Those who can talk (`Srd.talks`), people of one name and the same pronouns once: they share a voice (#345).
 let talkers (people: Character list) =
     people
-    |> List.filter (fun person -> person.StatBlock |> Option.forall (speechless.Contains >> not))
-    |> List.distinctBy (fun person -> Names.nameKey person.Name)
+    |> List.filter (fun person -> Srd.talks person.StatBlock)
+    |> List.distinctBy (fun person -> Names.nameKey person.Name, person.Pronouns)
 
 /// Everyone the players could see before the last page or after it (a person can come or go on the page itself), and
 /// who can talk (`talkers`).
@@ -78,11 +75,11 @@ let private saysWhich =
         RegexOptions.Compiled
     )
 
-/// "A man" or "A woman", when the words straight after the quote say which (`he muttered`): a look rarely does, and a
+/// He or she, when the words straight after the quote say which (`he muttered`): a look rarely does, and a
 /// voice has to be one. Read only for someone with no pronouns, from a log before #311 (Clips.description).
-let sounds (narration: string) (quote: Quote) : string option =
+let sounds (narration: string) (quote: Quote) : Pronouns option =
     let found = saysWhich.Match(narration.Substring(quote.Start + quote.Length))
 
     if not found.Success then None
-    elif found.Groups["man"].Success then Some "A man"
-    else Some "A woman"
+    elif found.Groups["man"].Success then Some Pronouns.He
+    else Some Pronouns.She

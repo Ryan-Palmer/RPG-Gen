@@ -1,13 +1,9 @@
 // Where things sit on the desk (#342), against the fake engine: faults found by walking the page as a new player.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
+import { newStory, open, still, write } from "./helpers.js";
 
 const phone = { width: 390, height: 844 };
-
-async function open(page: BrowserPage, address = "/#/silver-compass") {
-  await page.goto(address);
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
-}
 
 const box = async (page: BrowserPage, part: string) => (await page.locator(part).boundingBox())!;
 
@@ -37,8 +33,7 @@ test("on a phone the recap is above the book and the DM's answer below it, each 
   const recap = await inside("#previously", ".previously-close");
   expect(recap.y + recap.height).toBeLessThan((await box(page, "#book")).y);
 
-  await page.locator("#input").fill("/ask Is Old Tam lying?");
-  await page.locator("#input").press("Enter");
+  await write(page, "/ask Is Old Tam lying?");
   const answer = await inside("#table-talk", ".table-talk-close");
   const book = await box(page, "#book");
   expect(answer.y).toBeGreaterThan(book.y + book.height - 1);
@@ -79,7 +74,7 @@ test("the book keeps its size as the quill's buttons come and go, and on a phone
   const latest = await box(page, "#spread");
   await page.goto("/#/silver-compass/3");
   await expect(page.locator("#latest")).toBeVisible();
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   expect((await box(page, "#spread")).height).toBeCloseTo(latest.height, 0);
 
   await page.setViewportSize(phone);
@@ -91,22 +86,26 @@ test("a volume's cover sits squarely beside its spine", async ({ page }) => {
   await page.getByRole("button", { name: "Library" }).click();
   const volume = page.locator('.volume[data-story="silver-compass"]');
   // The layout's own measures: the panel is tilted a hair on the screen.
-  const place = (part: HTMLElement) => ({ left: part.offsetLeft, right: part.offsetLeft + part.offsetWidth, top: part.offsetTop, bottom: part.offsetTop + part.offsetHeight });
-  const [spine, cover] = [await volume.locator(".spine").evaluate(place), await volume.locator(".cover").evaluate(place)];
-  expect(cover).toMatchObject({ left: spine.right, top: spine.top, bottom: spine.bottom });
+  // Both measured at one moment, again until they agree: the shelf may be drawn anew between two calls.
+  const gap = () =>
+    volume.evaluate((book) => {
+      const [spine, cover] = [book.querySelector<HTMLElement>(".spine")!, book.querySelector<HTMLElement>(".cover")!];
+      // Whole pixels, each rounded on its own: a book in the middle of the shelf can stand on a part of one.
+      const beside = Math.abs(cover.offsetLeft - spine.offsetLeft - spine.offsetWidth) <= 1;
+      return { drawn: spine.offsetHeight > 0, beside, top: cover.offsetTop - spine.offsetTop, height: cover.offsetHeight - spine.offsetHeight };
+    });
+  await expect.poll(gap).toEqual({ drawn: true, beside: true, top: 0, height: 0 });
 });
 
 test("on a phone a new page is read from its top, not from the quill", async ({ page, request }) => {
-  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await begun.body(); // the opening's events, streamed to the end
+  const id = await newStory(request);
   await page.setViewportSize(phone);
-  await open(page, `/#/${begun.headers()["x-story-id"]}`);
-  await page.locator("#input").fill("We walk along the shore");
-  await page.locator("#input").press("Enter");
+  await open(page, `/#/${id}`);
+  await write(page, "We walk along the shore");
   // The page's own words are in view as it is written, and still once it is done.
   await expect(page.locator(".live .stage")).toHaveText("The scribe reads your words");
   await expect(page.locator(".live .action")).toBeInViewport();
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
   await expect(page.locator("#input")).toBeFocused();
   await expect(page.locator("#right-page .action")).toBeInViewport();
   // Turned back and forth, a page is read from its picture down.
@@ -150,22 +149,20 @@ test("a long title leaves the masthead's buttons on one line", async ({ page }) 
 });
 
 test("the words of a page left while it was written are back in the quill after a reload", async ({ page, request }) => {
-  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await begun.body();
-  await open(page, `/#/${begun.headers()["x-story-id"]}`);
-  await page.locator("#input").fill("We walk along the shore");
-  await page.locator("#input").press("Enter");
+  const id = await newStory(request);
+  await open(page, `/#/${id}`);
+  await write(page, "We walk along the shore");
   await expect(page.locator(".live .stage")).toBeVisible();
   await page.reload();
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   await expect(page.locator("#input")).toHaveValue("We walk along the shore");
   await expect(page.locator("#status")).toContainText("Your words are kept");
   // Sent again, they make the page, and are not given back a second time.
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
   await page.reload();
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   await expect(page.locator("#input")).toHaveValue("");
 });
 
@@ -173,8 +170,7 @@ test("with the server gone the reader is told so in plain words, and is back on 
   await open(page);
   const last = (await page.locator("#book").getAttribute("data-page"))!;
   await page.route("**/api/**", (route) => route.abort());
-  await page.locator("#input").fill("We walk along the shore");
-  await page.locator("#input").press("Enter");
+  await write(page, "We walk along the shore");
   await expect(page.locator(".stage.error")).toContainText("server is not answering");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
   await expect(page.locator("#book")).toHaveAttribute("data-page", last);
@@ -184,7 +180,7 @@ test("with the server gone the reader is told so in plain words, and is back on 
   await page.locator("#input").fill("");
   await page.unroute("**/api/**");
   await page.reload();
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   await expect(page.locator("#input")).toHaveValue("");
 });
 

@@ -32,8 +32,7 @@ let private applied: Resolve.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
-      Dropped = []
-      Accepted = [] }
+      Dropped = [] }
 
 let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
@@ -51,7 +50,6 @@ let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       MoveChecks = []
       MoveMade = false
       TurnGaps = 0, 0
-      LegalChecks = []
       KeptSettleCalls = [] }
 
 /// The fixture world of the Core tests is not visible here: the compass opening will do.
@@ -69,6 +67,9 @@ let context () : Decide.Context =
       Budget = Decide.Budget.Unchecked }
 
 let private answer ops = { resolution with Ops = ops }
+
+/// The refused ops that would have changed nothing (#325).
+let private idleOf (attempt: Resolve.Attempt) = Nets.droppedAs "idledropped" attempt.Dropped
 
 /// `Resolve.attempt` on a page whose mechanics rolled nothing: `world` before and after them.
 let attempt context (world: World) (rested: bool) raw =
@@ -104,36 +105,60 @@ let withTam (promised: bool) =
     Expect.isEmpty rejected "Old Tam is here"
     after
 
-/// Fake legality odds: NO by `no` in every order; the questions asked are counted.
-let private legalOdds (no: float) =
-    let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
-
-    let odds =
-        fun (_: string) (question: string) (_: System.Threading.CancellationToken) ->
-            asked.Enqueue question
-            System.Threading.Tasks.Task.FromResult(Some(Map [ "YES", 1.0 - no; "NO", no ]), call "legalcheck" false)
-
-    odds, asked
-
-/// `Resolve.judgedWith` on a page whose mechanics rolled nothing, on an exploration page (denials on).
-let private judge odds (world: World) (context: Decide.Context) raw =
-    let mechanics: Mechanics.Outcome =
-        { World = world
-          Rolls = []
-          Events = []
-          Attacked = Set.empty
-          Rested = false
-          Played = [] }
-
-    let applied = Resolve.attempt context world mechanics [] "" raw
-
-    (Resolve.judgedWith odds world mechanics [] "" context raw applied System.Threading.CancellationToken.None).Result
-
 [<Tests>]
 let tests =
     testList
         "resolve bookkeeping"
-        [ test "resampled counts the repair call too" {
+        [ test
+              "a reward brought down is told in the beat, code writes the summary, and the kept ops are what was paid (#312)" {
+              let quest =
+                  { Id = QuestId "the-nets"
+                    Title = "The Nets"
+                    Goal = "carry Old Tam's nets"
+                    Status = Active
+                    Notes = [] }
+
+              let started = Evolve.evolve (withTam false) (QuestStarted quest)
+              let mira = CharacterId "mira"
+              let finished = CompleteQuest(quest.Id, "the nets are home")
+
+              let onPage () =
+                  { context () with
+                      Denials = Some(Denials.ofPage started []) }
+
+              let most = (PageLimit.limits started).Reward
+              let raw = answer [ finished; ChangeGold(mira, most * 20) ]
+              let paid = attempt (onPage ()) started false raw
+              Expect.isEmpty paid.Rejected "nothing is refused, so no repair is asked for"
+
+              Expect.equal
+                  paid.Resolution.Ops
+                  [ CompleteQuest(quest.Id, "the reward is settled"); ChangeGold(mira, most) ]
+                  "the ops as paid"
+
+              Expect.equal
+                  paid.Resolution.Beat
+                  $"{raw.Beat} The coin and treasure the party gains here come to {Text.money most} in all, and no larger sum is paid."
+                  "the beat"
+
+              Expect.stringStarts paid.Resolution.Summary "The party finished \"The Nets\"." "the summary"
+              Expect.isFalse (paid.Resolution.Summary.Contains raw.Summary) "not the storyteller's"
+
+              // An op that changes nothing (#325) beside a refused one: each keeps its own place when the sum comes down.
+              let look = UpdateDescription(Location started.PartyLocation, "Quiet now.")
+              let stranger = SetAttitude(CharacterId "nobody", Friendly)
+              let mixed = answer [ look; finished; stranger; ChangeGold(mira, most * 20) ]
+              let both = attempt (onPage ()) started false mixed
+              Expect.equal both.World.Characters paid.World.Characters "the same sum is paid"
+              Expect.equal (both.Rejected |> List.map _.Op) [ stranger ] "only the refused op is rejected"
+              Expect.equal (idleOf both).Length 1 "the look is dropped"
+              Expect.isFalse (List.contains look both.Resolution.Ops) "and gone from the page"
+
+              let fair = answer [ finished; ChangeGold(mira, 5000) ]
+              Expect.equal (attempt (onPage ()) started false fair).Resolution fair "a fair reward changes nothing"
+          }
+
+          test "resampled counts the repair call too" {
               let timings repairCall = Resolve.pageTimings (call "interpret" false) [] (resolved repairCall) None 3.0
 
               Expect.equal (timings (Some(call "repair" true))).["resampled"] 1.0 "a resampled repair"
@@ -239,6 +264,184 @@ let tests =
               Expect.equal timings["shapedropped"] 1.0 "the count marker"
           }
 
+          test "refused ops that would change nothing are dropped, not repaired, and counted as idledropped (#325)" {
+              let mira = CharacterId "mira"
+              let tam = CharacterId "old-tam"
+              let here = Location world.PartyLocation
+              let dead = Evolve.fold (withTam false) [ LifeChanged(tam, Dead) ]
+
+              let idle =
+                  [ UpdateDescription(here, "The air is thick with the smell of salt.")
+                    ChangeGold(mira, 0)
+                    RemoveCondition(mira, Prone)
+                    AddCondition(tam, Prone, Some 10)
+                    Fall(tam, 30, "the ledge gives way")
+                    Damage(tam, "steam", Nuisance, Fire) ]
+
+              let first = attempt (context ()) dead false (answer (SetFact("tide", "out") :: idle))
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (idleOf first) idle "each is dropped"
+              Expect.equal first.Resolution.Ops [ SetFact("tide", "out") ] "and not requested"
+              Expect.equal first.Events [ SecondsPassed 6; FactSet("tide", "out") ] "nothing else happened"
+
+              let timings =
+                  Resolve.pageTimings
+                      (call "interpret" false)
+                      []
+                      { resolved None with
+                          Dropped = first.Dropped }
+                      None
+                      1.0
+
+              Expect.equal timings["idledropped"] 6.0 "the count marker"
+          }
+
+          test "coin that repeats a treasure is dropped, and nobody is told of it (#413)" {
+              let mira = CharacterId "mira"
+
+              let silver =
+                  CreateItem
+                      { Name = "Dropped Silver"
+                        Description = "A few silver coins in the sand."
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some 300
+                        Destination = Destination "here"
+                        Quantity = 1 }
+
+              let before = Evolve.fold world (attempt (context ()) world false (answer [ silver ])).Events
+              let take = TransferItem(ItemId "dropped-silver", Destination "mira")
+
+              let exploring =
+                  { context () with
+                      Denials = Some(Denials.ofPage before []) }
+
+              let first = attempt exploring before false (answer [ take; ChangeGold(mira, 300) ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (Nets.droppedAs "moneydropped" first.Dropped) [ ChangeGold(mira, 300) ] "the coin"
+              Expect.isEmpty (idleOf first) "under its own counter"
+              Expect.equal first.Resolution.Ops [ take ] "the page asks for the silver alone"
+
+              let told events =
+                  Slice.playersFacts (PlayersView.seenOn [] events "" first.World) before first.World events
+                  |> String.concat " "
+
+              let facts = told first.Events
+              Expect.stringContains facts "Dropped Silver" "the storyteller reads of the silver"
+              Expect.isFalse (facts.Contains "3 gp") "and of no coin"
+              Expect.stringContains (told [ GoldChanged(mira, 300) ]) "3 gp" "as it would of coin that stood"
+          }
+
+          test "the same lore again is dropped, not stored and not repaired (#394)" {
+              let known = Evolve.fold world [ LoreAdded "The tide comes twice a night." ]
+              let again, news = AddLore "The tide comes twice a night.", AddLore "The bell is older than the town."
+              let first = attempt (context ()) known false (answer [ again; news; news ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (idleOf first) [ again; news ] "the known line, and the new one said twice"
+              Expect.equal first.Events [ SecondsPassed 6; LoreAdded "The bell is older than the town." ] "told once"
+          }
+
+          test "refused ops that say something are still repaired (#325)" {
+              let mira = CharacterId "mira"
+              let bram = CharacterId "bram"
+              let dead = Evolve.fold world [ LifeChanged(bram, Dead) ]
+
+              let telling =
+                  [ Heal(bram, "a prayer to raise him", Full)
+                    SetFact("Old Tam took a bribe to leave the chapel door unlatched", "true")
+                    Heal(mira, "tending Bram's wounds", Full)
+                    SetTag(
+                        Location world.PartyLocation,
+                        "A scrap of parchment here tells of 'the drum-beat of the dead' rising from the depths"
+                    )
+                    RemoveCondition(bram, Unconscious)
+                    ChangeGold(mira, -1000000)
+                    RemoveCondition(CharacterId "nobody", Prone) ]
+
+              let first = attempt (context ()) dead false (answer telling)
+              Expect.equal (first.Rejected |> List.map _.Op) telling "each is refused"
+              Expect.isEmpty (idleOf first) "none is dropped"
+          }
+
+          test "of two equal ops, the first counts and the repeat is dropped (#325)" {
+              let mira = CharacterId "mira"
+              let prone = Evolve.fold world [ ConditionAdded(mira, Prone, None) ]
+              let up = RemoveCondition(mira, Prone)
+              let first = attempt (context ()) prone false (answer [ up; SetFact("tide", "out"); up ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal first.Resolution.Ops [ up; SetFact("tide", "out") ] "asked once"
+              Expect.equal (idleOf first) [ up ] "the repeat"
+
+              // The first of two may be the idle one: the order of what is left is the order applied.
+              let tam = CharacterId "old-tam"
+              let down, up = AddCondition(tam, Prone, None), RemoveCondition(tam, Prone)
+              let fell = attempt (context ()) (withTam false) false (answer [ up; down; up ])
+              Expect.equal fell.Resolution.Ops [ down; up ] "the later one stands"
+              Expect.isFalse (fell.World.Characters[tam].Conditions.ContainsKey Prone) "and he is up"
+          }
+
+          test
+              "someone made twice in one answer is made once, and later ops find them; one from before is repaired (#325)" {
+              let tam = CharacterId "old-tam"
+
+              let made concept =
+                  CreateCharacter
+                      { Name = "Old Tam"
+                        Pronouns = None
+                        Concept = concept
+                        Visual = "old fisherman"
+                        Description = ""
+                        StatBlock = None
+                        Attitude = Friendly
+                        Place = Place "here"
+                        Carrying = [] }
+
+              let once = made "an old fisherman"
+              let later = [ AddCondition(tam, Prone, Some 1); SetAttitude(tam, Indifferent) ]
+              let twice = attempt (context ()) world false (answer (once :: once :: later))
+              Expect.isEmpty twice.Rejected "nothing to repair"
+              Expect.equal (idleOf twice) [ once ] "the second making"
+              Expect.equal twice.Resolution.Ops (once :: later) "the later ops stand"
+              Expect.equal twice.World.Characters[tam].Attitude Indifferent "and found him"
+              Expect.equal twice.World.Characters.Count (world.Characters.Count + 1) "one Old Tam"
+
+              let changed = attempt (context ()) world false (answer [ once; made "dead" ])
+              Expect.equal (changed.Rejected |> List.map _.Op) [ made "dead" ] "what the second one adds is not lost"
+
+              let again = attempt (context ()) (withTam false) false (answer [ once ])
+              Expect.equal (again.Rejected |> List.map _.Op) [ once ] "nor is someone from before"
+          }
+
+          test "a pack's second creature, refused for the encounter budget, is repaired (#325)" {
+              let bear =
+                  CreateCharacter
+                      { Name = "Brown Bear"
+                        Pronouns = None
+                        Concept = "a hungry bear"
+                        Visual = "brown bear"
+                        Description = ""
+                        StatBlock = Some "brown-bear"
+                        Attitude = Hostile
+                        Place = Place "here"
+                        Carrying = [] }
+
+              let context =
+                  { context () with
+                      Budget = Decide.budgetFor Encounter.defaultTier [] }
+
+              let first = attempt context world false (answer [ bear; bear ])
+              Expect.equal (first.Rejected |> List.map _.Op) [ bear ] "the beat may tell of two"
+              Expect.isEmpty (idleOf first) "not dropped"
+          }
+
+          test "the end of the wrong condition is repaired (#325)" {
+              let tam = CharacterId "old-tam"
+              let bound = Evolve.fold (withTam false) [ ConditionAdded(tam, Restrained, None) ]
+              let freed = RemoveCondition(tam, Grappled)
+              let first = attempt (context ()) bound false (answer [ freed ])
+              Expect.equal (first.Rejected |> List.map _.Op) [ freed ] "he is still bound"
+          }
+
           test
               "the page's time passes before its ops: a running condition ends, a new one starts at the page's end (#1)" {
               let mira = CharacterId "mira"
@@ -283,42 +486,7 @@ let tests =
                   "Mira is not Poisoned again"
           }
 
-          test "an op the rules rejected in the first answer and repeated in the repair is asked (#245 final check)" {
-              let tamWorld = withTam false
-
-              let context =
-                  { context () with
-                      Denials = Some(Denials.ofPage tamWorld []) }
-
-              let comb =
-                  CreateItem
-                      { Name = "Silver Comb"
-                        Description = "a silver comb"
-                        Category = ItemCategory.Gear
-                        SrdKey = None
-                        ValueCp = None
-                        Destination = Destination "old-tam"
-                        Quantity = 1 }
-
-              let handed = TransferItem(ItemId "silver-comb", Destination "mira")
-              let odds, asked = legalOdds 0.1
-              // The first answer hands the comb over before it is made: the rules reject the hand-over.
-              let first, repairContext, firstChecks, _ = judge odds tamWorld context (answer [ handed; comb ])
-              Expect.equal (first.Rejected |> List.map _.Op) [ handed ] "rejected by the rules"
-              Expect.isEmpty firstChecks "nothing accepted to ask about"
-              // The repair makes it first, then hands it over: judged in order, the hand-over is case 1 and asked.
-              let repair, _, repairChecks, _ = judge odds tamWorld repairContext (answer [ comb; handed ])
-              Expect.isEmpty repair.Rejected "accepted"
-
-              Expect.equal
-                  (repairChecks |> List.map _.Given)
-                  [ "Mira the Silver Comb, which Old Tam holds" ]
-                  "asked in the repair"
-
-              Expect.equal asked.Count 2 "one question, two orders"
-          }
-
-          test "a payment with loose coin beside it: the rules reject the coin unasked, the payment kept (#251)" {
+          test "a payment with loose coin beside it: the rules reject the coin, the payment kept (#251)" {
               let promised = withTam true
 
               let context =
@@ -327,9 +495,7 @@ let tests =
 
               let pay = PayPromise(PromiseId "old-tam-1", CharacterId "mira", 2000, [])
               let loose = ChangeGold(CharacterId "mira", 2000)
-              let odds, _ = legalOdds 0.95
-              let kept, _, checks, _ = judge odds promised context (answer [ pay; loose ])
-              Expect.isEmpty checks "the rules reject the second 20 gp before the question (design section 28)"
+              let kept = attempt context promised false (answer [ pay; loose ])
               Expect.equal (kept.Rejected |> List.map _.Op) [ loose ] "the loose coin is rejected"
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
           }
@@ -399,64 +565,12 @@ let tests =
               let pay = ChangeGold(mira, -20)
               let tend = TendWound(HealerId "old-tam", CharacterId "bram", mira, 20)
               let leaves = MoveCharacter(tam, Place "ledge-cave")
-              let odds, _ = legalOdds 0.0
-              let first, repairContext, _, _ = judge odds scene context (answer (Care.once [ pay; tend; leaves ]))
+              let first = attempt context scene false (answer (Care.once [ pay; tend; leaves ]))
               Expect.equal (gold first) (scene.Characters[mira].Gold) "the first answer charges nothing"
 
               for name, ops in [ "drops both", [ leaves ]; "the same again", Care.once [ pay; tend; leaves ] ] do
-                  let repair = attempt repairContext scene false (answer ops)
+                  let repair = attempt context scene false (answer ops)
                   Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Gold) name
-          }
-
-          test "a yes to a purchase whose payment was rejected is asked about like any gift (#263)" {
-              let mira = CharacterId "mira"
-              let tam = CharacterId "old-tam"
-              let comb = ItemId "silver-comb"
-
-              let selling =
-                  let made =
-                      CreateItem
-                          { Name = "Silver Comb"
-                            Description = "a comb"
-                            Category = ItemCategory.Gear
-                            SrdKey = None
-                            ValueCp = None
-                            Destination = Destination "old-tam"
-                            Quantity = 1 }
-
-                  let after, _, rejected = Decide.applyOps (context ()) (withTam false) [ made ]
-                  Expect.isEmpty rejected "Old Tam holds a comb"
-                  after
-
-              let context =
-                  { context () with
-                      Denials =
-                          Some
-                              { Denials.ofPage selling [] with
-                                  Answer =
-                                      Some
-                                          { Ask =
-                                              { Person = tam
-                                                Favour = Asked.Favour.Thing comb
-                                                Open = true
-                                                Named = true }
-                                            Yes = true } } }
-
-              let handed = TransferItem(comb, Destination "mira")
-              let odds, asked = legalOdds 0.95
-              let paid, _, _, _ = judge odds selling context (answer [ ChangeGold(mira, -5); handed ])
-              Expect.isEmpty paid.Rejected "bought"
-              Expect.equal asked.Count 0 "he agreed, and was paid"
-
-              let free, repairContext, checks, _ =
-                  judge odds selling context (answer [ ChangeGold(mira, -10000000); handed ])
-
-              Expect.equal checks.Length 1 "coin she does not have: the hand-over is asked about"
-              Expect.equal free.Rejected.Length 2 "neither stands"
-
-              Expect.isTrue
-                  (repairContext.Denials |> Option.exists _.Answer.IsSome)
-                  "the repair is still held to his answer"
           }
 
           test "a repair the rules accept more of is kept" {

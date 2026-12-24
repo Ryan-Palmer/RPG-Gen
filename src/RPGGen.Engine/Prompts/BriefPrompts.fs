@@ -1,5 +1,5 @@
 /// The quest builder's words to the model (#222, docs/design/quest-builder.md): does an answer fit, its nearest fantasy
-/// form, and the brief with its gaps filled. Unmeasured until the runs on evals/briefs. No
+/// form, and the brief with its gaps filled. No
 /// example phrasings (docs/holly-lessons.md).
 module RPGGen.Engine.BriefPrompts
 
@@ -69,7 +69,7 @@ let briefUser (talk: Brief.Talk) =
           yield $"THE LENGTH: {scaleWords (talk.Scale |> Option.defaultValue StoryScale.Full)}"
           yield ""
           yield
-              $"WRITE NOW: the brief for this tale. Use everything the player said, and make up what was left to you so that it all belongs together. {intoFantasy} Write only what the party could know as the tale begins: no secrets, no twists, no ending."
+              $"WRITE NOW: the brief for this tale. Use everything the player said, and make up what was left to you so that it all belongs together. {intoFantasy} Write only what the party could know as the tale begins: no secrets, no twists, no ending. A small sum of money the player named stays as they said it. A great sum loses its number: write a rich reward, or great riches."
           yield "- Premise: the world and its trouble, in one or two short sentences."
           yield "- MainQuest: what the party sets out to do, in one short sentence."
           yield

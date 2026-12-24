@@ -562,8 +562,6 @@ for round pages and other pages, so a round's length and rejections do not move 
   exists.
 - `ImpossibleAccepted` on the orders set's adversarial items (#28's score).
 - `PcDowns`, `PcDeaths`, `PartyFell`: how deadly the book is. Information for Ryan.
-- `RoundOrderNarration`: the order of first mentions in the narration against the initiative order (rank
-  correlation). Information only.
 
 ## 11. Decisions for Ryan (decision tickets, with proposed rules-cuts rows)
 

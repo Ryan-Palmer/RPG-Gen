@@ -5,7 +5,6 @@ module RPGGen.Eval.RoadSet
 
 open System.IO
 open System.Threading.Tasks
-open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
@@ -71,37 +70,29 @@ type Outcome =
         Seconds: float
     }
 
-/// Every item `repeats` times, in order. `record` is given each outcome.
-let run (odds: RoadStep.Ask) (items: Asked list) (repeats: int) (record: Outcome -> unit) =
-    [ for repeat in 1..repeats do
-          for item in items -> repeat, item ]
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun (repeat, item) ->
-        task {
-            let seen = System.Collections.Concurrent.ConcurrentQueue<string * Map<string, float> option>()
-            let clock = System.Diagnostics.Stopwatch.StartNew()
+/// Asks one item, and keeps the odds of each question it took.
+let ask (odds: RoadStep.Ask) (repeat: int) (item: Asked) =
+    task {
+        let seen = System.Collections.Concurrent.ConcurrentQueue<string * Map<string, float> option>()
+        let clock = System.Diagnostics.Stopwatch.StartNew()
 
-            let! said =
-                item.Ask(fun agent rule question words ->
-                    task {
-                        let! found = odds agent rule question words
-                        seen.Enqueue(agent, found)
-                        return found
-                    })
+        let! said =
+            item.Ask(fun agent rule question words ->
+                task {
+                    let! found = odds agent rule question words
+                    seen.Enqueue(agent, found)
+                    return found
+                })
 
-            let outcome =
-                { Part = item.Part
-                  Id = item.Id
-                  Repeat = repeat
-                  Want = item.Want
-                  Said = said
-                  Odds = List.ofSeq seen
-                  Seconds = clock.Elapsed.TotalSeconds }
-
-            record outcome
-            return outcome
-        })
-    |> TaskSeq.toListAsync
+        return
+            { Part = item.Part
+              Id = item.Id
+              Repeat = repeat
+              Want = item.Want
+              Said = said
+              Odds = List.ofSeq seen
+              Seconds = clock.Elapsed.TotalSeconds }
+    }
 
 /// One mark on its worst repeat. `Misses`: every item that went wrong on any repeat, with what was said.
 type Mark =

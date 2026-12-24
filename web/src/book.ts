@@ -38,17 +38,17 @@ export class Book {
     return this.turning !== undefined;
   }
 
+  /** When the leaf in the air has landed; at once if there is none. */
+  get landed(): Promise<void> {
+    return this.turning ?? Promise.resolve();
+  }
+
   /** Lay down a spread with no animation (landing any leaf in the air first, and dropping any turn queued behind it). */
   show(spread: Spread): void {
     this.shown++;
     this.landNow?.();
     this.left.replaceChildren(spread.left());
     this.right.replaceChildren(spread.right());
-  }
-
-  /** Replace only the right page (a finished page replacing its live draft, same spread). */
-  showRight(content: HTMLElement): void {
-    this.right.replaceChildren(content);
   }
 
   /** Turn to a spread. Resolves when the leaf has landed. A turn asked for while a leaf is in the air waits for it
@@ -78,7 +78,7 @@ export class Book {
 
     const front = el("div", { class: `face front page ${forward ? "right" : "left"}` }, old);
     const back = el("div", { class: `face back page ${forward ? "left" : "right"}` }, forward ? spread.left() : spread.right());
-    const leaf = el("div", { class: `leaf ${direction}`, "aria-hidden": "true" }, front, back, el("div", { class: "leaf-shade" }));
+    const leaf = el("div", { class: `leaf ${direction}`, "aria-hidden": "true" }, front, back);
     this.spread.appendChild(leaf);
     this.root.dataset.state = "turning";
 

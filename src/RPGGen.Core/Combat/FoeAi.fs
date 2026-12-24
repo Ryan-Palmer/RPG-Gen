@@ -56,14 +56,7 @@ let foeOrders
         |> Map.ofList
 
     let standingMembers = standingOn world combat PartySide
-
-    let weakest =
-        standingMembers
-        |> List.mapi (fun position combatant -> (world.Characters[combatant.Id].Hp.Current, position), combatant.Id)
-        |> List.sortBy fst
-        |> List.tryHead
-        |> Option.map snd
-
+    let weakest = foeTarget world combat
     let downed = fallen world combat
 
     let choosing =
@@ -83,34 +76,20 @@ let foeOrders
                 let block = world.Characters[foe.Id].StatBlock |> Option.defaultValue ""
                 let spread = spreadTarget world combat lastRound assigned foe.Id
 
+                // Only a Cruel foe gives the downed any weight (`Tactics.weight`).
                 let candidates =
-                    (standingMembers
-                     |> List.map (fun partyMember ->
-                         { Id = partyMember.Id
-                           Down = false
-                           Weakest = Some partyMember.Id = weakest
-                           StruckMe = struck partyMember.Id foe.Id
-                           Spread = Some partyMember.Id = spread }))
-                    @ (if temperament = Srd.Cruel then
-                           downed
-                           |> List.map (fun partyMember ->
-                               { Id = partyMember.Id
-                                 Down = true
-                                 Weakest = false
-                                 StruckMe = struck partyMember.Id foe.Id
-                                 Spread = false })
-                       else
-                           [])
-
-                let followed =
-                    match temperament with
-                    | Srd.Pack ->
-                        packs.TryFind block
-                        |> Option.filter (fun target -> candidates |> List.exists (fun one -> one.Id = target))
-                    | _ -> None
+                    [ for down, members in [ false, standingMembers; true, downed ] do
+                          for partyMember in members ->
+                              { Id = partyMember.Id
+                                Down = down
+                                Weakest = Some partyMember.Id = weakest
+                                StruckMe = struck partyMember.Id foe.Id
+                                Spread = Some partyMember.Id = spread } ]
 
                 let choice =
-                    followed |> Option.orElseWith (fun () -> Tactics.target (streamOf foe.Id) temperament candidates)
+                    match temperament, packs.TryFind block with
+                    | Srd.Pack, Some target -> Some target
+                    | _ -> Tactics.target (streamOf foe.Id) temperament candidates
 
                 match choice with
                 | None -> assigned, packs, picked
@@ -180,8 +159,11 @@ let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rn
                 standing before id
                 && after.Characters.TryFind id |> Option.exists (fun character -> character.Life <> Alive))
 
-        let wayOut (world: World) =
-            world.Locations.TryFind world.PartyLocation
+        // A foe that is Grappled or Restrained has no way out (#360).
+        let wayOut (world: World) (foe: Character) =
+            Some world.PartyLocation
+            |> Option.filter (fun _ -> not (Sheet.held foe))
+            |> Option.bind world.Locations.TryFind
             |> Option.bind (fun location ->
                 location.Exits |> List.tryFind (fun exit -> not (exit.Tags.Contains "locked")))
             |> Option.map _.To
@@ -212,7 +194,7 @@ let moraleWith (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rn
                     let broke =
                         match save with
                         | Checked(_, _, _, _, false) ->
-                            match Tactics.broken rng temperament (now.Zone = Some Close) (wayOut world) with
+                            match Tactics.broken rng temperament (now.Zone = Some Close) (wayOut world foe) with
                             | Flees toward -> [ CombatantLeft(foe.Id, LeftHow.Fled); CharacterMoved(foe.Id, toward) ]
                             | Yields -> [ AttitudeChanged(foe.Id, Indifferent) ]
                             | FightsOn -> []

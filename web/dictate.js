@@ -4,7 +4,7 @@
 // and forgotten. Loaded by its own script tag so main.ts stays untouched.
 //
 // The state is on #dictate for tests and styles: data-state (idle, asking, recording or hearing).
-import { byId, focusUnlessMoved } from "./dom.js";
+import { byId, el, focusUnlessMoved } from "./dom.js";
 import { listeningEvent } from "./voice.js";
 const talkKey = "F2";
 /** A press shorter than this is a slip, not speech. */
@@ -14,11 +14,12 @@ const longestMs = 30_000;
 const rate = 16_000;
 const form = byId("turn");
 const input = byId("input");
-const button = document.createElement("button");
-button.id = "dictate";
-button.type = "button";
-button.className = "plain-button dictate";
-button.title = `Hold to speak, or click to start and again to stop (or hold ${talkKey}); your words are written here for you to send`;
+const button = el("button", {
+    id: "dictate",
+    type: "button",
+    class: "plain-button dictate",
+    title: `Hold to speak, or click to start and again to stop (or hold ${talkKey}); your words are written here for you to send`,
+});
 byId("go").after(button);
 // The page's one status line (#64): dictation speaks there too, and clears only what it said itself.
 const status = byId("status");

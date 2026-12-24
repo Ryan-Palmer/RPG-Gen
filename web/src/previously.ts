@@ -3,7 +3,7 @@
 // it does not take clicks (only its close button does), and it goes when the reader turns a page, writes, opens a
 // story or closes it.
 import type { Recap } from "./api.js";
-import { el, roman } from "./dom.js";
+import { button, el, roman } from "./dom.js";
 
 export class Previously {
   constructor(private readonly card: HTMLElement) {
@@ -16,11 +16,9 @@ export class Previously {
 
   /** Show `recap`, replacing any earlier one. */
   show(recap: Recap): void {
-    const close = el("button", { class: "previously-close", type: "button", "aria-label": "Put the recap away", text: "×" });
-    close.addEventListener("click", () => this.hide());
     this.card.replaceChildren(
       el("h2", { class: "previously-title", text: "Previously…" }),
-      close,
+      button({ class: "previously-close", "aria-label": "Put the recap away", text: "×" }, () => this.hide()),
       el(
         "p",
         { class: "previously-chapter" },

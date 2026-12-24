@@ -3,14 +3,8 @@
 // is being written. The page's clock is faked, so the pause is skipped rather than waited out.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { pageCount, quill, shot, story, viewOf } from "./helpers.js";
 
-/** Screenshots for review in tests/e2e/screens/, only with RPGGEN_SCREENS=1 (as book.spec.ts). */
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-const takeScreens = process.env.RPGGEN_SCREENS === "1";
-
-const story = "silver-compass";
 /** web/src/suggest.ts `hesitation`, with room to spare. */
 const pause = 7_000;
 
@@ -21,13 +15,6 @@ const moves = {
   strange: "Ask the wind where the compass went",
 };
 
-async function pageCount(request: APIRequestContext): Promise<number> {
-  const response = await request.get(`/api/stories/${story}`);
-  expect(response.ok()).toBeTruthy();
-  return ((await response.json()) as { Pages: unknown[] }).Pages.length;
-}
-
-const quill = (page: BrowserPage) => page.locator("#input");
 const chips = (page: BrowserPage) => page.locator("#quill-suggestions .suggestion-chip");
 
 /** Every request for suggestions the page makes. */
@@ -40,7 +27,7 @@ function asked(page: BrowserPage): string[] {
 }
 
 /** Open the story on its latest page with the quill free; the page's clock is faked from the start. */
-async function open(page: BrowserPage, request: APIRequestContext) {
+async function openLatest(page: BrowserPage, request: APIRequestContext) {
   const count = await pageCount(request);
   await page.clock.install();
   await page.goto(`/#/${story}`);
@@ -60,7 +47,7 @@ async function turnOn(page: BrowserPage) {
 test.describe("suggested moves under the quill", () => {
   test("off by default: no chips and no request, however long the reader pauses", async ({ page, request }) => {
     const urls = asked(page);
-    await open(page, request);
+    await openLatest(page, request);
     await expect(page.locator("html")).toHaveAttribute("data-suggest", "off");
     await page.clock.fastForward(pause * 3);
     await expect(page.locator("#quill-suggestions")).toBeHidden();
@@ -69,7 +56,7 @@ test.describe("suggested moves under the quill", () => {
 
   test("turned on: three chips after a pause; a chip fills the quill and the reader still sends it", async ({ page, request }) => {
     const urls = asked(page);
-    const count = await open(page, request);
+    const count = await openLatest(page, request);
     await turnOn(page);
 
     // Typing is not hesitating: no request while the quill holds words.
@@ -85,7 +72,7 @@ test.describe("suggested moves under the quill", () => {
     await expect(chips(page).nth(1)).toContainText(moves.careful);
     await expect(chips(page).nth(2)).toContainText(moves.strange);
     await expect(chips(page).nth(0).locator(".suggestion-kind")).toHaveText("bold");
-    if (takeScreens) await page.screenshot({ path: path.join(screens, "suggested-moves.png") });
+    await shot(page, "suggested-moves");
     expect(urls).toHaveLength(1);
 
     // A chip fills the quill (replacing its words); nothing is sent.
@@ -107,9 +94,9 @@ test.describe("suggested moves under the quill", () => {
     expect(urls).toHaveLength(1);
 
     // The new page is written with the move as its words, never a suggestion of its own.
-    await expect(page.locator("#book")).toHaveAttribute("data-page", String(count), { timeout: 20_000 });
-    await expect(quill(page)).toBeEnabled({ timeout: 20_000 });
-    const view = (await (await request.get(`/api/stories/${story}`)).json()) as { Pages: { Input: string }[] };
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(count));
+    await expect(quill(page)).toBeEnabled();
+    const view = await viewOf<{ Pages: { Input: string }[] }>(request);
     expect(view.Pages.at(-1)?.Input).toBe(moves.careful);
     expect(JSON.stringify(view)).not.toContain(moves.bold);
 
@@ -121,7 +108,7 @@ test.describe("suggested moves under the quill", () => {
 
   test("turned off again: the chips go and the choice survives a reload", async ({ page, request }) => {
     const urls = asked(page);
-    await open(page, request);
+    await openLatest(page, request);
     await turnOn(page);
     await page.clock.fastForward(pause);
     await expect(chips(page)).toHaveCount(3);

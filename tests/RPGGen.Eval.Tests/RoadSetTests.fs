@@ -9,7 +9,10 @@ open RPGGen.Eval
 let private set = RoadSet.load (System.IO.Path.Combine(Context.repoRoot, "evals", "roads")) "blind"
 
 let private items = RoadSet.asked set
-let private marksOf odds = RoadSet.marks ((RoadSet.run odds items 1 ignore).GetAwaiter().GetResult())
+
+let private marksOf odds =
+    items |> List.map (fun item -> (RoadSet.ask odds 1 item).GetAwaiter().GetResult()) |> RoadSet.marks
+
 let private passed marks = marks |> List.map (fun (mark: RoadSet.Mark) -> mark.Name.Substring(0, 2), mark.Passed)
 
 [<Tests>]

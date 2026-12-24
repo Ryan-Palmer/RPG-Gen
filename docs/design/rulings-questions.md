@@ -79,7 +79,7 @@ unchanged, wrong drinks still 1. The blind set stays 18/24.
 
 ## 4. Gate (written 11 Dec, before any run; amended the same evening, still before any run)
 
-**Step 0, probe (not gated).** `rulings --probe --repeats 1 --label 181-probe`: one off-set line per question
+**Step 0, probe (not gated; deleted 23 Dec, #359).** `rulings --probe --repeats 1 --label 181-probe`: one off-set line per question
 (`RulingsSet.probes`), printing the raw first-token odds. If any question's answer words hold under half the mass in
 either order (a name split into a one-letter first token, say), stop: report it, and do not run the gated sets. Any
 change to the answer words is tried on probe lines only, then the gated runs follow unchanged.

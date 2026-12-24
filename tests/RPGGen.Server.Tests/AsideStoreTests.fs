@@ -3,7 +3,6 @@
 module RPGGen.Server.Tests.AsideStoreTests
 
 open System
-open System.IO
 open Expecto
 open FsCheck
 open FsCheck.FSharp
@@ -88,22 +87,19 @@ let tests =
               config
               "turns, answers and tear-outs: the stored story is the model's, and so is a fork at any page"
               (fun (steps: Step list, forkAt: NonNegativeInt) ->
-                  let root = Path.Combine(Path.GetTempPath(), $"rpggen-asides-{Guid.NewGuid():N}")
-                  let stories = Store.StoriesRoot root
+                  use folder = new Fixture.Stories()
+                  let stories = folder.Root
                   let id = "asides"
 
-                  try
-                      Expect.isOk (Store.create stories (header id)) "created"
-                      Expect.isOk (Store.append stories id (page 0)) "opening"
-                      let model = run stories id steps
-                      let story = Expect.wantOk (Store.load stories id) "loads"
-                      Expect.equal (asidesOf story) model "asides on their pages"
-                      Expect.equal story.World (worldOf model) "the world folds them"
+                  Expect.isOk (Store.create stories (header id)) "created"
+                  Expect.isOk (Store.append stories id (page 0)) "opening"
+                  let model = run stories id steps
+                  let story = Expect.wantOk (Store.load stories id) "loads"
+                  Expect.equal (asidesOf story) model "asides on their pages"
+                  Expect.equal story.World (worldOf model) "the world folds them"
 
-                      let at = forkAt.Get % model.Length
-                      let forked = Expect.wantOk (Store.fork stories id at 2UL DateTimeOffset.UtcNow) "forked"
-                      let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
-                      Expect.equal (asidesOf child) (List.take (at + 1) model) "the fork's asides"
-                      Expect.equal child.World (worldOf (List.take (at + 1) model)) "the fork's world"
-                  finally
-                      Directory.Delete(root, true)) ]
+                  let at = forkAt.Get % model.Length
+                  let forked = Expect.wantOk (Store.fork stories id at 2UL DateTimeOffset.UtcNow) "forked"
+                  let child = Expect.wantOk (Store.load stories forked.Id) "the fork loads"
+                  Expect.equal (asidesOf child) (List.take (at + 1) model) "the fork's asides"
+                  Expect.equal child.World (worldOf (List.take (at + 1) model)) "the fork's world") ]

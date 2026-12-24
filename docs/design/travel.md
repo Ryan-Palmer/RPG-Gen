@@ -108,7 +108,7 @@ If #286 would not let a danger begin now (a fight lately, a hero down), there is
 - **When:** the party comes to a place with work on offer (`Hubs`), one time in four, or meets a traveller on the road, one time in two. Never two offers at once.
 - **Where to:** a place at least half an hour's walk off that they have not been to. Half the time code picks one where a missable event waits (#336), if there is one; otherwise any. So an offer proves
   nothing. That one may be a place no page has named yet: the carter is then who tells them of it. **Never the place of the act's turning point:** the party chooses to go there itself.
-- **What it costs:** the SRD's fare of 3 copper a mile, in whole gold and at least 1, for the whole party. Or a hand with the load, for nothing.
+- **What it costs:** 3 copper a mile (our own fare: the SRD 5.2.1 has none), in whole gold and at least 1, for the whole party. Or a hand with the load, for nothing.
 - **What it gives:** the whole way in one page, and nothing stops it. Places they pass are seen from the road, not visited. The road back is then theirs to use.
 - **An offer, never a push.** It stands as long as they stay in the place, however many pages. It is told once and not repeated. When they leave, it is gone and nothing is said.
 
@@ -253,7 +253,7 @@ It goes in three asks: the questions (10), the pages (15), then stories and cass
 of the odds on the place, so a stricter limit would not help. NONE said only "none of these", and the mixed act was one clause among six.
 
 Round 2 (24 December, `20261224-015043-348-tune2`, build `51555d9e`, three repeats) gave the mixed act an answer word of its own, LATER. L1 to L4 as before, G2 with no miss. **G1 failed: 5 of 12 plain journeys stayed at home on the
-worst repeat.** The word took plain short moves too. Its odds were also not seen: they came back near 0 while up to 74% was missing, most likely because the model writes it as "L" and "ATER" and `Llm.parseOdds` leaves out a single
+worst repeat.** The word took plain short moves too. Its odds were also not seen: they came back near 0 while up to 74% was missing, because the model writes it as "L" and "ATER" (read from its vocabulary, #417) and `Llm.parseOdds` leaves out a single
 letter; so the places' shares were counted too high. The blind set was not run.
 
 Round 3 (24 December, `20261224-035517-348-tune3`, build `fc2c02a8`, three repeats) put the first question back and asked `firstcheck` (YES or NO: do they do something else here before they leave?) after it, only when a place was sure; they

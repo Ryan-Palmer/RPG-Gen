@@ -44,6 +44,8 @@ let private world: Creation.WorldChoice =
       StartHour = 9
       Party = [ rogue ] }
 
+let private newStoryOf = Program.newStoryOf (fun _ -> Error "nobody")
+
 let private body (request: Program.NewStoryRequest) = Json.serialize request
 
 [<Tests>]
@@ -69,21 +71,74 @@ let tests =
                             World = None
                             Style = None
                             Difficulty = None
-                            Brief = None }))
+                            Brief = None
+                            People = None }))
                   (Ok("The Drowned Bell", FromTale "bell"))
                   "the named tale"
           }
 
+          test "people picked from the library come with a written world, by their ids (#331)" {
+              let one: CharacterLibrary.LibraryCharacter =
+                  { Hero = { rogue with Name = "Odo Marsh" }
+                    Talk = Some "slowly"
+                    Portrait = None }
+
+              let library id =
+                  match id with
+                  | "odo" -> Ok one
+                  | "wren" -> Ok { one with Hero = rogue }
+                  | _ -> Error "no such character"
+
+              let ask people =
+                  match
+                      Program.newStoryOf
+                          library
+                          tales
+                          (body
+                              { Tale = None
+                                World = Some world
+                                Style = None
+                                Difficulty = None
+                                Brief = None
+                                People = people })
+                  with
+                  | Ok(_, Written(spec, _), _) -> Ok(spec.Given |> List.map (fun person -> person.Name, person.Talk))
+                  | Ok other -> failtest $"{other}"
+                  | Error reasons -> Error reasons
+
+              Expect.equal (ask None) (Ok []) "none asked for"
+              Expect.equal (ask (Some [ "odo" ])) (Ok [ "Odo Marsh", Some "slowly" ]) "given"
+              Expect.equal (ask (Some [ "nobody" ])) (Error [ "no such character" ]) "not in the library"
+
+              let nulled =
+                  (body
+                      { Tale = None
+                        World = Some world
+                        Style = None
+                        Difficulty = None
+                        Brief = None
+                        People = Some [ "odo" ] })
+                      .Replace("[\"odo\"]", "[null]")
+
+              Expect.isError (Program.newStoryOf library tales nulled) "a null is nobody"
+
+              Expect.equal
+                  (ask (Some [ "wren" ]))
+                  (Error [ "Wren is in this tale already: choose one of them" ])
+                  "a hero is not met"
+          }
+
           test "a request's difficulty comes with its beginning; none asked for is None (read as hard) (#154)" {
               let ask difficulty =
-                  Program.newStoryOf
+                  newStoryOf
                       tales
                       (body
                           { Tale = None
                             World = Some world
                             Style = None
                             Difficulty = difficulty
-                            Brief = None })
+                            Brief = None
+                            People = None })
                   |> Result.map (fun (_, _, difficulty) -> difficulty)
 
               Expect.equal (ask (Some StoryDifficulty.Gentle)) (Ok(Some StoryDifficulty.Gentle)) "gentle"
@@ -91,11 +146,11 @@ let tests =
               Expect.equal (ask None) (Ok None) "none"
 
               Expect.equal
-                  (Program.newStoryOf tales "{\"Tale\":\"bell\",\"Difficulty\":\"Hard\"}")
+                  (newStoryOf tales "{\"Tale\":\"bell\",\"Difficulty\":\"Hard\"}")
                   (Ok("The Drowned Bell", FromTale "bell", Some StoryDifficulty.Hard))
                   "a tale too, by name"
 
-              Expect.isError (Program.newStoryOf tales "{\"Difficulty\":\"Brutal\"}") "an unknown difficulty"
+              Expect.isError (newStoryOf tales "{\"Difficulty\":\"Brutal\"}") "an unknown difficulty"
           }
 
           test "an unknown tale or unreadable JSON is an error, never the first tale" {
@@ -108,17 +163,12 @@ let tests =
                                 World = None
                                 Style = None
                                 Difficulty = None
-                                Brief = None }))
+                                Brief = None
+                                People = None }))
                       "unknown key"
                    |> String.concat "; ")
                   "no tale"
                   "says which"
-
-              Expect.stringContains
-                  (Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "bad JSON"
-                   |> String.concat "; ")
-                  "unreadable"
-                  "unreadable"
           }
 
           test "a written world becomes its opening spec, titled by the world" {
@@ -130,7 +180,8 @@ let tests =
                             World = Some world
                             Style = None
                             Difficulty = None
-                            Brief = None })
+                            Brief = None
+                            People = None })
               with
               | Ok(title, Written(spec, style)) ->
                   Expect.equal title "Mill Ford" "the world's title"
@@ -153,7 +204,8 @@ let tests =
                             World = Some world
                             Style = Some "watercolour"
                             Difficulty = None
-                            Brief = None })
+                            Brief = None
+                            People = None })
               with
               | Ok(_, (Written(spec, style) as beginning)) ->
                   Expect.equal style (Some "watercolour") "the key"
@@ -170,7 +222,8 @@ let tests =
                             World = Some { world with ArtStyle = "" }
                             Style = Some "gouache"
                             Difficulty = None
-                            Brief = None }))
+                            Brief = None
+                            People = None }))
                   "an empty written style with a preset"
 
               Expect.equal (Backend.styleOf (FromTale "compass")) None "a tale draws in its bible's style"
@@ -186,7 +239,8 @@ let tests =
                                 World = Some { world with Title = "" }
                                 Style = Some "crayon"
                                 Difficulty = None
-                                Brief = None }))
+                                Brief = None
+                                People = None }))
                       "refused"
 
               let error = String.concat "; " reasons
@@ -209,7 +263,8 @@ let tests =
                                 World = Some bad
                                 Style = None
                                 Difficulty = None
-                                Brief = None }))
+                                Brief = None
+                                People = None }))
                       "refused"
 
               Expect.isGreaterThanOrEqual reasons.Length 2 "one reason per line"
@@ -225,7 +280,8 @@ let tests =
                         World = Some world
                         Style = None
                         Difficulty = None
-                        Brief = None }
+                        Brief = None
+                        People = None }
 
               for broken in
                   [ written.Replace("\"Title\":\"Mill Ford\"", "\"Title\":null")

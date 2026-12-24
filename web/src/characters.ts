@@ -2,7 +2,7 @@
 // copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
 import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
 import type { CharacterLibrary, CreationView, LibraryCharacter } from "./api.js";
-import { el, svg } from "./dom.js";
+import { button as made, el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { cameo } from "./panels.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
@@ -19,11 +19,9 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
   let writing = false;
 
   const heading = (text: string) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
-  const button = (text: string, act: () => void, name = "plain-button") => {
-    const made = el("button", { type: "button", class: name, text });
-    made.addEventListener("click", act);
-    return made;
-  };
+  /** `whom`: said after the button's words to a screen reader, where many buttons have the same ones. */
+  const button = (text: string, act: () => void, name = "plain-button", whom?: string) =>
+    made({ class: name, text, "aria-label": whom && `${text} ${whom}` }, act);
 
   /** `said`: what was just done, told once the page is drawn again; the keyboard then starts from the heading. */
   const load = (said?: string) => {
@@ -34,7 +32,8 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
         showLibrary(library);
         if (said === undefined) return;
         root.querySelector<HTMLElement>(".panel-title")?.focus();
-        status.textContent = said;
+        // A moment after its line is on the page: a screen reader tells what changes in it, not what it came with.
+        window.setTimeout(() => (status.textContent = said), 150);
       },
       (error: Error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))),
     );
@@ -42,9 +41,15 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
 
   const change = (one: LibraryCharacter, what: "copy" | "delete") => {
     if (what === "delete" && !confirm(`Delete ${one.Hero.Name || one.Id} from the character library? They cannot be brought back. Stories they are in keep them.`)) return;
+    // One change at a time: the library is drawn again after it, with new buttons (#361).
+    const buttons = [...root.querySelectorAll("button")];
+    buttons.forEach((button) => (button.disabled = true));
     void changeLibrary(one.Id, what).then(
       () => load(`${one.Hero.Name} is ${what === "copy" ? "copied" : "gone"}.`),
-      (error: Error) => (status.textContent = error.message),
+      (error: Error) => {
+        buttons.forEach((button) => (button.disabled = false));
+        status.textContent = error.message;
+      },
     );
   };
 
@@ -68,9 +73,9 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
         el(
           "div",
           { class: "library-character-actions" },
-          button("Edit", () => showForm(one)),
-          button("Copy", () => change(one, "copy")),
-          button("Delete", () => change(one, "delete")),
+          button("Edit", () => showForm(one), undefined, one.Hero.Name),
+          button("Copy", () => change(one, "copy"), undefined, one.Hero.Name),
+          button("Delete", () => change(one, "delete"), undefined, one.Hero.Name),
         ),
       ),
     );
@@ -115,7 +120,7 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
       { novalidate: true },
       heading(one ? `Changing ${one.Hero.Name}` : "A New Character"),
       el("ol", { class: "party-cards alone" }, sheet.root),
-      field("How they talk", talk, "Kept with them; no story uses it yet."),
+      field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."),
       refused.root,
       el("div", { class: "wizard-actions" }, leaveIt, save),
     );

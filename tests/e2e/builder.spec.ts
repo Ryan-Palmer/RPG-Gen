@@ -2,21 +2,12 @@
 // fantasy form; any other fits; the brief is always the same (FakeEngine.brief).
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-
-async function shot(page: BrowserPage, name: string) {
-  if (process.env.RPGGEN_SCREENS !== "1") return;
-  await page.waitForTimeout(800); // let the panel finish fading in
-  await page.screenshot({ path: path.join(screens, `${name}.png`) });
-}
+import { shot, still } from "./helpers.js";
 
 async function openTalk(page: BrowserPage) {
   await page.goto("/#/silver-compass");
   await expect(page.locator("#right-page .page-content")).toBeVisible(); // opened: opening a story closes the panel
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await still(page);
   await page.getByRole("button", { name: "New story" }).click();
   await page.locator("[data-own]").click();
   await expect(page.locator("form.wizard")).toBeVisible();
@@ -36,21 +27,21 @@ async function begin(page: BrowserPage) {
   const begun = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/stories");
   await page.getByRole("button", { name: "Begin this tale" }).click();
   const body = (await begun).postDataJSON() as Record<string, unknown>;
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
   return body;
 }
 
 test.describe("the quest builder", () => {
   test("a talk: a misfit is offered its fantasy form, and the story begins with the brief", async ({ page }) => {
     await openTalk(page);
-    await shot(page, "talk-start");
+    await shot(page, "talk-start", 800);
     await press(page, "Talk it over");
     await expect(question(page)).toHaveText("What kind of world is it?");
-    await shot(page, "talk-question");
+    await shot(page, "talk-question", 800);
 
     await say(page, "We live on a spaceship");
     await expect(talk(page).locator(".talk-offer")).toContainText("a mage at its helm");
-    await shot(page, "talk-offer");
+    await shot(page, "talk-offer", 800);
     // Said another way: the words are still there to change.
     await press(page, "Say it another way");
     await expect(talk(page).locator("textarea")).toHaveValue("We live on a spaceship");
@@ -71,7 +62,7 @@ test.describe("the quest builder", () => {
     await expect(question(page)).toHaveText("Where should the tale go?");
     await press(page, "You decide");
     await expect(question(page)).toHaveText("How long a tale?");
-    await shot(page, "talk-scale");
+    await shot(page, "talk-scale", 800);
 
     const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/creation/brief");
     await press(page, "A short tale");
@@ -92,7 +83,7 @@ test.describe("the quest builder", () => {
     await expect(page.locator(".surprise-status")).toContainText("Change anything");
     await expect(page.locator(".wizard-errors")).toBeHidden();
     await page.locator("form.wizard").evaluate((form) => form.scrollIntoView());
-    await shot(page, "talk-brief");
+    await shot(page, "talk-brief", 800);
 
     const body = await begin(page);
     expect(body.Brief).toMatchObject({ MainQuest: "Find who is stealing the city's bells.", Scale: "Short" });
