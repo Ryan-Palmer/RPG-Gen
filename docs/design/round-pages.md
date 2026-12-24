@@ -172,3 +172,29 @@ reads head 0, new 1, which is inside mark 8. The mark stays, and `LengthOk` is l
 
 It is measured on `evals/scenarios/rounds-2/`: 43 saved fights in none of the other sets and read by nobody. Head and new again, all marks of section 4 as they stand,
 new readers. The first 43 fights are spent.
+
+## 6. A blow nobody rolled (the last design step, 24 Dec, before its code)
+
+**Why `AttackWithoutDice` scored 0.** It misses all six blows the reader found, and fight 09, page 11, in all three plays. It looks for a person as the subject of an attack word. The pages say it in other ways:
+- the blow or the weapon is the subject: "her strike found only empty air", "her warhammer swinging in a heavy arc";
+- "lunged forward with her warhammer" (the list has only "lunged with"), and "thrusting his quarterstaff" (not in the list);
+- "he managed to strike", which "to" rules out as only a wish;
+- whoever was in a contest counts as having struck, so a blow beside a lost shove passes.
+
+**The check.** One function in Core, moved there from the metric and then widened for these four; play and the metric both call it. Three commits: moved with no change; widened, with its tests; used in play. For a contest it asks only for a weapon's blow, since a shove may be told as a shove.
+
+**The repair.** The text has streamed by then, so a sentence at the end cannot take the blow back. One short call gets the page, the sentence with the blow and that person's true line, and writes that one sentence again. Code puts it in the old
+one's place in the stored page. The reader sees it change when the page is finished (`PageReady` already carries the whole page, so the web page needs no change), and the voice reads the mended page. If the new sentence still tells a blow, or
+the call fails, the old one stays: the page is never worse than today. At most one extra call a page: a loss that is left out goes first.
+
+**Limits for the check, offline, no model** (written before it is widened):
+
+| | On | Limit |
+|---|---|---|
+| a | The 225 labelled turns: blows found | at least 5 of the reader's 6 |
+| b | The same: alarms on turns the reader called "no" | at most 2 of 217 |
+| c | Round pages no check was written on (other saved runs), a blind reader on every alarm, at most 60 | at least 3 in 4 are true |
+| d | The same pages, a blind reader on 100 turns with no alarm | at most 3 hold a blow |
+
+The two turns the reader was unsure of count for neither. a and b are the pages the check is written on, so c and d are the real test. If one fails, the check does not go into play. The marks in section 4 do not move, and the metric in mark 8 is
+the widened one for both arms. If the pair fails after this step, #400 goes to the Backlog with this record.
