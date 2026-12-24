@@ -652,8 +652,9 @@ let freedMargin = 1536
 
 /// Evict ComfyUI's models and wait until the device's memory is back to `before` + `freedMargin` MiB. Sent again each second
 /// (FreeTimeout / 30): ComfyUI misses a /free that comes while it tidies up after a prompt, and one failed reading says
-/// little. Without a reading `before` nothing shows when the memory is back, so it takes the whole FreeTimeout. On its own
-/// token: a caller who cancelled the pictures still needs the memory back.
+/// little. Without a reading `before` nothing shows when the memory is back, so it takes the whole FreeTimeout. A
+/// ComfyUI that is not running has nothing to give back, and is not waited for (#479). On its own token: a caller who
+/// cancelled the pictures still needs the memory back.
 let freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
     task {
         let limit = client.Settings.FreeTimeout
@@ -685,13 +686,19 @@ let freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, st
                     if Result.isError back then
                         do! next
             }
-            |> TaskSeq.takeWhileInclusive Result.isError
+            |> TaskSeq.takeWhileInclusive (function
+                | Error error -> not (error.StartsWith Comfy.notRunning)
+                | Ok _ -> false)
             |> TaskSeq.tryLast
 
         return
             last
             |> Option.defaultValue (Error "no time")
-            |> Result.mapError (fun error -> $"{error}; /free sent for {limit.TotalSeconds} s")
+            |> Result.mapError (fun error ->
+                if error.StartsWith Comfy.notRunning then
+                    error
+                else
+                    $"{error}; /free sent for {limit.TotalSeconds} s")
     }
 
 /// Room the text encoder needs on the GPU, MiB: 4,632 of weights, ~600 of CUDA context, and space to work.

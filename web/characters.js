@@ -1,7 +1,7 @@
 // The character library (#330, docs/design/character-library.md): characters kept outside the stories, to see, make, change,
 // copy and delete. Its form is the new-story wizard's own character card; the rules are the server's.
 import { changeLibrary, characterFile, getCharacters, saveCharacter } from "./api.js";
-import { button as made, el, svg } from "./dom.js";
+import { button as made, el, focusUnlessMoved, svg } from "./dom.js";
 import { icons } from "./icons.js";
 import { cameo } from "./panels.js";
 import { CharacterCard, enterMovesOn, field, lines, reasonsBox } from "./wizard.js";
@@ -27,6 +27,7 @@ export function createCharacters(offer, back) {
             window.setTimeout(() => (status.textContent = said), 150);
         }, (error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))));
     };
+    root.append(heading("The Characters")); // the panel is named by it as it opens, before the library is read
     const change = (one, what) => {
         if (what === "delete" && !confirm(`Delete ${one.Hero.Name || one.Id} from the character library? They cannot be brought back. Stories they are in keep them.`))
             return;
@@ -74,8 +75,10 @@ export function createCharacters(offer, back) {
                 .catch((error) => [error.message])
                 .then((reasons) => {
                 save.disabled = leaveIt.disabled = false;
-                if (reasons.length)
+                if (reasons.length) {
+                    focusUnlessMoved(save); // which lost the focus as it was greyed out
                     return refused.show(reasons);
+                }
                 leave(`${character.Hero.Name.trim()} is in the library.`);
             });
         });

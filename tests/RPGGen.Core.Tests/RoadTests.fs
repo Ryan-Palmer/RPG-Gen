@@ -505,9 +505,21 @@ let tests =
                     let onward = Expect.wantSome (Road.alone pages stopped kiln) "on to the kiln"
                     Expect.isLessThan (Road.marching stopped onward) 61 "a short walk's length"
                     Expect.isGreaterThanOrEqual (Road.marching stopped onward) 30 "half an hour or more"
+
+                    // A path that a page finds there is none of that road (#479).
+                    let cave = LocationId "cave"
+
+                    let found =
+                        pages
+                        @ [ page
+                                pages.Length
+                                (place cave "Cave" :: way stopped.PartyLocation cave
+                                 @ [ miles stopped.PartyLocation cave 3 Terrain.Open ]) ]
+
+                    Expect.isNone (Road.alone found (Evolve.ofPages found) cave) "three miles, up to a cave"
                 }
 
-                test "the ways a page made are the ones with no length, once each, and never a roadside's" {
+                test "the ways a page made are the ones with no length, once each, and not a stop's own two" {
                     let before = Evolve.ofPages (story [])
                     let camp = LocationId "camp"
                     let after = Evolve.fold before (place camp "Camp" :: way foot camp)
@@ -522,6 +534,9 @@ let tests =
                     Expect.isEmpty (Road.newWays before measured) "it has a length"
                     let _, stopped = travel (stopAt80 1) (story []) mill
                     Expect.isEmpty (Road.newWays before stopped) "a roadside"
+
+                    let led = Evolve.fold stopped (place camp "Camp" :: way stopped.PartyLocation camp)
+                    Expect.hasLength (Road.newWays stopped led) 1 "but a way that a page found there (#479)"
                 }
 
                 test "a new way is at least half as long as the road that joins its ends already (#458)" {
