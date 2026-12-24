@@ -1,7 +1,8 @@
 // #327, the roll with places (docs/design/world-first.md section 14). Three arms on the same worlds:
 //   H: today's spine request.  P: a roll of 7 places and 5 people who live at them, one call that names them for the world and
 //   picks one of three troubles, then the spine over them.  N: today's request with names and their pronouns on offer, no more.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/world-first-327/run2.fsx <dry | smoke | gate>
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/world-first-327/run2.fsx <check | dry | smoke | gate>
+//   check: no model; builds every request of both runs and lists what is missing.
 //   dry: no model. smoke: P and N once on each of run 1's six worlds (seen). gate: H, P and N 8 times on each of the six of
 //   worlds2.json (never run before), and P on the typed briefs. Writes evals/runs/<stamp>-327-places-<mode>/drafts.jsonl.
 #load "../refs.fsx"
@@ -171,7 +172,28 @@ let jobs =
 let rollFor (opening: string) (repeat: int) (spec: Setup.OpeningSpec) =
     PlacesRoll.roll opening repeat (spec.Brief |> Option.map (fun brief -> brief.Places.Length) |> Option.defaultValue 0)
 
-if mode = "dry" then
+if mode = "check" then
+    // Every request the runs can send, with each of the three troubles: a missing row or an unfilled slot shows here.
+    let all = [ for id, spec in seen @ unseen do for repeat in 1..8 -> id, id, repeat, spec
+                for id, opening, spec in briefs -> id, opening, 1, spec ]
+    let problems =
+        [ for id, opening, repeat, spec in all do
+              let world = worldOf spec
+              let rolled = rollFor opening repeat spec
+              for trouble in [ First; Second; Third ] do
+                  try
+                      let words =
+                          { Trouble = trouble
+                            Places = rolled.Places |> List.mapi (fun index row -> { Name = $"PLACE {index + 1}"; Line = row.See; Trade = "trade" }) }
+                      let text = wordsRequest world rolled + request world (Some(settled world rolled words)) + request world (Some(offered rolled))
+                      if text.Contains '{' || text.Contains '}' then $"{id} {repeat} {trouble}: an unfilled slot"
+                      if rolled.Troubles.Length <> 3 || rolled.People.Length <> PlacesRoll.peopleCount || rolled.Things.Length <> PlacesRoll.peopleCount then
+                          $"{id} {repeat}: {rolled.Troubles.Length} troubles, {rolled.People.Length} people, {rolled.Things.Length} things"
+                      if (rolled.People |> List.distinctBy _.Trade).Length < rolled.People.Length then $"{id} {repeat}: a trade twice"
+                  with error -> $"{id} {repeat} {trouble}: {error.Message}" ]
+    printfn $"{all.Length} rolls, {problems.Length} problems"
+    problems |> List.distinct |> List.iter (printfn "%s")
+elif mode = "dry" then
     for id, spec in seen @ unseen do
         for repeat in 1..8 do
             let rolled = rollFor id repeat spec

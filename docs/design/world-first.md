@@ -592,7 +592,7 @@ only what the story needs. The world's settings (coast, farm ...) are labelled b
 
 N asks if names and pronouns can go into the app alone. Runs 1 and 2 cannot say: names were always sent with a threat and an owner, their list pushed the places out, and pronouns were not saved, so nobody has counted them.
 
-- **Smoke first:** P and N once on each of run 1's six worlds (12 plans). Read for plain faults only; one repair is allowed, and it is written here.
+- **Smoke first:** P and N once on each of run 1's six worlds (12 plans). Read for plain faults only; one repair is allowed, and it is written here. To look for: wants that need a neighbour or family who lives elsewhere, wants copied into the cast and never used, a trade that does not fit the pronoun, and pronouns counted right by the scorer. The time of the run is given again from the smoke's seconds.
 - **The run:** 8 plans in each arm on each of the six worlds of `worlds2.json`, which no run has used, and P on the six typed briefs: 150 plans. It is run once. No tuning on these worlds after it.
 - **Readers:** two fresh ones with run 1's words, on H and P mixed and masked. New for them: every place of both arms in one shuffled list, each with "is there a reason to go there: something to see, to find out, to do, or somebody to meet? yes or no".
   Two others read H and N for "hangs together" alone. A reader of another model reads three of the worlds; reported, not counted.
@@ -613,6 +613,10 @@ N asks if names and pronouns can go into the app alone. Runs 1 and 2 cannot say:
 **Where the 3 comes from.** The same 48 plans of H were read twice, by two pairs of readers. 5 of the 48 verdicts changed (4 down, 1 up). Noise of that size moves the gap between two arms by about 2.2 plans (one standard deviation), so 3 is
 about what readers alone do in 9 runs of 10. The plans themselves vary too. With both counted by simulation: an arm just as good as H fails mark 2 in 15% of runs; one that is truly 5 plans worse passes in 37%, 7 worse in 18%, 10 worse in 7%. So the mark finds a large loss, not a small one.
 *Said openly:* the tuned short roll was exactly 3 below H and would have met this mark. It failed the old one, and stays failed.
+
+**7a is the easy one.** The call that words a place is asked for something odd about it, so 7a can hardly fail; it is a check on the tables and the wording. 7b, the places that the story uses, is the mark that the short roll failed.
+
+**Order of reading.** A reader gets the list of places only after their answers on the plans are saved, since the style of P's places could give its plans away.
 
 **N on its own:** mark 5 (names 42 of 48, pronouns 95%), mark 6, hangs together at most 3 plans fewer than H, and at most 0.3 places a plan fewer than H.
 
