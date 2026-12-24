@@ -88,7 +88,8 @@ let sheet =
           let moment = if event.Moment = InTheNight then "in the night" else "as the party wakes"
           yield $"## {id}"
           yield $"THE PAGE BEFORE: {(List.last before).Narration}"
-          yield $"CLOCK BEFORE: {hour (Evolve.ofPages before)}. CLOCK AT THE PAGE'S END: {hour (Evolve.ofPages (before @ [ page ]))}"
+          let after = hour (Evolve.ofPages (before @ [ page ]))
+          yield $"CLOCK BEFORE: {hour (Evolve.ofPages before)}. CLOCK AT THE PAGE'S END: {after}"
           yield text "Input" row |> sprintf "THE PLAYER WROTE: %s"
           yield $"PLANNED EVENT ({moment}; it may or may not be on this page): {event.What}"
           yield $"THE PAGE: {page.Narration}\n"
@@ -96,9 +97,9 @@ let sheet =
           let start = number "Start" row
           let told = first |> List.find (fun one -> number "Start" one = start && text "Arm" one = "told")
           yield $"## {id}"
-          yield $"THE FIRST PAGE: {(read<Page> "Page" told).Narration}"
+          yield sprintf "THE FIRST PAGE: %s" (read<Page> "Page" told).Narration
           yield text "Input" row |> sprintf "THE PLAYER ANSWERED: %s"
-          yield $"THE SECOND PAGE: {(read<Page> "Page" row).Narration}\n"
+          yield sprintf "THE SECOND PAGE: %s\n" (read<Page> "Page" row).Narration
       for row in rows |> List.filter (fun row -> (field "Drafts" row).IsSome) do
           let start = number "Start" row
           let world = Evolve.ofPages (saved starts[start])
