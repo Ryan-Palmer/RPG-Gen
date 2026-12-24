@@ -107,7 +107,7 @@ let tests =
                           ((Slice.narratorsState seen pages).Contains $"{who.Name}: they")
                           "hidden from the Narrator"
 
-              for prompt in [ Prompts.narrator; Prompts.turnNarrator; Prompts.resolver ] do
+              for prompt in [ Prompts.narrator; Prompts.resolver ] do
                   Expect.isFalse (prompt.Contains "after a name") "the standing instructions say nothing of brackets"
 
               let older = withPronouns (fun _ -> None)
@@ -116,18 +116,6 @@ let tests =
                   (Slice.resolversState older pages)
                   (Slice.stateSlice older pages)
                   "an older log: the slice alone"
-          }
-
-          test "a turn page's storyteller has the others' instructions but for the ending, the last line (#387)" {
-              let split (prompt: string) =
-                  let lines = prompt.Split '\n' |> List.ofArray
-                  List.truncate (lines.Length - 1) lines, List.last lines
-
-              let others, invites = split Prompts.narrator
-              let turns, atBeat = split Prompts.turnNarrator
-              Expect.equal turns others "the same but for one line"
-              Expect.stringStarts invites "End on a moment that invites the next deed" "rounds and openings, as before"
-              Expect.stringStarts atBeat "End where the beat ends" "a turn page"
           }
 
           test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {

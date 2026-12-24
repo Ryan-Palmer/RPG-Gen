@@ -137,7 +137,7 @@ let private playAnswering
 
                             member _.GetService(_, _) = null
                             member _.Dispose() = () }
-                TurnNarrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
+                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
 
         let send sent = Pipeline.turnOrAsk engine PipelineTests.header story sent ignore CancellationToken.None
 

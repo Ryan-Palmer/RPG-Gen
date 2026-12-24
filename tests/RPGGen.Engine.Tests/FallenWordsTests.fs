@@ -107,21 +107,17 @@ let private turnOn (ops: Op list) (pages: Page list) (input: string) (acts: Plan
                       Summary = "It rained." }
             )
 
-        // Two storytellers (#387): an aftermath has the one of the rounds and the opening.
         let narrated, narrator = recording "The rain falls on them both."
-        let turnNarrated, turnNarrator = recording "The rain stops."
 
         let engine =
             { Shared.create http Llm.defaults with
                 Notebook = false
                 Interpreter = agent "interpreter" interpreter
                 Resolver = agent "resolver" resolver
-                Narrator = agent "narrator" narrator
-                TurnNarrator = agent "narrator" turnNarrator }
+                Narrator = agent "narrator" narrator }
 
         let! page = Pipeline.turn engine PipelineTests.header pages input emit CancellationToken.None
-        let told = Seq.append narrated turnNarrated |> Seq.exactlyOne
-        return Expect.wantOk page "played", Seq.exactlyOne resolved, told, read.Count
+        return Expect.wantOk page "played", Seq.exactlyOne resolved, Seq.exactlyOne narrated, read.Count
     }
 
 let private openingOf (setup: Event list) =
@@ -282,11 +278,6 @@ let aftermath =
               Expect.equal page.Input input "the page keeps the words, as its heading"
               Expect.stringStarts page.Narration (Prompts.undone + "\n\n") "and code says that they came to nothing"
 
-              Expect.stringEnds
-                  page.Narration
-                  "The rain falls on them both."
-                  "an aftermath keeps its own storyteller (#387)"
-
               for request: string in [ resolve; narrate ] do
                   Expect.isFalse (request.Contains input) "a writer who reads the words tells them tried"
                   Expect.stringContains request Prompts.nobodyActed "in their place"
@@ -320,7 +311,6 @@ let aftermath =
                       ignore
 
               Expect.isFalse (next.Narration.Contains Prompts.undone) "an ordinary page again"
-              Expect.equal next.Narration "The rain stops." "told by the turn page's storyteller (#387)"
 
               for request: string in [ resolve; narrate ] do
                   Expect.stringContains request "We look around." "its own words"

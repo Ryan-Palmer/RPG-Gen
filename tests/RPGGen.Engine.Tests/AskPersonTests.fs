@@ -355,7 +355,7 @@ let private turnSaying
                 Interpreter = agent "interpreter" (new Scripted([ fun () -> Json.serialize { Actions = [ talk ] } ]))
                 Asked = agent "asked" (new Scripted([ reader ]))
                 Resolver = agent "resolver" resolver
-                TurnNarrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
+                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The tide turns." ])) }
 
         let! page = Pipeline.turn engine PipelineTests.header pages input ignore CancellationToken.None
 

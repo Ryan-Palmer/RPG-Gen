@@ -17,7 +17,7 @@ open RPGGen.Engine.Resolve
 open RPGGen.Engine.TableCalls
 
 
-let private narrate (narrator: Llm.Agent) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
+let private narrate (engine: Engine) (prompt: string) (emit: TurnEvent -> unit) (ct: CancellationToken) =
     task {
         use span = Telemetry.span "narrate"
         // With thinking off Gemma sometimes opens with a lone "thought" (Holly); drop it.
@@ -34,7 +34,7 @@ let private narrate (narrator: Llm.Agent) (prompt: string) (emit: TurnEvent -> u
         // Text so far (newest first), the first token's time, whether the cap stopped it, and the total once the
         // stream finishes.
         let! parts, firstAt, capped, total =
-            Llm.stream narrator prompt ct
+            Llm.stream engine.Narrator prompt ct
             |> TaskSeq.fold
                 (fun (parts: string list, firstAt: float option, capped: bool, total: float option) item ->
                     match item with
@@ -50,7 +50,7 @@ let private narrate (narrator: Llm.Agent) (prompt: string) (emit: TurnEvent -> u
                     | Llm.Finished seconds -> parts, firstAt, capped, Some seconds)
                 ([], None, false, None)
 
-        let record = total |> Option.map (Llm.streamRecord narrator.Name firstAt)
+        let record = total |> Option.map (Llm.streamRecord engine.Narrator.Name firstAt)
         let narration = String.Concat(List.rev parts).Trim()
         span.Tag("rpggen.narration", narration)
         firstAt |> Option.iter (fun first -> span.Tag("rpggen.first_text_seconds", first))
@@ -209,7 +209,7 @@ let private openingFrom
 
         let! narration, call =
             narrate
-                engine.Narrator
+                engine
                 (Prompts.openingUser (Slice.narratorsState seen []) + ArcPrompts.openingBrief world + brief)
                 emit
                 ct
@@ -758,7 +758,7 @@ let private writeTurn
 
         let! narration, narrateCall =
             narrate
-                (if play.IsSome || fallen.IsSome then engine.Narrator else engine.TurnNarrator)
+                engine
                 (narrationRequest
                     Set.empty
                     before
@@ -900,7 +900,7 @@ let private journeyPage
                 let request =
                     narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
 
-                narrate engine.Narrator (request + note) emit ct
+                narrate engine (request + note) emit ct
 
         let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
         let settingClock = Stopwatch.StartNew()

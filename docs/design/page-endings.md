@@ -262,3 +262,26 @@ coordinator. `score` in `gate.fsx` works all of this out.
 - **Reported only:** the better page of a pair, 20 pairs of sets (sameness), words a page (said plainly if new's mean is under 110), `DarkEndings`, the kinds.
 - **If all pass:** ask for the play runs (E9, E10) and the recordings. **If T1 or a no-worse mark fails:** back to the Backlog with this record, and no third design. The beats have their own ticket, #472.
 - **Guess, written first:** T1 falls by about 18 points. G2 is the risk, because the pages are shorter; then G1.
+
+### The gate (24 December): fails on the place
+
+Run `20261224-192235-387-gate1`, 119 pages told four times, eval mode, 13.8 minutes. Eight new blind readers; the answers are in the run's `readers/`.
+
+| Mark | Head, head again | New, new again | Difference | Limit | |
+|---|---|---|---|---|---|
+| T1 empty endings | 75.2%, 76.1% | 57.6%, 59.7% | 17.0 points fewer | at least 10 fewer | passes |
+| T2 copied last sentences | 0, 0 | 0, 0 | 0 | 2.8 | passes |
+| T3 present tense | 0, 0 | 0, 0 | 0 | 0 | passes |
+| T4 Narrator p50 | 1.84, 1.89 s | 1.47, 1.57 s | paired 0.26 s less | 0.2 s more | passes |
+| G1 presses the player | 16.0%, 14.3% | 11.3%, 10.5% | 4.2 better | 3.3 worse | passes |
+| G2 leaves out | 5.9%, 8.0% | 6.7%, 7.6% | 0.2 worse | 2.8 worse | passes |
+| G3 adds | 13.4%, 9.2% | 2.1%, 0.4% | 10.1 better | 4.2 worse | passes |
+| **G4 the place can be pictured** | 99.6%, 99.6% | 95.8%, 94.5% | **4.4 worse** | 0.8 worse | **fails** |
+
+- **The limit of G4 is small because head almost never misses the place,** in either run. Three of the four readers saw the fall (118 to 109, 120 to 114 and 118 to 112 pages); the fourth said yes to every page and so tells nothing.
+  The first design's mark for the place (E6) allowed 5 points. That does not change this result: the limit here was agreed before the run.
+- **Likely cause, not tested:** the pages are 20 words shorter (123 against 143), and what went is scenery.
+- **The noise stays.** Signs end 97 and 102 of 238 readings with head, 96 and 95 with new. The whole gain is mood (82 and 79 to 41 and 47). See #472.
+- Reported only: the better page is new's in 245 of 476 choices (51%); the more alike set in 10 of 37; `DarkEndings` 64% and 63% to 52% and 50%.
+
+**So, by the rule set before the run:** not built, back to the Backlog, no third design. The code is out of the branch (it is in `efb60fad`). No recording is needed. Both page sets are now read.

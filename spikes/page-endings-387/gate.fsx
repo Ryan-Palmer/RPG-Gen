@@ -1,3 +1,4 @@
+// Runs only with the second design's code (Prompts.turnNarrator), taken out after the gate: check out efb60fad to use it.
 // The gate of the turn page's line (#387): the 119 unread saved beats told by the build's own prompts, twice by each.
 // Marks: docs/design/page-endings.md section 9. The pages are spent once.
 //   dotnet fsi spikes/page-endings-387/gate.fsx dry [tune]
