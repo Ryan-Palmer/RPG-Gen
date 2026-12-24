@@ -1,13 +1,9 @@
 // The book by keyboard, on a phone and for a screen reader (#363), against the fake engine.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
+import { open, write } from "./helpers.js";
 
 const phone = { width: 375, height: 812 };
-
-async function open(page: BrowserPage, address = "/#/silver-compass") {
-  await page.goto(address);
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
-}
 
 const ribbon = (page: BrowserPage, name: string) => page.locator(`.ribbon[data-panel="${name}"]`);
 
@@ -48,7 +44,6 @@ test("on a phone Tab stays in the open panel, and its foot shows what the status
   await expect(page.locator("#panel-note")).toBeEmpty();
   await page.keyboard.press("Escape");
   await expect(ribbon(page, "quests")).toBeFocused();
-
 
   await page.route("**/keep*", (route) => route.fulfill({ status: 500, body: "The library is shut." }));
   await ribbon(page, "party").press("Enter");
@@ -117,8 +112,7 @@ test("a long name leaves the armour class on a phone's screen", async ({ page })
 
 test("the counter tells a screen reader each verdict once, from a line that stays", async ({ page }) => {
   await open(page);
-  await page.locator("#input").fill("We go into Hesper Pell's shop");
-  await page.locator("#input").press("Enter");
+  await write(page, "We go into Hesper Pell's shop");
   await page.locator(".trader-here button").click({ timeout: 20_000 });
   const told = page.locator("#trade [role=status]");
   await expect(told).toHaveCount(1);
