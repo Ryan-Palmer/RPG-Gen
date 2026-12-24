@@ -829,7 +829,52 @@ Six cases are few: 6 of 6 shows that the earlier faults are gone, not how often 
    a camp on several levels (1). Each obstacle needs one particular kind of place, so more shapes would each add a little and need a question set of their own.
 4. *Not measured:* a story asks again at each act until it has its set piece, so a whole story would have one more often than a first act does.
 
-**If it is taken further, turn the order round:** code picks the shape (and one of its settings) before the act is written, and the writer is told to give one beat a place of that kind. Then the fit question, its
-tuning set and the choice call are not needed, and the lists, the shapes, the group check and the play rules stay. That is a redesign for Ryan to decide on, not another round of this one.
+**If it is taken further, turn the order round:** the obstacle first, then a place for it. Section 14 has the design. That is for Ryan to decide on, not another round of this one.
 
 Not run: the question sets of `chapel`, `market` and `quay`, the play run, the `choir` recording (its test fails until then), the full gate.
+
+## 14. The redesign: the obstacle first (24 Dec; NOT BUILT, waits for Ryan)
+
+Today the writer invents an act's places and an obstacle then looks for one that suits it. Turned round, the obstacle is chosen first, and the writer gives one beat a new place of the kind it needs.
+
+**How an act is written.** The act-detail call gets one more part, `Obstacle`, before its cast and beats, all closed choices: the shape, its setting, feature and guard from the lists, and the number of the beat
+it bars. The prompt gives each shape's scene and `MustSetting`, and asks for a new place of that kind for that beat. The rest is code:
+
+- `ofDetail` checks that the nouns are the shape's own and that the beat has exactly one place, not yet in the world (the rule of `SetPieces.sites`). A miss is a line for the retry the call already has.
+- The frozen fit question is asked once, of that one place, with the arc's other checks. A NO gives the one redraft those checks already have.
+- If only the obstacle is still wrong after that, the act is kept without it. No act is ever lost to an obstacle.
+
+| Goes away | Stays |
+|---|---|
+| The question for every place with every shape | The fit question and its tuning set, as a check on one place |
+| The choice call: its prompt, schema, draft type and `choiceKey` | The five shapes, the noun lists, the guards and their stat blocks |
+| `setpieces fit` (one command that redrafts saved first acts replaces it) | The group check, the part and try questions, all play rules |
+
+**One open choice: who picks the shape?** *Recommended: the writer, from the shapes the story has not used, in the same call.* A roll by code is a little simpler, but it does not know the story. In the three eval
+worlds with many labelled places, the canal city's places suit only `market` and `quay`, and the mountain hold's surely only `draught`; a roll would often ask for a pier inside a mountain, which is the forced feeling that is feared.
+(The writer can invent a place, so this shows the risk, not its size.) Code still decides that there is an obstacle and which shapes are on offer.
+
+**What it costs.** The detail prompt changes for every story, so all three recordings (`compass`, `skirmish`, `choir`) must be made again, and the act itself could get worse. So head is the control.
+
+**The test.** 24 saved stories that #275 has not used, each cut back to its spine (chosen by code, as in the retest). Head and the new build each write act 1 once. Eight other stories are for tuning the wording, one round
+only. Two new readers. First they get, for each story, its shape and the two acts' beats and places, in random order, with no word about obstacles or builds, and this question:
+
+> *For each act: does any beat feel put in from outside, so that its place or what happens there does not belong to this story, its question and its turning point? Answer NONE or the beat's number, with one short reason.*
+
+Then the obstacles' scenes, with the retest's brief word for word and one more question:
+
+> *BELONGS: does this obstacle feel like part of this story, rather than a puzzle dropped into it? YES or NO.*
+
+| # | Mark | Pass |
+|---|---|---|
+| R1 | **The obstacle does not feel forced, blind:** acts with a beat "put in from outside" | for each reader, at most 3 more of 24 in the new build than in head |
+| R2 | **The obstacle belongs** | YES for at least 80%, each reader |
+| R3 | It fits its place; its names make sense | at least 80% each, each reader |
+| R4 | It gives the solution away | none |
+| R5 | An obstacle is placed | at least 20 of 24 |
+| R6 | The act is accepted after at most one retry (not counting the obstacle's own checks) | at most 1 fewer of 24 than head |
+
+The marks are committed again, unchanged, before the first run. **If R1, R2 or R3 fails, set pieces are left out;** there is no second round. A miss on R4, R5 or R6 alone is reported, with what it would take to mend.
+
+**GPU, if yes:** tuning about 3 minutes, the test about 8 (48 acts at about 15 s, two at a time; estimated from the arc timings of saved runs). Only after a pass, as already planned: the question sets of `chapel`, `market`
+and `quay` (5 minutes each), the play run (55 minutes), and the three recordings in play mode.
