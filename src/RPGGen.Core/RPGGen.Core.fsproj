@@ -68,7 +68,6 @@
     <Compile Include="Payments.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
-    <Compile Include="CharacterLibrary.fs" />
     <Compile Include="Rules/Companions.fs" />
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
@@ -94,6 +93,7 @@
     <Compile Include="Ask.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
+    <Compile Include="CharacterLibrary.fs" />
     <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />

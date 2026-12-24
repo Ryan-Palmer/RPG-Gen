@@ -123,7 +123,7 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
       { novalidate: true },
       heading(one ? `Changing ${one.Hero.Name}` : "A New Character"),
       el("ol", { class: "party-cards alone" }, sheet.root),
-      field("How they talk", talk, "Kept with them; no story uses it yet."),
+      field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."),
       refused.root,
       el("div", { class: "wizard-actions" }, leaveIt, save),
     );

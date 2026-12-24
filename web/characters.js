@@ -68,7 +68,7 @@ export function createCharacters(offer, back) {
         };
         const leaveIt = button("Leave it", () => leave(""), "wizard-back");
         const save = el("button", { type: "submit", class: "begin", text: "Save" });
-        const form = el("form", { novalidate: true }, heading(one ? `Changing ${one.Hero.Name}` : "A New Character"), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "Kept with them; no story uses it yet."), refused.root, el("div", { class: "wizard-actions" }, leaveIt, save));
+        const form = el("form", { novalidate: true }, heading(one ? `Changing ${one.Hero.Name}` : "A New Character"), el("ol", { class: "party-cards alone" }, sheet.root), field("How they talk", talk, "For when they turn up in a tale as somebody the party meets."), refused.root, el("div", { class: "wizard-actions" }, leaveIt, save));
         enterMovesOn(form);
         form.addEventListener("submit", (event) => {
             event.preventDefault();

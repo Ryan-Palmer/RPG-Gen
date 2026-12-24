@@ -38,6 +38,8 @@ let empty: World =
       PaidFoes = Set.empty
       Refusals = Map.empty
       Brief = None
+      Given = []
+      KeptPeople = []
       Scale = None
       Hooks = []
       Seeded = Map.empty
@@ -638,6 +640,8 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Brief = Some brief
             Scale = Some brief.Scale }
+    | PeopleGiven people -> { world with Given = people }
+    | PeopleKept people -> { world with KeptPeople = people }
     | ScaleKept scale -> { world with Scale = Some scale }
     | ArcRevised _
     | MapDrawn _

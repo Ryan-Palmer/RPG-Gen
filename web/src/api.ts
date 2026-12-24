@@ -733,9 +733,9 @@ export interface WorldChoice {
 
 /**
  * A world written in the wizard, with its art style preset (#10; a `StyleView` key, whose prompt replaces ArtStyle) and
- * the quest builder's brief, if there was a talk (#222).
+ * the quest builder's brief, if there was a talk (#222). People: the library ids of those who may turn up (#331).
  */
-export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief };
+export type Written = { World: WorldChoice; Style: string; Difficulty: Difficulty; Brief?: QuestBrief; People?: string[] };
 
 /** What a new story begins from: one of the tales, or a world written in the wizard. */
 export type Beginning = { Tale: string } | Written;

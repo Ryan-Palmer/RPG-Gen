@@ -901,6 +901,43 @@ let tests =
                   "met: the role is gone"
           }
 
+          test "someone picked from the library whom the party met keeps their back story and way of talking (#343)" {
+              let given name =
+                  { Name = name
+                    Pronouns = None
+                    Role = "a ferrywoman (a ranger)"
+                    Look = None
+                    Talk = Some "Never says please." }
+
+              let here = world.PartyLocation
+              let netta, oriel = given "Netta Crane", given "Oriel Vane"
+
+              let made =
+                  [ netta; oriel ]
+                  |> List.map (fun one ->
+                      CharacterCreated
+                          { person one.Name here with
+                              Concept = one.Role })
+
+              let pages =
+                  match closedBook [] "Netta Crane waves from the boat." made with
+                  | first :: rest ->
+                      { first with
+                          Events = first.Events @ [ PeopleGiven [ netta; oriel ] ] }
+                      :: rest
+                  | [] -> failtest "no pages"
+
+              // A plan drafted only now (the first try failed) must still have them, though the story has made them.
+              Expect.equal (StoryArc.askedPeople (Evolve.ofPages pages)) [ netta; oriel ] "asked for in their own book"
+
+              let sequel = sequelOf pages
+              let next = sequel.World
+              Expect.equal next.KeptPeople [ netta ] "the one they met, and not the one they never did"
+              Expect.equal next.Characters[CharacterId "netta-crane"].Concept netta.Role "who the player says they are"
+              Expect.isEmpty (StoryArc.askedPeople next) "but the new arc need not have them"
+              Expect.equal (Evolve.fold Evolve.empty sequel.Setup) next "fold is state"
+          }
+
           test "a companion the arc made goes on as one, and may still leave (#224)" {
               let netta = person "Netta Crane" world.PartyLocation
 
