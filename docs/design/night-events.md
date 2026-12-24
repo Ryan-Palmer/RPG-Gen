@@ -94,12 +94,29 @@ the sleep ("and in the morning we pick the lock") is not rolled: it is refused w
 
 **The clock is honest, so nothing else needs to know.** The older text had the clock at morning while the page read as
 night, and needed a special "it is night" for prompts and pictures. Instead, the clock stops in the night and the rest's
-end is written ahead of it (`LongRestEnded` with the morning's time). The prompts and the picture read the clock as
+end is written ahead of it (`LongRestEnded` with the time the eight hours are over). The prompts and the picture read the clock as
 always. If no hour of the rest is dark (20:00 to 05:00), a night event keeps waiting for another rest.
-A waking event comes when the rest ends, whatever the hour: a party that lies down in the afternoon wakes in the night,
-and the page says so.
+A waking event comes when the party wakes: in the morning, or later if they slept by day.
 
-Hour-counted things see one night, not two: the two sleeps together are the eight hours (tests: conditions and the clock,
+**A night ends in the morning** (24 December, the coordinator's decision, after mark E failed; on the list Ryan checks in
+play). A long rest is eight hours. If they are over in the dark (20:00 to 06:00) the party sleeps on until 06:00
+(`Rest.sleepOf`); if by day, it wakes then. It holds for every long rest, with an event or without. No page tells the rule:
+the Narrator is told "the party sleeps until morning", never how many hours. What is counted in hours:
+
+| What | What moves | What the party can lose |
+|---|---|---|
+| The next long rest, 16 hours after the last | nothing: it counts from the end of the eight hours, not from waking, so a party may camp at the same hour each day (test) | nothing |
+| A spell or condition with an end | the hours slept on count | only one that lasts longer than a night (24 hours or more: Hunter's Mark or Hex from a high slot) can end up to 10 hours sooner by the clock. The rest gives the slot back |
+| Promises, jobs, quests, events, secrets | nothing: none has a time | nothing |
+| People met at a roadside, who go on after a day | they now wait 34 hours: a day and the ten hours at most slept on | nobody |
+| The road's quiet day after a stop | counts the hours | a stop may come sooner in waking hours; it is not a loss |
+| Nights on a long march | nothing: a march has its own camp of 16 hours, and its length stays the SRD's | nothing |
+| A trader's cool mood, gone the next day | midnight is always passed | nothing |
+| Food, light, weather | the game counts none of them by the hour | nothing |
+
+The refusal of a second long rest gives the time left and no longer says from what it counts.
+
+Hour-counted things see one night, not two: the two sleeps together are one night (tests: conditions and the clock,
 against a quiet night). The game counts no food or light. A server stopped between the night's page and the morning reads
 the same night back from the log (test).
 
@@ -108,13 +125,13 @@ the same night back from the log (test).
 By the SRD a long rest is broken by a fight, damage, casting a spell or an hour's effort. Talk, a dream and a sign are
 none of these, so **the party has its whole recovery before the event is told**, and keeps it whatever follows.
 
-- **Going back to sleep** is allowed until the morning that was written ahead. The clock goes to that morning. If they
+- **Going back to sleep** is allowed until the eight hours are over. The party then sleeps until morning. If they
   fought or cast spells in between, they recover again, as the SRD gives a rest that is taken up again and finished.
   Exhaustion falls once a night, not twice. (The SRD adds an hour for each break. Left out: it only costs.)
 - **Staying up** costs nothing.
-- The next long rest is 16 hours after that morning, as after any other.
+- The next long rest is 16 hours after the eight hours, as after any other.
 
-Known and left: going back to sleep one minute before that morning is still a full recovery. It can happen once for each
+Known and left: going back to sleep one minute before the eight hours are over is still a full recovery. It can happen once for each
 event, and only helps. And an event counts as told once its page is written, even if the page told it badly (mark B).
 
 ## 7. Resting is never punished
@@ -188,10 +205,15 @@ about 02:00. The fault is older than this ticket: a long rest is always 8 hours,
 and so every full rest of the 12 ended between 23:15 and 03:13. The player wrote "sleep until morning" or "for the
 night", and the Narrator wrote a morning. `quiet`, which is today's rest, fails the same way in 6 of 12.
 
-**The proposed cure, not built:** the clock follows the words. A long rest that would end in the dark goes on until
-06:00; one that ends by day stays at 8 hours. It is one rule in `Rest.nightOf`, for every long rest, with no prompt
-change. The night after an early camp gets longer (15:00 to 06:00 is 15 hours), and what is counted in hours moves with
-it. Then the same run on 12 new places, with half of the starts made to take a waking event: about 5 GPU minutes, cap 8.
+**The cure:** the clock follows the words: a night ends in the morning (section 5). No prompt was changed.
+
+### The second run, set before it (24 December)
+
+The same script, marks, bars, questions and reading, on 12 new places (`set2.json`: 591 to choose from, none of the first
+run's arcs or stories, and only scenarios this checkout has). Three changes. Half the places are made to tell a waking
+event: the writer drafts again, up to six times, until it has written one that is due. An opening with no player of its own
+gets the cooperative one. A waking page must now say morning, since the clock does (mark E as it stood before the review).
+Cap 8 minutes, normal queue.
 
 ## 9. When this meets #335 and #336
 

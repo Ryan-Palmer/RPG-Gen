@@ -240,8 +240,13 @@ let tests =
 
                   Expect.equal
                       (World.minutes morning.Clock)
-                      (World.minutes (Evolve.ofPages start).Clock + 480)
+                      (World.minutes (Evolve.ofPages start).Clock + 12 * 60 + 20)
                       "the morning"
+
+                  Expect.contains
+                      (Slice.facts world morning (rest loaded))
+                      "the party sleeps until morning"
+                      "the page is told the morning, not the hours"
 
                   Expect.equal (World.nightLeft morning) 0 "slept out"
                   Expect.isFalse (rest loaded |> List.exists _.IsNightTold) "told once"

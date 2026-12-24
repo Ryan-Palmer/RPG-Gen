@@ -864,8 +864,8 @@ type World =
         Clock: GameTime
         /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
         Seconds: int
-        /// The clock when the party's last long rest ended (#158: the SRD asks 16 hours between long rests), or will
-        /// end, when the party was woken in the night (#338, `World.nightLeft`). None: none yet, and logs written before
+        /// The clock when the eight hours of the party's last long rest were over (#158: the SRD asks 16 hours between
+        /// long rests), or will be, when the party was woken in the night (#338, `World.nightLeft`). None: none yet, and logs written before
         /// #158.
         LastLongRest: GameTime option
         Weather: string

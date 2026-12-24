@@ -115,11 +115,36 @@ let private restTests =
 
               let again = sleep woken
               Expect.isEmpty (tellings again) "one a night"
-              Expect.equal again.World.Clock woken.LastLongRest.Value "until the morning that was due"
+              Expect.equal (World.minutes again.World.Clock % 1440) 360 "until morning"
               Expect.equal again.World.LastLongRest woken.LastLongRest "the same rest"
               Expect.equal again.World.Characters[mira].Exhaustion 1 "once a night"
               Expect.equal (World.nightLeft again.World) 0 "slept out"
               Expect.isSome (Rest.restRefusal again.World LongRest) "and the next is 16 hours off"
+          }
+
+          test "a rest that would end in the dark goes on until 06:00; one that ends by day is eight hours" {
+              let at hour = later hour (having [])
+
+              // From 17:40: the hour the party lies down (and 40 minutes), and how long it sleeps, in minutes.
+              for wait, lies, minutes in
+                  [ 0, 17, 12 * 60 + 20
+                    4, 21, 8 * 60 + 20
+                    5, 22, 8 * 60
+                    13, 6, 8 * 60
+                    17, 10, 8 * 60
+                    18, 11, 8 * 60
+                    19, 12, 17 * 60 + 20
+                    21, 14, 15 * 60 + 20 ] do
+                  let before = at wait
+                  let after = (sleep before).World
+                  Expect.equal (hourOf before) lies "lies down"
+                  Expect.equal (World.minutes after.Clock - World.minutes before.Clock) minutes $"from {lies}:40"
+          }
+
+          test "an early camp costs nothing: the next long rest may start when it always could" {
+              let morning = (sleep (having [])).World
+              Expect.isSome (Rest.restRefusal (later 11 morning) LongRest) "17:00 is too soon"
+              Expect.isNone (Rest.restRefusal (later 12 morning) LongRest) "18:00, a day after the last"
           }
 
           test "staying up needs nothing: the next long rest is 16 hours after that morning" {
@@ -132,7 +157,8 @@ let private restTests =
           test "on waking: at the end of the rest" {
               let outcome = sleep (having [ { sign with Moment = OnWaking } ])
               Expect.equal (tellings outcome) [ "n1" ] "told"
-              Expect.equal outcome.World.LastLongRest (Some outcome.World.Clock) "the whole night slept"
+              Expect.equal outcome.World.LastLongRest (Some(Rest.restedAt (having []))) "the whole night slept"
+              Expect.equal (hourOf outcome.World) 6 "in the morning"
           }
 
           test "nothing comes in the night to a party that sleeps by day; it keeps" {
@@ -150,19 +176,19 @@ let private restTests =
                       (having [ sign ])
                       [ ConditionAdded(mira, Poisoned, ends 3)
                         ConditionAdded(mira, Charmed, ends 6)
-                        ConditionAdded(mira, Invisible, ends 9) ]
+                        ConditionAdded(mira, Invisible, ends 14) ]
 
               let held (world: World) = world.Characters[mira].Conditions.Keys |> Set.ofSeq
 
               let woken = sleep timed
               let morning = sleep woken.World
               Expect.equal (held woken.World) (set [ Charmed; Invisible ]) "four hours gone"
-              Expect.equal (held morning.World) (set [ Invisible ]) "eight hours gone"
+              Expect.equal (held morning.World) (set [ Invisible ]) "the night gone"
 
               Expect.equal
                   (World.minutes morning.World.Clock - World.minutes start.Clock)
-                  480
-                  "the clock a page shows: eight hours in all"
+                  (12 * 60 + 20)
+                  "from 17:40 to 06:00, not a minute twice"
 
               let quiet = (sleep (Evolve.fold timed [ NightTold(NightKey "n1", GameTime 0) ])).World
               Expect.equal (held quiet) (held morning.World) "as a quiet night leaves them"

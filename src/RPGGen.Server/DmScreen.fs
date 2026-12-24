@@ -213,7 +213,7 @@ let words (world: World) (event: Event) : string =
     | PromiseLapsed id -> $"promise {Id.promise id} lapses (its promiser is dead, or the promised item left them)"
     | TimeAdvanced minutes -> $"{minutes} minutes pass"
     | SecondsPassed seconds -> $"{seconds} seconds pass"
-    | LongRestEnded at -> $"the long rest ends at {time at}"
+    | LongRestEnded at -> $"the long rest has its eight hours at {time at}"
     | WeatherSet weather -> $"the weather: {weather}"
     | XpGained(who, amount) -> $"{character who} gains {amount} XP"
     | FoesPaid foes -> foes |> List.map character |> String.concat ", " |> sprintf "XP paid for %s"

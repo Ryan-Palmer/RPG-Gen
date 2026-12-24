@@ -1,7 +1,8 @@
 // #338 offline (no model). Twelve saved stories to sleep in: a turn page of act 1 or later with an arc, no fight, danger
 // or event pending, everyone alive, a long rest allowed and a dark hour within it. One for each scenario and arc, in an
 // order fixed by the seed.
-// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/night-338/pick.fsx spikes/night-338/set.json
+// A second file names places taken before: none of their arcs, nor a story of theirs, is chosen again.
+// Usage, after `dotnet build RPGGen.slnx`: dotnet fsi spikes/night-338/pick.fsx spikes/night-338/set.json [taken.json]
 #load "../refs.fsx"
 
 open System
@@ -49,12 +50,33 @@ let found =
                                  Arc = world.Arc.Value.Throughline |}
                           | None -> () ]
 
+type Taken =
+    { Arc: string
+      Scenario: string
+      Seed: int
+      Run: string }
+
+let taken =
+    match fsi.CommandLineArgs with
+    | [| _; _; before |] -> JsonSerializer.Deserialize<Taken list>(File.ReadAllText before)
+    | _ -> []
+
+/// Only stories of this checkout's scenarios: the run needs their opening and player.
+let known =
+    [ for folder in Directory.GetDirectories "evals/scenarios" do
+          for scenario in Runner.loadScenarios folder do
+              scenario.Name ]
+    |> Set.ofList
+
 let random = Random 338
 
 let chosen =
     found
     // Old runs' words still hold arc keys, which the build of today replaces by names.
     |> List.filter (fun one -> not (one.Arc.Contains "["))
+    |> List.filter (fun one -> known.Contains one.Scenario)
+    |> List.filter (fun one ->
+        not (taken |> List.exists (fun before -> before.Arc = one.Arc || (before.Run, before.Scenario, before.Seed) = (one.Run, one.Scenario, one.Seed))))
     |> List.sortBy (fun _ -> random.Next())
     |> List.distinctBy _.Arc
     |> List.distinctBy _.Scenario

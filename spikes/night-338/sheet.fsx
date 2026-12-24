@@ -1,6 +1,6 @@
 // #338: the blind sheets for the two readers (docs/design/night-events.md section 8), written before any page was seen.
 // A first page of either arm is shown with the same planned event, so a reader cannot tell the arm from the question.
-// Usage, after `dotnet build src/RPGGen.Eval`: dotnet fsi spikes/night-338/sheet.fsx <folder with half0.jsonl, half1.jsonl>
+// Usage, after `dotnet build src/RPGGen.Eval`: dotnet fsi spikes/night-338/sheet.fsx <folder with half0.jsonl, half1.jsonl> <set.json>
 #load "../refs.fsx"
 
 open System
@@ -37,7 +37,7 @@ type Start =
       Page: int }
 
 let starts =
-    JsonSerializer.Deserialize<Start list>(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "set.json")))
+    JsonSerializer.Deserialize<Start list>(File.ReadAllText fsi.CommandLineArgs[2])
 
 let saved (start: Start) =
     match Images.readSet (Path.Combine("I:/Repos/RPGGen/evals/runs", start.Run, "pages.jsonl")) with

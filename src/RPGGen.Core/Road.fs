@@ -19,8 +19,9 @@ let private stroll = 30
 /// How long the road stays quiet after a stop: going on, turning back and coming home are not stopped.
 let private quietMinutes = 24 * 60
 
-/// How long people met on the road stay there, if the party goes on: a broken cart does not wait a month.
-let private patience = 24 * 60
+/// How long people met on the road stay there, if the party goes on: a broken cart does not wait a month. A day, and the
+/// ten hours at most that a party sleeps on until morning (`Rest.sleepOf`): an early camp loses them nobody.
+let private patience = (24 + 10) * 60
 
 /// A ride is offered one time in so many: on coming to a place with work on offer, and by a traveller on the road.
 let private rideAtHub = 4
@@ -243,7 +244,8 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
 
         let slept =
             match Rest.restRefusal world LongRest with
-            | None -> Rest.rest rng world LongRest
+            // The camp's own hours are set, so nobody sleeps on until morning.
+            | None -> Rest.restFor (Rest.nightOf world) rng world LongRest
             | Some _ -> advanceTime world (8 * 60)
 
         add (world, before) (fun _ -> slept)

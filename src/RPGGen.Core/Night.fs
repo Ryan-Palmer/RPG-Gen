@@ -257,10 +257,10 @@ let private arrival (world: World) (night: NightEvent) : Event list =
 let rest (rng: Rng) (world: World) (kind: RestKind) : Event list =
     match kind, due world with
     | LongRest, Some(night, slept) ->
-        let whole = Rest.nightOf world
-        let events = Rest.restFor (slept |> Option.defaultValue whole) rng world LongRest
+        let sleep = slept |> Option.defaultValue (Rest.sleepOf world)
+        let events = Rest.restFor sleep rng world LongRest
 
-        events @ NightTold(night.Key, Rest.morning world) :: arrival (Evolve.fold world events) night
+        events @ NightTold(night.Key, Rest.restedAt world) :: arrival (Evolve.fold world events) night
     | _ -> Rest.rest rng world kind
 
 /// Whoever an earlier night brought from elsewhere and left where the party slept goes home once the party has gone on, so

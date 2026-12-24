@@ -4,7 +4,7 @@
 // Everyone's first page is played before any second, so a run cut short by the cap still has whole pages. Needs Gemma in
 // eval mode.
 //   dotnet build src/RPGGen.Eval -o .run/night-build
-//   dotnet fsi --lib:.run/night-build -r:.run/night-build/<each dll> spikes/night-338/play.fsx <out.jsonl> <half: 0|1> <cap minutes>
+//   dotnet fsi --lib:.run/night-build -r:.run/night-build/<each dll> spikes/night-338/play.fsx <out.jsonl> <half: 0|1> <cap minutes> <set.json>
 
 open System
 open System.Diagnostics
@@ -31,7 +31,7 @@ let mode = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
 let none = CancellationToken.None
 
 let starts =
-    JsonSerializer.Deserialize<Start list>(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "set.json")))
+    JsonSerializer.Deserialize<Start list>(File.ReadAllText args[3])
 
 /// What the party does before it sleeps, in turn: the page must still play it (mark D).
 let evenings =
@@ -72,7 +72,12 @@ let reply (scenario: Runner.Scenario) (pages: Page list) =
             match scenario.Player with
             | Runner.Bot(persona, _) -> persona
             | Runner.Scripted _ ->
-                match scenarios[$"{scenario.Opening}-cooperative"].Player with
+                // An opening of its own, such as `lone`, has no player: any cooperative one will do.
+                let player =
+                    scenarios.TryFind $"{scenario.Opening}-cooperative"
+                    |> Option.defaultValue scenarios["compass-cooperative"]
+
+                match player.Player with
                 | Runner.Bot(persona, _) -> persona
                 | _ -> failwith "no player"
 
@@ -130,6 +135,14 @@ let step (number: int) (story: Story) : Task<Story option> =
             return None
     }
 
+/// Half the places take an event in the night if they have one, and half one on waking.
+let wanted index = if index / 2 % 2 = 0 then InTheNight else OnWaking
+
+/// This event is of that moment, and a rest here tells it once it is ready.
+let isDue (pages: Page list) (events: Event list) (moment: NightMoment) (start: Start) (night: NightEvent) =
+    let ready = arced (events @ [ NightReady(night.Key, start.Page) ]) pages
+    night.Moment = moment && (Night.due (Evolve.ofPages ready)).IsSome
+
 let clock = Stopwatch.StartNew()
 
 let guarded (work: 'item -> Task<'result option>) (items: 'item list) =
@@ -154,18 +167,33 @@ let guarded (work: 'item -> Task<'result option>) (items: 'item list) =
             task {
                 let pages = saved start
                 let timer = Stopwatch.StartNew()
-                let! events, problem = NightStep.step (ArcStep.writer engine) pages none
 
-                let nights =
+                let written events =
                     events
                     |> List.collect (function
                         | NightsWritten(_, nights) -> nights
                         | _ -> [])
 
+                // Half the places need an event on waking: drafted again, as in play, until there is one that is due.
+                let rec draft tries =
+                    task {
+                        let! events, problem = NightStep.step (ArcStep.writer engine) pages none
+                        let waking = written events |> List.exists (isDue pages events OnWaking start)
+
+                        if wanted index = OnWaking && not waking && tries < 6 then
+                            return! draft (tries + 1)
+                        else
+                            return events, problem, tries
+                    }
+
+                let! events, problem, tries = draft 1
+                let nights = written events
+
                 emit
                     {| Start = index
                        Drafts = nights
                        Problem = problem
+                       Tries = tries
                        Seconds = timer.Elapsed.TotalSeconds |}
 
                 return Some(index, start, pages, events, nights)
@@ -175,15 +203,10 @@ let guarded (work: 'item -> Task<'result option>) (items: 'item list) =
 
     let stories =
         [ for index, start, pages, events, nights in drafted do
-              // Half the starts take an event in the night if they have one, and half one on waking.
-              let wanted = if index / 2 % 2 = 0 then InTheNight else OnWaking
-
               let chosen =
                   nights
-                  |> List.sortBy (fun night -> night.Moment <> wanted)
-                  |> List.filter (fun night ->
-                      let ready = arced (events @ [ NightReady(night.Key, start.Page) ]) pages
-                      (Night.due (Evolve.ofPages ready)).IsSome)
+                  |> List.sortBy (fun night -> night.Moment <> wanted index)
+                  |> List.filter (fun night -> isDue pages events night.Moment start night)
                   |> List.tryHead
 
               match chosen with
