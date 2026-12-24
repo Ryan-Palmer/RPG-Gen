@@ -122,4 +122,62 @@ let tests =
               let _, sameness, _ = Capture.output (fun () -> SamenessMetrics.run root "1-base,2-new")
 
               Expect.stringStarts sameness warned "sameness"
+          }
+
+          test "images compare reads the judge's own report" {
+              let root = Capture.tempFolder "same-engine-images"
+
+              let judged (name: string) (version: string) =
+                  let folder = Path.Combine(root, name)
+                  Directory.CreateDirectory folder |> ignore
+
+                  File.WriteAllLines(
+                      Images.judgedFile folder (Some "again"),
+                      [ RPGGen.Engine.Json.serialize (Builders.judged (Builders.shown "red cloak") 0.9) ]
+                  )
+
+                  File.WriteAllText(
+                      Path.Combine(folder, "images-again.json"),
+                      "{\"Model\":{\"Name\":\"gemma\"},\"Runtime\":\"" + version + "\"}"
+                  )
+
+                  folder
+
+              let first, second = judged "base" "2.89.0", judged "new" "2.90.0"
+
+              let code, out, _ =
+                  Capture.output (fun () -> Images.compare Context.repoRoot first second (Some "again"))
+
+              Expect.equal code 0 "goes on"
+              Expect.stringStarts out warned "images compare"
+              Expect.stringContains out "PortraitShown:" "the result is there"
+          }
+
+          test "jobs compare says so too" {
+              let root = Capture.tempFolder "same-engine-jobs"
+              run root "head" (Some "2.89.0")
+              run root "new" (Some "2.90.0")
+
+              let outcome: JobSets.DraftOutcome =
+                  { Opening = "beach"
+                    Repeat = 1
+                    Passed = true
+                    FirstTry = true
+                    Calls = Map.empty
+                    Notes = []
+                    Problems = []
+                    Seconds = 1.0 }
+
+              for name in [ "head"; "new" ] do
+                  File.WriteAllLines(
+                      Path.Combine(root, name, "outcomes.jsonl"),
+                      [ RPGGen.Engine.Json.serialize outcome ]
+                  )
+
+              let _, out, _ =
+                  Capture.output (fun () ->
+                      JobsCommand.compareDrafts (Path.Combine(root, "head")) (Path.Combine(root, "new")))
+
+              Expect.stringStarts out warned "jobs compare"
+              Expect.stringContains out "pass  H2" "the result is there"
           } ]
