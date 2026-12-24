@@ -12,7 +12,7 @@
 | Lines dropped for a name | **1**: Orrin's "the Gull's got a roof" (The Weeping Gull, a hub), after a remark on the weather |
 | Lines in those runs that ask for an inn, a smith or a bed | **1** ("is the inn any good?", three times); the lady answers, and names nothing |
 
-So the drop is rare because nobody asked. Two limits: the one-turn runs do not record a drop, and their fixtures have no arc, so it can hardly fire there. The count of 1 is from the story runs only.
+So the drop is rare because nobody asked. Two limits: the one-turn runs do not record a drop, and their fixtures have no arc, so it can hardly fire there. So it is 1 of the 209 lines written in the five story runs.
 
 How often the case is there to happen, over 3,780 saved pages of 24 December (373 stories):
 
@@ -31,7 +31,7 @@ The hubs are what a local would name: Saltmarsh, The Fish Market, The Blue Ancho
 | A place the arc marks as a **hub**, that no unearned secret names | **yes, new** | "Strangers come and go" there: everybody knows it. Also when an act turns there: the name does not say so |
 | Any other place the arc made and the party has not found | no, as now | It may be the hiding place |
 | A person or thing the arc made and nobody has told of | no, as now | Their part in the arc is the secret. A local may say "the smith", without the name |
-| A place or person that is in no list ("the smithy on Tanner Row") | yes, as now | Code cannot know it is new. See section 4 |
+| A new place or person ("the smithy on Tanner Row") | yes, as now | It is ordinary, since the arc does not have it. See section 4 |
 
 **The change is in Core only:** `Replies.check` skips such hubs. No prompt, no question and no other reader of `namesHidden` changes. A story with no hub mark (older logs) plays as now.
 
@@ -40,10 +40,14 @@ The hubs are what a local would name: Saltmarsh, The Fish Market, The Blue Ancho
 It needs nothing new. A place shows once a page names it. Tried offline on the dropped page, with Orrin's line put back: The Weeping Gull comes on the map as in sight, with its name and no
 description, and "Go there" works. The short name "the Gull" is enough. What waits there stays hidden.
 
-## 4. The other half, not in this step
+## 4. A place that is in no list yet
 
-On most pages there is no hub, and "is there a smith?" gets a made-up one or none. Nonna Pell sets her pots "by the Low Quay", which is nowhere. Such a place is made only when the party gets there, and is not on the map before.
-The run below counts how often this happens. If it is one answer in five or more, the next step is a closed choice beside the reply: the place it tells of is one we have, a new ordinary one of a listed kind, or none. Code then makes it, a few steps away.
+On most pages there is no hub, and "is there a smith?" gets a new place or none. The Resolver can make that place itself, and sometimes does, on the page that tells of it: Nonna Pell's Low Quay, the
+ferryman's shed and the Briar Cleft (3 of 504 pages with a spoken line, where hardly anybody asked). It is then in the world and on the map like any other. Its prompt asks for this only "when the party
+reaches a place", so other answers may name one that is nowhere: Rook's North Gate, which no event holds.
+
+The run below counts how often a named place is nowhere. If it is one answer in five or more, the next step is one sentence in the reply note: a place that a person tells of is made with `CreateLocation`.
+That is a prompt change, so it would get its own marks.
 
 ## 5. Marks, before any run
 
