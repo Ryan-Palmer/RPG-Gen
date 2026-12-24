@@ -477,6 +477,10 @@ let cast (world: World) (shot: string) (chosen: CharacterId list option) =
         named @ (unnamed |> List.filter (fun character -> List.contains character shown))
         |> List.truncate maxCast
 
+/// A page's cast in the order its portraits are given: the other way round on every second page, so the same two people do
+/// not stand in the same places through a book (#378).
+let seated (number: int) (cast: Character list) = if number % 2 = 0 then cast else List.rev cast
+
 /// The cast question's answer from each person's odds in every order (#183): a person is chosen when the mean YES
 /// share over the orders is at least 0.5. None when any person's odds are missing in some order: the page keeps the
 /// name match.
@@ -870,7 +874,7 @@ let private illustrate client gpuUsed (folder: string) (story: Store.Story) (num
         let style = styleFor story.Header.Style world.Bible
         let shot = shotOf page world
 
-        let people = cast world shot.Shot page.Cast
+        let people = cast world shot.Shot page.Cast |> seated number
         let width, height = pageSize
 
         let compose drawn : Picture =

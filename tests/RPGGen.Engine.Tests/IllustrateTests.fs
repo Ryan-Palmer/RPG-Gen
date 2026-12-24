@@ -315,6 +315,11 @@ let tests =
               Expect.isFalse (prompt.Contains "Mood:") "no empty mood"
           }
 
+          test "the same two people change places on every second page (#378)" {
+              Expect.equal (seated 2 [ mira; bram ]) [ mira; bram ] "an even page: sheet order"
+              Expect.equal (seated 3 [ mira; bram ]) [ bram; mira ] "an odd page: the other way round"
+          }
+
           test "cover prompt: the tale, the first place, the party cited in order, the style, never lettered (#38)" {
               let place = World.tryLocation opened.PartyLocation opened
               let prompt = coverPrompt engraving "The Silver Compass" place [ mira; bram ]
@@ -1308,10 +1313,10 @@ let tests =
 
                   Expect.equal
                       first.Portraits
-                      [ "portraits/mira.png"; "portraits/bram.png" ]
-                      "both portraits made (cast order)"
+                      [ "portraits/bram.png"; "portraits/mira.png" ]
+                      "both portraits made, the other way round on page 1 (#378)"
 
-                  Expect.equal first.Cast [ CharacterId "mira"; CharacterId "bram" ] "cast"
+                  Expect.equal first.Cast [ CharacterId "bram"; CharacterId "mira" ] "cast"
                   Expect.equal first.Seed (pageSeed storyId 1) "seed"
 
                   Expect.containsAll
@@ -1354,12 +1359,12 @@ let tests =
 
                   Expect.stringContains
                       prompts[0]
-                      "Mira is the person in <ref_image_0>; Bram is the person in <ref_image_1>"
-                      "prompt cites the cast"
+                      "Bram is the person in <ref_image_0>; Mira is the person in <ref_image_1>"
+                      "prompt cites the cast in the order of its references"
 
                   let uploads = fake.Seen |> List.filter (fun request -> request.Path = "/upload/image")
                   Expect.equal uploads.Length 2 "both references uploaded"
-                  Expect.stringContains uploads[0].Body "filename=test-story-mira.png" "story-unique upload name"
+                  Expect.stringContains uploads[1].Body "filename=test-story-mira.png" "story-unique upload name"
                   Expect.equal (fake.Seen |> List.last |> _.Path) "/free" "freed at the end"
 
                   // Again: the portraits are on disk now, so only the page is made.
@@ -1457,10 +1462,10 @@ let tests =
 
                   Expect.equal
                       (Expect.wantOk first "page 1").Portraits
-                      [ "portraits/mira.png"; "portraits/bram.png" ]
+                      [ "portraits/bram.png"; "portraits/mira.png" ]
                       "first looks"
 
-                  let firstPortrait = prompts before |> List.head
+                  let firstPortrait = prompts before |> List.item 1
 
                   let after = new FakeComfy(comfy)
 
@@ -1505,7 +1510,7 @@ let tests =
                   Expect.equal (Expect.wantOk back "page 1 again").Portraits [] "no portrait drawn"
 
                   Expect.stringContains
-                      (uploads again |> List.head)
+                      (uploads again |> List.last)
                       "filename=test-story-mira.png"
                       "the first look's portrait"
 
