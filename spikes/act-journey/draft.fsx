@@ -49,11 +49,8 @@ for id, spec in set do
         let notes = Collections.Concurrent.ConcurrentQueue<string>()
         let real = ArcStep.writer engine
 
-        // The plan and the opening page only: act 1's detail changes nothing that is measured here.
-        let writer =
-            { real with
-                Noted = notes.Enqueue
-                Detail = fun _ _ _ -> Task.FromResult(Error "not asked") }
+        // The opening as play writes it: the plan, act 1's place and beats, then page 0.
+        let writer = { real with Noted = notes.Enqueue }
 
         let clock = Stopwatch.StartNew()
 
@@ -67,6 +64,7 @@ for id, spec in set do
                    Error = error
                    Start = ""
                    Kept = false
+                   Surrounds = ""
                    Plan = ""
                    Acts = [||]
                    Opening = ""
@@ -75,54 +73,57 @@ for id, spec in set do
             | Ok page ->
                 let world = Evolve.fold Evolve.empty page.Events
 
+                // Acts 2 and 3 are asked for their place here, early: play asks when the act begins.
+                let arc =
+                    world.Arc
+                    |> Option.map (fun drafted ->
+                        (drafted, drafted.Beats |> List.filter (fun beat -> beat.Turn && beat.Act > 1))
+                        ||> List.fold (fun arc turn ->
+                            let moved =
+                                (ArcStep.twice
+                                    real.Move
+                                    (StoryArc.ofMove world 0 arc turn)
+                                    (ArcPrompts.moveUser None world [ page ] arc turn)
+                                    CancellationToken.None)
+                                    .GetAwaiter()
+                                    .GetResult()
+
+                            match moved with
+                            | Ok(moved, place) ->
+                                { arc with
+                                    Cast = arc.Cast @ place
+                                    Beats = arc.Beats |> List.map (fun beat -> if beat.Key = turn.Key then moved else beat) }
+                            | Error error ->
+                                notes.Enqueue $"place none, act {turn.Act}: {error}"
+                                arc))
+
                 {| Id = id
                    Error = ""
                    Start = world.Locations[world.PartyLocation].Name
-                   Kept = world.Arc.IsSome
-                   Plan = world.Arc |> Option.map ArcPrompts.arcText |> Option.defaultValue ""
-                   // Each turning point, with the place code holds it to ("" from a build that names none).
+                   Kept = arc.IsSome
+                   Surrounds = arc |> Option.map (fun arc -> $"{arc.Surrounds}") |> Option.defaultValue ""
+                   Plan = arc |> Option.map ArcPrompts.arcText |> Option.defaultValue ""
+                   // Each turning point, with the place code holds it to.
                    Acts =
-                    match world.Arc with
-                    | None -> [||]
-                    | Some arc ->
-                        [| for beat in arc.Beats |> List.filter _.Turn ->
+                    [| for arc in Option.toList arc do
+                           for beat in arc.Beats |> List.filter _.Turn ->
                                let goal =
-                                   match box beat with
-                                   | _ ->
-                                       beat.GetType().GetProperty("Goal")
-                                       |> Option.ofObj
-                                       |> Option.bind (fun property -> Option.ofObj (property.GetValue beat))
-                                       |> Option.map (fun value -> value.ToString())
+                                   beat.Goal
+                                   |> Option.map (fun goal ->
+                                       let entry = arc.Cast |> List.find (fun entry -> entry.Key = goal.Place)
+                                       {| Place = entry.Name; Far = goal.Far; Barrier = goal.Barrier |})
 
                                {| Act = beat.Act
                                   What = beat.What
-                                  Goal = defaultArg goal "" |} |]
+                                  Lead = beat.Lead
+                                  Place = goal |> Option.map _.Place |> Option.defaultValue ""
+                                  Far = goal |> Option.exists _.Far
+                                  Barrier = goal |> Option.map _.Barrier |> Option.defaultValue "" |} |]
                    Opening = page.Narration
                    Notes = List.ofSeq notes
                    Seconds = clock.Elapsed.TotalSeconds |}
 
-        // The goal holds a cast key; the name is read from the plan's own cast.
         File.AppendAllText(out, JsonSerializer.Serialize line + "\n")
-
-        match page with
-        | Ok page ->
-            let world = Evolve.fold Evolve.empty page.Events
-
-            File.AppendAllText(
-                out + ".cast",
-                JsonSerializer.Serialize
-                    {| Id = id
-                       Cast =
-                        match world.Arc with
-                        | Some arc ->
-                            [| for entry in arc.Cast ->
-                                   {| Key = StoryArc.castKey entry.Key
-                                      Name = entry.Name
-                                      Place = entry.Kind.IsCastPlace |} |]
-                        | None -> [||] |}
-                + "\n"
-            )
-        | Error _ -> ()
 
         printfn "%s: %.0f s (%.0f s in all)" id clock.Elapsed.TotalSeconds whole.Elapsed.TotalSeconds
     else
