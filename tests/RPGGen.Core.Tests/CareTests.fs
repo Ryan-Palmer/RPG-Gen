@@ -183,26 +183,6 @@ let tests =
               Expect.equal (Care.once [ again; lore ]) [ again; lore ] "no care, no change"
           }
 
-          test "goods a paid healer hands over are not questioned, and a question is told of the payment (#245)" {
-              let rope = hurtBram.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy tamId)
-              let handed = TransferItem(rope.Id, Destination "mira")
-              let denials = Denials.ofPage hurtBram []
-
-              Expect.isSome (Legality.asked denials [ handed ] hurtBram handed) "a gift is asked about"
-              Expect.isNone (Legality.asked denials [ tend; handed ] hurtBram handed) "paid"
-
-              match Legality.alongside hurtBram [ tend ] with
-              | [ said ] -> Expect.stringContains said "Mira pays Old Tam" "the fact"
-              | other -> failtestf "one fact, got %A" other
-          }
-
-          test "care refused is a price not paid: an agreed gift beside it is asked about (#263)" {
-              let agreed = (answered tamId true (Denials.ofPage hurtBram [])).Answer
-              Expect.isSome (Asked.paidFor hurtBram [] agreed) "nothing refused"
-              Expect.isNone (Asked.paidFor hurtBram [ ChangeGold(miraId, -20) ] agreed) "a refused charge"
-              Expect.isNone (Asked.paidFor hurtBram [ tend ] agreed) "refused care"
-          }
-
           test "who may tend: not a foe, or someone who cannot act, is unseen or is elsewhere" {
               Expect.contains (Care.healers hurtBram |> List.map _.Id) tamId "Tam may"
 

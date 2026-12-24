@@ -8,7 +8,6 @@
 module RPGGen.Server.Questions
 
 open System
-open System.IO
 open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
@@ -34,13 +33,6 @@ type Reply =
         /// The check's skill, as the page names it ("Insight").
         Skill: string option
     }
-
-/// The people with the party now, as the party saw them (as Suggest's prompt: no concept, stats or hit points).
-let private present (view: StoryView.StoryView) =
-    view.People
-    |> List.filter (fun person -> person.Fate = "here")
-    |> List.map (fun person ->
-        $"- {person.Name}{StoryView.bracket person.Pronouns} ({person.Attitude}): {person.Description}")
 
 /// What was told at the table before (the latest `TablePrompts.tableHistory` answers): each question and answer, and the
 /// facts and lore it set. Told to the players, so theirs to know.
@@ -85,7 +77,7 @@ let prompt (story: Store.Story) (question: string) =
 
     TablePrompts.askUser
         view.TableSheet
-        (present view)
+        (Suggest.present view)
         (view.Journal |> List.map _.Summary)
         latestPage
         (told story.Pages)
@@ -154,6 +146,36 @@ let ofAside (page: int) (answer: Schema.TableAnswer) (aside: Aside) =
       Check = check |> Option.map Ask.checkOffer
       Skill = check |> Option.map Commands.skillName }
 
+/// The model's answer, made under the story's pen: from before the story is read until the aside is stored.
+let private fromTheDm stories (backend: Backend.Backend) id question : HttpHandler =
+    fun next ctx ->
+        task {
+            let scribe = Scribe.forStory id
+
+            match! Scribe.claim scribe with
+            | Error Scribe.Busy -> return! problem 409 "a turn is being written; ask when the page is done" next ctx
+            | Error refusal -> return! refused refusal next ctx
+            | Ok claim ->
+                try
+                    // Read again under the pen: a turn may have ended while the picture was drawn.
+                    match Store.load stories id with
+                    | Error error -> return! problem 404 error next ctx
+                    | Ok latest ->
+                        let page = latest.Pages.Length - 1
+                        let schema = Schema.tableReply (PlayersView.world latest.Pages latest.World)
+
+                        match! backend.Ask schema (prompt latest question) ctx.RequestAborted with
+                        | Error error -> return! problem 502 (Failures.ofError "no answer" error) next ctx
+                        | Ok answer ->
+                            let aside = settle latest.World question answer |> onTheMap latest.Pages
+
+                            match Store.appendAside stories id page aside with
+                            | Ok() -> return! json (ofAside page answer aside) next ctx
+                            | Error error -> return! problem 500 error next ctx
+                finally
+                    Scribe.release scribe claim
+        }
+
 /// POST /api/stories/{id}/ask: the DM's answer. 200 with the answer; 400 for an empty, long or unreadable question;
 /// 404 for no story; 409 while a turn is being written or torn out, for a question the model must answer (a rules
 /// question is answered at once: it reads only the stored sheets, and is not stored); 503 when the story's scribe does
@@ -168,8 +190,7 @@ let ask
     : HttpHandler =
     fun next ctx ->
         task {
-            use reader = new StreamReader(ctx.Request.Body)
-            let! body = reader.ReadToEndAsync()
+            let! body = textOf ctx
 
             if not (Store.exists stories id) then
                 return! problem 404 $"no story '{id}'" next ctx
@@ -177,18 +198,14 @@ let ask
                 match questionOf body with
                 | Error reason -> return! problem 400 reason next ctx
                 | Ok question ->
-                    match Store.load stories id with
+                    match opened stories id with
                     | Error error -> return! problem 404 error next ctx
-                    | Ok story when story.Pages.IsEmpty ->
-                        return! problem 404 $"story '{id}' has no opening page (its opening failed)" next ctx
                     | Ok story ->
-                        let page = story.Pages.Length - 1
-
                         match Ask.answer story.World (Commands.defaultActor story.World) question with
                         | Some answer ->
                             return!
                                 json
-                                    { Page = page
+                                    { Page = story.Pages.Length - 1
                                       Question = question
                                       Answer = answer
                                       Source = "rules"
@@ -197,64 +214,11 @@ let ask
                                     next
                                     ctx
                         | None ->
-                            try
-                                do! (Pictures.settled pictures).WaitAsync(ctx.RequestAborted)
+                            // Awaited like a page's last steps: a tear-out, a fork, an offer or a turn asked for meanwhile
+                            // waits for the answer rather than be refused (#361).
+                            let asked: HttpHandler =
+                                fun next ctx ->
+                                    Pictures.drawing pictures (fun () -> fromTheDm stories backend id question next ctx)
 
-                                // Awaited like a page's last steps: a tear-out, a fork, an offer or a turn asked for
-                                // meanwhile waits for the answer rather than be refused (#361).
-                                return!
-                                    Pictures.drawing pictures (fun () ->
-                                        task {
-                                            let scribe = Scribe.forStory id
-
-                                            match! Scribe.claim scribe with
-                                            | Error Scribe.Busy ->
-                                                return!
-                                                    problem
-                                                        409
-                                                        "a turn is being written; ask when the page is done"
-                                                        next
-                                                        ctx
-                                            | Error refusal -> return! refused refusal next ctx
-                                            | Ok claim ->
-                                                try
-                                                    // Read again under the pen: a turn may have ended while the picture was drawn.
-                                                    match Store.load stories id with
-                                                    | Error error -> return! problem 404 error next ctx
-                                                    | Ok latest ->
-                                                        let page = latest.Pages.Length - 1
-
-                                                        let schema =
-                                                            Schema.tableReply (
-                                                                PlayersView.world latest.Pages latest.World
-                                                            )
-
-                                                        match!
-                                                            backend.Ask
-                                                                schema
-                                                                (prompt latest question)
-                                                                ctx.RequestAborted
-                                                        with
-                                                        | Error error ->
-                                                            return!
-                                                                problem
-                                                                    502
-                                                                    (Failures.ofError "no answer" error)
-                                                                    next
-                                                                    ctx
-                                                        | Ok answer ->
-                                                            let aside =
-                                                                settle latest.World question answer
-                                                                |> onTheMap latest.Pages
-
-                                                            match Store.appendAside stories id page aside with
-                                                            | Ok() -> return! json (ofAside page answer aside) next ctx
-                                                            | Error error -> return! problem 500 error next ctx
-                                                finally
-                                                    Scribe.release scribe claim
-                                        })
-                            with
-                            | :? OperationCanceledException when ctx.RequestAborted.IsCancellationRequested ->
-                                return Some ctx
-                            | error -> return! problem 502 (Failures.ofException "no answer" error) next ctx
+                            return! Asking.afterPictures pictures "no answer" asked next ctx
         }

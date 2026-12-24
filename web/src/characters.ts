@@ -19,8 +19,9 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
   let writing = false;
 
   const heading = (text: string) => el("h2", { class: "panel-title", tabindex: "-1" }, svg(icons.people, "panel-icon"), el("span", { text }));
-  const button = (text: string, act: () => void, name = "plain-button") => {
-    const made = el("button", { type: "button", class: name, text });
+  /** `whom`: said after the button's words to a screen reader, where many buttons have the same ones. */
+  const button = (text: string, act: () => void, name = "plain-button", whom?: string) => {
+    const made = el("button", { type: "button", class: name, text, "aria-label": whom && `${text} ${whom}` });
     made.addEventListener("click", act);
     return made;
   };
@@ -34,7 +35,8 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
         showLibrary(library);
         if (said === undefined) return;
         root.querySelector<HTMLElement>(".panel-title")?.focus();
-        status.textContent = said;
+        // A moment after its line is on the page: a screen reader tells what changes in it, not what it came with.
+        window.setTimeout(() => (status.textContent = said), 150);
       },
       (error: Error) => (writing ? undefined : root.replaceChildren(heading("The Characters"), el("p", { class: "panel-empty", text: error.message }))),
     );
@@ -74,9 +76,9 @@ export function createCharacters(offer: CreationView, back: () => void): Charact
         el(
           "div",
           { class: "library-character-actions" },
-          button("Edit", () => showForm(one)),
-          button("Copy", () => change(one, "copy")),
-          button("Delete", () => change(one, "delete")),
+          button("Edit", () => showForm(one), undefined, one.Hero.Name),
+          button("Copy", () => change(one, "copy"), undefined, one.Hero.Name),
+          button("Delete", () => change(one, "delete"), undefined, one.Hero.Name),
         ),
       ),
     );

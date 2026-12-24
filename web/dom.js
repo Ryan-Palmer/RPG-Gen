@@ -74,6 +74,27 @@ export function focusUnlessMoved(field) {
     if (!focused || focused === document.body || focused === field)
         field.focus({ preventScroll: true });
 }
+/** Redraw `root`, and give the focus back to the control that had it, if it was drawn anew: the one of the same kind, name
+ *  and page, person or story. One that is gone or greyed out hands it to `fallback`. */
+export function keepFocus(root, redraw, fallback) {
+    const held = document.activeElement;
+    if (!(held instanceof HTMLElement) || held === root || !root.contains(held))
+        return redraw();
+    const mark = (one) => {
+        const about = one.closest("[data-id], [data-number], [data-page], [data-story], [data-ability]");
+        const value = one instanceof HTMLInputElement ? one.value : "";
+        return [one.tagName, one.className, one.getAttribute("name"), one.getAttribute("aria-label"), value, JSON.stringify(about?.dataset ?? {})].join("|");
+    };
+    const alike = (wanted) => Array.from(root.querySelectorAll(held.tagName)).filter((one) => mark(one) === wanted);
+    const wanted = mark(held);
+    const place = alike(wanted).indexOf(held);
+    redraw();
+    if (held.isConnected)
+        return;
+    alike(wanted)[place]?.focus({ preventScroll: true });
+    if (!root.contains(document.activeElement))
+        fallback?.focus({ preventScroll: true });
+}
 /** Paragraphs from narration text (blank lines separate them). */
 export const paragraphs = (text) => text
     .split(/\n\s*\n/)

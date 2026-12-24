@@ -62,14 +62,7 @@ type Services =
 
 let repoRoot = RepoRoot.find (DirectoryInfo(AppContext.BaseDirectory))
 
-/// A story with its opening page written. One without (its opening failed) cannot be shown or played.
-let private loadOpened (services: Services) (id: string) =
-    Store.load services.Stories id
-    |> Result.bind (fun story ->
-        if story.Pages.IsEmpty then
-            Error $"story '{id}' has no opening page (its opening failed)"
-        else
-            Ok story)
+let private loadOpened (services: Services) (id: string) = opened services.Stories id
 
 /// A story's header for the library, with its cover when drawn (#38), and whether another book may follow it (#223).
 let private shelved (services: Services) (header: StoryHeader) =
@@ -84,7 +77,8 @@ let private storyView (services: Services) (id: string) (story: Store.Story) =
     let onDisk (path: string) =
         File.Exists(Path.Combine(Store.folder services.Stories id, path.Replace('/', Path.DirectorySeparatorChar)))
 
-    StoryView.ofStoryDrawn onDisk story
+    { StoryView.ofStoryDrawn onDisk story with
+        PlateToCome = Pictures.plateToCome services.Pictures story.Pages }
 
 let getStory (services: Services) (id: string) : HttpHandler =
     fun next ctx ->

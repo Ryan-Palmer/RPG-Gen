@@ -4,13 +4,9 @@
 module RPGGen.Server.Tests.CounterTests
 
 open System
-open System.IO
-open System.Text
 open System.Threading
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
 open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
@@ -21,29 +17,13 @@ let private hesper = CharacterId "hesper-pell"
 /// Nothing is being drawn.
 let private still = Pictures.none ()
 
-let private requestServices =
-    ServiceCollection()
-        .AddGiraffe()
-        .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
-        .BuildServiceProvider()
-
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-
 /// The answer's status and body, for a reader who may leave (`leaves`).
 let private postUntil leaves (handler: HttpHandler) (body: string) =
     task {
-        let context = DefaultHttpContext()
+        let context = Http.request "POST" body
         context.RequestAborted <- leaves
-        context.RequestServices <- requestServices
-        context.Request.Method <- "POST"
-        context.Request.ContentType <- "application/json"
-        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-        context.Response.Body <- new MemoryStream()
-        let! _ = handler finish context
-        context.Response.Body.Position <- 0L
-        use reader = new StreamReader(context.Response.Body)
-        let! text = reader.ReadToEndAsync()
-        return context.Response.StatusCode, text
+        let! _ = handler Http.finish context
+        return context.Response.StatusCode, Http.answer context
     }
 
 let private post = postUntil CancellationToken.None
@@ -65,20 +45,13 @@ let private latest = pages.Length - 1
 
 let private withStory (test: Store.StoriesRoot -> string -> Task<unit>) =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-counter-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
         let id = $"counter-{Guid.NewGuid():N}"
 
-        try
-            Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+        Fixture.store stories { Fixture.story.Header with Id = id } pages
 
-            for page in pages do
-                Expect.isOk (Store.append stories id page) $"page {page.Number}"
-
-            do! test stories id
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        do! test stories id
     }
 
 let private load stories id = Expect.wantOk (Store.load stories id) "loads"

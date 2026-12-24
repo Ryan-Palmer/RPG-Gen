@@ -100,7 +100,7 @@ let sneakAttackDice (level: int) = (max 1 (min 20 level) + 1) / 2
 let focusPoints (level: int) = if level >= 2 then min 20 level else 0
 
 /// Action Surge: one use, two from level 17.
-let actionSurges (level: int) = if level >= 17 then 2 else 1
+let private actionSurges (level: int) = if level >= 17 then 2 else 1
 
 let rageDamageAt level = atLevel rageDamage level
 let martialArtsDie level = atLevel martialArts level
@@ -151,7 +151,7 @@ let poolName =
 
 /// How many uses a feature gives and when they come back, for a class at a level (Charisma sizes Bardic
 /// Inspiration). None for a feature with no uses or one the class lacks at that level.
-let uses (classKey: string) (level: int) (abilities: AbilityScores) (feature: Feature) : Resource option =
+let private uses (classKey: string) (level: int) (abilities: AbilityScores) (feature: Feature) : Resource option =
     let pool size recharge =
         if size > 0 then
             Some

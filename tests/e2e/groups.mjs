@@ -24,6 +24,7 @@ const seconds = {
   "builder.spec.ts": 32,
   "layout.spec.ts": 31,
   "fight.spec.ts": 27,
+  "reach.spec.ts": 25,
   "map.spec.ts": 17,
   "screen.spec.ts": 15,
   "previously.spec.ts": 14,

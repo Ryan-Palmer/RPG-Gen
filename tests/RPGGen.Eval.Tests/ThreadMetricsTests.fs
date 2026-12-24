@@ -5,36 +5,14 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number narration (plotted: DmNotebook option) (events: Event list) : Page =
-    { Number = number
-      Input = "We look around."
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = plotted
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = ""
-      Summary = ""
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Input = "We look around."
+        Plotted = plotted
+        Events = events
+        Narration = narration }
 
 let private secret truth (found: int list) earned : Secret =
     { Truth = truth
@@ -114,7 +92,7 @@ let tests =
           } ]
 
 let private worldWith () =
-    let compass = Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+    let compass = Builders.compass.Value
     Evolve.fold Evolve.empty compass
 
 /// A thing made after the opening, where the party stands.
