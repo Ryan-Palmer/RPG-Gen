@@ -26,7 +26,7 @@ On the 949 people a draft table gave: work 625, carried 35, look 18, bare hands 
 
 ## What is stored
 
-- One event, `TookUp(who, item option)`, written beside `FightBegan` or `CombatantJoined`, after an `ItemCreated` when the thing is new. None means bare hands. It sets one new field on the person, None in old logs.
+- One event, `TookUp(who, thing)`, written beside `FightBegan` (nobody joins a running fight today), after an `ItemCreated` when the thing is new. The thing is an item or bare hands. It sets one new field on the person, None in old logs.
 - **It is settled once in a life.** The next fight has the same thing. If it was taken from them or destroyed, they fight with bare hands, so nobody can be robbed of one oar after another.
 - The line takes the name of the thing while they hold it. The page hears "Vane takes up a Crowbar" and "Vane attacks Fenn with Crowbar". No numbers change and no die is drawn.
 - The thing is ordinary gear, not a weapon with its own dice, unless the look named a real weapon. Even then the owner strikes with +2, 1d4; a hero who takes it has the real one.
@@ -63,3 +63,27 @@ Nothing is taken back (the coordinator's cut: a step for that would be code to k
 ## Decided (coordinator)
 
 Thieves and enforcers get a Cosh. The thing is settled at the fight, not as somebody turns hostile.
+
+## Built (24 December), and the blind check
+
+`Core/Arms.fs` chooses; the table is `Core/data/Tables/WorkThings.fs`. Differences from the design:
+
+- What is said of who they are counts as a look ("a gaunt figure clutching a rusted axe"), and a thing that a new person's look names is made with them, a weapon or not.
+- Edged things cut, so the kind of damage is the thing's. The numbers are the commoner's.
+- Their work is read only from the words about themselves, up to "who", "with", "for", "the son of" and such.
+- The exploit fixtures are older than this, so their commoners are still made with a Club: four lines of the frozen gift set ask for one.
+
+**No model:** on 20,043 saved pages the prompt's state and facts are those of the build before, but for the club's words, which are told again (the same 29 pages of someone with two clubs apart). Both cassettes replay unchanged, so no recording is needed for this.
+
+**The blind check** (`evals/own-things/blind.tsv`, now spent; code frozen at `c1d6d8fb` before the people were read):
+
+| Mark | Result | Limit | |
+|---|---|---|---|
+| B1 given a thing that a reader says does not fit | 2 of 60 (25 were given one) | 3 | passed |
+| B2 children given a thing | 0 of 5 | 0 | passed |
+| Bare hands (reported) | 35: 30 adults, 5 children | | |
+| of the adults, a thing was clearly suggested (reported) | 8 of 30 | | |
+
+The misfits: a farmer who "owes the grain merchant" got the merchant's ledger, and a library porter a crowbar. The first is mended after the check, in the only direction that cannot add a misfit: "owes", "fears" and "hates" now end the words about themselves. The table was not widened from what the set showed.
+
+Two limits. The readers are the same model and agreed on nearly everything, so they are close to one opinion. And in new settings half of the adults have bare hands (30 of 55), against 29% of the people in our saved stories: the table knows fishermen and gondoliers, not camel drivers. Not run: check 4, fight openings on the GPU.

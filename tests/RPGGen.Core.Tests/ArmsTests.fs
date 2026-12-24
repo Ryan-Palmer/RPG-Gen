@@ -135,6 +135,7 @@ let tests =
                     "a fisherman's son", "Bare Hands"
                     "the widow of a miller", "Bare Hands"
                     "a stranger who owes the baker", "Bare Hands"
+                    "owes the grain merchant two harvests", "Bare Hands"
                     "a shadowy figure", "Bare Hands" ] do
                   Expect.equal (fights { person with Concept = concept } |> fst) thing concept
           }

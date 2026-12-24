@@ -11,7 +11,7 @@ let private matcher (pattern: string) =
 /// Where a phrase stops being about the person themself: "a widow | who distrusts the priest", "the son of | a miller".
 let private aside =
     matcher
-        @"\b(who|whose|whom|that|which|with|without|from|for|by|to|against|in|at|on|near|under|carrying|holding|clutching|fleeing|hunting|chasing|avoiding|fearing|owing|seeking|robbing|guarding|disguised|posing|pretending|(son|daughter|wife|husband|widow|widower|child|brother|sister|mother|father|friend|enemy) of)\b"
+        @"\b(who|whose|whom|that|which|with|without|from|for|by|to|against|in|at|on|near|under|carrying|holding|clutching|fleeing|hunting|chasing|avoiding|fearing|owes?|owed|owing|fears?|hates?|seeking|robbing|guarding|disguised|posing|pretending|(son|daughter|wife|husband|widow|widower|child|brother|sister|mother|father|friend|enemy) of)\b"
 
 /// The part of a phrase that says who somebody is.
 let private self (phrase: string) =
