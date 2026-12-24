@@ -10,6 +10,26 @@ open System.Text.RegularExpressions
 /// A thing the line gives a hero: the hero and the line's own words for it.
 type Claim = { Actor: CharacterId; Words: string }
 
+/// What the copied words name. Only a thing is a claim: "her knowledge of magic" is no gear that a hero can lack.
+type Sort =
+    /// A thing that a person can hold, wear or carry.
+    | Thing
+    /// A part of the body, a skill, a thought, a feeling, a voice, a place or anything else nobody carries.
+    | NotAThing
+
+/// One entry of the copier's reply.
+type Copied =
+    { Actor: CharacterId
+      Words: string
+      Sort: Sort }
+
+let things (copied: Copied list) : Claim list =
+    copied
+    |> List.filter _.Sort.IsThing
+    |> List.map (fun entry ->
+        { Actor = entry.Actor
+          Words = entry.Words })
+
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// `name` names the thing whose head noun is `head`: "sword" is met by a Shortsword too, as in the object check.

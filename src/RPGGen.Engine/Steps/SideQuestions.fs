@@ -408,7 +408,7 @@ let falseClaims
 
             let doubtful =
                 match copied with
-                | Ok reply -> Claims.doubtful world input refused reply.Things
+                | Ok reply -> Claims.doubtful world input refused (Claims.things reply.Things)
                 | Error _ -> []
 
             let! answered =

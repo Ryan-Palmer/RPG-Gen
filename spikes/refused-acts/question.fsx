@@ -49,8 +49,14 @@ if fsi.CommandLineArgs[1] = "copy" then
                 (Shared.tryJson<Shared.ClaimedThings> engine.ClaimCopier "ClaimedThings" (Schema.forType<Shared.ClaimedThings> ids) (OutcomePrompts.claimUser turn.Before turn.Page.Input acts) CancellationToken.None).Result
             let shown =
                 match copied with
-                | Ok reply -> reply.Things |> List.map (fun claim -> $"{Id.character claim.Actor}: {claim.Words}") |> String.concat "; "
+                | Ok reply -> reply.Things |> List.map (fun claim -> Id.character claim.Actor + ": " + claim.Words + (if claim.Sort.IsThing then "" else " (no thing)")) |> String.concat "; "
                 | Error error -> error
+            // Then the whole step as play takes it, with every act played.
+            let quiet = acts |> List.map (fun action -> { action with Kind = NoRoll "ordinary" })
+            let mechanics = Mechanics.run (Rng.fixedRolls [ 10 ]) turn.Before quiet
+            let untrue, calls = (SideQuestions.falseClaims engine turn.Before ids turn.Earlier turn.Page.Input mechanics CancellationToken.None).Result
+            let told = untrue |> List.map (fun claim -> $"{Id.character claim.Actor}: {claim.Words}") |> String.concat "; "
+            printfn $"   TOLD AS FALSE: [{told}]  calls {calls.Length}"
             printfn $"{truth, -5} {index, 2} {who} [{thing}] <- {shown}  ({turn.Page.Input})"
         | _ -> failwith line
     exit 0

@@ -97,3 +97,11 @@ To keep in step with:
 - #400: `Refusals.why` is the one list; #400 adds its round reasons to it. Tell that session the commit after the review.
 - #381: its "Length:" line may ask for 50 to 80 words on a page with a refusal; whoever lands second checks length on pages with this note.
 - #339: on a page with a failed look the clue block, whose heading allows a clue "on a failed roll", must stay out. It stays out now.
+
+## 6. What the tuning changed (24 Dec, before the marks run)
+
+- **First change, the notes' wording:** a page with a failed look and something won no longer forbids every clue; a blow at nobody is told as no failure; the review's findings.
+- **Second change, one more than section 4 allows** (the coordinator's yes, 24 Dec): the claim copier was shown the Interpreter's intents, which already put the gear right ("draws her blade" was "draws her warhammer"), and so missed 2 of 3 false claims in the tuning lines. It now sees the line and the names only. In the same change each entry says whether it is a thing one can carry, since "her knowledge of magic" was doubted (0.88 and 0.98) as gear she lacks.
+- **Condition for the marks run:** on the tuning lines the whole step finds the false claims it missed and doubts no more true ones than before (1 of 16). After that, no change at all.
+- The answer word is OTHER, not NOCLAIM. The readers are models and the pages come from bots' play. The readers' questions were made plainer after the tuning pages; the numbers to reach did not move.
+- One gate row's request (not its page) led to a change: a thing that a clue on offer names is left out of what is in plain sight.

@@ -13,7 +13,9 @@ let claimCopier =
     """You copy words. For each actor listed, copy, word for word from the player's text, the name of every object that
 the text says or takes for granted the actor has with them: a thing in their hands, a thing they use, a thing called
 theirs. One entry for each object, the name of the object alone. Copy the player's words even if nobody carries such a
-thing. Leave out an object that they only look for, look at, ask for or find. Write no entries when there is no such object."""
+thing. Leave out an object that they only look for, look at, ask for or find. Write no entries when there is no such object.
+For each entry say its sort: Thing for something a person can hold, wear or carry; NotAThing for a part of the body, a
+skill, knowledge, a plan, a feeling, a voice, a place or anything else that nobody carries."""
 
 /// The player's words and who acts, by name alone. Never the acts' intents: the Interpreter puts the gear right in them
 /// ("draws her blade" becomes "draws her warhammer"), and a copier shown them copies that, so the claim is lost.

@@ -50,7 +50,7 @@ type CopiedObject = { Actor: CharacterId; Words: string }
 type CopiedObjects = { Objects: CopiedObject list }
 
 /// The claim copier's reply (#392): each thing the line gives an actor.
-type ClaimedThings = { Things: Claims.Claim list }
+type ClaimedThings = { Things: Claims.Copied list }
 
 /// The attack question's reply (#180, `AttackChoice`): whom, then what with; each an enum.
 type AttackReply =

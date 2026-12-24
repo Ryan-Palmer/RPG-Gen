@@ -280,7 +280,16 @@ let private turnSaying word =
 
         let _, copier =
             FallenWordsTests.recording (
-                Json.serialize ({ Things = [ { Actor = bramId; Words = "his dagger" } ] }: Shared.ClaimedThings)
+                Json.serialize (
+                    { Things =
+                        [ { Actor = bramId
+                            Words = "his dagger"
+                            Sort = Claims.Thing }
+                          { Actor = bramId
+                            Words = "the cave"
+                            Sort = Claims.NotAThing } ] }
+                    : Shared.ClaimedThings
+                )
             )
 
         let resolved, resolver =
