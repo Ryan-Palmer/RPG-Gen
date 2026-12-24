@@ -286,6 +286,116 @@ async function play({ page, stop, open, newStory, turn, button }) {
   await stop("talk-left");
 }
 
+/** What a reader makes and buys: a form refused and filled, a character made, kept and brought in, a tale begun, a deal at
+ *  the counter, and another telling from the Journal. */
+async function make({ page, stop, open, newStory, turn, button }) {
+  const form = page.locator("form.wizard");
+  const card = (index) => page.locator(".character-card").nth(index);
+  const skill = (index, choice) => card(index).locator(".skills-choice input").nth(choice);
+  await open("silver-compass");
+  await page.locator("#new-story").click();
+  await page.locator("[data-own]").click();
+  await card(0).locator("select[name=class]").selectOption("rogue");
+  await stop("rogue");
+  await card(0).locator("select[data-ability=Strength]").selectOption("15");
+  await card(0).locator("input[type=radio]:not(:checked)").first().click(); // drawn again at once
+  await skill(0, 0).check();
+  await skill(0, 1).check();
+  await card(0).locator(".expertise-choice input").first().check();
+  await stop("rogue-chosen");
+  await skill(0, 0).uncheck();
+  await stop("skill-taken-back");
+  for (const [name, words] of [["title", "The Lantern Road"], ["genre", "low fantasy"], ["place", "Mill Ford"], ["place-description", "A ford."], ["place-looks", "a river crossing"]]) await form.locator(`[name=${name}]`).fill(words);
+  await button("Begin this tale").click();
+  await page.locator(".wizard-errors li").first().waitFor();
+  await stop("refused");
+  await button("Add a character").click();
+  await card(1).locator("[name=name]").fill("Odo");
+  await stop("two-characters");
+  await page.getByRole("button", { name: /^Remove/ }).last().click();
+  await stop("one-character");
+
+  await open("silver-compass");
+  await page.locator('[data-panel="party"].ribbon').click();
+  await page.locator('.member[data-id="mira"] .member-keep').click();
+  await page.locator(".member-keep", { hasText: "Kept" }).waitFor();
+  await stop("kept");
+  await page.locator("#panel-close").click();
+  await page.locator("#library").click();
+  await page.locator("[data-characters]").click();
+  await page.locator('[data-character="mira"]').waitFor();
+  await stop("characters");
+  await page.locator('[data-character="mira"]').getByRole("button", { name: "Copy" }).click();
+  await page.locator('[data-character="mira-copy"]').waitFor();
+  await stop("copied");
+  await page.locator('[data-character="mira-copy"]').getByRole("button", { name: "Edit" }).click();
+  await stop("edited");
+  await button("Leave it").click();
+  await page.locator('[data-character="mira-copy"]').getByRole("button", { name: "Delete" }).click();
+  await page.locator('[data-character="mira-copy"]').waitFor({ state: "detached" });
+  await stop("deleted");
+  await page.locator("#panel-close").click();
+  await page.locator("#new-story").click();
+  await page.locator("[data-own]").click();
+  await button("Bring one from the library").click();
+  await page.locator(".library-picks button").first().waitFor();
+  await stop("picks");
+  await page.locator(".library-picks button", { hasText: "Mira" }).click();
+  await stop("brought");
+  await card(0).locator("[name=pronouns]").selectOption("They");
+  for (const [name, words] of [["title", "The Lantern Road"], ["genre", "low fantasy"], ["place", "Mill Ford"], ["place-description", "A ford."], ["place-looks", "a river crossing"]]) await form.locator(`[name=${name}]`).fill(words);
+  await button("Begin this tale").click();
+  await page.locator("#story-title", { hasText: "The Lantern Road" }).waitFor();
+  await page.locator("#input:enabled").waitFor();
+  names.set(decodeURIComponent(new URL(page.url()).hash.split("/")[1]), `story-${names.size + 1}`);
+  await page.waitForTimeout(600);
+  await stop("begun");
+
+  await open(await newStory());
+  await turn("We go into Hesper Pell's shop");
+  await button("Trade").click();
+  const trade = page.locator("#trade");
+  const good = (name) => trade.locator(".good", { hasText: name }).first();
+  const deal = async () => {
+    await trade.locator('[data-part="offer"]').click();
+    await trade.locator('[data-part="verdict"]', { hasText: "Nothing on the scales yet" }).waitFor();
+  };
+  await good("Rope").click();
+  await good("Tinderbox").click();
+  await page.waitForTimeout(700); // the scales settle
+  await stop("on-the-scales");
+  await deal();
+  await stop("dealt");
+  await trade.getByRole("button", { name: "Undo the last deal" }).click();
+  await trade.getByRole("button", { name: "Undo the last deal" }).waitFor({ state: "hidden" });
+  await stop("undone");
+  await good("Rope").click();
+  await deal();
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await page.locator(".ledger").waitFor();
+  await stop("ledger");
+
+  await page.locator('[data-panel="screen"].ribbon').click();
+  await turn("We walk along the shore");
+  await stop("screen-after-a-turn");
+  await page.locator('[data-panel="journal"].ribbon').click();
+  await stop("journal-of-three");
+  await page.locator(".entry-button").first().click();
+  await page.locator('#book[data-page="0"][data-state=still]').waitFor();
+  await stop("page-from-the-journal");
+  await page.locator('[data-panel="gallery"].ribbon').click();
+  await page.locator('.gallery-button[data-page="1"]').click();
+  await page.locator('#book[data-page="1"][data-state=still]').waitFor();
+  await stop("page-from-the-gallery");
+  const before = page.url();
+  await page.locator('[data-panel="journal"].ribbon').click();
+  await page.locator('.entry-fork[data-fork="1"]').click();
+  await page.waitForFunction((old) => location.href.split("/")[4] !== old.split("/")[4], before);
+  await page.locator("#input:enabled").waitFor();
+  names.set(decodeURIComponent(new URL(page.url()).hash.split("/")[1]), `story-${names.size + 1}`);
+  await stop("another-telling");
+}
+
 /** The map (#340): its slips, two sheets, and the leaf before the first way out of a region. The fake story has one sheet:
  *  the server's answer is changed. No turn is sent. */
 async function map({ page, stop, open, button }) {
@@ -368,6 +478,7 @@ try {
   await reader("large-contrast", { width: 1100, height: 700 }, { size: "larger", contrast: "high", motion: "reduce", suggest: "off", music: "off" }, look);
   await reader("play", wide, undefined, play);
   await reader("play-phone", phone, undefined, play);
+  await reader("make", wide, undefined, make);
 } finally {
   await browser.close();
   server.kill();

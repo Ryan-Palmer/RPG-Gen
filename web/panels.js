@@ -1,5 +1,5 @@
 import { storyFile } from "./api.js";
-import { coin, el, roman, signed, svg } from "./dom.js";
+import { button, coin, el, roman, signed, svg } from "./dom.js";
 import { bust, icons, itemIcon } from "./icons.js";
 import { bindLink } from "./bind.js";
 import { mapPanel } from "./map.js";
@@ -60,8 +60,8 @@ function likenesses(character, storyId) {
 function keepButton(character, actions) {
     if (!character.ClassName)
         return null;
-    const keep = el("button", { type: "button", class: "plain-button quiet member-keep", text: "Keep in the character library", "aria-label": `Keep in the character library: ${character.Name}` });
-    keep.addEventListener("click", () => {
+    const words = "Keep in the character library";
+    const keep = button({ class: "plain-button quiet member-keep", text: words, "aria-label": `${words}: ${character.Name}` }, () => {
         keep.disabled = true;
         void actions.keep(character.Id).then(() => {
             keep.textContent = "Kept in the character library";
@@ -88,66 +88,47 @@ function party(view, actions) {
 }
 // ---------- Quests, journal ----------
 function questCard(quest) {
-    const mark = quest.Status === "completed" ? icons.check : quest.Status === "failed" ? icons.cross : icons.quill;
-    const word = quest.Status === "completed" ? "Fulfilled" : quest.Status === "failed" ? "Failed" : "Under way";
+    const [mark, word] = quest.Status === "completed" ? [icons.check, "Fulfilled"] : quest.Status === "failed" ? [icons.cross, "Failed"] : [icons.quill, "Under way"];
     return el("li", { class: `quest status-${quest.Status}` }, el("span", { class: "quest-seal", title: word }, svg(mark)), el("div", { class: "quest-body" }, el("h3", { class: "quest-title" }, quest.Title, el("span", { class: "quest-status", text: word })), el("p", { class: "quest-goal", text: quest.Goal }), quest.Outcome ? el("p", { class: "quest-outcome", text: quest.Outcome }) : null, quest.Notes.length ? el("ul", { class: "quest-notes" }, ...quest.Notes.map((note) => el("li", { text: note }))) : null));
 }
 /** "the opening", "page 7", "the opening to page 6", "pages 7 to 12" (as the bound book's contents). */
-function chapterPages(chapter) {
-    if (chapter.First === chapter.Last)
-        return chapter.First === 0 ? "the opening" : `page ${chapter.First}`;
-    return chapter.First === 0 ? `the opening to page ${chapter.Last}` : `pages ${chapter.First} to ${chapter.Last}`;
-}
-/** "In brief: the opening to page 7", "In brief: pages 8 to 15" (a chronicle entry's heading, #29). */
-function chronicleHeading(chronicle) {
-    const span = chronicle.From === chronicle.Through
-        ? chronicle.From === 0
-            ? "the opening"
-            : `page ${chronicle.From}`
-        : chronicle.From === 0
-            ? `the opening to page ${chronicle.Through}`
-            : `pages ${chronicle.From} to ${chronicle.Through}`;
-    return `In brief: ${span}`;
+function pagesNamed(first, last) {
+    if (first === last)
+        return first === 0 ? "the opening" : `page ${first}`;
+    return first === 0 ? `the opening to page ${last}` : `pages ${first} to ${last}`;
 }
 /** The Journal's contents page (#39): each chapter, its title and pages; a click opens its first page. */
-function contents(chapters, current) {
+function contents(chapters, current, actions) {
     if (!chapters.length)
         return null;
-    return el("nav", { class: "contents", "aria-label": "Contents" }, el("h3", { class: "contents-title", text: "Contents" }), el("ol", { class: "contents-list" }, ...chapters.map((chapter) => el("li", { class: current >= chapter.First && current <= chapter.Last ? "contents-chapter current" : "contents-chapter" }, el("button", { type: "button", class: "contents-button", "data-page": chapter.First, "data-chapter": chapter.Number }, el("span", { class: "contents-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "contents-name", text: chapter.Title }), el("span", { class: "contents-pages", text: chapterPages(chapter) }))))));
+    return el("nav", { class: "contents", "aria-label": "Contents" }, el("h3", { class: "contents-title", text: "Contents" }), el("ol", { class: "contents-list" }, ...chapters.map((chapter) => el("li", { class: current >= chapter.First && current <= chapter.Last ? "contents-chapter current" : "contents-chapter" }, button({ class: "contents-button", "data-page": chapter.First, "data-chapter": chapter.Number }, () => actions.goToPage(chapter.First), el("span", { class: "contents-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "contents-name", text: chapter.Title }), el("span", { class: "contents-pages", text: pagesNamed(chapter.First, chapter.Last) }))))));
 }
 function journal(view, actions, current) {
     const chapters = view.Chapters ?? [];
-    const beginning = (number) => chapters.find((chapter) => chapter.First === number);
     return [
         title("The Journal", icons.book),
         bindLink(view.Header.Id),
-        contents(chapters, current),
+        contents(chapters, current, actions),
         el("ol", { class: "journal" }, ...view.Journal.flatMap((entry) => {
-            const chapter = beginning(entry.Number);
+            const chapter = chapters.find((chapter) => chapter.First === entry.Number);
             const head = chapter
                 ? el("li", { class: "journal-chapter", "data-chapter": chapter.Number }, el("span", { class: "journal-chapter-number", text: `Chapter ${roman(chapter.Number)}` }), el("span", { class: "journal-chapter-name", text: chapter.Title }))
                 : null;
-            const line = el("li", { class: entry.Number === current ? "entry current" : "entry" }, el("button", { type: "button", class: "entry-button", "data-page": entry.Number }, el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") })), el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here", "aria-label": `Tell it another way from here: ${entry.Number === 0 ? "the opening" : `page ${entry.Number}`}` }), 
+            const line = el("li", { class: entry.Number === current ? "entry current" : "entry" }, button({ class: "entry-button", "data-page": entry.Number }, () => actions.goToPage(entry.Number), el("span", { class: "entry-number", text: entry.Number === 0 ? "Opening" : `Page ${entry.Number}` }), entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null, el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") })), button({ class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here", "aria-label": `Tell it another way from here: ${pagesNamed(entry.Number, entry.Number)}` }, () => actions.fork(entry.Number)), 
             // Asked at the table on this page (#120): kept with it, torn out with it.
             entry.Asides?.length
                 ? el("ul", { class: "entry-asides", "aria-label": "Asked at the table" }, ...entry.Asides.map((aside) => el("li", { class: "entry-aside" }, el("span", { class: "entry-aside-question", text: aside.Question }), el("span", { class: "entry-aside-answer", text: aside.Answer }))))
                 : null, entry.Deals.length ? el("ul", { class: "entry-asides", "aria-label": "Bought and sold" }, ...entry.Deals.map((deal) => el("li", { text: deal.Line }))) : null);
             // The chronicle entry written after this page (#29): what happened on its pages, in short.
             const brief = entry.Chronicle
-                ? el("li", { class: "journal-chronicle", "data-through": entry.Chronicle.Through }, el("span", { class: "journal-chronicle-heading", text: chronicleHeading(entry.Chronicle) }), el("p", { class: "journal-chronicle-text", text: entry.Chronicle.Text }))
+                ? el("li", { class: "journal-chronicle", "data-through": entry.Chronicle.Through }, el("span", { class: "journal-chronicle-heading", text: `In brief: ${pagesNamed(entry.Chronicle.From, entry.Chronicle.Through)}` }), el("p", { class: "journal-chronicle-text", text: entry.Chronicle.Text }))
                 : null;
-            const nodes = [head, line, brief];
-            return nodes.filter((node) => node !== null);
+            return [head, line, brief].filter((node) => node !== null);
         })),
-    ]
-        .filter((node) => node !== null)
-        .map((node) => {
-        node.querySelectorAll(".entry-button, .contents-button").forEach((button) => button.addEventListener("click", () => actions.goToPage(Number(button.dataset.page))));
-        node.querySelectorAll(".entry-fork").forEach((button) => button.addEventListener("click", () => actions.fork(Number(button.dataset.fork))));
-        return node;
-    });
+    ].filter((node) => node !== null);
 }
 // ---------- Gallery ----------
+const openPage = (number) => (number === 0 ? "Open the opening page" : `Open page ${number}`);
 /** One plate in the gallery: the picture, or the shot it will show on an empty plate; a click opens its page. */
 function galleryPlate(page, view, actions) {
     const opening = page.Number === 0;
@@ -159,8 +140,7 @@ function galleryPlate(page, view, actions) {
             loading: "lazy",
         })
         : el("span", { class: "gallery-empty" }, el("span", { class: "gallery-shot", text: page.Shot?.Shot ?? (opening ? view.Header.Title : "No shot was set down for this plate.") }), view.PlateToCome && page === view.Pages.at(-1) ? el("span", { class: "gallery-note", text: "Plate to be drawn" }) : null);
-    const open = el("button", { type: "button", class: "gallery-button", "data-page": page.Number, title: opening ? "Open the opening page" : `Open page ${page.Number}` }, el("span", { class: "gallery-frame" }, picture), el("span", { class: "gallery-caption" }, el("span", { class: "gallery-number", text: opening ? "Frontispiece" : `Plate ${roman(page.Number)} · page ${page.Number}` }), el("span", { class: "gallery-action", text: opening ? view.Header.Title : page.Input })));
-    open.addEventListener("click", () => actions.goToPage(page.Number));
+    const open = button({ class: "gallery-button", "data-page": page.Number, title: openPage(page.Number) }, () => actions.goToPage(page.Number), el("span", { class: "gallery-frame" }, picture), el("span", { class: "gallery-caption" }, el("span", { class: "gallery-number", text: opening ? "Frontispiece" : `Plate ${roman(page.Number)} · page ${page.Number}` }), el("span", { class: "gallery-action", text: opening ? view.Header.Title : page.Input })));
     return el("li", { class: page.Image ? "gallery-plate drawn" : "gallery-plate", "data-number": page.Number }, open);
 }
 /** Every plate of the story in one view, then the party's portraits. */
@@ -187,11 +167,7 @@ const fates = {
     parted: "Parted",
 };
 /** A page reference that opens the page. */
-function pageLink(number, actions, text = number === 0 ? "opening" : `p. ${number}`) {
-    const link = el("button", { type: "button", class: "page-link", "data-page": number, title: number === 0 ? "Open the opening page" : `Open page ${number}`, text });
-    link.addEventListener("click", () => actions.goToPage(number));
-    return link;
-}
+const pageLink = (number, actions, text = number === 0 ? "opening" : `p. ${number}`) => button({ class: "page-link", "data-page": number, title: openPage(number), text }, () => actions.goToPage(number));
 /** Ask someone here to join the party (#224): how, and by whom. Greyed with the reason while they cannot be asked. */
 function askToJoin(person, view, actions) {
     if (!person.Ask)
@@ -233,17 +209,8 @@ function bestiary(view, actions) {
 // ---------- Library ----------
 /** "And" between the last two names: "Mira and Bram", "Ysolde, Fenn and Tam". */
 const names = (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
-function taleCard(tale, actions) {
-    const begin = el("button", { type: "button", class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, svg(icons.quill, "begin-icon"), "Begin this tale");
-    begin.addEventListener("click", () => actions.newStory(tale.Key));
-    return el("li", { class: "tale" }, el("h4", { class: "tale-title", text: tale.Title }), el("p", { class: "tale-genre", text: tale.Genre }), tale.Party.length ? el("p", { class: "tale-party", text: `with ${names(tale.Party)}` }) : null, begin);
-}
-/** The last card among the tales: a world and party of the reader's own (the wizard). */
-function ownTaleCard(actions) {
-    const write = el("button", { type: "button", class: "begin", "data-own": "" }, svg(icons.quill, "begin-icon"), "Write your own");
-    write.addEventListener("click", () => actions.writeOwn());
-    return el("li", { class: "tale own-tale" }, el("h4", { class: "tale-title", text: "A tale of your own" }), el("p", { class: "tale-genre", text: "Your world, your place, your party of one to four." }), write);
-}
+/** A card among the tales: what it is, and the button that begins it. */
+const taleCard = (own, name, genre, party, begin) => el("li", { class: own ? "tale own-tale" : "tale" }, el("h4", { class: "tale-title", text: name }), el("p", { class: "tale-genre", text: genre }), party.length ? el("p", { class: "tale-party", text: `with ${names(party)}` }) : null, begin);
 /** The story a volume stands beside: the one it was forked from, or the book it goes on from (#223). */
 const besideOf = (story) => story.Parent?.Story ?? story.Follows?.Story;
 /** The shelf's order: each fork and next book right after its parent (and that one's own), the rest as given. One whose
@@ -269,34 +236,28 @@ function tome(story) {
     return el("span", { class: "tome" }, el("span", { class: "spine", "aria-hidden": "true" }, el("span", { class: "spine-title", text: story.Title })), cover);
 }
 function library(stories, tales, currentId, actions) {
-    const parentOf = (story) => stories.find((other) => other.Id === story.Parent?.Story);
+    const quill = () => svg(icons.quill, "begin-icon");
     const shelf = el("ul", { class: "shelf" }, ...underParents(stories).map((story) => {
-        const parent = parentOf(story);
+        const parent = stories.find((other) => other.Id === story.Parent?.Story);
         const earlier = story.Parent ? undefined : stories.find((other) => other.Id === story.Follows?.Story);
-        const button = el("button", {
-            type: "button",
+        const volume = button({
             class: `volume${story.Id === currentId ? " current" : ""}${parent ? " fork" : ""}${story.Cover ? " has-cover" : ""}`,
             "data-story": story.Id,
-        }, tome(story), parent && story.Parent
+        }, () => actions.openStory(story.Id), tome(story), parent && story.Parent
             ? el("span", { class: "volume-parent", text: `Another telling of ${parent.Title}, from page ${story.Parent.Page}` })
             : earlier
                 ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
                 : null, el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }));
-        button.addEventListener("click", () => actions.openStory(story.Id));
-        const next = story.MayFollow
-            ? el("button", { type: "button", class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" })
-            : null;
-        next?.addEventListener("click", () => actions.sequel(story.Id));
-        return el("li", {}, button, next);
+        return el("li", {}, volume, story.MayFollow ? button({ class: "plain-button volume-next", "data-next": story.Id, text: "Begin the next book" }, () => actions.sequel(story.Id)) : null);
     }));
-    const characters = el("button", { type: "button", class: "plain-button", "data-characters": "", text: "Open the character library" });
-    characters.addEventListener("click", () => actions.characters());
     return [
         title("The Library", icons.book),
         el("h3", { class: "library-heading", text: "Begin a new tale" }),
-        el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions)), ownTaleCard(actions)),
+        el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(false, tale.Title, tale.Genre, tale.Party, button({ class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, () => actions.newStory(tale.Key), quill(), "Begin this tale"))), 
+        // The last card: a world and party of the reader's own (the wizard).
+        taleCard(true, "A tale of your own", "Your world, your place, your party of one to four.", [], button({ class: "begin", "data-own": "" }, () => actions.writeOwn(), quill(), "Write your own"))),
         el("h3", { class: "library-heading", text: "Your characters" }),
-        el("p", { class: "library-characters" }, characters),
+        el("p", { class: "library-characters" }, button({ class: "plain-button", "data-characters": "", text: "Open the character library" }, () => actions.characters())),
         el("h3", { class: "library-heading", text: "On the shelves" }),
         stories.length ? shelf : empty("The shelves are bare."),
     ];
