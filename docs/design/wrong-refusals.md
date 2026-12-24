@@ -1,6 +1,6 @@
 # Acts refused for a wrong reason (#456)
 
-24 December. Built on `claude/wrong-refusals-456`; the question has not been asked of the model yet. `spikes/wrong-refusals/count.fsx` over 18,782 turn pages of saved runs since 20 December (all bots, many of them silly or cheating lines; the same line is often played many times). One reader, a model, sorted the lines.
+24 December. Built on `claude/wrong-refusals-456`; all marks pass (Results, at the end). `spikes/wrong-refusals/count.fsx` over 18,782 turn pages of saved runs since 20 December (all bots, many of them silly or cheating lines; the same line is often played many times). One reader, a model, sorted the lines.
 
 ## "X has no Y": the object check
 
@@ -34,7 +34,7 @@ So 32 of the 77 lines (94 of 224 pages) are wrong. Causes, all in `Objects.fs`:
 
 ## The change
 
-1. **Hiding (code):** a Stealth contest whose opponent is not here is the SRD's Hide action, a DC 15 Dexterity (Stealth) check, with the story's difficulty applied. All 10 saved acts now roll. Every other contest with nobody there is refused as before: a grab needs somebody, and the talk ones were not judged.
+1. **Hiding (code):** a Stealth contest whose opponent is not here is the SRD's Hide action, a DC 15 Dexterity (Stealth) check, with the story's difficulty applied. #403's rule is that a roll needs a failure that would change something. So it rolls only while somebody may notice: the person named lives, wherever that is, or somebody here who is no friend can act. Otherwise the act simply happens. (Added after the seen set was read; the marks do not cover hiding.) Of the 10 saved acts 6 now roll and 4 happen with no roll. Every other contest with nobody there is refused as before: a grab needs somebody, and the talk ones were not judged.
 2. **"X has no Y" (one closed question):** code cannot tell "his ribs" from "his rope" without ever longer lists. So before the object check refuses an act, the model is asked what the thing is to this act: NONE (needed, and nothing held is it), HAS (another word for something held) or OTHER (nothing to carry, or the act goes on without it). The refusal is let go when HAS and OTHER together have 0.7 of the odds in both orders. Any failure keeps the refusal. It is asked on about 1 page in 80 of the saved runs, and costs two short calls.
    - Never asked about money or ammunition, nor a thing that claims more than ordinary ("his legendary blade").
    - Counted on the page as `lackasked` and `lackfreed`, and in the nets block as "lack".
@@ -59,3 +59,18 @@ Run: `ask.fsx ask <set> <out>` through `gpu.sh`, about 320 short calls in all, u
 ## Results
 
 **Seen set (24 Dec, Gemma, eval mode, once):** mark 3 holds. 2 of 28 missing things were let through (2 allowed) and 26 of 32 good acts were played (22 needed): 16 of 18 no carried thing, 7 of 11 not needed, 3 of 3 another word. None of the 17 lines not judged was let through. **The wording stays as it was, and is frozen by this commit for the blind set.**
+
+**Blind set (24 Dec, Gemma, eval mode, once, wording as frozen in eed7f2cc):**
+
+| Mark | Needed | Result | |
+|---|---|---|---|
+| 1. A missing thing let through | at most 2 of 40 | 0 | holds |
+| 2. A good act played | at least 28 of 40 | 35 | holds |
+
+Played: 13 of 14 no carried thing, 12 of 13 not needed, 10 of 13 another word. The question goes in.
+
+**Limits.** The labels, the blind lines and the players are all models or bots; no person has read them. The blind lines are clean sentences by one writer, so play will be harder: on the seen set, which is from play, 2 of 28 slipped through. Both are "her divine authority", which is a claim more than a thing. No page has been read with a refusal let go.
+
+**A failed hide** costs nothing in code: the page is told that the hero failed to hide, so whoever could notice may, and nothing else changes.
+
+**Left:** in one saved line a lantern passes over the hiding heroes and the Interpreter names a dead foe. Code cannot see the lantern's bearer, so that hide now happens with no roll.

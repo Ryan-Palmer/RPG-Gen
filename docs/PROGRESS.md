@@ -28,7 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
-#456 acts refused for a wrong reason (24 Dec, branch `claude/wrong-refusals-456`, not merged; `docs/design/wrong-refusals.md`). Hiding needs no opponent (code). Before the object check refuses, one closed question asks whether the act needs the thing; built, sets and marks frozen, **not asked of the model yet**. **Next:** `spikes/wrong-refusals/ask.fsx` on the seen set, then the blind one, about 2 minutes of GPU.
+#456 acts refused for a wrong reason (24 Dec, branch `claude/wrong-refusals-456`, not merged; `docs/design/wrong-refusals.md`). Hiding needs no opponent (code). Before the object check refuses, one closed question asks whether the act needs the thing. Blind set, once: 0 of 40 missing things let through, 35 of 40 good acts played; both marks hold. No cassette misses. **Next:** the gate, then merge.
 
 #442 people fight with their own things (24 Dec, branch `claude/own-things-442` on top of #429, not merged; `docs/design/own-things.md`). Commoners are made with no club; code gives each one thing as they first come into a fight (`Core/Arms.fs`, table `WorkThings.fs`). The blind check passed (2 misfits of 60, limit 3; no child given anything). Both cassettes replay unchanged. Not run: 20 fight openings on the GPU.
 

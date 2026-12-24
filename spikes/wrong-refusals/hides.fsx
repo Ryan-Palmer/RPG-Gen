@@ -16,6 +16,7 @@ let found =
                           let result =
                               match again with
                               | [ Checked(_, SkillCheck Stealth, dc, _, _) ] -> $"a Stealth check, DC {dc}"
+                              | [ Unrolled _ ] -> "no roll, it happens"
                               | [ Refused(_, reason) ] -> $"refused: {reason}"
                               | other -> $"%A{other}"
                           $"%A{check}", result, (turn.Page.Input, action.Intent)
