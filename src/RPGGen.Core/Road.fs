@@ -18,6 +18,11 @@ let private worse = 1
 /// A march shorter than this is a stroll: nothing stops it, and nobody camps before it.
 let private stroll = 30
 
+/// The most miles of a short walk (`Stretch.Walk`), within a town or up to a cave, and the minutes they take.
+let private shortWalk = 3
+
+let private shortWalkMinutes = shortWalk * Srd.minutesPerMile Pace.Normal Terrain.Open
+
 /// How long the road stays quiet after a stop: going on, turning back and coming home are not stopped.
 let private quietMinutes = 24 * 60
 
@@ -66,6 +71,16 @@ let private steps (from: LocationId) (path: LocationId list) = List.pairwise (fr
 /// The march over a path from where the party is, without the nights.
 let private march (world: World) (path: LocationId list) =
     steps world.PartyLocation path |> List.sumBy (minutesOf world)
+
+/// Is the march a journey: half an hour or more, over a road and not only over short walks? A piece of a road, which a
+/// stop cut in two, is still the road.
+let private isJourney (world: World) (path: LocationId list) =
+    march world path >= stroll
+    && steps world.PartyLocation path
+       |> List.exists (fun (one, other) ->
+           World.isRoadside world one
+           || World.isRoadside world other
+           || minutesOf world (one, other) > shortWalkMinutes)
 
 /// The length a page gives to the way it was the first to walk: its time is a journey (`TimePassed.Travel`, the
 /// Resolver's own pick), and the party made one move, along one way. `world`: before the page; `events`: the page's.
@@ -204,11 +219,8 @@ let rec private search
 let private route (world: World) (known: Known) through goal =
     search world known through goal Set.empty (Map [ world.PartyLocation, (0, []) ])
 
-/// Miles that a walk within a town may have: the most of a short walk (`Stretch.Walk`).
-let private townMiles = 3
-
 /// The lengths of the ways that a page made (`newWays`), each at least half as long as the road that already joins its
-/// ends (#458), so that no page turns a march of days into one of hours. A road of `townMiles` or less has any short cut.
+/// ends (#458), so that no page turns a march of days into one of hours. A road of `shortWalk` or less has any short cut.
 /// The ways are taken one after another, so that two of them through a new place are no short cut either. `after` and
 /// `lengths`: the world without the lengths, and the lengths as they were asked; a few steps have none.
 let noShortCuts (before: World) (after: World) (lengths: Event list) : Event list =
@@ -250,7 +262,7 @@ let noShortCuts (before: World) (after: World) (lengths: Event list) : Event lis
 
             let way = measure asked from toward
             let miles = way |> Option.map _.Miles |> Option.defaultValue 0
-            let least = if road <= townMiles then 0 else (road + 1) / 2
+            let least = if road <= shortWalk then 0 else (road + 1) / 2
 
             match way with
             | _ when miles < least ->
@@ -452,7 +464,7 @@ let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World
 let private enemiesAt (world: World) (place: LocationId) =
     Encounter.foesAt world place |> List.filter Dangers.mayThreaten
 
-/// The journey to `goal` when it makes a page of its own: half an hour's march or more, with nobody dying, no foe here who
+/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nobody dying, no foe here who
 /// could attack, and no danger that the party was warned of and must answer. Else the player's words are played like any
 /// others.
 let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
@@ -461,8 +473,7 @@ let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option 
     if dying || not (enemiesAt world world.PartyLocation).IsEmpty || (Dangers.live pages world).IsSome then
         None
     else
-        journey (known pages world) world goal
-        |> Option.filter (fun journey -> march world journey.Path >= stroll)
+        journey (known pages world) world goal |> Option.filter (_.Path >> isJourney world)
 
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
     not (enemiesAt world from @ enemiesAt world next).IsEmpty
@@ -852,7 +863,7 @@ let travel
 // ---------- Rides ----------
 
 /// A ride for the page after the last of `pages`, when that one brought the party to a place with work on offer (one time
-/// in four) or a traveller stopped them there (one in two): to a place they have not been to, at least a short march
+/// in four) or a traveller stopped them there (one in two): to a place they have not been to, a journey
 /// off. Half the time to one of `waiting`, the places where something waits that the party may miss, if it can be.
 let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World) : Event list =
     let known = known pages world
@@ -877,7 +888,7 @@ let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World)
         let offers =
             unseen known world
             |> List.filter (fun (place, path) ->
-                (throughKnown known place || waiting.Contains place) && march world path >= stroll)
+                (throughKnown known place || waiting.Contains place) && isJourney world path)
 
         let special = offers |> List.filter (fun (place, _) -> waiting.Contains place)
         let from = if not special.IsEmpty && rng.Next 2 = 1 then special else offers

@@ -65,7 +65,7 @@ The first hit ends the rolling.
 
 | | Chance |
 |---|---|
-| A walk under half an hour | none |
+| A short walk (section 13) | none |
 | Two hours on an open road | 15% |
 | A day | 28% |
 
@@ -106,7 +106,7 @@ If #286 would not let a danger begin now (a fight lately, a hero down), there is
 
 - **Who:** a carter for a journey of up to a day, a caravan for a longer one. A boat waits until the map knows water.
 - **When:** the party comes to a place with work on offer (`Hubs`), one time in four, or meets a traveller on the road, one time in two. Never two offers at once.
-- **Where to:** a place at least half an hour's walk off that they have not been to. Half the time code picks one where a missable event waits (#336), if there is one; otherwise any. So an offer proves
+- **Where to:** a place that they have not been to, a journey off. Half the time code picks one where a missable event waits (#336), if there is one; otherwise any. So an offer proves
   nothing. That one may be a place no page has named yet: the carter is then who tells them of it. **Never the place of the act's turning point:** the party chooses to go there itself.
 - **What it costs:** 3 copper a mile (our own fare: the SRD 5.2.1 has none), in whole gold and at least 1, for the whole party. Or a hand with the load, for nothing.
 - **What it gives:** the whole way in one page, and nothing stops it. Places they pass are seen from the road, not visited. The road back is then theirs to use.
@@ -251,6 +251,8 @@ The three of "a few steps" are right: a fish market in the town, a market in the
 
 Two things seen: the journal and the beat called a start at a roadside by our own name for it ("Roadside between ..."); mended, with a test. A page made a new way of 9 miles between two places that were 38 miles apart by the measured roads.
 
+**A short walk is no journey** (#451, `Road.isJourney`, 24 December). A walk to a cave above the party had a page of its own, for a short walk rolls 1 to 3 miles and half an hour was enough. Now a journey has a way of over an hour in it (4 miles of open road, 2 of rough land), or a piece of a road that a stop cut in two, and is still half an hour or more. Several short walks one after another are ordinary play, and a ride is offered only for a journey. The question is the same. Counted again on the saved pages, no new run: in `451-roads` 35 of the 36 journeys stay (the walk of 3 miles to the Boiling House becomes an ordinary page), still in 6 stories of 6, so S1 holds; none of the 35 took over 3.4 s, so S2 holds. In the 16 ordinary stories the one offer, the cave ledge, goes: none of them offers a journey.
+
 **No short cuts past a long road** (#458, `Road.noShortCuts`, 24 December). A new way between two places that measured roads already join gets at least half the miles of the quickest road between them, also when it was read as a few steps. A road of three miles or less, a walk within a town, may have any short cut. The new ways of a page are taken one after another, so two of them through a new place are no short cut either. No question is added. A length that a page itself told, by walking the way for the first time (`Road.measured`), stays as told. Over all saved runs (3,484 stories, 6,819 new ways; only `451-roads` has measured roads) it changes one way, the one above: 9 miles become 19.
 
 **Before the blind sets** there is a tuning set of 24 ways and 24 lines. Each blind set is written and labelled by fresh readers, is run once, and is made up: nothing comes from saved stories. If L or G fails, that question
@@ -266,7 +268,7 @@ goes back to design and is not patched. If only G fails, the map's button can la
 
 It goes in three asks: the questions (10), the pages (15), then stories and cassette (21).
 
-**Built, 24 December (no GPU).** The map's button sends the place's id with the turn (`Toward`), and `Pipeline.journeyOf` decides what the turn is. It is a page of its own (`JourneyStep.draft`) when `Road.alone` finds half an hour's march or more, nobody dying, no foe standing
+**Built, 24 December (no GPU).** The map's button sends the place's id with the turn (`Toward`), and `Pipeline.journeyOf` decides what the turn is. It is a page of its own (`JourneyStep.draft`) when `Road.alone` finds a journey (half an hour or more, and not only short walks), nobody dying, no foe standing
 there and no danger to answer. Else the words are played as before, so a story without miles changes nothing. The Narrator is the only writer called; code writes the beat, the summary and the shot, and tells the nights and what the road table stopped them with (`JourneyStep.whole`). After a stop the page has a "Go on" button for the same goal.
 Behind each page, `RoadStep.measureNew` asks the lengths of the ways that it made; a fault leaves them short walks.
 

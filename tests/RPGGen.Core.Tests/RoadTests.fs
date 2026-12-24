@@ -405,6 +405,38 @@ let tests =
                     Expect.isNone (alone pages vault) "no way they may go"
                 }
 
+                test "a short walk is no journey, however many come one after another (#451)" {
+                    let to' count = story [ way foot kiln @ [ miles foot kiln count Terrain.Open ] ]
+
+                    let alone pages goal = Road.alone pages (Evolve.ofPages pages) goal
+                    Expect.isNone (alone (to' 3) kiln) "three miles, up to a cave"
+                    Expect.isSome (alone (to' 4) kiln) "four miles: a road"
+                    let rough = story [ way foot kiln @ [ miles foot kiln 3 Terrain.Rough ] ]
+                    Expect.isSome (alone rough kiln) "three miles of rough land take two hours"
+
+                    let hut = LocationId "hut"
+
+                    let two =
+                        story
+                            [ place hut "Hut" :: way foot kiln
+                              @ way kiln hut
+                              @ [ miles foot kiln 3 Terrain.Open; miles kiln hut 3 Terrain.Open ]
+                              [ went kiln; went foot ] ]
+
+                    Expect.isNone (alone two hut) "two short walks"
+                }
+
+                test "the rest of a road after a stop is a journey, however short a walk it is (#451)" {
+                    let pages = story [ way foot kiln @ [ miles foot kiln 5 Terrain.Open ] ]
+                    // Stopped at minute 60 of 100: three miles behind them and two to go.
+                    let events, stopped = travelWith (Some StoryDifficulty.Normal) [ 18; 60; 1; 1; 1; 1; 1 ] pages kiln
+                    Expect.isTrue (World.isRoadside stopped stopped.PartyLocation) "at the roadside"
+                    let pages = pages @ [ page pages.Length events ]
+                    let onward = Expect.wantSome (Road.alone pages stopped kiln) "on to the kiln"
+                    Expect.isLessThan (Road.marching stopped onward) 61 "a short walk's length"
+                    Expect.isGreaterThanOrEqual (Road.marching stopped onward) 30 "half an hour or more"
+                }
+
                 test "the ways a page made are the ones with no length, once each, and never a roadside's" {
                     let before = Evolve.ofPages (story [])
                     let camp = LocationId "camp"
