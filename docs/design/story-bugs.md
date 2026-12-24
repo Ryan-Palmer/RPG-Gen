@@ -102,6 +102,23 @@ newest dev runs without the line, 24 stories each: `406-dev-new-s1` to `s3`, `32
 `249-m-dev-head`. Three sheets of 48, one blind reader each, the same questions. Each sheet also holds the four stories read above as AGAIN,
 to show whether these readers are as strict as the last two; those four are not counted.
 
+Result (24 Dec): **11 of 144 (8%, 95% interval 4 to 13%), 1.8 in 24 stories.** Every reader found all four hidden stories.
+
+| Run | Build | Engine (llama.cpp, CUDA 13) | AGAIN | DROPPED |
+|---|---|---|---|---|
+| `406-dev-new-s1` to `s3` | 3c8d2d5 | 2.90.0 | 3 of 24 | 12 of 24 |
+| `325-dev-new` | e37211e | 2.89.0 | 0 | 13 |
+| `281-dev-new` | 6b27a82 | 2.89.0 | 1 | 14 |
+| `281-dev-head` | e4a9fbd | 2.89.0 | 1 | 10 |
+| `249-m-dev-new` | 1b1c19e | 2.89.0 | 3 | 10 |
+| `249-m-dev-head` | e0b497e | 2.89.0 | 3 | 11 |
+
+Three of the six runs without the line have 3, as the run with it has. If the line changed nothing, 24 stories would show 3 or more about 28% of the time, and
+two arms of 24 would fail this mark about 20% of the time. So the failure does not show that the line makes openings come again; nor do 24 stories show
+that it does not. DROPPED without the line is 70 of 144 (49%, 10 to 14 in a run); with it, 5 of 24.
+
+Limits: one reader for each older story, and the builds differ in more than this line. The mark stays failed.
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
