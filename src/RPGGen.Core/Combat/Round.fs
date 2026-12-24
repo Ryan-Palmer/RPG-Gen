@@ -354,6 +354,20 @@ let private flurry
 
         if standing first.Outcome.World foe then attackTarget rng start first attacker foe None else first
 
+/// A hero in hiding who did something to a foe, or cast a spell, is seen (`Edges.shown`). `before`: the state as the turn began.
+let private revealed (attacker: Combatant) (order: PlannedAction) (before: State) (state: State) =
+    let answer = RulingAnswers.tryFind state.Answers order
+    let rolls = state.Outcome.Rolls |> List.skip before.Outcome.Rolls.Length
+
+    let events =
+        if attacker.Side = PartySide then Edges.shown answer state.Outcome.World order rolls else []
+
+    { state with
+        Outcome =
+            { state.Outcome with
+                World = Evolve.fold state.Outcome.World events
+                Events = state.Outcome.Events @ events } }
+
 /// A hero's won act gives its edge (#398). `before`: the state as the turn began.
 let private edged (start: Combat) (attacker: Combatant) (order: PlannedAction) (before: State) (state: State) =
     match List.tryLast state.Outcome.Rolls with
@@ -506,9 +520,6 @@ let private takeTurn
             match Mechanics.castSpell dodging rng world actor order.Intent ally spell targets with
             | Error reason -> add state (Refused(actor.Id, reason)) []
             | Ok(rolls, events) ->
-                // A spell is spoken, so it ends hiding even with no attack roll to use it up (#398).
-                let events = events @ Edges.shown state.Outcome.World rolls actor.Id
-
                 // The events with the first roll; a cast always has one (`castSpell`).
                 rolls
                 |> List.mapi (fun index roll -> roll, (if index = 0 then events else []))
@@ -530,23 +541,6 @@ let private takeTurn
                 | None -> add (fallback state attacker.Id) (Skipped(attacker.Id, "no foe left standing")) []
             | left -> cast (fallback state attacker.Id) left
         | _ -> cast state targets
-
-/// Where the party leaves this round (§3.2: it leaves together): Ok when a party member who can act has a Flee order
-/// through a visible exit from here, whatever the others do first (#397); otherwise the reason each Flee order is
-/// refused: two ways out, no such way, or a member who yields.
-let private fleeing (world: World) (start: Combat) (orders: PlannedAction list) =
-    let own =
-        let able = actors world start PartySide
-        orders |> List.filter (fun order -> List.contains order.Actor able)
-
-    match own |> List.choose fleesTo |> List.distinct with
-    | [ toward ] when not (own |> List.exists _.Kind.IsYield) ->
-        if Commands.exits world |> List.exists (fun exit -> exit.To = toward) then
-            Ok toward
-        else
-            Error "there is no such way out of here"
-    | [] -> Error "nobody flees"
-    | _ -> Error "the party leaves together, by one way out"
 
 /// Whether the party yields this round (§3.2): Ok when every party member who can act has a Yield order.
 let private yielding (world: World) (start: Combat) (first: PlannedAction list) =
@@ -641,6 +635,7 @@ let private turn
     match Mechanics.standUp world.Characters[attacker.Id] order.Kind with
     | [] ->
         takeTurn streamOf start standingAtStart leaving surrender state attacker order
+        |> revealed attacker order state
         |> edged start attacker order state
     | standing ->
         let stood =
@@ -653,6 +648,7 @@ let private turn
 
         let taken =
             takeTurn streamOf start standingAtStart leaving surrender stood attacker order
+            |> revealed attacker order stood
             |> edged start attacker order stood
 
         match List.tryLast taken.Outcome.Rolls with
@@ -824,9 +820,9 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         // Healed or freed earlier this round, when nobody could give them an order: code's default (#360).
         let added =
             if given.IsEmpty then
-                let flights = plan.Orders |> List.filter (fun order -> plan.Leaving.IsOk && order.Kind.IsFlee)
+                let toward = plan.Leaving |> Result.toOption
 
-                withDefaults state.Outcome.World (currentCombat state plan.Start) [] flights
+                defaultsToward toward state.Outcome.World (currentCombat state plan.Start) [] []
                 |> fst
                 |> List.filter (fun order -> order.Actor = combatant.Id)
             else

@@ -148,6 +148,12 @@ let private withoutEdge who kind (combat: Combat) =
     |> Option.defaultValue []
     |> List.filter (fun edge -> not (edge.On = who && edge.Kind = kind))
 
+let private withoutHiding who (combat: Combat) =
+    { combat with
+        Edges =
+            combat.Edges
+            |> Option.map (List.filter (fun edge -> not (edge.On = who && edge.Kind = EdgeKind.Hidden))) }
+
 let private tags target update (world: World) =
     match target with
     | Character id ->
@@ -331,6 +337,8 @@ let evolve (world: World) (event: Event) : World =
     // ends it.
     | LifeChanged(who, life) ->
         world
+        // Nobody who falls is hidden still (#398).
+        |> (if life = Alive then id else updateCombat (withoutHiding who))
         |> updateCharacter who (fun character ->
             { character with
                 Life = life

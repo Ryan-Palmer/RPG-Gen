@@ -1,6 +1,7 @@
 /// Foe AI in code (#100): how a foe fights, who it targets, and when it breaks. Pure; no model call.
 module RPGGen.Core.FoeAi
 
+open FsToolkit.ErrorHandling
 open RPGGen.Core.CombatOrders
 
 /// How a combatant fights: its stat block's temperament (`Srd.temperament`; Disciplined without one).
@@ -197,10 +198,10 @@ let private breaks (rng: Rng) (world: World) (foe: Character) (zone: Zone option
 
 /// How each foe still fighting ends a fight the heroes have won (#401), in initiative order: a held or helpless one is
 /// the heroes' captive (it yields), the rest do as their broken morale would have it (`breaks`), and one that will not
-/// run or yield (the mindless, a beast with no way out) is struck down. No dice are shown for it.
+/// run or yield (the mindless, a beast with no way out) is struck down. No dice are shown for it. Nothing when that would
+/// strike dead a foe with more than half its HP: the fight goes on.
 let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
-    standingOn world fight FoeSide
-    |> List.collect (fun combatant ->
+    let ends (combatant: Combatant) =
         let foe = world.Characters[combatant.Id]
 
         let gaveUp =
@@ -209,16 +210,24 @@ let overcome (streamOf: CharacterId -> Rng) (world: World) (fight: Combat) =
             else breaks (streamOf foe.Id) world foe combatant.Zone
 
         if not gaveUp.IsEmpty then
-            gaveUp
+            Some gaveUp
+        elif 2 * foe.Hp.Current > foe.Hp.Max then
+            None
         else
-            [ Damaged(
-                  foe.Id,
-                  foe.Hp.Current + foe.Hp.Temp,
-                  Bludgeoning,
-                  "the heroes' last blows",
-                  { foe.Hp with Current = 0; Temp = 0 }
-              )
-              LifeChanged(foe.Id, Dead) ])
+            Some
+                [ Damaged(
+                      foe.Id,
+                      foe.Hp.Current + foe.Hp.Temp,
+                      Bludgeoning,
+                      "the heroes' last blows",
+                      { foe.Hp with Current = 0; Temp = 0 }
+                  )
+                  LifeChanged(foe.Id, Dead) ]
+
+    standingOn world fight FoeSide
+    |> List.traverseOptionM ends
+    |> Option.map List.concat
+    |> Option.defaultValue []
 
 /// Morale at the round's end (#100), from the world the round began with (`before`) and ended with (`after`): each
 /// foe still standing, Hostile and able to act whose temperament says so (`Tactics.checksMorale`) makes a DC 10

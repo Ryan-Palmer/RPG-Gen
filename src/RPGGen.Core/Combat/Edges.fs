@@ -145,22 +145,43 @@ let spent (world: World) (roll: RollResult) =
         |> List.map (fun edge -> EdgeEnded(edge.On, edge.Kind))
     | _ -> []
 
-/// The end of a caster's hiding, when the spell made no attack roll to use it up (`spent`).
-let shown (world: World) (rolls: RollResult list) (caster: CharacterId) =
-    let attacked =
-        rolls
-        |> List.exists (function
-            | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = caster
-            | _ -> false)
+/// The end of a hero's hiding when their turn did something to a foe, or was a spell, which is spoken (an attack roll has
+/// used it up already, `spent`). Not when the turn came to nothing or only closed in, and not for hiding again. `world`: as
+/// the turn ended; `rolls`: the turn's.
+let shown (answer: RulingAnswer option) (world: World) (action: PlannedAction) (rolls: RollResult list) =
+    match world.Combat with
+    | None -> []
+    | Some combat ->
+        let isFoe id = combatantOf combat id |> Option.exists (fun combatant -> combatant.Side = FoeSide)
 
-    let hidden =
-        world.Combat
-        |> Option.bind _.Edges
-        |> Option.defaultValue []
-        |> List.exists (fun edge -> edge.On = caster && edge.Kind = EdgeKind.Hidden)
+        let hidden =
+            combat.Edges
+            |> Option.defaultValue []
+            |> List.exists (fun edge -> edge.On = action.Actor && edge.Kind = EdgeKind.Hidden)
 
-    [ if hidden && not attacked then
-          EdgeEnded(caster, EdgeKind.Hidden) ]
+        let didNothing = rolls |> List.forall (fun roll -> roll.IsRefused || roll.IsSkipped || roll.IsClosed)
+
+        let seen =
+            match action.Kind with
+            | Cast _ -> true
+            | Contest(SkillCheck Stealth, _, _) -> false
+            | Contest(_, opponent, _) -> isFoe opponent
+            // A trick on a foe, won or lost: the edge question said what it aims to do.
+            | Check(_, SkillCheck Stealth, _, _, _) -> false
+            | Check _ ->
+                match answer with
+                | Some(EdgeAnswer(_, given)) -> given <> NoEdge
+                | _ -> false
+            // Divine Spark, Turn Undead: the foe rolls against it.
+            | UseFeature _ ->
+                rolls
+                |> List.exists (function
+                    | Checked(who, SavingThrow _, _, _, _) -> isFoe who
+                    | _ -> false)
+            | _ -> false
+
+        [ if hidden && not didNothing && seen then
+              EdgeEnded(action.Actor, EdgeKind.Hidden) ]
 
 /// The edges that are over when this round ends.
 let ending (combat: Combat) =

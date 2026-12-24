@@ -572,6 +572,31 @@ let rounds =
               Expect.equal (who wolfId outcome.World).Hp.Current ((who wolfId level2).Hp.Current - 8) "the spark landed"
           }
 
+          test "Divine Spark on a foe ends the cleric's hiding; one that mends a friend does not (#398)" {
+              let hidden =
+                  Evolve.evolve
+                      (fighting [ member' cora 18; member' bramId 12; foe wolfId 10 Close ] level2)
+                      (EdgeWon
+                          { On = cora
+                            Kind = EdgeKind.Hidden
+                            By = cora
+                            EndsAfterRound = 9 })
+
+              let endings target =
+                  (Round.round
+                      (fun _ -> Rng.fixedRolls [ 5; 2; 2; 2 ])
+                      Set.empty
+                      hidden
+                      [ act cora "Cora's divine spark" (feature "divine-spark" (Some target))
+                        act bramId "waits" (NoRoll "waits")
+                        act wolfId "waits" (Dodge "waits") ])
+                      .Events
+                  |> List.filter _.IsEdgeEnded
+
+              Expect.equal (endings wolfId) [ EdgeEnded(cora, EdgeKind.Hidden) ] "seen"
+              Expect.isEmpty (endings bramId) "still hidden"
+          }
+
           test "a member whose only order is a Bonus Action feature still gets code's default action" {
               let arena = fighting [ member' una 18; foe wolfId 10 Close ] party
               let fight = arena.Combat |> Option.get

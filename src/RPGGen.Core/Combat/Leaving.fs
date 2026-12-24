@@ -42,9 +42,12 @@ let private flees (actions: PlannedAction list) id =
 let private acts (actions: PlannedAction list) id =
     actions |> List.exists (fun action -> action.Actor = id && isOwnAct action)
 
-/// The members who have an act of their own in `meant` and no order to run.
+/// The members whose action in `meant` is something else, with no order to run. One who only talks, or tries what the rules
+/// forbid, does not keep the party here unasked.
 let private others (meant: PlannedAction list) (members: CharacterId list) =
-    members |> List.filter (fun id -> acts meant id && not (flees meant id))
+    members
+    |> List.filter (fun id ->
+        meant |> List.exists (fun action -> action.Actor = id && takesAction action) && not (flees meant id))
 
 /// Whether these orders take the party out: they name an exit, or one runs and nobody else has an act. `meant`: the orders
 /// the player asked for (`Mechanics.dropUnasked`), so that one of the model's own making keeps nobody. Not when a member
@@ -71,7 +74,8 @@ let asked (world: World) (input: string) (members: CharacterId list) (answer: Or
 /// The stored actions for the round: each order's (`Orders.toActions`), then, when the party leaves, a Flee for each of
 /// `members` (those who can act) whose order was another act or who had none. `stay`: the members who stay behind
 /// (`asked`, and the answer was not a clear "go"); then nobody leaves, and nor do they when the orders name no exit and one
-/// runs while another acts. Whoever would run is turned down, with who stayed as the reason.
+/// runs while another acts. Whoever would run is turned down, with who stayed as the reason. The exit the orders name is
+/// everyone's: the party leaves by one way.
 let actions
     (world: World)
     (input: string)
@@ -92,13 +96,16 @@ let actions
     | [], Some _ when not leaves -> given
     | [], None -> given
     | [], Some exit ->
-        given
+        let toward = Flee(Id.ofExit exit)
+
+        (given
+         |> List.map (fun action -> if action.Kind.IsFlee then { action with Kind = toward } else action))
         @ (members
            |> List.filter (flees given >> not)
            |> List.map (fun id ->
                { PlannedAction.Actor = id
                  Intent = "leaves with the party"
-                 Kind = Flee(Id.ofExit exit) }))
+                 Kind = toward }))
     | first :: _, _ ->
         let why = staying world held
 
