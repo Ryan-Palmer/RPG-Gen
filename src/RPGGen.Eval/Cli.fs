@@ -26,15 +26,18 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "play" ], [] ->
         // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end. `--script`: a
         // one-off script on that opening, one input per line (not an eval; for checking a flow by eye).
-        let setup, script =
-            if has "--skirmish" then Samples.skirmishSetup, Samples.skirmishScript else [], Play.script
+        let setup, seed, script =
+            if has "--skirmish" then
+                Samples.skirmishSetup, Samples.skirmishSeed, Samples.skirmishScript
+            else
+                [], 42UL, Play.script
 
         match text "--record", text "--script" with
         | Some _, Some _ -> Error "--record and --script do not go together"
-        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories setup script))
+        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories setup seed script))
         | None, Some file ->
-            Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup (Context.scriptLines file)))
-        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup script))
+            Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup seed (Context.scriptLines file)))
+        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup seed script))
     | [ "labelled" ], [] ->
         let repeats = count "--repeats" 3
         let label = text "--label"
