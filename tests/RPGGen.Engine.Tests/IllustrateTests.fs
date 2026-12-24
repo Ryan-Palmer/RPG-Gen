@@ -495,7 +495,7 @@ let tests =
 
               Expect.stringContains
                   (portraitPrompt engraving (drawn draft))
-                  "Stranger, a man. An old man, slight, white hair, an elven cloak, a dead woman's boots. Both hands"
+                  "Stranger, a man. An old man, slight, white hair, an elven cloak, a dead woman's boots. The hands"
                   "his portrait"
 
               Expect.stringContains
