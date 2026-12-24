@@ -138,12 +138,16 @@ The two kinds of line look different, so the readers could tell them apart, thou
 **Arm A's eight failed lines by cause** (the first two readers):
 
 - *True in the game, not on the page (2):* "Hilde lies unconscious", "Pip lies there". Our own request tells Gemma who is unconscious.
-- *A name for what the page leaves dark (1):* the page has "a dark, unmoving shape", the line "Saltmarsh Smugglers". Our list of people gave the name.
+- *A name for what the page leaves dark (1):* the page has "a dark, unmoving shape", the line "Saltmarsh Smugglers". Our list gave the name, and play does the same:
+  the gang is the arc's secret and no page had named it, but `PlayersView.named` takes any one word of a name, and the page says "the Saltmarsh guild".
 - *The wrong person (1):* Pip staggers; on the page the goblin does.
 - *The page tells hardly any act (2):* two people stand at a stair, or look at a wreck.
 - *An act passed over (2):* a wolf looms, after the bite; a crew freezes, while Pip draws the stairs.
 
-So choosing the act is not where arm A fails its mark: it shows a told act on 36 of 40.
+Play and `shots` build the list with the same code (`ShotStep.people`, `words`), except that play also counts the names in the page's summary.
+
+So arm A chooses the act well enough (36, and 35 with the second pair of readers, so it is at the edge), and three of its four lines with something untold come from what code gives the call.
+The tip of this branch is arm B, the worse one, with #376 and #377 still in it: nothing here can be merged as it stands.
 
 If the shot line does not land, the rest can: #373's place questions are in v2 already and read the Resolver's shot there. The portraits (#376, #377) and the changed
 places (#378) failed their own marks (`docs/design/portraits.md` on branch `claude/change-places-378`).
