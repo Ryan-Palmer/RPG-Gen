@@ -411,7 +411,24 @@ The second passes narrowly: something for Ryan to look at in play. The announcem
 
 Three of the four are among the seven threats, one among the eight quiet journeys, none among the two of weather. The eight arrivals: no fault (one reader doubted the seam at "Three water mills in a row, ...", a sentence with no verb, on two pages).
 
-**Code tells every threat** (the coordinator's decision, 24 December; A4 stays failed). Same-day threats have a page by code, as those after a night had: that the foes are a danger, that they are some way off, and that nothing has happened yet. Wolves, robbers and foes of the story's own (left at a roadside, shown by their own look) have three forms each, taken in turn over the threats alone, so no two in a row are alike (test). The seam is a colon for every place's look, with a small first letter unless it is a name. The Narrator tells only quiet walks of one day and a change of weather on the first day.
+**Code tells every threat** (the coordinator's decision, 24 December; A4 stays failed). Same-day threats have a page by code, as those after a night had: that the foes are a danger, that they are some way off, and that nothing has happened yet. Wolves, robbers and foes of the story's own (left at a roadside, shown by their own look) have three forms each (since #461: eight, eight and six, in `Tables/Journeys.fs`), taken in turn over the threats alone, so no two in a row are alike (test). The seam is a colon for every place's look, with a small first letter unless it is a name. The Narrator tells only quiet walks of one day and a change of weather on the first day.
+
+**Journeys read close together (#461, 24 December, no model).** The wording now lives in `data/Tables/Journeys.fs`, not in `JourneyStep`: lists of whole sentences, picked in turn, each true whatever the state is. The road table has 92 more rows that a page can tell (87 before, 179 now).
+
+*The reading.* Twelve pages that code tells, in a row, from one story played on by the map's button (`spikes/journeys-461/chain.fsx`, brief `reader.md` beside it): two stories, two fresh blind readers each. The same seeds each time, so the same kinds of page in the same order. Scores from 1 (one page again and again) to 10 (each its own):
+
+| | Four readers | "Twenty more?" |
+|---|---|---|
+| Before | 5, 5, 4, 4 | no, four times |
+| First try: more ways to say the same frame | 6, 5, 5, 5 | one yes, three no |
+| Second: no sum of hours, no word of where they set out, a small sight on a quiet journey | 6, 7, 6, 6 | three yes with a condition, one no |
+| Third: each quiet page has a shape of its own | 6, 6, 7, 7 | yes four times, with a condition |
+
+All sixteen liked the encounters and tired of the frame, so more words for the frame did little; less frame did more. The scores are of one model, from few readers: a direction, not a measure. After the last reading some sentences were mended (one more reader looked for faults in them and in every new row, and those were mended too), and the weather was moved to follow the place; no reader has scored those.
+
+The third try did not move the scores from the second (25 and 26 of 40). In the first story both readers still tired at page 4.
+
+*What the last readers still name.* The same two robbers with the same names and clothes on two pages (`Road.foes` names them); "not there yet, and it is late" when several stops come at dusk; quiet pages in a row, which are a night, a sight and an arrival in whatever order. The one-day quiet walk is the Narrator's and was not touched.
 
 *Marks for the code's pages* (written before the reading): one fresh reader, nine threats of all kinds and the eight arrivals. No sure fault, at most one page doubted. **Passed** (24 December): no sure fault; one page doubted, the seam before "Patched leather, and a cloth over the lower face so that nobody could swear to it afterwards". Every threat was plainly a danger, some way off, with nothing done yet. What would tire: the threats all end on "nothing had happened yet", and "The weather was ..." is flat.
 
