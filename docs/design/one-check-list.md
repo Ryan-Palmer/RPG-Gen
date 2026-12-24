@@ -83,3 +83,21 @@ run**, and the blind set stays unspent.
 - **The needless rolls (mark 7).** #403 is the wider fault: head already rolls on 57 of these 82.
 - **What this cannot say:** each arm was asked once, and the noise between two runs of one arm was not measured. So the run does not
   show whether three more rolls, or one plain line over the bar, is the change or chance. The marks stand as written.
+
+## 5. The noise: two more runs of each arm (written before they run)
+
+The failure in section 4 stays as it is. These runs ask whether its two misses are larger than the noise. Nothing is reworded: the same
+requests, temperature 0, one arm for each job (`replay.fsx head|new <requests>`). The run of section 4 counts as the first of three.
+
+**How they are read.** For each mark: the mean of an arm's three runs, and its spread (highest less lowest). All of these must hold:
+
+- **The gain in right skills (mark 2) holds:** the one list's lowest run is above head's highest, and its mean is at least 5 lines up.
+- **Needless rolls (mark 7) are inside head's own spread:** the one list's mean is no higher than head's highest run. If head does not
+  move at all, its mean must be no higher than head's.
+- **Nothing else is lost:** on its mean, the one list is still inside marks 3 to 6 of section 3, against head's mean.
+
+Then new marks are written from this noise and committed, and the blind set runs once, with the guards. The new marks will have been
+written after the seen results, so only the blind set can pass the change. If any one does not hold, #351 stops and stays open.
+
+**A limit, known before the runs:** at temperature 0 two runs differ only by what LM Studio does not repeat exactly. Play is at 0.2 and
+will move more, so this spread is a low estimate of the noise in play. That makes the reading stricter, not kinder.

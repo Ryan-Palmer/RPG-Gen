@@ -2,6 +2,7 @@
 // fixture), asked as head asks it and as this build asks it, turn about. Both arms' requests come from `requests.fsx`, run
 // in each build. NEEDS THE GPU.
 //   dotnet fsi spikes/skill-351/replay.fsx <head requests> <new requests>
+//   dotnet fsi spikes/skill-351/replay.fsx head|new <that arm's requests>      (one arm alone)
 #load "../refs.fsx"
 
 open System.IO
@@ -26,9 +27,14 @@ let requests (file: string) =
     | Ok lines -> lines
     | Error error -> failwith error
 
-let heads, news = requests fsi.CommandLineArgs[1], requests fsi.CommandLineArgs[2]
+/// Each arm to ask, with its requests.
+let arms =
+    match List.ofArray fsi.CommandLineArgs |> List.tail with
+    | [ ("head" | "new") as arm; file ] -> [ arm, requests file ]
+    | [ head; now ] -> [ "head", requests head; "new", requests now ]
+    | _ -> failwith "give both arms' requests, or one arm's name and its requests"
 
-if List.map (fun line -> line.Label, line.Where, line.Actor, line.User) heads <> List.map (fun line -> line.Label, line.Where, line.Actor, line.User) news then
+if arms |> List.map (snd >> List.map (fun line -> line.Label, line.Where, line.Actor, line.User)) |> List.distinct |> List.length > 1 then
     failwith "the arms do not ask about the same lines in the same words"
 
 /// What the hero's acts were written as, and the reason of a check.
@@ -69,9 +75,11 @@ let ask (line: Request) =
 (ModelGuard.detect "before the replay").Result |> ignore
 
 let results =
-    [ for index, (head, now) in List.indexed (List.zip heads news) do
+    [ for index in 0 .. (snd arms.Head).Length - 1 do
           // Turn about, so neither arm always finds the prompt cache warm.
-          for arm, line in (if index % 2 = 0 then [ "head", head; "new", now ] else [ "new", now; "head", head ]) do
+          for arm, lines in (if index % 2 = 0 then arms else List.rev arms) do
+              let line = lines[index]
+
               match ask line with
               | Error error ->
                   printfn "ERROR %s %s: %s" arm line.Where error
@@ -89,7 +97,7 @@ let isSkill (kind: string, _) = kind.StartsWith "skill:"
 let rolls (kind: string, reason) = isPlain (kind, reason) || isSkill (kind, reason) || kind = "attack" || isSave (kind, reason)
 let names (_, reason: string) = [ "athletics"; "acrobatics" ] |> List.exists (reason.ToLowerInvariant().StartsWith)
 
-for arm in [ "head"; "new" ] do
+for arm, _ in arms do
         // A line whose answer failed or gave the hero no act stays in its group, as one that did not roll.
         let own = results |> List.filter (fun (of', _, _) -> of' = arm) |> List.map (fun (_, label, kinds) -> label, kinds)
         let count group test = group |> List.filter (snd >> List.exists test) |> List.length
