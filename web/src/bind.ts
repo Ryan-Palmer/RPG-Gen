@@ -1,9 +1,10 @@
 // "Bind this book": the whole story as one printable page (GET /api/stories/{id}/book, rendered by the server's
 // Bound.fs), opened in a new tab where the browser's print makes the PDF.
+import { storyAddress } from "./api.js";
 import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 
-export const bookAddress = (storyId: string) => `/api/stories/${encodeURIComponent(storyId)}/book`;
+export const bookAddress = (storyId: string) => `${storyAddress(storyId)}/book`;
 
 /** The Journal's "Bind this book" link. */
 export function bindLink(storyId: string): HTMLElement {

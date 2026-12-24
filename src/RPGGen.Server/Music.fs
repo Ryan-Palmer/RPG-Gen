@@ -88,7 +88,7 @@ let vote (source: Source) (maker: NewMusic.Maker option) (vote: Music.Vote) (fil
         match Music.vote folder file vote with
         | Ok record -> json (view mood file (Music.liking record))
         | Error error ->
-            eprintfn "Music: %s: %s" file error
+            Log.write "Music" (Log.because $"{file}: the vote was not kept" error)
             problem 500 error
 
 let endpoints (source: Source) (maker: NewMusic.Maker option) =

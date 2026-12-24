@@ -182,6 +182,8 @@ Deep-Staircase. The count above (48 of 901, none missed) came from the same chec
 name that the event uses. By code (`opening-check.fsx`) it differs from the run on just those 4 records, and it keeps 29 of 1,020 saved events off the record,
 where the run's build kept 39. It was made after the run, so no story has been played with it.
 
+**Decided (Ryan, 24 Dec):** "Yes, put it in", with the corrected check, though mark 4 failed.
+
 Reported: the first chronicle entry kept the event in 24 of 24 whole stories (19 of 24 before; read by one reader who knew the build). Scorecard of the 24 against
 `386-new`: pages where the party is stuck 7% against 10%; stories that gave XP 1 against 3, too few to say anything. No turn failed.
 

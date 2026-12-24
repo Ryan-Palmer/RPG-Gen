@@ -6,6 +6,7 @@ module RPGGen.Server.Scribe
 open System
 open System.Collections.Concurrent
 open System.Threading.Tasks
+open RPGGen.Engine
 
 /// Why the scribe said no.
 type Refusal =
@@ -83,7 +84,7 @@ let private start (id: string) =
                         try
                             answer state message
                         with error ->
-                            eprintfn "scribe %s: %s" id error.Message
+                            Log.write "Scribe" (Log.because $"story {id}: a message failed" error.Message)
                             state
 
                     return! serve next
@@ -91,7 +92,7 @@ let private start (id: string) =
 
             serve Idle)
 
-    agent.Error.Add(fun error -> eprintfn "scribe %s stopped: %s" id error.Message)
+    agent.Error.Add(fun error -> Log.write "Scribe" (Log.because $"story {id}: stopped" error.Message))
     agent.Start()
     Scribe agent
 

@@ -33,7 +33,7 @@ let private market =
     let people, _ = Fixture.apply Fixture.world [ Fixture.npc "Hesper Pell" None; Fixture.npc "Jorn" None ]
 
     [ make hesper "Stubborn Compass" Gear 1
-      make hesper "Ruby" (Treasure 3000) 1
+      make hesper "Ruby" (Treasure 30) 1
       make hesper "Hidden Ledger" Gear 1
       ShopSet(hesper, shop)
       ShopSet(
@@ -44,12 +44,12 @@ let private market =
               Till = 500 }
       )
       make mira "Candles" Gear 25
-      make mira "Garnet" (Treasure 1000) 1
+      make mira "Garnet" (Treasure 10) 1
       make mira "Bone Whistle" Gear 3
       make mira "Harbour Letter" Gear 1
       make bram "Plate Armor" (Armor "plate-armor") 1
       make bram "Crowbars" Gear 5
-      GoldChanged(mira, 5250) ]
+      GoldChanged(mira, 52) ]
     |> Evolve.fold people
 
 let private empty: Trade.Deal =
@@ -69,7 +69,7 @@ let private taken dice world trader deal =
 
 let private terms world trader deal = Expect.wantOk (Trade.terms world trader deal) "terms"
 let private withShop change world = Evolve.fold world [ ShopSet(hesper, change world.Shops[hesper]) ]
-let private gold (world: World) who = world.Characters[who].Gold / 100
+let private gold (world: World) who = world.Characters[who].Purse
 
 let private holding (world: World) who (name: string) =
     World.itemsHeldBy who world |> List.filter (fun item -> item.Name = name) |> List.sumBy _.Quantity
@@ -391,8 +391,46 @@ let private barred =
                   { market.Characters[bram] with
                       Brought = Some(Set [ ItemId "crowbars" ]) }
 
-              let good = Trade.pack market own |> List.find (fun good -> good.Item.Name = "Crowbars")
-              Expect.equal good.Barred (Some "it is Bram's own") "greyed out"
+              let theirs =
+                  { market with
+                      Characters = market.Characters.Add(bram, own) }
+
+              let barredIn (world: World) who =
+                  Trade.pack world world.Characters[who]
+                  |> List.find (fun good -> good.Item.Name = "Crowbars")
+                  |> _.Barred
+
+              Expect.equal (barredIn theirs bram) (Some "it is Bram's own") "greyed out"
+              let lent = Evolve.fold theirs [ ItemTransferred(ItemId "crowbars", HeldBy mira) ]
+              Expect.equal (barredIn lent mira) (Some "it is Bram's own") "lent, it is still his"
+              let left = Evolve.fold lent [ LifeChanged(bram, Dead) ]
+              Expect.equal (barredIn left mira) None "the dead never leave with it"
+
+              let torch = make bram "Torch" Gear 1
+              let made = Evolve.fold market [ torch ]
+              let id = made.Items.Values |> Seq.find (fun item -> item.Name = "Torch") |> _.Id
+
+              let hers =
+                  Evolve.fold
+                      { made with
+                          Characters =
+                              made.Characters.Add(
+                                  bram,
+                                  { made.Characters[bram] with
+                                      Brought = Some(Set [ id ]) }
+                              ) }
+                      [ ItemTransferred(id, HeldBy mira) ]
+
+              let _, _, after =
+                  taken
+                      []
+                      hers
+                      hesper
+                      { empty with
+                          Stock = Map [ "torch", 1 ]
+                          Coin = 1 }
+
+              Expect.equal after.Items[id].Quantity 1 "what she buys does not join it"
           }
 
           test "a thing nobody knows the price of brings 1 gold for all of it" {
@@ -460,7 +498,7 @@ let private wealth (world: World) =
             Trade.pack world member'
             |> List.sumBy (fun good -> float (good.Lots * good.Given) * (if good.Dear then 1.3 else 1.0))
 
-        float (Trade.purse member') + goods)
+        float member'.Purse + goods)
 
 type private Told =
     { Base: World

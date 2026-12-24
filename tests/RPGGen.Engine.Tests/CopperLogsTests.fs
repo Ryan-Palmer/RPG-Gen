@@ -29,6 +29,30 @@ let rec private expected (node: JsonNode | null) : JsonNode | null =
     | null -> null
     | value -> value.DeepClone()
 
+/// A line of today as it was written before #329: the inverse of the reader, for a story whose amounts were whole gold.
+let rec private aged (node: JsonNode | null) : JsonNode | null =
+    let old = CopperLogs.names |> Map.toList |> List.map (fun (before, now) -> now, before) |> Map
+
+    match node with
+    | :? JsonObject as record ->
+        JsonObject(
+            record
+            |> Seq.map (fun field ->
+                match field.Value, old.TryFind field.Key with
+                | :? JsonValue as value, Some name when value.GetValueKind() = System.Text.Json.JsonValueKind.Number ->
+                    KeyValuePair(name, JsonValue.Create(value.GetValue<int64>() * 100L) :> JsonNode | null)
+                | value, _ when field.Key = "Fare" -> KeyValuePair("Gold", aged value)
+                | value, _ -> KeyValuePair(field.Key, aged value))
+        )
+    | :? JsonArray as items -> JsonArray(items |> Seq.map aged |> Seq.toArray)
+    | null -> null
+    | value -> value.DeepClone()
+
+let private old value =
+    match aged (parse (Json.serialize value)) with
+    | null -> failtest "no JSON"
+    | node -> node.ToJsonString Json.options
+
 let private readsRightly (json: string) = JsonNode.DeepEquals(parse (CopperLogs.read json), expected (parse json))
 
 let private evals = Path.Combine(RepoRoot.find (DirectoryInfo __SOURCE_DIRECTORY__), "evals")
@@ -49,6 +73,29 @@ let tests =
               Arbs.config
               "any old events are too, as a side file's line holds them"
               (fun (events: Event list) -> readsRightly (Json.serialize events))
+
+          testPropertyWithConfig Arbs.config "a page saved before #329 loads as the page it is" (fun (page: Page) ->
+              Json.deserialize<Page>(old page) = Ok page)
+
+          test "a ride, a charge and a promise payment of an old log load with whole gold" {
+              let events =
+                  [ RideOffered
+                        { Toward = LocationId "kiln-hill"
+                          Fare = 3 }
+                    GoldChanged(CharacterId "mira", -4)
+                    PromisePaid(PromiseId "old-tam-1", 5) ]
+
+              Expect.stringContains (old events) "\"Gold\":3" "a ride was whole gold under the purse's old name"
+              Expect.stringContains (old events) "\"cp\":-400" "a charge was copper"
+              Expect.equal (Json.deserialize<Event list>(old events)) (Ok events) "loaded"
+          }
+
+          testPropertyWithConfig
+              Arbs.config
+              "no new line holds an old name, so none is read as copper"
+              (fun (page: Page) ->
+                  let line = Json.serialize page
+                  CopperLogs.read line = line)
 
           test "amounts round up, so nobody can spend less" {
               let amounts = [ 4580, 46; 420, 5; 100, 1; 1, 1; 0, 0; -1, 0; -99, 0; -100, -1; -420, -4 ]

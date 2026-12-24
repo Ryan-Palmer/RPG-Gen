@@ -1,10 +1,12 @@
 // The server's JSON, as typed by the F# records (Engine Json.options: None fields are left out, unions are
 // { "Case": { ...fields } }, fieldless cases are strings). StoryView comes from src/RPGGen.Server/StoryView.fs.
 /** Every page on the DM screen; the plot step's questions only with `spoilers`. */
-export const getScreen = (id, spoilers) => getJson(`/api/stories/${encodeURIComponent(id)}/screen${spoilers ? "?notebook=1" : ""}`);
-export const getNotebooks = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/screen/notebook`);
+export const getScreen = (id, spoilers) => getJson(`${storyAddress(id)}/screen${spoilers ? "?notebook=1" : ""}`);
+export const getNotebooks = (id) => getJson(`${storyAddress(id)}/screen/notebook`);
 /** No `Arc` for a story that has none. */
-export const getArc = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/screen/arc`);
+export const getArc = (id) => getJson(`${storyAddress(id)}/screen/arc`);
+/** Where the server keeps a story: every request about it begins with this. */
+export const storyAddress = (id) => `/api/stories/${encodeURIComponent(id)}`;
 async function failure(response) {
     const body = (await response.json().catch(() => ({})));
     return new Error(body.error ?? response.statusText);
@@ -21,21 +23,28 @@ async function getJson(path, init) {
         throw await failure(response);
     return (await response.json());
 }
+/** What a POST of `body` sends. `signal` aborts it (and the model call it waits for). */
+const posted = (body, signal) => ({
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+});
+/** Why the rules refuse what was sent: no reasons when they do not. */
+async function refusals(path, body) {
+    const response = await request(path, posted(body));
+    if (response.ok)
+        return [];
+    const said = (await response.json().catch(() => ({})));
+    return said.reasons ?? [said.error ?? response.statusText];
+}
 export const listStories = () => getJson("/api/stories");
 export const listTales = () => getJson("/api/tales");
-export const getStory = (id) => getJson(`/api/stories/${encodeURIComponent(id)}`);
+export const getStory = (id) => getJson(storyAddress(id));
 const shownPage = ({ Number, Narration }) => ({ Number, Narration });
-export const tearOut = (id, last) => getJson(`/api/stories/${encodeURIComponent(id)}/undo`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ LastPage: shownPage(last) }),
-});
+export const tearOut = (id, last) => getJson(`${storyAddress(id)}/undo`, posted({ LastPage: shownPage(last) }));
 /** Fork a story at a page: a new story holding pages 0..page, 201 with its header. */
-export const forkStory = (id, page) => getJson(`/api/stories/${encodeURIComponent(id)}/fork`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ Page: page }),
-});
+export const forkStory = (id, page) => getJson(`${storyAddress(id)}/fork`, posted({ Page: page }));
 /** Turn one SSE block ("event: X\ndata: {...}") into a typed event. Several data lines are one payload. */
 function parseEvent(block) {
     const lines = block.split(/\r?\n/);
@@ -71,7 +80,7 @@ function parseEvent(block) {
         case "ChronicleReady":
             return { kind: "ChronicleReady", number: Number(payload["Number"]) };
         case "Questioned":
-            return { kind: "Questioned", question: String(payload["question"]), invites: String(payload["invites"]) };
+            return { kind: "Questioned", question: String(payload["question"]), invites: payload["invites"] };
         case "Failed":
             return { kind: "Failed", error: String(payload["error"]) };
         default:
@@ -81,11 +90,7 @@ function parseEvent(block) {
 /** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers) once the
  *  stream ends; `onOpen` gets it as soon as it arrives, before the first event. */
 async function streamPost(path, body, onEvent, onOpen) {
-    const response = await request(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body ?? {}),
-    });
+    const response = await request(path, posted(body));
     if (!response.ok || !response.body)
         throw await failure(response);
     onOpen?.(response);
@@ -122,80 +127,30 @@ async function streamPost(path, body, onEvent, onOpen) {
     return response;
 }
 /** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
- *  stream carries the DM screen's events too. */
-export const takeTurn = (id, last, input, answer, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answer !== undefined, ...answer, LastPage: shownPage(last) }, onEvent);
+ *  stream carries the DM screen's events too; `toward`: the place that the map's button sets out for (#348). */
+export const takeTurn = (id, last, input, answer, onEvent, screen = false, toward) => streamPost(`${storyAddress(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answer !== undefined, ...answer, Toward: toward, LastPage: shownPage(last) }, onEvent);
 export const getCreation = () => getJson("/api/creation");
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
-export async function checkBeginning(beginning) {
-    const response = await request("/api/stories/check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(beginning),
-    });
-    if (response.ok)
-        return [];
-    const body = (await response.json().catch(() => ({})));
-    return body.reasons ?? [body.error ?? response.statusText];
-}
+export const checkBeginning = (beginning) => refusals("/api/stories/check", beginning);
 export const getCharacters = () => getJson("/api/characters");
 /** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
-export async function saveCharacter(character, id) {
-    const response = await request(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(character),
-    });
-    if (response.ok)
-        return [];
-    const body = (await response.json().catch(() => ({})));
-    return body.reasons ?? [body.error ?? response.statusText];
-}
+export const saveCharacter = (character, id) => refusals(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, character);
 export const changeLibrary = (id, what) => getJson(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });
 /** Keep a hero of a story in the library, as they stand there. */
-export const keepCharacter = (story, who) => getJson(`/api/stories/${encodeURIComponent(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });
+export const keepCharacter = (story, who) => getJson(`${storyAddress(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });
 export const characterFile = (file, drawnFrom) => `/character-files/${encodeURIComponent(file)}?v=${versionOf(drawnFrom)}`;
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
-export async function rollWorld(line, signal) {
-    const response = await request("/api/creation/roll", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ Line: line }),
-        signal,
-    });
-    if (!response.ok)
-        throw await failure(response);
-    return (await response.json());
-}
-async function postTalk(path, body, signal) {
-    const response = await request(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal,
-    });
-    if (!response.ok)
-        throw await failure(response);
-    return (await response.json());
-}
+export const rollWorld = (line, signal) => getJson("/api/creation/roll", posted({ Line: line }, signal));
 /** One answer of the quest builder's talk, read by the storyteller. `signal` aborts the request (and the model call). */
-export const answerTopic = (topic, words, signal) => postTalk("/api/creation/brief/answer", { Topic: topic, Words: words }, signal);
+export const answerTopic = (topic, words, signal) => getJson("/api/creation/brief/answer", posted({ Topic: topic, Words: words }, signal));
 /** The whole talk's brief. `signal` aborts it. */
-export const writeBrief = (talk, signal) => postTalk("/api/creation/brief", talk, signal);
-export const getCommands = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/commands`);
+export const writeBrief = (talk, signal) => getJson("/api/creation/brief", posted(talk, signal));
+export const getCommands = (id) => getJson(`${storyAddress(id)}/commands`);
 /** Ask for suggested moves; 409 while a turn is being written. `signal` aborts the request (and the model call). */
-export const getSuggestions = (id, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/suggestions`, { signal });
+export const getSuggestions = (id, signal) => getJson(`${storyAddress(id)}/suggestions`, { signal });
 /** Ask the DM; 409 while a turn is being written (for a question the model answers). */
-export const ask = (id, question) => getJson(`/api/stories/${encodeURIComponent(id)}/ask`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ Question: question }),
-});
-const counterPost = (id, path, body, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/counter${path}`, {
-    signal,
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-});
+export const ask = (id, question) => getJson(`${storyAddress(id)}/ask`, posted({ Question: question }));
+const counterPost = (id, path, body, signal) => getJson(`${storyAddress(id)}/counter${path}`, posted(body, signal));
 const seen = ({ Trader, Page, Seen }) => ({ Trader, Page, Seen });
 /** Both sides of a trader's counter; refused (409) when the party cannot trade with them now. */
 export const counterLook = (id, trader) => counterPost(id, "", { Trader: trader });
@@ -206,11 +161,7 @@ export const counterOffer = (id, counter, deal, signal) => counterPost(id, "/off
 export const counterUndo = (id, counter, signal) => counterPost(id, "/undo", seen(counter), signal);
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id, input) {
-    const response = await request(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ Input: input }),
-    });
+    const response = await request(`${storyAddress(id)}/commands/check`, posted({ Input: input }));
     if (response.ok)
         return undefined;
     return (await failure(response)).message;
@@ -218,7 +169,7 @@ export async function checkCommand(id, input) {
 /** Start a new story; the new id is in the X-Story-Id header (given to `onOpen` before the opening's events). */
 export const newStory = (beginning, onEvent, onOpen) => streamPost("/api/stories", beginning, onEvent, onOpen);
 /** Begin the book after a closed one (#223): its world and party, in a new story streamed as newStory's is. */
-export const beginSequel = (id, lines, onEvent, onOpen) => streamPost(`/api/stories/${encodeURIComponent(id)}/sequel`, { Lines: lines }, onEvent, onOpen);
+export const beginSequel = (id, lines, onEvent, onOpen) => streamPost(`${storyAddress(id)}/sequel`, { Lines: lines }, onEvent, onOpen);
 /** A short, stable hash of a text (FNV-1a, 32 bits, base 36). */
 export function versionOf(text) {
     let hash = 0x811c9dc5;

@@ -192,7 +192,12 @@ let tests =
                                               services.Backend.Turn header pages sent emit ct
                                           else
                                               Task.FromResult(
-                                                  Ok(Shared.DmAsks("Ask Tam to join the party?", CharacterId "tam"))
+                                                  Ok(
+                                                      Shared.DmAsks(
+                                                          "Ask Tam to join the party?",
+                                                          Some(CharacterId "tam")
+                                                      )
+                                                  )
                                               ) }
 
                           let asking = { services with Backend = backend }

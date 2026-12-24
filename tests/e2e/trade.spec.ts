@@ -1,9 +1,10 @@
 // The trade screen (#328), against the fake engine: words that name Hesper bring her and her shop to the party. Each
-// test plays its own new story, so no other test's purses change.
+// test plays its own telling of the canned story, so no other test's purses change.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fork } from "./helpers.js";
 
 const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
 const screen = async (page: BrowserPage, name: string) => {
@@ -12,11 +13,9 @@ const screen = async (page: BrowserPage, name: string) => {
   await page.screenshot({ path: path.join(screens, `${name}.png`) });
 };
 
-/** A new story, with Hesper Pell come in on its page 1. */
+/** A telling of its own, with Hesper Pell come in on its page 1. */
 async function meetHesper(page: BrowserPage, request: APIRequestContext) {
-  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await response.body(); // the opening's events, streamed to the end
-  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await page.goto(`/#/${await fork(request, 0)}`);
   await expect(page.locator("#input")).toBeEnabled();
   await page.locator("#input").fill("We go into Hesper Pell's shop");
   await page.locator("#input").press("Enter");
@@ -300,4 +299,18 @@ test("who carries it: apart from the pack in view, a list for six long names, an
   await open.click();
   await expect(trade.getByRole("heading", { name: "Hesper Pell" })).toBeVisible();
   await expect(carriers).toHaveCount(0);
+});
+
+test("the page behind the counter stays out of reach as the window goes from wide to narrow and back", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await meetHesper(page, request);
+  const { trade, open } = parts(page);
+  await open.click();
+  await expect(trade).toBeVisible();
+  for (const width of [600, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(page.locator(".masthead")).toHaveJSProperty("inert", true);
+  }
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await expect(page.locator(".masthead")).toHaveJSProperty("inert", false);
 });

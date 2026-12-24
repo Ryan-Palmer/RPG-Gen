@@ -406,7 +406,7 @@ let private gearLine (item: ItemView) =
               Text $" ×{item.Quantity}"
           if item.Equipped then
               block "span" "equipped" [ Text $" ({equippedWord item})" ]
-          match item.ValueCp with
+          match item.Worth with
           | Some value -> Text $", worth {Gold.words value}"
           | None -> ()
           match item.Inside with
@@ -433,7 +433,7 @@ let private sheet (pictures: string -> string option) (character: MemberView) =
         [ "Hit points", hitPoints
           "Armour class", string character.ArmorClass
           "Proficiency", signed character.Proficiency
-          "Purse", Gold.words character.Gold
+          "Purse", Gold.words character.Purse
           if character.Life <> "alive" then
               "State", character.Life
           if not character.Conditions.IsEmpty then

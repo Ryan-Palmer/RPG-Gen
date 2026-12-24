@@ -111,6 +111,7 @@ A line wrongly left to the narrator is only plain. A line in the wrong person's 
   such a pair, so how often it tells them apart is **not measured**; unsure is the narrator, as always.
 - **Party members** have none (default). The reader is their voice.
 - **A quote of one word** stays with the narrator: VoxCPM2 mumbles a word said alone (`Speech.chunker`).
+  A word left alone at the end of a longer line goes with the sentence before it (section 13).
 
 ## 5. Where clips live
 
@@ -295,3 +296,24 @@ starts no round after 8 and a half minutes (520 s; at most 27.7 GB on the card w
 | Within half an octave of pYIN | **all 10**, the furthest about a tenth |
 
 Pitch is not all of a child's voice: whether these sound like boys is for Ryan's ear (`.run/345-boys/kept`).
+
+## 13. A word said alone (#308)
+
+**It is mostly the voice, not the checker.** #291's 122 one-word lines had 29 misheard, 20 of them "tin.". 99 of the 122 were heard again on the
+CPU, alone and then after another line of the same voice, so that Whisper had more to go on: of the 23 it had wrong alone, 21 were still wrong.
+Two of those hold no sound at all. Nobody has listened to them. Short lines that are not alone did well: "Wait. No." and "Stop. Wait." were always heard, and in
+people's voices a last word after a pause in the same line ("If you ask me, no.") 50 times in 51.
+
+**Play hardly ever sends one** (`spikes/short-lines-308/count.fsx`, no model; every quote taken as a person's):
+
+| | Turn pages | People's lines | One word | Two | Three |
+|---|---|---|---|---|---|
+| `20261224-112603-379-blind2-new` | 100 | 142 | 1 | 1 | 5 |
+| `20261224-054406-379-blind-new` | 90 | 163 | 0 | 8 | 8 |
+| 97 runs of 20 to 24 Dec | 12,985 | 1,250 | 2 | 55 | 48 |
+
+The narrator had none in about 100,000 lines. A one-word quote was already read with the narrator's words beside it. The gap was a word
+left at the end of a line cut after dots or a stop (`"It sounds... wrong,"`): it now goes with the sentence before it (`Speech.cutWhole`), and the count is 0.
+
+**Seen on the way, not cured:** the narrator leaves out a single word after a dash at the end of a sentence ("...left to say — run."): 33 of 35
+such lines, and people's voices 1 of 17. After a comma it says the word (17 of 17). One sentence in the 12,985 pages has that shape and one more is close to it.

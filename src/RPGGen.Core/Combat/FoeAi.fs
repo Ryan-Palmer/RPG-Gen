@@ -27,15 +27,15 @@ let private earlyRounds = 2
 let private isSpent (character: Character) =
     character.Resources.TryFind Srd.BreathPool |> Option.exists (fun pool -> pool.Current = 0)
 
-/// The breath a foe uses this round (#407, docs/design/dragon-breath.md section 3): at Hard only, by the switch of
-/// Multiattack (#346), when it is ready, not Far off, and two heroes stand or the fight is young. A rule, so no die is drawn.
+/// The breath a foe uses this round (#407, docs/design/dragon-breath.md section 3): at Normal and Hard
+/// (`StoryDifficulty.breaths`), when it is ready, not Far off, and two heroes stand or the fight is young. A rule, so no die is drawn.
 let private breathNow difficulty (world: World) (combat: Combat) (foe: Combatant) =
     let character = world.Characters[foe.Id]
     let caught = (standingOn world combat PartySide).Length
 
     Srd.breathOf character.StatBlock
     |> Option.filter (fun _ ->
-        StoryDifficulty.foesPressHome difficulty
+        StoryDifficulty.breaths difficulty <> Breaths.Never
         && not (isSpent character)
         && foe.Zone <> Some Far
         && (caught >= 2 || (caught = 1 && combat.Round <= earlyRounds)))
@@ -43,9 +43,11 @@ let private breathNow difficulty (world: World) (combat: Combat) (foe: Combatant
 let private breathBack (character: Character) = ResourceSet(character.Id, Srd.BreathPool, 1)
 
 /// As a round ends (#407): a d6, from its own stream, for each standing foe whose breath is used up. This is the SRD's roll
-/// "at the start of each of the monster's turns", made before the foes choose what to do.
-let recharge (streamOf: CharacterId -> Rng) (world: World) =
+/// "at the start of each of the monster's turns", made before the foes choose what to do. At Hard only: at Normal a foe has
+/// one breath a fight, so no die is rolled.
+let recharge (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rng) (world: World) =
     world.Combat
+    |> Option.filter (fun _ -> StoryDifficulty.breaths difficulty = Breaths.Recharging)
     |> Option.map (fun combat -> standingOn world combat FoeSide)
     |> Option.defaultValue []
     |> List.choose (fun foe ->

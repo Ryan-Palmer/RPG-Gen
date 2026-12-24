@@ -566,7 +566,12 @@ let tests =
                   draw (List.item 1 looks[member']) [| 2uy |]
                   let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" pages) "a sequel"
 
-                  Store.carryPeople failwith stories { Header = earlier; Pages = pages } next sequel.Setup
+                  Store.carryPeople
+                      (Log.text >> failwith)
+                      stories
+                      { Header = earlier; Pages = pages }
+                      next
+                      sequel.Setup
 
                   Expect.equal
                       (File.ReadAllBytes(file "second" (Portraits.original member')))
@@ -660,7 +665,12 @@ let tests =
                   for person in made do
                       Expect.isTrue (sequel.World.Characters.ContainsKey person.Id) $"{person.Name} goes on"
 
-                  Store.carryPeople failwith stories { Header = earlier; Pages = pages } next sequel.Setup
+                  Store.carryPeople
+                      (Log.text >> failwith)
+                      stories
+                      { Header = earlier; Pages = pages }
+                      next
+                      sequel.Setup
 
                   Expect.equal
                       (made |> List.filter (clip "second" >> File.Exists) |> List.map _.Name)

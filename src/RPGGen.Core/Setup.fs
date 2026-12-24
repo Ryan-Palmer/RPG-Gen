@@ -120,7 +120,7 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
                     (Spellcasting.pools classData.Key 1)
                     (ClassFeatures.pools classData.Key 1 spec.Abilities)
               Equipped = Set.empty
-              Gold = spec.GoldGp * 100
+              Purse = spec.GoldGp
               Tags = Set.empty
               Spells = Spellcasting.prepared classData.Key 1
               Concentration = None
@@ -128,7 +128,8 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
               DeathSaves = None
               Joined = None
               Brought = None
-              Pronouns = spec.Pronouns }
+              Pronouns = spec.Pronouns
+              FightsWith = None }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 

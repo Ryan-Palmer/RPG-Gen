@@ -83,7 +83,8 @@ let private fake (sayYes: string -> bool) =
           Plan = fun _ _ _ -> Task.FromResult(Error "no plan")
           Scene = fun _ _ -> Task.FromResult(Error "no scene")
           Arc = None
-          Looks = None } }
+          Looks = None
+          Ways = None } }
 
 let private agents (model: Fake) =
     model.Asked
@@ -230,7 +231,7 @@ let tests =
                   [ "asleep", [ AddCondition(foeId, Unconscious, Some 60) ]
                     "tied", [ AddCondition(foeId, Restrained, Some 60) ]
                     "captured", [ SetTag(Character foeId, "captured") ]
-                    "paid", [ ChangeGold(CharacterId "bram", -100) ] ] do
+                    "paid", [ ChangeGold(CharacterId "bram", -1) ] ] do
                   let! (page: Page), (_: string) = turn (withDanger (DangerStage.Striking(0, 0))) ops
                   Expect.isEmpty page.Rejected $"{name}: the op was accepted"
                   Expect.isFalse (page.Events |> List.exists _.IsFightBegan) $"{name}: no fight"

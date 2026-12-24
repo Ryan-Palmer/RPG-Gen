@@ -62,6 +62,75 @@ let tests =
                   Expect.isTrue (deltas |> List.forall (fun delta -> delta <> "")) "no empty deltas"
           }
 
+          testTask
+              "the map's button plays a journey by the real rules, and a stop on the way can be gone on from (#348)" {
+              let opening = canned.Head
+              let world = Evolve.ofPages [ opening ]
+              let far = LocationId "far-mill"
+
+              let exit toward : Exit =
+                  { To = toward
+                    Label = "the high road"
+                    Tags = Set.empty }
+
+              let road =
+                  [ LocationCreated
+                        { world.Locations[world.PartyLocation] with
+                            Id = far
+                            Name = "Far Mill"
+                            Exits = [ exit world.PartyLocation ] }
+                    ExitAdded(world.PartyLocation, exit far)
+                    WayMeasured
+                        { One = world.PartyLocation
+                          Other = far
+                          Miles = 8
+                          Terrain = Terrain.Open } ]
+
+              let pages =
+                  [ { opening with
+                        Events = opening.Events @ road } ]
+
+              let playedWith (seed: uint64) =
+                  record (
+                      instant.Turn
+                          { Fixture.story.Header with
+                              Seed = seed }
+                          pages
+                          { Shared.PlayerTurn.first "We go to Far Mill." with
+                              Toward = Some far }
+                  )
+
+              let goingAfter (page: Page) =
+                  let pages = pages @ [ page ]
+
+                  (StoryView.ofStory { Fixture.story with Pages = pages }).Going
+
+              let! played =
+                  [ 1UL .. 60UL ]
+                  |> FSharp.Control.TaskSeq.ofList
+                  |> FSharp.Control.TaskSeq.mapAsync playedWith
+                  |> FSharp.Control.TaskSeq.toListAsync
+
+              let journeys =
+                  played
+                  |> List.map (fun (outcome, _) ->
+                      match outcome with
+                      | Ok(Shared.Written page) -> page
+                      | other -> failtest $"no page: {other}")
+
+              let stopped, arrived = journeys |> List.partition (_.Events >> List.exists _.IsRoadStopped)
+
+              Expect.isNonEmpty stopped "some are stopped"
+              Expect.isNonEmpty arrived "most arrive"
+
+              for page in stopped do
+                  let going = Expect.wantSome (goingAfter page) "the page offers to go on"
+                  Expect.equal (going.Id, going.Name) (Id.location far, "Far Mill") "to the same place"
+
+              for page in arrived do
+                  Expect.isNone (goingAfter page) "nothing to go on to"
+          }
+
           testTask "a turn streams the pipeline's events in the pipeline's order" {
               let! outcome, events =
                   record (
@@ -100,6 +169,30 @@ let tests =
               Expect.equal page.Input "We walk to the landing." "carries what the player typed"
               Expect.equal page.Events canned[1].Events "replays the canned page's events"
               Expect.equal (List.last events) (Shared.PageReady page) "ends with the page"
+          }
+
+          testTask "in the canned fight \"keep fighting\" is questioned once, then played (#297)" {
+              let fighting =
+                  match FakeFight.next (Evolve.ofPages [ canned.Head ]) 1 "Wolves come" with
+                  | Some(Ok round) -> [ canned.Head; round ]
+                  | other -> failtest $"no fight: {other}"
+
+              let send answering =
+                  record (
+                      instant.Turn
+                          Fixture.story.Header
+                          fighting
+                          { Shared.PlayerTurn.first "We keep fighting." with
+                              Answering = answering }
+                  )
+
+              let! asked, events = send false
+              Expect.equal asked (Ok(Shared.DmAsks("What do Mira and Bram do?", None))) "both are asked about"
+              Expect.equal (events |> List.map shape) [ "Stage interpreting" ] "nothing rolled, no page"
+
+              match! send true with
+              | Ok(Shared.Written page), _ -> Expect.equal page.Round (Some 2) "the next round"
+              | other, _ -> failtest $"no page: {other}"
           }
 
           testTask "an opening streams narration then the canned opening page" {
