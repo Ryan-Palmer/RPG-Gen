@@ -106,6 +106,7 @@ Opus readers; neither missed a plant, and their counts are the same.
 | 7 | Median words | 148 | 143.5 | head + 8 | pass |
 | 7 | `LengthOk` | **83 of 90 (92.2%)** | 88 of 90 (97.8%) | head less 5 points | **fail** by one page |
 | 8 | Added by code | 0 of 76 | - | 10% | pass |
+| 9 | The speaker question | 83 of 83 quotes, in each of 3 repeats; wrong voice 0 | - | 90%; 2% | pass |
 
 - **Mark 2.** When the player speaks to nobody, or to another hero, the Resolver still gives a bystander a line on half the pages, though the note
   offers `nobody`. The lines are remarks on what the hero does. Every line of the seen set speaks to a person, so tuning could not show it.
@@ -113,6 +114,7 @@ Opus readers; neither missed a plant, and their counts are the same.
 - **Mark 7.** The words outside the quotes fell (median 126, head 142) by less than the line adds. All 7 misses are over 160 words (head: 2).
 - **Dropped:** 1 line, `UnknownName`: the speaker named an inn, "the Gull". No line was added by code, so there is no added paragraph to show.
 - **Repeats:** 5 pairs of pages in one story share five words of speech or more (head 0, with far fewer lines).
+- **Mark 9:** `20261224-092227-379-speakers`, on the quotes of the new arm (`evals/speakers/answers.jsonl`).
 
 ## 6. Bystanders (after the blind run)
 
