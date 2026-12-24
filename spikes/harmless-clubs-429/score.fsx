@@ -29,7 +29,7 @@ let world =
 /// A played page with the worlds before and after it.
 let played =
     [ for arm in [ "head"; "new" ] do
-          for repeat in [ 1; 2 ] do
+          for repeat in [ 1; 2 ] |> List.filter (fun repeat -> File.Exists(Path.Combine(folder, $"head-{repeat}.jsonl"))) do
               for line in read $"{arm}-{repeat}" do
                   let before = world line.Key
                   arm, line, before, (line.Page |> Option.map (fun page -> Evolve.fold before page.Events)) ]
