@@ -55,7 +55,14 @@ let rows run story (pages: Page list) =
           let from = steps |> List.skipWhile (fun (_, _, closed, _, _) -> not (closed.Contains entity))
           let first pick = from |> List.tryPick (fun (index, _, _, old, now) -> if Set.contains entity (pick (old, now)) then None else Some index)
           let old, now = first fst, first snd
-          let text at = at |> Option.map (fun index -> pages[index] |> shown |> List.tryFind (PlayersView.named name) |> Option.map (near name) |> Option.defaultValue "(reached or taken)") |> Option.defaultValue ""
+          // The last words up to that page that hold one of the name's words, in any case: a page before the arc made it may have used it.
+          let text at =
+              at
+              |> Option.map (fun index ->
+                  pages |> List.truncate (index + 1) |> List.rev |> List.collect shown
+                  |> List.tryPick (fun text -> if PlayersView.named name text then Some(near name text) elif PlayersView.mayTell (entity, name) text then Some text else None)
+                  |> Option.defaultValue "?")
+              |> Option.defaultValue ""
           { Run = run; Story = story; Kind = kind; Name = name; Pages = pages.Length; Old = old; New = now; OldText = text old; NewText = text now } ]
 
 let guarded name work = try work () with error -> eprintfn "%s: %s" name error.Message; []
