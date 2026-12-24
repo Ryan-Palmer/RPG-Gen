@@ -1,6 +1,7 @@
 # Acts in the plan that nobody wrote (#440)
 
-**The sentence is being tried (24 Dec; the coordinator said go). The marks of section 6 are frozen.** Base: v2 fd4e5a87.
+**The new sentence failed mark 4 (24 Dec) and does not land. The set is spent. Section 8 is the next candidate, not built.** The one roll for
+a shared act (`one-roll.md`) came out of it and stands alone. Base: v2 fd4e5a87.
 
 ## 1. The question
 
@@ -156,3 +157,44 @@ from both; with two, 1 of 12. So it is seldom, but 12 pages are few, and A makes
 **Shared purchases, before the run (asked by the coordinator; no mark).** `purchase.json`: 10 lines by another fresh author, in which "we"
 buy or hire one thing once. The whole page is played once on each arm (`pages.fsx`). Counted: pages where both heroes lose coin
 (`GoldChanged`). If A has two more than head, a small Core rule is proposed before anything lands.
+
+**Mark 4 fails (24 Dec): the sentence does not land.** The main labelled set, 60 items x3, runs `20261224-204624-440-int-head` and
+`20261224-205319-440-int-a`:
+
+| | Head | A |
+|---|---|---|
+| Right | 169 of 180 | 166 of 180 |
+| Skill items | 90% (76 of 84) | **83% (70 of 84)**; the gate is 85% |
+| "Pip checks the floor ahead for tripwires." | 3 of 3 | **0 of 3** |
+| False rolls | 2 of 48 | 0 of 48 |
+
+Both halves of the mark fail: an item right on every repeat is wrong on every repeat, and the skill gate does not hold where head holds it.
+The fault is the kind of check. A picks a plain ability (Dexterity to look for tripwires, Strength to jump a gap) where head picks a skill,
+on 20 checks for head's 11, so the hero loses their training. These lines name one hero and have one act: the new sentence was not
+about them at all. On the unseen "we" lines the shift went the other way (11 plain abilities for head's 22), so it is not simply more of them.
+
+The other steps were stopped or not started: `confirm` (stopped part-way, no result), `adversarial`, the idle lines, the shared
+purchases and the dev stories.
+
+## 8. The next candidate: a closed question (a design to read; nothing is built)
+
+**Ask, do not tell.** The Interpreter's prompt stays as it is. After its answer, on a line that speaks for the group and outside a fight, code
+asks about each check of a hero who is not first in the plan: "Did the player write this act, or was it added?" (ASKED or ADDED, both
+orders, `askClosed`). Only a sure ADDED drops the act.
+
+**Reach, from the plans already read** (head, unseen lines, 144 "we" plans): 73 plans get a question. It is asked about 58 honest acts and
+15 invented ones, of 25 invented in all. The other ten need no dice or stand first, and stay.
+
+**What it must not do:** drop an honest act. So the threshold is high, a rest or the last act of the plan is never dropped, and an act that is
+only partly invented ("tends the fire and keeps watch") counts as honest. About half of the invented acts on the first sample are of that kind,
+and they stay.
+
+**What it cannot do:** bring back a missing act. That part of #436 is still open.
+
+**Cost:** about 0.3 s on half of the "we" turns when the questions run side by side. Not measured.
+
+**Draft marks:** no honest act dropped on a new blind set of 100 honest second acts, at most 1; at least half of the invented checks dropped;
+labelled sets untouched, since no prompt changes. The tuning lines are the ones read here, so only a small new set is needed.
+
+**My view:** 15 of 150 plans at best, for a new question and its set. The one-roll rule is worth more. I would let this one wait until
+the invented watch is seen to trouble a player.

@@ -1,7 +1,7 @@
 # One roll for a shared act (#440)
 
-**Built on 24 Dec, for the coordinator's gate.** `Core/Rules/Helping.fs`, on its own: it helps today's prompt as well as the new
-sentence of `invented-acts.md`.
+**Built on 24 Dec, for the coordinator's gate.** `Core/Rules/Helping.fs`, on its own: it helps today's prompt. The new
+sentence of `invented-acts.md`, for which it was made, failed its marks and does not land.
 
 ## 1. The fault
 

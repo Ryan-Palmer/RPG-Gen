@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-#440 one roll for a shared act (24 Dec, branch `claude/invented-acts-440`, not merged; `Core/Rules/Helping.fs`, `docs/design/one-roll.md`). Two heroes who make the same skill check in the same words: the better one rolls with Advantage, the other helps. A blind reader calls all 60 joins read one act. The new Interpreter sentence (wording A) passes marks 0 to 3 on unseen lines; its labelled sets are in the GPU queue. Next: those, the idle lines, the shared purchases, then dev stories.
+#440 one roll for a shared act (24 Dec, branch `claude/invented-acts-440`, not merged; `Core/Rules/Helping.fs`, `docs/design/one-roll.md`). Two heroes who make the same skill check in the same words: the better one rolls with Advantage, the other helps. A blind reader calls all 60 joins read one act. The new Interpreter sentence (wording A) cut plans with an invented act from 23 to 5 of 150, but failed mark 4 (skill items 83%, gate 85%; run `20261224-205319-440-int-a`) and does not land. Next: the coordinator reads section 8 of `invented-acts.md`.
 
 #440 acts in the plan that nobody wrote (24 Dec, branch `claude/invented-acts-440`, not merged; a proposal, nothing built; `docs/design/invented-acts.md`). Offline, 278 saved plans, two blind readers (603 of 610 actions alike): "we" lines with one act have an invented one in 41 of 126 plans, with two acts in 1 of 24, evenings in 11 of 48. This fits the prompt's "one action per party member". Word rules in code drop as many honest acts as they catch. Proposed: replace that sentence, two wordings, no new call. Next: the coordinator's answer.
 
