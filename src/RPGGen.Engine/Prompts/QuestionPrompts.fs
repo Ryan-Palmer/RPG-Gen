@@ -129,8 +129,9 @@ let triesOptions =
       "ONE", "one roll decides it all; any other act in the line is easy, safe, or only how the thing is done" ]
 
 let triesQuestion (input: string) =
-    let lines, words = rulingLines triesOptions
-    $"The player writes: {input}\nHow many rolls does this need?\n{lines}\nAnswer with one word: {words}."
+    let lines, _ = rulingLines triesOptions
+    // "TWO or ONE", as measured: with "TWO, ONE" the odds move.
+    $"The player writes: {input}\nHow many rolls does this need?\n{lines}\nAnswer with one word: TWO or ONE."
 
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."

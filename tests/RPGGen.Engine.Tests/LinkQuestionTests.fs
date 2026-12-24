@@ -174,6 +174,13 @@ let tests =
               Expect.stringContains prompt "In this line Mira makes two tries" "the hero is named"
           }
 
+          test "the two-tries question is asked word for word as its threshold was set (#273)" {
+              Expect.equal
+                  (QuestionPrompts.triesQuestion "the plan")
+                  "The player writes: the plan\nHow many rolls does this need?\nTWO: two rolls, one after the other: first a hard or risky act that could fail on its own, then another act that builds on it\nONE: one roll decides it all; any other act in the line is easy, safe, or only how the thing is done\nAnswer with one word: TWO or ONE."
+                  "20261223-273-probe-2, wording 2"
+          }
+
           testTask "an ordinary line costs one question and stays as it was (#273)" {
               let! (actions: PlannedAction list), (links: LinkedStep list), (asked: string list) =
                   unfold [ "ONE", 0.9 ] [] [] [ pick ]
