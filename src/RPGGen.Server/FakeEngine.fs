@@ -82,7 +82,15 @@ let arc (page: int) (here: LocationId) : Arc =
           Turn = turn
           Needs = []
           Routes = []
-          Goal = if key = "a4" then Some { Place = CastKey "c3"; Far = false } else None
+          Goal =
+            if key = "a4" then
+                Some
+                    { Place = CastKey "c3"
+                      Far = false
+                      Barrier = ""
+                      Entered = None }
+            else
+                None
           Opened = opened
           Pushed = None
           Reached = reached

@@ -19,7 +19,15 @@ let private arc =
             drafted.Beats
             |> List.map (fun beat ->
                 { beat with
-                    Goal = if beat.Act = 1 then Some { Place = foundry.Key; Far = false } else None }) }
+                    Goal =
+                        if beat.Act = 1 then
+                            Some
+                                { Place = foundry.Key
+                                  Far = false
+                                  Barrier = ""
+                                  Entered = None }
+                        else
+                            None }) }
 
 let private draft: Leads.LeadDraft.Lead =
     { Reason = "We must find out who took the bell."

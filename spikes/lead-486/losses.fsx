@@ -53,7 +53,7 @@ let results =
                         arc.Beats
                         |> List.map (fun beat ->
                             if beat.Turn && beat.Act = 1 then
-                                { beat with Goal = Some { Place = goal.Key; Far = false } }
+                                { beat with Goal = Some { Place = goal.Key; Far = false; Barrier = ""; Entered = None } }
                             else
                                 beat) }
 
