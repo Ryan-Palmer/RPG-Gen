@@ -16,11 +16,11 @@
 With company it is 11 of 111 (#449 found 8 of 57). Of 50 new things that the state gave to a hero, the page leaves 2 lying.
 
 **Later pages.** Of the 16 things, 8 were left behind when the party moved on, 2 came to a hero later and 6 still lay beside the party. The player named 6 of them again, and the story played on as if the hero had them.
-Over all 1,130 things (without copies), 364 were left behind. I read the 121 later lines whose words match one of them: **no hero was refused anything because of it**. Twice a hero used a thing that the state had left elsewhere (a canister, a manifest). So the harm is on the character sheet: the find is not there.
+Over all 1,130 things (without copies), 364 were left behind. I read the later lines whose words match one of them (about 120): **no hero was refused anything because of it**. Twice a hero used a thing that the state had left elsewhere (a canister, a manifest). So the harm is on the character sheet: the find is not there.
 
 **A second fault, found on the way:** the player picks up a thing that already lies there. 16 such tries reached a hero. In 7 more the plan says that the hero has it ("snatching the sodden manifest from the wet marble") and no op moves it. I judged these myself, not blind. Here the player asked for the thing, so it is the worse of the two.
 
-**The 119 local pages** have 22 new things on the ground. Later lines name 7, and none shows this fault. (Numbers only.)
+**The 119 local pages** have 22 new things on the ground, and 7 later lines name one. One pick-up reached the hero. One thing was carried to another place and set down there, and the state left it where it was. (No story text here: the repo is public.)
 
 ## 2. Can code tell, or #449's question?
 
@@ -57,4 +57,4 @@ It also sees the handovers that only the Narrator tells (6 of 11 in #449). New f
 
 **Build it after #449 is merged, behind any fix that a player meets more often.** It costs little and mends both faults, but no saved page went wrong because of them. If the queue is full, parking it is reasonable.
 
-Limits: bot players name old things seldom; Ryan may do it more. 16 cases are few, so the rate is rough. "Reads" against "has" is the thin line: the question leaves such things on the ground.
+Limits: a thing carried away and set down on one page is not mended, because nobody holds it at the end. Bot players name old things seldom; Ryan may do it more. 16 cases are few, so the rate is rough. "Reads" against "has" is the thin line: the question leaves such things on the ground.
