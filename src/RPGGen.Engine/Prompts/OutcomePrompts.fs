@@ -49,11 +49,7 @@ let claimQuestion (name: string) (carried: string list) (told: string list) (inp
 
 /// What the hero does have, for an act refused: gear and spells by name.
 let private instead (world: World) (actor: Character) =
-    let gear =
-        World.itemsHeldBy actor.Id world
-        |> List.filter (fun item -> not (item.Tags.Contains "destroyed"))
-        |> List.map _.Name
-        |> List.distinct
+    let gear = Claims.keptBy world actor.Id |> List.map _.Name |> List.distinct
 
     let spells =
         actor.Spells
@@ -107,6 +103,13 @@ let private isLook =
     | SkillCheck Investigation -> true
     | _ -> false
 
+/// What made a try hard, in the Interpreter's words. Code's own reasons (a slash command, a blow at a thing) say nothing.
+let private hardness (reason: string) =
+    if reason = AttackChoice.ThingReason || reason.StartsWith "the player asked for " then
+        ""
+    else
+        reason.Trim().TrimEnd '.'
+
 let private outcomes (before: World) (mechanics: Mechanics.Outcome) =
     mechanics.Played
     |> List.choose (fun (action, rolls) ->
@@ -124,29 +127,47 @@ let private outcomes (before: World) (mechanics: Mechanics.Outcome) =
                 | RollResult.Refused(who, reason) when who = actor.Id -> Some(Refused(actor, intent, reason))
                 | Checked(who, check, _, _, false) when who = actor.Id && inParty ->
                     match action.Kind with
-                    | Check(reason, _, _, _, _) when not (isLook check) ->
-                        Some(FailedTry(intent, reason.Trim().TrimEnd '.'))
+                    | Check(reason, _, _, _, _) when not (isLook check) -> Some(FailedTry(intent, hardness reason))
                     | Check _ -> Some(FailedLook intent)
                     | _ -> None
                 | _ -> None)
         | _ -> None)
 
-/// A look failed on this page and the party won nothing: the clues on offer stay out of the DM's notes, so none is given.
-/// They stay on offer for the next page.
-let foundNothing (before: World) (mechanics: Mechanics.Outcome) =
-    not (Denials.partyWon before mechanics.Rolls)
-    && outcomes before mechanics |> List.exists _.IsFailedLook
+/// The note, at the end of the Resolver's request and of the storyteller's. `now`: the world its reader is shown (after
+/// the dice, and for the storyteller after the page's ops too), which says what is in plain sight. `claims`: the false
+/// ones. `answer`: what the person asked said, which stands in place of a refusal of their act.
+let note
+    (before: World)
+    (now: World)
+    (mechanics: Mechanics.Outcome)
+    (pages: Page list)
+    (claims: Claims.Claim list)
+    (answer: Asked.Answer option)
+    =
+    let hasAnswered (actor: Character) =
+        answer |> Option.exists (fun answer -> answer.Ask.Named && answer.Ask.Person = actor.Id)
 
-/// The note, the same words at the end of the Resolver's request and of the storyteller's. `claims`: the false ones.
-let note (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) (claims: Claims.Claim list) =
-    let outcomes = outcomes before mechanics
-    let seen = lazy (PlayersView.seen pages "" mechanics.World)
+    let outcomes =
+        outcomes before mechanics
+        |> List.filter (function
+            | Refused(actor, _, _) -> not (hasAnswered actor)
+            | _ -> true)
+
+    let seen = lazy (PlayersView.seen pages "" now)
+
+    // The rules may name someone the players have not met ("Captain Orrin Vesk is not here", of the player's "Orrin").
+    let why actor reason =
+        match Refusals.why actor reason with
+        | Refusals.AboutSomeone why
+        | Refusals.Because why when PlayersView.namesHidden seen.Value why ->
+            Refusals.AboutSomeone "nobody and nothing of that name is here"
+        | why -> why
 
     let refused =
         outcomes
         |> List.collect (function
             | Refused(actor, intent, reason) ->
-                match Refusals.why actor reason with
+                match why actor reason with
                 | Refusals.NobodyNear ->
                     [ $"NOBODY NEAR: {intent}. Nobody it is meant for is close enough, so nobody is struck. {actor.Name} may stand ready." ]
                 | Refusals.Because why when List.contains actor.Id before.Party ->
@@ -162,6 +183,13 @@ let note (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) (clai
         |> List.collect (function
             | FailedLook intent -> [ $"FOUND NOTHING: {intent}." ]
             | _ -> [])
+
+    // With something won on the page, a clue may still come of that.
+    let noClue =
+        if Denials.foundNothing before mechanics.Rolls then
+            "Give no new clue, and no hint that there is something to find."
+        else
+            "This look itself gives no clue, and no hint that there is something to find."
 
     let failed =
         outcomes
@@ -182,8 +210,7 @@ let note (before: World) (mechanics: Mechanics.Outcome) (pages: Page list) (clai
                   "The player's line is wrong about this. The page never puts it in their hands: they go on with what they do have, or it must change hands first. Show it lightly, in a few words."
           yield! looks
           if not looks.IsEmpty then
-              yield
-                  $"In plain sight here: {plainSight seen.Value}.\nTell something of what is in plain sight. Give no clue, and no hint that there is something to find."
+              yield $"In plain sight here: {plainSight seen.Value}.\nTell something of what is in plain sight. {noClue}"
           yield! failed
           if not failed.IsEmpty then
               yield "Let the page show what stopped them." ]

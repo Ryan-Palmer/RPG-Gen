@@ -378,12 +378,19 @@ let falseClaims
     (ct: CancellationToken)
     =
     task {
-        // Those of the party who act on this page, a refused act too: the claim may be another than the one refused.
+        let refused =
+            mechanics.Rolls
+            |> List.choose (function
+                | RollResult.Refused(who, _) -> Some who
+                | _ -> None)
+
+        // Those of the party whose act is played: a refused one is told why, and what they do have.
         let acts =
             mechanics.Played
             |> List.map fst
             |> List.filter (fun action ->
                 List.contains action.Actor world.Party
+                && not (List.contains action.Actor refused)
                 && world.Characters.TryFind action.Actor |> Option.exists Sheet.canAct)
 
         if acts.IsEmpty || not (Objects.mayCue input) then
@@ -399,12 +406,6 @@ let falseClaims
                     (Prompts.objectsUser world input acts)
                     ct
 
-            let refused =
-                mechanics.Rolls
-                |> List.choose (function
-                    | RollResult.Refused(who, reason) -> Some(who, reason)
-                    | _ -> None)
-
             let doubtful =
                 match copied with
                 | Ok reply -> Claims.doubtful world input refused reply.Things
@@ -414,7 +415,7 @@ let falseClaims
                 doubtful
                 |> inOrder (fun claim ->
                     task {
-                        let carried = World.itemsHeldBy claim.Actor world |> List.map _.Name
+                        let carried = Claims.keptBy world claim.Actor |> List.map _.Name
                         let thing = Objects.bare claim.Words
 
                         let! answers =

@@ -57,7 +57,7 @@ type Keeping() =
         task {
             let! body = match request.Content with null -> Task.FromResult "" | content -> content.ReadAsStringAsync ct
             if this.Resolve = "" && body.Contains "You are the rules-keeper" then this.Resolve <- body
-            if this.Narrate = "" && body.Contains "THE BEAT" then this.Narrate <- body
+            if this.Narrate = "" && body.Contains "\"stream\":true" then this.Narrate <- body
             if not live then
                 return new HttpResponseMessage(HttpStatusCode.NotFound)
             else

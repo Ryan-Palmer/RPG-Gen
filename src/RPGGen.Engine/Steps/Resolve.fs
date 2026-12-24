@@ -187,7 +187,7 @@ let private requestFor
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
         |> Option.defaultWith (fun () ->
             Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
-            + OutcomePrompts.note before mechanics pages claims)
+            + OutcomePrompts.note before mechanics.World mechanics pages claims answer)
 
     let pacing =
         match fight with
@@ -198,7 +198,7 @@ let private requestFor
                     before
                     pages
                     (Dangers.strikes pages mechanics.World mechanics.Rolls)
-                    (OutcomePrompts.foundNothing before mechanics)
+                    (Denials.foundNothing before mechanics.Rolls)
             else
                 ""
 

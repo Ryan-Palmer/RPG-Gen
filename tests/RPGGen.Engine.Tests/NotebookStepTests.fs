@@ -130,6 +130,29 @@ let tests =
               Expect.equal after.Scene notebook.Scene "the scene is still open"
           }
 
+          test "after a failed look with nothing won, no clue was shown, so none is asked about (#382)" {
+              let played = story (Some notebook) [ "We search the beach.", "They find nothing." ]
+
+              let search: PlannedAction =
+                  { Actor = CharacterId "mira"
+                    Intent = "Mira searches the beach"
+                    Kind = Check("dusk", SkillCheck Perception, Hard, Normal, None) }
+
+              let rolls = (Mechanics.run (Rng.fixedRolls [ 1 ]) (Evolve.ofPages played) [ search ]).Rolls
+
+              let pages =
+                  played |> List.map (fun page -> if page.Number = 0 then page else { page with Rolls = rolls })
+
+              let model = fake (fun _ _ -> yes) (Ok plan)
+              let result = step model pages
+              Expect.isFalse (agents model |> List.contains "cluecheck") "not asked"
+
+              Expect.isTrue
+                  ((Expect.wantSome result.Notebook "a change").Secrets
+                   |> List.forall (fun secret -> secret.Clues |> List.forall (fun clue -> clue.FoundOn.IsNone)))
+                  "still to be found"
+          }
+
           test "a plan is set back only at the hinder question's own threshold" {
               let sure share = Some(Map [ "YES", share; "NO", 1.0 - share ])
 

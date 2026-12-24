@@ -169,8 +169,12 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                                     (NotebookPrompts.sceneQuestion scene last.Input last.Beat)
                             | None -> Threading.Tasks.Task.FromResult false
 
+                        // After a failed look the notes had no clues (#382): one it was not shown cannot be found.
                         let! found =
-                            Notebook.cluesOnOffer shown last.Number
+                            (if Denials.foundNothing shown last.Rolls then
+                                 []
+                             else
+                                 Notebook.cluesOnOffer shown last.Number)
                             |> inOrder (fun (place, clue) ->
                                 task {
                                     let! got =

@@ -665,7 +665,7 @@ let private writeTurn
 
         // How the acts came out (#382, #392), in the same words as the Resolver read.
         let outcomeNote =
-            if play.IsSome then "" else OutcomePrompts.note before mechanics pages claims
+            if play.IsSome then "" else OutcomePrompts.note before after mechanics pages claims asked.Answer
 
         let! narration, narrateCall =
             narrate

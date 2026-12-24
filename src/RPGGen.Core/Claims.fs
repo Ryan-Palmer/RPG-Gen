@@ -21,16 +21,32 @@ let private meets (head: Set<string>) (name: string) =
         inName.Contains word
         || ((word.Length >= 4 || word = "bow" || word = "axe") && inName |> Set.exists _.EndsWith(word)))
 
+/// The thing itself is what `head` names: a Shortsword is a sword, Lantern Oil is no lantern.
+let private isA (head: Set<string>) (item: Item) =
+    let itself = Objects.headWords item.Name
+
+    if item.Kind.IsWeapon then
+        itself |> Set.exists (meets head)
+    else
+        not (Set.intersect head itself).IsEmpty
+
+/// The line calls the thing theirs together ("their rope", "our lantern").
+let private shared (input: string) (head: Set<string>) =
+    head
+    |> Set.exists (fun word ->
+        Regex.IsMatch(input, $@"\b(their|our)\s+([a-z'-]+\s+){{0,3}}{Regex.Escape word}\b", RegexOptions.IgnoreCase))
+
 /// What `who` holds, also inside something they hold.
-let private keptBy (world: World) (who: CharacterId) =
+let keptBy (world: World) (who: CharacterId) =
     world.Items.Values
     |> Seq.filter (fun item -> live item && World.keeperOf world item = Some who)
     |> List.ofSeq
 
 /// The claims worth a question, out of the things copied from `input`: the words are in the line, their hero is of the
-/// party, can act and is not refused the act for this very thing (`refused`: each refused hero with the reason), and
-/// neither the sheet nor custom (food, clothes, the body, money, ammunition) vouches for the thing.
-let doubtful (world: World) (input: string) (refused: (CharacterId * string) list) (claims: Claim list) =
+/// party, can act and is not `refused` (a refused act is told with its own reason and what the hero has), and neither the
+/// sheet nor custom (food, clothes, the body, money, ammunition) vouches for the thing. A thing the line gives to several
+/// ("their rope") is vouched for by any member's sheet.
+let doubtful (world: World) (input: string) (refused: CharacterId list) (claims: Claim list) =
     claims
     |> List.distinct
     |> List.filter (fun claim ->
@@ -38,14 +54,13 @@ let doubtful (world: World) (input: string) (refused: (CharacterId * string) lis
         | Some actor when List.contains actor.Id world.Party && Sheet.canAct actor && Objects.says input claim.Words ->
             let head = Objects.headWords claim.Words
 
+            let holds who = keptBy world who |> List.exists (fun item -> meets head item.Name)
+
             not head.IsEmpty
+            && not (List.contains actor.Id refused)
             && not (Objects.assumed world actor input claim.Words)
-            && not (keptBy world actor.Id |> List.exists (fun item -> meets head item.Name))
-            && not (
-                refused
-                |> List.exists (fun (who, reason) ->
-                    who = actor.Id && not (Set.intersect head (Objects.words reason)).IsEmpty)
-            )
+            && not (holds actor.Id)
+            && not (shared input head && List.exists holds world.Party)
         | _ -> false)
 
 /// The most sentences of the story shown to the question.
@@ -75,15 +90,15 @@ let threshold = 0.8
 
 let isFalse (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "FALSE" odds
 
-/// Where the thing is, when the players can see it: with somebody else here, or lying here. A hidden person's things, and
-/// hidden things, are never named: the players would learn who has them.
+/// Where the thing is, when the players can see it: with another of the party here, or lying here. Nobody outside the
+/// party is named, seen or hidden: the note would tell the players who took it.
 let private whereSeen (seen: PlayersView.Seen) (claim: Claim) : string option =
     let world = seen.World
     let head = Objects.headWords claim.Words
 
     let named =
         world.Items.Values
-        |> Seq.filter (fun item -> live item && PlayersView.showsItem seen item.Id && meets head item.Name)
+        |> Seq.filter (fun item -> live item && PlayersView.showsItem seen item.Id && isA head item)
         |> List.ofSeq
 
     let withSomeone =
@@ -93,8 +108,8 @@ let private whereSeen (seen: PlayersView.Seen) (claim: Claim) : string option =
             |> Option.bind world.Characters.TryFind
             |> Option.filter (fun keeper ->
                 keeper.Id <> claim.Actor
-                && keeper.Location = world.PartyLocation
-                && PlayersView.showsCharacter seen keeper.Id)
+                && List.contains keeper.Id world.Party
+                && keeper.Location = world.PartyLocation)
             |> Option.map (fun keeper -> $"{keeper.Name} has the {item.Name}"))
 
     withSomeone

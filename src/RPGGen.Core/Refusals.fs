@@ -6,8 +6,12 @@ open System.Text.RegularExpressions
 
 /// The act was aimed at nobody who is near: the hero may stand ready, and that is no failure.
 let private nobodyNear (reason: string) =
-    reason.StartsWith AttackChoice.NobodyMark
+    reason.StartsWith "no attack is made: nobody here is its target"
     || reason.StartsWith "there is no such foe here"
+    || Regex.IsMatch(reason, "^there is no .+ here to attack$")
+    || reason = "no foe is named"
+    || reason.StartsWith "nobody is named "
+    || reason.EndsWith " needs a target"
     || reason = "the opponent is not here"
     || reason = "no such target"
     || reason.EndsWith "has no one here to attack"
@@ -17,6 +21,18 @@ let private (|NotUsed|_|) (reason: string) =
     let found = Regex.Match(reason, @"^no (.+?) is (?:used|cast): (.+)$", RegexOptions.Singleline)
 
     if found.Success then Some(found.Groups[1].Value, found.Groups[2].Value) else None
+
+/// "Bram cannot use Rage now (already in effect, or in heavy armour)": the rules' aside is not for the page.
+let private withoutAside (reason: string) = Regex.Replace(reason.Trim().TrimEnd '.', @"\s*\([^()]*\)$", "")
+
+/// The rules' reasons that are about the moment or the person, not about what the hero has.
+let private ofTheMoment =
+    [ " is not here"
+      " is already dead"
+      " is dead"
+      ", a companion"
+      " is not hurt"
+      "the dead cannot be called back" ]
 
 /// Why an act was refused.
 type Why =
@@ -41,12 +57,18 @@ let rec why (actor: Character) (reason: string) : Why =
     | reason when nobodyNear reason -> NobodyNear
     | "only the party acts on the player's word" -> AboutSomeone $"what {actor.Name} does is {actor.Name}'s own choice"
     | "there is no fight" -> AboutSomeone "there is no fight here for it"
-    | reason when [ " is not here"; " is already dead"; " is dead"; ", a companion" ] |> List.exists reason.EndsWith ->
-        AboutSomeone reason
+    | reason when ofTheMoment |> List.exists reason.EndsWith -> AboutSomeone reason
+    | reason when reason.StartsWith "the party cannot take another long rest yet" ->
+        AboutSomeone "they have rested too lately to rest so long again"
     | reason ->
         let yet = Regex.Match(reason, @"^(.+) cannot cast (.+) yet \(a level \d+ spell\)$")
+        let jump = Regex.Match(reason, "^(.+) cannot jump (.+); no roll stretches a jump that far$")
 
         if yet.Success then
             Because $"{yet.Groups[2].Value} is still beyond {yet.Groups[1].Value}'s skill"
+        elif jump.Success then
+            AboutSomeone $"{jump.Groups[2].Value} is further than {jump.Groups[1].Value} can jump"
         else
-            Because(reason.TrimEnd '.')
+            match withoutAside reason with
+            | "" -> AboutSomeone "it cannot be done here"
+            | plain -> Because plain

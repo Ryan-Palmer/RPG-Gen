@@ -30,7 +30,8 @@ let private climb =
 let private played face world acts = Mechanics.run (Rng.fixedRolls [ face ]) world acts
 
 let private noteIn world face acts claims =
-    OutcomePrompts.note world (played face world acts) (NotebookPromptTests.pages 1) claims
+    let mechanics = played face world acts
+    OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1) claims None
 
 let private noteOf = noteIn world
 
@@ -56,7 +57,7 @@ let notes =
               let note = noteOf 1 [ act bramId intent (Impossible(AttackChoice.nobodyReason intent)) ] []
               Expect.stringContains note "NOBODY NEAR: Bram strikes at the shadow. " "told plainly"
               Expect.isFalse (note.Contains "NOT DONE") "not as a refusal"
-              Expect.isFalse (note.Contains AttackChoice.NobodyMark) "nor in the rules' words"
+              Expect.isFalse (note.Contains "no attack is made") "nor in the rules' words"
           }
 
           test "an act of someone who cannot act is not here: it has its own note (#385)" {
@@ -91,6 +92,76 @@ let notes =
               Expect.isFalse ((noteIn hidden 1 [ look ] []).Contains "Old Tam") "a hidden man is not in plain sight"
           }
 
+          test "a hidden person's full name in the rules' reason is never told" {
+              let hidden =
+                  { world with
+                      Characters =
+                          world.Characters
+                          |> Map.change
+                              NotebookPromptTests.tam
+                              (Option.map (fun tam ->
+                                  { tam with
+                                      Name = "Captain Orrin Vesk"
+                                      Tags = Set [ "hidden" ] })) }
+
+              let note =
+                  noteIn hidden 1 [ act bramId "Bram trips Orrin" (Impossible "Captain Orrin Vesk is not here") ] []
+
+              Expect.stringContains
+                  note
+                  "NOT DONE: Bram trips Orrin. Why: nobody and nothing of that name is here."
+                  "told"
+
+              Expect.isFalse (note.Contains "Vesk") "no name"
+          }
+
+          test "code's own reasons for a roll are not told as what made it hard" {
+              for reason in [ AttackChoice.ThingReason; "the player asked for a Athletics check" ] do
+                  let note =
+                      noteOf
+                          1
+                          [ act bramId "Bram strikes the door" (Check(reason, SkillCheck Athletics, Hard, Normal, None)) ]
+                          []
+
+                  Expect.stringContains note "FAILED: Bram strikes the door." "told"
+                  Expect.isFalse (note.Contains "What made it hard") reason
+          }
+
+          test "the person asked who has answered is not refused as well" {
+              let tam = NotebookPromptTests.tam
+
+              let acts =
+                  [ act tam "Old Tam hands over the key" (Impossible "only the party acts on the player's word") ]
+
+              let mechanics = played 1 world acts
+
+              let note answer =
+                  OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1) [] answer
+
+              Expect.stringContains (note None) "Old Tam's own choice" "not asked"
+
+              let answer: Asked.Answer =
+                  { Ask =
+                      { Person = tam
+                        Favour = Asked.Favour.Reward
+                        Open = true
+                        Named = true }
+                    Yes = true }
+
+              Expect.equal (note (Some answer)) "" "his answer has its own note"
+          }
+
+          test "the storyteller is told what is in plain sight after the page's ops" {
+              let mechanics = played 1 world [ look ]
+
+              let gone =
+                  { world with
+                      Characters = world.Characters.Remove NotebookPromptTests.tam }
+
+              let note = OutcomePrompts.note world gone mechanics (NotebookPromptTests.pages 1) [] None
+              Expect.isFalse (note.Contains "Old Tam") "he left on this page"
+          }
+
           test "a false claim on an act that is played" {
               let note =
                   noteOf
@@ -103,13 +174,19 @@ let notes =
           }
 
           test "clues are left out only after a failed look with nothing won" {
-              let nothing face acts = OutcomePrompts.foundNothing world (played face world acts)
+              let nothing face acts = Denials.foundNothing world (played face world acts).Rolls
+
               Expect.isTrue (nothing 1 [ look ]) "a failed look"
               Expect.isFalse (nothing 20 [ look ]) "a won one"
               Expect.isFalse (nothing 1 [ climb ]) "not a look"
 
               let mixed = Mechanics.run (Rng.fixedRolls [ 1; 20 ]) world [ look; climb ]
-              Expect.isFalse (OutcomePrompts.foundNothing world mixed) "something was won"
+              Expect.isFalse (Denials.foundNothing world mixed.Rolls) "something was won"
+
+              let mixedNote = OutcomePrompts.note world mixed.World mixed (NotebookPromptTests.pages 1) [] None
+
+              Expect.stringContains mixedNote "This look itself gives no clue" "the other hero may have won one"
+              Expect.isFalse (mixedNote.Contains "Give no new clue") "no ban on the whole page"
 
               let withClues = NotebookPromptTests.withNotebook NotebookPromptTests.notebook
               let note found = NotebookPrompts.notebookNote withClues (NotebookPromptTests.pages 2) false found

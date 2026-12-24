@@ -47,7 +47,10 @@ let refusals =
                     "the opponent is not here"
                     "no such target"
                     "Bram has no one here to attack"
-                    "no Eldritch Blast is cast: there is no such foe here (Old Tam is not hostile)" ] do
+                    "no Eldritch Blast is cast: there is no such foe here (Old Tam is not hostile)"
+                    "there is no ogre here to attack"
+                    "no Flurry of Blows is used: no foe is named"
+                    "no Magic Missile is cast: Magic Missile needs a target" ] do
                   Expect.equal (Refusals.why bram reason) Refusals.NobodyNear reason
           }
 
@@ -64,6 +67,32 @@ let refusals =
               because "Bram has no dagger" "Bram has no dagger"
               because "The dead stay dead." "The dead stay dead"
               because "Bram has no Rage" "Bram has no Rage"
+
+              because
+                  "no Rage is used: Bram cannot use Rage now (already in effect, or in heavy armour)"
+                  "Bram cannot use Rage now"
+          }
+
+          test "a jump, a rest and a hurt that is none are not about gear" {
+              let about reason said = Expect.equal (Refusals.why bram reason) (Refusals.AboutSomeone said) reason
+
+              match
+                  Jumps.refuseBeyond
+                      world
+                      "Bram jumps 40 feet across the gap."
+                      [ { Actor = bramId
+                          Intent = "Bram jumps"
+                          Kind = NoRoll "ordinary" } ]
+              with
+              | [ { Kind = Impossible reason } ] -> about reason "40 feet across is further than Bram can jump"
+              | other -> failtest $"not refused: {other}"
+
+              about
+                  "the party cannot take another long rest yet: 16 hours must pass after the last one ended (11 hours left)"
+                  "they have rested too lately to rest so long again"
+
+              about "no Lay on Hands is used: Mira is not hurt" "Mira is not hurt"
+              about "" "it cannot be done here"
           }
 
           test "a refusal about somebody says nothing of what the hero carries" {
@@ -103,14 +132,16 @@ let claims =
 
               let rope = claim bramId "his rope"
               Expect.equal (asked "Bram throws down his rope." [ rope ]) [ rope ] "Mira's rope is not Bram's"
-          }
-
-          test "a claim the refusal already gives is not told twice, and nobody outside the party is asked about" {
-              let dagger = claim bramId "his dagger"
 
               Expect.isEmpty
-                  (Claims.doubtful world "Bram draws his dagger." [ bramId, "Bram has no dagger" ] [ dagger ])
-                  "refused for it"
+                  (asked "Bram and Mira tie their rope to the rail." [ rope; claim bramId "their rope" ])
+                  "shared"
+          }
+
+          test "a hero whose act is refused is told of once, and nobody outside the party is asked about" {
+              let dagger = claim bramId "his dagger"
+
+              Expect.isEmpty (Claims.doubtful world "Bram draws his dagger." [ bramId ] [ dagger ]) "refused"
 
               Expect.isEmpty (asked "The wolf draws its dagger." [ claim wolfId "its dagger" ]) "not of the party"
           }
@@ -122,7 +153,23 @@ let claims =
               Expect.isFalse (Claims.isFalse [ odds 0.9 0.1; None ]) "no answer"
           }
 
-          test "the fact names who has the thing when the players can see them" {
+          test "the fact names the thing itself, not one with a like name" {
+              let held name =
+                  let world = withDagger (HeldBy miraId) None
+
+                  { world with
+                      Items =
+                          world.Items
+                          |> Map.change (ItemId "dagger-x") (Option.map (fun item -> { item with Name = name })) }
+
+              let fact name words = Claims.fact (PlayersView.seen [] "" (held name)) (claim bramId words)
+
+              Expect.equal (fact "Lantern Oil" "his lantern") "Bram has no lantern" "oil"
+              Expect.equal (fact "Catgut String" "our ring") "Bram has no ring" "a string"
+              Expect.equal (fact "Brass Horn" "his horn") "Bram has no horn; Mira has the Brass Horn" "a horn"
+          }
+
+          test "the fact names who has the thing only within the party" {
               Expect.equal (factIn world) "Bram has no dagger" "nobody has one"
 
               Expect.equal
@@ -136,23 +183,9 @@ let claims =
                   "on the ground"
           }
 
-          test "a hidden person who has the thing is never named" {
-              Expect.stringContains
-                  (factIn (withDagger (HeldBy wolfId) None))
-                  world.Characters[wolfId].Name
-                  "in sight, so named"
-
-              Expect.equal
-                  (factIn (withDagger (HeldBy wolfId) (Some wolfId)))
-                  "Bram has no dagger"
-                  "hidden: the note must not tell the player who has it"
-
-              Expect.equal
-                  (Claims.fact
-                      (PlayersView.seen [] "" (withDagger (HeldBy wolfId) (Some wolfId)))
-                      (claim bramId "his dagger"))
-                  "Bram has no dagger"
-                  "nor by any other way in"
+          test "nobody outside the party who has the thing is named, hidden or not" {
+              Expect.equal (factIn (withDagger (HeldBy wolfId) None)) "Bram has no dagger" "in sight"
+              Expect.equal (factIn (withDagger (HeldBy wolfId) (Some wolfId))) "Bram has no dagger" "hidden"
           }
 
           test "the story's own words for the thing are found, the hero's look too" {

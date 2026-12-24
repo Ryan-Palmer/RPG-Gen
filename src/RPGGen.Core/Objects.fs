@@ -193,8 +193,7 @@ let words (text: string) =
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// What the head noun is: the last content word, in its spellings. "Two silver" is money, a "silver dagger" is not.
-let headWords (text: string) =
-    contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
+let headWords (text: string) = contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
 
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
 let private indexOfWord (text: string) (thing: string) =
@@ -229,7 +228,7 @@ let known (world: World) =
 
 /// The object words without a leading article or possessive ("his oilskin coat" -> "oilskin coat").
 let bare (objectWords: string) =
-    Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my)\s+", "", RegexOptions.IgnoreCase)
+    Regex.Replace(objectWords.Trim(), @"^(the|a|an|his|her|their|its|my|our|your)\s+", "", RegexOptions.IgnoreCase)
 
 /// The player sells or swaps `thing` itself, or names a price for it: an assumed garment never becomes coin. "Sells the
 /// fish and wipes her hands on her cloak" deals in the fish.
