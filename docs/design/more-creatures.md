@@ -141,7 +141,7 @@ The coordinator agreed to C on 23 Dec with two conditions: the encounter budget 
 
 1. **Who is asked about** (code): a new creature that the storyteller called "it", or gave a block that is not a person's. The arc's pronouns and the player's own description of someone count before the storyteller's. The arc's own person who comes to the scene is not asked about. A miller with "he" and a commoner's block is not asked about, so most pages make no call.
 2. **Two questions, not one.** First the kind: a person, an animal, the walking dead, a made thing, another creature, or none. Then which of that kind, or none of these. Each is asked in two orders and the odds are averaged. The answers are single letters: the odds are read from the first token, and too many of the words begin alike.
-3. **Unsure keeps the storyteller's block**: half the odds or less, "none", or no answer.
+3. **Unsure keeps the storyteller's block**: half the odds or less, a share of 0.25 for "none of these", or no answer.
 4. **A person**: a share of 0.2 for "a person" keeps the block, whatever leads.
 5. **The budget** (`Creatures.settle`): with the new block, the whole page must fit the party's budget: Hostile foes there, those who come or turn, and everyone new, Hostile or not. It never uses the chapter's one foe over the budget: a page over the budget keeps its blocks. A creature too strong for the party may have a weaker stand-in: a golem comes as moving armour, a ghost as a specter. Someone who is not Hostile gets no stand-in that cannot speak.
 6. **Creatures only.** The new people (tough, spy, knight) wait: a look does not show them.
@@ -176,3 +176,28 @@ In C1 and C2, no answer keeps today's block, so it is right for a creature well 
 C0, the likeness items and "in any repeat" came from a review of the code, still before any run. The builder has read the likeness items of both halves, and the names of the saved ones, but not the reach items.
 
 **Not covered by the set:** the budget and the stand-ins (tests do that), and a page with several creatures. A stronger creature is also less often a *danger* (`dangers.md`), whose foes must be weak: a giant spider in place of a rat cannot be one. Read this in the story A/B.
+
+### Tuning run 1 (`20261224-005724-406-tune`, 24 Dec) and the one fix
+
+| Mark | Result |
+|---|---|
+| C0 | 0 of 360 without odds: pass |
+| C1 | 45 of 48: pass (today 20 of 48) |
+| C2 | 19 of 20: pass, with nothing to spare |
+| C3 | 9 of 11: pass |
+| C5 | 0.49 s, eval mode |
+| C6 | 0 of 27: pass |
+| C7 | 28 of 34: **fail**, 29 needed |
+
+The blind half did not run. Causes, from the odds of each order (`spikes/stat-blocks-367/misses.fsx`, `rules.fsx`):
+
+| Miss | Cause | Fix | Expected now |
+|---|---|---|---|
+| c241, c300 | "None" won one order and "living shadow" the other; the average hid the "none" | A share of 0.25 for "none" keeps the block. On the saved odds: C3 11 of 11, C1 44 of 48, the rest unchanged. 0.2 to 0.3 give the same marks | right |
+| c191 | Moving armour was also listed with the dead. It was wrong there each time (3 of 3), and right among made things (18 of 18) | Listed once | right |
+| r15 | A kobold was taken for an animal, where it was not listed | Listed there too, and named in the kind | right |
+| r21, r23, r61 | The ogre and the bear took what belongs to the giant and the polar bear, in both orders: our words for those two said too little | Clearer words for giant, ogre, polar bear | right |
+| r19, r63 | Troll against ghoul; polar bear against great wolf | Clearer troll and polar bear | not sure |
+| c196, c263 | The readers split too | None | wrong again |
+
+4 of 120 items changed their answer between repeats. The blind half still runs only if all marks pass on the tuning half, C7 too: stricter than C7 asks.

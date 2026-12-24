@@ -89,6 +89,15 @@ let tests =
               let at option = orders animals (fun other -> if other = option then 0.9 else 0.0)
               Expect.equal (creatureOf (at (Some(named "crab")))) (Some(named "crab")) "a crab"
               Expect.isNone (creatureOf (at None)) "none of these"
+              // A share for none of these holds the block, whatever leads.
+              let split =
+                  orders animals (fun other ->
+                      match other with
+                      | None -> 0.3
+                      | Some found when found.Word = "wolf" -> 0.7
+                      | _ -> 0.0)
+
+              Expect.isNone (creatureOf split) "a fair chance of none"
               Expect.isNone (creatureOf [ animals, None; List.rev animals, None ]) "no odds"
 
               Expect.isNone

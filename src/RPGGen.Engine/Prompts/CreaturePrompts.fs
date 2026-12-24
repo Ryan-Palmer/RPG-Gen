@@ -17,7 +17,7 @@ let private kindText (kind: Kind) =
     | Kind.Dead -> "the dead that walk: bones, a rotting or drowned corpse that moves, a ghost, a living shadow"
     | Kind.Made -> "a made thing that moves: empty armour, a statue, a machine"
     | Kind.Monster ->
-        "another creature of the tales: a goblin, giant, troll, dragon or slime, a being half person and half beast, a tree spirit, a hag"
+        "another creature of the tales: a goblin, kobold, giant, troll, dragon or slime, a being half person and half beast, a tree spirit, a hag"
     | Kind.Unknown -> "a thing that is not alive, or the description does not show which of these it is"
 
 let creatureText (word: string) =
@@ -27,7 +27,7 @@ let creatureText (word: string) =
     | "frost-wolf" -> "a great white wolf of ice, with freezing breath"
     | "dog" -> "a dog or hound"
     | "bear" -> "a bear, or a big heavy furred beast like one"
-    | "white-bear" -> "a white bear of the ice"
+    | "white-bear" -> "a polar bear, or any white or pale bear of the snow"
     | "rat" -> "a large rat, or a few"
     | "rats" -> "a swarm of many small rats"
     | "crab" -> "a crab or lobster"
@@ -49,9 +49,9 @@ let creatureText (word: string) =
     | "goblin" -> "a goblin, or a small, mean, green or grey creature like one"
     | "goblin-chief" -> "a goblin chief, bigger or better armed than the rest"
     | "kobold" -> "a kobold: a small, scaly, dragon-like creature on two legs"
-    | "ogre" -> "an ogre: a hulking, stupid brute"
-    | "troll" -> "a troll: tall, long-armed and rubbery, with wounds that close"
-    | "giant" -> "a giant, as tall as a house"
+    | "ogre" -> "an ogre: a hulking, stupid brute, a head or two above a man"
+    | "troll" -> "a troll: tall, gangling and long-armed, green-skinned and clawed, with wounds that close"
+    | "giant" -> "a giant: a person's shape, but towering far above any man; a hill giant or its kin"
     | "harpy" -> "a harpy: a woman with a bird's wings and claws"
     | "merfolk" -> "one of the merfolk: a person with a fish's tail"
     | "dryad" -> "a dryad: a tree spirit in a person's shape, of bark and leaves"

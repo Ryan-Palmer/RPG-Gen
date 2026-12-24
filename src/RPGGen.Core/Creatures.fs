@@ -55,12 +55,12 @@ let all =
       creature "wight" [ Kind.Dead ] [ "wight"; "skeleton" ]
       creature "ghost" [ Kind.Dead ] [ "ghost"; "specter" ]
       creature "shadow" [ Kind.Dead; Kind.Monster ] [ "shadow" ]
-      creature "armour" [ Kind.Made; Kind.Dead ] [ "animated-armor" ]
+      creature "armour" [ Kind.Made ] [ "animated-armor" ]
       creature "gargoyle" [ Kind.Made; Kind.Monster ] [ "gargoyle" ]
       creature "guardian" [ Kind.Made ] [ "shield-guardian"; "animated-armor" ]
       creature "goblin" [ Kind.Monster ] [ "goblin-warrior" ]
       creature "goblin-chief" [ Kind.Monster ] [ "goblin-boss"; "goblin-warrior" ]
-      creature "kobold" [ Kind.Monster ] [ "kobold-warrior" ]
+      creature "kobold" [ Kind.Monster; Kind.Animal ] [ "kobold-warrior" ]
       creature "ogre" [ Kind.Monster ] [ "ogre" ]
       creature "troll" [ Kind.Monster ] [ "troll"; "ogre" ]
       creature "giant" [ Kind.Monster ] [ "hill-giant"; "ogre" ]
@@ -143,9 +143,16 @@ let surelyPerson (order: Kind list * Map<string, float> option) =
     shares [ order ]
     |> Option.exists (List.exists (fun (kind, share) -> kind = Kind.Person && share >= 2.0 * personShare))
 
+/// From this average share of "none of these" on, the Resolver's block stays: one order alone could otherwise outvote a
+/// plain "none" in the other (a shape in the dark became a living shadow).
+let noneShare = 0.25
+
 /// The creature; None: none of these, or not sure.
 let creatureOf (orders: (Creature option list * Map<string, float> option) list) =
-    shares orders |> Option.bind leading |> Option.flatten
+    shares orders
+    |> Option.filter (List.forall (fun (creature, share) -> creature.IsSome || share < noneShare))
+    |> Option.bind leading
+    |> Option.flatten
 
 let private xpOf (statBlock: string option) =
     Srd.chosen statBlock |> Option.bind Srd.tryStatBlock |> Option.defaultValue Srd.commoner |> _.Xp
