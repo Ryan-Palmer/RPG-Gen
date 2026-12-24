@@ -125,6 +125,10 @@ plain miss: a hit told as a blow on the guard.
   "tends to the unconscious Mira" becomes "tends to Mira". `spikes/round-pages-400/awake.fsx` plays all 2,862 saved rounds of every run again (all tuning runs and head's among them) and holds each line
   against Core. With the build before it ten lines were wrong: four told a hero who was up as out cold, six a dead one as unconscious or fallen. With the mend none is; the seven lines it still lists are true.
 - **Before the pair** fights 09 and 03 are played once more with the mended build and read. Both must be clean.
+- **Result: not clean** (`20261224-155500-400-recheck`, 10 pages, read by the author). The mend holds: fight 09, page 13 now has Hilde on her feet, waiting. But page 11 tells a success as a failure, which the bar's
+  first half forbids: "Hilde succeeds at this: Hilde struggles to find her footing. It is done" became a slip and a missed hammer blow that nobody rolled. The second tuning run (`400-tune2`) told the same page the same wrong way. The likely
+  cause is the order's own word for trying ("struggles to", "tries to", "attempts to"), quoted after a success. Doubts, not counted: fight 03, pages 4 and 5, where the bandit who gave up turns to go, though he stays
+  there in Core; and page 5, where Fenn falls unconscious with "his breath stilled". The pair has not been started.
 - **No breath in the fresh fights** (#407). None of the saved fights they start from holds a creature that breathes, they are played with no difficulty set, and in both builds (v2 `f0d5428f`) a creature breathes at Hard only.
   So the pair says nothing of a page with a breath, and no model has written one yet. The marks stay as they are. The breath's two lines ("takes the full force of it", "takes half the force of it") are
   in `RoundBeat.fs` with a test; that test must still pass after the merge that lets a dragon breathe at Normal.
