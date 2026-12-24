@@ -43,16 +43,22 @@ The turning point keeps the chosen place in one new optional field. Old stories 
 
 Today a turning point is told wherever its people are, or anywhere once pushed. Added: **not before the party stands at its place**, and arriving there opens it. The people it needs come with it, as after a push.
 **Only while an open way leads there** (no locked or hidden exit); else the old rule, so no story waits at a place nobody can reach.
-Arriving opens it only once the story leans to the turning point (the act's other events are done with, as today); a party that gets there sooner finds the place and nothing yet.
+**Arrival alone opens it** (coordinator): the act's other events stay where they are and may be missed. A short act is the explorer's reward (`player-paced.md` section 5).
 
 - The journey page moves the party, and code ends it at the place (47 of 48 pages ended there).
 - **This line must not land before the clue that names the place.** Without it a story could wait for ever at a place nobody mentions.
 - Old stories: unchanged. The line reads only the new field.
 
+**How short act 1 can get.** When page 0 names the place: page 1 is the journey there (one page for 4 to 10 miles, unless the road stops them) and page 2 tells the turning point, so **act 1 can end on page 2 or 3.**
+That is under ten pages by far. It follows from the code; no saved story has walked such a road, so there is no count of it.
+
+*One cure, on paper, not built:* **the place must be entered.** Code makes it with an outer part (a gate shut, a crowd at the door, a crossing) and the turning point is inside. Getting in is ordinary play, with one of the act's other events standing
+in the outer part, so the walk straight there meets it. A guess of 3 to 6 pages more, so perhaps page 8: better, and still short. Something waiting on the road would add only a page or two.
+
 ## 5. The run
 
 **Sets**, listed in `spikes/act-journey/draft.fsx` before any run (saved stories only hold the three sample worlds, so there are none to pick): 4 seen stories (the three samples and one typed brief)
-for the wording; 20 blind, run once (each sample 5 times, and the other five typed briefs).
+for the wording; 20 blind, run once: new worlds and parties written by an agent that saw no code (`worlds.json`; coordinator, 24 December).
 Head and new side by side on the same worlds, eval mode. Two readers who have not seen the code, blind to the arm.
 
 | Mark | Bar |
