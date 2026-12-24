@@ -52,6 +52,8 @@ module ArcDraft =
 
     type TurningPoint =
         {
+            /// Who or what is really behind it, and why (#380). First, so what follows is made from it.
+            Truth: string
             What: string
             Lead: string
             /// Cast names.
@@ -91,7 +93,8 @@ module ArcDraft =
     type NewPlaces = { Places: NewPlace list }
 
     type NodeBeat =
-        { What: string
+        { Truth: string
+          What: string
           Lead: string
           Needs: string list }
 
@@ -144,6 +147,7 @@ module ArcDraft =
     /// Needs: cast keys or ids of what is in the world.
     type NewBeat =
         { Act: int
+          Truth: string
           What: string
           Lead: string
           Needs: string list }
@@ -277,9 +281,9 @@ module StoryArc =
     /// The party stands in a place where nothing presses them: judged safe, or an open job's (#334).
     let isSafe (world: World) = World.isCalm world
 
-    /// The notebook secret made of a beat (its truth is the beat's lead), if there is one.
+    /// The notebook secret made of a beat (World.secretTruth), if there is one.
     let secretOf (notebook: DmNotebook) (beat: Beat) =
-        notebook.Secrets |> List.tryFind (fun secret -> secret.Truth = beat.Lead)
+        notebook.Secrets |> List.tryFind (fun secret -> secret.Truth = World.secretTruth beat)
 
     let private foundRoutes (world: World) (beat: Beat) =
         secretOf world.Notebook beat
@@ -684,6 +688,18 @@ module StoryArc =
         else
             []
 
+    /// `beats` after `held`, each with a truth of its own (#380): secrets are found by their truth, so a later beat with
+    /// the truth of an earlier one keeps its lead instead.
+    let private ownTruths (held: Beat list) (beats: Beat list) =
+        beats
+        |> List.mapFold
+            (fun (taken: Set<string>) (beat: Beat) ->
+                let own = if taken.Contains(World.secretTruth beat) then { beat with Truth = None } else beat
+
+                own, taken.Add(World.secretTruth own))
+            (held |> List.map World.secretTruth |> Set.ofList)
+        |> fst
+
     /// The arc from the spine (call 1), before the opening page (`page` 0). The story starts at `start` (in the world
     /// already): it is the first cast entry, bound at once. Act 1 begins; its node beats come from call 2. Every
     /// problem is a line, for the retry.
@@ -738,6 +754,7 @@ module StoryArc =
                       Act = number
                       What = words world cast draft.TurningPoint.What
                       Lead = words world cast draft.TurningPoint.Lead
+                      Truth = Some(words world cast draft.TurningPoint.Truth)
                       Turn = true
                       Needs = needs
                       Routes = []
@@ -775,6 +792,7 @@ module StoryArc =
                     @ lineProblems $"act {number}'s turning point" maxLine draft.TurningPoint.What
                     @ beatLength $"act {number}'s turning point" draft.TurningPoint.What
                     @ lineProblems $"act {number}'s turning point's lead" maxLine draft.TurningPoint.Lead
+                    @ lineProblems $"act {number}'s turning point's truth" maxLine draft.TurningPoint.Truth
                     @ ownerProblems
                     @ needProblems
 
@@ -811,7 +829,7 @@ module StoryArc =
                       Situation = tidy spine.Opening.Situation
                       Present = present }
                   Acts = List.map fst acts
-                  Beats = List.map snd acts
+                  Beats = acts |> List.map snd |> ownTruths []
                   Cast = cast
                   Closed = None }
         | _ -> Error problems
@@ -846,6 +864,7 @@ module StoryArc =
                   Act = number
                   What = words world cast draft.What
                   Lead = words world cast draft.Lead
+                  Truth = Some(words world cast draft.Truth)
                   Turn = false
                   Needs = needs
                   Routes = []
@@ -856,6 +875,7 @@ module StoryArc =
                 lineProblems what maxLine draft.What
                 @ beatLength what draft.What
                 @ lineProblems $"{what}'s lead" maxLine draft.Lead
+                @ lineProblems $"{what}'s truth" maxLine draft.Truth
                 @ needProblems)
             |> List.unzip
 
@@ -868,7 +888,7 @@ module StoryArc =
             @ List.concat beatProblems
 
         match problems with
-        | [] -> Ok(beats, added)
+        | [] -> Ok(ownTruths arc.Beats beats, added)
         | _ -> Error problems
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
@@ -1410,7 +1430,7 @@ module StoryArc =
                         { notebook with
                             Secrets =
                                 notebook.Secrets
-                                @ [ { Truth = beat.Lead
+                                @ [ { Truth = World.secretTruth beat
                                       Clues = clues |> List.truncate Notebook.maxClues
                                       EarnedOn = None } ] }
                     | None -> notebook
@@ -1765,6 +1785,7 @@ module StoryArc =
                                 Act = drafted.Act
                                 What = words world (arc.Cast @ added) drafted.What
                                 Lead = words world (arc.Cast @ added) drafted.Lead
+                                Truth = Some(words world (arc.Cast @ added) drafted.Truth) |> Option.filter ((<>) "")
                                 Turn = false
                                 Needs = fst needs
                                 Routes = []
@@ -1786,7 +1807,7 @@ module StoryArc =
                     match edit with
                     | AddBeat drafted ->
                         let keyed =
-                            { drafted with
+                            { (ownTruths taken [ drafted ]).Head with
                                 Key = Seq.head (beatKeys drafted.Act { arc with Beats = taken }) }
 
                         AddBeat keyed, taken @ [ keyed ]

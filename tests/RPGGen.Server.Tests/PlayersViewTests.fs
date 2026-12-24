@@ -67,6 +67,7 @@ let private arc: Arc =
             Act = 1
             What = "arc-beat-hidden"
             Lead = "arc-lead-hidden"
+            Truth = None
             Turn = true
             Needs = [ CastKey "k1" ]
             Routes =

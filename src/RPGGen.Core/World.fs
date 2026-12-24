@@ -436,6 +436,8 @@ type Beat =
         What: string
         /// What the party learns that points them there (the routes' conclusion).
         Lead: string
+        /// Who or what is really behind it, and why (#380). None: a beat drafted before, or a side quest's.
+        Truth: string option
         /// The act's turning point.
         Turn: bool
         Needs: CastKey list
@@ -1152,10 +1154,13 @@ module World =
         | SideReturning _ -> List.tryLast side.Beats
         | SideRunning -> side.Beats |> List.tryFind _.Reached.IsNone
 
-    /// Whose secret this truth is, by its beat's lead: the main arc's (Some None) or a side quest's; None: the plotter's
+    /// The truth of the notebook secret made of a beat (#380): what is behind it, or its lead for want of that.
+    let secretTruth (beat: Beat) = beat.Truth |> Option.defaultValue beat.Lead
+
+    /// Whose secret this truth is, by its beat: the main arc's (Some None) or a side quest's; None: the plotter's
     /// own, which belongs to no story.
     let storyOf (world: World) (truth: string) : SideKey option option =
-        let leads (beats: Beat list) = beats |> List.exists (fun beat -> beat.Lead = truth)
+        let leads (beats: Beat list) = beats |> List.exists (fun beat -> secretTruth beat = truth)
 
         match world.Sides |> List.tryFind (fun side -> leads side.Beats) with
         | Some side -> Some(Some side.Key)
@@ -1174,14 +1179,14 @@ module World =
 
             let ofMain =
                 match served, world.Arc with
-                | Some _, Some arc -> arc.Beats |> List.map _.Lead
+                | Some _, Some arc -> arc.Beats |> List.map secretTruth
                 | _ -> []
 
             let ofSides =
                 world.Sides
                 |> List.collect _.Beats
                 |> List.filter (fun beat -> Some beat.Key <> aim)
-                |> List.map _.Lead
+                |> List.map secretTruth
 
             Set.ofList (ofMain @ ofSides)
 

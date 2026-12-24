@@ -161,6 +161,7 @@ let private turningOn entity : Arc =
             Act = 1
             What = ""
             Lead = ""
+            Truth = None
             Turn = true
             Needs = [ key ]
             Routes = []

@@ -583,6 +583,7 @@ let tests =
                     TurningPoint =
                       { What = "The well runs black."
                         Lead = "a smell"
+                        Truth = "a smell"
                         Needs = needs } }
 
               let spine cast present : ArcDraft.Spine =
@@ -626,6 +627,7 @@ let tests =
                     Beats =
                       [ { What = "He coughs."
                           Lead = "a cough"
+                          Truth = "a cough"
                           Needs = [ "Rocco" ] } ] }
 
               let held = Sequel.heldDetail picks sequel detail
@@ -695,6 +697,7 @@ let tests =
                     Act = 0
                     What = "it happens"
                     Lead = "the way there"
+                    Truth = None
                     Turn = turn
                     Needs = []
                     Routes = []
