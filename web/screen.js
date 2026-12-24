@@ -1,4 +1,4 @@
-import { el, svg } from "./dom.js";
+import { button, el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 const section = (heading, ...content) => el("section", { class: "screen-section" }, el("h4", { text: heading }), ...content);
 const lines = (items, className = "screen-lines") => el("ul", { class: className }, ...items.map((text) => el("li", { text })));
@@ -123,13 +123,11 @@ export function screenContent(screen, actions) {
     const heading = el("h2", { class: "panel-title" }, svg(icons.eye, "panel-icon"), el("span", { text: "DM Screen" }));
     if (!screen)
         return [heading, el("p", { class: "panel-empty", text: "Open a story from the library first." })];
-    const toggle = el("button", {
+    const toggle = button({
         class: "plain-button screen-spoilers",
-        type: "button",
         "aria-pressed": String(screen.spoilers),
         text: screen.spoilers ? "Hide the DM's notebook and arc" : "Show the DM's notebook and arc (spoilers)",
-    });
-    toggle.addEventListener("click", actions.toggleSpoilers);
+    }, actions.toggleSpoilers);
     const head = [
         heading,
         el("p", { class: "panel-sub", text: "What the engine did on each page. Read-only: nothing here changes the story." }),

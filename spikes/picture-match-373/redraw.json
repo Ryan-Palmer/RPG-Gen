@@ -1,0 +1,362 @@
+[
+{
+"Id": 1,
+"Scenario": "greyhollow-descent",
+"Page": 4,
+"One": "head",
+"LosesLook": true,
+"LosesHero": false,
+"UnderSky": false
+},
+{
+"Id": 2,
+"Scenario": "bell-night",
+"Page": 3,
+"One": "new",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 3,
+"Scenario": "compass-trouble",
+"Page": 3,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 4,
+"Scenario": "compass-trouble",
+"Page": 9,
+"One": "new",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 5,
+"Scenario": "bell-trouble",
+"Page": 1,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 6,
+"Scenario": "bell-trouble",
+"Page": 9,
+"One": "new",
+"LosesLook": true,
+"LosesHero": false,
+"UnderSky": false
+},
+{
+"Id": 7,
+"Scenario": "compass-woods",
+"Page": 9,
+"One": "new",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 8,
+"Scenario": "bell-night",
+"Page": 0,
+"One": "head",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 9,
+"Scenario": "compass-woods",
+"Page": 7,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 10,
+"Scenario": "bell-night",
+"Page": 12,
+"One": "head",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 11,
+"Scenario": "compass-trouble",
+"Page": 10,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 12,
+"Scenario": "compass-trouble",
+"Page": 7,
+"One": "head",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 13,
+"Scenario": "bell-canals",
+"Page": 4,
+"One": "head",
+"LosesLook": true,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 14,
+"Scenario": "bell-trouble",
+"Page": 6,
+"One": "new",
+"LosesLook": true,
+"LosesHero": false,
+"UnderSky": false
+},
+{
+"Id": 15,
+"Scenario": "compass-trouble",
+"Page": 8,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 16,
+"Scenario": "greyhollow-trouble",
+"Page": 10,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": false
+},
+{
+"Id": 17,
+"Scenario": "bell-canals",
+"Page": 9,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 18,
+"Scenario": "bell-night",
+"Page": 5,
+"One": "new",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 19,
+"Scenario": "compass-woods",
+"Page": 1,
+"One": "new",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 20,
+"Scenario": "compass-woods",
+"Page": 5,
+"One": "new",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 21,
+"Scenario": "greyhollow-descent",
+"Page": 8,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": false
+},
+{
+"Id": 22,
+"Scenario": "bell-canals",
+"Page": 6,
+"One": "new",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": false
+},
+{
+"Id": 23,
+"Scenario": "bell-night",
+"Page": 1,
+"One": "new",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 24,
+"Scenario": "bell-trouble",
+"Page": 3,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 25,
+"Scenario": "bell-canals",
+"Page": 3,
+"One": "head",
+"LosesLook": true,
+"LosesHero": false,
+"UnderSky": false
+},
+{
+"Id": 26,
+"Scenario": "compass-woods",
+"Page": 4,
+"One": "head",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 27,
+"Scenario": "bell-trouble",
+"Page": 7,
+"One": "head",
+"LosesLook": true,
+"LosesHero": false,
+"UnderSky": false
+},
+{
+"Id": 28,
+"Scenario": "bell-canals",
+"Page": 10,
+"One": "head",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 29,
+"Scenario": "bell-night",
+"Page": 10,
+"One": "head",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 30,
+"Scenario": "compass-shore",
+"Page": 9,
+"One": "new",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": false
+},
+{
+"Id": 31,
+"Scenario": "bell-trouble",
+"Page": 5,
+"One": "new",
+"LosesLook": true,
+"LosesHero": true,
+"UnderSky": false
+},
+{
+"Id": 32,
+"Scenario": "compass-shore",
+"Page": 7,
+"One": "new",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 33,
+"Scenario": "greyhollow-trouble",
+"Page": 12,
+"One": "new",
+"LosesLook": true,
+"LosesHero": false,
+"UnderSky": false
+},
+{
+"Id": 34,
+"Scenario": "greyhollow-trouble",
+"Page": 5,
+"One": "new",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": false
+},
+{
+"Id": 35,
+"Scenario": "compass-woods",
+"Page": 2,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 36,
+"Scenario": "compass-shore",
+"Page": 11,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": false
+},
+{
+"Id": 37,
+"Scenario": "bell-trouble",
+"Page": 8,
+"One": "head",
+"LosesLook": true,
+"LosesHero": true,
+"UnderSky": false
+},
+{
+"Id": 38,
+"Scenario": "bell-trouble",
+"Page": 4,
+"One": "head",
+"LosesLook": false,
+"LosesHero": false,
+"UnderSky": true
+},
+{
+"Id": 39,
+"Scenario": "bell-trouble",
+"Page": 2,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": true
+},
+{
+"Id": 40,
+"Scenario": "bell-canals",
+"Page": 5,
+"One": "head",
+"LosesLook": false,
+"LosesHero": true,
+"UnderSky": false
+}
+]

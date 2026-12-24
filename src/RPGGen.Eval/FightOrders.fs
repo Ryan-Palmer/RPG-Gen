@@ -343,6 +343,7 @@ let private kindWord (kind: ActionKind) =
     | Dodge _ -> "dodge"
     | Flee _ -> "flee"
     | Yield _ -> "yield"
+    | Breathe _ -> "breath"
     // A Talk order is stored as an act with no roll (`Orders.toAction`); so is a very easy check (`settleTrivial`).
     | NoRoll _ -> "talk"
     | Impossible _

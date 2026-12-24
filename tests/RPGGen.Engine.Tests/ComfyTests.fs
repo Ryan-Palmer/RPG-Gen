@@ -47,14 +47,24 @@ type FakeComfy(respond: Seen -> Seen list -> int * byte array) =
 
 let utf8 (text: string) = Encoding.UTF8.GetBytes text
 
-/// Polls fast. An image has long enough on the busiest machine; a test of the timeout itself sets `impatient`.
+/// Polls fast. An image and the memory's return have long enough on the busiest machine, and /free is sent again only
+/// after a second (#361). Where one of them never comes, use `hasty`.
 let quick =
     { defaults with
         Poll = TimeSpan.FromMilliseconds 5.0
         ImageTimeout = TimeSpan.FromSeconds 30.0
-        FreeTimeout = TimeSpan.FromMilliseconds 300.0 }
+        FreeTimeout = TimeSpan.FromSeconds 30.0 }
 
 let clientOf (fake: FakeComfy) = client (new HttpClient(fake)) quick
+
+/// `clientOf` for a ComfyUI that never finishes an image or never gives the memory back (or a GPU nobody can read): the
+/// waits are over in seconds, and still long enough for what does come.
+let hasty (fake: FakeComfy) =
+    { clientOf fake with
+        Settings =
+            { quick with
+                ImageTimeout = TimeSpan.FromSeconds 3.0
+                FreeTimeout = TimeSpan.FromSeconds 3.0 } }
 
 /// `clientOf` with a wait for the image that is soon over.
 let private impatient (fake: FakeComfy) =

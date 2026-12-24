@@ -52,9 +52,6 @@ export const icons = {
   quill: icon(
     `<path d="M27 4C17 6 10 13 7 24l-2 4"/><path d="M27 4c-1 7-6 13-14 15l-4 1"/><path d="M12 15l5 1M15 11l5 1M18 8l4 .5" stroke-width="1"/>`,
   ),
-  compass: icon(
-    `<circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="9" stroke-width=".8"/><path d="M16 4l2.5 12L16 28l-2.5-12Z"/><path d="M4 16l12-2.5L28 16l-12 2.5Z" stroke-width="1"/><path d="M16 4l2.5 12h-5Z" fill="currentColor" stroke="none"/>`,
-  ),
   check: icon(`<path d="M7 17l6 6 12-14"/>`),
   cross: icon(`<path d="M8 8l16 16M24 8 8 24"/>`),
   book: icon(
@@ -63,16 +60,12 @@ export const icons = {
   people: icon(
     `<circle cx="11" cy="10" r="4"/><path d="M3.5 27c0-5 3.5-8.5 7.5-8.5s7.5 3.5 7.5 8.5"/><circle cx="22" cy="11" r="3.3"/><path d="M19 19c1-.7 2-1 3-1 3.5 0 6.5 3 6.5 7.5"/>`,
   ),
-  map: icon(
-    `<path d="M4 7l7-3 10 3 7-3v21l-7 3-10-3-7 3Z"/><path d="M11 4v21M21 7v21" stroke-width="1"/><path d="M14 14l2 2 3-4" stroke-width="1.2"/>`,
-  ),
   frame: icon(
     `<rect x="4" y="5" width="24" height="22" rx="1"/><rect x="8" y="9" width="16" height="14" stroke-width="1"/><path d="M8 20l5-5 4 4 3-3 4 4" stroke-width="1.1"/><circle cx="20" cy="13" r="1.4" stroke-width="1"/>`,
   ),
   eye: icon(
     `<path d="M3 16c3.5-5.5 8-8 13-8s9.5 2.5 13 8c-3.5 5.5-8 8-13 8S6.5 21.5 3 16Z"/><circle cx="16" cy="16" r="4.2"/><circle cx="16" cy="16" r="1.3" stroke-width="1"/>`,
   ),
-  tear: icon(`<path d="M6 5h20v22H6z"/><path d="M6 17l4-2 3 3 4-3 3 2 3-2 3 2" stroke-width="1.2"/>`),
 };
 
 /** The icon for an item: its name first (rope, lantern, potion...), then its category. */
