@@ -169,7 +169,7 @@ let worldWith (pages: Page list) (writing: string) (world: World) : World =
 let private justBrought (pages: Page list) : Event list =
     let arced = pages |> List.tryLast |> Option.bind _.Arced |> Option.defaultValue []
 
-    if arced |> List.exists (fun event -> event.IsBeatOpened || event.IsHappeningTold) then
+    if arced |> List.exists (fun event -> event.IsBeatOpened || event.IsHappeningCame) then
         arced
     else
         []

@@ -36,6 +36,23 @@ for index, line in File.ReadAllLines fsi.CommandLineArgs[2] |> Array.truncate or
     let start = order[index]
     let world = worlds[start]
 
-    match StoryArc.ofHappenings world 0 1 world.Arc.Value draft with
-    | Ok(made, _) -> printfn "answer %d, story %d: keeps %d" index start made.Length
-    | Error problems -> printfn "answer %d, story %d: none; %A" index start problems
+    // Each event on its own, as the drafting now takes them: its place must be one the schema offers.
+    let kept =
+        draft.Happenings
+        |> List.fold
+            (fun (made: Happening list) one ->
+                match
+                    StoryArc.ofHappening world 0 1 world.Arc.Value made { draft with Happenings = [ one ] }
+                with
+                | Ok(happening, _) -> made @ [ happening ]
+                | Error problems ->
+                    printfn "      %A" problems
+                    made)
+            []
+
+    printfn
+        "answer %d, story %d: keeps %d; places offered %A"
+        index
+        start
+        kept.Length
+        (StoryArc.eventPlaces world world.Arc.Value 1 [])

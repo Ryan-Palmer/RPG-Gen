@@ -462,11 +462,35 @@ module StoryArc =
                     world.Happenings
                     |> List.tryFind (fun happening ->
                         happening.Of = OfAct act.Number
-                        && happening.Told.IsNone
+                        && happening.Brought.IsNone
                         && (let (OnArrival key) = happening.When
 
                             tryCast key arc
                             |> Option.exists (fun place -> cameTo pages world (defaultArg act.Began 0) (Some place)))
+                        && not (
+                            happening.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world))
+                        )))
+        | _ -> None
+
+    /// The act's event that the party has come to and no page has told yet, with them at its place (#336): it waits
+    /// there, and is put in the note again. The turning point, once open, goes before it.
+    let pendingHappening (world: World) : Happening option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone && world.Serving.IsNone && world.Combat.IsNone ->
+            current arc
+            |> Option.bind (fun act ->
+                if turnOf act.Number arc |> Option.exists (fun turn -> turn.Opened.IsSome) then
+                    None
+                else
+                    world.Happenings
+                    |> List.tryFind (fun happening ->
+                        happening.Of = OfAct act.Number
+                        && happening.Brought.IsSome
+                        && happening.Told.IsNone
+                        && (let (OnArrival key) = happening.When
+
+                            tryCast key arc
+                            |> Option.exists (fun place -> entityOf place = Some(Location world.PartyLocation)))
                         && not (
                             happening.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world))
                         )))
@@ -976,76 +1000,96 @@ module StoryArc =
     /// The events an act asks for that the party can miss (#336).
     let happeningsPerAct = 2
 
-    /// An act's events from call 4 (#336), each at a place of the cast that is not the turning point's, with nobody the
-    /// turning point needs: missing one never costs the act.
-    let ofHappenings
+    /// The words cut to the whole sentences that fit a page-sized event; the first sentence, whatever its length. An
+    /// event is never lost for being long.
+    let fitted (text: string) =
+        let trimmed = text.Trim()
+
+        if trimmed.Length <= maxWhat then
+            trimmed
+        else
+            let ends =
+                trimmed
+                |> Seq.indexed
+                |> Seq.filter (fun (index, letter) ->
+                    (letter = '.' || letter = '!' || letter = '?')
+                    && (index + 1 = trimmed.Length || trimmed[index + 1] = ' '))
+                |> Seq.map (fst >> (+) 1)
+                |> List.ofSeq
+
+            match ends |> List.filter (fun length -> length <= maxWhat) |> List.tryLast, ends with
+            | Some length, _
+            | None, length :: _ -> trimmed.Substring(0, length)
+            | None, [] -> trimmed
+
+    /// The names of the places an event of this act may happen at: a cast place that is not where the party stands,
+    /// not the turning point's and not another event's (`made`). The draft's schema offers these and no other.
+    let eventPlaces (world: World) (arc: Arc) (number: int) (made: Happening list) : string list =
+        let turnPlace = turnOf number arc |> Option.bind (placeOf arc) |> Option.map _.Key
+
+        let taken =
+            (made |> List.map (fun happening -> let (OnArrival place) = happening.When in Some place))
+            @ [ turnPlace ]
+
+        arc.Cast
+        |> List.filter (fun entry ->
+            entry.Kind.IsCastPlace
+            && entityOf entry <> Some(Location world.PartyLocation)
+            && not (List.contains (Some entry.Key) taken))
+        |> List.map _.Name
+
+    /// One event of an act from call 4, with the new cast it needs. `made`: the act's events so far.
+    let ofHappening
         (world: World)
         (page: int)
         (number: int)
         (arc: Arc)
+        (made: Happening list)
         (draft: ArcDraft.Happenings)
-        : Result<Happening list * CastEntry list, string list> =
+        : Result<Happening * CastEntry list, string list> =
         let added, castProblems = castOf "k" world page arc.Cast draft.Cast
         let cast = arc.Cast @ added
         let turn = turnOf number arc
-        let turnPlace = turn |> Option.bind (placeOf arc) |> Option.map _.Key
-        let drafts = draft.Happenings |> List.truncate happeningsPerAct
+        let places = eventPlaces world arc number made
 
-        let made =
-            drafts
-            |> List.mapi (fun index drafted ->
-                let what = $"event {index + 1}"
-                let needs, needProblems = needsOf cast what drafted.Needs
+        match draft.Happenings with
+        | [] -> Error [ "there is no event" ]
+        | drafted :: _ ->
+            let needs, needProblems = needsOf cast "the event" drafted.Needs
 
-                let place =
-                    keyOfName cast (tidy drafted.Place)
-                    |> Option.bind (fun key -> cast |> List.tryFind (fun entry -> entry.Key = key))
+            let place = places |> List.tryFind (sameName (tidy drafted.Place)) |> Option.bind (keyOfName cast)
 
-                let placeProblems, placeKey =
-                    match place with
-                    | Some entry when entry.Kind <> CastPlace -> [ $"{what}: {entry.Name} is not a place" ], entry.Key
-                    | Some entry when entityOf entry = Some(Location world.PartyLocation) ->
-                        [ $"{what}: the party is at {entry.Name} now; use another place" ], entry.Key
-                    | Some entry when Some entry.Key = turnPlace ->
-                        [ $"{what}: {entry.Name} is where the turning point happens; use another place" ], entry.Key
-                    | Some entry -> [], entry.Key
-                    | None -> [ $"{what}: its place '{drafted.Place}' is not in the cast" ], CastKey ""
+            let shared =
+                turn
+                |> Option.map (fun turn ->
+                    needs
+                    |> List.filter (fun key ->
+                        List.contains key turn.Needs
+                        && cast |> List.exists (fun entry -> entry.Key = key && entry.Kind <> CastPlace)))
+                |> Option.defaultValue []
 
-                let shared =
-                    turn
-                    |> Option.map (fun turn ->
-                        needs
-                        |> List.filter (fun key ->
-                            List.contains key turn.Needs
-                            && cast |> List.exists (fun entry -> entry.Key = key && entry.Kind <> CastPlace)))
-                    |> Option.defaultValue []
-
-                { Key = HappeningKey $"h{number}-{index + 1}"
-                  Of = OfAct number
-                  When = OnArrival placeKey
-                  What = words world cast drafted.What
-                  Needs = needs
-                  Told = None },
-                lineProblems what maxLine drafted.What
-                @ beatLength what drafted.What
+            let problems =
+                castProblems
                 @ needProblems
-                @ placeProblems
-                @ (if shared.IsEmpty then [] else [ $"{what}: it needs someone the turning point needs" ]))
+                @ (if tidy drafted.What = "" then [ "the event is empty" ] else [])
+                @ (if place.IsNone then [ $"the event may not be at '{drafted.Place}'" ] else [])
+                @ (if shared.IsEmpty then [] else [ "it needs someone the turning point needs" ])
 
-        // Each event stands alone: a bad one is left out, and only a draft with none is sent back (the run of 24
-        // December lost both of an opening's events to one in 7 of 10).
-        let kept = made |> List.filter (snd >> List.isEmpty) |> List.map fst |> List.distinctBy _.When
+            match place, problems with
+            | Some place, [] ->
+                let used = place :: needs
 
-        let used =
-            kept
-            |> List.collect (fun happening ->
-                let (OnArrival place) = happening.When
-                place :: happening.Needs)
-
-        match castProblems, kept with
-        | [], _ :: _ -> Ok(kept, added |> List.filter (fun entry -> List.contains entry.Key used))
-        | [], [] -> Error("no event can be used" :: (made |> List.collect snd))
-        | _ -> Error(castProblems @ (made |> List.collect snd))
+                Ok(
+                    { Key = HappeningKey $"h{number}-{made.Length + 1}"
+                      Of = OfAct number
+                      When = OnArrival place
+                      What = words world cast (fitted drafted.What)
+                      Needs = needs
+                      Brought = None
+                      Told = None },
+                    added |> List.filter (fun entry -> List.contains entry.Key used)
+                )
+            | _ -> Error problems
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.
@@ -1329,6 +1373,7 @@ module StoryArc =
             | ArcDrafted _
             | ActDetailed _
             | HappeningsDrafted _
+            | HappeningCame _
             | HappeningTold _
             | ActBegan _
             | ActEnded _

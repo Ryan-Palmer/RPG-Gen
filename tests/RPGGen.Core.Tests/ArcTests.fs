@@ -586,32 +586,36 @@ let private arrivalTests =
               let start = arcWorld ()
               let arc = arcOf start
 
-              let happening place : ArcDraft.Happening =
-                  { What = "A crate splits on the quay."
-                    Place = place
-                    Needs = [] }
+              let draft place (what: string) : ArcDraft.Happenings =
+                  { Cast = [ cast "Ferryman" ArcDraft.Person "rows" ]
+                    Happenings =
+                      [ { What = what
+                          Place = place
+                          Needs = [] } ] }
 
-              let draft places : ArcDraft.Happenings =
-                  { Cast = [ cast "Eel Market" ArcDraft.Place "stalls" ]
-                    Happenings = places |> List.map happening }
+              let places = StoryArc.eventPlaces start arc 1 []
+              Expect.contains places "The Gull Inn" "offered"
+              Expect.isFalse (List.contains "Tallow Foundry" places) "never the turning point's"
 
               let made, added =
-                  Expect.wantOk (StoryArc.ofHappenings start 0 1 arc (draft [ "Eel Market"; "The Gull Inn" ])) "usable"
+                  Expect.wantOk
+                      (StoryArc.ofHappening start 0 1 arc [] (draft "The Gull Inn" "A crate splits."))
+                      "usable"
 
-              Expect.equal made.Length 2 "two"
-              Expect.equal added.Length 1 "the new place"
+              Expect.equal made.Key (HappeningKey "h1-1") "first"
+              Expect.isEmpty added "nobody new is needed"
 
-              let usable places =
-                  StoryArc.ofHappenings start 0 1 arc (draft places)
-                  |> Result.map (fun (made, added) -> made.Length, added.Length)
+              Expect.isFalse (List.contains "The Gull Inn" (StoryArc.eventPlaces start arc 1 [ made ])) "one a place"
 
-              Expect.equal
-                  (usable [ "Tallow Foundry"; "The Gull Inn" ])
-                  (Ok(1, 0))
-                  "the turning point's place is left out"
+              Expect.isError
+                  (StoryArc.ofHappening start 0 1 arc [] (draft "Tallow Foundry" "A crate splits."))
+                  "not there"
 
-              Expect.equal (usable [ "The Gull Inn"; "The Gull Inn" ]) (Ok(1, 0)) "one a place"
-              Expect.isError (usable [ "Tallow Foundry"; "Nowhere" ]) "none"
+              let long = "It splits. " + System.String('a', 250) + "."
+
+              let cut, _ = Expect.wantOk (StoryArc.ofHappening start 0 1 arc [] (draft "The Gull Inn" long)) "kept"
+
+              Expect.equal cut.What "It splits." "cut at a sentence end"
           }
 
           test "an event is due when the party comes to its place, once, and never if they do not (#336)" {
@@ -625,6 +629,7 @@ let private arrivalTests =
                     When = OnArrival foundry
                     What = "A crate splits."
                     Needs = []
+                    Brought = None
                     Told = None }
 
               let drafted = Evolve.fold world [ HappeningsDrafted([ happening ], []) ]
@@ -634,8 +639,17 @@ let private arrivalTests =
               let opened = Evolve.fold drafted [ BeatOpened(BeatKey "a1", 1) ]
               Expect.isNone (StoryArc.happeningDue pages opened) "not while the turning point is being told"
 
-              let told = Evolve.fold drafted [ HappeningTold(happening.Key, 1) ]
-              Expect.isNone (StoryArc.happeningDue pages told) "once"
+              let came = Evolve.fold drafted [ HappeningCame(happening.Key, 1) ]
+              Expect.isNone (StoryArc.happeningDue pages came) "brought once"
+
+              let waiting world = StoryArc.pendingHappening world |> Option.map _.Key
+              Expect.equal (waiting came) (Some happening.Key) "waits until a page tells it"
+
+              let left =
+                  Evolve.fold came [ PartyMoved((Evolve.ofPages [ List.head pages ]).PartyLocation, came.Party) ]
+
+              Expect.isNone (waiting left) "and there, not where they go"
+              Expect.isNone (waiting (Evolve.fold came [ HappeningTold(happening.Key, 2) ])) "told"
               let away = arrivalPages false
               let there = Evolve.fold (Evolve.ofPages away) [ HappeningsDrafted([ happening ], []) ]
               Expect.isNone (StoryArc.happeningDue away there) "not there"

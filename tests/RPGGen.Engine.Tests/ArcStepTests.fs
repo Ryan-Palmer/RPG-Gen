@@ -115,7 +115,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
             fun beats _ prompt _ ->
                 asked.Enqueue("routes", prompt)
                 Task.FromResult(Ok(routes beats))
-          Happenings = fun _ _ -> Task.FromResult(Error "none drafted")
+          Happening = fun _ _ _ -> Task.FromResult(Error "none drafted")
           Revise =
             fun _ prompt _ ->
                 asked.Enqueue("revise", prompt)
@@ -304,7 +304,11 @@ let tests =
               let again = fake.Asked |> Seq.filter (fst >> (=) "spine") |> Seq.item 1 |> snd
               Expect.stringContains again "FAILED A CHECK" "told"
               Expect.stringContains again ArcPrompts.underWayFailed "the question named"
-              Expect.equal (List.ofSeq noted) [ "underWay fired"; "underWay kept" ] "noted"
+
+              Expect.equal
+                  (noted |> List.ofSeq |> List.filter (fun line -> line.StartsWith "underWay"))
+                  [ "underWay fired"; "underWay kept" ]
+                  "noted"
           }
 
           test "the reviser's schema keeps every field outside an act break, so a reply to it reads (smoke run fault)" {

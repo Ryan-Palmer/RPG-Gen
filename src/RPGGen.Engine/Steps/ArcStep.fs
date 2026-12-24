@@ -22,7 +22,7 @@ type ArcWriter =
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
         /// The act's events the party can miss (#336).
-        Happenings: string -> CancellationToken -> Task<Result<ArcDraft.Happenings, string>>
+        Happening: string list -> string -> CancellationToken -> Task<Result<ArcDraft.Happenings, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
@@ -65,7 +65,8 @@ let writer (engine: Engine) : ArcWriter =
       Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
-      Happenings = fun prompt ct -> run<ArcDraft.Happenings> engine "happenings" Schema.arcHappenings prompt ct
+      Happening =
+        fun places prompt ct -> run<ArcDraft.Happenings> engine "happening" (Schema.arcHappening places) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
       Hooks = None
       Odds =
@@ -239,6 +240,50 @@ let private checkedDraft
                 return remade
     }
 
+/// The events the party can miss (#336), asked for one at a time. Without one the act is whole, since they are things
+/// to miss: it is noted and not filled in.
+let private happeningsOf
+    (about: string option)
+    (calls: ArcWriter)
+    (world: World)
+    (pages: Page list)
+    (arc: Arc)
+    (act: Act)
+    (page: int)
+    (ct: CancellationToken)
+    =
+    task {
+        let! made, added =
+            seq { 1 .. StoryArc.happeningsPerAct }
+            |> TaskSeq.ofSeq
+            |> TaskSeq.foldAsync
+                (fun (made: Happening list, added: CastEntry list) _ ->
+                    task {
+                        let arc = { arc with Cast = arc.Cast @ added }
+
+                        match StoryArc.eventPlaces world arc act.Number made with
+                        | [] ->
+                            calls.Noted "no place for an event"
+                            return made, added
+                        | places ->
+                            let! result =
+                                twice
+                                    (calls.Happening places)
+                                    (StoryArc.ofHappening world page act.Number arc made)
+                                    (ArcPrompts.happeningUser about world pages arc act places made)
+                                    ct
+
+                            match result with
+                            | Ok(happening, cast) -> return made @ [ happening ], added @ cast
+                            | Error problems ->
+                                calls.Noted $"no event: {problems}"
+                                return made, added
+                    })
+                ([], [])
+
+        return if made.IsEmpty then [] else [ HappeningsDrafted(made, added) ]
+    }
+
 /// An act's node beats and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
 /// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
@@ -298,29 +343,14 @@ let private detailWith
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
                 | Ok beats ->
-                    // Without them the act is whole: they are things to miss, and are not asked for again.
-                    let! happenings =
-                        twice
-                            calls.Happenings
-                            // With this act's routes: the turning point's place may come from one.
-                            (StoryArc.ofHappenings
-                                world
-                                page
-                                number
-                                { arc with
-                                    Cast = cast
-                                    Beats =
-                                        (arc.Beats
-                                         |> List.filter (fun beat ->
-                                             not (beats |> List.exists (fun made -> made.Key = beat.Key))))
-                                        @ beats })
-                            (ArcPrompts.happeningsUser about world pages shown act)
-                            ct
+                    // With this act's routes: the turning point's place may come from one.
+                    let routed =
+                        (arc.Beats
+                         |> List.filter (fun beat -> not (beats |> List.exists (fun made -> made.Key = beat.Key))))
+                        @ beats
 
-                    let waiting =
-                        match happenings with
-                        | Ok(made, more) -> [ HappeningsDrafted(made, more) ]
-                        | Error _ -> []
+                    let! waiting =
+                        happeningsOf about calls world pages { arc with Cast = cast; Beats = routed } act page ct
 
                     return Ok(ActDetailed(number, beats, added) :: waiting)
     }
@@ -645,7 +675,7 @@ let private arriving (calls: Calls) (pages: Page list) (world: World) (ct: Cance
                 |> List.truncate 3
                 |> TaskSeq.ofList
                 |> TaskSeq.tryFindAsync (fun page ->
-                    calls.Ask "beatcheck" ArcPrompts.beatRule (ArcPrompts.beatQuestion beat page.Input page.Beat))
+                    calls.Ask "beatcheck" ArcPrompts.beatRule (ArcPrompts.beatQuestion beat.What page.Input page.Beat))
 
             match happened with
             // The act ends on the next turn page (`StoryArc.actOver`).
@@ -672,7 +702,7 @@ let private arriving (calls: Calls) (pages: Page list) (world: World) (ct: Cance
                 let world = Evolve.fold world made
 
                 return
-                    made @ StoryArc.gathered world arc.Cast happening.Needs @ [ HappeningTold(happening.Key, number) ]
+                    made @ StoryArc.gathered world arc.Cast happening.Needs @ [ HappeningCame(happening.Key, number) ]
             | None -> return []
         | None, _ -> return []
     }
@@ -738,7 +768,7 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                             calls.Ask
                                 "beatcheck"
                                 ArcPrompts.beatRule
-                                (ArcPrompts.beatQuestion beat last.Input last.Beat)
+                                (ArcPrompts.beatQuestion beat.What last.Input last.Beat)
 
                         return
                             match World.servedSide shown with
@@ -749,6 +779,22 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     }
                 | _ -> Task.FromResult []
 
+            // An event too: it waits until a page has told it (#336).
+            let! heard =
+                match StoryArc.pendingHappening shown with
+                | Some happening when turnPage last ->
+                    task {
+                        let! happened =
+                            calls.Ask
+                                "beatcheck"
+                                ArcPrompts.beatRule
+                                (ArcPrompts.beatQuestion happening.What last.Input last.Beat)
+
+                        return if happened then [ HappeningTold(happening.Key, last.Number) ] else []
+                    }
+                | _ -> Task.FromResult []
+
+            let reached = reached @ heard
             let world = Evolve.fold world reached
             let ended = if turnPage last then StoryArc.actOver shown last.Number else []
             let world = Evolve.fold world ended
@@ -882,14 +928,10 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                         Pending = fed.Pending @ [ Complication(Some beat.What) ] }
                 | _ -> fed
 
-            // The event the party has just come upon (#336), told on the next page.
+            // The event the party has come upon (#336), told on the next page, and again while no page has.
             let came =
-                last.Arced
-                |> Option.defaultValue []
-                |> List.choose (fun event ->
-                    match event with
-                    | HappeningTold(key, _) -> world.Happenings |> List.tryFind (fun happening -> happening.Key = key)
-                    | _ -> None)
+                StoryArc.pendingHappening world
+                |> Option.toList
                 |> List.map (fun happening ->
                     let (OnArrival place) = happening.When
 

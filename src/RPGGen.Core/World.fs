@@ -433,7 +433,9 @@ type Happening =
         /// What happens: one visible thing that the party must answer.
         What: string
         Needs: CastKey list
-        /// The page whose step told it: the next page shows it.
+        /// The page whose step put it in the next page's note; it waits there until a page has told it.
+        Brought: int option
+        /// The page that told it.
         Told: int option
     }
 

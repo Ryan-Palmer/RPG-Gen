@@ -248,12 +248,18 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
 
-/// Call 4, one act's events the party can miss (#336), after its beats and routes.
-let happeningsUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
+/// Call 4, one of an act's events the party can miss (#336), after its beats and routes. `places`: the names it may
+/// happen at; `made`: the events written before it.
+let happeningUser
+    (about: string option)
+    (world: World)
+    (pages: Page list)
+    (arc: Arc)
+    (act: Act)
+    (places: string list)
+    (made: Happening list)
+    =
     let turn = StoryArc.turnOf act.Number arc
-
-    let turnPlace =
-        turn |> Option.bind (StoryArc.placeOf arc) |> Option.map _.Name |> Option.defaultValue "(none)"
 
     String.concat
         "\n"
@@ -263,15 +269,16 @@ let happeningsUser (about: string option) (world: World) (pages: Page list) (arc
           yield arcText arc
           yield ""
           yield
-              $"WRITE NOW: {countWord StoryArc.happeningsPerAct} things that happen in act {act.Number} only if the party comes to where they are. The act's turning point is at {turnPlace}: {turn |> Option.map _.What |> Option.defaultValue String.Empty}"
+              $"WRITE NOW: one thing that happens in act {act.Number} only if the party comes to where it is. The act's turning point, which this is not, is: {turn |> Option.map _.What |> Option.defaultValue String.Empty}"
+          for other in made do
+              yield $"Already written, so write something else: {other.What}"
+          yield "- The story does not need it: a party that never goes there loses nothing it must have."
           yield
-              $"- Each happens at its own place, never the turning point's and never where the party is now ({world.Locations[world.PartyLocation].Name}). The story does not need them: a party that never goes there loses nothing it must have."
+              "- What: one sentence under 200 characters saying what happens there as the party arrives, something they can see and must answer (help, refuse, stop it, take a side). Never what the party does."
           yield
-              "- What: one page-sized sentence saying what happens there as the party arrives, something they can see and must answer (help, refuse, stop it, take a side). Never what the party does."
+              $"""- Place: exactly one of these: {String.concat "; " places}. Needs: the cast names it needs, never anyone the turning point needs."""
           yield
-              "- Place: the cast name of where it happens. Needs: the cast names it needs, never anyone the turning point needs."
-          yield
-              "- Cast: only new people, creatures, places and things these need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
+              "- Cast: only new people, creatures and things it needs that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
 /// takes one.
@@ -420,7 +427,7 @@ let underWayFailed =
 let beatRule =
     "You help run a D&D storybook game. An event has happened only when the story plainly shows all of it happening as written: the same thing, in the same place. Part of it, something like it, a sign of it, plans, hints or talk about it are not enough."
 
-let beatQuestion (beat: Beat) (input: string) (told: string) (order: string list) =
+let beatQuestion (event: string) (input: string) (told: string) (order: string list) =
     let options =
         Map
             [ "YES", "what happened plainly shows all of this event, as written"
@@ -428,7 +435,7 @@ let beatQuestion (beat: Beat) (input: string) (told: string) (order: string list
 
     String.concat
         "\n"
-        [ yield $"Event: {beat.What}"
+        [ yield $"Event: {event}"
           yield $"The player wrote: {input}"
           yield $"What happened: {told}"
           yield "Did this page show this event happening?"
