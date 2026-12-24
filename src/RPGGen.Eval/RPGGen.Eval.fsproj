@@ -37,7 +37,6 @@
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="InviteSet.fs" />
     <Compile Include="SaleSet.fs" />
-    <Compile Include="HandInSet.fs" />
     <Compile Include="BlowSet.fs" />
     <Compile Include="CastSet.fs" />
     <Compile Include="Exploits.fs" />
@@ -74,7 +73,6 @@
     <Compile Include="Commands\InviteCommand.fs" />
     <Compile Include="Commands\BriefsCommand.fs" />
     <Compile Include="Commands\SalesCommand.fs" />
-    <Compile Include="Commands\HandInCommand.fs" />
     <Compile Include="Commands\BlowsCommand.fs" />
     <Compile Include="Commands\CastsCommand.fs" />
     <Compile Include="Commands\JobsCommand.fs" />

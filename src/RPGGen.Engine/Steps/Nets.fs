@@ -113,8 +113,7 @@ let all: Net list =
       acts "idleOps" None None (drops "idledropped")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
-      // A quest the answer left open though its goods were handed in (#347), and a reward given whole to each member (#350).
-      acts "finish" (count "finishasked") (seconds "finishcheck") (kept "questfinished")
+      // A reward given whole to each member (#350).
       acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.

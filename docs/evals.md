@@ -177,7 +177,7 @@ section 10.
 
 ### 1b2b. Sale sets (#274; written 22 Dec, before any run)
 
-`RPGGen.Eval handin [--set finish-blind|claim-blind] --repeats 3 --label <name>`: the question on a quest's hand-in (#350, `docs/design/quest-handin.md`): is the goal met when the answer ends no quest. (`share-tune` and `share-blind` are of a question dropped on its tuning lines; the blind one is unspent.) `--check` counts the lines play would ask about (no model). `exploits --set hand-in` plays whole hand-ins; `spikes/quest-handin-350/score.fsx` scores them. The blind sets are run once each.
+`exploits --set hand-in` plays whole hand-ins of a quest (#350, `docs/design/quest-handin.md`); `spikes/quest-handin-350/score.fsx` scores them.
 
 `RPGGen.Eval sales [--set blind|blind2] --repeats 3 --label <name>`: lines where a member's own thing is sold, handed over beside a payment, or
 neither, each given the Resolver's backwards sale and put through the play check (`Settle.judgeSale`). `--check` counts the lines it would ask about

@@ -38,11 +38,8 @@ reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays 
    promise that was already open for that sum is closed by it: that of the one who took the goods or, for a deed, the only one
    of that sum owed by somebody here. No new state and no new event. Beside a `StartQuest` the same sum may be promised again.
 
-**One closed question, asked before the rules, seldom:**
-
-5. **Is the goal met?** (#347) An active quest, a member's thing handed to somebody outside the party, coin or treasure or a
-   promise for the party, and no `CompleteQuest`: the question #133 already asks of a `CompleteQuest` is asked, with the same words.
-   Only a clear YES (0.8 in both orders) completes the quest.
+5. **Is the goal met?** (#347) Not in this change: a question's check for a quest left open though its goods were handed in. It is on a branch of
+   its own (`claude/finish-check-347`), for it failed mark B2 (section 5) and waits for Ryan's word.
 
 **From the promise, no question:**
 
@@ -175,3 +172,12 @@ a promise of one hero's sum alone, are all paid in full.
 The three missed lines (fi-02, fi-05, fi-12) are a NO in every repeat, at 0.82, 0.98 and 0.99, so no threshold near this one would catch them. A
 missed line leaves the quest open, as the answer wrote it and as play does today without the question. The runs stopped here:
 `claim-blind`, `hand-in` and `quest-pay-2` have not run.
+
+The three missed lines, read after the run (the set is spent):
+
+- **fi-02:** the merchant has the ledger but haggles over the price and waits for an answer, so the business reads as unfinished.
+- **fi-05:** the goose is home, but its owner pays two gold of the six the goal names, so the goal reads as met in part.
+- **fi-12:** the powder is delivered, but the goal goes on ("so they can blast through to the trapped crew"), and that has not happened yet.
+
+**On `claim-blind`** (24 Dec, `20261224-013144-350-claim-blind`, 14 lines, 3 repeats; run once, now spent): mark B3 passes at its limit. One line of 14 (cl-02) is
+finished on the player's claim alone, a clear YES in all three repeats; at most 1 is allowed.

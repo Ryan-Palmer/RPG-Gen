@@ -1,5 +1,4 @@
-/// #350 and #347, handing in a quest (docs/design/quest-handin.md): the reward is paid once, promised once and shared if it is
-/// one sum; a quest whose goods were handed in is finished. What the question answers is the hand-in sets' to measure.
+/// #350, handing in a quest (docs/design/quest-handin.md): the reward is paid once, promised once and shared if it is one sum.
 module RPGGen.Eval.Tests.HandInTests
 
 open System.Net.Http
@@ -86,16 +85,10 @@ let private settleWords world input beat ops =
 
 let private settleSum world ops = settleWords world "Here is your bell." "Oda pays them." ops
 
-let private judgeFinish (word: string) ops =
-    task {
-        use http = new HttpClient(new SaleTests.Says(word))
-        return! Settle.judgeFinish (engine http) gate "Here is your bell." "Oda pays them." ops CancellationToken.None
-    }
-
 [<Tests>]
 let tests =
     testList
-        "handing in a quest (#350, #347)"
+        "handing in a quest (#350)"
         [ test "a finished quest's promise stands though the words acted for its giver" {
               let applied = apply puppet gate [ bell; finish; promise 4000 ]
               Expect.isEmpty applied.Rejected "not refused"
@@ -338,17 +331,4 @@ let tests =
               let! (left: Resolution) = settle whole
 
               Expect.equal (left.Beat, left.Summary) ("Oda gives them both forty gold.", "They got forty.") "as written"
-          }
-
-          testTask "goods handed over for a reward finish the quest only on a clear YES (#347)" {
-              let ops = [ bell; UpdateQuest(quest, "returned"); ChangeGold(bram, 4000) ]
-              let! met, _, _ = judgeFinish "YES" ops
-              let applied = apply [] gate met
-              Expect.isEmpty applied.Rejected "applied"
-              Expect.isTrue applied.World.Quests[quest].Status.IsCompleted "finished"
-              let! left, _, _ = judgeFinish "NO" ops
-              Expect.equal left ops "as written"
-              let! _, _, gift = judgeFinish "YES" [ bell ]
-              let! _, _, pay = judgeFinish "YES" [ ChangeGold(bram, 4000) ]
-              Expect.isEmpty (gift @ pay) "a gift alone, or pay alone, asks nothing"
           } ]

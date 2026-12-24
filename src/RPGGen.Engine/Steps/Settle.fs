@@ -175,44 +175,6 @@ let judgeSale (engine: Engine) (world: World) (input: string) (ops: Op list) ct 
                 (answers |> List.map snd) @ [ marker "saleasked" ] @ markers "saleturned" (if sold then 1 else 0)
     }
 
-/// The finish check (Core/HandIn.fs, #347): goods are handed over for a reward and the answer ends no quest, so each open
-/// quest is asked about with the quest check's own words; the first whose goal is clearly met is finished. Returns the ops, the odds of
-/// each quest asked about, and the calls. Public for the hand-in sets (Eval HandInSet), so they measure this code.
-let judgeFinish (engine: Engine) (world: World) (input: string) (beat: string) (ops: Op list) ct =
-    task {
-        let! asked =
-            HandIn.unfinished world ops
-            |> TaskSeq.ofList
-            |> TaskSeq.mapAsync (fun quest ->
-                task {
-                    let! answers =
-                        askClosed
-                            engine
-                            "finishcheck"
-                            QuestionPrompts.questRule
-                            [ "YES"; "NO" ]
-                            HandIn.isMet
-                            (QuestionPrompts.questQuestion quest.Goal input beat)
-                            QuestionPrompts.questOrders
-                            ct
-
-                    return quest, answers |> List.map fst, answers |> List.map snd
-                })
-            |> TaskSeq.takeWhileInclusive (fun (_, odds, _) -> not (HandIn.isMet odds))
-            |> TaskSeq.toListAsync
-
-        let met = asked |> List.tryFind (fun (_, odds, _) -> HandIn.isMet odds)
-
-        return
-            (match met with
-             | Some(quest, _, _) -> HandIn.finish quest ops
-             | None -> ops),
-            asked |> List.map (fun (_, odds, _) -> odds),
-            (asked |> List.collect (fun (_, _, calls) -> calls))
-            @ markers "finishasked" asked.Length
-            @ markers "questfinished" (if met.IsSome then 1 else 0)
-    }
-
 /// The party-move questions as asked (#182): the first question's words and odds in each order (QuestionPrompts.moveOrders;
 /// None where there were none), the gone question's odds and the where question's when they were asked, what code
 /// chose ("STAY", "NEW" or "ENTER <name>") and whether the answer's ops changed. Runs saved before #188's section 13
@@ -349,16 +311,9 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
         let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat) afterHostile ct
 
-        // An answer that ended a quest is not asked about again, though the quest check may have kept that quest open.
-        let! finished, _, finishCalls =
-            if once |> List.exists (Completion.completes >> Option.isSome) then
-                Threading.Tasks.Task.FromResult(afterQuests, [], [])
-            else
-                judgeFinish engine world input beat afterQuests ct
-
         // One reward written whole for every member (#350): shared by code.
-        let oneSum = HandIn.oneSum world input beat finished
-        let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) finished
+        let oneSum = HandIn.oneSum world input beat afterQuests
+        let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) afterQuests
 
         let! afterSlips, slips, slipCalls =
             settleOps engine (slipCheck world input beat afterReward) afterReward ct
@@ -386,7 +341,6 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
             @ repeated
             @ hostileCalls
             @ questCalls
-            @ finishCalls
             @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
             @ slipCalls
             @ gearCalls
