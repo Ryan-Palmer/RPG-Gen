@@ -6,16 +6,18 @@
 
 ## (a) The way has two steps (the clue is 81bc27bb's: `clues-heal.md` section 3 on `claude/clues-heal`)
 
-- **A player sees:** the opening gives the reason and a lead close by, by name and where: a person or a thing. It does not name the act's place. With the lead, they hear the place, how far, and why go; the journal and the map follow.
-- **Pages added:** 1 to 3. Count: a party's first clue comes on page 1 in the middle case, by page 3 in three cases of four (found at all in 1,560 stories).
-- **New way to be stuck:** the lead is lost. Any carrier near by takes over (if a page had already sent them, what they find there: the body, the home); two other clues lie elsewhere. And the lead is no gate: a party that reaches the place without it finds it open.
+- **A player sees:** the opening gives the reason and a lead close by, by name and where: a person or a thing. It does not name the act's place. With the lead, they hear the place, how far, and why go. The journal and the map get the name when a page has told it, not when Core thinks the lead was followed.
+- **Pages added:** 1 to 3, a guess. Today's first clue comes on page 1 in the middle case (by 3 in three cases of four), but mostly lies where the party already stands; a lead they walk to may take longer.
+- **New way to be stuck:** the lead is lost. Any carrier near by takes over. **But once a page has sent the party to it, the replacement is only what they find there** (the body, the home, whoever is there): moved elsewhere it would be a dead end. Two other clues lie elsewhere. And the lead is no gate: a party that reaches the place without it finds it open.
+- **Weak point:** naming needs Core to see that the party is with the lead, and Core's place is often wrong (#435).
 - **Needs from my side, not built:** neither the opening's words nor the arc's lines in a page's note may name the place before a clue has. A draft whose opening names it is redrafted once.
 
 ## (b) The place must be entered
 
-- **A player sees:** the journey ends outside: a gate, a crowd, a crossing. One of the act's events is under way there. Then in, by talking, sneaking or going round, and the turning point is inside.
+- **A player sees:** the journey ends outside: a gate, a crowd, a crossing. One of the act's own events (today's, not #336's missable ones) is under way there; code puts it at this place. Then in, by talking, sneaking or going round, and the turning point is inside.
 - **Pages added:** 3, a guess from a count: an event takes 3 pages in the middle case from opening to happening (1 to 6; 267 cases). The event is no toll: walking past it is allowed and it stays missed.
-- **New way to be stuck:** they cannot get in. Cure: no way in fails for good. A failed try gets them in at a price, and after 3 pages outside, code opens the way. Code makes the outer and inner places together; the turn waits at the inner one.
+- **New way to be stuck:** they cannot get in. Cure: no way in fails for good. A failed try gets them in, at a price; nothing counts pages.
+- **Two places, made together:** the **outer** one is the act's place (`Beat.Goal.Place`): it is named, offered by the map and read by the clues. The inner one is never named, is joined only to the outer, and holds the turning point. No clue is held at either.
 
 ## The straight way, counted
 
