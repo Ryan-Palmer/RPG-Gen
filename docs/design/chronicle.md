@@ -45,3 +45,21 @@ section 2. Quiz runs `20261224-011453-395-quiz-head` and `20261224-011709-395-qu
 On the 27 seen stories (`20261224-032219-395b-seen-quiz-new`, build 5c6b1c99): quiz from page 8 432/507 (85.2%), today 83.4%;
 1.14 times the characters on pages 40 to 60; code wrote 0 of 143 entries and added names to the whole story on 100. Nothing was
 changed after this run.
+
+On the 22 fresh stories, once (`20261224-395c-fresh-{head,new}`, quizzes `20261224-070133-395c-fresh-quiz-head` and
+`20261224-070340-395c-fresh-quiz-new`, same code):
+
+| | Today | New | Mark | |
+|---|---|---|---|---|
+| Quiz from page 8 | 381/434 (87.8%) | 423/434 (97.5%) | at most 5 points under | passed |
+| Characters shown, pages 40 to 60 | 1,140.1 | 1,429.8 (1.254) | at most 1.25 times | **failed**, by 5 characters |
+| Answers code had to write | not counted | 0 of 132 | no more than today | passed |
+
+- Without QuestDone: 355/406 today, 397/406 new. QuestDone is four quests asked 28 times: 26 on both sides.
+- Saved entries with a gap of more than nine pages (12 stories): 172/215 today, 210/215 new. The other ten: 209/219, 213/219.
+  Much of the gain is that today's saved stories miss entries, which the new run never does.
+
+The count of false sentences, settled before anyone read: `spikes/chronicle-395/packets.mjs` makes the packets and `brief.md` is
+the brief. Each reader judges both arms of all 22 stories, under letters that change from story to story. The mark is on the number
+of false sentences, not their share, and must hold for each of the two readers alone. Sentences marked unsure do not count and are
+reported. Shares by form (one-sentence form, full account, names added by code) are reported beside it.
