@@ -275,3 +275,20 @@ no thing at all. #449 only moves a thing that was made, and nothing since was bu
   changed, in mixed order, never the arm. A page counts when both say it tells the gift as given. Pages where they differ are listed.
 - Reported, no mark: which lines lose, whether a thing was made, unpaid goods that reach a hero, and failed turns.
 - One run. A failed mark is recorded and not moved. Marks 3, 4 and 10 stay failed. Ryan decides on landing.
+
+**Result: all four pass** (24 Dec; `20261224-181816-379-gifts-head`, `20261224-182737-379-gifts-new`; eval mode, no failed turn). New was built at `c9b2fcbf`, whose code is that of `ddc17b3c`.
+Another session's run held the second slot, so the arms ran mostly one after the other, not side by side.
+
+| | New | Head | Limit | |
+|---|---|---|---|---|
+| G1 Gifts lost, of 36 | 2 | 3 | 3 | pass |
+| G2 Gifts a hero holds, of 36 | 32 | 32 | at least 29 | pass |
+| G3 Told as given, on the ground, of 36 | 0 | 0 | 1 | pass |
+| G4 Must stay, and a hero holds, of 36 | 3 | 3 | 4 | pass |
+| Unpaid goods in a hero's hands, of 18 (reported) | 0 | 3, one with nothing paid | - | |
+
+- The readers agree on all 8 pages they were shown. All 5 lost gifts are one line, Bram's heel of bread, and no bread was made on any of them: 2 of its 3 tries on new, 3 of 3 on head. That is a
+  fault of both builds, which neither #379 nor #449 mends.
+- New's 3 things that must stay are two bowls of stew for the whole room, paid for, which #449's question put in Hilde's hands, and a "hearth fund" Pip paid.
+- **Not shown by this run:** `blind3` was not played again, so mark 10 (gains kept, 9 fewer over two pairs) and the seedcake, which showed the fault, are not measured on this build. The prices that
+  become "bounty" things (section 10) are not mended. It is one run of 36 tries on lines seen before.

@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- #379 the person spoken to answers in words (24 Dec, branch `claude/peaceful-maxwell-ca7c5f`, not merged; `docs/design/people-answer.md`; marks 3, 4 and 10 failed). **Next:** the lost gifts on the build with #449 (section 11), then Ryan decides.
+- #379 the person spoken to answers in words (24 Dec, branch `claude/peaceful-maxwell-ca7c5f`, not merged; `docs/design/people-answer.md`; marks 3, 4 and 10 failed). With #449 no more gifts are lost than on head (section 11). **Next:** Ryan decides; then the 72 lines, both cassettes, the gate.
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** #379's build still loses 4 of 36 gifts.
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place: 58 of 149 places have a trouble, all marks of the second blind set pass (24 Dec, not in play; `docs/design/jobs-place.md`). **Next:** Ryan reads six jobs.
