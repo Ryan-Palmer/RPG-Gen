@@ -27,6 +27,9 @@ readers differ. The readers agree on 370 of 420 lines (kappa 0.73). Both were su
 Note: these rows add up kinds that were counted apart, so they have no interval. Most kinds have too few rolls to compare. `count.fsx`
 prints every kind.
 
+**Counted as played.** The sample takes each different act once, but set lines come back in every run. Weighted by how often each was rolled (`weigh.fsx`), the
+share is 19% (222 of 1,155 rolls, 95% interval 11 to 28%). The other figures here are of different rolls.
+
 | DC | Drawn | Needless | 95% |
 |---|---|---|---|
 | 10 (Easy) | 130 | 38 (29%) | 21-38% |
@@ -125,8 +128,9 @@ Two more reasons not to stretch it:
 **Medium checks** (120 fair, 15 needless): asked with "both" at 0.5, the question stops 6 needless rolls and takes away 4 fair ones. The mark wanted more
 than twice as many, so they are not asked about.
 
-**What it shows.** The page alone makes the model roll more: fewer fair rolls lost, more needless ones kept. Plainer answers make it roll less.
-Together they are a little better than today, not clearly so.
+**What it shows.** With the page alone more rolls stay, fair and needless. With plainer answers fewer stay. Together they are a little better than
+today, not clearly so. An answer with no clear odds keeps the roll, as in play, and the replay did not count those apart, so part of the page's effect
+may be that. The marks are not touched by it.
 
-**Left as it is.** About one roll in six needs no roll, and one in twelve is a needless failure. #382 (failed acts give empty pages) is the
+**Left as it is.** About one roll in six needs no roll (one in five as played), and about one in twelve is a needless failure. #382 (failed acts give empty pages) is the
 other way to make those failures cost less.
