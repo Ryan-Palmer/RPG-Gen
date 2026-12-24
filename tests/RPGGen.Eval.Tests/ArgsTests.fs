@@ -29,6 +29,7 @@ let documented =
       "play --script lines.txt"
       "play --skirmish --script lines.txt"
       "gifts --set blind --repeats 3 --label 261-gifts-a"
+      "exploits --set hand-in --repeats 3 --label 350-turns"
       "labelled --repeats 3 --label base"
       "labelled --set confirm"
       "labelled --set owner --repeats 3 --label owner"
