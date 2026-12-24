@@ -1,6 +1,6 @@
 # Music behind the page (#47)
 
-Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down keep a record without a sound and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); full precision without MP3 did not win a second one (section 6). The sampler is the last thing to try (section 7, a proposal).
+Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down keep a record without a sound and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); full precision without MP3 did not win a second one (section 6). The sampler is the last thing to try (section 7, approved).
 
 ## 1. Decisions
 
@@ -98,7 +98,7 @@ Ryan rated 16 clips blind: four pieces, each decoded at both precisions from one
 
 If fp32 is ever wanted: ComfyUI's `VAEComputeDtype` node cannot decode v1 at fp32 (it leaves the vocoder's weight-normalised layers in bf16 and stops with an error). Its `--fp32-vae` option can (tried on the CPU, about 40 seconds a clip).
 
-## 7. The sampler: a proposal (23 December; not approved, nothing made)
+## 7. The sampler: one last test (proposed 23 December, approved by Ryan 24 December)
 
 **What differs.** ACE-Step's own defaults, read from its public code, against ComfyUI's template, which we use:
 
@@ -125,6 +125,13 @@ So this tests settings **like** ACE-Step's own. A loss would not prove that its 
 3. If they do not, ComfyUI's template stays and the search for a better sound ends. More seeds and the votes are then the way to a better library.
 
 Ten pairs find a large difference only: settings that Ryan truly prefers 8 times in 10 would pass about 2 times in 3. The settings are fixed by the table before any clip is heard, with the `APG` node's limit at 7 (2.5 for each of 8 channels taken together), and are not tuned on these clips.
+
+**Frozen before any clip was made (24 December):** `spikes/sampler-47/pairs.fsx` holds the words, the ten seeds (980001 to 980042, far from the library's), the shuffle (each setting is heard first in five pairs) and both workflows. `check` prints them, `make` makes the clips, `pack` makes the page's files.
+
+- **Guided steps:** 15 to 44 of 60, the same as ACE-Step's. ComfyUI counts a step that lies on a bound as inside, so the bounds are set half a step early (0.242 and 0.742).
+- **One more difference:** ACE-Step adds its correction 14 times (15 less 1); ComfyUI's node adds it 15 times.
+- **Heard:** seconds 10 to 22 of a clip of a minute, at one loudness. ComfyUI saves without loss, so the page's V0 MP3 is the only one, as in the library.
+- **Tried on the CPU first** (a ComfyUI of its own, 5 seconds of sound, a seed that is not in the test): it takes both workflows, guides the middle steps only, and gives sound without faults. Nobody listened to it.
 
 ## 8. Licence
 
