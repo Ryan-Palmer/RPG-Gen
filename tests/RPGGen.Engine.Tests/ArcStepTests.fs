@@ -138,6 +138,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue(agent, question [ "YES"; "NO" ])
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
+          Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
           Hooks = None
           Noted = ignore } }
 
@@ -176,7 +177,8 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
             )
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = { Question = "scene?"; Endings = [] } }: Plot.NextScene))
       Arc = Some fake.Writer
-      Looks = None }
+      Looks = None
+      Ways = None }
 
 let private step (calls: PlotStep.Plotter) (pages: Page list) =
     run (PlotStep.plotStep calls pages CancellationToken.None)

@@ -115,6 +115,8 @@ let all: Net list =
       // Charges for SRD gear set to the SRD price, as the Resolver wrote them (#133, `Rulings.fixPrices`).
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
+      // A hero's thing taken with nobody saying so (#284, `LetGo.dropUntold`).
+      acts "untoldTaking" None None (drops "untolddropped")
       // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
       acts "moneyTwice" None None (drops "moneydropped")
       // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).

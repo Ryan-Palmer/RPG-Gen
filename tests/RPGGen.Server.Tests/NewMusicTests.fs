@@ -283,10 +283,10 @@ let tests =
                           Expect.isTrue idle.Task.IsCompleted "said so"
                           Expect.equal (List.last comfy.Seen) "/free" "and freed"
 
-                          RPGGen.Engine.Music.recordOf folder "calm-3.mp3" |> Result.map _.Words |> Expect.wantOk
-                          <| "its record"
-                          |> Expect.contains (RPGGen.Engine.Music.mixes Calm)
-                          <| "its own words"
+                          Expect.equal
+                              (RPGGen.Engine.Music.recordOf folder "calm-3.mp3" |> Result.map _.Words)
+                              (Ok(RPGGen.Engine.Music.tags Calm))
+                              "its record"
                   finally
                       Directory.Delete(folder, true)
           }

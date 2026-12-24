@@ -21,6 +21,7 @@
     <Compile Include="data/Tables/Camp.fs" />
     <Compile Include="data/Tables/Rumours.fs" />
     <Compile Include="data/Tables/Things.fs" />
+    <Compile Include="data/Tables/WorkThings.fs" />
     <Compile Include="Odds.fs" />
     <Compile Include="data/Spells.fs" />
     <Compile Include="data/Features.fs" />
@@ -33,6 +34,7 @@
     <Compile Include="Targets.fs" />
     <Compile Include="Obstacles.fs" />
     <Compile Include="Evolve.fs" />
+    <Compile Include="Arms.fs" />
     <Compile Include="Deaths.fs" />
     <Compile Include="Chapters.fs" />
     <Compile Include="Encounter.fs" />
@@ -53,7 +55,6 @@
     <Compile Include="Spellcasting.fs" />
     <Compile Include="Jumps.fs" />
     <Compile Include="Mundane.fs" />
-    <Compile Include="Refusals.fs" />
     <Compile Include="ClassFeatures.fs" />
     <Compile Include="Rules/Lookup.fs" />
     <Compile Include="Rules/Harm.fs" />
@@ -82,6 +83,8 @@
     <Compile Include="Chart.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
+    <Compile Include="CastMade.fs" />
+    <Compile Include="Night.fs" />
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
     <Compile Include="Speakers.fs" />
@@ -92,6 +95,7 @@
     <Compile Include="Slips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
+    <Compile Include="LetGo.fs" />
     <Compile Include="PartyMove.fs" />
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />

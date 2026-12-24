@@ -101,6 +101,11 @@ let commands =
       spec [ "casts" ] [] [ set; repeats; label ] "[--set blind|blind2|acts] [--repeats N] [--label L]"
       spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
+          [ "unclear" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set blind|blind2|blind3|orders] [--check] [--repeats N] [--label L]"
+      spec
           [ "cast" ]
           []
           [ set; "--tiebreak", Switch; repeats; label ]
@@ -138,6 +143,11 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set tune|gate] [--check | [--repeats N] [--label L]]"
+      spec
+          [ "roads" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set tune|blind|pages-4|pages-tune-3] [--check | [--repeats N] [--label L]]"
       spec
           [ "exploits" ]
           []

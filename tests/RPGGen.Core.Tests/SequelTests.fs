@@ -392,10 +392,10 @@ let tests =
           }
 
           test "what code wrote about the last book names nothing of this one" {
-              let ledger =
+              let bell =
                   { (Seq.head world.Items.Values) with
-                      Id = ItemId "drowned-ledger"
-                      Name = "The Drowned Ledger"
+                      Id = ItemId "drowned-bell"
+                      Name = "The Drowned Bell"
                       Holder = InLocation(LocationId "bell-cellar") }
 
               let cellar =
@@ -412,19 +412,22 @@ let tests =
                         Narration = $"{recall}\n\n{rest}" }
                     { blank with
                         Number = 1
-                        Arced = Some [ ItemCreated ledger; LocationCreated cellar ] } ]
+                        Arced = Some [ ItemCreated bell; LocationCreated cellar ] } ]
 
               let unknown pages = PlayersView.unrevealed pages "" (Evolve.ofPages pages)
               let began = [ SequelBegan("a sickness", [], recall) ]
-              let made = set [ Item ledger.Id; Location cellar.Id ]
+              let made = set [ Item bell.Id; Location cellar.Id ]
               Expect.equal (unknown (pages began "They came to an inn.")) made "both unmet"
 
               Expect.equal
                   (unknown (pages began "They came to an inn, and a cellar under it, the Bell Cellar."))
-                  (set [ Item ledger.Id ])
+                  (set [ Item bell.Id ])
                   "the storyteller's own words do name it"
 
-              Expect.isEmpty (unknown (pages [] "They came to an inn.")) "without the event, as any page's words"
+              Expect.equal
+                  (unknown (pages [] "They came to an inn."))
+                  (set [ Location cellar.Id ])
+                  "without the event, as any page's words"
           }
 
           test "the kinds of threat of every earlier book are ruled out, while a kind is left" {

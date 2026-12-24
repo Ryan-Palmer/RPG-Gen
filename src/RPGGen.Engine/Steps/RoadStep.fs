@@ -1,0 +1,79 @@
+/// The questions about roads, asked and read (#348, docs/design/travel.md section 13). Core (Road.fs) turns the answers into
+/// miles and a journey.
+module RPGGen.Engine.RoadStep
+
+open System.Threading.Tasks
+open FSharp.Control
+open RPGGen.Core
+
+/// One closed question in one option order: an agent's name, a rule, the question, its answer words; their odds.
+type Ask = string -> string -> string -> string list -> Task<Map<string, float> option>
+
+/// A way that a page made, as the questions see it.
+type NewWay =
+    { From: string * string
+      Toward: string * string
+      Label: string
+      Beat: string }
+
+let private aboutWay (ask: Ask) agent rule question (words: string list) (way: NewWay) =
+    [ words; List.rev words ]
+    |> Shared.untilShort Shared.everyOrder (fun order ->
+        task {
+            let! odds = ask agent rule (question way.From way.Toward way.Label way.Beat order) words
+            return odds, ()
+        })
+    |> Task.map (List.map fst)
+
+/// How long the way is.
+let stretch (ask: Ask) (way: NewWay) =
+    aboutWay ask "waycheck" RoadPrompts.lengthRule RoadPrompts.lengthQuestion Road.stretchWords way
+    |> Task.map Road.stretch
+
+/// Whether its land is rough: asked only of a way of an hour or more.
+let land (ask: Ask) (way: NewWay) =
+    aboutWay ask "roughcheck" RoadPrompts.roughRule RoadPrompts.roughQuestion [ "YES"; "NO" ] way
+    |> Task.map Road.land
+
+/// The lengths of the ways that the last page made (#348), as events for it. Gemma says how far each looks, code rolls the
+/// miles, the same for the same way of the same page. One that is a few steps, or that could not be asked, has none.
+let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
+    match List.rev pages with
+    | [] -> Task.FromResult []
+    | last :: earlier ->
+        let world = Evolve.ofPages pages
+        let beat = if last.Beat = "" then last.Narration else last.Beat
+
+        let described place =
+            let location = world.Locations[place]
+            location.Name, location.Description
+
+        Road.newWays (Evolve.ofPages (List.rev earlier)) world
+        |> TaskSeq.ofList
+        |> TaskSeq.mapAsync (fun (from, exit) ->
+            task {
+                let way =
+                    { From = described from
+                      Toward = described exit.To
+                      Label = exit.Label
+                      Beat = beat }
+
+                let! stretch = stretch ask way
+
+                let key = $"way {world.Bible.Title} {Id.location from} {Id.location exit.To}"
+
+                match Road.miles (Rng.forKey 0UL last.Number key) stretch with
+                | None -> return []
+                | Some miles ->
+                    // Under an hour the land makes no difference worth a question.
+                    let! terrain = if stretch = Road.Stretch.Walk then Task.FromResult Terrain.Open else land ask way
+
+                    return
+                        [ WayMeasured
+                              { One = from
+                                Other = exit.To
+                                Miles = miles
+                                Terrain = terrain } ]
+            })
+        |> TaskSeq.toListAsync
+        |> Task.map List.concat

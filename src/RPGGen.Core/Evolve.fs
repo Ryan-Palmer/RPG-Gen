@@ -45,6 +45,7 @@ let empty: World =
       Seeded = Map.empty
       Serving = None
       Sides = []
+      Nights = Map.empty
       Factions = Map.empty
       Links = []
       Shops = Map.empty
@@ -76,6 +77,13 @@ let private updateCharacter id update (world: World) =
         { world with
             Characters = world.Characters.Add(id, update character) }
     | None -> world
+
+let private updateNight key update (world: World) =
+    { world with
+        Nights =
+            world.Nights
+            |> Map.map (fun _ nights ->
+                nights |> List.map (fun night -> if night.Key = key then update night else night)) }
 
 let private updateItem id update (world: World) =
     match world.Items.TryFind id with
@@ -453,6 +461,11 @@ let evolve (world: World) (event: Event) : World =
         |> updateCharacter who (fun character ->
             { character with
                 Equipped = character.Equipped.Add id })
+    | TookUp(who, thing) ->
+        world
+        |> updateCharacter who (fun character ->
+            { character with
+                FightsWith = Some thing })
     | Unequipped(who, id) ->
         world
         |> updateCharacter who (fun character ->
@@ -695,6 +708,11 @@ let evolve (world: World) (event: Event) : World =
         |> fun ended ->
             { ended with
                 Serving = ended.Serving |> Option.filter ((<>) key) }
+    | NightsWritten(act, nights) ->
+        { world with
+            Nights = world.Nights.Add(act, nights) }
+    | NightReady(key, page) -> world |> updateNight key (fun night -> { night with Ready = Some page })
+    | NightTold(key, morning) -> world |> updateNight key (fun night -> { night with Told = Some morning })
     | WayMeasured way ->
         { world with
             Ways = world.Ways @ [ way ] }

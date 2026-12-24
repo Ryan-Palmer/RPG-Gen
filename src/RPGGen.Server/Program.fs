@@ -25,10 +25,14 @@ type ShownPage = { Number: int; Narration: string }
 /// A turn's body; Input missing or null reads as None (a 400, like empty words). Answering and Invites: the player's
 /// answer to the DM's question about these words (#224; `Shared.PlayerTurn`). LastPage missing (a script): not checked.
 type TurnRequest =
-    { Input: string option
-      Answering: bool option
-      Invites: CharacterId option
-      LastPage: ShownPage option }
+    {
+        Input: string option
+        Answering: bool option
+        Invites: CharacterId option
+        /// The place that the map's button sets out for (#348).
+        Toward: LocationId option
+        LastPage: ShownPage option
+    }
 
 /// A tear-out's body: the page the reader means to tear out. Missing (a script): whatever page is the last.
 type UndoRequest = { LastPage: ShownPage option }
@@ -476,7 +480,8 @@ let private turnInput (ctx: HttpContext) =
                 |> Option.map (fun input ->
                     ({ Input = input
                        Answering = request.Answering |> Option.defaultValue false
-                       Invites = request.Invites }
+                       Invites = request.Invites
+                       Toward = request.Toward }
                     : Shared.PlayerTurn),
                     request.LastPage))
 

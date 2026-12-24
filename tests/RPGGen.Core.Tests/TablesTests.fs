@@ -156,6 +156,23 @@ let tests =
                   if List.contains row.Foe [ Some "skeleton"; Some "zombie" ] then
                       Expect.contains row.Needs Need.Magic row.Id
 
+              // What the page says of them, word for word.
+              for row in met do
+                  Expect.equal
+                      row.Told.IsNone
+                      (row.Kind = MetKind.Weather || row.Kind = MetKind.Threat)
+                      $"{row.Id}: told"
+
+                  for told in Option.toList row.Told do
+                      let unquoted = Regex.Replace(told, "'[A-Z][^']*[.!?]'", "it")
+                      let sentences = Regex.Matches(unquoted, "[.!?]( |$)").Count
+                      Expect.isTrue (sentences = 1 || sentences = 2) $"{row.Id}: {sentences} sentences"
+                      Expect.equal (slots told) (slots row.Text) $"{row.Id}: its place"
+
+                      Expect.isFalse
+                          (Regex.IsMatch(told, @"\b(the party|heroes|you|is|are|has)\b"))
+                          $"{row.Id}: past, no hero"
+
               for kind in
                   [ MetKind.Traveller
                     MetKind.News

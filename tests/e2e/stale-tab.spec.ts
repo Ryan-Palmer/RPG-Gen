@@ -2,7 +2,7 @@
 // tear out a page its reader never saw, nor write after one: it is told so, and shows the story as it is now.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test";
-import { newStory, still, viewOf, write } from "./helpers.js";
+import { fork, still, viewOf, write } from "./helpers.js";
 
 async function turn(page: Page, words: string, number: number) {
   await expect(page.locator("#input")).toBeEnabled();
@@ -11,9 +11,9 @@ async function turn(page: Page, words: string, number: number) {
   await still(page, number);
 }
 
-/** A new story, and its first tab still showing page 1 after the second has written page 2. */
+/** A story of its own, and its first tab still showing page 1 after the second has written page 2. */
 async function behind(context: BrowserContext, request: APIRequestContext) {
-  const id = await newStory(request);
+  const id = await fork(request, 0);
   const [first, second] = [await context.newPage(), await context.newPage()];
   await first.goto(`/#/${id}`);
   await turn(first, "page one, from the first tab", 1);

@@ -10,7 +10,7 @@
   reads the Resolver's beat. The clue is only in the facts the Resolver wrote, and the Narrator tells it from those.
 - **Proposal:** the clue check reads the page too. One question changes. No other prompt, no new rule.
 - **Result:** it finds 40 of 47 such clues in the blind set (head 0) and none where the page has nothing. One mark failed: a page that
-  only hints at a clue counts as finding it on 4 of 9 (section 7).
+  only hints at a clue counts as finding it on 4 of 9 (section 7). Ryan accepts that fault.
 
 ## 2. The counts
 
@@ -132,7 +132,7 @@ rule asks for the party, so either answer can be defended.
 **GPU:** about 250 clues, two wordings, two orders: some 1,000 short questions, within the 10 minutes. The cassettes hold no clue
 question, so nothing is recorded again. No story run: what the Resolver and Narrator read on the page itself does not change.
 
-## 7. Result (24 December): four marks pass, mark 3 fails
+## 7. Result (24 December): four marks pass, mark 3 fails, Ryan accepts it
 
 **Seen set** (108 clues, two wordings, `seen-result-1.tsv` and `seen-result-2.tsv`). The second wording was frozen: "what happened, or
 the page, plainly gives the party this clue".
@@ -165,6 +165,11 @@ Reported only: `aside`, 2 of 3 YES.
 **What it means.** The question tells a page with the clue from one without it. It does not hold the line between a clue and a hint of
 it. The set was picked for likely pages, so in it 40 right finds come with 4 wrong ones. Nine items are few: the true rate of this fault
 could be well under or well over the mark. A third wording would need a new blind set, because this one is spent.
+
+**Ryan accepts the fault (24 December, relayed by the coordinator: "Yes, add it").** Asked with the failed mark and its worst case, the smell of
+tallow. The change goes into v2. Mark 3 stays failed.
+
+**For play-testing:** does a secret come too early, on a mere smell or sound?
 
 ## 8. Fit with #288
 

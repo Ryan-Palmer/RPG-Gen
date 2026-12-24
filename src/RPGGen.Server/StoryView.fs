@@ -139,6 +139,9 @@ type AsideView = { Question: string; Answer: string }
 /// A deal made at a trader's counter (#328), in the ledger's words.
 type DealView = { Trader: string; Line: string }
 
+/// Where the party was going when the road stopped it (#348): the button under the page goes on.
+type GoingView = { Id: string; Name: string }
+
 /// A chronicle entry (#29) as the Journal shows it: what happened on pages From to Through.
 type ChronicleView =
     { From: int
@@ -242,6 +245,8 @@ type StoryView =
         Party: MemberView list
         Quests: QuestView list
         Map: MapView
+        /// Where the stopped journey was going, while the party may go on (#348).
+        Going: GoingView option
         Journal: JournalEntry list
         /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
         Chapters: Chapters.ChapterView list
@@ -843,6 +848,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Party = party
       Quests = quests
       Map = map
+      Going =
+        world.Going
+        |> Option.filter (fun toward ->
+            map.Places |> List.exists (fun place -> place.Id = Id.location toward && place.SetOut))
+        |> Option.map (fun toward ->
+            { Id = Id.location toward
+              Name = world.Locations[toward].Name })
       Journal =
         story.Pages
         |> List.map (fun page ->
