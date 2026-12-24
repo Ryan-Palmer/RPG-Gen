@@ -257,6 +257,10 @@ What stops them is told from the road table (#364): a row for the kind of stop a
 weather keeps code's own sky, because a row may contradict it; threats keep code's own foes, because the rows fix how many and who.
 
 **The pages' set** (`roads --set pages`, `JourneySet.fs`, frozen before any page was written): 24 cases on three made-up maps, two seeds each: 12 quiet, 4 with nights, 8 threats, 4 pieces of news about a place, 20 other stops. `pages-tune` is 9 pages on a fourth map, for wording the note, and shares no row of the road table with `pages`.
+
+Tuning round 1 of the pages (24 December, `20261224-073345-348-pages-tune1`, 9 pages, about 1.3 s each): two faults, so the frozen pages were not written. (1) Three of the four pages with ordinary people gave them a heavy club, held ready. Every commoner is made with the stat block's club, and the prompt says "carrying Club"; the people of a row are now made with empty hands. (2) The pedlar's page showed the farmer who is only told about. The note asked for "the people in it if it has any"; it now names those who are there and says that anyone else is only spoken of. No beat of either set changed.
+
+The club is in the shared prompt too. In the saved story runs since 20 December (74 runs, 12,576 pages), 152 of the 497 pages that make a commoner who is not hostile have a club (or cudgel) in their words (31%), against 435 of the other 12,079 (4%). Fights are not taken out of either number. The shared prompt is not changed here.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 

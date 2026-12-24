@@ -561,6 +561,11 @@ let tests =
                     Expect.equal people.Length row.People.Length "its people"
                     Expect.all people (fun person -> person.Attitude = Indifferent) "nobody's friend or foe yet"
 
+                    Expect.all
+                        people
+                        (fun person -> World.itemsHeldBy person.Id after |> List.isEmpty)
+                        "with no weapon in hand"
+
                     let rows =
                         [ for first in 1..60 ->
                               let _, again =

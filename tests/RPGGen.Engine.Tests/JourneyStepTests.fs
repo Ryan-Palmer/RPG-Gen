@@ -119,6 +119,9 @@ let tests =
                       let row = Tables.OnTheRoad.met |> List.find (fun row -> row.Id = id)
                       Expect.stringContains page.Beat row.Choice "what is at stake"
                       Expect.equal page.Cast.Value.Length row.People.Length "its people are in the picture"
+
+                      for person in page.Cast.Value do
+                          Expect.stringContains note after.Characters[person].Name "the note says who is here"
                   | None -> Expect.isTrue (stop.Kind.IsThreat || stop.Kind.IsWeather) "code's own"
           }
 

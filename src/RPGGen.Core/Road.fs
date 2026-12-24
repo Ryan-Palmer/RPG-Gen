@@ -559,7 +559,8 @@ let private rowFor (rng: Rng) (world: World) (kind: RoadKind) (terrain: Terrain)
     | [], rows
     | rows, _ -> Some rows[rng.Next rows.Length - 1]
 
-/// The people of a row, at the roadside.
+/// The people of a row, at the roadside, with empty hands: the club that every commoner is made with turned a pedlar
+/// into somebody waiting to strike (tuning run 20261224-073345).
 let private peopleOf (world: World) (place: LocationId) (row: OnRoad) : Event list =
     row.People
     |> List.fold
@@ -586,6 +587,7 @@ let private peopleOf (world: World) (place: LocationId) (row: OnRoad) : Event li
                       Carrying = [] }
                     place
                     (CharacterId(Slug.unique (World.idTaken there) (Slug.ofName name)))
+                |> List.filter _.IsCharacterCreated
 
             Evolve.fold there made, events @ made)
         (world, [])

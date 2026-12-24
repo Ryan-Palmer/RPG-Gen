@@ -109,6 +109,13 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
 
             let text, stake = met after stop
 
+            let here =
+                events
+                |> List.choose (function
+                    | CharacterCreated person -> Some person.Name
+                    | _ -> None)
+                |> listed
+
             let stopped =
                 if stop.Kind.IsWeather then
                     $"{walked} the weather changes: {after.Weather}. They stop by the road."
@@ -118,7 +125,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             $"The party leaves {start} on the road to {nameOf stop.Goal}.{past}{slept} {stopped}",
             $"On the road from {start} to {nameOf stop.Goal} the party stopped. {text}",
             $"{party} on the road, seen from behind. Before them: {text}",
-            RoadPrompts.stopNote stop.Kind.IsThreat spot
+            RoadPrompts.stopNote stop.Kind.IsThreat here spot
         | None ->
             let arrival = nameOf after.PartyLocation
 

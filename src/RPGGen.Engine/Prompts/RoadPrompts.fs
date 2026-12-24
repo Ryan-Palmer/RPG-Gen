@@ -57,12 +57,15 @@ let private journeyNote =
 let arrivalNote =
     $"{journeyNote} Nothing happens on the way: they meet nobody, and no person or place but those above is named. End as they arrive and see the place."
 
-/// `spot`: the roadside's name, which is ours and not for the page.
-let stopNote (isThreat: bool) (spot: string) =
+/// `spot`: the roadside's name, which is ours and not for the page. `here`: the names of those who wait there, "" when
+/// nobody does; a row also tells of people who are somewhere else.
+let stopNote (isThreat: bool) (here: string) (spot: string) =
     let end' =
         if isThreat then
             "They have been seen in time: nobody attacks, nobody is hurt, and there is still room to turn aside, hide, talk or go round."
+        elif here = "" then
+            "Show it plainly."
         else
-            "Show it plainly, with the people in it if it has any, and what those say or want."
+            $"Show it plainly, and what the people there say or want. Here with the party: {here}. Anyone who is only told about is not here: let those who are here speak of them."
 
     $"{journeyNote} End the page with the party standing before what stops them. {end'} Do not tell what the party does, says or decides about it: that is the player's next page. Do not use the words \"{spot}\" or \"at stake\", and promise no reward."
