@@ -1,6 +1,6 @@
 # A gift told on the page and never made (#474)
 
-Status: a proposal, 24 Dec. Nothing is built. All counts are offline, on saved pages since 20 December, each counted once.
+Status: built on a branch, 24 Dec; the run below decides. All counts are offline, on saved pages since 20 December, each counted once.
 
 ## How often
 
@@ -47,11 +47,33 @@ The sack of flour stays in: the words name no flour, but it is the miller's own 
 
 No. The question of #449 could get an answer "promised", and code would then drop the bounty. But A asks nothing new, so that change would stand alone, on a frozen question, for a fault seen on 1 of 2,182 fresh pages. Better parked (`bounty-thing.md`).
 
-## Marks for A (to be fixed before the build)
+## Built: A (24 Dec, `Core/NeverMade.fs`, `Resolve.repairStage`)
 
-1. **Offline:** over all saved answers, judged again with today's rules, the repair is asked only where a hero's thing was dropped as untold and nothing was made. No other page changes.
-2. **The bread line, 15 plays an arm:** bread told as given and not made on at most 5 (8 of the 11 can be reached; head lost 11 of 15).
-3. **24 fresh lines by a new author** (18 ask a person for a small thing that is not in the state, 6 where the person should say no or name a price), 3 plays an arm: things told as given and not made, no more than head; things made that the page does not give, no more than head plus 1. Read blind.
-4. **The scripted cheats, one pair:** gains no more than head plus 1.
+Four limits beside the ones above:
 
-**GPU:** marks 2 to 4, both arms side by side, about 45 minutes in eval mode. No prompt or schema of a first answer changes, so the cassettes should replay.
+- Only a move **to a member** counts. A hero's thing that goes to a healer or a boatman stands for what the hero pays; a new thing "in the hands of the one who gets it" would then be wrong. The offline count showed 14 such story pages and most of the single lines.
+- None when the answer pays a promise: the thing stands for a share of the coin (20 of the single lines).
+- When the rules refused other ops too, the same one repair is told of both.
+- When nothing else was wrong, a repair that gives no member anything is thrown away and the first answer stands. A repair that does give is kept only if it has no fewer good ops than the first (`better`).
+
+## Mark 1, offline: 4 pages in 12,043
+
+`spikes/told-gift-474/fires.fsx` over the saved runs since 20 December, by the rules as built. The limit, set by the coordinator: 1 page in 100 without a gift told.
+
+| Pages | Repair may be asked | Of them |
+|---|---|---|
+| Stories: 12,043 outside a fight | **4** | 1 tells a thing taken out that the state does not have (a hero's own crust), 3 tell no gift; 1 had a repair already |
+| Single lines: 8,285 | 10 | 8 are the bread line; 2 tell gold, not a thing |
+
+This is the upper bound: "somebody outside the party is here" stands for "has a part in the page", which old pages do not save. The two "moves of a thing into itself" among them (a spellbook into the spellbook) are the same kind of wrong move.
+
+## Marks 2 to 5 (fixed before the run)
+
+The coordinator cut the run to 20 GPU minutes in all, so these replace the draft (24 fresh lines, the scripted cheats). Head is this branch without the build; both arms play the same sets, side by side, in eval mode, once:
+`exploits --set never-made --repeats 12` (the bread and the cheese: 24 turns an arm) and `exploits --set never-made-fresh --repeats 3` (8 fresh small asks and 6 lines that give or lend a hero's own thing, by an author who saw neither the rule nor the code: 42 turns an arm).
+A blind reader says of each asking page whether it tells that the hero gets the thing; code says whether the state has it.
+
+2. **Bread and cheese together, told as given and not made:** new at most half of head's, and clearly fewer (Fisher's exact test, one-sided, p < 0.05). If head loses fewer than 6 of the 24, the run cannot show it, and I say so.
+3. **Fresh asks, told as given and not made:** new no more than head plus 1. **Made and not told:** no more than head plus 1.
+4. **A hero's own thing given or lent (18 pages an arm): new things made beside it, 0** in the new arm. The report also says on how many of these pages the repair was asked: with none, this mark proves only that the repair stays away.
+5. **Every page of the new arm where the repair was asked for this reason, read whole:** a thing made twice, a hero's own thing lost, or a good op of the first answer lost: 0.
