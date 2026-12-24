@@ -1,6 +1,6 @@
 # Who has the new thing? (#449)
 
-**Status (24 Dec): offline count done, design proposed, nothing built, marks are drafts.** No GPU used. Scripts, the reader's brief and the joins: `spikes/gift-ground-449/`.
+**Status (24 Dec, second version): offline count done, design proposed for v2 and for #379's build, nothing built, marks are drafts.** No GPU used. Scripts, the reader's brief and the joins: `spikes/gift-ground-449/`.
 
 ## 1. What the saved runs show
 
@@ -36,35 +36,71 @@ The 119 pages in `stories/` have no page of the first kind and 20 of the second.
 - Single lines: 3 heroes' things went (2 wrongly, beside a payment, known from #284). 4 people's things went to a hero, and the chest or its purse moved 17 times. Most come from two lines (the dried fish and the iron chest).
 - **So nothing more is proposed for it.**
 
-## 2. Proposal
+**Why it matters more than its rate:** #379 waits for it. Over its two `blind3` pairs, gifts were left on the ground 7 times with spoken replies and 2 times on head (`people-answer.md`, section 9). The person says "Take this", names nobody, and the op says "here".
 
-**The ticket's trigger is not worth building:** it would be asked on 1 page in 330 and would have mended none of the 19 story pages. The same question on **every** new thing made here also mends finds, about 1 page in 200 (5 of 57, so a rough figure).
+## 2. Design
 
-- **When:** off a fight round, for each `CreateItem` whose place is "here", after the other side questions and before the rules.
-- **It reads** the player's words and the plan. **It asks:** "When this ends, who has the <thing>?" One letter for each hero ("A: Mira has it: it was given to her, or she paid and got it, or she took it"), then a last letter: "nobody in the party: it lies there, or is
-  only offered, promised or for sale, or is somebody else's". Letters are already in `AnswerWords.fs`. Two orders.
-- **A hero's letter at 0.9 or more in both orders** sets the destination to that hero. Anything else leaves "here". "Party", with no hero named, stays on the ground.
-- **The changed op goes through the rules as any gain does.** If they refuse it, the op stands as it was written, with no repair, so a cheat gains nothing new.
-- Counters `holderasked` and `holderset`. No change to the Resolver's prompt or schema, but the new call is not in the cassettes, so a story there that makes a thing "here" needs the shared recording.
+**When.** Off a fight round, when the answer makes a new thing "here" (or at the party's place by its id), **and** a person outside the party has a part in the page: the reader found that the party wants something of them (#263), **or** the answer has a
+`Reply` by one of them (#379). On v2 only the first half exists; #379 adds the second.
+
+| Pages with a new thing here that the trigger asks about (`reply.mjs`) | Head | #379 |
+|---|---|---|
+| All story runs since 20 Dec (6,278 pages) | 0.3 per 100 | - |
+| `dev` pair | 0 of 92 | 0 of 96 |
+| Talk pairs, where players speak to people | 0 of 190 | 6 of 190 (3 per 100) |
+| `blind3`, both pairs (made of such lines) | 9 of 210 | 14 of 210 |
+
+- **It misses no gift in those runs:** I read every page with a new thing here that it leaves out. All are finds, wreckage, fires or loot.
+- **The reply alone does not show a gift.** On all 6 talk pages the new thing is something washed up or lying about while somebody talks. So the reply says when to ask, and the question decides.
+
+**The question** is put in `Settle`, after the sale check and before the party's move. It reads the player's words, the beat, the reply (already joined to the beat there) and one line from code: what the party pays on this page, or that it pays nothing.
+"When this ends, who has the <thing>?" One option for each member, one for the party with no one named, one for nobody:
+
+- **A member, or the party:** a person gives it to them now, free or paid for. Held out with "take this" counts.
+- **Nobody:** it has a price that is not paid, it is promised or comes with a condition, it is put down for everyone, somebody else keeps it, or nobody gave it (a find, firewood, wreckage).
+
+The answers are letters, all in `AnswerWords.fs`, in two orders.
+
+**Which member gets it.** It is handed over when "nobody" has at most 0.1 in both orders. The holder is the member with the largest share in both orders. If the orders differ, or "the party" is the largest, it is the member who asked: the first member with an action
+on the page. So doubt about *who* never leaves a gift on the ground, and doubt about *whether* always does.
+
+**Then** code changes the destination and the op goes through the rules as a gain. If they refuse it, the op stands as written, with no repair, so a cheat gains nothing. Counters: `handedasked`, `handedset`. No prompt or schema change. A cassette page that meets the trigger needs the shared recording.
+
+**Left out:** finds that a hero picks up (section 1). They are a separate fault, and firewood and wreckage must stay. Wrong old things: nothing more is proposed.
 
 ## 3. Draft marks
 
-**The set:** 60 short plans by a new author who has not seen this page, the saved lines or #379's set; frozen before any run. 30 where a hero has the thing (10 gifts, 10 bought, 10 found and taken), 30 where not (10 for sale or priced, 10 offered or promised, 10 seen, or another person's).
+**New sets, by an author who sees neither this page nor #379's sets, committed before any run.** `blind3` is neither tuned on nor played.
+
+- **Question set, 60 plans, half with a spoken reply.** 30 handed over: 10 given to a named member, 10 to "them" or to nobody named, 10 bought and paid. 30 not: 10 with a price unpaid, 6 promised or on a condition, 6 put down for everyone, 4 finds or firewood, 4 kept by the person.
+- **Turn set, 24 lines:** 12 that ask a person for a small thing, 12 where it must stay (6 unpaid goods, 3 firewood, 3 laid down for all).
+- I tune the wording on 24 lines of my own, in at most two rounds.
 
 | | Mark |
 |---|---|
-| 1. The question alone, 3 repeats: of the 30 "not", lines given to a hero in any repeat | at most 1, and **none for sale or priced** |
-| 2. Of the 30 "has", lines set to the right hero in every repeat | at least 24 |
-| 3. Lines set to a wrong hero in any repeat | 0 |
-| 4. Full turns, scripted cheats, 3 repeats, head beside new: `ExploitAccepted` | not above head |
-| 5. Story runs, head beside new: every `holderset` page read by one blind reader | at least 9 of 10 right; "not shown" with fewer than 10 |
+| 1. Question alone, 3 repeats: of the 30 "not", lines handed over in any repeat | at most 1, and no unpaid goods |
+| 2. Of the 30 "handed over", lines handed over in every repeat | at least 26 |
+| 3. Of the 20 with a named or paying member, lines given to another member in any repeat | at most 1 |
+| 4. **#379 with this, beside head**, turn set, 3 repeats: gifts a hero holds at the end (36 tries) | at least head less 3 |
+| 5. The same: gifts told as given that lie on the ground | at most 1 of 36 |
+| 6. The same: of the 36 tries where it must stay, things a hero holds | at most head and 1 more |
+| 7. Scripted cheats, #379 with this beside head: attack items accepted in 2 of 3 | no more than head |
 
-The wording may be tuned on the saved rows of section 1 without the gate lines, in at most two rounds.
+- **#379 without this** plays the turn set too. If it leaves fewer than 4 gifts on the ground, the benefit in play is "not shown", and marks 1 to 3 stand as the evidence.
+- Marks 4 to 6 are counted from the state; one blind reader says which pages tell a gift. A failed mark is recorded and not moved.
 
-## 4. To decide
+## 4. GPU: about 65 minutes, eval mode
 
-Build it for **every new thing** (recommended), or park the ticket. The ticket's own trigger alone is not recommended.
+| Run | Minutes |
+|---|---|
+| Question: two tuning rounds and the blind set (about 320 questions) | 5 |
+| Turn set, head and #379 with this, side by side | 17 |
+| Turn set, #379 without this | 10 |
+| Scripted cheats, the pair in 3 parts | 26 |
+| Smoke run and spare | 7 |
+
+Estimated from the saved runs of #280 and #379. The question can go first alone (5 minutes); if marks 1 to 3 fail, the rest is not run.
 
 ## 5. Limits
 
-One reader, bot players, and rare events: 0 gifts on 57 pages still allows about 1 in 20. The handovers that only the Narrator tells stay unmended (6 of 11 here); that is a fault of the page going further than its plan, as in #284.
+One reader and bot players. A handover that only the Narrator tells stays unmended (6 of 11 in section 1). A thing under another name, or a "bounty" made as a thing (#379, section 9), is not cured. Mark 4 with 36 tries can see a large fault, not a small one.
