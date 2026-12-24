@@ -214,6 +214,7 @@ let private member' name pronouns concept classKey (str, dex, con, int, wis, cha
         |> List.map (fun (name, kind, equip) ->
             { Name = name
               Kind = kind
+              Count = 1
               Equip = equip })
       GoldGp = 10 }
 

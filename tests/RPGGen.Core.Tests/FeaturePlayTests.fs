@@ -30,6 +30,7 @@ let private scores str dex con int wis cha =
 let private greataxe: Setup.GearSpec =
     { Name = "Greataxe"
       Kind = Weapon "greataxe"
+      Count = 1
       Equip = true }
 
 let private id = CharacterId

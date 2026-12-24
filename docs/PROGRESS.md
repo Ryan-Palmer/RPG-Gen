@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#419 a new hero's arrows and javelins have their count, so they sell for the price of their lots (24 Dec, branch `claude/kit-lots-419`, not merged). Core and tests only, no model; old stories are read as before.
+
 #406 the creature question (23 Dec, branch `claude/creature-question-406`, not merged; `docs/design/more-creatures.md` section 7). After the Resolver, a new creature is asked about by its look and gets one of the 59 blocks, within the encounter budget; a person keeps a person's. Marks and sets are committed. The blind half passed its marks on its one run (`20261224-020557-406-blind`: right block 41 of 48 against 20 today, no person of 27 given a creature's), C1 with nothing to spare; C5 (time) passes in play mode, 0.45 s. The dev A/B meets S1 to S6, but only 2 blocks changed and neither creature was fought. At Normal the budget lets about a third of the changes through, at Hard nearly all. **Next:** the dev A/B, head against new, when the coordinator agrees.
 
 #423 a hero with no new order repeats a free attack cantrip at the same foe, after the smite repeated as a plain blow (24 Dec, branch `claude/cantrip-again-423`, not merged; `docs/design/smites.md`). Core only; both cassettes replay.
