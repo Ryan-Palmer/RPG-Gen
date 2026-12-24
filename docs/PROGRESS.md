@@ -26,7 +26,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - **#445** (24 Dec): after each page a voice is made for everybody present who has none; a player who acts stops it. Marks 4 and 7 failed, 8 and 9 pass (9 narrowly), Ryan accepts it. A player who acts within 10 s still meets the pause. `docs/design/voice-ahead.md`.
 - **#437** (24 Dec, branch `claude/night-left-out`): a night event that its page leaves out is told at a later rest, once more at most; code looks for the event's words, no model. It finds about half of them. `docs/design/night-events.md` section 10.
 - **#439** (24 Dec): an event in the night may say what someone feels, never what the party does, says, thinks or decides; every mark holds. `docs/design/night-events.md`.
-- **#439** (24 Dec): an event in the night may say what someone feels, never what the party does, says, thinks or decides; every mark holds. **Left:** #437, an event the page leaves out (designed, not built). `docs/design/night-events.md`.
 - **#479** (24 Dec): a hunt over the merges of the day; 18 bugs mended, each with a test. **Left:** #483, a person taken along stays at the roadside.
 - **#480** (24 Dec): the second walk as a new player, desktop, phone and keyboard; `tests/e2e/walk.spec.ts`. **Left:** three matters of taste for Ryan.
 - **#441** (24 Dec): a spell the player plainly casts is cast in a fight too; all marks pass on 48 unseen lines (`docs/design/plain-casts-441.md`). **Left:** #476, a spell's target also gets an order nobody gave.
