@@ -1,5 +1,6 @@
 // #398 and #401: the simulation marks S1 to S4 of docs/design/clever-acts.md. No model; Core alone at fixed seeds.
 // Usage, after a build: dotnet fsi spikes/clever-acts-398/marks.fsx <fights a cell> [first seed] [medium]
+// "fresh": only what S4's fights leave when code ends them: a foe with more than half its HP, and whether it is killed.
 // "medium": the marks' difficulty alone, without S4 (for tuning).
 // One hero (the first who can act) does the arm's act; the others attack. The edge answers are given, so this measures
 // the edges and not the question. The hero rolls their best skill. A won fight is played on to its end, so that ending it
@@ -14,6 +15,7 @@ let fights, first, mediumOnly =
     | [ fights ] -> int fights, 1, false
     | [ fights; first ] -> int fights, int first, false
     | [ fights; first; "medium" ] -> int fights, int first, true
+    | [ fights; first; "fresh" ] -> int fights, int first, true
     | _ -> failwith "fights a cell, first seed"
 
 type Act =
@@ -47,13 +49,22 @@ let private act (world: World) (foe: CharacterId) (who: Character) act : Planned
 /// One round without the early ending of #401.
 let private round difficulty seed page (world: World) (fight: Combat) last answers given =
     let streamOf = Initiative.streams seed page fight
-    let chosen = FoeAi.foeOrders streamOf world fight last given
+    let chosen = FoeAi.foeOrders difficulty streamOf world fight last given
     let all, _ = CombatOrders.withDefaults world fight last (given @ chosen)
     let played = Round.roundAnswered answers difficulty streamOf (Combat.lastDodgers last) world all
     let _, broke = FoeAi.moraleWith difficulty streamOf played.Demanded world played.World
-    all, Evolve.fold played.World broke
+    let steadied = Evolve.fold played.World broke
+    all, Evolve.fold steadied (FoeAi.recharge streamOf steadied)
 
-type Outcome = { Lost: bool; Rounds: int; Decided: bool }
+/// `Fresh`: a foe with more than half its HP was still up when code would end the fight. `Killed`: and code strikes it dead.
+type Outcome = { Lost: bool; Rounds: int; Decided: bool; EndedAt: int; Fresh: bool; Killed: bool }
+
+/// Whether the early end takes a foe with more than half its HP, and whether it kills it.
+let private takesFresh seed page (world: World) =
+    let fight = world.Combat.Value
+    let fresh = CombatOrders.standingOn world fight FoeSide |> List.map _.Id |> List.filter (fun id -> 2 * world.Characters[id].Hp.Current > world.Characters[id].Hp.Max)
+    let events = FoeAi.overcome (Initiative.streams seed page fight) world fight
+    not fresh.IsEmpty, events |> List.exists (function LifeChanged(id, Dead) -> List.contains id fresh | _ -> false)
 
 let private difficulty = Some StoryDifficulty.Normal
 
@@ -61,11 +72,14 @@ let playOut (arm: Arm) watch (start: World) (seed: uint64) =
     let foes = Encounter.foesAt start start.PartyLocation |> List.map _.Id
     let began, _ = Initiative.start seed 1 start false (foes |> List.mapi (fun index id -> id, (if index = 0 then Close else Near)))
 
-    let rec go (world: World) last number decided =
+    let rec go (world: World) last number (endedAt, fresh, killed) =
+        let decided = endedAt > 0
+        let result lost rounds = { Lost = lost; Rounds = rounds; Decided = decided; EndedAt = endedAt; Fresh = fresh; Killed = killed }
+
         match world.Combat with
         | None ->
-            { Lost = world.Party |> List.forall (fun id -> world.Characters[id].Life <> Alive); Rounds = number - 1; Decided = decided }
-        | Some _ when number > limit -> { Lost = false; Rounds = limit; Decided = decided }
+            result (world.Party |> List.forall (fun id -> world.Characters[id].Life <> Alive)) (number - 1)
+        | Some _ when number > limit -> result false limit
         | Some fight ->
             let up = CombatOrders.actors world fight PartySide |> List.map (fun id -> world.Characters[id])
 
@@ -84,9 +98,10 @@ let playOut (arm: Arm) watch (start: World) (seed: uint64) =
             let orders, after = round difficulty seed (number + 1) world fight last answers (given |> List.map fst)
             // The dice of the watch are the page's own in play; the fight goes on with others.
             let won = watch && not decided && Combat.decided difficulty (seed + 1_000_003UL) (number + 1) after orders
-            go (Evolve.fold after (Combat.close after)) orders (number + 1) (decided || won)
+            let mark = if won then (let fresh, killed = takesFresh seed (number + 1) after in number, fresh, killed) else endedAt, fresh, killed
+            go (Evolve.fold after (Combat.close after)) orders (number + 1) mark
 
-    go (Evolve.fold start (began :: Initiative.atInitiative seed 1 start)) [] 1 false
+    go (Evolve.fold start (began :: Initiative.atInitiative seed 1 start)) [] 1 (0, false, false)
 
 let parties =
     [ 1, allClasses |> List.map List.singleton
@@ -156,6 +171,23 @@ let row (arm: Arm) =
     let line = shares |> List.map (sprintf "%.1f") |> String.concat " | "
     printfn $"| {arm.Name} | {line} | {List.average shares:F1} |"
     shares
+
+// "fresh": only who is left when code ends a fight early.
+if fsi.CommandLineArgs |> Array.last = "fresh" then
+    let share test (rows: Outcome list) = 100.0 * float (rows |> List.filter test |> List.length) / float (max 1 rows.Length)
+    printfn "\n| Cell | Ended early | With a foe over half its HP, %% | and struck dead, %% | in round 1, %% | more rounds saved | Won if played on, fresh, %% |\n|---|---|---|---|---|---|---|"
+    let line name (ended: Outcome list) =
+        let fresh = ended |> List.filter _.Fresh
+        let saved = ended |> List.averageBy (fun one -> float (one.Rounds - one.EndedAt))
+        printfn $"| {name} | {ended.Length} | {share _.Fresh ended:F1} | {share _.Killed ended:F1} | {share (fun one -> one.EndedAt = 1) ended:F1} | {saved:F1} | {100.0 - lostShare fresh:F1} |"
+    let all =
+        cells
+        |> List.collect (fun (level, size, starts) ->
+            let ended = run (always "attack" Strike) true starts |> List.filter _.Decided
+            line $"{level}/{size}" ended
+            ended)
+    line "all" all
+    exit 0
 
 let plain = row (always "attack every round" Strike)
 let shove = row (always "shove every round" (Strength ShoveDown))

@@ -109,7 +109,10 @@ Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the 
 
 **With the dragon's breath (#407):** a hindrance or a foe thrown off balance has no effect on a breath, which makes no attack roll; the edge lasts for the attacks after it. The tries that decide a won fight play the breath and its recharge too.
 
+**A won fight can end over an unhurt foe (24 Dec, no model; found by the `skirmish` cassette at seed 42).** Bram kills the grey wolf in round 1 with one ordinary hit. The scarred wolf has all its 11 HP, but the dead wolf's HP count toward "half their hit points or fewer", and the beach has no way out, so code strikes it dead. The odds are right: over 1,000 seeds of that page 54 end so, and 53 of them are won if played on, in 1.8 rounds more (`skirmish-fair.fsx`). S4 asks only that, so it did not see this. Over 488 early ends in S4's kind of fights (`marks.fsx 600 500001 fresh`), 29.7% leave a foe with more than half its HP, and 4.5% strike such a foe dead. That the others run or yield is a fair reading of broken morale; killing an unhurt foe with no dice is not.
+
 ## 5. For the coordinator to decide
 
 1. Is it right to leave lost fights alone, and to judge L3 on won fights? I recommend it: ending them for the player would take away the last stand.
 2. The push that hinders is a house rule. Without it, a shove away still gives the dice nothing.
+- **Open (24 Dec):** should code never strike dead a foe with more than half its HP, and let the fight go on instead? I recommend it. Tried and taken out again: all Core and Engine tests pass with it, `skirmish` at seed 43 too, and that page no longer ends in round 1 in any of the 1,000 seeds.
