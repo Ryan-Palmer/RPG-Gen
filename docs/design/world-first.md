@@ -503,6 +503,7 @@ By the rule written before the run, the short roll stops here as it is, and the 
   plans, but those 18 fail as often as the rest (3 of 18; one act kept, 2 of 12).
 - **H does not reach 42 with these readers either** (40). So the fixed number asks more than today's method gives. That was seen only after the run, so the mark is not changed here.
 - One doubt: LM Studio's runtime was 2.89.0 for H and 2.90.0 for the tuned S.
+  So this second failure is no evidence either way (coordinator's rule, 24 December). The first stands: run 1 made both arms on 2.89.0.
 
 - **The third reader, of another model,** read three of the worlds (the first, third and fifth) and turns nothing round: rather S in 17 of 24 pairs (the first two: 19 and 19). On hanging together it sees no gap at all: 21 of 24 in both arms (the first two: 18 and 20 for S, 20 and 20 for H).
 
@@ -532,7 +533,7 @@ having for exploring alone, run 2 cannot see that. Then it is Ryan's call after 
 
 ## 10. The order of work
 
-1. Run 1 and its tuning: done, mark 2 not met twice. The short roll stops as it is; names and pronouns may still be rolled for their own sake. Next: the roll with places (section 14), chosen by the coordinator on 24 December.
+1. Run 1 and its tuning: done, mark 2 not met twice. The short roll stops as it is; names and pronouns may still be rolled for their own sake. The roll with places (section 14): run on 24 December, it fails too. Next: section 15, on paper.
 2. The character library, at any time.
 3. #288's first step (option D). It needs nothing from here, and the layers need it.
 4. The tables, then run 2. If it passes: the layers, real on page 0, with `Within`.
@@ -648,3 +649,24 @@ about what readers alone do in 9 runs of 10. The plans themselves vary too. With
 5. N by itself: all its marks pass, and names with pronouns go in alone, for #323's arc half. One fails: they do not.
 
 **Time:** eval mode, in the normal queue. A plan took 12 s in the last run and 15 s in run 1; the new call is guessed at 8 to 10 s. Smoke 4 to 5 minutes; the run 40 to 50. *From the smoke's seconds:* about 35, in four jobs of 8 to 10.
+
+### The result (24 December, `20261224-183022-327-places-gate`)
+
+150 of 150 plans, all four parts on LM Studio's engine 2.90.0. **P fails marks 2, 3, 4 and 5: it is not built as it is, and there is no second try on these six worlds. N fails two of its marks: names do not go in alone.** Nothing of P or N goes in.
+
+| # | Mark | H | P | Pass at | |
+|---|---|---|---|---|---|
+| 1 | Same story, both readers alike | 96% | 0% | 20 points lower | met |
+| 2 | Hangs together, both readers | 48 | 36 | 45 | **failed** |
+| 3 | Suits; keeps what a brief asked | 48 | 42; 6 of 6 | 45; 6 of 6 | **failed**; met |
+| 4 | Rather play P than H | | 26 and 29 of 48 | 31 each | **failed** |
+| 5 | Exact names; pronouns | | 31 of 48; 107 of 107 | 42; 95% | **failed**; met |
+| 6 | Shared name word | 38% | 0.6% | 10% | met |
+| 7a | Places with a reason to go, a plan | 0.7 (59% of its places) | 5.9 (84%) | 5 | met |
+| 7b | Places the story uses, a plan | 1.2 | 3.0 | H's | met |
+
+**N:** exact names 38 of 48 (42 needed: **failed**); 0.31 places a plan fewer than H (44 against 59 in 48 plans; 0.3 allowed: **failed**); pronouns 101 of 101, shared words 2.4%, hangs together 43 against H's 44: met.
+
+- **Mark 1 needs care.** The spike deals each world its threats without repeats, so its 8 plans never had the same trouble. The 0% shows that the plan follows the roll. It does not show how often two rolls in play would be alike.
+- **A fault in mark 5, for the next set:** a band listed as a person ("The Azure Syndicate") counts as a wrong name, though N may name its own bands. That is 9 of N's 10 misses; the tenth is a misspelt name. The mark stays as it fell.
+- H's plans were read twice again: all 48 hang together beside P's, 44 beside N's. A reader is stricter or milder by what stands beside a plan, so a count is only good beside its own H.
