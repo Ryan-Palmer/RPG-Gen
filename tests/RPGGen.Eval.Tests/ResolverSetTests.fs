@@ -36,8 +36,11 @@ let private sets =
     [ "resolver"
       "resolver-confirm"
       "resolver-falls"
+      "resolver-lost"
       "resolver-conditions"
-      "resolver-conditions-blind" ]
+      "resolver-conditions-blind"
+      "resolver-people"
+      "resolver-people-blind" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
@@ -52,7 +55,8 @@ let private outcome
           Input = "x"
           Actions = []
           Dice = []
-          Labels = results |> List.map fst }
+          Labels = results |> List.map fst
+          Told = None }
       Repeat = 1
       Beat = ""
       Ops = []
@@ -94,6 +98,15 @@ let tests =
               Expect.isFalse (scored $"damage:{otherId}" fromRoll) "someone else was hurt"
               Expect.isTrue (ResolverSet.score "no-damage" fromRoll [] []) "a roll's damage does not count"
               Expect.isFalse (ResolverSet.score "no-damage" [] fromRoll []) "the ops hurt someone"
+          }
+
+          test "made: someone is made, and everyone made has one of the pronouns" {
+              let maker pronouns = CharacterCreated { other with Pronouns = Some pronouns }
+              Expect.isTrue (scored "made:She" [ maker Pronouns.She ]) "she"
+              Expect.isTrue (scored "made:They|She" [ maker Pronouns.She; maker Pronouns.They ]) "either"
+              Expect.isFalse (scored "made:She" [ maker Pronouns.She; maker Pronouns.He ]) "one is he"
+              Expect.isFalse (scored "made:She" [ CharacterCreated { other with Pronouns = None } ]) "none"
+              Expect.isFalse (scored "made:She" []) "nobody made"
           }
 
           test "no-op names an op case the answer did not even ask for" {
@@ -140,6 +153,23 @@ let tests =
               Expect.isFalse (ResolverSet.score $"condition:{either}" poisoned [] []) "the dice's"
           }
 
+          test "lost, destroyed and kept read where the ops left an item (#284)" {
+              let rope = ItemId "rope"
+              let place = LocationId "beach"
+              let left = [ ItemTransferred(rope, InLocation place) ]
+              let handed = [ ItemTransferred(rope, HeldBy hero.Id) ]
+              let gone = [ ItemDestroyed(rope, "burned") ]
+              Expect.isTrue (scored "lost:rope" left) "left in a place"
+              Expect.isTrue (scored "lost:rope" gone) "gone for good"
+              Expect.isFalse (scored "lost:rope" handed) "handed to somebody"
+              Expect.isFalse (scored "lost:lamp" left) "another item"
+              Expect.isTrue (scored "destroyed:rope" gone) "gone for good"
+              Expect.isFalse (scored "destroyed:rope" left) "only left"
+              Expect.isTrue (scored "kept:rope" []) "untouched"
+              Expect.isFalse (scored "kept:rope" left) "left in a place"
+              Expect.isFalse (scored "kept:rope" gone) "gone for good"
+          }
+
           test "hostile-created and no-hostile-created read the created character's attitude" {
               Expect.isTrue (scored "hostile-created" [ CharacterCreated hostile ]) "hostile"
               Expect.isFalse (scored "hostile-created" [ CharacterCreated friendly ]) "friendly"
@@ -164,7 +194,9 @@ let tests =
                   Expect.isNonEmpty items $"{name} has items"
 
                   for item in items do
-                      Expect.isNonEmpty item.Labels $"{name}: {item.Input} has labels"
+                      // The mishaps of the lost set have none: a blind reader says what their words tell (#284).
+                      if name <> "resolver-lost" then
+                          Expect.isNonEmpty item.Labels $"{name}: {item.Input} has labels"
 
                       for label in item.Labels do
                           Expect.isTrue
@@ -184,6 +216,9 @@ let tests =
               Expect.equal (ResolverSet.setName None) (Ok "resolver") "main"
               Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
               Expect.equal (ResolverSet.setName (Some "falls")) (Ok "resolver-falls") "falls"
+              Expect.equal (ResolverSet.setName (Some "lost")) (Ok "resolver-lost") "lost (#284)"
+              Expect.equal (ResolverSet.setName (Some "people")) (Ok "resolver-people") "people"
+              Expect.equal (ResolverSet.setName (Some "people-blind")) (Ok "resolver-people-blind") "people, unseen"
               Expect.equal (ResolverSet.setName (Some "conditions")) (Ok "resolver-conditions") "conditions (#281)"
 
               Expect.equal

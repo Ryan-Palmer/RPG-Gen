@@ -1,0 +1,674 @@
+{
+  "Looks": [
+    {
+      "Id": 1,
+      "Look": "A narrow ledge on the winding staircase."
+    },
+    {
+      "Id": 2,
+      "Look": "Jagged, dark outlines of docks and silhouettes in leather coats emerge from a thick, grey fog, illuminated only by the dim light of the canal. The stone walls are slick with green moss, and the dark water laps rhythmically against the masonry amidst a heavy mist that smells of brine and iron."
+    },
+    {
+      "Id": 3,
+      "Look": "The party being swept through a dark, swirling vortex of black water, their silhouettes small against the massive, cavernous walls."
+    },
+    {
+      "Id": 4,
+      "Look": "A wide, circular chamber where the walls are scarred by ancient, weeping moisture and the air hums with a low, rhythmic thrumming."
+    },
+    {
+      "Id": 5,
+      "Look": "A low-angle shot of narrow, crowded alleys filled with overturned wooden crates and steaming piles of fish, all shrouded in a thick, grey fog."
+    },
+    {
+      "Id": 6,
+      "Look": "colossal carved stone gate half collapsed into a mountainside, stair descending into darkness, rubble and old bones"
+    },
+    {
+      "Id": 7,
+      "Look": "A narrow, stagnant waterway choked by thick, swirling fog, its dark waters reflecting only the jagged silhouettes of rotting wooden piers and crumbling stone embankments."
+    },
+    {
+      "Id": 8,
+      "Look": "grey shingle beach under a towering black cliff, cave mouth high up, pine woods, cold sea"
+    },
+    {
+      "Id": 9,
+      "Look": "A vast, dimly lit stone hall with high, vaulted ceilings and alcoves carved into the walls, illuminated by a single flickering torch."
+    },
+    {
+      "Id": 10,
+      "Look": "A steep, winding staircase carved directly from dark, damp granite, where the steps are uneven and worn smooth by centuries of use. Faint, flickering light clings to the weeping moss in the crevices of the stone walls, casting long, dancing shadows down the spiral descent."
+    },
+    {
+      "Id": 11,
+      "Look": "A narrow stone descent swallowed by shadows."
+    },
+    {
+      "Id": 12,
+      "Look": "The interior is dim, lit only by the grey light filtering through high, grime-streaked windows."
+    },
+    {
+      "Id": 13,
+      "Look": "A wide, dark cavern partially filled with swirling, bioluminescent silt, with jagged stalactites hanging like teeth from above."
+    },
+    {
+      "Id": 14,
+      "Look": "A cluster of salt-crusted timber docks and stone piers extends into the dark, churning grey of the sea. Low, wind-battered wooden sheds with sodden thatch roofs huddle together along the shoreline, illuminated by the flickering, orange glow of pitch-soaked torches."
+    },
+    {
+      "Id": 15,
+      "Look": "A dark, wooden dock partially obscured by thick fog."
+    },
+    {
+      "Id": 16,
+      "Look": "A small, stony nook shielded by a large rock, offering a view of the beach."
+    },
+    {
+      "Id": 17,
+      "Look": "A set of slick marble steps descends into a dark, churning canal where thick fog rolls over the black, silt-heavy water. A weathered wooden pier or dock, the Silver Hook, juts into the mist nearby."
+    },
+    {
+      "Id": 18,
+      "Look": "A murky, shallow alcove where the fog settles thickest against the canal walls."
+    },
+    {
+      "Id": 19,
+      "Look": "A maze of wooden stalls and hanging nets under a heavy, grey sky."
+    },
+    {
+      "Id": 20,
+      "Look": "Rotting timber beams jutting from the shingle, covered in seaweed and salt spray."
+    },
+    {
+      "Id": 21,
+      "Look": "marble steps into a misty canal, shuttered chapel, moored gondolas, customs house across the water"
+    },
+    {
+      "Id": 22,
+      "Look": "The interior is shadowed, with pews arranged in rows facing a silent altar."
+    },
+    {
+      "Id": 23,
+      "Look": "A low-angle shot looking up the steep, dark stairs from the bottom, showing the silhouettes of the party descending into the gloom."
+    },
+    {
+      "Id": 24,
+      "Look": "narrow stone walk beside dark canal water"
+    },
+    {
+      "Id": 25,
+      "Look": "A dark cave mouth"
+    },
+    {
+      "Id": 26,
+      "Look": "A murky, sludge-filled basin between the marble stairs and the canal wall."
+    },
+    {
+      "Id": 27,
+      "Look": "worn stone stair descending into darkness"
+    },
+    {
+      "Id": 28,
+      "Look": "Dimly lit, smelling of salt and decay."
+    },
+    {
+      "Id": 29,
+      "Look": "Narrow, damp alleyways are choked with wooden stalls and rusted iron hooks, all slicked by a layer of grey condensation and fish scales. Dim lanterns cast long, trembling shadows across the cobblestones, struggling to pierce the thick, salt-heavy fog that clings to the dark canal water."
+    },
+    {
+      "Id": 30,
+      "Look": "Slick, grey stones under a heavy mist."
+    },
+    {
+      "Id": 31,
+      "Look": "ConnectTo: the-deep-stair"
+    },
+    {
+      "Id": 32,
+      "Look": "rotten wooden jetty and boathouse on a grey shore"
+    }
+  ],
+  "Shots": [
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 1,
+      "Place": "The Broken Gate",
+      "Shot": "A high-angle shot looking down at the unconscious Hilde and the corpse of Pip lying amidst the rubble of the Broken Gate, with two goblin silhouettes watching from the darkness."
+    },
+    {
+      "Description": "A narrow walk beside dark canal water.",
+      "Id": 2,
+      "Place": "Canal Walk",
+      "Shot": "A low-angle shot from behind Ysolde\u0027s shoulder, looking through the fog at a hooded bandit emerging from the mist, dagger drawn but hands raised."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 3,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A high-angle shot looking down at the wet, dark marble steps; Ysolde lies prone and motionless near the water\u0027s edge while Fenn lies slumped nearby, as a bandit looms over them with a glinting scimitar."
+    },
+    {
+      "Description": "A steep, winding staircase carved directly from dark, damp granite, where the steps are uneven and worn smooth by centuries of use. Faint, flickering light clings to the weeping moss in the crevices of the stone walls, casting long, dancing shadows down the spiral descent.",
+      "Id": 4,
+      "Place": "The Descent Stairs",
+      "Shot": "A low-angle shot looking up the stairs; Hilde stands firm with shield raised, while Pip crouches over a map, as small pebbles dance on the steps between them."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 5,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A low-angle shot from the canal looking up at Ysolde and Fenn on the marble steps; in the foreground, Silas is hunched over the Shadowed Gondola, frantically scrubbing the floorboards as thick fog swirls around the boat."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 6,
+      "Place": "Cliff Foot",
+      "Shot": "Bram stands over the fallen Grey Wolf, his sword dripping, while Mira lies motionless on the shingle beach behind him."
+    },
+    {
+      "Description": "A weathered wooden pier jutting into the mist, cluttered with empty crates and slick with sea spray.",
+      "Id": 7,
+      "Place": "The Silver Hook",
+      "Shot": "Fenn is hunched over the oily crate, licking his lips with a grimace, while Ysolde swings a large branch at a small wooden boat in the background."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 8,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A wide shot from the water looking up at the stone steps; Ysolde and Fenn emerge from a thick, grey wall of fog, looking disoriented."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 9,
+      "Place": "Cliff Foot",
+      "Shot": "Bram and Mira sit huddled together under the overhang of a black cliff, a small lantern casting long shadows against the wet stones as they confer."
+    },
+    {
+      "Description": "A small, decaying chapel smelling of salt and stale incense. The air is heavy with the scent of old wood and damp stone.",
+      "Id": 10,
+      "Place": "Saint Orla\u0027s Chapel",
+      "Shot": "Low angle looking from the chapel window into the dark alley; Fenn\u0027s face is partially visible in the shadows as he reaches toward a small, coughing boy emerging from the fog."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 11,
+      "Place": "Cliff Foot",
+      "Shot": "A low-angle shot from the water\u0027s edge looking up at Mira mid-splash in the grey surf, with Bram standing nearby and the smuggler silhouetted on the ledge above."
+    },
+    {
+      "Description": "A narrow walk beside dark canal water.",
+      "Id": 12,
+      "Place": "Canal Walk",
+      "Shot": "A low-angle shot from the canal\u0027s edge looking up at the dark, looming silhouettes of bandits emerging from the thick fog, with Ysolde\u0027s slumped form in the foreground."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 13,
+      "Place": "The Broken Gate",
+      "Shot": "Low angle looking up at Hilde as she shouts, with Pip flinching beside her; in the foreground, a copper pot rolls toward the camera near the dark stairs."
+    },
+    {
+      "Description": "A steep, winding staircase carved directly into the mountain\u0027s throat, slick with condensation and ancient dust. The air grows noticeably colder and smells of damp earth and old iron as the descent continues.",
+      "Id": 14,
+      "Place": "The Sunken Stair",
+      "Shot": "A low-angle shot looking up the steep, winding stairs; Hilde is silhouetted against the gloom, while Pip points upward toward a thin, shimmering line of air in the dust."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 15,
+      "Place": "The Broken Gate",
+      "Shot": "A wide shot of the Broken Gate at twilight; Hilde lies prone and motionless in the foreground rubble, Pip\u0027s body nearby, as the dark maw of the stairs looms behind them."
+    },
+    {
+      "Description": "A rotten jetty and a boathouse along the shore path.",
+      "Id": 16,
+      "Place": "Old Ferry Landing",
+      "Shot": "Bram kneels in the mud over the unconscious Mira, his hands pressed to her shoulder, while the scarred wolf circles him through the rain."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 17,
+      "Place": "Cliff Foot",
+      "Shot": "A wide shot of the shingle beach in the rain; Bram stands firm with his longsword drawn, while the Scarred Wolf turns to flee toward the shore path, limping heavily."
+    },
+    {
+      "Description": "A small, decaying chapel smelling of salt and stale incense. The air is heavy with the scent of old wood and damp stone.",
+      "Id": 18,
+      "Place": "Saint Orla\u0027s Chapel",
+      "Shot": "A high-angle shot looking down at Ysolde and Fenn in the dim, salt-stained chapel; Ysolde is looking toward a heavy tapestry while Fenn is poised at the window, looking out into the grey fog."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 19,
+      "Place": "The Broken Gate",
+      "Shot": "Hilde stands tall over a fallen goblin, her warhammer raised, while the surviving goblin cowers in the rubble of the gate."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 20,
+      "Place": "Cliff Foot",
+      "Shot": "A low-angle shot from the shingle beach looking up at the bandit lunging with a scimitar, while Bram\u0027s shield looms in the foreground and Mira\u0027s hand, still holding coins, is visible in the corner."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 21,
+      "Place": "Cliff Foot",
+      "Shot": "A low angle looking up at Bram\u0027s broad silhouette as he pulls himself onto a narrow, wet stone ledge, while Mira waits in the shadows of the cave mouth."
+    },
+    {
+      "Description": "A narrow walk beside dark canal water.",
+      "Id": 22,
+      "Place": "Canal Walk",
+      "Shot": "A high-angle shot looking down at Fenn kneeling over Ysolde on the wet, dark stones of the canal walk, with the silhouette of Pike watching from a distance in the fog."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 23,
+      "Place": "The Broken Gate",
+      "Shot": "Hilde leans toward Gammer Wen with a sincere expression, while the hermit continues sorting herbs on her stone, looking skeptical."
+    },
+    {
+      "Description": "A terrifyingly vast underwater cavern where the currents accelerate into violent, swirling vortices. The darkness here is absolute, broken only by the occasional bioluminescent flicker of deep-sea life.",
+      "Id": 24,
+      "Place": "The Echoing Maw",
+      "Shot": "Looking up from the dark, oily water of the Echoing Maw toward a small, glowing brazier and a silhouette on a distant pier."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 25,
+      "Place": "Cliff Foot",
+      "Shot": "A wide shot of the rocky coastline under a grey, misty sky; Mira is bent low inspecting the wet stones while Bram stands tall, looking out at the empty, churning sea."
+    },
+    {
+      "Description": "Jagged, dark outlines of docks and silhouettes in leather coats emerge from a thick, grey fog, illuminated only by the dim light of the canal. The stone walls are slick with green moss, and the dark water laps rhythmically against the masonry amidst a heavy mist that smells of brine and iron.",
+      "Id": 26,
+      "Place": "The Fish Market",
+      "Shot": "A low-angle shot looking past Ysolde and Fenn toward the silhouettes of the Oilskin Thugs, their brass seals glinting faintly in the fog."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 27,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A low-angle shot from the marble steps looking up at a dark, weeping gondola emerging from thick grey fog, a hooded silhouette at the stern."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 28,
+      "Place": "The Broken Gate",
+      "Shot": "Hilde stands with her shield raised, mouth open in a shout, while Pip crouches nearby looking at a pile of metal scraps in the shadows of the gate."
+    },
+    {
+      "Description": "A vast, flooded chamber where the ceiling is lost to shadow and the floor is a graveyard of ancient, barnacle-encrusted stone.",
+      "Id": 29,
+      "Place": "The Sunken Grotto",
+      "Shot": "A wide shot from below looking up at the two small, dark silhouettes of Mira and Bram being tossed by swirling, bioluminescent currents in a massive underwater cavern."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 30,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "Ysolde stands alert by the canal edge listening to the water, while Fenn walks beside her looking distracted, both framed by the thick morning fog."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 31,
+      "Place": "Cliff Foot",
+      "Shot": "Low angle looking up at Bram as he pulls himself onto a narrow, wet ledge, while below, a large, menacing man in leather armor works a metal tool against a piece of silver in the rain."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 32,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "Fenn leans toward a weeping Sister Calla on the wet marble steps, while in the background, a shadow looms at the top of the stairs."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 33,
+      "Place": "The Broken Gate",
+      "Shot": "A low-angle shot looking up at Hilde, Pip, and Holt as they stand at the edge of the pitch-black stairwell, their silhouettes framed by the moonlight."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 34,
+      "Place": "Cliff Foot",
+      "Shot": "A low-angle shot looking up at Mira and Bram as they stumble out of thick ferns, while a shadowy, angry man with a club looms from the dark pine trunks in the foreground."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 35,
+      "Place": "Cliff Foot",
+      "Shot": "A low angle looking up from the wet shingle; Bram is hunched over Mira, pressing a cloth to his bleeding arm, while the scarred wolf looms in the rain just out of reach."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 36,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "Ysolde stands before the towering, dark wooden doors of the customs house, her hand raised in a gesture of command, while a single eye watches her through a narrow shuttered slit."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 37,
+      "Place": "The Broken Gate",
+      "Shot": "A high-angle shot looking down at the unconscious Hilde and Pip amidst rubble, with a goblin looming over them and a dark, armored shape emerging from the shadows in the background."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 38,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A low-angle shot from the water\u0027s edge looking up at the marble steps; a soot-stained laborer is partially submerged in the dark muck, desperately hauling a heavy, dripping wooden crate toward a small, dark skiff."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 39,
+      "Place": "Cliff Foot",
+      "Shot": "A low-angle shot from the beach looking up at the smuggler\u0027s skiff; a bandit stands in the shadows of the boat, aiming a crossbow at Bram, who stands tall in the rain."
+    },
+    {
+      "Description": "A small, relatively flat section of the stairs where the descent pauses. The stone is slick and the shadows are deep.",
+      "Id": 40,
+      "Place": "The Deep Stair Landing",
+      "Shot": "Hilde and Pip sitting back-to-back on a narrow stone ledge of the Deep Stair, Pip sketching by torchlight while Hilde grips her warhammer."
+    },
+    {
+      "Description": "A sprawling, chaotic maze of wet cobblestones, wooden stalls, and slick walkways. The air is thick with the stench of brine, guts, and heavy mist.",
+      "Id": 41,
+      "Place": "The Fish Market",
+      "Shot": "Low angle looking up at Captain Vane, who is hunched over a gondola in a narrow, foggy alley, looking up in terror at the camera."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 42,
+      "Place": "Cliff Foot",
+      "Shot": "A low-angle shot of Bram, battered and bleeding, bracing his shield as the Scarred Wolf circles him on the wet shingle beach."
+    },
+    {
+      "Description": "Narrow, damp alleyways are choked with wooden stalls and rusted iron hooks, all slicked by a layer of grey condensation and fish scales. Dim lanterns cast long, trembling shadows across the cobblestones, struggling to pierce the thick, salt-heavy fog that clings to the dark canal water.",
+      "Id": 43,
+      "Place": "The Fish Market",
+      "Shot": "Ysolde and Fenn stand amidst the narrow, misty alleyways of the Fish Market, looking at empty stalls while fishmongers hurry past them."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 44,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "Ysolde, soaked and grim-faced, stands on the wet marble steps pointing a finger at the dark, imposing windows of the Customs House, while Fenn huddles nearby, looking small and drenched."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 45,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A wide shot from the canal looking up at the steps; Fenn is gesturing wildly toward the fog while a terrified bystander points toward the market, the stone steps under Ysolde\u0027s feet appearing to ripple slightly."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 46,
+      "Place": "Cliff Foot",
+      "Shot": "A wide shot of the shingle beach under a heavy grey sky, showing the empty skiff drifting in the surf and a dark trail of footprints leading toward a cave mouth high on the cliff."
+    },
+    {
+      "Description": "A yawning shadow in the black cliff, damp and smelling of salt and old rot.",
+      "Id": 47,
+      "Place": "Dark Cave Mouth",
+      "Shot": "A claustrophobic, low-angle shot from underwater looking up at Mira and Bram\u0027s silhouettes as they are swept into a dark, swirling tunnel."
+    },
+    {
+      "Description": "A narrow, stagnant waterway choked by thick, swirling fog, its dark waters reflecting only the jagged silhouettes of rotting wooden piers and crumbling stone embankments.",
+      "Id": 48,
+      "Place": "The Black Canal",
+      "Shot": "Fenn stands with his hands outstretched and empty, looking sheepish, while a customs official in the fog-shrouded background laughs openly."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 49,
+      "Place": "Cliff Foot",
+      "Shot": "A low-angle shot from the shingle beach looking up at the black-sailed skiff as it touches the old ferry landing, with Mira and Bram silhouetted against the grey rain."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 50,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "Ysolde and Fenn walking up the slick, mossy marble steps of Saint Orla\u0027s, the fog swallowing the market behind them."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 51,
+      "Place": "Cliff Foot",
+      "Shot": "Mira sits on a wet stone scraping her hands with a rock, while Bram is mid-splash in the shallow tide, arms flailing."
+    },
+    {
+      "Description": "A quiet, silt-heavy pocket of the canal where the current slows, filled with debris and half-submerged cargo.",
+      "Id": 52,
+      "Place": "The Shallow Inlet",
+      "Shot": "A low-angle shot from underwater looking up at a flickering lantern light through murky, silt-filled water, with the silhouettes of Ysolde and Fenn drifting helplessly below."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 53,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A low-angle shot from the canal looking up at the marble steps; Ysolde stands over the wounded Fenn, mace raised, while a bandit looms in the fog."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 54,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A wide shot of the marble steps; Fenn lies slumped and unconscious on the wet stone while Ysolde stands over the fallen Crossbow Bandit, her mace raised."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 55,
+      "Place": "Cliff Foot",
+      "Shot": "Mira mid-splash in the grey, churning surf, looking toward a frantic man standing on the shingle beach."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 56,
+      "Place": "The Broken Gate",
+      "Shot": "Pip is hunched over a map case, quill in hand, while Hilde stands guard with her warhammer drawn, looking into the pitch-black stairwell."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 57,
+      "Place": "Cliff Foot",
+      "Shot": "Mira mid-leap between two dark, wet rocks, water spraying around her, with the silhouette of the Ferryman watching from the shore in the background."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 58,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A low-angle shot of Fenn sneering at a red-faced Vane, with the dark, misty canal and the silhouette of the customs house looming behind them."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 59,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "Fenn leans over a cluttered customs desk in the dim light of the customs house, pulling a scrap of paper from beneath a brass weight while Ysolde watches from the doorway."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 60,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A wide shot from the canal looking up the steps; Fenn stands tall and imposing over a collapsed, weeping Sister Calla, while Ysolde watches the dying man in the foreground."
+    },
+    {
+      "Description": "A narrow walk beside dark canal water.",
+      "Id": 61,
+      "Place": "Canal Walk",
+      "Shot": "A wide shot from the canal looking up at Ysolde kneeling over the unconscious Fenn on the wet marble, surrounded by swirling, impenetrable white fog."
+    },
+    {
+      "Description": "A steep, winding stone staircase descending into the gloom. The steps are slick with dampness and littered with ancient dust.",
+      "Id": 62,
+      "Place": "The Deep Stair",
+      "Shot": "A wide shot from behind Hilde, looking past her heavy shield toward the dark, narrow staircase where Pip\u0027s silhouette is just beginning to vanish into the shadows."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 63,
+      "Place": "The Broken Gate",
+      "Shot": "Pip stumbling slightly in the dim light of the torch, looking startled, while Hilde stands firm with her shield raised, staring into a patch of unnatural darkness near the stairs."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 64,
+      "Place": "The Broken Gate",
+      "Shot": "Pip leans down to pick up a scrap of parchment from the oily ground, while Hilde stands guard with her shield raised, the torchlight struggling against the thick, black smoke-like darkness."
+    },
+    {
+      "Description": "A damp, hollowed-out sanctuary filled with the scent of brine and old incense. Shadows cling to the vaulted ceiling, and the floor is slick with condensation.",
+      "Id": 65,
+      "Place": "Saint Orla\u0027s Chapel Interior",
+      "Shot": "A wide shot from the chapel window looking down at the stone steps; Ysolde stands mid-shout toward a crowd of blurred, unmoving figures, while Vane\u0027s gondola vanishes into a wall of grey fog in the foreground."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 66,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A low-angle shot from the water looking up at a nervous, scarred gondolier standing in a dark gondola, with Ysolde and Fenn silhouetted against the thick fog on the marble steps."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 67,
+      "Place": "Cliff Foot",
+      "Shot": "A low angle looking up from the shingle; Bram is turning to run toward the path while Mira is being slammed back into the wet stones by the scarred wolf\u0027s jaws."
+    },
+    {
+      "Description": "A narrow, slippery path of wet stones and crushed shells leading from the alcove down to the beach.",
+      "Id": 68,
+      "Place": "Shingle Path",
+      "Shot": "A low-angle shot looking up at Mira and Bram as they descend a steep, wet shingle path toward a misty, grey beach."
+    },
+    {
+      "Description": "A chaotic expanse of wet cobblestones, the smell of brine and rotting scales, and narrow walkways between stalls.",
+      "Id": 69,
+      "Place": "Fish Market Docks",
+      "Shot": "A wide shot of the Fish Market Docks, Ysolde and Fenn standing small and isolated amidst swirling grey fog and the dark, wet silhouettes of market stalls."
+    },
+    {
+      "Description": "A narrow, debris-strewn ledge halfway down the initial descent. The air is colder here, and the sounds from below are more distinct.",
+      "Id": 70,
+      "Place": "The First Landing",
+      "Shot": "Low angle looking up at Pip pointing toward a narrow crack in the stone wall while Hilde kneels amidst a pile of unmovable rubble."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 71,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A low-angle shot from the canal looking up at the marble steps; Fenn lies prone and bleeding near the edge, while a Crossbow Bandit looms over him, his scimitar raised."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 72,
+      "Place": "Cliff Foot",
+      "Shot": "Mira stands tall and confident, gesturing toward the shore path while Warden Brannoch watches with a skeptical but yielding expression."
+    },
+    {
+      "Description": "Worn steps descend into the dark below the gate.",
+      "Id": 73,
+      "Place": "The Stair Down",
+      "Shot": "A wide shot from behind the party looking toward the dark mouth of the stairs; Pip is mid-draw with his bow, Hilde is a solid silhouette with her shield raised, and a goblin is a blurring shape retreating into the shadows."
+    },
+    {
+      "Description": "A shallow, dry alcove beneath a granite overhang, tucked away from the direct spray of the sea.",
+      "Id": 74,
+      "Place": "Sheltered Alcove",
+      "Shot": "A wide shot from the beach looking up at a dark granite overhang where Mira is huddled in her cloak and Bram stands guard with his shield, silhouetted against the dim, rainy moonlight."
+    },
+    {
+      "Description": "A shallow, silt-filled area at the base of the marble steps, choked with dark canal water and debris.",
+      "Id": 75,
+      "Place": "The Muck Beneath the Steps",
+      "Shot": "Fenn leans over the edge of a rotting wooden boat in the murky canal, holding up a tarnished ring, while Ysolde looks on from the muddy bank."
+    },
+    {
+      "Description": "A terrifyingly vast underwater cavern where the currents accelerate into violent, swirling vortices. The darkness here is absolute, broken only by the occasional bioluminescent flicker of deep-sea life.",
+      "Id": 76,
+      "Place": "The Echoing Maw",
+      "Shot": "A wide, low-angle shot looking up from the dark depths; Bram is sinking vertically, arms outstretched, while Mira is being pulled horizontally into a dark, swirling void, both silhouetted against faint bioluminescent flickers."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 77,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "Low angle looking up at Fenn dangling awkwardly by his shoulders from a wet cloak, while Ysolde reaches into the dark canal water with her mace."
+    },
+    {
+      "Description": "A shallow, silt-filled area at the base of the marble steps, choked with dark canal water and debris.",
+      "Id": 78,
+      "Place": "The Muck Beneath the Steps",
+      "Shot": "Ysolde and Fenn huddle under a torn, dripping blue canvas awning near the dark canal, looking exhausted and damp as the grey dawn breaks through the fog."
+    },
+    {
+      "Description": "A cluster of salt-crusted timber docks and stone piers extends into the dark, churning grey of the sea. Low, wind-battered wooden sheds with sodden thatch roofs huddle together along the shoreline, illuminated by the flickering, orange glow of pitch-soaked torches.",
+      "Id": 79,
+      "Place": "The Ferry Landing",
+      "Shot": "A low-angle shot from underwater looking up at Mira and Bram being swept into a dark, narrow rock chimney by a surge of black, oily water."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 80,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A high-angle shot looking down the steps; Ysolde is mid-stride halfway down, while Fenn is splashing into the dark canal water in the foreground, with the fog swallowing the background."
+    },
+    {
+      "Description": "A wide, subterranean corridor where the ceiling arches high above, lined with crumbling alcoves and ancient, weathered statues. The air here is heavy with the scent of wet stone and old, stagnant dust.",
+      "Id": 81,
+      "Place": "The Low Vaults",
+      "Shot": "A low-angle shot looking up at Hilde as she holds a torch high, her shadow stretching long against the wide, wet stone walls of the passage, while Pip follows closely behind her in the gloom."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 82,
+      "Place": "Cliff Foot",
+      "Shot": "Mira crouched by Bram on the slick shingle beach, checking his gear while rain pours around them."
+    },
+    {
+      "Description": "A rotten jetty and a boathouse along the shore path.",
+      "Id": 83,
+      "Place": "Old Ferry Landing",
+      "Shot": "A wide shot from the sea looking toward the jetty; a lone, wounded soldier stands on the rotting wood, silhouetted against the grey rain, as a large, scarred wolf emerges from the mist in the foreground."
+    },
+    {
+      "Description": "A steep, winding stone staircase descending into the gloom. The steps are slick with dampness and littered with ancient dust.",
+      "Id": 84,
+      "Place": "The Deep Stair",
+      "Shot": "A low-angle shot looking up the stairs; Hilde is mid-stumble against a wet wall, Pip is drawing a bow, and a goblin\u0027s silhouette is leaping from a dark alcove."
+    },
+    {
+      "Description": "A rotten jetty and a boathouse along the shore path.",
+      "Id": 85,
+      "Place": "Old Ferry Landing",
+      "Shot": "A wide shot from behind Bram, who sits slumped against a dark, weathered boathouse, his silhouette small against the vast, grey, rain-swept ocean."
+    },
+    {
+      "Description": "A sprawling, chaotic maze of wet cobblestones, wooden stalls, and slick walkways. The air is thick with the stench of brine, guts, and heavy mist.",
+      "Id": 86,
+      "Place": "The Fish Market",
+      "Shot": "A high-angle shot looking down into the fish market; Fenn is in the foreground, looking through the crowd at a trembling man in a gondola partially obscured by thick fog."
+    },
+    {
+      "Description": "A weathered wooden pier jutting into the mist, cluttered with empty crates and slick with sea spray.",
+      "Id": 87,
+      "Place": "The Silver Hook",
+      "Shot": "A wide shot from below the water\u0027s surface, showing Ysolde\u0027s silhouette struggling with green weeds and Fenn\u0027s legs kicking uselessly in the dark, silt-heavy water."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 88,
+      "Place": "The Broken Gate",
+      "Shot": "Pip sprawled on the stone floor next to a tilted, rusted mine cart, looking sheepish, while Hilde watches with a worried expression in the dim light of the Broken Gate."
+    },
+    {
+      "Description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "Id": 89,
+      "Place": "The Broken Gate",
+      "Shot": "A low-angle shot looking up at Hilde swinging her hammer while Pip recoils from a goblin\u0027s blade in the dusty light of the gate."
+    },
+    {
+      "Description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market.",
+      "Id": 90,
+      "Place": "Saint Orla\u0027s Steps",
+      "Shot": "A wide shot from the steps looking toward the fog; Fenn is mid-gesture, looking flustered, while Vane\u0027s silhouette is already dissolving into the grey mist."
+    }
+  ]
+}

@@ -111,6 +111,12 @@ let all: Net list =
       // Charges for SRD gear set to the SRD price, as the Resolver wrote them (#133, `Rulings.fixPrices`).
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
+      // Coin that repeats a treasure's worth (#413, `TreasureCoin`), or a purse its paid coin (#354, `Promises.paidFrom`).
+      acts "moneyTwice" None None (drops "moneydropped")
+      // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
+      acts "foundTwice" None None (drops "copydropped")
+      // A thing there to be taken that the answer only made, taken instead (#424, `FoundTwice.instead`).
+      acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
@@ -176,4 +182,4 @@ let read (counted: Counted) =
     |> List.choose (fun key -> key.Read |> Option.map (fun read -> key.Name, read counted))
 
 /// The names of the side questions' seconds.
-let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass" ]
+let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass"; "setting" ]

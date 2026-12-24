@@ -42,7 +42,12 @@ let private applied (ops: Op list) =
 
     Decide.applyInOrder context beach ops
 
-let private refused ops = (applied ops).Rejected |> List.map _.Op
+/// What code drops of an answer, when that is all that is wrong with it: a repair is asked for whatever is rejected.
+let private droppedOf (applied: Decide.Applied) =
+    Expect.isEmpty applied.Rejected "nothing to repair"
+    applied.Idle |> List.map (fun (_, refused) -> refused.Op)
+
+let private refused ops = droppedOf (applied ops)
 
 [<Tests>]
 let tests =
@@ -51,9 +56,6 @@ let tests =
         [ test "silver picked up is not also its worth in coin, whichever is written first" {
               for ops in [ [ take "silver" "mira"; coin mira 300 ]; [ coin mira 300; take "silver" "mira" ] ] do
                   Expect.equal (refused ops) [ coin mira 300 ] "the coin"
-
-              let why = (applied [ take "silver" "mira"; coin mira 300 ]).Rejected[0].Errors |> List.last
-              Expect.stringContains why "the Silver is worth 3 gp already" "why"
           }
 
           test "so for a new treasure, a giver's purse, and one a member holds already" {
@@ -67,8 +69,7 @@ let tests =
                       Denials = Some(Denials.ofPage taken []) }
 
               Expect.equal
-                  ((Decide.applyInOrder context taken [ take "purse" "mira"; coin mira 2000 ]).Rejected
-                   |> List.map _.Op)
+                  (droppedOf (Decide.applyInOrder context taken [ take "purse" "mira"; coin mira 2000 ]))
                   [ coin mira 2000 ]
                   "taken again"
           }
@@ -118,7 +119,7 @@ let tests =
                       Denials = Some(Denials.ofPage owning []) }
 
               for ops in [ [ take "purse" "old-tam"; coin mira 2000 ]; [ coin mira 2000; take "purse" "old-tam" ] ] do
-                  Expect.isEmpty (Decide.applyInOrder context owning ops).Rejected "a treasure sold at its worth"
+                  Expect.isEmpty (droppedOf (Decide.applyInOrder context owning ops)) "a treasure sold at its worth"
           }
 
           test "a giver's payment goes with the coin nobody gets" {
@@ -135,7 +136,7 @@ let tests =
                   [ [ take "purse" "bram"; coin (CharacterId "old-tam") -2000; coin bram 2000 ]
                     [ take "purse" "bram"; coin (CharacterId "old-tam") -2000; coin bram 1000; coin mira 1000 ] ] do
                   let applied = play ops
-                  Expect.equal (applied.Rejected |> List.map _.Op) ops.Tail "both sides of the coin"
+                  Expect.equal (droppedOf applied) ops.Tail "both sides of the coin"
                   Expect.equal (tams applied.World) (tams rich) "Tam keeps his coin"
           }
 
@@ -144,4 +145,11 @@ let tests =
                   (refused [ take "purse" "mira"; coin mira 2000; take "silver" "bram" ])
                   [ coin mira 2000 ]
                   "Bram keeps the silver he picked up"
+          }
+
+          test "another fault in the answer still calls for the repair, and only it is told (#413)" {
+              let unknown = take "crown" "bram"
+              let applied = applied [ take "silver" "mira"; coin mira 300; unknown ]
+              Expect.equal (applied.Rejected |> List.map _.Op) [ unknown ] "the repair"
+              Expect.equal (applied.Idle |> List.map fst) [ 1 ] "the coin, by its place in the answer"
           } ]
