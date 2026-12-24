@@ -33,9 +33,9 @@ type Outcome =
 /// fresh, unseen items on whose thing a his/her/their names), `adversarial` for the rule-breaking set (#28), `view`
 /// for what the players may not see (#247: hidden or unnamed people, and look-alikes in plain sight), `view-blind` its
 /// blind confirmation, `hostile` the hostile checks on absent people (#256),
-/// `ready-blind` getting ready, blows and moves (#322, blind), `blows` blows at things (#314), `blows-blind` its blind
-/// half and `blows-other` its unmarked lines. Anything
-/// else is an error, never the main set.
+/// `ready-blind` and `ready-blind2` getting ready, blows and moves (#322, both blind), `blows` blows at things
+/// (#314), `blows-blind` its blind half and `blows-other` its unmarked lines. Anything else is an error, never the main
+/// set.
 let setName (set: string option) =
     match set with
     | None -> Ok "interpreter"
@@ -47,6 +47,7 @@ let setName (set: string option) =
     | Some "view-blind" -> Ok "interpreter-view-blind"
     | Some "hostile" -> Ok "interpreter-hostile"
     | Some "ready-blind" -> Ok "interpreter-ready-blind"
+    | Some "ready-blind2" -> Ok "interpreter-ready-blind2"
     | Some "blows" -> Ok "interpreter-blows"
     | Some "blows-blind" -> Ok "interpreter-blows-blind"
     | Some "blows-other" -> Ok "interpreter-blows-other"
@@ -54,7 +55,7 @@ let setName (set: string option) =
     | Some "play-confirm" -> Ok "interpreter-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind, hostile, ready-blind, blows, blows-blind, blows-other, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, owner, adversarial, features, view, view-blind, hostile, ready-blind, ready-blind2, blows, blows-blind, blows-other, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
