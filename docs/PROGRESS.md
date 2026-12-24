@@ -38,6 +38,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #434 the opening's crate or boat is not in the state (24 Dec, counted; `docs/design/opening-thing.md`). **Next:** replay the 39 tries (`spikes/opening-thing-434/replay.fsx`, 35 min GPU).
 - #414, #362 smaller web page, Core and Engine (24 Dec; two parts of #414 and groups 1 and 2 of #362 are live). The rest waits for #328, #329, #433 and the branches that change `Resolve.fs`.
 - #328 trade in real stories, step 1b and step 3 (24 Dec; `docs/design/trade-1b.md`). The plot step asks what a new person sells; the next page is told of the deals; a finished deal is not charged again; a sale in words to a shopkeeper pays what the counter pays. Marks 1 to 5 pass, mark 4 on its limit; mark 6 holds for priced things. **Next:** Ryan tries the screen; the deal's line could say plainly who paid.
+- #471 the next page is told who paid at the counter (24 Dec; branch `claude/deal-payer-471`; `docs/design/trade-1b.md` section 11). Code and unseen set `evals/deals/sales.json` done. **Next:** question B's tuning set twice (more than 1 of 48 wrong: stop), then marks 3 to 5 once, in three jobs.
 - #365 a map for each act (24 Dec, live; `docs/design/map-acts.md`). Nothing opens a second map until #327 does.
 - #381, #387, #393 why every page sounds the same (23 Dec, offline part live; `docs/design/same-pages.md`). `RPGGen.Eval sameness <run>` measures it. The wordings are being tried on the branches below.
 
