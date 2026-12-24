@@ -84,3 +84,22 @@ A mark that fails is recorded and not moved.
 "Athletics" seems to start as the token "Ath", which the grammar bars for both names, and Arcana lost none of 6. So the shared
 "A" may not be the whole cause. The replay prints the odds from before the grammar where each kind of check begins. They show
 whether the model wanted a skill there, and whether "Balance" or "Bluff" now leads to `BareAbility`.
+
+## 6. The seen run (24 Dec, 00:50): one mark failed
+
+Log: `.run/351/seen.log` (not committed). One run each, 140 lines.
+
+| | Head | `BareAbility` | Mark |
+|---|---|---|---|
+| Athletics or Acrobatics (30): written plain | 11 | 2 | at most 5: **passed** |
+| the same: right skill | 19 | 27 | up by at least 5: **passed** |
+| Raw force (16): written plain | 12 | 2 | at least 8: **failed** |
+| the same: written Athletics | 3 | 13 | |
+| No roll needed (82): rolls | 55 | 56 | none on this set |
+| Other skills (12): right | 8 | 8 | none on this set |
+
+So the name mends the lost skill and takes the plain check away from raw force. **The blind set was not run**, and stays unspent.
+
+**What the odds show.** Where the first check of an answer begins, the model wants to write `skill`, in small letters, for raw force
+as well as for a climb. The grammar bars it and leaves only our names. So the plain check on raw force came mostly from our name, not
+from the model's own reading, and the new name lost it.
