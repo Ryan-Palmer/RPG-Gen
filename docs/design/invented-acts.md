@@ -117,3 +117,18 @@ jobs of at most 10 minutes. The coordinator books the play-mode slot.
 
 **What it may do for #436.** 10 of its 25 lost acts were missing from the plan. The same readers' "missing" marks show whether this
 sentence brings them back. The 14 that the beat left out are not touched.
+
+## 7. Results
+
+**Tuning (24 Dec, 68 seen lines, one blind reader, `tuning-read.jsonl`): wording A is chosen and frozen.**
+
+| | Head | A | B |
+|---|---|---|---|
+| Plans with an invented act | 20 | **6** | 9 |
+| Plans with an act missing | 17 | 8 | 8 |
+| Evenings with an act missing, of 12 | 8 | 2 | 2 |
+| Actions a plan | 2.21 | 2.47 | 3.99 |
+| Checks in all | 100 | 93 | 166 |
+| Seconds a plan, median | 2.5 | 2.3 | 3.7 |
+
+Both pass the rule, and A has fewer invented acts. B also writes the same act twice for each hero and gives acts to others at the place.
