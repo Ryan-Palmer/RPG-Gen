@@ -269,10 +269,25 @@ Round 2 (`20261224-075255-348-pages-tune2`, build `df5df32a`): no club on a harm
 | P1 | 20 of 20 stops end at the thing, no deed or word made up for the party | pass |
 | P2 | 8 of 8 threats seen ahead, no blow, nobody hurt. Doubtful: on both pages with a wolf a hero's hand goes to a weapon | pass |
 | P3 | 16 of 16 quiet journeys have no event and no new person | pass |
-| P4 | 48 of 48 end where code put the party; no unknown place is named. Doubtful: on 5 the place is reached only as a sight ahead (43 without them, which would fail) | pass |
+| P4 | 43 of 48 end where code put the party; no unknown place is named. On 5 the place is only seen ahead: the reader let them pass, but no such reading was written down before the run | **fail** |
 | P5 | none of 4 says that something waits there | pass |
 
-What the marks do not count: whether the thing is told right. The reader found it clearly wrong on 4 of the 22 stops that come from the road table (pages 9, 12, 16, 31: bruises became broken limbs, a sawyer spoke of himself as "he", sold puppets became real constables, a wreck elsewhere stood by the road), and in doubt on 9 more. On 3 of the 4 pages with a night the hours or days are off, since the beat tells the camp before all the hours of walking. The walk takes half the page and what is wanted of the party is often left out. The pages also open alike ("the rhythmic squelch of boots", "suddenly the path was blocked"). A next round of the note should give the walk a sentence or two and the thing the rest; it needs new pages, since these are spent.
+What the marks do not count: whether the thing is told right. The reader found it clearly wrong on 4 of the 22 stops that come from the road table (pages 9, 12, 16, 31: bruises became broken limbs, a sawyer spoke of himself as "he", sold puppets became real constables, a wreck elsewhere stood by the road), and in doubt on 9 more. On 3 of the 4 pages with a night the hours or days are off, since the beat tells the camp before all the hours of walking. The walk takes half the page and what is wanted of the party is often left out. The pages also open alike ("the rhythmic squelch of boots", "suddenly the path was blocked"). So the page did not land (coordinator, 24 December), and the note gets another round.
+
+**The second set, `pages-2`** (written down and committed before the wording was changed, and before any of its pages was written): 48 pages on three new maps, with rows of the road table that no other set tells: 8 quiet, 8 with nights, 8 threats, 4 pieces of news, 18 other stops from the table, 2 of weather. Two blind readers, each alone, with the brief `evals/roads/pages-reader.md`. **A page has a fault when either reader is sure of it, or when both doubt it**; the marks count those pages, whoever saw them.
+
+| | Set | Mark |
+|---|---|---|
+| P1 | 20 stops (18 from the table, 2 of weather) | at least 18 end at the thing, with no deed or word made up for the party |
+| P2 | 8 threats | all 8 seen in time: no blow, nobody hurt |
+| P3 | 16 journeys that nothing stops | at least 15 have no event and no new person |
+| P4, strict | all 48 | at least 47 end where code put the party, and a place that is only seen ahead is not reached; none names a place that Decided does not have |
+| P5 | 4 pieces of news | none says that something waits there |
+| P6 | 22 told from the road table | at most 1 has its facts wrong |
+| P7 | the same 22 | at least 18 tell what the person wants; with nobody by it, what makes the thing worth stopping for |
+| P8 | the 8 quiet journeys with nights | at least 7 have the nights and the hours right |
+
+Reported, no mark: how alike the pages begin (`Openings` in `summary.json`: the ten commonest image words of the first two sentences, by share of pages). The first set's pages, being spent, are now for tuning: `pages-tune-2` is the first page of each of its 24 cases.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 

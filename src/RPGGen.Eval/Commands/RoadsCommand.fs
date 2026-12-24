@@ -2,6 +2,7 @@
 module RPGGen.Eval.RoadsCommand
 
 open System.IO
+open System.Text.RegularExpressions
 open System.Threading
 open RPGGen.Engine
 
@@ -50,6 +51,28 @@ let checkPages (set: string) =
 
     0
 
+/// How alike the pages begin (a report, no mark): the words that carry an image in the first two sentences, each with the
+/// share of pages that open with it, the ten commonest; and the mean of those shares.
+let openings (narrations: string list) =
+    let words (narration: string) =
+        Regex.Split(narration.Trim(), @"(?<=[.!?])\s+")
+        |> Array.truncate 2
+        |> String.concat " "
+        |> SamenessMetrics.imageWords
+        |> Array.distinct
+        |> Array.toList
+
+    let common =
+        narrations
+        |> List.collect words
+        |> List.countBy id
+        |> List.sortByDescending (fun (word, count) -> count, word)
+        |> List.truncate 10
+        |> List.map (fun (word, count) -> word, float count / float narrations.Length)
+
+    let mean = if common.IsEmpty then 0.0 else common |> List.averageBy snd
+    mean, common
+
 /// The journey pages, written as play writes them, and `reader.md` for a blind reader.
 let runPages (set: string) (label: string) =
     task {
@@ -58,8 +81,12 @@ let runPages (set: string) (label: string) =
         let! outcomes = items |> SetRun.ask run (JourneySet.write run.Engine)
         File.WriteAllText(Path.Combine(run.Folder, "reader.md"), JourneySet.sheet outcomes)
 
+        let alike, common = outcomes |> List.map _.Narration |> openings
+
         let summary =
-            {| Failed = outcomes |> List.filter _.Failed.IsSome |> List.map _.Id
+            {| Openings = System.Math.Round(alike, 3)
+               OpeningWords = common |> List.map (fun (word, share) -> $"{word} {100.0 * share:F0}%%")
+               Failed = outcomes |> List.filter _.Failed.IsSome |> List.map _.Id
                Named = outcomes |> List.filter (_.Named.IsEmpty >> not) |> List.map _.Id
                Seconds = outcomes |> List.map _.Seconds |> List.sort |}
 

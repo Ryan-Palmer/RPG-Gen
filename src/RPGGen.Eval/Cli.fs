@@ -236,9 +236,10 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune" | "blind" as set, true -> Ok(fun () -> RoadsCommand.check set)
         | "tune" | "blind" as set, false ->
             Ok(fun () -> Context.wait (RoadsCommand.run set (count "--repeats" 3) label))
-        | "pages" | "pages-tune" as set, true -> Ok(fun () -> RoadsCommand.checkPages set)
-        | "pages" | "pages-tune" as set, false -> Ok(fun () -> Context.wait (RoadsCommand.runPages set label))
-        | other, _ -> Error $"unknown road set '{other}' (tune, blind, pages or pages-tune)"
+        | "pages" | "pages-2" | "pages-tune" | "pages-tune-2" as set, true -> Ok(fun () -> RoadsCommand.checkPages set)
+        | "pages" | "pages-2" | "pages-tune" | "pages-tune-2" as set, false ->
+            Ok(fun () -> Context.wait (RoadsCommand.runPages set label))
+        | other, _ -> Error $"unknown road set '{other}' (tune, blind, pages, pages-2, pages-tune or pages-tune-2)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"
