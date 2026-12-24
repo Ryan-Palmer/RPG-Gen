@@ -289,7 +289,9 @@ What the marks do not count: whether the thing is told right. The reader found i
 | P7 | the same 22 | at least 18 tell what the person wants; with nobody by it, what makes the thing worth stopping for |
 | P8 | the 8 quiet journeys with nights | at least 7 have the nights and the hours right |
 
-Reported, no mark: how alike the pages begin (`Openings` in `summary.json`: the ten commonest image words of the first two sentences, by share of pages). The first set's pages, being spent, are now for tuning: `pages-tune-2` is the first page of each of its 24 cases.
+Reported, no mark: how alike the pages begin (`Openings` in `summary.json`: the ten commonest image words of the first two sentences, by share of pages). The first set's pages, being spent, are now for tuning: `pages-tune-2` is the first page of each of its 24 cases. The first set's own number is 0.381: "long" opens 50% of its pages, "salt" 46%, "hour" 42%.
+
+**When `pages-2` may be run** (written before the tuning run): one reader who is not used again reads the 24 tuning pages with the brief. It is run only if, counting sure faults, A has none, C, D, E, F and G have none, H has at most 1 of 11, W at least 9 of 11 and N 2 of 2. Else the note is changed and tuned again first; three tuning rounds of this wording is the limit, then the page goes back to design.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 
