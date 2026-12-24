@@ -95,9 +95,15 @@ let hurts (item: Item) =
     | _ when WorkThings.edged |> List.exists (fun name -> Cues.namesSomeone name name item.Name) -> Slashing
     | _ -> Bludgeoning
 
-/// Is it a thing of this name? A quarterstaff is a staff and a battleaxe an axe, but a horseshoe is no hoe, nor a boar an oar.
+/// Is it a thing of this name? A quarterstaff is a staff and a battleaxe an axe, but a horseshoe is no hoe, nor taxes an axe.
 let private isA (name: string) (thing: string) =
-    let start = if name.Length >= 4 || name = "Axe" then "" else @"\b"
+    let start =
+        match name.ToLowerInvariant() with
+        | "axe" -> @"(?<!\b[tw])"
+        | "staff"
+        | "hammer"
+        | "club" -> ""
+        | _ -> @"\b"
 
     Regex.IsMatch(
         thing.Replace('-', ' '),

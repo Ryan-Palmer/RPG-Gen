@@ -119,14 +119,18 @@ let tests =
           }
 
           test "a horseshoe is not the hoe of her look" {
-              let blow, things =
-                  fights
-                      { person with
-                          Visual = "a thin woman leaning on a hoe"
-                          Carrying = [ "horseshoe" ] }
+              for look, carried, thing in
+                  [ "leaning on a hoe", "horseshoe", "Hoe"
+                    "leaning on a cane", "Hurricane Lamp", "Cane"
+                    "with an axe at her belt", "Ledger of Taxes", "Axe" ] do
+                  let blow, things =
+                      fights
+                          { person with
+                              Visual = $"a thin woman {look}"
+                              Carrying = [ carried ] }
 
-              Expect.equal blow "Hoe" "what she leans on"
-              Expect.equal things.Length 2 "the shoe is still hers"
+                  Expect.equal blow thing look
+                  Expect.equal things.Length 2 "what she carries is still hers"
           }
 
           test "what is said of who they are counts as a look, and an edge cuts" {
