@@ -119,7 +119,7 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
                   Lost = None }
 
             let odds =
-                (Shared.yesNoOdds engine "beatcheck" ArcPrompts.beatRule (ArcPrompts.beatQuestion beat item.Input item.Beat) CancellationToken.None)
+                (Shared.yesNoOdds engine "beatcheck" ArcPrompts.beatRule (ArcPrompts.beatQuestion beat.What item.Input item.Beat) CancellationToken.None)
                     .GetAwaiter()
                     .GetResult()
 

@@ -95,7 +95,7 @@ let asked (event: string) (turn: Beat) (page: Page) =
                 engine
                 "beatcheck"
                 ArcPrompts.beatRule
-                (ArcPrompts.beatQuestion turn page.Input page.Beat)
+                (ArcPrompts.beatQuestion turn.What page.Input page.Beat)
                 none
 
         return Notebook.yes odds, odds
