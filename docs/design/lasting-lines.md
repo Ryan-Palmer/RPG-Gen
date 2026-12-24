@@ -1,0 +1,52 @@
+# Lasting, or only for now (#418)
+
+Written on 24 Dec, before anything is built. #394 asked after each page which facts had ended, and took off too many that were
+still true. Here the Resolver says it when it writes the line, while it knows why.
+
+## The offline look (no model)
+
+150 saved lines (the 68 of #394's tuning stories, 82 drawn at random from 22 other eval stories), each with its page only. Two
+readers chose "now" or "lasting" without seeing each other's answers. Set beforehand: clear if they agree on 85%.
+
+- They agree on 141 of 150 (94%, kappa 0.88), and on all 74 where both were sure. Both said "now" for 56 (37%).
+- No death, lasting injury or promise is among those 56 (read by hand for the words that tell of one).
+- The nine they split on are clues in a passing form ("a glint of silver in the canal mud"). In doubt: lasting.
+
+**Leaving the place is not enough.** In 8 of 49 long stories the party never moves, and of the 14 "now" lines that ended in the
+tuning stories, 8 ended where the party still stood. So a "now" line also needs an age. What each rule does to the same lines:
+
+| A "now" line is shown until | Record on pages 31 on | Pages that show a line already ended (tuning stories) |
+|---|---|---|
+| always (today) | | 411 |
+| the party leaves | 17% shorter | 223 |
+| the party leaves, or 16 pages | 25% shorter | 120 |
+| **the party leaves, or 8 pages** | **29% shorter** | **83** |
+| the party leaves, or 4 pages | 31% shorter | 70 |
+
+These use the readers' choices. The model's own choices are not measured.
+
+## How
+
+- `SetFact` and `AddLore` each get a required choice after their text: `Lasting` or `ForNow`.
+- The event keeps the choice. No value means the log is older: lasting. Old stories load and read as they do now.
+- A "for now" line is shown while the party has not left the place it was written at, and for at most 8 pages. Coming back
+  does not show it again. Nothing is deleted: it is a rule for what is shown, so tear-out, fork and undo need no code.
+- Setting the fact again, with either choice, starts it anew.
+- Deaths, conditions, quests and promises are state of their own already, and stay shown whatever a line says.
+
+## Marks to freeze before any run (proposal)
+
+On a new labelled set of lines, not these 150:
+
+| | Mark |
+|---|---|
+| Lines both readers call lasting that the model calls "for now" | at most 3% |
+| Of those, a death, a lasting injury, a promise or a debt | none |
+| Lines both call "now" that the model calls "for now" | at least 60% |
+| Record on pages 31 on | at least 15% shorter |
+| The Resolver set | no worse than the head's own spread |
+
+**Order:** first ask the model the same closed choice about saved lines (a few minutes, no schema change). Only if that passes,
+change the schema; both cassettes break, so it joins a later recording.
+
+Labels: `spikes/lasting-418/labels.json`.
