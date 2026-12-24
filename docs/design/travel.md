@@ -310,7 +310,7 @@ Round 2 (`20261224-084836-348-pages-tune4`, build `f2aa7bd8`, one new reader): t
 | P7 | 21 of 22 tell what is wanted; 19 if the same is counted on pages 16 and 29 | pass |
 | P8 | 6 of 8 nights; pages 35 and 36 make "night after night" and "day after day" of two nights (both in doubt) | **fail** |
 
-`Openings` 0.408 ("long" 58%, "damp" 48%). So the page does not land. The four wrong facts are of four kinds (words given to the wrong person, a distance moved, an offer turned round, a filled hole empty), and two rounds of wording had not brought the tuning pages to none: more wording is not likely to reach 1 in 22. This set is spent too.
+`Openings` 0.408 ("long" 58%, "damp" 48%). Do not use this run's times: the `skirmish` cassette was being recorded on the same model until about 08:50:30, so the first pages waited in its queue (their words are not touched by that). So the page does not land. The four wrong facts are of four kinds (words given to the wrong person, a distance moved, an offer turned round, a filled hole empty), and two rounds of wording had not brought the tuning pages to none: more wording is not likely to reach 1 in 22. This set is spent too.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 
