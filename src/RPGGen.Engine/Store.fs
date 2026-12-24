@@ -12,7 +12,7 @@ open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 open RPGGen.Core
 
-let currentLogVersion = 1
+let currentLogVersion = 2
 
 type Story =
     { Header: StoryHeader

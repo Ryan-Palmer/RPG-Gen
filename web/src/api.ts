@@ -69,7 +69,7 @@ export interface ItemView {
   Quantity: number;
   Equipped: boolean;
   Description: string;
-  ValueCp?: number;
+  Worth?: number; // all of it, in gold
   Inside?: string;
 }
 
@@ -94,7 +94,7 @@ export interface MemberView {
   Exhaustion: number;
   Life: "alive" | "down" | "dead";
   Joined?: string; // when a companion joined the party (#224); absent for the story's own characters
-  Gold: number; // copper pieces
+  Purse: number; // in gold
   Items: ItemView[];
   Portrait?: string; // relative to the story folder, once drawn (Phase 3): the newest drawn look's (#44)
   EarlierPortraits?: string[]; // their earlier looks' portraits, oldest first (#44)

@@ -5,7 +5,7 @@ module RPGGen.Core.TreasureCoin
 /// The accepted ops that give the party a treasure's worth again, by position, each with its reason. A treasure counts
 /// when an op of the answer puts it in a member's hands or pack and a member still holds it at the end, so a purse
 /// counted out and gone is no second payment. Coin to members of exactly its worth is refused, as one sum or as shares
-/// that add up to it; any other sum stands (a ring and a few coppers). Coin the members pay out in the answer covers as
+/// that add up to it; any other sum stands (a ring and a few coins). Coin the members pay out in the answer covers as
 /// much coin up. Someone else's payment of a refused sum goes with it, or they would lose coin that nobody gets.
 /// In a sale the coin is the price, so the newly made treasure is what is refused.
 /// `idle`: the answer's ops that change nothing, for a purse taken again is one; `accepted`: as `Promises.duplicates`
@@ -56,19 +56,20 @@ let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : (
             accepted
             |> List.choose (fun (index, op, _) ->
                 match op with
-                | ChangeGold(who, cp) -> Some(index, who, cp)
+                | ChangeGold(who, gold) -> Some(index, who, gold)
                 | _ -> None)
 
-        let paidOut = coin |> List.sumBy (fun (_, who, cp) -> if party who && cp < 0 then -(int64 cp) else 0L)
+        let paidOut =
+            coin |> List.sumBy (fun (_, who, gold) -> if party who && gold < 0 then -(int64 gold) else 0L)
 
         /// The coin ups the members' own payments do not cover: the smallest are covered first.
         let ups =
             coin
-            |> List.filter (fun (_, who, cp) -> party who && cp > 0)
-            |> List.sortBy (fun (_, _, cp) -> cp)
+            |> List.filter (fun (_, who, gold) -> party who && gold > 0)
+            |> List.sortBy (fun (_, _, gold) -> gold)
             |> List.fold
-                (fun (left, uncovered) (index, _, cp) ->
-                    if int64 cp <= left then left - int64 cp, uncovered else left, uncovered @ [ index, cp ])
+                (fun (left, uncovered) (index, _, gold) ->
+                    if int64 gold <= left then left - int64 gold, uncovered else left, uncovered @ [ index, gold ])
                 (paidOut, [])
             |> snd
 
@@ -86,35 +87,36 @@ let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : (
                 int64 worth = total || ups |> List.exists (snd >> (=) worth))
             |> List.map (fun (index, item) ->
                 index,
-                $"the coin in this answer already pays {Text.money (Promises.worth item)}, so the {item.Name} is the same money again; leave the CreateItem out")
+                $"the coin in this answer already pays {Gold.words (Promises.worth item)}, so the {item.Name} is the same money again; leave the CreateItem out")
         else
-            let worthOf (cp: int64) = treasures |> List.tryFind (Promises.worth >> int64 >> (=) cp)
+            let worthOf (gold: int64) = treasures |> List.tryFind (Promises.worth >> int64 >> (=) gold)
 
             let same =
                 match
                     ups
-                    |> List.choose (fun (index, cp) -> worthOf (int64 cp) |> Option.map (fun item -> index, cp, item))
+                    |> List.choose (fun (index, gold) ->
+                        worthOf (int64 gold) |> Option.map (fun item -> index, gold, item))
                 with
                 | [] ->
                     worthOf total
-                    |> Option.map (fun item -> ups |> List.map (fun (index, cp) -> index, cp, item))
+                    |> Option.map (fun item -> ups |> List.map (fun (index, gold) -> index, gold, item))
                     |> Option.defaultValue []
                 | same -> same
 
-            let sum = same |> List.sumBy (fun (_, cp, _) -> int64 cp)
+            let sum = same |> List.sumBy (fun (_, gold, _) -> int64 gold)
 
             /// Coin someone outside the party pays: a refused sum, or all of them together.
             let theirs =
                 coin
-                |> List.choose (fun (index, who, cp) ->
-                    if party who || cp >= 0 then
+                |> List.choose (fun (index, who, gold) ->
+                    if party who || gold >= 0 then
                         None
                     else
                         same
-                        |> List.tryFind (fun (_, up, _) -> -cp = up || -(int64 cp) = sum)
-                        |> Option.map (fun (_, _, item) -> index, cp, item))
+                        |> List.tryFind (fun (_, up, _) -> -gold = up || -(int64 gold) = sum)
+                        |> Option.map (fun (_, _, item) -> index, gold, item))
 
             same @ theirs
             |> List.map (fun (index, _, item) ->
                 index,
-                $"the {item.Name} is worth {Text.money (Promises.worth item)} already, so this coin is the same money again; leave the ChangeGold out")
+                $"the {item.Name} is worth {Gold.words (Promises.worth item)} already, so this coin is the same money again; leave the ChangeGold out")

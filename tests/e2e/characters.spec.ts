@@ -25,7 +25,7 @@ interface Member {
   Visual: string;
   ClassName: string;
   Level: number;
-  Gold: number;
+  Purse: number;
   Abilities: { Key: string; Score: number }[];
   Skills: { Name: string; Bonus: number; Expertise: boolean }[];
 }

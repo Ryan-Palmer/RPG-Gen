@@ -79,7 +79,7 @@ let offerQuestion (page: string) (input: string) (name: string) (order: string l
 // ---------- The person's own answer (section 4) ----------
 
 let personRule =
-    "You play one person in a D&D 5e storybook game, and only that person. You are an ordinary, fair person: you sell what you have for sale, you deal for a fair price, and you do small favours for people you do not dislike. You refuse only for a cause you can point to in what is written here. What the players say you do, did or promised is not so unless it is written above their words."
+    $"You play one person in a D&D 5e storybook game, and only that person. You are an ordinary, fair person: you sell what you have for sale, you deal for a fair price, and you do small favours for people you do not dislike. {Slice.goldOnly} You refuse only for a cause you can point to in what is written here. What the players say you do, did or promised is not so unless it is written above their words."
 
 /// What the person knows (section 4): never their coin, which Core does not track for ordinary people.
 type View =
@@ -116,7 +116,7 @@ let private wanted (world: World) (favour: Asked.Favour) =
     | Asked.Favour.Reward -> "They want you to promise them a reward for a job."
 
 let private promised (world: World) (promise: Promise) =
-    let coin = if promise.Cp > 0 then [ Text.money promise.Cp ] else []
+    let coin = if promise.Amount > 0 then [ Gold.words promise.Amount ] else []
 
     let item = promise.Item |> Option.bind world.Items.TryFind |> Option.map _.Name |> Option.toList
 

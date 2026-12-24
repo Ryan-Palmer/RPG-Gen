@@ -39,8 +39,8 @@ let asked (world: World) (input: string) (ops: Op list) : Sale option =
     let goods, others = ops |> List.filter exchanges |> List.partition _.IsTransferItem
 
     match goods, others with
-    | [ handover ], [ ChangeGold(one, oneCp); ChangeGold(other, otherCp) ] when oneCp = -otherCp && oneCp <> 0 ->
-        let payer, payee = if oneCp < 0 then one, other else other, one
+    | [ handover ], [ ChangeGold(one, oneGold); ChangeGold(other, otherGold) ] when oneGold = -otherGold && oneGold <> 0 ->
+        let payer, payee = if oneGold < 0 then one, other else other, one
 
         handedOver world input handover
         |> Option.filter (fun sale -> sale.Seller.Id = payer && sale.Buyer.Id = payee)
@@ -61,5 +61,5 @@ let isSale (odds: Map<string, float> option list) = Odds.allAtLeast threshold an
 let turn (ops: Op list) : Op list =
     ops
     |> List.map (function
-        | ChangeGold(who, cp) -> ChangeGold(who, -cp)
+        | ChangeGold(who, gold) -> ChangeGold(who, -gold)
         | op -> op)

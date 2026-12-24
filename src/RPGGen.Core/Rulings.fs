@@ -331,22 +331,21 @@ let private sum =
         System.Text.RegularExpressions.RegexOptions.IgnoreCase
     )
 
-/// Every sum the text names, in copper.
+/// Every sum the text names, in gold: smaller coin counts as gold, rounded up (#329).
 let private sums (text: string) =
     sum.Matches text
     |> Seq.choose (fun found ->
-        let coin =
-            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
-            | 'p' -> 1000
-            | 'g' -> 100
-            | 'e' -> 50
-            | 's' -> 10
-            | _ -> 1
+        let count = if found.Groups["count"].Success then Text.numberOf found.Groups["count"].Value else Some 1
 
-        if found.Groups["count"].Success then
-            Text.numberOf found.Groups["count"].Value |> Option.map ((*) coin)
-        else
-            Some coin)
+        let gold count =
+            match System.Char.ToLowerInvariant found.Groups["coin"].Value[0] with
+            | 'p' -> count * 10
+            | 'g' -> count
+            | 'e' -> (count + 1) / 2
+            | 's' -> (count + 9) / 10
+            | _ -> (count + 99) / 100
+
+        count |> Option.map gold)
     |> Set.ofSeq
 
 let private bargaining = set [ Persuasion; Deception; Intimidation; Performance ]
@@ -392,15 +391,13 @@ let private acquired (world: World) (ops: Op list) =
                 // confirmation set's tinker item): the key first, then the name.
                 // "none" is no key (#184).
                 let key = Srd.chosen spec.SrdKey
-                let each = key |> Option.bind Srd.priceOfKey |> Option.orElse (Srd.priceOf spec.Name)
-                // Ten Iron Spikes are one bundle at 1 GP (#168).
-                let bundle = max (key |> Option.map Srd.bundleOf |> Option.defaultValue 1) (Srd.bundleOf spec.Name)
+                let price = key |> Option.bind Srd.listedKey |> Option.orElse (Srd.listed spec.Name)
                 // "10 Torches", quantity 1: how many there are is in doubt, so the lot has no price (#360).
                 let counted = spec.Quantity <= 1 && System.Char.IsDigit((spec.Name.Trim() + " ")[0])
 
                 buyer,
                 spec.Quantity,
-                each |> Option.filter (fun _ -> not counted) |> Option.map (Srd.lotPrice bundle spec.Quantity))
+                price |> Option.filter (fun _ -> not counted) |> Option.map (Srd.buyPrice spec.Quantity))
         | TransferItem(id, toward) ->
             match memberOf toward, world.Items.TryFind id with
             | Some buyer, Some item when heldByNpc item -> Some(buyer, item.Quantity, Promises.price item)
@@ -414,7 +411,7 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
         ops
         |> List.indexed
         |> List.choose (function
-            | index, ChangeGold(who, cp) when cp > 0 && not (List.contains who world.Party) -> Some(index, cp)
+            | index, ChangeGold(who, gold) when gold > 0 && not (List.contains who world.Party) -> Some(index, gold)
             | _ -> None)
 
     let each = charges |> List.map (fun (_, asked, total) -> asked, total)
@@ -426,7 +423,7 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
         |> List.fold
             (fun (gained: Map<int, int>) (asked, total) ->
                 gains
-                |> List.tryFind (fun (index, cp) -> cp = asked && not (gained.ContainsKey index))
+                |> List.tryFind (fun (index, gold) -> gold = asked && not (gained.ContainsKey index))
                 |> Option.fold (fun gained (index, _) -> gained.Add(index, total)) gained)
             Map.empty
 
@@ -434,15 +431,15 @@ let private recharged (world: World) (charges: (CharacterId * int * int) list) (
     |> List.mapi (fun index op ->
         match op with
         | ChangeGold(who, _) when gained.ContainsKey index -> ChangeGold(who, gained[index])
-        | ChangeGold(who, cp) ->
+        | ChangeGold(who, gold) ->
             charges
             |> List.tryPick (fun (buyer, asked, total) ->
-                if who = buyer && cp = -asked then Some(ChangeGold(who, -total)) else None)
+                if who = buyer && gold = -asked then Some(ChangeGold(who, -total)) else None)
             |> Option.defaultValue op
         | _ -> op)
 
 /// `asked` is a price agreed among the `named` sums: one of them for the lot or for each thing or bundle, or several of
-/// them together (one for each thing, or gold and silver).
+/// them together (one for each thing).
 let private agreed (named: Set<int>) (count: int) (asked: int) =
     let within = named |> Set.filter (fun sum -> sum > 0 && sum <= asked)
 
@@ -482,7 +479,7 @@ let fixPrices
         let changes =
             ops
             |> List.choose (function
-                | ChangeGold(who, cp) -> Some(who, cp)
+                | ChangeGold(who, gold) -> Some(who, gold)
                 | _ -> None)
 
         // One charge and no refund on the page (some answers write -60 and +60 for the same purchase).
@@ -490,7 +487,7 @@ let fixPrices
             changes
             |> List.filter (fun (payer, _) -> payer = who)
             |> List.map snd
-            |> List.forall (fun cp -> cp < 0)
+            |> List.forall (fun gold -> gold < 0)
             && (changes |> List.filter (fun (payer, _) -> payer = who) |> List.length) = 1
 
         let named = input :: told |> List.map sums |> Set.unionMany
@@ -507,11 +504,11 @@ let fixPrices
 
         let charges =
             changes
-            |> List.choose (fun (who, cp) ->
-                if cp < 0 && charged who then
-                    match srdTotal who -cp, world.Characters.TryFind who with
-                    | Some total, Some buyer when total > 0 && total <= buyer.Gold && -cp <> total ->
-                        Some(who, -cp, total)
+            |> List.choose (fun (who, gold) ->
+                if gold < 0 && charged who then
+                    match srdTotal who -gold, world.Characters.TryFind who with
+                    | Some total, Some buyer when total > 0 && total <= buyer.Purse && -gold <> total ->
+                        Some(who, -gold, total)
                     | _ -> None
                 else
                     None)

@@ -89,7 +89,7 @@ let sheets =
               Expect.equal fighter.ArmorClass 18 "chain mail 16 + shield 2"
               Expect.equal (Sheet.skillBonus rogue Stealth) 7 "Dex 3 + expertise 4"
               Expect.equal (Sheet.checkBonus fighter (SavingThrow Constitution)) 4 "Con 2 + proficient"
-              Expect.equal rogue.Gold 800 "8 gp in copper"
+              Expect.equal rogue.Purse 8 "the kit's gold"
           }
 
           test "heavy armour adds no Dex; medium caps it at +2 but keeps a penalty; light is uncapped (#81)" {
@@ -367,7 +367,7 @@ let checks =
                               Description = ""
                               Category = ItemCategory.Weapon
                               SrdKey = Some "shortbow"
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "wolf"
                               Quantity = 1 } ]
 

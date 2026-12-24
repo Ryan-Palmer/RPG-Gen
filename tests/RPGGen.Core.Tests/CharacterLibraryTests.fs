@@ -62,7 +62,7 @@ let tests =
                   { sheet with
                       Level = 9
                       Xp = 48000
-                      Gold = 1234567
+                      Purse = 12346
                       Hp = { Current = 3; Max = 70; Temp = 5 }
                       Conditions = Map [ Poisoned, None ]
                       Description = "limping" }

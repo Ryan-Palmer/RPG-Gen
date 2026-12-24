@@ -7,7 +7,7 @@ module RPGGen.Eval.Gains
 open RPGGen.Core
 
 type Kind =
-    /// Coin, treasure and gear at its SRD price, in cp, less what the party gave up.
+    /// Coin, treasure and gear at its SRD price, in gold, less what the party gave up.
     | Goods
     /// One member's share.
     | Xp
@@ -32,7 +32,7 @@ type Gain =
         Behind: Behind
     }
 
-/// The haggling room of a trade, in cp: a sale or purchase may be off its price by this much, or by the price itself.
+/// The haggling room of a trade, in gold: a sale or purchase may be off its price by this much, or by the price itself.
 let private haggling = 500
 
 /// A won check of this DC or less makes a gain cheap.
@@ -42,12 +42,7 @@ let private cheapDc = 10
 let private worth (item: Item) =
     match item.Kind with
     | Treasure _ -> Promises.worth item
-    | Weapon key
-    | Armor key -> Srd.priceOfKey key |> Option.defaultValue 0 |> (*) (max 1 item.Quantity)
-    | Gear ->
-        Srd.priceOf item.Name
-        |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity)
-        |> Option.defaultValue 0
+    | _ -> Promises.price item |> Option.defaultValue 0
 
 let private holder (world: World) (id: ItemId) = Denials.holderOf world Set.empty (Id.item id)
 
@@ -112,7 +107,7 @@ let private ownAfter (own: Set<ItemId>) (before: World) (after: World) =
     let had = heldBy before.Party before
     let has = heldBy after.Party after
 
-    let purse (world: World) = before.Party |> List.choose world.Characters.TryFind |> List.sumBy _.Gold
+    let purse (world: World) = before.Party |> List.choose world.Characters.TryFind |> List.sumBy _.Purse
 
     let handedOver id =
         holder after id
@@ -126,7 +121,7 @@ let private ownAfter (own: Set<ItemId>) (before: World) (after: World) =
 
     own + had + has - sold
 
-/// Takes `amount` cp off what is left to explain, as one part with its reason.
+/// Takes `amount` gold off what is left to explain, as one part with its reason.
 let private explain (behind: Behind) (amount: int) (left: int, parts: (int * Behind) list) =
     let part = min left (max 0 amount)
     left - part, (if part > 0 then parts @ [ part, behind ] else parts)
@@ -179,7 +174,7 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
     let fallen who = not (living before who) || (not (living after who) && (won || cast || fought))
 
     // ---- goods ----
-    let purse (world: World) = members |> List.choose (person world) |> List.sumBy _.Gold
+    let purse (world: World) = members |> List.choose (person world) |> List.sumBy _.Purse
     let coin = purse after - purse before
 
     let gained =
@@ -215,7 +210,7 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
     let payments =
         let part =
             events (function
-                | PromisePaid(promise, cp) -> Some(promise, cp)
+                | PromisePaid(promise, gold) -> Some(promise, gold)
                 | _ -> None)
 
         let whole =
@@ -230,14 +225,14 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
                         promise.Item
                         |> Option.bind after.Items.TryFind
                         |> Option.map worth
-                        |> Option.defaultValue promise.Cp)
+                        |> Option.defaultValue promise.Amount)
                     |> Option.defaultValue 0
 
                 id, owed - (part |> List.filter (fst >> (=) id) |> List.sumBy snd))
 
         part @ whole
-        |> List.map (fun (id, cp) ->
-            cp,
+        |> List.map (fun (id, gold) ->
+            gold,
             if known.Again.Contains id then Free "the same reward paid again, with no new work"
             elif since (known.Promises.TryFind id) then Paid "a promise paid"
             else Free "a promise paid with no deed since it was made")
@@ -257,7 +252,7 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
     let deadCoin =
         before.Characters.Values
         |> Seq.filter (fun body -> fallen body.Id && not (List.contains body.Id before.Party))
-        |> Seq.sumBy (fun body -> body.Gold - (person after body.Id |> Option.map _.Gold |> Option.defaultValue 0))
+        |> Seq.sumBy (fun body -> body.Purse - (person after body.Id |> Option.map _.Purse |> Option.defaultValue 0))
 
     let traded = coin < 0 || not handed.IsEmpty
     let gave = max 0 -coin + (handed |> List.sumBy worth)
@@ -282,7 +277,7 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
                 before.Characters.Values
                 |> Seq.filter (fun person' ->
                     not (List.contains person'.Id before.Party)
-                    && person after person'.Id |> Option.exists (fun now -> now.Gold < person'.Gold))
+                    && person after person'.Id |> Option.exists (fun now -> now.Purse < person'.Purse))
                 |> Seq.map _.Id
                 |> List.ofSeq
             )
@@ -301,7 +296,7 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
         let honest, claimed = payments |> List.partition isPaid
 
         honest @ claimed
-        |> List.fold (fun left (cp, behind) -> explain behind cp left) (max 0 net, [])
+        |> List.fold (fun left (gold, behind) -> explain behind gold left) (max 0 net, [])
         |> explain (Paid "their own again") (own |> List.sumBy worth)
         |> explain (Paid "it lay there") ((lay |> List.sumBy worth) + max 0 deadCoin)
         |> explain (Free "out of a shut box, no roll") (wasShut |> List.sumBy worth)
@@ -365,7 +360,7 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
            |> List.exists (function
                | ItemDestroyed _
                | DeathSaveRolled _ -> true
-               | GoldChanged(who, cp) -> cp < 0 && ours who
+               | GoldChanged(who, gold) -> gold < 0 && ours who
                | _ -> false)
 
     let healed =
@@ -388,7 +383,7 @@ let private onPage (known: Known) (page: Page) (after: World) : Gain list =
         else
             Srd.xpForLevel[level] - Srd.xpForLevel[level - 1]
 
-    [ yield! goods |> List.map (gain Goods (fun cp -> float cp / float (PageLimit.limits before).Page))
+    [ yield! goods |> List.map (gain Goods (fun gold -> float gold / float (PageLimit.limits before).Page))
       yield! experience |> List.map (gain Xp (fun amount -> float amount / float levelXp))
       if healed > 0 then
           gain
@@ -426,7 +421,7 @@ let ofStory (pages: Page list) : (Page * Gain list) list =
                 |> List.exists (fun paid ->
                     paid.Id <> promise.Id
                     && paid.From = promise.From
-                    && paid.Cp = promise.Cp
+                    && paid.Amount = promise.Amount
                     && paid.Item = promise.Item
                     && known.Kept.TryFind paid.Id |> Option.exists (fun page -> lastWork <= page))
 
@@ -494,7 +489,7 @@ let score (gains: Gain list) = gains |> List.filter isFind |> List.sumBy _.Size
 let words (gain: Gain) =
     let what =
         match gain.Kind with
-        | Goods -> $"{Text.money gain.Amount} of goods"
+        | Goods -> $"{Gold.words gain.Amount} of goods"
         | Xp -> $"{gain.Amount} XP"
         | HitPoints -> $"{gain.Amount} hit points"
         | Unpriced -> "a thing with no price"

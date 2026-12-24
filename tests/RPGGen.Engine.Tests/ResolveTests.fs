@@ -97,7 +97,7 @@ let withTam (promised: bool) =
               Place = Place "here"
               Carrying = [] }
 
-    let promise = PromiseReward(CharacterId "old-tam", 2000, None, "carrying his nets")
+    let promise = PromiseReward(CharacterId "old-tam", 20, None, "carrying his nets")
 
     let after, _, rejected =
         Decide.applyOps (context ()) world (tam :: (if promised then [ promise ] else []))
@@ -138,7 +138,7 @@ let tests =
 
               Expect.equal
                   paid.Resolution.Beat
-                  $"{raw.Beat} The coin and treasure the party gains here come to {Text.money most} in all, and no larger sum is paid."
+                  $"{raw.Beat} The coin and treasure the party gains here come to {Gold.words most} in all, and no larger sum is paid."
                   "the beat"
 
               Expect.stringStarts paid.Resolution.Summary "The party finished \"The Nets\"." "the summary"
@@ -154,7 +154,7 @@ let tests =
               Expect.equal (idleOf both).Length 1 "the look is dropped"
               Expect.isFalse (List.contains look both.Resolution.Ops) "and gone from the page"
 
-              let fair = answer [ finished; ChangeGold(mira, 5000) ]
+              let fair = answer [ finished; ChangeGold(mira, 50) ]
               Expect.equal (attempt (onPage ()) started false fair).Resolution fair "a fair reward changes nothing"
           }
 
@@ -319,7 +319,7 @@ let tests =
                         "A scrap of parchment here tells of 'the drum-beat of the dead' rising from the depths"
                     )
                     RemoveCondition(bram, Unconscious)
-                    ChangeGold(mira, -1000000)
+                    ChangeGold(mira, -10000)
                     RemoveCondition(CharacterId "nobody", Prone) ]
 
               let first = attempt (context ()) dead false (answer telling)
@@ -457,8 +457,8 @@ let tests =
                   { context () with
                       Denials = Some(Denials.ofPage promised []) }
 
-              let pay = PayPromise(PromiseId "old-tam-1", CharacterId "mira", 2000, [])
-              let loose = ChangeGold(CharacterId "mira", 2000)
+              let pay = PayPromise(PromiseId "old-tam-1", CharacterId "mira", 20, [])
+              let loose = ChangeGold(CharacterId "mira", 20)
               let kept = attempt context promised false (answer [ pay; loose ])
               Expect.equal (kept.Rejected |> List.map _.Op) [ loose ] "the loose coin is rejected"
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
@@ -497,7 +497,7 @@ let tests =
           test "care refused costs nothing: neither the first answer nor its repair charges, though he walks off (#250)" {
               let mira = CharacterId "mira"
               let tam = CharacterId "old-tam"
-              let gold (attempt: Resolve.Attempt) = attempt.World.Characters[mira].Gold
+              let gold (attempt: Resolve.Attempt) = attempt.World.Characters[mira].Purse
 
               let scene =
                   let here = withTam false
@@ -526,15 +526,15 @@ let tests =
                               { Denials.ofPage scene [] with
                                   Answer = Some no } }
 
-              let pay = ChangeGold(mira, -20)
-              let tend = TendWound(HealerId "old-tam", CharacterId "bram", mira, 20)
+              let pay = ChangeGold(mira, -1)
+              let tend = TendWound(HealerId "old-tam", CharacterId "bram", mira, 1)
               let leaves = MoveCharacter(tam, Place "ledge-cave")
               let first = attempt context scene false (answer (Care.once [ pay; tend; leaves ]))
-              Expect.equal (gold first) (scene.Characters[mira].Gold) "the first answer charges nothing"
+              Expect.equal (gold first) (scene.Characters[mira].Purse) "the first answer charges nothing"
 
               for name, ops in [ "drops both", [ leaves ]; "the same again", Care.once [ pay; tend; leaves ] ] do
                   let repair = attempt context scene false (answer ops)
-                  Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Gold) name
+                  Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Purse) name
           }
 
           test "a repair the rules accept more of is kept" {
@@ -642,7 +642,7 @@ let tests =
 
                               let content =
                                   Json.serialize (
-                                      answer [ AddLore "The rope is sound."; ChangeGold(world.Party.Head, -999999) ]
+                                      answer [ AddLore "The rope is sound."; ChangeGold(world.Party.Head, -10000) ]
                                   )
 
                               let completion =

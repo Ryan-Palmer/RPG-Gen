@@ -868,7 +868,7 @@ let private guardTests =
                               Description = "a torch"
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "grey-wolf"
                               Quantity = 1 } ]
 

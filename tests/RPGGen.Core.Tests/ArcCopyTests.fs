@@ -86,7 +86,7 @@ let tests =
                               Description = ""
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "old-tam"
                               Quantity = 1 } ]
 

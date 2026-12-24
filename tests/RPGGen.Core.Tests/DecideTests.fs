@@ -807,7 +807,7 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination destination
                         Quantity = 1 }
 
@@ -848,7 +848,7 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination destination
                         Quantity = 1 }
 
@@ -900,7 +900,7 @@ let tests =
                                   Description = ""
                                   Category = ItemCategory.Gear
                                   SrdKey = None
-                                  ValueCp = None
+                                  Worth = None
                                   Destination = Destination "here"
                                   Quantity = 1 } ]
 
@@ -1215,7 +1215,7 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination "mira"
                         Quantity = 1 }
 

@@ -143,7 +143,7 @@ let join (world: World) (classKey: string) (person: Character) : Checked<Event l
                 Conditions = person.Conditions
                 Exhaustion = person.Exhaustion
                 Attitude = Friendly
-                Gold = person.Gold
+                Purse = person.Purse
                 Tags = person.Tags
                 StatBlock = None
                 Attacks = []
@@ -237,7 +237,7 @@ let givenForGood (accepted: (Op * World) list) : Event list =
     let coin =
         accepted
         |> List.choose (function
-            | ChangeGold(who, cp), _ -> Some(who, cp)
+            | ChangeGold(who, gold), _ -> Some(who, gold)
             | _ -> None)
 
     let paysFor (keeper: CharacterId option) (taker: CharacterId) =
@@ -245,7 +245,7 @@ let givenForGood (accepted: (Op * World) list) : Event list =
         |> List.exists (fun (who, paid) ->
             who = taker
             && paid < 0
-            && not (coin |> List.exists (fun (other, cp) -> cp = -paid && Some other <> keeper)))
+            && not (coin |> List.exists (fun (other, gold) -> gold = -paid && Some other <> keeper)))
 
     /// The things the op gives to a member for good, and that member.
     let given (op: Op) (before: World) =

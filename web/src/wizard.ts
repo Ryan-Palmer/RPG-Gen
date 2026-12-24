@@ -174,7 +174,7 @@ export class CharacterCard {
     this.about.replaceChildren(
       el("span", { text: `Hit die d${view.HitDie}. Saves: ${view.Saves.join(", ")}.` }),
       el("br"),
-      el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gp.` }),
+      el("span", { text: `Starts with ${view.Kit.join(", ")}, and ${view.GoldGp} gold.` }),
     );
     this.renderAbilities();
     this.renderSkills();

@@ -260,22 +260,22 @@ let tests =
               let mira = CharacterId "mira"
 
               for event in
-                  [ GoldChanged(mira, -500)
-                    GoldChanged(wolfId, 500)
+                  [ GoldChanged(mira, -5)
+                    GoldChanged(wolfId, 5)
                     ConditionAdded(wolfId, Blinded, None)
                     TagSet(Character wolfId, "wary")
                     ItemTransferred(ItemId "meat", HeldBy wolfId) ] do
                   Expect.isEmpty (Dangers.attack now [ event ]) $"held: {event}"
 
               for event in
-                  [ GoldChanged(mira, 500)
+                  [ GoldChanged(mira, 5)
                     ConditionAdded(mira, Prone, None)
                     TagSet(Character mira, "wet")
                     TagSet(Location here, "slippery") ] do
                   Expect.isNonEmpty (Dangers.attack now [ event ]) $"no answer: {event}"
 
               // Coin from one member to another (a companion who pays what they promised, #324).
-              let shared = [ GoldChanged(mira, 500); GoldChanged(CharacterId "bram", -500) ]
+              let shared = [ GoldChanged(mira, 5); GoldChanged(CharacterId "bram", -5) ]
               Expect.isNonEmpty (Dangers.attack now shared) "no answer: coin within the party"
           }
 

@@ -249,14 +249,14 @@ let private mayAnswer (world: World) (foe: CharacterId) (events: Event list) (ev
     let gotByMember paid =
         events
         |> List.exists (function
-            | GoldChanged(who, cp) -> inParty who && cp >= paid
+            | GoldChanged(who, gold) -> inParty who && gold >= paid
             | _ -> false)
 
     match event with
     | ConditionAdded(who, _, _)
     | TagSet(Character who, _)
     | ItemTransferred(_, HeldBy who) -> who = foe
-    | GoldChanged(who, cp) -> (who = foe && cp > 0) || (cp < 0 && inParty who && not (gotByMember -cp))
+    | GoldChanged(who, gold) -> (who = foe && gold > 0) || (gold < 0 && inParty who && not (gotByMember -gold))
     | _ -> false
 
 /// The fight a striking danger starts as its page closes (`Combat.ambush`), never by surprise: every foe there that can

@@ -569,7 +569,7 @@ let casting =
                               Description = ""
                               Category = ItemCategory.Armor
                               SrdKey = Some "leather-armor"
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "wren"
                               Quantity = 1 } ]
 

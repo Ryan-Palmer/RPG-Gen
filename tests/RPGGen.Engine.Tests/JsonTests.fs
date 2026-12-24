@@ -62,7 +62,7 @@ let tests =
                             Description = "Hempen, 50 feet"
                             Category = ItemCategory.Gear
                             SrdKey = None
-                            ValueCp = None
+                            Worth = None
                             Destination = Destination "here"
                             Quantity = 1 }
                   )

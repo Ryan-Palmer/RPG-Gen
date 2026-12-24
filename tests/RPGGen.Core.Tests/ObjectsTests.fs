@@ -198,7 +198,7 @@ let objects =
           test "no money when the purse is empty" {
               let broke =
                   { world.Characters[CharacterId "bram"] with
-                      Gold = 0 }
+                      Purse = 0 }
 
               Expect.isSome (Objects.check world broke "Bram pays with his silver." (Some "silver")) ""
           }

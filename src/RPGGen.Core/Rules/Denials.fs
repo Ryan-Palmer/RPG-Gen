@@ -230,7 +230,7 @@ let private party (world: World) id = world.Party |> List.contains id
 let private buys (denials: Denials) (who: CharacterId) =
     denials.Ops
     |> List.exists (function
-        | ChangeGold(payer, cp) -> payer = who && cp < 0
+        | ChangeGold(payer, gold) -> payer = who && gold < 0
         | _ -> false)
 
 /// The page completes an open quest: its reward may be paid.
@@ -331,7 +331,7 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
     // A promise's payment (#251) is not judged here (#270): the promise is open in Core, whoever's act was refused and
     // whoever the words acted for.
     // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
-    | ChangeGold(who, cp) when cp > 0 ->
+    | ChangeGold(who, gold) when gold > 0 ->
         unearnedCoin denials world who
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None

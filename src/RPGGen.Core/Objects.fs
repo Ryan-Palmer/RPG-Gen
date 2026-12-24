@@ -406,7 +406,7 @@ let private checkCued
         else
             match head with
             | Assumed -> None
-            | Money -> if actor.Gold > 0 then None else Some $"{actor.Name} has no money"
+            | Money -> if actor.Purse > 0 then None else Some $"{actor.Name} has no money"
             | Ammunition -> if ranged () then None else Some $"{actor.Name} has no weapon that shoots {bare given}"
             | Gear -> if ordinaryClothing input given then None else Some $"{actor.Name} has no {bare given}"
 

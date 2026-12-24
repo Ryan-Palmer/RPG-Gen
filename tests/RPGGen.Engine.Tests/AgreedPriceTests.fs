@@ -17,7 +17,7 @@ let tests =
                   Description = ""
                   Category = ItemCategory.Gear
                   SrdKey = Some "torch"
-                  ValueCp = None
+                  Worth = None
                   Destination = Destination "mira"
                   Quantity = 6 }
 
@@ -34,10 +34,10 @@ let tests =
 
             let answer =
                 { ResolveTests.resolution with
-                    Ops = [ torches; ChangeGold(mira, -50) ] }
+                    Ops = [ torches; ChangeGold(mira, -5) ] }
 
             (Resolve.attempt (ResolveTests.context ()) world mechanics [ page ] "Done." answer).Dropped
 
-        Expect.isEmpty (priced "\"Five silver for the lot,\" says the smith.") "the agreed price"
-        Expect.equal (priced "The smith nods.") [ "pricefixed", ChangeGold(mira, -50) ] "none agreed"
+        Expect.isEmpty (priced "\"Five gold for the lot,\" says the smith.") "the agreed price"
+        Expect.equal (priced "The smith nods.") [ "pricefixed", ChangeGold(mira, -5) ] "none agreed"
     }
