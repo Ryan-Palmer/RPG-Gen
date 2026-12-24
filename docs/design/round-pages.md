@@ -125,6 +125,9 @@ plain miss: a hit told as a blow on the guard.
   "tends to the unconscious Mira" becomes "tends to Mira". `spikes/round-pages-400/awake.fsx` plays all 2,862 saved rounds of every run again (all tuning runs and head's among them) and holds each line
   against Core. With the build before it ten lines were wrong: four told a hero who was up as out cold, six a dead one as unconscious or fallen. With the mend none is; the seven lines it still lists are true.
 - **Before the pair** fights 09 and 03 are played once more with the mended build and read. Both must be clean.
+- **No breath in the fresh fights** (#407). None of the saved fights they start from holds a creature that breathes, they are played with no difficulty set, and in both builds (v2 `f0d5428f`) a creature breathes at Hard only.
+  So the pair says nothing of a page with a breath, and no model has written one yet. The marks stay as they are. The breath's two lines ("takes the full force of it", "takes half the force of it") are
+  in `RoundBeat.fs` with a test; that test must still pass after the merge that lets a dragon breathe at Normal.
 - Both builds are made again on v2 `f0d5428f` before that run (head is that v2 with this branch's `RPGGen.Eval` and sets). It brings a foe's breath (#407), leaving together (#397),
   edges from clever acts (#398) and the end of a won fight (#401); code's lines now tell all four. Some fights so run on differently from the first tuning run: a page with no
   match there is judged by the first half of the bar alone.
