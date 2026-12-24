@@ -15,9 +15,12 @@ type Distance =
 /// One person in the picture, and what they do. Empty: the page does not say.
 type Figure = { Who: CharacterId; Does: string }
 
+/// The picture's act, written before whose it is: with the name first, the model gave one person's fall to another.
+type Deed = { Does: string; Who: CharacterId }
+
 /// The model's answer. Field order is the writing order: the act first, always someone's, then who else shows, then how near.
 type Draft =
-    { Act: Figure
+    { Act: Deed
       Others: Figure list
       Distance: Distance
       Mood: string }
@@ -77,12 +80,12 @@ let shot (people: Character list) (draft: Draft) : Result<Shot, string> =
             else
                 text)
 
-    let lineOf (figure: Figure) =
+    let lineOf who does =
         people
-        |> List.tryFind (fun person -> person.Id = figure.Who)
-        |> Option.map (fun person -> figureLine person.Name (withNames figure.Does))
+        |> List.tryFind (fun person -> person.Id = who)
+        |> Option.map (fun person -> figureLine person.Name (withNames does))
 
-    match lineOf draft.Act with
+    match lineOf draft.Act.Who draft.Act.Does with
     | None -> Error "the shot line's act is nobody's here"
     | Some _ when String.IsNullOrWhiteSpace draft.Act.Does -> Error "the shot line gives no act"
     | Some act ->
@@ -90,7 +93,7 @@ let shot (people: Character list) (draft: Draft) : Result<Shot, string> =
             draft.Others
             |> List.distinctBy _.Who
             |> List.filter (fun figure -> figure.Who <> draft.Act.Who)
-            |> List.choose lineOf
+            |> List.choose (fun figure -> lineOf figure.Who figure.Does)
             |> List.truncate (maxPeople - 1)
 
         Ok
