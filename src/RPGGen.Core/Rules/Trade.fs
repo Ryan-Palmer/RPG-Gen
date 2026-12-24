@@ -566,6 +566,12 @@ let takeBack (before: World) (deal: CounterEntry) : CounterEntry =
 
 // ---------- A sale in words ----------
 
+/// Whether the counter takes the thing at all: not a companion's own, a quest's, or too few of what goes by the lot.
+let buys (world: World) (item: Item) =
+    party world
+    |> List.collect (pack world)
+    |> List.exists (fun good -> good.Item.Id = item.Id && good.Barred.IsNone)
+
 /// The most the trader gives for these things when they are sold in the player's words: what the counter gives, and at a
 /// `won` bargaining roll what the best offer there brings. A thing that no list prices brings what the story says, but
 /// never more than the till holds.

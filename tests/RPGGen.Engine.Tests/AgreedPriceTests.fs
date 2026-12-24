@@ -111,7 +111,7 @@ let shopkeeper =
 
         let answer =
             { ResolveTests.resolution with
-                Ops = [ TransferItem(dagger.Id, Destination "old-tam"); ChangeGold(mira, 90) ] }
+                Ops = [ TransferItem(dagger.Id, Destination "old-tam"); ChangeGold(mira, 90); ChangeGold(tam, -90) ] }
 
         let attempt =
             Resolve.attempt
@@ -124,7 +124,8 @@ let shopkeeper =
 
         let price = Srd.listed dagger.Name |> Option.get |> Srd.salePrice dagger.Quantity
         Expect.contains attempt.Resolution.Ops (ChangeGold(mira, price)) "half the list price"
-        Expect.equal attempt.Dropped [ "pricefixed", ChangeGold(mira, 90) ] "as the Resolver wrote it"
+        Expect.isEmpty attempt.Rejected "nothing refused, though his own purse is empty"
+        Expect.equal attempt.World.Characters[tam].Purse world.Characters[tam].Purse "the till pays, not his purse"
         Expect.equal attempt.World.Shops[tam].Till (60 - price) "out of the till"
         Expect.equal attempt.World.Shops[tam].Goods [ dagger.Id ] "on the shelf"
         Expect.equal (Evolve.fold world attempt.Events) attempt.World "the events tell all of it"

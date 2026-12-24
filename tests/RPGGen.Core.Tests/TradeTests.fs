@@ -706,33 +706,24 @@ let private newShops =
               Expect.isNonEmpty (refused (limit + 100)) "and no more"
           } ]
 
-/// The Resolver's sale of these things to `trader` for `gold`, as play settles it: the ops after the cap, applied, and the
-/// shop after them.
+/// The Resolver's sale of these things to `trader` for `gold`, charged to the trader too, as play settles it: the ops after
+/// the cap, applied by the rules, and the shop after them.
 let private sellInWords won (world: World) (trader: CharacterId) (goods: Item list) (gold: int) =
     let seller (item: Item) = World.keeperOf world item |> Option.get
     let words = goods |> List.map (fun item -> $"I sell the {item.Name}.") |> String.concat " "
 
     let ops =
         (goods |> List.map (fun item -> TransferItem(item.Id, Destination(Id.character trader))))
-        @ [ ChangeGold(seller goods.Head, gold) ]
+        @ [ ChangeGold(seller goods.Head, gold); ChangeGold(trader, -gold) ]
 
     let sale = Sales.capped world won words ops |> Option.get
+    let after, events, rejected = Decide.applyOps (Fixture.ctx [ 4 ]) world sale.Ops
 
-    // The till is the shop's own, so the trader's purse is not charged here.
-    let events =
-        sale.Ops
-        |> List.collect (function
-            | TransferItem(id, _) ->
-                [ for wearer in Trade.party world do
-                      if wearer.Equipped.Contains id then
-                          yield! Decide.acAfter world wearer [ Unequipped(wearer.Id, id) ]
-                  ItemTransferred(id, HeldBy trader) ]
-            | ChangeGold(who, gold) -> [ GoldChanged(who, gold) ]
-            | _ -> [])
-
-    let after = Evolve.fold world events
+    // Only the page's limit may refuse any of it.
+    Expect.all rejected _.Op.IsChangeGold "the rules take the sale"
     let after = Evolve.fold after (Sales.shopAfter won after events sale)
     Expect.equal (Invariants.check world after) [] "the world stays sound"
+    Expect.equal after.Characters[trader].Purse world.Characters[trader].Purse "the till pays, not the purse"
     sale, after
 
 let private thing (world: World) (name: string) = world.Items.Values |> Seq.find (fun item -> item.Name = name)
@@ -746,9 +737,12 @@ let private inWords =
               let garnet = thing market "Garnet"
 
               let brings world goods gold =
-                  let _, after = sellInWords false world hesper goods gold
-                  let purses (world: World) = Trade.party world |> List.sumBy _.Purse
-                  purses after - purses world
+                  let sale, _ = sellInWords false world hesper goods gold
+
+                  sale.Ops
+                  |> List.sumBy (function
+                      | ChangeGold(_, gold) -> gold
+                      | _ -> 0)
 
               Expect.equal (brings market [ crowbars ] 40) 5 "five of 2 gold each, at half"
               Expect.equal (brings market [ garnet ] 90) 10 "its worth"
@@ -800,13 +794,34 @@ let private inWords =
               let few = Evolve.fold market [ make mira "Torches" Gear 3 ]
               let sale, after = sellInWords false few hesper [ thing few "Torches" ] 1
               Expect.isEmpty sale.Ops "neither the torches nor gold"
-              Expect.hasLength sale.Changed 2 "both ops are dropped"
+              Expect.hasLength sale.Changed 3 "the handover and both sums are dropped"
               Expect.stringContains sale.Told "Hesper Pell does not buy it" "told"
               Expect.equal after few "nothing has changed"
 
               let broke = withShop (fun shop -> { shop with Till = 0 }) market
               let sale, _ = sellInWords false broke hesper [ thing market "Garnet" ] 10
               Expect.isEmpty sale.Ops "no gold to buy with"
+          }
+
+          test "a companion's own thing is not sold in words either, and the rest of the sale goes on" {
+              let garnet, crowbars = thing market "Garnet", thing market "Crowbars"
+
+              let lent =
+                  { market with
+                      Characters =
+                          market.Characters.Add(
+                              bram,
+                              { market.Characters[bram] with
+                                  Brought = Some(Set.singleton garnet.Id) }
+                          ) }
+
+              let sale, after = sellInWords false lent hesper [ garnet; crowbars ] 90
+              Expect.equal after.Items[garnet.Id].Holder (HeldBy mira) "it is still with Mira, who borrowed it"
+              Expect.equal after.Items[crowbars.Id].Holder (HeldBy hesper) "the crowbars are sold"
+              Expect.contains sale.Ops (ChangeGold(mira, 5)) "for their own price"
+              Expect.stringContains sale.Told "does not buy the Garnet, which the party keeps" "told"
+              let sale, _ = sellInWords false lent hesper [ garnet ] 10
+              Expect.isEmpty sale.Ops "alone: no sale"
           }
 
           test "a thing no list prices brings what the story says, up to the till, and is not sold back for 1 gold" {

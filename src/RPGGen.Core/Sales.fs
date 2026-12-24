@@ -106,7 +106,7 @@ let private bringDown (most: int) (ops: Op list) =
 /// as promised or finished beside it. A thing owed to somebody, or that a quest asks for, is a delivery, not a sale.
 ///
 /// Somebody who keeps a shop pays what their counter pays (#328, `Trade.mostInWords`), for treasure and special things
-/// too; what the counter would not give a coin for is not sold. `won`: the party won a bargaining roll on the page.
+/// too, and out of their till, not their purse. What the counter does not take is not sold. `won`: the party won a bargaining roll on the page.
 let capped (world: World) (won: bool) (input: string) (ops: Op list) : Capped option =
     let inParty who = List.contains who world.Party
     let empty id = world.Items.Values |> Seq.forall (fun item -> item.Holder <> InContainer id)
@@ -118,18 +118,6 @@ let capped (world: World) (won: bool) (input: string) (ops: Op list) : Capped op
 
     let sold (op: Op) =
         handedOver world input op |> Option.filter (fun sale -> empty sale.Item.Id && not (awaited sale))
-
-    /// What the things bring at most, and the shopkeeper who buys them, if one does.
-    let most (sales: Sale list) =
-        let goods = sales |> List.map _.Item
-
-        match sales |> List.map _.Buyer.Id |> List.distinct with
-        | [ buyer ] when world.Shops.ContainsKey buyer ->
-            Some(Trade.mostInWords world world.Shops[buyer] won goods, Some(buyer, goods))
-        | _ ->
-            goods
-            |> List.traverseOptionM (fun item -> Srd.listed item.Name |> Option.map (Srd.buyPrice item.Quantity))
-            |> Option.map (fun prices -> List.sum prices, None)
 
     let coin, others =
         ops
@@ -150,32 +138,77 @@ let capped (world: World) (won: bool) (input: string) (ops: Op list) : Capped op
 
     let brought = gains |> List.sumBy (snd >> int64)
 
+    /// The answer's sums brought down to `most`, and those that were changed.
+    let lower most ops =
+        if brought <= int64 most then
+            ops, []
+        else
+            let lowered = bringDown most ops
+
+            lowered |> List.filter (isNothing >> not),
+            List.zip ops lowered |> List.filter (fun (before, after) -> before <> after) |> List.map fst
+
+    let told changed most =
+        if List.isEmpty changed then "" else $"The sale brings {Gold.words most} in all, and no more."
+
+    let toShop (trader: Character) (sales: Sale list) =
+        let shop = world.Shops[trader.Id]
+
+        let taken, refused =
+            sales |> List.map _.Item |> List.partition (fun item -> shop.Till > 0 && Trade.buys world item)
+
+        let stays =
+            function
+            | TransferItem(id, _) -> refused |> List.exists (fun item -> item.Id = id)
+            | _ -> false
+
+        if taken.IsEmpty then
+            { Ops = ops |> List.filter (exchanges >> not)
+              Changed = ops |> List.filter exchanges
+              Told = $"{trader.Name} does not buy it: nothing is handed over, and no gold is paid."
+              ToShop = None }
+        else
+            let most = Trade.mostInWords world shop won taken
+
+            let left, changed =
+                ops
+                |> List.filter (function
+                    | ChangeGold(who, _) -> who <> trader.Id
+                    | op -> not (stays op))
+                |> lower most
+
+            let keeps =
+                match refused with
+                | [] -> ""
+                | refused ->
+                    $"{trader.Name} does not buy the {refused |> List.map _.Name |> Names.joinAnd}, which the party keeps."
+
+            { Ops = left
+              Changed = (ops |> List.filter stays) @ changed
+              Told = $"{told changed most} {keeps}".Trim()
+              ToShop = Some(trader.Id, taken) }
+
     match others |> List.traverseOptionM sold with
     | Some(first :: _ as sales) when plain ->
-        most sales
-        |> Option.bind (fun (most, toShop) ->
-            if brought <= int64 most then
-                toShop
-                |> Option.map (fun _ ->
-                    { Ops = ops
-                      Changed = []
-                      Told = ""
-                      ToShop = toShop })
-            elif most = 0 then
-                Some
-                    { Ops = ops |> List.filter (exchanges >> not)
-                      Changed = ops |> List.filter exchanges
-                      Told = $"{first.Buyer.Name} does not buy it: nothing is handed over, and no gold is paid."
-                      ToShop = None }
-            else
-                let lowered = bringDown most ops
+        let toOne = sales |> List.forall (fun sale -> sale.Buyer.Id = first.Buyer.Id)
 
-                Some
-                    { Ops = lowered |> List.filter (fun op -> not (isNothing op))
-                      Changed =
-                        List.zip ops lowered |> List.filter (fun (before, after) -> before <> after) |> List.map fst
-                      Told = $"The sale brings {Gold.words most} in all, and no more."
-                      ToShop = toShop })
+        if toOne && world.Shops.ContainsKey first.Buyer.Id then
+            Some(toShop first.Buyer sales)
+        else
+            sales
+            |> List.traverseOptionM (fun sale ->
+                Srd.listed sale.Item.Name |> Option.map (Srd.buyPrice sale.Item.Quantity))
+            |> Option.bind (fun prices ->
+                let most = List.sum prices
+
+                match lower most ops with
+                | _, [] -> None
+                | left, changed ->
+                    Some
+                        { Ops = left
+                          Changed = changed
+                          Told = told changed most
+                          ToShop = None })
     | _ -> None
 
 /// What the shop keeps of a sale in words, once the ops are applied: `events` are theirs, and `after` is the world with
