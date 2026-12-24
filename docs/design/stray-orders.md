@@ -45,7 +45,7 @@ The two are one line: "... on Garrick, Korga and Shen. Garrick takes on the grey
 
 ## 5. Proposal: one closed question (not built)
 
-**When.** In a fight, after the cast question: a hero who is the target of another's cast on this line and whose own order is Impossible. That was 16 heroes in 144 fight answers of #441's set; none in the 499 saved played round pages that cast or name a spell, where few heroes were cast on without an act of their own. So it costs nothing on nearly every page and two short calls on the others.
+**When.** In a fight, after the cast question: a hero who is the target of another's cast on this line and whose own order is Impossible. That was 16 heroes in 144 fight answers of #441's set; of the 499 saved played round pages that cast or name a spell, 11 have a hero cast on beside an order of their own, and in all 11 the words gave that order. So the question is rare: two short calls on such a page.
 
 **The question**, with the player's words and the hero's name: do these words give Shen something to do this round? ACT, or ONLY (a spell or a deed is done to Shen). Asked in both orders. The order is dropped only when ONLY holds 0.9 of the odds in both, as with `givesNobodyAnAct` (#297). Any doubt or failed call keeps it.
 
