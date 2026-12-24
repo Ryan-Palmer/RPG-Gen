@@ -101,3 +101,35 @@ moment, on the head build and on the new one. Two fresh readers, not told the ar
 9. **Health.** No failed turn, no broken invariant; ops refused on the first answer within 5 points of head; words within 10% of head.
 
 Reported: *talk* pairs, which page a reader likes better for its people; seconds; kinds; NONE.
+
+## 7. Tuning, and why the blind set was not run (24 Dec)
+
+Three rounds on the 29 seen tuning moments. After the third, two fresh readers judged that run with `evals/ties/reader.md` as a rehearsal of
+the blind run (`spikes/ties-276/marks.fsx`). They gave the same yes and no answers throughout.
+
+| Round | Run | Change | Ties |
+|---|---|---|---|
+| 1 | `20261223-134933-276-tune-1` | the wording of section 3 | 13, two of them to groups |
+| 2 | `20261223-190838-276-tune-2` | GROUP as an answer of its own | 14; GROUP was hardly ever given, and one group was refused by 0.01 |
+| 3 | `20261224-000851-276-tune-3` | first a yes/no question for each: is this one living person? | 9 |
+
+| Mark (rehearsal on round 3) | The question | Code alone |
+|---|---|---|
+| 1. Fits, 90% or more | 9 of 9 | **22 of 29 (76%): fails** |
+| 2. Gives away, 5% or less | 0 of 9 | 0 of 29 |
+| 3. One where one could be, 50% or more | **9 of 24 (38%): fails** | 24 of 24 |
+
+**Neither arm holds all three marks on moments it was tuned on, so the blind set was not run and is unspent.** Step 2 was not reached: nothing is known about how a
+page uses a tie. The readers judged only round 3's ties, so rounds 1 and 2 have no marks 1 and 2.
+
+**What was learned**
+
+- Code's choice of the two people does what #266 could not: no reader found a tie, of either arm, that gives the plot away (0 of 37 statements).
+- The living-person question refuses clear groups, spirits and automatons outright (YES at most 0.03). It also doubts a person with only a bare role
+  ("Messenger: messenger").
+- The kind question is what loses ties. NONE moves with the order of the answers (0.03 one way, 0.83 the other for one pair), so asking that no order doubts it
+  refuses pairs that both readers accept.
+
+**Not tried as an arm:** the living-person question, then code alone (the first person, "old friends"). Worked out from round 3's saved
+answers, with no new run: 20 ties, 18 fit (90%), none gives anything away, and 20 of the 24 moments have one. It is also simpler, since the kind
+question goes. But it was found by looking at these same moments, and it sits exactly on mark 1's limit, so only the blind set can say whether it holds.
