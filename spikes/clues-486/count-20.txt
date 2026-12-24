@@ -1,0 +1,98 @@
+64 stories, 2311 turn pages with an act in play
+acts ended: 3
+
+The first act's turning point: has a place 63, its lead names the place 7
+  its own routes naming the place: [|(0, 50); (1, 11); (2, 3)|]
+  other beats' routes naming it: [|(0, 49); (1, 12); (2, 2); (4, 1)|]
+
+The turning point's clues, each page:
+  in the notebook (can be found at all): 181 (7.8%), 13 stories
+  one on offer on the next page: 63 (2.7%), 12 stories
+  opened: 82 (3.5%); the party at its place: 629 (27.2%), 36 stories
+  one found: 8 stories; two: 6
+  turning point lost: 20 (0.9%), 1 stories
+  0 live and not found: 276 (11.9%), 12 stories
+  1 live and not found: 343 (14.8%), 21 stories
+  2 live and not found: 548 (23.7%), 27 stories
+  3 live and not found: 957 (41.4%), 41 stories
+
+Holders of the turning point's clues (first page of the story | last page | stories where one ever was)
+  anywhere                   10 |   18 |  19
+  hostile                     0 |    1 |   1
+  never made                 76 |   51 |  39
+  person elsewhere            0 |    1 |   1
+  person here                 3 |    6 |   6
+  place elsewhere            46 |   97 |  52
+  place here                 55 |   24 |  44
+  thing elsewhere             0 |    3 |   3
+  thing here                  2 |    6 |   7
+  thing with the party        0 |    1 |   1
+
+Holders of the waiting node beats' clues (first page of the story | last page | stories where one ever was)
+  anywhere                   39 |   22 |  28
+  never made                186 |  114 |  54
+  person elsewhere            0 |    5 |   8
+  person here                16 |    3 |  14
+  place elsewhere           155 |  168 |  63
+  place here                146 |   42 |  62
+  thing elsewhere             0 |    1 |   1
+  thing here                  2 |    4 |  12
+  thing with the party        0 |    1 |   1
+
+Node beats with fewer than two live clues, a page: 0.73; pages with one or more: 1288 (55.7%)
+
+A good holder of a turning point's clue lost in play: 0, in 0 stories
+  live clues left after it: []
+
+First page the turning point's clues are in the notebook: [|11; 16; 19; 20; 23; 24; 26; 27; 28; 29; 32; 56; 58|]
+
+Act 1's turning point's place: 63, where the story starts 29. Of the other 34:
+  in the world on page 0: 13; later: 6; never: 15
+  named on a page: 15; by page 5: 6; never: 19
+  the party came: 7, of which named on an earlier page: 4
+
+The arc's own people at the end: 53 in the world; stories with one dead 5, one hostile 5
+
+Holder changes, all kinds: 476; a good holder lost: 0 (turning point's?, was, is)
+  ((false, "place here", "place elsewhere"), 125)
+  ((false, "place elsewhere", "place here"), 98)
+  ((true, "place here", "place elsewhere"), 70)
+  ((false, "never made", "place elsewhere"), 61)
+  ((true, "place elsewhere", "place here"), 41)
+  ((true, "never made", "place elsewhere"), 21)
+  ((false, "person here", "person elsewhere"), 13)
+  ((false, "never made", "thing here"), 13)
+  ((true, "never made", "thing here"), 7)
+  ((false, "never made", "place here"), 6)
+  ((false, "never made", "person here"), 5)
+  ((true, "thing here", "thing elsewhere"), 4)
+  ((true, "never made", "person here"), 3)
+  ((false, "person elsewhere", "person here"), 3)
+  ((false, "thing here", "thing elsewhere"), 2)
+  ((true, "never made", "place here"), 1)
+  ((true, "thing elsewhere", "thing here"), 1)
+  ((false, "never made", "thing with the party"), 1)
+  ((true, "person here", "person elsewhere"), 1)
+Anyone dead at the end who is no player: 17
+
+Act 1 as first detailed, 63 turning points with a place:
+  clues that lie at the turning point's own place: [|(0, 11); (1, 22); (2, 15); (3, 15)|]
+  live clues elsewhere that name the place: [|(0, 61); (1, 2)|]
+  clues, all: 189; at its own place 97; holder never made 75; naming the place 17
+
+Clues the reviser added (holder then): 54
+  (("beat lost", "anywhere"), 1)
+  (("drift", "anywhere"), 10)
+  (("drift", "never made"), 25)
+  (("drift", "person here"), 2)
+  (("drift", "place elsewhere"), 2)
+  (("drift", "thing here"), 4)
+  (("drift", "thing with the party"), 3)
+  (("front", "anywhere"), 5)
+  (("front", "never made"), 1)
+  (("front", "place elsewhere"), 1)
+
+Turning points not where the story starts: 34. Live clues that lie elsewhere, whatever they say: [|(0, 16); (1, 7); (2, 8); (3, 3)|]
+  of them naming the place: [|(0, 32); (1, 2)|]
+
+Beats lost in play (their person dead, their thing destroyed): 5

@@ -1,0 +1,115 @@
+1085 stories, 13659 turn pages with an act in play
+acts ended: 3
+
+The first act's turning point: has a place 1068, its lead names the place 111
+  its own routes naming the place: [|(0, 899); (1, 121); (2, 44); (3, 21)|]
+  other beats' routes naming it: [|(0, 826); (1, 131); (2, 53); (3, 27); (4, 30); (5, 12); (6, 2); (7, 2); (8, 2)|]
+
+The turning point's clues, each page:
+  in the notebook (can be found at all): 196 (1.4%), 20 stories
+  one on offer on the next page: 84 (0.6%), 20 stories
+  opened: 83 (0.6%); the party at its place: 4554 (33.3%), 575 stories
+  one found: 11 stories; two: 7
+  turning point lost: 36 (0.3%), 6 stories
+  0 live and not found: 1306 (9.6%), 115 stories
+  1 live and not found: 2335 (17.1%), 229 stories
+  2 live and not found: 3266 (23.9%), 310 stories
+  3 live and not found: 6469 (47.4%), 589 stories
+
+Holders of the turning point's clues (first page of the story | last page | stories where one ever was)
+  anywhere                  171 |  201 | 190
+  dead                        0 |    2 |   1
+  hostile                     7 |   12 |  12
+  never made               1005 |  879 | 573
+  person elsewhere           15 |   46 |  52
+  person here                83 |   82 | 101
+  place elsewhere           934 | 1255 | 750
+  place here               1009 |  811 | 756
+  thing elsewhere             3 |   12 |  16
+  thing held by a hostile     5 |    5 |   4
+  thing held by someone       0 |    2 |   2
+  thing here                 23 |   44 |  50
+  thing with the party        0 |    2 |   2
+
+Holders of the waiting node beats' clues (first page of the story | last page | stories where one ever was)
+  anywhere                  649 |  547 | 384
+  hostile                    16 |   19 |  18
+  never made               2664 | 2230 | 845
+  person elsewhere           44 |  113 | 107
+  person here               370 |  182 | 260
+  place elsewhere          2805 | 3055 | 969
+  place here               2524 | 1431 | 986
+  thing elsewhere            15 |   39 |  38
+  thing held by a hostile     9 |    7 |   3
+  thing held by someone       0 |    3 |   2
+  thing here                122 |   70 | 127
+  thing with the party        0 |    5 |   3
+
+Node beats with fewer than two live clues, a page: 0.77; pages with one or more: 7732 (56.6%)
+
+A good holder of a turning point's clue lost in play: 0, in 0 stories
+  live clues left after it: []
+
+First page the turning point's clues are in the notebook: [|9; 10; 10; 11; 11; 12; 12; 12; 16; 19; 20; 23; 24; 26; 27; 28; 29; 32; 56; 58|]
+
+Act 1's turning point's place: 1068, where the story starts 454. Of the other 614:
+  in the world on page 0: 290; later: 67; never: 257
+  named on a page: 172; by page 5: 110; never: 442
+  the party came: 143, of which named on an earlier page: 20
+
+The arc's own people at the end: 831 in the world; stories with one dead 18, one hostile 84
+
+Holder changes, all kinds: 5335; a good holder lost: 0 (turning point's?, was, is)
+  ((false, "place here", "place elsewhere"), 1695)
+  ((false, "place elsewhere", "place here"), 1293)
+  ((true, "place here", "place elsewhere"), 816)
+  ((true, "place elsewhere", "place here"), 543)
+  ((false, "never made", "place elsewhere"), 345)
+  ((false, "person here", "person elsewhere"), 170)
+  ((true, "never made", "place elsewhere"), 88)
+  ((true, "person here", "person elsewhere"), 62)
+  ((false, "thing here", "thing elsewhere"), 61)
+  ((false, "never made", "thing here"), 50)
+  ((false, "never made", "place here"), 40)
+  ((false, "person elsewhere", "person here"), 39)
+  ((false, "never made", "person here"), 20)
+  ((true, "never made", "person here"), 18)
+  ((true, "never made", "thing here"), 17)
+  ((true, "person elsewhere", "person here"), 17)
+  ((true, "thing here", "thing elsewhere"), 16)
+  ((true, "never made", "place here"), 15)
+  ((false, "thing elsewhere", "thing here"), 11)
+  ((true, "thing elsewhere", "thing here"), 5)
+  ((false, "thing here", "thing with the party"), 4)
+  ((false, "never made", "thing held by someone"), 3)
+  ((true, "never made", "thing held by someone"), 2)
+  ((true, "hostile", "dead"), 2)
+  ((false, "never made", "thing with the party"), 1)
+  ((true, "never made", "thing elsewhere"), 1)
+  ((true, "thing here", "thing with the party"), 1)
+Anyone dead at the end who is no player: 106
+
+Act 1 as first detailed, 1068 turning points with a place:
+  clues that lie at the turning point's own place: [|(0, 150); (1, 315); (2, 357); (3, 246)|]
+  live clues elsewhere that name the place: [|(0, 1051); (1, 17)|]
+  clues, all: 3204; at its own place 1767; holder never made 983; naming the place 272
+
+Clues the reviser added (holder then): 241
+  (("beat lost", "anywhere"), 3)
+  (("beat lost", "never made"), 2)
+  (("drift", "anywhere"), 45)
+  (("drift", "never made"), 121)
+  (("drift", "person here"), 10)
+  (("drift", "place elsewhere"), 7)
+  (("drift", "place here"), 3)
+  (("drift", "thing here"), 5)
+  (("drift", "thing with the party"), 3)
+  (("front", "anywhere"), 22)
+  (("front", "never made"), 17)
+  (("front", "place elsewhere"), 2)
+  (("front", "place here"), 1)
+
+Turning points not where the story starts: 614. Live clues that lie elsewhere, whatever they say: [|(0, 231); (1, 217); (2, 110); (3, 56)|]
+  of them naming the place: [|(0, 598); (1, 16)|]
+
+Beats lost in play (their person dead, their thing destroyed): 15
