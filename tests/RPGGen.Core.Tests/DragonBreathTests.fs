@@ -179,6 +179,36 @@ let played =
               Expect.equal (poolOf outcome.World) None "not spent"
           }
 
+          test "every die is the dragon's, and a Dodge does not help the save" {
+              let streams id =
+                  if id = dragonId then
+                      Rng.fixedRolls (nineFives @ [ 1; 20 ])
+                  else
+                      { Next = fun _ -> failtestf "%A drew a die" id }
+
+              let outcome = Round.roundWith None streams (set [ miraId ]) (lair |> fight 1 Close) [ breath ]
+
+              Expect.equal
+                  (saves outcome)
+                  [ miraId, false; bramId, true ]
+                  "one die each: with Advantage Mira would have the 20"
+          }
+
+          test "a hero who falls to it loses Concentration" {
+              let held =
+                  { Spell = "bless"
+                    Until = None
+                    EndsAfterRound = None
+                    Holds = [] }
+
+              let outcome =
+                  Evolve.fold (lair |> withHp bramId 30 |> fight 1 Close) [ ConcentrationStarted(bramId, held) ]
+                  |> breathe None [ 20; 1 ]
+
+              Expect.equal outcome.World.Characters[bramId].Life Down "Bram falls"
+              Expect.isNone outcome.World.Characters[bramId].Concentration "and holds no spell"
+          }
+
           test "Gentle's mercy spares one hero, not both" {
               let outcome =
                   Evolve.fold (lair |> withHp miraId 30 |> withHp bramId 30 |> fight 1 Close) [ MercyBegan ]

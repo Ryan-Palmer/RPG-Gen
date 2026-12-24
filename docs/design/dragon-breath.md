@@ -69,5 +69,7 @@ round and never heal, flee, cast or use a feature, so read the change and not th
 - No page with a breath has been written by the model.
 - #400 moves the round's lines to `Engine/Prompts/RoundBeat.fs`. There a breath needs the two lines of section 1 in place of "resists it", and no opening line.
 - The page's dice show the saves, not the breath or its damage, and may show them under the turn before, as a spell's saves do today (`StoryView.turnsOf`).
+- Bardic Inspiration does not help the save, as with a spell's (`docs/rules-cuts.md`).
+- `Invariants.checkPage` does not follow a fall by a breath or a save spell, so it would miss someone who acted after one. It raises no false alarm.
 - `FightMetrics.strikers` does not know a breath, so a page that tells one may count as `AttackWithoutDice`. That is a metric, so a commit of its own.
 - Nothing tells the players that a breath is ready again.
