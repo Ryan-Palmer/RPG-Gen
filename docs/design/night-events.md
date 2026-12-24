@@ -134,7 +134,8 @@ none of these, so **the party has its whole recovery before the event is told**,
 - The next long rest is 16 hours after the eight hours, as after any other.
 
 Known and left: going back to sleep one minute before the morning is still a full recovery. It can happen once for each
-event, and only helps. And an event counts as told once its page is written, even if the page told it badly (mark B).
+event, and only helps. An event whose page left it out is tried once more
+(section 10); one told badly counts as told (mark B).
 
 ## 7. Resting is never punished
 
@@ -338,52 +339,37 @@ things:
 - "The party has seen this event happen" becomes a choice for what a night waits for, `Seen of HappeningKey`. `Told` is the
   page whose step told the event, and the party sees it on the page after, so `Told` must be earlier than the current page.
 
-## 10. An event the page leaves out (#437): design, not built
+## 10. An event the page leaves out (#437)
 
 Core marks an event as told at the rest, before the page is written. Once in 44 told pages the Resolver was given the event
-and its beat left it out. The Narrator retells the beat, so the page left it out too, and the event is lost.
+and its beat left it out, so the page did too, and the event was lost.
 
-All three ways need one closed question, asked only on a page whose rest tells an event (at most one a rest, never two rests
-running, one or two events an act): *does this text tell this event?* YES or NO, both orders, as our other checks. Such a
-check took 0.15 to 0.4 s in the two live runs (eval mode, medians).
+**Now** the plot step after the page looks for the event's own words in it (`Night.share`, no model, no time to speak of). If
+almost none are there, the event is ready again (`Night.missed`) and a later long rest tells it, in the night or on waking
+as before. It is tried twice at most: the pages show how often. No new event in the log: `NightReady` a second time takes the
+told mark away. Stories saved before have it once for each event and read as they did.
 
-| | A. Ask after the page, tell it on the next | B. Ask of the beat, the Resolver tries again | **C. Ask of the beat, code adds the event** |
-|---|---|---|---|
-| New state | an event `NightMissed`, with its place in `Evolve`, the DM screen and the players' view | none | none |
-| When it was missed | the next page's Resolver gets the note, if the party is still there; else the event waits for a later rest | a second Resolver answer, with its own ops: which of the two to keep is a new rule | the event's own words go after the beat and the summary, before the Narrator writes |
-| Seconds, each told page | 0.4, behind the page | 0.4, before the page | 0.4, before the page |
-| Seconds more when missed | 0 | about 4 (a Resolver answer: median 3.8) | 0 |
-| Weak point | the player has already answered another page; a visitor stands there untold for a page | may leave it out again | the added words may read as an afterthought, or say twice what the beat said another way |
+*The check.* The first five letters of each word of four or more that is no stop word, in the event and in the page after its first
+paragraph, where the party still makes camp. Below 0.20 of the event's words the page left it out, unless its first paragraph
+has half of them: a page may start with the dream. (The half is from the review, after the count; no first paragraph of a
+page that told its event later has more than 0.36, and it changes none of the 44.) The bar of 0.20 was set
+on #338's two runs and committed before #439's was read by it (`spikes/night-437/count.fsx`):
 
-**Choice: C.** It has no new state and no second answer. The pattern is in the app: code adds "X is dead." to the beat and the
-summary when a death comes after they are written (#290, `Deaths.toldAfter`). No op is missing: a dream and a sign have none,
-and Core has already brought a visitor. The summary has the event too, so later pages know of it. Since the Resolver's answer
-is kept as it is, nothing changes on the 43 pages of 44 that told it. About 40 lines, tests included.
-
-- Code adds only on a clear NO. An event told twice on one page is worse than one lost: in doubt, nothing is added.
-- What is added: the event's words (`NightEvent.What`), after "In the dark, their sleep is broken:", "One of them dreams:" or
-  "As they wake:".
-- Names: the Narrator's view of the page is worked out from the beat, so the words are added before that.
-
-**Is it worth it?** It is small, but the fault is rare: about one event in 44 (none in the 20 of #439's run). Nothing in the story hangs on one. I would build
-it after #436, which costs the player something in 10 evenings of 24.
-
-### Marks, a draft (to be frozen before any wording)
-
-*The question.* Tuning: the 48 beats of the two runs, each with its place's planned event (24 told, 24 `quiet`), labelled by
-hand from the beat. Blind, once, 3 repeats: the 20 beats of #439's run, each with its own event and with another place's.
-
-| Mark | Bar |
+| Pages | Called left out |
 |---|---|
-| J1. A told event called missing (it would be told twice) | 0 of 20 on any repeat |
-| J2. A missing event found | 17 of 20 on each repeat |
+| Told the event, the two runs of #338 (lowest share 0.28) | 0 of 23 |
+| Told the event, #439's run (lowest 0.38) | 0 of 20 |
+| Left it out | 1 of 1 (0.07) |
+| Ordinary rests, beside the event of their place | 12 of 24 |
 
-*The page.* 12 `quiet` beats that lack the event, with the words added, narrated once. One blind reader, not told which part was added.
+The last line is the weak side. Every page of these stories is heavy, wet and rhythmic, so a page without the event may
+still have a fifth of its words. The check would then miss about half of the lost events, and those stay lost, as all did before.
+The bar leans that way on purpose: a told event called lost would come a second time. That can happen once at most.
 
-| Mark | Bar |
-|---|---|
-| J3. The event is on the page, in its moment | 11 of 12 |
-| J4. It is told once, and the page stops there and decides nothing | 10 of 12 |
-| J5. It reads as part of the page, not as an added note | 10 of 12 |
+**Not a visitor.** Whoever comes is brought to the camp before the page is written, so the next page may play them, and a
+second try would have them arrive twice. Only dreams, signs and what a companion says are tried again.
 
-GPU: about 2 minutes in eval mode (some 200 short questions and 12 pages).
+Names alone do not do: few events have one, and a sign or a dream has none.
+
+*Not built:* asking the model. A closed question, on the beat or on the page, would find more of them for 0.15 to 0.4 s on each such page
+(this section's first draft, commit 44d48de6). The fault is too rare for that.

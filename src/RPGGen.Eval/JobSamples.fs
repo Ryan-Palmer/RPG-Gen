@@ -12,7 +12,7 @@ type Town =
         /// A key of the set's situations.
         Situation: string
         Settings: Rows.Setting list
-        /// The places drawn for it, by name.
+        /// The places drawn for it, by name. Empty: any place that suits its land, as in play.
         Places: string list
     }
 
@@ -33,26 +33,31 @@ let load (path: string) : Set =
 
 let world (situation: SideQuestSet.Situation) = Evolve.fold Evolve.empty (SideQuestSet.opening situation)
 
-/// Each town with its jobs, at the first `Jobs` of its places in the order that the seed gives.
+/// Each town with its jobs, at the first `Jobs` of its places in the order that the seed gives. No place comes twice in a
+/// set, nor two that are nearly the same.
 let rolls (set: Set) (situations: SideQuestSet.Situation list) =
-    [ for town in set.Towns do
-          let situation = situations |> List.find (fun known -> known.Key = town.Situation)
-          let rng = Rng.forKey set.Seed 0 town.Situation
+    set.Towns
+    |> List.mapFold
+        (fun dealt town ->
+            let situation = situations |> List.find (fun known -> known.Key = town.Situation)
+            let rng = Rng.forKey set.Seed 0 town.Situation
 
-          let places =
-              Places.places
-              |> List.filter (fun place -> List.contains place.Name town.Places)
-              |> Jobs.places rng (Set.ofList town.Settings)
+            let jobs =
+                Places.places
+                |> List.filter (fun place -> town.Places.IsEmpty || List.contains place.Name town.Places)
+                |> Jobs.places rng (Set.ofList town.Settings) Troubles.troubles
+                |> Jobs.roll rng (dealt @ Jobs.taken (world situation)) set.Jobs
 
-          situation, Jobs.roll rng Troubles.troubles (Jobs.taken (world situation)) set.Jobs places ]
+            (situation, jobs), dealt @ List.map Jobs.placeName jobs)
+        []
+    |> fst
 
 let private told (roll: JobRoll) =
     Jobs.filled roll roll.Trouble.Title, Jobs.filled roll roll.Trouble.Goal, Jobs.filled roll roll.Trouble.Why
 
-/// Page 0 with the job taken: its parts in the world, the quest in the journal, and what the page's note says of the
-/// person there. `template`: any page, for the fields that do not matter here.
+/// Page 0 with the job taken, as play takes one: its parts and its hook in the world, and the quest in the journal. `template`: any page, for the fields that do not matter here.
 let opening (template: Page) (situation: SideQuestSet.Situation) (roll: JobRoll) : Page =
-    let title, goal, why = told roll
+    let _, goal, why = told roll
     let setup = SideQuestSet.opening situation
     let world = Evolve.fold Evolve.empty setup
 
@@ -69,34 +74,27 @@ let opening (template: Page) (situation: SideQuestSet.Situation) (roll: JobRoll)
         | made, events, [] -> made, events
         | _, _, rejected -> failwithf "%s: %A" situation.Key rejected
 
-    // Whoever is at the place knows it: the note shows it only when they are with the party.
-    let agendas =
-        Jobs.known roll
-        |> List.map (fun (name, line) ->
-            (made.Characters.Values |> Seq.find (fun person -> person.Name = name)).Id, line)
-        |> Map.ofList
+    let hook = Jobs.hook made (HookKey "h1") roll
+    let taking = HooksSeeded(world.PartyLocation, 0, [ hook ]) :: SideQuests.take made 0 hook
+
+    let pay =
+        match SideQuests.gold made hook.Pay with
+        | 0 -> "There is no pay in it."
+        | gold -> $"The pay is {gold} gold for the party, when it is done."
 
     { template with
         Number = 0
         Input = ""
-        Events =
-            setup
-            @ events
-            @ [ QuestStarted
-                    { Id = QuestId(Slug.ofName title)
-                      Title = title
-                      Goal = goal
-                      Notes = [ $"Asked by {roll.Asker}, at {situation.Place.Name}. {why}" ]
-                      Status = Active }
-                NotebookUpdated
-                    { DmNotebook.Empty with
-                        Agendas = agendas } ]
+        Events = setup @ events @ taking
+        Plotted = None
+        Arced = None
+        Chronicle = None
         Summary = $"{situation.``Story so far``} {roll.Asker} has asked them for help: {goal}"
         Narration =
-            $"{situation.``Story so far``} They are at {situation.Place.Name} now. {situation.Place.Description} {roll.Asker} has just asked them for help. \"{goal}\" {why}" }
+            $"{situation.``Story so far``} They are at {situation.Place.Name} now. {situation.Place.Description} {roll.Asker} has just asked them for help. \"{goal}\" {why} {pay} They have said yes." }
 
 /// The first turn is written for every story: whether the party goes is not what the samples test.
-let firstLine (roll: JobRoll) = $"We take the job. We set out for the {roll.Place.Name} at once, and go in."
+let firstLine (roll: JobRoll) = $"We set out for the {roll.Place.Name} at once, and go in."
 
 let private offer (situation: SideQuestSet.Situation) (roll: JobRoll) =
     let title, goal, why = told roll
@@ -136,27 +134,50 @@ let sheet (withFacts: bool) (jobs: (string * SideQuestSet.Situation * JobRoll) l
               "" ]
     |> String.concat "\n"
 
-/// One played job: the offer and its pages, then the facts.
+/// What the game did about the job on a page, for the reader.
+let private marks (roll: JobRoll) (before: World) (page: Page) =
+    let quest = before.Hooks |> List.tryPick _.Taken |> Option.map fst
+    let promiser id = before.Promises |> List.tryFind (fun promise -> promise.Id = id) |> Option.map _.From
+    let name who = before.Characters.TryFind who |> Option.map _.Name |> Option.defaultValue (Id.character who)
+
+    Evolve.pageEvents page
+    |> List.choose (fun event ->
+        match event with
+        | QuestEnded(ended, status) when Some ended = quest -> Some $"[The game ended the job here: {status}]"
+        | PromiseMade promise when name promise.From = roll.Asker ->
+            Some $"[The game wrote down that {roll.Asker} owes the party {promise.Amount} gold]"
+        | PromiseKept id when promiser id |> Option.exists (name >> (=) roll.Asker) ->
+            Some $"[The game wrote down that {roll.Asker} has paid]"
+        | GoldChanged(who, gold) when List.contains who before.Party -> Some $"[{name who}: {gold} gold]"
+        | _ -> None)
+
+/// One played job as a player reads it: the offer and its pages. The facts are in `factSheet`, for afterwards.
 let storySheet (situation: SideQuestSet.Situation) (roll: JobRoll) (pages: Page list) =
+    let worlds = Evolve.empty :: Pacing.worldsOf pages |> List.truncate pages.Length
+
     [ $"## {situation.Key}"
       ""
       yield! offer situation roll
       ""
-      for page in pages do
+      for before, page in List.zip worlds pages do
           if page.Number > 0 then
               $"**Page {page.Number}.** The player: *{page.Input}*"
               ""
               page.Narration
               ""
 
-              for event in Evolve.pageEvents page do
-                  match event with
-                  | QuestEnded(_, status) ->
-                      $"[The game ended the job here: {status}]"
-                      ""
-                  | _ -> ()
-      "What only the game master knows:"
-      ""
-      yield! facts roll
-      "" ]
+              for mark in marks roll before page do
+                  mark
+                  "" ]
+    |> String.concat "\n"
+
+/// The facts of each played job, by its town's key.
+let factSheet (jobs: (SideQuestSet.Situation * JobRoll) list) =
+    [ for situation, roll in jobs do
+          $"## {situation.Key}"
+          ""
+          "What only the game master knows:"
+          ""
+          yield! facts roll
+          "" ]
     |> String.concat "\n"

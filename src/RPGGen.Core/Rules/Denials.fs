@@ -55,11 +55,13 @@ type Denials =
         Outside: CharacterId option
     }
 
-/// The party members whose own roll on the page succeeded: a passed check, a won contest or a hit.
+/// The party members whose own roll on the page succeeded, or the check they helped with (#440): a passed check, a won
+/// contest or a hit.
 let partyWinners (world: World) (rolls: RollResult list) =
     rolls
     |> List.choose (function
         | Checked(actor, _, _, _, true)
+        | Helped(actor, _, true)
         | Contested(actor, _, _, _, true)
         | Attacked(actor, _, _, _, _, true, _, _) when world.Party |> List.contains actor -> Some actor
         | _ -> None)

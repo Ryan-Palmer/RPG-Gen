@@ -20,10 +20,16 @@ module Jobs =
     let private shuffled (rng: Rng) (rows: 'row list) =
         rows |> List.map (fun row -> rng.Next 1_000_000, row) |> List.sortBy fst |> List.map snd
 
-    /// The places of `rows` that suit a town's land, in the order that code tries them.
-    let places (rng: Rng) (settings: Set<Rows.Setting>) (rows: Rows.Place list) =
+    /// The places of `rows` that suit a town's land, each with its trouble if that suits it too, in the order that code
+    /// tries them.
+    let places (rng: Rng) (settings: Set<Rows.Setting>) (troubles: Rows.Trouble list) (rows: Rows.Place list) =
         rows
-        |> List.filter (fun place -> place.Needs.IsEmpty && Rows.suits place.Settings settings)
+        |> List.choose (fun place ->
+            troubles
+            |> List.tryFind (fun trouble -> trouble.Place = place.Name)
+            |> Option.filter (fun trouble ->
+                place.Needs.IsEmpty && Rows.suits place.Settings settings && Rows.suits trouble.Settings settings)
+            |> Option.map (fun trouble -> place, trouble))
         |> shuffled rng
 
     /// The names in the world that a new person or place may not have.
@@ -33,11 +39,20 @@ module Jobs =
           yield! world.Items.Values |> Seq.map _.Name
           yield! world.Arc |> Option.map _.Cast |> Option.defaultValue [] |> List.map _.Name ]
 
-    let private placeNamed (place: Rows.Place) = "The " + place.Name
+    let private placeNamed (name: string) = "The " + name
 
-    /// Up to `count` jobs from the first of `places` that have a trouble. All the new people of one town have names of one
-    /// sound, and the three of one job have different first letters. No person and no place has a name in `taken`.
-    let roll (rng: Rng) (troubles: Rows.Trouble list) (taken: string list) (count: int) (places: Rows.Place list) =
+    /// The places whose trouble is nearly that of `name`.
+    let private near (name: string) =
+        Troubles.near
+        |> List.collect (fun (one, other) ->
+            if one = name then [ other ]
+            elif other = name then [ one ]
+            else [])
+
+    /// Up to `count` jobs from the first of `places`. All the new people of one town have names of one sound, and the
+    /// three of one job have different first letters. No person and no place has a name in `taken`, and no job is nearly
+    /// the same as one here or one whose place is in `taken`: a job's place stays in its story.
+    let roll (rng: Rng) (taken: string list) (count: int) (places: (Rows.Place * Rows.Trouble) list) =
         let isFree name = not (taken |> List.exists (StoryArc.sameName name))
 
         // Dealt letter by letter, round after round: a reader mixes up a Tharahan and a Tharennow.
@@ -51,12 +66,17 @@ module Jobs =
             |> List.sortBy fst
             |> List.map snd
 
-        places
-        |> List.filter (placeNamed >> isFree)
-        |> List.choose (fun place ->
-            troubles
-            |> List.tryFind (fun trouble -> trouble.Place = place.Name)
-            |> Option.map (fun trouble -> place, trouble))
+        ([], places)
+        ||> List.fold (fun dealt (place: Rows.Place, trouble) ->
+            let isNew name = isFree (placeNamed name)
+            let isDealt name = dealt |> List.exists (fun (other: Rows.Place, _) -> other.Name = name)
+
+            if
+                isNew place.Name && near place.Name |> List.forall (fun other -> isNew other && not (isDealt other))
+            then
+                dealt @ [ place, trouble ]
+            else
+                dealt)
         |> List.truncate count
         |> List.mapi (fun index (place, trouble) ->
             { Place = place
@@ -65,7 +85,7 @@ module Jobs =
               First = names[3 * index + 1]
               Second = names[3 * index + 2] })
 
-    let placeName (roll: JobRoll) = placeNamed roll.Place
+    let placeName (roll: JobRoll) = placeNamed roll.Place.Name
 
     /// A row's text with the job's names in it.
     let filled (roll: JobRoll) (text: string) =
@@ -75,15 +95,30 @@ module Jobs =
             .Replace("{second}", roll.Second)
             .Replace("{place}", "the " + roll.Place.Name)
 
-    /// What the two people at the place want, and what both of them know. For the page's note, when they are there.
-    let known (roll: JobRoll) =
+    /// The job as the story keeps it. `world`: with its `parts` made.
+    let hook (world: World) (key: HookKey) (roll: JobRoll) : Hook =
         let text = filled roll
 
-        let hidden =
-            $"What the party does not know yet: {text roll.Trouble.Really} What gives it away: {text roll.Trouble.Shown}"
+        // No two people of a job, and nobody in its story, share a name (`roll`).
+        let person name = world.Characters.Values |> Seq.find (fun person -> person.Name = name) |> _.Id
 
-        [ roll.First, $"{text roll.Trouble.First.Wants} {hidden}"
-          roll.Second, $"{text roll.Trouble.Second.Wants} {hidden}" ]
+        let place = world.Locations.Values |> Seq.find (fun place -> place.Name = placeName roll)
+
+        { Key = key
+          Title = text roll.Trouble.Title
+          Goal = text roll.Trouble.Goal
+          Holder = ContactPerson(person roll.Asker)
+          Pay = roll.Trouble.Pay
+          Taken = None
+          Place =
+            Some
+                { At = place.Id
+                  Why = text roll.Trouble.Why
+                  Wants =
+                    [ person roll.First, text roll.Trouble.First.Wants
+                      person roll.Second, text roll.Trouble.Second.Wants ]
+                  Really = text roll.Trouble.Really
+                  Shown = text roll.Trouble.Shown } }
 
     /// The job's parts as ops, in order: the one who asks, here; the place, one way from here, and the two people there; and the
     /// thing it is about, if there is one.

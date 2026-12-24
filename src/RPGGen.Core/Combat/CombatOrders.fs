@@ -198,10 +198,13 @@ let defaultsToward
             && world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct
             && (outOfFight world combatant).IsNone)
 
+    // The same act, and the words that keep a cantrip's blow with the weapon the player named: a cast holds none (#479).
     let again (action: PlannedAction) =
         match Mechanics.plainBlow world action with
-        | Some(spell, blow) when spell.Level > 0 -> blow.Kind
-        | _ -> action.Kind
+        | Some(spell, blow) when spell.Level > 0 -> "", blow.Kind
+        | Some(_, { Kind = Attack(_, Some weapon) }) when Cues.namesThing action.Intent world.Items[weapon] ->
+            $" with the {world.Items[weapon].Name}", action.Kind
+        | _ -> "", action.Kind
 
     let isFoe id = combatantOf combat id |> Option.exists (fun combatant -> combatant.Side = FoeSide)
 
@@ -254,7 +257,8 @@ let defaultsToward
                          |> Option.exists (fun foe -> foe.Side = FoeSide && (outOfFight world foe).IsNone)
                          && standing world target)
                      |> Option.map (fun (target, action) ->
-                         $"{name combatant.Id} keeps attacking {name target}", again action)
+                         let weapon, kind = again action
+                         $"{name combatant.Id} keeps attacking {name target}{weapon}", kind)
                      |> Option.orElseWith (fun () ->
                          if isAnimal then
                              partyRetarget world combat

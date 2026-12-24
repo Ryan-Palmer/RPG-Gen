@@ -49,7 +49,13 @@ let private services (stories: Store.StoriesRoot) : Program.Services =
 let words =
     testList
         "dm screen words"
-        [ test "every event of the canned story has words, and damage keeps its numbers" {
+        [ test "a payment too small for one gold piece is no gain (#479)" {
+              let world = Evolve.ofPages Fixture.story.Pages
+              let who = world.Party.Head
+              Expect.stringContains (DmScreen.words world (GoldChanged(who, 0))) "purse stays as it was" "0 gold"
+          }
+
+          test "every event of the canned story has words, and damage keeps its numbers" {
               let events = screens |> List.collect _.Events
               Expect.isNonEmpty events "events"
               Expect.all events (String.IsNullOrWhiteSpace >> not) "no blank words"

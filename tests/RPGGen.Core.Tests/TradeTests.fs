@@ -728,6 +728,38 @@ let private newShops =
 
               Expect.isEmpty (refused limit) "the whole limit"
               Expect.isNonEmpty (refused (limit + 100)) "and no more"
+          }
+
+          test "what the table tells of a thing just bought is kept (#479)" {
+              let _, entry, _ =
+                  taken
+                      []
+                      market
+                      jorn
+                      { empty with
+                          Stock = Map [ "hooded lantern", 1 ]
+                          Coin = 20 }
+
+              let lantern =
+                  entry.Events
+                  |> List.pick (function
+                      | ItemCreated item -> Some item.Id
+                      | _ -> None)
+
+              let page =
+                  { ArcTests.blank with
+                      Counter = Some [ entry ]
+                      Asides =
+                          Some
+                              [ { Question = "What does it look like?"
+                                  Answer = "It has a crack in the glass."
+                                  Requested = []
+                                  Rejected = []
+                                  Events =
+                                    [ DescriptionUpdated(EntityRef.Item lantern, "It has a crack in the glass.") ] } ] }
+
+              let after = Evolve.pageEvents page |> Evolve.fold market
+              Expect.equal after.Items[lantern].Description "It has a crack in the glass." "its look"
           } ]
 
 /// The Resolver's sale of these things to `trader` for `gold`, charged to the trader too, as play settles it: the ops after

@@ -40,7 +40,8 @@ Nobody casts because `Spellcasting.offeredCasters` offers spells only when the w
 
 **Code picks for a hero the line leaves out** (`CombatOrders.withDefaults`, decision D1). The hero repeats their last
 attack if that foe still stands, or else keeps on guard. After round 1 this happened on 114 of 1,159 round pages: 99
-repeated attacks and 15 on guard. The page marks such a hero "on guard" in both cases, which is wrong for the 99.
+repeated attacks and 15 on guard. The page marks such a hero "on guard" in both cases, which is wrong for the 99. **Mended the same day (#301);** checked again on 24 Dec over 3,029 saved
+round pages (`spikes/no-order-label/sweep.fsx`): nobody who attacked is marked "on guard".
 
 **How often will Ryan meet this?** Not known. Every "We keep fighting" comes from the fight scripts. The player-bot never
 wrote it, and the saved stories outside the eval runs hold three fight pages in all.

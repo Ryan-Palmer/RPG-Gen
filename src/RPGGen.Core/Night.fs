@@ -29,14 +29,16 @@ let private inParty (world: World) (entry: CastEntry) =
     | Some(Character id) -> List.contains id world.Party
     | _ -> false
 
-/// The act in play, if its events in the night are still to be written.
-let unwritten (world: World) : (Arc * Act) option =
+/// The act in play of a story whose arc is still open.
+let private current (world: World) : (Arc * Act) option =
     world.Arc
     |> Option.filter _.Closed.IsNone
-    |> Option.bind (fun arc ->
-        StoryArc.current arc
-        |> Option.filter (fun act -> act.Detailed && not (world.Nights.ContainsKey act.Number))
-        |> Option.map (fun act -> arc, act))
+    |> Option.bind (fun arc -> StoryArc.current arc |> Option.map (fun act -> arc, act))
+
+/// The act in play, if its events in the night are still to be written.
+let unwritten (world: World) : (Arc * Act) option =
+    current world
+    |> Option.filter (fun (_, act) -> act.Detailed && not (world.Nights.ContainsKey act.Number))
 
 /// The cast this act's events may use: not what its turning point needs, which waits at its own place, and not the dead.
 let private free (world: World) (arc: Arc) (act: Act) =
@@ -159,11 +161,8 @@ let ofDraft
 
 /// The events of the act in play: an act that ends takes the untold ones with it.
 let private inPlay (world: World) =
-    world.Arc
-    |> Option.filter _.Closed.IsNone
-    |> Option.bind (fun arc ->
-        StoryArc.current arc
-        |> Option.bind (fun act -> world.Nights.TryFind act.Number |> Option.map (fun nights -> arc, act, nights)))
+    current world
+    |> Option.bind (fun (arc, act) -> world.Nights.TryFind act.Number |> Option.map (fun nights -> arc, act, nights))
 
 /// The events the last of `pages` made ready.
 let ready (pages: Page list) (world: World) : Event list =
@@ -271,6 +270,53 @@ let told (world: World) (events: Event list) : NightEvent option =
         match event with
         | NightTold(key, _) -> world.Nights.Values |> Seq.collect id |> Seq.tryFind (fun night -> night.Key = key)
         | _ -> None)
+
+/// The first five letters of each word of four or more that is not a stop word: "scraping" and "scrape" are one.
+let private stems (text: string) =
+    Pacing.words text
+    |> Seq.filter (fun word -> word.Length >= 4 && not (Pacing.stopWords.Contains word))
+    |> Seq.map (fun word -> word[..4])
+    |> Set.ofSeq
+
+/// How much of the event's own words the page's first paragraph has (0 to 1), where the party still makes camp and falls
+/// asleep, and how much the rest of the page has (#437, spikes/night-437/count.fsx). A page of one paragraph is all rest.
+let shares (night: NightEvent) (narration: string) =
+    let words = stems night.What
+
+    let share text = if words.IsEmpty then 1.0 else float (Set.intersect words (stems text)).Count / float words.Count
+
+    match narration.Split("\n\n", 2) with
+    | [| camp; rest |] when rest.Trim() <> "" -> share camp, share rest
+    | _ -> 0.0, share narration
+
+/// The page left the event out: hardly a word of it after the camp, and not told at once either. Of 43 pages that told
+/// theirs the lowest has 0.28 after the camp; the one that did not has 0.07. No camp has more than 0.36.
+let leftOut (night: NightEvent) (narration: string) =
+    let camp, rest = shares night narration
+    rest < 0.2 && camp < 0.5
+
+/// The event that the last of `pages` should have told and left out is ready again, for a later rest. Once: an event is
+/// tried twice at most. Not a visitor: they stand at the camp whatever the page said, so the next page may play them, and
+/// they would come a second time. A companion who speaks is no visitor.
+let missed (pages: Page list) (world: World) : Event list =
+    let tries (night: NightEvent) =
+        pages
+        |> List.filter (fun page -> told world page.Events |> Option.exists (fun one -> one.Key = night.Key))
+        |> List.length
+
+    let visits (night: NightEvent) =
+        match night.Kind, night.After with
+        | Comes who, Joined companion -> who <> companion
+        | Comes _, _ -> true
+        | _ -> false
+
+    match List.tryLast pages with
+    | None -> []
+    | Some last ->
+        told world last.Events
+        |> Option.filter (fun night -> leftOut night last.Narration && tries night = 1 && not (visits night))
+        |> Option.map (fun night -> NightReady(night.Key, last.Number))
+        |> Option.toList
 
 /// Whoever an earlier night brought from elsewhere and left where the party slept goes home once the party has gone on, so
 /// that a visit never moves what the story keeps with them. Not one who joined, or whom the story has moved since.

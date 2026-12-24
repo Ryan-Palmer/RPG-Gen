@@ -114,6 +114,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// How far it is from the party (Chart.Place).
+        FarOff: string option
         /// What to tell before setting out, the first time it leads to another region (#365).
         Leaf: Chart.Leaf option
     }
@@ -468,6 +470,7 @@ let private mapView (pages: Page list) (world: World) : MapView =
                           ToName = world.Locations[way.To].Name } ]
                 Pages = place.Pages
                 SetOut = place.MaySetOut
+                FarOff = place.FarOff
                 Leaf = place.Leaf } ]
       Roads =
         [ for (one, other), bend in chart.Roads do
@@ -500,6 +503,7 @@ let private rollerOf =
     | Skipped(who, _)
     | Closed(who, _, _) -> Some who
     | Initiative(who, _, _) -> List.tryHead who
+    | Helped _
     | Unrolled _ -> None
 
 /// Whose turn each roll belongs to: the roller's, except a saving throw, which is no turn of the saver's (Core's
@@ -596,6 +600,7 @@ let private rollViewsIn
                   outcome
                   (if hit then Some damage else None) ]
         | Refused(who, reason) -> [ unrolled (name who) "cannot" "refused" reason ]
+        | Helped _
         | Unrolled _ -> []
         | Initiative(who, roll, _) ->
             [ rolled (String.Join(", ", who |> List.map name)) "initiative" roll "" "initiative" None ]
@@ -634,10 +639,27 @@ let private byCode (page: Page) (who: CharacterId) =
             | Closed(mover, _, _) -> mover = who
             | _ -> false)
 
+    let lostTurn =
+        page.Rolls
+        |> List.exists (function
+            | Skipped(one, _)
+            | Refused(one, _)
+            | DeathSave(one, _, _) -> one = who
+            | _ -> false)
+
+    // An attack cantrip that code repeats (#423) may leave only the target's saving throw.
+    let saved targets =
+        page.Rolls
+        |> List.exists (function
+            | Checked(target, SavingThrow _, _, _, _) -> List.contains target targets
+            | _ -> false)
+
     page.Actions
     |> List.tryPick (fun order ->
         match order.Kind with
         | Attack _ when order.Actor = who && attacked -> Some "pressed the attack"
+        | Cast(_, targets) when order.Actor = who && (attacked || (saved targets && not lostTurn)) ->
+            Some "pressed the attack"
         | Dodge _ when order.Actor = who && List.contains (Unrolled who) page.Rolls -> Some "kept on guard"
         | _ -> None)
 

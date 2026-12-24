@@ -68,12 +68,19 @@ let private presentFor (pages: Page list) (who: CharacterId) =
 /// How many earlier pages' summaries the person's view holds.
 let private summaries = 3
 
-/// The person's aim in the story's arc.
+/// The person's aim: in the story's arc, or at a job's place (#334).
 let aim (world: World) (person: CharacterId) =
     world.Arc
     |> Option.bind (fun arc ->
         arc.Cast |> List.tryFind (fun entry -> StoryArc.entityOf entry = Some(EntityRef.Character person)))
     |> Option.bind _.Wants
+    |> Option.orElse (
+        world.Hooks
+        |> List.choose _.Place
+        |> List.collect _.Wants
+        |> List.tryFind (fst >> (=) person)
+        |> Option.map snd
+    )
 
 /// What the person knows (section 4): from Core state and the pages they were present for.
 let view (world: World) (pages: Page list) (person: Character) : AskedPrompts.View =

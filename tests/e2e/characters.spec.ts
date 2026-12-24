@@ -6,16 +6,13 @@ import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { open, shot, viewOf } from "./helpers.js";
 
 const run = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run");
 const port = process.env.RPGGEN_E2E_PORT ?? "5081";
 const folder = path.join(run, `e2e-characters-${port}`);
 const stories = path.join(run, `e2e-stories-${port}`);
 const phone = { width: 390, height: 844 };
-
-const snap = async (page: BrowserPage, name: string) => {
-  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: `tests/e2e/screens/${name}.png` });
-};
 
 interface Member {
   Id: string;
@@ -58,7 +55,7 @@ const drop = (name: string, text: string) => {
 };
 
 const partyOf = async (request: APIRequestContext, id: string) =>
-  ((await (await request.get(`/api/stories/${id}`)).json()) as { Party: Member[] }).Party;
+  (await viewOf<{ Party: Member[] }>(request, id)).Party;
 
 async function openCharacters(page: BrowserPage) {
   await page.locator("#library").click();
@@ -75,8 +72,7 @@ const someone = (page: BrowserPage, id: string) => page.locator(`[data-character
 test.beforeEach(async ({ page }) => {
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
-  await page.goto("/#/silver-compass");
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await open(page);
 });
 
 test("someone is made, changed, copied and deleted, by the new-story form's rules", async ({ page }) => {
@@ -100,7 +96,7 @@ test("someone is made, changed, copied and deleted, by the new-story form's rule
   await page.locator("#panel-close").click();
   await openCharacters(page);
   await expect(page.locator(".characters [name=name]")).toHaveValue("Odo Marsh");
-  await snap(page, "characters-form");
+  await shot(page, "characters-form");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(someone(page, "odo-marsh")).toContainText("Cleric, he/him");
   await expect(page.locator(".characters-status")).toHaveText("Odo Marsh is in the library.");
@@ -145,19 +141,63 @@ test("a file dropped into the folder appears; one that breaks a rule says what t
   await expect(someone(page, "older").locator(".library-mend")).toHaveCount(0);
   await expect(someone(page, "strong").locator(".library-mend")).toContainText("Standard Array");
   await expect(page.locator(".library-unread li")).toHaveText([/^broken\.json: /]);
-  await snap(page, "characters-library");
+  await shot(page, "characters-library");
   await page.setViewportSize(phone);
-  await snap(page, "characters-library-phone");
+  await shot(page, "characters-library-phone");
   await fits(page);
   expect(readFileSync(path.join(folder, "broken.json"), "utf8")).toBe('{ "Hero": ');
 
   // Mended in the form, which offers only what the rules allow.
   await someone(page, "strong").getByRole("button", { name: "Edit" }).click();
-  await snap(page, "characters-form-phone");
+  await shot(page, "characters-form-phone");
   await fits(page);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(someone(page, "strong")).toBeVisible();
   await expect(page.locator(".library-mend")).toHaveCount(0);
+});
+
+test("a form left open is back after a reload, and is gone once it is saved", async ({ page }) => {
+  drop("tamsin.json", JSON.stringify(tamsin));
+  await openCharacters(page);
+  await page.getByRole("button", { name: "Make a character" }).click();
+  await page.fill("[name=name]", "Odo Marsh");
+  await page.fill("[name=talk]", "hums");
+  await page.locator(".skills-choice input").first().check();
+  await page.reload();
+  await openCharacters(page);
+  await expect(page.locator(".characters .panel-title")).toHaveText("A New Character");
+  await expect(page.locator(".characters")).toContainText("This is as you left it.");
+  await expect(page.locator("[name=name]")).toHaveValue("Odo Marsh");
+  await expect(page.locator("[name=talk]")).toHaveValue("hums");
+  await expect(page.locator(".skills-choice input").first()).toBeChecked();
+  await page.getByRole("button", { name: "Leave it" }).click();
+
+  // One being changed is still the same one, and nothing is left behind once they are saved.
+  await someone(page, "tamsin").getByRole("button", { name: "Edit" }).click();
+  await page.fill("[name=concept]", "a ferrywoman with a new boat");
+  await page.reload();
+  await openCharacters(page);
+  await expect(page.locator(".characters .panel-title")).toHaveText("Changing Tamsin Reed");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(someone(page, "tamsin")).toContainText("a ferrywoman with a new boat");
+  await expect(page.locator("[data-character]")).toHaveCount(1);
+  await page.reload();
+  await openCharacters(page);
+  await expect(someone(page, "tamsin")).toBeVisible();
+});
+
+test("someone deleted in another tab while they are changed can be kept as somebody new", async ({ page }) => {
+  drop("tamsin.json", JSON.stringify(tamsin));
+  await openCharacters(page);
+  await someone(page, "tamsin").getByRole("button", { name: "Edit" }).click();
+  await page.fill("[name=concept]", "a ferrywoman with a new boat");
+  rmSync(path.join(folder, "tamsin.json"));
+  const save = page.getByRole("button", { name: "Save" });
+  await save.click();
+  await expect(page.locator(".characters .wizard-errors")).toContainText("saving once more, as somebody new: Tamsin Reed was deleted in another tab");
+  await expect(page.locator("[data-character]")).toHaveCount(0); // not brought back unasked
+  await save.click();
+  await expect(page.locator("[data-character]")).toContainText("a ferrywoman with a new boat");
 });
 
 test("a hero kept from a story begins another tale with the same sheet, look and back story", async ({ page, request }) => {
@@ -170,7 +210,7 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await keep.click();
   await expect(keep).toHaveText("Kept in the character library");
   await keep.scrollIntoViewIfNeeded();
-  await snap(page, "characters-keep");
+  await shot(page, "characters-keep");
   rmSync(drawn); // the library has its own
   drop("tamsin-reed.json", JSON.stringify(tamsin));
   drop("strong.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Brawny Bess", Class: "dragon" } }));
@@ -187,7 +227,7 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await form.locator("[name=place-description]").fill("A ford by a ruined mill.");
   await form.locator("[name=place-looks]").fill("a river crossing by a ruined stone watermill");
   await form.getByRole("button", { name: "Bring one from the library" }).click();
-  await snap(page, "characters-bring");
+  await shot(page, "characters-bring");
   await form.locator(".library-picks button").filter({ hasText: "Bess" }).click();
   await expect(page.locator(".wizard-errors li")).toContainText("Brawny Bess mended in the character library first");
   await expect(form.locator("[name=name]")).toHaveValue(""); // nobody else in their place
@@ -197,10 +237,10 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await expect(form.locator("[name=name]")).toBeFocused();
   await expect(form.locator("[name=looks]")).toHaveValue(before.Visual);
 
-  await snap(page, "characters-wizard");
+  await shot(page, "characters-wizard");
   await page.setViewportSize(phone);
   await form.locator(".character-card").scrollIntoViewIfNeeded();
-  await snap(page, "characters-wizard-phone");
+  await shot(page, "characters-wizard-phone");
   await fits(page);
   const past = await form.locator(".wizard-section").evaluateAll((sections) => sections.map((one) => one.scrollWidth - one.clientWidth));
   expect(Math.max(...past)).toBeLessThanOrEqual(0); // nothing past a section's border
@@ -217,7 +257,7 @@ test("a hero kept from a story begins another tale with the same sheet, look and
   await choose.click();
   await form.getByRole("checkbox", { name: "Mira" }).check();
   await form.getByRole("checkbox", { name: "Tamsin Reed" }).check();
-  await snap(page, "characters-turn-up");
+  await shot(page, "characters-turn-up");
   await form.getByRole("button", { name: "Begin this tale" }).click();
   await expect(page.locator(".wizard-errors li").filter({ hasText: "Mira is in this tale already" })).toHaveCount(1);
   await form.getByRole("checkbox", { name: "Mira" }).uncheck();

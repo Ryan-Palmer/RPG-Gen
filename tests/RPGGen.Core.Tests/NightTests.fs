@@ -288,6 +288,64 @@ let private dueTests =
               Expect.isNone (Night.due (later 40 third.World)) "each once"
           }
 
+          test "one that its page left out is ready for a later rest, once" {
+              let what = "Three slow knocks shake the shutters, and wet footprints lead away toward the harbour."
+              let before = having [ { sign with What = what } ]
+
+              let told (pages: Page list) narration =
+                  let world = List.last (Pacing.worldsOf pages)
+                  let events = (sleep world).Events
+                  Expect.isTrue (events |> List.exists _.IsNightTold) "a rest that tells it"
+                  pages @ [ page (pages.Length) narration events ]
+
+              let missed pages = Night.missed pages (List.last (Pacing.worldsOf pages))
+
+              let opening = [ page 0 "It begins." (setupEvents @ [ ArcDrafted arc ]) ]
+
+              let ready =
+                  opening
+                  @ [ page
+                          1
+                          "Rain."
+                          [ NightsWritten(1, before.Nights[1] |> List.map (fun one -> { one with Ready = Some 1 })) ] ]
+
+              let camp = "They shake the wet from their cloaks, bar the shutters and sleep, far from the harbour."
+              Expect.isEmpty (missed ready) "no rest"
+
+              Expect.isEmpty
+                  (missed (told ready $"{camp}\n\nThen a knock, slow and heavy. Wet footprints led to the harbour."))
+                  "the page has it, in other words"
+
+              Expect.isEmpty
+                  (missed (
+                      told ready "Slow knocks: three. The shutters shake; wet footprints lead away.\n\nThey lie awake."
+                  ))
+                  "told at once, in the first paragraph"
+
+              let left = told ready $"{camp}\n\nThe morning came grey and quiet, and they woke rested."
+              Expect.equal (missed left) [ NightReady(NightKey "n1", 2) ] "the words before the sleep do not count"
+
+              let again = left @ [ page 3 "On the road." [ yield! missed left; TimeAdvanced(24 * 60) ] ]
+              let second = told again $"{camp}\n\nThe morning came grey and quiet, and they woke rested."
+              Expect.isEmpty (missed second) "tried twice, and no more"
+
+              let comes who after =
+                  let one =
+                      { sign with
+                          Kind = Comes(keyOf who)
+                          After = after
+                          What = what }
+
+                  let pages =
+                      [ page 0 "It begins." (setupEvents @ [ ArcDrafted arc; NightsWritten(1, [ one ]) ])
+                        page 1 $"{camp}\n\nNothing came." [ NightTold(NightKey "n1", GameTime 500) ] ]
+
+                  missed pages
+
+              Expect.isEmpty (comes "Pell" (Been(keyOf "The Gull Inn"))) "a visitor is at the camp already"
+              Expect.hasLength (comes "Pell" (Joined(keyOf "Pell"))) 1 "a companion may speak another night"
+          }
+
           test "never two rests running, though a new act has begun" {
               let told = (sleep (having [ sign ])).World
               let next = { sign with Key = NightKey "n2" }

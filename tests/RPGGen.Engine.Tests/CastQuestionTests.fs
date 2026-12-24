@@ -58,7 +58,7 @@ let private world =
     Setup.opening Samples.compass
     |> Result.defaultWith (failwithf "opening: %A")
     |> Evolve.fold Evolve.empty
-    |> fun world -> Evolve.fold world [ SpellsSet(bram, Set [ "cure-wounds"; "light" ]) ]
+    |> fun world -> Evolve.fold world [ SpellsSet(bram, Set [ "cure-wounds"; "light"; "speak-with-animals" ]) ]
 
 let private does intent : PlannedAction =
     { Actor = bram
@@ -81,7 +81,7 @@ let private ask input (actions: PlannedAction list) replies =
     task {
         let server = new Server(replies)
         let engine = Shared.create (new HttpClient(server)) Llm.defaults
-        let! settled, calls = SideQuestions.askCasts engine world "" input actions CancellationToken.None
+        let! settled, calls = SideQuestions.askCasts engine world "" input actions actions CancellationToken.None
         let count agent = calls |> List.filter (fun call -> call.Agent = agent) |> List.length
         return settled |> List.map _.Kind, (count "caster", count "spellasked", count "spellmade"), server.Bodies
     }
@@ -100,6 +100,17 @@ let tests =
               Expect.equal kinds [ cure ] "the cast"
               Expect.equal counts (2, 1, 1) "two calls, asked once, one cast"
               Expect.notEqual bodies[0] bodies[1] "the second in the other order"
+          }
+
+          testTask "a spell on the caster alone is cast, whoever the words speak to (#404)" {
+              let talk = Cast(SpellId "speak-with-animals", [])
+
+              for replies, expected in
+                  [ [ says "OnAbsent"; yes [ "mira" ] ], talk; [ says "OnThing"; says "OnlyNamed" ], NoRoll "easy" ] do
+                  let! (kinds: ActionKind list), _, (_: string list) =
+                      ask "Bram casts speak with animals and asks the gulls." [ does "Bram asks the gulls" ] replies
+
+                  Expect.equal kinds [ expected ] $"%A{replies}"
           }
 
           testTask "either order says no, they name different people, or a call fails: the act stays" {
@@ -166,4 +177,76 @@ let tests =
 
               let! (kinds: ActionKind list), counts, (_: string list) = ask words [ does "Bram kneels"; read ] []
               Expect.equal (kinds, counts) ([ NoRoll "easy"; cure ], (0, 0, 0)) "the Interpreter's own cast"
+          }
+
+          testTask
+              "a refusal of the Interpreter's is asked about when the words say he casts it; code's own stands (#441)" {
+              let refused reason =
+                  { does "Bram casts cure wounds" with
+                      Kind = Impossible reason }
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  ask words [ refused "he has used his action" ] [ yes [ "mira" ]; yes [ "mira" ] ]
+
+              Expect.equal (kinds, counts) ([ cure ], (2, 1, 1)) "the cast"
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  ask words [ refused "she is not here" ] [ says "OnAbsent" ]
+
+              Expect.equal (kinds, counts) ([ Impossible "she is not here" ], (1, 1, 0)) "somebody absent: it stands"
+
+              let! (kinds: ActionKind list), counts, (_: string list) =
+                  ask "Bram works his cure wounds on Mira." [ refused "no" ] []
+
+              Expect.equal (kinds, counts) ([ Impossible "no" ], (0, 0, 0)) "not said outright"
+
+              let server = new Server([])
+              let engine = Shared.create (new HttpClient(server)) Llm.defaults
+              let actions = [ refused "written by a check" ]
+              let answer = [ does "Bram casts cure wounds" ]
+              let! settled, calls = SideQuestions.askCasts engine world "" words answer actions CancellationToken.None
+              Expect.equal settled actions "code's refusal"
+              Expect.isEmpty calls "no call"
+          }
+
+          testTask
+              "in a fight a plain cast read as an attack, a refusal or a guard is asked about; looser words are not (#441)" {
+              let ysolde = CharacterId "ysolde"
+              let bandit = CharacterId "bandit"
+
+              let play input kind replies =
+                  task {
+                      let server = new Server(replies)
+                      let engine = Shared.create (new HttpClient(server)) Llm.defaults
+
+                      let actions: PlannedAction list =
+                          [ { Actor = ysolde
+                              Intent = "Ysolde calls down holy fire"
+                              Kind = kind } ]
+
+                      let! settled, _ =
+                          SideQuestions.askCasts
+                              engine
+                              CastSchemaTests.bellFight
+                              ""
+                              input
+                              actions
+                              actions
+                              CancellationToken.None
+
+                      return settled |> List.map _.Kind
+                  }
+
+              let said = "Ysolde casts sacred flame on the bandit."
+              let flame = Cast(SpellId "sacred-flame", [ bandit ])
+              let onBandit = [ yes [ "bandit" ]; yes [ "bandit" ] ]
+
+              for kind in [ Attack(bandit, None); Impossible "a second action"; Dodge "she prays"; NoRoll "she prays" ] do
+                  let! (kinds: ActionKind list) = play said kind onBandit
+                  Expect.equal kinds [ flame ] $"%A{kind}"
+
+              let! (kinds: ActionKind list) =
+                  play "Ysolde burns the bandit with sacred flame." (Attack(bandit, None)) []
+
+              Expect.equal kinds [ Attack(bandit, None) ] "not said outright: no call"
           } ]

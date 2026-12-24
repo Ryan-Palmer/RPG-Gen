@@ -263,6 +263,15 @@ let private boosted (world: World) (roll: RollResult) (bonus: int) =
         Some(RollResult.Checked(actor, kind, dc, raised, success))
     | _ -> None
 
+/// The number rolled on the Bardic Inspiration die `actor` holds, with the event that spends it.
+let private inspiration (rng: Rng) (actor: Character) =
+    Active.tryFind (Inspired(0, actor.Id)) actor
+    |> Option.bind (fun held ->
+        match held.Feature with
+        | Inspired(sides, _) ->
+            Some(snd (Rng.roll rng (Dice.d 1 sides)), FeatureEnded(actor.Id, held.Feature, "spent on a failed roll"))
+        | _ -> None)
+
 /// Bardic Inspiration spent: "when the creature fails a D20 Test, the creature can roll the Bardic Inspiration die and
 /// add the number rolled to the d20". Code spends a held die on the first failed check or save (docs/rules-cuts.md).
 /// Returns the new roll and the die's end; None, with no dice drawn, for a success or a roller holding no die.
@@ -270,15 +279,9 @@ let inspire (rng: Rng) (world: World) (roll: RollResult) =
     match roll with
     | Checked(actor, _, _, _, false) ->
         world.Characters.TryFind actor
-        |> Option.bind (Active.tryFind (Inspired(0, actor)))
-        |> Option.bind (fun held ->
-            match held.Feature with
-            | Inspired(sides, _) ->
-                let _, rolled = Rng.roll rng (Dice.d 1 sides)
-
-                boosted world roll rolled
-                |> Option.map (fun raised -> raised, [ FeatureEnded(actor, held.Feature, "spent on a failed roll") ])
-            | _ -> None)
+        |> Option.bind (inspiration rng)
+        |> Option.bind (fun (rolled, spent) ->
+            boosted world roll rolled |> Option.map (fun raised -> raised, [ spent ]))
     | _ -> None
 
 /// Bardic Inspiration in a contest (a shove, a grapple), whose actor's side is an ability check (#360): the actor's lost
@@ -289,19 +292,10 @@ let inspireContest (rng: Rng) (world: World) (kind: CheckKind) (contest: RollRes
     | Contested(actor, actorRoll, opponent, opposingRoll, false) ->
         world.Characters.TryFind actor
         |> Option.filter (fun character -> not (Checks.autoFail character kind))
-        |> Option.bind (Active.tryFind (Inspired(0, actor)))
-        |> Option.bind (fun held ->
-            match held.Feature with
-            | Inspired(sides, _) ->
-                let _, rolled = Rng.roll rng (Dice.d 1 sides)
-
-                let raised = raisedBy rolled actorRoll
-
-                Some(
-                    Contested(actor, raised, opponent, opposingRoll, raised.Total > opposingRoll.Total),
-                    [ FeatureEnded(actor, held.Feature, "spent on a failed roll") ]
-                )
-            | _ -> None)
+        |> Option.bind (inspiration rng)
+        |> Option.map (fun (rolled, spent) ->
+            let raised = raisedBy rolled actorRoll
+            Contested(actor, raised, opponent, opposingRoll, raised.Total > opposingRoll.Total), [ spent ])
     | _ -> None
 
 /// Tactical Mind (Fighter 2): "When you fail an ability check, you can expend a use of your Second Wind ... roll 1d10

@@ -41,6 +41,8 @@ type Place =
         /// The pages the party was there on.
         Pages: int list
         MaySetOut: bool
+        /// How far it is from the party, when that is a journey and a page has named the place (#469).
+        FarOff: string option
         /// What the party leaves behind, when setting out for here takes it off its region's map for the first time (#365).
         Leaf: Leaf option
     }
@@ -319,6 +321,11 @@ let ofPages (pages: Page list) (world: World) : Chart =
         | Some here, Some there when here <> there -> Some(here, there)
         | _ -> None
 
+    let roads: Road.Known =
+        { Been = known.Visited
+          Unknown = known.Seen.Unknown
+          Used = known.Seen.Used }
+
     let leafFor id =
         away world.PartyLocation id
         // A stop on the way there is not there yet, and whoever stands at one has read the leaf.
@@ -346,6 +353,7 @@ let ofPages (pages: Page list) (world: World) : Chart =
                   waysFrom known.Seen known.Visited id |> List.filter (fun way -> not (World.isRoadside world way.To))
                 Pages = stays.TryFind id |> Option.defaultValue []
                 MaySetOut = maySetOut
+                FarOff = if told pages location.Name then Road.farOff roads world id else None
                 Leaf = if maySetOut then leafFor id else None } ]
       Roads =
         Map.toList (bends sheets)

@@ -508,7 +508,7 @@ let private itemOf (case: Case) (seed: uint64) =
         | other -> failwith $"{case.Id} is no journey: %A{other}"
 
     let header = header case seed
-    let page, _ = JourneyStep.draft header pages turn.Input journey
+    let page, note = JourneyStep.draft header pages turn.Input journey
     let after = Evolve.ofPages (pages @ [ page ])
     let found = met page.Events
 
@@ -520,7 +520,8 @@ let private itemOf (case: Case) (seed: uint64) =
       Want = case.Want
       Told = snd found
       Beat = page.Beat
-      Words = page.Narration
+      // Empty: the Narrator tells it, also under a first sentence of code's (#483).
+      Words = (if note.IsSome then "" else page.Narration)
       Ends =
         (match stopOf page.Events with
          | Some _ -> $"on the road, not yet at {goal.Name}"

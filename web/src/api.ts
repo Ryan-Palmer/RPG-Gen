@@ -140,6 +140,8 @@ export interface MapPlace {
   Pages: number[]; // the pages the party was there on
   /** Whether the party may set out for it now. */
   SetOut: boolean;
+  /** How far it is from the party, as people say it: only of a journey, to a place that a page has named (#469). */
+  FarOff?: string;
   /** What to tell before setting out, the first time it leads to another region (#365). */
   Leaf?: { Leaving: string; Toward: string; Days?: number; Open: string[]; Unseen: string[] };
 }

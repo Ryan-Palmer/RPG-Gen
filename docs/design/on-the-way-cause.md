@@ -1,4 +1,6 @@
-# The move and its beat disagree (#435, on paper; nothing built)
+# The move and its beat disagree (#435)
+
+**Result (24 December): A and B are parked. C was built and tried once, and failed its mark C2; nothing landed.** Its code is only at commit ed65e426.
 
 24 December 2026. **Advice: park the change to the Resolver. #335 and #336 need not wait for "still on the way". They do need a guard for moves where not everybody went, and that can sit on the event, where no move is lost.**
 
@@ -33,16 +35,40 @@ So A gains little: the player mostly sees the same next page as today.
 
 None of the three mends "a different place" (7 of 150). In all 7 the place in the beat is not in the state (a customs house, a ferry landing), so the move names another one.
 
-## If you want C: marks
+## C: marks set before the run
 
-It belongs in #336's build. The set exists and no model has seen it: `who-gate.json` and `who-gate-more.json`, 170 moves of the Resolver, labelled by two blind readers (130 all went, 21 lines; 40 not all). One pass, no tuning, **about 5 GPU minutes**.
+`Core/AllThere.fs`, `QuestionPrompts.allThereQuestion`, `Settle.askAllThere` (only at ed65e426; nothing in play called it). For each hero: are they HERE or GONE, in both orders? The words are those of #391's third tuning round, letter for letter, and were not changed after anything below was read.
+The event is held when every hero has a clear answer (70%) and one at least is still there. In doubt it is told.
 
-| | Mark | Round 3 on the tuning set, from saved answers |
+The set: the 170 moves in `who-gate.json` and `who-gate-more.json` that the Resolver's own answer made (`RPGGen.Eval all-there --check`): 130 all went (21 lines), 40 not all (23 lines), by two blind readers. One pass, eval mode, about 5 minutes, no tuning after it.
+
+| | Mark | The same moves of the tuning set, from saved answers |
 |---|---|---|
-| C1 Not all went, and the event is held | at least 28 of 40 (70%) | 42 of 54 |
-| C2 All went, and the event is held for nothing | at most 20 of 130, and at most 20% as the mean over lines | 4 of 34 |
-| C3 The question's time, p95, asked behind the page | at most 1 s | 0.7 s, in eval mode |
+| C1 Not all went, and the event is held | at least 28 of 40 (70%) | 42 of 52 |
+| C2 All went, and the event is held for nothing | at most 20 of 130, and at most 20% as the mean over lines | 4 of 30; 17% over lines |
+| C3 The question's time, p95 | at most 1 s | 0.8 s |
 
-If C1 or C2 fails, #336 goes without a guard, and its own story run counts the events told where nobody went.
+(The page first said 42 of 54, 4 of 34 and 0.7 s: those counted other pages too.)
 
-A would need a new set of about 150 moves and 150 pages without one, two seeds, both arms: about 45 minutes, with "true moves lost: at most 5%" as its first mark. I would not spend it now.
+**Was anything tuned on these files?** No: none of their pages or player lines is in the tuning set, and no question about who went has been put to a model on them. **But they are not unseen, as this page first said.** The Storyteller wrote pages from some of them for #435's frozen set, which was drawn partly from these files, and I read some of their beats there and in
+the count above. In all 101 of the 176 moves in the two files (6 of them made by the old question, so not in the 170) were in #435's study, its frozen set or that count. The words were fixed before all of that. The result is also given for the moves that were in none of them.
+
+If C1 or C2 fails, it is recorded and #336 and #335 stay in the Backlog.
+
+A would need a new set of about 150 moves and 150 pages without one, two seeds, both arms: about 45 minutes, with "true moves lost: at most 5%" as its first mark. It is parked, and so is B.
+
+## C: the result
+
+Run `20261224-200404-435-all-there`, once, ed65e426, 170 moves, every question answered.
+
+| | Result | Mark | |
+|---|---|---|---|
+| C1 Not all went, held | 33 of 40 (82%) | at least 28 | passed |
+| C2 All went, held for nothing | **35 of 130 (27%); 31% over lines** | at most 20, and 20% | **failed** |
+| C3 p95 | 0.79 s | at most 1 s | passed |
+
+- **Having seen some of the pages made no difference to C2**: 18 of 62 on the seen moves, 17 of 68 on the others. C1 rests on the seen ones: 30 of 36, and 3 of 4 on the others. One hero gone: 5 of 9. Nobody gone: 28 of 31.
+- **The tuning set was too kind**: 4 of 30 there, 35 of 130 here. Two lines give 16 of the 35: "walk along the shore path" (8 of 15) and "light the lantern and go inside" (8 of 14).
+- **On 14 of the 35 the readers have the party still on the road.** The question calls them still there. To hold an event then would do little harm, but the mark counts it as wrong, and it stays so. A question about arriving ("are they at the new place?") is another question, and would need its own marks and new pages.
+
+These two files are now spent.

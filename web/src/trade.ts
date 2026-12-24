@@ -3,7 +3,7 @@
 // page lays goods on the counter, asks what the trader makes of them, and shows the answer.
 import * as api from "./api.js";
 import type { Counter, CounterGood, Deal, PersonView, StoryView, Terms } from "./api.js";
-import { byId, el, signed, svg } from "./dom.js";
+import { button, byId, el, signed, svg } from "./dom.js";
 import { d20, itemIcon } from "./icons.js";
 
 type Look = "plain" | "glad" | "cross" | "wry";
@@ -98,12 +98,6 @@ const pan = (x: number) =>
 const scalesMarkup = `<svg class="scales" viewBox="0 0 220 104" fill="none" stroke="#f0cf80" stroke-width="2" stroke-linecap="round"><defs><linearGradient id="trade-brass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3d58c"/><stop offset="1" stop-color="#8a621d"/></linearGradient></defs>
   <path d="M110 22v66M84 98c4-8 14-10 26-10s22 2 26 10Z" fill="url(#trade-brass)" stroke-width="3"/>${pan(36)}${pan(184)}<g class="beam"><path d="M36 24q37-9 74-2 37-7 74 2" stroke-width="3.5"/><circle cx="36" cy="24" r="2.5" fill="#f0cf80"/><circle cx="184" cy="24" r="2.5" fill="#f0cf80"/></g><circle cx="110" cy="20" r="6" fill="url(#trade-brass)"/></svg>`;
 
-function button(attributes: Record<string, string | boolean>, run: () => void, ...children: (Node | string | false | undefined)[]) {
-  const made = el("button", { type: "button", ...attributes }, ...children);
-  made.addEventListener("click", run);
-  return made;
-}
-
 // ---------- The screen ----------
 
 export class TradeScreen {
@@ -133,6 +127,8 @@ export class TradeScreen {
   private sent?: AbortController;
   /** What a screen reader is told of each change: it stays on the page while the rest is drawn anew. */
   private readonly teller = el("p", { class: "visually-hidden", role: "status" });
+  /** The button that lost the focus when it was greyed out. */
+  private held?: string;
   /** Counts the questions asked, so an answer to an older one is dropped. */
   private asked = 0;
 
@@ -405,6 +401,7 @@ export class TradeScreen {
   private paint(keepTrays = false): void {
     const { counter, terms } = this;
     if (!counter) return;
+    const held = document.activeElement?.getAttribute("data-focus");
     const part = (name: string) => this.root.querySelector(`[data-part="${name}"]`) as HTMLElement;
     const empty = !this.laid.length;
     const band = terms && this.band(terms);
@@ -453,6 +450,12 @@ export class TradeScreen {
           : { warm: "thinks well of you", plain: "civil, and counting", cool: "cool: marked prices only" }[counter.Mood];
     this.root.querySelectorAll(".speech").forEach((speech) => (speech.textContent = `“${this.speech}”`));
     part("after").replaceChildren(...this.after(counter));
+    // A button greyed out or drawn anew while the trader thinks: the screen has the focus until it can have it again (#480).
+    const now = document.activeElement;
+    if (held && (now === document.body || (now as HTMLButtonElement | null)?.disabled)) {
+      this.held = held;
+      this.root.focus({ preventScroll: true });
+    }
   }
 
   /** Between the two buttons: the die that was cast, and the last deal's undo. */
@@ -615,7 +618,8 @@ export class TradeScreen {
     const { counter } = this;
     const story = this.story();
     if (!counter || !story) return;
-    const held = document.activeElement?.getAttribute("data-focus");
+    const held = document.activeElement?.getAttribute("data-focus") ?? (document.activeElement === this.root ? this.held : undefined);
+    this.held = undefined;
     const scrolled = Array.from(this.root.querySelectorAll(".goods"), (goods) => goods.scrollTop);
     const tab = (side: "shop" | "packs", text: string) =>
       button(
