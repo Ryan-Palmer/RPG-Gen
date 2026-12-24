@@ -18,6 +18,9 @@ act starts, was never made, or nothing told the party of it. This replaces `far-
 - **When it is made: when the act begins**, from where the party then stands, with a way and its miles. It uses `siteRoutes` and #335's line that adds the turning point's place (on `claude/events-336`); nothing else of that branch.
 - **Acts 2 and 3:** all three places are named at page 0, and each is made only when its act begins. If the party already stands there, nothing is made or rolled again. The DM screen's log counts it.
 
+- **Where the people it needs are made** (asked by #337): those nobody has met are made at its place, when the place is made, so that no clue takes them as a carrier at home. **To build before landing;**
+  today's build makes them where the party is when the story first asks for them. No push while the party is elsewhere, however many clues are found.
+
 ## 2. What the arc writer is asked
 
 One new field on each turning point, `Place`, and one line for each act, by its roll:
