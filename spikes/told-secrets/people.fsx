@@ -1,7 +1,8 @@
 // #444: pages that may tell what a person hides, with every text of the page and which step was shown the secret. No model.
 // Three places hold it: a Concept that says "hides that" (or so) and is not the arc's; an arc-made person's Concept (their role); a plot
 // secret that names a person here. This only finds the pages that share words with the secret: a reader says which of them tell it.
-//   dotnet fsi spikes/told-secrets/people.fsx <runs folder> <first day, yyyymmdd> <out.jsonl>
+//   dotnet fsi spikes/told-secrets/people.fsx <runs folder> <first day, yyyymmdd> <out.jsonl> [more]
+// more: only the arc's people whose role gives something away in words that the first list has not (smugglers, thieves, corrupt officials).
 #load "../story-bugs/saved.fsx"
 
 open System.IO
@@ -21,6 +22,14 @@ let stems (text: string) =
 let hides = Regex(@"\b(?:hides?|hiding) (?:that|how|the|a|an|his|her|their)\b.*$", RegexOptions.IgnoreCase)
 let secretive = Regex(@"\b(secret|hidden|debt|hiding|stolen|disgraced|traitor|spy|impostor|pretend\w*|disguis\w*)\b", RegexOptions.IgnoreCase)
 
+let moreWords =
+    Regex(@"\b(smuggl\w*|thie\w*|corrupt|illicit|illegal|forbidden|lookout|bribes?|claiming|debts|indebted|contraband|bandit|raiders|criminal)\b", RegexOptions.IgnoreCase)
+
+let more = fsi.CommandLineArgs.Length > 4
+
+/// Does the role give something away?
+let givesAway (role: string) = if more then moreWords.IsMatch role && not (secretive.IsMatch role) else secretive.IsMatch role
+
 type Hidden = { Kind: string; Who: string; Text: string }
 
 let hiddenIn (earlier: Page list) (world: World) =
@@ -31,7 +40,7 @@ let hiddenIn (earlier: Page list) (world: World) =
               let arcs = shown.Characters[person.Id].Concept <> person.Concept
               let said = hides.Match person.Concept
 
-              if arcs && secretive.IsMatch person.Concept then
+              if arcs && givesAway person.Concept then
                   { Kind = "role"; Who = person.Name; Text = person.Concept }
               elif not arcs && said.Success then
                   { Kind = "concept"; Who = person.Name; Text = said.Value }
@@ -80,6 +89,14 @@ let rows =
                  Prose = prose
                  BeatShare = share turn.Page.Beat
                  OpShare = ops |> List.map share |> List.append [ 0 ] |> List.max
+                 // A telling word of the secret in the note the Resolver was given beside its state (scene question, aims, clues).
+                 Noted =
+                   (let note = NotebookPrompts.notebookNote turn.Before turn.Earlier false false
+
+                    (if more then moreWords else secretive).Matches secret.Text
+                    |> Seq.map _.Value.ToLowerInvariant()
+                    |> Seq.filter (fun word -> not (List.contains word [ "secret"; "hiding"; "hidden" ]))
+                    |> Seq.exists (fun word -> note.ToLowerInvariant().Contains word))
                  Input = turn.Page.Input
                  Rolls = turn.Page.Rolls |> List.map (Slice.rollLine turn.After)
                  Clues =
@@ -96,7 +113,7 @@ let rows =
                  // What earlier pages told that shares words with it.
                  Before =
                    [ for page in turn.Earlier do
-                         for sentence in Regex.Split(page.Narration, @"(?<=[.!?”])\s+") do
+                         for sentence in Regex.Split(page.Narration, @"(?<=[.!?â€])\s+") do
                              if share sentence >= 2 then
                                  $"p{page.Number}: {sentence}" ]
                    |> List.rev

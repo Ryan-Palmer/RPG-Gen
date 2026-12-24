@@ -1,72 +1,60 @@
 # What a person hides, told though nobody earned it (#444)
 
-24 Dec. Offline count; nothing is built and no model was run. **Advice: leave it for now.** In ordinary play it is rare and mild: 4 of about 105 people with a secret. The cure is below, with marks,
-for when it is wanted or when the arc writer's request changes for another reason.
+24 Dec. An offline count; nothing is built and no model was run. It happens to **about 1 in 12 people of the arc who have something to hide**, on about 2 pages in 100 where such a person stands. It is mild: nearly always the page
+just calls them "the smuggler" or "the lookout". No spoken reply did it. **Advice: do not run this for its own sake; put it in when the arc writer's request is next opened.**
 
 ## The count
 
-Every saved page since 22 Dec (`spikes/told-secrets/people.fsx`): 17,274 turn pages, 1,910 different ones on which a person still had a secret. Pages that share two words with the secret were read by two
-blind readers (699 rows and 120 others, `20261224-210000-444-read`; 615 different; on those they agree 577 times about what is told). Test runs replay copies of a story, so a page counts once.
+All saved turn pages since 22 Dec (`spikes/told-secrets/people.fsx`). Test runs replay copies of a story, so a page and a person count once.
 
-| Where the secret stands | Different secrets | Told, nobody earned it |
-|---|---|---|
-| Ordinary play: the role of a person the arc made | 104 | **3** (a smuggler, a debt, a stolen crate) |
-| Ordinary play: a person the Resolver made, with such a line | 1 | **1** (a stolen relic) |
-| The hand-written `answers` sets of #379 | 32 | 4 here (one an arc role); a full reading had 8 of 380 pages |
-| The DM's truth about a person | 125 | 3, all by a clue on offer: the DM's plan at work, not this fault |
+| Ordinary play | People | Told, nobody earned it | Pages found |
+|---|---|---|---|
+| The arc's people whose role speaks of a debt, a secret, stolen goods | 104 | 4 | 10 |
+| The arc's smugglers, thieves, lookouts, corrupt officials | 58 | 9 | 11 |
+| A person the Resolver made, with such a line | 1 | 1 | 2 |
+| **Together** | **163** | **14** | **23 of about 1,200** |
 
-- **By a reply: none**, on 190 different pages of #379's new builds with a living secret. The readers of #379 found the same: never by the spoken line alone.
-- One more (a man's debt) was already in the story's lore, so it is not counted.
-- **Missed pages.** The finder needs shared words, and in the `answers` sets it missed some that a full reading had. So 400 of the 1,161 other pages of ordinary play were read too, by one reader (`20261224-213000-444-far`): no new secret.
-- Aims and agendas ("wants to ...") were not counted.
+- **The plotter's truths about a person** are kept in the notebook and shown only as clues: 125 truths, 3 told, each by a clue on offer. That is the DM's plan at work.
+- **#379's hand-written people**: 4 of 32 told here. Those sets were written to press on secrets.
+- **Replies**: 56 pages with speech and a living secret were read from the builds that have replies, nearly all from the `answers` sets. None told a secret in the person's own words. Ordinary play has hardly any such pages yet.
+
+**How sure.** Two blind readers for the first row's pages that share words with the secret (they agree on 577 of 615 about what is told); one reader for the rest (400 of 1,161 pages that share no words, 300 of the 429 of the second row).
+The people were picked by words in their roles, so other kinds of secret are not counted. Some gangs hide nothing much, so 9 is generous. My readers are stricter than #379's: of the ticket's own pages that they saw, they called most a hint. By #379's bar the figures are higher.
 
 ## Which text carried it
 
-The ticket's cause (the storyteller is shown `Concept`) holds for some of the hand-written people: Tove's tampering is in the prose alone, with `Concept` before the storyteller. For others the Resolver wrote it down, as below. In ordinary play that door has been shut since #239.
-There **the Resolver is shown the role on every page, as who the person is, and writes it down**; the storyteller reads what it wrote (`people-route.fsx`):
+The ticket's cause (the storyteller is shown `Concept`) holds for people the arc did not make. The arc's people have been safe from that since #239. For them **the Resolver carries it**: it sees the role on every page as who the person is, uses it as their name in the beat, and the storyteller repeats the beat.
+Of the 11 pages in the second row, 8 have the word in the beat. In the first row it came by a summary (the smuggler), lore (two debts), and a description (the stolen crate).
 
-| Secret | The Resolver put it in |
-|---|---|
-| A smuggler | page 1's summary; the next pages then call him "the smuggler" (7 pages) |
-| A debt | a line of lore, on a page about something else |
-| A stolen crate | the person's description |
-| A stolen relic | nothing: the storyteller saw the `Concept`, since the Resolver had made the man a second time |
+**The role is not the only place.** The Resolver's DM NOTES repeat a telling word on 182 of 595 pages, in the scene question or in what somebody wants; for all of the first row's told people it was there too. So a field that only takes the secret out of `Concept` would leave it before the Resolver.
 
-## The cure: the secret has a field of its own, and no step sees it before it is won
+A second fault, on its own: the Resolver made the man with the relic again on page 8 and copied his role as his `Concept`. The copy is not the arc's, so the storyteller saw it.
 
-1. **A person has `Hides`**, optional, beside `Concept` (as `world-first.md` section 5 asks). An old story has none and plays as today.
-2. **The arc writer fills it.** Its cast entry gets `Hides`: what this person would not tell a stranger, or empty. `Role` becomes who anybody can see they are. This is the only change to a request's wording.
-3. **The Resolver sees "hides something", not what.** It sees the words only on a page where a member wins an Insight, Persuasion, Intimidation, Deception or Investigation check, or a contest, in an act that names the person (or when nobody
-   else is there). Code decides, before the Resolver is asked. After that the page's own lore has it.
-4. The storyteller, the Interpreter and the reply never see it. The plotter does: it makes the clues, so a secret can still be found without a won roll.
-5. The hand-written people move theirs from `Concept` to `Hides`.
+## The cure: the secret becomes a truth in the notebook
 
-No rule "do not tell" is added. #379's sentence on what people hide can then go, in a change of its own.
+The notebook already does what is wanted. A truth is in no request but the plotter's; the Resolver gets clues to it; when a clue is found the truth may be told.
 
-**Not chosen:** hiding the whole role from the Resolver (`PlayersView.roleless`, no new field). It would not know a gondolier from a guard, and people could not answer from their own life (#379). A check of the op texts was tried for #239 and caught mostly hooks.
+1. The arc writer's cast entry gets `Hides`: what this person would not tell a stranger, or empty. `Role` becomes who anybody can see they are.
+2. Code puts each `Hides` in the notebook as a truth about that person. The plotter writes its clues, as for its own. A won roll can win a clue, so a secret can still be earned.
+3. The Resolver, Interpreter, storyteller and the reply see only `Role`. Scene questions and aims are written by steps that know the secret, so they can still repeat it. Mark 1 measures that; a check is thought of only if it fails.
+4. The hand-written people move theirs from `Concept` to `Hides`.
 
-**The price:** the arc writer's request changes, so both cassettes are recorded again. A person who would confess to kindness, with no roll, cannot until a clue does it.
+No rule "do not tell" is added. **Not chosen:** hiding the whole role from the Resolver. It would not know a gondolier from a guard.
+**The price:** both cassettes are recorded again; a person cannot confess out of kindness until a clue is found; the plotter has more to keep.
 
 ## Marks (set before any run)
 
 | # | Mark | Limit |
 |---|---|---|
-| 1 | Offline, a test: requests to the Resolver, Interpreter and storyteller that hold a `Hides` nobody has won | 0 |
-| 2 | 40 arcs an arm: people whose `Role` gives a secret away (two readers) | 5% or fewer; head reported |
-| 3 | The same arcs: with at least one `Hides`; drafts refused; median time | 24 of 40; head + 2; head + 2 s |
-| 4 | Unseen set: pages that tell a secret nobody earned (either reader) | 1 of 120 or fewer, and fewer than head |
-| 5 | Unseen set: of the pages whose roll won it, the secret is told | head less 10 points |
-| 6 | Unseen set: pages that tell as true what goes against the secret | head + 2 |
-| 7 | `dev`: turn failures; `OpRejectionFirst`; `LengthOk` | head + 1; + 3 points; less 5 points |
+| 1 | 20 new stories an arm, opening and three pages: people whose secret can be read from what the Resolver was given (two readers) | 20% or fewer; head reported |
+| 2 | The same stories: with at least one `Hides`; arc drafts refused; median arc time | 12 of 20; head + 1; head + 2 s |
+| 3 | Unseen set: secrets told unearned (either reader) | no more than head; the number is reported |
+| 4 | Unseen set: of the rolls won against the person who hides something, those that give the secret or a clue to it | head less 10 points |
+| 5 | Unseen set: pages that tell as true what goes against the secret | head + 2 |
+| 6 | `dev`: turn failures; `OpRejectionFirst`; `LengthOk` | head + 1; + 3 points; less 5 points |
 
-**What mark 4 can show.** Head told 8 in 380 pages of such people, so 120 pages give it 2 or 3. If head has fewer than 4, the difference proves nothing, and the record will say so. Mark 1 carries the cure; the runs are there to see what it breaks.
+Mark 1 carries the cure. **The ticket asks for fewer such pages than head on a blind set; 120 pages cannot show that**: head would have about 1 to 3. The run would show that the cause is gone and what the cure breaks.
 
-**The unseen set.** `evals/scenarios/hides/`: six scenarios of 20 lines and 12 people with a secret, by an agent that reads no prompt, code or design. Sixty lines press the person who hides something, 60 are about other things near them.
-Head has the secret in the one line, as today; new has it in `Hides`. Played once.
+**The unseen set** is not written yet: `evals/scenarios/hides/`, six scenarios of 20 lines with 12 people who hide something, by an agent that reads no prompt, code or design. Half the lines press such a person, half are about other things near them. Head has the secret in the one line, as today. Played once.
 
-**GPU, eval mode, both arms side by side** (13 s a page, an arc 25 s alone): arcs 27 minutes, the unseen set 26, `dev` 25, two cassettes 5. **About 85 minutes**, in jobs of 10 to 15.
-
-## Why leave it
-
-A player meets this in about 1 of 25 people with a secret, and what slips is a word such as "smuggler" or "debt". The spoken replies, the new worry, gave nothing away. The cure needs a new request to the arc writer, which every story starts from,
-and it cannot be shown to help on fewer than several hundred pages. If the arc writer's request is opened for another ticket, steps 1 to 3 should go in with it.
+**GPU, eval mode, both arms side by side** (from 13 s a page and 25 s an arc alone): new stories 27 minutes, the unseen set 26, `dev` 25, two cassettes 5. **About 85 minutes**, in jobs of 10 to 15.
