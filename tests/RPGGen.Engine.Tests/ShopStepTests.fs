@@ -90,14 +90,14 @@ let tests =
                   [ { pages.Head with
                         Counter = Some entries } ]
 
-              let bought = entry (Some "You paid 2 gold, and Bram came away with a dagger.") false
+              let bought = entry (Some "You paid Ada Forge 2 gold. Ada Forge gave Bram a dagger.") false
 
               for slice in slices (dealt [ bought ]) do
                   Expect.stringContains slice "SINCE THE LAST PAGE" "said"
 
                   Expect.stringContains
                       slice
-                      "- With Ada Forge: The party paid 2 gold, and Bram came away with a dagger."
+                      "- With Ada Forge: The party paid Ada Forge 2 gold. Ada Forge gave Bram a dagger."
                       "the ledger's line"
 
               let plain = slices pages

@@ -92,13 +92,13 @@ test("look round while the picture is drawn, buy, sell, and take a deal back", a
   await expect(trade.getByRole("button", { name: "Undo the last deal" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trade).toBeHidden();
-  await expect(page.locator(".ledger")).toContainText("You paid 1 gold, and Bram came away with some rope.");
+  await expect(page.locator(".ledger")).toContainText("You paid Hesper Pell 1 gold. Hesper Pell gave Bram some rope.");
   await expect(open).toBeFocused();
   await screen(page, "trade-ledger");
   await page.reload();
-  await expect(page.locator(".ledger")).toContainText("You paid 1 gold");
+  await expect(page.locator(".ledger")).toContainText("You paid Hesper Pell 1 gold");
   await page.getByRole("button", { name: "Journal" }).click();
-  await expect(page.getByRole("list", { name: "Bought and sold" })).toContainText("You paid 1 gold");
+  await expect(page.getByRole("list", { name: "Bought and sold" })).toContainText("You paid Hesper Pell 1 gold");
 });
 
 test("an offer that must wait for the page says so, is taken back by leaving, and is struck by itself", async ({ page, request }) => {

@@ -372,26 +372,23 @@ let private counted (item: Item) (count: int) =
         | [| head; rest |] -> $"{count} {plural head} of {rest}"
         | _ -> $"{count} {plural name}"
 
-let private ledger (receiver: Character) (deal: Deal) got given =
-    let words goods = goods |> List.map (fun (good: Good, lots) -> counted good.Item (lots * good.Lot))
+/// The deal in words, for the reader's ledger and for whoever writes the next page (#471): who gave and who paid is said
+/// for each side, because a page told only that Pip "came away with 4 gold" let Pip pay it. The party is "You".
+let private ledger (trader: Character) (receiver: Character) (deal: Deal) got given =
+    let words goods = goods |> List.map (fun (good: Good, lots) -> counted good.Item (lots * good.Lot)) |> Names.joinAnd
 
-    let gave =
-        [ if not (List.isEmpty given) then
-              "gave " + Names.joinAnd (words given)
-          if deal.Coin > 0 then
-              $"paid {deal.Coin} gold" ]
+    let side (giver: string) (taker: string) goods coin =
+        [ if not (List.isEmpty goods) then
+              $"gave {taker} {words goods}"
+          if coin > 0 then
+              $"paid {taker} {coin} gold" ]
+        |> function
+            | [] -> None
+            | acts -> Some $"{giver.Substring(0, 1).ToUpperInvariant()}{giver.Substring 1} {Names.joinAnd acts}."
 
-    let took =
-        [ yield! words got
-          if deal.Coin < 0 then
-              $"{-deal.Coin} gold" ]
-
-    let first = if gave.IsEmpty then "You gave nothing" else "You " + Names.joinAnd gave
-
-    if took.IsEmpty then
-        $"{first}."
-    else
-        $"{first}, and {receiver.Name} came away with {Names.joinAnd took}."
+    [ side "You" trader.Name given deal.Coin |> Option.defaultValue $"You paid {trader.Name} nothing."
+      yield! side trader.Name receiver.Name got -deal.Coin |> Option.toList ]
+    |> String.concat " "
 
 /// `pieces` of a thing for `toward`: more of the same thing there (one that it `joins`), or a stack of its own.
 let private add (world: World) (toward: CharacterId) (joins: ItemId -> bool) (item: Item) (pieces: int) =
@@ -520,7 +517,7 @@ let offer (rng: Rng) (world: World) (trader: CharacterId) (deal: Deal) : Result<
         let closed roll change =
             let events, after = close world trader shop deal goods sold
 
-            let line = ledger receiver deal (goodsOf stock @ goodsOf goods) (goodsOf sold)
+            let line = ledger person receiver deal (goodsOf stock @ goodsOf goods) (goodsOf sold)
 
             entry (Some line) roll events (change after)
 

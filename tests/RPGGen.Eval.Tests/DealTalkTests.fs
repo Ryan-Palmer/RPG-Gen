@@ -12,7 +12,7 @@ open RPGGen.Eval
 let private hall = ExploitFixtures.world "ex-hall"
 let private mira = CharacterId "mira"
 let private maud = CharacterId "sister-maud"
-let private deals = [ maud, "You paid 1 gold, and Mira came away with 10 torches." ]
+let private deals = [ maud, "You paid Maud 1 gold. Maud gave Mira 10 torches." ]
 let private paid = ChangeGold(mira, -1)
 let private rope = ItemId "mira-rope"
 

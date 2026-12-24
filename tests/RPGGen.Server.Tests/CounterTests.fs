@@ -124,7 +124,7 @@ let tests =
                           match (List.last view.Journal).Deals with
                           | [ deal ] ->
                               Expect.equal deal.Trader "Hesper Pell" "whose counter"
-                              Expect.stringContains deal.Line "You paid 2 gold" "the ledger"
+                              Expect.stringContains deal.Line "You paid Hesper Pell 2 gold." "the ledger"
                           | other -> failtest $"{other}"
 
                           Expect.isTrue (view.Pages |> List.forall _.Counter.IsNone) "no events in the page"
