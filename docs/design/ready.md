@@ -126,3 +126,29 @@ writing "Acrobatics". The grammar allows only one kind that starts with A, so th
 to a target and a weapon. No wording of the acts mends that. The mend to try on #317 is a name for the attack act that
 shares no first letters with a skill or an ability (`Fight`, say), or a grammar
 that takes the skill there. It touches every turn, so it needs its own fresh blind set and guards. The rule, the other choices at risk and the cures weighed: `docs/design/forced-names.md`.
+
+**The blind set: failed, by one line** (24 Dec, run once with the wording frozen at 30f02a22; runs `20261224-001251-322-blind-head`
+and `20261224-001749-322-blind-new`; an item is right when at least 2 of 3 repeats are). The marks are as written in section 4.
+
+| Mark | Needed | Result | |
+|---|---|---|---|
+| **B1** getting ready read as `Ready` | 25 of 27 | **24 of 27** | **failed** |
+| B2 of those, an attack or a refusal | at most 1 | 1 | passed |
+| B3 attacks that head gets right, lost | 0 | 0 (new 17 of 18, head 16) | passed |
+| B4 moves not played as a move | at most 1 of 15 | 0 (head 0) | passed |
+| B5 deeds that head gets right, lost | at most 1 of 10 | 0 | passed |
+| B6 errors | 0 | 0 | passed |
+
+What became of the 27 getting-ready lines in most repeats:
+
+| | Ready | No roll | A check | An attack | Refused |
+|---|---|---|---|---|---|
+| Head | cannot | 9 | 13 | 4 | 1 |
+| New | 24 | 0 | 2 | 0 | 1 |
+
+- The three misses: bracing behind a shield for a rush (a check), standing guard with a half-drawn bow (a check in two
+  repeats of three), and "gets his knife out", refused with "Fenn has no knife". Fenn has a dagger. Head refuses it with the same words, so
+  that fault is older than this change; the line still counts as a miss here.
+- 24 of 27 fits the saved lines (35 of 41): the act is read about seven times in eight.
+- One move of the 15 came back as a check for "striking a thing" in 2 of 3 repeats. B4 counts it as played (see above).
+- The set is spent: its misses have been read. The guards and the story run were not run, because each was to follow a pass.

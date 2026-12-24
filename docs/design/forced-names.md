@@ -25,7 +25,7 @@ Counts: `dotnet fsi spikes/ready-322/checks.fsx <runs folder>`, all saved runs s
 |---|---|---|---|
 | Kind of act, outside a fight | `Attack` | Acrobatics | **Proven:** on 33 saved moves every kind that began with the token "A" went on "cro" at 1.00 (16 of 16 with #322's change, 24 of 24 on head) |
 | Kind of act, in a fight | `Attack` | Acrobatics | Same name, same grammar. Not measured. Here it costs a blow nobody ordered |
-| Kind of check | `AbilityCheck` | Athletics, Acrobatics | **Fits:** of 99 reasons that open with "Athletics" or "Acrobatics", 49 came back as a plain ability check, so the hero's skill was lost ("Athletics to climb the slick wall": Strength). Of 95 that open with Stealth, Sleight, Survival or Arcana, 1 did. Arcana begins with A too and lost none of 6, so the first letter may not be the whole cause. As common now as before: 10 of 21 on 22 Dec (#351) |
+| Kind of check | `AbilityCheck` | Athletics, Acrobatics | **Not the cause (section 5):** of 99 reasons that open with "Athletics" or "Acrobatics", 49 came back as a plain ability check, so the hero's skill was lost, and as often now as before (#351). But where the odds were read, the model itself wanted "Ability" |
 | Damage type | `Necrotic` | None, or no fitting type | **Fits:** 15 or more of 23 Necrotic reasons are slips, falls and scrapes ("Slipped on wet marble"). Nearly gone: 1 slip in about 11,000 pages since 19 Dec, since slips now seldom cause damage (#352) |
 | Condition | `Charmed` | Chilled, Cold | **Fits, few cases:** wading into a freezing sea left the hero Charmed on several saved pages. We have no word for cold |
 | Creature kind | `giant-rat` | giant crab, giant octopus | **Fits:** 3 crabs and an octopus. `none` is on offer |
@@ -63,3 +63,21 @@ Seen lines, so this only picks which cure goes on to a blind set.
 - **#351:** proven if the token before the grammar at the kind of check is a skill's beginning where `AbilityCheck` was written, on
   most of the 12 saved pages that write it again. **#352:** the same at the damage type, on 5 saved slips. A page that no
   longer writes the fault proves nothing either way.
+
+## 5. The probe: neither cure goes on, by the rule above (24 Dec 00:31, on bd3ed3b3)
+
+| | Moves (33): attack | a check or a skill | no roll | Cost on moves | Attacks lost (32) |
+|---|---|---|---|---|---|
+| The wording in play | 16 | 11 | 5, and 1 `Ready` | 27 | not run here |
+| `Fight` | **0** | 29 | 4 | 29 | 0 |
+| A skill as a kind | 1 | 29 | 3 | 30 | 0 |
+
+- **By the rule neither goes on:** neither costs less on the moves than the wording in play. The rule was written before the run and stays.
+- What it also shows: `Fight` takes away every false attack and loses no real one. The moves then come back as checks, because
+  "Acrobatics" is what the model wants for a step back. So the false attack has two causes: the grammar turns the word into
+  `Attack`, and the prompt makes the model want a roll for a plain move ("when in doubt, roll"). A cure for #317 has to meet both.
+- **#351: not proven, and the odds speak against it.** 6 of the 12 saved pages wrote `AbilityCheck` again. On 5 of them the model's
+  own first choice, before the grammar, was "Ability" (0.68 to 0.94); a skill's beginning ("Ath", "A") had at most 0.07. On the sixth
+  it wanted a lower-case "skill" (0.72), which the grammar bars, and "Ability" (0.12) came next. So the model names the skill in
+  its reason and then chooses the ability by itself.
+- **#352: not measured.** None of the 5 saved slips printed odds for a damage type.
