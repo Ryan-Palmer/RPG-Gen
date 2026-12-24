@@ -56,6 +56,7 @@ type private Picks(words: string) =
 
 let private answer ops : Resolution =
     { Ops = ops
+      Reply = None
       Time = Moments 5
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "Maud gave them cake."
@@ -168,6 +169,34 @@ let tests =
               let! (alone: Resolution), (_: HandedStep.Change list), calls = settle false "Mira:" [ cake ]
               Expect.equal alone.Ops [ cake ] "a find"
               Expect.isEmpty calls "costs no call"
+          }
+
+          testTask "somebody who speaks to the party has a part in the page, and the question reads their words (#379)" {
+              let reply who =
+                  Some
+                      { Who = ReplierId who
+                        Says = "Take this." }
+
+              let settle (reply: Reply option) =
+                  task {
+                      use http = new HttpClient(new Picks("Mira:"))
+
+                      return!
+                          HandedStep.settle
+                              (Shared.create http Llm.defaults)
+                              hall
+                              false
+                              (asks bram)
+                              "Bram asks for a bite."
+                              { answer [ cake ] with Reply = reply }
+                              CancellationToken.None
+                  }
+
+              let! (given: Resolution), (_: HandedStep.Change list), _ = settle (reply "sister-maud")
+              Expect.equal given.Ops [ made "Seedcake" "mira" ] "the sister speaks"
+              let! (left: Resolution), (_: HandedStep.Change list), calls = settle (reply Replies.nobody)
+              Expect.equal left.Ops [ cake ] "nobody speaks"
+              Expect.isEmpty calls "nor is anything asked"
           }
 
           test "what the rules refuse to hand over stands as it was written" {
