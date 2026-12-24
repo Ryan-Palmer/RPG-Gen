@@ -17,7 +17,24 @@ type private Scene =
         Strikes: bool
     }
 
-let private name (scene: Scene) id = Slice.name scene.Finish id
+let private ordinals = [ "first"; "second"; "third"; "fourth"; "fifth"; "sixth"; "seventh"; "eighth" ]
+
+/// Someone's name; foes who share one are "the first Thug" and "the second Thug", always in the same order.
+let private name (scene: Scene) id =
+    let name = Slice.name scene.Finish id
+
+    let alike =
+        scene.Start.Combat
+        |> Option.orElse scene.Finish.Combat
+        |> Option.map _.Order
+        |> Option.defaultValue []
+        |> List.map _.Id
+        |> List.filter (fun other -> Slice.name scene.Finish other = name)
+        |> List.sort
+
+    match alike |> List.tryFindIndex ((=) id) |> Option.bind (fun index -> List.tryItem index ordinals) with
+    | Some ordinal when alike.Length > 1 -> $"the {ordinal} {name}"
+    | _ -> name
 
 /// A sentence: a capital first, and a full stop unless it has its own end.
 let private sentence (words: string) =
@@ -162,7 +179,7 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
           if actorWins then
               $"It works: {name opponent} cannot stop it"
           else
-              $"It fails: {name opponent} gets the better of {name actor}"
+              $"It fails: {name opponent} holds out against {name actor}, and nothing changes"
           "No blow is struck in this, and nobody is wounded by it" ]
     | Unrolled _ -> unrolled scene order
     | Refused(who, reason) ->
@@ -293,7 +310,7 @@ let private consequences (scene: Scene) (events: Event list) =
           | AttitudeChanged(who, _)
           | CombatantLeft(who, LeftHow.Yielded) ->
               $"{name who} gives up"
-              $"{name who} stops fighting and is no longer a danger"
+              $"{name who} stays there, but fights no more and is no longer a danger"
           | CombatantLeft(who, LeftHow.Fled) -> $"{name who} runs from the fight and is gone"
           | ExhaustionSet(who, _) -> $"{name who} is worn out"
           | LevelGained(who, _, _) -> $"{name who} grows stronger"

@@ -94,6 +94,25 @@ let private lineTests =
                   "a hit that does nothing"
           }
 
+          test "foes who share a name are told apart" {
+              let twins =
+                  { world with
+                      Characters =
+                          world.Characters.Add(
+                              scoutId,
+                              { world.Characters[scoutId] with
+                                  Name = "Wolf" }
+                          ) }
+
+              let bite who = act (order who "bites" (Attack(bramId, None))) [ attack who bramId false ] []
+
+              Expect.equal
+                  (linesFrom twins [ wolfId, [ bite wolfId ]; scoutId, [ bite scoutId ] ] nothing)
+                  [ "The second Wolf attacks Bram with Longsword and misses."
+                    "The first Wolf attacks Bram with Longsword and misses." ]
+                  "in the order of their ids"
+          }
+
           test "a contest says what was tried, who won, and that nobody was struck" {
               let guard =
                   order bramId "Bram guards Mira" (Contest(SkillCheck Athletics, wolfId, SkillCheck Athletics))
@@ -105,7 +124,10 @@ let private lineTests =
                   [ "Bram guards Mira. It works: Wolf cannot stop it. No blow is struck in this, and nobody is wounded by it." ]
                   "won"
 
-              Expect.stringContains (told false).Head "It fails: Wolf gets the better of Bram." "lost"
+              Expect.stringContains
+                  (told false).Head
+                  "It fails: Wolf holds out against Bram, and nothing changes."
+                  "lost"
           }
 
           test "a check works or fails; words with no name get the actor's" {
@@ -215,7 +237,10 @@ let private lineTests =
 
           test "a new level or exhaustion is told with no number" {
               Expect.equal
-                  (linesFrom world [] (act None [] [ LevelGained(miraId, 2, world.Characters[miraId].Hp); ExhaustionSet(bramId, 1) ]))
+                  (linesFrom
+                      world
+                      []
+                      (act None [] [ LevelGained(miraId, 2, world.Characters[miraId].Hp); ExhaustionSet(bramId, 1) ]))
                   [ "Mira grows stronger. Bram is worn out." ]
                   "words"
           }
@@ -273,7 +298,7 @@ let private lineTests =
                       world
                       []
                       (act None [ save wolfId true; save scoutId false ] [ AttitudeChanged(scoutId, Indifferent) ]))
-                  [ "Wolf wavers, but fights on. Scout gives up. Scout stops fighting and is no longer a danger." ]
+                  [ "Wolf wavers, but fights on. Scout gives up. Scout stays there, but fights no more and is no longer a danger." ]
                   "a yield"
 
               Expect.equal

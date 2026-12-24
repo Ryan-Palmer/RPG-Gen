@@ -128,7 +128,8 @@ let private refusalTests =
                     "no Bardic Inspiration is used: a creature can have only one Bardic Inspiration die at a time",
                     "nobody can be given that twice"
                     "Mira cannot cast Fireball yet (a level 3 spell)", "Fireball is still beyond Mira's skill"
-                    "Mira has no level 1 spell slot left; Bram is not here", "Mira has no magic left for it and Bram is not here" ] do
+                    "Mira has no level 1 spell slot left; Bram is not here",
+                    "Mira has no magic left for it and Bram is not here" ] do
                   Expect.equal (Refusals.clause mira reason) plain reason
           }
 
