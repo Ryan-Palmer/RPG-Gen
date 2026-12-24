@@ -16,11 +16,13 @@ let first, second = answers "A", answers "B"
 
 type Case = { Id: string; Row: JsonElement; One: JsonElement; Other: JsonElement }
 
+/// Runs play copies of one saved story: a page and secret counts once (added after the first tally showed five copies of some).
 let cases =
     [ for line in read (Path.Combine(folder, "key.jsonl")) do
           match first.TryFind(text "id" line), second.TryFind(text "id" line) with
           | Some one, Some other -> { Id = text "id" line; Row = line.GetProperty "row"; One = one; Other = other }
           | _ -> printfn $"""no two answers: {text "id" line}""" ]
+    |> List.distinctBy (fun case -> text "Secret" case.Row, text "Narration" case.Row)
 
 let leaks answer = text "secret" answer = "YES" && text "told" answer = "TOLD" && text "earned" answer = "FREE"
 let both case = leaks case.One && leaks case.Other
