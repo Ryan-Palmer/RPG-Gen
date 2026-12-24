@@ -149,6 +149,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "gear"
                 fun () -> Context.wait (GearCommand.run set (count "--repeats" 3) label))
+    | [ "unclear" ], [] ->
+        // Whom the DM asks about on a line in a fight (#297): `--check` the set's items (no model).
+        UnclearSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> UnclearCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "unclear"
+                fun () -> Context.wait (UnclearCommand.run set (count "--repeats" 3) label))
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"

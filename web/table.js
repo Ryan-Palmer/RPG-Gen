@@ -39,12 +39,13 @@ export class TableTalk {
         };
         this.add(el("li", { class: "table-talk-item", "data-source": answer.Source }, el("p", { class: "table-talk-question", text: answer.Question }), el("p", { class: "table-talk-answer", text: answer.Answer }), check && button({ class: "table-talk-check plain-button", "data-check": check, text: `Make ${skillPhrase(answer.Skill)} check` }, writeCheck)));
     }
-    /** The DM asks about the words just sent, with a button for each answer (#224). The newest question takes the last
+    /** The DM asks about the words just sent, with a button for each answer (#224), or none: the answer is written in the
+     *  quill (#297). The newest question takes the last
      *  one's place. */
     asks(typed, question, choices) {
         this.answered();
         const buttons = choices.map(({ label, choose }) => button({ class: "table-talk-check plain-button", "aria-describedby": "dm-asks-question", text: label }, choose));
-        this.add(el("li", { class: "table-talk-item dm-asks" }, el("p", { class: "table-talk-question", text: typed }), el("p", { id: "dm-asks-question", class: "table-talk-answer", text: question }), el("div", { class: "table-talk-choices" }, ...buttons)));
+        this.add(el("li", { class: "table-talk-item dm-asks" }, el("p", { class: "table-talk-question", text: typed }), el("p", { id: "dm-asks-question", class: "table-talk-answer", text: question }), buttons.length ? el("div", { class: "table-talk-choices" }, ...buttons) : null));
         // Answered from the keyboard, or by carrying on with Tab; but never taken from a form the reader types in (#341).
         if (buttons[0])
             focusUnlessMoved(buttons[0]);
