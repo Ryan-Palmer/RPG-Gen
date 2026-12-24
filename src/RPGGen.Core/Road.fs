@@ -652,7 +652,7 @@ let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World)
                 |> List.sumBy (fun (one, other) ->
                     measure world one other |> Option.map _.Miles |> Option.defaultValue 0)
 
-            // SRD 5.2.1: a coach between towns costs 3 copper a mile. In whole gold, for the whole party.
+            // Our own fare, 3 copper a mile: the SRD 5.2.1 has none (#360). In whole gold, for the whole party.
             [ RideOffered
                   { Toward = place
                     Gold = max 1 ((miles * 3 + 99) / 100) } ]

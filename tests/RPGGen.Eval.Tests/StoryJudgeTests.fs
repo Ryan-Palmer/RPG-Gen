@@ -19,41 +19,17 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 open RPGGen.Eval.StoryJudge
+open RPGGen.Tests
 
 let private page number (input: string) (summary: string) (narration: string) : Page =
-    { Number = number
-      Input = input
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = []
-      Beat = ""
-      Summary = summary
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Input = input
+        Summary = summary
+        Narration = narration }
 
 let private opening =
     lazy
-        (Setup.opening Samples.compass
-         |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+        (Builders.compass.Value
          |> fun events ->
              { page 0 "" "" "The tide hisses over cold sand below the cliffs." with
                  Events = events })
@@ -164,8 +140,7 @@ let private twin =
 
 /// A run folder with the story's pages and a scorecard.
 let private runFolder () =
-    let folder = Path.Combine(Path.GetTempPath(), "rpggen-judge-" + Guid.NewGuid().ToString("N"))
-    Directory.CreateDirectory folder |> ignore
+    let folder = Capture.tempFolder "judge"
 
     let lines =
         story.Value.Pages

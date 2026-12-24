@@ -68,10 +68,7 @@ let user (bible: WorldBible) (ask: PlayersView.LookAsk) =
         "\n"
         [ yield $"THE WORLD: {bible.Genre}. {bible.Tone}"
           yield ""
-          let pronouns =
-              ask.Pronouns |> Option.map (fun known -> $" ({Pronouns.written known})") |> Option.defaultValue ""
-
-          yield $"THE {kind.ToUpperInvariant()}: {ask.Name}{pronouns}"
+          yield $"THE {kind.ToUpperInvariant()}: {ask.Name}{Slice.bracket ask.Pronouns}"
           yield ""
           yield "THE STORY'S WORDS ABOUT IT:"
           yield! ask.Words |> List.map (fun text -> $"- {text.Trim()}")

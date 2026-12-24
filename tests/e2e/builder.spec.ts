@@ -36,7 +36,7 @@ async function begin(page: BrowserPage) {
   const begun = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/api/stories");
   await page.getByRole("button", { name: "Begin this tale" }).click();
   const body = (await begun).postDataJSON() as Record<string, unknown>;
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
   return body;
 }
 

@@ -9,11 +9,11 @@ const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens
 const takeScreens = process.env.RPGGEN_SCREENS === "1";
 
 async function turn(page: BrowserPage, words: string, number: number) {
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled();
   await page.locator("#input").fill(words);
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#book")).toHaveAttribute("data-page", String(number), { timeout: 20_000 });
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
 }
 
 test("a companion joins the party on its ribbon, and is gone from it when they part", async ({ page, request }) => {
@@ -57,9 +57,9 @@ test("someone here is asked to join from the Bestiary: and a no holds", async ({
   const panel = page.locator("#panel");
   const ribbon = (name: string) => page.getByRole("button", { name });
   const written = async (number: number) => {
-    await expect(page.locator("#book")).toHaveAttribute("data-page", String(number), { timeout: 20_000 });
-    await expect(page.locator("#book")).toHaveAttribute("data-state", "still", { timeout: 20_000 });
-    await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+    await expect(page.locator("#input")).toBeEnabled();
   };
 
   await turn(page, "Wren arrives on the shingle", 1);
@@ -129,12 +129,12 @@ test("typed words that ask someone to join: the DM asks first, and the reader as
   await page.route("**/turns*", (route) => route.fulfill({ status: 500, body: "{}" }), { times: 1 });
   await asks.getByRole("button", { name: "Carry on" }).click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+  await expect(page.locator("#input")).toBeEnabled();
 
   // Carry on: the page is written, she has not joined, and the question goes.
   await asks.getByRole("button", { name: "Carry on" }).click();
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "2", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(asks).toHaveCount(0);
   await expect(page.locator("#input")).toHaveValue("");
   await page.getByRole("button", { name: "Party" }).click();
@@ -145,7 +145,7 @@ test("typed words that ask someone to join: the DM asks first, and the reader as
   await turn(page, words, 2);
   await page.locator("#input").fill("Then we go north."); // what is written meanwhile is not lost
   await asks.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "3", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "3");
   await expect(asks).toHaveCount(0);
   await expect(page.locator("#input")).toHaveValue("Then we go north.");
   await page.getByRole("button", { name: "Party" }).click();
@@ -238,6 +238,6 @@ test("the DM's question never takes the focus from a form the reader types in (#
   const concept = page.locator("#panel [name=concept]");
   await concept.focus();
   release();
-  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.locator("#table-talk .dm-asks")).toHaveCount(1);
   await expect(concept).toBeFocused();
 });

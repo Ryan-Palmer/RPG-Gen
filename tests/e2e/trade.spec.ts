@@ -17,15 +17,15 @@ async function meetHesper(page: BrowserPage, request: APIRequestContext) {
   const response = await request.post("/api/stories", { data: { Tale: "canned" } });
   await response.body(); // the opening's events, streamed to the end
   await page.goto(`/#/${response.headers()["x-story-id"]}`);
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled();
   await page.locator("#input").fill("We go into Hesper Pell's shop");
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
-  await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop here.", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
+  await expect(page.locator(".trader-here")).toContainText("Hesper Pell keeps a shop here.");
 }
 
-/** The page's picture is drawn: until then an offer is refused. */
-const dry = (page: BrowserPage) => expect(page.locator("#undo")).toBeVisible({ timeout: 30_000 });
+/** The page's picture is drawn. Its last steps may still run: an offer waits for them. */
+const dry = (page: BrowserPage) => expect(page.locator("#undo")).toBeVisible();
 
 const parts = (page: BrowserPage) => {
   const trade = page.locator("#trade");
@@ -53,9 +53,6 @@ test("look round while the picture is drawn, buy, sell, and take a deal back", a
   await screen(page, "trade-open");
   await good("Rope").first().click();
   await expect(verdict).toHaveText("A fair price");
-  await offer.click();
-  await expect(verdict).toContainText("The page is still drying");
-  await expect(get).toContainText("Rope"); // what was laid stays
 
   await trade.getByRole("button", { name: "Leave" }).click();
   await expect(trade).toBeHidden();
@@ -100,9 +97,40 @@ test("look round while the picture is drawn, buy, sell, and take a deal back", a
   await expect(open).toBeFocused();
   await screen(page, "trade-ledger");
   await page.reload();
-  await expect(page.locator(".ledger")).toContainText("You paid 1 gold", { timeout: 20_000 });
+  await expect(page.locator(".ledger")).toContainText("You paid 1 gold");
   await page.getByRole("button", { name: "Journal" }).click();
   await expect(page.getByRole("list", { name: "Bought and sold" })).toContainText("You paid 1 gold");
+});
+
+test("an offer that must wait for the page says so, is taken back by leaving, and is struck by itself", async ({ page, request }) => {
+  await meetHesper(page, request);
+  const { trade, good, get, verdict, offer, open } = parts(page);
+  // The offer is held on its way, as the server holds it until the page's last steps are done.
+  let arrive = (_: boolean) => {};
+  await page.route("**/counter/offer", async (route) => {
+    const arrives = await new Promise<boolean>((resolve) => (arrive = resolve));
+    if (arrives) await route.continue();
+    else await route.abort().catch(() => undefined); // the page has taken it back itself
+  });
+  const waits = async () => {
+    await open.click();
+    await good("Rope").first().click();
+    await offer.click();
+    await expect(verdict).toHaveText("The page is still drying: the deal waits for it");
+    await expect(offer).toBeDisabled();
+    await expect(get).toContainText("Rope");
+  };
+
+  await waits();
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await expect(trade).toBeHidden();
+  arrive(false);
+
+  await waits();
+  await expect(trade.locator(".holds").last()).toContainText("20 gold"); // nothing was bought
+  arrive(true);
+  await expect(trade.getByRole("button", { name: "Undo the last deal" })).toBeVisible();
+  await expect(trade.locator(".holds").last()).toContainText("19 gold");
 });
 
 test("bargain and insult, with the slider, the keyboard and a typed sum", async ({ page, request }) => {
@@ -144,7 +172,7 @@ test("bargain and insult, with the slider, the keyboard and a typed sum", async 
 
   // One roll a day: from now on her price.
   await page.reload();
-  await expect(open).toBeVisible({ timeout: 20_000 });
+  await expect(open).toBeVisible();
   await open.click();
   await good("Pilot's Glass").click();
   await expect(verdict).toHaveText(/^You have only \d+ gold, and the price is 30 gold$/);

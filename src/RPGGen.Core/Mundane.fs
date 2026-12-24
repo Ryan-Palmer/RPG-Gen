@@ -8,7 +8,7 @@ module RPGGen.Core.Mundane
 let words = [ "YES"; "NO" ]
 
 /// The share NO must hold in every order (of the YES+NO odds) for a refusal. Fixed before any run (the gate).
-let threshold = 0.8
+let private threshold = 0.8
 
 /// The question is asked about this action: an ability or skill check (not a save), when the player's words cast no
 /// SRD spell by its full name (Spellcasting.namesACast). Never a Cast, an Attack, a feature, a rest, NoRoll or a
@@ -22,7 +22,7 @@ let asked (input: string) (action: PlannedAction) =
 let needsMagic (odds: Map<string, float> option list) = Odds.allAtLeast threshold words "NO" odds
 
 /// The reason shown for a refusal.
-let refusal (actor: string) = $"only magic could do that, and {actor} has no spell for it"
+let private refusal (actor: string) = $"only magic could do that, and {actor} has no spell for it"
 
 /// The action after its answer: Impossible when it needs magic, otherwise as it was. `actorName` names the actor.
 let settle (actorName: string) (action: PlannedAction) (odds: Map<string, float> option list) =
