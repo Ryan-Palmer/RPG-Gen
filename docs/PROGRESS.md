@@ -28,7 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
-#404, #409 always-prepared spells, and Ask the DM on Revivify (24 Dec, branch `claude/always-prepared-404`, not merged; `docs/design/always-prepared.md`). Built, all tests pass and both cassettes replay. The model run fails marks P1, P2 and P3 (24 Dec, in the note): plain casts of the new spells are often read as checks, and "wishes he could speak with animals" casts it. **Next:** the coordinator decides how to go on; not ready to merge.
+#404, #409 always-prepared spells, and Ask the DM on Revivify (24 Dec, branch `claude/always-prepared-404`, not merged; `docs/design/always-prepared.md`). Built, all tests pass and both cassettes replay. The model run fails marks P1, P2 and P3 (24 Dec, in the note): plain casts of the new spells are often read as checks, and "wishes he could speak with animals" casts it. Mended for a second and last round. **Next:** its run (marks Q1 to Q5 in the note).
 #427 comparing runs says when LM Studio's engine changed (24 Dec, branch `claude/runtime-line`, not merged; `docs/evals.md` "Never across an engine change"). `Eval/SameEngine.fs`: a warning above `compare`, `jobs compare`, `images compare`, `latency` and `sameness`. No model used.
 
 #384, #391, #410 who moved (24 Dec; `docs/design/who-moved.md` sections 7 and 8). The full design failed its tuning marks, and its fallback D could not be judged: 9 pages from 4 player lines, 10 from 5 needed. No code landed (it stays on branch `claude/who-moved-391-4918c3`); the gate and blind sets are still unasked. Next, if anybody takes it up: pages from new player lines.

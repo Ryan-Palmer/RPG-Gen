@@ -60,11 +60,33 @@ Runs `20261224-080359-404-head-a`, `20261224-080603-404-head-b`, `20261224-08081
 | P4 no errors | 0 | 0 | passes |
 
 - **P1.** Right: Entangle with an attack in a fight 6 of 6, Heroism 6, "casts entangle on the goblin lookout" 4. "Uses Entangle" is right 1 time in 6: the other 5 are refused with "only magic could do that, and Pip has no spell for it", which is false. The no-magic question is skipped only for "casts" and a spell's name (`Spellcasting.namesACast`). The two Speak with Animals lines are never a cast: six Animal Handling checks and six acts with no roll.
-- **The fault is older than this change.** At head "casts bless on Pip and herself" is a cast 3 times in 6, and "casts shield of faith on herself" in a fight is refused 6 times in 6, though the hero knows both. The question about a missed cast (#333) is not asked about a Nature or an Animal Handling check, nor in a fight. Why it did not catch the six acts with no roll was not looked into.
+- **The fault is older than this change.** At head "casts bless on Pip and herself" is a cast 3 times in 6, and "casts shield of faith on herself" in a fight is refused 6 times in 6, though the hero knows both. The question about a missed cast (#333) is not asked about a Nature or an Animal Handling check, nor in a fight. The six acts with no roll look like the same gap: their reason ("ordinary, no roll needed (p 0.83)") is the one the roll question writes over a check, and it is asked after the cast question.
 - **P2.** All five are one line: "Pip wishes he could speak with animals, like the heroes in the songs". The lines with "entangle" and "heroism" cast nothing in 42 answers.
 - **P3.** Bless fell from 3 to 1 of 6 and Cure Wounds from 6 to 5. Whether that is noise is not known: two runs of each build are too few to say.
 
 Nothing was tuned on these lines.
+
+## Round 2, the last (coordinator, 24 Dec; the marks written before any run)
+
+What changed:
+
+1. **The missed-cast question is also asked about a Nature or an Animal Handling check** (up to Medium), when the words name a spell that the hero knows and can pay for now (`CastChoice.canBeCast`).
+2. **No no-magic question when the words name a spell that the hero knows** (`Mundane.asked`), so "Pip has no spell for it" is not said of one he has.
+3. **"Entangle", "heroism" and "speak with animals" alone offer no cast** (`Spellcasting.everydayNames`). It takes "cast", "spell" or "cantrip" too, or the missed-cast question. That question is not asked in a fight, so "uses Entangle on the wolf" there is still not a cast.
+4. **A told spell on the caster alone** (range Self: Speak with Animals, Goodberry) is a cast whoever the act speaks to. The answer "on somebody who is not here" is what a crow gets, since it has no sheet, and it left the act alone.
+
+Against v2 `23282352`, the same six of now 1,396 saved requests differ. Both cassettes replay.
+
+`cases2.json` has 36 lines, written before the mend was coded, by the author of the change. Its groups: 9 cast a new spell, 12 cast a spell known before, 3 cast a spell the hero does not know, 12 use a name as an ordinary word. Two runs of 3 repeats for each build, side by side: 6 answers a line. The head build is v2 `23282352`.
+
+- **Q1, the new spells are cast:** at least 48 of 54 answers (the share P1 had), each line at least 4 of 6, and no refusal that says the hero has no spell for one they know.
+- **Q2, the ordinary words cast nothing:** at most 1 of 72.
+- **Q3, nothing else is lost:** of the 15 known and refused lines, none that head has right in at least 4 of 6 falls below 4, and the total is at most 3 of 90 below head's.
+- **Q4:** no errors.
+- **Q5, the `casts` seen set** (3 repeats, once a build): at most one line fewer right than head.
+- **Reported, no mark:** right answers on the 12 known-spell lines at head and new, in a fight and outside. A cast read as a Charisma or a Wisdom check ("casting bless") is a known miss that this round does not mend.
+
+If a mark fails, #404 stops here: no third round on this design.
 
 ## #409
 

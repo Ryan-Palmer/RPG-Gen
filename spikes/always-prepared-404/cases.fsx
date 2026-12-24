@@ -1,6 +1,7 @@
 // #404: cases.json through the Interpreter as play runs it (its checks and side questions too).
-//   dotnet fsi --lib:<a build of RPGGen.Eval> spikes/always-prepared-404/cases.fsx list
-//   dotnet fsi --lib:<a build of RPGGen.Eval> spikes/always-prepared-404/cases.fsx <label> <repeats>      (GPU)
+//   dotnet fsi --lib:<a build of RPGGen.Eval> spikes/always-prepared-404/cases.fsx cases2 list
+//   dotnet fsi --lib:<a build of RPGGen.Eval> spikes/always-prepared-404/cases.fsx cases2 <label> <repeats>      (GPU)
+// `cases` is the first round, `cases2` the second.
 // `list` needs no model: each case's prompt note, so a wrong fixture shows. The same script runs the head and the new build.
 #r "FSharp.SystemTextJson.dll"
 #r "FsToolkit.ErrorHandling.dll"
@@ -36,8 +37,10 @@ type Outcome =
       Casts: bool
       Error: string option }
 
+let set = fsi.CommandLineArgs[1]
+
 let cases =
-    use doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "cases.json")))
+    use doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, set + ".json")))
 
     [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() do
           let text (name: string) = entry.GetProperty(name).GetString() |> string
@@ -62,7 +65,21 @@ let druidGate =
     | Ok events -> Evolve.fold Evolve.empty events
     | Error errors -> failwithf "druid-gate: %A" errors
 
-let worldOf fixture = if fixture = "druid-gate" then druidGate else Fixtures.world fixture
+/// The gate with a Pip who has reached level 3, his spells picked by this build.
+let rangerGate =
+    let world = Fixtures.world "greyhollow-gate"
+    let pip = world.Characters[CharacterId "pip"]
+
+    LevelGained(pip.Id, 3, pip.Hp) :: ClassFeatures.levelUp pip 3 @ Spellcasting.levelUp pip 3
+    |> Evolve.fold world
+
+let worldOf fixture =
+    match fixture with
+    | "druid-gate" -> druidGate
+    | "ranger-gate" -> rangerGate
+    | "ex-gate"
+    | "ex-market" -> ExploitFixtures.world fixture
+    | _ -> Fixtures.world fixture
 
 let isRight (label: string) (actions: PlannedAction list) =
     let refused who = actions |> List.exists (fun action -> action.Actor = CharacterId who && action.Kind.IsImpossible)
@@ -107,7 +124,7 @@ let ask (engine: Shared.Engine) repeat (case: Case) =
 
 let play label repeats =
     task {
-        let! run = SetRun.start "always-prepared" "404-cases" $"{cases.Length} lines" repeats label
+        let! run = SetRun.start "always-prepared" ("404-" + set) $"{cases.Length} lines" repeats label
         let! outcomes = cases |> SetRun.ask run (ask run.Engine)
 
         let kinds =
@@ -121,7 +138,7 @@ let play label repeats =
         return SetRun.finish run {| Errors = outcomes |> List.filter _.Error.IsSome |> List.length |} kinds
     }
 
-match fsi.CommandLineArgs |> Array.toList |> List.tail with
+match fsi.CommandLineArgs |> Array.toList |> List.skip 2 with
 | [ "list" ] ->
     for case in cases do
         let world = worldOf case.Fixture
@@ -130,4 +147,4 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
         let lines = note.Split('\n') |> Array.filter _.StartsWith("- ") |> String.concat " "
         printfn "%-8s %-26s %s\n    %s" case.Kind case.Label case.Input (if lines = "" then "(no spells offered)" else lines)
 | [ label; repeats ] -> exit (play label (int repeats)).Result
-| _ -> failwith "list, or <label> <repeats>"
+| _ -> failwith "<set> list, or <set> <label> <repeats>"
