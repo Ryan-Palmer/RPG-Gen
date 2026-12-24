@@ -219,6 +219,8 @@ let tests =
                       Expect.equal page.Cast.Value.Length row.People.Length "its people are in the picture"
 
                       Expect.stringEnds (JourneyStep.whole telling "They walk.") telling.Met "code tells it, at the end"
+                      let halt = if row.People.IsEmpty then "something" else "somebody|company"
+                      Expect.isMatch (telling.Met.Split('.')[0]) halt "the walk stops first, for a person or a thing"
                       let given = telling.Beat + telling.Note
 
                       Expect.isFalse

@@ -83,10 +83,25 @@ type Telling =
 let whole (telling: Telling) (narrated: string) =
     [ telling.Nights; narrated; telling.Met ] |> List.filter ((<>) "") |> String.concat "\n\n"
 
+let private opening (text: string) = string (Char.ToUpper text[0]) + text[1..]
+
+/// The step from the Narrator's walk to what the road table has: that the walk stopped, after how long, and for a person
+/// or a thing. `way`: which of three ways to say it.
+let private stoppedFor (way: int) (nights: int) (minutes: int) (isPerson: bool) =
+    let walk = if nights = 0 then "the walk" else "the day's walk"
+    let hours = howLong minutes
+
+    match way % 3, isPerson with
+    | 0, true -> $"{opening hours} into {walk}, there was somebody to stop for."
+    | 0, false -> $"{opening hours} into {walk}, there was something to stop for."
+    | 1, true -> $"{opening hours} into {walk}, the road had company."
+    | 1, false -> $"{opening hours} into {walk}, there was something worth a closer look."
+    | _, true -> $"{opening walk} had gone on for {hours} when it came to a halt, for somebody was there."
+    | _, false -> $"{opening walk} had gone on for {hours} when it came to a halt, for there was something to see."
+
 /// The nights on the road, for the page. `first`: the minutes walked before the first. `way`: which of three ways to say
 /// it. Nothing about the hour or the sky: they may have set out at any time.
 let private nightsTold (way: int) (first: int) (nights: int) =
-    let opening (text: string) = string (Char.ToUpper text[0]) + text[1..]
     let walk = howLong first
 
     let firstNight, secondNight =
@@ -152,7 +167,8 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
 
     let firstDay = walked - lastDay - (nights - 1) * 8 * 60
 
-    let nightsTold = nightsTold (int (header.Seed % 3UL) + pages.Length) firstDay nights
+    let way = int (header.Seed % 3UL) + pages.Length
+    let nightsTold = nightsTold way firstDay nights
 
     // Day by day, in the order it happened: told apart from the walking, a camp was put before all of it.
     let camped =
@@ -205,16 +221,18 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                     $"they come upon something and stop. {text}{stake}"
 
             let telling =
-                match rowOf after stop |> Option.bind _.Told with
-                | Some told ->
+                let row = rowOf after stop
+
+                match row, row |> Option.bind _.Told with
+                | Some row, Some told ->
                     { Nights = nightsTold
-                      Met = told
+                      Met = $"{stoppedFor way nights lastDay (not row.People.IsEmpty)} {told}"
                       Beat = $"{setOut goal} They walk for {lastWalk} and are still on the way."
                       Note = RoadPrompts.walkNote (nights > 0) (nameOf stop.Place)
                       Events =
                         events |> List.filter (fun event -> not (event.IsCharacterCreated || event.IsRoadStopped))
                       Places = places }
-                | None ->
+                | _ ->
                     { Nights = nightsTold
                       Met = ""
                       Beat = $"{setOut goal} After {lastWalk} of walking, before they are there, {stopped}"
