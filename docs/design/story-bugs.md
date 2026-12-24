@@ -75,6 +75,52 @@ are read, blind, by one reader (a second shows how firm it is). For each story:
 
 If 1 or 2 fails, #386 comes out again.
 
+**Recording (24 Dec, v2 at 404b6b3a): passed**, all 7 tests (Core 1,357, Engine 512, Eval 675, Server 351).
+
+**Set before the run:** the new stories are 404b6b3a, one job for each seed (`386-new-s1` to `s3`). Head is `406-dev-head-s1` to `s3`, a build of
+f219c41d, the newest dev run without #386. It also lacks what else landed between (#389, the picture questions of #373 and #374), so a
+difference is not proof about #386 alone. The sheet is `openings-sheet.fsx`, the readers' instructions `openings-reader.md`.
+
+**Result (24 Dec, `20261224-082511-386-new-s1`, `-085255-386-new-s2`, `-085305-386-new-s3`): failed on mark 2.** Both readers give the same
+ids for every fault, over 48 stories:
+
+| Mark | Needed | Head | New | |
+|---|---|---|---|---|
+| 1. DROPPED | fewer than head | 13 of 24 | 5 of 24 | passes |
+| 2. AGAIN | at most 1 more than head | 1 of 24 | 3 of 24 | **fails** |
+| 3. The line, by code | 48 requests, no other | | 48 due, 0 missing, 0 of 240 extra | passes |
+
+By Fisher's test (two-sided) the gain in DROPPED has p = 0.04, the rise in AGAIN p = 0.61: so few stories cannot show whether AGAIN really rose. The
+mark's margin of 1 was set without measuring its noise. It was still the mark, and it says that #386 comes out.
+
+The three (`again.fsx`): a boat that fled on page 0 flees again on page 1, as a new splash (the clearest); a man washed up on page 0 washes up on
+page 2, told of as "a man"; the party walks to another place and finds the man and crate of page 0 there. In each the Resolver's beat
+retells the event, so the cause may be the line itself, though it says "on page 0" and that the pages have moved on.
+
+**Base rate of AGAIN, planned before the reading (asked for by the coordinator, for Ryan's decision; no new verdict on the run above).** The six
+newest dev runs without the line, 24 stories each: `406-dev-new-s1` to `s3`, `325-dev-new`, `281-dev-new`, `281-dev-head`, `249-m-dev-new`,
+`249-m-dev-head`. Three sheets of 48, one blind reader each, the same questions. Each sheet also holds the four stories read above as AGAIN,
+to show whether these readers are as strict as the last two; those four are not counted.
+
+Result (24 Dec): **11 of 144 (8%, 95% interval 4 to 13%), 1.8 in 24 stories.** Every reader found all four hidden stories.
+
+| Run | Build | Engine (llama.cpp, CUDA 13) | AGAIN | DROPPED |
+|---|---|---|---|---|
+| `406-dev-new-s1` to `s3` | 3c8d2d5 | 2.90.0 | 3 of 24 | 12 of 24 |
+| `325-dev-new` | e37211e | 2.89.0 | 0 | 13 |
+| `281-dev-new` | 6b27a82 | 2.89.0 | 1 | 14 |
+| `281-dev-head` | e4a9fbd | 2.89.0 | 1 | 10 |
+| `249-m-dev-new` | 1b1c19e | 2.89.0 | 3 | 10 |
+| `249-m-dev-head` | e0b497e | 2.89.0 | 3 | 11 |
+
+Three of the six runs without the line have 3, as the run with it has. If the line changed nothing, 24 stories would show 3 or more about 28% of the time, and
+two arms of 24 would fail this mark about 20% of the time. So the failure does not show that the line makes openings come again; nor do 24 stories show
+that it does not. DROPPED without the line is 70 of 144 (49%, 10 to 14 in a run); with it, 5 of 24.
+
+Limits: one reader for each older story, and the builds differ in more than this line. The mark stays failed.
+
+**Decision (Ryan, 24 Dec): keep it.** Asked with the missed mark and this base rate, Ryan answered "Yes, keep it". The line stays in v2.
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
