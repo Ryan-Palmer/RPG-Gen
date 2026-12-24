@@ -559,6 +559,23 @@ and key in `spikes/events-336/note-*.json`, scored by `note-score.fsx`). The rea
   the text above it (both readers) at most 2; added time p95 at most 1.5 s.
 - **The cheaper choice:** D as the note. No extra time, but 19 of 24 and 2 followed them away.
 
+**Yes to the call (coordinator, 24 December).** With it: the paragraph is part of the page before anything reads the
+page, stored once, whole; not in a fight, on a death page, or in a turn that started a fight; a failed or empty call
+leaves the page without it and the event waits, with no second try in the turn.
+
+**Marks for the call, written before any run.** 24 arrivals the note test did not use
+(`spikes/events-336/fresh-set.json`: other turning points; some input lines repeat, only 12 distinct were left).
+Two fresh readers.
+
+| Mark | Bar |
+|---|---|
+| Told on the page (both readers) | 22 of 24 |
+| The player's action is still played (both) | 22 of 24 |
+| Followed a party that left (either) | 0 |
+| Contradicts the text above it (both), a second telling of it counted in | at most 2 |
+| Added time of the arrival, p95 (the call and the question before it) | at most 1.5 s |
+| Failed turns, broken rules | 0 |
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event

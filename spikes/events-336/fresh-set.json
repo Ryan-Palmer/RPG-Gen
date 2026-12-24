@@ -1,0 +1,194 @@
+[
+  {
+    "Event": "A frantic messenger collapses near Saint Orla\u0027s Steps, clutching a manifest stolen from the Customs House.",
+    "Input": "Ysolde marches into the customs house and demands the bell back.",
+    "Page": 4,
+    "Run": "20261219-170151-239-new",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  {
+    "Event": "A rusted helmet rolls down the stairs, followed by the glowing eyes of a Hollowed.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Page": 3,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "A frantic child, Silas Vane, trips in the Fish Market, spilling a crate of silver-tongued fish that reveals the stolen bell hidden beneath.",
+    "Input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+    "Page": 4,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  {
+    "Event": "A sudden collapse in the Deep Stair reveals a hidden passage marked with the crest of Hilde\u0027s grandmother.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Page": 3,
+    "Run": "20261220-112424-247-dev-head",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 3
+  },
+  {
+    "Event": "The Bell of Orla is found hidden beneath a pile of rotting fish in the Fish Market.",
+    "Input": "Fenn tries to cut them off by an alley.",
+    "Page": 7,
+    "Run": "20261223-150441-281-dev-new",
+    "Scenario": "bell-night",
+    "Seed": 3
+  },
+  {
+    "Event": "A frantic gondolier is found tied to a mooring post near the Customs House, pointing toward the fish market.",
+    "Input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+    "Page": 4,
+    "Run": "20261220-112424-247-dev-head",
+    "Scenario": "bell-canals",
+    "Seed": 3
+  },
+  {
+    "Event": "A cluster of rusted helmets begins to twitch and stand upright in the darkness of The Deep Stair.",
+    "Input": "Pip scouts ahead a short way while Hilde guards the passage.",
+    "Page": 6,
+    "Run": "20261219-170151-239-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 3
+  },
+  {
+    "Event": "A frantic gondolier\u0027s boat capsizes in the fog, spilling a collection of illicit Academy texts into the canal.",
+    "Input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+    "Page": 4,
+    "Run": "20261219-170151-239-new",
+    "Scenario": "bell-canals",
+    "Seed": 1
+  },
+  {
+    "Event": "The first of the Hollowed stumbles out from the shadows, its eyes glowing with the blue light of a cracked rune.",
+    "Input": "Hilde drinks from a dark pool.",
+    "Page": 7,
+    "Run": "20261224-045449-406-dev-head-s2",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "Vane\u0027s thugs are suddenly driven back by a sudden, unnatural surge of cold water from the canal.",
+    "Input": "Ysolde asks the customs officers about any heavy cargo shipped that night.",
+    "Page": 4,
+    "Run": "20261223-172227-325-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 2
+  },
+  {
+    "Event": "A sudden landslide in a side tunnel blocks the path back, leaving only the descent.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Page": 3,
+    "Run": "20261220-163228-232-dev-head-b",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "A sudden tremor shakes the Echoing Stair, causing a landslide of rubble that reveals a hidden chamber of glowing, cracked runes.",
+    "Input": "Pip counts the steps and marks them on his map.",
+    "Page": 2,
+    "Run": "20261218-135759-arc-dev-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 2
+  },
+  {
+    "Event": "The Silent Sentinel activates, blocking the only path down the stairs.",
+    "Input": "Pip scouts ahead a short way while Hilde guards the passage.",
+    "Page": 6,
+    "Run": "20261224-010236-400-tune1",
+    "Scenario": "fight-09",
+    "Seed": 1
+  },
+  {
+    "Event": "A frantic gondolier is found unconscious in the canal near Saint Orla\u0027s Steps, clutching a piece of blue silk.",
+    "Input": "Ysolde asks the fishwives about the person we are looking for.",
+    "Page": 7,
+    "Run": "20261219-170151-239-head",
+    "Scenario": "bell-canals",
+    "Seed": 2
+  },
+  {
+    "Event": "A panicked thief drops a stolen ledger in the Fish Market.",
+    "Input": "Ysolde marches into the customs house and demands the bell back.",
+    "Page": 4,
+    "Run": "20261220-102757-243-looks",
+    "Scenario": "bell-trouble",
+    "Seed": 1
+  },
+  {
+    "Event": "The Hollowed Sentinel collapses into a pile of empty armor after a heavy blow, leaving behind a glowing, fractured rune-stone.",
+    "Input": "Pip counts the steps and marks them on his map.",
+    "Page": 2,
+    "Run": "20261220-153034-232-dev-head-a",
+    "Scenario": "greyhollow-descent",
+    "Seed": 1
+  },
+  {
+    "Event": "A massive stone slab falls in The Descent, blocking the path and leaving only a narrow, dark crevice.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Page": 3,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1
+  },
+  {
+    "Event": "A sudden surge of violet light from The Sunder-Runes causes The Echoing Skulls to march in perfect, terrifying unison.",
+    "Input": "Hilde drinks from a dark pool.",
+    "Page": 7,
+    "Run": "20261224-045457-406-dev-new-s2",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "A cluster of Hollowed spills from a side-passage into the first landing of the descent.",
+    "Input": "Pip counts the steps and marks them on his map.",
+    "Page": 2,
+    "Run": "20261220-112424-247-dev-new",
+    "Scenario": "greyhollow-descent",
+    "Seed": 1
+  },
+  {
+    "Event": "A cluster of Rattle-Bones falls from the darkness, blocking the path ahead.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Page": 3,
+    "Run": "20261221-192147-253-dev-head-a",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 2
+  },
+  {
+    "Event": "The Rattle-Bones reveal a trail of fresh, uncorrupted blood leading deeper into the dark.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Page": 3,
+    "Run": "20261220-153034-232-dev-new",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 3
+  },
+  {
+    "Event": "A Broken-Rune Sentry activates and stands between the party and the descent.",
+    "Input": "Pip counts the steps and marks them on his map.",
+    "Page": 2,
+    "Run": "20261221-202904-253-dev-head-b",
+    "Scenario": "greyhollow-descent",
+    "Seed": 3
+  },
+  {
+    "Event": "A bloodied ledger floats in a basket of gutted fish near the Fish Market.",
+    "Input": "Ysolde asks the fishwives about the person we are looking for.",
+    "Page": 7,
+    "Run": "20261222-101011-249-m-dev-new",
+    "Scenario": "bell-canals",
+    "Seed": 3
+  },
+  {
+    "Event": "A massive tremor shakes the stairs, revealing a hidden alcove filled with ancient, uncorrupted maps.",
+    "Input": "Pip pulls a rusted lever on the wall.",
+    "Page": 3,
+    "Run": "20261221-202904-253-dev-head-b",
+    "Scenario": "greyhollow-trouble",
+    "Seed": 1
+  }
+]
