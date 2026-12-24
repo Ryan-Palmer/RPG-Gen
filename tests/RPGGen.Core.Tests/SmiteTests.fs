@@ -393,7 +393,8 @@ let private fighting zone (current: World) =
                   combatant ogre FoeSide (Some zone) 4 ]
               Timers = []
               StartedOnPage = 3
-              Fled = None })
+              Fled = None
+              Edges = None })
 
 let private round (rolls: Map<CharacterId, int list>) current orders =
     Round.round (fun who -> Rng.fixedRolls (rolls.TryFind who |> Option.defaultValue [ 1 ])) Set.empty current orders
@@ -412,6 +413,89 @@ let fights =
               Expect.equal (hitOf outcome.Rolls) (ogre, "Longsword and Divine Smite", true, false, 18) "hit"
               Expect.contains outcome.Events (ZoneChanged(ogre, Close)) "moved in"
               Expect.equal (slots pell 1 outcome.World) (slots pell 1 plain - 1) "one slot"
+          }
+
+          test "a smite takes the edges of a clever act as any blow does, and uses up the hero's own once (#398)" {
+              let won on kind =
+                  EdgeWon
+                      { On = on
+                        Kind = kind
+                        By = rhea
+                        EndsAfterRound = 4 }
+
+              let smite = cast pell "Pell smites the ogre" "divine-smite" [ ogre ]
+
+              let diceOf edges =
+                  let current = edges |> Evolve.fold (fighting Close plain)
+                  let outcome = round (Map [ pell, [ 15; 12; 4; 5; 6; 3 ] ]) current [ smite ]
+
+                  let d20 =
+                      outcome.Rolls
+                      |> List.pick (function
+                          | Attacked(who, _, _, d20, _, _, _, _) when who = pell -> Some d20
+                          | _ -> None)
+
+                  d20.Advantage, outcome.Events |> List.filter _.IsEdgeEnded
+
+              Expect.equal (diceOf [ won ogre EdgeKind.Open ]) (Advantage, []) "an open foe"
+
+              Expect.equal
+                  (diceOf [ won pell EdgeKind.Hidden ])
+                  (Advantage, [ EdgeEnded(pell, EdgeKind.Hidden) ])
+                  "out of hiding, once"
+          }
+
+          test "the foe's save after Ensnaring Strike wins no edge (#398)" {
+              let vines = cast rhea "Rhea's vines" "ensnaring-strike" [ wolfId ]
+              let answers = Map [ (rhea, vines.Intent), EdgeAnswer(wolfId, Opening) ]
+
+              for save in [ 2; 20 ] do
+                  let streams who = Rng.fixedRolls (if who = rhea then [ 15; 4; save ] else [ 1 ])
+
+                  let outcome = Round.roundAnswered answers None streams Set.empty (fighting Close party) [ vines ]
+
+                  Expect.exists outcome.Rolls _.IsChecked "the wolf's save is rolled"
+                  Expect.isFalse (outcome.Events |> List.exists _.IsEdgeWon) "and is no act of hers"
+          }
+
+          test "one who smites and then leaves can be struck as they go (#397)" {
+              let withCave, _ =
+                  apply
+                      plain
+                      [ CreateLocation
+                            { Name = "Ledge Cave"
+                              Description = "a dry cave"
+                              Visual = "dark cave mouth"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "up the slick rock"
+                              WayBack = "down to the beach"
+                              PartyEntersNow = false } ]
+
+              let current = fighting Close withCave
+              let toward = (Commands.exits current).Head.To
+
+              let orders =
+                  [ cast pell "Pell smites the ogre" "divine-smite" [ ogre ]
+                    act pell "leaves" (Flee toward)
+                    act rhea "leaves" (Flee toward) ]
+
+              let outcome = round (Map [ pell, [ 15; 6; 4; 5 ] ]) current orders
+              Expect.exists outcome.Events _.IsPartyMoved "they got away"
+
+              Expect.equal
+                  (hitOf outcome.Rolls)
+                  (ogre, "Longsword and Divine Smite", true, false, 18)
+                  "the smite landed"
+
+              let struck =
+                  outcome.Rolls
+                  |> List.skip (outcome.Turns |> List.sumBy (snd >> List.length))
+                  |> List.choose (function
+                      | Attacked(_, target, _, _, _, _, _, _) -> Some target
+                      | _ -> None)
+
+              Expect.isNonEmpty struck "a parting hit"
+              Expect.all struck ((=) pell) "at Pell alone"
           }
 
           test "from Far the turn goes on closing in, and the slot is kept" {
