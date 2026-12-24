@@ -26,7 +26,7 @@ One new field on each turning point, `Place`, and one line for each act, by its 
 - `Act 1's place is half a day's road from {start}.` (near: "a short walk from"; days: "several days' journey from")
 
 Code checks the three names. A bad one asks for the one redraft that the checks already use. **If it is still bad the arc is kept**, and that act derives its place as today. So no story loses its arc for this.
-Code puts the place first in the turn's `Needs`, so no record or event changes and old stories fold as before. The cast stays at most eight, three of them now these places.
+The turning point keeps the chosen place in one new optional field. Old stories have none, so they fold and play as before; no event is new. The cast stays at most eight, three of them now these places.
 
 ## 3. What the players see
 
@@ -41,7 +41,7 @@ Today a turning point is told wherever its people are, or anywhere once pushed. 
 
 - A road or days: the journey page moves the party, and code ends it at the place (47 of 48 pages ended there). A near place is walked in ordinary turns and keeps #435's fault.
 - **This line must not land before the clue that names the place.** Without it a story could wait for ever at a place nobody mentions.
-- Old stories: unchanged, as their turns have no chosen place (the line reads only places chosen by §2).
+- Old stories: unchanged. The line reads only the new field.
 
 ## 5. The run
 
