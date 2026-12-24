@@ -66,7 +66,8 @@ let private endsName (spoken: Set<string>) (word: string) =
 /// Do these words speak of the thing as one that could leave its owner: by its name, by a word that takes it in, or as what is in a bag
 /// that is lost?
 let tells (texts: string list) (item: Item) =
-    let own = Cues.namingWords item.Name |> List.map (fun word -> word.ToLowerInvariant().TrimEnd 's')
+    let own =
+        Cues.namingWords (Cues.ownName item) |> List.map (fun word -> word.ToLowerInvariant().TrimEnd 's')
 
     let named (text: string) =
         let spoken = Cues.words text

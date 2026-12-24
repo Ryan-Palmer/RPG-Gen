@@ -25,6 +25,7 @@ let private held =
       item "book" "Spellbook" Gear
       item "sign" "Holy Symbol" Gear
       item "ledger" "The Ledger" Gear
+      item "heirloom" "Mira's Dagger" (Weapon "dagger")
       item "mail" "Chain Shirt" (Armor "chain-shirt") ]
 
 let private carrying =
@@ -53,6 +54,7 @@ let tests =
               "nobody spoke of it: the op is left out"
               false
               [ "knife", "She breaks her bread and hands him the bigger half."
+                "heirloom", "Mira breaks her bread and hands him the bigger half."
                 "tools", "Beneath a rotting crate he finds a heavy leather satchel and pulls it free."
                 "tools", "She pulls a few coins from her pouch, offering them to the shadows."
                 "ledger", "He walks to the edge of the pier."
@@ -70,6 +72,7 @@ let tests =
                 "book", "The book falls into the canal."
                 "ledger", "He sells the ledger to the clerk."
                 "knife", "She lays down her weapons."
+                "heirloom", "Mira hands him the dagger."
                 "mail", "They strip her of her armour." ]
           cases
               "a theft or a loss by the dice, told loosely"
