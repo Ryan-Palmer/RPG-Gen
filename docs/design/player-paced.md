@@ -480,15 +480,31 @@ minutes; `evals/runs/20261224-033201-336-events-2/`; two fresh readers, `spikes/
 | Stories that reach the turning point's place; act ends before page 3 | at least 4; at most 1 | 6; 1 |
 | Failed turns, broken rules | 0 | 0 |
 
-- Events: told in 4 of 5 arrivals. Turning points: 1 of 4 with two pages after arrival (two more had one page).
-- The pages ignore the note. The request rebuilt from the saved pages (`notebookNote`) has it, two pages running, in
-  three stories. So writing it again does not cure a skipped note.
-- A turning point's request also says "THE STORY'S NEXT TURN, if the party's action allows it here" with the same words,
-  against "this happens now". The note ends "do not tell it yet". Both are suspects, not shown; events have only the second
-  and one was ignored.
-- The question said no to 2 or 3 told pages of 4 or 5 asked (the readers differ on one page).
+The pooled 5 of 9 hides where it fails:
+
+| Kind | Told by the second page | On the first page |
+|---|---|---|
+| Events | 4 of 5 (alone, this meets "all but one") | 3 of 5 |
+| Turning points, two pages after arrival | 1 of 4 | **0 of 4** |
+
+- The one told turning point (case 0, page 6) was told by a page with no note, after a page that left the place.
+  So the turning point's note worked in none of four.
+- Skipped notes: the request rebuilt from the saved pages (`notebookNote`) has the note. It was given again,
+  unchanged, and skipped again. Repeating it unchanged is no cure.
+- A turning point's request also says "THE STORY'S NEXT TURN, if the party's action allows it here" with the same
+  words, against "this happens now". The note also ends "do not tell it yet" (added in `53dc4747`, after the
+  experiment that told 23 of 24). Both are suspects, not shown. Only the second touches events.
+- **False no:** the question said no to 2 or 3 told pages of 4 or 5 asked (the readers differ on one page). Each of
+  those pages told the main happening and dropped a detail (no pouch; no blue velvet; a helmet that rolls, not one
+  that glints on bones). `beatRule` asks for all of it, as written, so it did what it says. A turning point then
+  stays open and its act cannot end. The smallest cure: keep the strict rule for "was it told before arrival", and
+  ask the after-note page about the main happening only.
+- Harness faults, not fixed: the player-bot of case 9 was still sent elsewhere on pages 3 and 4 (the note may
+  have been obeyed, not skipped); case 8 got one page after its turning point, because another beat stopped the
+  clock. Without case 9 the result is 5 of 8, still not met.
 - In two openings the second event copies the first.
 - #335 alone does not meet its bar either, so it does not land by itself.
+- Four misses reach the "three or more: redesign" line. No third run is queued.
 
 ### Slice 2: belief
 
