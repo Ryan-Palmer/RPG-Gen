@@ -232,3 +232,18 @@ Most saved parties are weak: a ghoul, moving armour or a giant spider is 200 XP,
 The dev stories have no difficulty, so a dev A/B shows the High row, the largest effect.
 
 Not measured: the time in play mode, and stories (the dev A/B of section 5). The two cassettes hold no answer to the new question; they replay because a missing answer keeps the block.
+
+### The dev A/B (marks committed 24 Dec, before either arm ran)
+
+Head f219c41d against new 3c8d2d50, dev set, 3 seeds, eval mode, one job for each seed of each arm. "Head's spread" is head's own three seeds.
+
+| | Mark |
+|---|---|
+| S1 | Party falls: the new arm's mean for a seed is no higher than head's highest seed |
+| S2 | Hero deaths: the same |
+| S3 | Pages with a refused op in the first answer, and ops refused in the end: the same, as rates |
+| S4 | No invariant violation, and no more failed turns than head |
+| S5 | It fired: some blocks changed. If none did, the A/B shows nothing |
+| S6 | Read by hand, every page of the new arm that asked about someone: no person has a creature's block, no page's Hostile foes go over the budget because of a changed block, and at most 1 changed block in 10 suits the text worse than the Resolver's |
+
+Three seeds are few: S1 and S2 can catch a large harm, not a small one. The dev stories have no difficulty, so the budget is Hard's and the effect the largest a player could see.
