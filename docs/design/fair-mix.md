@@ -92,15 +92,28 @@ run again after it.
 
 | Mark | Result |
 |---|---|
-| 1 the hand is followed | **Fail**: 16 of 25 (64%, needs 80%). Dealt he 12 of 12, dealt she 2 of 6, dealt they 2 of 7 (needs 70%). Head, told nothing, agrees with the same hand in 10 of 19. 19 of the 25 are he |
-| 2 what was said is kept | **Pass, at the limit**: 2 wrong (head 1): a masked musician and a prospector, both they in the page before, made he |
-| 3 the Resolver set | **Pass**: 183 of 195, head 177 |
+| 1 the hand is followed | **Fail**: 16 of 25 (64%, needs 80%). Dealt he 12 of 12, dealt she 2 of 6, dealt they 2 of 7 (needs 70%). Head, told nothing, agrees with the same hand in 10 of 19. 19 of the 25 are he. **The line moved nobody to she**: both arms have the same two, the fortune teller twice. The one gain is the pilgrim, they in both repeats |
+| 2 what was said is kept | **Pass, at the limit**: 2 wrong (head 1): a masked musician and a prospector, both they in the page before, made he. Thin: only 17 of the 36 answers made anybody, and no they from a page's summary was kept |
+| 3 the Resolver set | **Pass**: 183 of 195, head 177. LM Studio's runtime changed between the two (2.89.0 for head, 2.90.0 for new), so the 6 more are no gain |
 | 4 no more people | **Fail**: 73 made against 59 (+24%, limit 15%). Most of the extra are people a line asks for and head did not make |
 | 5 the arc's people | **Fail**: of 37 single people 30 he (81%), 5 she, 2 they. This morning's head made 1 she and 28 he. All 18 arcs drafted, and no Role or Wants with another pronoun |
 | 6 the pages agree | No id in 33 pages. **Nobody was made in the run**, so it shows nothing about people |
 | 7 "Surprise me" | 10 he, 8 she, 6 they of 24 heroes: fair already, so that request is left alone |
 
-**Why.** A line of advice does not beat the model's habit. Both requests bury it in the middle, and the pronouns are the last thing written about
-a person: the name ("Captain Vane") or the beat ("a weathered man") has settled it before the field is reached.
+**Likely causes, not proven.** The line stands in the middle of a long request, with five words "in this order" and three exceptions. And the
+name ("Captain Vane") or the beat ("a weathered man") comes before the field, so the field only repeats it. A narrower choice for the field,
+or code writing over it, would therefore record she for somebody the beat calls a man.
+
+**What does work, from #327's run 1** (`20261223-185618-327-run1`): people given to the arc writer with a name, pronouns and a trade are in the
+plan under their exact names in 46 of 48 plans. A name with its pronouns is kept; an order of pronouns with no names is not.
+
+## 7. A second version, proposed (not built, no run)
+
+- **The arc writer: names with their pronouns.** The rolled people of #327 do this. If its short roll passes, this half of the ticket is done there. If the
+  roll stops, its names and pronouns alone can still be dealt to the spine, as its own plan says (line 1 of its list).
+- **The Resolver: one card, said as a fact, at the end of the request**, where the quest note works: "Someone new here whom nobody has described is a
+  woman." One word and not five; nothing on a page whose request names someone of the arc.
+- Marks 1, 4 and 5 stay failed. A second version gets new marks, a new unseen set (every answer to `resolver-people` has been read, so it is for tuning now)
+  and a story run on scenarios that make people (`bell-canals` makes 0.13 a page, `talk` 0.005 to 0.035).
 
 Seen beside it, on head too: on half of the lines the Resolver answers with a new person in the beat and makes nobody. That is not this ticket.
