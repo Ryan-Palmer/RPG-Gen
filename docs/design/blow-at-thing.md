@@ -135,3 +135,45 @@ onto a hostile creature in sight ("punches the tax collector" struck the bandit)
 NOBODY by design (#180). Once it wrote a check to smash a stone.
 
 The blind set has been read and is spent.
+
+## 6. Attacks on a foe turned into blows at a thing (#428)
+
+Offline, 24 Dec; nothing is changed. Scripts: `spikes/foe-or-thing-428/count.fsx` (the count) and `rules.fsx` (the rules).
+
+**Count.** In the runs saved since 20 December the step turned 67 attacks into a blow at a thing. In 23 of them the
+Interpreter had named a living hostile creature. Read by hand:
+
+| What the player meant | Labelled sets | Stories | Lines |
+|---|---|---|---|
+| The creature: a real attack lost | 6 | 5 | the helmet lure (6); "toward the scraping sound" (2); the Animated Scraps (3) |
+| A thing: rightly turned | 11 | 0 | the skull (6), the helmet over the gate (2), the masonry (1), the bandit's cudgel (2) |
+| No blow at all | 0 | 1 | dodging sparks |
+
+- The labelled sets were written to hold thrown and falling things, so 11 to 6 is not the rate in play. The stories hold 6
+  such turns in 296 attacks, and none was right; but that is only 4 pages, one of them played in two runs.
+- A lost attack does harm quietly. On both plays of the scraping sound the page tells the hammer breaking the skeleton's
+  ribs, but the skeleton loses no hit points and no fight starts.
+- The Animated Scraps were hostile, but Core had them in another room. A rule about foes who are here cannot save those 3.
+
+**Can code settle it?** Three rules, on the 20 turns whose foe was here and on section 4's lines forced onto a foe:
+
+| An attack stays an attack when | Attacks saved (of 8) | Things lost (of 11) | Seen set still played (28 of 30 now) | Blind set (39 of 39 now) |
+|---|---|---|---|---|
+| its target is a foe who is here | 8 | 11 | 0 | 0 |
+| ... and the player's words name that foe | 6 | 2 | 24 | 36 |
+| ... and not only as an owner ("the goblin's belt") | 6 | 0 | 25 | 39 |
+
+- **The first rule costs all of mark B4**: the arrow for the skull hits the goblin, as before #314. From the Interpreter on it
+  costs less: only b13 (the cudgel) falls, from 2 of 3 to 0 of 3, so E1 goes from 16 to 15 of 16. Blows forced onto the
+  attacker or a friend do not change.
+- **The third rule settles the ticket's line** and costs t09 on 3 of 3 ("smashes a plank ... while Mira watches the wolf"). It
+  was shaped on b13 and t14 after they were read, so its 0 lost is a fit, not a test. A foe named in another part of the
+  sentence defeats it, and "the hook, not at Dagny" would too if the Interpreter chose Dagny.
+- It does not save the scraping sound: those words do not name the skeleton, and the question said THING at 0.98 and 1.00.
+
+**Recommendation.** Not the first rule. Try the third, on new lines with marks fixed first: lures followed by a shot at the
+foe, and blows at things with a foe named elsewhere in the sentence. Check the page as well: the kept attack still carries the
+Interpreter's wrong intent ("shoot the falling helmet"), which the Narrator reads. The sound is a separate case.
+
+**The shield blows** never reach this step: the Interpreter writes an Athletics contest. That is a fair shove, not an attack
+lost: a shield is no weapon in the SRD, and neither line asks for a wound. Let #273's two labels accept a contest.
