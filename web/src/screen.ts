@@ -191,7 +191,7 @@ function unwrittenCard(unwritten: UnwrittenScreen): HTMLElement {
   return el(
     "section",
     { class: "screen-unwritten", "data-number": unwritten.Number },
-    el("h3", { text: `Page ${unwritten.Number}: a run that left no page (it failed, or the page was torn out)` }),
+    el("h3", { text: `Page ${unwritten.Number}: a run that left no page (it failed, it was left, the DM asked first, or the page was torn out)` }),
     section("Calls", callsTable(unwritten.Calls)),
   );
 }
