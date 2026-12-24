@@ -296,6 +296,34 @@ let tests =
               Expect.equal timings["idledropped"] 6.0 "the count marker"
           }
 
+          test "a thing taken and made again is dropped once, under its own counter (#411)" {
+              let horn destination =
+                  CreateItem
+                      { Name = "Signal Horn"
+                        Description = "A brass horn."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        ValueCp = None
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let before = Evolve.fold world (attempt (context ()) world false (answer [ horn "here" ])).Events
+              let take = TransferItem(ItemId "signal-horn", Destination "mira")
+
+              let exploring =
+                  { context () with
+                      Denials = Some(Denials.ofPage before []) }
+
+              let first = attempt exploring before false (answer [ horn "mira"; take ])
+              Expect.isEmpty first.Rejected "nothing to repair"
+              Expect.equal (Nets.droppedAs "copydropped" first.Dropped) [ horn "mira" ] "the made one"
+              Expect.isEmpty (Nets.droppedAs "moneydropped" first.Dropped) "it is no money"
+              Expect.equal first.Resolution.Ops [ take ] "the page asks for the horn once"
+
+              let horns = first.World.Items.Values |> Seq.filter (fun item -> item.Name = "Signal Horn") |> Seq.length
+              Expect.equal horns 1 "one horn in the world"
+          }
+
           test "coin that repeats a treasure is dropped, and nobody is told of it (#413)" {
               let mira = CharacterId "mira"
 

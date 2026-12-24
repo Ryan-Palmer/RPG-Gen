@@ -19,11 +19,49 @@ let fallen (world: World) (combat: Combat) =
             && world.Characters.TryFind combatant.Id
                |> Option.exists (fun character -> character.Life = Down && character.Location = world.PartyLocation))
 
+/// The rounds in which a breath is used on a single hero too (#407): later it waits for two.
+let private earlyRounds = 2
+
+/// Whether a creature's breath is used up (#407). One that has never breathed has no pool.
+let private isSpent (character: Character) =
+    character.Resources.TryFind Srd.BreathPool |> Option.exists (fun pool -> pool.Current = 0)
+
+/// The breath a foe uses this round (#407, docs/design/dragon-breath.md section 3): ready, not Far off, and two heroes stand
+/// or the fight is young. A rule, so no die is drawn.
+let private breathNow (world: World) (combat: Combat) (foe: Combatant) =
+    let character = world.Characters[foe.Id]
+    let caught = (standingOn world combat PartySide).Length
+
+    Srd.breathOf character.StatBlock
+    |> Option.filter (fun _ ->
+        not (isSpent character)
+        && foe.Zone <> Some Far
+        && (caught >= 2 || (caught = 1 && combat.Round <= earlyRounds)))
+
+let private breathBack (character: Character) = ResourceSet(character.Id, Srd.BreathPool, 1)
+
+/// As a round ends (#407): a d6, from its own stream, for each standing foe whose breath is used up. This is the SRD's roll
+/// "at the start of each of the monster's turns", made before the foes choose what to do.
+let recharge (streamOf: CharacterId -> Rng) (world: World) =
+    world.Combat
+    |> Option.map (fun combat -> standingOn world combat FoeSide)
+    |> Option.defaultValue []
+    |> List.choose (fun foe ->
+        let character = world.Characters[foe.Id]
+
+        Srd.breathOf character.StatBlock
+        |> Option.filter (fun breath -> isSpent character && (streamOf foe.Id).Next 6 >= breath.RechargesOn)
+        |> Option.map (fun _ -> breathBack character))
+
+/// A fight begins with every breath ready (#407): outside a fight it comes back within moments.
+let freshBreaths (world: World) (foes: CharacterId list) =
+    foes |> List.choose world.Characters.TryFind |> List.filter isSpent |> List.map breathBack
+
 /// The foes' orders this round, chosen by code (#100), for every foe who can act and has no order: a weighted,
 /// seeded pick among the party members it could strike (`Tactics.target`, by its temperament), drawn from the
 /// foe's own stream (`streamOf`, the instance the round then plays with) and only when there is a real choice. The
 /// foes choose in initiative order. A Pack foe follows the first of its stat block to choose this round (one draw
-/// for the pack). A foe with nobody to strike gets nothing here (`withDefaults` makes it dodge). Orders already
+/// for the pack). A foe whose breath serves (`breathNow`) breathes and picks nobody. A foe with nobody to strike gets nothing here (`withDefaults` makes it dodge). Orders already
 /// given count toward the spread.
 let foeOrders
     (streamOf: CharacterId -> Rng)
@@ -88,12 +126,20 @@ let foeOrders
 
                 let choice =
                     match temperament, packs.TryFind block with
+                    | _ when (breathNow world combat foe).IsSome -> None
                     | Srd.Pack, Some target -> Some target
                     | _ -> Tactics.target (streamOf foe.Id) temperament candidates
 
-                match choice with
-                | None -> assigned, packs, picked
-                | Some target ->
+                match breathNow world combat foe, choice with
+                | Some breath, _ ->
+                    let order: PlannedAction =
+                        { Actor = foe.Id
+                          Intent = $"{name foe.Id} breathes its {breath.Name} at the party"
+                          Kind = Breathe breath.Name }
+
+                    assigned, packs, picked @ [ order ]
+                | None, None -> assigned, packs, picked
+                | None, Some target ->
                     let onTheFallen = downed |> List.exists (fun partyMember -> partyMember.Id = target)
 
                     let intent =

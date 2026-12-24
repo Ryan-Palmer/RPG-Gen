@@ -1,0 +1,936 @@
+{
+  "Looks": [
+    {
+      "Id": 1,
+      "Look": "A dim, candle-lit interior seen through a cracked window."
+    },
+    {
+      "Id": 2,
+      "Look": "A small, circular ledge overlooking the dark abyss of the stairwell."
+    },
+    {
+      "Id": 3,
+      "Look": "a path of dark, wet stones slick with green seaweed."
+    },
+    {
+      "Id": 4,
+      "Look": "A looming, dark silhouette of a stone structure rises from the black canal water, its heavy shadows bleeding into a thick, clinging mist. The air is heavy with a visible, swirling fog that settles over the dark ripples and the wet, weathered stone of the moorings."
+    },
+    {
+      "Id": 5,
+      "Look": "A multi-storied merchant house of tarnished gold leaf and dark, water-stained timber, looming over a narrow canal. Dim lanterns cast flickering amber light through a thick, swirling fog that clings to the mossy stone steps and heavy ironwork."
+    },
+    {
+      "Id": 6,
+      "Look": "A dark, steaming platform of solidified slag jutting out from the side of the pit."
+    },
+    {
+      "Id": 7,
+      "Look": "The landing is slick with blue ichor and partially obscured by a fresh pile of rubble."
+    },
+    {
+      "Id": 8,
+      "Look": "A dark, claustrophobic space where light struggles against the heavy dampness."
+    },
+    {
+      "Id": 9,
+      "Look": "A dark, narrow nook under the black stone, shielded by a ledge."
+    },
+    {
+      "Id": 10,
+      "Look": "A stone platform choked with shadows and the smell of old soot."
+    },
+    {
+      "Id": 11,
+      "Look": "Weather-beaten wooden piers jut into the grey, churning sea, slick with salt spray and patches of dark moss. A small, stone-built shack with a sodden thatch roof sits precariously at the water\u0027s edge, its windows clouded by thick condensation."
+    },
+    {
+      "Id": 12,
+      "Look": "A dim room with a single high, barred window, lit only by the faint, rhythmic glow of the canal sludge outside."
+    },
+    {
+      "Id": 13,
+      "Look": "A weathered wooden pier stretches into the grey, churning sea, its timber slick with rain and salt spray. Through a thick veil of falling rain and mist, a faint, rhythmic movement of scrubbing and the sound of muffled sobbing drift from the shadows of the landing."
+    },
+    {
+      "Id": 14,
+      "Look": "A dim, circular chamber at the base of the stairs."
+    },
+    {
+      "Id": 15,
+      "Look": "A wide shot from the back of the nave looking toward the altar, silhouettes of the party framed by the window light."
+    },
+    {
+      "Id": 16,
+      "Look": "A steep, winding staircase of cracked granite descends into a choking darkness, flanked by massive, soot-stained pillars that vanish into the gloom."
+    },
+    {
+      "Id": 17,
+      "Look": "A lonely structure of grey stone, its spire reaching into the mist like a finger pointing at a silent heaven."
+    },
+    {
+      "Id": 18,
+      "Look": "A looming stone building with heavy ironwork, its reflection shimmering in the dark canal water under a thick mist."
+    },
+    {
+      "Id": 19,
+      "Look": "A precarious ledge of wet black rock."
+    },
+    {
+      "Id": 20,
+      "Look": "A low-slung, salt-crusted timber building hunkered against the wind, its dark wood bleached gray by spray and brine. Dim amber light spills from unevenly spaced windows onto a porch cluttered with overturned casks and heavy, brine-soaked ropes."
+    },
+    {
+      "Id": 21,
+      "Look": "A thick, grey haze clings to the canal, where the salt-crusted stones of the market meet churning, murky water. In the center of the mist, a sodden wooden crate floats in a patch of unnaturally still, dark liquid, emitting a faint, visible tremor that ripples the air around it."
+    },
+    {
+      "Id": 22,
+      "Look": "A wide, open space between buildings, choked with mist and the shadows of vendors."
+    },
+    {
+      "Id": 23,
+      "Look": "A decaying wooden structure jutting into the grey, churning sea."
+    },
+    {
+      "Id": 24,
+      "Look": "A narrow space with cracked walls and a heavy stone slab wedged against the entrance."
+    },
+    {
+      "Id": 25,
+      "Look": "A dark, wet shelf of rock slick with sea spray and moss."
+    },
+    {
+      "Id": 26,
+      "Look": "A cramped, circular chamber hewn from rough-cut grey granite, cluttered with piles of rusted iron scrap and splintered wooden crates. Dim, flickering light from a single grease-stained lantern casts long, dancing shadows across the uneven stone floor."
+    },
+    {
+      "Id": 27,
+      "Look": "A dark, claustrophobic space filled with empty barrels and smelling of rot."
+    },
+    {
+      "Id": 28,
+      "Look": "The interior is dim, lit only by the grey, filtered light from the high, narrow windows."
+    },
+    {
+      "Id": 29,
+      "Look": "A steep, winding stone staircase descends into a suffocating darkness, its steps slick with moisture and damp earth. Amidst scattered bones and heaps of rusted iron, a silver-trimmed helmet sits atop a pile of decaying metal, its polished surface gleaming unnaturally clean against the grime."
+    },
+    {
+      "Id": 30,
+      "Look": "The interior is dim and claustrophobic, with water-stained walls and a heavy scent of brine."
+    },
+    {
+      "Id": 31,
+      "Look": "A narrow, dark alleyway between leaning buildings, with puddles reflecting dim lantern light and crates of fish lining the sides."
+    },
+    {
+      "Id": 32,
+      "Look": "Low, timber-framed stalls lean precariously over dark, sluggish canals, their wooden pilings slick with black algae and grime. A thick, grey fog clings to the cobblestones, partially obscuring the piles of wet refuse and rusted iron scales scattered between the stalls."
+    },
+    {
+      "Id": 33,
+      "Look": "The fog thickens here, broken by the silhouettes of hanging scales and wooden stalls."
+    },
+    {
+      "Id": 34,
+      "Look": "A steep, winding staircase of dark granite is carved into walls of weeping, damp stone, where ancient patterns are faintly visible beneath a layer of wet silt and ancient dust. The torchlight casts dancing orange shadows against the heavy gloom, illuminating a descent that vanishes into swallowing blackness."
+    },
+    {
+      "Id": 35,
+      "Look": "A dim, claustrophobic space lit by a single lantern."
+    },
+    {
+      "Id": 36,
+      "Look": "A dark, hollowed sanctuary with moonlight filtering through high, cracked stained glass."
+    },
+    {
+      "Id": 37,
+      "Look": "A dark, churning expanse of water under a heavy grey sky."
+    },
+    {
+      "Id": 38,
+      "Look": "A narrow stone ledge hugging the cliff face above the shingle beach."
+    },
+    {
+      "Id": 39,
+      "Look": "The overturned skiff sits wedged between two large rocks, leaking oil into the gray tide."
+    },
+    {
+      "Id": 40,
+      "Look": "A narrow, dark alley of damp cobblestones opens into a wide waterway where a thick grey mist clings to the surface of the murky, churning currents. Jagged silhouettes of wooden skiffs bob erratically in the gloom, their oars creating clumsy splashes against the dark water."
+    },
+    {
+      "Id": 41,
+      "Look": "A jagged, vertical stone shaft carved into dark granite, where crumbling stairs wind downward into a thick, unnatural gloom. Faint, rhythmic dripping of water echoes from the shadows, and the only light comes from the dying glow of a single torch held high above."
+    },
+    {
+      "Id": 42,
+      "Look": "A narrow, wet alleyway crowded with wooden crates, hanging nets, and steaming puddles, with a flash of crimson fabric disappearing around a corner."
+    },
+    {
+      "Id": 43,
+      "Look": "Shadowy pews and a raised altar, all obscured by thick, swirling fog."
+    },
+    {
+      "Id": 44,
+      "Look": "A thick, gray mist clings to the surface of a dark, silty canal, partially obscuring a white marble pier. Through the swirling gloom, the rhythmic, heavy shapes of approaching figures emerge from the haze of the market district."
+    },
+    {
+      "Id": 45,
+      "Look": "A low-slung, timber-framed tavern leaning precariously over a dark, stagnant canal, its sagging eaves draped in thick, grey mist and salt-crusted ropes. Dim, amber light flickers through grime-streaked windows, casting long shadows across its weathered, water-stained wooden facade."
+    },
+    {
+      "Id": 46,
+      "Look": "weathered timber and salt-crusted wood"
+    },
+    {
+      "Id": 47,
+      "Look": "The party ducking through the heavy wooden doors of the chapel as a guard\u0027s silhouette appears in the distance through the crowd."
+    },
+    {
+      "Id": 48,
+      "Look": "Dimly lit interior with flickering votive candles and salt-crusted icons."
+    },
+    {
+      "Id": 49,
+      "Look": "A dark maw of stone descending into a void."
+    },
+    {
+      "Id": 50,
+      "Look": "A precarious ledge overlooking the churning grey surf."
+    },
+    {
+      "Id": 51,
+      "Look": "A small, dry patch of earth protected by a wall of stones and thick pine needles."
+    },
+    {
+      "Id": 52,
+      "Look": "A narrow, dark alleyway between leaning wooden stalls, slick with fish scales and grime."
+    },
+    {
+      "Id": 53,
+      "Look": "A cavernous space where the torchlight barely reaches the edges, revealing walls slick with moisture and the remains of ancient debris."
+    },
+    {
+      "Id": 54,
+      "Look": "A dark, dripping limestone maw leading into the cliffside."
+    },
+    {
+      "Id": 55,
+      "Look": "Grey stone, salt-stained, with a vacant bell tower."
+    },
+    {
+      "Id": 56,
+      "Look": "Rows of empty wooden stalls and slick, silver-scaled remains on the ground."
+    },
+    {
+      "Id": 57,
+      "Look": "Dim lanterns hanging from rafters, casting long shadows through the thick mist."
+    },
+    {
+      "Id": 58,
+      "Look": "A dark, damp passage where the fog pools like spilled milk."
+    },
+    {
+      "Id": 59,
+      "Look": "A wide, steep stone passage descends into a throat of darkness, where damp, uneven steps vanish into a pitch-black void. Flickering torchlight casts long, distorted shadows against walls slick with moisture and coated in ancient dust and grit."
+    },
+    {
+      "Id": 60,
+      "Look": "A labyrinth of narrow, slime-slicked stone walkways and wooden stalls huddled under low, sagging eaves. Pale, sickly light filters through a heavy, swirling fog, reflecting off the dark, stagnant canal water and the wet scales of gutted fish spread across salt-crusted timber slabs."
+    }
+  ],
+  "Shots": [
+    {
+      "Description": "A steep, winding staircase of dark granite is carved into walls of weeping, damp stone, where ancient patterns are faintly visible beneath a layer of wet silt and ancient dust. The torchlight casts dancing orange shadows against the heavy gloom, illuminating a descent that vanishes into swallowing blackness.",
+      "Id": 1,
+      "Place": "The Echoing Stair",
+      "Shot": "Low angle looking up the stairs; Pip is mid-step, looking startled by a large puddle of black sludge, while Hilde stands behind him, hammer raised, looking into the blackness below."
+    },
+    {
+      "Description": "A dark, yawning opening high above the shoreline, sheltered from the rain but smelling of salt and damp earth. The ledge here is narrow and precarious, overlooking the churning surf below.",
+      "Id": 2,
+      "Place": "The Cave Mouth",
+      "Shot": "Mira crouches on the slick cave floor, hand pressed to her ear, looking toward the pitch-black void of the cave\u0027s interior while Bram hangs from the root in the background."
+    },
+    {
+      "Description": "A narrow, claustrophobic passage choked with the smell of brine and rotting scales. Wet cobblestones glisten under the dim light of hanging lanterns.",
+      "Id": 3,
+      "Place": "The Fish Market Alley",
+      "Shot": "A high-angle shot looking down at the marble steps; Ysolde is mid-splash in the dark water while Fenn leaps nimbly over her, both silhouetted against the thick, swirling fog."
+    },
+    {
+      "Description": "A looming, dark silhouette of a stone structure rises from the black canal water, its heavy shadows bleeding into a thick, clinging mist. The air is heavy with a visible, swirling fog that settles over the dark ripples and the wet, weathered stone of the moorings.",
+      "Id": 4,
+      "Place": "The Customs House",
+      "Shot": "A low-angle shot from the gondola\u0027s edge, looking up at the towering, dark stone of the Customs House as a faint violet glow pulses from the water\u0027s edge."
+    },
+    {
+      "Description": "A weathered wooden pier and a stone landing, partially reclaimed by the sea and overgrown with salt-crusted weeds.",
+      "Id": 5,
+      "Place": "Old Ferry Landing",
+      "Shot": "Bram stands on the weathered wooden pier, head bowed slightly as he inspects the dark, wet stones, while Mira stands nearby looking out at the grey sea."
+    },
+    {
+      "Description": "A wide, vaulted chamber at the base of the stairs, smelling of old blood and wet stone. The ceiling is lost to shadow.",
+      "Id": 6,
+      "Place": "The Low Hall",
+      "Shot": "A low-angle shot from Pip\u0027s perspective, looking up at a dark, dripping shape descending from the vaulted ceiling toward the two adventurers."
+    },
+    {
+      "Description": "A low-slung, timber-framed tavern leaning precariously over a dark, stagnant canal, its sagging eaves draped in thick, grey mist and salt-crusted ropes. Dim, amber light flickers through grime-streaked windows, casting long shadows across its weathered, water-stained wooden facade.",
+      "Id": 7,
+      "Place": "The Salty Eel",
+      "Shot": "High angle looking down at the gondola in the dark canal, Ysolde peering into its hold while Fenn examines the water\u0027s surface, with the tavern\u0027s amber light reflecting in the ripples."
+    },
+    {
+      "Description": "A chaotic, smelling-of-salt district where the city\u0027s lifeblood\u2014and its filth\u2014is traded.",
+      "Id": 8,
+      "Place": "The Fish Market",
+      "Shot": "A low-angle shot from the ground looking up at Ysolde and Fenn huddled in a dark, narrow space between rotting wooden barrels and a stone wall, their faces partially obscured by thick, swirling fog."
+    },
+    {
+      "Description": "A low-slung, timber-framed tavern leaning precariously over a dark, stagnant canal, its sagging eaves draped in thick, grey mist and salt-crusted ropes. Dim, amber light flickers through grime-streaked windows, casting long shadows across its weathered, water-stained wooden facade.",
+      "Id": 9,
+      "Place": "The Salty Eel",
+      "Shot": "A wide shot from the corner of The Salty Eel, showing Ysolde and Fenn huddled in shadows while the Heavy-set Man and Old Marra argue in the amber light of the center room."
+    },
+    {
+      "Description": "A shallow, dry alcove beneath the cliff face, protected from the rain but exposed to the sea spray.",
+      "Id": 10,
+      "Place": "Sheltered Overhang",
+      "Shot": "A wide shot from the beach looking up at a small, flickering orange fire beneath a dark cliff overhang, with the silhouette of the party huddled together against the vast, dark, rainy coastline."
+    },
+    {
+      "Description": "A steep, winding staircase of cracked granite descends into a choking darkness, flanked by massive, soot-stained pillars that vanish into the gloom.",
+      "Id": 11,
+      "Place": "The Descent",
+      "Shot": "Low angle looking up the stairs; Hilde\u0027s torchlight illuminates the granite pillars while Pip crouches, peering into the oppressive dark ahead."
+    },
+    {
+      "Description": "The mouth of a narrow, crowded alleyway smelling of brine and scales, where the fog is thickest.",
+      "Id": 12,
+      "Place": "Fish Market Entrance",
+      "Shot": "A wide shot from behind the party, looking down the narrow, foggy Fish Market Entrance; vendors are turning away into the mist while Fenn kneels by a glowing, half-burnt stick."
+    },
+    {
+      "Description": "A thick, grey haze clings to the canal, where the salt-crusted stones of the market meet churning, murky water. In the center of the mist, a sodden wooden crate floats in a patch of unnaturally still, dark liquid, emitting a faint, visible tremor that ripples the air around it.",
+      "Id": 13,
+      "Place": "The Fish Market",
+      "Shot": "A high-angle view looking down into a narrow, dark alleyway in the Fish Market where Ysolde and Fenn are being pushed aside by a crowd of shadowy, bustling vendors."
+    },
+    {
+      "Description": "A steep, narrow spiral of cracked granite steps winds downward into a choking gloom, flanked by massive, soot-stained pillars carved with fading geometric runes. Faint, flickering light from bioluminescent moss clings to the damp stone, casting long, distorted shadows against the crumbling walls.",
+      "Id": 14,
+      "Place": "The Sentinel\u0027s Stair",
+      "Shot": "Low angle looking up at Hilde straining against the rusted mine cart while Pip stares wide-eyed at a carved warning on a dark doorframe."
+    },
+    {
+      "Description": "Wet cobblestones glisten under the dim, flickering light of oil lanterns, reflecting the dark, sluggish water of the adjacent canal. Slanted wooden stalls, slick with scales and melted ice, line the narrow walkways where thick, grey fog clings to hanging nets and rusted iron hooks.",
+      "Id": 15,
+      "Place": "The Fish Market",
+      "Shot": "Ysolde and Fenn huddling behind salt-stained wooden barrels in a narrow, foggy alley, looking exhausted and damp."
+    },
+    {
+      "Description": "A narrow, slippery ledge halfway up the cliff, offering a precarious view of the shingle beach below.",
+      "Id": 16,
+      "Place": "Cave Mouth Ledge",
+      "Shot": "A wide shot from behind the party on the narrow ledge, looking down at the misty, churning sea and the dark, looming treeline above."
+    },
+    {
+      "Description": "A steep, winding stone staircase descends into a suffocating darkness, its steps slick with moisture and damp earth. Amidst scattered bones and heaps of rusted iron, a silver-trimmed helmet sits atop a pile of decaying metal, its polished surface gleaming unnaturally clean against the grime.",
+      "Id": 17,
+      "Place": "The Deep Stair",
+      "Shot": "A low-angle shot looking up the spiral of the Deep Stair; Pip is a dark silhouette moving into the void ahead, while Hilde stands in the foreground, shield raised, her face illuminated by the flickering orange glow of the torch."
+    },
+    {
+      "Description": "A steep, winding staircase carved from dark, soot-stained granite descends into a throat of absolute shadow. The uneven stone steps are slick with moisture and littered with the jagged remains of shattered masonry.",
+      "Id": 18,
+      "Place": "The Descent",
+      "Shot": "Hilde is hunched over, pushing a large piece of masonry against the stairs, while Pip kneels in the dust looking frustrated and empty-handed; the darkness looms above and below them."
+    },
+    {
+      "Description": "A wide, circular platform halfway down the spiral staircase. The torchlight here is dim, casting long, dancing shadows against the soot-stained granite.",
+      "Id": 19,
+      "Place": "The First Landing",
+      "Shot": "A low-angle shot looking up at Hilde and Pip on the landing; Hilde is bracing her shield as a shadowy, humanoid shape detaches itself from the ceiling directly above Pip\u0027s head."
+    },
+    {
+      "Description": "A massive stone structure looms through a thick, swirling grey mist, its silhouette partially swallowed by the heavy fog. Mossy marble steps descend into a dark canal, where a sodden scrap of parchment with a gleaming wax seal clings to the wet stone.",
+      "Id": 20,
+      "Place": "The Customs House",
+      "Shot": "Ysolde and Fenn huddled together in a dark, narrow stone alcove, looking exhausted as the first grey light of dawn filters through a thick, oppressive fog."
+    },
+    {
+      "Description": "A dim, cavernous space smelling of old incense and damp wood. The air is thick with the scent of fish from the nearby market.",
+      "Id": 21,
+      "Place": "Shuttered Chapel",
+      "Shot": "A wide shot from the back of the chapel looking toward the window; Ysolde is a silhouette moving toward the light, while Fenn is a heap on the floor in the foreground."
+    },
+    {
+      "Description": "A vast, hollowed-out chamber where the air is thick with the silt of centuries. The floor is uneven, littered with the debris of a fallen civilization.",
+      "Id": 22,
+      "Place": "The Dust-Choked Vestibule",
+      "Shot": "A wide shot from behind Pip as he aims his longbow into the thick, grey-silt-filled shadows of a vast, ruined chamber."
+    },
+    {
+      "Description": "A small, damp sanctuary of the Drowned Saints. The air is thick with the smell of salt and old incense. Shadows stretch long across the floorboards, and the only light comes from the dim, grey glow filtering through the high, shuttered windows.",
+      "Id": 23,
+      "Place": "Shuttered Chapel",
+      "Shot": "A low-angle shot from the back of the chapel looking toward the high window; Ysolde is mid-stride toward the light, while Fenn\u0027s silhouette follows in the shadows, both framed by the gloom."
+    },
+    {
+      "Description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach.",
+      "Id": 24,
+      "Place": "Cliff Foot",
+      "Shot": "Mira is kneeling in the grey mud, examining a set of dragging tracks, while Bram stands behind her, looking toward the dark treeline with a hand on his sword hilt. The sea is a churning grey in the background."
+    },
+    {
+      "Description": "A narrow stone platform halfway down the stairs, cluttered with debris and ancient, broken pottery.",
+      "Id": 25,
+      "Place": "The First Landing",
+      "Shot": "Low angle looking up at Hilde and Pip as they descend into a pitch-black void, their torchlight barely touching the bottom of the stairs."
+    },
+    {
+      "Description": "A damp, limestone cavern smelling of salt and old rot.",
+      "Id": 26,
+      "Place": "Cave Interior",
+      "Shot": "A low-angle shot from behind Bram\u0027s shield, looking into the pitch-black cave where a pale, elongated hand reaches out from the shadows to grab Oryn\u0027s collar."
+    },
+    {
+      "Description": "A damp, narrow cavern with a ceiling that drips constantly. The air is thick with the smell of salt and rotting kelp.",
+      "Id": 27,
+      "Place": "Sea Cave",
+      "Shot": "A low-angle shot from behind Mira as she leans her head toward the dark, dripping cavern walls, the lantern light from Bram casting long, dancing shadows."
+    },
+    {
+      "Description": "A low-slung, salt-crusted timber building hunkered against the wind, its dark wood bleached gray by spray and brine. Dim amber light spills from unevenly spaced windows onto a porch cluttered with overturned casks and heavy, brine-soaked ropes.",
+      "Id": 28,
+      "Place": "The Broken Barrel",
+      "Shot": "A wide shot from below looking up at the cliff; Bram is mid-slide, his hand grasping at empty air, while Mira reaches out from a small ledge above him."
+    },
+    {
+      "Description": "A steep, circular staircase of heavy, dark stone descends into a vast and lightless abyss, where the air is thick with the scent of wet iron and ancient dust. The worn steps lead downward toward a wide, circular stone platform at the base of the pit.",
+      "Id": 29,
+      "Place": "The Descent Stairs",
+      "Shot": "A wide shot from below looking up as Hilde and Pip fall through a cloud of dust and orange light, surrounded by crumbling stone slabs."
+    },
+    {
+      "Description": "A narrow gap between two fish stalls, choked with crates and smelling of rot.",
+      "Id": 30,
+      "Place": "The Shadowed Alley",
+      "Shot": "Ysolde and Fenn stand hunched together in the thick grey fog near the canal, looking frustrated and lost in thought while the dark water laps at the stone."
+    },
+    {
+      "Description": "A narrow, precarious shelf of rock halfway up the black cliff, slick with sea spray but providing a stable footing.",
+      "Id": 31,
+      "Place": "Cliff Ledge",
+      "Shot": "A low-angle shot from behind Mira on the ledge, looking toward the dark, looming treeline above, her silhouette framed by the moonlight."
+    },
+    {
+      "Description": "A damp, limestone cavern smelling of salt and old rot.",
+      "Id": 32,
+      "Place": "Cave Interior",
+      "Shot": "Mira and Bram crouched in the dim, wet cave, looking at a blood-stained paper on the ground as a pale, elongated shadow lunges from the darkness toward them."
+    },
+    {
+      "Description": "A stout, stone-built edifice overlooking the canal, serving as the gateway for all goods entering the district. Its heavy iron gates are currently closed, but several small windows allow light to spill onto the water.",
+      "Id": 33,
+      "Place": "The Customs House",
+      "Shot": "Fenn hunched over a desk cluttered with parchment, his eyes scanning lines of text while a stern customs officer looms in the background, silhouetted by the fog."
+    },
+    {
+      "Description": "A small, stone-built shack with a sodden thatch roof, smelling of salt, old fish, and wet wood.",
+      "Id": 34,
+      "Place": "The Ferry Landing Shack",
+      "Shot": "Bram stands in the doorway of the dim, cluttered shack, sword drawn, looking down at a huddled, terrified Old Man Elric in the corner."
+    },
+    {
+      "Description": "A wide stone platform halfway down the stairwell, littered with shattered pottery and old bones.",
+      "Id": 35,
+      "Place": "Lower Landing",
+      "Shot": "A low-angle shot from behind Hilde and Pip in the Wide Passage; a pale, spindly limb reaches out from the thick grey fog toward Pip\u0027s feet while Hilde raises her warhammer."
+    },
+    {
+      "Description": "A narrow, uneven ledge of rapidly cooling, blackened metal and ice, suspended precariously over the glowing abyss.",
+      "Id": 36,
+      "Place": "The Frozen Slag Shelf",
+      "Shot": "A wide shot from below looking up at Hilde and Pip, two small, desperate figures clinging to a jagged, black ledge of cooling metal as glowing orange light pulses from the abyss below them."
+    },
+    {
+      "Description": "A narrow, slippery stone shelf halfway up the cliff face, exposed to the wind and rain.",
+      "Id": 37,
+      "Place": "Cliff Ledge",
+      "Shot": "Low angle looking at Mira and Bram in the cave mouth; Mira is hunched over the wet ledger by the dim light of Bram\u0027s lantern, while Bram stands tall with his shield ready, looking out toward the rainy cliffside."
+    },
+    {
+      "Description": "A cramped, circular chamber hewn from rough-cut grey granite, cluttered with piles of rusted iron scrap and splintered wooden crates. Dim, flickering light from a single grease-stained lantern casts long, dancing shadows across the uneven stone floor.",
+      "Id": 38,
+      "Place": "The Scavenger\u0027s Cache",
+      "Shot": "A low-angle shot looking up at Hilde\u0027s stern face as she raises her shield, with Pip in the mid-ground drawing his sword, and the scavenger\u0027s shadow looming over a pile of crates."
+    },
+    {
+      "Description": "A dark, cavernous opening tucked into the cliffside, smelling of salt and old wood.",
+      "Id": 39,
+      "Place": "Smugglers\u0027 Cave",
+      "Shot": "Bram holds a lantern aloft, his longsword drawn, as he steps into the yawning darkness of the cave mouth. Mira follows closely behind, her eyes squinting against the gloom."
+    },
+    {
+      "Description": "A chaotic sprawl of wet cobblestones, the smell of salt and decay, and a labyrinth of narrow alleys.",
+      "Id": 40,
+      "Place": "Fish Market",
+      "Shot": "Ysolde crouched low in a dark, narrow alleyway, peering through thick grey fog at a dead-end of wet crates and slime-covered stones."
+    },
+    {
+      "Description": "A small, weathered stone chapel overlooking the canal, its bell tower silent and empty.",
+      "Id": 41,
+      "Place": "Saint Orla\u0027s Chapel",
+      "Shot": "Ysolde and Fenn stand at the base of the chapel steps, facing a frantic, elderly priest who is scrubbing at the stone in the morning mist."
+    },
+    {
+      "Description": "A narrow, debris-choked landing at the base of the stairs, littered with broken stone and glowing blue fluid.",
+      "Id": 42,
+      "Place": "The Skittering Gauntlet",
+      "Shot": "A low-angle shot looking up at the massive, rusted shadow of the Hollow Guard looming over the battered Hilde and the unconscious Pip in the debris of the landing."
+    },
+    {
+      "Description": "A massive, stone-hewn shaft plunges into absolute darkness, its wide circular walls carved with faded geometric runes. From the edge of the precipice, a small pebble hangs suspended in the void, caught in the moment before it falls into the blackness below.",
+      "Id": 43,
+      "Place": "The Echoing Stairwell",
+      "Shot": "A low-angle shot looking up at Hilde\u0027s grim face as she reaches toward the empty air, Pip\u0027s terrified face visible in the periphery as he hangs over the void."
+    },
+    {
+      "Description": "Weather-beaten wooden piers stretch into the grey, churning surf, their timber blackened by salt and rot. A small, sagging shack sits at the edge of the landing, its stone hearth casting a dim, orange glow against the frost-crusted planks.",
+      "Id": 44,
+      "Place": "The Old Ferry Landing",
+      "Shot": "Oryn stands in the doorway of the sagging shack, silhouetted by the orange hearth-glow, pointing frantically toward the high cliff cave as Mira and Bram watch from the rain-slicked pier."
+    },
+    {
+      "Description": "A wide stone platform halfway down the stairwell, littered with shattered pottery and old bones.",
+      "Id": 45,
+      "Place": "Lower Landing",
+      "Shot": "A low-angle shot looking up at Hilde and Pip on the landing; Pip is leaning forward, eyes wide, while Hilde grips her hammer, both looking into a yawning black void."
+    },
+    {
+      "Description": "A cramped, damp, and relatively sheltered space beneath a mountain of heavy wooden barrels and salt-stained crates.",
+      "Id": 46,
+      "Place": "Hollow Under the Barrels",
+      "Shot": "A high-angle shot looking down into a dark, cramped space under massive, moss-covered barrels, where two small figures huddle together in the shadows."
+    },
+    {
+      "Description": "A dim, cavernous space filled with the scent of old incense and stagnant water. Pews are overturned, and the shadows are deep.",
+      "Id": 47,
+      "Place": "Saint Orla\u0027s Chapel Interior",
+      "Shot": "A wide shot from the back of the chapel looking toward the exit; Ysolde is a silhouette moving gracefully through the debris, while Fenn is a stumbling shape lost in a cloud of grey smoke."
+    },
+    {
+      "Description": "A decaying wooden pier jutting into the cold sea, its pilings slick with kelp and barnacles.",
+      "Id": 48,
+      "Place": "Old Ferry Landing",
+      "Shot": "Low angle looking up at Old Man Harl emerging from the dark pine trees, rain lashing down, with Mira and Bram\u0027s silhouettes in the foreground at the pier."
+    },
+    {
+      "Description": "A cramped, circular chamber hewn from rough-cut grey granite, cluttered with piles of rusted iron scrap and splintered wooden crates. Dim, flickering light from a single grease-stained lantern casts long, dancing shadows across the uneven stone floor.",
+      "Id": 49,
+      "Place": "The Scavenger\u0027s Cache",
+      "Shot": "A low-angle shot from behind Hilde and Pip as they move into a dark, narrow tunnel; Hilde\u0027s shield is raised, and Pip is hunched low, looking at the floor."
+    },
+    {
+      "Description": "A dim, salt-crusted chapel smelling of old incense and stagnant water. The air is thick with the sound of lapping waves.",
+      "Id": 50,
+      "Place": "Saint Orla\u0027s Chapel",
+      "Shot": "A wide shot from the chapel interior looking out through the window; Ysolde stands tall pointing a finger at a pale, shaking Fenn, while a silhouette of a sentry looms on a balcony above them in the fog."
+    },
+    {
+      "Description": "A dim, cavernous space filled with the scent of old incense and stagnant water. Pews are overturned, and the shadows are deep.",
+      "Id": 51,
+      "Place": "Saint Orla\u0027s Chapel Interior",
+      "Shot": "Fenn gestures wildly with open hands toward a dark corner of the chapel, while Ysolde stands tense, looking toward the heavy, closed doors of the sacristy."
+    },
+    {
+      "Description": "A small, stone-built shack with a sodden thatch roof, smelling of salt, old fish, and wet wood.",
+      "Id": 52,
+      "Place": "The Ferry Landing Shack",
+      "Shot": "Inside the dim, candle-lit shack, Mira and Bram sit on crates facing each other, with the small, hunched figure of Elric silhouetted in the shadows behind them."
+    },
+    {
+      "Description": "A cramped, salt-crusted shed smelling of brine and old rope. The roof leaks slightly, and the floor is slick with mud.",
+      "Id": 53,
+      "Place": "Damp Storage Shed",
+      "Shot": "Ysolde and Fenn huddled together in a dark, cramped shed, silhouettes against a sliver of moonlight filtering through a cracked roof, surrounded by empty barrels."
+    },
+    {
+      "Description": "A chaotic sprawl of wet stone, hanging hooks, and the pungent stench of salt and scales, now eerily quiet in the morning fog.",
+      "Id": 54,
+      "Place": "Fish Market",
+      "Shot": "Fenn stands amidst a crowd of hooded figures in the foggy fish market, looking intently at the passing vendors while a colorful ribbon snags on a wooden crate in the foreground."
+    },
+    {
+      "Description": "A wide, vaulted chamber at the base of the stairs, smelling of old blood and wet stone. The ceiling is lost to shadow.",
+      "Id": 55,
+      "Place": "The Low Hall",
+      "Shot": "Pip mid-tumble, limbs flailing, as he misses a rusted mine cart in the dim, cavernous Low Hall, while Hilde watches in shock."
+    },
+    {
+      "Description": "A small, cramped depression behind large stones, protected from the wind but still damp and smelling of salt.",
+      "Id": 56,
+      "Place": "Sheltered Camp",
+      "Shot": "A wide shot of the dark, rainy beach at night; Mira and Bram are huddled together behind a crude wall of driftwood in a small rocky hollow, their small lantern casting a dim, flickering glow against the black cliff."
+    },
+    {
+      "Description": "A narrow, damp cavern where the ceiling drips with seawater and the walls are slick with black moss. The light from a lantern barely penetrates the deep recesses.",
+      "Id": 57,
+      "Place": "Shadowed Cave Interior",
+      "Shot": "Bram and Mira sit in the dim light of the lantern inside the cave, their silhouettes cast against the wet walls as they whisper."
+    },
+    {
+      "Description": "Weather-beaten wooden piers stretch into the grey, churning surf, their timber blackened by salt and rot. A small, sagging shack sits at the edge of the landing, its stone hearth casting a dim, orange glow against the frost-crusted planks.",
+      "Id": 58,
+      "Place": "The Old Ferry Landing",
+      "Shot": "A low-angle shot looking up at Mira, a small figure clinging to a dark, wet cliff face, a rope trailing down toward Bram\u0027s silhouette in the rain."
+    },
+    {
+      "Description": "A weathered wooden pier stretches into the grey, churning sea, its timber slick with rain and salt spray. Through a thick veil of falling rain and mist, a faint, rhythmic movement of scrubbing and the sound of muffled sobbing drift from the shadows of the landing.",
+      "Id": 59,
+      "Place": "The Old Ferry Landing",
+      "Shot": "A wide shot of the rain-slicked pier; Mira lunges forward with empty hands toward a kneeling Bram, while the massive, sodden shadow looms in the background mist."
+    },
+    {
+      "Description": "A chaotic pile of broken stone and dust at the base of the stairs, illuminated by a pulsing orange glow from below.",
+      "Id": 60,
+      "Place": "The Rubble Heap",
+      "Shot": "A wide shot looking up from the glowing orange abyss as Hilde and Pip fall through a cloud of black soot and white steam, limbs outstretched."
+    },
+    {
+      "Description": "A dim, hollow space smelling of old incense and stagnant water. Dust motes dance in the weak light filtering through the high, cracked windows, and the altar is draped in rotting silks.",
+      "Id": 61,
+      "Place": "Saint Orla\u0027s Chapel Interior",
+      "Shot": "Ysolde stands in the dim chapel doorway, gesturing wildly toward a wide-eyed Fenn, while a guard in the distance pauses to watch them through the fog."
+    },
+    {
+      "Description": "A small, damp sanctuary of the Drowned Saints. The air is thick with the smell of salt and old incense. Shadows stretch long across the floorboards, and the only light comes from the dim, grey glow filtering through the high, shuttered windows.",
+      "Id": 62,
+      "Place": "Shuttered Chapel",
+      "Shot": "A low-angle shot from inside the dark chapel looking toward the window, where a bright, distorted lantern light cuts through the fog and rain, casting long shadows of an approaching figure."
+    },
+    {
+      "Description": "A dim, salt-scented room filled with the smell of peat smoke and stale ale. It is crowded with heavy timber beams and low-hanging rafters.",
+      "Id": 63,
+      "Place": "The Broken Barrel Interior",
+      "Shot": "Low angle looking up at Bram as he moves through the tavern, the sudden darkness swallowing the warm amber light as the fire dies."
+    },
+    {
+      "Description": "A narrow, slick passage between buildings, smelling of salt and rot.",
+      "Id": 64,
+      "Place": "The Fish Market Alley",
+      "Shot": "A low-angle shot from the canal looking up at the narrow alley; a Watchman\u0027s lantern light illuminates Ysolde\u0027s tense face and Fenn\u0027s panicked eyes peeking from behind rotting crates."
+    },
+    {
+      "Description": "A broad, sloping corridor of hewn stone that leads deeper into the hold. The walls are slick with moisture and the floor is marred by deep, unnatural grooves.",
+      "Id": 65,
+      "Place": "The Wide Passage",
+      "Shot": "Low angle looking up at Hilde with her shield raised and Pip peering cautiously into a thick, swirling grey fog that obscures the floor."
+    },
+    {
+      "Description": "A dim, salt-scented room filled with the smell of peat smoke and stale ale. It is crowded with heavy timber beams and low-hanging rafters.",
+      "Id": 66,
+      "Place": "The Broken Barrel Interior",
+      "Shot": "Mira and Bram sit hunched over a small table in a dark corner of the tavern, a faint frost visible on the floorboards around their feet."
+    },
+    {
+      "Description": "A steep, winding staircase of cracked granite descends into a gloom thick with floating dust and the dim, rhythmic amber glow of dying torches. The masonry is jagged and uneven, scarred by deep fissures that run like veins through the heavy stone walls.",
+      "Id": 67,
+      "Place": "The Descent",
+      "Shot": "Pip is crouched in a rusted, iron mine cart as it hurtles down a steep, dark stone staircase, his face a mix of terror and excitement, while Hilde watches from above with a hand on her hammer."
+    },
+    {
+      "Description": "A steep, narrow descent where the stone is slick with ancient moisture and the air is thick with the smell of wet dust.",
+      "Id": 68,
+      "Place": "The Shadowed Stair",
+      "Shot": "From a low angle looking up the stairs, Hilde swings her hammer into the gloom while Pip slips backward, a streak of glowing blue liquid running down the wall behind them."
+    },
+    {
+      "Description": "A small, cramped room smelling of brine and old smoke, containing a stone hearth and a single overturned stool.",
+      "Id": 69,
+      "Place": "The Shack Interior",
+      "Shot": "Bram stands in the center of the cramped, dark shack, longsword drawn and shield raised, looking toward the door as Mira watches from the shadows."
+    },
+    {
+      "Description": "A narrow, claustrophobic passage between rotting timber stalls, smelling of salt, guts, and stagnant water. The fog is thickest here.",
+      "Id": 70,
+      "Place": "The Fish Market Alley",
+      "Shot": "A low-angle shot looking down a narrow, foggy alleyway; a salt-stained wooden crate sits in the foreground, partially obscured by shadows and rotting fish stalls."
+    },
+    {
+      "Description": "A shallow, dry indentation beneath the black cliff, shielded from the wind but open to the sound of the sea.",
+      "Id": 71,
+      "Place": "Cliff Overhang",
+      "Shot": "Mira crouches low, peering through the grey mist at the churning sea, while Bram kneels in the slushy mud of the beach, looking frustrated."
+    },
+    {
+      "Description": "A shallow, rocky alcove beneath the cliff face that provides shelter from the rain, though the ground remains damp and cold.",
+      "Id": 72,
+      "Place": "Cliff Overhang",
+      "Shot": "A wide shot from the cliff overhang looking down at the shingle beach; Mira is crouched at the edge looking down, while Bram stands behind her, peering into the misty treeline."
+    },
+    {
+      "Description": "A narrow stone platform halfway down the stairs, cluttered with debris and ancient, broken pottery.",
+      "Id": 73,
+      "Place": "The First Landing",
+      "Shot": "A wide shot from behind the party; Pip is a silhouette leaning into the darkness of the stairs, while Hilde stands in the center, torchlight casting long, flickering shadows against the debris."
+    },
+    {
+      "Description": "Weather-beaten wooden piers jut into the grey, churning sea, slick with salt spray and patches of dark moss. A small, stone-built shack with a sodden thatch roof sits precariously at the water\u0027s edge, its windows clouded by thick condensation.",
+      "Id": 74,
+      "Place": "The Ferry Landing",
+      "Shot": "A wide shot of the small stone shack under a heavy, grey sky; Mira stands on the slick pier looking toward the clouded windows, while Bram stands beside her, hand near his sword."
+    },
+    {
+      "Description": "A vast, hollowed-out chamber where the air is thick with the silt of centuries. The floor is uneven, littered with the debris of a fallen civilization.",
+      "Id": 75,
+      "Place": "The Dust-Choked Vestibule",
+      "Shot": "Pip is sprawled face-down in a thick layer of grey dust on the floor of a vast chamber, while a rusted mine cart tilts precariously on its tracks nearby. Hilde stands over him, looking unimpressed."
+    },
+    {
+      "Description": "A narrow, slippery shelf of rock halfway up the cliff, slick with rain and sea spray.",
+      "Id": 76,
+      "Place": "Cliff Ledge",
+      "Shot": "Bram, a large man in dented steel, is halfway up a dark, wet cliffside, clinging to a rope while Mira watches from a narrow ledge above."
+    },
+    {
+      "Description": "A chaotic sprawl of wet cobblestones, the smell of salt and decay, and a labyrinth of narrow alleys.",
+      "Id": 77,
+      "Place": "Fish Market",
+      "Shot": "Fenn stands amidst a crowd of blurry, hooded figures in the Fish Market, squinting through thick grey fog while Ysolde stands beside him."
+    },
+    {
+      "Description": "The mouth of a narrow, crowded alleyway smelling of brine and scales, where the fog is thickest.",
+      "Id": 78,
+      "Place": "Fish Market Entrance",
+      "Shot": "Ysolde and Fenn stand on the wet marble steps, facing a middle-aged man in priest\u0027s robes who looks terrified, with the dark, pulsing canal behind them."
+    },
+    {
+      "Description": "A small, dim chapel dedicated to the drowned saints, smelling of old incense and stagnant water. The floor is slick with condensation.",
+      "Id": 79,
+      "Place": "Saint Orla\u0027s Chapel",
+      "Shot": "A wide shot from the canal looking up at the steps; Ysolde stands tall and stern, pointing a finger at a trembling Fenn, while the Customs Guard steps forward from the fog."
+    },
+    {
+      "Description": "A dark, cavernous opening tucked into the cliffside, smelling of salt and old wood.",
+      "Id": 80,
+      "Place": "Smugglers\u0027 Cave",
+      "Shot": "A low-angle shot from inside the cave looking out at the rain; Bram sits by a dim lantern while Mira tends to her gear, their silhouettes framed by the dark opening."
+    },
+    {
+      "Description": "A steep, winding staircase of dark granite is carved into walls of weeping, damp stone, where ancient patterns are faintly visible beneath a layer of wet silt and ancient dust. The torchlight casts dancing orange shadows against the heavy gloom, illuminating a descent that vanishes into swallowing blackness.",
+      "Id": 81,
+      "Place": "The Echoing Stair",
+      "Shot": "A low-angle shot looking up the stairs; Hilde\u0027s warhammer descends upon the collapsing, sludge-covered corpse while Pip aims his bow from behind her."
+    },
+    {
+      "Description": "A steep, narrow descent where the stone is slick with ancient moisture and the air is thick with the smell of wet dust.",
+      "Id": 82,
+      "Place": "The Shadowed Stair",
+      "Shot": "A high-angle shot looking down the steep, blue-streaked stairs; Hilde is clinging to Pip\u0027s hand, both dangling precariously over a dark void, while the massive, rusted silhouette of the Hollow Guard looms above them."
+    },
+    {
+      "Description": "A wide, steep stone staircase descends into a yawning, pitch-black void, its carved steps vanishing into absolute shadow. Two small figures stand at the precipice, one leaning precariously over the edge toward the abyss.",
+      "Id": 83,
+      "Place": "The Echoing Stair",
+      "Shot": "Hilde strains against a massive stone block blocking the stairwell, while Pip looks on nervously, clutching his bow; the dark abyss of the stairs looms behind them."
+    },
+    {
+      "Description": "A steep, winding stone staircase descends into a suffocating darkness, its steps slick with moisture and damp earth. Amidst scattered bones and heaps of rusted iron, a silver-trimmed helmet sits atop a pile of decaying metal, its polished surface gleaming unnaturally clean against the grime.",
+      "Id": 84,
+      "Place": "The Deep Stair",
+      "Shot": "Low angle looking up at Hilde, who is reeling back from a strike, while the Clanking Shadow looms over her in the flickering torchlight."
+    },
+    {
+      "Description": "A small, cramped room smelling of brine and old smoke, containing a stone hearth and a single overturned stool.",
+      "Id": 85,
+      "Place": "The Shack Interior",
+      "Shot": "A wide shot from inside the dark shack looking out toward the doorway; Mira is crouched by the hearth checking a dagger, while Bram stands silhouetted against the dim light of the door, looking out at the rain."
+    },
+    {
+      "Description": "A steep, narrow spiral of cracked granite steps winds downward into a choking gloom, flanked by massive, soot-stained pillars carved with fading geometric runes. Faint, flickering light from bioluminescent moss clings to the damp stone, casting long, distorted shadows against the crumbling walls.",
+      "Id": 86,
+      "Place": "The Sentinel\u0027s Stair",
+      "Shot": "Hilde and Pip crouched on the steep, dark stairs, searching through oily smears and rubble by the light of a single torch, while the shadows of the pillars loom large."
+    },
+    {
+      "Description": "Black, freezing water choked with silt and the debris of the city. The fog hangs low over the surface, making the world feel small and claustrophobic.",
+      "Id": 87,
+      "Place": "the murky canal",
+      "Shot": "A wide shot from the water level looking up at Fenn, who is shivering in the dark, staring at a sodden, unlit crate while a single yellow lantern light grows in the distant fog."
+    },
+    {
+      "Description": "A narrow, spiral staircase carved from dark, soot-stained granite winds downward into a swallowing gloom. The stone steps are worn smooth and uneven in the center, illuminated only by the flickering, amber light of dying torches mounted in rusted iron brackets.",
+      "Id": 88,
+      "Place": "The Descent Stairs",
+      "Shot": "A high-angle shot looking down the spiral staircase; Pip is hunched over his map case, charcoal in hand, while Hilde\u0027s torchlight casts long, dancing shadows against the soot-stained granite."
+    },
+    {
+      "Description": "A massive, stone-hewn shaft plunges into absolute darkness, its wide circular walls carved with faded geometric runes. From the edge of the precipice, a small pebble hangs suspended in the void, caught in the moment before it falls into the blackness below.",
+      "Id": 89,
+      "Place": "The Echoing Stairwell",
+      "Shot": "A high-angle shot looking down at Pip, who is slipping from the edge of a tilted mine cart, while Hilde stands near the barricaded exit, looking back in frustration."
+    },
+    {
+      "Description": "A weathered wooden pier and a stone landing, partially reclaimed by the sea and overgrown with salt-crusted weeds.",
+      "Id": 90,
+      "Place": "Old Ferry Landing",
+      "Shot": "Bram testing a stone ledge on the dark cliff face while Mira looks on from below in the rain."
+    },
+    {
+      "Description": "A small, recessed alcove near the entrance, partially shielded by a pile of debris.",
+      "Id": 91,
+      "Place": "The Silt-Choked Nook",
+      "Shot": "Hilde straining against a stone slab in the dim light, while Pip holds a piece of rubble, both looking toward the dark shadows where something moves."
+    },
+    {
+      "Description": "A small, cramped alcove off the main hall, partially blocked by debris.",
+      "Id": 92,
+      "Place": "Side Chamber",
+      "Shot": "A low-angle shot from Pip\u0027s perspective on the floor, looking up at a panicked Hilde who is staring at a pile of rubble, while a dark, viscous shadow creeps through the gap in the doorway."
+    },
+    {
+      "Description": "Low, timber-framed stalls lean precariously over dark, sluggish canals, their wooden pilings slick with black algae and grime. A thick, grey fog clings to the cobblestones, partially obscuring the piles of wet refuse and rusted iron scales scattered between the stalls.",
+      "Id": 93,
+      "Place": "The Black Silt Market",
+      "Shot": "Fenn hunches over a cluttered, damp desk in a dimly lit customs office, squinting at illegible ledgers while a customs officer watches from the periphery."
+    },
+    {
+      "Description": "A chaotic scene where a skiff has run aground, surrounded by spilled oil and the sounds of a heated dispute.",
+      "Id": 94,
+      "Place": "The Wreckage",
+      "Shot": "Low angle looking up at Kaelen as he draws his scimitar, with Mira clutching a wet paper and Bram stepping forward, the wrecked skiff and crashing waves in the background."
+    },
+    {
+      "Description": "A steep, narrow staircase of dark stone winds downward into a vast, hollow shaft where amber torchlight flickers against heavy shadows. The air is thick with swirling dust, and the massive, uneven walls of the descent disappear into a pitch-black void below.",
+      "Id": 95,
+      "Place": "The Echoing Descent",
+      "Shot": "Low angle looking up at Hilde and Pip on the damp, dark stairs; a pale, indistinct shape is suggested in the pitch-black void below them."
+    },
+    {
+      "Description": "A steep, narrow staircase of dark stone winds downward into a vast, hollow shaft where amber torchlight flickers against heavy shadows. The air is thick with swirling dust, and the massive, uneven walls of the descent disappear into a pitch-black void below.",
+      "Id": 96,
+      "Place": "The Echoing Descent",
+      "Shot": "Pip is mid-slip on a damp stone step, looking startled, while Hilde stands braced with her shield up, staring into the pitch-black void of the shaft."
+    },
+    {
+      "Description": "A dark, yawning opening high above the shoreline, sheltered from the rain but smelling of salt and damp earth. The ledge here is narrow and precarious, overlooking the churning surf below.",
+      "Id": 97,
+      "Place": "The Cave Mouth",
+      "Shot": "Mira and Bram sit in the cave mouth, illuminated by a single lantern; Bram is just pulling himself upright while Mira checks her dagger, both looking toward the dark ledge above."
+    },
+    {
+      "Description": "A stretch of dark, wet stones and swirling grey water where the tide is aggressively pushing against the shore.",
+      "Id": 98,
+      "Place": "The Tide Line",
+      "Shot": "A wide shot from the back of the sea cave looking toward the entrance; Bram sits by the fisherman\u0027s corpse holding a lantern, while Mira sits nearby, looking weary; the cave mouth shows grey, churning waves."
+    },
+    {
+      "Description": "A treacherous, slippery trail of loose stones and seaweed that skirts the edge of the treeline.",
+      "Id": 99,
+      "Place": "The Shingle Path",
+      "Shot": "A wide shot from the perspective of the fire, looking past Mira and Bram toward the dark, rain-swept treeline where a silhouette huddles behind a massive piece of driftwood."
+    },
+    {
+      "Description": "A low-slung, salt-crusted timber building hunkered against the wind, its dark wood bleached gray by spray and brine. Dim amber light spills from unevenly spaced windows onto a porch cluttered with overturned casks and heavy, brine-soaked ropes.",
+      "Id": 100,
+      "Place": "The Broken Barrel",
+      "Shot": "A close-up of a weathered, suspicious face peering through a narrow wooden slit in a heavy door, with the blurry, rain-soaked shapes of Mira and Bram in the foreground."
+    },
+    {
+      "Description": "A broad, sloping corridor of hewn stone that leads deeper into the hold. The walls are slick with moisture and the floor is marred by deep, unnatural grooves.",
+      "Id": 101,
+      "Place": "The Wide Passage",
+      "Shot": "A low-angle shot from the floor of the Wide Passage, looking up at Hilde huddling against a pillar and Pip peering into a thick, swirling grey fog that obscures the path ahead."
+    },
+    {
+      "Description": "Black, freezing water choked with silt and the debris of the city. The fog hangs low over the surface, making the world feel small and claustrophobic.",
+      "Id": 102,
+      "Place": "the murky canal",
+      "Shot": "A low-angle shot from the water\u0027s surface looking up at Fenn and Ysolde, half-submerged and shivering, as a bright, circular beam of light from a lantern cuts through the thick fog just out of reach."
+    },
+    {
+      "Description": "A wide, steep stone passage descends into a throat of darkness, where damp, uneven steps vanish into a pitch-black void. Flickering torchlight casts long, distorted shadows against walls slick with moisture and coated in ancient dust and grit.",
+      "Id": 103,
+      "Place": "The Chasm-Stair",
+      "Shot": "A low-angle shot looking up at Hilde and Pip as they descend the steep, dark stairs, their torchlight illuminating pulsing blue runes on the damp stone walls."
+    },
+    {
+      "Description": "A chaotic scene where a skiff has run aground, surrounded by spilled oil and the sounds of a heated dispute.",
+      "Id": 104,
+      "Place": "The Wreckage",
+      "Shot": "A wide shot of the wreckage in the rain; Kaelen lunges at Mira while Bram stands firm with his shield raised in the background."
+    },
+    {
+      "Description": "A multi-storied merchant house of tarnished gold leaf and dark, water-stained timber, looming over a narrow canal. Dim lanterns cast flickering amber light through a thick, swirling fog that clings to the mossy stone steps and heavy ironwork.",
+      "Id": 105,
+      "Place": "The Gilded Scale",
+      "Shot": "Fenn hunched over a dark wooden desk in the dim light of the customs house, looking nervous, while the silhouette of a guard looms in the doorway."
+    },
+    {
+      "Description": "A dim, salt-scented establishment with low light that spills out into the heavy mist of the canal. Inside, the air is thick with the smell of brine and the shadows of a crowded, murmuring room.",
+      "Id": 106,
+      "Place": "The Gilded Eel",
+      "Shot": "Fenn stands in the center of the dim tavern, hands raised, looking small and desperate, while shadows of angry patrons loom in the background."
+    },
+    {
+      "Description": "A narrow, slippery wooden walkway extending from the steps into the canal, shrouded in thick mist.",
+      "Id": 107,
+      "Place": "The Pier",
+      "Shot": "Fenn hunched over a cluttered desk in the dim light of the customs house, looking frustrated, while the silhouette of a customs officer looms in the background."
+    },
+    {
+      "Description": "A steep, circular staircase of heavy, dark stone descends into a vast and lightless abyss, where the air is thick with the scent of wet iron and ancient dust. The worn steps lead downward toward a wide, circular stone platform at the base of the pit.",
+      "Id": 108,
+      "Place": "The Descent Stairs",
+      "Shot": "A low-angle shot looking up the spiral stairs; Hilde clings to a vibrating stone pillar while Pip cringes on a step below, both silhouetted against a rising, ominous orange glow from the abyss."
+    },
+    {
+      "Description": "A narrow, mist-choked waterway where the boundary between the stone embankments and the dark, churning water is lost to the gloom.",
+      "Id": 109,
+      "Place": "The Foggy Canal",
+      "Shot": "Fenn hunched over a desk cluttered with parchment in a dimly lit office, while a dark silhouette looms in the doorway behind him."
+    },
+    {
+      "Description": "A narrow, slippery ledge halfway up the cliff, connecting the beach to the cave mouth.",
+      "Id": 110,
+      "Place": "Smugglers\u0027 Ledge",
+      "Shot": "Bram pulls himself onto a narrow, dark ledge above the crashing waves, reaching a hand down toward Mira."
+    },
+    {
+      "Description": "A cramped, claustrophobic space filled with the smell of salt and rotting scales. The floorboards are uneven and damp.",
+      "Id": 111,
+      "Place": "Damp Storage Room",
+      "Shot": "Ysolde and Fenn huddled in a dark, cramped room, looking exhausted and wary, while a faint silver glow seeps through the cracks in the floorboards."
+    },
+    {
+      "Description": "A narrow, debris-choked landing at the base of the stairs, littered with broken stone and glowing blue fluid.",
+      "Id": 112,
+      "Place": "The Skittering Gauntlet",
+      "Shot": "A low-angle shot looking up at the massive, looming shadow of the Hollow Guard, with a battered Hilde lying in the foreground, reaching weakly toward the unconscious Pip amidst glowing blue puddles."
+    },
+    {
+      "Description": "A narrow, slippery wooden walkway extending from the steps into the canal, shrouded in thick mist.",
+      "Id": 113,
+      "Place": "The Pier",
+      "Shot": "A low-angle shot from the pier looking up at a black gondola emerging from the thick, swirling fog, with the wounded man slumped in the foreground."
+    },
+    {
+      "Description": "A small, cramped nook tucked beneath a cluster of large stones at the edge of the pine woods, shielded from the worst of the wind.",
+      "Id": 114,
+      "Place": "Sheltered Hollow",
+      "Shot": "A wide shot from the treeline looking down at the small, dark hollow where Mira and Bram sit huddled together, a tiny spark of warmth against the vast, dark, rain-swept beach and the churning sea."
+    },
+    {
+      "Description": "A chaotic pile of broken stone and dust at the base of the stairs, illuminated by a pulsing orange glow from below.",
+      "Id": 115,
+      "Place": "The Rubble Heap",
+      "Shot": "A wide shot from below looking up as Hilde and Pip are swallowed by a massive, cascading wave of orange molten metal and black soot, silhouetted against the blinding light of the forge."
+    }
+  ]
+}

@@ -411,7 +411,8 @@ let private viewPage (number: int) (events: Event list) (narration: string) (arc
       Plotted = None
       Arced = (if arced.IsEmpty then None else Some arced)
       Interpreted = None
-      Cast = None }
+      Cast = None
+      Setting = None }
 
 /// The events these ops make on `world` (every one must be accepted).
 let private decided (world: World) (ops: Op list) =

@@ -120,6 +120,28 @@ let tests =
               snapshot "compass-resolution.schema.json" (Schema.forType<Resolution> ids)
           }
 
+          test "a breath is told by what each hero takes of it, never as a spell resisted (#407)" {
+              let save who held = Checked(who, SavingThrow Constitution, 15, d20 9, held)
+
+              let breathed =
+                  { turn wolfId [ save miraId true; save bramId false ] with
+                      Orders =
+                          [ { Actor = wolfId
+                              Intent = "breathes"
+                              Kind = Breathe "Cold Breath" } ] }
+
+              let lines =
+                  [ "Mira takes half the force of Wolf's Cold Breath"
+                    "Bram takes the full force of Wolf's Cold Breath" ]
+
+              Expect.equal (Prompts.roundDice fightWorld (roundOf [ breathed ])) lines "the Narrator"
+
+              Expect.stringEnds
+                  (Prompts.roundTurns fightWorld (roundOf [ breathed ]))
+                  (String.concat "; " lines)
+                  "the Resolver, with no 'does not attack' after it"
+          }
+
           test "model-hidden cases never reach a model schema, in a fight or out of one" {
               for ids in [ Schema.Ids.ofWorld fightWorld; Schema.Ids.forFight PartySide fightWorld (combat fightWorld) ] do
                   let schema = Schema.forType<Interpretation> ids

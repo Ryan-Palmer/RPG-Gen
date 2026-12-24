@@ -97,6 +97,7 @@ let tests =
                     Plotted = None
                     Arced = None
                     Cast = None
+                    Setting = None
                     Interpreted = None }
 
               let read = parse (CopperLogs.read (Json.serialize page))
