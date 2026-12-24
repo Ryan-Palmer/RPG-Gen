@@ -369,8 +369,9 @@ let rolls (world: World) (results: RollResult list) =
     |> List.map (fun result -> "- " + rollLine world result)
     |> fun lines -> String.Join("\n", lines)
 
-/// "If they set out": when the beat keeps somebody back, the beat decides. Public for #435's test, which takes it out.
-let thereAtTheEnd = ", and is there when this page ends: if they set out, tell them arriving"
+/// "If the beat has them on the way": when the beat keeps somebody back, the beat decides. Public for #435's test, which takes it out.
+let thereAtTheEnd =
+    ", and is there when this page ends: if the beat has them on the way, finish the journey and end the page with them there"
 
 /// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
 let facts (before: World) (after: World) (events: Event list) =

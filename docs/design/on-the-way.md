@@ -44,7 +44,7 @@ So the player seldom notices. What suffers is code that waits for an arrival: it
 
 **The Storyteller's fact says that they are there.** One line in `Slice.facts`, for a move the Resolver or the question made:
 
-> the party goes to the Fish Market, and is there when this page ends: if they set out, tell them arriving
+> the party goes to the Fish Market, and is there when this page ends: if the beat has them on the way, finish the journey and end the page with them there
 
 - **One mechanism with #348.** A journey page already has this rule: code's beat ends "they come to X. They are there now", and its strict mark P4 says that a place only seen ahead is not reached. This gives ordinary pages the same rule. No new state, event or question.
 - **No move changes**, so no honest move is lost: the state is the same, letter for letter. Only the page's words change.
@@ -90,3 +90,7 @@ must join the next shared recording.
 **How it is counted** (written 24 December, before any run). The pages: `spikes/on-the-way-435/set.json` and `tune.json`, drawn by `draw.mjs`. Both arms are written by one build in turns, page by page; head's request is the new one with today's words put back, so nothing else
 differs. A page "ends at the state's place" when the reader answers `AT` and names that place (A1, A3), and "tells both heroes as arrived" when the reader answers `AT` (A2). A4 has its own sheet, `brief-added.md`, and counts what the reader is sure of and what
 they doubt alike; its reader never sees which arm a page is from. A call that gives no page counts as a miss in A1 and A3.
+
+**The tuning round** (24 December, `tune.json`, 24 pages, one of each; eval mode; my own reading, not blind). The first words were "if they set out, tell them arriving". Of 12 road pages 8 ended at the place, against 3 or 4 with today's words.
+The misses stopped in sight of it ("toward the relative shelter of The Salty Gull"). One held page of 6 (p01819) took along a hero whom the beat leaves behind; today's words did not. So the words were changed once, to those in section 4: the condition names
+the beat, and the end of the page is asked for outright. No model has seen the new words before the frozen run. `sheets.mjs` and `score.mjs` were written before that run.
