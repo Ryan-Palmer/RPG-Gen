@@ -15,6 +15,15 @@ let private created (event: Event) =
     | ItemCreated item -> Some(EntityRef.Item item.Id, item.Name)
     | _ -> None
 
+/// Whoever a long rest brought from the arc's cast (#338, Night.rest), among a page's own events.
+let private visitors (events: Event list) =
+    events
+    |> List.pairwise
+    |> List.choose (fun (event, next) ->
+        match event with
+        | NightTold _ -> created next
+        | _ -> None)
+
 /// What the DM's arc made, with names: everything its events created (a page's `Arced`: `ArcStep.siteRoutes`), and the
 /// opening's people (`ArcStep.openingPeople`): page 0's own events after `ArcDrafted` that the arc binds on page 0. A
 /// scenario's setup ops also land after it (`Samples.withSetup`), but nothing binds them, so they stay the players'.
@@ -50,7 +59,7 @@ let private arcMadeOn (page: Page) =
             (page.Events |> List.choose created |> List.filter (fst >> carried.Contains))
             @ (afterDraft |> List.choose created |> List.filter (fun (entity, _) -> bound.Contains entity))
 
-    opening @ (page.Arced |> Option.defaultValue [] |> List.choose created)
+    opening @ visitors page.Events @ (page.Arced |> Option.defaultValue [] |> List.choose created)
 
 let private arcMade (pages: Page list) = pages |> List.collect arcMadeOn
 
@@ -141,27 +150,6 @@ let private orOne (word: string) =
 /// Whose it is: "Vane's" of Vane's Thugs.
 let private isOwner (word: string) =
     word.EndsWith("'s", StringComparison.Ordinal) || word.EndsWith("s'", StringComparison.Ordinal)
-
-/// The whole name, as the name writes it ("the low tide" is not the Low Tide), but in any case when asked or when it is
-/// written as an id, and someone's with its last word in any case ("Vane's thugs").
-let private givesWhole (anyCase: bool) (words: string list) (text: string) =
-    let last = List.last words
-    // "Smuggler" is not the Smugglers: only a name of more words is given by one of its many.
-    let one = if words.Length >= 2 || last.Contains '-' then orOne last else Regex.Escape last
-
-    // The Markdown marks of a ship's name ("the *Gull*") count as a space.
-    let pattern =
-        [ yield! words |> List.truncate (words.Length - 1) |> List.map Regex.Escape
-          if words |> List.exists isOwner then $"(?i:{one})" else one ]
-        |> String.concat @"[\s*_-]+"
-
-    let options =
-        if anyCase || not (words |> List.exists startsUpper) then
-            RegexOptions.IgnoreCase
-        else
-            RegexOptions.None
-
-    Regex.IsMatch(text, alone pattern, options)
 
 /// Words before a name that are said to many: they name nobody alone ("Captain!").
 let private address =
@@ -264,6 +252,28 @@ let private isRole (last: string) =
 
     [ word; single; final ]
     |> List.exists (fun word -> Names.isGeneric word || trades.Contains word || address.Contains word)
+
+/// The whole name, as the name writes it ("the low tide" is not the Low Tide), but in any case when asked or when it is
+/// written as an id, and someone's or a role's
+/// with its last word in any case ("Vane's thugs", "the Saltmarsh messenger").
+let private givesWhole (anyCase: bool) (words: string list) (text: string) =
+    let last = List.last words
+    // "Smuggler" is not the Smugglers: only a name of more words is given by one of its many.
+    let one = if words.Length >= 2 || last.Contains '-' then orOne last else Regex.Escape last
+
+    // The Markdown marks of a ship's name ("the *Gull*") count as a space.
+    let pattern =
+        [ yield! words |> List.truncate (words.Length - 1) |> List.map Regex.Escape
+          if words |> List.exists isOwner || (words.Length >= 2 && isRole last) then $"(?i:{one})" else one ]
+        |> String.concat @"[\s*_-]+"
+
+    let options =
+        if anyCase || not (words |> List.exists startsUpper) then
+            RegexOptions.IgnoreCase
+        else
+            RegexOptions.None
+
+    Regex.IsMatch(text, alone pattern, options)
 
 /// What people may call someone for short: by a first name (Silas the Mute, Captain Mirelle Voss) and by the last word.
 type private ShortNames =
@@ -381,15 +391,25 @@ let private givesThing (reading: Reading) (name: string) (text: string) =
         && Regex.IsMatch(text, $@"\b[Tt]he\s+{alone (Regex.Escape last)}(?!\s+[A-Z])")
         && not (isShared ()))
 
-let private gives (reading: Reading) (entity: EntityRef, name: string) (text: string) =
-    if List.isEmpty (fst (nameWords name)) then
-        false
-    else
+/// Can these words hold this name at all: is one of its own words in them, in any case, one of many or whole? Without one no
+/// rule above says yes, and most pages have none. A long story is read against every secret at each request (the book's map
+/// does it for each page), so the full rules are kept for the few texts that have one. Give it the name, then the texts.
+let private mayHold (name: string) =
+    let stems =
+        fst (nameWords name)
+        |> List.map (fun word -> if isPlural word then word[.. word.Length - 2] else word)
+
+    fun (text: string) ->
         let text = Text.straighten text
+        stems |> List.exists (fun stem -> text.Contains(stem, StringComparison.OrdinalIgnoreCase))
+
+let private gives (reading: Reading) (entity: EntityRef, name: string) (text: string) =
+    mayHold name text
+    && (let text = Text.straighten text
 
         match entity with
         | EntityRef.Character _ -> givesPerson reading name text
-        | _ -> givesThing reading name text
+        | _ -> givesThing reading name text)
 
 /// Do these words open this name to the players? `others`: every other name in the story when they were written; a word that
 /// two people share names neither.
@@ -398,6 +418,20 @@ let opens (others: (EntityRef * string) list) (named: EntityRef * string) (text:
 
 /// May these words tell a player this name? Wider than `opens`: for keeping a line that names a secret out of a prompt.
 let mayTell (named: EntityRef * string) (text: string) = gives MayTell named text
+
+/// Everybody and everything in the world, with their names.
+let private names (world: World) =
+    [ for character in world.Characters.Values do
+          EntityRef.Character character.Id, character.Name
+      for location in world.Locations.Values do
+          EntityRef.Location location.Id, location.Name
+      for item in world.Items.Values do
+          EntityRef.Item item.Id, item.Name ]
+
+/// Do these words, told in this world, open the name of someone in it (`opens`)?
+let opensPerson (world: World) (person: Character) (text: string) =
+    let entity = EntityRef.Character person.Id
+    opens (names world |> List.filter (fun (other, _) -> other <> entity)) (entity, person.Name) text
 
 /// The words the players have read, each with the names there were when they were written: a page's own events come before its
 /// words, its arc's after. So somebody they know stays known when a second Silas turns up later.
@@ -410,21 +444,13 @@ let private written (pages: Page list) : (string list * (EntityRef * string) lis
 
 /// What the arc made that the players do not know yet: no page's words open its name (`opens`; `writing`: the words of a page
 /// being written and not stored yet, "" if none), it is not in the party or in their hands (`world`), and for a place, the party
-/// has never been there.
-let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityRef> =
+/// has never been there. `events`: that page's own.
+let private unrevealedOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Set<EntityRef> =
     let visited = pages |> Seq.collect _.Events |> Evolve.visited
 
-    let now =
-        [ for character in world.Characters.Values do
-              EntityRef.Character character.Id, character.Name
-          for location in world.Locations.Values do
-              EntityRef.Location location.Id, location.Name
-          for item in world.Items.Values do
-              EntityRef.Item item.Id, item.Name ]
+    let read = written pages @ [ [ writing ], names world ]
 
-    let read = written pages @ [ [ writing ], now ]
-
-    arcMade pages
+    arcMade pages @ visitors events
     |> List.filter (fun (entity, name) ->
         let seen =
             match entity with
@@ -433,25 +459,31 @@ let unrevealed (pages: Page list) (writing: string) (world: World) : Set<EntityR
             | EntityRef.Item id -> held world Set.empty id
             | EntityRef.Quest _ -> false
 
-        let isOpened =
+        let mayHold = mayHold name
+
+        let isOpened () =
             read
             |> List.exists (fun (texts, names) ->
-                let others = lazy (names |> List.filter (fun (other, _) -> other <> entity))
+                match List.filter mayHold texts with
+                | [] -> false
+                | near ->
+                    let others = names |> List.filter (fun (other, _) -> other <> entity)
+                    near |> List.exists (opens others (entity, name)))
 
-                texts
-                |> List.exists (fun text -> mayTell (entity, name) text && opens others.Value (entity, name) text))
-
-        not seen && not isOpened)
+        not seen && not (isOpened ()))
     |> List.map fst
     |> Set.ofList
 
+/// `unrevealedOn` with no events of the page's own.
+let unrevealed (pages: Page list) (writing: string) (world: World) = unrevealedOn pages [] writing world
+
 let private hidden (tags: Set<string>) = Set.add "hidden" tags
 
-/// The world as the players may see it, with the words of a page being written (`writing`; "" if none): what the arc
+/// The world as the players may see it, with the events and words of a page being written ([] and "" if none): what the arc
 /// made and no page named is tagged hidden, as are the ways to such places, so every reader that skips hidden things
 /// skips it too. Only to read choices and names from: never fold or decide against it.
-let worldWith (pages: Page list) (writing: string) (world: World) : World =
-    let unknown = unrevealed pages writing world
+let worldWith (pages: Page list) (events: Event list) (writing: string) (world: World) : World =
+    let unknown = unrevealedOn pages events writing world
 
     if unknown.IsEmpty then
         world
@@ -482,7 +514,7 @@ let worldWith (pages: Page list) (writing: string) (world: World) : World =
                                     exit) }) }
 
 /// The world after `pages` as the players may see it (`worldWith` with no page being written).
-let world (pages: Page list) (world: World) = worldWith pages "" world
+let world (pages: Page list) (world: World) = worldWith pages [] "" world
 
 /// The people with the party whom the players can see: present (World.present), the party itself always (as
 /// Ask.visible: a member hiding is still theirs), anyone else not hidden.
@@ -565,12 +597,12 @@ let usedWays (events: Event seq) =
 /// `Seen` for a page being written: `pages` stored before it, `events` its own (not stored yet: a place entered or a
 /// way gone on this page counts), `writing` its words, `world` the world it is told in.
 let seenOn (pages: Page list) (events: Event list) (writing: string) (world: World) : Seen =
-    let players = worldWith pages writing world
+    let players = worldWith pages events writing world
     let all = Seq.append (pages |> Seq.collect _.Events) events
     let visited = Evolve.visited all |> Set.add world.PartyLocation
 
     let unnamedPlaces =
-        unrevealed pages writing world
+        unrevealedOn pages events writing world
         |> Seq.choose (fun entity ->
             match entity with
             | EntityRef.Location place when not (visited.Contains place) -> Some place
@@ -578,7 +610,7 @@ let seenOn (pages: Page list) (events: Event list) (writing: string) (world: Wor
         |> Set.ofSeq
 
     { World = players
-      ArcMade = arcMade pages |> List.map fst |> Set.ofList
+      ArcMade = arcMade pages @ visitors events |> List.map fst |> Set.ofList
       Unknown = Set.union unnamedPlaces (unfound players visited)
       Used = usedWays all }
 

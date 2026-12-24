@@ -216,7 +216,7 @@ let private openingFrom
 
         // The opening's picture (#372): from the storyteller's own words, not a sequel's recall above them.
         let! written, shotSeconds =
-            ShotStep.write engine (PlayersView.worldWith [ draft ] narration world) narration None ct
+            ShotStep.write engine (PlayersView.worldWith [ draft ] [] narration world) narration None ct
 
         let shown =
             { draft with
@@ -730,7 +730,8 @@ let private writeTurn
 
         // What the picture shows (#371), then its cast (#183): who that line shows, both kept on the page. Asked of the
         // people the players can see once this page is read (PlayersView.worldWith, #238): its narration and summary.
-        let seen = PlayersView.worldWith pages (String.concat "\n" [ narration; resolution.Summary ]) after
+        let seen =
+            PlayersView.worldWith pages allEvents (String.concat "\n" [ narration; resolution.Summary ]) after
 
         let last = pages |> List.tryLast |> Option.bind _.Shot |> Option.map _.Shot
         let! written, shotSeconds = ShotStep.write engine seen prose last ct

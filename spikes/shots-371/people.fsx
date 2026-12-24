@@ -17,7 +17,7 @@ let stories =
 for again in [ false; true ] do
     for case in ShotSet.tuning again stories do
         let world = Illustrate.worldAt case.Pages case.Page.Number
-        let seen = PlayersView.worldWith case.Pages case.Page.Narration world
+        let seen = PlayersView.worldWith case.Pages case.Page.Events case.Page.Narration world
         let life (character: Character) = if character.Life.IsAlive then "" else $"({character.Life})"
         let show people = people |> List.map (fun (person: Character) -> person.Name + life person) |> String.concat ", "
         let listed = ShotStep.people seen case.Page.Narration

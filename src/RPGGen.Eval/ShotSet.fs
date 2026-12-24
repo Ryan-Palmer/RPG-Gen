@@ -85,7 +85,7 @@ let run write about (chained: Case -> Case -> bool) (cases: Case list) (say: str
             task {
                 let world = Illustrate.worldAt case.Pages case.Page.Number
 
-                let seen = PlayersView.worldWith case.Pages case.Page.Narration world
+                let seen = PlayersView.worldWith case.Pages case.Page.Events case.Page.Narration world
 
                 let last =
                     before

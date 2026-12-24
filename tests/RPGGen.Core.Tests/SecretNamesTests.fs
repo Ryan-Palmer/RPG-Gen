@@ -114,6 +114,7 @@ let tests =
                 "Tobias Reeves", "Tobias nods."
                 "Silas the Smuggler", "Silas nods."
                 "Dockhand Kael", "Kael nods."
+                "Saltmarsh Messenger", "the Saltmarsh messenger stumbled toward them"
                 "Old Tam Reed", "Tam nods."
                 "Elric, the Smuggler", "Elric nods."
                 "Wenna O'Malley", "Old O’Malley nods."
@@ -133,6 +134,16 @@ let tests =
               Expect.isTrue (givesPerson [ "Captain Vane" ] "Silas Vane" "Silas smiles.") "only one Silas"
               Expect.isTrue (givesPerson [ "Captain Vane" ] "Silas Vane" "Silas Vane smiles.") "the whole name"
               Expect.isTrue (givesPerson [ "Silas Vane's Men" ] "Silas Vane" "Vane smiles.") "his men are no other Vane"
+          }
+
+          test "a role that is in no list opens early; a surname that is a role opens late" {
+              Expect.isTrue
+                  (givesPerson [] "Saltmarsh Reavers" "They sail for Saltmarsh.")
+                  "too early: add the word to the list"
+
+              Expect.isFalse (givesPerson [] "Corin Hand" "Corin nods.") "not yet"
+              Expect.isTrue (givesPerson [] "Corin Hand" "Corin Hand nods.") "by the whole name"
+              Expect.isTrue (PlayersView.mayTell (person "Corin Hand") "Corin stole it.") "but kept out of the prompts"
           }
 
           test "a word of a place on the map is nobody's first name" {

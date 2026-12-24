@@ -164,7 +164,7 @@ let tests =
 
           testTask "the request holds the page's words and those in sight, and nobody hidden" {
               let server = new Server(HttpStatusCode.OK, Json.serialize draft)
-              let seen = PlayersView.worldWith pages "Mira digs in the shingle." hidden
+              let seen = PlayersView.worldWith pages [] "Mira digs in the shingle." hidden
               let! (shot: Result<Shot, string>), (_: float) = asked server seen "Mira digs in the shingle." None
               Expect.equal shot (Ok(lineOf draft)) "the line"
               let body = Expect.wantSome (List.tryExactlyOne server.Bodies) "one call"
@@ -193,7 +193,7 @@ let tests =
               let requestFor narration =
                   task {
                       let server = new Server(HttpStatusCode.OK, Json.serialize draft)
-                      let! _ = asked server (PlayersView.worldWith made narration told) narration None
+                      let! _ = asked server (PlayersView.worldWith made [] narration told) narration None
                       return Expect.wantSome (List.tryExactlyOne server.Bodies) "one call"
                   }
 
@@ -214,7 +214,7 @@ let tests =
               let server = new Server(HttpStatusCode.OK, Json.serialize answer)
 
               let! (shot: Result<Shot, string>), (_: float) =
-                  asked server (PlayersView.worldWith pages "" hidden) "Mira digs." None
+                  asked server (PlayersView.worldWith pages [] "" hidden) "Mira digs." None
 
               Expect.isFalse ((Expect.wantOk shot "a line" |> _.Shot).Contains "Lurker") "left out"
           }

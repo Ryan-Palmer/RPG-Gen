@@ -779,21 +779,16 @@ let private waitingTests =
               Expect.isNone (StoryArc.comesHome settled) "so nothing is pushed"
           }
 
-          test "the front's clock stands still, a long rest included; others tick" {
+          test "the front's clock stands still; others tick" {
               let ticked (events: Event list) =
                   let notebook =
                       { DmNotebook.Empty with
-                          Clocks = [ clock "Oriel's shipment"; clock "The tide" ] }
+                          Clocks =
+                              [ for name in [ "Oriel's shipment"; "The tide" ] do
+                                    let clock = clock name
+                                    { clock with Waited = clock.Every - 1 } ] }
 
-                  let rest: PlannedAction =
-                      { Actor = CharacterId "mira"
-                        Intent = "rest"
-                        Kind = TakeRest LongRest }
-
-                  let pages =
-                      story false withHandIn
-                      @ [ { page 3 (NotebookUpdated notebook :: events) with
-                              Actions = [ rest ] } ]
+                  let pages = story false withHandIn @ [ page 3 (NotebookUpdated notebook :: events) ]
 
                   (Notebook.advance pages Notebook.noAnswers).Clocks |> List.map _.Filled
 
