@@ -116,3 +116,7 @@ So the name mends the lost skill and takes the plain check away from raw force. 
 
 Another name has the same trouble. What is left of section 2 is the shape: one closed choice that offers the skills and raw strength
 side by side. It needs a note, marks and a seen run of its own.
+
+#317's probe (23 Dec, 12 saved pages that had lost the skill) agrees: 6 wrote a plain check again, and on 5 of those "Ability" was the
+likeliest token (0.68 to 0.94), against at most 0.03 for "Ath". On the sixth it was `skill` in small letters. Neither of #317's cures
+goes on, so nothing there will remove #351.
