@@ -613,6 +613,21 @@ elsewhere, nothing moves them, and the call trusts Core's place. Four are one sc
 the place. In the other 3 the line that moved the party in the saved story moved nothing on replay (the move check
 did not run: `movecheck` 0).
 
+**A yes/no question before the call: marks, written before its run** (the coordinator, 24 December). After the page is
+written, code asks whether it ends with the party at the place, and calls only on yes; on no the event waits and the
+next page there is asked again. Tried once on the 28 pages of the call's run (`spikes/events-336/there.fsx`): a seen
+set, four of whose five failures are one scenario, so a pass proves little. The labels are the two readers' "left"
+(`call-read-*.tsv`); a page they differ on is reported, not counted.
+
+| Mark | Bar |
+|---|---|
+| Both readers: the party is not there, and the answer is yes | 0 |
+| Both readers: the party is there, and the answer is yes | at least 4 in 5 |
+
+If it fails, the call goes back to the Backlog with this record. If it passes, nothing lands before a fresh set of
+pages picked by code from saved runs (there, still on the way, gone elsewhere), labelled by a reader who does not see
+the model's answers, with the same first bar.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
