@@ -34,19 +34,24 @@ These use the readers' choices. The model's own choices are not measured.
 - Setting the fact again, with either choice, starts it anew.
 - Deaths, conditions, quests and promises are state of their own already, and stay shown whatever a line says.
 
-## Marks to freeze before any run (proposal)
+## Step 1: ask the model about saved lines (marks frozen before any run)
 
-On a new labelled set of lines, not these 150:
+`spikes/lasting-418/ask.fsx` asks Gemma the choice for a saved line and its page, in both option orders. A line is "for now"
+only if both say so. The wording is adjusted on the 150 lines above (`seen.json`). It is judged once on 200 new ones
+(`gate.json`): 150 drawn at random and 50 chosen for words of death, injury, promise or debt. Two new readers agree on 183 of
+them (92%): 110 lasting, 73 for now. The other 17 are not scored.
 
-| | Mark |
+| On the 200 | Mark |
 |---|---|
-| Lines both readers call lasting that the model calls "for now" | at most 3% |
-| Of those, a death, a lasting injury, a promise or a debt | none |
-| Lines both call "now" that the model calls "for now" | at least 60% |
-| Record on pages 31 on | at least 15% shorter |
-| The Resolver set | no worse than the head's own spread |
+| Lines both readers call lasting that the model calls "for now" | at most 3% (3 of 110) |
+| The same, of the 42 chosen for their words | none |
+| Lines both call "for now" that the model calls "for now" | at least 60% (44 of 73) |
 
-**Order:** first ask the model the same closed choice about saved lines (a few minutes, no schema change). Only if that passes,
-change the schema; both cassettes break, so it joins a later recording.
+One order alone is reported beside them, because the Resolver will choose once, not twice.
 
-Labels: `spikes/lasting-418/labels.json`.
+## Step 2: the schema, only if step 1 passes
+
+Marks to freeze before its run: the first three again on lines the Resolver itself writes; the record on pages 31 on at least 15%
+shorter; the Resolver set no worse than the head's own spread. Both cassettes break, so it joins a later recording.
+
+Labels: `spikes/lasting-418/labels.json` (the look) and `gate.json`. All lines are from eval stories.
