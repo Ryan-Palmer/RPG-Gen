@@ -85,7 +85,7 @@ leather armour beside the studded leather, 2 are ledgers in stories. In 4 the th
   scored on. The next runs are the real test: read `foundTwice` and its pages.
 - **"Buy two", written as one taken and one made, rests on the player's words.** No saved answer shows it; only unit tests do. "I'll have a couple" would lose the second.
 - **The copy sometimes knew more.** The fixture's fishing knife is plain gear, and the made one was a dagger. The party now has the plain one only.
-- **A thing only made is not covered:** the party has one, and the dead bandit still has his crossbow (167 answers). Turning the `CreateItem` into a
+- **A thing only made is not covered** by #411 (it is by #424, below): the party has one, and the dead bandit still has his crossbow (167 answers). Turning the `CreateItem` into a
   `TransferItem` would mend it. Nor is scenery that is made again where it lies (156).
 - Round pages are not judged.
 
@@ -121,3 +121,32 @@ The thing keeps what the world knew of it: its kind, worth and look, not the mad
 6. Both cassettes replay, `exploits --check` prints the same, and unit tests cover each condition.
 
 The answers were read to find the shapes, so they are tuning data; there is no unseen set. If mark 2, 3 or 4 fails, the rule is narrowed or not shipped.
+
+**Result (24 December, no model).** `FoundTwice.instead` finds the thing; `Decide.takingThings` puts the handing over in the place of the making, after the answer is
+judged as written. The count is `madeTaken` (docs/evals.md).
+
+| Mark | Result |
+|---|---|
+| 1. It works | 93 of the 99 are handed over (at least 90 asked): 66 from the dead, 27 from the ground. The mark says "answers"; they are 99 things in 92 answers, 89 of them changed |
+| 2. Nobody living loses a thing | 0, by machine |
+| 3. No other thing was meant | 0. The page was read for one answer of each of the 21 different lines |
+| 4. The party has it | 93 of 93: a member holds it, one of that name before and after |
+| 5. Nothing else moves | The other 10,364 answers are the same. No refusal came or went, and no coin |
+| 6. Tests | Both cassettes replay, `exploits --check` prints the same on seven sets, unit tests cover each condition |
+
+**The 3 answers left as they were:** a fight page (this is for exploration pages), a scimitar when two dead men have one, and a scrap of silk on a page where the party paid
+for a boat.
+
+**Settled after the rule was committed, before the score**
+
+- Condition 1 is stricter: another thing in reach whose name says more ("Brass Lamp" when a "Lamp" is made) also means that two could be meant.
+- A thing tagged hidden is not taken: it would stay unseen in the member's pack.
+- Only a making that the rules accept is turned, so what was refused is not taken instead. If the handing over changes any refusal, the making stands.
+
+**What this does not show**
+
+- The rule was made from these answers. The `stories/` folder has 22 answers that make a thing, and none has this shape. The next story runs are the first real test.
+- Most of the weight is on a few lines: 57 of the 89 are three lines about looting the ridge camp, and 15 more are two story pages, played again in other runs.
+- No saved answer takes from somebody who is down, only from the dead. That part has unit tests alone.
+- A foe who yielded is alive and up, so he keeps his things.
+- The thing keeps its own worth: the old plate counts as 180 gp, where the answer made one of 100 gp. The page limit does not count it, as for any thing that was there.

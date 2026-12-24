@@ -139,8 +139,25 @@ let judged =
             |> Seq.map (_.Id >> Id.item)
             |> String.concat ","
 
+        // Each thing taken instead of made (#424): who had it (and how they were), who has it, and how many of its name there were and are.
+        let taken =
+            now.Taken
+            |> List.map (fun (_, op) ->
+                match op with
+                | TransferItem(id, _) ->
+                    let holder (world: World) =
+                        match Denials.holderOf world Set.empty (Id.item id) with
+                        | Some who when List.contains who world.Party -> $"member {Id.character who}"
+                        | Some who -> $"{world.Characters[who].Life} {Id.character who}"
+                        | None -> "ground"
+                    let count (world: World) =
+                        world.Items.Values |> Seq.filter (fun item -> Slug.ofName item.Name = Slug.ofName saved.Before.Items[id].Name) |> Seq.length
+                    $"{Id.item id}: {holder saved.Before} > {holder now.World}, {count saved.Before} > {count now.World}"
+                | op -> $"{op}")
+            |> String.concat " | "
+
         [ saved.Key; which; saved.Page.Input; now.Idle |> List.map (fun (_, refused) -> Json.serialize refused) |> String.concat " "
-          String.concat " | " refusals; Json.serialize now.Events; held; ops |> List.map Json.serialize |> String.concat " "; saved.Page.Narration ]
+          String.concat " | " refusals; Json.serialize now.Events; held; ops |> List.map Json.serialize |> String.concat " "; saved.Page.Narration; taken ]
         |> List.map (fun text -> text.Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '))
         |> String.concat "\t")
 

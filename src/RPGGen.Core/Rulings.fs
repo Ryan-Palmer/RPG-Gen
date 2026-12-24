@@ -654,6 +654,8 @@ type Paid =
         /// The refused ops the answer is right without (`Decide.Applied.Idle`, #325, #413, #411), each with its position in the
         /// page's ops (in the smaller answer when `Lowered`, whose ops leave them out). Never an AwardXp.
         Idle: (int * Rejection) list
+        /// The handings over that took the place of a CreateItem (`Decide.Applied.Taken`, #424), each with its position in the page's ops.
+        Taken: (int * Op) list
         XpDropped: Rejection list
         OvercomeXp: Event list
         /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
@@ -670,6 +672,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
     let awards = awards |> List.map snd
     let applied = Decide.applyInOrder context world (others |> List.map snd)
     let idle = applied.Idle |> List.map (fun (index, refused) -> fst others[index], refused)
+    let taken = applied.Taken |> List.map (fun (index, op) -> fst others[index], op)
     let after, events, rejected = applied.World, applied.Events, applied.Rejected
 
     let questCompleted =
@@ -684,6 +687,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Events = events
           Rejected = rejected
           Idle = idle
+          Taken = taken
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = []
           Lowered = applied.Lowered }
@@ -694,6 +698,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Events = events @ paid.Events
           Rejected = rejected @ paid.Rejected
           Idle = idle
+          Taken = taken
           XpDropped = []
           OvercomeXp = []
           Lowered = applied.Lowered }
@@ -702,6 +707,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
           Events = events
           Rejected = rejected
           Idle = idle
+          Taken = taken
           XpDropped = awards |> List.map (dropped "code pays this page's XP by rule")
           OvercomeXp = xp
           Lowered = applied.Lowered }

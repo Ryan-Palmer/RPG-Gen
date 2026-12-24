@@ -25,6 +25,7 @@ let private beach =
             world
             [ made "Rope" "here"
               made "Silver Plate" "here"
+              made "Lamp" "here"
               made "Fishing Knife" "old-tam"
               made "Torch" "bram" ]
     )
@@ -43,6 +44,38 @@ let private droppedOn (world: World) said ops =
     applied.Idle |> List.map (fun (_, refused) -> refused.Op)
 
 let private dropped = droppedOn beach
+
+let private tam = CharacterId "old-tam"
+
+let private withTam change (world: World) =
+    { world with
+        Characters = world.Characters |> Map.change tam (Option.map change) }
+
+/// Old Tam lies dead, his knife still on him.
+let private fallen = beach |> withTam (fun tam -> { tam with Life = Dead })
+
+/// The answer applied on a page with these denials.
+let private settledOn change (world: World) said ops =
+    let denials =
+        change
+            { Denials.ofPage world [] with
+                Said = said }
+
+    Decide.applyInOrder
+        { ctx [ 4 ] with
+            Denials = Some denials }
+        world
+        ops
+
+/// The handings over that took the place of a made thing.
+let private takenOn (world: World) said ops =
+    let applied = settledOn id world said ops
+    Expect.isEmpty applied.Rejected "nothing to repair"
+    applied.Taken
+
+let private named (name: string) (world: World) =
+    world.Items.Values |> Seq.filter (fun item -> item.Name = name) |> Seq.toList
+
 
 [<Tests>]
 let tests =
@@ -148,4 +181,122 @@ let tests =
               let applied = Decide.applyInOrder context beach [ take "rope" "nobody"; made "Rope" "mira" ]
               Expect.isEmpty applied.Idle "the made one stands"
               Expect.hasLength applied.Rejected 1 "and the other is repaired"
+          } ]
+
+[<Tests>]
+let onlyMade =
+    testList
+        "a thing taken is only made anew (#424)"
+        [ test "from the dead and from the ground, the thing itself is taken" {
+              let applied = settledOn id fallen "Mira takes his knife." [ made "Fishing Knife" "mira" ]
+              Expect.equal applied.Taken [ 0, take "fishing-knife" "mira" ] "taken"
+              Expect.isEmpty applied.Rejected "nothing to repair"
+
+              Expect.equal
+                  (named "Fishing Knife" applied.World |> List.map _.Holder)
+                  [ HeldBy(CharacterId "mira") ]
+                  "one knife, and it is hers"
+
+              Expect.equal (takenOn beach "I take it." [ made "lamp" "mira" ]) [ 0, take "lamp" "mira" ] "the ground"
+          }
+
+          test "from one who is down outside the party, but never from the living or a member" {
+              let down = beach |> withTam (fun tam -> { tam with Life = Down })
+              let knife = [ made "Fishing Knife" "mira" ]
+              Expect.equal (takenOn down "I take it." knife) [ 0, take "fishing-knife" "mira" ] "down"
+              Expect.isEmpty (takenOn beach "I take it." knife) "Tam lives"
+
+              for attitude in [ Hostile; Friendly ] do
+                  let living = beach |> withTam (fun tam -> { tam with Attitude = attitude })
+                  Expect.isEmpty (takenOn living "I take it." knife) $"{attitude}"
+
+              Expect.isEmpty (takenOn beach "I take it." [ made "Torch" "mira" ]) "Bram's torch"
+          }
+
+          test "a thing out of reach or hidden is not the one" {
+              let away = LocationId "elsewhere"
+              let gone = fallen |> withTam (fun tam -> { tam with Location = away })
+              Expect.isEmpty (takenOn gone "I take it." [ made "Fishing Knife" "mira" ]) "another place"
+
+              let hidden =
+                  { beach with
+                      Items =
+                          beach.Items
+                          |> Map.change
+                              (ItemId "lamp")
+                              (Option.map (fun lamp ->
+                                  { lamp with
+                                      Tags = lamp.Tags.Add "hidden" })) }
+
+              Expect.isEmpty (takenOn hidden "I search." [ made "Lamp" "mira" ]) "hidden"
+          }
+
+          test "none is taken when two could be meant" {
+              let lamp = [ made "Lamp" "mira" ]
+              Expect.isEmpty (takenOn (fst (apply beach [ made "Lamp" "here" ])) "I take it." lamp) "two lie there"
+              Expect.isEmpty (takenOn (fst (apply beach [ made "Lamp" "bram" ])) "I take it." lamp) "Bram has one"
+              Expect.isEmpty (takenOn (fst (apply beach [ made "Brass Lamp" "here" ])) "I take it." lamp) "a brass lamp"
+              Expect.isEmpty (takenOn beach "I take it." [ made "Lamp" "mira"; made "Lamp" "bram" ]) "two are made"
+              Expect.isEmpty (takenOn beach "I take it." [ lot 2 "Lamp" "mira" ]) "two pieces"
+              Expect.isEmpty (takenOn beach "I find another lamp." lamp) "the words ask for one more"
+              Expect.equal (takenOn beach "I take it." lamp) [ 0, take "lamp" "mira" ] "with none of these it is taken"
+              Expect.isEmpty (takenOn beach "I take it." [ made "Oil Lamp" "mira" ]) "another name"
+          }
+
+          test "none is taken when a member pays, when it is not for a member, or when the answer moves it" {
+              let lamp = made "Lamp" "mira"
+              Expect.isEmpty (takenOn beach "I buy it." [ ChangeGold(CharacterId "mira", -1); lamp ]) "bought"
+              Expect.isEmpty (takenOn beach "I leave it." [ made "Lamp" "here" ]) "on the ground"
+              Expect.isEmpty (takenOn beach "I take it." [ take "lamp" "old-tam"; lamp ]) "Tam has it now"
+          }
+
+          test "what the rules refuse to make is not taken" {
+              let refused (denials: Denials.Denials) =
+                  { denials with
+                      Claims =
+                          [ { Actor = CharacterId "mira"
+                              Reason = "Mira is out of reach"
+                              Targets = []
+                              Names = [] } ] }
+
+              let applied = settledOn refused fallen "I take it." [ made "Fishing Knife" "mira" ]
+              Expect.hasLength applied.Rejected 1 "refused"
+              Expect.isEmpty applied.Taken "and not taken"
+              Expect.equal applied.World fallen "nothing moved"
+          }
+
+          test "the thing keeps its own worth, even over the page limit" {
+              let purse value destination =
+                  CreateItem
+                      { Name = "Purse"
+                        Description = "A purse"
+                        Category = ItemCategory.Treasure
+                        SrdKey = None
+                        ValueCp = Some value
+                        Destination = Destination destination
+                        Quantity = 1 }
+
+              let limit = (PageLimit.limits beach).Page
+
+              let holding worth =
+                  Evolve.fold beach (Decide.decide (ctx [ 4 ]) beach (purse worth "here") |> Result.defaultValue [])
+
+
+              Expect.equal
+                  (takenOn (holding (limit + 1)) "I take it." [ purse 100 "mira" ])
+                  [ 0, take "purse" "mira" ]
+                  "the page limit is for what comes in, not for what was there"
+          }
+
+          test "when the rules refuse the handing over, the made one stands" {
+              // The answer goes on with the made one, by the id it would have.
+              let snapped =
+                  settledOn
+                      id
+                      fallen
+                      "I take it."
+                      [ made "Fishing Knife" "mira"; DestroyItem(ItemId "fishing-knife-2", "It snaps.") ]
+
+              Expect.isEmpty snapped.Rejected "the made knife snaps"
+              Expect.isEmpty snapped.Taken "taken, there would be no second knife to snap"
           } ]
