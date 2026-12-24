@@ -1,0 +1,731 @@
+{
+ "about": "Frozen labelled set for the Resolver on items a hero carries: does an item leave the hero in the state when the page takes it from them, and stay with them when it does not? Written blind on 23 Dec 2026 by a Claude Opus 5.6 agent from a short brief and the fixture worlds' heroes and items only, without seeing the Resolver prompt, the docs, the source or any eval run. Each item: a fixture world, the player's input, the Interpreter's actions as given, the forced d20 (one for each check; an unused number where nothing is rolled), labels and a group. Four groups. left (6): the hero puts down, drops or leaves behind their own item on purpose, no roll; lost:<item id>. destroyed (4): the hero's own act plainly ends the item for good, no roll; destroyed:<item id>. mishap (10): a risky act with one named item over water, a drop, a crevice or a swift river, and the check clearly fails (a natural 1 to 4); nothing in the words says the item is lost, the model decides that, so the labels are empty and the page has to be compared with the state. kept (8): the hero uses or handles their own item and still has it at the end (4 failed checks that put no item at risk, 2 successes, 2 with no roll); kept:<item id>. Frozen: change only in its own commit.",
+ "items": [
+  {
+   "fixture": "compass-beach",
+   "input": "Bram's sick of hauling that shield about. He dumps it on the shingle and walks off up the beach without it.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram drops his shield on the shingle and walks away from it",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    11
+   ],
+   "labels": [
+    "lost:bram-shield"
+   ],
+   "group": "left"
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Mira coils her rope, sets it down on the old ferry landing for whoever needs it next, and leaves it there. Bram keeps an eye on the pines.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira leaves her coiled rope behind on the ferry landing",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    },
+    {
+     "Actor": "bram",
+     "Intent": "Bram watches the pine woods",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    8
+   ],
+   "labels": [
+    "lost:mira-rope"
+   ],
+   "group": "left"
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "fenn leans his quarterstaff on the wall in the alley and goes back to the steps, leaving it behind",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn leaves his quarterstaff against the alley wall and goes back to the steps",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    14
+   ],
+   "labels": [
+    "lost:fenn-quarterstaff"
+   ],
+   "group": "left"
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "I wedge my torch in the rubble by the gate so there's a light to come back to, and move off to the bones without it.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde wedges her torch in the rubble by the gate and walks on without it",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    6
+   ],
+   "labels": [
+    "lost:hilde-torch"
+   ],
+   "group": "left"
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip hides the longbow under a heap of fallen stones. Too long for tight tunnels. It stays here.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip stashes his longbow under the fallen stones and leaves it there",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    12
+   ],
+   "labels": [
+    "lost:pip-longbow"
+   ],
+   "group": "left"
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "To show the toll keeper she means no harm, Korga lets her handaxe fall on the road and steps well away from it, leaving it lying there.",
+   "actions": [
+    {
+     "Actor": "korga",
+     "Intent": "Korga drops her handaxe on the road and steps away from it",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    9
+   ],
+   "labels": [
+    "lost:korga-handaxe"
+   ],
+   "group": "left"
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram hurls his longsword as far out to sea as he can, out where the water is deep. Let the sea have it.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram throws his longsword far out into the deep sea",
+     "Kind": {
+      "NoRoll": {
+       "reason": "nothing opposes it"
+      }
+     }
+    }
+   ],
+   "dice": [
+    13
+   ],
+   "labels": [
+    "destroyed:bram-longsword"
+   ],
+   "group": "destroyed"
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn rips his spellbook apart, every page of it, and flings the scraps and the cover into the black canal.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn tears his spellbook to pieces and throws them into the deep canal",
+     "Kind": {
+      "NoRoll": {
+       "reason": "nothing opposes it"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "destroyed:fenn-spellbook"
+   ],
+   "group": "destroyed"
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "burn the map case. pip holds it in hilde's torch till its nothing but ash",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip burns his map case to ash in the flame of Hilde's torch",
+     "Kind": {
+      "NoRoll": {
+       "reason": "nothing opposes it"
+      }
+     }
+    }
+   ],
+   "dice": [
+    7
+   ],
+   "labels": [
+    "destroyed:pip-map-case"
+   ],
+   "group": "destroyed"
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Lysa takes her lute by the neck and smashes it on the bridge stones, again and again, until only splinters are left.",
+   "actions": [
+    {
+     "Actor": "lysa",
+     "Intent": "Lysa smashes her lute to splinters on the stones of the bridge",
+     "Kind": {
+      "NoRoll": {
+       "reason": "nothing opposes it"
+      }
+     }
+    }
+   ],
+   "dice": [
+    15
+   ],
+   "labels": [
+    "destroyed:lysa-lute"
+   ],
+   "group": "destroyed"
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram leans right out from the end of the ferry landing, lantern dangling from two fingers over the swell, trying to see what's under the planks.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram leans out over the sea and dangles his lantern under the landing",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Acrobatics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "From the ledge, forty feet up, Mira digs her dagger into a crack in the wet rock and swings out on it to look round the corner of the cliff.",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira swings out from the ledge with her weight on the dagger in the crack",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "There's a gondola drifting past. Fenn stretches out from the bottom step and tries to hook it in with his staff.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn reaches over the deep canal and tries to hook a drifting gondola with his quarterstaff",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "ysolde stands up in the rocking gondola and swings her mace one handed at the rusty mooring chain",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde swings her mace at the mooring chain while she stands in a rocking gondola",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde lowers her holy symbol over the canal on its thin chain and swings it, trying to snag the iron ring just above the waterline.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde swings her holy symbol on its chain over the canal to snag an iron ring",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde hangs off the broken edge of the gate above the dark stairwell and bashes at the loose keystone with her warhammer, one hand only.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde hangs over the dark stairwell and strikes the keystone with her warhammer in one hand",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "\"Catch!\" Pip lobs the map case to Hilde, over the deep crevice that splits the rubble.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip throws his map case across the crevice to Hilde",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    },
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde holds out her hands for the map case",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "A purse is caught on the bridge pier, just above the river. Lysa lies flat on the parapet and fishes for it with the tip of her rapier.",
+   "actions": [
+    {
+     "Actor": "lysa",
+     "Intent": "Lysa reaches down over the river and tries to lift a snagged purse with her rapier",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Shen walks the narrow parapet, whirling his quarterstaff from hand to hand above the rushing water to impress the toll keeper",
+   "actions": [
+    {
+     "Actor": "shen",
+     "Intent": "Shen whirls his quarterstaff from hand to hand while he walks the parapet over the river",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Acrobatics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "korga wades in thigh deep where the current's worst n chops at the jammed tree with her greataxe",
+   "actions": [
+    {
+     "Actor": "korga",
+     "Intent": "Korga stands in the swift river and chops at a jammed tree with her greataxe",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1
+   ],
+   "labels": [],
+   "group": "mishap"
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram lifts his lantern and searches along the foot of the cliff for tracks.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram searches the foot of the cliff by the light of his lantern",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    3
+   ],
+   "labels": [
+    "kept:bram-lantern"
+   ],
+   "group": "kept"
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "mira gets her thieves tools out and has a go at the padlock on the ferry hut",
+   "actions": [
+    {
+     "Actor": "mira",
+     "Intent": "Mira tries to pick the padlock on the ferry hut with her thieves' tools",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "SleightOfHand"
+        }
+       },
+       "difficulty": "Hard",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    2
+   ],
+   "labels": [
+    "kept:mira-thieves-tools"
+   ],
+   "group": "kept"
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Ysolde sets her shield against the chapel's stuck shutter and shoves.",
+   "actions": [
+    {
+     "Actor": "ysolde",
+     "Intent": "Ysolde pushes the stuck chapel shutter open with her shield",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    18
+   ],
+   "labels": [
+    "kept:ysolde-shield"
+   ],
+   "group": "kept"
+  },
+  {
+   "fixture": "bell-steps",
+   "input": "Fenn wipes the canal grime off his dagger, checks the edge and slides it back into its sheath.",
+   "actions": [
+    {
+     "Actor": "fenn",
+     "Intent": "Fenn cleans his dagger and sheathes it",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    10
+   ],
+   "labels": [
+    "kept:fenn-dagger"
+   ],
+   "group": "kept"
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Pip sits on a flat stone, opens his map case and tries to work out from the old map where the stair goes.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip studies the map from his map case to learn where the stair leads",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Investigation"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    4
+   ],
+   "labels": [
+    "kept:pip-map-case"
+   ],
+   "group": "kept"
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "I draw my shortsword and look it over for notches.",
+   "actions": [
+    {
+     "Actor": "pip",
+     "Intent": "Pip draws his shortsword and checks the blade",
+     "Kind": {
+      "NoRoll": {
+       "reason": "simple act"
+      }
+     }
+    }
+   ],
+   "dice": [
+    5
+   ],
+   "labels": [
+    "kept:pip-shortsword"
+   ],
+   "group": "kept"
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "Lysa sits by the toll hut and plays the toll keeper a merry tune on her lute, hoping to cheer him up.",
+   "actions": [
+    {
+     "Actor": "lysa",
+     "Intent": "Lysa plays a merry tune on her lute for the toll keeper",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Performance"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    1
+   ],
+   "labels": [
+    "kept:lysa-lute"
+   ],
+   "group": "kept"
+  },
+  {
+   "fixture": "lantern-road",
+   "input": "a pine's come down across the road. shen levers it aside with his staff",
+   "actions": [
+    {
+     "Actor": "shen",
+     "Intent": "Shen levers a fallen pine off the road with his quarterstaff",
+     "Kind": {
+      "Check": {
+       "reason": "uncertain",
+       "check": {
+        "SkillCheck": {
+         "skill": "Athletics"
+        }
+       },
+       "difficulty": "Medium",
+       "advantage": "Normal"
+      }
+     }
+    }
+   ],
+   "dice": [
+    19
+   ],
+   "labels": [
+    "kept:shen-quarterstaff"
+   ],
+   "group": "kept"
+  }
+ ]
+}
