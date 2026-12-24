@@ -326,7 +326,7 @@ people's voices a last word after a pause in the same line ("If you ask me, no."
 The narrator had none in about 100,000 lines. A one-word quote was already read with the narrator's words beside it. The gap was a word
 left at the end of a line cut after dots or a stop (`"It sounds... wrong,"`): it now goes with the sentence before it (`Speech.cutWhole`), and the count is 0.
 
-**Seen on the way, not cured:** the narrator leaves out a single word after a dash at the end of a sentence ("...left to say — run."): 33 of 35
+**Seen on the way (cured in section 14):** the narrator leaves out a single word after a dash at the end of a sentence ("...left to say — run."): 33 of 35
 such lines, and people's voices 1 of 17. After a comma it says the word (17 of 17). One sentence in the 12,985 pages has that shape and one more is close to it.
 
 ## 14. The last word after a dash (#447, 24 Dec)
@@ -359,3 +359,16 @@ A last word is lost when it is the last difference between text and hearing, and
 
 *Longer* has a rule, not a mark: if the dash loses 2 or more last words and the comma loses fewer, with no more words misheard in all, every dash becomes a comma.
 Otherwise the fix stays as it is. If time runs out, the lines said both ways count, and mark 1 becomes half of them.
+
+**Result (24 Dec, 21:17 to 21:26, build 8e37ffd7): all four marks pass.** 549 s beside two text evals, at most 28,355 MiB on the card. Slowed by them, a line took about 8 s,
+so all 20 *one* lines were said both ways and only 5 of the 20 *longer* ones.
+
+| | Result |
+|---|---|
+| 1. the fault in play's own form (10) | **17 of 20** last words lost |
+| 2. back with the comma (9 in 10) | **16 of 17**; "stood open, hers." is still lost |
+| 3. lost anew (at most 1) | **0** |
+| 4. ordinary sentences | sent letter for letter as before |
+
+*Longer*: none of the 5 lost its last word with the dash, so by the rule the fix stays as it is. Five lines, with two to four words after the dash,
+are too few to say that longer endings are never lost. Nobody has listened to the sound: Whisper heard it.
