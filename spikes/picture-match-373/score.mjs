@@ -1,10 +1,9 @@
-// The redraw's marks from the readers (docs/design/picture-match.md section 3): `node score.mjs <pack folder> [--pages]`.
-// Written before any marks were read. `opensky` is the readers' own look at M2's second half, which Gemma's `inside` decides.
+// The redraw's marks from the readers (docs/design/picture-match.md section 3): `node score.mjs [--pages]`.
+// Written before any marks were read (then from the pack's files; now from marks.jsonl). `opensky` is the readers' own look at M2's second half, which Gemma's `inside` decides.
 import { readFileSync } from 'node:fs'
-const [folder, pagesToo] = process.argv.slice(2)
+const pagesToo = process.argv.includes('--pages')
 const lot = JSON.parse(readFileSync(new URL('redraw.json', import.meta.url)))
-const marks = ['a1', 'a2', 'b1', 'b2'].flatMap(name =>
-  JSON.parse(readFileSync(`${folder}/marks-${name}.json`, 'utf8')).map(mark => ({ ...mark, Reader: name[0] })))
+const marks = readFileSync(new URL('marks.jsonl', import.meta.url), 'utf8').trim().split('\n').map(line => JSON.parse(line))
 const of = (arm, row) => marks.filter(mark => mark.Id === row.Id && mark.Picture === (row.One === arm ? 1 : 2))
 for (const row of lot) for (const arm of ['head', 'new']) if (of(arm, row).length !== 2) throw new Error(`page ${row.Id} ${arm}: ${of(arm, row).length} marks`)
 const all = (arm, rows) => rows.flatMap(row => of(arm, row))
