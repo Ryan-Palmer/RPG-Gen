@@ -87,7 +87,13 @@ let tests =
                           let world = atLevel level opened
 
                           for line in script.EnumerateArray() do
-                              let input = line.GetString() |> string
+                              let words =
+                                  if line.ValueKind = System.Text.Json.JsonValueKind.Object then
+                                      line.GetProperty "Press"
+                                  else
+                                      line
+
+                              let input = words.GetString() |> string
 
                               Expect.isEmpty
                                   (ClassFeatures.offered world input world.Party)

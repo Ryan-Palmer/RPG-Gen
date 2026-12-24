@@ -234,7 +234,8 @@ let private madeFor (world: World) (owner: CharacterId) (wanted: (string * ItemK
           if equip then
               Equipped(owner, item.Id) ])
 
-/// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped and their own extras. Someone the
+/// A new NPC from an SRD stat block (or a commoner), with the stat block's gear equipped, what a commoner's look says
+/// that they have (#442), and their own extras. Someone the
 /// player asked for looks as the player said (#222), someone given to the arc is who they were given as (#331), and
 /// someone the arc cast has the arc's pronouns (#311), whoever makes them: the arc, or a page's own op.
 let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: CharacterId) =
@@ -284,7 +285,8 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
           DeathSaves = None
           Joined = None
           Brought = None
-          Pronouns = given |> Option.bind _.Pronouns |> Option.orElse cast |> Option.orElse spec.Pronouns }
+          Pronouns = given |> Option.bind _.Pronouns |> Option.orElse cast |> Option.orElse spec.Pronouns
+          FightsWith = None }
 
     let wanted =
         [ for key in statBlock.Gear do
@@ -292,6 +294,9 @@ let newNpc (world: World) (spec: NewCharacter) (home: LocationId) (id: Character
               | Some weaponData, _ -> weaponData.Name, Weapon key, true
               | None, Some armorData -> armorData.Name, Armor key, true
               | None, None -> ()
+          match Arms.withLook character spec.Carrying with
+          | Some(name, kind) -> name, kind, kind.IsWeapon
+          | None -> ()
           for name in spec.Carrying do
               name, Gear, false ]
 

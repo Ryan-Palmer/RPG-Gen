@@ -102,7 +102,7 @@ let tests =
 
               Expect.equal
                   (World.itemsHeldBy tam after |> List.map _.Name |> List.sort)
-                  [ "Club"; "Lantern"; "Wet Satchel" ]
+                  [ "Lantern"; "Wet Satchel" ]
                   "one lantern"
           }
 

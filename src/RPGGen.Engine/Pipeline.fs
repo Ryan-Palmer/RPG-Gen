@@ -513,7 +513,9 @@ let private closeStage
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
 /// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
 /// reads; `given`: whom the player gave an act.
+/// `hidden`: places that the request may not hold, though the players know of them (a journey's page, #348).
 let private narrationRequest
+    (hidden: Set<LocationId>)
     (before: World)
     (after: World)
     (pages: Page list)
@@ -525,7 +527,12 @@ let private narrationRequest
     =
     let beat = resolution.Beat
     let writing = String.concat "\n" [ beat; resolution.Summary; resolution.Illustration.Shot ]
-    let seen = PlayersView.seenOn pages allEvents writing after
+
+    let seen =
+        let seen = PlayersView.seenOn pages allEvents writing after
+
+        { seen with
+            Unknown = Set.union seen.Unknown hidden }
 
     // The next round's start is the next page's business, not a fact of this one.
     let facts =
@@ -703,6 +710,13 @@ let private writeTurn
             else
                 closeStage header number pages before resolved resolverStep mechanics play
 
+        // The first page to walk a way as a journey gives it its length (#348).
+        let closing =
+            if play.IsSome || fallen.IsSome then
+                closing
+            else
+                closing @ Road.measured before answered.Time (mechanics.Events @ resolverStep.Events)
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
@@ -736,7 +750,16 @@ let private writeTurn
         let! narration, narrateCall =
             narrate
                 engine
-                (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
+                (narrationRequest
+                    Set.empty
+                    before
+                    after
+                    pages
+                    told
+                    (played |> List.map _.Actor)
+                    resolution
+                    allEvents
+                    play
                  + CompanionPrompts.joinNote after joinAnswer
                  + aftermathNote)
                 emit
@@ -804,6 +827,97 @@ let private writeTurn
         return page
     }
 
+/// A page that is only a journey (#348): code makes it, the Narrator tells it.
+let private journeyPage
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (input: string)
+    (journey: Road.Journey)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let total = Stopwatch.StartNew()
+        use span = Telemetry.span "turn"
+        span.Tag("rpggen.story", header.Id)
+        span.Tag("rpggen.page", pages.Length)
+        span.Tag("rpggen.input", input)
+        emit (Stage "rolling")
+        let page, note = JourneyStep.draft header pages input journey
+        let before = Evolve.ofPages pages
+        let after = Evolve.fold before page.Events
+        emit (Resolved(page.Beat, page.Summary, 0, page.Shot))
+        emit (Stage "narrating")
+
+        let! narration, call =
+            match note with
+            | None ->
+                emit (NarrationDelta page.Narration)
+                TaskResult.ok (page.Narration, None)
+            | Some note ->
+                let resolution =
+                    { Beat = page.Beat
+                      Time = Moments 1
+                      Ops = []
+                      Illustration = page.Shot |> Option.defaultValue { Shot = ""; Mood = "" }
+                      Summary = page.Summary }
+
+                // The Narrator is given no place that the journey is not about.
+                let hidden =
+                    let about =
+                        page.Events
+                        |> List.collect (function
+                            | RoadTaken(through, _) -> through
+                            | _ -> [])
+
+                    Set.difference
+                        (Set.ofSeq after.Locations.Keys)
+                        (Set.ofList ([ before.PartyLocation; after.PartyLocation; journey.Goal ] @ about))
+
+                let request =
+                    narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
+
+                narrate engine (request + note) emit ct
+
+        let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
+        let settingClock = Stopwatch.StartNew()
+
+        let seen =
+            PlayersView.worldWith pages page.Events (String.concat "\n" [ narration; page.Summary; shot ]) after
+
+        let! setting = askSetting (settingOdds engine) seen shot ct
+
+        let page =
+            { page with
+                Narration = narration
+                Setting = setting
+                Timings =
+                    Map
+                        [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
+                          "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                          "setting", seconds settingClock
+                          "total", seconds total ] }
+
+        emit (PageReady page)
+        return page
+    }
+
+/// The journey that this turn is by itself (#348): the map's button was pressed for a place that the party may set out
+/// for, and a road leads there. Error: it may not. None: words like any others, also for a place a few steps away.
+let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option, string> =
+    match sent.Toward with
+    | None -> Ok None
+    | Some toward ->
+        let world = Evolve.ofPages pages
+        let seen = PlayersView.seen pages "" world
+        // As the map has it (`Chart.ofPages`), so that nothing it offers is refused.
+        let visited = pages |> Seq.collect _.Events |> Evolve.visited
+
+        match Travel.maySetOut seen visited toward with
+        | Ok() -> Ok(Road.alone pages world toward)
+        | Error _ -> Error "the party cannot set out for there now"
+
 /// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
 /// (#224: whether they mean to ask someone into the party; #297: what the heroes do in a fight).
 let turnOrAsk
@@ -815,10 +929,15 @@ let turnOrAsk
     ct
     =
     task {
-        match! writeTurn engine header pages sent emit ct with
-        | Ok page -> return Ok(Written page)
-        | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
-        | Error(Broke error) -> return Error error
+        match journeyOf pages sent with
+        | Error reason -> return Error reason
+        | Ok(Some journey) ->
+            return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
+        | Ok None ->
+            match! writeTurn engine header pages sent emit ct with
+            | Ok page -> return Ok(Written page)
+            | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
+            | Error(Broke error) -> return Error error
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.
@@ -834,7 +953,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                 send
                     { Input = input
                       Answering = true
-                      Invites = invites }
+                      Invites = invites
+                      Toward = None }
             | written -> Threading.Tasks.Task.FromResult written
 
         match turned with

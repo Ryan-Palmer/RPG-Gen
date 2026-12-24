@@ -308,7 +308,8 @@ let stepTests =
                     Plan = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                     Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                     Arc = None
-                    Looks = None }
+                    Looks = None
+                    Ways = None }
 
               let! opened = written stories broken logged.Enqueue [] (page 0) ignore
               Expect.isOk opened "the page is written all the same"

@@ -1,9 +1,9 @@
 // #414: is the page the same with another build of web/? No model, no GPU.
-//   node spikes/web-414/tour.mjs <web folder> <out folder> [port]     plays one tour of the fake engine's page
+//   node spikes/web-414/tour.mjs <web folder> <out folder> [port] [reader]  plays the fake engine's page, or one reader's part
 //   node spikes/web-414/tour.mjs --compare <out folder> <out folder>  says what differs
 // One server is started with a fresh story folder; the browser is given the page's files from <web folder>. At each stop
 // every element is written down: its words, attributes, place, size and whole computed style (::before and ::after too),
-// and a picture is taken. Compare one build with itself first: what differs then is the noise.
+// and a picture is taken; what each reader's page posted is kept too (<reader>-posts.json). Compare one build with itself first: what differs then is the noise.
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -21,7 +21,7 @@ if (process.argv[2] === "--compare") {
   for (const file of stops(left).filter((file) => !missing.includes(file))) {
     const [before, after] = [left, right].map((folder) => JSON.parse(readFileSync(path.join(folder, file), "utf8")));
     const picture = file.replace(".json", ".png");
-    if (!readFileSync(path.join(left, picture)).equals(readFileSync(path.join(right, picture)))) (pictures++, console.log(`picture ${picture}`));
+    if (existsSync(path.join(left, picture)) && !readFileSync(path.join(left, picture)).equals(readFileSync(path.join(right, picture)))) (pictures++, console.log(`picture ${picture}`));
     elements += before.length;
     if (before.length !== after.length) console.log(`${file}: ${before.length} elements, then ${after.length}`);
     before.forEach((one, index) => {
@@ -102,11 +102,17 @@ const errors = [];
 
 /** One reader: a screen size and saved settings. */
 async function reader(label, viewport, settings, tour) {
+  if (process.argv[5] && process.argv[5] !== label) return;
   const context = await browser.newContext({ viewport, reducedMotion: "reduce", baseURL: address });
   context.setDefaultTimeout(30_000);
   if (settings) await context.addInitScript((saved) => localStorage.setItem("rpggen.settings", saved), JSON.stringify(settings));
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(`${label}: ${error.message}`));
+  const posts = [];
+  page.on("request", (request) => {
+    const at = new URL(request.url()).pathname;
+    if (request.method() === "POST") posts.push({ at, body: request.postData() ?? "", type: request.headers()["content-type"] ?? "" });
+  });
   page.on("dialog", (dialog) => void dialog.accept());
   await page.route(
     (url) => url.origin === address && (url.pathname === "/" || /^\/[\w-]+\.(js|css)$/.test(url.pathname)),
@@ -148,6 +154,7 @@ async function reader(label, viewport, settings, tour) {
     await page.waitForTimeout(600); // its picture and its voice
   };
   await tour({ page, stop, open, newStory, turn, button: (name) => page.getByRole("button", { name, exact: true }) });
+  writeFileSync(path.join(out, `${label}-posts.json`), plain(JSON.stringify(posts)));
   await context.close();
   console.log(`${label}: ${count} stops`);
 }
@@ -279,7 +286,83 @@ async function play({ page, stop, open, newStory, turn, button }) {
   await stop("talk-left");
 }
 
+/** The map (#340): its slips, two sheets, and the leaf before the first way out of a region. The fake story has one sheet:
+ *  the server's answer is changed. No turn is sent. */
+async function map({ page, stop, open, button }) {
+  let change = (view) => {
+    const [here, there] = [true, false].map((at) => view.Map.Places.find((place) => place.Here === at));
+    there.Ways = [{ To: here.Id, ToName: here.Name, Label: "the shore path" }];
+  };
+  await page.route("**/api/stories/silver-compass", async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    change(view);
+    await route.fulfill({ response, json: view });
+  });
+  await page.route("**/api/stories/silver-compass/turns", (route) => route.abort());
+  const places = () => page.locator('[data-panel="places"].ribbon').click();
+  const other = page.locator(".map-spot:not(.here)").first();
+  const press = (at) => at.press("Enter"); // under a slip on a phone, a click may not reach it
+  // A turn that fails shows why for a moment, then the book turns back to its last page.
+  const refused = async () => {
+    await page.locator("#status.error").waitFor();
+    await page.locator("#input:enabled").waitFor();
+    await page.waitForTimeout(1500);
+  };
+  await open("silver-compass");
+  await places();
+  await press(other);
+  await stop("slip");
+  await page.locator(".map-ways .map-page").first().click();
+  await stop("slip-of-the-way");
+  await button("Put the slip away").click();
+  await stop("slip-away");
+  await press(other);
+  await page.locator(".map-go").click();
+  await refused();
+  await stop("gone-back");
+
+  change = (view) => {
+    const [here, there] = [true, false].map((at) => view.Map.Places.find((place) => place.Here === at));
+    there.At = { Sheet: 2, X: 640, Y: 470 };
+    there.SetOut = true;
+    there.Kind = "ruin";
+    there.Leaf = { Leaving: "The Low Country", Toward: "The High Moors", Days: 4, Open: ["The miller's son"], Unseen: ["Osier Fen"] };
+    view.Map.Roads = [];
+    view.Map.Regions = [{ Sheet: 1, Name: "The Low Country" }, { Sheet: 2, Name: "The High Moors" }];
+    view.Map.Leaving = [{ From: here.Id, Region: "The High Moors" }];
+    view.Going = { Id: "far-mill", Name: "Far Mill" };
+  };
+  await open("silver-compass");
+  await stop("going-on");
+  await places();
+  await stop("sheet-one");
+  await press(button("The next sheet"));
+  await stop("sheet-two");
+  await press(other);
+  await page.locator(".map-go").click();
+  await stop("leaf");
+  await button("Not yet").click();
+  await stop("leaf-away");
+  await page.locator(".map-go").click();
+  await button("Set out").click();
+  await refused();
+  await stop("set-out");
+
+  change = (view) => view.Map.Places.forEach((place) => Object.assign(place, { Kind: "under", State: place.Here ? "visited" : "sight", SetOut: false, Ways: [], Pages: [1, 2, 4] }));
+  await open("silver-compass");
+  await places();
+  await press(other);
+  await stop("no-way-there");
+  await press(page.locator(".map-spot.here"));
+  await stop("runs-of-pages");
+  await page.locator('.map-page[data-page="4"]').click();
+  await stop("page-from-the-map");
+}
+
 try {
+  await reader("map", wide, undefined, map);
+  await reader("map-phone", phone, undefined, map);
   await reader("wide", wide, undefined, look);
   await reader("phone", phone, undefined, look);
   await reader("large-contrast", { width: 1100, height: 700 }, { size: "larger", contrast: "high", motion: "reduce", suggest: "off", music: "off" }, look);

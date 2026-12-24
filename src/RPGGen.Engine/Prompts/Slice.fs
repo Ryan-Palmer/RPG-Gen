@@ -96,11 +96,11 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
 /// `concept`: whether the line shows the person's Concept (never an arc-made person's in the players' view: it is the
-/// arc's secret role, #238). A harmless commoner's club is left out (`Arms.told`, #429).
+/// arc's secret role, #238).
 let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (character: Character) =
     let held =
         World.itemsHeldBy character.Id world
-        |> List.filter (fun item -> live item && shows item.Id && Arms.told world item.Id)
+        |> List.filter (fun item -> live item && shows item.Id)
         |> List.map _.Name
 
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
@@ -369,8 +369,7 @@ let rolls (world: World) (results: RollResult list) =
     |> List.map (fun result -> "- " + rollLine world result)
     |> fun lines -> String.Join("\n", lines)
 
-/// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator). Nothing of the club a harmless
-/// commoner is made with (`Arms.told`, #429): "Wenna readies Club" put it in her hand on 97% of the pages that met one.
+/// Events rendered as plain facts (for the Resolver after mechanics, and for the Narrator).
 let facts (before: World) (after: World) (events: Event list) =
     let characterName id = name after id
     let locationName id = after.Locations.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.location id)
@@ -405,7 +404,6 @@ let facts (before: World) (after: World) (events: Event list) =
     [ for index, (change, next) in List.indexed withNext do
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
-          | ItemCreated item when not (Arms.told after item.Id) -> ()
           | ItemCreated item -> $"there is {item.Name}: {item.Description}"
           | LocationCreated location -> $"a place: {location.Name}, {location.Description}"
           | ExitAdded(from, way) -> $"from {locationName from}, {way.Label} leads to {locationName way.To}"
@@ -451,8 +449,9 @@ let facts (before: World) (after: World) (events: Event list) =
               | _ -> "the party has slept, and wakes"
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
-          | Equipped(_, item) when not (Arms.told after item) -> ()
           | Equipped(who, item) -> $"{characterName who} readies {itemName item}"
+          | TookUp(who, OwnThing.Thing item) -> $"{characterName who} fights with {itemName item}"
+          | TookUp(who, OwnThing.BareHands) -> $"{characterName who} fights with bare hands"
           | GoldChanged(who, cp) when cp > 0 -> $"{characterName who} gains {Gold.words cp}"
           | GoldChanged(who, cp) -> $"{characterName who} pays {Gold.words -cp}"
           | DescriptionUpdated(_, text) -> text
@@ -549,6 +548,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | AttitudeChanged(who, _)
     | LevelGained(who, _, _)
     | Equipped(who, _)
+    | TookUp(who, _)
     | GoldChanged(who, _)
     | CombatantLeft(who, _)
     | CompanionLeft(who, _, _)

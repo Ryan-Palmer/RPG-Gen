@@ -27,6 +27,8 @@
     <Compile Include="SetPieceFixtures.fs" />
     <Compile Include="SetPieceSet.fs" />
     <Compile Include="DangerSet.fs" />
+    <Compile Include="RoadSet.fs" />
+    <Compile Include="JourneySet.fs" />
     <Compile Include="CreatureSet.fs" />
     <Compile Include="SideQuestSet.fs" />
     <Compile Include="Metrics\ProseMetrics.fs" />
@@ -36,6 +38,7 @@
     <Compile Include="Metrics.fs" />
     <Compile Include="Scorecard.fs" />
     <Compile Include="Metrics\SamenessMetrics.fs" />
+    <Compile Include="Metrics\RoadMetrics.fs" />
     <Compile Include="Runner.fs" />
     <Compile Include="ExploitFixtures.fs" />
     <Compile Include="InviteSet.fs" />
@@ -86,6 +89,7 @@
     <Compile Include="Commands\EdgesCommand.fs" />
     <Compile Include="Commands\SetPiecesCommand.fs" />
     <Compile Include="Commands\DangersCommand.fs" />
+    <Compile Include="Commands\RoadsCommand.fs" />
     <Compile Include="Commands\CreaturesCommand.fs" />
     <Compile Include="Commands\ExploitsCommand.fs" />
     <Compile Include="Commands\GiftsCommand.fs" />
