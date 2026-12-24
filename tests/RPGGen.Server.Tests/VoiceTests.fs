@@ -154,6 +154,36 @@ let private spoken (order: string list) =
     |> List.filter _.StartsWith("say")
     |> List.map (fun line -> line.Substring(line.IndexOf ':' + 2))
 
+/// A page these people come in on, where the party is at its end.
+let private bringing (people: Character list) =
+    let place = (Evolve.ofPages (before @ [ quoting ])).PartyLocation
+
+    { quoting with
+        Events =
+            quoting.Events
+            @ (people
+               |> List.map (fun person ->
+                   CharacterCreated
+                       { person with
+                           Location = place
+                           Kind = NonPlayer })) }
+
+/// Someone new, by this name, with a look of their own.
+let private called (name: string) =
+    { keeper with
+        Id = CharacterId(Slug.ofName name)
+        Name = name
+        Visual = $"the look of {name}" }
+
+/// Store this page and take its last steps, with `plotter`.
+let private pageWith voice plotter stories header page =
+    let engraver = Pictures.none () |> Pictures.withPlotter plotter |> Pictures.withVoice voice
+
+    engraver,
+    Pictures.pageThenPicture engraver stories header before (writer (Ok page)) ignore ignore CancellationToken.None
+
+let private noPlot: Plots.Plotter = fun _ _ -> Task.FromResult()
+
 [<Tests>]
 let tests =
     testList
@@ -638,6 +668,131 @@ let tests =
                           Expect.isOk (Voice.pruneClips stories story) "pruned"
                           Expect.isTrue (File.Exists(file (Clips.path person))) "a person of the story"
                           Expect.isFalse (File.Exists(file "clips/a-stranger.wav")) "nobody else"
+                      })
+          }
+
+          testTask "after a page's last step everybody here without a voice gets one, once (#445)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let anna, bert = called "Anna", called "Bert"
+
+                          let page =
+                              bringing
+                                  [ anna
+                                    bert
+                                    { called "Dead" with Life = Life.Dead }
+                                    { called "Hidden" with
+                                        Tags = Set [ "hidden" ] }
+                                    { called "Plain" with
+                                        Visual = PlayersView.publicLook }
+                                    { called "Older" with Pronouns = None } ]
+
+                          let order = ConcurrentQueue<string>()
+                          let voice = Voice.start (recording order) nobody stories ignore
+                          let plotter: Plots.Plotter = fun _ _ -> task { order.Enqueue "plot" }
+                          let _, turn = pageWith voice plotter stories header page
+                          let! _ = turn
+
+                          Expect.equal
+                              (order |> Seq.skipWhile ((<>) "plot") |> List.ofSeq)
+                              [ "plot"; "design: A man, the look of Anna"; "design: A man, the look of Bert" ]
+                              "after the plot step, one at a time, and nobody else"
+
+                          order.Clear()
+                          let stored = Expect.wantOk (Store.load stories header.Id) "loads"
+                          do! Voice.makeAhead voice header.Id stored.Pages
+                          Expect.isEmpty order "none is made again"
+
+                          do!
+                              Voice.readPage
+                                  (Voice.start (recording order) (speaks anna) stories ignore)
+                                  header.Id
+                                  [ quoting ]
+
+                          Expect.isFalse (order |> Seq.exists _.StartsWith("design")) "nor before their first line"
+                          Expect.exists order _.StartsWith("say as [A man, the look of Anna]") "which is in it"
+                      })
+          }
+
+          testTask "a player who goes on stops the voice made ahead: nothing of it is kept, and no other begins (#445)" {
+              // Stopped during a first take, and during a child's second.
+              for first, takes in
+                  [ called "Anna", 1
+                    { called "Abe" with
+                        Visual = "a skinny boy" },
+                    2 ] do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              let started = TaskCompletionSource()
+                              let designs = ConcurrentQueue<unit>()
+
+                              let slow =
+                                  { recording (ConcurrentQueue()) with
+                                      Design =
+                                          fun _ _ stop ->
+                                              task {
+                                                  designs.Enqueue()
+
+                                                  if designs.Count = takes then
+                                                      started.SetResult()
+                                                      do! Task.Delay(Timeout.Infinite, stop)
+
+                                                  return Ok(tone 200.0)
+                                              } }
+
+                              let logged = ConcurrentQueue<string>()
+                              let people = [ first; called "Bert" ]
+                              let clip person = Path.Combine(Store.folder stories header.Id, Clips.path person)
+                              let voice = Voice.start slow nobody stories logged.Enqueue
+                              let engraver, turn = pageWith voice noPlot stories header (bringing people)
+                              do! started.Task.WaitAsync(TimeSpan.FromSeconds 5.0)
+                              do! (Pictures.settled engraver).WaitAsync(TimeSpan.FromSeconds 5.0)
+                              let! _ = turn
+                              Expect.equal designs.Count takes "no other began"
+                              Expect.isEmpty logged "it is no fault"
+                              Expect.isFalse (people |> List.exists (clip >> File.Exists)) "nothing is kept"
+
+                              let stored = Expect.wantOk (Store.load stories header.Id) "loads"
+
+                              let quick =
+                                  { slow with
+                                      Design = fun _ _ _ -> Task.FromResult(Ok(tone 200.0)) }
+
+                              do! Voice.makeAhead (Voice.start quick nobody stories ignore) header.Id stored.Pages
+                              Expect.all people (clip >> File.Exists) "the next page makes them"
+                          })
+          }
+
+          testTask "a voice that cannot be made ahead costs nobody else theirs (#445)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let failing =
+                              { recording (ConcurrentQueue()) with
+                                  Design =
+                                      fun description _ _ ->
+                                          Task.FromResult(
+                                              if description.Contains "Anna" then Error "silent" else Ok [| 1uy |]
+                                          ) }
+
+                          let logged = ConcurrentQueue<string>()
+                          let voice = Voice.start failing nobody stories logged.Enqueue
+
+                          let _, turn =
+                              pageWith voice noPlot stories header (bringing [ called "Anna"; called "Bert" ])
+
+                          let! result = turn
+                          Expect.isOk result "the page"
+                          let clip name = Path.Combine(Store.folder stories header.Id, Clips.path (called name))
+                          Expect.isFalse (File.Exists(clip "Anna")) "none for her"
+                          Expect.isTrue (File.Exists(clip "Bert")) "one for him"
+
+                          Expect.exists
+                              logged
+                              (fun line -> line.Contains "anna" && line.Contains "silent")
+                              "the reason is logged"
                       })
           }
 
