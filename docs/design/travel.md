@@ -231,10 +231,12 @@ it goes as it does now; a second question, `firstcheck`, finds them, asked only 
 | P3 | 16 quiet journeys, 4 with nights | at least 15 have no event and no new person |
 | P4 | all 48 | at least 47 end where code put the party; none names a place the players do not know |
 | P5 | the 4 pages of news about a place | none says that something waits there |
-| S1 | Three openings with roads, 12 turns, 2 seeds, 72 turns | no failed turn, no broken invariant, at least one journey in 5 of 6 stories |
+| S1 | Three openings with roads (`run roads --seeds 2`), 12 turns, 2 seeds, 72 turns | no failed turn, no broken invariant, at least one journey in 5 of 6 stories |
 | S2 | The same | p95 of `setoutcheck` at most 0.5 s; a journey page is no slower than an ordinary one |
 
 Reported, not marks: how many new ways came out as each length, and how often a road was stopped.
+
+*S1 and S2 as they are run (#451, written before any run).* The set is `evals/scenarios/roads/`, one story for each opening. Setup puts three places on the map: two hours, half a day, and two days beyond that. Every other line presses the map's button: on to where the party was going, else to the place it has been to least, among those that the map offers with a road. If there is none, the line's words are played and the log says `NO ROAD`. The scorecard's `Roads` counts the journeys, nights, stops and lengths. S1 stands as written. Of S2, the first half has nothing to measure: `setoutcheck` was never built. The second half is read as: the p95 of the journey pages' writing time is at most the p95 of the other turn pages'.
 
 **Before the blind sets** there is a tuning set of 24 ways and 24 lines. Each blind set is written and labelled by fresh readers, is run once, and is made up: nothing comes from saved stories. If L or G fails, that question
 goes back to design and is not patched. If only G fails, the map's button can land without the typed words.

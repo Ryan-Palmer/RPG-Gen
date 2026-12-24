@@ -1,0 +1,22 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {"CreateLocation": {"Name": "The Ram Pens", "Description": "A maze of dry stone pens on a windy shoulder of the hill, half a day's walk down the road from the Broken Gate.", "Visual": "A maze of dry stone pens on a windy shoulder of the hill, half a day's walk down the road from the Broken Gate.", "ConnectTo": "here", "WayThere": "the hill road, half a day's walk down to the pens", "WayBack": "the hill road back, half a day's walk up", "PartyEntersNow": false}},
+    {"CreateLocation": {"Name": "Cobbler's Rest", "Description": "A stone shelter with a row of old boots nailed over its door, two hours' walk from the Broken Gate.", "Visual": "A stone shelter with a row of old boots nailed over its door, two hours' walk from the Broken Gate.", "ConnectTo": "here", "WayThere": "the drovers' path, two hours' walk to the shelter", "WayBack": "the drovers' path back, two hours' walk", "PartyEntersNow": false}},
+    {"CreateLocation": {"Name": "Tilerstown", "Description": "A steep town where every wall and every roof is slate, two days' walk beyond the ram pens.", "Visual": "A steep town where every wall and every roof is slate, two days' walk beyond the ram pens.", "ConnectTo": "the-ram-pens", "WayThere": "the slate road, two days' walk to the town", "WayBack": "the slate road back, two days' walk", "PartyEntersNow": false}}
+  ],
+  "script": [
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look around, and talk to whoever is here.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We ask what the news is on the road.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We see what there is to eat, and rest our feet for a moment.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look for anything unusual here.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We keep out of any trouble, and tell each other what we have seen today.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look back along the way we came."
+  ]
+}
