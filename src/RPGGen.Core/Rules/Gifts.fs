@@ -39,7 +39,7 @@ let private isDebt (start: World) (who: CharacterId) (op: Op) =
             promise.From = who
             && match promise.Item with
                | Some owed -> owed = item
-               | None -> worth > 0 && worth <= promise.Cp)
+               | None -> worth > 0 && worth <= promise.Amount)
     | _ -> false
 
 /// The accepted ops that nothing stands behind, by position, each with its reason:

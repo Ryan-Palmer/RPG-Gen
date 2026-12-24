@@ -574,7 +574,7 @@ let tests =
                         PromiseMade
                             { Id = PromiseId "debtor-1"
                               From = CharacterId "debtor"
-                              Cp = 200
+                              Amount = 2
                               Item = None
                               For = "the wheel"
                               Made = after.Clock
@@ -935,20 +935,20 @@ let tests =
                 }
 
                 test "it stands until they leave, costs whole gold or a hand, and goes the whole way" {
-                    let pages = arrivedAtHub @ [ page 2 [ RideOffered { Toward = kiln; Gold = 1 } ]; page 3 [] ]
+                    let pages = arrivedAtHub @ [ page 2 [ RideOffered { Toward = kiln; Fare = 1 } ]; page 3 [] ]
                     let world = Evolve.ofPages pages
                     Expect.isSome world.Ride "it waits"
                     let board payer = Road.board (Rng.fixedRolls [ 1 ]) pages world payer
                     let paid = Evolve.fold world (Expect.wantOk (board (Some heroes.Head)) "paid")
                     Expect.equal paid.PartyLocation kiln "past the quarry"
                     Expect.equal paid.Passed (Set.singleton quarry) "seen from the cart"
-                    Expect.equal (mira' paid).Gold ((mira' world).Gold - 100) "1 gold"
+                    Expect.equal (mira' paid).Purse ((mira' world).Purse - 1) "1 gold"
                     let worked = Evolve.fold world (Expect.wantOk (board None) "a hand with the load")
-                    Expect.equal (mira' worked).Gold (mira' world).Gold "for nothing"
+                    Expect.equal (mira' worked).Purse (mira' world).Purse "for nothing"
                     Expect.isNone worked.Ride "taken"
                     Expect.isNone (Evolve.fold world [ went foot ]).Ride "gone when they leave"
 
-                    let poor = Evolve.fold world [ GoldChanged(heroes.Head, -(mira' world).Gold) ]
+                    let poor = Evolve.fold world [ GoldChanged(heroes.Head, -(mira' world).Purse) ]
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages poor (Some heroes.Head)) "cannot pay"
                     let fallen = Evolve.fold world [ LifeChanged(heroes.Head, Dead) ]
                     Expect.isError (Road.board (Rng.fixedRolls [ 1 ]) pages fallen (Some heroes.Head)) "nor the dead"

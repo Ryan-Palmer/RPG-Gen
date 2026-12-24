@@ -14,7 +14,7 @@ const scrollTo = (part: Locator) => expect(() => part.scrollIntoViewIfNeeded({ t
 
 interface View {
   Header: { Title: string; Follows?: { Story: string; Book: number }; MayFollow: boolean };
-  Party: { Name: string; Pronouns?: string; Concept: string; Gold: number; Items: { Name: string }[] }[];
+  Party: { Name: string; Pronouns?: string; Concept: string; Purse: number; Items: { Name: string }[] }[];
   Ended: boolean;
 }
 
@@ -71,7 +71,7 @@ test("a closed book offers the next one, which opens with the same party and its
   expect(after.Header.Follows).toEqual({ Story: first, Book: 2 });
   expect(before.Header.MayFollow).toBe(true);
   expect(after.Header.MayFollow).toBe(false);
-  const carried = (view: View) => view.Party.map(({ Name, Gold, Items }) => ({ Name, Gold, Items: Items.map((item) => item.Name) }));
+  const carried = (view: View) => view.Party.map(({ Name, Purse, Items }) => ({ Name, Purse, Items: Items.map((item) => item.Name) }));
   expect(carried(after)).toEqual(carried(before));
   expect(after.Party.map((member) => member.Pronouns)).toEqual(after.Party.map(() => "they/them"));
   expect(after.Party.map((member) => member.Concept)).toEqual([

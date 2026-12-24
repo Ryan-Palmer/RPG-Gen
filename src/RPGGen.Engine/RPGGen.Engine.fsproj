@@ -22,6 +22,7 @@
     <Compile Include="Prompts\LookPrompts.fs" />
     <Compile Include="Prompts\RoadPrompts.fs" />
     <Compile Include="Prompts\NotebookPrompts.fs" />
+    <Compile Include="Prompts\OutcomePrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />

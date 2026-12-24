@@ -1,13 +1,10 @@
 /// A trader's counter (#328, docs/design/trade-screen.md): what is for sale and for how much, what an offer brings, and
-/// the events of a deal. Pure. The page only shows what these say. Everything here is in whole gold.
+/// the events of a deal. Pure. The page only shows what these say. All sums are gold.
 module RPGGen.Core.Trade
 
 open System
 open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
-
-/// `Character.Gold` and a treasure's worth are still in copper; both go to gold with #329, and this goes with them.
-let private copper = 100
 
 let private day (world: World) = World.minutes world.Clock / 1440
 
@@ -67,7 +64,7 @@ let private good (item: Item) =
 
     match item.Kind, price with
     // One worth for the stack, however many pieces.
-    | Treasure cp, _ -> whole (max 1 ((cp + copper - 1) / copper))
+    | Treasure worth, _ -> whole (max 1 worth)
     | _, Some price ->
         { Item = item
           Lot = price.Lot
@@ -157,9 +154,6 @@ let party (world: World) = world.Party |> List.choose world.Characters.TryFind
 
 /// Whether what the party gets can go to them.
 let mayCarry (member': Character) = member'.Life <> Dead
-
-/// The whole gold in a purse.
-let purse (character: Character) = character.Gold / copper
 
 // ---------- The offer ----------
 
@@ -262,7 +256,7 @@ let private termsOf (world: World) (shop: Shop) (stock, goods, sold) =
     let kindness = if mood world shop = Warm then gear / 10 else 0
     let price = got - given - kindness
     let fair = max -shop.Till price
-    let purse = party world |> List.sumBy purse
+    let purse = party world |> List.sumBy _.Purse
 
     let firm =
         if (mood world shop).IsCool then Some "marked prices only today"
@@ -413,18 +407,18 @@ let private hand (pieces: int) (toward: CharacterId) (joins: ItemId -> bool) (wo
 /// The receiver's purse first, then the others'.
 let private pay (world: World) (receiver: CharacterId) (coin: int) =
     if coin < 0 then
-        [ GoldChanged(receiver, -coin * copper) ]
+        [ GoldChanged(receiver, -coin) ]
     else
         party world
         |> List.sortBy (fun member' -> member'.Id <> receiver)
         |> List.mapFold
             (fun due member' ->
-                let part = min due (purse member')
+                let part = min due (member'.Purse)
                 (member'.Id, part), due - part)
             coin
         |> fst
         |> List.filter (fun (_, part) -> part > 0)
-        |> List.map (fun (who, part) -> GoldChanged(who, -part * copper))
+        |> List.map (fun (who, part) -> GoldChanged(who, -part))
 
 let private close (world: World) (trader: CharacterId) (shop: Shop) (deal: Deal) goods sold =
     let step change (world: World, events: Event list) =

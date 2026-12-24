@@ -16,7 +16,7 @@ let private made name category value destination =
           Description = name
           Category = category
           SrdKey = None
-          ValueCp = value
+          Worth = value
           Destination = Destination destination
           Quantity = 1 }
 
@@ -61,7 +61,7 @@ let private after check against success (denials: Denials.Denials) =
         Told = denials.Told
         Answer = denials.Answer }
 
-let private promise = PromiseReward(tam, 500, None, "a job")
+let private promise = PromiseReward(tam, 5, None, "a job")
 
 [<Tests>]
 let tests =
@@ -79,7 +79,7 @@ let tests =
           test "a new thing of its name made in its place is refused; anything else made is not" {
               let copy = gear "Lamp" "mira"
               Expect.equal (refused told [ copy ]) [ copy ] "a second lamp"
-              Expect.isEmpty (refused told [ gear "Shell" "mira"; ChangeGold(mira, 50) ]) "other finds"
+              Expect.isEmpty (refused told [ gear "Shell" "mira"; ChangeGold(mira, 1) ]) "other finds"
           }
 
           test "only that person's: somebody else's gift stands" {
@@ -93,7 +93,7 @@ let tests =
           }
 
           test "something behind it: a payment, goods handed over, a finished quest" {
-              Expect.isEmpty (refused told [ ChangeGold(mira, -5); hand ]) "paid for"
+              Expect.isEmpty (refused told [ ChangeGold(mira, -1); hand ]) "paid for"
               Expect.isEmpty (refused told [ hand; TransferItem(ItemId "comb", Destination "old-tam") ]) "traded"
 
               let quest =
@@ -135,7 +135,7 @@ let tests =
               Expect.isEmpty (refused (after theft (Some tam) true) [ hand ]) "a theft that succeeds"
               Expect.isEmpty (refused (after theft (Some(CharacterId "wolf")) false) [ hand ]) "somebody else's roll"
               Expect.isEmpty (refused (after (SkillCheck Insight) (Some tam) false) [ hand ]) "he was only misread"
-              Expect.isEmpty (refused failed [ ChangeGold(mira, -5); hand ]) "caught, then paid for"
+              Expect.isEmpty (refused failed [ ChangeGold(mira, -1); hand ]) "caught, then paid for"
               Expect.isEmpty (refused failed [ promise ]) "a promise is his to make"
               Expect.isEmpty (refused failed [ TransferItem(lamp, Destination "here") ]) "he may put it down"
 
@@ -166,22 +166,22 @@ let tests =
           }
 
           test "only the thing or the sum owed is a debt" {
-              let world = fst (apply beach [ made "Cup" ItemCategory.Treasure (Some 400) "old-tam" ])
+              let world = fst (apply beach [ made "Cup" ItemCategory.Treasure (Some 4) "old-tam" ])
               let cup = TransferItem(ItemId "cup", Destination "mira")
-              let owing cp item = fst (apply world [ PromiseReward(tam, cp, item, "a job") ])
+              let owing gold item = fst (apply world [ PromiseReward(tam, gold, item, "a job") ])
               let refused world op = refusedOn world told [ op ] |> List.map fst
-              Expect.equal (refused (owing 100 None) hand) [ hand ] "a gold piece owed frees no lamp"
-              Expect.equal (refused (owing 100 None) cup) [ cup ] "nor a cup worth four"
-              Expect.isEmpty (refused (owing 500 None) cup) "a cup within the sum owed"
+              Expect.equal (refused (owing 1 None) hand) [ hand ] "a gold piece owed frees no lamp"
+              Expect.equal (refused (owing 1 None) cup) [ cup ] "nor a cup worth four"
+              Expect.isEmpty (refused (owing 5 None) cup) "a cup within the sum owed"
               Expect.isEmpty (refused (owing 0 (Some lamp)) hand) "the lamp he promised"
               Expect.equal (refused (owing 0 (Some lamp)) cup) [ cup ] "and only that"
           }
 
           test "a payment that was rejected buys nothing for the payer, whoever told or asked" {
-              let much = ChangeGold(mira, -10_000_000)
+              let much = ChangeGold(mira, -100000)
               Expect.equal (refused id [ much; hand ]) [ much; hand ] "neither stands"
               Expect.equal (refused id [ hand; much ]) [ hand; much ] "in either order"
-              Expect.equal (refused id [ much; hand; ChangeGold(mira, -5) ]) [ much ] "another payment stands: bought"
+              Expect.equal (refused id [ much; hand; ChangeGold(mira, -1) ]) [ much ] "another payment stands: bought"
               Expect.equal (refused id [ much; promise ]) [ much ] "a promise was not for sale"
               let another = TransferItem(lamp, Destination "bram")
               Expect.equal (refused id [ much; another ]) [ much ] "a gift to somebody else stands"

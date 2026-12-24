@@ -85,7 +85,7 @@ let tests =
               Expect.equal mira.Level 1 "level"
               Expect.equal (mira.Hp, mira.HpMax) (9, 9) "HP"
               Expect.equal mira.ArmorClass 14 "AC"
-              Expect.equal mira.Gold 800 "coin in copper pieces"
+              Expect.equal mira.Purse 8 "coin in gold"
               Expect.equal mira.Life "alive" "life as a word"
 
               Expect.equal

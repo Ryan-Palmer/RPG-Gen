@@ -206,11 +206,11 @@ let words (world: World) (event: Event) : string =
     | QuestEnded(id, Failed outcome) -> $"quest {quest id} has failed: {outcome}"
     | QuestEnded(id, Active) -> $"quest {quest id} is open again"
     | PromiseMade promise ->
-        let what = promise.Item |> Option.map item |> Option.defaultValue $"{promise.Cp} cp"
+        let what = promise.Item |> Option.map item |> Option.defaultValue (Gold.words promise.Amount)
 
         $"{character promise.From} promises the party {what}, for {promise.For}"
     | PromiseKept id -> $"promise {Id.promise id} is paid"
-    | PromisePaid(id, cp) -> $"promise {Id.promise id} is paid {cp} cp in part"
+    | PromisePaid(id, gold) -> $"promise {Id.promise id} is paid {Gold.words gold} in part"
     | PromiseLapsed id -> $"promise {Id.promise id} lapses (its promiser is dead, or the promised item left them)"
     | TimeAdvanced minutes -> $"{minutes} minutes pass"
     | SecondsPassed seconds -> $"{seconds} seconds pass"
@@ -228,8 +228,8 @@ let words (world: World) (event: Event) : string =
     | ResourceGranted(who, Srd.BreathPool, _) -> $"{character who}'s breath is spent"
     | ResourceSet(who, resource, current) -> $"{character who}'s {resource} is now {current}"
     | HitDiceSet(who, remaining) -> $"{character who} has {remaining} Hit Dice left"
-    | GoldChanged(who, cp) when cp >= 0 -> $"{character who} gains {cp} cp"
-    | GoldChanged(who, cp) -> $"{character who} spends {-cp} cp"
+    | GoldChanged(who, gold) when gold >= 0 -> $"{character who} gains {Gold.words gold}"
+    | GoldChanged(who, gold) -> $"{character who} spends {Gold.words -gold}"
     | DescriptionUpdated(target, text) -> $"{entity target} is now described: {text}"
     // The notebook is a spoiler (served apart, behind the toggle).
     | NotebookUpdated _ -> "the DM's notebook changes"
@@ -314,7 +314,7 @@ let words (world: World) (event: Event) : string =
         let past = through |> List.map place |> String.concat ", "
         $"the party goes past {past}, and has marched {marched} minutes today"
     | RoadStopped stop -> $"the journey to {place stop.Goal} stops at {place stop.Place}: {plain stop.Kind}"
-    | RideOffered ride -> $"a ride to {place ride.Toward} is on offer, for {ride.Gold} gold or a hand with the load"
+    | RideOffered ride -> $"a ride to {place ride.Toward} is on offer, for {ride.Fare} gold or a hand with the load"
     | DcsForgotten against -> $"the DCs set against {obstacle against} are forgotten"
 
 // ---------- Screens ----------

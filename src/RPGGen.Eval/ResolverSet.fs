@@ -145,7 +145,7 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
     | [ "pay"; who ] ->
         all
         |> List.exists (function
-            | GoldChanged(character, copper) -> Id.character character = who && copper < 0
+            | GoldChanged(character, gold) -> Id.character character = who && gold < 0
             | _ -> false)
     | [ "carried"; who ] ->
         let wanted = ids who
