@@ -1041,7 +1041,7 @@ let private decideSpendResource (world: World) (who, name, amount) : Checked<Eve
                   not (Spellcasting.isSlotPool name), "spell slots are spent by casting, not by an op"
                   // A feature's uses are spent by the feature itself (#27, `useFeature`), never by an op.
                   not (Features.isPool name), "a class feature's uses are spent by using it, not by an op"
-                  name <> Srd.BreathPool, "a breath is spent by breathing, not by an op" ]
+                  name <> Srd.BreathPool && name <> Srd.BreathSign, "a breath is spent by breathing, not by an op" ]
 
         return [ ResourceSet(character.Id, name, resource.Current - amount) ]
     }

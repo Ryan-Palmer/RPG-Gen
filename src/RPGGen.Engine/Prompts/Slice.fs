@@ -502,6 +502,8 @@ let facts (before: World) (after: World) (events: Event list) =
               )
               ->
               $"{characterName who}'s quick thinking turns the attempt"
+          // A breath to come (#443). It is held, so that the page does not tell the breath itself a round early.
+          | ResourceGranted(who, Srd.BreathSign, _) -> $"{characterName who} draws in a long, deep breath and holds it"
           // Uncanny Metabolism (#197): its use refills Focus; its heal, if any, is a Healed line of its own.
           | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
               $"{characterName who}'s breath steadies and focus returns"
@@ -555,7 +557,8 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | HeroSpared who
     | FeatureStarted(who, _)
     | FeatureEnded(who, _, _)
-    | ResourceSet(who, _, _) -> person who
+    | ResourceSet(who, _, _)
+    | ResourceGranted(who, _, _) -> person who
     | CombatantJoined combatant -> person combatant.Id
     | EdgeWon edge -> person edge.On && person edge.By
     | FactSet(key, value) -> tells $"{key} {value}"

@@ -222,6 +222,9 @@ let words (world: World) (event: Event) : string =
     | Equipped(who, thing) -> $"{character who} equips {item thing}"
     | Unequipped(who, thing) -> $"{character who} unequips {item thing}"
     | ArmorClassSet(who, ac) -> $"{character who}'s AC is now {ac}"
+    | ResourceGranted(who, Srd.BreathSign, _) ->
+        $"{character who} draws in its breath, and breathes next round if it can"
+    | ResourceSet(who, Srd.BreathSign, _) -> $"{character who} no longer holds its breath in"
     | ResourceSet(who, Srd.BreathPool, _) -> $"{character who}'s breath is ready again"
     | ResourceGranted(who, Srd.BreathPool, _) -> $"{character who}'s breath is spent"
     | ResourceSet(who, resource, current) -> $"{character who}'s {resource} is now {current}"

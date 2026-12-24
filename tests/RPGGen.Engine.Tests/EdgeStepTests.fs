@@ -164,4 +164,23 @@ let tests =
               Expect.stringContains facts "Wolf is open to the party's blows, thanks to Mira" "an opening"
               Expect.stringContains facts "Wolf is hampered by Mira and strikes badly" "hindered"
               Expect.stringContains facts "from the heroes' last blows and falls" "the end"
+          }
+
+          test
+              "a breath to come is told as held, once, and nothing is told when the sign goes or the breath is back (#443)" {
+              let sign: Resource =
+                  { Current = 1
+                    Max = 1
+                    Recharge = Never }
+
+              let told events = Slice.facts world world events
+              let drawn = ResourceGranted(wolf, Srd.BreathSign, sign)
+              Expect.equal (told [ drawn; drawn ]) [ "Wolf draws in a long, deep breath and holds it" ] "the sign"
+
+              let silent =
+                  [ ResourceSet(wolf, Srd.BreathSign, 0)
+                    ResourceSet(wolf, Srd.BreathPool, 1)
+                    ResourceGranted(wolf, Srd.BreathPool, { sign with Current = 0 }) ]
+
+              Expect.isEmpty (told silent) "nothing"
           } ]

@@ -1892,6 +1892,10 @@ let breathOf (key: string option) = key |> Option.bind tryStatBlock |> Option.bi
 [<Literal>]
 let BreathPool = "breath"
 
+/// The pool that holds the sign of a coming breath (#443): 1 while the last round page has told that the creature draws it in.
+[<Literal>]
+let BreathSign = "breath drawn"
+
 /// Whether a creature with this stat block can speak: someone with none, or with a key no block has, can.
 let talks (key: string option) = key |> Option.bind tryStatBlock |> Option.forall _.Talks
 
