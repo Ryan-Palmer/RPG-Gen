@@ -27,6 +27,7 @@
     <Compile Include="JumpsTests.fs" />
     <Compile Include="HostilityTests.fs" />
     <Compile Include="EncounterTests.fs" />
+    <Compile Include="CreatureChoiceTests.fs" />
     <Compile Include="CompletionTests.fs" />
     <Compile Include="SlipsTests.fs" />
     <Compile Include="CommandsTests.fs" />

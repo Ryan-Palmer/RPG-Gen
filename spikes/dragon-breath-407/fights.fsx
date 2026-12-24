@@ -1,6 +1,8 @@
 // #407: whole fights against one young white dragon, by Core alone, with its breath, with one breath a fight, and with claws only (no model).
 // The two sample heroes at full health attack every round, or on half their turns; nobody flees, heals or casts, so read the
-// change and not the level. "Claws only": the script orders the dragon to attack the weakest hero, as a Cruel foe mostly does.
+// change and not the level. "Claws only": the script orders the dragon to attack the weakest hero every time.
+// Since the breath is at Hard only, the other two rows play the game itself at Gentle and Normal: claws, with the dragon choosing
+// its target. The breath figures at Gentle and Normal in dragon-breath.md came from 75cd0f06, when it breathed at every difficulty.
 // Usage: dotnet fsi spikes/dragon-breath-407/fights.fsx [fights per cell, default 2000]
 #load "../refs.fsx"
 

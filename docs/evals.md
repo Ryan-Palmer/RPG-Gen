@@ -2158,6 +2158,12 @@ Phase 1 gate:
 The first sanity run (1 repeat, before the baseline, run 20261207-224418-sanity) showed missed-roll 0%,
 false-roll 25%, refuse 62%, skill 96%: the false-roll and refuse marks are expected to fail at baseline.
 
+## Creature questions (#406)
+
+`RPGGen.Eval creatures [--set tune|blind] --repeats 3 --label <name>` asks the two creature questions of `docs/design/more-creatures.md` section 7 (what kind of thing is this
+new creature, and which of that kind) through the code play uses, on looks from saved stories that two blind readers labelled. It prints the marks C1 to C3, C6 and C7, each miss, and the middle time (C5).
+`--check` counts the items (no model). `tune` is for the wording; `blind` has been run once and is spent.
+
 ## Danger questions and saved starts (#286)
 
 `RPGGen.Eval dangers [--set tune|gate] --repeats 3 --label <name>` asks the two danger questions of `docs/design/dangers.md` (does the page show a foe threatening the party,

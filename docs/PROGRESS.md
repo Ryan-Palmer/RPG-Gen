@@ -28,9 +28,11 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#406 the creature question (23 Dec, branch `claude/creature-question-406`, not merged; `docs/design/more-creatures.md` section 7). After the Resolver, a new creature is asked about by its look and gets one of the 59 blocks, within the encounter budget; a person keeps a person's. Marks and sets are committed. The blind half passed its marks on its one run (`20261224-020557-406-blind`: right block 41 of 48 against 20 today, no person of 27 given a creature's), C1 with nothing to spare; C5 (time) passes in play mode, 0.45 s. The dev A/B meets S1 to S6, but only 2 blocks changed and neither creature was fought. At Normal the budget lets about a third of the changes through, at Hard nearly all. **Next:** the dev A/B, head against new, when the coordinator agrees.
+
 #423 a hero with no new order repeats a free attack cantrip at the same foe, after the smite repeated as a plain blow (24 Dec, branch `claude/cantrip-again-423`, not merged; `docs/design/smites.md`). Core only; both cassettes replay.
 #408 the questions after a page read what the writers read (24 Dec, branch `claude/turn-said-408`, not merged). The words are swapped once, at the start of the plot step, so a question added there gets them too. Tests only; not played live.
-#407 the young white dragon breathes, first part (24 Dec, branch `claude/dragon-breath-407`, not merged; `docs/design/dragon-breath.md`). Core rules, code's choice, and lines that give each hero's result. No model used; both cassettes replay unchanged. Two heroes of level 8 win 5% of simulated fights at Normal, 65% against claws. **Next:** Ryan on how deadly it may be; the other special abilities.
+#407 the young white dragon breathes, first part (24 Dec, branch `claude/dragon-breath-407`, not merged; `docs/design/dragon-breath.md`). Core rules, code's choice, and lines that give each hero's result. No model used; both cassettes replay unchanged. The breath is at Hard only, as Multiattack is: the coordinator's default until Ryan answers. Two heroes of level 8 win 79% of simulated fights at Normal; with the breath there, 5%. **Next:** Ryan on "Hard only"; the other special abilities.
 
 #411 a thing taken is no longer also made anew (24 Dec, live; `docs/design/found-twice.md`). `Core/Rules/FoundTwice.fs` drops the made one. Offline only: read `foundTwice` in the next runs.
 
