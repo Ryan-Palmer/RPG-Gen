@@ -100,7 +100,7 @@ let contestQuestion (intent: string) (actor: string) (loser: string) (order: (st
 /// What a hero's act in a fight gives against a foe if its roll is won (#398, docs/design/clever-acts.md): OPEN, WEAK,
 /// STOP or OTHER (Rulings.edgeWords).
 let edgeRule =
-    "You help run a D&D 5e storybook game. In a fight, a hero can do something other than strike, and a roll decides whether it works. You read one action and say what the hero's success does to the enemy. The action may also tell what a companion does: judge only the named hero's part. Watching, reading or studying an enemy tells the hero something but does nothing to the enemy."
+    "You help run a D&D 5e storybook game. In a fight, a hero can do something other than strike, and a roll decides whether it works. You read one action and say what the hero's success does to the enemy. The action may also tell what a companion does: judge only the named hero's part. Watching, reading or studying an enemy tells the hero something but does nothing to the enemy. An act meant to scare off, calm or talk down an enemy is STOP, and one that blocks, disarms, blinds or holds it off is WEAK, even when it also distracts the enemy."
 
 let edgeOptions (actor: string) (foe: string) =
     [ "OPEN", $"{actor} tricks, distracts or unbalances {foe}, so the next blow against it lands more easily"
@@ -109,7 +109,7 @@ let edgeOptions (actor: string) (foe: string) =
       "STOP",
       $"{actor} tries to make {foe} stop fighting: scares it off, calms it, talks it down or tells it to give up"
       "OTHER",
-      $"nothing: {actor} only watches or studies {foe}, looks for something, takes something, gets up, moves, or helps a friend" ]
+      $"nothing: {actor} only watches or studies {foe}, looks for something, takes something that is not a weapon, gets up, moves, or helps a friend" ]
 
 /// `rolled`: the skill or ability the hero rolls, which tells the hero's own part from a companion's.
 let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string) (order: (string * string) list) =
