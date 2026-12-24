@@ -7,36 +7,41 @@
 Any one word of the name was enough. A page said "the Saltmarsh guild", and the secret gang Saltmarsh Smugglers was open to the picture, the quill, the book and Ask the DM.
 "Low angle looking up", from a picture's line, opened the Low Tide Wharf. "Heavy iron" opened the iron sentinel.
 
-## The rule (`PlayersView.gives`)
+## Two rules (`PlayersView`)
+
+To open a name to the players, the words must mean this one (`opens`). To keep a line out of a prompt, it is enough that they may (`mayTell`).
 
 | | Opens the name | Does not |
 |---|---|---|
 | Anything | the whole name, without its "the": "Slop-Bucket Alley" | one of its words in another name: "the Silver Scale guild" for the Gilded Scale |
-| A person's last word | "the Sentinel" (the Silent Sentinel), "the ferryman" (Joss the ferryman), "a lone Silt-Walker" (the Silt-Walkers) | a word that is also in another person's name: "Vane", with a Silas Vane and a Captain Vane |
-| A person's first name | "beside Silas" (Silas the Mute) | after "the", "a" or a word of place, or before another name: "the Saltmarsh guild", "back in Saltmarsh", "a weary Customs Watchman" |
+| A person's last word | "the Sentinel" (the Silent Sentinel), "the ferryman" (Joss the ferryman), "a lone Silt-Walker" (the Silt-Walkers) | a last word that another person has too: "Vane", with a Silas Vane and a Captain Vane |
+| A person's first name | "This is Silas", "his brother Silas" (Silas the Mute); "Mirelle" (Captain Mirelle Voss) | right after "the" or "a", after "in", "into", "across", or before another name: "the Saltmarsh guild", "back in Saltmarsh"; a title alone: "Captain!" |
 | A place or a thing | "the Foundry", when no other place or thing ends in that word | "an old foundry" |
 
-A name of three words or more counts in any case ("the wreckage of the Gull"); a shorter one only as it is written, for "at low tide" is not the Low Tide.
+- A place's or a thing's name of three words or more counts in any case ("the wreckage of the Gull"); a shorter one only as it is written, for "at low tide" is not the Low Tide.
+- **A name that is open stays open.** Each page is read against the names there were when it was written, so a second Silas who turns up later takes nothing back.
+- **`mayTell` is wider:** a shared word and a word of place count too. "Vane murdered the harbourmaster" stays out of the prompts while one Vane is a secret.
 
-One rule serves every reader: `unrevealed` decides who is hidden, and the picture, the quill, the book, Ask the DM, the map, the Narrator and the Interpreter all read its answer. The same rule now decides
-which facts, lore and quests the prompts leave out for a secret name in them (`namesHidden`), which words the look writer reads (`lookAsk`) and what the next book keeps back (`Sequel`). `named`, one word, stays
-where someone known is meant: the player's words for a companion, a foe next door.
+Every reader asks `unrevealed`, which uses `opens`: the picture, the quill, the book, Ask the DM, the map, the Narrator and the Interpreter. `mayTell` decides which facts, lore and quests the prompts leave out
+(`namesHidden`), which words the look writer reads (`lookAsk`) and what the next book keeps back (`Sequel`). `named`, one word, stays where someone known is meant: the player's words for a companion, a foe next door.
 
 ## Counts on the saved eval stories (no model; `spikes/secret-names-432/`)
 
-52,842 pages. A secret counts once in each story; the party's own reach (been there, taken) is left out.
+About 53,000 pages. A secret counts once in each story.
 
 | | Secrets | Known, old rule | Known, new | Later | No longer | Earlier |
 |---|---|---|---|---|---|---|
-| People | 737 | 594 | 586 | 4 | 8 | 0 |
-| Places | 1,295 | 651 | 623 | 10 | 46 | 29 |
-| Things | 395 | 46 | 38 | 3 | 9 | 1 |
+| People | 739 | 596 | 589 | 4 | 7 | 0 |
+| Places | 1,299 | 653 | 628 | 10 | 46 | 32 |
+| Things | 396 | 46 | 38 | 3 | 9 | 1 |
 
-- **Both ways, read one by one** (63 no longer known, 17 later): 2 were honest names. "A Syndicate Scout" no longer opens the Saltmarsh Syndicate, and a page's own misprint ("the Guaded Niche") opens nothing.
-  In the others a page used one of the words for something else. All 586 people are opened on the page where the old rule opened them, but for the 4 later ones, and there the page had meant others.
+- **People, both ways, read one by one:** all 11 that changed had been opened by words that meant something else. No honest name was lost.
+- **Places and things:** the same, but for a page's own misprint ("the Guaded Niche"), which opens nothing.
 - **Earlier:** pages that wrote a long name in small letters ("the old ferry landing").
-- **Facts, lore and quests left out of the prompts:** 1,328 lines, 1,686 before. 385 come back, nearly all with no secret in them ("a pile of loose rubble blocks the stairs"). 27 are newly left out, on 27 pages; each holds a name that is still secret.
+- **Facts, lore and quests left out of the prompts:** 1,316 lines, 1,686 before. 392 come back, nearly all with no secret in them ("a pile of loose rubble blocks the stairs"). 22 are newly left out.
 - Both cassettes replay as they are.
+
+These stories hold few pairs of people who share a name, so the rules for them rest on the tests (`SecretNamesTests`).
 
 ## What it does not do
 

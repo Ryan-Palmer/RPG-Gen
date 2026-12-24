@@ -24,11 +24,13 @@ let private withPeople (names: string list) = apply world (names |> List.map som
 let private idOf (world: World) (name: string) =
     (world.Characters.Values |> Seq.find (fun character -> character.Name = name)).Id
 
-let private givesPerson (others: string list) name text =
-    let world, _ = withPeople (name :: others)
-    PlayersView.gives world (EntityRef.Character(idOf world name), name) text
+let private person name = EntityRef.Character(CharacterId name), name
+let private place name = EntityRef.Location(LocationId name), name
 
-let private givesPlace name text = PlayersView.gives world (EntityRef.Location(LocationId "x"), name) text
+let private givesPerson (others: string list) name text =
+    PlayersView.opens (others |> List.map person) (person name) text
+
+let private givesPlace name text = PlayersView.opens [] (place name) text
 
 let private page number narration arced : Page =
     { Number = number
@@ -79,6 +81,9 @@ let tests =
                 "The Low Tide", "at low tide the boats lie on the mud"
                 "The Smugglers", "Elara the Smuggler laughs"
                 "Wenna Saltgrave", "The Saltgraves are an old family."
+                "Tobias Reeves", "The Reeve collects his tax."
+                "Captain Vane", "\"Captain!\" a sailor shouts."
+                "Sister Agnes", "\"Sister, help me,\" Mira says."
                 "the-iron-sentinel", "someone carrying all that heavy iron" ] do
               test $"a shared word does not give away {name}: {text}" {
                   Expect.isFalse (givesPerson [] name text) "still secret"
@@ -91,6 +96,16 @@ let tests =
                 "Wenna Saltgrave", "\"Wenna!\" he calls."
                 "Wenna Saltgrave", "Old Saltgrave shakes her head."
                 "Old Man Elric", "A man named Elric was hauling a skiff."
+                "Silas Vane", "\"This is Silas,\" she says."
+                "Silas Vane", "You step in front of Silas."
+                "Silas Vane", "You look at Silas."
+                "Silas Vane", "His brother Silas waits."
+                "Silas Vane", "The dying Silas gasps."
+                "Silas Vane", "Tell her Silas sent you."
+                "Captain Mirelle Voss", "Mirelle nods."
+                "Old Tam Reed", "Tam nods."
+                "Elric, the Smuggler", "Elric nods."
+                "Wenna O'Malley", "Old O’Malley nods."
                 "The Silent Sentinel", "the Sentinel's shadow looms"
                 "The Ferryman", "The Ferryman appeared near the tide pools."
                 "The Silent Ferryman", "The Ferryman appeared near the tide pools."
@@ -126,23 +141,8 @@ let tests =
               Expect.isFalse (givesPlace "Saltgrave Foundry" "Smoke rises from the old foundry.") "a common noun"
               Expect.isFalse (givesPlace "Saltgrave Foundry" "Smoke rises from the Foundry Road.") "another name"
 
-              let here = world.Locations[world.PartyLocation]
-
-              let other =
-                  { world with
-                      Locations =
-                          world.Locations
-                          |> Map.add
-                              (LocationId "y")
-                              { here with
-                                  Id = LocationId "y"
-                                  Name = "Old Foundry" } }
-
               Expect.isFalse
-                  (PlayersView.gives
-                      other
-                      (EntityRef.Location(LocationId "x"), "Saltgrave Foundry")
-                      "Smoke rises from the Foundry.")
+                  (PlayersView.opens [ place "Old Foundry" ] (place "Saltgrave Foundry") "Smoke rises from the Foundry.")
                   "which foundry?"
           }
 
@@ -180,4 +180,37 @@ let tests =
               let met = pages @ [ page 3 "The Saltmarsh Smugglers step out." None ]
               let known = PlayersView.seen met "" after
               Expect.isTrue (PlayersView.showsCharacter known gang) "named: known"
+          }
+
+          test "someone the players know stays known when another of the same name turns up later" {
+              let _, first = withPeople [ "Silas Vane" ]
+
+              let known =
+                  [ page 0 "The tide is out." None; page 1 "They walk on." (Some first); page 2 "Silas nods." None ]
+
+              let _, second = apply (Evolve.ofPages known) [ someone "Silas Reed" ]
+              let pages = known @ [ page 3 "The rain goes on." (Some second); page 4 "Silas nods again." None ]
+              let after = Evolve.ofPages pages
+
+              Expect.equal
+                  (PlayersView.unrevealed pages "" after |> Set.filter _.IsCharacter)
+                  (set [ EntityRef.Character(idOf after "Silas Reed") ])
+                  "Vane stays open; Reed is not opened by his name"
+          }
+
+          test "a note is kept back when it may name a secret, though the words would not open it" {
+              for name, text in
+                  [ "Silas Vane", "Vane murdered the harbourmaster."
+                    "Silas Vane", "The bell was stolen on the orders of Silas."
+                    "Silas Vane", "It belongs to their uncle Silas."
+                    "Silas Vane", "The goods lie in Silas's cellar." ] do
+                  Expect.isTrue (PlayersView.mayTell (person name) text) text
+
+              Expect.isFalse
+                  (givesPerson [ "Captain Vane" ] "Silas Vane" "Vane murdered the harbourmaster.")
+                  "opens neither"
+
+              Expect.isFalse
+                  (PlayersView.mayTell (person "the-iron-sentinel") "An iron gate.")
+                  "a common word is no name"
           } ]

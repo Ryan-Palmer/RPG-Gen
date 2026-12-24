@@ -224,7 +224,7 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
         |> Set.toList
         |> List.choose (fun entity -> entityName world entity |> Option.map (fun name -> entity, name))
 
-    let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.gives world secret text))
+    let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.mayTell secret text))
 
     let looks = firstLooks pages
 
