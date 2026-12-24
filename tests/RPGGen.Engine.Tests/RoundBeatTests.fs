@@ -52,6 +52,7 @@ let private linesFrom (start: World) (turns: (CharacterId * RoundAct list) list)
           Events = events
           Fallbacks = []
           Added = []
+          Demanded = []
           Opening = []
           Turns = turns |> List.map (fun (who, acts) -> { Who = who; Acts = acts })
           Ending = ending }
@@ -183,6 +184,88 @@ let private lineTests =
 
               for won in [ true; false ] do
                   Expect.isFalse ((told won).Contains "wound" && (told won).Contains "nobody") "nobody is not said"
+          }
+
+          test "a breath is told by what each hero takes of it, never as a spell resisted (#407)" {
+              let breathes = order wolfId "breathes" (Breathe "Cold Breath")
+              let save who held = Checked(who, SavingThrow Constitution, 15, d20 9, held)
+
+              Expect.equal
+                  (lineOf wolfId [ act breathes [ save miraId true; save bramId false ] [] ])
+                  [ "Wolf breathes its Cold Breath over everyone who stands against it. Mira takes half the force of it. Bram takes the full force of it." ]
+                  "half, and all"
+
+              Expect.equal
+                  (lineOf wolfId [ act breathes [ Closed(wolfId, miraId, Near) ] [] ])
+                  [ "Wolf moves in on Mira, and there is no time for a blow yet." ]
+                  "from far off it is not breathed yet"
+          }
+
+          test "the page is told who got away and whether anyone struck (#397)" {
+              let cave = LocationId "ledge-cave"
+
+              let left (start: World) rolls = linesFrom start [] (act None rolls [ PartyMoved(cave, []) ]) |> List.last
+
+              Expect.stringContains
+                  (left world [])
+                  "Mira and Bram get away from the fight. No foe strikes at them as they go."
+                  "clean"
+
+              let bramDown = Evolve.fold world [ LifeChanged(bramId, Down) ]
+              let struck = left bramDown [ attack wolfId miraId false ]
+
+              Expect.stringStarts struck "Wolf attacks Mira with Longsword and misses." "the parting strike"
+              Expect.stringEnds struck "Mira gets away from the fight, carrying Bram." "carried"
+          }
+
+          test "who stayed is told beside the blow, as the whole reason (#397)" {
+              let why = "Bram stays, so the party does not leave"
+              let runs = order miraId "Mira runs" (Impossible why)
+              let stab = order miraId "Mira stabs the wolf" (Attack(wolfId, None))
+
+              Expect.stringEnds
+                  (lineOf miraId [ act stab [ attack miraId wolfId true ] []; act runs [ Refused(miraId, why) ] [] ])
+                      .Head
+                  $"hits Wolf. {why}."
+                  "no \"this does not happen, because\""
+          }
+
+          test "what a clever act won is told as help to come, not as a blow (#398)" {
+              let shout =
+                  order
+                      bramId
+                      "Bram startles the wolf"
+                      (Check("startle", SkillCheck Intimidation, Medium, Normal, None))
+
+              let edge =
+                  EdgeWon
+                      { On = wolfId
+                        Kind = EdgeKind.Hindered
+                        By = bramId
+                        EndsAfterRound = 4 }
+
+              Expect.equal
+                  (lineOf bramId [ act shout [ Checked(bramId, SkillCheck Intimidation, 15, d20 19, true) ] [ edge ] ])
+                  [ "Bram succeeds at this: Bram startles the wolf. It is done, and it wounds nobody. Wolf is hampered, and will strike badly after this." ]
+                  "told once"
+          }
+
+          test "a won fight that code finishes says how it ends (#401)" {
+              let last =
+                  [ Damaged(
+                        wolfId,
+                        4,
+                        Bludgeoning,
+                        FoeAi.lastBlows,
+                        { world.Characters[wolfId].Hp with
+                            Current = 0 }
+                    )
+                    LifeChanged(wolfId, Dead) ]
+
+              Expect.equal
+                  (linesFrom world [] (act None [] last))
+                  [ "The heroes' last blows end the fight. Wolf is killed." ]
+                  "the end"
           }
 
           test "a bare order is what someone means to do" {

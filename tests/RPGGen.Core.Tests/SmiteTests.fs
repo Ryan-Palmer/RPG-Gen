@@ -17,7 +17,8 @@ let private wolfId = id "wolf"
 let private weapon name key equip : Setup.GearSpec =
     { Name = name
       Kind = Weapon key
-      Equip = equip }
+      Equip = equip
+      Count = 1 }
 
 let private pc name classKey (str, dex, con, int, wis, cha) skills gear : Setup.PcSpec =
     { Name = name
@@ -393,7 +394,8 @@ let private fighting zone (current: World) =
                   combatant ogre FoeSide (Some zone) 4 ]
               Timers = []
               StartedOnPage = 3
-              Fled = None })
+              Fled = None
+              Edges = None })
 
 let private round (rolls: Map<CharacterId, int list>) current orders =
     Round.round (fun who -> Rng.fixedRolls (rolls.TryFind who |> Option.defaultValue [ 1 ])) Set.empty current orders
@@ -412,6 +414,132 @@ let fights =
               Expect.equal (hitOf outcome.Rolls) (ogre, "Longsword and Divine Smite", true, false, 18) "hit"
               Expect.contains outcome.Events (ZoneChanged(ogre, Close)) "moved in"
               Expect.equal (slots pell 1 outcome.World) (slots pell 1 plain - 1) "one slot"
+          }
+
+          test "a smite takes the edges of a clever act as any blow does, and uses up the hero's own once (#398)" {
+              let won on kind =
+                  EdgeWon
+                      { On = on
+                        Kind = kind
+                        By = rhea
+                        EndsAfterRound = 4 }
+
+              let smite = cast pell "Pell smites the ogre" "divine-smite" [ ogre ]
+
+              let diceOf edges =
+                  let current = edges |> Evolve.fold (fighting Close plain)
+                  let outcome = round (Map [ pell, [ 15; 12; 4; 5; 6; 3 ] ]) current [ smite ]
+
+                  let d20 =
+                      outcome.Rolls
+                      |> List.pick (function
+                          | Attacked(who, _, _, d20, _, _, _, _) when who = pell -> Some d20
+                          | _ -> None)
+
+                  d20.Advantage, outcome.Events |> List.filter _.IsEdgeEnded
+
+              Expect.equal (diceOf [ won ogre EdgeKind.Open ]) (Advantage, []) "an open foe"
+
+              Expect.equal
+                  (diceOf [ won pell EdgeKind.Hidden ])
+                  (Advantage, [ EdgeEnded(pell, EdgeKind.Hidden) ])
+                  "out of hiding, once"
+          }
+
+          test "the foe's save after Ensnaring Strike wins no edge (#398)" {
+              let vines = cast rhea "Rhea's vines" "ensnaring-strike" [ wolfId ]
+              let answers = Map [ (rhea, vines.Intent), EdgeAnswer(wolfId, Opening) ]
+
+              for save in [ 2; 20 ] do
+                  let streams who = Rng.fixedRolls (if who = rhea then [ 15; 4; save ] else [ 1 ])
+
+                  let outcome = Round.roundAnswered answers None streams Set.empty (fighting Close party) [ vines ]
+
+                  Expect.exists outcome.Rolls _.IsChecked "the wolf's save is rolled"
+                  Expect.isFalse (outcome.Events |> List.exists _.IsEdgeWon) "and is no act of hers"
+          }
+
+          test "a hidden caster has Advantage on the first ray alone, and a spell with a save ends the hiding (#398)" {
+              let withWren (current: World) =
+                  { current with
+                      Combat =
+                          current.Combat
+                          |> Option.map (fun combat ->
+                              { combat with
+                                  Order = combatant wren PartySide None 10 :: combat.Order }) }
+
+              let hidden =
+                  Evolve.evolve
+                      (fighting Near party |> withWren |> knowing wren [ "scorching-ray"; "burning-hands" ])
+                      (EdgeWon
+                          { On = wren
+                            Kind = EdgeKind.Hidden
+                            By = wren
+                            EndsAfterRound = 2 })
+
+              let endings (outcome: RoundOutcome) =
+                  outcome.Events |> List.filter ((=) (EdgeEnded(wren, EdgeKind.Hidden))) |> List.length
+
+              let rays =
+                  round (Map [ wren, [ 2; 3; 2; 2; 2; 2 ] ]) hidden [ cast wren "Wren casts" "scorching-ray" [ ogre ] ]
+
+              Expect.equal
+                  (rays.Rolls
+                   |> List.choose (function
+                       | Attacked(who, _, _, roll, _, _, _, _) when who = wren -> Some roll.Advantage
+                       | _ -> None))
+                  [ Advantage; Normal; Normal ]
+                  "one blow from hiding"
+
+              Expect.equal (endings rays) 1 "it ends once"
+
+              let hands =
+                  round
+                      (Map [ wren, [ 1; 1; 1 ]; ogre, [ 10; 10; 10; 10 ] ])
+                      hidden
+                      [ cast wren "Wren casts" "burning-hands" [ ogre ] ]
+
+              Expect.equal (endings hands) 1 "a spell is spoken"
+          }
+
+          test "one who smites and then leaves can be struck as they go (#397)" {
+              let withCave, _ =
+                  apply
+                      plain
+                      [ CreateLocation
+                            { Name = "Ledge Cave"
+                              Description = "a dry cave"
+                              Visual = "dark cave mouth"
+                              ConnectTo = Some(Place "here")
+                              WayThere = "up the slick rock"
+                              WayBack = "down to the beach"
+                              PartyEntersNow = false } ]
+
+              let current = fighting Close withCave
+              let toward = (Commands.exits current).Head.To
+
+              let orders =
+                  [ cast pell "Pell smites the ogre" "divine-smite" [ ogre ]
+                    act pell "leaves" (Flee toward)
+                    act rhea "leaves" (Flee toward) ]
+
+              let outcome = round (Map [ pell, [ 15; 6; 4; 5 ] ]) current orders
+              Expect.exists outcome.Events _.IsPartyMoved "they got away"
+
+              Expect.equal
+                  (hitOf outcome.Rolls)
+                  (ogre, "Longsword and Divine Smite", true, false, 18)
+                  "the smite landed"
+
+              let struck =
+                  outcome.Rolls
+                  |> List.skip (outcome.Turns |> List.collect _.Acts |> List.sumBy _.Rolls.Length)
+                  |> List.choose (function
+                      | Attacked(_, target, _, _, _, _, _, _) -> Some target
+                      | _ -> None)
+
+              Expect.isNonEmpty struck "a parting hit"
+              Expect.all struck ((=) pell) "at Pell alone"
           }
 
           test "from Far the turn goes on closing in, and the slot is kept" {
@@ -506,6 +634,75 @@ let fights =
 
               let _, name, _, _, _ = hitOf truly.Rolls
               Expect.equal name "Dagger and True Strike" "an action, not a Bonus Action"
+          }
+
+          test "with no new order the smite's blow is repeated, and spends no slot (#423)" {
+              let start = fighting Close plain
+              let combat = start.Combat |> Option.get
+              let sword = World.itemsHeldBy pell plain |> List.find (fun item -> item.Name = "Longsword") |> _.Id
+
+              let repeated current order =
+                  CombatOrders.withDefaults current combat [ order ] []
+                  |> fst
+                  |> List.find (fun next -> next.Actor = order.Actor)
+
+              let smite = cast pell "Pell smites the ogre with the Longsword" "divine-smite" [ ogre ]
+
+              Expect.equal
+                  (repeated start smite)
+                  (act pell "Pell keeps attacking Ogre" (Attack(ogre, Some sword)))
+                  "a plain blow with the same sword"
+
+              let shot = cast rhea "Rhea shoots the ogre" "ensnaring-strike" [ ogre ]
+              Expect.isTrue (repeated start shot).Kind.IsAttack "Ensnaring Strike too"
+
+              let truly = cast rhea "Rhea strikes true" "true-strike" [ ogre ]
+              Expect.equal (repeated start truly).Kind truly.Kind "True Strike costs nothing: the same again"
+
+              let dead = Evolve.fold start [ LifeChanged(ogre, Dead) ]
+              Expect.isTrue (repeated dead smite).Kind.IsDodge "no blow at the dead"
+          }
+
+          test "with no new order a free attack cantrip is cast again; a slot or an area is not (#423)" {
+              let start =
+                  fighting Close plain
+                  |> knowing rhea [ "fire-bolt"; "sacred-flame"; "acid-splash"; "guiding-bolt"; "light" ]
+
+              let combat = start.Combat |> Option.get
+
+              let repeated current spell targets =
+                  CombatOrders.withDefaults current combat [ cast rhea $"Rhea casts {spell}" spell targets ] []
+                  |> fst
+                  |> List.find (fun next -> next.Actor = rhea)
+                  |> _.Kind
+
+              for spell in [ "fire-bolt"; "sacred-flame" ] do
+                  Expect.equal
+                      (repeated start spell [ ogre ])
+                      (cast rhea "" spell [ ogre ]).Kind
+                      $"{spell} at the same foe again"
+
+              for spell, targets, why in
+                  [ "guiding-bolt", [ ogre ], "it costs a slot"
+                    "acid-splash", [ ogre ], "its area could catch a friend"
+                    "light", [ ogre ], "it harms nobody"
+                    "poison-spray", [ ogre ], "Rhea does not know it"
+                    "fire-bolt", [ pell ], "Pell is no foe" ] do
+                  Expect.isTrue (repeated start spell targets).IsDodge $"{spell}: {why}"
+
+              let dead = Evolve.fold start [ LifeChanged(ogre, Dead) ]
+              Expect.isTrue (repeated dead "fire-bolt" [ ogre ]).IsDodge "nothing at the dead"
+          }
+
+          test "a foe counts a smite as a blow from the one who made it (#423)" {
+              let start = fighting Close plain
+              let combat = start.Combat |> Option.get
+
+              // Equal claims but for the blow: the one who struck the ogre draws it.
+              let drawn who =
+                  CombatOrders.spreadTarget start combat [ cast who "the ogre" "divine-smite" [ ogre ] ] Map.empty ogre
+
+              Expect.equal (drawn pell, drawn rhea) (Some pell, Some rhea) "the nearest threat"
           }
 
           test "a smite starts the fight Close, a shot with Ensnaring Strike starts it Near" {

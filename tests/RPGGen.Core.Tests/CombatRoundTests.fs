@@ -59,7 +59,8 @@ let private fighting (order: Combatant list) (current: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private combatOf (current: World) =
     current.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
@@ -722,7 +723,8 @@ let private roundTests =
                   freshRound
                       streams
                       current
-                      [ order miraId (Check("listens", SkillCheck Perception, Medium, advantage, None))
+                      [ // Not a check that wins an edge in the fight (#398): that would change the wolf's roll, not its dice.
+                        order miraId (Check("tends a cut", SkillCheck Medicine, Medium, advantage, None))
                         attack wolfId bramId None
                         attack bramId wolfId (weaponOf bramId current)
                         attack greyId bramId None ]
@@ -752,6 +754,7 @@ let private roundPage (rolls: RollResult list) : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -983,6 +986,7 @@ let private timerTests =
                     Arced = None
                     Interpreted = None
                     Cast = None
+                    Setting = None
                     FirstOps = None
                     FirstRejected = None
                     Events = events

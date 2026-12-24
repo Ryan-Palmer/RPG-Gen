@@ -38,6 +38,8 @@ type RoundOutcome =
         /// What came after the last turn: opportunity attacks as the party leaves, morale, the end of a fight that the
         /// party fled or yielded.
         Ending: RoundAct
+        /// The foes a hero's won act told to give up (#398): they may make a morale save at the round's end.
+        Demanded: CharacterId list
     }
 
 /// One round page as played by code (#99): the fight started first on round 1, the defaults filled in, every turn

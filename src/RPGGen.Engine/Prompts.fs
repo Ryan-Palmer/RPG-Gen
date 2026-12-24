@@ -192,6 +192,7 @@ intent, then the kind.
 
 Kinds:
 - Attack: striking a foe in the fight. Give the target and the weapon item the actor holds (null for unarmed).
+  A member told only to fight strikes with the weapon they hold, a spellcaster too: never add a spell.
 - Check: something that could fail and is not an attack. The reason, then the skill (SkillCheck), a raw ability
   (AbilityCheck) or a saving throw (SavingThrow), then the difficulty: Easy 10, Medium 15, Hard 20. Tending a
   fallen friend is Medicine. Standing up is never an order or a check: the code stands a prone member up as part
@@ -199,12 +200,15 @@ Kinds:
 - Contest: acting against a foe who resists: a shove or grapple is Athletics against Athletics or Acrobatics; a
   feint or trick is Deception against Insight.
 - Dodge: the member only defends this round.
-- Flee: the party breaks off and leaves by an exit.
+- Flee: the member does nothing this round but leave by an exit with the party.
 - Yield: the party gives up the fight.
 - Talk: words to the foes with no roll. A threat or plea meant to change their minds is a Check (Intimidation,
   Persuasion or Deception).
 - Impossible: the rules or the sheet forbid it (an item nobody holds, a foe who is not here, magic the
   character does not have, a second action in the same round). Say why.
+Leave: the exit the party goes out by at the end of this round, when the player's words take the party out of the
+fight; else null. A member who strikes, casts or does anything else and then leaves keeps that order: only Leave says
+that they go. The party leaves together, so Leave is null when a member stays behind to fight.
 Use only the ids in the lists you are given. One order per member."""
 
 /// How someone looks in a fight, never their numbers.
@@ -263,6 +267,65 @@ let unableNote (before: World) (after: World) (given: CharacterId list) =
             fallen |> List.map (fun character -> $"{character.Name} ({state character})") |> String.concat ", "
 
         $"\n\nCANNOT ACT: {names}. They do, say and use nothing on this page, not even as a try that fails. Others may tend or move them."
+
+/// What both writers read in place of the player's words on the page after the whole party falls (#389).
+let nobodyActed = "Nobody in the party could act."
+
+/// The first line of that page, written by code under the player's words: a writer asked to say it told a failed try on
+/// 16 of 20 live pages.
+let undone = "Whatever they had meant to do, nobody was left standing to do it."
+
+/// That page's facts, appended to the Resolver's and the Narrator's requests: what code made of it (`Aftermath.after`) and
+/// how each hero is after it. "" on any other page.
+let aftermathNote (after: World) (aftermath: Aftermath.Aftermath option) =
+    let names (things: string list) = String.concat ", " things
+
+    let heroes =
+        after.Party
+        |> List.choose after.Characters.TryFind
+        |> List.map (fun hero ->
+            if hero.Life = Dead then $"{hero.Name} is dead."
+            elif Sheet.canAct hero then $"{hero.Name} is alive and wakes."
+            else $"{hero.Name} is alive and does not wake yet.")
+        |> String.concat " "
+
+    match aftermath with
+    | None -> ""
+    | Some { Kind = Aftermath.Kind.AllDied } ->
+        "\n\nAFTERMATH: The whole party had fallen, and now every one of them has died of their wounds. Tell their end, quietly. Nobody saves or wakes them, and none of them does anything."
+    | Some aftermath ->
+        let foes = aftermath.Foes |> List.map _.Name |> names
+
+        let taken =
+            if aftermath.Taken.IsEmpty then
+                ""
+            else
+                $" with the party's weapons ({aftermath.Taken |> List.map _.Name |> names})"
+
+        let what =
+            match aftermath.Kind with
+            | Aftermath.Kind.Captured ->
+                $"The party are prisoners. {foes} stayed{taken}, and no longer fight: they watch and wait, and can be spoken to."
+            | Aftermath.Kind.Robbed way ->
+                let did =
+                    if aftermath.Taken.IsEmpty then
+                        "searched the party, found no weapon to take and left"
+                    else
+                        $"robbed the party and left{taken}"
+
+                $"{foes} {did}, by this way: {way.Label}. Show plainly which way they went. They are not coming back."
+            | Aftermath.Kind.LeftForDead(Some way) ->
+                $"{foes} left the party for dead and wandered off, by this way: {way.Label}. They took nothing and are not coming back."
+            | _ when aftermath.Foes.IsEmpty -> "The party lay where they fell. Nobody took anything."
+            | _ ->
+                $"{foes} left the party for dead and no longer care about them, though still there. They took nothing."
+
+        let friend =
+            aftermath.Friend
+            |> Option.map (fun friend -> $" {friend.Name} tended the party while they lay there.")
+            |> Option.defaultValue ""
+
+        $"\n\nAFTERMATH: The whole party had fallen in the last page. An hour has passed. {heroes} {what}{friend} The heroes are together where they fell, and still have everything else they carried. All of this has already happened: ask for no ops. Nobody in the party did or tried anything while they lay there. Tell how they wake, weak and hurt, and what they find. End with the next move theirs."
 
 let objectsUser (world: World) (input: string) (actions: PlannedAction list) =
     let actors =

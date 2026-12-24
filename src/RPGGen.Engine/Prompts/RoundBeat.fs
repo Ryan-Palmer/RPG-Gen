@@ -105,6 +105,8 @@ let private (|Swing|_|) (kind: ActionKind) =
     | Cast(SpellId(Spells.Carried _), target :: _) -> Some target
     | _ -> None
 
+let private isBreath (order: PlannedAction option) = order |> Option.exists _.Kind.IsBreathe
+
 /// An act that opens with its spell or feature, before what it did; None for any other act.
 let private openingOf (scene: Scene) (order: PlannedAction option) =
     // Code has found another foe for an act aimed at one who had fallen: the player's words name the wrong one.
@@ -126,6 +128,9 @@ let private openingOf (scene: Scene) (order: PlannedAction option) =
         let thing = Spells.tryFind (Id.spell spell) |> Option.map _.Name |> Option.defaultValue (Id.spell spell)
 
         Some(opening order "casts" thing targets)
+    // Its result is told for each hero it catches (#407).
+    | Some(_, Breathe breath) ->
+        Some $"{name scene scene.Who} breathes its {breath} over everyone who stands against it"
     | Some(order, UseFeature(feature, target)) ->
         let thing =
             Features.tryUsable (Id.feature feature)
@@ -150,6 +155,7 @@ let private unrolled (scene: Scene) (order: PlannedAction option) =
         | Cast _
         | UseFeature _ -> []
         | Dodge _
+        | Breathe _
         | Attack _ -> [ onGuard ]
         | Flee _ -> [ $"{who} heads for the way out" ]
         | Yield _ -> [ $"{who} gives up and stops fighting" ]
@@ -223,6 +229,9 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
           match unspent with
           | Some spell -> $"The magic of {spell} is not used"
           | None -> () ]
+    | Checked(who, SavingThrow _, _, _, held) when who <> scene.Who && isBreath order ->
+        // Half of a breath still hurts, so nobody "resists" it (#407).
+        [ if held then $"{name who} takes half the force of it" else $"{name who} takes the full force of it" ]
     | Checked(who, SavingThrow _, _, _, held) when who <> scene.Who ->
         [ if held then $"{name who} resists it" else $"{name who} does not resist it" ]
     | Checked(_, _, _, _, works) ->
@@ -251,6 +260,8 @@ let private rolled (scene: Scene) (order: PlannedAction option) (first: bool) (a
 
           if actorWins then isDone scene else yield! noBlow scene ]
     | Unrolled _ -> unrolled scene order
+    // The reason is the whole of it: "Bram stays, so the party does not leave" (#397).
+    | Refused(_, reason) when Leaving.tellsWhoStayed reason -> [ reason ]
     | Refused(who, reason) when isFalseSleep scene who reason -> [ $"{name who} is awake, and does nothing this time" ]
     | Refused(who, reason) ->
         let what = order |> Option.map (tried scene) |> Option.defaultValue (name who)
@@ -360,6 +371,7 @@ let private consequences (scene: Scene) (events: Event list) =
             | CombatantLeft _
             | AttitudeChanged _
             | FightBegan _
+            | EdgeWon _
             | RoundBegan _ -> false
             | ConditionAdded _
             | ConditionRemoved _ -> false
@@ -383,6 +395,14 @@ let private consequences (scene: Scene) (events: Event list) =
               $"{name who} stays there, but fights no more and is no longer a danger"
           | CombatantLeft(who, LeftHow.Fled) -> $"{name who} runs from the fight and is gone"
           | ExhaustionSet(who, _) -> $"{name who} is worn out"
+          // What a clever act won (#398): it helps later blows, so none is told as struck now.
+          | EdgeWon edge ->
+              match edge.Kind with
+              | EdgeKind.Open -> $"{name edge.On} is left open to the party's next blows"
+              | EdgeKind.Hindered -> $"{name edge.On} is hampered, and will strike badly after this"
+              | EdgeKind.Unbalanced -> $"{name edge.On} is thrown off, and the next blow from there will go badly"
+              | EdgeKind.Hidden -> $"{name edge.On} is out of the foes' sight"
+              | EdgeKind.Steeled -> $"{name edge.On} refuses to give up"
           | LevelGained(who, _, _) -> $"{name who} grows stronger"
           | _ -> ()
       yield! Slice.facts scene.Start scene.Finish others ]
@@ -429,7 +449,11 @@ let private act (scene: Scene) (fell: bool) (alone: bool) (act: RoundAct) =
         match act.Order with
         | None -> lost scene fell act
         | Some _ ->
-            let isUndone = act.Rolls |> List.exists (fun roll -> roll.IsRefused || roll.IsSkipped)
+            // A breath from far off is not breathed yet: the turn only comes nearer.
+            let isUndone =
+                act.Rolls
+                |> List.exists (fun roll ->
+                    roll.IsRefused || roll.IsSkipped || (isBreath act.Order && (roll.IsClosed || roll.IsUnrolled)))
 
             rising scene act.Events
             @ (if isUndone then [] else openingOf scene act.Order |> Option.toList)
@@ -480,6 +504,25 @@ let private openingLine (before: World) (begun: World) (events: Event list) =
     else
         []
 
+/// The party's leaving (#397): who gets away on their feet, who is carried, and whether any foe struck as they went.
+let private leaving (scene: Scene) (ending: RoundAct) =
+    if ending.Events |> List.exists _.IsPartyMoved then
+        let names ids = ids |> List.map (name scene) |> Names.joinAnd
+
+        let away, carried =
+            scene.Finish.Party
+            |> List.partition (fun id -> scene.Finish.Characters.TryFind id |> Option.exists Sheet.canAct)
+
+        let verb = if away.Length = 1 then "gets" else "get"
+        let carrying = if carried.IsEmpty then "" else $", carrying {names carried}"
+
+        [ if not away.IsEmpty then
+              $"{names away} {verb} away from the fight{carrying}"
+          if not (ending.Rolls |> List.exists _.IsAttacked) then
+              "No foe strikes at them as they go" ]
+    else
+        []
+
 /// What came after the last turn: blows as the party leaves, who wavers, who breaks, and the end of a fight that the
 /// party fled or yielded.
 let private endingLine (world: World) (ending: RoundAct) =
@@ -506,7 +549,20 @@ let private endingLine (world: World) (ending: RoundAct) =
             | Refused(who, _) -> [ $"{name scene who} takes no part in the fight" ]
             | _ -> [])
 
-    [ joined (words @ consequences scene ending.Events) ]
+    // A won fight that code finishes (#401, `FoeAi.overcome`): no dice are shown for it.
+    let finished =
+        ending.Events
+        |> List.exists (function
+            | Damaged(_, _, _, reason, _) -> reason = FoeAi.lastBlows
+            | _ -> false)
+
+    [ joined (
+          words
+          @ [ if finished then
+                  "The heroes' last blows end the fight" ]
+          @ consequences scene ending.Events
+          @ leaving scene ending
+      ) ]
 
 /// The round's beat, one line for each turn, in turn order, with the fight's start before them and the round's end after.
 /// `before`: the world as the page began.

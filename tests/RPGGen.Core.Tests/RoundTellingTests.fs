@@ -89,7 +89,8 @@ let private lossTests =
                     Order = [ fighter miraId PartySide; fighter foe FoeSide ]
                     Timers = []
                     StartedOnPage = 1
-                    Fled = None }
+                    Fled = None
+                    Edges = None }
 
               let before = Evolve.fold world [ AttitudeChanged(foe, Hostile) ]
 
