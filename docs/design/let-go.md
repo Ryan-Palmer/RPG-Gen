@@ -82,6 +82,15 @@ It leaves some wrong ops in: of the 11 recent wrong ones it stops 8. The three l
 | A3. Every other op on all saved pages | unchanged |
 | A4. Both cassettes | replay without a miss |
 
+**A is accepted (the coordinator, 24 Dec), and A1 to A4 are frozen as they stand.** Fixed before the build and before any reading:
+
+- **The draw for A1:** 120 of the 209 dropped rows by `Random(284)` over the rows in order (`draw.fsx`), mixed with 40 rows the rule keeps, so the reader cannot
+  tell which are dropped. The 13 rows of 22 to 24 December are all on the sheet and are reported apart; those the draw did not take do not count for A1.
+- **What counts:** the reader says the thing is gone and it is first told by the player or the plan. Told by the page's prose alone, or "unclear", is reported and does not count.
+- **Theft and the dice:** a foe who takes a hero's thing, or a failed check that loses it, must not be undone when the plan names it only as "his purse" or "what she carries". I read the
+  rows that are not on the sheet for this and may add words to the rule from them. I do not read the drawn rows until the reader is done and the rule is committed.
+- **More replays:** the saved runs of #379's new build, where people ask and hand over in words.
+
 ### B. A closed question about one named thing: held back
 
 The idea: off a fight round, when the hero's own act could have lost a thing and no op touched it, Gemma answers STILL HAS IT or LET GO OF IT in both option orders. If both say
