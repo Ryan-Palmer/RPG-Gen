@@ -247,6 +247,16 @@ let part (name: string) (work: unit -> Task<unit>) =
 let heardUntil () =
     sounds |> Seq.fold (fun over (at, length) -> max over (at + 0.05) + length) 0.0
 
+/// The silences the reader hears between two pieces of a page, over 0.1 s (told for #14, no mark).
+let pauses () =
+    sounds
+    |> List.ofSeq
+    |> List.mapFold (fun over (at, length) ->
+        let start = max over (at + 0.05)
+        (if over > 0.0 then start - over else 0.0), start + length) 0.0
+    |> fst
+    |> List.filter (fun pause -> pause > 0.1)
+
 let chain () =
     task {
         if people.Length <> speakers.Length then failwithf "not the three people: %A" (people |> List.map _.Name)
@@ -303,6 +313,8 @@ let chain () =
                     stored |> Result.map ignore |> Result.defaultWith failwith
                     let ahead = designs |> Seq.filter (fun design -> design.From > first) |> List.ofSeq
                     printfn "  page %d: first sound %.1f s after the page, %.1f s of sound (%.2f s to make each second); voices made before it: %d; after it: %s; the act %.1f s after the sound was over, a voice running: %b, the turn began after %.2f s" index (first - shown) length ((fst (Seq.last sounds) - first) / length) before.Length (ahead |> List.map (fun design -> sprintf "%.1f s%s" (design.To - design.From) (if design.Made then "" else " (stopped)")) |> String.concat ", ") (act - over) running settled
+                    let silences = pauses ()
+                    printfn "    pauses heard in the page: %d, longest %.1f s, %.1f s in all" silences.Length (if silences.IsEmpty then 0.0 else List.max silences) (List.sum silences)
                     // The next page's text, as in play.
                     let! _ = text ()
                     return before.Length
