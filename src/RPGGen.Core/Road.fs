@@ -3,6 +3,8 @@
 /// time and rolls; the model only tells it. Pure.
 module RPGGen.Core.Road
 
+open System
+open System.Text.RegularExpressions
 open RPGGen.Core.Clock
 open RPGGen.Core.Tables
 open RPGGen.Core.Tables.Rows
@@ -415,6 +417,76 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
     |> List.fold add (world, [])
     |> snd
 
+// ---------- Who goes with them ----------
+
+/// Does a quest give the party the job of bringing this person somewhere: "Escort the weaver", "Bring Old Tam home"? Not
+/// "Bring Tam the letter", "Help Old Tam to move the crate", nor "Bring Vane to justice".
+let private isToBring (person: Character) (others: Character list) (quest: Quest) =
+    // "the weaver" is the Cheerful Weaver, unless another weaver is here.
+    let short (one: Character) = one.Name.Split ' ' |> Array.last
+    let full = Regex.Replace(person.Name, "^The ", "")
+
+    let names =
+        if
+            others
+            |> List.exists (fun other -> String.Equals(short other, short person, StringComparison.OrdinalIgnoreCase))
+        then
+            [ full ]
+        else
+            [ full; short person ]
+
+    let name = names |> List.map Regex.Escape |> String.concat "|" |> sprintf "(?:%s)"
+
+    Regex.IsMatch(
+        $"{quest.Title}. {quest.Goal}",
+        @"\b(?:(?:escort|accompany)\s+(?:the\s+)?"
+        + name
+        + @"\b(?!['’]s)|(?:bring|take|walk|guide|lead)\s+(?:the\s+)?"
+        + name
+        + @"\s+(?:(?:back|home|safely|safe|across|through)\b|to\b(?!\s+(?:justice|task|heel)\b)))",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Is the party at the place that a quest leads to?
+let private isAtItsEnd (world: World) (quest: Quest) =
+    let place = Regex.Escape(Regex.Replace(world.Locations[world.PartyLocation].Name, "^The ", ""))
+
+    Regex.IsMatch(
+        $"{quest.Title}. {quest.Goal}",
+        @"\b(?:to|into|reach|reaches)\s+(?:the\s+)?" + place + @"\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Those outside the party who travel with it (#483): somebody here whom an open quest gives it to bring, by name, until it
+/// is at the place that the quest leads to. A companion is of the party and moves as a member. Anybody else stays: words
+/// alone ("we will walk you to the ford") are no mark that code can trust, and a wrong one drags a stranger along.
+let takenAlong (world: World) : Character list =
+    let jobs =
+        world.Quests.Values
+        |> Seq.filter (fun quest -> quest.Status = Active && not (isAtItsEnd world quest))
+        |> Seq.toList
+
+    let here =
+        [ for person in world.Characters.Values do
+              if
+                  person.Location = world.PartyLocation
+                  && person.Kind = NonPlayer
+                  && person.Life = Alive
+                  && person.Attitude <> Hostile
+                  && not (List.contains person.Id world.Party)
+              then
+                  person ]
+
+    here
+    |> List.filter (fun person ->
+        let others = here |> List.filter (fun other -> other.Id <> person.Id)
+        jobs |> List.exists (isToBring person others))
+
+/// The party's move, with those who travel with it.
+let private moves (world: World) (place: LocationId) : Event list =
+    PartyMoved(place, world.Party)
+    :: [ for person in takenAlong world -> CharacterMoved(person.Id, place) ]
+
 // ---------- What stops them ----------
 
 let private halfDay = day / 2
@@ -818,8 +890,7 @@ let private unseen (known: Known) (world: World) =
 
 /// The whole path, with nothing on the way.
 let private arrive (rng: Rng) (world: World) (path: LocationId list) =
-    pass rng world (List.take (path.Length - 1) path) (march world path)
-    @ [ PartyMoved(List.last path, world.Party) ]
+    pass rng world (List.take (path.Length - 1) path) (march world path) @ moves world (List.last path)
 
 /// A page's journey: its time, and the party where it ends, or stopped on the way at a roadside with what stopped them.
 let travel
@@ -835,7 +906,7 @@ let travel
         let from, next = hit.Road
         let place, made = spot known world hit
         let marched = pass rng world (journey.Path |> List.takeWhile ((<>) next)) hit.Marched
-        let there = Evolve.fold world (marched @ made @ [ PartyMoved(place, world.Party) ])
+        let there = Evolve.fold world (marched @ made @ moves world place)
         let waiting = Encounter.foesAt there place
         let enemies = enemiesAt there place
         let brought = if waiting.IsEmpty then threat rng difficulty there else []
@@ -876,8 +947,8 @@ let travel
             Some(
                 marched
                 @ made
-                @ [ PartyMoved(place, world.Party)
-                    RoadStopped
+                @ moves world place
+                @ [ RoadStopped
                         { Place = place
                           From = from
                           Next = next
