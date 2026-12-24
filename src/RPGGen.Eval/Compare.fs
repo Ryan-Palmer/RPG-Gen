@@ -127,6 +127,10 @@ let private changesBetween (before: Map<string * string, Tally>) (after: Map<str
 /// Each baseline run is compared on its own (docs/evals.md: accept only against **both** baselines, #236); the new
 /// side's runs are pooled per item and label.
 let run (runsDirs: string list) (baseNames: string) (newNames: string) (all: bool) =
+    names baseNames @ names newNames
+    |> List.map (resolve runsDirs)
+    |> SameEngine.warn SameEngine.runFiles
+
     let baseRuns = names baseNames |> List.map (fun name -> name, outcomes runsDirs name)
     let newOutcomes = outcomes runsDirs newNames
     let baseTallies = baseRuns |> List.map (fun (name, runOutcomes) -> name, results runOutcomes)

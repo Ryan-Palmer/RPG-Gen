@@ -24,7 +24,8 @@ let private fight =
       Order = [ combatant miraId PartySide 18 None; combatant wolfId FoeSide 12 (Some Near) ]
       Timers = []
       StartedOnPage = 3
-      Fled = None }
+      Fled = None
+      Edges = None }
 
 let private combatOf (world: World) = world.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
 
@@ -109,7 +110,8 @@ let private genCombat =
               Order = order
               Timers = timers
               StartedOnPage = started
-              Fled = None }
+              Fled = None
+              Edges = None }
     }
 
 let private genEvent =

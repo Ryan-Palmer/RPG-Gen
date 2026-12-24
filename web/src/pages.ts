@@ -1,7 +1,7 @@
 // One page of the story as a two-page spread: the plate (illustration) on the left, the text on the right.
 import type { ChapterView, CombatantView, DealView, Page, PersonView, RollView } from "./api.js";
 import { storyFile } from "./api.js";
-import { el, paragraphs, roman, signed, svg } from "./dom.js";
+import { button, el, paragraphs, roman, signed, svg } from "./dom.js";
 import { corner, d20, fleuron, vine } from "./icons.js";
 import { traderHere } from "./trade.js";
 
@@ -25,6 +25,9 @@ export interface PageContext {
   deals?: DealView[];
   traders?: PersonView[];
   trade?: (trader: string) => void;
+  /** Where the journey that stopped on this page was going (#348), on the latest page. */
+  going?: { Id: string; Name: string };
+  goOn?: () => void;
 }
 
 const isOpening = (page: Page) => page.Number === 0;
@@ -40,9 +43,7 @@ export function leftPage(page: Page, context: PageContext): HTMLElement {
         el(
           "div",
           { class: "plate-vignette" },
-          page.Shot
-            ? el("p", { class: "plate-shot", text: page.Shot.Shot })
-            : el("p", { class: "plate-shot", text: isOpening(page) ? context.title : "The illustrator has not yet drawn this plate." }),
+          el("p", { class: "plate-shot", text: page.Shot?.Shot ?? (isOpening(page) ? context.title : "The illustrator has not yet drawn this plate.") }),
           page.Shot?.Mood ? el("p", { class: "plate-mood", text: page.Shot.Mood }) : null,
           context.engraving || context.toCome ? el("p", { class: "plate-note", text: context.engraving ? "The illustrator is at work" : "Plate to be drawn" }) : null,
         ),
@@ -52,15 +53,8 @@ export function leftPage(page: Page, context: PageContext): HTMLElement {
     svg(corner, `plate-corner ${position}`),
   );
 
-  const caption = isOpening(page)
-    ? el("p", { class: "plate-caption" }, el("span", { class: "plate-number", text: "Frontispiece." }), " ", context.title)
-    : el(
-        "p",
-        { class: "plate-caption" },
-        el("span", { class: "plate-number", text: `Plate ${roman(page.Number)}.` }),
-        " ",
-        page.Summary || "",
-      );
+  const [number, words] = isOpening(page) ? ["Frontispiece.", context.title] : [`Plate ${roman(page.Number)}.`, page.Summary || ""];
+  const caption = el("p", { class: "plate-caption" }, el("span", { class: "plate-number", text: number }), " ", words);
 
   return el(
     "div",
@@ -103,9 +97,7 @@ function markBadge(roll: RollView, side: string): HTMLElement {
       "div",
       { class: "badge-text" },
       el("span", { class: "badge-who", text: roll.Who }),
-      refused
-        ? el("span", { class: "badge-what", text: roll.Reason ?? "cannot do this" })
-        : el("span", { class: "badge-what", text: roll.What }),
+      el("span", { class: "badge-what", text: refused ? (roll.Reason ?? "cannot do this") : roll.What }),
       !refused && roll.Reason ? el("span", { class: "badge-sum", text: roll.Reason }) : null,
       el("span", { class: "badge-verdict", text: verdict }),
     ),
@@ -269,6 +261,20 @@ function ledgers(deals: DealView[]): HTMLElement[] {
   );
 }
 
+const traders = (context: PageContext) =>
+  (context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id)));
+
+/** Draw who trades here again, under page `page` if it is on show: that comes to light a little after the page (#328). */
+export function redrawTraders(container: ParentNode, page: Page, context: PageContext): void {
+  container.querySelectorAll(`.text-page[data-number="${page.Number}"]`).forEach((shown) => {
+    // Who stands there already stays, so a button that has the focus keeps it.
+    const before = [...shown.querySelectorAll<HTMLElement>(".trader-here")];
+    const now = traders(context).map((trader) => before.find((old) => old.dataset.trader === trader.dataset.trader) ?? trader);
+    before.filter((old) => !now.includes(old)).forEach((old) => old.remove());
+    now.filter((trader) => !before.includes(trader)).forEach((trader) => shown.querySelector(".folio")?.before(trader));
+  });
+}
+
 /** The right page: running head, the player's action, the dice, then the narration. */
 export function rightPage(page: Page, context: PageContext): HTMLElement {
   const narration = el("div", { class: "narration" });
@@ -303,10 +309,15 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
       context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null,
     ),
     // Under the text, not in it, so that it is in reach however long the page.
-    ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))),
+    ...traders(context),
+    ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),
   );
 }
+
+/** The road stopped them on the way: the button goes on (#348). */
+const goingOn = (name: string, goOn: () => void) =>
+  el("div", { class: "trader-here going-on" }, el("p", {}, "On the road to ", el("b", { text: name })), button({ class: "seal-button", text: "Go on" }, goOn));
 
 const stageWords: Record<string, string> = {
   interpreting: "The scribe reads your words…",

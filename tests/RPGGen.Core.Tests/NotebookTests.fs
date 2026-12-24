@@ -360,6 +360,16 @@ let tests =
               Expect.isEmpty (toldOn 6) "then no longer"
           }
 
+          test "a note waits through a journey's page, which no Resolver writes (#348)" {
+              let noted =
+                  { notebook with
+                      Pending = [ Complication(Some "a rider brings the letter") ] }
+
+              let after events = (Notebook.advance (story noted [ events, fresh[0] ]) Notebook.noAnswers).Pending
+              Expect.equal (after [ RoadTaken([], 160) ]) noted.Pending "still to be told"
+              Expect.isEmpty (after []) "read on any other page"
+          }
+
           test "a clock waits, then ticks, and its step is the note" {
               let first = Notebook.advance (story notebook (quiet 1)) Notebook.noAnswers
               Expect.equal first.Clocks[0].Waited 1 "one page waited"
@@ -376,7 +386,7 @@ let tests =
               Expect.equal second.Pending [ Meanwhile "Tam sends word to a buyer" ] "the step happened off-page"
           }
 
-          test "a long rest ticks every running clock; a hindered clock starts its wait again" {
+          test "a long rest is one page like any other (#338); a hindered clock starts its wait again" {
               let rest =
                   { Actor = miraId
                     Intent = "The party sleeps"
@@ -385,7 +395,7 @@ let tests =
               let pages = story notebook (quiet 1)
               let rested = [ pages[0]; { pages[1] with Actions = [ rest ] } ]
               let after = Notebook.advance rested Notebook.noAnswers
-              Expect.equal after.Clocks[0].Filled 1 "a night is time enough"
+              Expect.equal after.Clocks[0].Filled 0 "resting is never punished"
 
               let waiting =
                   { notebook with

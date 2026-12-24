@@ -30,7 +30,7 @@ type ItemView =
         Quantity: int
         Equipped: bool
         Description: string
-        ValueCp: int option // treasure only
+        Worth: int option // treasure only: the whole stack, in gold
         Inside: string option
     } // the container's name, for things packed inside another item
 
@@ -59,7 +59,7 @@ type MemberView =
         Life: string
         /// When a companion joined the party ("Day 2, evening", #224); None for the story's own characters.
         Joined: string option
-        Gold: int // copper pieces
+        Purse: int // in gold
         Items: ItemView list
         /// The character's portrait, relative to the story folder, once it has been drawn (Phase 3): the newest drawn
         /// look's (#44).
@@ -138,6 +138,9 @@ type AsideView = { Question: string; Answer: string }
 
 /// A deal made at a trader's counter (#328), in the ledger's words.
 type DealView = { Trader: string; Line: string }
+
+/// Where the party was going when the road stopped it (#348): the button under the page goes on.
+type GoingView = { Id: string; Name: string }
 
 /// A chronicle entry (#29) as the Journal shows it: what happened on pages From to Through.
 type ChronicleView =
@@ -242,6 +245,8 @@ type StoryView =
         Party: MemberView list
         Quests: QuestView list
         Map: MapView
+        /// Where the stopped journey was going, while the party may go on (#348).
+        Going: GoingView option
         Journal: JournalEntry list
         /// The story's chapters, decided by code from the log (#39; Chapters.ofPages).
         Chapters: Chapters.ChapterView list
@@ -299,9 +304,9 @@ let private itemView (owner: Character) (inside: string option) (item: Item) =
       Quantity = item.Quantity
       Equipped = owner.Equipped.Contains item.Id
       Description = item.Description
-      ValueCp =
+      Worth =
         match item.Kind with
-        | Treasure value -> Some value
+        | Treasure worth -> Some worth
         | _ -> None
       Inside = inside }
 
@@ -380,7 +385,7 @@ let memberView (portraitsOf: CharacterId -> string list) (world: World) (charact
       Exhaustion = character.Exhaustion
       Life = life character.Life
       Joined = character.Joined |> Option.map clock
-      Gold = character.Gold
+      Purse = character.Purse
       Items = carried world character
       Portrait = List.tryLast drawn
       EarlierPortraits = drawn |> List.truncate (max 0 (drawn.Length - 1)) }
@@ -769,7 +774,7 @@ let playersSheet
                 $"{item.Name}{count}{worn}{inside}")
             |> String.concat ", "
 
-        [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {character.Gold} cp"
+        [ $"- {character.Name}{bracket character.Pronouns}, {className}level {character.Level} ({character.Life}{conditions}): HP {character.Hp}/{character.HpMax}, AC {character.ArmorClass}, {Gold.words character.Purse}"
           $"  {abilities}"
           if skills <> "" then
               $"  Skills: {skills}"
@@ -843,6 +848,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Party = party
       Quests = quests
       Map = map
+      Going =
+        world.Going
+        |> Option.filter (fun toward ->
+            map.Places |> List.exists (fun place -> place.Id = Id.location toward && place.SetOut))
+        |> Option.map (fun toward ->
+            { Id = Id.location toward
+              Name = world.Locations[toward].Name })
       Journal =
         story.Pages
         |> List.map (fun page ->

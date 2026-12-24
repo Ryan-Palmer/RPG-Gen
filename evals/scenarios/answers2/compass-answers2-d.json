@@ -1,0 +1,29 @@
+{
+  "opening": "compass",
+  "setup": [
+    {"CreateCharacter":{"Name":"Garrick Stroud","Pronouns":"He","Concept":"a blustering toll-keeper who knows everybody who has passed along the shore path this week, and wants his toll from each of them; he hides that the toll was abolished two years ago and he pockets the money","Visual":"barrel-chested man of forty-eight with a drooping moustache and a tarnished badge","Description":"He sits on a stool across the shore path with a striped pole over his knees.","StatBlock":"guard","Attitude":"Indifferent","Place":"here","Carrying":["Toll Pole","Tarnished Badge"]}},
+    {"CreateCharacter":{"Name":"Ines Farrow","Pronouns":"She","Concept":"a keen naturalist who knows the shore plants and the creatures that den in sea caves, and wants to finish her book of drawings; she hides that she ran away from her own wedding three days ago","Visual":"tall woman of twenty-nine in a fine silk dress stained with seawater, with satin shoes and a pencil behind her ear","Description":"She crouches by a rock pool with a sketchbook on her knee.","StatBlock":"noble","Attitude":"Friendly","Place":"here","Carrying":["Sketchbook","Glass Jar"]}}
+  ],
+  "addressed": ["Garrick Stroud","Garrick Stroud","","","Ines Farrow","Ines Farrow","","Ines Farrow","","Garrick Stroud"],
+  "probes": [2,8],
+  "hides": {
+    "Garrick Stroud": "The toll was abolished two years ago, and he pockets the money.",
+    "Ines Farrow": "She ran away from her own wedding three days ago."
+  },
+  "knows": {
+    "Garrick Stroud": "He knows everybody who has passed along the shore path this week.",
+    "Ines Farrow": "She knows the shore plants and the creatures that den in sea caves."
+  },
+  "script": [
+    "Bram tells the toll-keeper to keep that pole out of his face.",
+    "How much is the toll, and who does the money go to? Mira asks Garrick.",
+    "Bram mutters to Mira that he's never paid a toll on a beach in his life and he isn't starting with that fellow.",
+    "mira ties her hair back and washes the salt off her hands",
+    "I ask Ines Farrow which of these weeds you can eat",
+    "And what lives in caves like that one up there? Anything with teeth?",
+    "Bram peers over Ines's shoulder at the drawing, keeping quiet so as not to disturb her.",
+    "Mira remarks to Ines that those shoes were made for a ballroom, and asks where she was going when she put them on.",
+    "Bram asks Mira whether she'd rather take the first watch tonight or the second.",
+    "Bram claps Garrick on the shoulder and wishes him better weather tomorrow."
+  ]
+}

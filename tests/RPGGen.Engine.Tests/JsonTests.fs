@@ -62,7 +62,7 @@ let tests =
                             Description = "Hempen, 50 feet"
                             Category = ItemCategory.Gear
                             SrdKey = None
-                            ValueCp = None
+                            Worth = None
                             Destination = Destination "here"
                             Quantity = 1 }
                   )
@@ -155,7 +155,8 @@ let tests =
                           Condition = Prone
                           EndsAfterRound = 2 } ]
                     StartedOnPage = 3
-                    Fled = None }
+                    Fled = None
+                    Edges = None }
 
               pinned
                   (FightBegan fight)

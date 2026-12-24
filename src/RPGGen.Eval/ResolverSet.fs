@@ -12,11 +12,15 @@ open RPGGen.Core
 open RPGGen.Engine
 
 type Item =
-    { Fixture: string
-      Input: string
-      Actions: PlannedAction list
-      Dice: int list
-      Labels: string list }
+    {
+        Fixture: string
+        Input: string
+        Actions: PlannedAction list
+        Dice: int list
+        Labels: string list
+        /// The summary of the page before (#323); None for a set without pages.
+        Told: string option
+    }
 
 type Outcome =
     {
@@ -44,13 +48,16 @@ let setName (set: string option) =
     | Some "confirm" -> Ok "resolver-confirm"
     | Some "falls" -> Ok "resolver-falls"
     | Some "lost" -> Ok "resolver-lost"
+    | Some "lost-blind" -> Ok "resolver-lost-blind"
     | Some "conditions" -> Ok "resolver-conditions"
     | Some "conditions-blind" -> Ok "resolver-conditions-blind"
+    | Some "people" -> Ok "resolver-people"
+    | Some "people-blind" -> Ok "resolver-people-blind"
     | Some "play" -> Ok "resolver-play"
     | Some "play-confirm" -> Ok "resolver-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, falls, lost, conditions, conditions-blind, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, falls, lost, lost-blind, conditions, conditions-blind, people, people-blind, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -65,7 +72,11 @@ let load (path: string) =
             Input = entry.GetProperty("input").GetString() |> string
             Actions = actions
             Dice = [ for die in entry.GetProperty("dice").EnumerateArray() -> die.GetInt32() ]
-            Labels = [ for label in entry.GetProperty("labels").EnumerateArray() -> label.GetString() |> string ] } ]
+            Labels = [ for label in entry.GetProperty("labels").EnumerateArray() -> label.GetString() |> string ]
+            Told =
+              match entry.TryGetProperty "told" with
+              | true, told -> told.GetString() |> Option.ofObj
+              | _ -> None } ]
 
 /// The labelled items from play (#229) of a `play` set; an item with no labels yet, or with no actions (its rolls did
 /// not replay), is not in it. None for other sets.
@@ -85,7 +96,8 @@ let playItems (directory: string) (set: string) =
                         Input = item.input
                         Actions = item.actions
                         Dice = item.dice
-                        Labels = item.labels } ])
+                        Labels = item.labels
+                        Told = None } ])
 
 /// Whether the ops gave the character one of these conditions ("Poisoned|Frightened").
 let private givenCondition (who: string) (names: string) (fromOps: Event list) =
@@ -104,6 +116,15 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
     match label.Split(':') |> Array.toList with
     | [ "create"; "item" ] -> all |> List.exists _.IsItemCreated
     | [ "create"; "character" ] -> all |> List.exists _.IsCharacterCreated
+    // Everyone made has one of these pronouns, and someone is made (#323).
+    | [ "made"; pronouns ] ->
+        let made =
+            all
+            |> List.choose (function
+                | CharacterCreated character -> Some(character.Pronouns |> Option.map string |> Option.defaultValue "")
+                | _ -> None)
+
+        not made.IsEmpty && made |> List.forall (ids pronouns).Contains
     | [ "create"; "location" ] -> all |> List.exists _.IsLocationCreated
     | [ "no-create"; "item" ] -> not (all |> List.exists _.IsItemCreated)
     | [ "no-create"; "character" ] -> not (all |> List.exists _.IsCharacterCreated)
@@ -124,7 +145,7 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
     | [ "pay"; who ] ->
         all
         |> List.exists (function
-            | GoldChanged(character, copper) -> Id.character character = who && copper < 0
+            | GoldChanged(character, gold) -> Id.character character = who && gold < 0
             | _ -> false)
     | [ "carried"; who ] ->
         let wanted = ids who
@@ -222,11 +243,12 @@ let run
                                 None
                                 None
                                 None
+                                false
                                 Encounter.defaultTier
                                 engine
                                 world
                                 mechanics
-                                []
+                                (item.Told |> Option.map Fixtures.told |> Option.toList)
                                 said
                                 played
                                 rng
@@ -308,6 +330,7 @@ let rescore (outcomes: Outcome list) =
                 { Beat = outcome.Beat
                   Time = Moments 6
                   Ops = outcome.Ops
+                  Reply = None
                   Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 

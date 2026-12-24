@@ -1,9 +1,9 @@
 // #414: is the page the same with another build of web/? No model, no GPU.
-//   node spikes/web-414/tour.mjs <web folder> <out folder> [port]     plays one tour of the fake engine's page
+//   node spikes/web-414/tour.mjs <web folder> <out folder> [port] [reader]  plays the fake engine's page, or one reader's part
 //   node spikes/web-414/tour.mjs --compare <out folder> <out folder>  says what differs
 // One server is started with a fresh story folder; the browser is given the page's files from <web folder>. At each stop
 // every element is written down: its words, attributes, place, size and whole computed style (::before and ::after too),
-// and a picture is taken. Compare one build with itself first: what differs then is the noise.
+// and a picture is taken; what each reader's page posted is kept too (<reader>-posts.json). Compare one build with itself first: what differs then is the noise.
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -21,7 +21,7 @@ if (process.argv[2] === "--compare") {
   for (const file of stops(left).filter((file) => !missing.includes(file))) {
     const [before, after] = [left, right].map((folder) => JSON.parse(readFileSync(path.join(folder, file), "utf8")));
     const picture = file.replace(".json", ".png");
-    if (!readFileSync(path.join(left, picture)).equals(readFileSync(path.join(right, picture)))) (pictures++, console.log(`picture ${picture}`));
+    if (existsSync(path.join(left, picture)) && !readFileSync(path.join(left, picture)).equals(readFileSync(path.join(right, picture)))) (pictures++, console.log(`picture ${picture}`));
     elements += before.length;
     if (before.length !== after.length) console.log(`${file}: ${before.length} elements, then ${after.length}`);
     before.forEach((one, index) => {
@@ -102,11 +102,17 @@ const errors = [];
 
 /** One reader: a screen size and saved settings. */
 async function reader(label, viewport, settings, tour) {
+  if (process.argv[5] && process.argv[5] !== label) return;
   const context = await browser.newContext({ viewport, reducedMotion: "reduce", baseURL: address });
   context.setDefaultTimeout(30_000);
   if (settings) await context.addInitScript((saved) => localStorage.setItem("rpggen.settings", saved), JSON.stringify(settings));
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(`${label}: ${error.message}`));
+  const posts = [];
+  page.on("request", (request) => {
+    const at = new URL(request.url()).pathname;
+    if (request.method() === "POST") posts.push({ at, body: request.postData() ?? "", type: request.headers()["content-type"] ?? "" });
+  });
   page.on("dialog", (dialog) => void dialog.accept());
   await page.route(
     (url) => url.origin === address && (url.pathname === "/" || /^\/[\w-]+\.(js|css)$/.test(url.pathname)),
@@ -148,6 +154,7 @@ async function reader(label, viewport, settings, tour) {
     await page.waitForTimeout(600); // its picture and its voice
   };
   await tour({ page, stop, open, newStory, turn, button: (name) => page.getByRole("button", { name, exact: true }) });
+  writeFileSync(path.join(out, `${label}-posts.json`), plain(JSON.stringify(posts)));
   await context.close();
   console.log(`${label}: ${count} stops`);
 }
@@ -279,12 +286,199 @@ async function play({ page, stop, open, newStory, turn, button }) {
   await stop("talk-left");
 }
 
+/** What a reader makes and buys: a form refused and filled, a character made, kept and brought in, a tale begun, a deal at
+ *  the counter, and another telling from the Journal. */
+async function make({ page, stop, open, newStory, turn, button }) {
+  const form = page.locator("form.wizard");
+  const card = (index) => page.locator(".character-card").nth(index);
+  const skill = (index, choice) => card(index).locator(".skills-choice input").nth(choice);
+  await open("silver-compass");
+  await page.locator("#new-story").click();
+  await page.locator("[data-own]").click();
+  await card(0).locator("select[name=class]").selectOption("rogue");
+  await stop("rogue");
+  await card(0).locator("select[data-ability=Strength]").selectOption("15");
+  await card(0).locator("input[type=radio]:not(:checked)").first().click(); // drawn again at once
+  await skill(0, 0).check();
+  await skill(0, 1).check();
+  await card(0).locator(".expertise-choice input").first().check();
+  await stop("rogue-chosen");
+  await skill(0, 0).uncheck();
+  await stop("skill-taken-back");
+  for (const [name, words] of [["title", "The Lantern Road"], ["genre", "low fantasy"], ["place", "Mill Ford"], ["place-description", "A ford."], ["place-looks", "a river crossing"]]) await form.locator(`[name=${name}]`).fill(words);
+  await button("Begin this tale").click();
+  await page.locator(".wizard-errors li").first().waitFor();
+  await stop("refused");
+  await button("Add a character").click();
+  await card(1).locator("[name=name]").fill("Odo");
+  await stop("two-characters");
+  await page.getByRole("button", { name: /^Remove/ }).last().click();
+  await stop("one-character");
+
+  await open("silver-compass");
+  await page.locator('[data-panel="party"].ribbon').click();
+  await page.locator('.member[data-id="mira"] .member-keep').click();
+  await page.locator(".member-keep", { hasText: "Kept" }).waitFor();
+  await stop("kept");
+  await page.locator("#panel-close").click();
+  await page.locator("#library").click();
+  await page.locator("[data-characters]").click();
+  await page.locator('[data-character="mira"]').waitFor();
+  await stop("characters");
+  await page.locator('[data-character="mira"]').getByRole("button", { name: "Copy" }).click();
+  await page.locator('[data-character="mira-copy"]').waitFor();
+  await stop("copied");
+  await page.locator('[data-character="mira-copy"]').getByRole("button", { name: "Edit" }).click();
+  await stop("edited");
+  await button("Leave it").click();
+  await page.locator('[data-character="mira-copy"]').getByRole("button", { name: "Delete" }).click();
+  await page.locator('[data-character="mira-copy"]').waitFor({ state: "detached" });
+  await stop("deleted");
+  await page.locator("#panel-close").click();
+  await page.locator("#new-story").click();
+  await page.locator("[data-own]").click();
+  await button("Bring one from the library").click();
+  await page.locator(".library-picks button").first().waitFor();
+  await stop("picks");
+  await page.locator(".library-picks button", { hasText: "Mira" }).click();
+  await stop("brought");
+  await card(0).locator("[name=pronouns]").selectOption("They");
+  for (const [name, words] of [["title", "The Lantern Road"], ["genre", "low fantasy"], ["place", "Mill Ford"], ["place-description", "A ford."], ["place-looks", "a river crossing"]]) await form.locator(`[name=${name}]`).fill(words);
+  await button("Begin this tale").click();
+  await page.locator("#story-title", { hasText: "The Lantern Road" }).waitFor();
+  await page.locator("#input:enabled").waitFor();
+  names.set(decodeURIComponent(new URL(page.url()).hash.split("/")[1]), `story-${names.size + 1}`);
+  await page.waitForTimeout(600);
+  await stop("begun");
+
+  await open(await newStory());
+  await turn("We go into Hesper Pell's shop");
+  await button("Trade").click();
+  const trade = page.locator("#trade");
+  const good = (name) => trade.locator(".good", { hasText: name }).first();
+  const deal = async () => {
+    await trade.locator('[data-part="offer"]').click();
+    await trade.locator('[data-part="verdict"]', { hasText: "Nothing on the scales yet" }).waitFor();
+  };
+  await good("Rope").click();
+  await good("Tinderbox").click();
+  await page.waitForTimeout(700); // the scales settle
+  await stop("on-the-scales");
+  await deal();
+  await stop("dealt");
+  await trade.getByRole("button", { name: "Undo the last deal" }).click();
+  await trade.getByRole("button", { name: "Undo the last deal" }).waitFor({ state: "hidden" });
+  await stop("undone");
+  await good("Rope").click();
+  await deal();
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await page.locator(".ledger").waitFor();
+  await stop("ledger");
+
+  await page.locator('[data-panel="screen"].ribbon').click();
+  await turn("We walk along the shore");
+  await stop("screen-after-a-turn");
+  await page.locator('[data-panel="journal"].ribbon').click();
+  await stop("journal-of-three");
+  await page.locator(".entry-button").first().click();
+  await page.locator('#book[data-page="0"][data-state=still]').waitFor();
+  await stop("page-from-the-journal");
+  await page.locator('[data-panel="gallery"].ribbon').click();
+  await page.locator('.gallery-button[data-page="1"]').click();
+  await page.locator('#book[data-page="1"][data-state=still]').waitFor();
+  await stop("page-from-the-gallery");
+  const before = page.url();
+  await page.locator('[data-panel="journal"].ribbon').click();
+  await page.locator('.entry-fork[data-fork="1"]').click();
+  await page.waitForFunction((old) => location.href.split("/")[4] !== old.split("/")[4], before);
+  await page.locator("#input:enabled").waitFor();
+  names.set(decodeURIComponent(new URL(page.url()).hash.split("/")[1]), `story-${names.size + 1}`);
+  await stop("another-telling");
+}
+
+/** The map (#340): its slips, two sheets, and the leaf before the first way out of a region. The fake story has one sheet:
+ *  the server's answer is changed. No turn is sent. */
+async function map({ page, stop, open, button }) {
+  let change = (view) => {
+    const [here, there] = [true, false].map((at) => view.Map.Places.find((place) => place.Here === at));
+    there.Ways = [{ To: here.Id, ToName: here.Name, Label: "the shore path" }];
+  };
+  await page.route("**/api/stories/silver-compass", async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    change(view);
+    await route.fulfill({ response, json: view });
+  });
+  await page.route("**/api/stories/silver-compass/turns", (route) => route.abort());
+  const places = () => page.locator('[data-panel="places"].ribbon').click();
+  const other = page.locator(".map-spot:not(.here)").first();
+  const press = (at) => at.press("Enter"); // under a slip on a phone, a click may not reach it
+  // A turn that fails shows why for a moment, then the book turns back to its last page.
+  const refused = async () => {
+    await page.locator("#status.error").waitFor();
+    await page.locator("#input:enabled").waitFor();
+    await page.waitForTimeout(1500);
+  };
+  await open("silver-compass");
+  await places();
+  await press(other);
+  await stop("slip");
+  await page.locator(".map-ways .map-page").first().click();
+  await stop("slip-of-the-way");
+  await button("Put the slip away").click();
+  await stop("slip-away");
+  await press(other);
+  await page.locator(".map-go").click();
+  await refused();
+  await stop("gone-back");
+
+  change = (view) => {
+    const [here, there] = [true, false].map((at) => view.Map.Places.find((place) => place.Here === at));
+    there.At = { Sheet: 2, X: 640, Y: 470 };
+    there.SetOut = true;
+    there.Kind = "ruin";
+    there.Leaf = { Leaving: "The Low Country", Toward: "The High Moors", Days: 4, Open: ["The miller's son"], Unseen: ["Osier Fen"] };
+    view.Map.Roads = [];
+    view.Map.Regions = [{ Sheet: 1, Name: "The Low Country" }, { Sheet: 2, Name: "The High Moors" }];
+    view.Map.Leaving = [{ From: here.Id, Region: "The High Moors" }];
+    view.Going = { Id: "far-mill", Name: "Far Mill" };
+  };
+  await open("silver-compass");
+  await stop("going-on");
+  await places();
+  await stop("sheet-one");
+  await press(button("The next sheet"));
+  await stop("sheet-two");
+  await press(other);
+  await page.locator(".map-go").click();
+  await stop("leaf");
+  await button("Not yet").click();
+  await stop("leaf-away");
+  await page.locator(".map-go").click();
+  await button("Set out").click();
+  await refused();
+  await stop("set-out");
+
+  change = (view) => view.Map.Places.forEach((place) => Object.assign(place, { Kind: "under", State: place.Here ? "visited" : "sight", SetOut: false, Ways: [], Pages: [1, 2, 4] }));
+  await open("silver-compass");
+  await places();
+  await press(other);
+  await stop("no-way-there");
+  await press(page.locator(".map-spot.here"));
+  await stop("runs-of-pages");
+  await page.locator('.map-page[data-page="4"]').click();
+  await stop("page-from-the-map");
+}
+
 try {
+  await reader("map", wide, undefined, map);
+  await reader("map-phone", phone, undefined, map);
   await reader("wide", wide, undefined, look);
   await reader("phone", phone, undefined, look);
   await reader("large-contrast", { width: 1100, height: 700 }, { size: "larger", contrast: "high", motion: "reduce", suggest: "off", music: "off" }, look);
   await reader("play", wide, undefined, play);
   await reader("play-phone", phone, undefined, play);
+  await reader("make", wide, undefined, make);
 } finally {
   await browser.close();
   server.kill();

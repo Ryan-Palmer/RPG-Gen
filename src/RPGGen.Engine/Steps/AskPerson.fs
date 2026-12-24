@@ -44,6 +44,16 @@ let nothing =
       Offered = []
       Calls = [] }
 
+/// Did the reader find that the party wants something of a person outside the party (#449)?
+let dealing (world: World) (outcome: Outcome) =
+    outcome.Reading
+    |> Option.exists (fun reading ->
+        let person = CharacterId reading.Person
+
+        reading.Want <> Asked.Want.Nothing
+        && world.Characters.ContainsKey person
+        && not (List.contains person world.Party))
+
 let private newest count (items: 'item list) = items |> List.skip (max 0 (items.Length - count))
 
 /// The pages after which `who` was with the party and alive, oldest first (from the log, as #253 read it).
@@ -58,21 +68,21 @@ let private presentFor (pages: Page list) (who: CharacterId) =
 /// How many earlier pages' summaries the person's view holds.
 let private summaries = 3
 
+/// The person's aim in the story's arc.
+let aim (world: World) (person: CharacterId) =
+    world.Arc
+    |> Option.bind (fun arc ->
+        arc.Cast |> List.tryFind (fun entry -> StoryArc.entityOf entry = Some(EntityRef.Character person)))
+    |> Option.bind _.Wants
+
 /// What the person knows (section 4): from Core state and the pages they were present for.
 let view (world: World) (pages: Page list) (person: Character) : AskedPrompts.View =
-    let aim =
-        world.Arc
-        |> Option.bind (fun arc ->
-            arc.Cast
-            |> List.tryFind (fun entry -> StoryArc.entityOf entry = Some(EntityRef.Character person.Id)))
-        |> Option.bind _.Wants
-
     let present = presentFor pages person.Id
     let latest = List.tryLast present
 
     { Person = person
       Holds = Asked.carried world person.Id
-      Wants = Option.toList (world.Notebook.Agendas.TryFind person.Id) @ Option.toList aim
+      Wants = Option.toList (world.Notebook.Agendas.TryFind person.Id) @ Option.toList (aim world person.Id)
       Owes = Promises.opened world |> List.filter (fun promise -> promise.From = person.Id)
       Seen =
         present

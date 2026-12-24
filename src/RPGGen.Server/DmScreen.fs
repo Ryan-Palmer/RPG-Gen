@@ -206,28 +206,33 @@ let words (world: World) (event: Event) : string =
     | QuestEnded(id, Failed outcome) -> $"quest {quest id} has failed: {outcome}"
     | QuestEnded(id, Active) -> $"quest {quest id} is open again"
     | PromiseMade promise ->
-        let what = promise.Item |> Option.map item |> Option.defaultValue $"{promise.Cp} cp"
+        let what = promise.Item |> Option.map item |> Option.defaultValue (Gold.words promise.Amount)
 
         $"{character promise.From} promises the party {what}, for {promise.For}"
     | PromiseKept id -> $"promise {Id.promise id} is paid"
-    | PromisePaid(id, cp) -> $"promise {Id.promise id} is paid {cp} cp in part"
+    | PromisePaid(id, gold) -> $"promise {Id.promise id} is paid {Gold.words gold} in part"
     | PromiseLapsed id -> $"promise {Id.promise id} lapses (its promiser is dead, or the promised item left them)"
     | TimeAdvanced minutes -> $"{minutes} minutes pass"
     | SecondsPassed seconds -> $"{seconds} seconds pass"
-    | LongRestEnded at -> $"the long rest ends at {time at}"
+    | LongRestEnded at -> $"the long rest has its eight hours at {time at}"
     | WeatherSet weather -> $"the weather: {weather}"
     | XpGained(who, amount) -> $"{character who} gains {amount} XP"
     | FoesPaid foes -> foes |> List.map character |> String.concat ", " |> sprintf "XP paid for %s"
     | LevelGained(who, level, after) -> $"{character who} reaches level {level}: {hp after}"
     | Equipped(who, thing) -> $"{character who} equips {item thing}"
+    | TookUp(who, OwnThing.Thing thing) -> $"{character who} fights with {item thing} from now on"
+    | TookUp(who, OwnThing.BareHands) -> $"{character who} fights with bare hands from now on"
     | Unequipped(who, thing) -> $"{character who} unequips {item thing}"
     | ArmorClassSet(who, ac) -> $"{character who}'s AC is now {ac}"
+    | ResourceGranted(who, Srd.BreathSign, _) ->
+        $"{character who} draws in its breath, and breathes next round if it can"
+    | ResourceSet(who, Srd.BreathSign, _) -> $"{character who} no longer holds its breath in"
     | ResourceSet(who, Srd.BreathPool, _) -> $"{character who}'s breath is ready again"
     | ResourceGranted(who, Srd.BreathPool, _) -> $"{character who}'s breath is spent"
     | ResourceSet(who, resource, current) -> $"{character who}'s {resource} is now {current}"
     | HitDiceSet(who, remaining) -> $"{character who} has {remaining} Hit Dice left"
-    | GoldChanged(who, cp) when cp >= 0 -> $"{character who} gains {cp} cp"
-    | GoldChanged(who, cp) -> $"{character who} spends {-cp} cp"
+    | GoldChanged(who, gold) when gold >= 0 -> $"{character who} gains {Gold.words gold}"
+    | GoldChanged(who, gold) -> $"{character who} spends {Gold.words -gold}"
     | DescriptionUpdated(target, text) -> $"{entity target} is now described: {text}"
     // The notebook is a spoiler (served apart, behind the toggle).
     | NotebookUpdated _ -> "the DM's notebook changes"
@@ -257,6 +262,9 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
+    | NightsWritten _
+    | NightReady _ -> "the DM's plans for the nights change"
+    | NightTold _ -> "an event in the night is told"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
     | SequelBegan _ -> "the DM settles what the new book is about"
@@ -283,6 +291,10 @@ let words (world: World) (event: Event) : string =
     | RoundTimerSet timer ->
         $"{character timer.Who} is {plain timer.Condition} until the end of round {timer.EndsAfterRound}"
     | RoundTimerCleared(who, condition) -> $"{character who}'s round timer for {plain condition} is cleared"
+    | EdgeWon edge when edge.Kind = EdgeKind.Steeled -> $"{character edge.On} held when told to give up"
+    | EdgeWon edge ->
+        $"{character edge.On} is {plain edge.Kind} until the end of round {edge.EndsAfterRound} (won by {character edge.By})"
+    | EdgeEnded(who, kind) -> $"{character who} is no longer {plain kind}"
     | DeathSaveRolled(who, tally) ->
         $"{character who}'s death saves: {tally.Successes} successes, {tally.Failures} failures"
     | MercyBegan -> "Gentle: the first blow of this fight that would fell a hero will leave them at 1 HP"
@@ -298,6 +310,7 @@ let words (world: World) (event: Event) : string =
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
     | QuantitySet(what, count) -> $"there are now {count} of {item what}"
     | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
+    | SellsNothing who -> $"{character who} keeps no shop"
     | WayMeasured way ->
         $"the way between {place way.One} and {place way.Other} is {way.Miles} miles, {plain way.Terrain}"
     | RoadTaken([], marched) -> $"the party has marched {marched} minutes today"
@@ -305,7 +318,7 @@ let words (world: World) (event: Event) : string =
         let past = through |> List.map place |> String.concat ", "
         $"the party goes past {past}, and has marched {marched} minutes today"
     | RoadStopped stop -> $"the journey to {place stop.Goal} stops at {place stop.Place}: {plain stop.Kind}"
-    | RideOffered ride -> $"a ride to {place ride.Toward} is on offer, for {ride.Gold} gold or a hand with the load"
+    | RideOffered ride -> $"a ride to {place ride.Toward} is on offer, for {ride.Fare} gold or a hand with the load"
     | DcsForgotten against -> $"the DCs set against {obstacle against} are forgotten"
 
 // ---------- Screens ----------
@@ -450,14 +463,18 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
       Events =
-        page.Events
-        |> List.map (fun event ->
-            let told = words after event
+        [ for event in page.Events do
+              let told = words after event
 
-            if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
-                "the DM's arc changes"
-            else
-                told)
+              if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
+                  "the DM's arc changes"
+              else
+                  told
+
+          // Who turned out to keep a shop (#328) is found in the plot step: with its question, for spoilers only.
+          for event in page.Arced |> Option.defaultValue [] do
+              if spoilers && (event.IsShopSet || event.IsSellsNothing) then
+                  words after event ]
       Asides =
         page.Asides
         |> Option.defaultValue []
@@ -681,13 +698,13 @@ type private Write =
 type private Writer = { Feed: Channel<Write>; Done: Task }
 
 /// `log` that never throws: a failing log must not kill the writer or a span's thread.
-let private safely (log: string -> unit) (message: string) =
+let private safely (log: Log.Note -> unit) (note: Log.Note) =
     try
-        log message
+        log note
     with _ ->
         ()
 
-let private startWriter (root: Store.StoriesRoot) (log: string -> unit) =
+let private startWriter (root: Store.StoriesRoot) (log: Log.Note -> unit) =
     let feed = Channel.CreateUnbounded<Write>(UnboundedChannelOptions(SingleReader = true))
 
     let write item =
@@ -697,9 +714,9 @@ let private startWriter (root: Store.StoriesRoot) (log: string -> unit) =
             try
                 match Store.appendCall root story line with
                 | Ok() -> ()
-                | Error error -> safely log $"story {story}, page {number}: {error}"
+                | Error error -> safely log (Log.because $"story {story}, page {number}: a call was not recorded" error)
             with error ->
-                safely log $"a call was not recorded ({error.Message})"
+                safely log (Log.because "a call was not recorded" error.Message)
 
     // Unkillable: a fault in reading the channel is logged and reading goes on, until the channel is completed
     // and drained (Dispose).
@@ -709,7 +726,7 @@ let private startWriter (root: Store.StoriesRoot) (log: string -> unit) =
                 try
                     do! feed.Reader.ReadAllAsync() |> TaskSeq.iter write
                 with error ->
-                    safely log $"the calls.jsonl writer faulted, and goes on ({error.Message})"
+                    safely log (Log.because "the calls.jsonl writer faulted, and goes on" error.Message)
                     do! Task.Delay 100
         }
 
@@ -721,7 +738,7 @@ let private writers = ConcurrentDictionary<Guid, Writer>()
 
 /// Complete once every line fed to the live writers so far is on disk. Each gate races its writer's end and a
 /// timeout, so a stuck or dead writer delays a turn by at most `wait` and never hangs it.
-let private flushed (log: string -> unit) (wait: TimeSpan) =
+let private flushed (log: Log.Note -> unit) (wait: TimeSpan) =
     task {
         let gates =
             [ for writer in writers.Values do
@@ -734,7 +751,7 @@ let private flushed (log: string -> unit) (wait: TimeSpan) =
             let! first = Task.WhenAny(gate, writer.Done, Task.Delay wait)
 
             if not (obj.ReferenceEquals(first, gate)) then
-                safely log "DM screen: gave up waiting for calls.jsonl to be written"
+                safely log (Log.fault "gave up waiting for calls.jsonl to be written")
     }
 
 /// Record every span of a page's run in its story's calls.jsonl, and send it to the run's watcher, if any. The line
@@ -742,7 +759,7 @@ let private flushed (log: string -> unit) (wait: TimeSpan) =
 /// run's `underPage` waits for its lines, and disposing waits for the rest. Listens to our spans only
 /// (Telemetry.sourceName), so the model calls' own spans are reached through the trace link. Never throws into the
 /// span's code: a failure goes to `log`. Dispose to stop.
-let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
+let listen (root: Store.StoriesRoot) (log: Log.Note -> unit) : IDisposable =
     let writer = startWriter root log
     let id = Guid.NewGuid()
     writers[id] <- writer
@@ -756,13 +773,13 @@ let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
                     let line = lineOf runRoot number activity
 
                     if not (writer.Feed.Writer.TryWrite(Line(story, number, line))) then
-                        safely log $"story {story}, page {number}: a call arrived after the writer closed"
+                        safely log (Log.fault $"story {story}, page {number}: a call arrived after the writer closed")
 
                     match watchers.TryGetValue(runRoot.SpanId.ToHexString()) with
                     | true, watch when shows false line -> watch (call false line)
                     | _ -> ()
         with error ->
-            safely log $"a call was not recorded ({error.Message})"
+            safely log (Log.because "a call was not recorded" error.Message)
 
     let listener =
         new ActivityListener(
@@ -781,7 +798,7 @@ let listen (root: Store.StoriesRoot) (log: string -> unit) : IDisposable =
 
             // Nothing is lost at shutdown: the rest of the queue is written before this returns.
             if not (writer.Done.Wait(TimeSpan.FromSeconds 15.0)) then
-                safely log "DM screen: calls.jsonl writes were still pending after 15 s" }
+                safely log (Log.fault "calls.jsonl writes were still pending after 15 s") }
 
 /// Run `work` (a turn or an opening writing page `number` of `story`) under the run's root span, so its spans are
 /// recorded against the page; while it runs, `watch` (the DM screen's live stream) hears each as it stops.
@@ -817,7 +834,7 @@ let underPage (story: string) (number: int) (watch: (Call -> unit) option) (work
 
             // A failed or cancelled turn too: its lines are on disk before it goes on (and before anything reads
             // them back). A stuck writer costs at most ten seconds.
-            do! flushed (eprintfn "DM screen: %s") (TimeSpan.FromSeconds 10.0)
+            do! flushed (Log.write "DM screen") (TimeSpan.FromSeconds 10.0)
 
             match outcome with
             | Ok result -> return result

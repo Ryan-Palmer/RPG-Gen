@@ -36,18 +36,23 @@ let compass: Setup.OpeningSpec =
             Gear =
               [ { Name = "Shortsword"
                   Kind = Weapon "shortsword"
+                  Count = 1
                   Equip = true }
                 { Name = "Dagger"
                   Kind = Weapon "dagger"
+                  Count = 1
                   Equip = false }
                 { Name = "Leather Armor"
                   Kind = Armor "leather-armor"
+                  Count = 1
                   Equip = true }
                 { Name = "Thieves' Tools"
                   Kind = Gear
+                  Count = 1
                   Equip = false }
                 { Name = "Rope"
                   Kind = Gear
+                  Count = 1
                   Equip = false } ]
             GoldGp = 8 }
           { Name = "Bram"
@@ -69,15 +74,19 @@ let compass: Setup.OpeningSpec =
             Gear =
               [ { Name = "Longsword"
                   Kind = Weapon "longsword"
+                  Count = 1
                   Equip = true }
                 { Name = "Breastplate"
                   Kind = Armor "breastplate"
+                  Count = 1
                   Equip = true }
                 { Name = "Shield"
                   Kind = Armor "shield"
+                  Count = 1
                   Equip = true }
                 { Name = "Lantern"
                   Kind = Gear
+                  Count = 1
                   Equip = false } ]
             GoldGp = 12 } ]
       Weather = "cold rain off the sea"
@@ -118,15 +127,19 @@ let drownedBell: Setup.OpeningSpec =
             Gear =
               [ { Name = "Mace"
                   Kind = Weapon "mace"
+                  Count = 1
                   Equip = true }
                 { Name = "Chain Shirt"
                   Kind = Armor "chain-shirt"
+                  Count = 1
                   Equip = true }
                 { Name = "Shield"
                   Kind = Armor "shield"
+                  Count = 1
                   Equip = true }
                 { Name = "Holy Symbol"
                   Kind = Gear
+                  Count = 1
                   Equip = false } ]
             GoldGp = 7 }
           { Name = "Fenn"
@@ -148,12 +161,15 @@ let drownedBell: Setup.OpeningSpec =
             Gear =
               [ { Name = "Quarterstaff"
                   Kind = Weapon "quarterstaff"
+                  Count = 1
                   Equip = true }
                 { Name = "Dagger"
                   Kind = Weapon "dagger"
+                  Count = 1
                   Equip = false }
                 { Name = "Spellbook"
                   Kind = Gear
+                  Count = 1
                   Equip = false } ]
             GoldGp = 5 } ]
       Weather = "thick fog and a low drizzle"
@@ -195,15 +211,19 @@ let greyhollow: Setup.OpeningSpec =
             Gear =
               [ { Name = "Warhammer"
                   Kind = Weapon "warhammer"
+                  Count = 1
                   Equip = true }
                 { Name = "Chain Mail"
                   Kind = Armor "chain-mail"
+                  Count = 1
                   Equip = true }
                 { Name = "Shield"
                   Kind = Armor "shield"
+                  Count = 1
                   Equip = true }
                 { Name = "Torch"
                   Kind = Gear
+                  Count = 1
                   Equip = false } ]
             GoldGp = 9 }
           { Name = "Pip"
@@ -225,15 +245,19 @@ let greyhollow: Setup.OpeningSpec =
             Gear =
               [ { Name = "Longbow"
                   Kind = Weapon "longbow"
+                  Count = 1
                   Equip = true }
                 { Name = "Shortsword"
                   Kind = Weapon "shortsword"
+                  Count = 1
                   Equip = false }
                 { Name = "Leather Armor"
                   Kind = Armor "leather-armor"
+                  Count = 1
                   Equip = true }
                 { Name = "Map Case"
                   Kind = Gear
+                  Count = 1
                   Equip = false } ]
             GoldGp = 6 } ]
       Weather = "a thin, cold wind off the peaks"
@@ -283,13 +307,17 @@ let skirmishSetup: Op list =
     [ wolf "Grey Wolf" "a lean, hungry wolf" "lean grey wolf with bared teeth"
       wolf "Scarred Wolf" "a wolf with a torn ear" "big dark wolf with a torn ear and a scarred muzzle" ]
 
+/// The dice of the `skirmish` cassette: a fight of at least two rounds (with 42 the party wins in the first since #398).
+let skirmishSeed = 43UL
+
+/// "We keep fighting." gives nobody anything to do (#297): the replay asks about it, and plays it with code's defaults.
 let skirmishScript =
     [ "Bram swings his longsword at the grey wolf."
       "We keep fighting."
       "Mira stabs at the scarred wolf with her shortsword."
-      "We keep fighting."
-      "We keep fighting."
-      "We keep fighting."
+      "We each strike at the nearest foe."
+      "We each strike at the nearest foe."
+      "We each strike at the nearest foe."
       "We search the beach for whatever the wolves were after." ]
 
 /// The opening page with setup ops decided onto its events (fixed dice); an op the rules refuse is an error.

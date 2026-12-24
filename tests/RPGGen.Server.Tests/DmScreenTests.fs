@@ -217,6 +217,12 @@ let recording =
                                   task {
                                       use question = Telemetry.span "rulingcheck"
                                       question.Tag("rpggen.question", "Does it drink? YES or NO")
+
+                                      // The work around the model's (#463) is no call.
+                                      do
+                                          use _ = Telemetry.workSpan "sentence"
+                                          ()
+
                                       question.Tag("rpggen.odds", "YES 0.20, NO 0.80")
                                       question.Fail "no odds"
 
@@ -228,6 +234,13 @@ let recording =
                                           use _ = Telemetry.span "companioncheck"
                                           ()
 
+                                      // A line code dropped (#379).
+                                      Nets.replyDropped
+                                          "Copied"
+                                          (Some
+                                              { Who = ReplierId "tam"
+                                                Says = "I hid it." })
+
                                       return 42
                                   })
 
@@ -236,7 +249,7 @@ let recording =
 
                           Expect.equal
                               (lines |> List.map _.Stage)
-                              [ "cluecheck"; "companioncheck"; "rulingcheck" ]
+                              [ "cluecheck"; "companioncheck"; "replydrop"; "rulingcheck" ]
                               "as they stopped"
 
                           Expect.all lines (fun line -> line.Number = 9) "against the page"
@@ -244,15 +257,19 @@ let recording =
                           Expect.equal ruling.Odds (Some "YES 0.20, NO 0.80") "its odds"
                           Expect.equal ruling.Failed (Some "no odds") "its failure"
                           Expect.equal ruling.Trace ruling.Run "one trace"
+                          let dropped = lines |> List.find (fun line -> line.Stage = "replydrop")
+                          Expect.equal dropped.Question (Some "Copied: tam says: I hid it.") "the line and the reason"
+                          Expect.equal dropped.Spoiler (Some true) "a spoiler"
 
                           let live = List.ofSeq heard
 
                           Expect.equal
                               (live |> List.map _.Stage)
-                              [ "cluecheck"; "rulingcheck" ]
+                              [ "cluecheck"; "replydrop"; "rulingcheck" ]
                               "heard live, but for the companion question (#224)"
 
                           Expect.equal live[0].Question None "a spoiler is never sent live"
+                          Expect.equal live[1].Question None "nor a dropped line"
                       })
           }
 

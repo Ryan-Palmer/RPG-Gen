@@ -298,7 +298,7 @@ let portraitPrompt (style: string) (character: Character) =
     $"Full-length character portrait, standing, plain parchment background, facing the viewer. {who} Style: {sentence style} {noText}"
 
 /// The light the clock gives (#373).
-let private partOfDay (GameTime minutes) =
+let partOfDay (GameTime minutes) =
     match minutes % 1440 / 60 with
     | 5
     | 6 -> "at dawn"
@@ -619,7 +619,7 @@ type Illustration =
     }
 
 /// MiB in use on the device: Gpu.used outside tests.
-type private GpuReading = CancellationToken -> Threading.Tasks.Task<Result<int, string>>
+type GpuReading = CancellationToken -> Threading.Tasks.Task<Result<int, string>>
 
 /// ComfyUI's input subfolder for our references.
 let private inputFolder = "rpggen"
@@ -654,7 +654,7 @@ let freedMargin = 1536
 /// (FreeTimeout / 30): ComfyUI misses a /free that comes while it tidies up after a prompt, and one failed reading says
 /// little. Without a reading `before` nothing shows when the memory is back, so it takes the whole FreeTimeout. On its own
 /// token: a caller who cancelled the pictures still needs the memory back.
-let private freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
+let freeAndSettle (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) =
     task {
         let limit = client.Settings.FreeTimeout
         let again = limit / 30.0
@@ -729,6 +729,7 @@ let private briefly (client: Client) =
 /// each prompt, or why the CPU must read them: no room, no reading, a failure, or memory that did not come back.
 let private readWords (client: Client) (gpuUsed: GpuReading) (before: Result<int, string>) (prompts: string list) ct =
     taskResult {
+        use _span = Telemetry.workSpan "words"
         let! used = before
 
         do!
@@ -743,10 +744,11 @@ let private readWords (client: Client) (gpuUsed: GpuReading) (before: Result<int
         return named |> List.map (fun (name, prompt) -> prompt, wordsFile name) |> Map.ofList
     }
 
-/// Draw `picture` into `relative` (inside the story folder) from its words file, or with the CPU reading the prompt. Its
-/// seconds, and the words for the next picture: after a file that did not do, why, so the rest go straight to the CPU.
+/// Draw `picture` into `relative` (inside the story folder) from its words file, or with the CPU reading the prompt. `kind` is
+/// "portrait", "page" or "cover". Its seconds, and the words for the next picture: after a file that did not do, why, so the rest go straight to the CPU.
 let private draw
     client
+    (kind: string)
     (words: Result<Map<string, string>, string>)
     (folder: string)
     (relative: string)
@@ -754,6 +756,8 @@ let private draw
     (ct: CancellationToken)
     =
     taskResult {
+        use span = Telemetry.workSpan "draw"
+        span.Tag("rpggen.picture", kind)
         let started = Diagnostics.Stopwatch.StartNew()
 
         let! fromFile =
@@ -822,8 +826,14 @@ let private paint
         let! words = readWords client gpuUsed before prompts ct |> Task.map Ok
         let wordsSeconds = Math.Round(reading.Elapsed.TotalSeconds, 2)
 
+        let room () =
+            task {
+                use _span = Telemetry.workSpan "room"
+                return! roomForFlux client gpuUsed before ct
+            }
+
         do!
-            roomForFlux client gpuUsed before ct
+            room ()
             |> TaskResult.mapError (fun error ->
                 match words with
                 | Error doubt when error <> "cancelled" -> $"{error} (the text encoder: {doubt})"
@@ -835,7 +845,7 @@ let private paint
                 (fun drawn (path, stage, portrait) ->
                     taskResult {
                         let! words, timings = drawn
-                        let! seconds, words = draw client words folder path portrait ct
+                        let! seconds, words = draw client "portrait" words folder path portrait ct
                         return words, timings @ [ stage, seconds ]
                     })
                 (TaskResult.ok (words, []))
@@ -843,7 +853,7 @@ let private paint
         let! references =
             sitters |> List.traverseTaskResultM (fun (path, _) -> uploadReference client folder storyId path ct)
 
-        let! seconds, words = draw client words folder relative { picture with References = references } ct
+        let! seconds, words = draw client stage words folder relative { picture with References = references } ct
 
         return
             { Image = relative
@@ -931,7 +941,13 @@ let private evicting
         let! before = gpuUsed ct
         let! illustrated = drawing before
         let freeing = Diagnostics.Stopwatch.StartNew()
-        let! freed = freeAndSettle client gpuUsed before
+
+        let! freed =
+            task {
+                use _span = Telemetry.workSpan "free"
+                return! freeAndSettle client gpuUsed before
+            }
+
         let freeSeconds = Math.Round(freeing.Elapsed.TotalSeconds, 2)
 
         return

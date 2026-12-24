@@ -9,6 +9,7 @@ let private miraId = CharacterId "mira"
 let private bramId = CharacterId "bram"
 let private dragonId = CharacterId "young-white-dragon"
 let private wolfId = CharacterId "wolf"
+let private hard = Some StoryDifficulty.Hard
 let private normal = Some StoryDifficulty.Normal
 
 let private change id (alter: Character -> Character) (current: World) =
@@ -48,7 +49,8 @@ let private fightWith others round zone (current: World) =
                   @ ([ miraId; bramId ] |> List.map (combatant PartySide 5 None))
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private fight round zone current = fightWith [] round zone current
 
@@ -63,18 +65,41 @@ let private pool current : Resource =
 
 let private spent current = Evolve.fold current [ ResourceGranted(dragonId, Srd.BreathPool, pool 0) ]
 
+/// The page before showed the breath coming (#443).
+let private drawn current = Evolve.fold current [ ResourceGranted(dragonId, Srd.BreathSign, pool 1) ]
+
+let private isDrawn (current: World) =
+    current.Characters[dragonId].Resources.TryFind Srd.BreathSign
+    |> Option.exists (fun sign -> sign.Current = 1)
+
+/// Whether these events show a breath coming.
+let private shows events =
+    events
+    |> List.exists (function
+        | ResourceGranted(_, Srd.BreathSign, _) -> true
+        | _ -> false)
+
 let private poolOf (current: World) =
     current.Characters[dragonId].Resources.TryFind Srd.BreathPool |> Option.map _.Current
 
-/// What the dragon does, as a word.
-let private chosen (current: World) =
-    FoeAi.foeOrders (fun _ -> Rng.fixedRolls [ 1 ]) current (combatOf current) [] []
+/// What the dragon does at this difficulty, as a word, when the page before showed its breath coming.
+let private chosenAt difficulty (undrawn: World) =
+    let current = drawn undrawn
+
+    FoeAi.foeOrders difficulty (fun _ -> Rng.fixedRolls [ 1 ]) current (combatOf current) [] []
     |> List.tryFind (fun order -> order.Actor = dragonId)
     |> Option.map (fun order ->
         match order.Kind with
         | Breathe breath -> breath
         | Attack _ -> "claws"
         | other -> failtestf "unexpected %A" other)
+
+let private chosen = chosenAt hard
+
+let private dodge id : PlannedAction =
+    { Actor = id
+      Intent = "keeps on guard"
+      Kind = Dodge "on guard" }
 
 let private breath: PlannedAction =
     { Actor = dragonId
@@ -119,7 +144,27 @@ let data =
 let choice =
     testList
         "when a dragon breathes (#407)"
-        [ test "with two heroes standing it breathes, early or late, Close or Near" {
+        [ test "it breathes at Normal and at Hard; at Gentle and without a difficulty it claws" {
+              for difficulty in [ normal; hard ] do
+                  Expect.equal (lair |> fight 1 Close |> chosenAt difficulty) (Some "Cold Breath") $"{difficulty}"
+
+              for difficulty in [ None; Some StoryDifficulty.Gentle ] do
+                  let current = lair |> fight 1 Close
+                  Expect.equal (chosenAt difficulty current) (Some "claws") $"{difficulty}"
+
+                  for page in [ 1; 2 ] do
+                      let played = Combat.playRoundWith difficulty 11UL page current [] [] [] |> Option.get
+                      Expect.isFalse (shows played.Outcome.Events) $"{difficulty}, page {page}: nothing is shown"
+          }
+
+          test "nothing that the page before did not show: it claws" {
+              for round in [ 1; 2; 7 ] do
+                  let current = lair |> fight round Close
+                  let orders = FoeAi.foeOrders hard (fun _ -> Rng.fixedRolls [ 1 ]) current (combatOf current) [] []
+                  Expect.all orders _.Kind.IsAttack $"round {round}"
+          }
+
+          test "with two heroes standing it breathes, early or late, Close or Near" {
               for round in [ 1; 2; 7 ] do
                   for zone in [ Close; Near ] do
                       Expect.equal (lair |> fight round zone |> chosen) (Some "Cold Breath") $"round {round}, {zone}"
@@ -136,12 +181,12 @@ let choice =
           }
 
           test "the choice draws no die, and a wolf beside the dragon chooses with its own" {
-              let current = lair |> fightWith [ wolfId ] 1 Close
+              let current = lair |> fightWith [ wolfId ] 1 Close |> drawn
 
               let streams id =
                   if id = dragonId then { Next = fun _ -> failtest "the dragon drew a die" } else Rng.fixedRolls [ 1 ]
 
-              let orders = FoeAi.foeOrders streams current (combatOf current) [] []
+              let orders = FoeAi.foeOrders hard streams current (combatOf current) [] []
               Expect.equal (orders |> List.map _.Kind.IsBreathe) [ true; false ] "the dragon, then the wolf"
           } ]
 
@@ -235,11 +280,29 @@ let played =
 
 [<Tests>]
 let returning =
-    let back face current = current |> FoeAi.recharge (fun _ -> Rng.fixedRolls [ face ])
+    let back face current = current |> FoeAi.recharge hard (fun _ -> Rng.fixedRolls [ face ])
+
+    /// Twenty pages of one fight, the heroes healed after each: the breath in store before the page, whether the page shows
+    /// one coming, whether the dragon breathed, and the world after.
+    let pagesAt difficulty from =
+        let step (current: World, last, seen) page =
+            match Combat.playRoundWith difficulty 11UL page current [ dragonId, Close ] last [] with
+            | None -> current, last, seen
+            | Some round ->
+                let breathed = round.Orders |> List.exists _.Kind.IsBreathe
+                let was = poolOf current
+                let after = Evolve.fold round.Outcome.World (Combat.close round.Outcome.World)
+
+                after |> withHp miraId 100 |> withHp bramId 100,
+                round.Orders,
+                seen @ [ was, shows round.Outcome.Events, breathed ]
+
+        let after, _, seen = [ 1..20 ] |> List.fold step (from, [], [])
+        after, seen
 
     testList
         "a spent breath (#407)"
-        [ test "comes back on a 5 or a 6" {
+        [ test "comes back on a 5 or a 6 at Hard" {
               let current = lair |> spent |> fight 2 Close
 
               for face in 1..6 do
@@ -247,46 +310,195 @@ let returning =
                   Expect.equal (back face current) expected $"a {face}"
           }
 
+          test "never comes back in the same fight at Normal, and no die is rolled for it" {
+              let noDraw _ : Rng = { Next = fun _ -> failtest "no draw expected" }
+
+              for difficulty in [ None; Some StoryDifficulty.Gentle; normal ] do
+                  Expect.isEmpty (lair |> spent |> fight 2 Close |> FoeAi.recharge difficulty noDraw) $"{difficulty}"
+
+              let after, seen = pagesAt normal lair
+              let expected = (true, false) :: (false, true) :: List.replicate 18 (false, false)
+
+              Expect.equal
+                  (seen |> List.map (fun (_, shown, breathed) -> shown, breathed))
+                  expected
+                  "shown, then breathed, once"
+
+              let again = after |> change dragonId (fun dragon -> { dragon with Attitude = Hostile })
+              let next = { again with Combat = None }
+              Expect.equal (poolOf next) (Some 0) "it is still spent when the fight is over"
+
+              let pages =
+                  pagesAt normal next
+                  |> snd
+                  |> List.truncate 2
+                  |> List.map (fun (_, shown, breathed) -> shown, breathed)
+
+              Expect.equal pages [ true, false; false, true ] "a new fight has a breath of its own, and shows it"
+          }
+
           test "no die is rolled for a ready breath, a creature without one, or a dragon that has fallen" {
               let noDraw _ : Rng = { Next = fun _ -> failtest "no draw expected" }
               let slain = lair |> spent |> change dragonId (fun dragon -> { dragon with Life = Dead })
 
               for current in [ lair; slain ] do
-                  Expect.isEmpty (current |> fightWith [ wolfId ] 2 Close |> FoeAi.recharge noDraw) "nothing"
+                  Expect.isEmpty (current |> fightWith [ wolfId ] 2 Close |> FoeAi.recharge hard noDraw) "nothing"
           }
 
-          test "stays spent from page to page until the die says so, in a whole fight" {
-              let step (current: World, last, seen) page =
-                  match Combat.playRoundWith normal 11UL page current [ dragonId, Close ] last [] with
-                  | None -> current, last, seen
-                  | Some round ->
-                      let breathed = round.Orders |> List.exists _.Kind.IsBreathe
-                      let was = poolOf current
-                      let after = Evolve.fold round.Outcome.World (Combat.close round.Outcome.World)
-                      after |> withHp miraId 100 |> withHp bramId 100, round.Orders, seen @ [ was, breathed ]
+          test "stays spent from page to page until the die says so, in a whole fight at Hard" {
+              let _, seen = pagesAt hard lair
 
-              let _, _, seen = [ 1..20 ] |> List.fold step (lair, [], [])
+              let pools = seen |> List.map (fun (was, _, _) -> was)
 
-              Expect.equal (List.head seen) (None, true) "it opens with its breath"
+              Expect.equal (List.head seen) (None, true, false) "the first page shows it, and no more"
 
-              Expect.all
-                  seen
-                  (fun (was, breathed) -> breathed = (was <> Some 0))
-                  "it breathes when, and only when, it can"
+              for (_, shown, _), (was, _, breathed) in List.pairwise seen do
+                  Expect.equal breathed shown "it breathes when, and only when, the page before showed it"
+                  Expect.equal breathed (was <> Some 0) "and whenever it has one"
 
-              Expect.isTrue (seen |> List.exists (fst >> (=) (Some 0))) "it was spent for a while"
-              Expect.isTrue (seen |> List.exists (fst >> (=) (Some 1))) "it came back"
+              Expect.contains pools (Some 0) "it was spent for a while"
+              Expect.contains pools (Some 1) "it came back"
+          }
+
+          test "counts when code asks whether the fight is won (#401): not while a breath can still fell a hero" {
+              let current hp dragonHp =
+                  drawn lair
+                  |> withHp miraId hp
+                  |> withHp bramId hp
+                  |> change dragonId (fun dragon ->
+                      { dragon with
+                          Hp = { dragon.Hp with Current = dragonHp } })
+                  |> fight 3 Close
+
+              let decided difficulty world = Combat.decided difficulty 7UL 9 world []
+              Expect.isFalse (decided hard (current 40 12)) "its breath is ready"
+              Expect.isTrue (decided None (current 40 12)) "without a difficulty it never breathes"
+              Expect.isFalse (decided normal (current 40 12)) "at Normal its one breath is still to come"
+              Expect.isTrue (decided normal (current 40 12 |> spent)) "at Normal a spent breath is gone for this fight"
+
+              let play =
+                  Combat.playRoundWith hard 7UL 9 (current 200 1) [] [] [ dodge miraId; dodge bramId ] |> Option.get
+
+              let after = play.Outcome.World
+              Expect.exists play.Orders _.Kind.IsBreathe "it breathes"
+              Expect.isTrue (decided hard (current 200 1)) "and is beaten all the same"
+              Expect.isSome (Combat.ending after after.Combat.Value) "the fight ends on that page"
           }
 
           test "is ready again when a new fight begins" {
               let began =
-                  fst (Combat.ambushWith normal 7UL 3 (spent lair) [ StartFight([ dragonId ], false, "it lands") ])
+                  fst (Combat.ambushWith hard 7UL 3 (spent lair) [ StartFight([ dragonId ], false, "it lands") ])
 
               Expect.equal (poolOf (Evolve.fold (spent lair) began)) (Some 1) "ambush"
 
-              let attacked = Combat.playRoundWith normal 7UL 4 (spent lair) [ dragonId, Close ] [] []
+              let stale = spent lair |> drawn
+              let attacked = Combat.playRoundWith hard 7UL 4 stale [ dragonId, Close ] [] [] |> Option.get
 
-              Expect.isTrue
-                  (attacked |> Option.exists (fun round -> round.Orders |> List.exists _.Kind.IsBreathe))
-                  "a fight the party starts"
+              Expect.isFalse
+                  (attacked.Orders |> List.exists _.Kind.IsBreathe)
+                  "a sign from the last fight is no sign in this one"
+
+              Expect.equal (poolOf attacked.Outcome.World) (Some 1) "ready"
+              Expect.isTrue (shows attacked.Outcome.Events) "and shown"
+          } ]
+
+[<Tests>]
+let shown =
+    let signs difficulty current = FoeAi.signs difficulty current
+    let sign = ResourceGranted(dragonId, Srd.BreathSign, pool 1)
+    let gone = ResourceSet(dragonId, Srd.BreathSign, 0)
+
+    testList
+        "a breath is seen coming (#443)"
+        [ test "at a round's end when it serves in the next one, at Normal and Hard only" {
+              for zone in [ Close; Near ] do
+                  for round in [ 1; 6 ] do
+                      for difficulty in [ normal; hard ] do
+                          Expect.equal (lair |> fight round zone |> signs difficulty) [ sign ] $"{difficulty}, {round}"
+
+              for difficulty in [ None; Some StoryDifficulty.Gentle ] do
+                  Expect.isEmpty (lair |> fight 1 Close |> signs difficulty) $"{difficulty}"
+          }
+
+          test "not by one that is Far off, spent, helpless, beaten, or that has yielded; and an old sign is then gone" {
+              let helpless =
+                  change dragonId (fun dragon ->
+                      { dragon with
+                          Conditions = Map [ Stunned, None ] })
+
+              let slain = change dragonId (fun dragon -> { dragon with Life = Dead })
+              let yielded = change dragonId (fun dragon -> { dragon with Attitude = Indifferent })
+
+              for name, current in
+                  [ "far", lair |> fight 1 Far
+                    "spent", lair |> spent |> fight 1 Close
+                    "helpless", lair |> helpless |> fight 1 Close ] do
+                  Expect.isEmpty (signs hard current) name
+                  Expect.equal (current |> drawn |> signs hard) [ gone ] name
+
+              for beaten in [ slain; yielded ] do
+                  Expect.isEmpty (lair |> beaten |> fight 1 Close |> drawn |> signs hard) "out of the fight"
+          }
+
+          test
+              "against a hero alone it is shown for round 2 only, and it does not come if the second falls after it is shown" {
+              let alone = lair |> felled bramId
+              Expect.equal (alone |> fight 1 Close |> signs normal) [ sign ] "for round 2"
+              Expect.isEmpty (alone |> fight 2 Close |> signs normal) "not for round 3"
+
+              let shownToTwo = alone |> drawn |> fight 4 Close
+              Expect.equal (chosen shownToTwo) (Some "claws") "two saw it, one is left"
+              Expect.equal (signs normal shownToTwo) [ gone ] "a later breath is shown again"
+          }
+
+          test "one that comes Near in a round is shown at that round's end" {
+              let page = Combat.playRoundWith normal 7UL 5 (lair |> fight 3 Far) [] [] [] |> Option.get
+              Expect.isFalse (page.Orders |> List.exists _.Kind.IsBreathe) "it comes nearer"
+              Expect.isTrue (shows page.Outcome.Events) "and draws in its breath"
+              Expect.isTrue (isDrawn page.Outcome.World) "held"
+          }
+
+          test "not on a page whose fight is over" {
+              let last =
+                  drawn lair
+                  |> withHp miraId 200
+                  |> withHp bramId 200
+                  |> change dragonId (fun dragon ->
+                      { dragon with
+                          Hp = { dragon.Hp with Current = 1 } })
+                  |> fight 3 Close
+
+              let beaten = Combat.playRoundWith hard 7UL 9 last [] [] [ dodge miraId; dodge bramId ] |> Option.get
+              Expect.isFalse (shows beaten.Outcome.Events) "code ended a won fight"
+
+              let flee id : PlannedAction =
+                  { Actor = id
+                    Intent = "runs"
+                    Kind = Flee(LocationId "ledge-cave") }
+
+              let fled =
+                  Combat.playRoundWith normal 7UL 9 (lair |> fight 1 Close) [] [] [ flee miraId; flee bramId ]
+                  |> Option.get
+
+              Expect.isTrue (fled.Outcome.Events |> List.exists _.IsPartyMoved) "they got away"
+              Expect.isFalse (shows fled.Outcome.Events) "nobody is left to see it"
+
+              let yieldTo id : PlannedAction =
+                  { Actor = id
+                    Intent = "yields"
+                    Kind = Yield "enough" }
+
+              let yielded =
+                  Combat.playRoundWith normal 7UL 9 (lair |> fight 1 Close) [] [] [ yieldTo miraId; yieldTo bramId ]
+                  |> Option.get
+
+              Expect.isTrue (yielded.Outcome.Events |> List.contains (FightEnded FightEnd.Surrendered)) "they gave up"
+              Expect.isFalse (shows yielded.Outcome.Events) "nobody is threatened any more"
+          }
+
+          test "the storyteller cannot spend a sign" {
+              let _, _, rejected =
+                  Decide.applyOps (ctx []) (drawn lair) [ SpendResource(dragonId, Srd.BreathSign, 1) ]
+
+              Expect.equal rejected.Length 1 "refused"
           } ]

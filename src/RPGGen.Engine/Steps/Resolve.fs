@@ -13,11 +13,23 @@ open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
 /// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
-let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round option) (prompt: string) ct =
+/// `repliers` (#379): who may answer the party.
+let private resolve
+    (engine: Engine)
+    (world: World)
+    (repliers: Character list)
+    (told: RoundTurns.Round option)
+    (prompt: string)
+    ct
+    =
     task {
         match told with
         | None ->
-            let schema = Schema.forType<Resolution>(Schema.Ids.ofWorld world)
+            let ids =
+                { Schema.Ids.ofWorld world with
+                    Repliers = repliers |> List.map (_.Id >> Id.character) }
+
+            let schema = Schema.forType<Resolution> ids
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
             return result |> Result.map (fun resolution -> resolution, (0, 0)), raw, call
         | Some round ->
@@ -28,6 +40,7 @@ let private resolve (engine: Engine) (world: World) (told: RoundTurns.Round opti
                 let beat, missing, extra = RoundTurns.beat round answer.Turns
 
                 { Beat = beat
+                  Reply = None
                   Time = Moments 6
                   Ops = answer.Ops
                   Illustration = answer.Illustration
@@ -47,8 +60,14 @@ type Attempt =
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
         /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
-        /// the same money twice, #413), "copydropped" (a thing handed over and made too, #411).
+        /// the same money twice, #413), "copydropped" (a thing handed over and made too, #411), "untolddropped" (`Untold`).
         Dropped: (string * Op) list
+        /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
+        /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
+        SumChanged: bool
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. No repair is
+        /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        Untold: Rejection list
     }
 
 /// Ops under their counter's name (`Nets`).
@@ -65,6 +84,7 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// Prone, a drunk potion), a hero's conditions (#281) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts). A refused op that
 /// would have changed nothing, or is the same money twice, goes last, so it calls for no repair (#325, #413, Decide.Applied.Idle).
+/// A thing only made that is there to be taken is handed over instead, and the page asks for that (#424, Decide.Applied.Taken).
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
@@ -77,11 +97,20 @@ let attempt
     (raw: Resolution)
     =
     let world, rested = mechanics.World, mechanics.Rested
-    let unstarted, startsDropped = SideQuests.dropStarts world raw.Ops
+    let intents = mechanics.Played |> List.map (fst >> _.Intent)
+    let plan = raw.Beat :: Replies.named world raw @ intents
+    let told, taken = LetGo.dropUntold world input plan raw.Ops
+    let told, handedOver = BetweenHeroes.dropUntold world input plan told
+    let untold = taken @ handedOver
+    let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
-    let sourced, conditionsDropped = Rulings.dropHeroConditions world priced
+    let won = Rulings.haggled world mechanics.Played
+    let sale = Sales.capped world won input priced
+    let sold = sale |> Option.map _.Ops |> Option.defaultValue priced
+    let resold = sale |> Option.map _.Changed |> Option.defaultValue []
+    let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
@@ -95,8 +124,37 @@ let attempt
         | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
-            let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
-            kept, raw.Beat, raw.Summary
+            let taken = Map.ofList paid.Taken
+
+            let kept =
+                ops
+                |> List.indexed
+                |> List.filter (fst >> idle.Contains >> not)
+                |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
+
+            // The sum the Resolver told was brought down: the page and later ones read what was paid.
+            let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
+
+            // The summary may tell of the op that was left out, and later pages read it (#468).
+            let still =
+                untold
+                |> List.choose (fun left ->
+                    match left.Op with
+                    | TransferItem(id, _)
+                    | DestroyItem(id, _) ->
+                        match world.Items.TryFind id, paid.World.Items.TryFind id with
+                        | Some { Holder = HeldBy who }, Some item when
+                            item.Holder = HeldBy who && Cues.namesThing raw.Summary item
+                            ->
+                            Some $"{world.Characters[who].Name} keeps {item.Name}."
+                        | _ -> None
+                    | _ -> None)
+                |> List.distinct
+
+            kept, told raw.Beat, String.concat " " (told raw.Summary :: still)
+
+    // What a shopkeeper bought in words is in their shop, and its gold out of the till (#328).
+    let shop = sale |> Option.map (Sales.shopAfter won paid.World paid.Events) |> Option.defaultValue []
 
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
@@ -108,18 +166,26 @@ let attempt
             Beat = beat
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
-      World = paid.World
-      Events = time @ paid.Events @ paid.OvercomeXp
+      World = Evolve.fold paid.World shop
+      Events = time @ paid.Events @ paid.OvercomeXp @ shop
       Rejected = paid.Rejected
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
-        @ under "pricefixed" priceFixed
+        @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice
-        @ under "copydropped" (copies |> List.map _.Op) }
+        @ under "copydropped" (copies |> List.map _.Op)
+        @ under "madetaken" (paid.Taken |> List.map (fun (index, _) -> ops[index]))
+        @ under "untolddropped" (untold |> List.map _.Op)
+      Untold = untold
+      SumChanged =
+        paid.Lowered.IsSome
+        || resold |> List.exists _.IsTransferItem
+        || (not (priceFixed.IsEmpty && resold.IsEmpty)
+            && raw.Reply |> Option.exists (_.Says >> Replies.namesSum)) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -144,6 +210,7 @@ type Resolved =
         /// (`Attempt.Dropped`, and on a round page those `dropFight` took), and "slipdropped", the bludgeoning Damage
         /// the slip check dropped from the first answer and the repair.
         Dropped: (string * Op) list
+        SumChanged: bool // of the kept answer (`Attempt.SumChanged`)
         Repaired: bool
         FirstOps: Op list // the first answer as the model gave it, before the rest rule (the Resolver set scores it)
         First: Attempt // the first answer applied
@@ -178,6 +245,7 @@ let private requestFor
     (actions: PlannedAction list)
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
+    (repliers: Character list)
     =
     let resolverSlice = Slice.resolversState mechanics.World pages
 
@@ -192,14 +260,20 @@ let private requestFor
     let note =
         fight
         |> Option.map (fun fight -> Prompts.combatNote fight.Round (Prompts.downNote before mechanics.World fight))
-        |> Option.defaultWith (fun () -> Prompts.unableNote before mechanics.World (actions |> List.map _.Actor))
+        |> Option.defaultWith (fun () ->
+            Prompts.unableNote before mechanics.World (actions |> List.map _.Actor)
+            + OutcomePrompts.note before mechanics.World mechanics pages)
 
     let pacing =
         match fight with
         | Some _ -> ""
         | None ->
             if engine.Notebook then
-                NotebookPrompts.notebookNote before pages (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                NotebookPrompts.notebookNote
+                    before
+                    pages
+                    (Dangers.strikes pages mechanics.World mechanics.Rolls)
+                    (Denials.foundNothing before mechanics.Rolls)
             else
                 ""
 
@@ -212,9 +286,7 @@ let private requestFor
         match told with
         | Some round ->
             Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
-        | None ->
-            let words = Commands.turnSaid before mechanics actions input
-            Prompts.resolveUser resolverSlice words shownActions rollText mechanicsFacts
+        | None -> Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
 
     request
     + Prompts.questNote mechanics.World
@@ -223,6 +295,8 @@ let private requestFor
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
+    + NightPrompts.resolverNote mechanics.World mechanics.Events
+    + Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -268,7 +342,7 @@ let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (res
     | None -> resolution, []
     | Some fight ->
         let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
-        let kept, prone = Combat.dropResolverProne fight mechanics.Rolls unharmed
+        let kept, prone = Combat.dropResolverProne fight mechanics.Rolls mechanics.Events unharmed
 
         { resolution with Ops = kept },
         under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone
@@ -296,11 +370,14 @@ let private resolvedFrom
     (turnGaps: int * int)
     (keptCalls: Llm.CallRecord list)
     =
-    { Resolution = kept.Resolution
+    { Resolution =
+        { kept.Resolution with
+            Ops = kept.Resolution.Ops @ (kept.Untold |> List.map _.Op) }
       World = kept.World
       Events = kept.Events
-      Rejected = kept.Rejected
+      Rejected = kept.Rejected @ kept.Untold
       Dropped = kept.Dropped @ slipDropped @ fightDropped
+      SumChanged = kept.SumChanged
       Repaired = repairCall.IsSome
       FirstOps = firstRaw.Ops
       First = first
@@ -313,13 +390,37 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = keptCalls }
 
+/// `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
+/// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
+let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
+    task {
+        let! settled, dropped, moveCheck, calls = settle engine world deals actions input undropped ct
+        let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
+        let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
+        return settled, dropped, moveCheck, calls @ creatureCalls @ handedCalls, known, handed
+    }
+
+/// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
+let private applied (tryOut: Resolution -> Attempt) (handed: HandedStep.Change list) (raw: Resolution) =
+    let first = tryOut raw
+
+    match HandedStep.putBack handed (first.Rejected |> List.map _.Op) raw with
+    | None -> first
+    | Some written ->
+        let again = tryOut written
+
+        { again with
+            Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except raw.Ops) }
+
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
+    (tier: XpAward)
     (engine: Engine)
     (before: World)
     (mechanics: Mechanics.Outcome)
+    (repliers: Character list)
     (pages: Page list)
     (actions: PlannedAction list)
     (input: string)
@@ -328,6 +429,8 @@ let private repairStage
     (first: Attempt)
     (firstDrops: (string * Op) list)
     (moveCheck: MoveCheck option)
+    (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
+    (dealing: bool)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -339,27 +442,37 @@ let private repairStage
         let! unsettledRepair, _, repairCall =
             task {
                 try
-                    return! resolve engine mechanics.World told (Prompts.repairUser prompt first.Rejected) ct
+                    return! resolve engine mechanics.World repliers told (Prompts.repairUser prompt first.Rejected) ct
                 with
                 | :? OperationCanceledException when ct.IsCancellationRequested ->
                     return raise (OperationCanceledException ct)
                 | error -> return Error error.Message, "", marker engine.Resolver.Name
             }
 
-        let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
+        let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops, repairHanded =
             match unsettledRepair with
             | Ok(repair, _) ->
                 let undropped, drops = dropFight fight mechanics repair
 
-                settle engine mechanics.World actions input undropped ct
-                |> Task.map (fun (settled, dropped, moveCheck, calls) ->
-                    Ok settled, under "slipdropped" dropped, moveCheck, calls, drops)
-            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [])
+                settleAll
+                    engine
+                    tier
+                    mechanics.World
+                    (Trade.settledSince pages)
+                    dealing
+                    actions
+                    input
+                    creatures
+                    undropped
+                    ct
+                |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
+                    Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
+            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
 
         // A repair that fails keeps the first.
         let kept =
             match second with
-            | Ok repair -> better first (attempt context before mechanics pages input repair)
+            | Ok repair -> better first (applied (attempt context before mechanics pages input) repairHanded repair)
             | Error _ -> first
 
         let keptRepair = obj.ReferenceEquals(kept, first) |> not
@@ -376,12 +489,13 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way.
+/// same way. `dealing`: the party wants something of a person here (#449), who may hand them a thing.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
+    (dealing: bool)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -403,21 +517,47 @@ let resolveWith
             |> Option.map (fun play ->
                 RoundTurns.ofRound before mechanics.World (Mechanics.hideFallen before actions [] |> fst) play.Outcome)
 
-        let prompt = requestFor fight told engine before mechanics pages input actions answer joining
+        // Whom the players can see, and who can talk (#379); a round page has no reply.
+        let company = if round.IsSome then [] else Asked.company (PlayersView.world pages mechanics.World)
+
+        // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
+        let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
+
+        // Somebody who has answered an ask was spoken to: nothing to find out.
+        let! repliers, _, spokenCalls =
+            if answer.IsSome || joining.IsSome then
+                Threading.Tasks.Task.FromResult((company, [], []))
+            else
+                SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages said company ct
+
+        let prompt = requestFor fight told engine before mechanics pages said actions answer joining repliers
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World told prompt ct |> Task.map withExtras
+            resolve engine mechanics.World repliers told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
-        let! firstRaw, slipDropped, moveCheck, settleCalls =
-            settle engine mechanics.World actions input undropped ct
+        let dealing = dealing && round.IsNone
 
+        let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
+            settleAll
+                engine
+                tier
+                mechanics.World
+                (Trade.settledSince pages)
+                dealing
+                actions
+                input
+                Map.empty
+                undropped
+                ct
+
+        let settleCalls = spokenCalls @ settleCalls
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
-        let first = attempt context before mechanics pages input firstRaw
+        let first = applied (attempt context before mechanics pages input) handed firstRaw
         tagFirst span first slipDropped
         let resolved = resolvedFrom firstRaw first resolveCall
 
@@ -437,9 +577,11 @@ let resolveWith
                 repairStage
                     fight
                     told
+                    tier
                     engine
                     before
                     mechanics
+                    repliers
                     pages
                     actions
                     input
@@ -448,6 +590,8 @@ let resolveWith
                     first
                     firstDrops
                     moveCheck
+                    creatures
+                    dealing
                     emit
                     ct
 
@@ -489,14 +633,16 @@ let aftermath
             + note
 
         let! (raw, turnGaps), _, resolveCall =
-            resolve engine mechanics.World None prompt ct |> Task.map withExtras
+            resolve engine mechanics.World [] None prompt ct |> Task.map withExtras
 
         let first =
             { Resolution = { raw with Ops = [] }
               World = mechanics.World
               Events = []
               Rejected = []
-              Dropped = under "ruledropped" raw.Ops }
+              Dropped = under "ruledropped" raw.Ops
+              SumChanged = false
+              Untold = [] }
 
         tagFirst span first []
         return resolvedFrom raw first resolveCall first None [] [] ([], false) [] turnGaps []
@@ -505,7 +651,7 @@ let aftermath
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith None None None None false Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
 /// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;

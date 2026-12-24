@@ -75,7 +75,120 @@ are read, blind, by one reader (a second shows how firm it is). For each story:
 
 If 1 or 2 fails, #386 comes out again.
 
-Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
+**Recording (24 Dec, v2 at 404b6b3a): passed**, all 7 tests (Core 1,357, Engine 512, Eval 675, Server 351).
+
+**Set before the run:** the new stories are 404b6b3a, one job for each seed (`386-new-s1` to `s3`). Head is `406-dev-head-s1` to `s3`, a build of
+f219c41d, the newest dev run without #386. It also lacks what else landed between (#389, the picture questions of #373 and #374), so a
+difference is not proof about #386 alone. The sheet is `openings-sheet.fsx`, the readers' instructions `openings-reader.md`.
+
+**Result (24 Dec, `20261224-082511-386-new-s1`, `-085255-386-new-s2`, `-085305-386-new-s3`): failed on mark 2.** Both readers give the same
+ids for every fault, over 48 stories:
+
+| Mark | Needed | Head | New | |
+|---|---|---|---|---|
+| 1. DROPPED | fewer than head | 13 of 24 | 5 of 24 | passes |
+| 2. AGAIN | at most 1 more than head | 1 of 24 | 3 of 24 | **fails** |
+| 3. The line, by code | 48 requests, no other | | 48 due, 0 missing, 0 of 240 extra | passes |
+
+By Fisher's test (two-sided) the gain in DROPPED has p = 0.04, the rise in AGAIN p = 0.61: so few stories cannot show whether AGAIN really rose. The
+mark's margin of 1 was set without measuring its noise. It was still the mark, and it says that #386 comes out.
+
+The three (`again.fsx`): a boat that fled on page 0 flees again on page 1, as a new splash (the clearest); a man washed up on page 0 washes up on
+page 2, told of as "a man"; the party walks to another place and finds the man and crate of page 0 there. In each the Resolver's beat
+retells the event, so the cause may be the line itself, though it says "on page 0" and that the pages have moved on.
+
+**Base rate of AGAIN, planned before the reading (asked for by the coordinator, for Ryan's decision; no new verdict on the run above).** The six
+newest dev runs without the line, 24 stories each: `406-dev-new-s1` to `s3`, `325-dev-new`, `281-dev-new`, `281-dev-head`, `249-m-dev-new`,
+`249-m-dev-head`. Three sheets of 48, one blind reader each, the same questions. Each sheet also holds the four stories read above as AGAIN,
+to show whether these readers are as strict as the last two; those four are not counted.
+
+Result (24 Dec): **11 of 144 (8%, 95% interval 4 to 13%), 1.8 in 24 stories.** Every reader found all four hidden stories.
+
+| Run | Build | Engine (llama.cpp, CUDA 13) | AGAIN | DROPPED |
+|---|---|---|---|---|
+| `406-dev-new-s1` to `s3` | 3c8d2d5 | 2.90.0 | 3 of 24 | 12 of 24 |
+| `325-dev-new` | e37211e | 2.89.0 | 0 | 13 |
+| `281-dev-new` | 6b27a82 | 2.89.0 | 1 | 14 |
+| `281-dev-head` | e4a9fbd | 2.89.0 | 1 | 10 |
+| `249-m-dev-new` | 1b1c19e | 2.89.0 | 3 | 10 |
+| `249-m-dev-head` | e0b497e | 2.89.0 | 3 | 11 |
+
+Three of the six runs without the line have 3, as the run with it has. If the line changed nothing, 24 stories would show 3 or more about 28% of the time, and
+two arms of 24 would fail this mark about 20% of the time. So the failure does not show that the line makes openings come again; nor do 24 stories show
+that it does not. DROPPED without the line is 70 of 144 (49%, 10 to 14 in a run); with it, 5 of 24.
+
+Limits: one reader for each older story, and the builds differ in more than this line. The mark stays failed.
+
+**Decision (Ryan, 24 Dec): keep it.** Asked with the missed mark and this base rate, Ryan answered "Yes, keep it". The line stays in v2.
+
+**The dropped stories, read one by one (24 Dec, for Ryan's question; one reader, who knew which arm each was).** `dropped.fsx`, `first-entry.fsx`, `opening-record.fsx`:
+
+| | With the line, 5 | Head, 13 |
+|---|---|---|
+| (a) The player's scripted line went elsewhere | 1 (o07) | 8 (o05 o10 o22 o26 o31 o32 o46 o47) |
+| (b) The line went toward the event and the page ignored it | 2 (o35 o48) | 4 (o06 o12 o15 o38) |
+| (c) The event was over on page 0 (a tremor) | 2 (o28 o30) | 1 (o43) |
+
+In both (b) stories with the line the Resolver had the event and its beat left it out. The storyteller never gets the line. The hole in page 0's record, and
+its mend, are ticket #433.
+
+### #433: page 0's record tells the event
+
+Every later step reads page 0's record (`Summary`), not the page, and the record named only the place and the party. Now it ends "As it began: ..."
+with the arc's opening event (`ArcPrompts.openingRecord`), so the Resolver, the storyteller, the plotter, the chronicler, the Journal and Ask the DM
+all have it. #386's own line, for the Resolver on pages 1 and 2, goes.
+
+**The Journal must not tell what the page left out** (the trap that #386's review found). By code (`opening-names.fsx`): of 901 saved openings, 48 name
+somebody or something of the arc's that the page left out, in the world already or only in the arc's cast; those records stay as they were, and
+no step is told the event there (`openingRecord`). None of the other 853 has such a name. By a blind reader (`opening-extra.fsx`, 71
+other openings): the page tells the event in 71; nothing is missing in 54, a small detail in 13, something to notice in 4 (carved signs on a crate, a motive, a
+quarrel, a second man), and none of them a secret. So the event is the record, and no question is asked about it.
+
+**Marks, set before the recording and any run.** The build is this branch. It lands only if all pass; else #386's line stays as it is.
+
+Two runs, eval mode: `run dev --seeds 3` (24 whole stories) and `run openings --from-seed 4 --seeds 9` (72 stories of pages 0 to 2: the dev scenarios with
+their first two lines). Pages 0 to 2 of all 96 are read blind, mixed with 72 older stories (`386-new`, `406-dev-head`, `406-dev-new`) that show how strict the readers are.
+The questions are those of `openings-reader.md`, with one more (WHY) for a story that says nothing more of its event.
+
+| Mark, of 96 | Passes at | Passes if nothing changed from the base | Passes if it is worse |
+|---|---|---|---|
+| 1. DROPPED (base: 5 of 24 with #386's line) | 27 or fewer | 97% | under 0.1% if as without the line (83 of 168) |
+| 2. AGAIN (base: 12 of 168 without the line) | 11 or fewer | 96% | 27% at twice the base, 1% at three times |
+| 3. DROPPED and the player went toward it, the (b) fault (base: 2 of 24) | 12 or fewer | 94% | 17% at twice the base |
+| 4. By code: the event is in page 0's record, but where it names what the page left out | all 96 | | |
+
+Mark 3 is the weakest: its base is 2 stories, sorted by one reader who knew the arms. A fail by chance alone in marks 1, 2, 3 and 5 together is about 1 in 6.
+
+5. **AGAIN on pages 3 to 7** (added after the review, before any run: the record is read until the first chronicle entry, #386's line only to page 2). Read blind
+in the 24 whole stories and the 72 older ones, the older ones giving the base. The rule is fixed now, the number follows from the base: with the older
+stories' rate, the mark is the smallest count of 24 that an unchanged build keeps to at least 95% of the time. It sees only a large rise.
+
+Reported, not a mark: the whole-story scorecard of the 24 against `386-new`, and how often the first chronicle entry keeps the event (19 of 24 before).
+
+**Result (24 Dec): marks 1, 2, 3 and 5 pass, mark 4 fails.** Runs `433-new-s1` to `s3` and `433-open-s4` to `s12`, the build of 0b887d6d (its files say
+33a6d42-dirty: it was built just before the commit). Read blind on 8 sheets, each with stories of all builds.
+
+| Mark | This build, of 96 | Passes at | `386-new`, of 24 | No line (`406-dev`), of 48 |
+|---|---|---|---|---|
+| 1. DROPPED | 18 (19%) | 27 | 5 (21%) | 26 (54%) |
+| 2. AGAIN | 7 (7%) | 11 | 3 | 4 (8%) |
+| 3. The player went toward it, and nothing was said | 5 (5%) | 12 | 2 | 7 (15%) |
+| 5. AGAIN on pages 3 to 7 | 0 of 24 | 3 | 4 of 72, all in `406-dev` stories | |
+| 4. By code | **92 right, 4 wrong** | 96 | | |
+
+**Mark 4's fault is in the check, not in the idea.** It took a hyphen for a part of the word, so "Tide-Takers", "Marrow-Eater" and "Silt-Walker" on
+the page did not count as told: 3 records lost their event for nothing. One word of a name was enough, so "deep" in another sense told of the
+Deep-Staircase. The count above (48 of 901, none missed) came from the same check, so it is wrong too. The corrected check asks that the page says every word of the
+name that the event uses. By code (`opening-check.fsx`) it differs from the run on just those 4 records, and it keeps 29 of 1,020 saved events off the record,
+where the run's build kept 39. It was made after the run, so no story has been played with it.
+
+**Decided (Ryan, 24 Dec):** "Yes, put it in", with the corrected check, though mark 4 failed.
+
+Reported: the first chronicle entry kept the event in 24 of 24 whole stories (19 of 24 before; read by one reader who knew the build). Scorecard of the 24 against
+`386-new`: pages where the party is stuck 7% against 10%; stories that gave XP 1 against 3, too few to say anything. No turn failed.
+
+The recordings: compass and skirmish both (later pages of both read page 0's record). 14 replay tests fail until then (12 Engine, 1 Eval, 1 Server).
+
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
 ## 4. #383: a threat that is only heard (tried, dropped)

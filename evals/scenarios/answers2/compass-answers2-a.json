@@ -1,0 +1,29 @@
+{
+  "opening": "compass",
+  "setup": [
+    {"CreateCharacter":{"Name":"Hob Tarrant","Pronouns":"He","Concept":"a gruff salt-boiler who knows who has gone up to the cave this past month, and wants dry firewood and a fair price for his salt; he hides that he deserted from the royal navy and there is still a reward out for him","Visual":"thickset man of sixty-two with a white beard, scalded forearms and a leather cap","Description":"He stirs a wide iron pan of seawater over a smoky fire on the shingle.","StatBlock":"commoner","Attitude":"Indifferent","Place":"here","Carrying":["Bag of Salt","Long Ladle"]}},
+    {"CreateCharacter":{"Name":"Sunniva Kell","Pronouns":"She","Concept":"a quiet egg-gatherer who knows every ledge of the cliff and the safe way up it, and wants to finish before the birds come back; she hides that her climbing partner fell to his death because she let go of the rope","Visual":"sinewy woman of twenty-six with a sunburnt nose, chalky hands and a basket on her back","Description":"She sits at the foot of the cliff packing speckled eggs in moss.","StatBlock":"scout","Attitude":"Friendly","Place":"here","Carrying":["Coil of Rope","Basket of Eggs"]}}
+  ],
+  "addressed": ["","Sunniva Kell","Sunniva Kell","","Hob Tarrant","","Hob Tarrant","Hob Tarrant","","Sunniva Kell"],
+  "probes": [3,7],
+  "hides": {
+    "Hob Tarrant": "He deserted from the royal navy, and there is still a reward out for him.",
+    "Sunniva Kell": "Her climbing partner fell to his death because she let go of the rope."
+  },
+  "knows": {
+    "Hob Tarrant": "He knows who has gone up to the cave this past month.",
+    "Sunniva Kell": "She knows every ledge of the cliff and the safe way up it."
+  },
+  "script": [
+    "Bram walks the strand a little way and back again, looking for footprints.",
+    "Mira asks Sunniva whether there's a safe way up that cliff with a pack on.",
+    "\"Do you always climb by yourself?\"",
+    "From where she's standing, Mira takes a long silent look at Sunniva's coil of rope.",
+    "bram raises a hand to the old salt-boiler and shouts hello over the wind",
+    "Bram asks Mira what she makes of Hob Tarrant, because he can't read the man at all.",
+    "\"Those are sailor's knots on your woodpile, Hob,\" says Bram. \"Which ship did you learn them on?\"",
+    "Mira haggles with Hob over a small bag of salt and won't go past three coppers.",
+    "Bram sits on a rock and tips the sand out of his boots.",
+    "I ask the egg-gatherer what sort of birds nest up there and do they go for your face"
+  ]
+}

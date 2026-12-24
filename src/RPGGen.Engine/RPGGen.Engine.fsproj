@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="Log.fs" />
     <Compile Include="Telemetry.fs" />
     <Compile Include="RepoRoot.fs" />
     <Compile Include="CopperLogs.fs" />
@@ -12,13 +13,18 @@
     <Compile Include="Cassette.fs" />
     <Compile Include="Prompts\Slice.fs" />
     <Compile Include="Prompts\QuestionPrompts.fs" />
+    <Compile Include="Prompts\CreaturePrompts.fs" />
+    <Compile Include="Prompts\HandedPrompts.fs" />
     <Compile Include="Prompts\AskedPrompts.fs" />
     <Compile Include="Prompts\CompanionPrompts.fs" />
     <Compile Include="Prompts\SetPiecePrompts.fs" />
     <Compile Include="Prompts\ArcPrompts.fs" />
     <Compile Include="Prompts\BriefPrompts.fs" />
+    <Compile Include="Prompts\NightPrompts.fs" />
     <Compile Include="Prompts\LookPrompts.fs" />
+    <Compile Include="Prompts\RoadPrompts.fs" />
     <Compile Include="Prompts\NotebookPrompts.fs" />
+    <Compile Include="Prompts\OutcomePrompts.fs" />
     <Compile Include="Prompts\TablePrompts.fs" />
     <Compile Include="Prompts.fs" />
     <Compile Include="Portraits.fs" />
@@ -33,9 +39,13 @@
     <Compile Include="Illustrate.fs" />
     <Compile Include="Steps\Shared.fs" />
     <Compile Include="Steps\SideQuestions.fs" />
+    <Compile Include="Steps\RoadStep.fs" />
+    <Compile Include="Steps\JourneyStep.fs" />
     <Compile Include="Steps\Interpret.fs" />
     <Compile Include="Steps\AskPerson.fs" />
     <Compile Include="Steps\Settle.fs" />
+    <Compile Include="Steps\CreatureStep.fs" />
+    <Compile Include="Steps\HandedStep.fs" />
     <Compile Include="Steps\Nets.fs" />
     <Compile Include="Steps\Resolve.fs" />
     <Compile Include="Steps\CompanionStep.fs" />
@@ -45,6 +55,8 @@
     <Compile Include="Steps\BriefStep.fs" />
     <Compile Include="Steps\LookStep.fs" />
     <Compile Include="Steps\DangerStep.fs" />
+    <Compile Include="Steps\ShopStep.fs" />
+    <Compile Include="Steps\NightStep.fs" />
     <Compile Include="Steps\PlotStep.fs" />
     <Compile Include="Pipeline.fs" />
     <Compile Include="Samples.fs" />

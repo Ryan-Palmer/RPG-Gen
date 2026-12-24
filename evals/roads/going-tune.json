@@ -1,0 +1,626 @@
+[
+  {
+    "Id": "g01",
+    "Here": "The Charcoal Burners' Clearing",
+    "HereIs": "A smoky clearing with three turf-covered kilns.",
+    "Places": [
+      {
+        "Name": "Elderbrook",
+        "Is": "The village where the reeve hired you."
+      },
+      {
+        "Name": "The Hollow Hill",
+        "Is": "A green hill just past the clearing, with a door in it."
+      },
+      {
+        "Name": "The Queen's Hunting Lodge",
+        "Is": "A lodge on the far side of the forest."
+      }
+    ],
+    "Line": "we all go down to the sea and look for a ship",
+    "Goes": null,
+    "Kind": "unlisted"
+  },
+  {
+    "Id": "g02",
+    "Here": "The Broken Milestone",
+    "HereIs": "A fork in the lane, with a milestone split by lightning.",
+    "Places": [
+      {
+        "Name": "Fennimore",
+        "Is": "The first village down the left-hand lane; you have never been there."
+      },
+      {
+        "Name": "Castle Aldric",
+        "Is": "The castle where you were guests of the baron."
+      },
+      {
+        "Name": "The Gibbet Oak",
+        "Is": "The oak where you cut down the hanged man."
+      },
+      {
+        "Name": "Lake Isembard",
+        "Is": "A great lake, several valleys away."
+      },
+      {
+        "Name": "Quarrytown",
+        "Is": ""
+      }
+    ],
+    "Line": "Time to move on. We take the left-hand lane and carry on to Fennimore before the rain starts.",
+    "Goes": "Fennimore",
+    "Kind": "next"
+  },
+  {
+    "Id": "g03",
+    "Here": "The Black Pool",
+    "HereIs": "A round, still pool in the deep marsh.",
+    "Places": [
+      {
+        "Name": "Old Hessa's Hut",
+        "Is": "The witch's hut on stilts, where she read your palms."
+      },
+      {
+        "Name": "Mudwick",
+        "Is": "The marsh village where you hired the punt."
+      },
+      {
+        "Name": "The Drowned Causeway",
+        "Is": "An old stone way that begins past the pool, not yet explored."
+      },
+      {
+        "Name": "Sallow Keep",
+        "Is": "A keep on the far shore of the marsh."
+      },
+      {
+        "Name": "The Leech Beds",
+        "Is": "The shallows you waded through this morning."
+      }
+    ],
+    "Line": "Return to Hessa's, going round the leeches this time",
+    "Goes": "Old Hessa's Hut",
+    "Kind": "visited"
+  },
+  {
+    "Id": "g04",
+    "Here": "The Fork in the Tunnels",
+    "HereIs": "A place where the old sewer splits in two.",
+    "Places": [
+      {
+        "Name": "The Rat King's Court",
+        "Is": "A foul hall down the left tunnel, by the sound of it."
+      },
+      {
+        "Name": "The Cistern",
+        "Is": "A great water tank down the right tunnel."
+      },
+      {
+        "Name": "The Grating",
+        "Is": "The rusty grating where you climbed in."
+      },
+      {
+        "Name": "The Alchemist's Cellar",
+        "Is": "The cellar where you found the map."
+      }
+    ],
+    "Line": "Do we try the cistern or the rat king first? I'm leaning towards the cistern, but I want to hear what Bram thinks before we decide.",
+    "Goes": null,
+    "Kind": "plan"
+  },
+  {
+    "Id": "g05",
+    "Here": "The Stone Ring",
+    "HereIs": "A circle of leaning stones on a bare hill.",
+    "Places": [
+      {
+        "Name": "Gorse Mill",
+        "Is": "The windmill where you slept last night and left the mule."
+      },
+      {
+        "Name": "Tansy Hollow",
+        "Is": "The next village along the track, which you have not seen yet."
+      },
+      {
+        "Name": "Blackfen",
+        "Is": ""
+      },
+      {
+        "Name": "Ravel's Farm",
+        "Is": "A burnt farm that you searched yesterday."
+      }
+    ],
+    "Line": "back to the mill",
+    "Goes": "Gorse Mill",
+    "Kind": "visited"
+  },
+  {
+    "Id": "g06",
+    "Here": "The Smoking Hearth",
+    "HereIs": "A warm common room in the hill village of Tarn.",
+    "Places": [
+      {
+        "Name": "Wolfsgrave",
+        "Is": "The burial ground where you lost your friend Joss."
+      },
+      {
+        "Name": "Tarn Bridge",
+        "Is": "The bridge at the end of the village."
+      },
+      {
+        "Name": "The Eyrie",
+        "Is": "A tower on the crags, far above the village."
+      }
+    ],
+    "Line": "I stare into the fire and tell them I still dream about Wolfsgrave, and what we left there.",
+    "Goes": null,
+    "Kind": "talk"
+  },
+  {
+    "Id": "g07",
+    "Here": "The Orlop Deck",
+    "HereIs": "The lowest deck of the whaler Patience, dark and dripping.",
+    "Places": [
+      {
+        "Name": "Captain's Cabin",
+        "Is": "The cabin at the stern, where you spoke with Captain Rusk."
+      },
+      {
+        "Name": "The Galley",
+        "Is": "The ship's kitchen, where you ate with the crew."
+      },
+      {
+        "Name": "The Crow's Nest",
+        "Is": "The lookout's basket at the top of the mainmast; nobody has let you climb it."
+      }
+    ],
+    "Line": "We go back up to the captian's cabin, quietly, without waking the watch.",
+    "Goes": "Captain's Cabin",
+    "Kind": "visited"
+  },
+  {
+    "Id": "g08",
+    "Here": "The Weeping Pass",
+    "HereIs": "A narrow pass where meltwater runs down both walls.",
+    "Places": [
+      {
+        "Name": "Fort Ingram",
+        "Is": "The hill fort where Commander Yates gave you your orders."
+      },
+      {
+        "Name": "The Goat Stair",
+        "Is": "A steep path that starts at the end of the pass; you have not climbed it."
+      },
+      {
+        "Name": "Skarholt",
+        "Is": "A giant's hold, far to the north."
+      },
+      {
+        "Name": "The Shepherd's Hut",
+        "Is": "The empty hut where you sat out the storm."
+      }
+    ],
+    "Line": "Kestrel turns the party around and leads everyone down to Fort Ingram again.",
+    "Goes": "Fort Ingram",
+    "Kind": "visited"
+  },
+  {
+    "Id": "g09",
+    "Here": "Brother Cadoc's Cell",
+    "HereIs": "A bare stone cell with a bed, a candle and a sad monk.",
+    "Places": [
+      {
+        "Name": "The Scriptorium",
+        "Is": "The copying room along the passage, which you have not seen."
+      },
+      {
+        "Name": "The Orchard Gate",
+        "Is": "The gate where the monks let you in."
+      },
+      {
+        "Name": "Mount Sorrow",
+        "Is": "A mountain on the skyline."
+      }
+    ],
+    "Line": "Before we go I ask Cadoc who else had a key to his cell. Then we leave for Mount Sorrow.",
+    "Goes": null,
+    "Kind": "mixed"
+  },
+  {
+    "Id": "g10",
+    "Here": "Dunlin Quay",
+    "HereIs": "A wooden quay where eel boats tie up.",
+    "Places": [
+      {
+        "Name": "Heron's Island",
+        "Is": "A misty island out in the estuary."
+      },
+      {
+        "Name": "The Eel Market",
+        "Is": "The market shed behind the quay, where you bought supper."
+      },
+      {
+        "Name": "The Lazaret",
+        "Is": ""
+      },
+      {
+        "Name": "Stagfoot",
+        "Is": "A town a long way up the river."
+      }
+    ],
+    "Line": "I ask the boatman how long it takes to reach Heron's Island and whether anyone still lives there",
+    "Goes": null,
+    "Kind": "ask"
+  },
+  {
+    "Id": "g11",
+    "Here": "The Scholars' Gate",
+    "HereIs": "The gate of a university town, carved with owls.",
+    "Places": [
+      {
+        "Name": "The Observatory of Mazarin",
+        "Is": "A domed tower high in the mountains, a long way from the town."
+      },
+      {
+        "Name": "The Dean's House",
+        "Is": "The house where you had tea and were lied to."
+      },
+      {
+        "Name": "The Botanic Garden",
+        "Is": "A walled garden just inside the gate, not yet visited."
+      },
+      {
+        "Name": "The Student Cellars",
+        "Is": "The drinking cellars where you met Tobias."
+      }
+    ],
+    "Line": "Ilse shoulders her pack. \"Mazarin it is, then.\" And off we all go to the observatory, keeping off the road in case the dean has us followed.",
+    "Goes": "The Observatory of Mazarin",
+    "Kind": "further"
+  },
+  {
+    "Id": "g12",
+    "Here": "Harbour Square",
+    "HereIs": "The busy heart of the port of Lissenay.",
+    "Places": [
+      {
+        "Name": "The Old Customs House",
+        "Is": "The boarded-up building where you fought the smugglers."
+      },
+      {
+        "Name": "The Rope Walk",
+        "Is": "The long shed beside the square where rope is made."
+      },
+      {
+        "Name": "The Hanging Gardens",
+        "Is": "The governor's gardens, up on the terraces."
+      },
+      {
+        "Name": "Lissenay Cathedral",
+        "Is": ""
+      }
+    ],
+    "Line": "We head over to the new customs house, the one they built to replace the old one.",
+    "Goes": null,
+    "Kind": "unlisted"
+  },
+  {
+    "Id": "g13",
+    "Here": "The Night Market",
+    "HereIs": "A maze of stalls under paper lanterns, in the city of Ombray.",
+    "Places": [
+      {
+        "Name": "The Copper Kettle",
+        "Is": "The inn where you have a room and a bill."
+      },
+      {
+        "Name": "The Assay Office",
+        "Is": "The tall grey office where you sold the ingots this morning."
+      },
+      {
+        "Name": "The Temple of Scales",
+        "Is": "A temple on the next square; you have only seen its dome."
+      },
+      {
+        "Name": "Eelgate",
+        "Is": "The river gate, at the other end of the city."
+      },
+      {
+        "Name": "The Lower Wards",
+        "Is": ""
+      }
+    ],
+    "Line": "I'm dead on my feet. We all head home to the inn, keeping to the busy streets.",
+    "Goes": "The Copper Kettle",
+    "Kind": "visited"
+  },
+  {
+    "Id": "g14",
+    "Here": "The Cave of Teeth",
+    "HereIs": "A cave whose floor and roof are thick with stone spikes.",
+    "Places": [
+      {
+        "Name": "The Mirror Cave",
+        "Is": "The next cave in, beyond a curtain of water; you have only seen its glow."
+      },
+      {
+        "Name": "The Cave Mouth",
+        "Is": "The way in, where you left the ponies."
+      },
+      {
+        "Name": "The Bat Roost",
+        "Is": "The high chamber you crossed to get here."
+      },
+      {
+        "Name": "The Underlake",
+        "Is": "A lake said to lie at the very bottom of the caves."
+      }
+    ],
+    "Line": "all through the curtain of water to the mirror cave, ropes on, me first",
+    "Goes": "The Mirror Cave",
+    "Kind": "next"
+  },
+  {
+    "Id": "g15",
+    "Here": "The Bone Garden",
+    "HereIs": "The monks' graveyard, planted with white roses.",
+    "Places": [
+      {
+        "Name": "The Library of Saint Quill",
+        "Is": "The reading room where you found the torn book."
+      },
+      {
+        "Name": "The Refectory",
+        "Is": "The dining hall where you had breakfast with the abbot."
+      },
+      {
+        "Name": "The Forbidden Stair",
+        "Is": "A locked stair beside the graveyard that you have not been down."
+      },
+      {
+        "Name": "Dovecote Hill",
+        "Is": ""
+      }
+    ],
+    "Line": "Right, back to where we found that torn book, all of us.",
+    "Goes": "The Library of Saint Quill",
+    "Kind": "visited"
+  },
+  {
+    "Id": "g16",
+    "Here": "The Well Yard of Castle Corvane",
+    "HereIs": "A cobbled yard with a covered well and a lot of idle guards.",
+    "Places": [
+      {
+        "Name": "The Armoury",
+        "Is": "The locked building on the other side of the yard."
+      },
+      {
+        "Name": "The Great Hall",
+        "Is": "The hall where the duke received you."
+      },
+      {
+        "Name": "The Falcon Tower",
+        "Is": "The tallest tower, at the far corner of the castle."
+      },
+      {
+        "Name": "The Postern",
+        "Is": "The little back gate where you were let in."
+      },
+      {
+        "Name": "Ludden Village",
+        "Is": "The village at the foot of the castle hill, where you left the horses."
+      }
+    ],
+    "Line": "\"Excuse me, friend, which way is the Falcon Tower? And is it guarded?\"",
+    "Goes": null,
+    "Kind": "ask"
+  },
+  {
+    "Id": "g17",
+    "Here": "The Granary Loft",
+    "HereIs": "A dusty hiding place above the grain store in the town of Selby Moor.",
+    "Places": [
+      {
+        "Name": "The Magistrate's House",
+        "Is": "The big house over the square; you have not been inside."
+      },
+      {
+        "Name": "The South Sluice",
+        "Is": "The water gate where you came into the town."
+      },
+      {
+        "Name": "Cutler's Wood",
+        "Is": "A wood half a morning beyond the walls."
+      }
+    ],
+    "Line": "If Wren isnt back by tomorrow night we go to the magistrate's house and get her out. For now we sit tight and keep quiet.",
+    "Goes": null,
+    "Kind": "plan"
+  },
+  {
+    "Id": "g18",
+    "Here": "The Pawnshop on Tallow Lane",
+    "HereIs": "A cramped shop full of other people's wedding rings.",
+    "Places": [
+      {
+        "Name": "The Opera House",
+        "Is": "The gilded theatre at the top of the hill; you have not been in."
+      },
+      {
+        "Name": "The Fishwives' Steps",
+        "Is": "The stairs where you met your informer."
+      },
+      {
+        "Name": "The Gilded Swan",
+        "Is": "The hotel where you are staying under false names."
+      },
+      {
+        "Name": "Whitecliff Prison",
+        "Is": "A prison on the cliffs, well outside the city."
+      }
+    ],
+    "Line": "While the old man is looking for his glasses I pocket the ruby brooch, then we all go back to the Swan.",
+    "Goes": null,
+    "Kind": "mixed"
+  },
+  {
+    "Id": "g19",
+    "Here": "The Quarterdeck of the Merry Widow",
+    "HereIs": "The raised deck of a privateer, under a hard blue sky.",
+    "Places": [
+      {
+        "Name": "Parrot Island",
+        "Is": "The green island where you buried the chest."
+      },
+      {
+        "Name": "The Sharkgate Reef",
+        "Is": "The reef the ship will reach next."
+      },
+      {
+        "Name": "Fort Calamity",
+        "Is": "An old pirate fort, many leagues off."
+      },
+      {
+        "Name": "Mother Gull's",
+        "Is": "The dockside tavern where you signed on."
+      }
+    ],
+    "Line": "\"Parrot Island was the prettiest place I ever got shot at,\" I say to the helmsman, grinning.",
+    "Goes": null,
+    "Kind": "talk"
+  },
+  {
+    "Id": "g20",
+    "Here": "The Ferry Inn at Long Reach",
+    "HereIs": "A river inn with a rope ferry and a one-eyed dog.",
+    "Places": [
+      {
+        "Name": "Vintermoor",
+        "Is": "A great northern city, a long journey beyond the river."
+      },
+      {
+        "Name": "The Ferry Landing",
+        "Is": "The muddy landing just below the inn."
+      },
+      {
+        "Name": "Barrow Field",
+        "Is": "The field of mounds where you fought the wights."
+      },
+      {
+        "Name": "Hollin Wood",
+        "Is": "The wood on the other bank, where the ferry puts in."
+      },
+      {
+        "Name": "The Toll Tower",
+        "Is": "The tower where you paid too much."
+      },
+      {
+        "Name": "Greywater",
+        "Is": ""
+      }
+    ],
+    "Line": "No more delays, we set out for Vintermoor.",
+    "Goes": "Vintermoor",
+    "Kind": "further"
+  },
+  {
+    "Id": "g21",
+    "Here": "The Ore Shed",
+    "HereIs": "A tin-roofed shed full of empty barrows at the Harrowgate mine.",
+    "Places": [
+      {
+        "Name": "The Counting Room",
+        "Is": "The office next door, where the wages are kept; you have not been in."
+      },
+      {
+        "Name": "The Main Shaft",
+        "Is": "The deep shaft where you came up an hour ago."
+      },
+      {
+        "Name": "Miners' Row",
+        "Is": "The line of cottages where you met the widow."
+      },
+      {
+        "Name": "The Slag Hills",
+        "Is": "Grey hills a long way to the west."
+      }
+    ],
+    "Line": "We slip next door into the counting room.",
+    "Goes": "The Counting Room",
+    "Kind": "next"
+  },
+  {
+    "Id": "g22",
+    "Here": "The Caravanserai of Doum",
+    "HereIs": "A walled rest house for caravans, built round a courtyard.",
+    "Places": [
+      {
+        "Name": "The Spice Bazaar",
+        "Is": "The covered market outside the gate, not yet visited."
+      },
+      {
+        "Name": "The Tower of Silence",
+        "Is": "A lonely tower out in the desert."
+      },
+      {
+        "Name": "The House of Nine Doors",
+        "Is": "The merchant's house where you dined last night."
+      },
+      {
+        "Name": "The Dry Harbour",
+        "Is": "The lines of beached ships where you hid from the patrol."
+      }
+    ],
+    "Line": "Nadira puts on a veil and goes to the spice bazaar alone. The rest of us wait here with the camels.",
+    "Goes": null,
+    "Kind": "part"
+  },
+  {
+    "Id": "g23",
+    "Here": "The Field Hospital",
+    "HereIs": "Rows of tents behind the battle line.",
+    "Places": [
+      {
+        "Name": "General Voss's Pavilion",
+        "Is": "The striped tent where you were briefed."
+      },
+      {
+        "Name": "The Forward Trench",
+        "Is": "The front line, just over the rise."
+      },
+      {
+        "Name": "Saltmarsh Redoubt",
+        "Is": "A small fort at the far end of the line."
+      }
+    ],
+    "Line": "Give the drummer boy a silver and send him running to the general's tent with our report. We stay with the wounded.",
+    "Goes": null,
+    "Kind": "send"
+  },
+  {
+    "Id": "g24",
+    "Here": "The Camp of the Red Tents",
+    "HereIs": "A nomad camp in the lee of a long dune.",
+    "Places": [
+      {
+        "Name": "Tel Hazir",
+        "Is": "A ruined city many dunes to the south; the nomads will not go near it."
+      },
+      {
+        "Name": "The Bitter Well",
+        "Is": "The well where you nearly died of the water."
+      },
+      {
+        "Name": "The Glass Flats",
+        "Is": "A plain of melted sand that starts where the camp ends."
+      },
+      {
+        "Name": "Port Amaranth",
+        "Is": "The harbour town where you landed."
+      }
+    ],
+    "Line": "At first light we strike south for the ruined city, travelling in the cool hours and resting under the cloaks at noon.",
+    "Goes": "Tel Hazir",
+    "Kind": "further"
+  }
+]

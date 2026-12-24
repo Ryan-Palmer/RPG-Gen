@@ -1,0 +1,22 @@
+{
+  "opening": "compass",
+  "setup": [
+    {"CreateLocation": {"Name": "The Salt Pans", "Description": "Square shallow pools beside the sea, with a boiling house smoking among them, half a day's walk down the coast from Cliff Foot.", "Visual": "Square shallow pools beside the sea, with a boiling house smoking among them, half a day's walk down the coast from Cliff Foot.", "ConnectTo": "here", "WayThere": "the coast road, half a day's walk to the salt pans", "WayBack": "the coast road back, half a day's walk", "PartyEntersNow": false}},
+    {"CreateLocation": {"Name": "Signal Hill", "Description": "A round green hill with a basket of firewood on a pole at the top, two hours' walk north of Cliff Foot.", "Visual": "A round green hill with a basket of firewood on a pole at the top, two hours' walk north of Cliff Foot.", "ConnectTo": "here", "WayThere": "the north track, two hours' walk to the hill", "WayBack": "the north track back, two hours' walk", "PartyEntersNow": false}},
+    {"CreateLocation": {"Name": "Gannet Light", "Description": "A white lighthouse on a rock, two days' walk along the coast beyond the salt pans.", "Visual": "A white lighthouse on a rock, two days' walk along the coast beyond the salt pans.", "ConnectTo": "the-salt-pans", "WayThere": "the long coast road, two days' walk to the lighthouse", "WayBack": "the long coast road back, two days' walk", "PartyEntersNow": false}}
+  ],
+  "script": [
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look around, and talk to whoever is here.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We ask what the news is on the road.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We see what there is to eat, and rest our feet for a moment.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look for anything unusual here.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We keep out of any trouble, and tell each other what we have seen today.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look back along the way we came."
+  ]
+}

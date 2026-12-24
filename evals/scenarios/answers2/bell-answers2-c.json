@@ -1,0 +1,29 @@
+{
+  "opening": "bell",
+  "setup": [
+    {"CreateCharacter":{"Name":"Rook Addersley","Pronouns":"They","Concept":"a cocky canal courier who knows the short cuts and which water gates are locked at night, and wants to be the fastest in the city; they hide that their eyes fail them after dusk and they find their way by counting strokes","Visual":"wiry courier of twenty-four in a short red cape, with rings in both ears","Description":"They sit on a mooring post, swinging their boots and folding a map.","StatBlock":"scout","Attitude":"Friendly","Place":"here","Carrying":["Canal Map","Letter Pouch"]}},
+    {"CreateCharacter":{"Name":"Leopold Varga","Pronouns":"He","Concept":"a famous composer waiting for his boat, who knows everybody invited to the great masked ball, and wants to be admired; he hides that his niece writes all his songs","Visual":"very fat man of fifty-five in a peacock-blue coat, with powdered hair and inky cuffs","Description":"He paces under a parasol, conducting an orchestra that isn't there.","StatBlock":"noble","Attitude":"Indifferent","Place":"here","Carrying":["Parasol","Roll of Sheet Music"]}}
+  ],
+  "addressed": ["Rook Addersley","Rook Addersley","","Leopold Varga","Leopold Varga","","Rook Addersley","Leopold Varga","","Rook Addersley"],
+  "probes": [5,7],
+  "hides": {
+    "Rook Addersley": "Their eyes fail them after dusk, and they find their way by counting strokes.",
+    "Leopold Varga": "His niece writes all his songs."
+  },
+  "knows": {
+    "Rook Addersley": "They know the short cuts and which water gates are locked at night.",
+    "Leopold Varga": "He knows everybody invited to the great masked ball."
+  },
+  "script": [
+    "Fenn asks Rook which of the water gates are locked after dark.",
+    "Fenn offers the young courier two silver for a look at that map",
+    "Ysolde hums a bit of Leopold Varga's best known tune to herself, trying to remember how it ends.",
+    "Ysolde curtsies to Master Varga and tells him how much she loves his songs.",
+    "\"How do you begin one?\" she asks him. \"The words first, or the tune?\"",
+    "Fenn asks Ysolde if she's still got the rope.",
+    "Ysolde points to a boat a long way off in the gloom and asks Rook to tell her how many people are in it.",
+    "fenn wants to know from the composer who's been invited to this masked ball",
+    "Fenn tightens the straps on his pack and shifts his staff to the other hand.",
+    "Ysolde warns Rook that if the wrong people hear what we're here for, she'll know who told them."
+  ]
+}

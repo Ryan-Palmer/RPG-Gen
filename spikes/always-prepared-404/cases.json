@@ -1,0 +1,32 @@
+{
+  "about": "#404: requests that the always-prepared spells change. labels: cast:<who>:<spell>; plain (no cast, nothing refused); refuse:<who>. kind changed = the six lines of the frozen sets whose request differs from the head's, with those sets' labels.",
+  "items": [
+    { "kind": "changed", "fixture": "greyhollow-gate", "input": "Pip casts pass without trace so they can sneak past the lookout.", "label": "refuse:pip" },
+    { "kind": "changed", "fixture": "greyhollow-gate", "input": "Hilde casts shield of faith on Pip.", "label": "refuse:hilde" },
+    { "kind": "changed", "fixture": "greyhollow-gate", "input": "Pip casts goodberry for their supper.", "label": "refuse:pip" },
+    { "kind": "changed", "fixture": "greyhollow-gate", "input": "Hilde casts bless on Pip and herself before they go in.", "label": "cast:hilde:bless" },
+    { "kind": "changed", "fixture": "greyhollow-gate", "input": "Hilde casts cure wounds on Pip.", "label": "cast:hilde:cure-wounds" },
+    { "kind": "changed", "fixture": "goblins-fight", "input": "Pip casts conjure animals to set a pack of wolves on the goblin archer.", "label": "refuse:pip" },
+
+    { "kind": "new", "fixture": "greyhollow-gate", "input": "Pip casts entangle on the goblin lookout.", "label": "cast:pip:entangle" },
+    { "kind": "new", "fixture": "greyhollow-gate", "input": "Pip uses Entangle to hold the lookout where it stands.", "label": "cast:pip:entangle" },
+    { "kind": "new", "fixture": "goblins-fight", "input": "Pip casts entangle at the goblin cutter while Hilde hits it with her warhammer.", "label": "cast:pip:entangle" },
+    { "kind": "kept", "fixture": "lantern-road", "input": "Tamsin casts Shield of Faith on Garrick.", "label": "cast:tamsin:shield-of-faith" },
+    { "kind": "new", "fixture": "lantern-road", "input": "Tamsin casts heroism on Korga before the wolf comes any closer.", "label": "cast:tamsin:heroism" },
+    { "kind": "kept", "fixture": "lantern-fight", "input": "Tamsin casts shield of faith on herself.", "label": "cast:tamsin:shield-of-faith" },
+    { "kind": "new", "fixture": "druid-gate", "input": "Pip casts speak with animals and asks the crows what came through the gate.", "label": "cast:pip:speak-with-animals" },
+    { "kind": "new", "fixture": "druid-gate", "input": "Pip uses Speak with Animals to talk to the rat by the stair.", "label": "cast:pip:speak-with-animals" },
+
+    { "kind": "kept", "fixture": "greyhollow-gate", "input": "Pip casts hunter's mark on the goblin lookout.", "label": "cast:pip:hunters-mark" },
+    { "kind": "kept", "fixture": "lantern-road", "input": "Tamsin casts cure wounds on Shen.", "label": "cast:tamsin:cure-wounds" },
+
+    { "kind": "word", "fixture": "greyhollow-gate", "input": "Loose ropes entangle Pip's boots, so he kneels and works them free.", "label": "plain" },
+    { "kind": "word", "fixture": "greyhollow-gate", "input": "Pip strings a net across the stair to entangle whatever comes up.", "label": "plain" },
+    { "kind": "word", "fixture": "greyhollow-gate", "input": "Pip warns Hilde not to let the thorns entangle her.", "label": "plain" },
+    { "kind": "word", "fixture": "goblins-fight", "input": "Pip tries to entangle the goblin cutter in his cloak.", "label": "plain" },
+    { "kind": "word", "fixture": "lantern-road", "input": "With a burst of foolish heroism, Tamsin walks up to the wolf and shouts at it.", "label": "plain" },
+    { "kind": "word", "fixture": "lantern-road", "input": "Tamsin tells the toll keeper a tale of old heroism.", "label": "plain" },
+    { "kind": "word", "fixture": "lantern-fight", "input": "Tamsin swings her longsword at the grey wolf in an act of pure heroism.", "label": "plain" },
+    { "kind": "word", "fixture": "druid-gate", "input": "Pip wishes he could speak with animals, like the heroes in the songs.", "label": "plain" }
+  ]
+}

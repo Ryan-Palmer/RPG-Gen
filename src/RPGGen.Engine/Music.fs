@@ -1,5 +1,6 @@
-/// The music library (#47, docs/design/music.md): a few clips for each mood, made once with ACE-Step v1 through ComfyUI
-/// and shared by every story, so play costs no GPU. The page loops and crossfades them.
+/// The music library (#47, docs/design/music.md): a few clips for each mood, made with ACE-Step v1 through ComfyUI and
+/// shared by every story. The page loops and crossfades them. A new one is made between turns when the reader asks for
+/// another tune (#320, docs/design/music-refresh.md).
 module RPGGen.Engine.Music
 
 open System
@@ -24,17 +25,19 @@ let tags (mood: MusicMood) =
 
     $"instrumental, medieval fantasy, acoustic, background score, no vocals, {score}"
 
-/// One clip of the library. Its seed is fixed by mood and take, so a clip can be made again.
+/// One clip of the library. Its seed is fixed by mood and take, so it can be made again.
 type Clip =
     { Mood: MusicMood
       Take: int
       Seconds: int }
 
-let seed (mood: MusicMood) (take: int) = uint64 (47000 + 100 * List.findIndex ((=) mood) all + take)
+/// A clip of a minute.
+let clip (mood: MusicMood) (take: int) =
+    { Mood = mood
+      Take = take
+      Seconds = 60 }
 
-/// Takes Ryan heard and turned down (22 December). Their seeds are fixed, so drawing them again would bring them back.
-let rejected: (MusicMood * int) list =
-    [ Mystery, 2; Tension, 4; Peril, 2; Battle, 2; Battle, 4; Sorrow, 4; Triumph, 1 ]
+let seed (mood: MusicMood) (take: int) = uint64 (47000 + 100 * List.findIndex ((=) mood) all + take)
 
 let fileName (clip: Clip) = $"{key clip.Mood}-{clip.Take}.mp3"
 
@@ -49,12 +52,30 @@ let takeOf (file: string) : (MusicMood * int) option =
     else
         None
 
-/// ComfyUI's own instrumental template for ACE-Step v1 (audio_ace_step_1_t2a_instrumentals), with our words and seed.
+/// Memory a clip may need on top of what is in use (MiB; measured: 8,000 to 8,300; at rest the card holds up to 21,100).
+let neededMiB = 9000
+
+/// ComfyUI's own instrumental template for ACE-Step v1 (audio_ace_step_1_t2a_instrumentals), with our words and seed and a
+/// sampler like ACE-Step's own, which won Ryan's blind test (docs/design/music.md section 7): 60 steps, shift 3, and APG
+/// guidance at 15 over the middle half, none outside it. 0.242 and 0.742 lie half a step before steps 15 and 45, as ComfyUI
+/// counts a step on a bound as inside. The model and the sampler are named here only.
 let graph (clip: Clip) : Graph =
     [ node "checkpoint" "CheckpointLoaderSimple" [ "ckpt_name", Text "ace_step_v1_3.5b.safetensors" ]
-      node "sampling" "ModelSamplingSD3" [ "model", link "checkpoint"; "shift", Number 5.0 ]
-      node "tonemap" "LatentOperationTonemapReinhard" [ "multiplier", Number 1.0 ]
-      node "guided" "LatentApplyOperationCFG" [ "model", link "sampling"; "operation", link "tonemap" ]
+      node "sampling" "ModelSamplingSD3" [ "model", link "checkpoint"; "shift", Number 3.0 ]
+      node
+          "apg"
+          "APG"
+          [ "model", link "sampling"
+            "eta", Number 0.0
+            "norm_threshold", Number 7.0
+            "momentum", Number -0.75 ]
+      node
+          "guided"
+          "CFGOverride"
+          [ "model", link "apg"
+            "cfg", Number 15.0
+            "start_percent", Number 0.242
+            "end_percent", Number 0.742 ]
       node
           "words"
           "TextEncodeAceStepAudio"
@@ -69,8 +90,8 @@ let graph (clip: Clip) : Graph =
           "KSampler"
           [ "model", link "guided"
             "seed", Seed(seed clip.Mood clip.Take)
-            "steps", Whole 50L
-            "cfg", Number 5.0
+            "steps", Whole 60L
+            "cfg", Number 1.0
             "sampler_name", Text "euler"
             "scheduler", Text "simple"
             "positive", link "words"
@@ -117,7 +138,7 @@ let liking (record: ClipRecord) =
 /// A clip with no votes yet.
 let unheard = 0.5
 
-/// The record of a clip made from today's words, with no votes.
+/// The record of a clip with no votes.
 let private fresh (mood: MusicMood, take: int) =
     { Mood = mood
       Words = tags mood
@@ -125,7 +146,8 @@ let private fresh (mood: MusicMood, take: int) =
       Ended = 0
       Refreshed = 0 }
 
-/// The record of the library file `file`; a clip with none has a fresh one. The error names no path.
+/// The record of the library file `file`; a clip with none has a fresh one, with its mood's own words. The error names no
+/// path.
 let recordOf (folder: string) (file: string) : Result<ClipRecord, string> =
     match takeOf file, Path.Combine(folder, Path.ChangeExtension(file, ".json")) with
     | None, _ -> Error "no such clip"
@@ -135,7 +157,7 @@ let recordOf (folder: string) (file: string) : Result<ClipRecord, string> =
         with error ->
             Error error.Message
         |> Result.mapError (fun _ -> "the clip's record cannot be read")
-    | Some take, _ -> Ok(fresh take)
+    | Some(mood, take), _ -> Ok(fresh (mood, take))
 
 let private keep (folder: string) (file: string) (record: ClipRecord) : Result<ClipRecord, string> =
     try
@@ -147,12 +169,24 @@ let private keep (folder: string) (file: string) (record: ClipRecord) : Result<C
     with _ ->
         Error "the clip's record could not be kept"
 
-/// Keep a fresh record of a library clip just made, over any its name had before: it is a new clip. Any other file
-/// gets none.
-let keepNew (folder: string) (file: string) : Result<unit, string> =
-    match takeOf file with
-    | Some take -> keep folder file (fresh take) |> Result.map ignore
-    | None -> Ok()
+/// Keep a fresh record of a clip just made, over any its name had before: it is a new clip.
+let keepNew (folder: string) (clip: Clip) : Result<unit, string> =
+    keep folder (fileName clip) (fresh (clip.Mood, clip.Take)) |> Result.map ignore
+
+/// A clip turned down for good: its sound was deleted and its record kept, so that it is never made again.
+let turnedDown (folder: string) (file: string) =
+    not (File.Exists(Path.Combine(folder, file)))
+    && File.Exists(Path.Combine(folder, Path.ChangeExtension(file, ".json")))
+
+/// The next new clip of a mood: the number after its highest, turned-down clips counted, so its seed is new.
+let nextClip (folder: string) (mood: MusicMood) : Clip =
+    Directory.GetFiles folder
+    |> List.ofArray
+    |> List.choose (fun path -> takeOf (Path.ChangeExtension(FileInfo(path).Name, ".mp3")))
+    |> List.filter (fun (its, _) -> its = mood)
+    |> List.map snd
+    |> List.fold max 0
+    |> fun highest -> clip mood (highest + 1)
 
 let private voting = obj ()
 

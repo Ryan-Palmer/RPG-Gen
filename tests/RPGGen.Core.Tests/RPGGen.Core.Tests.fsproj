@@ -15,6 +15,8 @@
     <Compile Include="PromisesTests.fs" />
     <Compile Include="GiftsTests.fs" />
     <Compile Include="FoundTwiceTests.fs" />
+    <Compile Include="LetGoTests.fs" />
+    <Compile Include="BetweenHeroesTests.fs" />
     <Compile Include="TreasureCoinTests.fs" />
     <Compile Include="PropertyTests.fs" />
     <Compile Include="SrdPropertyTests.fs" />
@@ -27,6 +29,7 @@
     <Compile Include="JumpsTests.fs" />
     <Compile Include="HostilityTests.fs" />
     <Compile Include="EncounterTests.fs" />
+    <Compile Include="CreatureChoiceTests.fs" />
     <Compile Include="CompletionTests.fs" />
     <Compile Include="SlipsTests.fs" />
     <Compile Include="CommandsTests.fs" />
@@ -53,14 +56,15 @@
     <Compile Include="ObstaclesTests.fs" />
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
+    <Compile Include="EdgeTests.fs" />
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="GoldPricesTests.fs" />
-    <Compile Include="TradeTests.fs" />
     <Compile Include="AttackChoiceTests.fs" />
     <Compile Include="PartyMoveTests.fs" />
     <Compile Include="MundaneTests.fs" />
     <Compile Include="ApostropheTests.fs" />
     <Compile Include="ArcTests.fs" />
+    <Compile Include="TradeTests.fs" />
     <Compile Include="DangersTests.fs" />
     <Compile Include="CompanionTests.fs" />
     <Compile Include="CompanionCheckTests.fs" />
@@ -68,18 +72,22 @@
     <Compile Include="BriefTests.fs" />
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
+    <Compile Include="JobsTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
+    <Compile Include="SecretNamesTests.fs" />
     <Compile Include="PersonLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="SetPieceTests.fs" />
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />
+    <Compile Include="NightTests.fs" />
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />
     <Compile Include="ArcCopyTests.fs" />
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
+    <Compile Include="ArmsTests.fs" />
     <Compile Include="AftermathTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>

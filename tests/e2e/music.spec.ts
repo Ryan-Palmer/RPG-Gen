@@ -2,33 +2,23 @@
 // in the reader settings and remembered, looping, following the page's mood, and turned down under the storyteller.
 // Playwright cannot hear, so the player's state on #music is what is checked.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext, Page } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-/** Screenshots for review in tests/e2e/screens/, only with RPGGEN_SCREENS=1 (as book.spec.ts). */
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-
-async function begin(request: APIRequestContext): Promise<string> {
-  const begun = await request.post("/api/stories", { data: {} });
-  expect(begun.ok()).toBe(true);
-  return begun.headers()["x-story-id"]!;
-}
+import type { APIRequestContext, Page, Route } from "@playwright/test";
+import { fork, newStory, shot, viewOf, write } from "./helpers.js";
 
 const moods = async (request: APIRequestContext, id: string) =>
-  ((await (await request.get(`/api/stories/${id}`)).json()) as { Moods: string[] }).Moods;
+  (await viewOf<{ Moods: string[] }>(request, id)).Moods;
 
 async function choose(page: Page, volume: string): Promise<void> {
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("group", { name: "Music" }).getByLabel(volume).check();
-  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: path.join(screens, `music-${volume}.png`) });
+  await shot(page, `music-${volume}`);
   await page.keyboard.press("Escape");
 }
 
 test("music is off until the reader turns it on, and the choice is remembered", async ({ page, request }) => {
   const asked: string[] = [];
   page.on("request", (sent) => sent.url().includes("/api/music") && asked.push(sent.url()));
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const [opening] = await moods(request, id);
   await page.goto(`/#/${id}`);
   const music = page.locator("#music");
@@ -39,14 +29,14 @@ test("music is off until the reader turns it on, and the choice is remembered", 
   await choose(page, "Soft");
   await expect(music).toHaveAttribute("data-state", "playing");
   await expect(music).toHaveAttribute("data-mood", opening!);
-  // The list and this mood's two clips; no other mood is fetched.
-  expect(asked.map((url) => new URL(url).pathname)).toEqual([
-    "/api/music",
-    `/api/music/${opening}-1.mp3`,
-    `/api/music/${opening}-2.mp3`,
-  ]);
-  // Two clips are set up at the start; a third means the first ended and the loop goes on.
+  // A third clip has begun: the loop goes on.
   await expect.poll(async () => Number(await music.getAttribute("data-clips"))).toBeGreaterThanOrEqual(3);
+  // Each draw asks for the list, then for one clip of this mood; no other mood is fetched.
+  const paths = asked.map((url) => new URL(url).pathname).filter((url) => !url.endsWith("/ended"));
+  expect(paths.filter((_, index) => index % 2 === 0).every((url) => url === "/api/music")).toBe(true);
+  expect([...new Set(paths.filter((_, index) => index % 2 === 1))].sort()).toEqual(
+    [1, 2].map((take) => `/api/music/${opening}-${take}.mp3`),
+  );
 
   await page.reload();
   await expect(music).toHaveAttribute("data-state", "playing");
@@ -55,12 +45,11 @@ test("music is off until the reader turns it on, and the choice is remembered", 
 });
 
 test("the music follows the page on view into a fight and back", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   await choose(page, "Medium");
   const music = page.locator("#music");
-  await page.locator("#input").fill("We wait for the wolves");
-  await page.locator("#input").press("Enter");
+  await write(page, "We wait for the wolves");
   await expect(music).toHaveAttribute("data-mood", "battle");
 
   const [opening, fight] = await moods(request, id);
@@ -80,7 +69,7 @@ function votes(page: Page, kind: "ended" | "refreshed"): string[] {
 }
 
 test("another tune plays at once, and votes are sent for a refresh and an end", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const [opening] = await moods(request, id);
   const [refreshed, ended] = [votes(page, "refreshed"), votes(page, "ended")];
   await page.goto(`/#/${id}`);
@@ -92,12 +81,12 @@ test("another tune plays at once, and votes are sent for a refresh and an end", 
   const music = page.locator("#music");
   await expect.poll(() => ended.length).toBeGreaterThan(0);
 
-  // Two more clips are set up within a second of the click, and the one playing gives way to the other.
+  // The one playing gives way to the other within a second of the click.
   const begun = Number(await music.getAttribute("data-clips"));
   await another.click();
-  await expect.poll(async () => Number(await music.getAttribute("data-clips")), { timeout: 1_000 }).toBeGreaterThanOrEqual(begun + 2);
+  await expect.poll(async () => Number(await music.getAttribute("data-clips")), { timeout: 1_000 }).toBeGreaterThan(begun);
   await page.waitForTimeout(400); // the new clip is heard
-  // Twice at once: the clip the second press skips was not heard, so it gets no vote.
+  // Twice at once is one press.
   await another.evaluate((button: HTMLElement) => [1, 2].forEach(() => button.click()));
   await page.waitForTimeout(400);
   expect([...refreshed].sort()).toEqual([1, 2].map((take) => `/api/music/${opening}-${take}.mp3/refreshed`));
@@ -118,31 +107,28 @@ test("another tune plays at once, and votes are sent for a refresh and an end", 
   expect(panel.y + panel.height).toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  if (process.env.RPGGEN_SCREENS === "1") {
-    await page.screenshot({ path: path.join(screens, "music-refresh.png") });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.screenshot({ path: path.join(screens, "music-refresh-phone.png") });
-  }
+  await shot(page, "music-refresh");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, "music-refresh-phone");
 });
 
 test("a mood with one tune says so, and a change of mood is no vote against", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const refreshed = votes(page, "refreshed");
   await page.goto(`/#/${id}`);
   await choose(page, "Medium");
-  await page.locator("#input").fill("We wait for the wolves");
-  await page.locator("#input").press("Enter");
+  await write(page, "We wait for the wolves");
   await expect(page.locator("#music")).toHaveAttribute("data-mood", "battle");
   await page.getByRole("button", { name: "Settings" }).click();
   const another = page.locator(".another-tune");
   await expect(another).toHaveText("Only one tune for this mood");
   await expect(another).toBeDisabled();
   expect(refreshed).toEqual([]);
-  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: path.join(screens, "music-one-tune.png") });
+  await shot(page, "music-one-tune");
 });
 
 test("a disliked tune is passed over, and no tune follows itself", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const [opening] = await moods(request, id);
   const clip = (name: string, liking: number) => ({ Mood: opening, Url: `/api/music/${name}.mp3`, Liking: liking });
   await page.route("**/api/music", (route) =>
@@ -162,8 +148,57 @@ test("a disliked tune is passed over, and no tune follows itself", async ({ page
   expect(refreshed.filter((url, index) => url === refreshed[index - 1])).toEqual([]);
 });
 
+test("a tune made meanwhile joins the mood at the next draw", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  const refreshed = votes(page, "refreshed");
+  const [opening] = await moods(request, id);
+  let names = ["calm-1"];
+  await page.route("**/api/music", (route) =>
+    route.fulfill({ json: names.map((name) => ({ Mood: opening, Url: `/api/music/${name}.mp3`, Liking: 0.5 })) }),
+  );
+  await page.goto(`/#/${id}`);
+  await choose(page, "Soft");
+  await page.getByRole("button", { name: "Settings" }).click();
+  const another = page.locator(".another-tune");
+  await expect(another).toHaveText("Only one tune for this mood");
+  names = ["calm-1", "sorrow-1"];
+  await expect(another).toHaveText("Play another tune");
+  await page.waitForTimeout(1_200); // the clip playing is heard, whichever it is
+  await another.click();
+  await expect.poll(() => refreshed.length).toBe(1);
+  // The other one plays now: the next press is a vote against it.
+  await page.waitForTimeout(400);
+  await another.click();
+  await expect.poll(() => new Set(refreshed).size).toBe(2);
+});
+
+test("a press after the library was away never plays the same tune again", async ({ page, request }) => {
+  const id = await fork(request, 0);
+  await page.goto(`/#/${id}`);
+  const refreshed = votes(page, "refreshed");
+  await choose(page, "Soft");
+  const music = page.locator("#music");
+  await expect(music).toHaveAttribute("data-state", "playing");
+  await page.getByRole("button", { name: "Settings" }).click();
+  const away = (route: Route) => route.abort();
+  await page.route("**/api/music", away);
+  // Past the clip set up before it went away, so the last one follows itself.
+  const begun = Number(await music.getAttribute("data-clips"));
+  await expect.poll(async () => Number(await music.getAttribute("data-clips")), { timeout: 20_000 }).toBeGreaterThanOrEqual(begun + 2);
+  await page.waitForTimeout(1_000);
+  await page.locator(".another-tune").click();
+  await page.waitForTimeout(400);
+  expect(refreshed).toEqual([]); // no other tune can be read: it plays on, with no vote
+  await page.unroute("**/api/music", away);
+  await page.locator(".another-tune").click();
+  await expect.poll(() => refreshed.length).toBe(1);
+  await page.waitForTimeout(400);
+  await page.locator(".another-tune").click();
+  await expect.poll(() => new Set(refreshed).size).toBe(2);
+});
+
 test("the music is turned down while the storyteller speaks, unless muted", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await newStory(request, {}); // its opening is read aloud and saved
   await page.goto(`/#/${id}`);
   await choose(page, "Full");
   const music = page.locator("#music");
@@ -179,7 +214,7 @@ test("the music is turned down while the storyteller speaks, unless muted", asyn
 });
 
 test("music pauses in a hidden tab, unless the storyteller is still reading", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await newStory(request, {}); // its opening is read aloud and saved
   await page.goto(`/#/${id}`);
   await choose(page, "Soft");
   const music = page.locator("#music");
@@ -205,7 +240,7 @@ test("music pauses in a hidden tab, unless the storyteller is still reading", as
 });
 
 test("a take that cannot be read is skipped, and the mood still plays", async ({ page, request }) => {
-  const id = await begin(request);
+  const id = await fork(request, 0);
   const [opening] = await moods(request, id);
   const good = `/api/music/${opening}-1.mp3`;
   await page.route("**/api/music", (route) =>

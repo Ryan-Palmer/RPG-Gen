@@ -1,0 +1,176 @@
+[
+  {
+    "Id": "dyers",
+    "Title": "The City of Nine Colours",
+    "Genre": "great hillside city of dye-works, guild courts and crowded markets",
+    "Tone": "loud, quick-witted and nosy, with everyone haggling and nobody quite off duty",
+    "Magic": "learned and licensed; spells are worked with coloured inks and dyes, and each colour does one kind of thing",
+    "Limits": "no magic without pigment; no flying; the dead never come back",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Madder Steps",
+    "StartDescription": "A broad stone stair climbs between tall houses, its treads stained red by two hundred years of dripping cloth. Wet lengths of wool hang from lines overhead, and stalls selling buttons, fried dough and second-hand hats fill every landing. At the bottom a public fountain runs faintly pink.",
+    "StartVisual": "wide red-stained stone stair between tall crooked houses, lengths of dyed cloth hung overhead, small market stalls on the landings, a round fountain at the foot",
+    "Weather": "warm and bright, with a light breeze that sets the cloth flapping",
+    "Party": [
+      {
+        "Name": "Pell Marrish",
+        "Concept": "a quick halfling rogue and former button-thief who wants to buy back the family stall she gambled away",
+        "Visual": "small woman with cropped ginger hair, a patched green waistcoat covered in odd buttons, soft shoes, a short knife and a ring of picks",
+        "Description": "leaning on a railing, counting other people's change",
+        "Class": "rogue"
+      },
+      {
+        "Name": "Ignace Obuya",
+        "Concept": "a tall human wizard who failed his guild examination twice and has told his proud mother that he passed",
+        "Visual": "thin dark-skinned young man with round spectacles, ink-stained fingers, a long grey student's coat and a belt of small coloured bottles",
+        "Description": "muttering a list of pigments under his breath",
+        "Class": "wizard"
+      }
+    ]
+  },
+  {
+    "Id": "orchards",
+    "Title": "The Cider Hundreds",
+    "Genre": "rolling farm country of orchards, hop fields, hedged lanes and village greens",
+    "Tone": "homely, gently comic and a little melancholy, like late summer turning to autumn",
+    "Magic": "small and rooted; hearth charms, blessed seed and old trees that remember what they are told",
+    "Limits": "no fire-throwing magic; no kings or great armies; animals never speak",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Nether Pippin",
+    "StartDescription": "A dozen thatched cottages sit around a green where geese crop the grass. An open-sided press house stands at one end, stacked with empty barrels and smelling of last year's apples. Four lanes lead off between high hedges, each with a hand-painted signpost.",
+    "StartVisual": "thatched cottages around a village green with geese, open timber press house stacked with barrels, painted signpost, orchards on low hills behind",
+    "Weather": "mild and golden, with mist lying in the low fields",
+    "Party": [
+      {
+        "Name": "Dorrit Applegarth",
+        "Concept": "a stout human paladin sworn to guard the common lanes, who wants to make peace with the sister who runs the farm she walked away from",
+        "Visual": "broad woman of fifty with a grey plait, a dented breastplate over a farm smock, muddy boots, a long sword and a round shield painted with a wheatsheaf",
+        "Description": "resting her elbows on a gate, looking over somebody else's barley",
+        "Class": "paladin"
+      },
+      {
+        "Name": "Brother Wick",
+        "Concept": "a young gnome cleric of the hearth who owes every house in his last parish a pie, after burning down the shared oven",
+        "Visual": "tiny round-cheeked man with singed eyebrows, a brown habit with flour on the sleeves, a brass hand-lamp and a stout wooden mace",
+        "Description": "checking his lamp is properly shut, then checking again",
+        "Class": "cleric"
+      }
+    ]
+  },
+  {
+    "Id": "atolls",
+    "Title": "The Hundred Lagoons",
+    "Genre": "warm open sea of coral atolls, outrigger boats and stilt villages",
+    "Tone": "bright, bold and salt-stung, with easy laughter by day and big, quiet nights",
+    "Magic": "sung aloud; the tides, the currents and the great turtles answer old songs if every note is right",
+    "Limits": "no iron is found in the islands; no magic works in silence; nobody can breathe under water",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Turtle Landing",
+    "StartDescription": "Palm-roofed houses stand on stilts in clear shallow water, joined by plank walks worn smooth by bare feet. Outrigger canoes are drawn up on a crescent of white sand beside racks of drying fish. Beyond the reef the sea turns a sudden deep blue.",
+    "StartVisual": "palm-roofed stilt houses over a clear lagoon, plank walkways, outrigger canoes on white sand, racks of drying fish, a line of surf on the reef",
+    "Weather": "hot sun and steady trade wind, with tall white clouds far off",
+    "Party": [
+      {
+        "Name": "Nalu Tevake",
+        "Concept": "a patient human ranger and wayfinder who wants to finish the star chart that his grandmother left half drawn",
+        "Visual": "wiry brown-skinned man with white-streaked hair tied high, a woven kilt, shell necklace, a tall bow and a rolled bark-cloth chart",
+        "Description": "trailing one hand in the water to feel the current",
+        "Class": "ranger"
+      },
+      {
+        "Name": "Sisi Orrua",
+        "Concept": "a huge half-orc fighter and champion canoe-racer who owes her old crew an apology for leaving them the night before a race",
+        "Visual": "very tall green-skinned woman with short tusks, cropped black hair, a sharkskin vest, a tooth-edged wooden sword and a paddle across her back",
+        "Description": "cracking her knuckles and eyeing up the fastest boat",
+        "Class": "fighter"
+      }
+    ]
+  },
+  {
+    "Id": "steppe",
+    "Title": "Where the Giants Lay Down",
+    "Genre": "wide grassland of horse herds, felt tents and the hill-sized bones of ancient giants",
+    "Tone": "vast, solemn and wind-blown, with warm hospitality around small fires",
+    "Magic": "rare and awe-inspiring; power sleeps in the giants' bones and is woken by slow rites and carved signs",
+    "Limits": "no living giants; no walled towns; no spell is ever cast quickly without a carved bone",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Rib Camp",
+    "StartDescription": "Round felt tents are pitched beneath a row of bleached ribs, each taller than an oak. Horses graze between the bones, and strips of coloured cloth flutter where travellers have tied them for luck. The grass runs unbroken to the skyline on every side.",
+    "StartVisual": "round felt tents under a row of colossal bleached ribs, grazing horses, coloured cloth strips tied to the bone, endless grassland to the horizon",
+    "Weather": "cool and clear with a strong wind bending the grass",
+    "Party": [
+      {
+        "Name": "Temurin",
+        "Concept": "an elderly human wizard and bone-reader who wants one worthy pupil before his eyesight goes",
+        "Visual": "stooped old man with a thin white beard, a tall fur-edged hat, a long blue quilted coat and a staff carved from yellowed bone",
+        "Description": "running his thumb along a row of carved marks",
+        "Class": "wizard"
+      },
+      {
+        "Name": "Saruul",
+        "Concept": "a stern young dragonborn paladin raised by herders, who owes her foster-father a foal for the prize mare she lamed",
+        "Visual": "bronze-scaled woman in lacquered leather armour, a red sash, a curved sword and a horsehair plume on her helmet",
+        "Description": "standing very straight, one hand on her horse's neck",
+        "Class": "paladin"
+      }
+    ]
+  },
+  {
+    "Id": "underland",
+    "Title": "The Lantern Below",
+    "Genre": "deep cave country of glowing mushroom woods, blind rivers and lamp-lit hamlets",
+    "Tone": "hushed, strange and dreamlike, more curious than grim",
+    "Magic": "common but unruly; light itself is alive down here, and can be coaxed, stored, traded and offended",
+    "Limits": "no sun, moon or stars are ever seen; no beasts of burden bigger than a goat; light can never be made from nothing",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Candlecap",
+    "StartDescription": "Little round houses have been hollowed out of mushroom stalks, with warm light in their windows. A black river slides past without a sound, and a flat ferry is moored to a stone post. High above, pale threads of glow-worm silk hang from a roof too far off to see.",
+    "StartVisual": "round-doored houses hollowed from giant mushroom stalks, lit windows, flat ferry on a black river, glowing threads hanging from darkness above",
+    "Weather": "still and damp, with a slow drip and a drift of shining spores",
+    "Party": [
+      {
+        "Name": "Ushka",
+        "Concept": "a soft-spoken dark elf ranger and mushroom forager who longs to hear again an echo she heard once as a child",
+        "Visual": "slight grey-skinned woman with cropped white hair, a cloak of moss-green felt, a short bow, a basket and a jar of blue light",
+        "Description": "head tilted, listening to how far the sound goes",
+        "Class": "ranger"
+      },
+      {
+        "Name": "Corbel Tunn",
+        "Concept": "a chatty dwarf rogue who fell down a well from the world above and owes a ferryman for eleven years of lodging",
+        "Visual": "skinny dwarf with a forked brown beard, a threadbare striped coat, many pockets, a coil of cord and two small daggers",
+        "Description": "patting his pockets for something he had a moment ago",
+        "Class": "rogue"
+      }
+    ]
+  },
+  {
+    "Id": "springs",
+    "Title": "The Valley of Courteous Steam",
+    "Genre": "volcanic valley of hot springs, bath-houses, tea terraces and roadside shrines",
+    "Tone": "graceful, polite and slyly funny, with strong feelings kept behind good manners",
+    "Magic": "everywhere and well-mannered; every spring, bridge and kettle may hold a spirit that expects to be greeted properly",
+    "Limits": "spirits never tell a direct lie; no one draws a weapon inside a bath-house; no magic can force love or friendship",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "The Inn of Seven Kettles",
+    "StartDescription": "A long wooden inn with curling eaves sits beside a chain of steaming pools. Rows of guests' sandals are lined up on the porch under paper lanterns, and seven iron kettles hang over a fire pit in the courtyard. A mossy stair leads down through the tea bushes to the valley road.",
+    "StartVisual": "long wooden inn with curling eaves beside steaming pools, paper lanterns, rows of sandals on the porch, seven iron kettles over a fire pit, terraced tea bushes",
+    "Weather": "cool drizzle, with steam drifting between the trees",
+    "Party": [
+      {
+        "Name": "Hanamori Jun",
+        "Concept": "a retired human fighter and palace guard who wants to learn to brew one perfect cup of tea for the wife he neglected",
+        "Visual": "square-jawed man of sixty with a grey topknot, a plain brown robe over light armour, a long spear and a small teapot wrapped in cloth",
+        "Description": "bowing a little too stiffly to a kettle",
+        "Class": "fighter"
+      },
+      {
+        "Name": "Mizue",
+        "Concept": "a cheerful half-elf cleric of the roadside shrines who owes a river spirit a poem and has been putting it off for three years",
+        "Visual": "freckled woman with long black hair in a loose knot, white and rust-red robes, a straw rain hat, a staff hung with small bells",
+        "Description": "humming, and crossing out a line on a scrap of paper",
+        "Class": "cleric"
+      }
+    ]
+  }
+]

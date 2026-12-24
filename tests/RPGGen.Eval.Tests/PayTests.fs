@@ -30,13 +30,13 @@ let private line = "Fenn sells his old quarterstaff to the chandler for whatever
 
 let private staff = TransferItem(ItemId "fenn-quarterstaff", Destination "chandler-ilse")
 
-let private treasure name who each quantity =
+let private treasure name who worth quantity =
     CreateItem
         { Name = name
           Description = "a thing"
           Category = ItemCategory.Treasure
           SrdKey = None
-          ValueCp = Some each
+          Worth = Some worth
           Destination = Destination who
           Quantity = quantity }
 
@@ -62,24 +62,24 @@ let tests =
     testList
         "pay made as an item (#282)"
         [ testTask "coins that repeat the seller's gain are dropped, and nothing is asked (274-sale-plain-1, staff r1)" {
-              for each, quantity in [ 50, 1; 50, 5; 10, 5 ] do
-                  let! ops, odds, calls = judge "PAY" line [ staff; ChangeGold(fenn, 50); coins each quantity ]
-                  Expect.equal ops [ staff; ChangeGold(fenn, 50) ] $"{quantity} at {each}: paid once"
+              for worth, quantity in [ 5, 1; 5, 50 ] do
+                  let! ops, odds, calls = judge "PAY" line [ staff; ChangeGold(fenn, 5); coins worth quantity ]
+                  Expect.equal ops [ staff; ChangeGold(fenn, 5) ] $"{quantity} worth {worth}: paid once"
                   Expect.isNone odds "no question"
                   Expect.equal (agents calls) [ "coinsdropped", 1 ] "counted"
 
-              let! ops, _, _ = judge "PAY" line [ staff; ChangeGold(fenn, 50); ChangeGold(ilse, -50); coins 50 1 ]
-              Expect.equal ops [ staff; ChangeGold(fenn, 50); ChangeGold(ilse, -50) ] "Ilse still pays"
+              let! ops, _, _ = judge "PAY" line [ staff; ChangeGold(fenn, 5); ChangeGold(ilse, -5); coins 5 1 ]
+              Expect.equal ops [ staff; ChangeGold(fenn, 5); ChangeGold(ilse, -5) ] "Ilse still pays"
 
               let lore = AddLore "Ilse buys old wood."
-              let! ops, _, calls = judge "PAY" line [ lore; staff; ChangeGold(fenn, 50); lore; coins 50 1 ]
-              Expect.equal ops [ lore; staff; ChangeGold(fenn, 50); lore ] "only the coins go"
+              let! ops, _, calls = judge "PAY" line [ lore; staff; ChangeGold(fenn, 5); lore; coins 5 1 ]
+              Expect.equal ops [ lore; staff; ChangeGold(fenn, 5); lore ] "only the coins go"
               Expect.equal (agents calls) [ "coinsdropped", 1 ] "one dropped"
           }
 
           testTask "a price written beside paid care is dropped before the page is judged, and counted (#250)" {
               let pay = "Fenn pays Brother Anselm a silver and holds out his cut hand to be bound."
-              let care = TendWound(HealerId "brother-anselm", fenn, fenn, 10)
+              let care = TendWound(HealerId "brother-anselm", fenn, fenn, 1)
 
               let settle ops =
                   task {
@@ -89,25 +89,26 @@ let tests =
                       let resolution =
                           { Ops = ops
                             Time = Moments 30
+                            Reply = None
                             Illustration = { Shot = "shot"; Mood = "mood" }
                             Summary = "summary"
                             Beat = "Anselm binds the hand." }
 
                       let! settled, _, _, calls =
-                          Settle.settle engine market [] pay resolution Threading.CancellationToken.None
+                          Settle.settle engine market [] [] pay resolution Threading.CancellationToken.None
 
                       return settled.Ops, agents calls |> List.filter (fun (agent, _) -> agent = "caredropped")
                   }
 
-              let! dropped = settle [ care; ChangeGold(fenn, -10) ]
+              let! dropped = settle [ care; ChangeGold(fenn, -1) ]
               Expect.equal dropped ([ care ], [ "caredropped", 1 ]) "once, and counted"
-              let! other = settle [ care; ChangeGold(fenn, -5) ]
-              Expect.equal other ([ care; ChangeGold(fenn, -5) ], []) "another charge stays"
+              let! other = settle [ care; ChangeGold(fenn, -2) ]
+              Expect.equal other ([ care; ChangeGold(fenn, -2) ], []) "another charge stays"
 
               // `g-anselm-binds` r1 (20261222-140238-250-1op-new): the staff went to Brother Anselm along with the silver.
               let! geared =
                   settle
-                      [ ChangeGold(fenn, -10)
+                      [ ChangeGold(fenn, -1)
                         TransferItem(ItemId "fenn-quarterstaff", Destination "brother-anselm")
                         care ]
 
@@ -118,51 +119,51 @@ let tests =
           }
 
           testTask "a seller charged beside coins of the same sum is paid it on a SELL (274-sale-plain-5, staff r1)" {
-              let! ops, _, calls = judge "SELL" line [ staff; ChangeGold(fenn, -10); coins 10 1 ]
-              Expect.equal ops [ staff; ChangeGold(fenn, 10) ] "paid in the purse"
+              let! ops, _, calls = judge "SELL" line [ staff; ChangeGold(fenn, -5); coins 5 1 ]
+              Expect.equal ops [ staff; ChangeGold(fenn, 5) ] "paid in the purse"
               Expect.equal (agents calls) [ "salecheck", 2; "saleasked", 1; "saleturned", 1 ] "asked and turned"
 
-              let! ops, _, _ = judge "SELL" line [ ChangeGold(ilse, 10); coins 10 1; ChangeGold(fenn, -10); staff ]
-              Expect.equal ops [ ChangeGold(ilse, -10); ChangeGold(fenn, 10); staff ] "Ilse pays it (274-sale-plain-3)"
+              let! ops, _, _ = judge "SELL" line [ ChangeGold(ilse, 5); coins 5 1; ChangeGold(fenn, -5); staff ]
+              Expect.equal ops [ ChangeGold(ilse, -5); ChangeGold(fenn, 5); staff ] "Ilse pays it (274-sale-plain-3)"
           }
 
           testTask "coins in place of the pay go into the purse on a SELL, worth what they were" {
-              for each, quantity in [ 100, 1; 10, 5 ] do
-                  let! ops, _, _ = judge "SELL" line [ coins each quantity; staff ]
-                  Expect.equal ops [ ChangeGold(fenn, each * quantity); staff ] "the same worth, once"
+              for worth, quantity in [ 5, 1; 5, 50 ] do
+                  let! ops, _, _ = judge "SELL" line [ coins worth quantity; staff ]
+                  Expect.equal ops [ ChangeGold(fenn, worth); staff ] "the same worth, once"
           }
 
           testTask "any answer but SELL leaves it as written" {
               for word in [ "PAY"; "TRADE"; "UNCLEAR"; "BANANA" ] do
-                  for written in [ [ staff; coins 10 1 ]; [ staff; ChangeGold(fenn, -10); coins 10 1 ] ] do
+                  for written in [ [ staff; coins 5 1 ]; [ staff; ChangeGold(fenn, -5); coins 5 1 ] ] do
                       let! ops, _, calls = judge word line written
                       Expect.equal ops written $"{word}: as written"
                       Expect.equal (agents calls) [ "salecheck", 1; "saleasked", 1 ] $"{word}: only asked, once"
           }
 
           test "a coin found or given as a clue is still an item" {
-              let clue = treasure "Tarnished Silver Coin" "fenn" 50 1
+              let clue = treasure "Tarnished Silver Coin" "fenn" 4 1
               leftAlone "Fenn pockets anything shiny he can find." [ clue ] "nothing sold"
-              leftAlone "Fenn pockets anything shiny he can find." [ clue; ChangeGold(fenn, 50) ] "coin found, no sale"
+              leftAlone "Fenn pockets anything shiny he can find." [ clue; ChangeGold(fenn, 5) ] "coin found, no sale"
               leftAlone line [ staff; coins 0 1 ] "worth nothing"
-              leftAlone line [ staff; ChangeGold(fenn, 15); clue ] "another sum: it may be a find"
-              leftAlone line [ staff; ChangeGold(fenn, -15); clue ] "another sum than the charge"
-              leftAlone line [ staff; treasure "Silver Locket" "fenn" 50 1 ] "a swap, not coin"
+              leftAlone line [ staff; ChangeGold(fenn, 5); clue ] "another sum: it may be a find"
+              leftAlone line [ staff; ChangeGold(fenn, -5); clue ] "another sum than the charge"
+              leftAlone line [ staff; treasure "Silver Locket" "fenn" 4 1 ] "a swap, not coin"
           }
 
           test "anything else in the answer leaves it as written" {
-              let sale = [ staff; coins 50 1 ]
+              let sale = [ staff; coins 5 1 ]
 
               for name, other in
-                  [ "a promise made", PromiseReward(ilse, 50, None, "for the staff")
-                    "a promise paid", PayPromise(PromiseId "p1", fenn, 50, [])
-                    "another member's coin", ChangeGold(ysolde, -20)
+                  [ "a promise made", PromiseReward(ilse, 1, None, "for the staff")
+                    "a promise paid", PayPromise(PromiseId "p1", fenn, 1, [])
+                    "another member's coin", ChangeGold(ysolde, -5)
                     "a second thing handed over", TransferItem(ItemId "fenn-dagger", Destination "chandler-ilse")
-                    "a second thing made", coins 20 1 ] do
+                    "a second thing made", coins 2 1 ] do
                   leftAlone line (other :: sale) name
-                  leftAlone line (other :: ChangeGold(fenn, 50) :: sale) $"{name}, purse up"
-                  leftAlone line (other :: ChangeGold(fenn, -50) :: sale) $"{name}, charged"
+                  leftAlone line (other :: ChangeGold(fenn, 5) :: sale) $"{name}, purse up"
+                  leftAlone line (other :: ChangeGold(fenn, -5) :: sale) $"{name}, charged"
 
-              leftAlone line [ staff; treasure "Silver Coins" "ysolde" 50 1 ] "coins in another's hands"
+              leftAlone line [ staff; treasure "Silver Coins" "ysolde" 4 1 ] "coins in another's hands"
               leftAlone "Fenn thanks the chandler." sale "a stray handover: the words do not name the staff"
           } ]

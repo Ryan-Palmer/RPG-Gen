@@ -86,8 +86,13 @@ let private wayOut (shows: Exit -> bool) (world: World) =
         |> List.sortBy (fun way -> world.Judged.TryFind way.To = Some true, foeAt way.To)
         |> List.tryHead)
 
+let private temper (tempers: Temperament list) (foe: Character) = List.contains (Srd.temperament foe.StatBlock) tempers
+
+/// Whether this foe takes prisoners, or robs the fallen and holds them where there is no way to leave by.
+let takesPrisoners = temper [ Disciplined; Cruel; Cowardly ]
+
 /// Whether an aftermath comes next: no fight is on, and every living member is Down.
-let private owed (world: World) =
+let owed (world: World) =
     let living =
         world.Party |> List.choose world.Characters.TryFind |> List.filter (fun hero -> hero.Life <> Dead)
 
@@ -125,8 +130,7 @@ let after (shows: Exit -> bool) (storySeed: uint64) (page: int) (before: World) 
             |> List.filter (fun person -> person.Attitude = Hostile)
             |> List.sortByDescending Encounter.xp
 
-        let foeOf (tempers: Temperament list) =
-            foes |> List.tryFind (fun foe -> List.contains (Srd.temperament foe.StatBlock) tempers)
+        let foeOf tempers = foes |> List.tryFind (temper tempers)
 
         let way = wayOut shows settled
         let captor = foeOf [ Disciplined; Cruel ]

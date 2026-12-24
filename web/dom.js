@@ -63,13 +63,9 @@ export function roman(value) {
     return text;
 }
 export const signed = (value) => (value >= 0 ? `+${value}` : `−${-value}`);
-/** Copper pieces as "8 gp 5 sp". */
-export function coin(copper) {
-    const gold = Math.floor(copper / 100);
-    const silver = Math.floor((copper % 100) / 10);
-    const rest = copper % 10;
-    const parts = [gold ? `${gold} gp` : "", silver ? `${silver} sp` : "", rest ? `${rest} cp` : ""].filter(Boolean);
-    return parts.length ? parts.join(" ") : "no coin";
+/** A sum of coin in words: gold is the only coin. */
+export function coin(gold) {
+    return gold ? `${gold} gold` : "no gold";
 }
 /** The OS setting, or the reader's own switch (settings.ts sets data-motion on <html>). */
 export const reducedMotion = () => document.documentElement.dataset.motion === "reduce" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;

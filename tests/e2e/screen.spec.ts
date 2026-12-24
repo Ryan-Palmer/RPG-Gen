@@ -2,18 +2,8 @@
 // words, dice, rejections, repairs, refused orders), a watched turn's calls live with the ruling question's odds in
 // both orders and their trace links, and the DM's notebook fetched only when the reader asks for the spoilers.
 import { expect, test } from "@playwright/test";
-import type { APIRequestContext } from "@playwright/test";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-const takeScreens = process.env.RPGGEN_SCREENS === "1";
-
-async function fork(request: APIRequestContext, page: number): Promise<string> {
-  const response = await request.post("/api/stories/silver-compass/fork", { data: { Page: page } });
-  expect(response.status()).toBe(201);
-  return ((await response.json()) as { Id: string }).Id;
-}
+import { fork, screens, takeScreens, write } from "./helpers.js";
 
 test("the DM screen shows each page from the log, a watched turn live, and the notebook only when asked", async ({
   page,
@@ -59,11 +49,16 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
   await expect(cards.first().locator(".screen-none").first()).toHaveText("No calls recorded for this page.");
 
   // A turn while the screen is open: its calls arrive as they happen, then the page is read back from the log.
-  await page.locator("#input").fill("We look along the shore for the compass.");
-  await page.locator("#input").press("Enter");
+  // At a quick pace the live part is gone before a second look at it, so the page itself notes the moment.
+  await panel.evaluate((element) => {
+    new MutationObserver(() => {
+      const live = element.querySelector(".screen-live");
+      if (live?.querySelector(".screen-call")) document.documentElement.dataset.live = live.querySelector("h3")?.textContent ?? "";
+    }).observe(element, { subtree: true, childList: true });
+  });
+  await write(page, "We look along the shore for the compass.");
   const live = panel.locator(".screen-live");
-  await expect(live.locator(".screen-call").first()).toBeVisible();
-  await expect(live.locator("h3")).toHaveText("Page 9: being written");
+  await expect(page.locator("html")).toHaveAttribute("data-live", "Page 9: being written");
   await expect(cards.first()).toHaveAttribute("data-number", "9");
   await expect(live).toHaveCount(0);
 
@@ -139,8 +134,7 @@ test("the story arc is behind the spoiler toggle, and never reaches the browser 
 
   // FakeEngine.arcStarts: the turn that says "prophecy" drafts the fake arc.
   const turn = page.waitForResponse((response) => response.url().includes("/turns"));
-  await page.locator("#input").fill("We ask about the prophecy.");
-  await page.locator("#input").press("Enter");
+  await write(page, "We ask about the prophecy.");
   await (await turn).finished();
   await expect(panel.locator(".screen-page").first()).toHaveAttribute("data-number", "9");
   await expect(panel.locator(".screen-page").first().locator(".screen-events")).toContainText("the DM's arc changes");

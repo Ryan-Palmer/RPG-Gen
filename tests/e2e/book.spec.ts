@@ -2,18 +2,8 @@
 // Screenshots for review go to tests/e2e/screens/, only when RPGGEN_SCREENS=1 (they are committed; a plain test
 // run leaves them alone).
 import { expect, test } from "@playwright/test";
-import type { Page as BrowserPage } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-const takeScreens = process.env.RPGGEN_SCREENS === "1";
-const story = "silver-compass";
-
-/** A screenshot for review, when asked for. */
-async function shot(page: BrowserPage, name: string) {
-  if (takeScreens) await page.screenshot({ path: path.join(screens, `${name}.png`) });
-}
+import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+import { book, changeStory, newStory, open, shot, still, story, takeScreens, viewOf, write } from "./helpers.js";
 
 interface StoryPage {
   Number: number;
@@ -21,13 +11,7 @@ interface StoryPage {
   Narration: string;
 }
 
-async function pages(request: import("@playwright/test").APIRequestContext): Promise<StoryPage[]> {
-  const response = await request.get(`/api/stories/${story}`);
-  expect(response.ok()).toBeTruthy();
-  return ((await response.json()) as { Pages: StoryPage[] }).Pages;
-}
-
-const book = (page: BrowserPage) => page.locator("#book");
+const pages = async (request: APIRequestContext) => (await viewOf<{ Pages: StoryPage[] }>(request)).Pages;
 
 /** A screenshot for review once the panel has finished sliding in. */
 async function snap(page: BrowserPage, name: string) {
@@ -37,8 +21,7 @@ async function snap(page: BrowserPage, name: string) {
 
 /** Wait until no leaf is turning and the book shows `number`. */
 async function settledOn(page: BrowserPage, number: number) {
-  await expect(book(page)).toHaveAttribute("data-page", String(number));
-  await expect(book(page)).toHaveAttribute("data-state", "still");
+  await still(page, number);
   await expect(page.locator("#right-page .page-content")).toHaveAttribute("data-number", String(number));
   await expect(page.locator("#left-page .page-content")).toHaveAttribute("data-number", String(number));
 }
@@ -56,12 +39,7 @@ type MockView = { Pages: { Image?: string; ImagePrompt?: string }[]; Party: { Po
 
 /** Pretend some pictures have been drawn: change the story's view, and serve the engraving for every story file. */
 async function withPictures(page: BrowserPage, change: (view: MockView) => void) {
-  await page.route(`**/api/stories/${story}`, async (route) => {
-    const response = await route.fetch();
-    const view = (await response.json()) as MockView;
-    change(view);
-    await route.fulfill({ response, json: view });
-  });
+  await changeStory(page, change);
   await page.route(`**/story-files/${story}/**`, (route) => route.fulfill({ contentType: "image/svg+xml", body: engraving }));
 }
 
@@ -146,8 +124,7 @@ test.describe("the book", () => {
         if (document.querySelector("#right-page .die.rolling")) document.documentElement.dataset.rolled = "yes";
       }).observe(document.querySelector("#book")!, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
     });
-    await page.locator("#input").fill(typed);
-    await page.locator("#input").press("Enter");
+    await write(page, typed);
 
     await expect(page.locator(".leaf.forward")).toBeVisible();
     await expect(page.locator("#right-page .page-content.live")).toBeVisible();
@@ -175,8 +152,7 @@ test.describe("the book", () => {
     const before = await pages(request);
     await page.goto(`/#/${story}`);
     await settledOn(page, before.length - 1);
-    await page.locator("#input").fill("We row out to the wreck at low tide.");
-    await page.locator("#input").press("Enter");
+    await write(page, "We row out to the wreck at low tide.");
 
     // The page is shown as soon as its text is written; the fake engraver takes a few seconds more.
     await expect(page.locator("#right-page .live")).toHaveCount(0);
@@ -211,15 +187,13 @@ test.describe("the book", () => {
     const before = await pages(request);
     await page.goto(`/#/${story}`);
     await settledOn(page, before.length - 1);
-    await page.locator("#input").fill("We follow the gulls along the strand.");
-    await page.locator("#input").press("Enter");
+    await write(page, "We follow the gulls along the strand.");
     await expect(page.locator("#right-page .live")).toHaveCount(0);
     const pictured = before.length;
     await expect(page.locator("#left-page .plate-placeholder.engraving")).toBeVisible();
 
     // Answered at once: the server holds the turn until the plate is done, and the page says so.
-    await page.locator("#input").fill("We climb to the lighthouse.");
-    await page.locator("#input").press("Enter");
+    await write(page, "We climb to the lighthouse.");
     await expect(page.locator("#right-page .live .stage")).toHaveText("The engraver finishes the last plate");
     await expect(page.locator("#right-page .live")).toHaveCount(0);
     await settledOn(page, pictured + 1);
@@ -246,7 +220,7 @@ test.describe("the book", () => {
     await expect(mira.locator(".ability")).toHaveCount(6);
     await expect(mira.locator(".item.equipped")).toHaveCount(2);
     await expect(mira.locator(".item", { hasText: "Dagger" })).not.toHaveClass(/equipped/);
-    await expect(mira.locator(".purse")).toHaveText("8 gp");
+    await expect(mira.locator(".purse")).toHaveText("8 gold");
     await expect(page.locator(".panel .bust").first()).toBeVisible();
     await snap(page, "party");
 
@@ -341,8 +315,7 @@ test.describe("the book", () => {
     await withPictures(page, (view) => {
       view.People![0].Portrait = "portraits/old-tam.png";
     });
-    await page.goto(`/#/${story}`);
-    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await open(page);
 
     await page.getByRole("button", { name: "Bestiary" }).click();
     const panel = page.locator("#panel");
@@ -371,8 +344,7 @@ test.describe("the book", () => {
   });
 
   test("the library lists stories and New story writes an opening", async ({ page }) => {
-    await page.goto(`/#/${story}`);
-    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await open(page);
     await page.getByRole("button", { name: "New story" }).click(); // opens the library at its tales
     await expect(page.locator(".tale:not(.own-tale)")).toHaveCount(1); // the fake engine has one tale
     await expect(page.locator(".own-tale")).toHaveCount(1); // and the wizard's card
@@ -395,8 +367,7 @@ test.describe("the book", () => {
   });
 
   test("a hurt character shows her wounds and conditions", async ({ page }) => {
-    await page.goto("/#/cliff-climb");
-    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await open(page, "/#/cliff-climb");
     await page.getByRole("button", { name: "Party" }).click();
     const mira = page.locator("#panel .member", { hasText: "Mira" });
     await expect(mira.locator(".hp-text")).toHaveText("3 / 9");
@@ -417,12 +388,9 @@ test.describe("the book", () => {
   });
 
   test("a page with an image shows it in the plate frame (Phase 3 fills Page.Image)", async ({ page }) => {
-    await page.route(`**/api/stories/${story}`, async (route) => {
-      const response = await route.fetch();
-      const view = (await response.json()) as { Pages: { Image?: string; ImagePrompt?: string }[] };
+    await changeStory(page, (view) => {
       view.Pages[2].Image = "images/page-2.png";
       view.Pages[2].ImagePrompt = "A wide shot: Mira at the gate.";
-      await route.fulfill({ response, json: view });
     });
     await page.goto(`/#/${story}/2`);
     await settledOn(page, 2);
@@ -504,8 +472,7 @@ test.describe("with reduced motion", () => {
 test.describe("the new-story wizard", () => {
   /** Open the wizard from the library. */
   async function openWizard(page: BrowserPage) {
-    await page.goto(`/#/${story}`);
-    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await open(page);
     await page.getByRole("button", { name: "New story" }).click();
     await page.locator("[data-own]").click();
     await expect(page.locator("form.wizard")).toBeVisible();
@@ -779,15 +746,11 @@ test.describe("on a narrow screen", () => {
 });
 
 test("the open Gallery shows a picture as soon as it arrives (#153)", async ({ page, request }) => {
-  const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
-  expect(begun.ok()).toBeTruthy();
-  await begun.body(); // the opening, its picture and its cover
-  const id = begun.headers()["x-story-id"]!;
+  const id = await newStory(request); // the opening, its picture and its cover
   await page.goto(`/#/${id}`);
   await settledOn(page, 0);
 
-  await page.locator("#input").fill("We walk along the shore");
-  await page.locator("#input").press("Enter");
+  await write(page, "We walk along the shore");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
   await settledOn(page, 1);
   // The page is shown; its plate follows (the fake engraver's pause): open the Gallery meanwhile.

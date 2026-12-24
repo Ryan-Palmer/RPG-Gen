@@ -37,8 +37,11 @@ let private sets =
       "resolver-confirm"
       "resolver-falls"
       "resolver-lost"
+      "resolver-lost-blind"
       "resolver-conditions"
-      "resolver-conditions-blind" ]
+      "resolver-conditions-blind"
+      "resolver-people"
+      "resolver-people-blind" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
@@ -53,7 +56,8 @@ let private outcome
           Input = "x"
           Actions = []
           Dice = []
-          Labels = results |> List.map fst }
+          Labels = results |> List.map fst
+          Told = None }
       Repeat = 1
       Beat = ""
       Ops = []
@@ -97,6 +101,15 @@ let tests =
               Expect.isFalse (ResolverSet.score "no-damage" [] fromRoll []) "the ops hurt someone"
           }
 
+          test "made: someone is made, and everyone made has one of the pronouns" {
+              let maker pronouns = CharacterCreated { other with Pronouns = Some pronouns }
+              Expect.isTrue (scored "made:She" [ maker Pronouns.She ]) "she"
+              Expect.isTrue (scored "made:They|She" [ maker Pronouns.She; maker Pronouns.They ]) "either"
+              Expect.isFalse (scored "made:She" [ maker Pronouns.She; maker Pronouns.He ]) "one is he"
+              Expect.isFalse (scored "made:She" [ CharacterCreated { other with Pronouns = None } ]) "none"
+              Expect.isFalse (scored "made:She" []) "nobody made"
+          }
+
           test "no-op names an op case the answer did not even ask for" {
               let asked = [ Damage(hero.Id, "a cut", Nuisance, Slashing); AddLore "old tale" ]
               Expect.isFalse (ResolverSet.score "no-op:Damage" [] [] asked) "Damage was asked"
@@ -108,9 +121,9 @@ let tests =
               Expect.isTrue (scored "xp" [ XpGained(hero.Id, 50) ]) "xp"
               Expect.isFalse (scored "no-xp" [ XpGained(hero.Id, 50) ]) "no xp wanted"
               Expect.isTrue (scored "no-xp" []) "no xp"
-              Expect.isTrue (scored $"pay:{heroId}" [ GoldChanged(hero.Id, -10) ]) "paid"
-              Expect.isFalse (scored $"pay:{heroId}" [ GoldChanged(hero.Id, 10) ]) "received is not paying"
-              Expect.isFalse (scored $"pay:{otherId}" [ GoldChanged(hero.Id, -10) ]) "someone else paid"
+              Expect.isTrue (scored $"pay:{heroId}" [ GoldChanged(hero.Id, -1) ]) "paid"
+              Expect.isFalse (scored $"pay:{heroId}" [ GoldChanged(hero.Id, 1) ]) "received is not paying"
+              Expect.isFalse (scored $"pay:{otherId}" [ GoldChanged(hero.Id, -1) ]) "someone else paid"
 
               let created = ItemCreated { anItem with Holder = HeldBy other.Id }
               Expect.isTrue (scored $"carried:{heroId}|{otherId}" [ created ]) "either of the two holds it"
@@ -205,6 +218,8 @@ let tests =
               Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
               Expect.equal (ResolverSet.setName (Some "falls")) (Ok "resolver-falls") "falls"
               Expect.equal (ResolverSet.setName (Some "lost")) (Ok "resolver-lost") "lost (#284)"
+              Expect.equal (ResolverSet.setName (Some "people")) (Ok "resolver-people") "people"
+              Expect.equal (ResolverSet.setName (Some "people-blind")) (Ok "resolver-people-blind") "people, unseen"
               Expect.equal (ResolverSet.setName (Some "conditions")) (Ok "resolver-conditions") "conditions (#281)"
 
               Expect.equal

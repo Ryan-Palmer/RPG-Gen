@@ -12,10 +12,7 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Engine.Tests.ComfyTests
 
-let private clip: Music.Clip =
-    { Mood = MusicMoods.Calm
-      Take = 1
-      Seconds = 60 }
+let private clip = Music.clip MusicMoods.Calm 1
 
 let private finished (id: string) =
     """{"ID":{"outputs":{"10":{"audio":[{"filename":"rpggen-music_00001_.mp3","subfolder":"","type":"output"}]}},"status":{"status_str":"success","completed":true,"messages":[]}}}"""
@@ -92,21 +89,20 @@ let tests =
               let kept = Path.Combine(folder, "calm-1.json")
 
               try
-                  Music.keepNew folder "calm-1.mp3" |> ignore
-                  Expect.isTrue (File.Exists kept) "a new clip's record"
+                  // A clip made from other words than today's keeps them.
+                  let made: Music.ClipRecord =
+                      { Mood = MusicMoods.Calm
+                        Words = "other words"
+                        Seed = Music.seed MusicMoods.Calm 1
+                        Ended = 0
+                        Refreshed = 0 }
+
+                  Store.writeWhole kept (Encoding.UTF8.GetBytes(Json.serialize made))
                   Music.vote folder "calm-1.mp3" Music.Refreshed |> ignore
                   let last = Music.vote folder "calm-1.mp3" Music.Ended
                   let read = Music.recordOf folder "calm-1.mp3"
 
-                  Expect.equal
-                      read
-                      (Ok
-                          { Mood = MusicMoods.Calm
-                            Words = Music.tags MusicMoods.Calm
-                            Seed = Music.seed MusicMoods.Calm 1
-                            Ended = 1
-                            Refreshed = 1 })
-                      "the record"
+                  Expect.equal read (Ok { made with Ended = 1; Refreshed = 1 }) "the record"
 
                   Expect.equal last read "the answer is what was kept"
 
@@ -124,7 +120,7 @@ let tests =
                       Directory.Delete(folder, true)
           }
 
-          test "a clip drawn again starts afresh, whatever its old record said; the sound test's clips have none" {
+          test "a clip drawn again starts afresh, whatever its old record said" {
               let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
 
               let old: Music.ClipRecord =
@@ -137,7 +133,7 @@ let tests =
               try
                   Store.writeWhole (Path.Combine(folder, "calm-1.json")) (Encoding.UTF8.GetBytes(Json.serialize old))
                   Expect.equal (Music.recordOf folder "calm-1.mp3") (Ok old) "the old record"
-                  Expect.isOk (Music.keepNew folder "calm-1.mp3") "kept"
+                  Expect.isOk (Music.keepNew folder clip) "kept"
 
                   Expect.equal
                       (Music.recordOf folder "calm-1.mp3")
@@ -149,11 +145,27 @@ let tests =
                             Refreshed = 0 })
                       "a fresh one"
 
-                  Expect.isOk (Music.keepNew folder "calm-1-half.flac") "no error"
-                  Expect.equal (Directory.GetFiles folder).Length 1 "and no record"
               finally
                   if Directory.Exists folder then
                       Directory.Delete(folder, true)
+          }
+
+          test "a new clip's number is its own, and a clip turned down keeps its number for ever" {
+              let folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())
+              Directory.CreateDirectory folder |> ignore
+              let calm () = Music.nextClip folder MusicMoods.Calm
+
+              try
+                  Expect.equal (calm ()) clip "the first"
+                  File.WriteAllBytes(Path.Combine(folder, "calm-2.mp3"), [| 1uy |])
+                  File.WriteAllBytes(Path.Combine(folder, "battle-9.mp3"), [| 1uy |])
+                  Expect.isFalse (Music.turnedDown folder "calm-2.mp3") "a sound with no record"
+                  Expect.equal (calm ()).Take 3 "after the highest of its mood"
+                  Expect.isOk (Music.keepNew folder { clip with Take = 11 }) "kept"
+                  Expect.isTrue (Music.turnedDown folder "calm-11.mp3") "a record with no sound"
+                  Expect.equal (calm ()).Take 12 "after the one turned down"
+              finally
+                  Directory.Delete(folder, true)
           }
 
           testTask "a clip is fetched from its audio output, saved, and its peak memory kept" {

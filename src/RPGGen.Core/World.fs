@@ -66,7 +66,7 @@ type Character =
         Location: LocationId
         Resources: Map<string, Resource>
         Equipped: Set<ItemId>
-        Gold: int // in copper pieces, shown as gp/sp/cp
+        Purse: int // in gold, whole pieces
         Tags: Set<string>
         /// The SRD spell keys (Spells.fs) a caster knows or has prepared, cantrips included; None for a non-caster
         /// (and in logs written before #24). Spell slots are `Resources` ("spell-slots-1", "pact-slots").
@@ -89,7 +89,15 @@ type Character =
         /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
         /// only in logs written before #311.
         Pronouns: Pronouns option
+        /// What a commoner fights with (#442, Arms.fs): settled as they first come into a fight, or as they are made when their
+        /// look names it (#467), and kept for life. None for everyone else, and in logs written before #442.
+        FightsWith: OwnThing option
     }
+
+/// Somebody's own thing to fight with, or their bare hands (#442).
+and [<RequireQualifiedAccess>] OwnThing =
+    | Thing of ItemId
+    | BareHands
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
 and FeatureEffect =
@@ -136,7 +144,7 @@ type ItemKind =
     | Weapon of key: string // SRD weapon key, e.g. "shortsword"
     | Armor of key: string // SRD armour key, e.g. "chain-mail", "shield"
     | Gear
-    | Treasure of valueCp: int
+    | Treasure of worth: int // of the whole stack, however many pieces
 
 type Item =
     { Id: ItemId
@@ -195,8 +203,8 @@ type Promise =
     {
         Id: PromiseId
         From: CharacterId
-        /// Coin owed, in copper (0 when an item is promised).
-        Cp: int
+        /// Coin owed, in gold (0 when an item is promised).
+        Amount: int
         Item: ItemId option
         For: string
         /// The clock when it was made (the page is the one whose events hold `PromiseMade`).
@@ -528,6 +536,44 @@ type Revision =
     | Drift of pages: int
     | ActBreak of act: int
 
+// ---------- Events in the night (#338, docs/design/night-events.md) ----------
+// Hidden from the players until the long rest that tells one. Written once for each act.
+
+/// "n1", "n2": given by code, never reused in a story.
+type NightKey = NightKey of string
+
+type NightKind =
+    /// A person of the arc's cast comes to the party, or speaks if they are in it.
+    | Comes of CastKey
+    /// Shows; tells no fact as certain, and nothing in it is real.
+    | Dream
+    /// Something seen or heard at the camp, or news.
+    | Sign
+
+/// What the party must have done first. Code reads it from the log.
+type NightAfter =
+    | Met of CastKey
+    | Been of CastKey
+    /// This person is in the party.
+    | Joined of CastKey
+
+type NightMoment =
+    | InTheNight
+    | OnWaking
+
+type NightEvent =
+    {
+        Key: NightKey
+        Kind: NightKind
+        After: NightAfter
+        Moment: NightMoment
+        What: string
+        /// The page that made it ready.
+        Ready: int option
+        /// The end of the rest that told it.
+        Told: GameTime option
+    }
+
 // ---------- Side quests (#227, docs/design/side-quests-in-play.md) ----------
 // Hidden from the players, like the arc. Made of the main arc's own beats, routes and cast; code's rules for them read
 // whichever story the page serves (StoryArc.serving).
@@ -630,14 +676,8 @@ type Zone =
     | Far // ranged only, at Disadvantage (long range)
 
 module Gold =
-    /// Copper pieces as "8 gp 5 sp": the sheet's purse and the prompts' sums.
-    let words (copper: int) =
-        let parts =
-            [ copper / 100, "gp"; copper % 100 / 10, "sp"; copper % 10, "cp" ]
-            |> List.filter (fun (count, _) -> count > 0)
-            |> List.map (fun (count, unit) -> $"{count} {unit}")
-
-        if parts.IsEmpty then "no coin" else String.concat " " parts
+    /// A sum as every page, prompt and refusal says it. There is no smaller coin (#329).
+    let words (gold: int) = if gold = 0 then "no gold" else $"{gold} gold"
 
 module Zone =
     /// A zone in the words the table uses: the round page's order of battle (#198).
@@ -659,6 +699,28 @@ type RoundTimer =
       Condition: Condition
       EndsAfterRound: int }
 
+/// What a hero's won act gave (#398, docs/design/clever-acts.md): something the dice of the next attacks use.
+[<RequireQualifiedAccess>]
+type EdgeKind =
+    /// On a foe, one pushed away too: the party's attacks on it have Advantage.
+    | Open
+    /// On a foe: its attacks have Disadvantage.
+    | Hindered
+    /// On a foe told to give up: its next attack has Disadvantage.
+    | Unbalanced
+    /// On a hero who hid (the SRD's Hide): attacks on them have Disadvantage and their next attack has Advantage.
+    | Hidden
+    /// On a foe that held its nerve when told to give up: it is not asked again this fight.
+    | Steeled
+
+/// An edge, whom it is on and whose act won it. It is gone after `EndsAfterRound`; Unbalanced and Hidden end sooner,
+/// with the attack that uses them.
+type Edge =
+    { On: CharacterId
+      Kind: EdgeKind
+      By: CharacterId
+      EndsAfterRound: int }
+
 /// A fight in progress.
 type Combat =
     {
@@ -669,6 +731,9 @@ type Combat =
         /// The foes that fled this fight (`CombatantLeft Fled`, #136): out of the order, but they count for its XP.
         /// None: nobody yet (and logs from before #136).
         Fled: CharacterId list option
+        /// The edges won by the heroes' acts that still count (#398), one of each kind on anyone. None: none (and logs
+        /// from before #398).
+        Edges: Edge list option
     }
 
 /// How a combatant leaves a fight that goes on without them.
@@ -784,6 +849,16 @@ type TradeMood =
     /// A tenth off gear.
     | Warm
 
+/// What somebody sells as their trade (#328, docs/design/trade-1b.md).
+type Wares =
+    /// Everyday goods and travellers' supplies.
+    | General
+    /// Weapons and armour.
+    | Smith
+    | Apothecary
+    /// Food and drink.
+    | Inn
+
 /// What a trader has at the counter (#328, docs/design/trade-screen.md). A person without one keeps no shop.
 type Shop =
     {
@@ -791,7 +866,7 @@ type Shop =
         Stock: Map<string, int>
         /// The things they hold that are for sale. The rest of what they hold is private.
         Goods: ItemId list
-        /// The gold they trade with, in whole gold. It is not their own purse (`Character.Gold`), which a companion keeps.
+        /// The gold they trade with. It is not their own purse (`Character.Purse`), which a companion keeps.
         Till: int
         Mood: TradeMood
         /// The day of the last bargaining roll: one a day for the whole party.
@@ -839,16 +914,18 @@ type RoadStop =
         From: LocationId
         Next: LocationId
         Kind: RoadKind
+        /// The row of the road table that was told (`Tables.OnTheRoad`); None for weather and threats, which have none.
+        Row: string option
         /// Where the party was going.
         Goal: LocationId
         At: GameTime
     }
 
-/// How far the party has marched since it last lay still for eight hours, and when it last marched.
+/// How far the party has marched since it last lay still for eight hours or had a long rest, and when it last marched.
 type March = { Minutes: int; Until: GameTime }
 
 /// Somebody at the party's place would take them there, for this much gold or a hand with the load.
-type Ride = { Toward: LocationId; Gold: int }
+type Ride = { Toward: LocationId; Fare: int }
 
 type World =
     {
@@ -864,8 +941,9 @@ type World =
         Clock: GameTime
         /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
         Seconds: int
-        /// The clock when the party's last long rest ended (#158: the SRD asks 16 hours between long rests). None:
-        /// none yet, and logs written before #158.
+        /// The clock when the eight hours of the party's last long rest were over (#158: the SRD asks 16 hours between
+        /// long rests), or will be, when the party was woken in the night (#338, `World.nightLeft`). None: none yet, and logs written before
+        /// #158.
         LastLongRest: GameTime option
         Weather: string
         Notebook: DmNotebook
@@ -911,12 +989,16 @@ type World =
         Sides: SideQuest list
         /// The side quest the last turn page served; None for the main arc.
         Serving: SideKey option
+        /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
+        Nights: Map<int, NightEvent list>
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
         Links: LinkRecord list
         /// The shops people keep (#328).
         Shops: Map<CharacterId, Shop>
+        /// The people known to sell nothing (#328): nobody asks again.
+        Shopless: Set<CharacterId>
         /// The ways whose length is known (#348). Any other is a short walk.
         Ways: Way list
         /// Every journey that was stopped, oldest first (#348).
@@ -939,6 +1021,22 @@ module World =
         world.Arc
         |> Option.map (fun arc -> arc.Acts |> List.filter _.Ended.IsSome |> List.length)
         |> Option.defaultWith (fun () -> world.Quests.Values |> Seq.filter _.Status.IsCompleted |> Seq.length)
+
+    /// When a party wakes whose long rest has its eight hours at `rested`: then, or at 06:00 if that is in the dark (from
+    /// 20:00), so that a night ends in the morning (#338).
+    let morningAfter (GameTime rested) =
+        let hour = rested % 1440
+        let dawn, dusk = 6 * 60, 20 * 60
+
+        if hour < dawn then GameTime(rested + dawn - hour)
+        elif hour >= dusk then GameTime(rested + dawn + 1440 - hour)
+        else GameTime rested
+
+    /// Minutes until the morning of the last long rest: the party was woken in the night (#338). 0 at any other time.
+    let nightLeft (world: World) =
+        match world.LastLongRest with
+        | Some rested -> max 0 (minutes (morningAfter rested) - minutes world.Clock)
+        | None -> 0
 
     /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
     let secondsPerRound = 6
@@ -1052,6 +1150,13 @@ module World =
 
     let isRoadside (world: World) (place: LocationId) =
         world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
+
+    /// What a reader calls a place: a stop's own name is ours, and not for them.
+    let placeName (world: World) (place: LocationId) =
+        if isRoadside world place then
+            "the roadside"
+        else
+            world.Locations.TryFind place |> Option.map _.Name |> Option.defaultValue (Id.location place)
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList

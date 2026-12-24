@@ -1,17 +1,21 @@
-// #407: whole fights against one young white dragon, by Core alone, with its breath, with one breath a fight, and with claws only (no model).
-// The two sample heroes at full health attack every round, or on half their turns; nobody flees, heals or casts, so read the
-// change and not the level. "Claws only": the script orders the dragon to attack the weakest hero, as a Cruel foe mostly does.
-// Usage: dotnet fsi spikes/dragon-breath-407/fights.fsx [fights per cell, default 2000]
+// #407: whole fights by Core alone (no model): the young white dragon as the game plays it, against other foes of the same budget.
+// The heroes, at full health, attack every round, or on half their turns ("hesitant"); nobody flees, heals, casts or uses a feature, so
+// read the differences and not the level. Every foe chooses its own targets. "No breath" is a story without a difficulty, whose rules are
+// Normal's but for the breath and the budget. "Held to round 2" plays round 1 without the breath and the rest at Normal.
+// Written before the first run: the dragon costs too little at Normal if it is won 15 points or more less often than the middle one of
+// the other line-ups, at the first level whose budget admits it.
+// The table of 24 Dec's first part (the dragon always at the weakest hero) came from this script at 4684906d; its breath rows at Gentle and Normal came from 75cd0f06.
+// Usage: dotnet fsi spikes/dragon-breath-407/fights.fsx [fights per cell, default 2000] [party sizes for the second part, default 2 3 4]
+// One hero alone wins none of these fights at levels 8 to 12, against any of the line-ups.
 #load "../refs.fsx"
 
 open RPGGen.Core
 open RPGGen.Engine
 
-let wanted = match fsi.CommandLineArgs with [| _; count |] -> int count | _ -> 2000
+let wanted = fsi.CommandLineArgs |> Array.tryItem 1 |> Option.map int |> Option.defaultValue 2000
+let sizes = match fsi.CommandLineArgs |> Array.skip (min 2 fsi.CommandLineArgs.Length) |> Array.map int |> Array.toList with [] -> [ 2; 3; 4 ] | some -> some
 
 let get result = match result with Ok value -> value | Error error -> failwithf "%A" error
-
-let opened = Evolve.fold Evolve.empty (get (Setup.opening Samples.compass))
 
 let atLevel (level: int) (world: World) =
     if level = 1 then world
@@ -20,8 +24,8 @@ let atLevel (level: int) (world: World) =
         |> List.collect (fun id -> Xp.gain world.Characters[id] ([ 0 .. 400000 ] |> List.find (fun xp -> Srd.levelForXp xp = level)))
         |> Evolve.fold world
 
-/// The heroes at `level` with these foes, Hostile, here.
-let arena (level: int) (foes: string list) =
+/// These heroes at `level` with these foes, Hostile, here.
+let arena (opened: World) (level: int) (foes: string list) =
     let context: Decide.Context =
         { Rng = Rng.fixedRolls [ 4 ]
           AttackedThisPage = Set.empty
@@ -32,7 +36,7 @@ let arena (level: int) (foes: string list) =
 
     let create index block =
         CreateCharacter
-            { Name = $"{block} {index}"
+            { Name = [ "Ash"; "Birch"; "Cedar"; "Dock"; "Elm" ][index]
               Pronouns = Some Pronouns.It
               Concept = block
               Visual = block
@@ -55,9 +59,17 @@ let weaponOf (world: World) id =
     |> List.tryHead
     |> Option.map _.Id
 
-type Breathing = Never | Once | Recharging
+/// The compass beach with this many heroes.
+let party (size: int) =
+    let spec =
+        match size with
+        | 1 -> Samples.lone
+        | 2 -> Samples.compass
+        | _ -> { Samples.compass with Party = Samples.compass.Party @ Samples.drownedBell.Party |> List.truncate size }
 
-let play (breathing: Breathing) (hesitant: bool) (difficulty: StoryDifficulty) (start: World) (seed: uint64) =
+    Evolve.fold Evolve.empty (get (Setup.opening spec))
+
+let play (difficultyIn: int -> StoryDifficulty option) (hesitant: bool) (start: World) (seed: uint64) =
     let foes =
         start.Characters.Values
         |> Seq.filter (fun one -> one.Attitude = Hostile)
@@ -80,21 +92,13 @@ let play (breathing: Breathing) (hesitant: bool) (difficulty: StoryDifficulty) (
                   | Some target when Sheet.canAct world.Characters[id] ->
                       let kind = if hesitant && mood.Next 2 = 1 then NoRoll "hesitates" else Attack(target, weaponOf world id)
                       { Actor = id; Intent = "acts"; Kind = kind }
-                  | _ -> ()
-              if breathing = Never then
-                  let target = match world.Combat with Some fight -> CombatOrders.foeTarget world fight | None -> Some world.Party.Head
-                  match target with
-                  | Some target when CombatOrders.standing world (fst foes.Head) ->
-                      { Actor = fst foes.Head; Intent = "claws"; Kind = Attack(target, None) }
                   | _ -> () ]
 
-        match Combat.playRoundWith (Some difficulty) seed round world (if round = 1 then foes else []) last orders with
+        match Combat.playRoundWith (difficultyIn round) seed round world (if round = 1 then foes else []) last orders with
         | None -> failwith "no fight"
         | Some played ->
             let closing = Combat.close played.Outcome.World
-            // One breath a fight: whatever came back is taken away again.
-            let taken = if breathing = Once then [ for id, _ in foes do if world.Characters[id].Resources.ContainsKey Srd.BreathPool || played.Outcome.World.Characters[id].Resources.ContainsKey Srd.BreathPool then ResourceSet(id, Srd.BreathPool, 0) ] else []
-            let after = Evolve.fold played.Outcome.World (closing @ taken)
+            let after = Evolve.fold played.Outcome.World closing
             let downs = downs + count Down (played.Outcome.Events @ closing)
             let deaths = deaths + count Dead (played.Outcome.Events @ closing)
             let ended = closing |> List.tryPick (function FightEnded how -> Some how | _ -> None)
@@ -106,22 +110,54 @@ let play (breathing: Breathing) (hesitant: bool) (difficulty: StoryDifficulty) (
 let percent test (fights: Result list) = 100.0 * float (fights |> List.filter test |> List.length) / float fights.Length
 let won (fight: Result) = fight.End = Some FightEnd.Won || fight.End = Some FightEnd.Routed
 
-for level in [ 1 .. 12 ] do
-    let world = atLevel level opened
-    let budget =
-        let low, moderate, high = Srd.xpBudget[level - 1]
-        [ low; moderate; high ] |> List.map ((*) world.Party.Length)
-    printfn $"level {level}: budget Low/Moderate/High {budget}; hit points {world.Party |> List.map (fun id -> world.Characters[id].Hp.Max)}"
+let fights difficultyIn hesitant start =
+    [| 1 .. wanted |] |> Array.Parallel.map (fun seed -> play difficultyIn hesitant start (uint64 seed)) |> Array.toList
 
-for hesitant in [ false; true ] do
-    printfn ""
-    printfn "Hesitant: %b. Won / a hero died, in %%, at Gentle, Normal, Hard" hesitant
-    for level in [ 5; 6; 8; 10 ] do
-        let start = arena level [ "young-white-dragon" ]
-        for breathing in [ Never; Once; Recharging ] do
-            let cells =
-                [ StoryDifficulty.Gentle; StoryDifficulty.Normal; StoryDifficulty.Hard ]
-                |> List.map (fun difficulty ->
-                    let fights = [| 1 .. wanted |] |> Array.Parallel.map (fun seed -> play breathing hesitant difficulty start (uint64 seed)) |> Array.toList
-                    $"{percent won fights:F1} / {percent (fun fight -> fight.Deaths > 0) fights:F1}")
-            printfn "| %d | %s | %s |" level (match breathing with Never -> "claws only" | Once -> "one breath" | Recharging -> "breath, back on 5-6") (String.concat " | " cells)
+let cell fights = $"{percent won fights:F0} / {percent (fun fight -> fight.Deaths > 0) fights:F0}"
+
+let normal = Some StoryDifficulty.Normal
+let dragon = [ "young-white-dragon" ]
+
+/// Two heroes, at every difficulty.
+for hesitant in (if List.contains 2 sizes then [ false; true ] else []) do
+    printfn $"\nTwo heroes, hesitant {hesitant}: won / a hero died, in %%"
+    printfn "| Level | No breath | Gentle | Normal | Normal, held to round 2 | Hard |"
+    for level in [ 6 .. 10 ] do
+        let start = arena (party 2) level dragon
+        [ (fun _ -> None)
+          (fun _ -> Some StoryDifficulty.Gentle)
+          (fun _ -> normal)
+          (fun round -> if round = 1 then None else normal)
+          (fun _ -> Some StoryDifficulty.Hard) ]
+        |> List.map (fun rule -> cell (fights rule hesitant start))
+        |> String.concat " | "
+        |> printfn "| %d | %s |" level
+
+let others =
+    [ [ "mage" ]
+      [ "shield-guardian" ]
+      [ "troll"; "ogre" ]
+      [ "hill-giant"; "berserker" ]
+      [ "ghost"; "ghost" ]
+      [ "guard-captain"; "guard-captain" ]
+      [ "owlbear"; "owlbear"; "owlbear" ]
+      [ "knight"; "knight"; "knight" ]
+      [ "ogre"; "ogre"; "ogre"; "ogre"; "ogre" ] ]
+
+let xp keys = keys |> List.sumBy (fun key -> (Srd.tryStatBlock key).Value.Xp)
+
+for size, levels in [ 1, [ 8 .. 12 ]; 2, [ 6 .. 10 ]; 3, [ 5 .. 8 ]; 4, [ 5 .. 8 ] ] |> List.filter (fun (size, _) -> List.contains size sizes) do
+    for hesitant in [ false; true ] do
+        printfn $"\n{size} heroes at Normal, hesitant {hesitant}: won / a hero died, in %%"
+        let world level = atLevel level (party size)
+        let budgets = levels |> List.map (fun level -> string (Encounter.budget Moderate (world level))) |> String.concat " | "
+        let levelsRow = levels |> List.map string |> String.concat " | "
+        printfn $"| Foes | XP | {levelsRow} |"
+        printfn $"| budget | | {budgets} |"
+        for keys in dragon :: others do
+            let row = levels |> List.map (fun level -> cell (fights (fun _ -> normal) hesitant (arena (party size) level keys)))
+            let name = String.concat " + " keys
+            let cells = String.concat " | " row
+            printfn $"| {name} | {xp keys} | {cells} |"
+        let bare = levels |> List.map (fun level -> cell (fights (fun _ -> None) hesitant (arena (party size) level dragon))) |> String.concat " | "
+        printfn $"| dragon, no breath | 2300 | {bare} |"
