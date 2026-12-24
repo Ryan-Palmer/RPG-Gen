@@ -181,3 +181,24 @@ Run `20261224-155452-387-tune1`, 72 pages, three arms, eval mode, 21.4 minutes. 
 
 **Proposed instead, not built:** keep the Narrator's half alone: "end where the beat ends, and add nothing after it", with no new field for the Resolver, so little or no added time. From the table above it should
 give about 55% empty endings, not the 36% of E1, so it needs its own marks first. The rest is in the beats: more than half of them end on nothing definite, in every arm.
+
+## 8. A second design: the Narrator's half alone (marks set before any run)
+
+The design of sections 3 to 7 is closed: **it failed, and its 36% mark (E1) stays failed.** This is a new design with its own marks, asked for by the coordinator (24 December).
+
+- **The change:** one line of the Narrator's instructions. "End on a moment that invites the next deed" becomes: "End where the beat ends: the last sentence tells the last thing the beat tells, in your own
+  words and in the past tense. Add no weather, sound, silence or waiting after it, and do not ask a question." The Resolver's request, the answer's schema and the saved page stay as today.
+- **The run:** `spikes/page-endings-387/tail.fsx`. The Resolver is asked nothing new, so it is not run: the 72 saved beats of the tuning set are told as they stand, twice by head and twice by the new line.
+  Both sides then have the same beats, which takes the Resolver's luck out. The order turns from page to page, and head and new alternate.
+- **The readers** see the last two sentences of 288 pages, mixed (`reader-tail.md`). Two readers, their mean.
+
+| Mark | Passes when |
+|---|---|
+| T1 empty endings (sign and mood) | the share falls by at least 10 points, and by at least twice the gap between the two head runs |
+| T2 copied last sentences: the page's last is the beat's last word for word (case and marks aside; counted by code) | at most 2 pages in 72 more than head, or the gap between the head runs if that is larger. Head had 0 of 144 in `387-tune1` |
+| T3 last sentences in the present tense | no more than head |
+| T4 time | paired p50 of the Narrator at most 0.2 s more. The p95 is reported; eval mode is no test of the budget |
+
+- **If T1 or T2 fails, it stops here** and the ticket goes back to the Backlog: the beats' own endings are the cause.
+- If all pass, the design still needs a reading of whole pages (left out, added, the place, pressing) and a gate on unread stories. This run shows none of that.
+- **Guess, written first:** T1 passes with about 57% against 72%. T2 is the risk.
