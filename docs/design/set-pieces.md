@@ -777,3 +777,29 @@ were still a fair test, since nothing was tuned on them.
 failed, and those come from written lists.
 
 `chapel`, `market` and `quay` have not had their question sets run. No play run was asked for.
+
+### The retest: every noun from a list, on places nobody has used (24 Dec, marks before the code and the run)
+
+The coordinator's decision, not Ryan's. The round above stands as failed on names (11 of 14) and as **not valid for fit**, because its places were the tuning places. This is the last round: if fit or
+names fail again, the work stops, what was learned is written down, and the ticket goes to Ryan.
+
+- **Setting and feature come from written lists,** one of each for every shape, as the guards do. The model writes no noun. The roll tables (#364) do not hold what is needed: a `Place` there is one
+  particular kind of place ("bone house", "timber raft landing") with its own sights, not a plain noun that a sentence can use, and there are no carved figures. So the lists stand beside the guards in
+  `Shapes.fs`.
+- **What code makes certain:** that every noun in the texts is one of its shape's list, and that no two of a set piece are the same (unit tests). That each listed noun reads well in its sentences no longer
+  depends on the model either: an agent reads every noun in every sentence once, before the run, and a noun that reads badly leaves its list.
+- **What the names mark still measures:** whether the model picked the nouns that suit this place and this story, such as "crypt" for a vast chamber. The mark and the reader's question stay as they were.
+- **The fit question and its threshold stay frozen** (wording 2, 0.8).
+
+**Test set, by code:** `setpieces fit` leaves out every first act with a place whose name or description is also in `evals/setpieces/places.json`, or in a first act before it, comparing words only
+(no case, punctuation or articles). The runs, in this order, none used in #275 before: `20261222-143317-287-talk-new`, `20261222-142622-223-gate`, `20261221-211947-253-talk-new`,
+`20261221-235419-105-combat-b`, `20261220-112424-247-dev-new`. They leave 6 + 9 + 4 + 3 + 6 = 28; the first 24 are the test. All are eval stories. It is run once. A new reader gets the same brief, word for word but for the file and the
+number of stories.
+
+| # | Mark |
+|---|---|
+| F1d | Of the acts where a choice is asked, the answer is legal after at most one retry: at least 92% |
+| F2d | Where a shape is picked, it fits its place: at least 80% |
+| F3d | Where a shape is picked, the names make sense: at least 80% |
+| F4d | The situation or a clue gives the solution away: none. As before, the solution is the parts; that the guard's fall opens the way is meant to be seen |
+| F5d | A shape is picked on at least 8 of 24 |
