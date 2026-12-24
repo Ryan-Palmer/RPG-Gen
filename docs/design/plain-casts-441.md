@@ -5,7 +5,7 @@ Offline only, 24 Dec: no model run, nothing built. The sequel to `plain-casts.md
 ## 1. How common it is
 
 - **The 28 saved stories:** no plain cast in 136 turns. Three heroes are casters and their stories have one or two pages, so this says nothing about how often a player will cast.
-- **The saved eval runs** (1,350 page files): 30 plain casts of a known spell, 10 of them the loose "tries to cast a light spell". The player-bots hardly ever cast by name.
+- **The saved eval runs** (1,350 page files): 30 plain casts of a known spell, 8 of them the loose "cast a light spell". The player-bots hardly ever cast by name.
 - **The frozen sets have no plain cast of a known spell by a hero in a fight.** Every fight line with "casts" is a refusal or two acts in one round. So no run has ever measured it.
 
 `spikes/plain-casts-441/survey.fsx` counts them.
@@ -44,7 +44,7 @@ Without the two unfair lines, head in round 2 is 39 of 48 outside a fight, not 3
 | The act's words name the cast | 15 | 1 |
 | They paraphrase it | 2 | 36 |
 
-This is a link and not yet a proof: the 54 answers come from seven lines, and each line mostly goes one way. Outside a fight the link is weak (44 of 87 against 36 of 153 cast by the Interpreter). `spikes/plain-casts-441/intents.fsx` counts it.
+This is a link and not yet a proof: the 54 answers come from six lines, and all 36 lost ones from three of them. Outside a fight the link is weak (44 of 87 against 36 of 153 cast by the Interpreter). `spikes/plain-casts-441/intents.fsx` counts it.
 
 Both prompts also list the kinds without Cast. It is told only in the note after the player's words. In a fight the prompt has "never add a spell" since #397, and Impossible covers "a second action in the same round", which is the reason most of the refusals give. #404's runs are older than "never add a spell".
 
