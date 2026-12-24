@@ -36,12 +36,7 @@ let foeOrders
     let name id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
     let struck attacker target =
-        lastRound
-        |> List.exists (fun action ->
-            action.Actor = attacker
-            && (match action.Kind with
-                | Attack(id, _) -> id = target
-                | _ -> false))
+        lastRound |> List.exists (fun action -> action.Actor = attacker && blowAt action.Kind = Some target)
 
     let given =
         orders

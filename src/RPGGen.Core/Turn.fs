@@ -83,6 +83,13 @@ module ActionKinds =
         | Cast(spell, targets) when Spells.tryFind (Id.spell spell) |> Option.exists Spells.harms -> Some targets
         | _ -> None
 
+    /// Whom the act strikes at with a weapon: an attack, or a spell that lands with a weapon's hit (#405, #423).
+    let blowAt (kind: ActionKind) =
+        match kind with
+        | Attack(target, _)
+        | Cast(SpellId(Spells.Carried _), target :: _) -> Some target
+        | _ -> None
+
 /// Party actions come from the Interpreter; in Phase 5 foes' actions (chosen by the model, rolled by code) use the
 /// same type, so a combat round is just a longer action list, stored in initiative order. The fight's order of battle
 /// (World.Combat) says whose side each actor is on.
