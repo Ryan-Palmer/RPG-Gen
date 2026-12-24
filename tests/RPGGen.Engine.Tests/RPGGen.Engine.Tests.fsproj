@@ -9,6 +9,7 @@
     <Compile Include="Arbs.fs" />
     <Compile Include="Snapshot.fs" />
     <Compile Include="JsonTests.fs" />
+    <Compile Include="CopperLogsTests.fs" />
     <Compile Include="SchemaTests.fs" />
     <Compile Include="FightSchemaTests.fs" />
     <Compile Include="StickyDcTests.fs" />
@@ -44,9 +45,9 @@
     <Compile Include="InterpreterViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
-    <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="BlowTests.fs" />
+    <Compile Include="CastQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="DeathsTests.fs" />
@@ -59,6 +60,7 @@
     <Compile Include="CharacterStoreTests.fs" />
     <Compile Include="MusicTests.fs" />
     <Compile Include="ClipsTests.fs" />
+    <Compile Include="PitchTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

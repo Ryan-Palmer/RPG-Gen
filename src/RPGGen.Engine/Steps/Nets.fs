@@ -16,8 +16,6 @@ type Counted =
         Kept: Llm.CallRecord list
         /// Ops code dropped or changed, each under its key's name.
         Dropped: (string * Op) list
-        /// The legality questions asked (#245), both passes.
-        Legal: Legality.Checked list
     }
 
 /// A key in a page's timings, and how it is read. None: written outside this table (`Pipeline`, and
@@ -63,9 +61,6 @@ let private kept (name: string) = key name (fun counted -> float (by [ name ] co
 
 let private drops (name: string) = key name (fun counted -> float (droppedAs name counted.Dropped).Length)
 
-let private legal (name: string) (counts: Legality.Checked -> bool) =
-    key name (fun counted -> counted.Legal |> List.filter counts |> List.length |> float)
-
 /// Written outside this table.
 let private elsewhere (name: string) = Some { Name = name; Read = None }
 
@@ -86,6 +81,8 @@ let harmDropped, xpDropped, proneDropped = "harmdropped", "xpdropped", "pronedro
 /// The nets: the Interpreter's side first, then the Resolver's, then a fight's.
 let all: Net list =
     [ acts "attack" (countOf "attackasked" "attacker") (seconds "attacker") (count "attackchanged")
+      // A cast the Interpreter missed (#333).
+      acts "missedCast" (count "spellasked") (seconds "caster") (count "spellmade")
       // A blow at a thing (#314).
       acts "blow" (count "blowasked") (seconds "blowcheck") (count "blowplayed")
       net "target" (countOf "targetasked" "targets") (seconds "targets") None None
@@ -98,6 +95,8 @@ let all: Net list =
       // At a set piece (#275): does an act meet a part, and was it a try? Its events tell what came of them.
       net "part" (countOf "partasked" "partcheck") (seconds "partcheck") None None
       net "try" (countOf "tryasked" "trycheck") (seconds "trycheck") None None
+      // A gift the player's words told (#261): did the last page offer it? It fires when it did not (`Denials.Told`).
+      net "offer" (count "giftasked") (seconds "offercheck") (count "gifttold") None
       // Someone asked to join the party (#224): it fires when they come.
       net "join" (count "joinasked") (seconds "joincheck") (count "joinyes") None
       acts "roll" (count "rollasked") (seconds "rollcheck") (count "rollsettled")
@@ -114,6 +113,7 @@ let all: Net list =
       acts "ruleDrops" None None (drops "ruledropped")
       // Charges for SRD gear set to the SRD price, as the Resolver wrote them (#133, `Rulings.fixPrices`).
       acts "fixPrices" None None (drops "pricefixed")
+      acts "idleOps" None None (drops "idledropped")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
@@ -125,7 +125,6 @@ let all: Net list =
       acts "careTwice" None None (kept "caredropped")
       // The question and its new-place call; "movemade": it made the kept answer's party move (#182).
       net "partyMove" None (secondsOf "movecheck" [ "movecheck"; "newplace" ]) None (elsewhere "movemade")
-      acts "legality" (legal "legalasked" (fun _ -> true)) (seconds "legalcheck") (legal "legalrefused" _.Refused)
       // A companion's own moves and attitudes, held for them (#224); "companionstayed": of those, the ones nobody
       // parted by.
       net
@@ -148,6 +147,11 @@ let private others =
       count "persontold"
       count "personyes"
       count "personunclear"
+      // What the reader read them as wanting (#261).
+      count "askedthing"
+      count "askeddeed"
+      count "askedreward"
+      count "askedowed"
       // The class someone who joins takes up, and how an ask to join came out (#224; "joinoutside": words that may ask it, and
       // nobody asked).
       seconds "joinclass"
@@ -158,10 +162,7 @@ let private others =
       drops "slipdropped"
       countOf "gearfound" "geardropped"
       // Promises the kept answer pays only in part (#270).
-      kept "promisepart"
-      // Some order with missing odds or too little mass; and NO at least half in every order, not refused.
-      legal "legalunclear" Legality.unclear
-      legal "legalnear" Legality.near ]
+      kept "promisepart" ]
     |> List.choose id
 
 let private keysOf (net: Net) = List.choose id [ net.Asked; net.Seconds; net.Fired; net.Changed ]

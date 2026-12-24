@@ -38,6 +38,11 @@ export class Book {
     return this.turning !== undefined;
   }
 
+  /** When the leaf in the air has landed; at once if there is none. */
+  get landed(): Promise<void> {
+    return this.turning ?? Promise.resolve();
+  }
+
   /** Lay down a spread with no animation (landing any leaf in the air first, and dropping any turn queued behind it). */
   show(spread: Spread): void {
     this.shown++;
@@ -60,8 +65,11 @@ export class Book {
     }
     // No leaf with reduced motion, when the pages are stacked on a narrow screen (see book.css), or in a hidden
     // tab (animations do not run there, so the leaf would hang until the fallback timer).
-    if (document.hidden || reducedMotion() || window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)").matches) {
+    const stacked = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)").matches;
+    if (document.hidden || reducedMotion() || stacked) {
       this.show(spread);
+      // The reader was at the foot of the last page: go to the top of this one (its words, while it is being written).
+      if (stacked) (this.right.querySelector(".live") ? this.right : this.spread).scrollIntoView();
       this.root.classList.remove("fade-in");
       void this.root.offsetWidth; // restart the (short, non-moving) fade
       this.root.classList.add("fade-in");

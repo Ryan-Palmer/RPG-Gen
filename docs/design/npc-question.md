@@ -1,5 +1,8 @@
 # The person asked answers one closed question (#263)
 
+> Since #261 (23 Dec, `docs/design/honest-gains.md`) the legality question named below is gone; the reader's *told* now
+> refuses a gift by code.
+
 Written 21 Dec, before any code; revised the same day after the advisor's review, still before any code. The redesign of #253 (`npc-agents.md` section 13). Branch
 `claude/npc-question-263-812ba0`, from v2 b81a7e8.
 

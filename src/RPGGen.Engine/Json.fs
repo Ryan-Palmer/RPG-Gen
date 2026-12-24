@@ -8,7 +8,7 @@ open System.Text.Json.Serialization
 ///   a case holding one record is { "Case": { ...record } }, single-case id unions are plain strings,
 ///   None is left out when writing, and a missing or null field reads as None, so new option fields never
 ///   break old logs (model output writes null; that reads as None too).
-let fsharpOptions =
+let private fsharpOptions =
     JsonFSharpOptions
         .Default()
         .WithUnionExternalTag()

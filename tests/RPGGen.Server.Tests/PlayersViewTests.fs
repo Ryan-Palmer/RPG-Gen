@@ -4,13 +4,8 @@
 module RPGGen.Server.Tests.PlayersViewTests
 
 open System
-open System.IO
-open System.Text
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
@@ -143,34 +138,63 @@ let private leaks (text: string) =
     ((secrets @ notebookLines) |> List.filter text.Contains)
     @ (if text.Contains "\"Seed\"" then [ "Seed" ] else [])
 
-let private body (context: HttpContext) = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
+/// The events of what the arc makes on the canned story's world.
+let private arcMade (ops: Op list) =
+    let context: Decide.Context =
+        { Rng = Rng.seeded 7UL
+          AttackedThisPage = Set.empty
+          Denials = None
+          MayStopFighting = Set.empty
+          RoundPage = false
+          Budget = Decide.Budget.Unchecked }
 
-let private contextWith (input: string) =
-    let context = DefaultHttpContext()
+    let _, made, rejected = Decide.applyOps context Fixture.story.World ops
+    Expect.isEmpty rejected "made"
+    made
 
-    context.RequestServices <-
-        ServiceCollection()
-            .AddGiraffe()
-            .AddSingleton<Json.ISerializer>(Json.Serializer(RPGGen.Engine.Json.options))
-            .BuildServiceProvider()
+let private wennaMade concept look =
+    CreateCharacter
+        { Name = "Wenna Saltgrave"
+          Pronouns = None
+          Concept = concept
+          Visual = look
+          Description = look
+          StatBlock = None
+          Attitude = Indifferent
+          Place = Place "here"
+          Carrying = [] }
 
-    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes input)
-    context.Request.ContentType <- "application/json"
-    context.Response.Body <- new MemoryStream()
-    context
+let private foundryMade =
+    CreateLocation
+        { Name = "Tallow Foundry"
+          Description = "where the bell is broken up"
+          Visual = "a foundry"
+          ConnectTo = Some(Place "here")
+          WayThere = "the way to Tallow Foundry"
+          WayBack = "the way back"
+          PartyEntersNow = false }
 
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
+let private sealMade =
+    CreateItem
+        { Name = "Brass Seal"
+          Description = "the guild's seal"
+          Category = ItemCategory.Gear
+          SrdKey = None
+          ValueCp = None
+          Destination = Destination "here"
+          Quantity = 1 }
 
-/// A story folder holding `story`, for the handlers.
-let private stored () =
-    let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
-    let stories = Store.StoriesRoot root
-    Expect.isOk (Store.create stories story.Header) "created"
+/// The canned story with one more page, on which the arc wrote `arced`.
+let private withArcPage narration arced : Store.Story =
+    let last = List.last Fixture.story.Pages
 
-    for page in story.Pages do
-        Expect.isOk (Store.append stories story.Header.Id page) $"page {page.Number}"
-
-    root, stories
+    { Fixture.story with
+        Pages =
+            Fixture.story.Pages
+            @ [ { last with
+                    Number = last.Number + 1
+                    Narration = narration
+                    Arced = Some arced } ] }
 
 [<Tests>]
 let tests =
@@ -210,55 +234,13 @@ let tests =
           }
 
           test "people and places the arc made stay hidden until a page names them (#211)" {
-              let world = Fixture.story.World
-
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, made, rejected =
-                  Decide.applyOps
-                      context
-                      world
-                      [ CreateCharacter
-                            { Name = "Wenna Saltgrave"
-                              Pronouns = None
-                              Concept = "a smuggler"
-                              Visual = "a smuggler"
-                              Description = "a smuggler"
-                              StatBlock = None
-                              Attitude = Indifferent
-                              Place = Place "here"
-                              Carrying = [] }
-                        CreateLocation
-                            { Name = "Tallow Foundry"
-                              Description = "where the bell is broken up"
-                              Visual = "a foundry"
-                              ConnectTo = Some(Place "here")
-                              WayThere = "the way to Tallow Foundry"
-                              WayBack = "the way back"
-                              PartyEntersNow = false } ]
-
-              Expect.isEmpty rejected "made"
-              let last = List.last Fixture.story.Pages
-
-              let withPage narration =
-                  { Fixture.story with
-                      Pages =
-                          Fixture.story.Pages
-                          @ [ { last with
-                                  Number = last.Number + 1
-                                  Narration = narration
-                                  Arced = Some made } ] }
+              let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade ]
+              let withPage narration = withArcPage narration made
 
               let shows (view: StoryView.StoryView) =
-                  view.Places |> List.exists (fun place -> place.Name = "Tallow Foundry"),
-                  view.Places
-                  |> List.exists (fun place -> place.Exits |> List.exists (fun exit -> exit.ToName = "Tallow Foundry")),
+                  view.Map.Places |> List.exists (fun place -> place.Name = "Tallow Foundry"),
+                  view.Map.Places
+                  |> List.exists (fun place -> place.Ways |> List.exists (fun exit -> exit.ToName = "Tallow Foundry")),
                   view.People |> List.exists (fun person -> person.Name = "Wenna Saltgrave")
 
               Expect.equal (shows (StoryView.ofStory (withPage "The rain goes on."))) (false, false, false) "hidden"
@@ -270,32 +252,7 @@ let tests =
           }
 
           test "once named, the book shows the look written for what the arc made, never its role (#243)" {
-              let world = Fixture.story.World
-
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, made, rejected =
-                  Decide.applyOps
-                      context
-                      world
-                      [ CreateCharacter
-                            { Name = "Wenna Saltgrave"
-                              Pronouns = None
-                              Concept = "a corrupt customs official"
-                              Visual = PlayersView.publicLook
-                              Description = PlayersView.publicLook
-                              StatBlock = None
-                              Attitude = Indifferent
-                              Place = Place "here"
-                              Carrying = [] } ]
-
-              Expect.isEmpty rejected "made"
+              let made = arcMade [ wennaMade "a corrupt customs official" PlayersView.publicLook ]
 
               let wenna =
                   made
@@ -305,18 +262,14 @@ let tests =
                       | _ -> None)
 
               let look = "a thin woman in a grey oilskin, ink on her fingers"
-              let last = List.last Fixture.story.Pages
 
-              let named =
-                  { Fixture.story with
-                      Pages =
-                          Fixture.story.Pages
-                          @ [ { last with
-                                  Number = last.Number + 1
-                                  Narration = "Wenna Saltgrave looks up from her desk."
-                                  Arced = Some(made @ [ LookWritten(EntityRef.Character wenna, look, look) ]) } ] }
+              let view =
+                  StoryView.ofStory (
+                      withArcPage
+                          "Wenna Saltgrave looks up from her desk."
+                          (made @ [ LookWritten(EntityRef.Character wenna, look, look) ])
+                  )
 
-              let view = StoryView.ofStory named
               let person = view.People |> List.find (fun person -> person.Name = "Wenna Saltgrave")
               Expect.equal person.Visual look "the People tab draws her look"
               Expect.equal person.Description look "and describes her by it"
@@ -326,81 +279,27 @@ let tests =
           }
 
           testTask "the quill, the asker and the book offer nothing the arc made before a page names it (#238)" {
-              let world = Fixture.story.World
-
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, made, rejected =
-                  Decide.applyOps
-                      context
-                      world
-                      [ CreateCharacter
-                            { Name = "Wenna Saltgrave"
-                              Pronouns = None
-                              Concept = "a smuggler"
-                              Visual = "a smuggler"
-                              Description = "a smuggler"
-                              StatBlock = None
-                              Attitude = Indifferent
-                              Place = Place "here"
-                              Carrying = [] }
-                        CreateLocation
-                            { Name = "Tallow Foundry"
-                              Description = "where the bell is broken up"
-                              Visual = "a foundry"
-                              ConnectTo = Some(Place "here")
-                              WayThere = "the way to Tallow Foundry"
-                              WayBack = "the way back"
-                              PartyEntersNow = false }
-                        CreateItem
-                            { Name = "Brass Seal"
-                              Description = "the guild's seal"
-                              Category = ItemCategory.Gear
-                              SrdKey = None
-                              ValueCp = None
-                              Destination = Destination "here"
-                              Quantity = 1 } ]
-
-              Expect.isEmpty rejected "made"
-              let last = List.last Fixture.story.Pages
+              let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade; sealMade ]
               let names = [ "Wenna"; "Saltgrave"; "Tallow"; "Brass Seal"; "smuggler"; "guild's seal" ]
 
-              let storyWith narration : Store.Story =
-                  { Fixture.story with
+              let storyWith narration =
+                  { withArcPage narration made with
                       Header =
                           { Fixture.story.Header with
-                              Id = $"arc-made-{Guid.NewGuid():N}" }
-                      Pages =
-                          Fixture.story.Pages
-                          @ [ { last with
-                                  Number = last.Number + 1
-                                  Narration = narration
-                                  Arced = Some made } ] }
+                              Id = $"arc-made-{Guid.NewGuid():N}" } }
 
               let served (story: Store.Story) : Task<string * int> =
                   task {
-                      let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
-                      let stories = Store.StoriesRoot root
+                      use folder = new Fixture.Stories()
+                      let stories = folder.Root
                       let id = story.Header.Id
-                      Expect.isOk (Store.create stories story.Header) "created"
+                      Fixture.store stories story.Header story.Pages
 
-                      for page in story.Pages do
-                          Expect.isOk (Store.append stories id page) $"page {page.Number}"
-
-                      try
-                          let commands = contextWith ""
-                          let! _ = Quill.commands stories id finish commands
-                          let checking = contextWith """{"Input":"/go the way to Tallow Foundry"}"""
-                          let! _ = Quill.check stories id finish checking
-                          return body commands, checking.Response.StatusCode
-                      finally
-                          Directory.Delete(root, true)
+                      let commands = Http.request "POST" ""
+                      let! _ = Quill.commands stories id Http.finish commands
+                      let checking = Http.request "POST" """{"Input":"/go the way to Tallow Foundry"}"""
+                      let! _ = Quill.check stories id Http.finish checking
+                      return Http.answer commands, checking.Response.StatusCode
                   }
 
               let unnamed = storyWith "Two strangers argue by the old forge."
@@ -467,48 +366,7 @@ let tests =
 
           test
               "what the arc made is revealed by any words the players read, a distinctive word of its name, or the party's hands (#238)" {
-              let world = Fixture.story.World
-
-              let context: Decide.Context =
-                  { Rng = Rng.seeded 7UL
-                    AttackedThisPage = Set.empty
-                    Denials = None
-                    MayStopFighting = Set.empty
-                    RoundPage = false
-                    Budget = Decide.Budget.Unchecked }
-
-              let _, made, rejected =
-                  Decide.applyOps
-                      context
-                      world
-                      [ CreateCharacter
-                            { Name = "Wenna Saltgrave"
-                              Pronouns = None
-                              Concept = "a smuggler"
-                              Visual = "a smuggler"
-                              Description = "a smuggler"
-                              StatBlock = None
-                              Attitude = Indifferent
-                              Place = Place "here"
-                              Carrying = [] }
-                        CreateLocation
-                            { Name = "Tallow Foundry"
-                              Description = "where the bell is broken up"
-                              Visual = "a foundry"
-                              ConnectTo = Some(Place "here")
-                              WayThere = "the way to Tallow Foundry"
-                              WayBack = "the way back"
-                              PartyEntersNow = false }
-                        CreateItem
-                            { Name = "Brass Seal"
-                              Description = "the guild's seal"
-                              Category = ItemCategory.Gear
-                              SrdKey = None
-                              ValueCp = None
-                              Destination = Destination "here"
-                              Quantity = 1 } ]
-
-              Expect.isEmpty rejected "made"
+              let made = arcMade [ wennaMade "a smuggler" "a smuggler"; foundryMade; sealMade ]
 
               let pick chooser = made |> List.pick chooser
 
@@ -537,6 +395,7 @@ let tests =
                       Summary = "It rains."
                       Shot = None
                       Asides = None
+                      Counter = None
                       Arced = Some made }
 
               let hiddenAfter (page: Page) (events: Event list) (changeWorld: World -> World) =
@@ -606,9 +465,9 @@ let tests =
                   "only as the name writes it"
 
               // 1: what the party holds, or carries in something they hold, and who is in the party.
-              let mira = world.Party.Head
+              let mira = Fixture.story.World.Party.Head
 
-              let pack = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira) |> _.Id
+              let pack = Fixture.story.World.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy mira) |> _.Id
 
               Expect.isFalse ((hiddenAfter quiet [ ItemTransferred(sealId, HeldBy mira) ] id).Contains seal) "in hand"
 
@@ -655,9 +514,9 @@ let tests =
                   "the party's own events still show"
           }
 
-          test "the text page's sheet is the players' summary" {
-              let sheet = (StoryView.ofStory story).Sheet
-              Expect.stringContains sheet "PARTY:" "the party heading (the text page's e2e test looks for it)"
+          test "the table's sheet is the players' summary" {
+              let sheet = (StoryView.ofStory story).TableSheet
+              Expect.stringContains sheet "PARTY:" "the party heading"
               Expect.stringContains sheet "Mira" "a member"
               Expect.stringContains sheet "walk along the shore" "an open exit"
               Expect.equal (leaks sheet) [] "nothing hidden"
@@ -691,38 +550,26 @@ let tests =
 
           testTask "the suggestions route sends the model nothing hidden (#43)" {
               // Under an id of its own: the turn test below holds this story's pen while it runs.
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
               let id = $"suggest-{Guid.NewGuid():N}"
-              Expect.isOk (Store.create stories { story.Header with Id = id }) "created"
-
-              for page in story.Pages do
-                  Expect.isOk (Store.append stories id page) $"page {page.Number}"
+              Fixture.store stories { story.Header with Id = id } story.Pages
 
               let prompts = Collections.Concurrent.ConcurrentQueue<string>()
 
               let backend: Backend.Backend =
-                  { Tales = []
-                    Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-                    Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
-                    Suggest =
-                      fun prompt _ ->
-                          prompts.Enqueue prompt
-                          Task.FromResult(Ok FakeEngine.suggestions)
-                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-                    RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
-                    Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
+                  { Fixture.unused with
+                      Suggest =
+                          fun prompt _ ->
+                              prompts.Enqueue prompt
+                              Task.FromResult(Ok FakeEngine.suggestions) }
 
-              try
-                  let context = contextWith ""
-                  let! _ = Suggest.suggestions stories backend (Pictures.none ()) id finish context
-                  Expect.equal context.Response.StatusCode 200 "answered"
-                  Expect.equal prompts.Count 1 "one model call"
-                  Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
-                  Expect.equal (leaks (body context)) [] "nothing hidden in the reply"
-              finally
-                  Directory.Delete(root, true)
+              let context = Http.request "POST" ""
+              let! _ = Suggest.suggestions stories backend (Pictures.none ()) id Http.finish context
+              Expect.equal context.Response.StatusCode 200 "answered"
+              Expect.equal prompts.Count 1 "one model call"
+              Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
+              Expect.equal (leaks (Http.answer context)) [] "nothing hidden in the reply"
           }
 
           test "the asker's prompt holds nothing hidden (#120)" {
@@ -734,44 +581,32 @@ let tests =
           }
 
           testTask "the ask route sends the model nothing hidden (#120)" {
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-players-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
               let id = $"ask-{Guid.NewGuid():N}"
-              Expect.isOk (Store.create stories { story.Header with Id = id }) "created"
-
-              for page in story.Pages do
-                  Expect.isOk (Store.append stories id page) $"page {page.Number}"
+              Fixture.store stories { story.Header with Id = id } story.Pages
 
               let prompts = Collections.Concurrent.ConcurrentQueue<string>()
 
               let backend: Backend.Backend =
-                  { Tales = []
-                    Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-                    Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
-                    Suggest = fun _ _ -> Task.FromResult(Error "not used")
-                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-                    RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
-                    Ask =
-                      fun schema prompt _ ->
-                          prompts.Enqueue schema
-                          prompts.Enqueue prompt
-                          Task.FromResult(Ok(FakeEngine.answer prompt)) }
+                  { Fixture.unused with
+                      Ask =
+                          fun schema prompt _ ->
+                              prompts.Enqueue schema
+                              prompts.Enqueue prompt
+                              Task.FromResult(Ok(FakeEngine.answer prompt)) }
 
-              try
-                  let context = contextWith """{"Question":"/ask is anything hidden here?"}"""
-                  let! _ = Questions.ask stories backend (Pictures.none ()) id finish context
-                  Expect.equal context.Response.StatusCode 200 "answered"
-                  Expect.equal prompts.Count 2 "one model call: its schema and prompt"
+              let context = Http.request "POST" """{"Question":"/ask is anything hidden here?"}"""
+              let! _ = Questions.ask stories backend (Pictures.none ()) id Http.finish context
+              Expect.equal context.Response.StatusCode 200 "answered"
+              Expect.equal prompts.Count 2 "one model call: its schema and prompt"
 
-                  Expect.isFalse
-                      (prompts |> Seq.exists _.Contains("secret-vault"))
-                      "no hidden place id in the schema or prompt"
+              Expect.isFalse
+                  (prompts |> Seq.exists _.Contains("secret-vault"))
+                  "no hidden place id in the schema or prompt"
 
-                  Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
-                  Expect.equal (leaks (body context)) [] "nothing hidden in the reply"
-              finally
-                  Directory.Delete(root, true)
+              Expect.equal (prompts |> Seq.collect leaks |> Seq.toList) [] "nothing hidden in the prompt"
+              Expect.equal (leaks (Http.answer context)) [] "nothing hidden in the reply"
           }
 
           test "a place behind a hidden exit shows once the party has been there" {
@@ -785,8 +620,72 @@ let tests =
                                   Number = last.Number + 1
                                   Events = [ PartyMoved(vault, story.World.Party) ] } ] }
 
-              let names = (StoryView.ofStory visited).Places |> List.map _.Name
+              let names = (StoryView.ofStory visited).Map.Places |> List.map _.Name
               Expect.contains names "secret-vault-name" "reached, so known"
+          }
+
+          test "the map sends nothing of what is under the shroud, nor how much there is (#340)" {
+              let last = List.last Fixture.story.Pages
+              let here = Fixture.story.World.PartyLocation
+
+              let place id exits =
+                  LocationCreated
+                      { Id = LocationId id
+                        Name = $"{id}-name"
+                        Description = $"{id}-told"
+                        Visual = $"{id}-look"
+                        Exits =
+                          [ for toward in exits ->
+                                { To = LocationId toward
+                                  Label = $"{id}-way"
+                                  Tags = Set.empty } ]
+                        Tags = Set.empty }
+
+              let way id tags =
+                  ExitAdded(
+                      here,
+                      { To = LocationId id
+                        Label = $"open-to-{id}"
+                        Tags = Set.ofList tags }
+                  )
+
+              let after events =
+                  let page =
+                      { last with
+                          Number = last.Number + 1
+                          Events = events }
+
+                  let before = Fixture.story.Pages
+
+                  let page =
+                      { page with
+                          Events = page.Events @ (Chart.drawn (before @ [ page ]) |> Option.toList) }
+
+                  let story =
+                      { Fixture.story with
+                          Pages = before @ [ page ] }
+
+                  StoryView.ofStory story,
+                  [ Json.serialize (StoryView.ofStory story)
+                    Json.serialize (StoryView.eventForPlayers (Shared.PageReady page)) ]
+
+              let few, _ = after [ place "zsight" []; way "zsight" [] ]
+
+              let many, sent =
+                  after
+                      [ place "zsight" [ "zbeyond" ]
+                        place "zbeyond" [ "zfar" ]
+                        place "zfar" []
+                        place "zhidden" []
+                        way "zsight" []
+                        way "zhidden" [ "hidden" ] ]
+
+              for text in sent do
+                  for hidden in [ "zbeyond"; "zfar"; "zhidden"; "zsight-told"; "zsight-look"; "zsight-way" ] do
+                      Expect.isFalse (text.Contains hidden) $"{hidden} is not sent"
+
+              Expect.stringContains sent.Head "zsight-name" "the place in sight is"
+              Expect.equal many.Map few.Map "the map is the same whatever else there is"
           }
 
           test "only the party and the people met are named (#91)" {
@@ -863,97 +762,65 @@ let tests =
                                         )
                                         PartyMoved(vault, story.World.Party) ] } ] }
 
-              let places = (StoryView.ofStory moved).Places
+              let places = (StoryView.ofStory moved).Map.Places
               let find id = places |> List.find (fun place -> place.Id = Id.location id)
               Expect.isTrue (find vault).Here "the party is in the vault"
-              Expect.isTrue (find vault).Visited "here is visited"
+              Expect.equal (find vault).State "visited" "here is visited"
               Expect.isFalse (find start).Here "left the old place"
-              Expect.isTrue (find start).Visited "but it was visited"
-              Expect.isFalse (find rumoured).Visited "only heard of"
+              Expect.equal (find start).State "visited" "but it was visited"
+              Expect.equal (find rumoured).State "sight" "a way leads there"
+              Expect.equal (find rumoured).Description "" "nothing told of it but its name"
 
-              Expect.isFalse
-                  ((find start).Exits |> List.exists (fun exit -> exit.To = Id.location vault))
-                  "the hidden exit to a visited place stays hidden"
+              Expect.isTrue
+                  ((find start).Ways |> List.exists (fun exit -> exit.To = Id.location vault))
+                  "the party went by the hidden way, so they know it"
           }
 
           testTask "the story list sends no seed" {
-              let root, stories = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              Fixture.store stories story.Header story.Pages
 
-              try
-                  let context = contextWith ""
+              let context = Http.request "POST" ""
 
-                  let! _ =
-                      Program.listStories
-                          { Stories = stories
-                            Characters = Fixture.noCharacters
-                            Backend =
-                              { Tales = []
-                                Opening = (fun _ _ _ _ -> Task.FromResult(Error "not used"))
-                                Turn = (fun _ _ _ _ _ -> Task.FromResult(Error "not used"))
-                                Suggest = (fun _ _ -> Task.FromResult(Error "not used"))
-                                Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-                                RollWorld = (fun _ _ -> Task.FromResult(Error "not used"))
-                                Chronicle = (fun _ _ -> Task.FromResult(Error "not used"))
-                                Ask = (fun _ _ _ -> Task.FromResult(Error "not used")) }
-                            Pictures = Pictures.none ()
-                            Voice = Voice.silent () }
-                          finish
-                          context
+              let! _ = Program.listStories (Fixture.services stories Fixture.unused) Http.finish context
 
-                  let text = body context
-                  Expect.stringContains text story.Header.Id "the story is listed"
-                  Expect.equal (leaks text) [] "no seed"
-              finally
-                  Directory.Delete(root, true)
+              let text = Http.answer context
+              Expect.stringContains text story.Header.Id "the story is listed"
+              Expect.equal (leaks text) [] "no seed"
           }
 
           testTask "a turn's events carry no beat, ops, notebook or seed" {
-              let root, stories = stored ()
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              Fixture.store stories story.Header story.Pages
               let page = List.last story.Pages
 
               let backend: Backend.Backend =
-                  { Tales = []
-                    Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-                    Turn =
-                      fun _ _ _ emit _ ->
-                          emit (Shared.Resolved(page.Beat, "summary", 1, None))
+                  { Fixture.unused with
+                      Turn =
+                          fun _ _ _ emit _ ->
+                              emit (Shared.Resolved(page.Beat, "summary", 1, None))
 
-                          emit (
-                              Shared.PageReady
-                                  { page with
-                                      Number = story.Pages.Length }
-                          )
-
-                          Task.FromResult(
-                              Ok(
-                                  Shared.Written
+                              emit (
+                                  Shared.PageReady
                                       { page with
                                           Number = story.Pages.Length }
                               )
-                          )
-                    Suggest = fun _ _ -> Task.FromResult(Error "not used")
-                    Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-                    RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-                    Chronicle = fun _ _ -> Task.FromResult(Error "not used")
-                    Ask = fun _ _ _ -> Task.FromResult(Error "not used") }
 
-              try
-                  let context = contextWith """{"Input":"We look around."}"""
+                              Task.FromResult(
+                                  Ok(
+                                      Shared.Written
+                                          { page with
+                                              Number = story.Pages.Length }
+                                  )
+                              ) }
 
-                  let! _ =
-                      Program.takeTurn
-                          { Stories = stories
-                            Characters = Fixture.noCharacters
-                            Backend = backend
-                            Pictures = Pictures.none ()
-                            Voice = Voice.silent () }
-                          story.Header.Id
-                          finish
-                          context
+              let context = Http.request "POST" """{"Input":"We look around."}"""
 
-                  let text = body context
-                  Expect.stringContains text "event: PageReady" "the page was sent"
-                  Expect.equal (leaks text) [] "nothing hidden in the stream"
-              finally
-                  Directory.Delete(root, true)
+              let! _ = Program.takeTurn (Fixture.services stories backend) story.Header.Id Http.finish context
+
+              let text = Http.answer context
+              Expect.stringContains text "event: PageReady" "the page was sent"
+              Expect.equal (leaks text) [] "nothing hidden in the stream"
           } ]

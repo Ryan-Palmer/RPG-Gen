@@ -400,6 +400,7 @@ let private blank: Page =
       Plotted = None
       Arced = None
       Interpreted = None
+      Counter = None
       Cast = None
       FirstOps = None
       FirstRejected = None
