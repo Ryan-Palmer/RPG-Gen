@@ -152,3 +152,7 @@ stew" has both heroes buy two bowls, and "we hand the bell-ringer a coin" has bo
 
 **Is it paid twice?** Saved pages of "we" lines that pay, no model (`GoldChanged`): with one hero paying in the plan, 0 of 31 paid pages took coin
 from both; with two, 1 of 12. So it is seldom, but 12 pages are few, and A makes such plans common.
+
+**Shared purchases, before the run (asked by the coordinator; no mark).** `purchase.json`: 10 lines by another fresh author, in which "we"
+buy or hire one thing once. The whole page is played once on each arm (`pages.fsx`). Counted: pages where both heroes lose coin
+(`GoldChanged`). If A has two more than head, a small Core rule is proposed before anything lands.

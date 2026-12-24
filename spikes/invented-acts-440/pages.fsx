@@ -1,5 +1,6 @@
-// #440, reported and no mark: the whole page of a line that names one hero in a dangerous place. Does the other hero stay in it?
-// NEEDS THE GPU, eval mode.   run.sh <build folder> idle.fsx <items.json> <out.jsonl>
+// #440, reported and no mark: whole pages, for idle.json (one hero named in a dangerous place: does the other stay in the page?)
+// and purchase.json (the party buys one thing once: do both heroes pay?).
+// NEEDS THE GPU, eval mode.   run.sh <build folder> pages.fsx <items.json> <out.jsonl>
 open System
 open System.IO
 open System.Text.Json
@@ -11,7 +12,7 @@ open RPGGen.Eval
 type Item = { Id: int; Group: string; Run: string; Scenario: string; Seed: int; Page: int; Input: string }
 
 let args = fsi.CommandLineArgs |> Array.skip 1
-let items = JsonSerializer.Deserialize<Item list>(File.ReadAllText args[0]) |> List.filter (fun item -> item.Group = "idle")
+let items = JsonSerializer.Deserialize<Item list>(File.ReadAllText args[0])
 let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults
 let mode = (ModelGuard.detect "before the run").GetAwaiter().GetResult()
 
