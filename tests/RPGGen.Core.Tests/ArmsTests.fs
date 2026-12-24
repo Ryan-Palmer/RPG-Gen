@@ -236,8 +236,7 @@ let tests =
                   let fought, _ = met { person with Concept = concept } |> begins
                   let calm = Evolve.fold fought [ FightEnded FightEnd.Surrendered ]
 
-                  let joined =
-                      apply calm [ JoinParty(who, "fighter") ] |> fst
+                  let joined = apply calm [ JoinParty(who, "fighter") ] |> fst
 
                   let left = apply joined [ LeaveParty(who, Hostile) ] |> fst
                   let kit = left.Characters[who].Attacks.Head
