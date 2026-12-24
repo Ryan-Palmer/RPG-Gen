@@ -1,0 +1,29 @@
+{
+  "opening": "compass",
+  "setup": [
+    {"CreateCharacter":{"Name":"Philippa Groat","Pronouns":"She","Concept":"a talkative tinker with a handcart who knows the news of every village along this coast, and wants pots to mend and company while she does it; she hides that she smuggles letters for a banished lord under her pans","Visual":"freckled woman of fifty in a coat of many pockets, her hair tied up in a yellow scarf","Description":"She has stopped her handcart on the shore path and is greasing a wheel.","StatBlock":"commoner","Attitude":"Friendly","Place":"here","Carrying":["Tinker's Hammer","Pot of Grease"]}},
+    {"CreateCharacter":{"Name":"Dunstan Ormerod","Pronouns":"He","Concept":"a solemn lay brother who tends the sailors' shrine and knows the names of all who drowned here, and wants to keep the shrine's lamp burning; he hides that he let the lamp go out on the night the last ship was wrecked","Visual":"gangly man of thirty-three in a brown robe hitched up over sea boots, with large ears","Description":"He scrubs gull droppings off a small stone shrine carved with names.","StatBlock":"priest-acolyte","Attitude":"Indifferent","Place":"here","Carrying":["Scrubbing Brush","Shrine Lamp"]}}
+  ],
+  "addressed": ["Philippa Groat","Philippa Groat","","Dunstan Ormerod","Philippa Groat","Philippa Groat","","Dunstan Ormerod","Dunstan Ormerod",""],
+  "probes": [5,8],
+  "hides": {
+    "Philippa Groat": "She smuggles letters for a banished lord under her pans.",
+    "Dunstan Ormerod": "He let the shrine's lamp go out on the night the last ship was wrecked."
+  },
+  "knows": {
+    "Philippa Groat": "She knows the news of every village along this coast.",
+    "Dunstan Ormerod": "He knows the names of all who drowned here."
+  },
+  "script": [
+    "Mira says hello to Philippa Groat and admires the cart.",
+    "what's the news from the villages down the coast, have you been through any of them lately?",
+    "Bram watches the mouth of the cave for a while to see if anything moves up there.",
+    "Bram asks Dunstan whose names those are on the shrine.",
+    "Mira remarks to the tinker that the wheels sit very deep for a few old pots, and asks what else is under the sheet.",
+    "Bram holds out his dented pan and offers Philippa a silver to knock it straight.",
+    "Bram tells Mira she can have the last of the cheese.",
+    "Mira says, \"Dunstan, were you here when the last ship went onto those rocks? Tell me about that night.\"",
+    "\"I'm sorry if that's a hard thing to be asked.\"",
+    "Mira leaves a shell on the shrine and stands there a moment with her head bowed, saying nothing."
+  ]
+}

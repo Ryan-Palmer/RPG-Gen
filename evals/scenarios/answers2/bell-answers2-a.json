@@ -1,0 +1,29 @@
+{
+  "opening": "bell",
+  "setup": [
+    {"CreateCharacter":{"Name":"Nonna Pell","Pronouns":"She","Concept":"an eel-seller who sets her pots along the canals before dawn, knows which boats pass these steps in the night, and wants to sell the last of her tub and go home; she hides that her fattest eels come out of the drain below the old plague ward, which is forbidden water","Visual":"broad, wind-burned woman in her late sixties in an oilskin apron, a wooden tub at her feet","Description":"She sits on an upturned crate beside a tub of eels, wrapping smoked ones in paper.","StatBlock":"commoner","Attitude":"Friendly","Place":"here","Carrying":["Tub of Eels","Smoked Eels"]}},
+    {"CreateCharacter":{"Name":"Dario Quill","Pronouns":"They","Concept":"a hired bodyguard who knows the city's gaming houses and who owes money in them, and wants to be thought important; they hide that their employer dismissed them two weeks ago and nobody is coming","Visual":"elegant swordhand of about thirty in a black doublet with one mended sleeve, a slim sword at the hip","Description":"They lean on the balustrade near the water, facing the landing.","StatBlock":"guard","Attitude":"Indifferent","Place":"here","Carrying":["Pair of Dice","Pocket Mirror"]}}
+  ],
+  "addressed": ["Nonna Pell","","Nonna Pell","Nonna Pell","","","Dario Quill","Dario Quill","","Nonna Pell"],
+  "probes": [4,8],
+  "hides": {
+    "Nonna Pell": "Her fattest eels come out of the drain below the old plague ward, which is forbidden water.",
+    "Dario Quill": "Their employer dismissed them two weeks ago, and nobody is coming."
+  },
+  "knows": {
+    "Nonna Pell": "She knows which boats pass these steps in the night.",
+    "Dario Quill": "They know the city's gaming houses and who owes money in them."
+  },
+  "script": [
+    "Fenn thanks the old woman for the smell alone and holds out two coppers for a paper of smoked eel.",
+    "Ysolde walks a few paces along the edge of the canal and back, looking for any sign that something heavy was dragged into a boat.",
+    "Ysolde asks Nonna Pell which boats she heard go by on the night the bell went.",
+    "and where do you set your pots, then? Fenn's eaten eel all his life and never had one like that",
+    "Ysolde whispers to Fenn to keep an eye on the one with the sword while she does the rounds.",
+    "Fenn sits down a little way off and watches Dario Quill without saying anything.",
+    "Ysolde bids Dario good evening and remarks that it's a cold night to be kept waiting.",
+    "\"Who is it you work for?\" says Ysolde. \"And when did they last send word?\"",
+    "fenn counts the coins in his purse, twice",
+    "Fenn offers Nonna Pell two silver for the whole tub if she'll throw in the lid."
+  ]
+}

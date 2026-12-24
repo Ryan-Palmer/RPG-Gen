@@ -92,6 +92,7 @@
     <Compile Include="Rulings.fs" />
     <Compile Include="CastChoice.fs" />
     <Compile Include="Speakers.fs" />
+    <Compile Include="Replies.fs" />
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
