@@ -21,7 +21,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 ## Last done
 
 - **#461** (merged 24 Dec): 179 things to meet on the road, more ways to tell a journey; blind readers 6 to 7, before 4 to 5. Not seen in play. `docs/design/travel.md`.
-- **Bug hunt 2** (merged 24 Dec): 14 bugs in travel, nights, trade and rewards, each with a test. Left: #464 to #468.
+- **#464 to #468** (24 Dec): the last five bugs of bug hunt 2: a counted-out purse, a payment for a refused thing, prisoners and the map's button, a sword made twice, a summary that told of a dropped op. Not seen in play.
 - **#456** (merged 24 Dec): a missing thing refuses an act only when the act needs it; hiding with no opponent here is a DC 15 check. Left: the cheating sets beside head, a page read in play. `docs/design/wrong-refusals.md`.
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** #379's build still loses 4 of 36 gifts.
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
