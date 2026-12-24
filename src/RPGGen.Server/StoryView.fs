@@ -615,10 +615,27 @@ let private byCode (page: Page) (who: CharacterId) =
             | Closed(mover, _, _) -> mover = who
             | _ -> false)
 
+    let lostTurn =
+        page.Rolls
+        |> List.exists (function
+            | Skipped(one, _)
+            | Refused(one, _)
+            | DeathSave(one, _, _) -> one = who
+            | _ -> false)
+
+    // An attack cantrip that code repeats (#423) may leave only the target's saving throw.
+    let saved targets =
+        page.Rolls
+        |> List.exists (function
+            | Checked(target, SavingThrow _, _, _, _) -> List.contains target targets
+            | _ -> false)
+
     page.Actions
     |> List.tryPick (fun order ->
         match order.Kind with
         | Attack _ when order.Actor = who && attacked -> Some "pressed the attack"
+        | Cast(_, targets) when order.Actor = who && (attacked || (saved targets && not lostTurn)) ->
+            Some "pressed the attack"
         | Dodge _ when order.Actor = who && List.contains (Unrolled who) page.Rolls -> Some "kept on guard"
         | _ -> None)
 
