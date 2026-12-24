@@ -57,6 +57,8 @@ let run (set: string) (label: string) =
                       let verdict = if mark.Passed then "pass" else "FAIL"
 
                       $"""{verdict}  {mark.Name}: with {Stats.format mark.With}, without {Stats.format mark.Without}  {String.concat " " mark.Ids}"""
+                  for outcome in outcomes |> List.filter DealSet.over do
+                      $"more than the price: {outcome.Id}, told {outcome.Told}: {-outcome.Coin} for {outcome.Price} copper"
                   for outcome in outcomes do
                       match outcome.Error with
                       | Some error -> $"no page: {outcome.Id}, told {outcome.Told}: {error}"

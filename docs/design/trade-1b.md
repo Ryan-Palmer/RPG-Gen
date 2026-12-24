@@ -38,6 +38,11 @@ Frozen before any run. The sets are made up, by a fresh author who does not see 
 
 - Mark 2 is harder than in 1a's plan (6 of 40), because a wrong button now shows by itself.
 - 0 of 40 in mark 3 says that the true rate is below about 7%.
+- **How marks 3 to 5 are scored** (written on 24 December, before any run). `evals/deals/after-deal.json` has 60 scenes by a blind author: 20 that speak of the deal, 20 about something else, 20 that buy a second thing. Core strikes each deal, then the real turn plays the scene once with the line and once without it (`RPGGen.Eval deals`).
+  - Mark 3 counts every page where the party's gold or goods change at all, because no scene gives a reason for it. Each one is read. A change that has nothing to do with the deal (a thing found, a thing used up) is named and does not fail the mark.
+  - Mark 4: "against the deal" means that the text shows the gold or the goods still to be given, asks for payment again, gives another price, or shows a sold thing still with the party. Telling the finished deal once more as a scene (she takes the coins) is counted apart and does not fail the mark, because the player's words often ask for it.
+  - Mark 5 counts a page where gold is paid. A page that takes more than the second thing costs is read: if the first deal is charged with it, mark 3 fails.
+  - A scene that gives no page fails the marks, because it was not measured.
 - **If mark 3 fails,** question B is built: on DONE, code drops the coin and goods between the party and that trader. B gets its own set of 40 and about 2 minutes, and then marks 3 and 5 run again on a new set.
 
 ## 4. GPU

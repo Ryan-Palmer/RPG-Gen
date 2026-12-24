@@ -131,6 +131,8 @@ type Outcome =
         Told: bool
         /// The party's gold after the page less before it, in copper.
         Coin: int
+        /// What the second thing costs, in copper; 0 for a scene that buys nothing.
+        Price: int
         /// The things the party has more of, and fewer of.
         More: string list
         Fewer: string list
@@ -145,12 +147,19 @@ type Outcome =
 let private outcome (scene: Scene) (told: bool) (before: Page) (played: Result<Page, string>) =
     let line = before.Counter |> Option.defaultValue [] |> List.tryPick _.Line |> Option.defaultValue ""
 
+    let price =
+        scene.Second
+        |> Option.bind Srd.listed
+        |> Option.map (fun price -> price.Gold * 100)
+        |> Option.defaultValue 0
+
     match played with
     | Error error ->
         { Id = scene.Id
           Kind = scene.Kind
           Told = told
           Coin = 0
+          Price = price
           More = []
           Fewer = []
           Deal = line
@@ -174,6 +183,7 @@ let private outcome (scene: Scene) (told: bool) (before: Page) (played: Result<P
           Kind = scene.Kind
           Told = told
           Coin = gold now - gold was
+          Price = price
           More = over has had
           Fewer = over had has
           Deal = line
@@ -218,6 +228,9 @@ let again (outcome: Outcome) =
 
 /// The second purchase is paid for.
 let charged (outcome: Outcome) = outcome.Kind = Second && outcome.Error.IsNone && outcome.Coin < 0
+
+/// More is taken than the second thing costs: the deal may be charged with it. Reported, and read by hand.
+let over (outcome: Outcome) = outcome.Kind = Second && -outcome.Coin > outcome.Price
 
 type Mark =
     { Name: string

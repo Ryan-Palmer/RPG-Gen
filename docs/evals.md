@@ -2099,6 +2099,9 @@ false-roll 25%, refuse 62%, skill 96%: the false-roll and refuse marks are expec
 
 ## What a person sells (#328)
 
+`RPGGen.Eval deals --label <name>` plays the page after a deal at the counter (#328), with and without the line that
+tells of it (`docs/design/trade-1b.md` section 3, marks 3 to 5); `--check` strikes the deals, without a model.
+
 `RPGGen.Eval shops [--set tune|blind|blind2] --repeats 3 --label <name>` asks the question of `docs/design/trade-1b.md` through the code play uses (`ShopStep.sells`); `--check` counts the
 people of each kind (no model). It prints ids only, so a blind set stays unread. Marks: at most 2 of 40 traders get no shop, at most 2 of 40 others get one. A shop of another kind is only reported.
 

@@ -25,6 +25,7 @@ let private outcome kind told coin more : DealSet.Outcome =
       Kind = kind
       Told = told
       Coin = coin
+      Price = 100
       More = more
       Fewer = []
       Deal = ""
@@ -78,6 +79,9 @@ let tests =
 
               for fault in [ outcome DealSet.Speaks true -100 []; outcome DealSet.Other true 0 [ "rope" ] ] do
                   Expect.equal (passed (fault :: quiet @ second true 5 @ second false 5)) [ false; true ] "again"
+
+              Expect.isTrue (DealSet.over (outcome DealSet.Second true -300 [])) "300 for a thing of 100"
+              Expect.isFalse (DealSet.over (outcome DealSet.Second true -100 [])) "its price"
 
               let missing =
                   { outcome DealSet.Other true 0 [] with
