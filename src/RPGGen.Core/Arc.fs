@@ -802,6 +802,18 @@ module StoryArc =
         else
             []
 
+    /// `beats` after `held`, each with a truth of its own (#380): secrets are found by their truth, so a later beat with
+    /// the truth of an earlier one keeps its lead instead.
+    let private ownTruths (held: Beat list) (beats: Beat list) =
+        beats
+        |> List.mapFold
+            (fun (taken: Set<string>) (beat: Beat) ->
+                let own = if taken.Contains(World.secretTruth beat) then { beat with Truth = None } else beat
+
+                own, taken.Add(World.secretTruth own))
+            (held |> List.map World.secretTruth |> Set.ofList)
+        |> fst
+
     /// The arc from the spine (call 1), before the opening page (`page` 0). The story starts at `start` (in the world
     /// already): it is the first cast entry, bound at once. Act 1 begins; its node beats come from call 2. Every
     /// problem is a line, for the retry.
@@ -963,7 +975,7 @@ module StoryArc =
                       Situation = tidy spine.Opening.Situation
                       Present = present }
                   Acts = List.map fst acts
-                  Beats = turns
+                  Beats = ownTruths [] turns
                   Cast = cast
                   Closed = None }
         | _ -> Error problems
@@ -1023,7 +1035,7 @@ module StoryArc =
             @ List.concat beatProblems
 
         match problems with
-        | [] -> Ok(beats, added)
+        | [] -> Ok(ownTruths arc.Beats beats, added)
         | _ -> Error problems
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
@@ -1949,7 +1961,7 @@ module StoryArc =
                     match edit with
                     | AddBeat drafted ->
                         let keyed =
-                            { drafted with
+                            { (ownTruths taken [ drafted ]).Head with
                                 Key = Seq.head (beatKeys drafted.Act { arc with Beats = taken }) }
 
                         AddBeat keyed, taken @ [ keyed ]
