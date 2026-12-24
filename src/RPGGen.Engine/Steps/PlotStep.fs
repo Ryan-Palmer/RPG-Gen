@@ -31,6 +31,10 @@ type Plotter =
         Arc: ArcStep.ArcWriter option
         /// The look writer (#243): what the arc made gets its look. None: no looks are written (fakes, older tests).
         Looks: LookStep.Writer option
+        /// The question what a new person sells (#328). None: nobody is asked about (fakes, older tests).
+        Shops: ShopStep.Ask option
+        /// The questions about the ways a page made (#348, RoadStep). None: they stay short walks (fakes, older tests).
+        Ways: (CancellationToken -> RoadStep.Ask) option
     }
 
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
@@ -51,7 +55,14 @@ let plotter (engine: Engine) : Plotter =
                 return result |> Result.mapError firstLine
             }
       Arc = Some(ArcStep.writer engine)
-      Looks = Some(LookStep.writer engine) }
+      Looks = Some(LookStep.writer engine)
+      Shops = Some(ShopStep.asker engine)
+      Ways =
+        Some(fun ct agent rule question words ->
+            task {
+                let! odds, _ = askSecretOdds engine agent rule question words ct
+                return odds
+            }) }
 
 /// What the plot step did after a page.
 type PlotStep =
@@ -79,6 +90,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 ///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 ///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
+///    Then what the new people here sell is asked (#328, ShopStep).
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
 ///    keeps what it asked for (Notebook.merge), but never a scene that asks again a question the story has closed
 ///    (#201, Notebook.closedQuestions). A plotter that fails costs nothing but its words: the notebook as code moved
@@ -247,6 +259,20 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc revised pages
 
+            // The events in the night (#338): written once for each act, and marked ready by what the party has done.
+            let! nights, nightProblem =
+                match calls.Arc with
+                | Some writer when last.Number > 0 && last.Round.IsNone ->
+                    task {
+                        try
+                            return! NightStep.step writer pages ct
+                        with error ->
+                            return [], Some $"the events in the night failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc nights pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
@@ -265,7 +291,35 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let advanced = { advanced with Danger = danger }
             let pages = withArc dangerEvents pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
+
+            // What the people met sell (#328). A fault leaves them unasked, for the next page.
+            let! shops, shopProblem =
+                match calls.Shops with
+                | Some ask when last.Round.IsNone ->
+                    task {
+                        try
+                            let! shops = (ShopStep.step ask pages ct).WaitAsync ct
+                            return shops, None
+                        with error ->
+                            return [], Some $"the shops failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            // How long the ways are that the page or its arc made (#348). A fault leaves them short walks.
+            let! ways, wayProblem =
+                match calls.Ways with
+                | Some ask when not outsidePlot ->
+                    task {
+                        try
+                            let! ways = (RoadStep.measureNew (ask ct) pages).WaitAsync ct
+                            return ways, None
+                        with error ->
+                            return [], Some $"the ways were not measured: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc (ways @ shops) pages
+            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -327,7 +381,8 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                     }
 
             let problems =
-                arcProblems @ Option.toList reviseProblem @ Option.toList dangerProblem @ Option.toList problem
+                arcProblems
+                @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

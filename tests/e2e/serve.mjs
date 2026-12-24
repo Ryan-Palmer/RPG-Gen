@@ -47,7 +47,13 @@ const server = spawn(
   ],
   {
     stdio: "inherit",
-    env: { ...process.env, RPGGEN_FAKE_PACE: process.env.RPGGEN_FAKE_PACE ?? "0.3", Logging__LogLevel__Default: "Warning" },
+    env: {
+      ...process.env,
+      RPGGEN_FAKE_PACE: process.env.RPGGEN_FAKE_PACE ?? "0.3",
+      Logging__LogLevel__Default: "Warning",
+      // OpenTelemetry's own switch: a test run sends nothing to the dashboard that Ryan reads (#463).
+      OTEL_SDK_DISABLED: process.env.OTEL_EXPORTER_OTLP_ENDPOINT ? "false" : "true",
+    },
   },
 );
 

@@ -54,6 +54,28 @@ let restQuestion (input: string) (order: string list) =
     let words = String.Join(", ", order)
     $"Does the party rest in this action?\nAction: {input}\n{lines}\nAnswer with one word: {words}."
 
+/// The act question (#297, docs/design/unclear-action.md), asked of the player's words in a fight before the orders call:
+/// "We keep fighting" gives nobody anything to do, though the orders call would write an attack for everyone.
+let actRule =
+    "You help run a D&D 5e storybook game. A fight is on, and the player writes what the heroes do next. You say whether the words give any hero something to do. Any act at all counts, whether or not it has to do with the fight."
+
+/// The orders it is asked in: the second only when the first says NONE.
+let actOrders = [ [ "ACT"; "NONE" ]; [ "NONE"; "ACT" ] ]
+
+let actQuestion (heroes: string list) (foes: string list) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "ACT",
+              "the words give at least one hero something to do, whatever it is, in the fight or not, or tell them to repeat their last act (\"the same again\")"
+              "NONE",
+              "the words give nobody anything to do: they only say that the fight goes on, or how the heroes feel" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
+
+    let words = String.Join(" or ", order)
+
+    $"Do these words give any hero something to do?\nThe heroes: {Names.joinAnd heroes}. The foes: {Names.joinAnd foes}.\nThe player writes: {input}\n{lines}\nAnswer with one word: {words}."
+
 /// The owner question (8 Dec, spikes/phase1/owner_odds.py), asked only when code finds another character named
 /// before the his/her/their/its in front of a copied object (Objects.otherOwnerNamed). Two orders.
 let ownerRule =
@@ -69,6 +91,32 @@ let ownerQuestion (actor: string) (thing: string) (input: string) (order: string
 
     let words = String.Join(", ", order)
     $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
+
+/// The lack question (#456, docs/design/wrong-refusals.md), asked only when the object check is about to refuse an act: is
+/// the thing one that the hero needs for it and has not got? Two orders.
+let lackRule =
+    "You help run a D&D storybook game. A hero cannot use a thing that they do not carry. You read what the player wrote and say whether the hero's act needs a thing that the hero has not got."
+
+let lackOrders = [ Objects.lackAnswers; List.rev Objects.lackAnswers ]
+
+/// `carries`: the names of everything the hero holds. `thing`: the words copied from the player's.
+let lackQuestion (hero: string) (carries: string list) (intent: string) (thing: string) (input: string) order =
+    let options =
+        Map
+            [ "NONE", $"{hero} must have it in hand or pack for this act, and nothing that {hero} carries is it"
+              "HAS", $"it is only another word for something that {hero} carries"
+              "OTHER",
+              $"{hero} need not carry it: it is part of the body, on the skin, something said or felt, a thing of somebody else's or a thing that is simply there; or {hero} only puts it away or is done with it, and the act goes on without it" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"{hero}'s act: {intent}"
+          yield $"""{hero} carries: {(if carries.IsEmpty then "nothing" else String.concat ", " carries)}."""
+          yield $"What is \"{thing}\" to this act?"
+          for word in order -> $"{word}: {options[word]}"
+          yield $"""Answer with one word: {String.concat ", " order}.""" ]
+    )
 
 // ---------- The rulings' focused questions (#181, docs/design/rulings-questions.md) ----------
 // Each sees one action's Intent (what the ruling reads) and a few facts code knows, never the state slice. Asked in
@@ -538,3 +586,59 @@ let speakerOptions (words: (string * Character option) list) =
 let speakerQuestion (narration: string) (line: string) (order: (string * string) list) =
     let lines, words = rulingLines order
     $"The page:\n{narration}\n\nWho speaks the line {line} on this page?\n{lines}\nAnswer with one number: {words}."
+
+// ---------- A deal that is done (#328, docs/design/trade-1b.md, question B) ----------
+
+/// Asked only on the page after a deal at the counter, when the answer moves coin or goods between the party and that
+/// trader (Core/DealTalk.fs), from the player's words alone: the beat is the Resolver's, and tells its own charge.
+let dealRule =
+    "You help run a D&D storybook game. The party has just settled a deal with a trader: the coin and the goods have changed hands. The story has not told it yet, so the player may now act that same deal out, as if it happens now. You read what the player wrote next and say whether it adds another trade or only tells of the settled one."
+
+let dealOrders = [ DealTalk.answers; List.rev DealTalk.answers ]
+
+/// `deals`: each trader's name, and the deal in the ledger's words.
+let dealQuestion (deals: (string * string) list) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "NEW",
+              "a further trade: the party buys, sells, swaps or gives back something now, even if it is more of the same goods"
+              "ENDED",
+              "only the finished deal: paying for it, taking, handing over, using or admiring its goods, or thanking for it"
+              "OTHER", "something else: coin or goods for another reason, or no trade at all" ]
+
+    [ for trader, deal in deals do
+          $"Settled before this, with {trader}: {deal}"
+      $"The player now wrote: {input}"
+      "What do the player's words tell of?"
+      yield! optionLines options order
+      oneWord order ]
+    |> String.concat "\n"
+
+// ---------- What a person sells (#328, docs/design/trade-1b.md) ----------
+// Asked once about each new person, in the plot step. Two orders, as ever; verdict in Core (Trade.wares).
+
+let shopRule =
+    "You help run a D&D storybook game. You read who a person is and say what goods they sell to customers as their own trade. Someone who only guards, robs, buys from or is related to a shop or its keeper sells NOTHING, and so does someone who gave the trade up."
+
+let private shopOptions =
+    Map
+        [ "GENERAL",
+          "everyday goods or travellers' supplies, as a general store, a chandler, a pedlar or a pawnbroker does"
+          "SMITH", "weapons or armour"
+          "APOTHECARY", "potions, remedies, herbs or poisons"
+          "INN", "food, drink or a bed for the night"
+          "NOTHING", "no goods, or only goods of another kind" ]
+
+let shopOrders =
+    let words = Trade.waresWords |> List.map fst
+    [ words; List.rev words ]
+
+let shopQuestion (name: string) (concept: string) (description: string) (place: string) (order: string list) =
+    [ $"Person: {name}, {concept}."
+      if description <> "" then
+          $"Seen: {description}"
+      $"Place: {place}"
+      $"What does {name} sell as their trade?"
+      yield! optionLines shopOptions order
+      oneWord order ]
+    |> String.concat "\n"

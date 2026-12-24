@@ -201,6 +201,23 @@ let tests =
                   "narrator and keeper in turn"
           }
 
+          test "a word left alone at the end of a person's line or of the page goes with the words before it (#308)" {
+              let page =
+                  "She frowns. \"The bell sounds... wrong,\" she says. \"Stay close. Listen to it. Now.\" He nods. Silence."
+
+              let voiced = Speakers.quotes page |> List.map (fun quote -> quote, "keeper")
+
+              Expect.equal
+                  (Speech.lines voiced page)
+                  [ "She frowns.", None
+                    "\"The bell sounds... wrong,\"", Some "keeper"
+                    "she says.", None
+                    "\"Stay close.", Some "keeper"
+                    "Listen to it. Now.\"", Some "keeper"
+                    "He nods. Silence.", None ]
+                  "no word is said alone"
+          }
+
           testProperty "whoever speaks, the words are those of the page, in order (#46)"
           <| fun (voices: bool list) (parts: NonEmptyArray<int>) ->
               let pool =

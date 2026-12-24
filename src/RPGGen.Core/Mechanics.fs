@@ -542,6 +542,17 @@ let standUp (actor: Character) (kind: ActionKind) =
       then
           ConditionRemoved(actor.Id, Prone) ]
 
+/// Somebody could still find the one who hides: the person they named lives, wherever that is, or anybody outside the
+/// party who is not a friend is here and can act.
+let private mayNotice (world: World) (actor: Character) (named: CharacterId) =
+    world.Characters.TryFind named |> Option.exists (fun person -> person.Life = Alive)
+    || world.Characters.Values
+       |> Seq.exists (fun person ->
+           person.Location = actor.Location
+           && person.Attitude <> Friendly
+           && not (List.contains person.Id world.Party)
+           && Sheet.canAct person)
+
 let private act
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
@@ -586,6 +597,14 @@ let private act
             // A won shove knocks the loser Prone, a won grapple holds them (#133).
             let roll, spent = rollContest rng world actor kind opponent opposing Normal
             commit outcome roll (spent @ Rulings.contestWonWith answer world action.Intent kind roll)
+        // Hiding needs no opponent who is here (#456): the SRD's Hide action, a DC 15 Dexterity (Stealth) check. With
+        // nobody left to notice, failing would change nothing, so there is no roll (#403's rule).
+        | _ when kind = SkillCheck Stealth && not (mayNotice world actor opponentId) ->
+            commit outcome (Unrolled actor.Id) []
+        | _ when kind = SkillCheck Stealth ->
+            let difficulty = StoryDifficulty.biasDc story Medium
+            let roll, inspired = rollCheck rng world actor kind difficulty Normal
+            commit outcome roll inspired
         | _ -> refuse outcome actor.Id "the opponent is not here"
     | UseFeature(feature, target) ->
         let companion (other: Character) = other.Kind = PlayerCharacter || List.contains other.Id world.Party
@@ -647,7 +666,7 @@ let private act
         | Some reason -> refuse outcome actor.Id reason
         | None ->
             // One rest per page covers the whole party, however many members asked for it.
-            let events = if outcome.Rested then [] else Rest.rest rng world kind
+            let events = if outcome.Rested then [] else Night.rest rng world kind
 
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
@@ -669,6 +688,11 @@ let private step
     =
     match outcome.World.Characters.TryFind action.Actor with
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
+    // The page ends where the night's event comes (#338): what was ordered for after the sleep is not played.
+    | Some actor when
+        outcome.Events |> List.exists _.IsNightTold && not (action.Kind.IsTakeRest || action.Kind.IsNoRoll)
+        ->
+        refuse outcome actor.Id "something comes before this can be done; it waits for the next page"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Rest.rest wakes
     // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
     | Some actor when refusedFor actor action ->

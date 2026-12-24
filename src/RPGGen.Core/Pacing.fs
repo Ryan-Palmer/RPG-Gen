@@ -100,6 +100,7 @@ let substantive (event: Event) =
     | RoadStopped _
     | RideOffered _
     | Equipped _
+    | TookUp _
     | Unequipped _
     | ArmorClassSet _
     | ResourceSet _
@@ -107,6 +108,7 @@ let substantive (event: Event) =
     | GoldChanged _
     | QuantitySet _
     | ShopSet _
+    | SellsNothing _
     | BroughtGiven _
     | PromiseKept _
     | PromisePaid _
@@ -162,6 +164,9 @@ let substantive (event: Event) =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _
+    | NightsWritten _
+    | NightReady _
+    | NightTold _
     // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
     | FactionFounded _
     | LinkChanged _

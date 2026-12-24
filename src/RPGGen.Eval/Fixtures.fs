@@ -24,7 +24,7 @@ let private thing name : Op =
           Description = ""
           Category = ItemCategory.Gear
           SrdKey = None
-          ValueCp = None
+          Worth = None
           Destination = Destination "here"
           Quantity = 1 }
 
@@ -358,7 +358,7 @@ let private compassPotion =
                         Description = "a small red vial"
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination "mira"
                         Quantity = 1 } ]
 

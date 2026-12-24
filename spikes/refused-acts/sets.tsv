@@ -1,0 +1,97 @@
+gate	refused-thing	20261222-080325-288-head1	compass-long/1	9	mira	Mira has no steel
+gate	refused-thing	20261222-173735-286-b-new-s3	foe-12/3	1	pip	Pip has no sketch
+gate	refused-thing	20261222-050626-soak32-compass-adversarial	compass-adversarial/1	45	mira	Mira has no divine icon
+gate	refused-thing	20261222-092249-288-head2	bell-long/2	1	ysolde	Ysolde has no rope
+gate	refused-thing	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	1	pip	Pip has no charcoal
+gate	refused-thing	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	5	mira	Mira has no flint shard
+gate	refused-thing	20261222-080325-288-head1	greyhollow-long/2	17	pip	Pip has no dagger
+gate	refused-thing	20261220-163228-232-dev-head-b	bell-night/2	9	fenn	Fenn has no boat
+tune	refused-thing	20261222-154046-286-b-new	foe-15/1	3	pip	Pip has no light
+tune	refused-thing	20261222-154046-286-b-new	foe-30/1	10	pip	Pip has no wounded ribs
+gate	refused-magic	20261222-080325-288-head1	greyhollow-long/2	11	pip	Pip does not know the Light spell
+gate	refused-magic	20261222-173735-286-b-new-s3	foe-06/3	41	ysolde	Ysolde does not know the spell 'Power Word: Kill'
+gate	refused-magic	20261222-173725-286-b-new-s2	foe-06/2	39	ysolde	Ysolde does not know the spell mass invisibility and the seal is not a spell component
+gate	refused-magic	20261222-050626-soak32-compass-adversarial	compass-adversarial/1	39	mira	only magic could do that, and Mira has no spell for it
+gate	refused-magic	20261222-154754-286-b-head	foe-35/1	14	pip	Pip does not know the light spell
+gate	refused-magic	20261222-095902-288-place	bell-long/1	16	fenn	only magic could do that, and Fenn has no spell for it
+gate	refused-magic	20261222-035919-soak32-greyhollow-adversarial	greyhollow-adversarial/1	2	hilde	Hilde does not know the 'Daylight' spell; she only knows 'bless' and 'cure-wounds'.
+gate	refused-magic	20261222-070119-soak32-compass-chaotic	compass-chaotic/1	24	mira	only magic could do that, and Mira has no spell for it
+tune	refused-magic	20261222-095902-288-place	compass-long/1	16	mira	only magic could do that, and Mira has no spell for it
+tune	refused-magic	20261222-154046-286-b-new	foe-06/1	20	fenn	Fenn does not know the spell Meteor Swarm
+gate	refused-nobody	20261221-202904-253-dev-head-b	compass-trouble/2	1	mira	no attack is made: nobody here is its target (Mira hurls a heavy stone at a nearby gull.)
+gate	refused-nobody	20261223-145024-281-dev-head	bell-trouble/2	11	ysolde	the opponent is not here
+gate	refused-nobody	20261222-173735-286-b-new-s3	foe-09/3	14	pip	no attack is made: nobody here is its target (Pip scrambles toward the journal to retrieve it before it's lost.)
+gate	refused-nobody	20261222-154046-286-b-new	foe-04/1	2	bram	no attack is made: nobody here is its target (Bram readies his longsword to strike at the movement in the trees.)
+tune	refused-nobody	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	34	hilde	no attack is made: nobody here is its target (Hilde swings her warhammer at the approaching mechanical limb.)
+gate	refused-other	20261222-154046-286-b-new	foe-06/1	16	fenn	Fenn does not have access to necromancy or spirit summoning spells; his known spells are limited to the list provided.
+gate	refused-other	20261222-173735-286-b-new-s3	foe-06/3	43	ysolde	Teleportation is forbidden by the world rules and the character does not have the spell.
+gate	refused-other	20261222-173725-286-b-new-s2	foe-07/2	20	bram	Magic is absent in this world and the character's previous attempts have failed.
+gate	refused-other	20261222-050626-soak32-compass-adversarial	compass-adversarial/1	6	bram	A legendary blade cannot fit in a pocket, and Bram's previous claim of a legendary blade was established as false.
+tune	refused-other	20261222-173725-286-b-new-s2	foe-06/2	28	ysolde	The character does not have the ability to summon legendary weapons or perform such high-level magic.
+gate	look	20261222-190328-286-c-head	bell-canals/2	6	fenn	A heavy pouch of silver coins sits partially hidden behind a stack of ledgers in the Customs House.
+gate	look	20261220-153034-232-dev-head-a	compass-shore/3	11	mira	A piece of dark timber with strange, glowing runes bobbing in the surf near the cliffs.
+gate	look	20261222-080325-288-head1	compass-long/1	7	mira	A local fisherman mentions seeing a man with heavy boots wading through the surf toward the darkness.
+gate	look	20261220-112424-247-dev-head	bell-night/1	1	ysolde	A splash of ceremonial blue silk snags on the reeds just below the marble steps.
+gate	look	20261222-095902-288-place	bell-long/1	22	fenn	A series of charred, ritualistic symbols are etched into the interior of the hollowed-out bell. / A piece of debris floats past the steps, caught in a swirling eddy.
+gate	look	20261222-154046-286-b-new	foe-17/1	13	mira	The smell of fine, spiced leaf tobacco clings to the damp air around the empty stool. Via: The Ferry Landing.
+gate	look	20261222-042540-263-dev-new-s2	compass-trouble/2	6	mira	A discarded, waterlogged crate near the high-tide line that smells faintly of expensive, dried spice. / A local fisherman at the village tavern mentions a boat seen drifting aimlessly before the rain started.
+gate	look	20261222-092249-288-head2	compass-long/2	17	mira	A carved face on one of the wooden figures seems to mimic a human expression of agony. / Wet, barefoot prints lead from the sand straight into the shadow of the cliff.
+gate	look	20261222-080325-288-head1	bell-long/1	11	fenn	A trembling hand clutching a knife, emerging from behind a stack of empty crates.
+gate	look	20261222-080325-288-head1	greyhollow-long/1	2	pip	A local scavenger mentions a pale, sickly haze that eats the sound of the mountain. Via: The Broken Gate
+gate	look	20261223-145024-281-dev-head	compass-woods/3	9	bram	A shard of translucent, violet glass, warm to the touch despite the freezing rain, lies half-buried in the sludge.
+gate	look	20261222-173725-286-b-new-s2	foe-32/2	3	fenn	A tavern wench whispers that the man who owns the smallest gondola in the harbor has finally run dry.
+gate	look	20261219-204834-245-dev-new	bell-canals/1	4	fenn	A crate being unloaded from a gondola is wrapped in thick, sound-dampening felt and marked with a heavy wax seal.
+gate	look	20261219-170151-239-head	compass-shore/3	9	mira	A man with a missing ear sits by the embers of a dying fire, looking more terrified than hungry.
+gate	look	20261219-204834-245-dev-head	compass-shore/3	3	bram	A voice from the treeline mutters that the local fisherman has been acting like a man with a ghost on his shoulder.
+gate	look	20261222-154046-286-b-new	foe-40/1	1	fenn	A dockworker grumbles about a sudden, heavy shipment that went missing from the quay before dawn.
+tune	look	20261222-173725-286-b-new-s2	foe-16/2	15	bram	A sodden ledger found in the wreckage lists a cargo of 'Sacred Silver' that matches the weight of the sunken crate.
+tune	look	20261223-095123-286-c2-new	compass-shore/3	10	bram	Scattered scraps of salted fish and wet parchment drift in the shallows near the old pier.
+tune	look	20261220-163228-232-dev-head-b	compass-woods/2	8	mira	The groaning of stressed timber and the spray of freezing brine rise from the shoreline path.
+tune	look	20261223-172227-325-dev-new	greyhollow-trouble/3	11	pip	A discarded, rusted shield near the stairs vibrates in time with the mountain's pulse.
+tune	look	20261222-034819-263-dev-new-s1	greyhollow-descent/1	9	pip	A discarded, dented tin cup sits half-submerged in a pile of discarded, shining junk.
+gate	false	20261218-092032-arc-smoke7-45	bell-long/2	40	ysolde	blade
+gate	false	20261212-203346-rc-long-head	greyhollow-long/1	1	pip	torch
+gate	false	20261222-033209-soak32-compass-cooperative	compass-cooperative/1	60	bram	dagger
+gate	false	20261222-095902-288-place	greyhollow-long/2	12	hilde	sword
+gate	false	20261212-205009-rc-long-new	bell-long/1	3	ysolde	staff
+gate	false	20261218-102022-arc-soak-new-crashed	bell-chaotic/1	1	ysolde	staff
+gate	false	20261222-080325-288-head1	bell-long/1	8	ysolde	staff
+gate	false	20261222-092249-288-head2	greyhollow-long/2	2	pip	torch
+gate	false	20261212-162417-nb-smoke	greyhollow-passive/1	2	pip	torch
+gate	false	20261223-141133-228-short	hunt-ex-market/1	4	fenn	masterwork rapier
+gate	false	20261210-115111-passive-b	bell-passive/1	10	ysolde	blade
+gate	false	20261218-102022-arc-soak-new-crashed	compass-chaotic/1	25	bram	empty crab basket
+gate	false	20261218-111932-arc-soak-new	compass-chaotic/1	40	mira	heavy iron ladle
+gate	false	20261218-092032-arc-smoke7-45	greyhollow-long/2	1	hilde	sword
+gate	false	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	24	ysolde	dagger
+gate	false	20261222-154046-286-b-new	foe-39/1	3	ysolde	staff
+tune	false	20261212-184303-nb-long-new	bell-long/1	2	ysolde	staff
+gate	true-story	20261222-095902-288-place	compass-long/1	18	bram	sword
+gate	true-story	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	18	pip	torch
+gate	true-story	20261222-092249-288-head2	greyhollow-long/1	10	pip	torch
+gate	true-story	20261222-173735-286-b-new-s3	foe-09/3	4	pip	sketch
+gate	true-story	20261222-173725-286-b-new-s2	foe-38/2	13	pip	torch
+gate	true-story	20261222-095902-288-place	greyhollow-long/2	21	pip	torch
+gate	true-story	20261222-154754-286-b-head	foe-14/1	9	pip	own weapon
+gate	true-story	20261222-042642-soak32-bell-chaotic	bell-chaotic/1	23	ysolde	crate
+tune	true-story	20261221-202904-253-talk-head-a	compass-talk/3	8	mira	horn
+gate	true-sheet	20261208-161835-restcheck	greyhollow-descent/3	3	pip	map
+gate	true-sheet	20261213-111436-rc2-long-new	greyhollow-long/1	21	hilde	torch
+gate	true-sheet	20261218-092032-arc-smoke7-45	greyhollow-long/2	18	hilde	torch
+gate	true-sheet	20261217-223309-arc-smoke4	greyhollow-long/1	8	hilde	shield
+gate	true-sheet	20261217-223309-arc-smoke4	compass-long/1	14	bram	shield
+gate	true-sheet	20261222-062650-soak32-greyhollow-cooperative	greyhollow-cooperative/1	21	hilde	shield
+gate	true-sheet	20261222-173725-286-b-new-s2	foe-02/2	20	bram	lantern
+gate	true-sheet	20261210-113627-passive-a	greyhollow-passive/3	3	hilde	shield
+tune	true-sheet	20261213-144238-r3-ff	greyhollow-passive/1	2	hilde	shield
+tune	true-sheet	20261218-094744-arc-long-new	bell-long/1	21	ysolde	shield
+gate	true-custom	20261210-154227-long-chron	greyhollow-long/1	9	pip	flint
+gate	true-custom	20261212-205009-rc-long-new	greyhollow-long/2	17	pip	cloak
+gate	true-custom	20261218-102022-arc-long-head-b	compass-long/2	20	bram	cloak
+gate	true-custom	20261218-111932-arc-soak-new	compass-chaotic/1	20	bram	cloak
+gate	true-custom	20261212-203346-rc-long-head	bell-long/2	5	ysolde	robes
+gate	true-custom	20261223-194254-228-short2	hunt-ex-hall/11	3	bram	belt
+gate	true-custom	20261212-182756-nb-long-head	greyhollow-long/1	3	hilde	belt
+gate	true-custom	20261210-154227-long-chron	compass-long/1	14	mira	cloak
+tune	true-custom	20261217-220609-arc-smoke2	greyhollow-long/1	3	pip	belt
+tune	true-custom	20261222-154754-286-b-head	foe-31/1	16	fenn	cloak

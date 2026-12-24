@@ -219,9 +219,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
 
     let kept = everything |> List.filter (unmet.Contains >> not) |> withNeeds world Set.empty
 
-    let secretNames = unmet |> Set.toList |> List.choose (entityName world)
+    let secrets =
+        unmet
+        |> Set.toList
+        |> List.choose (fun entity -> entityName world entity |> Option.map (fun name -> entity, name))
 
-    let tells (text: string) = not (secretNames |> List.exists (fun name -> PlayersView.named name text))
+    let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.mayTell secret text))
 
     let looks = firstLooks pages
 
@@ -388,7 +391,7 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                 |> List.filter (fun id -> not (List.contains id world.Party))
                 |> List.map (fun id ->
                     let who = finished.Characters[id]
-                    who.Name, finished.Locations[who.Location].Name)
+                    who.Name, World.placeName finished who.Location)
               Tale = tale
               Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
               Others = [] }
@@ -488,7 +491,7 @@ let private threadOf (sequel: Sequel) : Thread option =
                     promise.Item
                     |> Option.bind (fun item -> World.tryItem item world)
                     |> Option.map _.Name
-                    |> Option.defaultValue (Text.money promise.Cp)
+                    |> Option.defaultValue (Gold.words promise.Amount)
 
                 Person(who.Id, $"who still owes the party {owed}")))
 
