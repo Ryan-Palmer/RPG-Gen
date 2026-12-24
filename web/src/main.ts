@@ -522,6 +522,7 @@ function pictureDone(storyId: string, number: number): void {
 async function turnShown(storyId: string, typed: string): Promise<boolean> {
   if (input.value.trim() === typed) input.value = ""; // words written while the DM asked (#224) are kept
   sessionStorage.removeItem(sentKey);
+  givenBack = undefined;
   say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
   state.writing = false;
   const read = await refresh(storyId).then(
