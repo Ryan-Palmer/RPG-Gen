@@ -59,3 +59,14 @@ A new blind set of 72 lines, by an author who sees neither the question nor the 
 | G | `run dangers --seeds 1` beside head: fights begun by the party with no blow in the line; fights begun by a blow that the question took away | at most 1; 0 |
 
 A miss on B or C leaves the game as it is today; a miss on A, D or F does harm. The first failed mark stops the work.
+
+## Against the earlier tries (`ready.md`, `forced-names.md`; both issues' comments)
+
+| Tried | Why it failed | Here |
+|---|---|---|
+| A new act `Ready`, two blind sets | 24 of 27 getting ready (25 needed); then one shield blow became a shove, because the Interpreter's own choices changed | The Interpreter's prompt and schema stay as they are. The question may only take an attack away, never write another act |
+| `Attack` renamed `Fight`, or a skill allowed as a kind | no false attacks left, but the moves then came back as needless rolls (29 of 33) | An act with a clear NOT has no roll |
+| No roll for every attack aimed at the attacker | would let through blows at somebody absent | The words are asked about, not the target; a blow at somebody absent is still a blow |
+
+That record does not weigh or try a question after the attack is written. The risk that stays is the same one: a real blow taken away.
+Marks A and D allow none, and the new set has 8 shield blows, as that record asks. Its two blind sets are spent and serve as seen lines.
