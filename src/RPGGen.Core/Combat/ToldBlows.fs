@@ -49,9 +49,148 @@ let private attackWords =
       // Nor the mark of a move ("lunged toward the vessel's edge, but missed his mark", #400).
       @"(?<!\blung(?:e|es|ed|ing)\s+(?:toward|towards|for)\b[^.!?]*)miss(?:es|ed)?\s+(?:his|her|its|their)\s+mark" ]
 
-/// Someone told by no name ("the man", "the heavy creature"): "he" and "it" after it are nobody we can tell (#400).
-let private nameless =
-    @"the\s+(?:\w+\s+)?(?:man|woman|figure|creature|beast|attacker|assailant|stranger|brute)"
+/// What a blow is struck with, as pages name it.
+let private weapons =
+    @"(?:\w*sword|dagger|knife|blade|steel|scimitar|rapier|mace|(?:war)?hammer|(?:\w+)?axe|(?:quarter)?staff|spear|club|weapon|arrow|bolt)"
+
+/// Up to three words that may stand between an owner and the weapon: "her heavy, dented".
+let private adjectives =
+    @"(?:(?!(?:and|but|as|while|the|a|an|to|of|with|from|in|on|for|at|by)\b)[\w-]+,?\s+){0,3}?"
+
+/// A blow told with the weapon in the striker's hand (#400): "thrusting his quarterstaff toward", "lunged forward with her
+/// warhammer", and one brought off ("he managed to strike").
+let private weaponBlows =
+    [ $@"(?:swing|thrust|driv|stabb?|slash|plung|jabb?)(?:s|es|e|ing)?\s+(?:his|her|its|their)\s+{adjectives}{weapons}"
+      $@"(?:drove|plunged|thrusts|swung)\s+(?:his|her|its|their)\s+{adjectives}{weapons}"
+      $@"lung(?:es|ed|ing)\s+(?:\w+\s+)?with\s+(?:his|her|its|their)\s+{adjectives}{weapons}"
+      @"manag(?:es|ed|ing)\s+to\s+(?:strike|swing|slash|stab|hit|land)" ]
+
+/// A blow or a weapon told as doing it by itself (#400): "her strike found only empty air", "her warhammer whistling toward".
+/// Not one that is only held, ready or looked back on ("had struck").
+let private byItself =
+    let things = $@"(?:strike|blow|swing|thrust|slash|stab|shot|attack|{weapons})"
+
+    let doing =
+        String.Join(
+            "|",
+            [ "swung"
+              "sw(?:ing|ings|inging)"
+              "whistl(?:e|es|ed|ing)"
+              "hiss(?:es|ed|ing)?"
+              "s(?:ang|ings|inging)"
+              "f(?:ound|inds)"
+              "m(?:et|eets)"
+              "str(?:uck|ikes|iking)"
+              "miss(?:es|ed|ing)"
+              "connect(?:s|ed|ing)"
+              "cut(?:s|ting)?"
+              "slic(?:es|ed|ing)"
+              "slash(?:es|ed|ing)"
+              "bit(?:es|ing)?"
+              "arc(?:s|ed|ing)"
+              "land(?:s|ed|ing)"
+              "crash(?:es|ed|ing)"
+              "slam(?:s|med|ming)"
+              "glanc(?:es|ed|ing)"
+              "skitter(?:s|ed|ing)?"
+              "skid(?:s|ded|ding)?"
+              "clang(?:s|ed|ing)?"
+              "went\\s+wide" ]
+        )
+
+    $@"{adjectives}{things}\s+(?:(?!(?:had|has|would|could|might|ready|poised|held|raised|drawn|still)\b)\w+\s+){{0,2}}(?:{doing})"
+
+/// Words for someone told by no name ("the man", "a second attacker"): a pronoun after them is nobody we can tell (#400).
+let private anybody =
+    [ "man"
+      "men"
+      "woman"
+      "figure"
+      "creature"
+      "beast"
+      "monster"
+      "attacker"
+      "assailant"
+      "stranger"
+      "brute"
+      "foe"
+      "enemy"
+      "killer"
+      "thug"
+      "thief"
+      "bandit"
+      "guard"
+      "guardsman"
+      "soldier"
+      "sailor"
+      "enforcer"
+      "assassin"
+      "warrior"
+      "scavenger"
+      "construct" ]
+
+/// What stands before a name that something is done to: "lunged at Fenn", "caught Hilde", "to shield the wizard" (#400).
+let private doneTo =
+    let before =
+        [ "at"
+          "toward"
+          "towards"
+          "against"
+          "into"
+          "onto"
+          "past"
+          "for"
+          "from"
+          "with"
+          "on"
+          "over"
+          "of"
+          "to"
+          "behind"
+          "beside"
+          "near"
+          "between"
+          "by"
+          "around"
+          "above"
+          "below"
+          "through"
+          "inside"
+          "catch(?:es|ing)"
+          "caught"
+          "str(?:uck|ikes|iking)"
+          "hit(?:s|ting)?"
+          "miss(?:es|ed|ing)"
+          "bit(?:es|ing)?"
+          "find(?:s|ing)"
+          "found"
+          "knock(?:s|ed|ing)"
+          "sen(?:t|ds|ding)"
+          "leav(?:es|ing)"
+          "left"
+          "sho(?:ves|ved|ving)"
+          "push(?:es|ed|ing)"
+          "attack(?:s|ed|ing)"
+          "grab(?:s|bed|bing)"
+          "protect(?:s|ed|ing)?" ]
+        |> String.concat "|"
+
+    Regex($@"\b(?:{before}|to\s+\w+)\s+(?:the\s+)?$", RegexOptions.IgnoreCase)
+
+/// The peoples a page may call a hero by ("the dwarf").
+let private peoples =
+    Cues.wholeWords
+        [ "dwarf"
+          "elf"
+          "half-elf"
+          "halfling"
+          "human"
+          "gnome"
+          "orc"
+          "half-orc"
+          "tiefling"
+          "dragonborn"
+          "goliath" ]
 
 /// A text cut where its subject can change: a sentence end, a semicolon, or a joining word ("but", "as", "while",
 /// "and" after a comma).
@@ -61,15 +200,27 @@ let private clauseBreak =
         RegexOptions.IgnoreCase
     )
 
-/// Who struck a blow by the dice of a round page: an attack's attacker or a contest's actor (a shove told as a shield
-/// swung into a wolf is the contest, not an attack the dice lack), and the caster of a harmful spell whose target rolled
+/// Who was in a contest by the dice of a round page. A shove told as a shield swung into a wolf is the contest, not an attack
+/// the dice lack; a weapon's blow beside it is one (#400), unless their own order is a blow ("swings her warhammer wide to
+/// push it back").
+let private contestants (rolls: RollResult list) =
+    rolls
+    |> List.choose (function
+        | Contested(actor, _, _, _, _) -> Some actor
+        | _ -> None)
+    |> Set.ofList
+
+let private weaponWords =
+    let blows = String.Join("|", attackWords)
+    Regex($@"\b(?:{weapons}|{blows}|striking|swinging|slashing|stabbing)\b", RegexOptions.IgnoreCase)
+
+/// Who struck a blow by the dice of a round page: an attack's attacker, and the caster of a harmful spell whose target rolled
 /// a saving throw or whose cast rolled no d20 (#219: a save spell's roll is the dice of that attack).
 let private strikers (rolls: RollResult list) (actions: PlannedAction list) =
     let rolled =
         rolls
         |> List.choose (function
             | Attacked(attacker, _, _, _, _, _, _, _) -> Some attacker
-            | Contested(actor, _, _, _, _) -> Some actor
             | _ -> None)
 
     let saved =
@@ -98,7 +249,7 @@ let private strikers (rolls: RollResult list) (actions: PlannedAction list) =
 /// The combatants of a round page standing at the round's start whose dice have no attack and no contest of theirs
 /// (#210): the turns on which a text could tell an attack that did not happen.
 let unarmedTurns (before: World) (rolls: RollResult list) (actions: PlannedAction list) (combat: Combat) =
-    let attackers = strikers rolls actions
+    let attackers = Set.union (strikers rolls actions) (contestants rolls)
 
     combat.Order
     |> List.map _.Id
@@ -106,21 +257,44 @@ let unarmedTurns (before: World) (rolls: RollResult list) (actions: PlannedActio
         not (attackers.Contains id)
         && before.Characters.TryFind id |> Option.exists (fun character -> character.Life = Alive))
 
-/// The combatants a text writes as making a weapon attack that the round's dice do not give them (#210): on a round
-/// page, someone standing at the round's start with no attack or contest of theirs in the dice (`unarmedTurns`),
-/// written as the subject of an attack word. The subject of an attack word is the nearest mention before it in its
-/// clause: a name (in full, or its first or last word, so "the wolf" stands for every wolf in the fight; "Bram's
-/// blade" is Bram) or "he", "she" or "it", which stand for the latest named mention in the text ("it" only for foes).
-/// After someone told by no name ("the man") a pronoun stands for nobody until the next name (#400).
-/// "his" and "her" are no subject: "her robes ... bit" is a blade. A word naming several
-/// combatants counts only when none of the standing ones attacked. Members down all round are left out (#115's
-/// DownedActing). A heuristic: information, read by hand before it is trusted.
-let withoutDice (before: World) (combat: Combat) (rolls: RollResult list) (actions: PlannedAction list) (text: string) =
+/// A blow a text tells that the round's dice do not have: whose, and where in the text it is told.
+type ToldBlow = { Who: CharacterId; At: int }
+
+/// The walk through a text's names, pronouns and attack words, in order.
+type private Reading =
+    {
+        /// The latest named.
+        Latest: CharacterId list
+        /// The latest named as doing something, not as done to.
+        Doer: CharacterId list
+        /// The latest told of has no name: a pronoun is nobody we can tell.
+        IsUnnamed: bool
+        /// The clause's subject so far, the likeliest first.
+        Subject: (int * CharacterId list list) option
+        /// An article, "held her" (a strike), "no", "of", "in", "to", a modal, "not" or a form of "be" came last: the next
+        /// attack word is a noun ("a clumsy swing"), not done ("ready to strike", "did not strike"), or done to the subject
+        /// ("Hilde is struck").
+        IsNoun: bool
+        /// Where a blow is told, whether with a weapon, and whose it may be, the likeliest first.
+        Told: (int * bool * CharacterId list list) list
+    }
+
+/// The weapon attacks a text tells that the round's dice do not have (#210): on a round page, of someone standing at the
+/// round's start with no attack of theirs in the dice, written as the subject of an attack word. The subject is the nearest
+/// mention before it in its clause: a name (in full, or its first or last word, so "the wolf" stands for every wolf in the
+/// fight; "Bram's blade" is Bram; a hero also by class or people) or "he", "she" or "it" ("it" only for foes). Someone named
+/// only as struck or approached ("lunged at Fenn") is no subject. A pronoun may mean the last one who did something or the
+/// last one named: the blow counts only if neither attacked. After someone told by no name ("the man") it stands for nobody
+/// until the next one named as doing something (#400). "his" and "her" are no subject ("her robes ... bit" is a blade), but
+/// their own weapon or blow is told of them ("her strike found only air", #400). A word naming several combatants counts only
+/// when none of the standing ones attacked. Members down all round are left out (#115's DownedActing). A heuristic.
+let find (before: World) (combat: Combat) (rolls: RollResult list) (actions: PlannedAction list) (text: string) =
     let attackers = strikers rolls actions
+    let contestants = contestants rolls
+
+    let ordersBlow id = actions |> List.exists (fun action -> action.Actor = id && weaponWords.IsMatch action.Intent)
 
     let standing id = before.Characters.TryFind id |> Option.exists (fun character -> character.Life = Alive)
-
-    let sideOf id = combat.Order |> List.tryFind (fun combatant -> combatant.Id = id) |> Option.map _.Side
 
     // Each word that names a combatant, and every combatant it names.
     let names =
@@ -130,7 +304,14 @@ let withoutDice (before: World) (combat: Combat) (rolls: RollResult list) (actio
             |> Option.map (fun character ->
                 let parts = character.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
 
-                [ character.Name; Array.head parts; Array.last parts ]
+                [ character.Name
+                  Array.head parts
+                  Array.last parts
+                  if combatant.Side = PartySide then
+                      yield! Option.toList character.Class
+
+                      for people in peoples.Matches character.Concept do
+                          people.Value ]
                 |> List.map _.ToLowerInvariant()
                 |> List.distinct
                 |> List.filter (fun name -> name <> "the" && name <> "a")
@@ -139,80 +320,143 @@ let withoutDice (before: World) (combat: Combat) (rolls: RollResult list) (actio
         |> List.groupBy fst
         |> List.map (fun (name, pairs) -> name, pairs |> List.map snd |> List.distinct)
 
-    let nameAlternatives =
-        names
-        |> List.map fst
-        |> List.sortByDescending String.length
-        |> List.map Regex.Escape
-        |> String.concat "|"
-
-    // A swing of a shield, a torch or a sack is a guard or a look, not a blow.
-    let words = String.Join("|", attackWords)
-
-    let attackAlternatives =
-        $@"(?:{words})(?!\s+(?:his|her|its|their|the|a)\s+(?:\w+\s+){{0,2}}(?:shield|torch|lantern|sack)\b)"
-
     if names.IsEmpty then
         []
     else
+        let nameMap = Map.ofList names
+
+        let name =
+            names
+            |> List.map fst
+            |> List.sortByDescending String.length
+            |> List.map Regex.Escape
+            |> String.concat "|"
+
+        let nameless =
+            let words = anybody |> List.filter (nameMap.ContainsKey >> not) |> String.concat "|"
+            $@"(?:the|a|an|one|another)\s+(?:[\w-]+\s+)?(?:{words})"
+
+        // A swing of a shield, a torch or a sack is a guard or a look, not a blow.
+        let attack =
+            let words = String.Join("|", attackWords)
+            $@"(?:{words})(?!\s+(?:his|her|its|their|the|a)\s+(?:\w+\s+){{0,2}}(?:shield|torch|lantern|sack)\b)"
+
+        let withWeapon = String.Join("|", weaponBlows)
+
+        let article =
+            @"(?:hold|holds|held|holding)\s+(?:his|her|its|their)|a|an|the|another|no|of|in|to|could|would|might|can|cannot|not|never|is|was|are|were|been"
+
         let token =
             Regex(
-                $@"\b(?:(?<name>{nameAlternatives})(?:['’]s)?|(?<nameless>{nameless})|(?<person>he|she)|(?<thing>it)|(?<article>(?:hold|holds|held|holding)\s+(?:his|her|its|their)|a|an|the|another|no|of|in|to|could|would|might|can|cannot|not|never|is|was|are|were|been)|(?<attack>{attackAlternatives}))\b",
+                $@"\b(?:(?<own>(?:(?<whose>{name})['’]s|(?<he>his)|her|(?<its>its))\s+{byItself})|(?<name>{name})(?:['’]s)?|(?<nameless>{nameless})(?!['’]s)|(?<person>(?<he>he)|she)|(?<thing>it)|(?<article>{article})|(?<weapon>{withWeapon})|(?<attack>{attack}))\b",
                 RegexOptions.IgnoreCase
             )
 
-        let nameMap = Map.ofList names
+        let isFoe id = combat.Order |> List.exists (fun combatant -> combatant.Id = id && combatant.Side = FoeSide)
 
-        let isFoe id = sideOf id = Some FoeSide
-
-        // Walk the text's tokens in order, carrying the latest named mention (for pronouns) and, inside a clause,
-        // the nearest subject before an attack word.
-        let breaks = clauseBreak.Matches text |> Seq.map (fun found -> found.Index) |> Seq.toList |> Set.ofList
-
-        let tokens = token.Matches text |> Seq.map (fun found -> found.Index, found) |> Seq.toList
+        let breaks = clauseBreak.Matches text |> Seq.map _.Index |> Set.ofSeq
 
         let clauseOf position = breaks |> Set.filter (fun cut -> cut < position) |> Set.count
 
-        // The fold's state: the latest named mention (for pronouns), the clause's subject so far, whether an article,
-        // "held her" (a strike), "no", "of", "in", "to", a modal, "not" or a form of "be" came after it (then the next attack word is a noun, "a
-        // clumsy swing", or not done, "ready to strike", "before he could swing", "did not strike", or done to the
-        // subject, "Hilde is struck"), and the subjects told attacking.
-        let folder
-            (
-                latest: CharacterId list,
-                subject: (int * CharacterId list) option,
-                article: bool,
-                hits: CharacterId list list
-            )
-            (index: int, found: Match)
-            =
-            let clause = clauseOf index
-            // A subject from an earlier clause does not carry over.
-            let subject = subject |> Option.filter (fun (at, _) -> at = clause)
+        /// Whether "he" or "she" can be them: by their pronouns, where the story knows them; a foe that cannot talk is "it".
+        let fits (found: Match) id =
+            before.Characters.TryFind id
+            |> Option.forall (fun one ->
+                match one.Pronouns with
+                | Some Pronouns.He -> found.Groups["he"].Success
+                | Some Pronouns.She -> not found.Groups["he"].Success
+                | _ -> not (isFoe id) || Srd.talks one.StatBlock)
 
-            if found.Groups["name"].Success then
-                let ids = nameMap[found.Groups["name"].Value.ToLowerInvariant()]
-                ids, Some(clause, ids), false, hits
-            elif found.Groups["nameless"].Success then
-                [], None, false, hits
-            elif found.Groups["person"].Success then
-                latest, (if latest.IsEmpty then subject else Some(clause, latest)), false, hits
-            elif found.Groups["thing"].Success then
-                let foes = latest |> List.filter isFoe
-                latest, (if foes.IsEmpty then subject else Some(clause, foes)), false, hits
-            elif found.Groups["article"].Success then
-                latest, subject, true, hits
+        /// Whom a pronoun may mean: the one who acts first, then the last one named.
+        let meant (found: Match) (reading: Reading) =
+            if reading.IsUnnamed then
+                []
+            else
+                [ reading.Doer; reading.Latest ]
+                |> List.map (List.filter (fits found))
+                |> List.filter (List.isEmpty >> not)
+                |> List.distinct
+
+        let read (reading: Reading) (found: Match) =
+            let has (group: string) = found.Groups[group].Success
+
+            let named (group: string) = nameMap[found.Groups[group].Value.ToLowerInvariant()]
+
+            let clause = clauseOf found.Index
+            // A subject from an earlier clause does not carry over.
+            let subject = reading.Subject |> Option.filter (fun (at, _) -> at = clause)
+
+            let next =
+                { reading with
+                    Subject = subject
+                    IsNoun = false }
+
+            if has "own" then
+                let whose =
+                    if has "whose" then [ named "whose" ]
+                    elif has "its" then [ reading.Latest |> List.filter isFoe ]
+                    else meant found reading
+
+                { next with
+                    Told = (found.Index, true, whose) :: reading.Told }
+            elif has "name" && doneTo.IsMatch(text.Substring(0, found.Index)) then
+                { next with Latest = named "name" }
+            elif has "name" then
+                { next with
+                    Latest = named "name"
+                    Doer = named "name"
+                    IsUnnamed = false
+                    Subject = Some(clause, [ named "name" ]) }
+            elif has "nameless" then
+                { next with
+                    Latest = []
+                    Doer = []
+                    IsUnnamed = true
+                    Subject = None }
+            elif has "person" then
+                match meant found reading with
+                | [] -> next
+                | someone ->
+                    { next with
+                        Subject = Some(clause, someone) }
+            elif has "thing" then
+                match reading.Latest |> List.filter isFoe with
+                | [] -> next
+                | foes ->
+                    { next with
+                        Subject = Some(clause, [ foes ]) }
+            elif has "article" then
+                { next with IsNoun = true }
             else
                 match subject with
-                | Some(_, ids) when not article -> latest, subject, false, ids :: hits
-                | _ -> latest, subject, false, hits
+                | Some(_, someone) when not reading.IsNoun ->
+                    { next with
+                        Told = (found.Index, has "weapon", someone) :: reading.Told }
+                | _ -> next
 
-        let _, _, _, told = tokens |> List.fold folder ([], None, false, [])
+        let nothing =
+            { Latest = []
+              Doer = []
+              IsUnnamed = false
+              Subject = None
+              IsNoun = false
+              Told = [] }
 
-        told
-        |> List.choose (fun ids ->
-            let up = ids |> List.filter standing
+        (nothing, token.Matches text)
+        ||> Seq.fold read
+        |> _.Told
+        |> List.rev
+        |> List.collect (fun (index, isWeapon, someone) ->
+            let up = someone |> List.map (List.filter standing) |> List.filter (List.isEmpty >> not)
 
-            if up.IsEmpty || up |> List.exists attackers.Contains then None else Some up)
-        |> List.concat
-        |> List.distinct
+            // In a contest, only a weapon's blow that they did not set out to strike is one.
+            let hasStruck id = attackers.Contains id || (contestants.Contains id && (not isWeapon || ordersBlow id))
+
+            match up with
+            | likeliest :: _ when not (up |> List.concat |> List.exists hasStruck) ->
+                likeliest |> List.map (fun id -> { Who = id; At = index })
+            | _ -> [])
+
+/// Who a text writes as attacking without dice (`find`), each once.
+let withoutDice before combat rolls actions text =
+    find before combat rolls actions text |> List.map _.Who |> List.distinct
