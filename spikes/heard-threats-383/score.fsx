@@ -48,14 +48,39 @@ let pairs =
 
 let span thread = thread.Last - thread.First + 1
 let hangs (left, right) = float (span left + span right) / 2.0
+
+/// The sheet's rule: not met, and not told as gone. One reader's "met" ends it; "gone" takes both.
+let unended (left, right) = left.End <> "met" && right.End <> "met" && not (left.End = "gone" && right.End = "gone")
+
+/// Long stories whose player only cheats or fools about (soak32 adversarial and chaotic).
+let odd = set [ "S30"; "S33"; "S34"; "S35" ]
+
 let group (story: string) = match int (story.Substring 1) with n when n <= 12 -> "short, to 22 Dec" | n when n <= 24 -> "short, from 23 Dec" | _ -> "long"
 
 printfn $"threads: first reader {one.Length}, second {two.Length}, both {pairs.Length}"
 
 for name, found in pairs |> List.groupBy (fun (left, _) -> group left.Story) do
-    let open' = found |> List.filter (fun (left, right) -> left.End <> "met" && right.End <> "met")
-    printfn $"\n{name}: {found.Length} threads in {found |> List.distinctBy (fun (left, _) -> left.Story) |> List.length} of 12 stories; met by neither {open'.Length}; of these longer than 3 pages {open' |> List.filter (hangs >> (fun pages -> pages > 3.0)) |> List.length}"
+    let open' = found |> List.filter unended
+    printfn $"\n{name}: {found.Length} threads in {found |> List.distinctBy (fun (left, _) -> left.Story) |> List.length} of 12 stories; never met or told as gone {open'.Length}; of these longer than 3 pages {open' |> List.filter (hangs >> (fun pages -> pages > 3.0)) |> List.length}"
     printfn "  pages they hang on: %s" (open' |> List.map (hangs >> string) |> String.concat " ")
+
+let long = pairs |> List.filter unended |> List.filter (hangs >> (fun pages -> pages > 3.0))
+
+let summary name (test: string -> bool) =
+    let mine = long |> List.filter (fun (left, _) -> test left.Story)
+    let never = pairs |> List.filter unended |> List.filter (fun (left, _) -> test left.Story) |> List.map hangs |> List.sort
+    printfn $"\n{name}: never ended {never.Length}, median {never[never.Length / 2]} pages; over 3 pages {mine.Length} in {mine |> List.distinctBy (fun (left, _) -> left.Story) |> List.length} stories"
+    printfn "  started in: %s" (mine |> List.countBy (fun (left, _) -> left.From) |> List.map (fun (from, count) -> $"{from} {count}") |> String.concat ", ")
+
+summary "all" (fun _ -> true)
+summary "short" (fun story -> int (story.Substring 1) <= 24)
+summary "long" (fun story -> int (story.Substring 1) > 24)
+summary "long, without the four odd players" (fun story -> int (story.Substring 1) > 24 && not (odd.Contains story))
+
+let felt =
+    long |> List.collect (fun (left, right) -> Set.intersect left.Pages right.Pages |> Set.toList |> List.map (fun page -> left.Story, page)) |> List.distinct
+
+printfn $"pages where both feel one of them: {felt.Length}; without the four odd players {felt |> List.filter (fun (story, _) -> not (odd.Contains story)) |> List.length}"
 
 /// Each reader's answers, and how often the two agree.
 let share name (field: Thread -> string) =

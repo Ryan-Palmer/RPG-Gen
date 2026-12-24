@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#383 threats only heard (24 Dec, branch `claude/heard-threats-383`, offline, **nothing built**; `docs/design/heard-threats.md`). 24 threats in 36 stories hang on for more than 3 pages and never end; in 15 the party won a roll or struck at the thing and still got only a sound. Proposed: when the player goes to it, that page shows what it is or ends it. **Next:** the coordinator's word on the design, then step 1, the question alone.
+
 #442 people fight with their own things (24 Dec, branch `claude/own-things-442` on top of #429, not merged; `docs/design/own-things.md`). Commoners are made with no club; code gives each one thing as they first come into a fight (`Core/Arms.fs`, table `WorkThings.fs`). The blind check passed (2 misfits of 60, limit 3; no child given anything). Both cassettes replay unchanged. Not run: 20 fight openings on the GPU.
 
 #404 always-prepared spells (24 Dec; `docs/design/always-prepared.md`): both rounds of the model run failed, no code landed (it stays on branch `claude/always-prepared-404`), and its line sets are spent. **Next:** #441, a plain cast of a known spell is often not cast; #404 waits for it.
