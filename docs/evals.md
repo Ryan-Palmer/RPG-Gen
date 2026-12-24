@@ -2160,3 +2160,8 @@ the clock question, which failed its gate and is not built.
 
 A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
 plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.
+
+### The picture's setting (#373 to #375)
+
+`evals/images/setting.jsonl` (frozen 24 Dec): the pages of `evals/images/dev.jsonl` with their `Setting` and `Cast` as Gemma answered them once, so two builds draw
+from the same answers. Marks, readers' sheet and results: `docs/design/picture-match.md`; tools: `spikes/picture-match-373/`.

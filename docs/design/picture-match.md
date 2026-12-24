@@ -140,19 +140,23 @@ If M1 to M3 pass and M4 to M6 hold, it goes to v2. If one of the three fails, th
 
 Runs `20261224-021944-373-head-a`, `20261224-022904-373-head-b` (head), `20261224-020902-373-new-a`, `20261224-021823-373-new-b` (new): 90 pages each, no
 errors, every page's words read on the GPU, highest reading 26,835 MiB. The portraits of the two arms are the same to the pixel. Marks: `marks.jsonl`, scored by
-`score.mjs`; the readers' sheet is `sheet.md`.
+`score.mjs`; the readers' sheet is `sheet.md`. Gemma's part: `score-judge.mjs`. **Every mark is met.**
 
 | | Head | New | |
 |---|---|---|---|
 | M1 wrong light or weather, 25 outdoor pages, 50 marks | 39 | 4 | pass |
 | M2 wrong place, 9 pages that lose the look, 18 marks | 15 | 7 | pass, just (at most 7) |
-| M2 open sky on a covered page, by the readers | 8 pages | 1, also in head | pass; Gemma's `inside` decides |
+| M2 open sky on 25 covered pages, Gemma's `inside` | 7 pages | 0 | pass (the readers, on their covered pages: 8 and 1, that one also in head) |
 | M3 a 2 for missing or extra, 21 pages that lose a hero | 7 | 4 | pass |
 | M3 a needed hero missing, 2 from both | 2 pages | 0 | pass |
-| M4 `likeness`, mean | 0.30 | 0.14 | pass; `images judge` to come |
+| M4 `images judge` Shown on pages, the 529 details of people both arms draw | 92.8% | 92.6% | pass (0.2 points down, at most 3) |
+| M4 `likeness`, mean | 0.30 | 0.14 | pass |
 | M5 a 2 for style | 0 | 0 | pass |
 | M6 `good`, mean of 5 | 2.86 | 3.63 | pass |
 | M6 a 2 for `moment` | 12 | 6 | pass |
+
+Gemma counts more figures than the page should have on 16 of 78 pages, against 13 in head; the readers' marks for `extra` are in the 2s of M3. The two `-b` runs (12 pages
+each) say "NOT USABLE" because they ask no control questions; the `-a` runs' controls hold (1 of 84 in each arm).
 
 What it costs, or does not mend:
 
