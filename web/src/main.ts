@@ -597,17 +597,20 @@ let questioned: string | undefined;
 
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
-const keepSent = (storyId: string, number: number, typed: string) =>
-  sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
+interface Sent { storyId: string; number: number; typed: string; toward?: string }
+const keepSent = (sent: Sent) => sessionStorage.setItem(sentKey, JSON.stringify(sent));
+/** The kept words, once they are back in the quill: sent as they are, they still set out for their place (#348). */
+let givenBack: Sent | undefined;
 
 input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
 
 /** Put the words of a page that was never written back in the quill, once. */
 function giveBackSent(): void {
-  const sent = JSON.parse(sessionStorage.getItem(sentKey) ?? "null") as { storyId: string; number: number; typed: string } | null;
+  const sent = JSON.parse(sessionStorage.getItem(sentKey) ?? "null") as Sent | null;
   sessionStorage.removeItem(sentKey);
   if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value) return;
   input.value = sent.typed;
+  givenBack = sent;
   say("That page was not written. Your words are kept: send them again.");
 }
 
@@ -639,7 +642,9 @@ async function play(typed: string, answer?: api.Answer, toward?: string): Promis
   state.index = latest();
   const storyId = view.Header.Id;
   const turn = `${storyId}/${page.Number}`;
-  keepSent(storyId, page.Number, typed);
+  if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed) toward ??= givenBack.toward;
+  givenBack = undefined;
+  keepSent({ storyId, number: page.Number, typed, toward });
   let question: { question: string; invites?: string } | undefined;
   // The server holds this turn until the last page's picture is drawn.
   const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
