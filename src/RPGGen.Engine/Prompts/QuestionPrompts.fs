@@ -97,6 +97,40 @@ let contestQuestion (intent: string) (actor: string) (loser: string) (order: (st
     let lines, words = rulingLines order
     $"Action: {intent}\nIf {actor} wins, what does this action do to {loser}?\n{lines}\nAnswer with one word: {words}."
 
+/// What a hero's act in a fight gives against a foe if its roll is won (#398, docs/design/clever-acts.md): OPEN, WEAK,
+/// STOP or OTHER (Rulings.edgeWords).
+let edgeRule =
+    "You help run a D&D 5e storybook game. In a fight, a hero can do something other than strike, and a roll decides whether it works. You read one action and say what the hero's success does to the enemy. The action may also tell what a companion does: judge only the named hero's part. Watching, reading or studying an enemy tells the hero something but does nothing to the enemy. An act meant to scare off, calm or talk down an enemy is STOP, and one that blocks, disarms, blinds or holds it off is WEAK, even when it also distracts the enemy."
+
+let edgeOptions (actor: string) (foe: string) =
+    [ "OPEN", $"{actor} tricks, distracts or unbalances {foe}, so the next blow against it lands more easily"
+      "WEAK",
+      $"{actor} makes {foe} fight worse: it is blinded, hampered, disarmed or held off, or its blows are blocked"
+      "STOP",
+      $"{actor} tries to make {foe} stop fighting: scares it off, calms it, talks it down or tells it to give up"
+      "OTHER",
+      $"nothing: {actor} only watches or studies {foe}, looks for something, takes something that is not a weapon, gets up, moves, or helps a friend" ]
+
+/// `rolled`: the skill or ability the hero rolls, which tells the hero's own part from a companion's.
+let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, what does that do to {foe}?\n{lines}\nAnswer with one word: {words}."
+
+/// Whether a hero goes out of a fight with the others or stays (#397, docs/design/disengage.md): GO or STAY.
+let leaveRule =
+    "You help run a D&D 5e storybook game. The heroes are in a fight, and the player's words take at least one of them out of it. You read the player's words and say whether one named hero goes too or stays. A hero can strike a blow or do something else first and still go."
+
+let leaveOptions (hero: string) =
+    [ "GO",
+      $"{hero} leaves the fight: the words take {hero}, or all of them, away, even if a blow or another act comes first"
+      "STAY",
+      $"{hero} stays in the fight: the words say that {hero} fights on, holds the enemies back or will not leave" ]
+
+/// `party`: every hero's name, so that "we" and "I" can be read.
+let leaveQuestion (input: string) (party: string list) (hero: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"The party is {Names.joinAnd party}. The player writes for all of them: \"we\" is the whole party, and \"I\" is one of them.\nThe player writes: {input}\nWhen this round is over, does {hero} leave or stay?\n{lines}\nAnswer with one word: {words}."
+
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."
 

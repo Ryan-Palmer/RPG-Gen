@@ -277,7 +277,7 @@ let private dropFight (fight: Combat option) (mechanics: Mechanics.Outcome) (res
     | None -> resolution, []
     | Some fight ->
         let unharmed, harm, xp = Combat.dropResolverOps fight resolution.Ops
-        let kept, prone = Combat.dropResolverProne fight mechanics.Rolls unharmed
+        let kept, prone = Combat.dropResolverProne fight mechanics.Rolls mechanics.Events unharmed
 
         { resolution with Ops = kept },
         under Nets.harmDropped harm @ under Nets.xpDropped xp @ under Nets.proneDropped prone

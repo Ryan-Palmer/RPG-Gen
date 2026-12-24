@@ -283,6 +283,10 @@ let words (world: World) (event: Event) : string =
     | RoundTimerSet timer ->
         $"{character timer.Who} is {plain timer.Condition} until the end of round {timer.EndsAfterRound}"
     | RoundTimerCleared(who, condition) -> $"{character who}'s round timer for {plain condition} is cleared"
+    | EdgeWon edge when edge.Kind = EdgeKind.Steeled -> $"{character edge.On} held when told to give up"
+    | EdgeWon edge ->
+        $"{character edge.On} is {plain edge.Kind} until the end of round {edge.EndsAfterRound} (won by {character edge.By})"
+    | EdgeEnded(who, kind) -> $"{character who} is no longer {plain kind}"
     | DeathSaveRolled(who, tally) ->
         $"{character who}'s death saves: {tally.Successes} successes, {tally.Failures} failures"
     | MercyBegan -> "Gentle: the first blow of this fight that would fell a hero will leave them at 1 HP"

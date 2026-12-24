@@ -1,0 +1,197 @@
+{
+  "about": "Blind set, written by an independent author who had not seen the code, the prompts or any other set. A hero hands something to somebody and there is pay, or a promise of pay, while a quest is open: is the open quest's goal now met? kind 'met': the hand-in achieves the goal, whatever happens to the reward. kind 'open': it does not (shape 'sale': an unrelated sale or gift; 'part': only part of what the goal asks; 'wrong': the wrong person or a wrong or false thing; 'first': a first step, with the real task still ahead).",
+  "items": [
+    {
+      "id": "fi-01",
+      "kind": "met",
+      "shape": "returned",
+      "goal": "Return the stolen silver flute to the bard Calla Reed at the Three Herons inn for 20 gold.",
+      "input": "I hold out the flute to Calla. \"I believe this is yours.\"",
+      "beat": "Calla plays four quick notes, winces at a dent, and plays them again with a grin. She counts 20 gold onto the bar between the tankards. By the time the last coin is down, half the inn is tapping its feet."
+    },
+    {
+      "id": "fi-02",
+      "kind": "met",
+      "shape": "haggle",
+      "goal": "Bring the merchant Yusuf Dray the ledger his partner hid in the old cistern; he has offered 50 gold.",
+      "input": "gives Dray the ledger. \"50, like you said\"",
+      "beat": "Dray leafs through the ledger, and his smile grows with every page. \"Exactly what I needed. But look, it is damp! Thirty, my friends, thirty is generous for damp.\" He holds the book tight against his chest and waits for an answer."
+    },
+    {
+      "id": "fi-03",
+      "kind": "met",
+      "shape": "proof",
+      "goal": "Slay the marsh hag Grizel Noon and bring her iron teeth to Warden Ashcombe as proof.",
+      "input": "Torvald empties the little bag on the warden's table and lets the teeth rattle.",
+      "beat": "Iron teeth skip across the oak and one spins to a stop against the warden's inkwell. Ashcombe does not touch them. \"So she is dead,\" he says, and the clerk behind him begins to write out an order for the reward."
+    },
+    {
+      "id": "fi-04",
+      "kind": "met",
+      "shape": "delayed pay",
+      "goal": "Deliver the sealed vial of antivenom to Doctor Hale in Upper Marl before the boy Tomas dies.",
+      "input": "I run in and press the vial into her hands!!",
+      "beat": "Hale breaks the seal with her teeth and has the antivenom in the boy before anyone can speak. Slowly the black lines fade from his arm, and Tomas asks for soup. \"Come back on market day,\" Hale says, sinking onto a stool. \"I'll have money for you then. I've not a coin in the house.\""
+    },
+    {
+      "id": "fi-05",
+      "kind": "met",
+      "shape": "short pay",
+      "goal": "Fetch Goodwife Perrin's goose, Admiral, back from the tinkers' camp. She'll give 6 gold for him.",
+      "input": "Here's your goose, missus. Mind, he's in a mood.",
+      "beat": "Admiral hisses at the gate, the cat and Goodwife Perrin, then stalks into his pen as if he had never left. She slides the bolt and puts two gold in your palm. \"He's lost weight,\" she says darkly. \"Two's what a thin goose is worth.\""
+    },
+    {
+      "id": "fi-06",
+      "kind": "met",
+      "shape": "delivered",
+      "goal": "Carry the bishop's letter over Skarn Pass and put it into the hands of Abbot Leofric at Saint Aldhelm's.",
+      "input": "Mirelle bows, half frozen, and offers the abbot the letter from inside her coat.",
+      "beat": "Abbot Leofric takes the letter himself and breaks the purple wax. He reads it standing, once, and then feeds it to the fire. \"Brother Cellarer will give you 15 gold and a bed,\" he says. \"You have carried something heavier than you know.\""
+    },
+    {
+      "id": "fi-07",
+      "kind": "met",
+      "shape": "grumble",
+      "goal": "Collect five fire-opal shards from the Ember Caves for the enchanter Quennell.",
+      "input": "\"One, two, three, four, five,\" says Dov, laying the opals on the velvet. \"Count them yourself if you like.\"",
+      "beat": "Quennell does count them himself, twice, holding every shard to the lamp. \"Five,\" he admits. \"Small ones. When I was young they were the size of eggs.\" Still muttering, he unlocks a drawer and starts to stack gold with the air of a man being robbed."
+    },
+    {
+      "id": "fi-08",
+      "kind": "met",
+      "shape": "returned",
+      "goal": "Find the crown of the Barrow King and lay it back in his empty hands so that the dead of Wythe can rest.",
+      "input": "I kneel by the stone bed and put the crown in his hands. Sorry it took so long, your majesty.",
+      "beat": "Bone fingers close round the crown with a dry click. Along the barrow walls the pale lights go out, one after another, until only your torch is left. In the dust by the bed lies an arm-ring of old gold, set there as if for you."
+    },
+    {
+      "id": "fi-09",
+      "kind": "met",
+      "shape": "handed over",
+      "goal": "Bring the deserter Colm Varley to Captain Isolde Trent at Fort Bracken, alive.",
+      "input": "we walk varley through the gate and give the captain the end of the rope",
+      "beat": "Trent takes the rope, looks Varley up and down and hands him to two guards. \"Breathing, too. I'd have wagered against it.\" She says the paymaster is drunk until Thursday, so the 40 gold will have to wait, but she shakes hands on it."
+    },
+    {
+      "id": "fi-10",
+      "kind": "met",
+      "shape": "haggle",
+      "goal": "Obtain a feather from the living griffon of Mount Sallow and give it to the hatter Florian Buzby.",
+      "input": "Zephine pulls the long bronze feather out of her sleeve with a flourish and gives it to the hatter. \"From the griffon's own tail. It wasn't pleased.\"",
+      "beat": "Buzby squeals and pins the feather to a waiting hat at once. It is the finest hat in the city, and he knows it. \"Now, about payment,\" he says, still turning before the mirror, \"would you consider taking it in hats?\""
+    },
+    {
+      "id": "fi-11",
+      "kind": "met",
+      "shape": "token",
+      "goal": "Learn whether Hanne's brother survived the wreck of the Morrow, and bring her word or a token of him.",
+      "input": "I give Hanne the tin whistle. \"He's alive. He's keeping bees on Skerry Isle, and he says you still owe him a pudding.\"",
+      "beat": "Hanne laughs, and then she is crying, and then both at once. She turns the tin whistle over to find the bite marks she left on it when she was four. She tries to press 10 gold on you and will not hear a word against it."
+    },
+    {
+      "id": "fi-12",
+      "kind": "met",
+      "shape": "delivered",
+      "goal": "Get the crate of black powder to the miners at Deep Hollow so they can blast through to the trapped crew.",
+      "input": "Set the crate down (gently!!) next to the foreman",
+      "beat": "Foreman Obed kisses the lid of the crate, which makes everyone nearby step back. His crew are already drilling holes for the charges. \"Company pays 25 for haulage,\" he shouts over the hammers. \"See the office up top, and stand well clear!\""
+    },
+    {
+      "id": "fi-13",
+      "kind": "open",
+      "shape": "sale",
+      "goal": "Find the missing cartographer Elias Thorn in the Sunken Quarter and bring him back to the Guild for 80 gold.",
+      "input": "While we're at the market I sell the spare crossbow to the weapons stall.",
+      "beat": "The stallholder sights along the crossbow, clicks his tongue at the string and offers 12 gold. It is a fair price, and the coins change hands. Across the canal the drowned roofs of the Sunken Quarter show green under the morning mist."
+    },
+    {
+      "id": "fi-14",
+      "kind": "open",
+      "shape": "sale",
+      "goal": "Bring the healer Mother Sedge a sprig of kingsfoil from the wolf-haunted Greywood.",
+      "input": "Orla gives Mother Sedge the wolf pelt from last night, she might want it for the winter",
+      "beat": "Mother Sedge rubs the thick fur between finger and thumb and pulls it round her shoulders. \"Now that is kind. I'll not take it for nothing.\" She finds 5 gold in her apron, then glances at the empty jar on her shelf where the kingsfoil should be."
+    },
+    {
+      "id": "fi-15",
+      "kind": "open",
+      "shape": "sale",
+      "goal": "Return the ruby eye of the temple idol to High Priestess Sunniva, who will reward the bearer with 120 gold.",
+      "input": "\"Would the temple buy a pair of silver candlesticks, High Priestess? We found them in the bandits' wagon.\"",
+      "beat": "Sunniva turns a candlestick to the light and finds no other shrine's mark on it. She has an acolyte bring 18 gold and sets the pair upon the altar. Between them the idol stares down with one red eye and one dark hollow."
+    },
+    {
+      "id": "fi-16",
+      "kind": "open",
+      "shape": "sale",
+      "goal": "Take the message tube from Port Sable to General Ibarra at the front, for a courier's fee of 35 gold.",
+      "input": "swap my old cloak w/ the ferryman for a bit of coin, its too hot anyway",
+      "beat": "The ferryman holds the cloak against his chest, finds that it reaches his ankles and is delighted. He gives you 3 gold and poles off, humming. The message tube knocks against your hip as you climb the bank, and far to the north there is a sound like thunder."
+    },
+    {
+      "id": "fi-17",
+      "kind": "open",
+      "shape": "part",
+      "goal": "Recover all four of the stolen saints' statues and bring them to Father Emeric at Lowchurch.",
+      "input": "Garrow sets two of the statues on the altar steps. \"Saint Bede and Saint Osyth, Father.\"",
+      "beat": "Father Emeric crosses himself and dusts the saints' faces with his sleeve. He gives Garrow 20 gold from the poor box, against Garrow's protests. Then he looks at the two bare niches on the north wall, and his smile is not quite steady."
+    },
+    {
+      "id": "fi-18",
+      "kind": "open",
+      "shape": "part",
+      "goal": "Bring the alchemist Nerys Pike ten vials of troll blood for her cure, at 5 gold a vial.",
+      "input": "I hand her what we've got so far, which is six.",
+      "beat": "Nerys holds the six vials against the window, one by one, and pays 30 gold for them on the spot. \"Good and dark. These will start the mixture.\" She lines them up in a rack made for ten and turns down the flame beneath the empty kettle."
+    },
+    {
+      "id": "fi-19",
+      "kind": "open",
+      "shape": "part",
+      "goal": "Get both halves of the torn treaty to Chancellor Woolf before the council sits at noon.",
+      "input": "\"Here is the half that Lord Emberly had, Chancellor.\" Seraphine passes it across the desk.",
+      "beat": "Woolf lays the torn parchment flat and traces the ragged edge where the words break off. \"This is genuine. You will have your 100 gold, I give you my word on it.\" He looks at the clock. It is a little after nine, and the ambassador still has the seals and the signatures."
+    },
+    {
+      "id": "fi-20",
+      "kind": "open",
+      "shape": "wrong",
+      "goal": "Deliver the box of letters to Lady Marchmont in person; no one else at Hollin Hall may have it.",
+      "input": "The butler looks trustworthy. I give him the box and ask him to pass it on.",
+      "beat": "The butler accepts the box in white gloves and drops 10 gold into your hand as if it were something he had found on his shoe. The door closes. Through the side window you see him turn, not up the stairs to her ladyship's rooms, but down towards the cellar."
+    },
+    {
+      "id": "fi-21",
+      "kind": "open",
+      "shape": "wrong",
+      "goal": "Bring the Star of Ammar, the true sapphire and not one of the copies, to the jeweller Leontine for 200 gold.",
+      "input": "Kasimir puts the blue stone down in front of Leontine with a smug little smile. \"The Star of Ammar. Two hundred, I think?\"",
+      "beat": "Leontine breathes on the stone and watches the mist cling to it. \"Glass,\" she says. \"Lovely glass. I'll give you 4 gold for it, for a theatre I know.\" She sets the thing among the buttons, and Kasimir's smile goes out like a candle."
+    },
+    {
+      "id": "fi-22",
+      "kind": "open",
+      "shape": "wrong",
+      "goal": "Return the war horn of the Stag Clan to its chieftain, Ulla Ironbraid.",
+      "input": "we give the horn to the guys from the bear clan, they said theyd pay for it",
+      "beat": "The Bear Clan riders pass the horn from hand to hand, and their leader pays 60 gold without bargaining. He blows one long, mocking note towards the eastern hills. Somewhere over there, in Ulla Ironbraid's country, dogs begin to bark."
+    },
+    {
+      "id": "fi-23",
+      "kind": "open",
+      "shape": "first",
+      "goal": "Rescue the glassblower's apprentice Nico from the slavers' galley and bring him home to Murra Vetri.",
+      "input": "\"This is so you'll know we mean it.\" I give Murra my grandmother's ring to keep until Nico is back.",
+      "beat": "Murra slips the ring onto a cord round her neck. Then she puts 25 gold on the bench, for bribes and boat hire, and promises as much again when the boy walks through her door. Down in the harbour the galley's drum has started, slow and steady."
+    },
+    {
+      "id": "fi-24",
+      "kind": "open",
+      "shape": "first",
+      "goal": "Kill or drive off the wyrm Old Sulk that is burning the barley fields of Thornby.",
+      "input": "Beatrix shows the mayor the shed scale she picked up by the ridge and lets him keep it. \"It's nesting up there. We leave at first light.\"",
+      "beat": "The mayor needs both hands to hold the scale, and he goes pale at the size of it. \"First light, then,\" he says, and he pays 30 gold of the 90 now so that they can buy rope and salve. Beyond the shutters a red glow creeps along the ridge."
+    }
+  ]
+}

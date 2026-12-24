@@ -659,6 +659,28 @@ type RoundTimer =
       Condition: Condition
       EndsAfterRound: int }
 
+/// What a hero's won act gave (#398, docs/design/clever-acts.md): something the dice of the next attacks use.
+[<RequireQualifiedAccess>]
+type EdgeKind =
+    /// On a foe, one pushed away too: the party's attacks on it have Advantage.
+    | Open
+    /// On a foe: its attacks have Disadvantage.
+    | Hindered
+    /// On a foe told to give up: its next attack has Disadvantage.
+    | Unbalanced
+    /// On a hero who hid (the SRD's Hide): attacks on them have Disadvantage and their next attack has Advantage.
+    | Hidden
+    /// On a foe that held its nerve when told to give up: it is not asked again this fight.
+    | Steeled
+
+/// An edge, whom it is on and whose act won it. It is gone after `EndsAfterRound`; Unbalanced and Hidden end sooner,
+/// with the attack that uses them.
+type Edge =
+    { On: CharacterId
+      Kind: EdgeKind
+      By: CharacterId
+      EndsAfterRound: int }
+
 /// A fight in progress.
 type Combat =
     {
@@ -669,6 +691,9 @@ type Combat =
         /// The foes that fled this fight (`CombatantLeft Fled`, #136): out of the order, but they count for its XP.
         /// None: nobody yet (and logs from before #136).
         Fled: CharacterId list option
+        /// The edges won by the heroes' acts that still count (#398), one of each kind on anyone. None: none (and logs
+        /// from before #398).
+        Edges: Edge list option
     }
 
 /// How a combatant leaves a fight that goes on without them.

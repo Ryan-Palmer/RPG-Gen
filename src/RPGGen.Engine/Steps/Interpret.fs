@@ -309,23 +309,23 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
             let _, schema, prompt = ordersRequest world fight view input
             let! result, _, call = Llm.runJson<Orders.RoundOrders> engine.Orders "RoundOrders" schema prompt ct
 
-            match
-                result
-                |> Result.map (fun answer ->
-                    // A feature order that names a foe to strike as well is two actions (#27).
-                    let raw = answer.Orders |> List.collect Orders.toActions
-                    let actions, guards = tracedOrderChecks world view input raw
-                    raw, guards, actions)
-            with
+            match result with
             | Error error ->
                 span.Fail error
                 return Error error, Some call, []
-            | Ok(raw, guards, actions) ->
+            | Ok answer ->
+                let members = members |> List.map CharacterId
+                let! stay, leaveCalls = askWhoStays engine world input members answer ct
+                // A feature order that names a foe to strike as well is two actions (#27), and so is an act before the
+                // party leaves (#397).
+                let raw = Leaving.actions world input members stay answer
+                let actions, guards = tracedOrderChecks world view input raw
+
                 let! checkedActions, objectCalls =
                     checkObjects engine world (Schema.Ids.ofSeen view.Seen) input actions ct
 
                 let trace = { Answer = raw; Guards = guards }
 
                 span.Tag("rpggen.actions", Json.serialize checkedActions)
-                return Ok(checkedActions, Some trace), Some call, objectCalls
+                return Ok(checkedActions, Some trace), Some call, leaveCalls @ objectCalls
     }
