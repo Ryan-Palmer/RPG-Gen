@@ -321,6 +321,7 @@ let stepTests =
                     Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                     Arc = None
                     Looks = None
+                    Shops = None
                     Ways = None }
 
               let! opened = written stories broken (RPGGen.Engine.Log.text >> logged.Enqueue) [] (page 0) ignore

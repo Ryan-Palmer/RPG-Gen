@@ -144,6 +144,20 @@ let storySoFar (pages: Page list) : string list =
               "SINCE THEN (one line per page):"
               yield! lines since ]
 
+/// The deals made at a trader's counter since the last page was written (#328), or nothing: the page before does not tell
+/// of them, and nobody may charge for them or hand the goods over again.
+let private settled (world: World) (pages: Page list) : string list =
+    match Trade.settledSince pages with
+    | [] -> []
+    | deals ->
+        [ ""
+          "SINCE THE LAST PAGE, bought and sold (settled: paid and handed over, and the purses and packs above already show it):"
+          for trader, line in deals do
+              let from = world.Characters.TryFind trader |> Option.map _.Name |> Option.defaultValue "a trader"
+              // The ledger speaks to the reader: "You paid 1 gold, and Bram came away with some rope."
+              let told = if line.StartsWith "You " then "The party " + line.Substring 4 else line
+              $"- With {from}: {told}" ]
+
 /// The slice over `world`, everything in it (`seen` None) or only what the players may see (`seen`, #239).
 let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
     let showsCharacter id = seen |> Option.forall (fun seen -> PlayersView.showsCharacter seen id)
@@ -262,7 +276,8 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
               [ for lore in world.Lore do
                     if tells lore then
                         $"- {lore}" ]
-      yield! storySoFar pages ]
+      yield! storySoFar pages
+      yield! settled world pages ]
     // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
     |> List.map (fun line -> line + Environment.NewLine)
     |> String.concat ""
@@ -421,6 +436,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(_, why) when why = Promises.paidOut -> ()
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
+          | QuantitySet(item, count) -> $"{itemName item}: one is used up, {count} left"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
               let state =
@@ -546,7 +562,8 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | ExitAdded(from, way) -> place from && PlayersView.showsExit seen from way
     | CharacterMoved(who, toward) -> person who && place toward
     | ItemTransferred(item, toward) -> thing item && holder toward
-    | ItemDestroyed(item, _) -> thing item
+    | ItemDestroyed(item, _)
+    | QuantitySet(item, _) -> thing item
     | DescriptionUpdated(EntityRef.Character id, _) -> person id
     | DescriptionUpdated(EntityRef.Item id, _) -> thing id
     | DescriptionUpdated(EntityRef.Location id, _) -> place id

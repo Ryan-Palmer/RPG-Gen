@@ -168,6 +168,32 @@ let tests =
               Expect.contains drunk.Events (ItemDestroyed(potion, Rulings.drunkReason)) "used up"
               Expect.equal (mira' drunk.World).Hp.Current (min mira.Hp.Max 10) "1 + 2d4+2 (3 + 4 + 2)"
 
+              // Of two potions, one is drunk and the other can be drunk later (#328: a shop sells them by the stack).
+              let two = Evolve.fold hurt [ QuantitySet(potion, 2) ]
+
+              let drink world =
+                  Mechanics.run (Rng.fixedRolls [ 3; 4 ]) world [ act miraId "Mira drinks her potion" (NoRoll "safe") ]
+
+              let first = drink two
+              Expect.contains first.Events (QuantitySet(potion, 1)) "one of two"
+              Expect.equal (mira' first.World).Hp.Current (min mira.Hp.Max 10) "it heals the same"
+
+              Expect.isEmpty
+                  (Rulings.dropApplied
+                      first.World
+                      first.Events
+                      [ DestroyItem(potion, "drunk"); Heal(miraId, "a potion", Light) ]
+                   |> fst)
+                  "the answer neither destroys the other nor heals again"
+
+              Expect.contains
+                  (drink
+                      { first.World with
+                          Characters = hurt.Characters })
+                      .Events
+                  (ItemDestroyed(potion, Rulings.drunkReason))
+                  "then the last"
+
               let talk = Mechanics.run (Rng.fixedRolls [ 3 ]) hurt [ act miraId "Mira talks" (NoRoll "safe") ]
               Expect.isEmpty talk.Events "no drinking, nothing drunk"
 

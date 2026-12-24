@@ -849,6 +849,16 @@ type TradeMood =
     /// A tenth off gear.
     | Warm
 
+/// What somebody sells as their trade (#328, docs/design/trade-1b.md).
+type Wares =
+    /// Everyday goods and travellers' supplies.
+    | General
+    /// Weapons and armour.
+    | Smith
+    | Apothecary
+    /// Food and drink.
+    | Inn
+
 /// What a trader has at the counter (#328, docs/design/trade-screen.md). A person without one keeps no shop.
 type Shop =
     {
@@ -987,6 +997,8 @@ type World =
         Links: LinkRecord list
         /// The shops people keep (#328).
         Shops: Map<CharacterId, Shop>
+        /// The people known to sell nothing (#328): nobody asks again.
+        Shopless: Set<CharacterId>
         /// The ways whose length is known (#348). Any other is a short walk.
         Ways: Way list
         /// Every journey that was stopped, oldest first (#348).
