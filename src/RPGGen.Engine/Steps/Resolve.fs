@@ -65,8 +65,8 @@ type Attempt =
         /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
         /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
-        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. No repair is
-        /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. A repair is
+        /// asked for one only when it may stand for a new thing (#474, `NeverMade`); on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
 
@@ -199,6 +199,16 @@ let better (first: Attempt) (repair: Attempt) =
         repair
     else
         first
+
+/// The same after a repair asked only for a thing never made (#474, `NeverMade`): one that gives no member anything did not
+/// do what it was asked for, and the first answer, which the rules had nothing against, stands.
+let betterMade (world: World) (first: Attempt) (repair: Attempt) =
+    let accepted = repair.Resolution.Ops |> List.except (repair.Rejected |> List.map _.Op)
+
+    if first.Rejected.IsEmpty && not (NeverMade.gives world accepted) then
+        first
+    else
+        better first repair
 
 type Resolved =
     {
@@ -413,6 +423,7 @@ let private applied (tryOut: Resolution -> Attempt) (handed: HandedStep.Change l
             Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except raw.Ops) }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
+/// `unmade`: the dropped moves that may stand for a new thing (#474), told with them.
 let private repairStage
     (fight: Combat option)
     (told: RoundTurns.Round option)
@@ -427,6 +438,7 @@ let private repairStage
     (context: Decide.Context)
     (prompt: string)
     (first: Attempt)
+    (unmade: Rejection list)
     (firstDrops: (string * Op) list)
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
@@ -442,7 +454,8 @@ let private repairStage
         let! unsettledRepair, _, repairCall =
             task {
                 try
-                    return! resolve engine mechanics.World repliers told (Prompts.repairUser prompt first.Rejected) ct
+                    let request = Prompts.repairUser prompt (first.Rejected @ unmade)
+                    return! resolve engine mechanics.World repliers told request ct
                 with
                 | :? OperationCanceledException when ct.IsCancellationRequested ->
                     return raise (OperationCanceledException ct)
@@ -472,7 +485,11 @@ let private repairStage
         // A repair that fails keeps the first.
         let kept =
             match second with
-            | Ok repair -> better first (applied (attempt context before mechanics pages input) repairHanded repair)
+            | Ok repair ->
+                betterMade
+                    mechanics.World
+                    first
+                    (applied (attempt context before mechanics pages input) repairHanded repair)
             | Error _ -> first
 
         let keptRepair = obj.ReferenceEquals(kept, first) |> not
@@ -484,7 +501,7 @@ let private repairStage
         return kept, repairCall, repairSlipDropped, repairSettleCalls, repairMoveCheck, moveMade, drops
     }
 
-/// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops. `round`: the
+/// Resolve the rolled actions: one Resolver call, then one repair pass if the rules rejected any ops, or a thing was never made (#474). `round`: the
 /// round a round page plays (#99), which tells the turns (#210: one line each, joined into the beat), adds the combat
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
@@ -556,12 +573,18 @@ let resolveWith
 
         let settleCalls = spokenCalls @ settleCalls
         let slipDropped = under "slipdropped" slipDropped
-        // A dropped op does not call for a repair.
+        // A dropped op does not call for a repair, unless it may stand for a thing that a person hands over (#474).
         let first = applied (attempt context before mechanics pages input) handed firstRaw
         tagFirst span first slipDropped
         let resolved = resolvedFrom firstRaw first resolveCall
 
-        if first.Rejected.IsEmpty then
+        let unmade =
+            if dealing || HandedStep.speaks mechanics.World firstRaw then
+                NeverMade.hints mechanics.World first.Resolution.Ops first.Untold
+            else
+                []
+
+        if first.Rejected.IsEmpty && unmade.IsEmpty then
             return
                 resolved
                     first
@@ -588,6 +611,7 @@ let resolveWith
                     context
                     prompt
                     first
+                    unmade
                     firstDrops
                     moveCheck
                     creatures

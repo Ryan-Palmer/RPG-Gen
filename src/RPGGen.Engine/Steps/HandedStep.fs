@@ -94,7 +94,7 @@ let judge
     }
 
 /// Does somebody outside the party speak to them in this answer (#379)?
-let private speaks (world: World) (resolution: Resolution) =
+let speaks (world: World) (resolution: Resolution) =
     resolution.Reply
     |> Option.exists (fun reply ->
         let (ReplierId who) = reply.Who

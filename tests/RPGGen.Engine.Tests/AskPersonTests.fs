@@ -400,6 +400,62 @@ let turns =
               Expect.equal (holder page) (HeldBy tamId) "still his"
           }
 
+          testTask
+              "a thing never made (#474): the hero's own knife moved for bread asks for one repair, kept if it makes the bread" {
+              let hero, other = world.Party[0], world.Party[1]
+
+              let own = world.Items.Values |> Seq.find (fun item -> item.Holder = HeldBy hero && item.Kind.IsWeapon)
+
+              let wrong = TransferItem(own.Id, Destination(Id.character other))
+              let fact = SetFact("tide", "out")
+
+              let bread =
+                  CreateItem
+                      { Name = "Heel of Bread"
+                        Description = "The end of a loaf."
+                        Category = ItemCategory.Gear
+                        SrdKey = None
+                        Worth = None
+                        Destination = Destination(Id.character other)
+                        Quantity = 1 }
+
+              let asked () = Json.serialize (reading Asked.Way.Asked Asked.Want.Thing AskedPrompts.noThing)
+
+              let nobody () = Json.serialize (reading Asked.Way.Asked Asked.Want.Nothing AskedPrompts.noThing)
+
+              let play reader answers = turnSaying "Could you spare a heel of bread?" reader "YES" answers
+
+              let has (page: Page) =
+                  (Evolve.ofPages (pages @ [ page ])).Items.Values
+                  |> Seq.exists (fun item -> item.Name = "Heel of Bread" && item.Holder = HeldBy other)
+
+              let! (page: Result<Page, string>), (requests: string list), _ =
+                  play asked [ [ wrong; fact ]; [ bread; fact ] ]
+
+              let page = Expect.wantOk page "played"
+              Expect.equal requests.Length 2 "the answer and its repair"
+              Expect.stringContains requests[1] own.Name "the repair names the thing that stays"
+              Expect.stringContains requests[1] "make it with CreateItem" "and says what to do"
+              Expect.isTrue (has page) "made"
+
+              let! (page: Result<Page, string>), (requests: string list), _ =
+                  play asked [ [ wrong; fact ]; [ fact; SetFact("wind", "up") ] ]
+
+              let page = Expect.wantOk page "played"
+              Expect.equal requests.Length 2 "asked"
+
+              Expect.equal
+                  (page.Requested |> List.filter _.IsSetFact)
+                  [ fact ]
+                  "a repair that gives nothing is not kept"
+
+              let! (page: Result<Page, string>), (requests: string list), _ =
+                  play nobody [ [ wrong; fact ]; [ bread; fact ] ]
+
+              Expect.isOk page "played"
+              Expect.equal requests.Length 1 "nobody has a part in the page: no repair"
+          }
+
           testTask "a thing never named (#295): the Resolver is not told, and Core still holds the page to a no" {
               let! (page: Result<Page, string>), (requests: string list), _ =
                   turnSaying "Could you spare some twine?" asksKnife "NO" [ [ giveKnife ]; [] ]
