@@ -6,10 +6,12 @@
 
 ## 1. How often
 
-Of 8,797 different lines in saved pages out of a fight, readers marked 1,460: every scripted line (535), every line of the played stories (25) and 900 drawn from the player-bot.
+Of 8,797 different lines in saved pages out of a fight, one reader marked 1,460: 535 that stand in a scenario or test file, 900 drawn from the rest ("the bot": the player-bot and the other generated players), and 25 of the played stories.
 
-- **The bot sets out for a named place on 36 of 900 lines (4%)**, 7 presses of the map's button left out, in the scripts on 40 of 535, in the played stories on 4 of 25.
-- Five scripted lines name a place that the state often lacks: the customs house (two lines), the fish market, the old ferry landing, the pine woods. That is 1,347 pages in all, 130 of them since 23 December.
+- **The bot sets out for a named place on 36 of 900 lines (4%)**, 7 presses of the map's button left out. **On 24 of the 36 the story does not have the place** (two readers, one difference counted in): so about 1 line in 40.
+- **19 of those 24 places stand in the opening's own description**: the cave mouth, the fish market, the pine woods, the customs house, the chapel, the alley. Of the other 5, two were told of later and three never (taverns in some far town).
+- **There are no lines by a person to count.** The played stories are our smoke script, over and over; the few lines typed once are too few.
+- Five scripted lines name a place that the state often lacks: the customs house (two lines), the fish market, the old ferry landing, the pine woods. All stand in the openings. That is 1,347 pages in all, 130 of them since 23 December.
 
 ## 2. What happens
 
@@ -19,16 +21,16 @@ Of 8,797 different lines in saved pages out of a fight, readers marked 1,460: ev
 | makes the place and goes | | 22 (17%) |
 | makes the place, does not go | | 3 |
 | makes a place of another name | | 1 |
-| **does not move them** | | **90 (69%)** |
+| does not move them: a line for the whole party | | 33 (25%) |
+| does not move them: a line for one hero, so rightly (the party never splits) | | 57 (44%) |
 
 Two blind readers read 113 pages (77 scripted since 23 December, 36 of the bot's) and agreed on 109.
 
 - **The page is right and the state is wrong.** Of the 15 pages where the state went to another place or another name, the words head for the place the player named on 14.
-- **On 30 of the 41 scripted pages where the state did not move, the page has them there or on the way**; with the bot on 20 of 33. That is #384's fault, and it is larger than this one.
-- **The DM says no only where it should.** It refused 1 of 77 scripted lines (locked doors) and 4 of the bot's 36, all four a wish to teleport.
+- **Where a line for the whole party did not move the state, the page has them there or on the way on 14 of 23.** That is #384's fault.
+- **The DM says no only where it should.** It refused 1 of 77 scripted lines (locked doors) and 4 of the bot's 36, all four a wish to teleport. That is thin: only three lines name a place that nobody had told of.
 - **The bot goes to another place in 1 of 36.** The 14 above are two scripted lines and one page of a third. So a player meets this fault less often than our runs do.
-
-**Where the missing place had been told: in the opening's description on all 77.** Of the bot's 20 that the readers call shown but not listed, nearly all are the same places (cave mouth, treeline, fish market, chapel).
+- **On all 15 the state had only one or two other places to offer, and never the named one.** The Resolver took what there was.
 
 **When the state has the place, nobody goes elsewhere: 0 of 113 pages of the five lines, against 62 of 1,347.** A hint, not a proof: those stories had already been there, or had made it. It is also not a law: "back toward the beach" went to another place on 14 of 178 pages although the story had the beach, under the name Cliff Foot.
 
@@ -38,12 +40,12 @@ Two blind readers read 113 pages (77 scripted since 23 December, 36 of the bot's
 |---|---|
 | a place the story has told of | it is in the state, so it is an ordinary move. **A makes this true for openings** |
 | an ordinary place that would be here ("the nearest inn", "somewhere dry") | made when they go, as now |
-| a place nobody told of that cannot be here, or a way that is not possible | the beat says so and nothing is made, as now. No new rule: the count shows no case where the DM should have refused and did not |
+| a place nobody told of that cannot be here, or a way that is not possible | the beat says so and nothing is made, as now. No new rule: the few cases there are came out right |
 | **any of these** | **never another place in its stead** |
 
 ## 4. The two choices
 
-**A. The opening gives its places (advised).** `Setup.OpeningSpec` gets `Near`: places with a name, a line, a look, and the way there and back. `Setup.opening` makes them, joined to the start. No model call and no prompt text. For the three ready openings they are written by hand from their own descriptions:
+**A. The opening gives its places (advised).** `Samples.withSetup` already puts ops on an opening page. Each ready opening gets such a setup: its places, each with a line, a look and the way there and back. The app and the story runs use it. No model call, no prompt text, and no new field. The frozen sets that build on `Samples` directly (invites, deals, exploits, briefs, set pieces, journeys) keep the bare openings and do not change.
 
 | Opening | Places |
 |---|---|
@@ -51,11 +53,11 @@ Two blind readers read 113 pages (77 scripted since 23 December, 36 of the bot's
 | The Silver Compass | the cliff ledge and its cave mouth, the old ferry landing, the pine woods |
 | Greyhollow | the stair down |
 
-- They are on the map from page 1 as seen and not visited. Nothing of the arc shows. If the arc later casts a place of the same name, it is tied to this one, as now.
-- **A story from the creation screens** has its first place written by the model, and nobody has counted how often that line tells of others. Of the 17 other openings in saved runs, I see none that plainly does. The run below counts it on 20 new ones; if 4 or more do, the draft gets the same `Near` field, as a step of its own.
-- **Cost:** each opening's requests change, so both cassettes need the shared recording, and dev runs from before cannot be compared with runs after.
+- They are on the map from page 1 as seen and not visited. Nothing of the arc shows. An arc place is tied to one in the world only when the names are the same word for word (`Arc.sameName`), so "The Customs House" would become a second one beside "Customs House". The names are written without "the"; whether the arc's writer sees the places there are is to be checked first, and M3 and M6 watch it.
+- **A story from the creation screens** has its first place written by the model, and nobody has counted how often that line tells of others. Of the 17 other openings in saved runs, one does (Mill Ford: a ruined mill, not made); Tarrow Cross names inns and a hall within the village itself. The run below counts it on 20 new ones; if 4 or more do, that draft needs its own step.
+- **Cost:** the `compass` cassette and dev runs change if they take the setup; the coordinator chooses when, with the next shared recording. Dev runs from before cannot be compared with runs after.
 
-**B. A question on the move (held).** When the Resolver sends the party to a place that shares no word with the player's line, ask one closed question: is this the place the player named, or did they set out for another? For another, the small new-place call (#182) makes it. Since 23 December that would be asked on 136 of 4,008 pages, and all 14 wrong moves are among them. But 122 are right, and our questions of this kind have cost 12 to 15% true moves. Build it only if A leaves more than 2%.
+**B. A question on the move (held).** When the Resolver sends the party to a place that shares no word with the player's line, ask one closed question: is this the place the player named, or did they set out for another? For another, the small new-place call (#182) makes it. Since 23 December that would be asked on 136 of 4,008 pages, and all 14 wrong moves are among them. The other 122 are not in that count and look right (no reader has judged them), and our questions of this kind have cost 12 to 15% true moves. Build it only if A leaves more than 2%.
 
 ## 5. Borders
 
@@ -66,21 +68,21 @@ Two blind readers read 113 pages (77 scripted since 23 December, 36 of the bot's
 
 ## 6. Marks, before any run
 
-**The set:** 20 first turns, 3 seeds, head and new: 120 turns. 5 are the scripted lines. 10 are new lines that set out for a place the opening tells of, and 5 for a place it does not (two ordinary, three impossible), all 15 written by an agent that has seen only the opening pages. Two blind readers.
+**The set:** 20 lines, each played as one turn from a saved story, 3 seeds, head and new: 120 turns. The starts are pages where the fault can happen: the story has one or two other places and not the named one (as on all 15). The new arm has the opening's places added at its page 0. 3 lines are the scripted ones for the whole party; 12 are new and set out for a place the opening tells of; 5 name one it does not (two ordinary, three impossible). The 17 new ones are written by an agent that has seen only the opening pages, all for the whole party. Two blind readers.
 
 | # | Mark | Needed |
 |---|---|---|
-| M1 | New, told places (45 turns): the state goes to another place | 0 |
+| M1 | Told places (45 turns): the state goes to another place | new at most 1. If head has fewer than 3, the mark says nothing |
 | M2 | New, told places: the page has them there or on the way, and the state is at that place | at least 20 points above head |
 | M3 | New, told places: a second place made for one the state has | at most 4 of 45 |
-| M4 | New, places not told (15 turns): the state goes to another place | at most 1 |
+| M4 | Places not told (15 turns): the state goes to another place. The new arm has three more places to go wrong with | new at most 1, and not more than head |
 | M5 | New: failed turns, broken invariants | 0; repairs at most head + 4 points |
-| M6 | Core tests: the map on page 1 shows the places as not visited, with ways both ways; no arc name shows | all |
+| M6 | Core tests: the map on page 1 shows the places as not visited, with ways both ways; no arc name shows; an arc place of the same name is tied to it | all |
 | R1 | Reported: page there, state not moved (#384), both arms | |
 | R2 | Reported: of 20 new openings from the creation screens, how many tell of a place that is not made | |
 
 If M1, M4, M5 or M6 fails, nothing lands. If only M2 or M3 fails, the coordinator decides.
 
-**GPU, eval mode:** 120 turns at about 12 s is 24 minutes, about 14 with both arms at once; 3 for R2. **About 17 minutes**, and the shared cassette recording when it lands. **Odds, my guess:** M1 3 in 4, all of them 1 in 2. M3 is the weakest: with the fish market in the state, the Resolver still made a new place on 13 of 48 pages.
+**GPU, eval mode:** 120 turns at about 12 s is 24 minutes, about 14 with both arms at once; 3 for R2. **About 17 minutes**, and the shared cassette recording when it lands. **Odds, my guess:** M1 2 in 3 (and 1 in 4 that head has too few to say), all of them 2 in 5. M3 is the weakest: with the fish market in the state, the Resolver still made a new place on 13 of 48 pages.
 
 **Limits.** Nearly all counts rest on five scripted lines and two openings. One reader marked the 1,460 lines. "Has the place" was judged by a word in the name.
