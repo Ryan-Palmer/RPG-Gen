@@ -25,6 +25,15 @@ export async function viewOf<View = { Pages: unknown[] }>(request: APIRequestCon
   return (await response.json()) as View;
 }
 
+/** The page gets the canned story with what `change` does to it: for what the fake engine never tells. */
+export const changeStory = (page: Page, change: (view: any) => void) =>
+  page.route(`**/api/stories/${story}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    change(view);
+    await route.fulfill({ response, json: view });
+  });
+
 export const pageCount = async (request: APIRequestContext) => (await viewOf(request)).Pages.length;
 
 /** A new story, once its opening is stored and its events have all come. Its opening is the canned story's (Mira and Bram

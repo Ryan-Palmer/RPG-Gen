@@ -1,0 +1,22 @@
+{
+  "opening": "bell",
+  "setup": [
+    {"CreateLocation": {"Name": "The Glass Sheds", "Description": "A row of brick sheds with a furnace glowing in each, half a day's walk south along the dyke from Saint Orla's Steps.", "Visual": "A row of brick sheds with a furnace glowing in each, half a day's walk south along the dyke from Saint Orla's Steps.", "ConnectTo": "here", "WayThere": "the dyke road, half a day's walk to the glass sheds", "WayBack": "the dyke road back, half a day's walk", "PartyEntersNow": false}},
+    {"CreateLocation": {"Name": "The Ropewalk", "Description": "A shed half a mile long on the mud flats, two hours' walk from Saint Orla's Steps.", "Visual": "A shed half a mile long on the mud flats, two hours' walk from Saint Orla's Steps.", "ConnectTo": "here", "WayThere": "the causeway, two hours' walk to the ropewalk", "WayBack": "the causeway back, two hours' walk", "PartyEntersNow": false}},
+    {"CreateLocation": {"Name": "Barge Haven", "Description": "A still basin crowded with flat barges, two days' walk south of the glass sheds.", "Visual": "A still basin crowded with flat barges, two days' walk south of the glass sheds.", "ConnectTo": "the-glass-sheds", "WayThere": "the south dyke, two days' walk to the haven", "WayBack": "the south dyke back, two days' walk", "PartyEntersNow": false}}
+  ],
+  "script": [
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look around, and talk to whoever is here.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We ask what the news is on the road.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We see what there is to eat, and rest our feet for a moment.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look for anything unusual here.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We keep out of any trouble, and tell each other what we have seen today.",
+    {"Press": "We ask which road leads on from here, and take it."},
+    "We look back along the way we came."
+  ]
+}

@@ -450,6 +450,8 @@ let facts (before: World) (after: World) (events: Event list) =
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
           | Equipped(who, item) -> $"{characterName who} readies {itemName item}"
+          | TookUp(who, OwnThing.Thing item) -> $"{characterName who} fights with {itemName item}"
+          | TookUp(who, OwnThing.BareHands) -> $"{characterName who} fights with bare hands"
           | GoldChanged(who, cp) when cp > 0 -> $"{characterName who} gains {Gold.words cp}"
           | GoldChanged(who, cp) -> $"{characterName who} pays {Gold.words -cp}"
           | DescriptionUpdated(_, text) -> text
@@ -546,6 +548,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | AttitudeChanged(who, _)
     | LevelGained(who, _, _)
     | Equipped(who, _)
+    | TookUp(who, _)
     | GoldChanged(who, _)
     | CombatantLeft(who, _)
     | CompanionLeft(who, _, _)

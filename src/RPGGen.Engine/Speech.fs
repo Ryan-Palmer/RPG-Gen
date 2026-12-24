@@ -129,7 +129,11 @@ let private cutWhole (firstClauseWords: int) (text: string) =
                 FirstClauseWords = firstClauseWords }
             text
 
-    chunks @ flush state
+    // A word left alone at the end goes with the sentence before it ("It sounds... wrong,"), as one at the start goes with
+    // the next (#308).
+    match List.rev (chunks @ flush state) with
+    | last :: before :: rest when words last < state.MinWords -> List.rev ($"{before} {last}" :: rest)
+    | reversed -> List.rev reversed
 
 /// A whole text cut into sentences (no early clause cut).
 let sentences (text: string) = cutWhole Int32.MaxValue text

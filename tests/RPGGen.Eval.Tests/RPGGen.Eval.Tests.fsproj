@@ -51,6 +51,7 @@
     <Compile Include="RulingsSetTests.fs" />
     <Compile Include="SetPieceSetTests.fs" />
     <Compile Include="DangerSetTests.fs" />
+    <Compile Include="RoadSetTests.fs" />
     <Compile Include="CreatureSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
@@ -95,6 +96,7 @@
     <Compile Include="HarvestTests.fs" />
     <Compile Include="SideQuestPlayTests.fs" />
     <Compile Include="JobSetsTests.fs" />
+    <Compile Include="JourneySetTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

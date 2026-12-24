@@ -147,6 +147,9 @@ type OnRoad =
         /// The kind of place needed at an end of the road; empty: any.
         Ends: PlaceKind list
         Text: string
+        /// What the page says of it, word for word, after the Narrator's walk: past tense, one or two sentences, none of
+        /// the heroes in it, and nothing that is only at stake told as done. None: the Narrator tells it (weather, threats).
+        Told: string option
         /// What is at stake if they stop.
         Choice: string
         People: Met list

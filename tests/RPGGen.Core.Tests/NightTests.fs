@@ -594,6 +594,41 @@ let private draftTests =
               Expect.isSome (Night.unwritten start) "to write"
               Expect.isNone (Night.unwritten (having [])) "none is an answer"
               Expect.isNone (Night.unwritten (Evolve.fold start [ ActEnded(1, 2); ActBegan(2, 2) ])) "not detailed yet"
+          }
+
+          test
+              "a night on a long march tells no event: a ready one waits for the next rest that the player takes (#348)" {
+              let far =
+                  [ LocationCreated
+                        { world.Locations[here] with
+                            Id = LocationId "far-town"
+                            Name = "Far Town"
+                            Exits = [] }
+                    ExitAdded(
+                        here,
+                        { To = LocationId "far-town"
+                          Label = "the long road"
+                          Tags = Set.empty }
+                    )
+                    WayMeasured
+                        { One = here
+                          Other = LocationId "far-town"
+                          Miles = 33
+                          Terrain = Terrain.Open } ]
+
+              let current = Evolve.fold (having [ sign ]) far
+              Expect.isSome (due current) "ready before they go"
+              let pages = [ page 0 "" [] ]
+              let known = Road.known pages current
+              let journey = Expect.wantSome (Road.journey known current (LocationId "far-town")) "a road"
+              // A die that never stops them.
+              let marched = Road.travel (Rng.fixedRolls (List.replicate 40 1)) None pages current journey
+              Expect.exists marched _.IsLongRestEnded "they slept on the way"
+              Expect.isFalse (marched |> List.exists _.IsNightTold) "and nothing came"
+              let arrived = Evolve.fold current marched
+              // Ten in the evening of the day after.
+              let arrived = later (24 + 22 - hourOf arrived) arrived
+              Expect.equal (tellings (sleep arrived)) [ "n1" ] "it comes in the next night they choose"
           } ]
 
 [<Tests>]

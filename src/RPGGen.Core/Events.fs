@@ -67,6 +67,8 @@ type Event =
     | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId
+    /// What a commoner fights with from now on (#442).
+    | TookUp of who: CharacterId * thing: OwnThing
     | Unequipped of who: CharacterId * item: ItemId
     | ArmorClassSet of who: CharacterId * ac: int
     | ResourceSet of who: CharacterId * resource: string * current: int

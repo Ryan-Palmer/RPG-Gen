@@ -86,18 +86,25 @@ admits it. Heroes who always attack, fights won in %:
 The breath hits everyone, so it is worth more against more heroes. With four, the gap stays at higher levels: 30 against 62 at level 6, 56 against 82 at level 7. One hero alone wins
 none of these fights, whoever the foe is.
 
-**Proposed, not built:** with four heroes at Normal, the encounter budget counts the dragon as two and a half times its XP, 5,750. It then first comes at level 8, not 5.
-The XP the heroes earn does not change. With two or three heroes nothing changes.
+**A higher cost against four heroes: proposed at 2.5 times, then withdrawn.** The figure had been chosen on the runs it was counted on. `spikes/dragon-breath-407/budget.fsx` played it
+again on fresh seeds, 1,000 fights a cell, with the same mark of 15 points, also against line-ups worth what the dragon would then count as (each of the nine repeated up to that XP).
+Four heroes at Normal, fights won in %:
 
-| Four heroes | The dragon counts as | First comes at | Won there | Middle line-up there |
+| The dragon counts as | First comes at | Dragon won | Middle line-up of 2,100 to 2,900 XP | Middle line-up of the XP it counts as |
 |---|---|---|---|---|
-| Now | 2,300 | level 5 | 14 | 45 |
-| Twice | 4,600 | level 7 | 56 | 82: still too cheap, by 26 |
-| **Two and a half times** | 5,750 | level 8 | 76 | 90: within the mark, by 1 point |
+| 2,300 (as now) | level 5 | 13 | 45 | the same |
+| 3,450 (1.5 times) | level 6 | 29 | 62 | 2 |
+| 4,600 (2 times) | level 7 | 56 | 82 | 0 |
+| 5,750 (2.5 times) | level 8 | 75 | 90 (15.4 short: misses the mark) | 0 |
+| 6,900 (3 times) | level 9 | 94 | 98 | 0 |
 
-- The figure was chosen on the runs it is counted on.
-- The line-ups are worth 2,100 to 2,900 XP. The dragon was not compared with foes worth 5,750 together.
-- For two heroes a full Moderate budget spent on strong foes is a hard fight if they only attack, dragon or not.
+- Against foes of its own XP the first result repeats: too cheap at level 5, and 2.5 times is not clearly enough.
+- Against line-ups of the XP it would count as, every higher cost passes, but that says little: seven of the nine line-ups of 4,400 XP or more are won 2% of the time or less. 1.5 was
+  added after a trial of 20 fights a cell showed this.
+- So a raised cost would make the dragon much easier than what the same budget may already bring. The dragon keeps its XP.
+- The larger question is the budget itself: four heroes who only attack lose to nearly any group that fills it. These heroes cast nothing, and spells that catch several foes would help most
+  against groups, so this is not yet a finding about play.
+- For two heroes too, a full Moderate budget spent on strong foes is a hard fight if they only attack.
 - Hard was not compared.
 
 The storyteller cannot name the dragon. It comes through #406's look question, which keeps within the budget and never uses the chapter's one foe over it.

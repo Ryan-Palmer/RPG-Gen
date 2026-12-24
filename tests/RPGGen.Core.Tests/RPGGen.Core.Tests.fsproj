@@ -15,6 +15,7 @@
     <Compile Include="PromisesTests.fs" />
     <Compile Include="GiftsTests.fs" />
     <Compile Include="FoundTwiceTests.fs" />
+    <Compile Include="LetGoTests.fs" />
     <Compile Include="TreasureCoinTests.fs" />
     <Compile Include="PropertyTests.fs" />
     <Compile Include="SrdPropertyTests.fs" />
@@ -84,6 +85,7 @@
     <Compile Include="ArcCopyTests.fs" />
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
+    <Compile Include="ArmsTests.fs" />
     <Compile Include="AftermathTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>

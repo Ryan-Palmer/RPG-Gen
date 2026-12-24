@@ -233,7 +233,7 @@ let tests =
               for part in
                   [ "You are Old Tam. an old fisherman. He mends nets."
                     "Friendly"
-                    "You have with you: Club, Fishing Knife."
+                    "You have with you: Fishing Knife."
                     "You promised the party 20 gp for carrying his nets"
                     "- They met Old Tam."
                     "What you saw last:\nThe tide turns behind him."
