@@ -117,22 +117,19 @@ let private teller (pages: Page list) (world: World) (input: string) (lead: Lead
 
 // ---------- What the next page is asked for ----------
 
-/// How far the act's place is, in words: from the miles of the way that leads there, once it is made.
-let private distance (world: World) (destination: Destination) =
-    let miles =
-        destination.Place
-        |> Option.bind (fun place -> world.Ways |> List.tryFind (fun way -> way.One = place || way.Other = place))
-        |> Option.map _.Miles
+/// How far the act's place is from the party, in the words of the map's slip (`Road.farOff`), which tells it once a page has
+/// named the place. In the act's own words while no way that the party knows leads there.
+let private distance (pages: Page list) (world: World) (destination: Destination) =
+    destination.Place
+    |> Option.bind (fun place ->
+        let known = Road.known pages world
 
-    let about count unit = if count = 1 then $"about one {unit} on foot" else $"about {count} {unit}s on foot"
-
-    match miles with
-    // The march of a day: eight hours at three miles an hour.
-    | Some miles when miles > 16 -> about ((miles + 23) / 24) "day"
-    | Some miles when miles > 3 -> about ((miles + 1) / 3) "hour"
-    | Some _ -> "a short walk away"
-    | None when destination.Far -> "several days on foot"
-    | None -> "some hours on foot"
+        Road.farOff
+            { known with
+                Unknown = known.Unknown.Remove place }
+            world
+            place)
+    |> Option.defaultValue (if destination.Far then "several days on foot" else "some hours on foot")
 
 /// What the next page may tell of the way.
 [<RequireQualifiedAccess>]
@@ -157,7 +154,7 @@ let due (pages: Page list) (world: World) (input: string) : Due option =
                         pointer.Holder.IsCharacter,
                         pointer.Says,
                         destination.Entry.Name,
-                        distance world destination
+                        distance pages world destination
                     )
                 )
             | None, Some pointer when not (sent pages world lead) ->

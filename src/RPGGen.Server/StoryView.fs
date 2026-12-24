@@ -110,6 +110,8 @@ type MapPlace =
         Pages: int list
         /// Whether the party may set out for it now (Travel.maySetOut).
         SetOut: bool
+        /// How far it is from the party (Chart.Place).
+        FarOff: string option
         /// What to tell before setting out, the first time it leads to another region (#365).
         Leaf: Chart.Leaf option
         /// The party's red ring (#486): where they think they must go.
@@ -455,6 +457,7 @@ let private mapView (pages: Page list) (world: World) (ringed: LocationId option
                           ToName = world.Locations[way.To].Name } ]
                 Pages = place.Pages
                 SetOut = place.MaySetOut
+                FarOff = place.FarOff
                 Leaf = place.Leaf
                 Ringed = ringed = Some place.Id } ]
       Roads =

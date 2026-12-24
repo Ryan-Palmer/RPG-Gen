@@ -291,6 +291,7 @@ function about(place, view, actions, look, tell) {
         el("p", { class: "map-when" }, ...(place.State === "visited"
             ? [place.Here ? "We are here \u00b7 " : "We were here ", ...pageLinks(place.Pages, place.Here, actions)]
             : [place.State === "sight" ? "We have not been there" : "We have only heard of it"])),
+        place.FarOff ? el("p", { class: "map-far", text: `${place.FarOff[0].toUpperCase()}${place.FarOff.slice(1)} from here` }) : null,
         place.Ringed && view.Belief ? el("p", { class: "map-belief", text: view.Belief.Words }) : null,
         place.Description ? el("p", { class: "map-what", text: place.Description }) : null,
         place.Ways.length
