@@ -26,7 +26,7 @@ The people were picked by words in their roles, so other kinds of secret are not
 The ticket's cause (the storyteller is shown `Concept`) holds for people the arc did not make. The arc's people have been safe from that since #239. For them **the Resolver carries it**: it sees the role on every page as who the person is, uses it as their name in the beat, and the storyteller repeats the beat.
 Of the 11 pages in the second row, 8 have the word in the beat. In the first row it came by a summary (the smuggler), lore (two debts), and a description (the stolen crate).
 
-**The role is not the only place.** The Resolver's DM NOTES repeat a telling word on 182 of 595 pages, in the scene question or in what somebody wants; for all of the first row's told people it was there too. So a field that only takes the secret out of `Concept` would leave it before the Resolver.
+**The role is not the only place.** The Resolver's DM NOTES repeat a telling word on at least 182 of 595 pages, in the scene question or in what somebody wants; for all of the first row's told people it was there too. So a field that only takes the secret out of `Concept` would leave it before the Resolver.
 
 A second fault, on its own: the Resolver made the man with the relic again on page 8 and copied his role as his `Concept`. The copy is not the arc's, so the storyteller saw it.
 
