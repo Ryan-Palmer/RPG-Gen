@@ -95,6 +95,10 @@ let hurts (item: Item) =
     | _ when WorkThings.edged |> List.exists (fun name -> Cues.namesSomeone name name item.Name) -> Slashing
     | _ -> Bludgeoning
 
+/// Is it a thing of this name? A horseshoe is no hoe.
+let private isA (name: string) (thing: string) =
+    (matcher $@"\b{Regex.Escape name}s?\b").IsMatch(thing.Replace('-', ' '))
+
 let private isCommoner (person: Character) = person.StatBlock = Some Srd.commoner.Key
 
 /// What a new commoner's look says that they have, unless `carrying` names it already: it is made with them.
@@ -102,11 +106,7 @@ let withLook (person: Character) (carrying: string list) : (string * ItemKind) o
     if not (isCommoner person) || isChild person then
         None
     else
-        byLook person
-        |> Option.filter (fun (name, _) ->
-            carrying
-            |> List.forall (fun thing ->
-                not (thing.Replace('-', ' ').Contains(name, System.StringComparison.OrdinalIgnoreCase))))
+        byLook person |> Option.filter (fun (name, _) -> not (carrying |> List.exists (isA name)))
 
 /// What they will fight with, and the item to make if they have none like it: what their look names, what they carry, what
 /// suits their work, else their bare hands.
@@ -116,9 +116,7 @@ let choose (world: World) (person: Character) : OwnThing * Item option =
         |> List.filter (fun item -> not (item.Tags.Contains "destroyed"))
         |> List.sortBy (fun item -> not item.Kind.IsWeapon, not (person.Equipped.Contains item.Id), item.Id)
 
-    let like (name: string) =
-        held
-        |> List.tryFind _.Name.Replace('-', ' ').Contains(name, System.StringComparison.OrdinalIgnoreCase)
+    let like (name: string) = held |> List.tryFind (_.Name >> isA name)
 
     let make (name, kind) =
         let id = ItemId(Slug.unique (World.idTaken world) (Slug.ofName name))

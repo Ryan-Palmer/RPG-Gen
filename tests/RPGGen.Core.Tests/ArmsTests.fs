@@ -107,6 +107,17 @@ let tests =
                   Expect.equal (fights { person with Visual = look } |> fst) "Rolling Pin" look
           }
 
+          test "a horseshoe is not the hoe of her look" {
+              let blow, things =
+                  fights
+                      { person with
+                          Visual = "a thin woman leaning on a hoe"
+                          Carrying = [ "horseshoe" ] }
+
+              Expect.equal blow "Hoe" "what she leans on"
+              Expect.equal things.Length 2 "the shoe is still hers"
+          }
+
           test "what is said of who they are counts as a look, and an edge cuts" {
               let after, _ =
                   met
