@@ -42,8 +42,8 @@ let spread name (values: float list) =
     if sorted.IsEmpty then printfn $"{name}: none"
     else printfn "%s: n %d, least %.1f, quarter %.1f, median %.1f, three quarters %.1f, most %.1f" name sorted.Length sorted.Head sorted[sorted.Length / 4] (median sorted) sorted[3 * sorted.Length / 4] (List.last sorted)
 
-/// Seconds of sound, at 12 characters a second (the page of #46's samples: 409 characters in 33 to 36 s).
-let sound (text: string) = float text.Length / 12.0
+/// Seconds of sound, at the narrator's 11.2 characters a second (#46: 409 characters in 36.4 s).
+let sound (text: string) = float text.Length / 11.2
 
 /// Of a first line: pages since the person was first here (0: the same page), and the sound before the line.
 type First = { Story: string; Page: int; Since: int; Lead: float; Whole: float }
@@ -53,12 +53,12 @@ let report (made: int) (stories: int) (pages: int) (firsts: First list) =
     printfn "first line on the page they come in on: %d; one page later: %d; two or more: %d" (firsts |> List.filter (fun one -> one.Since = 0) |> List.length) (firsts |> List.filter (fun one -> one.Since = 1) |> List.length) (firsts |> List.filter (fun one -> one.Since > 1) |> List.length)
     spread "seconds of sound before the first line" (firsts |> List.map _.Lead)
     spread "seconds of sound in the page" (firsts |> List.map _.Whole)
-    for least in [ 1.0; 7.0; 10.0; 20.0; 37.0 ] do
+    for least in [ 1.0; 7.0; 10.0; 20.0; 45.0 ] do
         printfn "  lead under %.0f s: %d" least (firsts |> List.filter (fun one -> one.Lead < least) |> List.length)
-    // Made at the line, the voice takes 7.2 s, and each second of sound before it is made in 0.81 s (#46, play mode).
-    spread "seconds of silence before the line, made at the line" (firsts |> List.map (fun one -> max 0.0 (7.2 - 0.19 * one.Lead)))
+    // Made at the line, the voice takes 7.2 s, and each second of the narrator's sound before it is made in 0.84 s (#46, play mode).
+    spread "seconds of silence before the line, made at the line" (firsts |> List.map (fun one -> max 0.0 (7.2 - 0.16 * one.Lead)))
     for least in [ 0.0; 1.0; 2.0; 3.0 ] do
-        printfn "  over %.0f s: %d" least (firsts |> List.filter (fun one -> 7.2 - 0.19 * one.Lead > least) |> List.length)
+        printfn "  over %.0f s: %d" least (firsts |> List.filter (fun one -> 7.2 - 0.16 * one.Lead > least) |> List.length)
     printfn "  first page of the story (opening): %d" (firsts |> List.filter (fun one -> one.Page = 0) |> List.length)
 
 match args with
