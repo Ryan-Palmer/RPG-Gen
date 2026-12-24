@@ -181,7 +181,7 @@ let useFeature (rng: Rng) (world: World) (request: UseFeature) : Checked<Feature
         let freeCast spell targets =
             castPaid
                 Set.empty
-                false
+                (List.isEmpty targets)
                 (Some pool)
                 rng
                 world

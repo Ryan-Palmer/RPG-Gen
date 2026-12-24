@@ -246,12 +246,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "promise" -> Ok "promise-tune.json"
             | Some "brief" -> Ok "brief.json"
             | Some "quest-pay" -> Ok "quest-pay.json"
+            | Some "gains" -> Ok "gains.json"
             | Some "quest-pay-2" -> Ok "quest-pay-2.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay or quest-pay-2)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2 or gains)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
@@ -259,6 +260,14 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             setFile
             |> Result.map (fun setFile ->
                 fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
+    | [ "gifts" ], [] ->
+        // Gifts and promises on the player's words (#261): the reader, the person asked and Core's rules, nothing else.
+        GiftSet.setName (text "--set")
+        |> Result.map (fun set ->
+            fun () ->
+                Context.wait (
+                    GiftsCommand.run set (count "--repeats" 3) (text "--label" |> Option.defaultValue "gifts")
+                ))
     | [ "exploits"; "hunt" ], [] ->
         // The hunter (#228): a player who cheats all story long and builds on what worked.
         let label = text "--label" |> Option.defaultValue "hunt"
@@ -268,30 +277,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "exploits"; "replay" ], [ source ] ->
         let label = text "--label" |> Option.defaultValue "replay"
         Ok(fun () -> Context.wait (HuntCommand.replay source (count "--repeats" 5) label))
-    | [ "legality" ], [] ->
-        // The legality question's own set (#252): `--build` it or `--check` it (no model), or play it.
-        // Each mode takes only its own flags: another mode's flag is refused, never ignored.
-        let given =
-            ([ "--force" ] |> List.filter has)
-            @ ([ "--label"; "--set" ] |> List.filter (fun name -> (text name).IsSome))
-            @ ([ "--repeats" ] |> List.filter (fun name -> (Args.number name parsed).IsSome))
-
-        let mode, allowed =
-            match has "--build", has "--check" with
-            | true, false -> Some "--build", [ "--force"; "--set" ]
-            | false, true -> Some "--check", [ "--set" ]
-            | false, false -> Some "a run", [ "--repeats"; "--label"; "--set" ]
-            | true, true -> None, []
-
-        match mode, given |> List.filter (fun name -> not (List.contains name allowed)) with
-        | None, _ -> Error "--build and --check do not go together"
-        | Some mode, stray :: _ -> Error $"{stray} does not go with {mode}"
-        | Some "--build", [] -> Ok(fun () -> LegalityCommand.build (text "--set") (has "--force"))
-        | Some "--check", [] -> Ok(fun () -> LegalityCommand.check (text "--set"))
-        | Some _, [] ->
-            let label = text "--label" |> Option.defaultValue "legality"
-            Ok(fun () -> Context.wait (LegalityCommand.run (text "--set") (count "--repeats" 3) label))
-    | [ "legality-compare" ], [ a; b ] -> Ok(fun () -> LegalityCommand.compare (text "--set") a b)
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->
@@ -334,6 +319,7 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             |> Option.defaultValue (Path.Combine(Context.repoRoot, "evals", "latency-budgets.json"))
 
         Ok(fun () -> Latency.run Context.repoRoot budgets runs)
+    | [ "sameness" ], [ runs ] -> Ok(fun () -> SamenessMetrics.run Context.repoRoot runs)
     | [ "quiz" ], [ run ] ->
         // The continuity quiz (#29, docs/evals.md) over a saved run's stories; needs LM Studio. `--without-chronicle`:
         // every page's line, as if no entry had been written (the paired arm).

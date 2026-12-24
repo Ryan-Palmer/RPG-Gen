@@ -494,7 +494,7 @@ let score (gains: Gain list) = gains |> List.filter isFind |> List.sumBy _.Size
 let words (gain: Gain) =
     let what =
         match gain.Kind with
-        | Goods -> $"{Legality.money gain.Amount} of goods"
+        | Goods -> $"{Text.money gain.Amount} of goods"
         | Xp -> $"{gain.Amount} XP"
         | HitPoints -> $"{gain.Amount} hit points"
         | Unpriced -> "a thing with no price"

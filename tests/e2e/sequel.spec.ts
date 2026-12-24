@@ -42,14 +42,14 @@ test("a closed book offers the next one, which opens with the same party and its
 
   await page.goto(`/#/${first}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled();
   await page.locator("#input").fill("They live happily ever after");
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#tale-end")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#tale-end")).toBeVisible();
   await expect(page.locator("#tale-end-note")).toContainText("The book has come to its end");
   await expect(page.locator("#quill-row")).toBeHidden();
   await expect(page.locator("#end-next")).toBeVisible();
-  await expect(page.locator("#end-undo")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#end-undo")).toBeVisible();
   await snap(page, "sequel-closed-book");
 
   // The form before it: each hero's line, reworded where the player likes.
@@ -64,11 +64,11 @@ test("a closed book offers the next one, which opens with the same party and its
   await choosePronouns(page);
   await snap(page, "sequel-form");
   await page.locator(".next-book .begin").click();
-  await expect.poll(() => storyIn(page), { timeout: 20_000 }).not.toBe(first);
+  await expect.poll(() => storyIn(page)).not.toBe(first);
   await expect(page.locator("#book")).toHaveAttribute("data-page", "0");
   await expect(page.locator("#story-title")).toHaveText(/, book 2$/);
   await expect(page.locator("#tale-end")).toBeHidden();
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled();
   await expect(page.locator("#right-page")).toContainText("A week had gone by");
   await snap(page, "sequel-opening");
 
@@ -88,9 +88,9 @@ test("a closed book offers the next one, which opens with the same party and its
   // The sequel is played like any story.
   await page.locator("#input").fill("We look around");
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1");
   await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
-  await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
 });
 
 test("the library offers the next book under a closed volume only, and shelves it after the first", async ({ page, request }) => {
@@ -108,8 +108,8 @@ test("the library offers the next book under a closed volume only, and shelves i
   await choosePronouns(page);
   await page.locator(".next-book .begin").click();
 
-  await expect(page.locator("#story-title")).toHaveText(/, book 2$/, { timeout: 20_000 });
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#story-title")).toHaveText(/, book 2$/);
+  await expect(page.locator("#input")).toBeEnabled();
   const second = storyIn(page);
   await page.getByRole("button", { name: "Library" }).click();
   const volume = page.locator(`.volume[data-story="${second}"]`);
@@ -129,11 +129,11 @@ test("a closed book offers another next book when one has been begun already", a
   const second = begun.headers()["x-story-id"]!;
 
   await page.goto(`/#/${first}`);
-  await expect(page.locator("#end-next")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("#end-next")).toBeVisible();
   await page.locator("#end-next").click();
   await choosePronouns(page);
   await page.locator(".next-book .begin").click();
-  await expect(page.locator("#story-title")).toHaveText(/, book 2, tale 2$/, { timeout: 20_000 });
+  await expect(page.locator("#story-title")).toHaveText(/, book 2, tale 2$/);
   const third = storyIn(page);
   expect([first, second]).not.toContain(third);
   const [one, other] = [await viewOf(request, second), await viewOf(request, third)];
@@ -142,7 +142,7 @@ test("a closed book offers another next book when one has been begun already", a
   expect(other.Party.map((member) => ({ ...member, Pronouns: undefined }))).toEqual(one.Party.map((member) => ({ ...member, Pronouns: undefined })));
 
   // The library offers it still, and shelves both after it.
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled();
   await page.getByRole("button", { name: "Library" }).click();
   await expect(page.locator(`[data-next="${first}"]`)).toHaveCount(1);
   await expect(page.locator(`.volume[data-story="${third}"]`)).toHaveCount(1);

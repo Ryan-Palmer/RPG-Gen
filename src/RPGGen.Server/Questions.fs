@@ -214,6 +214,11 @@ let ask
                                     next
                                     ctx
                         | None ->
-                            let asked = fromTheDm stories backend id question
+                            // Awaited like a page's last steps: a tear-out, a fork, an offer or a turn asked for meanwhile
+                            // waits for the answer rather than be refused (#361).
+                            let asked: HttpHandler =
+                                fun next ctx ->
+                                    Pictures.drawing pictures (fun () -> fromTheDm stories backend id question next ctx)
+
                             return! Asking.afterPictures pictures "no answer" asked next ctx
         }

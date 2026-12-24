@@ -922,9 +922,10 @@ let private decideSetFact (key, value) : Checked<Event list> =
         return [ FactSet(key, value) ]
     }
 
-let private decideAddLore text : Checked<Event list> =
+let private decideAddLore (world: World) text : Checked<Event list> =
     result {
-        do! require [ notBlank "text" text ]
+        do! require [ notBlank "text" text; not (List.contains text world.Lore), "that is already in the lore" ]
+
         return [ LoreAdded text ]
     }
 
@@ -1110,7 +1111,7 @@ let private decidePayPromise
     (world: World)
     (id: PromiseId, receiver: CharacterId, cp: int, items: ItemId list)
     : Checked<Event list> =
-    let money = Legality.money
+    let money = Text.money
 
     validation {
         let! owed =
@@ -1235,7 +1236,7 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | SetTag(target, tag) -> decideSetTag world (target, tag)
     | RemoveTag(target, tag) -> decideRemoveTag world (target, tag)
     | SetFact(key, value) -> decideSetFact (key, value)
-    | AddLore text -> decideAddLore text
+    | AddLore text -> decideAddLore world text
     | StartQuest(title, goal) -> decideStartQuest world (title, goal)
     | UpdateQuest(id, note) -> decideUpdateQuest world (id, note)
     | CompleteQuest(id, outcome) -> decideQuestEnd world op (id, outcome)
@@ -1260,10 +1261,7 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
 let private decideFrom (start: World) (ctx: Context) (world: World) (op: Op) : Checked<Event list> =
     let own = decideOp ctx start world op
 
-    let denied =
-        ctx.Denials
-        |> Option.bind (fun denials ->
-            Denials.contradiction denials world op |> Option.orElse (Legality.echoed denials world op))
+    let denied = ctx.Denials |> Option.bind (fun denials -> Denials.contradiction denials world op)
 
     match denied, own with
     | None, _ -> own
@@ -1275,7 +1273,7 @@ let decide (ctx: Context) (world: World) (op: Op) : Checked<Event list> = decide
 
 /// A refused op that says nothing the story needs (#325), so it is dropped, not repaired: a place's new look (nearly
 /// always its mood, which the beat already tells), no coin, the end of a condition on a living person who has none, harm to
-/// the dead, and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
+/// the dead, lore already known word for word (#394), and a named person made twice alike in one answer (`accepted`: the ops before it). What may hold news is
 /// repaired: healing (the wrong person, or a beat that raises the dead), the end of the wrong condition, a sentence for a
 /// tag or a fact's key, someone from an earlier page made again, a pack's next creature (two alike are two of them).
 let private changesNothing (world: World) (accepted: Op list) (op: Op) =
@@ -1288,12 +1286,12 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | AddCondition(who, _, _)
     | Fall(who, _, _)
     | Damage(who, _, _, _) -> who |> holds (fun person -> person.Life = Dead)
+    | AddLore text -> world.Lore |> List.contains text
     | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
     | _ -> false
 
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
-/// with the world it was decided against, in answer order (#251: the legality question judges it there, by position,
-/// so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
+/// with the world it was decided against, in answer order (#251: by position, so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
 /// reward was brought down (`PageLimit.lowered`, #312).
 type Applied =
     {
@@ -1394,7 +1392,8 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
 /// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: the
-/// duplicates of a payment (on an exploration page), then the gains over the page's limit (`PageLimit.over`, #271), so a
+/// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
+/// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), all on an exploration page, then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
@@ -1408,9 +1407,20 @@ let rec private settled
     (down: bool)
     (applied: Applied, accepted)
     =
-    let duplicates = if ctx.Denials.IsSome then Promises.duplicates accepted else []
+    let unearned =
+        match ctx.Denials with
+        | Some denials ->
+            match Promises.duplicates accepted with
+            | [] ->
+                match Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op) with
+                | [] when not down ->
+                    let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
+                    TreasureCoin.again idle accepted applied.World
+                | unearned -> unearned
+            | duplicates -> duplicates
+        | None -> []
 
-    let found = if duplicates.IsEmpty then PageLimit.over accepted applied.World else duplicates
+    let found = if unearned.IsEmpty then PageLimit.over accepted applied.World else unearned
 
     match found with
     | [] ->
