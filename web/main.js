@@ -1074,6 +1074,8 @@ let beforePanel;
  *  screen all the rest. The status line stays, for it is still read aloud. */
 const narrow = window.matchMedia("(max-width: 800px), (max-aspect-ratio: 1/1)");
 function coverUnderPanel() {
+    if (trade.visible)
+        return; // the trade screen holds the whole page out of reach (`rest`), and no panel is open under it
     const open = state.panel !== undefined;
     for (const part of [byId("spread"), previous, next])
         part.inert = open;
