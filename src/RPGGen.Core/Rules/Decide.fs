@@ -1290,6 +1290,13 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
     | _ -> false
 
+/// Of the ops in `Applied.Idle`, those that are the same money twice (`TreasureCoin`): `changesNothing` never takes a sum
+/// of coin or an item made.
+let sameMoney (idle: Op) =
+    match idle with
+    | ChangeGold(_, cp) -> cp <> 0
+    | idle -> idle.IsCreateItem
+
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
 /// with the world it was decided against, in answer order (#251: by position, so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
 /// reward was brought down (`PageLimit.lowered`, #312).

@@ -318,7 +318,8 @@ let tests =
 
               let first = attempt exploring before false (answer [ take; ChangeGold(mira, 300) ])
               Expect.isEmpty first.Rejected "nothing to repair"
-              Expect.equal (idleOf first) [ ChangeGold(mira, 300) ] "the coin"
+              Expect.equal (Nets.droppedAs "moneydropped" first.Dropped) [ ChangeGold(mira, 300) ] "the coin"
+              Expect.isEmpty (idleOf first) "under its own counter"
               Expect.equal first.Resolution.Ops [ take ] "the page asks for the silver alone"
 
               let told events =

@@ -46,7 +46,8 @@ type Attempt =
         Rejected: Rejection list // by the rules (Decide)
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
-        /// "idledropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325, #413).
+        /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
+        /// the same money twice, #413).
         Dropped: (string * Op) list
     }
 
@@ -97,6 +98,8 @@ let attempt
             let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
             kept, raw.Beat, raw.Summary
 
+    let twice, idle = paid.Idle |> List.map snd |> List.partition Decide.sameMoney
+
     { Resolution =
         { raw with
             Beat = beat
@@ -111,7 +114,8 @@ let attempt
         @ under "companionheld" companionHeld
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" priceFixed
-        @ under "idledropped" (paid.Idle |> List.map snd) }
+        @ under "idledropped" idle
+        @ under "moneydropped" twice }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
