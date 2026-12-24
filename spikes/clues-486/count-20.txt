@@ -96,3 +96,7 @@ Turning points not where the story starts: 34. Live clues that lie elsewhere, wh
   of them naming the place: [|(0, 32); (1, 2)|]
 
 Beats lost in play (their person dead, their thing destroyed): 5
+
+The place comes from the beat's needs: 50 (81 of 150 clues at its own place); from a clue's holder: 13 (16 of 39 clues at its own place)
+Away from the start, place from the needs: 30; with a live clue elsewhere naming it: 1
+Clues that ever had a living person or a thing: 68, of them the turning point's 20

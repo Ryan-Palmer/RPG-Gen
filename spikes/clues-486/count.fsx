@@ -394,3 +394,49 @@ let lostBeats =
     |> Array.collect (fun story -> story |> List.collect (fun page -> defaultArg page.Arced []) |> List.filter _.IsBeatGone |> List.toArray)
 
 printfn "\nBeats lost in play (their person dead, their thing destroyed): %d" lostBeats.Length
+
+// ---------- What the counts above rest on ----------
+
+// The turning point's place from what it needs, or (weaker) from a clue's own holder.
+let byNeed, byClue =
+    turns
+    |> Array.partition (fun (_, arc, turn, _) ->
+        turn.Needs |> List.exists (fun key -> StoryArc.tryCast key arc |> Option.exists _.Kind.IsCastPlace))
+
+let ownShare rows =
+    $"%d{Array.sumBy atPlace rows} of %d{rows |> Array.sumBy (fun (_, _, turn: Beat, _) -> turn.Routes.Length)} clues at its own place"
+
+printfn "\nThe place comes from the beat's needs: %d (%s); from a clue's holder: %d (%s)" byNeed.Length (ownShare byNeed) byClue.Length (ownShare byClue)
+
+let away' = elsewhere |> Array.filter (fun row -> Array.contains row byNeed)
+printfn "Away from the start, place from the needs: %d; with a live clue elsewhere naming it: %d" away'.Length (away' |> Array.filter (pointing >> (<) 0) |> Array.length)
+
+// Clues that ever had a holder that can be lost.
+let losable = set [ "person here"; "person elsewhere"; "thing here"; "thing elsewhere"; "thing with the party"; "thing held by someone" ]
+
+let everHeld =
+    stories
+    |> Array.Parallel.map (fun story ->
+        Pacing.worldsOf story
+        |> List.collect (fun world ->
+            match world.Arc |> Option.bind (fun arc -> StoryArc.current arc |> Option.map (fun act -> arc, act)) with
+            | Some(arc, act) ->
+                [ for beat in StoryArc.beatsOf act.Number arc do
+                      for route in beat.Routes do
+                          if losable.Contains(holder world arc route) then
+                              beat.Turn, beat.Key, route.Text ]
+            | None -> [])
+        |> List.distinct)
+
+printfn "Clues that ever had a living person or a thing: %d, of them the turning point's %d" (everHeld |> Array.sumBy List.length) (everHeld |> Array.sumBy (List.filter (fun (turn, _, _) -> turn) >> List.length))
+
+// With `--read`: live clues that lie elsewhere, for a hand read. Not for a commit.
+if fsi.CommandLineArgs |> Array.contains "--read" then
+    elsewhere
+    |> Array.collect (fun (world, arc, turn, place) ->
+        turn.Routes
+        |> List.filter (fun route -> route.Via <> Some place.Key && not (lostStates.Contains(holder world arc route)))
+        |> List.map (fun route -> place.Name, holder world arc route, route.Text)
+        |> List.toArray)
+    |> fun clues -> clues |> Array.indexed |> Array.filter (fun (index, _) -> index % (max 1 (clues.Length / 30)) = 0)
+    |> Array.iter (fun (_, (place, state, text)) -> printfn "[%s] (%s) %s" place state text)
