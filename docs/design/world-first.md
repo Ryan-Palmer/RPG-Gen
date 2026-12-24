@@ -582,6 +582,16 @@ only what the story needs. The world's settings (coast, farm ...) are labelled b
 
 **The limits of the test.** It is one region for the whole book. With a map for each act (#365) the later acts' places are rolled later, and that is not tested. Nor are the ways between places, which no plan reads.
 
+### The region's type, agreed with #365
+
+`RegionOpened of Region`, with `Region = { Name: string; Places: Set<LocationId> }`. #365 builds it (branch `claude/map-acts-365`, not in v2 yet); #327 writes it. This takes the place of the longer type proposed first, since the rest can be read from the world:
+
+- **Which places adjoin:** their exits; miles and land from `WayMeasured`.
+- **Where it starts:** the place the party arrives at. **What leads on:** the place with the long road to another region.
+- **Order of writing:** the places, their ways, the miles and the long road, then `RegionOpened`. The first region is written too, at page 0.
+- **Its name** comes from the call that words the places. The spike asks for it already; no plan reads it.
+- **Still to do in #365:** find the spots before the ways are chosen. The map session does it when the roll goes into Core.
+
 ### The run
 
 | Arm | What | Calls |

@@ -72,6 +72,8 @@ type PlaceWords =
 
 type Words =
     { Trouble: Trouble
+      /// The region's own name, for the map's scroll (#365). The plan does not read it.
+      Region: string
       Places: PlaceWords list }
 
 let wordsSchema count = Schema.forType<Words> Schema.Ids.Empty |> Schema.exactTopList "Places" count
@@ -107,6 +109,7 @@ let wordsRequest (world: World) (rolled: PlacesRoll.Roll) =
       yield ""
       yield "WRITE NOW: make these places belong to this world."
       yield "- Trouble: the one that suits this world best."
+      yield "- Region: what people call the country that these places lie in, two or three words, such as The High Moors."
       yield $"- Places: all {rolled.Places.Length}, in the same order. Keep what is odd about each and change only what cannot be in this world. Name: its own name, as people there say it, two or three words, no word of the start's name. Line: two short sentences, what one sees there and what people say about it; name nobody. Trade: the trade of whoever lives or works there, a few words that suit this world; empty where nobody is listed." ]
     |> String.concat "\n"
 
@@ -184,6 +187,7 @@ if mode = "check" then
                   try
                       let words =
                           { Trouble = trouble
+                            Region = "REGION"
                             Places = rolled.Places |> List.mapi (fun index row -> { Name = $"PLACE {index + 1}"; Line = row.See; Trade = "trade" }) }
                       let text = wordsRequest world rolled + request world (Some(settled world rolled words)) + request world (Some(offered rolled))
                       if text.Contains '{' || text.Contains '}' then $"{id} {repeat} {trouble}: an unfilled slot"
@@ -205,6 +209,7 @@ elif mode = "dry" then
         let rolled = rollFor opening 1 spec
         let words =
             { Trouble = Second
+              Region = "REGION"
               Places = rolled.Places |> List.mapi (fun index row -> { Name = $"PLACE {index + 1}"; Line = row.See; Trade = (rolled.People |> List.tryItem index |> Option.map _.Trade |> Option.defaultValue "") }) }
         printfn $"\n######## {id}\n{wordsRequest world rolled}\n\n{settled world rolled words}\n\n{offered rolled}"
     let id, spec = seen.Head
@@ -226,7 +231,8 @@ else
     /// The seven names must differ from each other and be there; one retry, as the app's other drafts have.
     let checkedWords count (words: Words) =
         let names = words.Places |> List.map (fun place -> place.Name.Trim())
-        if names |> List.exists ((=) "") || words.Places |> List.exists (fun place -> place.Line.Trim() = "") then Error [ "every place needs a Name and a Line" ]
+        if words.Region.Trim() = "" then Error [ "the region needs a name" ]
+        elif names |> List.exists ((=) "") || words.Places |> List.exists (fun place -> place.Line.Trim() = "") then Error [ "every place needs a Name and a Line" ]
         elif (names |> List.distinct).Length < count then Error [ "two places have the same name" ]
         else Ok words
 
@@ -264,6 +270,7 @@ else
                Rolled = (if arm = "H" then [] else rolled.People |> List.map (fun who -> {| Name = who.Name; Pronouns = who.Pronouns |}))
                Places = (match words with Ok(Some words) -> words.Places | _ -> [])
                Trouble = (match words with Ok(Some words) -> Some(string words.Trouble) | _ -> None)
+               Region = (match words with Ok(Some words) -> Some words.Region | _ -> None)
                Arc = Result.toOption arc
                Error = (match arc with Error error -> Some error | Ok _ -> None) |}
         File.AppendAllLines(Path.Combine(folder, "drafts.jsonl"), [ Json.serialize line ])
