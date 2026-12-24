@@ -1,6 +1,6 @@
 # A threat that is only heard (#383)
 
-24 December 2026. Count and design. Nothing is built and no GPU was used. The first try, a question about the beat, failed (`story-bugs.md` section 4); this is another idea.
+24 December 2026. Count and design. **Step 1, the question alone, failed two of its five marks on the blind set, so the work stopped and nothing is built** (last section). The first try, a question about the beat, failed (`story-bugs.md` section 4); this is another idea.
 
 ## The count
 
@@ -88,5 +88,26 @@ Files: `tune.jsonl`, `blind.jsonl` (ids: `b` saved, `g` go, `i` invented, `o` ot
 Each step runs only if the one before passes. Guess, written first: step 1 finds 14 to 17 and is the likeliest to fail.
 
 **Done when** (changed on 24 December, coordinator): when the party goes to it, that page shows it or ends it.
+
+## Result of step 1 (24 December)
+
+**Tuning.** The first wording (GO, READY, OTHER) was sure on 3 of 9 GO acts and wrong on 0 of 56: the word that came last won, and READY took part of the odds. The second, with two answers (GO, OTHER) and "looks or peers for it, lights up the dark" written out:
+7 of 9, wrong on 1 of 56. It was frozen at `e2bce2c6`.
+
+**Blind, asked once:**
+
+| Acts | A sure GO on | Mark | |
+|---|---|---|---|
+| Saved, GO | 10 of 14 | at least 11 | **fails** |
+| Saved, other | 2 of 37 | 0 | **fails** |
+| Written, `go` | 12 of 14 | at least 11 | passes |
+| Written, `invented` | 0 of 16 | 0 | passes |
+| Written, `other` | 0 of 15 | at most 1 | passes |
+
+- **The two wrong ones** are both acts that the readers called READY, on pages with an unseen thing: a dagger drawn to strike "the shifting shadow", and a torch lit in the dark. Both were sure in every repeat. None of the 30 saved OTHER acts was wrong.
+- **The four missed ones:** listening, stopping to listen, a chase after a thief, and a shout into the dark. Three were unsure in every repeat; the shout was sure once.
+- **What it shows.** The question does not take an invented foe for a real one, and it finds a plain walk towards a sound. What it cannot tell apart is getting ready for an unseen thing and dealing with it.
+- The marks were not moved. Both sets are spent.
+- Runs: `20261224-155202-383-go-tune1`, `20261224-180001-383-go-tune2`, `20261224-190959-383-go-blind`.
 
 Files, in `spikes/heard-threats-383/`: `pick.fsx`, `key.tsv`, `sheet.md`, `readings/`, `score.fsx`, `earned.tsv`, `moments.fsx`.
