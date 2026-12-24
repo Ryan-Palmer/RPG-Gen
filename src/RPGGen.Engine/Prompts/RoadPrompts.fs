@@ -62,10 +62,10 @@ let arrivalNote (arrival: string) =
 let stopNote (isThreat: bool) (here: string) (spot: string) =
     let end' =
         if isThreat then
-            "They have been seen in time and are still some way off: nobody attacks, nobody is hurt, no hand goes to a weapon in the party, and there is still room to turn aside, hide, talk or go round."
+            "They have been seen in time and are still some way off: nobody attacks, nobody is hurt, and there is still room to turn aside, hide, talk or go round."
         elif here = "" then
             "Show what is there as the beat has it, so that a reader who has only this page knows what is strange about it or worth stopping for."
         else
-            $"Here with the party: {here}. Anyone who is only told about is not here. Let those who are here say in their own words, to the party, what has happened and what they want or cannot decide, so that a reader who has only this page knows it as well as you do."
+            $"Here with the party: {here}. Anyone who is only told about is not here. Let those who are here say in their own words, to the party, what has happened and what they want or cannot decide, so that a reader who has only this page knows it as well as you do; a place they speak of is called by its name."
 
-    $"{journeyNote} Tell the way in one sentence or two, no more, with each night in the order of the beat. All the rest of the page is what stops them, and the page ends with the party standing before it. {end'} Keep every fact of the beat as it is: who does or did what, to whom, and where. Add no cause, harm or crime to it. Do not tell what the party does, says or decides about it: that is the player's next page. Do not use the words \"{spot}\" or \"at stake\", and promise no reward."
+    $"{journeyNote} Tell the way in one sentence or two, no more, with each night in the order of the beat. All the rest of the page is what stops them, and the page ends with the party standing before it. {end'} Keep every fact of the beat as it is: who does or did what, to whom, and where. Add no cause, harm or crime to it. What the beat says is at stake is for you alone: it may still come, so never tell it as done or already so. No hand in the party goes to a weapon or a shield. Do not tell what the party does, says or decides about it: that is the player's next page. Do not use the words \"{spot}\" or \"at stake\", and promise no reward."
