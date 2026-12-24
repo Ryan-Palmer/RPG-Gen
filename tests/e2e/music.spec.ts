@@ -61,7 +61,7 @@ test("the music follows the page on view into a fight and back", async ({ page, 
   const music = page.locator("#music");
   await page.locator("#input").fill("We wait for the wolves");
   await page.locator("#input").press("Enter");
-  await expect(music).toHaveAttribute("data-mood", "battle", { timeout: 30_000 });
+  await expect(music).toHaveAttribute("data-mood", "battle");
 
   const [opening, fight] = await moods(request, id);
   expect(fight).toBe("battle");
@@ -132,7 +132,7 @@ test("a mood with one tune says so, and a change of mood is no vote against", as
   await choose(page, "Medium");
   await page.locator("#input").fill("We wait for the wolves");
   await page.locator("#input").press("Enter");
-  await expect(page.locator("#music")).toHaveAttribute("data-mood", "battle", { timeout: 30_000 });
+  await expect(page.locator("#music")).toHaveAttribute("data-mood", "battle");
   await page.getByRole("button", { name: "Settings" }).click();
   const another = page.locator(".another-tune");
   await expect(another).toHaveText("Only one tune for this mood");

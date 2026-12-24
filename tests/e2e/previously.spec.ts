@@ -88,7 +88,6 @@ test.describe("previously", () => {
   });
 
   test("a new story's opening has no recap; the next page, written, brings none either", async ({ page, request }) => {
-    test.setTimeout(90_000);
     const response = await request.post("/api/stories", { data: { Tale: "canned" } });
     expect(response.ok()).toBeTruthy();
     await response.body();
@@ -97,10 +96,10 @@ test.describe("previously", () => {
 
     await opened(page, `/#/${id}/0`, 0);
     await expect(card(page)).toBeHidden();
-    await expect(page.locator("#input")).toBeEnabled({ timeout: 30_000 });
+    await expect(page.locator("#input")).toBeEnabled();
     await page.locator("#input").fill("We walk along the shore to the old ferry landing.");
     await page.locator("#input").press("Enter");
-    await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.locator("#right-page .live")).toHaveCount(0);
     await expect(book(page)).toHaveAttribute("data-page", "1");
     await expect(card(page)).toBeHidden();
     // The story now has something to recall: a reopening shows it (the page before the latest, the opening).

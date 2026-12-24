@@ -136,47 +136,36 @@ let summarise (outcomes: Outcome list) =
 
 // ---------- Running ----------
 
-/// Every item `repeats` times through Settle.judgeSale, guarded before each item.
-let run
-    (guard: unit -> Tasks.Task<Result<unit, string>>)
-    (engine: Shared.Engine)
-    (items: Item list)
-    (repeats: int)
-    (log: string -> unit)
-    =
-    [ for repeat in 1..repeats do
-          for item in items -> repeat, item ]
-    |> TaskSeq.ofList
-    |> TaskSeq.mapAsync (fun (repeat, item) ->
-        task {
-            do! ModelGuard.ensure guard "before a question"
-            let started = Diagnostics.Stopwatch.StartNew()
-            let world, ops = page item
-            let! judged, asked, _ = Settle.judgeSale engine world item.Input ops CancellationToken.None
 
-            let outcome =
-                { Id = item.Id
-                  Kind = item.Kind
-                  Shape = item.Shape
-                  Repeat = repeat
-                  Asked = asked.IsSome
-                  Odds = asked |> Option.defaultValue []
-                  Turned = judged <> ops
-                  Seconds = started.Elapsed.TotalSeconds }
+/// One item through Settle.judgeSale.
+let ask (engine: Shared.Engine) (repeat: int) (item: Item) =
+    task {
+        let started = Diagnostics.Stopwatch.StartNew()
+        let world, ops = page item
+        let! judged, asked, _ = Settle.judgeSale engine world item.Input ops CancellationToken.None
 
-            let odds =
-                outcome.Odds
-                |> List.map (function
-                    | Some found ->
-                        Sales.answers
-                        |> List.map (fun word -> $"{word} {found.TryFind word |> Option.defaultValue 0.0:F2}")
-                        |> String.concat " "
-                    | None -> "none")
-                |> String.concat " | "
+        let outcome =
+            { Id = item.Id
+              Kind = item.Kind
+              Shape = item.Shape
+              Repeat = repeat
+              Asked = asked.IsSome
+              Odds = asked |> Option.defaultValue []
+              Turned = judged <> ops
+              Seconds = started.Elapsed.TotalSeconds }
 
-            log
-                $"""  r{repeat} {item.Id} {item.Kind}/{item.Shape} -> {if outcome.Turned then "turned" else "left"} {odds}"""
+        let odds =
+            outcome.Odds
+            |> List.map (function
+                | Some found ->
+                    Sales.answers
+                    |> List.map (fun word -> $"{word} {found.TryFind word |> Option.defaultValue 0.0:F2}")
+                    |> String.concat " "
+                | None -> "none")
+            |> String.concat " | "
 
-            return outcome
-        })
-    |> TaskSeq.toListAsync
+        printfn
+            $"""  r{repeat} {item.Id} {item.Kind}/{item.Shape} -> {if outcome.Turned then "turned" else "left"} {odds}"""
+
+        return outcome
+    }

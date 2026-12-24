@@ -1,46 +1,39 @@
 /// The table calls made between pages: suggestions, chapter titles, the chronicle, new worlds and questions.
 module RPGGen.Engine.TableCalls
 
-open System
-open System.Diagnostics
-open System.Net.Http
 open System.Threading
+open System.Threading.Tasks
 open FsToolkit.ErrorHandling
-open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
 /// Three moves for a hesitating reader (#43). `prompt` is TablePrompts.suggestUser over the players' view only. Never part
-/// of a turn: nothing is stored or logged as a page, and the call is not queued in `engine.Calls` (turn timings).
+/// of a turn: nothing is stored or logged as a page.
 let suggest (engine: Engine) (prompt: string) (ct: CancellationToken) =
-    task {
-        let! result, _, _ =
-            Llm.runJson<Schema.Suggestions> engine.Suggester "suggestions" Schema.suggestions prompt ct
+    taskResult {
+        let! moves =
+            Llm.jsonAnswer<Schema.Suggestions> engine.Suggester "suggestions" Schema.suggestions prompt ct
 
         return
-            result
-            |> Result.map (fun (moves: Schema.Suggestions) ->
-                { moves with
-                    Bold = TablePrompts.tidyMove moves.Bold
-                    Careful = TablePrompts.tidyMove moves.Careful
-                    Strange = TablePrompts.tidyMove moves.Strange })
-            // The first line is for the reader; the page shows no chips on any failure anyway.
-            |> Result.mapError firstLine
+            { moves with
+                Bold = TablePrompts.tidyMove moves.Bold
+                Careful = TablePrompts.tidyMove moves.Careful
+                Strange = TablePrompts.tidyMove moves.Strange }
     }
 
 /// A title for a chapter that has just begun (#113). `prompt` is TablePrompts.chapterTitleUser over the players' view only.
 /// Returns the model's words as written (the caller tidies and checks them: TablePrompts.tidyChapterTitle); never part of a
-/// turn, and the call is not queued in `engine.Calls`.
+/// turn.
 let titleChapter (engine: Engine) (prompt: string) (ct: CancellationToken) =
-    task {
-        let! result, _, _ =
-            Llm.runJson<Schema.ChapterTitle> engine.ChapterTitler "chaptertitle" Schema.chapterTitle prompt ct
+    taskResult {
+        let! reply =
+            Llm.jsonAnswer<Schema.ChapterTitle> engine.ChapterTitler "chaptertitle" Schema.chapterTitle prompt ct
 
-        return result |> Result.map (fun (reply: Schema.ChapterTitle) -> reply.Title) |> Result.mapError firstLine
+        return reply.Title
     }
 
 /// The chronicler's answer to `prompt` (TablePrompts.chronicleUser, #29), as written; the caller tidies it
-/// (TablePrompts.tidyChronicle). Never part of a turn, and the call is not queued in `engine.Calls`.
+/// (TablePrompts.tidyChronicle). Never part of a turn.
 let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
     task {
         use span = Telemetry.span "chronicle"
@@ -59,7 +52,7 @@ let chronicle (engine: Engine) (prompt: string) (ct: CancellationToken) =
 /// is due (TablePrompts.chronicleDue). Else the entry, with why the answer was not kept when code wrote it instead
 /// (TablePrompts.foldedChronicle, #269), or why there is none at all. A `write` that throws writes nothing.
 let chronicleEntry
-    (write: string -> CancellationToken -> Threading.Tasks.Task<Result<Schema.ChronicleReply, string>>)
+    (write: string -> CancellationToken -> Task<Result<Schema.ChronicleReply, string>>)
     (title: string)
     (pages: Page list)
     (ct: CancellationToken)
@@ -86,38 +79,23 @@ let chronicleEntry
 /// A new world and party from one line the reader wrote (#42): `prompt` is TablePrompts.rollWorldUser. The answer only
 /// fills the wizard's form: Core checks it (Creation.opening) like any written world, and nothing is stored here.
 let rollWorld (engine: Engine) (prompt: string) (ct: CancellationToken) =
-    task {
-        let! result, _, _ =
-            Llm.runJson<Creation.WorldChoice>
-                engine.WorldRoller
-                "world"
-                (Schema.worldChoice Illustrate.engraving)
-                prompt
-                ct
-
-        // The first line is for the reader; the rest went to the logs with the call.
-        return result |> Result.mapError firstLine
-    }
+    Llm.jsonAnswer<Creation.WorldChoice> engine.WorldRoller "world" (Schema.worldChoice Illustrate.engraving) prompt ct
 
 /// The DM's answer to a player's question between pages (#120). `prompt` is TablePrompts.askUser over the players' view
 /// only, `schema` is Schema.tableReply for the world. Never part of a turn: the caller settles and stores the answer
-/// (Ask.settle, Store.appendAside), no time passes, and the call is not queued in `engine.Calls`.
+/// (Ask.settle, Store.appendAside) and no time passes.
 let ask (engine: Engine) (schema: string) (prompt: string) (ct: CancellationToken) =
-    task {
-        let! result, _, _ = Llm.runJson<Schema.TableReply> engine.Asker "answer" schema prompt ct
+    taskResult {
+        let! answer = Llm.jsonAnswer<Schema.TableReply> engine.Asker "answer" schema prompt ct
 
         return
-            result
-            |> Result.map (fun (reply: Schema.TableReply) ->
-                match reply.Reply with
-                | Schema.Told told ->
-                    Schema.Told
-                        { told with
-                            Answer = TablePrompts.tidyAnswer told.Answer }
-                | Schema.NeedsCheck needed ->
-                    Schema.NeedsCheck
-                        { needed with
-                            Answer = TablePrompts.tidyAnswer needed.Answer })
-            // The first line is for the reader; the rest went to the logs with the call.
-            |> Result.mapError firstLine
+            match answer.Reply with
+            | Schema.Told told ->
+                Schema.Told
+                    { told with
+                        Answer = TablePrompts.tidyAnswer told.Answer }
+            | Schema.NeedsCheck needed ->
+                Schema.NeedsCheck
+                    { needed with
+                        Answer = TablePrompts.tidyAnswer needed.Answer }
     }

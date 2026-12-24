@@ -2,6 +2,16 @@ import { el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 const section = (heading, ...content) => el("section", { class: "screen-section" }, el("h4", { text: heading }), ...content);
 const lines = (items, className = "screen-lines") => el("ul", { class: className }, ...items.map((text) => el("li", { text })));
+/** The orders as the model wrote them: for diagnosis, so folded away under a line that counts them (#363). */
+function rawOrders(list, orders, raw, actions) {
+    const open = raw.has(list);
+    const folded = el("details", { class: "screen-raw", open }, el("summary", { text: `${orders.length} raw ${orders.length === 1 ? "order" : "orders"}` }), lines(orders, "screen-ops"));
+    folded.addEventListener("toggle", () => {
+        if (folded.open !== open)
+            actions.setRaw(list, folded.open);
+    });
+    return folded;
+}
 const rejections = (rejected) => el("ul", { class: "screen-rejected" }, ...rejected.map((rejection) => el("li", {}, el("code", { text: rejection.Op }), lines(rejection.Reasons, "screen-reasons"))));
 const seconds = (value) => `${value.toFixed(value < 10 ? 2 : 1)} s`;
 /** The run's calls, in start order: a side question asked in both option orders shows as two rows, side by side. */
@@ -23,7 +33,7 @@ function tree(value) {
     }
     return el("span", { text: String(value) });
 }
-function pageBody(page, notebook) {
+function pageBody(page, notebook, raw, actions) {
     const timings = Object.entries(page.Timings).map(([stage, value]) => `${stage}: ${seconds(value)}`);
     return [
         section("Calls", callsTable(page.Calls)),
@@ -31,8 +41,8 @@ function pageBody(page, notebook) {
         page.Dice.length > 0 && section("Dice", lines(page.Dice)),
         page.Refused.length > 0 && section("Refused orders", lines(page.Refused, "screen-lines screen-refused")),
         page.Repaired &&
-            section("Repair", el("p", { class: "screen-repaired", text: "The first ops broke the rules; the Resolver was asked once more." }), page.FirstOps.length > 0 && lines(page.FirstOps, "screen-ops"), page.FirstRejected.length > 0 && rejections(page.FirstRejected)),
-        page.Ops.length > 0 && section("Ops", lines(page.Ops, "screen-ops")),
+            section("Repair", el("p", { class: "screen-repaired", text: "The first ops broke the rules; the Resolver was asked once more." }), page.FirstOps.length > 0 && rawOrders(`${page.Number} first`, page.FirstOps, raw, actions), page.FirstRejected.length > 0 && rejections(page.FirstRejected)),
+        page.Ops.length > 0 && section("Ops", rawOrders(`${page.Number}`, page.Ops, raw, actions)),
         page.Rejected.length > 0 && section("Rejected", rejections(page.Rejected)),
         section("Events", page.Events.length ? lines(page.Events, "screen-lines screen-events") : el("p", { class: "screen-none", text: "No events." })),
         ...page.Asides.map((aside) => section(`At the table: ${aside.Question}`, el("p", { text: aside.Answer }), aside.Events.length > 0 && lines(aside.Events, "screen-lines screen-events"), aside.Rejected.length > 0 && rejections(aside.Rejected))),
@@ -53,8 +63,8 @@ function counts(page) {
     ];
     return parts.filter(Boolean).join(" · ");
 }
-function pageCard(page, open, notebook, actions) {
-    const card = el("details", { class: "screen-page", "data-number": page.Number, open }, el("summary", {}, el("span", { class: "screen-number", text: page.Number === 0 ? "The opening" : `Page ${page.Number}` }), page.Input && el("span", { class: "screen-input", text: `“${page.Input}”` }), el("span", { class: "screen-counts", text: counts(page) })), ...pageBody(page, notebook));
+function pageCard(page, open, notebook, raw, actions) {
+    const card = el("details", { class: "screen-page", "data-number": page.Number, open }, el("summary", {}, el("span", { class: "screen-number", text: page.Number === 0 ? "The opening" : `Page ${page.Number}` }), page.Input && el("span", { class: "screen-input", text: `“${page.Input}”` }), el("span", { class: "screen-counts", text: counts(page) })), ...pageBody(page, notebook, raw, actions));
     // Built open fires a toggle too: only the reader's own folding is kept.
     card.addEventListener("toggle", () => {
         if (card.open !== open)
@@ -63,8 +73,8 @@ function pageCard(page, open, notebook, actions) {
     return card;
 }
 /** The page a watched turn is writing: its calls so far, then the page as stored. */
-function liveCard(live) {
-    return el("section", { class: "screen-live", "data-number": live.number }, el("h3", { text: `Page ${live.number}: being written` }), ...(live.page ? pageBody({ ...live.page, Calls: live.calls }, undefined) : [section("Calls", callsTable(live.calls))]));
+function liveCard(live, raw, actions) {
+    return el("section", { class: "screen-live", "data-number": live.number }, el("h3", { text: `Page ${live.number}: being written` }), ...(live.page ? pageBody({ ...live.page, Calls: live.calls }, undefined, raw, actions) : [section("Calls", callsTable(live.calls))]));
 }
 /** A run that left no page: its calls, as far as they went. */
 function unwrittenCard(unwritten) {
@@ -135,10 +145,10 @@ export function screenContent(screen, actions) {
     return [
         ...head,
         ...(screen.spoilers && screen.arc ? [arcCard(screen.arc.Arc)] : []),
-        ...(live ? [liveCard(live)] : []),
+        ...(live ? [liveCard(live, screen.raw, actions)] : []),
         ...(!live && screen.unwritten ? [unwrittenCard(screen.unwritten)] : []),
         ...[...screen.pages]
             .reverse()
-            .map((page) => pageCard(page, screen.open.get(page.Number) ?? page.Number === latest, notebookOf(page.Number), actions)),
+            .map((page) => pageCard(page, screen.open.get(page.Number) ?? page.Number === latest, notebookOf(page.Number), screen.raw, actions)),
     ];
 }

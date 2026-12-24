@@ -707,51 +707,47 @@ let tests =
           }
 
           testTask "asking sends the picture and both orders, and reads the odds" {
-              let folder = Path.Combine(Path.GetTempPath(), $"rpggen-vision-{Guid.NewGuid():N}")
+              let folder = Capture.tempFolder "vision"
               Directory.CreateDirectory(Path.Combine(folder, "pages")) |> ignore
               let png = [| 0x89uy; 0x50uy; 0x4Euy; 0x47uy; 1uy; 2uy; 3uy |]
               File.WriteAllBytes(Path.Combine(folder, "pages", "3.png"), png)
 
-              try
-                  // YES-first order gets 0.8/0.2, the reversed order 0.6/0.4.
-                  let fake =
-                      new FakeVision(fun body ->
-                          if
-                              body.Contains "YES: some figure"
-                              && body.IndexOf "YES: some figure" < body.IndexOf "NO: no figure"
-                          then
-                              [ "YES", 0.8; "NO", 0.2 ]
-                          else
-                              [ "NO", 0.4; " yes", 0.6 ])
+              // YES-first order gets 0.8/0.2, the reversed order 0.6/0.4.
+              let fake =
+                  new FakeVision(fun body ->
+                      if
+                          body.Contains "YES: some figure"
+                          && body.IndexOf "YES: some figure" < body.IndexOf "NO: no figure"
+                      then
+                          [ "YES", 0.8; "NO", 0.2 ]
+                      else
+                          [ "NO", 0.4; " yes", 0.6 ])
 
-                  let http = new HttpClient(fake)
+              let http = new HttpClient(fake)
 
-                  let q =
-                      { presentOnPage 3 "mira" with
-                          Asked =
-                              QuestionPrompts.yesNoOrders |> List.map (EvalPrompts.presentQuestion "Mira" "a halfling")
-                          Answers = [ "YES"; "NO" ] }
+              let q =
+                  { presentOnPage 3 "mira" with
+                      Asked = QuestionPrompts.yesNoOrders |> List.map (EvalPrompts.presentQuestion "Mira" "a halfling")
+                      Answers = [ "YES"; "NO" ] }
 
-                  let! line = ask http Llm.defaults folder 2 q CancellationToken.None
-                  Expect.equal fake.Bodies.Length 2 "one call per order"
-                  Expect.floatClose Accuracy.high (Option.get line.P) 0.7 "averaged"
-                  Expect.equal line.Repeat 2 "the repeat"
+              let! line = ask http Llm.defaults folder 2 q CancellationToken.None
+              Expect.equal fake.Bodies.Length 2 "one call per order"
+              Expect.floatClose Accuracy.high (Option.get line.P) 0.7 "averaged"
+              Expect.equal line.Repeat 2 "the repeat"
 
-                  let body = JsonDocument.Parse(fake.Bodies.Head)
-                  let root = body.RootElement
-                  Expect.equal (root.GetProperty("temperature").GetInt32()) 0 "temperature 0"
-                  Expect.isTrue (root.GetProperty("logprobs").GetBoolean()) "logprobs"
-                  let messages = root.GetProperty("messages")
-                  Expect.equal (messages[0].GetProperty("content").GetString()) EvalPrompts.visionRule "the rule"
-                  let parts = messages[1].GetProperty("content")
-                  Expect.equal (parts[0].GetProperty("type").GetString()) "image_url" "the picture first"
+              let body = JsonDocument.Parse(fake.Bodies.Head)
+              let root = body.RootElement
+              Expect.equal (root.GetProperty("temperature").GetInt32()) 0 "temperature 0"
+              Expect.isTrue (root.GetProperty("logprobs").GetBoolean()) "logprobs"
+              let messages = root.GetProperty("messages")
+              Expect.equal (messages[0].GetProperty("content").GetString()) EvalPrompts.visionRule "the rule"
+              let parts = messages[1].GetProperty("content")
+              Expect.equal (parts[0].GetProperty("type").GetString()) "image_url" "the picture first"
 
-                  Expect.equal
-                      (parts[0].GetProperty("image_url").GetProperty("url").GetString())
-                      ("data:image/png;base64," + Convert.ToBase64String png)
-                      "as a data URL"
+              Expect.equal
+                  (parts[0].GetProperty("image_url").GetProperty("url").GetString())
+                  ("data:image/png;base64," + Convert.ToBase64String png)
+                  "as a data URL"
 
-                  Expect.equal (parts[1].GetProperty("text").GetString()) q.Asked[0] "then the question"
-              finally
-                  Directory.Delete(folder, true)
+              Expect.equal (parts[1].GetProperty("text").GetString()) q.Asked[0] "then the question"
           } ]
