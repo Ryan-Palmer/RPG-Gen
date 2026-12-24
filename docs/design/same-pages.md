@@ -3,7 +3,10 @@
 23 December 2026. The cause, a proposal and its marks, all written before any run. Counts are over the 65 stories of #358 (1,091 turn
 pages), by `spikes/same-images-381/trace.fsx` and `shape.fsx`. No model was used.
 
-**Next step:** the coordinator's answer on what to do with `lean` (it changes length, and hardly the images), then the last tuning round for the last page's beat (section 7).
+**Result for #381 (24 December): no change met its marks.** Two runs and eleven wordings do not make this model's words less stock: G2 fails, and so does G1's "3 points under cut". The marks were not moved.
+The words are Gemma's own voice; another model or a trained one may change that. #388 (length) and #393 (the last page) go on from here as their own changes.
+
+**Next step:** the last tuning round (section 5, "Run 1c"), then its readers, then the coordinator before any blind run.
 
 ## 1. In short
 
@@ -152,6 +155,32 @@ rejections stay within twice the gap of the two heads. **Guess:** `notes` beats 
 - **The shorter page is the better one over many pages,** though each of its words is as stock as before. "Heavy", "rhythmic", bones that vibrate and white knuckles still tired the reader.
 - **It costs the place:** 80% against 97%, where G9 allows 5 points. Pages of up to 90 words are only level with head (8 to 7); those of 91 to 120 words win 9 to 2. So 50 to 80 words is too short.
 - **Proposal for the last round:** no page is asked for less than 80 words: 80 to 110 with one event or none, 110 to 150 with more. This is chosen from 30 pairs, so only the fresh gate pages can confirm it.
+
+**What the coordinator settled** (24 December, before run 1c). #388 takes the length over, with the marks below but without G1 and G2, and one new mark:
+
+| Mark | Passes when |
+|---|---|
+| G12 not a copy | at most 15% of a page's four-word phrases are its own beat's (head 3%, `lean` 11 and 12%) |
+
+Ryan explores slowly and loves detail in a world, so the place matters most. G9 is also counted apart on the pages where the party arrives. If #388 passes, it still does not land by itself: six pairs of
+pages, old and new from the same beat, unlabelled and from made-up stories, go to Ryan.
+
+**The length rule that keeps the place** (arm `place`). Code knows both cases:
+
+| Page | Asked of the storyteller | Of 1,091 pages |
+|---|---|---|
+| The party comes to a place, or a look or a search comes off | let the listener see it, from what is written of it; 110 to 150 words | 21% |
+| Any other page | the listener knows the place: one detail at most, one that matters to a deed or has just changed; 80 to 110 words, or 110 to 150 when two or more events moved the story on | 79% |
+
+A new tag on the place is no arrival: 21% of the pages have one, and many are moods ("tension-rising"). There "has just changed" is what lets it in.
+
+**Run 1c, the last tuning round, written before it runs.**
+
+- **#388:** `narrate.fsx play tune` and `play arrive` (the 15 other pages of the tuning stories where the party moves), `head` beside `place`. One blind reader. The rule goes on to the gate if the place can be pictured at most 5 points less often than with head over all pages
+  and no less often on the pages with room for the place, if the reader prefers it in 60% or more, and if G12 holds. No other version will be tried on these pages.
+- **#393:** `beats.fsx play known`, today's words and the last beat, the last paragraph or the last page in both requests, told by `place`, 3 times each. The rows are the 28 of #368 whose saved dice come out again
+  (`last-page-known.json`). **The smallest text is taken** that at most halves the contradictions with the last page, with `HouseShare` and `HouseRate` at most 2.5 above today's and at most 2 points more four-word phrases shared
+  with the last page. **Guess:** the beat takes a third to a half of them away, and the page little more.
 
 **Run 2, the gate,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
 both). The Resolver and the Narrator write each page again. Arms: head, head2, change 1, changes 1 and 2, changes 1 to 3. "Head" below is the mean of the two heads,

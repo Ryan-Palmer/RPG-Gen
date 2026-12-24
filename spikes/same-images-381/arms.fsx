@@ -16,7 +16,17 @@ let runs = "I:/Repos/RPGGen/evals/runs"
 let standing (turn: Turn) =
     turn.After.Party |> List.exists (fun id -> turn.After.Characters[id].Life = Alive)
 
+let moved (turn: Turn) = turn.Page.Events |> List.exists _.IsPartyMoved
+
+/// Somebody looked or searched and it came off.
+let looked (turn: Turn) =
+    turn.Page.Rolls
+    |> List.exists (function
+        | RollResult.Checked(_, SkillCheck(Perception | Investigation), _, _, true) -> true
+        | _ -> false)
+
 /// Tune and gate share no scenario and no player's line: the scripted sets play the same line in many stories.
+/// `arrive`: every other page of the tuning stories where the party comes to a place (#388).
 let pagesOf (set: string) =
     let turns =
         load runs (Path.Combine(__SOURCE_DIRECTORY__, "..", "story-reading", "key.json"))
@@ -39,14 +49,22 @@ let pagesOf (set: string) =
     let isTune (turn: Turn) = tuneScenarios.Contains turn.Source.Scenario
     let tuneLines = turns |> List.filter isTune |> List.map _.Page.Input |> Set.ofList
 
-    worlds
-    |> List.collect (fun (_, turns) ->
+    let tune = set = "tune" || set = "arrive"
+
+    let sample =
+     worlds
+     |> List.collect (fun (_, turns) ->
         turns
         |> List.filter (fun turn ->
-            if set = "tune" then isTune turn
+            if tune then isTune turn
             else not (isTune turn) && not (tuneLines.Contains turn.Page.Input))
         |> List.sortBy (fun turn -> turn.Source.Code, turn.Number)
-        |> List.randomSampleWith (Random 381) (if set = "tune" then 24 else 40))
+        |> List.randomSampleWith (Random 381) (if tune then 24 else 40))
+
+    if set = "arrive" then
+        turns |> List.filter (fun turn -> isTune turn && moved turn && not (List.contains turn sample))
+    else
+        sample
 
 // ---------- the arms ----------
 
@@ -65,6 +83,11 @@ let people =
 let endTold =
     swap ending "End when the beat is told, on what a person has just done, said or learned. Do not ask a question."
 
+let placeByRequest =
+    swap
+        senses
+        "Follow the people: what they do, say, want and feel. Most of the page is deeds and what comes of them; the request says how much of the place to show. "
+
 let byRequest = swap $"third person, {size}, no headings" "third person, as long as the request says, no headings"
 
 let news (turn: Turn) = turn.Page.Events |> List.filter Pacing.substantive |> List.length
@@ -79,6 +102,21 @@ let asked (turn: Turn) =
 let lengthLine (turn: Turn) =
     let low, high = asked turn
     $"\n\nLength: {low} to {high} words."
+
+/// #388: a page has room for the place when the party comes to it or somebody looks well; any other page is shortened,
+/// never under 80 words.
+let placeLine (turn: Turn) =
+    let known = "The listener knows this place already: at most one detail of it, one that matters to a deed or has just changed."
+
+    let place, length =
+        if moved turn then
+            "The party has just come to this place: let the listener see it, from what is written of it above, before the page moves on.", "110 to 150"
+        elif looked turn then
+            "Somebody looks closely here: let the listener see what they see, from what is written above.", "110 to 150"
+        else
+            known, (if news turn >= 2 then "110 to 150" else "80 to 110")
+
+    $"\n\n{place}\nLength: {length} words."
 
 type Arm =
     { Prompt: string -> string
@@ -104,6 +142,7 @@ let arms =
           "people", { head with Prompt = people }
           // Run 1 showed nothing for the ending line or "plain": change 1 without them.
           "lean", { head with Prompt = people >> byRequest; After = lengthLine }
+          "place", { head with Prompt = placeByRequest >> byRequest; After = placeLine }
           "all", { head with Prompt = swap "warm, vivid prose" "warm, plain prose" >> people >> endTold >> byRequest; After = lengthLine } ]
 
 let request (arm: Arm) (turn: Turn) =

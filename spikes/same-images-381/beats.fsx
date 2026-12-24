@@ -2,6 +2,7 @@
 // The Resolver step is the app's own (`Resolve.resolveWith`: its notes, its repair and its side questions), on the page's own dice.
 //   dotnet fsi spikes/same-images-381/beats.fsx dry <set> <beats> <tellers>           (no model: pages kept, the prompt changed)
 //   dotnet fsi spikes/same-images-381/beats.fsx play <set> <beats> <tellers> <label>  (through the GPU queue)
+// Set `known`: the 28 pages of #393 that went against the page before (last-page-known.json), three times each.
 // Beats: names of `beats`; tellers: names of `Arms.arms`. Each pair is written to <beat>-<teller>.jsonl.
 #load "arms.fsx"
 
@@ -29,33 +30,89 @@ let beats =
           swap
               beatLine
               "Write the Beat first: two to four plain sentences saying who does what, who answers and how it turns out, with no\nscenery."
+          // #393: today's words, with more of the last page in both requests.
+          "lastbeat", id
+          "lastparagraph", id
+          "lastpage", id
           "notes",
           swap
               beatLine
               "Write the Beat first, as notes for the storyteller: two to four short sentences saying who does what, what comes of\nit, and what people do or say in return. The storyteller adds the place, the sounds and the weather, so leave those to\nthe storyteller. Stop when the action is settled." ]
 
+/// The last page's text after its line in the story so far, for the Resolver and the Narrator alike.
+let withLast (beat: string) (turn: Turn) =
+    match beat, List.tryLast turn.Previous with
+    | ("lastbeat" | "lastparagraph" | "lastpage"), Some last ->
+        let paragraphs = last.Narration.Split([| "\n\n"; "\r\n\r\n" |], StringSplitOptions.RemoveEmptyEntries)
+
+        let text =
+            match beat with
+            | "lastbeat" when last.Beat <> "" -> last.Beat
+            | "lastpage" -> last.Narration
+            | _ -> Array.last paragraphs
+
+        let told = $"\nWhat happened on page {last.Number}, just before this one: {text.Trim()}"
+
+        // The slice ends its story so far with the summary, or with the chronicle when that is newer.
+        let shown =
+            match last.Chronicle with
+            | Some chronicle -> { last with Chronicle = Some { chronicle with WholeStory = chronicle.WholeStory + told } }
+            | None -> { last with Summary = last.Summary + told }
+
+        { turn with Previous = List.truncate (turn.Previous.Length - 1) turn.Previous @ [ shown ] }
+    | _ -> turn
+
 // ---------- the page's own dice ----------
 
-let headerOf (source: Source) =
-    Path.Combine(runs, source.Run, "stories", $"{source.Scenario}-s{source.Seed}", "story.json")
-    |> File.ReadAllText
-    |> Json.deserialize<StoryHeader>
-    |> orFail
+/// Saved before 22 December, a run has no story.json: its seed is the scenario's.
+let headerOf (source: Source) : uint64 * StoryDifficulty option =
+    let file = Path.Combine(runs, source.Run, "stories", $"{source.Scenario}-s{source.Seed}", "story.json")
+
+    if File.Exists file then
+        let header = File.ReadAllText file |> Json.deserialize<StoryHeader> |> orFail
+        header.Seed, header.Difficulty
+    else
+        Rng.scenarioSeed source.Scenario source.Seed, None
 
 let mechanicsOf (turn: Turn) =
-    let header = headerOf turn.Source
-    let rng = Rng.forPageMixed header.Seed turn.Number
-    header, rng, Mechanics.runWith header.Difficulty rng turn.Before turn.Page.Actions
+    let seed, difficulty = headerOf turn.Source
+    let rng = Rng.forPageMixed seed turn.Number
+    difficulty, rng, Mechanics.runWith difficulty rng turn.Before turn.Page.Actions
 
 /// Pages whose dice come out as saved: a ruling's answer or a changed rule since then can make others, and those are left out.
+type Known =
+    { Id: string
+      Run: string
+      Scenario: string
+      Seed: int
+      Page: int }
+
+let known () =
+    File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__, "last-page-known.json"))
+    |> Json.deserialize<Known list>
+    |> orFail
+    |> List.map (fun row ->
+        let source =
+            { Code = row.Id; Group = "Known"; Run = row.Run; Scenario = row.Scenario; Seed = row.Seed; Pages = 0 }
+
+        let story =
+            StoryJudge.readStories (Path.Combine(runs, row.Run))
+            |> orFail
+            |> List.find (fun story -> story.Scenario = row.Scenario && story.Seed = row.Seed)
+
+        turnsOf source story.Pages |> List.find (fun turn -> turn.Number = row.Page))
+
+let pages = if set = "known" then known () else pagesOf set
+let repeats = if set = "known" then 3 else 1
+
 let chosen =
-    pagesOf set
+    pages
     |> List.filter (fun turn ->
         let _, _, mechanics = mechanicsOf turn
         let length = mechanics.Rolls.Length
         turn.Page.Rolls.Length >= length && List.truncate length turn.Page.Rolls = mechanics.Rolls)
 
-printfn $"{chosen.Length} of {(pagesOf set).Length} pages have their saved dice, from {chosen |> List.map _.Source.Code |> List.distinct |> List.length} stories"
+printfn $"{chosen.Length} of {pages.Length} pages have their saved dice, from {chosen |> List.map _.Source.Code |> List.distinct |> List.length} stories"
 
 for beat in wanted do
     beats[beat] Prompts.resolver |> ignore
@@ -65,6 +122,12 @@ for teller in tellers do
 
 if part = "dry" then
     printfn "%s" ((beats[wanted[0]] Prompts.resolver).Split "Op rules:" |> Array.head)
+
+    for turn in pages |> List.except chosen do
+        printfn "left out: %s %d" turn.Source.Code turn.Number
+
+    let turn = withLast wanted[0] chosen.Head
+    printfn "-----\n%s\n-----\n%s" (resolverSlice turn) (request arms[tellers[0]] turn)
 else
     let out =
         Path.Combine(runs, DateTime.Now.ToString "yyyyMMdd-HHmmss" + "-" + fsi.CommandLineArgs[5]) |> Directory.CreateDirectory
@@ -76,7 +139,7 @@ else
 
     let resolve (beat: string) (turn: Turn) =
         task {
-            let header, rng, mechanics = mechanicsOf turn
+            let difficulty, rng, mechanics = mechanicsOf turn
 
             let engine =
                 { engine with
@@ -88,7 +151,7 @@ else
                     None
                     None
                     None
-                    (Encounter.tierFor header.Difficulty)
+                    (Encounter.tierFor difficulty)
                     engine
                     turn.Before
                     mechanics
@@ -120,8 +183,9 @@ else
         File.AppendAllText(Path.Combine(out.FullName, name), Json.serialize row + "\n")
 
     let told =
-        [ for turn in chosen do
-              for beat in wanted -> beat, turn ]
+        [ for _ in 1..repeats do
+              for turn in chosen do
+                  for beat in wanted -> beat, withLast beat turn ]
         |> TaskSeq.ofList
         |> TaskSeq.mapAsync (fun (beat, turn) ->
             task {
