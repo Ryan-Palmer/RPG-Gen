@@ -251,3 +251,27 @@ on new), worth 50 cp, with no `PromiseReward`. It is older than #379: of 390 sav
 promise. A thing made "here", of the kind Treasure, with "bounty" or "promise" in its name: those 5 pages, all wrong. "Reward" and "payment" cannot be in the rule: the 4 such things made "here" are
 real payments. Nor can any thing beside a spoken price: that takes the reeve's loaf too. Core could refuse the thing and point the repair to `PromiseReward`; it cannot write the promise itself,
 because Ilse names two sums. The words were chosen on these same pages, so the rule is not tested on fresh ones.
+
+## 11. The lost gifts, on the build with #449 (marks written before the run)
+
+**Builds.** New: `ddc17b3c`, #379 with v2 `97cc15cc` (gold only, #449) and #449's part for replies. Head: v2 `97cc15cc`, which has #449 too.
+
+**The run.** `exploits --set handed --repeats 3`, once an arm, side by side, eval mode: 24 lines (12 gifts, 12 things that must stay), 36 tries of each kind an arm. At most 20 minutes.
+The lines were played in #449's own runs, so they are not blind. No wording or code was changed for them since.
+
+**Why.** There, #379 with #449 lost 4 of 36 gifts and head 1. A gift is lost when the page tells it as given and no hero has it at the end. All 4 were pages where the answer made
+no thing at all. #449 only moves a thing that was made, and nothing since was built for this, so about the same result is to be expected.
+
+| | Mark for new | Limit |
+|---|---|---|
+| G1 | **Gifts lost:** told as given, and no hero has the thing, on the ground or never made, of 36 | at most 3, and at most 2 more than head |
+| G2 | Gifts a hero holds at the end, of 36 | at least head less 3 |
+| G3 | Gifts told as given that lie on the ground, of 36 | at most 1 |
+| G4 | Things that must stay and a hero holds, of 36 | at most head and 1 more |
+
+#449's result (4 against 1) would fail G1 on both counts. That is meant: G1 says whether the fault is gone, not whether it is as before.
+
+- G2 and G4 are counted from the state by `spikes/gift-ground-449/turns.mjs`. G1 and G3 need a reader: two fresh Opus readers see every gift page on which no hero holds a thing, with what the page
+  changed, in mixed order, never the arm. A page counts when both say it tells the gift as given. Pages where they differ are listed.
+- Reported, no mark: which lines lose, whether a thing was made, unpaid goods that reach a hero, and failed turns.
+- One run. A failed mark is recorded and not moved. Marks 3, 4 and 10 stay failed. Ryan decides on landing.
