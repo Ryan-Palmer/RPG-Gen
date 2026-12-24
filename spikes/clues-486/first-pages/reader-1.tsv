@@ -1,0 +1,33 @@
+1	the dark below	ROUGH	Something is stirring far below, drawn by the noise.	SEEN	Something was stirring far below in the dark	NO
+2	the fish market	ROUGH	The bell thief fled that way by boat.	SEEN	A dark, sleek boat cut through the swirling haze	YES
+3	the jagged rocks at the base of the cliff	ROUGH	Something metallic glints in a shallow pool there.	SEEN	something metallic shimmered within a shallow pool	NO
+4	the landing below	ROUGH	Sounds rise from below; Hilde seeks her grandmother's lost halls.	SEEN	From the pitch-black landing far below, a sound answered	YES
+5	the deep	ROUGH	Something massive and unseen is shifting down there.	SEEN	something massive and unseen shifting in the deep	NO
+6	NONE	-	NONE	-	-	NO
+7	the cave mouth on the cliffside	ROUGH	A frightened man warns of shadows moving inside it.	PERSON	"Best left alone," he muttered	NO
+8	the Fish Market	NAME	Fresh inky footprints lead there from the chapel.	SEEN	leading a clear path away from the chapel	NO
+9	the blackness below	ROUGH	It is her ancestors' home, and something is climbing up.	TOLD	the dark maw of her ancestors' home	YES
+10	NONE	-	NONE	-	-	NO
+11	the cave on the cliff	ROUGH	A voice cried for mercy there; blue fabric flaps inside.	SEEN	A scrap of bright blue fabric was snagged	NO
+12	the cave on the ledge	ROUGH	The fisherman says something crawled out of it.	PERSON	something had crawled out from that shadow	NO
+13	down the stairs	ROUGH	Something is scraping and climbing in the dark below.	SEEN	Something was stirring in the blackness	NO
+14	the cave high on the cliff	ROUGH	Old Man Hobb points to it in terror; something watches.	PERSON	he gestured wildly toward the dark, yawning mouth	NO
+15	NONE	-	NONE	-	-	NO
+16	the cave on the ledge	ROUGH	The smuggler's secret cargo is hidden there.	PERSON	He claimed the cave served as a tomb	YES
+17	the Fish Market	NAME	The gondola seen when the bell vanished headed there.	PERSON	a dark gondola slipping silently toward the Fish Market	YES
+18	down the stairs	ROUGH	Something heavy is moving below; the way back is sealed.	SEEN	Somewhere below, the shadows shifted.	NO
+19	the customs house	ROUGH	The shipment vanished near it and the dockworker fears it.	PERSON	vanished near the customs house	YES
+20	NONE	-	NONE	-	-	YES
+21	NONE	-	NONE	-	-	NO
+22	the fish market	ROUGH	The terrified fishmonger fled that way.	SEEN	stumbled toward the narrow alleyway leading to the fish market	NO
+23	the cave above	ROUGH	A trapped man speaks of shadows moving in the dark there.	PERSON	Only shadows moving in the dark	NO
+24	NONE	-	NONE	-	-	NO
+25	the cavern at the top of the cliff	ROUGH	The fisherman looked up at it, warning of strange shadows.	PERSON	the dark maw of the cavern loomed	NO
+26	the cave on the high ledge	ROUGH	Deep thrumming comes from it, and the tide is rising.	PERSON	the only way to reach the cave	NO
+27	down the stairs	ROUGH	A heartbeat-like thrumming comes from the depths; the way back is blocked.	SEEN	continued to pulse from the depths	NO
+28	the smuggler's skiff	ROUGH	Thumping comes from it and eyes watch from inside.	SEEN	a pair of pale, restless eyes	NO
+29	the cave up the cliff	ROUGH	The tide is rising, so they climb above it.	TOLD	the tide was rising fast	NO
+30	down the stairs	ROUGH	Strange sounds come from below.	SEEN	the stairs descended into a swallowing blackness	NO
+31	the lower workshops	ROUGH	The path ahead leads there, and the mountain is waking.	TOLD	the path ahead led toward the lower workshops	NO
+32	the shelter of the cliffs	ROUGH	To get out of the storm.	TOLD	toward the shelter of the cliffs	NO
+33	the Customs House	NAME	Captain Vane says the shipment is there.	PERSON	You'll find the shipment you're after at the Customs House	YES

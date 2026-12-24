@@ -20,7 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
-- **#486** (24 Dec): clues that heal themselves, a design and counts, nothing built (`docs/design/clues-heal.md`). No clue in the saved stories lost its holder; 32 of 34 long stories never had a clue that names the turning point's place. **Next:** the coordinator's yes to part A and B.
+- **#486** (24 Dec): clues that heal themselves, a design and counts, nothing built (`docs/design/clues-heal.md`). No clue in the saved stories lost its holder; 32 of 34 long stories never had a clue that names the turning point's place. In none of 30 stories could two readers both say after five pages where the act leads and why. **Next:** the coordinator's yes; #469's place comes first.
 - **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, a repair is being built (`never-made-gift.md`); #454 parked. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.

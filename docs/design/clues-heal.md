@@ -2,9 +2,13 @@
 
 24 December 2026, on v2 `303ad7d7`. Paper and counts only: nothing is built, no model was asked.
 
+Ryan, the same day: "The acts will have a narrative of a journey to a place / event and the world will inform and encourage the
+quest right?" So a clue here is **the world pointing the way**: people, rumours, letters, things seen. It is not only a key.
+
 **Healing is right, but it is the smaller half. No clue in the saved stories lost a good holder. The way to the act's end
 was missing from the start: of 34 long stories, 2 had one clue that names the place, and none had three. So lay three
-real clues first, then heal them with the same code.**
+real clues first, then heal them with the same code. And in none of 30 stories could two readers both say, after five pages,
+where the act leads and why: the first clue must be told early, on a page.**
 
 ## 1. What happens to a clue today
 
@@ -42,11 +46,36 @@ After 8 idle pages the reviser may add a clue. It gave 121 of 194 to a holder wh
 - In 19 of the 34 long stories no page ever names the place. The party came there in 7.
 - The zero is a floor: only 942 clues ever had a person or a thing to lose, and bots seldom kill or anger. Ryan may.
 
+### After five pages, does a reader know where to go and why?
+
+30 saved stories (runs since 22 December, ordinary openings, picked by code), pages 0 to 5. Two readers who knew nothing of the
+arc (`spikes/clues-486/reader.md`, answers in `first-pages/`).
+
+| Both readers say | Of 30 |
+|---|---|
+| The pages point somewhere | 24 |
+| ... and give it a proper name | 2 |
+| It is clear what the party is trying to do | 6 |
+| Clear goal, and somewhere to go for it | 5 |
+| The place is plainly the turning point's own | 2 |
+| **... with a clear goal** | **0** |
+
+The pages do point, but at the next noise in the dark: down these stairs, the cave above this beach. Three of the five with
+a goal are stolen-bell openings, where a missing thing sets the goal. In 15 of the 30 the party already stands where the act
+turns, so no page could point there; of the other 15, 2 do (one reader found the goal clear in one of them).
+The readers agree on whether there is a place (28 of 30), less on the goal (22 of 30): the goal is the softer number.
+
 ## 3. The design
 
 **The rule, checked by code after each page: an act's turning point has three clues, found or live.** *Live*: the holder is
 in the world and not lost, does not stand at the turning point's own place, and the words send a reader there. No clue is
 needed while the party stands there already.
+
+**The first clue is told, not only laid** (from `far-place.md`, section 2). Code picks who or what speaks of the place: somebody
+with the party who is neither hostile nor behind the act, else a letter, a milestone, a thing seen. The note carries the
+place's name, how far it is (the words come from the way's miles) and why one would go. The line stays due until a page
+has named the place, then never again. It is quiet in a fight, on a journey and in a side quest. It asks nothing and sets no
+deadline. Why "until named": #337's seen run gave the storyteller the goal and place, and the opening named it in 1 of 3 stories.
 
 **Lost** is only what the state proves: a person dead, hostile or tagged `fled`; a thing destroyed or gone. That hostile
 counts is my choice: they could be made to talk, but the party should not need to. Somebody left behind or a stolen thing is not lost: the party can go after them. Captive must wait until Core has a state for it. No
@@ -77,14 +106,42 @@ never comes to the party. A party that looks nowhere finds nothing.
 
 ## 4. How it fits the others
 
-- **#337, what the party believes.** Its branch holds the turning point's clues back while a belief stands. That must give
-  way: a clue that names the true place is what should turn a mistaken belief. The lead at the wrong place stays as the
-  last resort. As an ordinary clue lying there, it would no longer need #336 (not tried).
-- **How the turning point starts** (session 7b1623e6). Clues say *where*. They should not also be the key: a party that
-  walks in without them has arrived.
-- **A gap outside this ticket**: 454 of 1,068 first acts turn where the story starts. They need no clue, and have no journey.
+**The borders** (sent to both sessions; #347's agrees, 7b1623e6 has not answered yet):
+
+| Who | What |
+|---|---|
+| 7b1623e6 (`act-journey.md`, #469) | the act's place: away from the start, how far, made when the act begins; the turn waits there |
+| this ticket | the early telling, three clues, mending them; then the journal's line and the map's mark |
+| #347's session | the road itself, and how far it is in words on the map's slip |
+| #426 (not landed) | a person who is *asked* may name the place: one more allowed name in its rule, after it lands |
+
+**Order**: the place, then this, and "the turn waits there" last, or a story waits at a place nobody spoke of.
+
+**Can the journal's line and the map's mark ("We think we must ..., at ...") land alone, without #335 and #336? Yes**, by reading
+the code; I have not built it. Only a *Mistaken* belief needs #336's events, for the lead that mends it. The rest needs one small
+function of #335 (`placeOf`), which #469's chosen place replaces. So the smallest part is: no Mistaken beliefs, no leads;
+the line, who told them, the red ring on the map, and the truth behind the DM Screen's spoiler toggle.
+
+- **But not first.** On v2 as it is, 454 of 1,068 first acts turn where the story starts, and in only 110 has a page named another
+  place by page 5. The journal would say "at" the place they stand in, or a place no page has spoken of. Right after the
+  place and the telling, it is worth having.
+- **The line appears when a page has named the place**, and says who told them. The journal never knows more than the pages.
+- #337's branch holds the turning point's clues back while a belief stands. That goes: clues are what the belief rests on.
+- Mistaken beliefs come later. The lead can then be an ordinary clue lying at the wrong place, and the wrong place gets its
+  distance by the same roll, so that distance gives nothing away.
 
 ## 5. The test
+
+**First, the mark that matters: after five pages a reader can say where the party might go and why.** 20 unseen openings,
+five pages each with the ordinary cooperative bot, new build; 10 of them on unchanged v2 too. The same brief and two new readers.
+
+| Mark | Bar | Today |
+|---|---|---|
+| Both readers name the act's place as where to go | 16 of 20 | 2 of 30 |
+| ... and give the reason the clue gave, with a clear goal | 14 of 20 | 0 of 30 |
+| A page sets a task or a deadline, or gives away what waits there | 0 | not counted |
+| The page that tells it still answers the player | at most 1 of 20 does not | not counted |
+| The journal's line and the ring: only after a page named the place, and the same place | all, by code | none |
 
 **A. By code.** A loss planted in every saved story (killed, angered, fled, destroyed): the rule holds after the step, no
 found clue moves, the list is never empty, and stories with no loss fold as now.
@@ -117,10 +174,10 @@ most 1. Then 6 unseen openings of 15 pages, unchanged v2 twice (the noise) and n
 This player never forgets, doubts or gets bored, and six stories show only a big change. Ryan playing one act is the real
 test.
 
-**GPU: about 80 minutes.** B 5, one more seen run 5, the player's check 3, C 68 (270 pages at 15 s, #336's measure). The
+**GPU: about 120 minutes, in stages.** The five-page mark 38 (150 pages), B 5, one more seen run 5, the player's check 3, C 68 (270 pages at 15 s, #336's measure). The
 first step changes the arc writer's prompt, so the cassettes need the shared slot.
 
-**Odds, my guess**: A 95%; B 50%, for the pilot's reason; C 40%, since a clue on offer must still be told on the page,
+**Odds, my guess**: A 95%; the five-page mark 60%, the place more surely than the reason; B 50%, for the pilot's reason; C 40%, since a clue on offer must still be told on the page,
 and nobody has measured that for clues that name a place.
 
-**Order**: A and B, then C. If B fails, try code's plain clues at known places: they need no model.
+**Order**: A, the five-page mark (it needs #469's place), B, then C. If B fails, try code's plain clues at known places: they need no model.
