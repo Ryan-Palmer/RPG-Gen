@@ -222,3 +222,13 @@ Run `20261224-180115-387-tail1`, 72 saved beats told four times, eval mode, 8.2 
 
 **Next, if approved:** take the first design's code out of the branch, change the one line, and run a gate on the 119 unread pages of `pagesOf "gate"` (T1 to T4 again, and E4 to E7 by paired reading), head and new twice
 each, about 14 minutes. Then play.
+
+**Read with the pass**
+
+- **It is not the ticket's aim.** T1 asked for 10 points. Half of head, the first design's mark, is still not reached.
+- `DarkEndings` (no mark): head 46% and 64%, new 43% and 40%. The other sentences hold those words 31 to 32% of the time on both sides.
+- The largest kind of ending in new is the unseen sign, 35 to 37% of pages. That is close to the 40% of E2.
+- Near copies, with 80% of the words in the beat's last sentence: head 1 and 0 pages, new 1 and 3. Of the 72 beats, 27 end better and 4 worse, the rest alike.
+- Do not set this run's shares beside `387-tune1`'s: other beats and another reading.
+- **The one prompt is shared.** Rounds of a fight, the opening and pages where code adds a sentence use it too, and the run told turn pages only. The gate says which pages get the line, and tells the others or leaves them alone.
+- **For the gate, its marks written before it:** pressing (a page that now stops on the beat's last threat) and content left out (shorter pages) are the two risks; then the sets (E3), and in play the pattern of ten pages in a row (E10).
