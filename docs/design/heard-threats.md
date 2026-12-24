@@ -52,8 +52,9 @@ Without the four odd players it is 10, 3 and 3. "If anything moves in the dark, 
 (its session agrees). That is right for a search, and wrong for a thing the party has already heard. So the question is asked of a failed look too, and on a sure GO our line stands **in place of** #382's for that act, never beside it:
 they could not make out what it is, and why; it is still there; no clue, and nothing new about it. The player may try again another way. `Found` is not asked for. Any other lost roll keeps #382's words.
 
-**Who changes the refusal.** Agreed with #456 (24 December): it has the object check and hiding, and leaves "nobody here is its target" alone; #383 may replace its refused grab at something unseen. That refusal now belongs to #297's session, which took #322
-(asked, no answer yet; needed before step 2). A sure GO replaces a refusal on that page, after all refusals are settled. A hide from somebody absent is no refusal any more.
+**Who changes the refusal.** Agreed with #456 (24 December): it has the object check and hiding, and leaves "nobody here is its target" alone; #383 may replace its refused grab at something unseen. That refusal belongs to #297's session, which took #322 and #317
+and agrees: a blow at something heard still ends as that refusal, unless #314 reads it as a thing. If its branch lands, an act with no blow in it ("goes to", "calls") becomes an act that needs no roll, which this question already covers;
+its intent then ends with "(no blow is struck)", so take that off before the act is shown to the question. A sure GO replaces a refusal on that page, after all refusals are settled. A hide from somebody absent is no refusal any more.
 
 **Kept.** Nothing counts pages and nothing arrives by itself: a party that does not look is not met. The one found does not attack on that page, and #286's warning comes first. A blow is not rolled on that page:
 they stand face to face. Other pages keep their requests.
