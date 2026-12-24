@@ -107,6 +107,7 @@ let fake (root: Store.StoriesRoot) (pause: TimeSpan) : Illustrator =
                       Cast = []
                       Portraits = []
                       Timings = Map [ "page", pause.TotalSeconds; "fake", 1.0 ]
+                      WordsOnCpu = None
                       GpuBefore = 0
                       Freed = Ok 0 }
                     : Illustrate.Illustration
@@ -130,6 +131,7 @@ let fakeCover (root: Store.StoriesRoot) (pause: TimeSpan) : CoverArtist =
                       Cast = []
                       Portraits = []
                       Timings = Map [ "cover", pause.TotalSeconds; "fake", 1.0 ]
+                      WordsOnCpu = None
                       GpuBefore = 0
                       Freed = Ok 0 }
                     : Illustrate.Illustration
@@ -140,8 +142,18 @@ let fakeCover (root: Store.StoriesRoot) (pause: TimeSpan) : CoverArtist =
 let hasCover (root: Store.StoriesRoot) (storyId: string) =
     Store.isWholePng (Path.Combine(Store.folder root storyId, Illustrate.coverPath))
 
+/// What went wrong beside a picture that was made.
+let private doubts (illustration: Illustrate.Illustration) =
+    [ yield!
+          illustration.WordsOnCpu
+          |> Option.map (sprintf "its words were read on the CPU: %s")
+          |> Option.toList
+      match illustration.Freed with
+      | Ok _ -> ()
+      | Error error -> error ]
+
 /// The pictures.jsonl line for page `number`'s picture: the path, the prompt, and the picture's timings under the
-/// page's stage names (page -> picture, free -> picture-free; portrait-<id> as it is).
+/// page's stage names (page -> picture, words -> picture-words, free -> picture-free; portrait-<id> as it is).
 let picture (number: int) (illustration: Illustrate.Illustration) : Store.Picture =
     { Number = number
       Image = illustration.Image
@@ -152,6 +164,7 @@ let picture (number: int) (illustration: Illustrate.Illustration) : Store.Pictur
         |> List.map (fun (stage, seconds) ->
             match stage with
             | "page" -> "picture", seconds
+            | "words" -> "picture-words", seconds
             | "free" -> "picture-free", seconds
             | other -> other, seconds)
         |> Map.ofList }
@@ -171,9 +184,11 @@ type Engraver =
             Log: string -> unit
             /// The narration read aloud (#14): spoken around the picture, never while it is drawn.
             Voice: Voice.Voice
-            /// The pictures being drawn: done when the drawing is over and its turn has let go of the story. A shared
+            /// The pictures being drawn (and the questions the DM is answering, #361): done when the drawing is over and its turn has let go of the story. A shared
             /// concurrent sink (the CLAUDE.md exception to "no mutable state"), like the scribes.
             Drawing: ConcurrentDictionary<Guid, Task>
+            /// Pages with no picture because FLUX.3 had no room (#34): finishLastPage tries each once more.
+            NoRoom: ConcurrentDictionary<string * int, unit>
         }
 
 /// An engraver drawing with `illustrator`. `log` hears why a picture is missing, or why ComfyUI kept its memory.
@@ -184,7 +199,8 @@ let engraver (illustrator: Illustrator) (log: string -> unit) =
       Plotter = None
       Log = log
       Voice = Voice.silent ()
-      Drawing = ConcurrentDictionary() }
+      Drawing = ConcurrentDictionary()
+      NoRoom = ConcurrentDictionary() }
 
 /// The engraver, also drawing each story's cover with `artist` (#38): queued behind a page's picture, once that
 /// picture is made, when the story has no cover.png. Share one lock between the two (`comfy` does).
@@ -202,12 +218,17 @@ let none () =
       Plotter = None
       Log = ignore
       Voice = Voice.silent ()
-      Drawing = ConcurrentDictionary() }
+      Drawing = ConcurrentDictionary()
+      NoRoom = ConcurrentDictionary() }
 
-/// Done when every picture being drawn now, in any story, is done (at once when none is). A turn, an opening or a
-/// tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
+/// Done when every picture being drawn now, in any story, is done (at once when none is). For what the page asks for on its
+/// own (suggested moves); a player waits on `settled`.
+let idle (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
+
+/// `idle` for a player who wants to go on: the extra takes of a child's voice give way (Voice.hurried, #345). A turn, an
+/// opening or a tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
 /// turn holds the pen); across stories a picture does not wait for another story's turn already running.
-let settled (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
+let settled (engraver: Engraver) : Task = Voice.hurried engraver.Voice (idle engraver)
 
 /// The engraver, also writing each story's chronicle entry when one is due (#29), after the page's picture and cover.
 let withChronicler (chronicler: Chronicles.Chronicler) (engraver: Engraver) =
@@ -223,23 +244,38 @@ let private held (emit: Emit) (event: Shared.TurnEvent) =
     | Shared.PageReady _ -> ()
     | other -> emit other
 
-/// Store a written page and show it, then draw its picture and write the chronicle entry when one is due (#29).
-/// After that nothing fails the page: the picture is drawn on the server's own time (a reader who leaves does not cancel it; ComfyUI's own timeouts bound it), recorded in pictures.jsonl and sent as PictureReady,
-/// or logged when it cannot be made; then the chronicle entry, recorded in chronicle.jsonl and sent as ChronicleReady
-/// (Chronicles.recorder bounds and logs it). `letGo` runs once both are over (a turn gives back the story's pen there),
-/// before anyone waiting in `settled` goes on.
-let private storeThenPicture
+/// Work after page `number` was stored: a step that throws is logged, answers `missing` and never fails the page (#241).
+let private afterStored
+    (engraver: Engraver)
+    (header: StoryHeader)
+    (number: int)
+    (missing: 'result)
+    (step: string)
+    (work: unit -> Task<'result>)
+    =
+    task {
+        try
+            return! work ()
+        with error ->
+            engraver.Log $"story {header.Id}, page {number}: {step} failed after the page was stored ({error.Message})"
+
+            return missing
+    }
+
+/// The last steps of a stored page (`page`, the last of `pages`): its picture, its reading if it is `readAloud`, the
+/// chronicle entry when one is due (#29), then the plot step (#30). Each on the server's own time (a reader who leaves
+/// does not cancel it; ComfyUI's own timeouts bound the picture, Chronicles.recorder and Plots.recorder the rest). A
+/// step that fails is logged, and the steps after it still run.
+let private lastSteps
     (engraver: Engraver)
     (root: Store.StoriesRoot)
     (header: StoryHeader)
-    (before: Page list)
+    (pages: Page list)
     (page: Page)
-    (letGo: unit -> unit)
+    (readAloud: bool)
     (emit: Emit)
-    : Task<Result<Page, string>> =
+    =
     task {
-        let store (page: Page) = Store.append root header.Id page |> Result.map (fun () -> page)
-
         // Off the GPU while drawing (Voice.quietWhile); a throw is the picture's Error.
         let drawn (work: CancellationToken -> Task<Result<'result, string>>) =
             task {
@@ -249,13 +285,14 @@ let private storeThenPicture
                     return Error error.Message
             }
 
-        let draw (illustrator: Illustrator) (story: Store.Story) (page: Page) =
+        let story: Store.Story = { Header = header; Pages = pages }
+
+        let draw (illustrator: Illustrator) =
             task {
                 match! drawn (illustrator story page.Number) with
                 | Ok illustration ->
-                    match illustration.Freed with
-                    | Ok _ -> ()
-                    | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {error}"
+                    for doubt in doubts illustration do
+                        engraver.Log $"story {header.Id}, page {page.Number}: picture made, but {doubt}"
 
                     let recorded = picture page.Number illustration
 
@@ -268,112 +305,174 @@ let private storeThenPicture
                     match engraver.Covers with
                     | Some artist when not (hasCover root header.Id) ->
                         match! drawn (artist story) with
-                        | Ok { Freed = Error error } -> engraver.Log $"story {header.Id}: cover made, but {error}"
-                        | Ok _ -> ()
+                        | Ok cover ->
+                            for doubt in doubts cover do
+                                engraver.Log $"story {header.Id}: cover made, but {doubt}"
                         | Error error -> engraver.Log $"story {header.Id}: no cover ({error})"
                     | _ -> ()
-                | Error error -> engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
+                | Error error ->
+                    if error.StartsWith Illustrate.noRoom then
+                        engraver.NoRoom[(header.Id, page.Number)] <- ()
+
+                    engraver.Log $"story {header.Id}, page {page.Number}: no picture ({error})"
             }
 
-        // Once the page is stored nothing fails it (#241): a step after that which throws (showing the page on the DM
-        // screen, the picture, the reading, the chronicle, the plot step) is logged, and the steps after it still run.
-        let failedAfter (page: Page) (step: string) (error: exn) =
-            engraver.Log
-                $"story {header.Id}, page {page.Number}: {step} failed after the page was stored ({error.Message})"
+        let after step work = afterStored engraver header page.Number () step work
 
-        let afterStored (page: Page) (step: string) (work: unit -> Task<unit>) =
-            task {
-                try
-                    do! work ()
-                with error ->
-                    failedAfter page step error
-            }
+        do!
+            after "the picture" (fun () ->
+                task {
+                    match engraver.Illustrator with
+                    | Some illustrator ->
+                        emit (Shared.Stage "illustrating")
+                        do! draw illustrator
+                    | None -> ()
+                })
 
-        let show (page: Page) = afterStored page "showing the page" (fun () -> task { emit (Shared.PageReady page) })
+        if readAloud then
+            do! after "the reading" (fun () -> Voice.readPage engraver.Voice header.Id pages)
 
-        match engraver.Illustrator with
-        | None when not (Voice.isOn engraver.Voice) && engraver.Chronicler.IsNone && engraver.Plotter.IsNone ->
-            match store page with
+        // The chronicle entry, when one is due (#29): after the picture and the reading, so the chronicler never runs
+        // beside FLUX.3 or the voice.
+        let! entry =
+            afterStored engraver header page.Number None "the chronicle" (fun () ->
+                task {
+                    match engraver.Chronicler with
+                    | Some chronicler -> return! chronicler header pages
+                    | None -> return None
+                })
+
+        do! after "showing the chronicle" (fun () -> task { entry |> Option.iter (Shared.ChronicleReady >> emit) })
+
+        // The pages as they are stored now: the new chronicle entry on its page.
+        let chronicled =
+            pages
+            |> List.map (fun written ->
+                match entry with
+                | Some line when line.Number = written.Number ->
+                    { written with
+                        Chronicle = Some line.Chronicle }
+                | _ -> written)
+
+        // The DM's notebook (#30), last: the plot step reads the page just stored, with its chronicle entry (#164), as
+        // the eval runner's does. Nothing is sent to the page.
+        do!
+            after "the plot step" (fun () ->
+                task {
+                    match engraver.Plotter with
+                    | Some plotter -> do! plotter header chronicled
+                    | None -> ()
+                })
+    }
+
+/// `work` with everyone in `settled` waiting for it. Registered before it starts. It must not itself wait in `settled`.
+let drawing (engraver: Engraver) (work: unit -> Task<'result>) =
+    task {
+        let finished = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+        let key = Guid.NewGuid()
+        engraver.Drawing[key] <- finished.Task
+
+        try
+            return! work ()
+        finally
+            engraver.Drawing.TryRemove key |> ignore
+            finished.SetResult()
+    }
+
+/// Store a written page and show it, then its last steps (`lastSteps`). `letGo` runs once they are over (a turn gives
+/// back the story's pen there), before anyone waiting in `settled` goes on.
+let private storeThenPicture
+    (engraver: Engraver)
+    (root: Store.StoriesRoot)
+    (header: StoryHeader)
+    (before: Page list)
+    (page: Page)
+    (letGo: unit -> unit)
+    (emit: Emit)
+    : Task<Result<Page, string>> =
+    // The page keeps where its new places stand on the map (#340).
+    let page =
+        { page with
+            Events = page.Events @ (Chart.drawn (before @ [ page ]) |> Option.toList) }
+
+    let storeAndShow () =
+        task {
+            match Store.append root header.Id page with
+            | Error error -> return Error error
+            | Ok() ->
+                do!
+                    afterStored engraver header page.Number () "showing the page" (fun () ->
+                        task { emit (Shared.PageReady page) })
+
+                return Ok page
+        }
+
+    // Registered before the page is stored: whoever finds the page finds its last steps to wait for, even when there are
+    // none (the reader has the page before the pen is let go, #361).
+    drawing engraver (fun () ->
+        task {
+            match! storeAndShow () with
             | Error error -> return Error error
             | Ok page ->
-                do! show page
-                return Ok page
-        | illustrator ->
-            // Registered before the page is stored: whoever finds the page finds its picture (and its reading)
-            // to wait for.
-            let finished = TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
-            let key = Guid.NewGuid()
-            engraver.Drawing[key] <- finished.Task
-
-            match store page with
-            | Error error ->
-                engraver.Drawing.TryRemove key |> ignore
-                finished.SetResult()
-                return Error error
-            | Ok page ->
                 try
-                    do! show page
-
-                    let story: Store.Story =
-                        { Header = header
-                          Pages = before @ [ page ] }
-
-                    // The picture is drawn on the server's own time (a reader who leaves does not cancel it).
-                    do!
-                        afterStored page "the picture" (fun () ->
-                            task {
-                                match illustrator with
-                                | Some illustrator ->
-                                    emit (Shared.Stage "illustrating")
-                                    do! draw illustrator story page
-                                | None -> ()
-                            })
-
-                    do! afterStored page "the reading" (fun () -> Voice.readPage engraver.Voice header.Id story.Pages)
-
-                    // The chronicle entry, when one is due (#29): after the picture and the reading, so the
-                    // chronicler never runs beside FLUX.3 or the voice.
-                    let! entry =
-                        task {
-                            try
-                                match engraver.Chronicler with
-                                | Some chronicler -> return! chronicler header story.Pages
-                                | None -> return None
-                            with error ->
-                                failedAfter page "the chronicle" error
-                                return None
-                        }
-
-                    do!
-                        afterStored page "showing the chronicle" (fun () ->
-                            task { entry |> Option.iter (Shared.ChronicleReady >> emit) })
-
-                    // The pages as they are stored now: the new chronicle entry on its page.
-                    let chronicled =
-                        story.Pages
-                        |> List.map (fun written ->
-                            match entry with
-                            | Some line when line.Number = written.Number ->
-                                { written with
-                                    Chronicle = Some line.Chronicle }
-                            | _ -> written)
-
-                    // The DM's notebook (#30), last: the plot step reads the page just stored, with its
-                    // chronicle entry (#164), as the eval runner's does. Nothing is sent to the page.
-                    do!
-                        afterStored page "the plot step" (fun () ->
-                            task {
-                                match engraver.Plotter with
-                                | Some plotter -> do! plotter header chronicled
-                                | None -> ()
-                            })
+                    do! lastSteps engraver root header (before @ [ page ]) page true emit
                 finally
                     letGo ()
-                    engraver.Drawing.TryRemove key |> ignore
-                    finished.SetResult()
 
                 return Ok page
+        })
+
+/// The last page's last steps, if the server stopped before they were done (#324): its picture, its chronicle entry and
+/// its plot step, before the next turn builds on it. The plot step is the last of them and always records a line once it
+/// has run (Plots.recorder), so a page with one is done and nothing is run twice. A page that missed only its picture
+/// (ComfyUI was away) has one too and stays without, unless FLUX.3 had no room (#34): that picture alone is tried once
+/// more. The old page is not read aloud. True when there was work to do:
+/// the story must be loaded again.
+let finishLastPage
+    (engraver: Engraver)
+    (root: Store.StoriesRoot)
+    (header: StoryHeader)
+    (pages: Page list)
+    (emit: Emit)
+    =
+    task {
+        let finish (page: Page) (engraver: Engraver) =
+            task {
+                // The reader waits for their new page, and is told so once: the old one's own stages are not told.
+                let quietly (event: Shared.TurnEvent) =
+                    if not event.IsStage then
+                        emit event
+
+                let undrawn =
+                    { engraver with
+                        Illustrator = engraver.Illustrator |> Option.filter (fun _ -> page.Image.IsNone)
+                        // Once only.
+                        NoRoom = ConcurrentDictionary() }
+
+                if undrawn.Illustrator.IsSome then
+                    emit (Shared.Stage "waiting")
+
+                do! drawing engraver (fun () -> lastSteps undrawn root header pages page false quietly)
+                return true
+            }
+
+        match engraver.Plotter, List.tryLast pages with
+        | Some _, Some page when page.Plotted.IsNone -> return! finish page engraver
+        | _, Some page when page.Image.IsNone && fst (engraver.NoRoom.TryRemove((header.Id, page.Number))) ->
+            return!
+                finish
+                    page
+                    { engraver with
+                        Chronicler = None
+                        Plotter = None }
+        | _ -> return false
     }
+
+/// The last page's picture will still be drawn: now, or by `finishLastPage` before the next turn (#363). False with
+/// pictures off.
+let plateToCome (engraver: Engraver) (pages: Page list) =
+    engraver.Illustrator.IsSome
+    && pages |> List.tryLast |> Option.exists (fun page -> page.Image.IsNone && page.Plotted.IsNone)
 
 /// Write a page (an opening), then `storeThenPicture`.
 let pageThenPicture engraver root header before write letGo (emit: Emit) (ct: CancellationToken) =

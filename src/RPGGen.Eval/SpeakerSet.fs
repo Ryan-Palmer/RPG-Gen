@@ -23,10 +23,7 @@ type Item =
 let narrator = "narrator"
 let private either = "either"
 
-let load (path: string) =
-    File.ReadAllLines path
-    |> List.ofArray
-    |> List.map (Json.deserialize<Item> >> Result.defaultWith (fun error -> failwith $"{path}: {error}"))
+let load (path: string) = Jsonl.read<Item> path |> Result.defaultWith failwith
 
 /// What is wrong with an item: its labels do not match its quotes, or name nobody who could have spoken.
 let problems (item: Item) =
@@ -54,7 +51,8 @@ let wrongVoice (outcome: Outcome) =
 let private isTheirs (outcome: Outcome) = outcome.Label <> either && outcome.Label <> narrator
 
 let run
-    (odds: string -> string -> string list -> CancellationToken -> Tasks.Task<Map<string, float> option>)
+    (odds:
+        string -> string -> string list -> CancellationToken -> Tasks.Task<Map<string, float> option * Llm.CallRecord>)
     items
     repeats
     =

@@ -24,6 +24,11 @@ let private conditions (character: Character) =
         | [] -> "none"
         | parts -> String.Join(", ", parts)
 
+/// After a name, so every reader of the slice has the same pronouns (#311); nothing in a log before #311. How to use them is
+/// said only to the steps that write prose (`pronounLine`): told so, the Interpreter wrote "she" where a name belongs.
+let bracket (pronouns: Pronouns option) =
+    pronouns |> Option.map (fun known -> $" ({Pronouns.written known})") |> Option.defaultValue ""
+
 let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// `shows`: which things a line may name (every thing, or the players' view's, #239).
@@ -77,7 +82,7 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
         | Alive
         | Down -> conditions character, character.Description
 
-    $"""- {character.Name} [{Id.character character.Id}]: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
+    $"""- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
   Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Gold}
   Looks: {character.Visual}. Now: {now}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
@@ -93,7 +98,7 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
 
-    $"- {character.Name} [{Id.character character.Id}]: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
+    $"- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
 
 /// The latest page with a chronicle entry (#29), and the entry.
 let latestChronicle (pages: Page list) : (Page * Chronicle) option =
@@ -222,7 +227,7 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                         let what =
                             match promise.Item |> Option.bind world.Items.TryFind with
                             | Some found -> found.Name
-                            | None -> Legality.money promise.Cp
+                            | None -> Text.money promise.Cp
 
                         let promiser =
                             world.Characters.TryFind promise.From
@@ -255,6 +260,42 @@ let stateSlice (world: World) (pages: Page list) = slice None world pages
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
 /// arc-made person's Concept, which is the arc's secret role.
 let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice (Some seen) seen.World pages
+
+/// After the slice of the steps that write prose (#311): whom to call he, she or they, the party first, then who is here and
+/// `shown`. No brackets: told that pronouns come "in brackets after a name", the Narrator wrote the ids that stand there
+/// ("Kaelen [kaelen] froze"). Nothing in a log before #311.
+let private pronounLine (shown: Character -> bool) (world: World) =
+    let party = world.Party |> List.map (fun id -> world.Characters[id])
+
+    let others =
+        World.present world
+        |> List.filter (fun character -> character.Kind = NonPlayer && shown character)
+        |> List.except party
+
+    let words (character: Character) =
+        character.Pronouns
+        |> Option.map (fun known ->
+            let forms =
+                match known with
+                | Pronouns.She -> "she, her"
+                | Pronouns.He -> "he, him, his"
+                | Pronouns.They when List.contains character.Id world.Party -> "they, them, their, one person"
+                | Pronouns.They -> "they, them, their"
+                | Pronouns.It -> "it, its"
+
+            $"{character.Name}: {forms}.")
+
+    match party @ others |> List.choose words with
+    | [] -> ""
+    | lines -> "\nPRONOUNS, always: " + String.concat " " lines + "\n"
+
+/// The Resolver's state: the slice, then its people's pronouns.
+let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
+
+/// The Narrator's: the players' slice, then the pronouns of the people it shows.
+let narratorsState (seen: PlayersView.Seen) (pages: Page list) =
+    playersSlice seen pages
+    + pronounLine (fun character -> PlayersView.showsCharacter seen character.Id) seen.World
 
 let name (world: World) id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
 
@@ -341,13 +382,16 @@ let facts (before: World) (after: World) (events: Event list) =
           | JoinRefused(who, _) -> $"{characterName who} will not join the party"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
+          | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
               let state =
                   if hp.Current = 0 then "and falls"
                   elif hp.Current * 2 < hp.Max then "and is badly hurt"
                   else "and is hurt"
 
-              $"{characterName who} takes {damageType} damage from {why} {state}"
+              // A reason with a clause of its own ("a blade, which should have felled it") is closed before the state.
+              let pause = if why.Contains ',' then "," else ""
+              $"{characterName who} takes {damageType} damage from {why}{pause} {state}"
           | Healed(who, 0, _) -> $"{characterName who} is already unhurt, and nothing heals"
           | Healed(who, _, _) -> $"{characterName who} recovers some strength"
           | LifeChanged(who, Down) -> $"{characterName who} is down, unconscious"
@@ -381,6 +425,8 @@ let facts (before: World) (after: World) (events: Event list) =
           | DeathSaveRolled(who, tally) when tally.Successes >= 3 -> $"{characterName who} is stable"
           | DeathSaveRolled(who, tally) ->
               $"{characterName who} clings to life ({tally.Successes} successes, {tally.Failures} failures)"
+          // Gentle's mercy (#402), with no hit points for the page to repeat.
+          | HeroSpared who -> $"{characterName who} is all but felled, and is still in the fight"
           | FightEnded FightEnd.Won -> "the fight is won"
           | FightEnded FightEnd.Fled -> "the party escapes the fight"
           | FightEnded FightEnd.Surrendered -> "the party surrenders"
@@ -412,7 +458,10 @@ let facts (before: World) (after: World) (events: Event list) =
           | ResourceSet(who, pool, current) when pool = Features.Pools.uncannyMetabolism && spent who pool current ->
               $"{characterName who}'s breath steadies and focus returns"
           | _ -> () ]
+    // A repeated fact is told where it last came true: knocked down, up again, down again ends on "is now Prone" (#346).
+    |> List.rev
     |> List.distinct
+    |> List.rev
 
 /// Whether the Narrator may be told an event (#239): not one about a person or thing the players may not see, nor one
 /// that names a place they do not know (`PlayersView.seen`).
@@ -455,6 +504,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | JoinRefused(who, _)
     | ZoneChanged(who, _)
     | DeathSaveRolled(who, _)
+    | HeroSpared who
     | FeatureStarted(who, _)
     | FeatureEnded(who, _, _)
     | ResourceSet(who, _, _) -> person who

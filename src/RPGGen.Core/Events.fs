@@ -15,6 +15,9 @@ type Event =
     /// A companion left the party and is a non-player again (#224), with this attitude and the attack lines they fight
     /// by as one.
     | CompanionLeft of who: CharacterId * attitude: Attitude * attacks: AttackProfile list
+    /// What a companion brought is the party's for good (#324): paid as a promised reward, or sold to a member. It no
+    /// longer goes with them when they leave (`Character.Brought`).
+    | BroughtGiven of who: CharacterId * items: ItemId list
     /// Someone asked to join the party would not (#224); a companion who leaves has said no as well.
     | JoinRefused of who: CharacterId * refusal: Refusal
     | PartyMoved of toward: LocationId * members: CharacterId list // everyone who goes (the fallen are carried)
@@ -51,7 +54,17 @@ type Event =
     /// The party's long rest ended with the clock at `at` (#158).
     | LongRestEnded of at: GameTime
     | WeatherSet of weather: string
+    // The road between places (#348). Road.fs decides each.
+    /// The length of a way, once: it never changes.
+    | WayMeasured of Way
+    /// The party marched: past these places without a halt, before the move that ends it, with so many minutes of march
+    /// in the day by then.
+    | RoadTaken of through: LocationId list * marched: int
+    | RoadStopped of RoadStop
+    | RideOffered of Ride
     | XpGained of who: CharacterId * amount: int
+    /// Code has paid the party XP for these foes (#360): none of them is paid for again.
+    | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId
     | Unequipped of who: CharacterId * item: ItemId
@@ -59,6 +72,10 @@ type Event =
     | ResourceSet of who: CharacterId * resource: string * current: int
     | HitDiceSet of who: CharacterId * remaining: int
     | GoldChanged of who: CharacterId * cp: int
+    /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
+    | QuantitySet of item: ItemId * count: int
+    /// A trader's shop as it is now (#328).
+    | ShopSet of trader: CharacterId * shop: Shop
     | DescriptionUpdated of target: EntityRef * text: string
     /// The look written for something the DM's arc made (#243, docs/design/revealed-look.md): it replaces the plain
     /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a
@@ -79,6 +96,10 @@ type Event =
     | RoundTimerCleared of who: CharacterId * condition: Condition
     | DeathSaveRolled of who: CharacterId * tally: DeathSaves // tally after
     | FightEnded of ending: FightEnd // Combat -> None
+    /// A fight began at Gentle (#402): its first blow that would fell a party member will not.
+    | MercyBegan
+    /// That blow came, and left them at 1 hit point (the `Damaged` before this): the next one fells as usual.
+    | HeroSpared of who: CharacterId
     // Spellcasting (#24). Slots are Resources: ResourceSet spends and refills them; ResourceGranted sets a whole pool
     // (new slots at a level-up).
     | ResourceGranted of who: CharacterId * resource: string * pool: Resource
@@ -108,6 +129,9 @@ type Event =
     | PlaceJudged of place: LocationId * safe: bool
     /// Whether a place has work on offer (#272): the hub question's answer, or the arc writer's choice for its own.
     | HubJudged of place: LocationId * hub: bool
+    /// What the book's map gained (#340): each new place's sheet and spot, and the new roads with how far each leans. Only of
+    /// what the players know. Kept so that nothing on a map ever moves (Chart.drawn). It changes nothing in the world.
+    | MapDrawn of spots: (LocationId * int * Layout.Spot) list * roads: (LocationId * LocationId * float) list
     /// After the last act's turning point and the closing page (§6).
     | BookClosed of page: int
     /// A beat's lead was earned, or it was pushed to the party: its "next turn" line may now be offered.

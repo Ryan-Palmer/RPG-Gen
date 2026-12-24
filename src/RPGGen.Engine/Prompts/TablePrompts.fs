@@ -2,8 +2,30 @@
 module RPGGen.Engine.TablePrompts
 
 open System
-open System.Text
 open RPGGen.Core
+
+/// `text` on one line, spaces collapsed.
+let private oneLine (text: string) =
+    String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
+
+/// The first `limit` characters, back to the last word's end, with an ellipsis.
+let private cutAtWord (limit: int) (single: string) =
+    let cut = single.Substring(0, limit)
+
+    match cut.LastIndexOf ' ' with
+    | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
+    | _ -> cut + "…"
+
+/// `text` on one line, cut at `limit` on a word.
+let private tidy (limit: int) (text: string) =
+    let single = oneLine text
+    if single.Length <= limit then single else cutAtWord limit single
+
+/// A titled block after a blank line, or nothing when it has no lines.
+let private section (title: string) (lines: string list) = if lines.IsEmpty then [] else "" :: title :: lines
+
+/// Page summaries as a list.
+let private bulleted (lines: string list) = lines |> List.map (fun line -> $"- {line.Trim()}")
 
 // ---------- Suggested moves (#43) ----------
 
@@ -26,34 +48,24 @@ let suggestionJournal = 6
 /// A move as long as the chip shows it, at most.
 let maxMove = 120
 
-/// The suggester's user turn, from players-safe parts only: the players' sheet (StoryView.playersSheet), the people
-/// with the party as the party saw them, the journal's one-line summaries and the latest page's words.
-let suggestUser (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
+/// What the players know: their sheet (StoryView.playersSheet), the people with the party as the party saw them, the
+/// journal's latest one-line summaries and the latest page's words.
+let private playersKnow (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
     let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
-
-    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
 
     [ sheet.Trim()
       yield! section "PEOPLE WITH THE PARTY:" people
-      yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
-      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
-      ""
-      "Three moves for the party now: one bold, one careful, one strange." ]
+      yield! section "STORY SO FAR (one line per page):" (bulleted recent)
+      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ]) ]
+
+/// The suggester's user turn, from players-safe parts only.
+let suggestUser (sheet: string) (people: string list) (journal: string list) (latestPage: string) =
+    playersKnow sheet people journal latestPage
+    @ [ ""; "Three moves for the party now: one bold, one careful, one strange." ]
     |> String.concat "\n"
 
-/// One move as the chip shows it: on one line, spaces collapsed, cut at `maxMove` on a word.
-let tidyMove (move: string) =
-    let single =
-        String.Join(" ", move.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
-
-    if single.Length <= maxMove then
-        single
-    else
-        let cut = single.Substring(0, maxMove)
-
-        match cut.LastIndexOf ' ' with
-        | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
-        | _ -> cut + "…"
+/// One move as the chip shows it.
+let tidyMove (move: string) = tidy maxMove move
 
 // ---------- Chapter titles (#113) ----------
 
@@ -79,13 +91,10 @@ let chapterTitleUser
     (summary: string)
     (narration: string)
     =
-    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
-
     [ $"STORY: {story.Trim()}"
       $"PLAIN NAME FOR THIS CHAPTER: {plainName.Trim()}"
       yield! section "EARLIER CHAPTERS:" earlier
-      yield!
-          section "THE PAGES JUST BEFORE IT (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
+      yield! section "THE PAGES JUST BEFORE IT (one line per page):" (bulleted recent)
       ""
       "THE PAGE THAT BEGINS THE CHAPTER:"
       if not (String.IsNullOrWhiteSpace summary) then
@@ -104,12 +113,9 @@ let maxTitleLength = 60
 /// surrounding quotation marks, a "Chapter II:" prefix and a final full stop removed; empty, over `maxTitleWords` words
 /// or `maxTitleLength` characters is None (the chapter keeps its code-made name).
 let tidyChapterTitle (title: string) : string option =
-    let single =
-        String.Join(" ", title.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
-
     let unprefixed =
         System.Text.RegularExpressions.Regex.Replace(
-            single,
+            oneLine title,
             @"^chapter\s+([0-9]+|[ivxlcdm]+|[a-z]+)\s*[:.\-–—]\s*",
             "",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase
@@ -140,16 +146,17 @@ let private chronicleFullPages = 8
 let maxThesePages = 700
 let private maxWholeStory = 1600
 
-/// Whether an entry is due after the last of `pages`: at least `chronicleEvery` pages since the latest entry (or since
-/// before the opening). A call that failed outright (no answer at all) is due again after the next page.
-let chronicleDue (pages: Page list) =
-    match List.tryLast pages with
-    | None -> false
-    | Some last ->
-        let since =
-            Slice.latestChronicle pages |> Option.map (fun (page, _) -> page.Number) |> Option.defaultValue -1
+/// The first page the latest entry does not tell of (0 before any entry).
+let private unchronicled (pages: Page list) =
+    Slice.latestChronicle pages
+    |> Option.map (fun (page, _) -> page.Number + 1)
+    |> Option.defaultValue 0
 
-        last.Number - since >= chronicleEvery
+/// Whether an entry is due after the last of `pages`: at least `chronicleEvery` pages that no entry tells of. A call that
+/// failed outright (no answer at all) is due again after the next page.
+let chronicleDue (pages: Page list) =
+    List.tryLast pages
+    |> Option.exists (fun last -> last.Number + 1 - unchronicled pages >= chronicleEvery)
 
 /// The chronicler: it re-tells the story so far from what the players have read (summaries and the pages' words; never
 /// the state slice, the beat, facts or lore), because the Journal shows its words. It writes for the storyteller, so
@@ -170,10 +177,8 @@ storytelling. Never add anything the pages do not say."""
 let chronicleUser (story: string) (party: string list) (pages: Page list) =
     let previous = Slice.latestChronicle pages
 
-    let since =
-        match previous with
-        | Some(chronicled, _) -> pages |> List.filter (fun page -> page.Number > chronicled.Number)
-        | None -> pages
+    let from = unchronicled pages
+    let since = pages |> List.filter (fun page -> page.Number >= from)
 
     let full = since |> List.skip (max 0 (since.Length - chronicleFullPages))
     let fullFrom = full |> List.tryHead |> Option.map _.Number |> Option.defaultValue Int32.MaxValue
@@ -206,10 +211,6 @@ let chronicleUser (story: string) (party: string list) (pages: Page list) =
       "Write the chronicle with these pages folded in." ]
     |> String.concat "\n"
 
-/// `text` on one line, spaces collapsed.
-let private oneLine (text: string) =
-    String.Join(" ", text.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
-
 /// `text` on one line (oneLine), cut to `limit` characters at the last sentence's end inside it (or at a word, with an
 /// ellipsis, when no sentence ends there).
 let private tidyAccount (limit: int) (text: string) =
@@ -222,20 +223,12 @@ let private tidyAccount (limit: int) (text: string) =
 
         match cut.LastIndexOfAny [| '.'; '!'; '?' |] with
         | stop when stop > limit / 2 -> cut.Substring(0, stop + 1)
-        | _ ->
-            match cut.LastIndexOf ' ' with
-            | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
-            | _ -> cut + "…"
+        | _ -> cutAtWord limit single
 
 /// The entry after the last of `pages` from the chronicler's answer, or Error when either account is empty or the
 /// whole story is longer than `maxWholeStory`. The whole story is never cut (#152): it is told in order, so a cut would
 /// drop the newest pages, and the slice (storySoFar) lists one line per page only after the entry.
 let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chronicle, string> =
-    let from =
-        Slice.latestChronicle pages
-        |> Option.map (fun (page, _) -> page.Number + 1)
-        |> Option.defaultValue 0
-
     let these = tidyAccount maxThesePages reply.ThesePages
     let whole = oneLine reply.WholeStory
 
@@ -245,7 +238,7 @@ let tidyChronicle (pages: Page list) (reply: Schema.ChronicleReply) : Result<Chr
         Error $"the chronicler's whole story is {whole.Length} characters, over {maxWholeStory}"
     else
         Ok
-            { From = from
+            { From = unchronicled pages
               ThesePages = these
               WholeStory = whole }
 
@@ -262,7 +255,7 @@ let private asSentence (summary: string) =
 let foldedChronicle (pages: Page list) (account: string option) : Chronicle option =
     let previous = Slice.latestChronicle pages
 
-    let from = previous |> Option.map (fun (page, _) -> page.Number + 1) |> Option.defaultValue 0
+    let from = unchronicled pages
 
     let since =
         pages
@@ -323,7 +316,7 @@ let worldRoller =
       "  StartHour: the hour of day, 0 to 23."
       $"Party: 1 to {Creation.maxParty} characters (3 unless the line says otherwise), each with a different name"
       "  and a different class unless the line asks for more of one kind. For each character:"
-      "  Concept: who they are, in one line. Looks: only what a painter needs, the same every time they are drawn:"
+      "  Pronouns: She, He, They or It. Concept: who they are, in one line. Looks: only what a painter needs, the same every time they are drawn:"
       "  age, build, face and hair, clothes, one thing they carry or a mark that sets them apart."
       $"  Array: the Standard Array ({array}) placed on the six abilities, each number used exactly once."
       "  Start from the class's suggested array below; you may swap two numbers to fit the concept."
@@ -391,32 +384,14 @@ let askUser
     (describable: string list)
     (question: string)
     =
-    let recent = journal |> List.skip (max 0 (journal.Length - suggestionJournal))
-
-    let section (title: string) (lines: string list) = if lines.IsEmpty then [] else [ ""; title; yield! lines ]
-
-    [ sheet.Trim()
-      yield! section "PEOPLE WITH THE PARTY:" people
-      yield! section "STORY SO FAR (one line per page):" (recent |> List.map (fun line -> $"- {line.Trim()}"))
-      yield! section "THE LATEST PAGE:" (if String.IsNullOrWhiteSpace latestPage then [] else [ latestPage.Trim() ])
-      yield! section "TOLD AT THE TABLE BEFORE:" told
-      yield! section "YOU MAY DESCRIBE (id: name):" describable
-      ""
-      $"THE PLAYER ASKS: {question.Trim()}"
-      ""
-      "Your answer as the DM." ]
+    playersKnow sheet people journal latestPage
+    @ [ yield! section "TOLD AT THE TABLE BEFORE:" told
+        yield! section "YOU MAY DESCRIBE (id: name):" describable
+        ""
+        $"THE PLAYER ASKS: {question.Trim()}"
+        ""
+        "Your answer as the DM." ]
     |> String.concat "\n"
 
-/// An answer as the page shows it: spaces collapsed, cut at `maxAnswer` on a word.
-let tidyAnswer (answer: string) =
-    let single =
-        String.Join(" ", answer.Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries))
-
-    if single.Length <= maxAnswer then
-        single
-    else
-        let cut = single.Substring(0, maxAnswer)
-
-        match cut.LastIndexOf ' ' with
-        | space when space > 0 -> cut.Substring(0, space).TrimEnd(',', ';', ':') + "…"
-        | _ -> cut + "…"
+/// An answer as the page shows it.
+let tidyAnswer (answer: string) = tidy maxAnswer answer

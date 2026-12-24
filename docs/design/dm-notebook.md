@@ -70,7 +70,8 @@ non-player. The enum is never empty, so a plan has a valid schema in a world wit
 
 **After each page (the plot step).** It runs where the chronicle runs: after the page is stored and its picture
 drawn, under the story's pen, so the next turn waits for it. A failure never costs the page: the notebook stays
-as it was and the step is due again after the next page. On a round page only the plotter runs (if something is
+as it was. A step that failed, or that the server stopped before, is done before the next turn (#324): a step that has
+run always leaves a line in `notebook.jsonl`, even when it changed nothing, so none runs twice. On a round page only the plotter runs (if something is
 missing); a fight is not judged. On a page with a new chronicle entry the step reads the pages with that entry, on
 the server as in the eval runner (#164).
 
@@ -437,7 +438,8 @@ followed a threat page.
   says "Add no enemy that it does not name" where they say "This failure does not bring a new enemy".
 - **Not built:** code choosing the gear item, and a position condition that lasts (the proposal's item 5).
 
-One loss is accepted: when the plot step after a step page fails or times out, the step is not filled, and a later
+One loss is accepted: when the plot step after a step page fails or times out, and fails again before the next turn
+(#324), the step is not filled, and a later
 cost names it again. `Costs.Steps` against `Costs.StepsFilled` counts those pages.
 
 **Offline estimate (13 Dec, `.run/r3.fsx replay`, no model).** The rule replayed over round 2's saved passive
@@ -1059,7 +1061,7 @@ condition that its ops record) stands whatever is built next.
 |---|---|
 | Types | `Core/World.fs` (notebook), `Core/Ids.fs` (`OwnerId`), `Core/Turn.fs` (`Page.Plotted`) |
 | Rules | `Core/Notebook.fs` (`advance`, `needs`, `merge`, `closedQuestions`, `cluesOnOffer`, `yes`), `Core/Pacing.fs` (the stuck test) |
-| Storage | `Engine/Store.fs` (`appendNotebook`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
+| Storage | `Engine/Store.fs` (`appendPlot`, `notebook.jsonl`), `Core/Evolve.fs` (`pageEvents`) |
 | Prompts | `Engine/Prompts.fs` (`plotter`, `plotUser`, the three questions, `notebookNote`) |
 | The step | `Engine/Pipeline.fs` (`plotStep`, `plotter`, `Engine.Notebook`), `Engine/Schema.fs` (`plan`) |
 | Server | `Server/Plots.fs`, `Pictures.withPlotter` (always on); the fake engine's `FakeEngine.plotter` |

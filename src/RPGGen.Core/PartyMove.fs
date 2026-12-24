@@ -1,12 +1,9 @@
-/// Party movement as focused questions (#182, docs/design/party-move.md). On the Resolver main set `moved` was right
-/// 61 of 72 times: 8 of the 11 misses were a lone MoveParty to where the party already stood (it can only name places
-/// that exist, and Mechanics.shapeMoves drops it), 2 made the place without entering it. When an answer shows such a
-/// move that does not land, two yes/no questions ask whether the whole party has left its place: is any member still
-/// there (QuestionPrompts.stillHereQuestion), and, when none is, have they gone or only planned to (QuestionPrompts.goneQuestion; #188,
-/// section 13). Only when they have gone, and only when the answer made places, another asks where it is now
-/// (QuestionPrompts.whereQuestion): one of
-/// those places (ONE, TWO, THREE) or NEW. Code then makes the move. Moves that land are the Resolver's own and are never
-/// asked about. (The first design asked STAY / NEW / the places in one question; its A/B failed, 12 Dec.)
+/// Party movement as focused questions (#182, docs/design/party-move.md). When an answer shows a move of the party that
+/// does not land (a MoveParty to where it already stands, a place made and not entered), two yes/no questions ask whether
+/// the whole party has left its place: is any member still there (QuestionPrompts.stillHereQuestion), and, when none is,
+/// have they gone or only planned to (QuestionPrompts.goneQuestion; #188). Only when they have gone, and only when the
+/// answer made places, another asks where it is now (QuestionPrompts.whereQuestion): one of those places (ONE, TWO, THREE)
+/// or NEW. Code then makes the move. Moves that land are the Resolver's own and are never asked about.
 module RPGGen.Core.PartyMove
 
 /// The answer words. No two in one question share a two-letter prefix (Llm.parseOdds counts a token of two letters or
@@ -96,13 +93,12 @@ type Choice =
     | Enter of name: string
 
 /// The least share of YES the first question needs, as the mean over the option orders of YES's share of the two
-/// words (0.7, as the slip and object checks). The mean, not every order: the first design's both-orders rule turned
-/// Gemma's order flips into STAY (12 Dec, docs/design/party-move.md section 7).
-let threshold = 0.7
+/// words (0.7, as the slip and object checks). The mean, not every order: Gemma's order flips would turn into STAY.
+let private threshold = 0.7
 
 /// Each word's mean share over the orders (`Odds.sharesInEveryOrder`); None when any order has no odds or too little
 /// mass.
-let meanShares (words: string list) (odds: Map<string, float> option list) =
+let private meanShares (words: string list) (odds: Map<string, float> option list) =
     Odds.sharesInEveryOrder words odds
     |> Option.map (fun orders ->
         words
@@ -114,7 +110,7 @@ let allAway (odds: Map<string, float> option list) =
     meanShares stillWords odds |> Option.exists (fun mean -> mean[no] >= threshold)
 
 /// The second question: have they gone (not only planned)? GONE's mean share at least the threshold.
-let hasGone (odds: Map<string, float> option list) =
+let private hasGone (odds: Map<string, float> option list) =
     meanShares goneWords odds |> Option.exists (fun mean -> mean[gone] >= threshold)
 
 /// Has the whole party left its place: every member away, and gone. `goneOdds` is empty when the second question was

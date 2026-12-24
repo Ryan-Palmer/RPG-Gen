@@ -27,6 +27,7 @@ let private page number mood events : Page =
       Audio = None
       Timings = Map.empty
       Asides = None
+      Counter = None
       ChapterTitle = None
       Chronicle = None
       Cast = None

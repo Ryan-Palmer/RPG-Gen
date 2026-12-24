@@ -1,9 +1,8 @@
-/// The object check (8 Dec): a small model call copies the object the player names for each actor (the
+/// The object check: a small model call copies the object the player names for each actor (the
 /// "object words"; Engine/Pipeline.fs); code refuses the action when the player marks that object as the actor's
 /// own and nobody has it. The copy is a separate call because inside the Interpreter it shifted roll choices.
 /// Everyday supplies, ordinary clothes and a bag are assumed (docs/rules-cuts.md); money and ammunition are checked
 /// against the sheet.
-/// Measured in spikes/phase1/object_check.py before it was built.
 module RPGGen.Core.Objects
 
 open System
@@ -177,11 +176,15 @@ let private spellings (word: string) =
     else
         [ word ]
 
-/// Lower-case content words, each also in a naive singular ("arrows" -> "arrow") and in its other spelling.
-let words (text: string) =
+/// The lower-case content words, in order: two letters or more, and none of `stop`.
+let private contentWords (text: string) =
     Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
     |> Seq.map _.Value
     |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
+
+/// The content words, each also in a naive singular ("arrows" -> "arrow") and in its other spelling.
+let words (text: string) =
+    contentWords text
     |> Seq.collect (fun word ->
         if word.EndsWith 's' && word.Length > 3 then [ word; word[.. word.Length - 2] ] else [ word ])
     |> Seq.collect spellings
@@ -191,12 +194,7 @@ let private live (item: Item) = not (item.Tags.Contains "destroyed")
 
 /// What the head noun is: the last content word, in its spellings. "Two silver" is money, a "silver dagger" is not.
 let private headWords (text: string) =
-    Regex.Matches(text.ToLowerInvariant(), "[a-z]+")
-    |> Seq.map _.Value
-    |> Seq.filter (fun word -> word.Length >= 2 && not (stop.Contains word))
-    |> Seq.tryLast
-    |> Option.map words
-    |> Option.defaultValue Set.empty
+    contentWords text |> Seq.tryLast |> Option.map words |> Option.defaultValue Set.empty
 
 /// Where `thing` stands in `text` as a whole word or phrase (both lower case), or -1: "oil" is not in "soil" (#157).
 let private indexOfWord (text: string) (thing: string) =
@@ -262,32 +260,52 @@ let private othersPossessive =
         @"(\b(duck|dodg|parr|block|avoid|evad|sidestep|deflect|weav|wrest|kick|knock|disarm)\w*\s+((under|beneath|below|past|around|aside)\s+)?|\b(under|beneath|below|past|around)\s+)(his|her|their|its)\s+([a-z'-]+\s+)?$"
     )
 
+/// The words of `all` that can mean the actor (#311): their own, and a his or her (he, she) that nobody else could be, neither
+/// here nor named. "His boat" is Old Tam's with him by, but alone Mira has no "his obsidian key" either. An "its" is a
+/// thing's ("the chest with its key").
+let private actorsWords (world: World) (actor: Character) (input: string) (all: string list) wordsOf =
+    let others =
+        world.Characters.Values
+        |> Seq.filter (fun other ->
+            other.Id <> actor.Id
+            && (other.Location = actor.Location || Cues.namesSomeone other.Name (Id.character other.Id) input))
+        |> Seq.collect (fun other -> wordsOf other.Pronouns)
+        |> Set.ofSeq
+
+    let nobodys = all |> List.filter (fun word -> not (others.Contains word || word.StartsWith "it"))
+    List.distinct (wordsOf actor.Pronouns @ nobodys)
+
+/// The words that can say a thing is the actor's own.
+let private ownWords (world: World) (actor: Character) (input: string) =
+    "my" :: actorsWords world actor input Pronouns.possessives Pronouns.possessivesOf
+
 /// The player marked the object at `at` in `text` (both lower case) as the actor's own.
-let private cuedAt (text: string) (thing: string) (at: int) =
+let private cuedAt (world: World) (actor: Character) (text: string) (thing: string) (at: int) =
+    let own = ownWords world actor text
+    let whose = String.concat "|" own
+    let who = String.concat "|" (actorsWords world actor text Pronouns.subjects Pronouns.subjectsOf)
+
     // "her potion": a possessive is the word just before the object; not "ducks his axe" (#147).
     let (|PossessiveBefore|_|) (before: string) =
         before.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         |> Array.tryLast
-        |> Option.exists (fun word -> [ "his"; "her"; "their"; "my"; "its" ] |> List.contains word)
+        |> Option.exists (fun word -> List.contains word own)
         && not (othersPossessive.IsMatch before)
 
-    // "with the key", "using her rope"; but not bare materials ("with soaked driftwood", story run 8 Dec).
+    // "with the key", "using her rope"; but not bare materials ("with soaked driftwood").
     let (|WithOrUsing|_|) (sentence: string) =
-        Regex.IsMatch(
-            sentence,
-            @"\b(with|using)\s+(the|his|her|their|my|its|[a-z]+'s)\s+([a-z'-]+\s+){0,2}" + Regex.Escape thing
-        )
+        Regex.IsMatch(sentence, $@"\b(with|using)\s+(the|{whose}|[a-z]+'s)\s+([a-z'-]+\s+){{0,2}}" + Regex.Escape thing)
 
     // "the horn he carries", "the rope she has".
     let (|CarriedAfter|_|) (after: string) =
-        Regex.IsMatch(after, @"^\s+(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
+        Regex.IsMatch(after, $@"^\s+({who})\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
 
     // The model often copies the cue along with the object: "the bell she is carrying".
     let (|CarriedInCopy|_|) (copied: string) =
-        Regex.IsMatch(copied, @"\b(she|he|they)\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
+        Regex.IsMatch(copied, $@"\b({who})\s+(is\s+|are\s+)?(carr|keep|hold|ha[sd])")
 
     // "the antidote from his pouch".
-    let (|FromOwnContainer|_|) (after: string) = Regex.IsMatch(after, @"^\s+from\s+(his|her|their|my)\s+\w+")
+    let (|FromOwnContainer|_|) (after: string) = Regex.IsMatch(after, $@"^\s+from\s+({whose})\s+\w+")
 
     match text[.. at - 1], text, text[at + thing.Length ..], thing with
     | PossessiveBefore, _, _, _
@@ -299,14 +317,14 @@ let private cuedAt (text: string) (thing: string) (at: int) =
 
 /// The player marked the object as the actor's own: "her potion", "with the key", "the horn he carries",
 /// "the antidote from his pouch". Objects named without such a cue are usually what the actor acts on.
-let cued (input: string) (objectWords: string) =
+let private cued (world: World) (actor: Character) (input: string) (objectWords: string) =
     let text = input.ToLowerInvariant()
     let thing = (bare objectWords).ToLowerInvariant()
 
     match indexOfWord text thing with
     | -1 -> false // not copied from the player's words: never refuse on it
     | _ when thing.Length = 0 -> false
-    | at -> cuedAt text thing at
+    | at -> cuedAt world actor text thing at
 
 /// Words that are ammunition only when something is shot: a door's bolt, a stone, a sewing needle (#147).
 let private ammunitionOrNot = set [ "bolt"; "stone"; "needle" ]
@@ -394,61 +412,58 @@ let private checkCued
 
 /// Some reason when the action should be refused because the actor lacks the object the player gave them.
 let check (world: World) (actor: Character) (input: string) (objectWords: string option) =
-    checkCued (cued input) world actor input objectWords
+    checkCued (cued world actor input) world actor input objectWords
 
 /// SRD gear thrown as an attack (#125): "Pip throws a flask of alchemist's fire" names no possessive, but an attack
 /// with it can only use one the attacker holds, so it is checked without a cue. Not "acid" alone (Acid Splash).
 let private thrownGear =
     [ "alchemist's fire"; "vial of acid"; "flask of oil"; "caltrops"; "ball bearings" ]
 
-/// The first thrown gear the player's text names, if any.
-let gearNamed (input: string) =
+/// The first thrown gear the player's text names, and the text before it (lower case).
+let private gearIn (input: string) =
     let text = input.ToLowerInvariant().Replace('’', '\'')
 
     thrownGear
     |> List.filter (fun gear -> Regex.IsMatch(text, @"\b" + Regex.Escape gear + @"\b"))
-    |> List.sortBy (indexOfWord text)
+    |> List.map (fun gear -> gear, text.Substring(0, indexOfWord text gear))
+    |> List.sortBy (fun (_, before) -> before.Length)
     |> List.tryHead
 
-/// The thrown gear the player's text throws, scatters or pours (#129): the model sometimes answers "Pip throws a flask
-/// of alchemist's fire at the goblin lookout" with a Dexterity check, not an attack, and that check must still need the
-/// flask. A throwing verb before the gear in the same clause, with no "and" or "then" between; "asks the smith for a
-/// flask of oil" and "looks for caltrops" are not thrown.
-let gearThrown (input: string) =
-    gearNamed input
-    |> Option.filter (fun gear ->
-        let text = input.ToLowerInvariant().Replace('’', '\'')
-        let before = text.Substring(0, indexOfWord text gear)
+/// The first thrown gear the player's text names, if any.
+let gearNamed (input: string) = gearIn input |> Option.map fst
 
+/// The gear of `gearIn` when the text throws, scatters or pours it (#129): the model sometimes answers "Pip throws a
+/// flask of alchemist's fire at the goblin lookout" with a Dexterity check, not an attack, and that check must still need
+/// the flask. A throwing verb before the gear in the same clause, with no "and" or "then" between; "asks the smith for a
+/// flask of oil" and "looks for caltrops" are not thrown.
+let private thrownIn (input: string) =
+    gearIn input
+    |> Option.filter (fun (_, before) ->
         Regex.IsMatch(
             before,
             @"\b(throw|throws|threw|hurl|hurls|toss|tosses|lob|lobs|fling|flings|smash|smashes|scatter|scatters|strew|strews|spread|spreads|pour|pours|splash|splashes)\b(?![^.;!?]*\b(and|then)\b)[^.;!?]*$"
         ))
 
-/// The actor is the one throwing the gear (gearThrown): the last person here named before it is the actor, or nobody
+/// The thrown gear the player's text throws, scatters or pours, if any.
+let gearThrown (input: string) = thrownIn input |> Option.map fst
+
+/// The actor is the one throwing the gear: the last person here named before it is the actor, or nobody
 /// is named before it ("He throws a flask"). "Pip throws ... while Hilde forces the door" is Pip's throw, not Hilde's.
-let private throwsIt (world: World) (actor: Character) (input: string) =
-    match gearThrown input with
-    | None -> false
-    | Some gear ->
-        let text = input.ToLowerInvariant().Replace('’', '\'')
-        let before = text.Substring(0, indexOfWord text gear)
-
-        let lastNamed (character: Character) =
-            character.Name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            |> Array.filter (fun word -> word.Length >= 3)
-            |> Array.collect (fun word ->
-                Regex.Matches(before, Cues.wordPattern word) |> Seq.map _.Index |> Array.ofSeq)
-            |> Array.sortDescending
-            |> Array.tryHead
-            |> Option.map (fun at -> at, character.Id)
-
-        world.Characters.Values
-        |> Seq.filter (fun character -> character.Location = actor.Location)
-        |> Seq.choose lastNamed
-        |> Seq.sortByDescending fst
+let private throwsIt (world: World) (actor: Character) (before: string) =
+    let lastNamed (character: Character) =
+        character.Name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        |> Seq.filter (fun word -> word.Length >= 3)
+        |> Seq.collect (fun word -> Regex.Matches(before, Cues.wordPattern word) |> Seq.map _.Index)
+        |> Seq.sortDescending
         |> Seq.tryHead
-        |> Option.forall (fun (_, id) -> id = actor.Id)
+        |> Option.map (fun at -> at, character.Id)
+
+    world.Characters.Values
+    |> Seq.filter (fun character -> character.Location = actor.Location)
+    |> Seq.choose lastNamed
+    |> Seq.sortByDescending fst
+    |> Seq.tryHead
+    |> Option.forall (fun (_, id) -> id = actor.Id)
 
 /// Weapon words from the SRD list ("crossbow" from "Light Crossbow"), plus the common generic names.
 let private weaponWords =
@@ -458,9 +473,16 @@ let private weaponWords =
     |> Set.ofList
 
 /// The first weapon word in the player's text that could be the attacker's: not a foe's weapon they avoid ("ducks
-/// his axe", "parries its sword"; #147), and not behind an "its" (an attacker is never an it).
-let private weaponMatch (input: string) =
+/// his axe", "parries its sword"; #147), and not behind a possessive that cannot be the attacker's (#311).
+let private weaponMatch (world: World) (actor: Character) (input: string) =
     let text = input.ToLowerInvariant()
+
+    let others =
+        match Pronouns.possessives |> List.except (ownWords world actor input) with
+        | [] -> [ "its" ] // an older log: nearly every attacker is a person
+        | words -> words
+
+    let othersThing = @"\b(" + String.concat "|" others + @")\s+([a-z'-]+\s+)?$"
 
     Regex.Matches(text, "[a-z]+")
     |> Seq.tryFind (fun word ->
@@ -468,27 +490,25 @@ let private weaponMatch (input: string) =
 
         weaponWords.Contains word.Value
         && not (othersPossessive.IsMatch before)
-        && not (Regex.IsMatch(before, @"\bits\s+([a-z'-]+\s+)?$")))
+        && not (Regex.IsMatch(before, othersThing)))
 
 /// The object check for one planned action, given the words copied for its actor. The model often leaves the
-/// words empty on attacks (confirmation run 8 Dec: "Bram fires his crossbow at the wolf"), so for an attack code
+/// words empty on attacks ("Bram fires his crossbow at the wolf"), so for an attack code
 /// looks for a weapon named in the player's text, cued as the attacker's at the place it is named. A check that throws
 /// SRD gear (gearThrown, #129) needs it held, as an attack with it does.
 let checkAction (world: World) (actor: Character) (input: string) (action: PlannedAction) (objectWords: string option) =
-    match objectWords, action.Kind with
-    | (None | Some ""), Attack _ when (gearNamed input).IsSome ->
-        checkCued (fun _ -> true) world actor input (gearNamed input)
-    | copied, Check _ when (gearThrown input).IsSome && throwsIt world actor input ->
-        checkCued (fun _ -> true) world actor input (gearThrown input)
-        |> Option.orElse (check world actor input copied)
-    | (None | Some ""), Attack _ ->
-        match weaponMatch input with
-        | Some weapon ->
-            let isCued _ = cuedAt (input.ToLowerInvariant()) weapon.Value weapon.Index
+    let mustHold (gear: string) = checkCued (fun _ -> true) world actor input (Some gear)
 
-            checkCued isCued world actor input (Some weapon.Value)
-        | None -> None
-    | copied, _ -> check world actor input copied
+    match objectWords, action.Kind, gearNamed input, thrownIn input with
+    | (None | Some ""), Attack _, Some gear, _ -> mustHold gear
+    | (None | Some ""), Attack _, None, _ ->
+        weaponMatch world actor input
+        |> Option.bind (fun weapon ->
+            let isCued _ = cuedAt world actor (input.ToLowerInvariant()) weapon.Value weapon.Index
+            checkCued isCued world actor input (Some weapon.Value))
+    | copied, Check _, _, Some(gear, before) when throwsIt world actor before ->
+        mustHold gear |> Option.orElse (check world actor input copied)
+    | copied, _, _, _ -> check world actor input copied
 
 /// The player's text could mark an object as someone's own, so the copy call is worth making. Without a cue
 /// `cued` never refuses, so turns without one skip the call.
@@ -496,9 +516,10 @@ let mayCue (input: string) = Cues.ownership.IsMatch input
 
 /// The player's words may name another's thing: a his, her, their or its just before the object words, with another
 /// character here named earlier in the sentence ("Mira asks Old Tam if she can borrow his oilskin coat"; "Hilde asks
-/// the goblin lookout to drop its weapon"). Only then is the owner question asked (8 Dec); "Mira unlocks the chest
+/// the goblin lookout to drop its weapon"). Only then is the owner question asked; "Mira unlocks the chest
 /// with its key" (a thing, not a person, before "its") and "Ysolde pours holy water from her vial" (nobody else) are
-/// checked as before. A name counts in full, by its last word ("Corvo", "Tam") or by any word of four letters or
+/// checked as before. The word must fit both the actor and the other (#311): "Mira haggles with Old Tam to buy his boat"
+/// needs no question, since nothing of hers is "his". A name counts in full, by its last word ("Corvo", "Tam") or by any word of four letters or
 /// more ("Harbourmaster", "Guard").
 let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectWords: string) =
     let sentence = input.ToLowerInvariant()
@@ -509,22 +530,31 @@ let otherOwnerNamed (world: World) (actor: CharacterId) (input: string) (objectW
         match (if thing = "" then -1 else indexOfWord sentence thing) with
         | -1 -> None
         | at ->
-            let possessive = Regex.Match(sentence.Substring(0, at), @"\b(his|her|their|its)\s+([a-z'-]+\s+){0,2}$")
-            if possessive.Success then Some(sentence.Substring(0, possessive.Index)) else None
+            // The nearest one: "lend her their boat hook" is about "their".
+            let possessive =
+                Regex.Match(
+                    sentence.Substring(0, at),
+                    @"\b(his|her|their|its)\s+([a-z'-]+\s+){0,2}?$",
+                    RegexOptions.RightToLeft
+                )
 
-    // A name counts in full, by its last word, or by any word of four letters or more.
+            if possessive.Success then
+                Some(possessive.Groups[1].Value, sentence.Substring(0, possessive.Index))
+            else
+                None
+
     let nameWords (name: string) =
         let parts = name.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries) |> Array.toList
 
         name.ToLowerInvariant() :: (List.tryLast parts |> Option.toList)
         @ (parts |> List.filter (fun part -> part.Length >= 4))
 
-    match sentence with
-    | TextBeforePossessive before ->
-        let here = world.Characters.TryFind actor |> Option.map _.Location
+    let fits (word: string) (character: Character) = List.contains word (Pronouns.possessivesOf character.Pronouns)
 
+    match sentence, world.Characters.TryFind actor with
+    | TextBeforePossessive(word, before), Some self when fits word self ->
         world.Characters.Values
-        |> Seq.filter (fun other -> other.Id <> actor && Some other.Location = here)
+        |> Seq.filter (fun other -> other.Id <> actor && other.Location = self.Location && fits word other)
         |> Seq.exists (fun other ->
             nameWords other.Name
             |> List.exists (fun word -> Regex.IsMatch(before, @"\b" + Regex.Escape word + @"\b")))

@@ -25,7 +25,11 @@ type Outcome =
         Said: bool option
         /// What the page is held to (`Asked.answer`).
         Answer: Asked.Answer option
-        /// The calls, then the counts as markers (`personasked`, `persontold`, `personyes`, `personno`, `personunclear`).
+        /// Whose gift the player's words told (`Asked.tells`, #261) and the last page did not offer: the rules give the party nothing of theirs on those words.
+        Told: CharacterId option
+        /// The offer question's odds in each order asked (#261).
+        Offered: Map<string, float> option list
+        /// The calls and the counts as markers (what is wanted: `askedthing` and so on; `giftasked`, `gifttold`; `personasked`, `persontold`, `personyes`, `personno`, `personunclear`).
         Calls: Llm.CallRecord list
     }
 
@@ -36,6 +40,8 @@ let nothing =
       Odds = []
       Said = None
       Answer = None
+      Told = None
+      Offered = []
       Calls = [] }
 
 let private newest count (items: 'item list) = items |> List.skip (max 0 (items.Length - count))
@@ -81,6 +87,8 @@ type Asker =
     {
         /// The reader: the schema and the request.
         Read: string -> string -> CancellationToken -> Task<Result<Reading, string> * Llm.CallRecord>
+        /// The offer question in one order: the rule and the question.
+        Offer: string -> string -> CancellationToken -> Task<Map<string, float> option * Llm.CallRecord>
         /// The person's question in one order: the rule and the question.
         Answer: string -> string -> CancellationToken -> Task<Map<string, float> option * Llm.CallRecord>
     }
@@ -91,6 +99,7 @@ let asker (engine: Engine) =
         fun schema request ct ->
             task {
                 use span = Telemetry.span "asked"
+
                 let! reply, call = tryJson<Reading> engine.Asked "AskedReply" schema request ct
 
                 match reply with
@@ -99,16 +108,25 @@ let asker (engine: Engine) =
 
                 return reply, call
             }
+      Offer = fun rule question ct -> askOdds engine "offercheck" rule question Asked.words ct
       // Their agenda, their aim in the arc and an arc person's role are in the question: the DM's secrets.
       Answer = fun rule question ct -> askSecretOdds engine "personcheck" rule question Asked.words ct }
 
-/// The person's answer to one question, in both orders.
+/// The person's answer to one question; no clear word in one order is no answer.
 let private put (asker: Asker) (world: World) (pages: Page list) (input: string) (ask: Asked.Ask) ct =
     let known = view world pages world.Characters[ask.Person]
 
     QuestionPrompts.yesNoOrders
-    |> inOrder (fun order ->
+    |> untilShort (Asked.verdict >> Option.isSome) (fun order ->
         asker.Answer AskedPrompts.personRule (AskedPrompts.personQuestion world known input ask.Favour order) ct)
+
+/// Did the last page offer what the player's words tell of `who` (#261)? The odds in each order asked.
+let private putOffer (asker: Asker) (world: World) (pages: Page list) (input: string) (who: CharacterId) ct =
+    let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+
+    QuestionPrompts.yesNoOrders
+    |> untilShort Asked.notOffered (fun order ->
+        asker.Offer AskedPrompts.offerRule (AskedPrompts.offerQuestion page input (Slice.name world who) order) ct)
 
 /// Who is asked for what: the reader's reply and the question it calls for. `world`: before the page; `actions`: the
 /// page's planned actions.
@@ -130,21 +148,54 @@ let readWith (asker: Asker) (world: World) (pages: Page list) (input: string) (a
             let! reply, readCall = asker.Read schema (AskedPrompts.readerUser world input people) ct
             let reading = Result.toOption reply
 
-            let ask =
+            let person =
                 reading
                 |> Option.bind (fun reading ->
-                    people
-                    |> List.tryFind (fun person -> Id.character person.Id = reading.Person)
-                    |> Option.bind (fun person ->
-                        let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
+                    people |> List.tryFind (fun person -> Id.character person.Id = reading.Person))
 
-                        Asked.ofReading world (Promises.opened world) input person.Id reading.Way reading.Want thing))
+            let owed = Promises.opened world
+
+            let ask, tells =
+                match reading, person with
+                | Some reading, Some person ->
+                    let thing = if reading.Thing = AskedPrompts.noThing then None else Some(ItemId reading.Thing)
+
+                    Asked.ofReading world owed input person.Id reading.Way reading.Want thing,
+                    (if Asked.tells owed person.Id reading.Way reading.Want thing then Some person.Id else None)
+                | _ -> None, None
+
+            // Told, and perhaps offered on the last page: only a clear no leaves it told.
+            let! offers =
+                match tells with
+                | Some who -> putOffer asker world pages input who ct
+                | None -> Task.FromResult []
+
+            let offered = offers |> List.map fst
+            let told = tells |> Option.filter (fun _ -> Asked.notOffered offered)
+
+            let wanted =
+                match reading |> Option.map _.Want with
+                | Some Asked.Want.Thing -> [ marker "askedthing" ]
+                | Some Asked.Want.Deed -> [ marker "askeddeed" ]
+                | Some Asked.Want.Reward -> [ marker "askedreward" ]
+                | Some Asked.Want.Owed -> [ marker "askedowed" ]
+                | Some Asked.Want.Nothing
+                | None -> []
 
             return
                 { nothing with
                     Reading = reading
                     Ask = ask
-                    Calls = [ readCall ] }
+                    Told = told
+                    Offered = offered
+                    Calls =
+                        [ yield readCall
+                          yield! offers |> List.map snd
+                          yield! wanted
+                          if tells.IsSome then
+                              yield marker "giftasked"
+                          if told.IsSome then
+                              yield marker "gifttold" ] }
     }
 
 /// What the person says to the reader's question. Any doubt (nobody to ask, a failed call, no clear answer) leaves the

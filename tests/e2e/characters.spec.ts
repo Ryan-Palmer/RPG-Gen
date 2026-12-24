@@ -1,0 +1,226 @@
+// The character library (#330), against the fake engine: make, change, copy and delete someone; keep a hero of a story and
+// begin another tale with them; a file dropped in, good or bad. Everyone here is made up.
+// With RPGGEN_SCREENS=1, screenshots go to tests/e2e/screens/.
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const run = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run");
+const port = process.env.RPGGEN_E2E_PORT ?? "5081";
+const folder = path.join(run, `e2e-characters-${port}`);
+const stories = path.join(run, `e2e-stories-${port}`);
+const phone = { width: 390, height: 844 };
+
+const snap = async (page: BrowserPage, name: string) => {
+  if (process.env.RPGGEN_SCREENS === "1") await page.screenshot({ path: `tests/e2e/screens/${name}.png` });
+};
+
+interface Member {
+  Id: string;
+  Name: string;
+  Pronouns?: string;
+  Concept: string;
+  Visual: string;
+  ClassName: string;
+  Level: number;
+  Gold: number;
+  Abilities: { Key: string; Score: number }[];
+  Skills: { Name: string; Bonus: number; Expertise: boolean }[];
+}
+
+const tamsin = {
+  Hero: {
+    Name: "Tamsin Reed",
+    Pronouns: "She",
+    Concept: "a ferrywoman who lost her boat in a wager",
+    Looks: "a broad woman in her fifties, grey plait, oilskin coat",
+    Class: "fighter",
+    Array: { Str: 15, Dex: 14, Con: 13, Int: 8, Wis: 10, Cha: 12 },
+    Plus2: "Strength",
+    Plus1: "Constitution",
+    Skills: ["Athletics", "Perception"],
+    Expertise: [],
+  },
+  Talk: "Calls everyone 'passenger'.",
+};
+
+/** A whole picture, 32 x 24. */
+const face = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAW0lEQVR42mOIcdC4d3oZMglBmGzy1DBQ3UQ0NgPVTUQjGWgUMnA2A41CBosPaOQPBprGMBYfUN0fDDSNYSz5gOr+YKBpDOPMB1S0lWG0LBoti0bLotGyaBCURQBh8GJMs4QhfgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+const drop = (name: string, text: string) => {
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(path.join(folder, name), text);
+};
+
+const partyOf = async (request: APIRequestContext, id: string) =>
+  ((await (await request.get(`/api/stories/${id}`)).json()) as { Party: Member[] }).Party;
+
+async function openCharacters(page: BrowserPage) {
+  await page.locator("#library").click();
+  await page.locator("[data-characters]").click();
+  await expect(page.locator(".characters")).toBeVisible();
+}
+
+/** Nothing in the panel is wider than it. */
+const fits = async (page: BrowserPage) =>
+  expect(await page.locator("#panel-body").evaluate((body) => body.scrollWidth - body.clientWidth)).toBeLessThanOrEqual(0);
+
+const someone = (page: BrowserPage, id: string) => page.locator(`[data-character="${id}"]`);
+
+test.beforeEach(async ({ page }) => {
+  rmSync(folder, { recursive: true, force: true });
+  mkdirSync(folder, { recursive: true });
+  await page.goto("/#/silver-compass");
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+});
+
+test("someone is made, changed, copied and deleted, by the new-story form's rules", async ({ page }) => {
+  await openCharacters(page);
+  await expect(page.locator(".characters .panel-empty")).toContainText("Nobody yet");
+  await page.getByRole("button", { name: "Make a character" }).click();
+  await page.locator(".characters [name=name]").fill("Odo Marsh");
+  await page.locator(".characters [name=name]").press("Enter"); // on to the next field, not saved
+  await expect(page.locator(".characters [name=concept]")).toBeFocused();
+  await page.locator(".characters [name=concept]").fill("a miller who hears the river talk");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator(".characters .wizard-errors li").filter({ hasText: "looks is empty" })).toHaveCount(1);
+  await expect(page.locator(".characters .wizard-errors li").filter({ hasText: "choose their pronouns" })).toHaveCount(1);
+  await page.locator(".characters [name=pronouns]").selectOption("He");
+  await page.locator(".characters [name=looks]").fill("a stout old man with a white beard and flour on his sleeves");
+  await page.locator(".characters select[name=class]").selectOption("cleric");
+  await page.locator(".characters .skills-choice input").nth(0).check();
+  await page.locator(".characters .skills-choice input").nth(1).check();
+
+  // The form is kept while it is open, whatever else is looked at.
+  await page.locator("#panel-close").click();
+  await openCharacters(page);
+  await expect(page.locator(".characters [name=name]")).toHaveValue("Odo Marsh");
+  await snap(page, "characters-form");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(someone(page, "odo-marsh")).toContainText("Cleric, he/him");
+  await expect(page.locator(".characters-status")).toHaveText("Odo Marsh is in the library.");
+  await expect(page.locator(".characters .panel-title")).toBeFocused();
+
+  await someone(page, "odo-marsh").getByRole("button", { name: "Edit" }).click();
+  await expect(page.locator(".characters .skills-choice input:checked")).toHaveCount(2);
+  await expect(page.locator(".characters [name=pronouns]")).toHaveValue("He");
+  await page.locator(".characters [name=pronouns]").selectOption("They");
+  await page.locator(".characters [name=concept]").fill("a miller who no longer listens to the river");
+  await page.locator(".characters [name=talk]").fill("Slowly, with his eyes shut.");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(someone(page, "odo-marsh")).toContainText("no longer listens");
+  await expect(someone(page, "odo-marsh")).toContainText("Slowly, with his eyes shut.");
+
+  await someone(page, "odo-marsh").getByRole("button", { name: "Copy" }).click();
+  await expect(someone(page, "odo-marsh-copy")).toContainText("Odo Marsh (copy)");
+  await expect(someone(page, "odo-marsh-copy")).toContainText("Cleric, they/them");
+
+  // Deleting asks first, and a no keeps them.
+  page.once("dialog", (dialog) => void dialog.dismiss());
+  await someone(page, "odo-marsh").getByRole("button", { name: "Delete" }).click();
+  await expect(someone(page, "odo-marsh")).toBeVisible();
+  expect(existsSync(path.join(folder, "odo-marsh.json"))).toBe(true);
+  page.once("dialog", (dialog) => void dialog.accept());
+  await someone(page, "odo-marsh").getByRole("button", { name: "Delete" }).click();
+  await expect(someone(page, "odo-marsh")).toHaveCount(0);
+  await expect(someone(page, "odo-marsh-copy")).toBeVisible();
+  expect(existsSync(path.join(folder, "odo-marsh.json"))).toBe(false);
+});
+
+test("a file dropped into the folder appears; one that breaks a rule says what to mend; a bad one is told and left", async ({ page }) => {
+  await openCharacters(page);
+  drop("The Ferrywoman.json", JSON.stringify(tamsin));
+  drop("strong.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Brawny Bess", Array: { ...tamsin.Hero.Array, Str: 30 } } }));
+  drop("older.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Old Wick", Pronouns: undefined } }));
+  drop("broken.json", '{ "Hero": ');
+  await openCharacters(page);
+  await expect(someone(page, "The Ferrywoman")).toContainText("Tamsin Reed");
+  await expect(someone(page, "The Ferrywoman").locator(".library-mend")).toHaveCount(0);
+  await expect(someone(page, "older")).toContainText("Fighter, pronouns not chosen yet");
+  await expect(someone(page, "older").locator(".library-mend")).toHaveCount(0);
+  await expect(someone(page, "strong").locator(".library-mend")).toContainText("Standard Array");
+  await expect(page.locator(".library-unread li")).toHaveText([/^broken\.json: /]);
+  await snap(page, "characters-library");
+  await page.setViewportSize(phone);
+  await snap(page, "characters-library-phone");
+  await fits(page);
+  expect(readFileSync(path.join(folder, "broken.json"), "utf8")).toBe('{ "Hero": ');
+
+  // Mended in the form, which offers only what the rules allow.
+  await someone(page, "strong").getByRole("button", { name: "Edit" }).click();
+  await snap(page, "characters-form-phone");
+  await fits(page);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(someone(page, "strong")).toBeVisible();
+  await expect(page.locator(".library-mend")).toHaveCount(0);
+});
+
+test("a hero kept from a story begins another tale with the same sheet, look and back story", async ({ page, request }) => {
+  const drawn = path.join(stories, "silver-compass", "portraits", "mira.png");
+  mkdirSync(path.dirname(drawn), { recursive: true });
+  writeFileSync(drawn, face);
+  const before = (await partyOf(request, "silver-compass")).find((member) => member.Name === "Mira")!;
+  await page.locator('.ribbon[data-panel="party"]').click();
+  const keep = page.locator('.member[data-id="mira"] .member-keep');
+  await keep.click();
+  await expect(keep).toHaveText("Kept in the character library");
+  await keep.scrollIntoViewIfNeeded();
+  await snap(page, "characters-keep");
+  rmSync(drawn); // the library has its own
+  drop("tamsin-reed.json", JSON.stringify(tamsin));
+  drop("strong.json", JSON.stringify({ Hero: { ...tamsin.Hero, Name: "Brawny Bess", Class: "dragon" } }));
+  await openCharacters(page);
+  const shown = someone(page, "mira").locator("img");
+  await expect.poll(() => shown.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(32);
+
+  await page.getByRole("button", { name: "New story" }).click();
+  await page.locator("[data-own]").click();
+  const form = page.locator("form.wizard");
+  await form.locator("[name=title]").fill("The Lantern Road");
+  await form.locator("[name=genre]").fill("low fantasy on a cold coast");
+  await form.locator("[name=place]").fill("Mill Ford");
+  await form.locator("[name=place-description]").fill("A ford by a ruined mill.");
+  await form.locator("[name=place-looks]").fill("a river crossing by a ruined stone watermill");
+  await form.getByRole("button", { name: "Bring one from the library" }).click();
+  await snap(page, "characters-bring");
+  await form.locator(".library-picks button").filter({ hasText: "Bess" }).click();
+  await expect(page.locator(".wizard-errors li")).toContainText("Brawny Bess mended in the character library first");
+  await expect(form.locator("[name=name]")).toHaveValue(""); // nobody else in their place
+  await form.locator(".library-picks button").filter({ hasText: "Mira" }).click();
+  await expect(form.locator(".character-card")).toHaveCount(1); // in place of the blank one
+  await expect(form.locator("[name=name]")).toHaveValue("Mira");
+  await expect(form.locator("[name=name]")).toBeFocused();
+  await expect(form.locator("[name=looks]")).toHaveValue(before.Visual);
+
+  await snap(page, "characters-wizard");
+  await page.setViewportSize(phone);
+  await form.locator(".character-card").scrollIntoViewIfNeeded();
+  await snap(page, "characters-wizard-phone");
+  await fits(page);
+  const past = await form.locator(".wizard-section").evaluateAll((sections) => sections.map((one) => one.scrollWidth - one.clientWidth));
+  expect(Math.max(...past)).toBeLessThanOrEqual(0); // nothing past a section's border
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // The canned story is older than #311, so Mira has no pronouns: the form asks, and the tale waits for the answer.
+  await expect(form.locator("[name=pronouns]")).toHaveValue("");
+  await form.getByRole("button", { name: "Begin this tale" }).click();
+  await expect(page.locator(".wizard-errors li").filter({ hasText: "choose their pronouns" })).toHaveCount(1);
+  await form.locator("[name=pronouns]").selectOption("They");
+  await form.getByRole("button", { name: "Begin this tale" }).click();
+  await expect(page.locator("#story-title")).toHaveText("The Lantern Road");
+  await expect(page).toHaveURL(/the-lantern-road(-\d+)?\/0$/);
+  const id = new URL(page.url()).hash.split("/")[1]!;
+  const [after, ...others] = await partyOf(request, id);
+  expect(others).toHaveLength(0);
+  const lasting = ({ Name, Concept, Visual, ClassName, Abilities }: Member) => ({ Name, Concept, Visual, ClassName, Abilities });
+  expect(lasting(after)).toEqual(lasting(before));
+  expect(after.Skills.map((skill) => [skill.Name, skill.Expertise])).toEqual(before.Skills.map((skill) => [skill.Name, skill.Expertise]));
+  expect(after.Pronouns).toBe("they/them");
+  expect(after.Level).toBe(1);
+  expect(readFileSync(path.join(stories, id, "portraits", `${after.Id}.png`))).toEqual(face); // carried, not drawn again
+});

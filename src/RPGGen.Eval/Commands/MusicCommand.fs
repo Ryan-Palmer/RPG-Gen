@@ -12,17 +12,19 @@ open RPGGen.Core
 open RPGGen.Engine
 
 /// The normal-play target (PLAN): a clip that takes the card over it is dropped, and the run ends.
-let private targetMiB = 30500
+let private targetMiB = Gpu.targetMiB
 
-/// Memory a clip may need on top of what is in use: the checkpoint (7.7 GB) and room to work. The first clip measures it.
+/// Memory a v1 clip may need on top of what is in use (measured: 8,000).
 let private neededMiB = 9500
 
+/// The library's clips, without the takes Ryan turned down.
 let clips (moods: MusicMoods.MusicMood list) (takes: int) (seconds: int) : Music.Clip list =
     [ for take in 1..takes do
-          for mood in moods ->
-              { Mood = mood
-                Take = take
-                Seconds = seconds } ]
+          for mood in moods do
+              if not (List.contains (mood, take) Music.rejected) then
+                  { Music.Mood = mood
+                    Music.Take = take
+                    Music.Seconds = seconds } ]
 
 /// "calm,battle" as moods.
 let moodsOf (text: string option) : Result<MusicMoods.MusicMood list, string> =
@@ -70,13 +72,18 @@ let draw (folder: string) (clips: Music.Clip list) =
                 |> TaskSeq.ofList
                 |> TaskSeq.mapAsync (fun clip ->
                     task {
-                        let! made = Music.make client Gpu.used targetMiB folder clip ct
+                        let file = Music.fileName clip
 
-                        match made with
-                        | Ok made -> printfn "%s: %.1f s, peak %d MiB" (Music.fileName clip) made.Seconds made.PeakMiB
-                        | Error error -> eprintfn "%s failed: %s" (Music.fileName clip) error
+                        let! outcome =
+                            Music.make client Gpu.used targetMiB (Path.Combine(folder, file)) (Music.graph clip) ct
 
-                        return made
+                        match outcome with
+                        | Ok made ->
+                            printfn "%s: %.1f s, peak %d MiB" file made.Seconds made.PeakMiB
+                            Music.keepNew folder file |> Result.defaultWith (eprintfn "%s: %s" file)
+                        | Error error -> eprintfn "%s failed: %s" file error
+
+                        return outcome
                     })
                 |> TaskSeq.takeWhileInclusive Result.isOk
                 |> TaskSeq.toListAsync

@@ -100,7 +100,7 @@ let sneakAttackDice (level: int) = (max 1 (min 20 level) + 1) / 2
 let focusPoints (level: int) = if level >= 2 then min 20 level else 0
 
 /// Action Surge: one use, two from level 17.
-let actionSurges (level: int) = if level >= 17 then 2 else 1
+let private actionSurges (level: int) = if level >= 17 then 2 else 1
 
 let rageDamageAt level = atLevel rageDamage level
 let martialArtsDie level = atLevel martialArts level
@@ -151,7 +151,7 @@ let poolName =
 
 /// How many uses a feature gives and when they come back, for a class at a level (Charisma sizes Bardic
 /// Inspiration). None for a feature with no uses or one the class lacks at that level.
-let uses (classKey: string) (level: int) (abilities: AbilityScores) (feature: Feature) : Resource option =
+let private uses (classKey: string) (level: int) (abilities: AbilityScores) (feature: Feature) : Resource option =
     let pool size recharge =
         if size > 0 then
             Some
@@ -225,9 +225,6 @@ type Aim =
 
 /// A way of using a feature that the model may ask for by `Key`. `Cue` is a regular expression for the player's words
 /// that name it (lower case, whole words); `Classes` narrows a feature two classes share (Channel Divinity).
-/// `Unmistakable` is the part of the cue that can only mean the feature, so code refuses it for a member who lacks
-/// the feature (#177, `ClassFeatures.refuseLacking`); None where the cue is also plain English ("flies into a rage",
-/// "a second wind", "inspires", "a flurry of blows"), which the Interpreter is left to read.
 type Usable =
     { Key: string
       Name: string
@@ -235,57 +232,24 @@ type Usable =
       Classes: string list
       Timing: Timing
       Aim: Aim
-      Cue: string
-      Unmistakable: string option }
+      Cue: string }
 
 let private channelCue = @"channel(?:s|ing)?\s+(?:\w+\s+)?divinity"
-
-/// Channel Divinity as a use, in any tense ("channeled", "channelling"), for the feature check alone: the model's cue
-/// (`channelCue`) is unchanged, so no request changes.
-let private channelUsed = @"channel(?:s|ed|led|ing|ling)?\s+(?:\w+\s+)?divinity"
-
-/// A verb that uses a feature, then up to three words ("calls a divine spark", "sends his holy divine spark", "opens
-/// her divine sense"): "sees a divine spark in the child's eyes" and "has a divine sense that" are not uses.
-let private useVerb =
-    @"(?:call(?:s|ed|ing)?|send(?:s|ing)?|sent|us(?:e|es|ed|ing)|channel(?:s|ed|led|ing|ling)?|invok(?:e|es|ed|ing)"
-    + @"|summon(?:s|ed|ing)?|hurl(?:s|ed|ing)?|open(?:s|ed|ing)?)\s+(?:\w+\s+){0,3}?"
-
-/// Turn Undead with its user as the subject: "turns undead", "turned undead", or "turn undead" after "I", "we" or "to"
-/// ("tries to turn undead"). Not after a modal ("fears Bram will turn undead").
-let private turningUndead = @"(?:turns|turning|turned|(?<=\b(?:I|we|to)\s+)turn)\s+undead"
-
-/// Patient Defense as a use: after "uses", "spends (focus on)", "takes" or "falls back on", up to three words between.
-/// "Settles into a patient defense" is a stance anyone may take (Ryan, 13 Dec: a rogue's is the Interpreter's).
-let private patientDefenseUsed =
-    @"(?:us(?:e|es|ed|ing)|spend(?:s|ing)?|spent|tak(?:e|es|ing)|took|fall(?:s|ing)?\s+back\s+on|fell\s+back\s+on)"
-    + @"\s+(?:\w+\s+){0,3}?patient\s+defen[cs]e"
-
-/// The words a clause break starts with: a lazy run of words may not cross one.
-let private inClause = @"(?:(?!\b(?:and|then|while|but|as)\b)[^,.!?;:])*?"
-
-/// Lay on Hands, for the feature check: the SRD's own words in any tense ("laid on hands"; not "laying on hands and
-/// knees"), or both hands laid on someone "by faith" in the same clause (the `faith` group: `ClassFeatures.lacking`
-/// leaves it to the Interpreter for a member who can heal by a spell, Ryan 13 Dec). Hands laid on "to heal" or "to
-/// mend" are first aid as often ("lays both hands on Mira's wound to heal it"), so they are left to the Interpreter.
-let private layingOnCue =
-    @"(?:lay(?:s|ing)?|laid)\s+on\s+(?:of\s+)?hands(?!\s+and\s+(?:knees|feet))"
-    + $@"|(?<faith>(?:lay(?:s|ing)?|laid)\s+(?:\w+\s+)?hands\s+(?:on|upon)\b{inClause}\bby\s+faith)"
 
 /// The features the model may ask for: the seven of #27 that are used, with Channel Divinity's and Monk's Focus's
 /// options (Sneak Attack is applied by code). Bonus Action or action from each feature's SRD 5.2.1 text.
 let usable: Usable list =
-    let entry key name feature classes timing aim cue unmistakable =
+    let entry key name feature classes timing aim cue =
         { Key = key
           Name = name
           Feature = feature
           Classes = classes
           Timing = timing
           Aim = aim
-          Cue = cue
-          Unmistakable = unmistakable }
+          Cue = cue }
 
-    [ entry "rage" "Rage" Rage [] BonusAction Self @"rages?|raging|enrage[sd]?" None
-      entry "second-wind" "Second Wind" SecondWind [] BonusAction Self @"second\s+wind" None
+    [ entry "rage" "Rage" Rage [] BonusAction Self @"rages?|raging|enrage[sd]?"
+      entry "second-wind" "Second Wind" SecondWind [] BonusAction Self @"second\s+wind"
       entry
           "bardic-inspiration"
           "Bardic Inspiration"
@@ -294,7 +258,6 @@ let usable: Usable list =
           BonusAction
           Another
           @"bardic|inspir(?:e|es|ed|ing|ation)"
-          (Some @"bardic\s+inspiration")
       entry
           "lay-on-hands"
           "Lay on Hands"
@@ -303,7 +266,6 @@ let usable: Usable list =
           BonusAction
           Anyone
           @"lay(?:s|ing)?\s+(?:on\s+(?:of\s+)?hands|(?:\w+\s+)?hands?\s+(?:on|upon))"
-          (Some layingOnCue)
       entry
           "divine-spark"
           "Divine Spark"
@@ -312,7 +274,6 @@ let usable: Usable list =
           FullAction
           Another
           $@"divine\s+spark|{channelCue}"
-          (Some $@"{useVerb}divine\s+spark(?!\s+of\b)|{channelUsed}")
       entry
           "turn-undead"
           "Turn Undead"
@@ -321,35 +282,10 @@ let usable: Usable list =
           FullAction
           Self
           $@"turn(?:s|ing)?\s+(?:back\s+)?(?:the\s+)?undead|{channelCue}"
-          (Some $@"{turningUndead}|{channelUsed}")
-      entry
-          "divine-sense"
-          "Divine Sense"
-          ChannelDivinity
-          [ "paladin" ]
-          BonusAction
-          Self
-          $@"divine\s+sense|{channelCue}"
-          (Some $@"{useVerb}divine\s+sense|{channelUsed}")
-      entry "flurry-of-blows" "Flurry of Blows" MonksFocus [] BonusAction Foe @"flurry" None
-      entry
-          "patient-defense"
-          "Patient Defense"
-          MonksFocus
-          []
-          BonusAction
-          Self
-          @"patient\s+defen[cs]e"
-          (Some patientDefenseUsed)
-      entry
-          "step-of-the-wind"
-          "Step of the Wind"
-          MonksFocus
-          []
-          BonusAction
-          Self
-          @"step\s+of\s+the\s+wind"
-          (Some @"step\s+of\s+the\s+wind") ]
+      entry "divine-sense" "Divine Sense" ChannelDivinity [ "paladin" ] BonusAction Self $@"divine\s+sense|{channelCue}"
+      entry "flurry-of-blows" "Flurry of Blows" MonksFocus [] BonusAction Foe @"flurry"
+      entry "patient-defense" "Patient Defense" MonksFocus [] BonusAction Self @"patient\s+defen[cs]e"
+      entry "step-of-the-wind" "Step of the Wind" MonksFocus [] BonusAction Self @"step\s+of\s+the\s+wind" ]
 
 let tryUsable (key: string) = usable |> List.tryFind (fun entry -> entry.Key = key)
 

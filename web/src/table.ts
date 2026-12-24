@@ -4,7 +4,7 @@
 // question only a roll could settle comes with a button that writes the check into the quill; the reader sends it,
 // and it turns a page as usual.
 import type { TableAnswer } from "./api.js";
-import { el } from "./dom.js";
+import { el, focusUnlessMoved } from "./dom.js";
 
 /** How many answers the card keeps, newest first. */
 export const kept = 3;
@@ -32,8 +32,8 @@ export class TableTalk {
   /** The DM is thinking about `question`: a pending line at the top. */
   pending(question: string): void {
     this.list.querySelector(".pending")?.remove();
+    this.card.hidden = false; // before its words, so that they are told
     this.list.prepend(el("li", { class: "table-talk-item pending" }, el("p", { class: "table-talk-question", text: question }), el("p", { class: "table-talk-answer", text: "…" })));
-    this.card.hidden = false;
   }
 
   /** Show an answer (replacing the pending line). */
@@ -65,7 +65,7 @@ export class TableTalk {
   asks(typed: string, question: string, choices: Choice[]): void {
     this.answered();
     const buttons = choices.map(({ label, choose }) => {
-      const button = el("button", { class: "table-talk-check plain-button", type: "button", text: label });
+      const button = el("button", { class: "table-talk-check plain-button", type: "button", "aria-describedby": "dm-asks-question", text: label });
       button.addEventListener("click", choose);
       return button;
     });
@@ -74,13 +74,14 @@ export class TableTalk {
         "li",
         { class: "table-talk-item dm-asks" },
         el("p", { class: "table-talk-question", text: typed }),
-        el("p", { class: "table-talk-answer", text: question }),
+        el("p", { id: "dm-asks-question", class: "table-talk-answer", text: question }),
         el("div", { class: "table-talk-choices" }, ...buttons),
       ),
     );
     while (this.list.children.length > kept) this.list.lastElementChild?.remove();
     this.card.hidden = false;
-    buttons[0]?.focus(); // answered from the keyboard, or by carrying on with Tab
+    // Answered from the keyboard, or by carrying on with Tab; but never taken from a form the reader types in (#341).
+    if (buttons[0]) focusUnlessMoved(buttons[0]);
   }
 
   /** The page was written (or torn out): the DM's question about it goes. */

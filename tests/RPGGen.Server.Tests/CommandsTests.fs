@@ -3,11 +3,8 @@
 module RPGGen.Server.Tests.CommandsTests
 
 open System
-open System.IO
-open System.Text
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
 open Microsoft.Extensions.DependencyInjection
 open Giraffe
 open RPGGen.Core
@@ -20,42 +17,15 @@ let private requestServices =
         .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
         .BuildServiceProvider()
 
-let private request (method: string) (body: string) =
-    let context = DefaultHttpContext()
-    context.RequestServices <- requestServices
-    context.Request.Method <- method
-    context.Request.ContentType <- "application/json"
-    context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-    context.Response.Body <- new MemoryStream()
-    context
-
-let private responseText (context: HttpContext) =
-    context.Response.Body.Position <- 0L
-    (new StreamReader(context.Response.Body)).ReadToEnd()
-
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-
 /// Run `test` with a stories folder holding the canned story under `id` and the fake engine (no pauses).
 let private withStory (id: string) (test: Program.Services -> Task<unit>) =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-commands-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
 
-        try
-            Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+        Fixture.store stories { Fixture.story.Header with Id = id } Fixture.story.Pages
 
-            for page in Fixture.story.Pages do
-                Expect.isOk (Store.append stories id page) $"page {page.Number}"
-
-            do!
-                test
-                    { Stories = stories
-                      Backend = FakeEngine.create "canned" Fixture.story.Pages 0.0
-                      Pictures = Pictures.none ()
-                      Voice = Voice.silent () }
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        do! test (Fixture.services stories (FakeEngine.create "canned" Fixture.story.Pages 0.0))
     }
 
 [<Tests>]
@@ -66,10 +36,10 @@ let tests =
               do!
                   withStory "completions" (fun services ->
                       task {
-                          let context = request "GET" ""
-                          let! _ = Quill.commands services.Stories "completions" finish context
+                          let context = Http.request "GET" ""
+                          let! _ = Quill.commands services.Stories "completions" Http.finish context
                           Expect.equal context.Response.StatusCode 200 "ok"
-                          let text = responseText context
+                          let text = Http.answer context
                           let expected = Commands.completions Fixture.story.World
                           Expect.equal text (Json.serialize expected) "the completions as JSON"
                           Expect.isNonEmpty expected.Actors "the party"
@@ -81,8 +51,8 @@ let tests =
               do!
                   withStory "present" (fun services ->
                       task {
-                          let context = request "GET" ""
-                          let! _ = Quill.commands services.Stories $"missing-{Guid.NewGuid():N}" finish context
+                          let context = Http.request "GET" ""
+                          let! _ = Quill.commands services.Stories $"missing-{Guid.NewGuid():N}" Http.finish context
                           Expect.equal context.Response.StatusCode 404 "missing"
                       })
           }
@@ -91,9 +61,9 @@ let tests =
               do!
                   withStory "refused" (fun services ->
                       task {
-                          let context = request "POST" """{"Input":"/go nowhere-at-all"}"""
-                          let! _ = Program.takeTurn services "refused" finish context
-                          let text = responseText context
+                          let context = Http.request "POST" """{"Input":"/go nowhere-at-all"}"""
+                          let! _ = Program.takeTurn services "refused" Http.finish context
+                          let text = Http.answer context
                           Expect.stringContains text "event: Failed" "a failure event"
                           Expect.stringContains text "there is no way nowhere-at-all from here" "the reason"
                           Expect.isFalse (text.Contains "event: PageReady") "no page streamed"
@@ -106,9 +76,9 @@ let tests =
               do!
                   withStory "accepted" (fun services ->
                       task {
-                          let context = request "POST" """{"Input":"/rest short"}"""
-                          let! _ = Program.takeTurn services "accepted" finish context
-                          let text = responseText context
+                          let context = Http.request "POST" """{"Input":"/rest short"}"""
+                          let! _ = Program.takeTurn services "accepted" Http.finish context
+                          let text = Http.answer context
                           Expect.isFalse (text.Contains "\"interpreting\"") "no interpreting stage"
                           let story = Expect.wantOk (Store.load services.Stories "accepted") "loads"
                           Expect.equal story.Pages.Length (Fixture.story.Pages.Length + 1) "one page added"
@@ -125,9 +95,9 @@ let tests =
                       task {
                           let checkOf (input: string) =
                               task {
-                                  let context = request "POST" $$"""{"Input":{{Json.serialize input}}}"""
-                                  let! _ = Quill.check services.Stories "checked" finish context
-                                  return context.Response.StatusCode, responseText context
+                                  let context = Http.request "POST" $$"""{"Input":{{Json.serialize input}}}"""
+                                  let! _ = Quill.check services.Stories "checked" Http.finish context
+                                  return context.Response.StatusCode, Http.answer context
                               }
 
                           let! status, text = checkOf "/go nowhere-at-all"

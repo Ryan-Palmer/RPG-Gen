@@ -27,6 +27,13 @@ let private written =
         Image = None
         ImagePrompt = None }
 
+/// `page` as it is stored after `before`: with where its new places stand on the map (#340).
+let private mapped before (page: Page) =
+    { page with
+        Events = page.Events @ (Chart.drawn (before @ [ page ]) |> Option.toList) }
+
+let private asStored = mapped before written
+
 /// A page writer that streams a stage and then the page (or fails), as the real pipeline does.
 let private writer (outcome: Result<Page, string>) (emit: Backend.Emit) (_: CancellationToken) =
     emit (Shared.Stage "narrating")
@@ -40,29 +47,23 @@ let private drawing: Illustrate.Illustration =
       Cast = []
       Portraits = [ "portraits/mira.png" ]
       Timings = Map [ "page", 15.0; "free", 1.5; "portrait-mira", 11.0 ]
+      WordsOnCpu = None
       GpuBefore = 16000
       Freed = Ok 16500 }
 
 /// A fresh stories folder holding the fixture's story up to `pages`, removed after `test`.
 let private withStory (pages: Page list) (test: Store.StoriesRoot -> StoryHeader -> Task<'result>) : Task<'result> =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-pictures-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
 
         let header =
             { Fixture.story.Header with
                 Id = "pictured" }
 
-        try
-            Expect.isOk (Store.create stories header) "created"
+        Fixture.store stories header pages
 
-            for page in pages do
-                Expect.isOk (Store.append stories header.Id page) $"page {page.Number}"
-
-            return! test stories header
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        return! test stories header
     }
 
 type private Outcome =
@@ -140,14 +141,14 @@ let tests =
         [ testTask "the page is shown first, without waiting for its picture; the picture follows" {
               let! outcome = turn succeeds (Ok written)
               let page = Expect.wantOk outcome.Result "the page"
-              Expect.equal page written "the page as written: no picture yet"
+              Expect.equal page asStored "the page as written: no picture yet"
 
               Expect.equal
                   (shapes outcome.Events)
                   [ "narrating"; "PageReady"; "illustrating"; "PictureReady" ]
                   "page, then picture"
 
-              Expect.equal (ready outcome.Events) [ written ] "one PageReady, the page alone"
+              Expect.equal (ready outcome.Events) [ asStored ] "one PageReady, the page alone"
 
               Expect.equal
                   (pictures outcome.Events)
@@ -162,7 +163,7 @@ let tests =
               match outcome.Asked with
               | [ (story: Store.Story), number ] ->
                   Expect.equal number written.Number "the new page's number"
-                  Expect.equal story.Pages (before @ [ written ]) "the story so far with the new page last"
+                  Expect.equal story.Pages (before @ [ asStored ]) "the story so far with the new page last"
               | other -> failtest $"the illustrator should be asked once, was asked {other.Length} times"
           }
 
@@ -212,21 +213,21 @@ let tests =
 
           testTask "a picture that fails leaves the page stored, without one, and says why" {
               let! outcome = turn (fun _ _ _ -> Task.FromResult(Error "ComfyUI is not answering")) (Ok written)
-              Expect.equal (Expect.wantOk outcome.Result "the page is still written") written "unchanged"
+              Expect.equal (Expect.wantOk outcome.Result "the page is still written") asStored "unchanged"
 
               Expect.equal
                   (shapes outcome.Events)
                   [ "narrating"; "PageReady"; "illustrating" ]
                   "no PictureReady, no Failed"
 
-              Expect.equal (outcome.Loaded.Pages |> List.last) written "stored without a picture"
+              Expect.equal (outcome.Loaded.Pages |> List.last) asStored "stored without a picture"
               Expect.equal (List.length outcome.Logged) 1 "one line in the log"
               Expect.stringContains (List.head outcome.Logged) "ComfyUI is not answering" "the reason"
           }
 
           testTask "an illustrator that throws is a failed picture, not a failed page" {
               let! outcome = turn (fun _ _ _ -> raise (InvalidOperationException "boom")) (Ok written)
-              Expect.equal (Expect.wantOk outcome.Result "the page") written "unchanged"
+              Expect.equal (Expect.wantOk outcome.Result "the page") asStored "unchanged"
               Expect.equal outcome.Loaded.Pages.Length 2 "stored"
               Expect.stringContains (List.head outcome.Logged) "boom" "the reason"
           }
@@ -264,13 +265,13 @@ let tests =
                                   ignore
                                   CancellationToken.None
 
-                          Expect.equal (Expect.wantOk result "the opening") opening "shown as written"
+                          Expect.equal (Expect.wantOk result "the opening") (mapped [] opening) "shown as written"
                           let loaded = Expect.wantOk (Store.load stories header.Id) "loads"
                           Expect.equal loaded.Pages.Head.Image (Some "pages/0.png") "the plate on reload"
 
                           Expect.equal
                               (List.ofSeq asked |> List.map (fun (story, number) -> story.Pages, number))
-                              [ [ opening ], 0 ]
+                              [ [ mapped [] opening ], 0 ]
                               "page 0 alone"
                       })
           }
@@ -343,7 +344,7 @@ let tests =
                                   events.Enqueue
                                   CancellationToken.None
 
-                          Expect.equal (Expect.wantOk result "the page") written "written"
+                          Expect.equal (Expect.wantOk result "the page") asStored "written"
 
                           Expect.equal
                               (shapes (List.ofSeq events))
@@ -712,32 +713,28 @@ let tests =
           }
 
           test "a cover counts as drawn only when it is a whole PNG (#240)" {
-              let root = Path.Combine(Path.GetTempPath(), $"rpggen-cover-{Guid.NewGuid():N}")
-              let stories = Store.StoriesRoot root
-              let cover = Path.Combine(root, "story", Illustrate.coverPath)
+              use folder = new Fixture.Stories()
+              let stories = folder.Root
+              let cover = Path.Combine(Store.folder stories "story", Illustrate.coverPath)
 
-              try
-                  Expect.isFalse (Pictures.hasCover stories "story") "none"
-                  Directory.CreateDirectory(Path.GetDirectoryName cover |> nonNull) |> ignore
-                  File.WriteAllBytes(cover, [||])
-                  Expect.isFalse (Pictures.hasCover stories "story") "a 0-byte cover is drawn again"
+              Expect.isFalse (Pictures.hasCover stories "story") "none"
+              Directory.CreateDirectory(Path.GetDirectoryName cover |> nonNull) |> ignore
+              File.WriteAllBytes(cover, [||])
+              Expect.isFalse (Pictures.hasCover stories "story") "a 0-byte cover is drawn again"
 
-                  let story: Store.Story =
-                      { Fixture.story with
-                          Header =
-                              { Fixture.story.Header with
-                                  Id = "story" } }
+              let story: Store.Story =
+                  { Fixture.story with
+                      Header =
+                          { Fixture.story.Header with
+                              Id = "story" } }
 
-                  let fake = (Pictures.fakeCover stories TimeSpan.Zero story CancellationToken.None).Result
-                  Expect.isOk fake "the fake cover is written"
-                  Expect.isTrue (Pictures.hasCover stories "story") "a whole one is drawn"
-                  let whole = File.ReadAllBytes cover
-                  File.WriteAllBytes(cover, whole[.. whole.Length - 5])
-                  Expect.isFalse (Pictures.hasCover stories "story") "a cut-short cover is drawn again"
-                  Expect.isFalse (File.Exists(cover + ".part")) "no part file left behind"
-              finally
-                  if Directory.Exists root then
-                      Directory.Delete(root, true)
+              let fake = (Pictures.fakeCover stories TimeSpan.Zero story CancellationToken.None).Result
+              Expect.isOk fake "the fake cover is written"
+              Expect.isTrue (Pictures.hasCover stories "story") "a whole one is drawn"
+              let whole = File.ReadAllBytes cover
+              File.WriteAllBytes(cover, whole[.. whole.Length - 5])
+              Expect.isFalse (Pictures.hasCover stories "story") "a cut-short cover is drawn again"
+              Expect.isFalse (File.Exists(cover + ".part")) "no part file left behind"
           }
 
           test "a header shows its cover only once drawn (#38)" {

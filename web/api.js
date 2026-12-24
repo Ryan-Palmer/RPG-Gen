@@ -9,8 +9,14 @@ async function failure(response) {
     const body = (await response.json().catch(() => ({})));
     return new Error(body.error ?? response.statusText);
 }
+const unanswered = "The storybook's server is not answering. Is it running?";
+/** What a lost connection says to the reader; the browser's own words are not for them. */
+const inWords = (error) => (error instanceof TypeError ? new Error(unanswered) : error);
+const request = (path, init) => fetch(path, init).catch((error) => {
+    throw inWords(error);
+});
 async function getJson(path, init) {
-    const response = await fetch(path, init);
+    const response = await request(path, init);
     if (!response.ok)
         throw await failure(response);
     return (await response.json());
@@ -18,7 +24,12 @@ async function getJson(path, init) {
 export const listStories = () => getJson("/api/stories");
 export const listTales = () => getJson("/api/tales");
 export const getStory = (id) => getJson(`/api/stories/${encodeURIComponent(id)}`);
-export const tearOut = (id) => getJson(`/api/stories/${encodeURIComponent(id)}/undo`, { method: "POST" });
+const shownPage = ({ Number, Narration }) => ({ Number, Narration });
+export const tearOut = (id, last) => getJson(`/api/stories/${encodeURIComponent(id)}/undo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ LastPage: shownPage(last) }),
+});
 /** Fork a story at a page: a new story holding pages 0..page, 201 with its header. */
 export const forkStory = (id, page) => getJson(`/api/stories/${encodeURIComponent(id)}/fork`, {
     method: "POST",
@@ -70,7 +81,7 @@ function parseEvent(block) {
 /** A POST answered with text/event-stream; calls onEvent for each event. Returns the response (for headers) once the
  *  stream ends; `onOpen` gets it as soon as it arrives, before the first event. */
 async function streamPost(path, body, onEvent, onOpen) {
-    const response = await fetch(path, {
+    const response = await request(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body ?? {}),
@@ -81,7 +92,9 @@ async function streamPost(path, body, onEvent, onOpen) {
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = "";
     for (;;) {
-        const { value, done } = await reader.read();
+        const { value, done } = await reader.read().catch((error) => {
+            throw inWords(error);
+        });
         if (done)
             break;
         buffer += value;
@@ -108,13 +121,13 @@ async function streamPost(path, body, onEvent, onOpen) {
     }
     return response;
 }
-/** Take a turn; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
+/** Take a turn after the page `last`; `answer`: the DM has asked about these words already, so their page is written; with `screen`, the
  *  stream carries the DM screen's events too. */
-export const takeTurn = (id, input, answer, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answer !== undefined, ...answer }, onEvent);
+export const takeTurn = (id, last, input, answer, onEvent, screen = false) => streamPost(`/api/stories/${encodeURIComponent(id)}/turns${screen ? "?screen=1" : ""}`, { Input: input, Answering: answer !== undefined, ...answer, LastPage: shownPage(last) }, onEvent);
 export const getCreation = () => getJson("/api/creation");
 /** Check a beginning without starting it: no reasons when it would begin, else every reason it is refused. */
 export async function checkBeginning(beginning) {
-    const response = await fetch("/api/stories/check", {
+    const response = await request("/api/stories/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(beginning),
@@ -124,9 +137,26 @@ export async function checkBeginning(beginning) {
     const body = (await response.json().catch(() => ({})));
     return body.reasons ?? [body.error ?? response.statusText];
 }
+export const getCharacters = () => getJson("/api/characters");
+/** Keep a new character, or change the one with this id: no reasons when it is done, else every reason it is refused. */
+export async function saveCharacter(character, id) {
+    const response = await request(id === undefined ? "/api/characters" : `/api/characters/${encodeURIComponent(id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(character),
+    });
+    if (response.ok)
+        return [];
+    const body = (await response.json().catch(() => ({})));
+    return body.reasons ?? [body.error ?? response.statusText];
+}
+export const changeLibrary = (id, what) => getJson(`/api/characters/${encodeURIComponent(id)}/${what}`, { method: "POST" });
+/** Keep a hero of a story in the library, as they stand there. */
+export const keepCharacter = (story, who) => getJson(`/api/stories/${encodeURIComponent(story)}/characters/${encodeURIComponent(who)}/keep`, { method: "POST" });
+export const characterFile = (file, drawnFrom) => `/character-files/${encodeURIComponent(file)}?v=${versionOf(drawnFrom)}`;
 /** Ask the world roller for a whole world and party from one line ("Surprise me"). `signal` aborts it. */
 export async function rollWorld(line, signal) {
-    const response = await fetch("/api/creation/roll", {
+    const response = await request("/api/creation/roll", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ Line: line }),
@@ -137,7 +167,7 @@ export async function rollWorld(line, signal) {
     return (await response.json());
 }
 async function postTalk(path, body, signal) {
-    const response = await fetch(path, {
+    const response = await request(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -160,9 +190,23 @@ export const ask = (id, question) => getJson(`/api/stories/${encodeURIComponent(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Question: question }),
 });
+const counterPost = (id, path, body, signal) => getJson(`/api/stories/${encodeURIComponent(id)}/counter${path}`, {
+    signal,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+});
+const seen = ({ Trader, Page, Seen }) => ({ Trader, Page, Seen });
+/** Both sides of a trader's counter; refused (409) when the party cannot trade with them now. */
+export const counterLook = (id, trader) => counterPost(id, "", { Trader: trader });
+export const counterTerms = (id, counter, deal) => counterPost(id, "/terms", { ...seen(counter), Deal: deal });
+/** Refused (409) when the counter is not as `counter` shows it. Answered once the page's last steps are done, which can
+ *  take a while: `signal` takes the offer back until then. */
+export const counterOffer = (id, counter, deal, signal) => counterPost(id, "/offer", { ...seen(counter), Deal: deal }, signal);
+export const counterUndo = (id, counter, signal) => counterPost(id, "/undo", seen(counter), signal);
 /** Would this command be refused now? Its reason, or undefined when it fits (free text always fits). */
 export async function checkCommand(id, input) {
-    const response = await fetch(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
+    const response = await request(`/api/stories/${encodeURIComponent(id)}/commands/check`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ Input: input }),

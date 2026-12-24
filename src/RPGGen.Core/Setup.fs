@@ -10,6 +10,7 @@ type GearSpec =
 
 type PcSpec =
     { Name: string
+      Pronouns: Pronouns option // None only for a companion from a log before #311
       Concept: string
       Visual: string
       Description: string
@@ -121,7 +122,8 @@ let pcAs (id: CharacterId) (world: World) (spec: PcSpec) (location: LocationId) 
               Active = None
               DeathSaves = None
               Joined = None
-              Brought = None }
+              Brought = None
+              Pronouns = spec.Pronouns }
 
         let withCharacter = Evolve.evolve world (CharacterCreated character)
 

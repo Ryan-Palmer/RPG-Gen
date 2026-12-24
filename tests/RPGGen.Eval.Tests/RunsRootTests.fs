@@ -7,17 +7,14 @@ open RPGGen.Eval
 
 /// A temp main checkout and a worktree whose `.git` file points into it; both are removed after `work`.
 let private inWorktree (work: string -> string -> unit) =
-    let top = Path.Combine(Path.GetTempPath(), $"runsroot-{System.Guid.NewGuid():N}")
+    let top = Capture.tempFolder "runsroot"
     let main = Path.Combine(top, "main")
     let worktree = Path.Combine(top, "worktree")
     Directory.CreateDirectory(Path.Combine(main, ".git", "worktrees", "worktree")) |> ignore
     Directory.CreateDirectory worktree |> ignore
     File.WriteAllText(Path.Combine(worktree, ".git"), $"gitdir: {main}/.git/worktrees/worktree\n")
 
-    try
-        work main worktree
-    finally
-        Directory.Delete(top, true)
+    work main worktree
 
 [<Tests>]
 let tests =

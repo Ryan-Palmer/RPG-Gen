@@ -83,8 +83,12 @@ type Character =
         /// everyone outside the party, and in logs written before #224.
         Joined: GameTime option
         /// What a companion had when they joined, their class's kit included: what the party still has of it goes with
-        /// them when they leave. None wherever `Joined` is.
+        /// them when they leave. Without what they sold to a member or paid as a promised reward (#324). None wherever
+        /// `Joined` is.
         Brought: Set<ItemId> option
+        /// Chosen when the character was made (#311): by the player for a hero, by the model that made anyone else. None
+        /// only in logs written before #311.
+        Pronouns: Pronouns option
     }
 
 /// A class feature in effect on a character (#27, SRD 5.2.1). Its numbers are derived from the sheet when used.
@@ -107,7 +111,8 @@ and ActiveFeature =
       Ends: GameTime option
       EndsAfterRound: int option }
 
-/// A condition a Concentration spell imposed, which ends when the Concentration does.
+/// A condition a Concentration spell holds on someone. Several casters can hold the same one, each with their own
+/// spell: it stays until the last of them lets go (`Spellcasting.stands`, #344).
 and HeldCondition =
     { Bearer: CharacterId
       Effect: Condition }
@@ -168,7 +173,7 @@ type Quest =
       Status: QuestStatus }
 
 /// A reward someone outside the party promised it (#245, docs/design/exploit-hunter.md section 14): coin or an item
-/// they hold, for a reason. Paying it while it is open is not asked about by the legality question, and closes it.
+/// they hold, for a reason. Paying it closes it.
 type Promise =
     {
         Id: PromiseId
@@ -256,6 +261,22 @@ type DmNote =
     /// The scene's question was answered: move on.
     | SceneOver of question: string
 
+/// How far a danger has come (#286, docs/design/dangers.md): the page shows the threat, the player answers, then code
+/// starts the fight.
+[<RequireQualifiedAccess>]
+type DangerStage =
+    /// Page `on` showed the threat: the page after it is the player's to answer.
+    | Warned of on: int
+    /// The player did not answer the warning of page `on`: the next page ends with the attack. `waits`: pages that
+    /// were to and held back (a hero down, or a roll won).
+    | Striking of on: int * waits: int
+    /// It ended after page `on`, in a fight or without one. Kept, so that the next danger waits a while.
+    | Over of on: int
+
+/// The one danger on its way to the party (Dangers.fs moves it).
+type Danger =
+    { Foe: CharacterId; Stage: DangerStage }
+
 type DmNotebook =
     {
         Secrets: Secret list
@@ -264,6 +285,8 @@ type DmNotebook =
         Clocks: ProgressClock list
         Scene: Scene option
         Pending: DmNote list
+        /// Missing = None (notebooks written before #286).
+        Danger: Danger option
     }
 
     static member Empty =
@@ -271,7 +294,8 @@ type DmNotebook =
           Agendas = Map.empty
           Clocks = []
           Scene = None
-          Pending = [] }
+          Pending = []
+          Danger = None }
 
 /// How fast a clock moves: turn pages per step (Notebook.pagesPerStep). Shared by the plotter's clocks and the arc's
 /// fronts (#211), so it sits here, before both.
@@ -295,6 +319,8 @@ type BriefPerson =
         Name: string
         /// One line: who they are and what they are like.
         Nature: string
+        /// None in a brief written before #311.
+        Pronouns: Pronouns option
     }
 
 type BriefPlace =
@@ -350,6 +376,8 @@ type CastEntry =
         Safe: bool
         /// Places only: the arc writer's choice of hub (#272). None for people, things and every older log.
         Hub: bool option
+        /// People and creatures only: the arc writer's choice (#311). None for the rest and every older log.
+        Pronouns: Pronouns option
     }
 
 /// A way into a beat: what the party could see, hear or be told that points them there.
@@ -717,6 +745,73 @@ type LinkCause =
 /// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
 type Refusal = { Attitude: Attitude; ActsEnded: int }
 
+/// How a trader feels about the party's trade (#328). It moves their prices and nothing else: never their `Attitude`.
+type TradeMood =
+    /// Marked prices and no bargaining, on the day it began; Plain again the day after.
+    | Cool of day: int
+    | Plain
+    /// A tenth off gear.
+    | Warm
+
+/// What a trader has at the counter (#328, docs/design/trade-screen.md). A person without one keeps no shop.
+type Shop =
+    {
+        /// Plain goods by their name in `Srd.goldPrices`, with how many lots are left. They become items when bought.
+        Stock: Map<string, int>
+        /// The things they hold that are for sale. The rest of what they hold is private.
+        Goods: ItemId list
+        /// The gold they trade with, in whole gold. It is not their own purse (`Character.Gold`), which a companion keeps.
+        Till: int
+        Mood: TradeMood
+        /// The day of the last bargaining roll: one a day for the whole party.
+        Haggled: int option
+    }
+
+// ---------- The road between places (#348, docs/design/travel.md) ----------
+
+/// The length of the way between two places, once somebody has walked it (or the map was made with it).
+type Way =
+    { One: LocationId
+      Other: LocationId
+      Miles: int
+      Terrain: Terrain }
+
+    member way.Joins (first: LocationId) (second: LocationId) =
+        (way.One = first && way.Other = second) || (way.One = second && way.Other = first)
+
+/// What stops a journey.
+[<RequireQualifiedAccess>]
+type RoadKind =
+    | Traveller
+    /// `about`: a place on the map that the party has not been to, if there is one.
+    | News of about: LocationId option
+    | Need
+    | Sight
+    | Find
+    | Weather
+    /// Foes, seen in time: Hostile and at the stop, for #286's steps (Dangers.fs).
+    | Threat
+
+/// A journey stopped on the way.
+type RoadStop =
+    {
+        /// The roadside place where it stopped.
+        Place: LocationId
+        /// The road it lies on, by the places the road joins, the one they came from first.
+        From: LocationId
+        Next: LocationId
+        Kind: RoadKind
+        /// Where the party was going.
+        Goal: LocationId
+        At: GameTime
+    }
+
+/// How far the party has marched since it last lay still for eight hours, and when it last marched.
+type March = { Minutes: int; Until: GameTime }
+
+/// Somebody at the party's place would take them there, for this much gold or a hand with the load.
+type Ride = { Toward: LocationId; Gold: int }
+
 type World =
     {
         Bible: WorldBible
@@ -737,6 +832,9 @@ type World =
         Weather: string
         Notebook: DmNotebook
         Combat: Combat option
+        /// The next blow of this fight that would fell a party member leaves them at 1 hit point (#402): set as a fight
+        /// begins at Gentle, gone once used or when the fight ends.
+        Mercy: bool
         /// The DCs set so far (#135): at most one for an obstacle and a kind of check.
         Dcs: SetDc list
         /// The story arc (#211). None: no arc yet, and every log written before it.
@@ -748,6 +846,11 @@ type World =
         Hubs: Map<LocationId, bool>
         /// Rewards promised to the party (#245), oldest first, open or kept.
         Promises: Promise list
+        /// Coin paid on each promise (0 for an item) since the party last moved, or on one still open (#332): the same
+        /// reward is not promised again at once.
+        PaidHere: Map<PromiseId, int>
+        /// The foes the party has had XP for (#360, `FoesPaid`): each pays once, however often it is beaten.
+        PaidFoes: Set<CharacterId>
         /// The latest no of each person who would not join the party, or left it (#224).
         Refusals: Map<CharacterId, Refusal>
         /// What the player asked for in the quest builder (#222). None: the story was begun without it.
@@ -766,6 +869,20 @@ type World =
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
         Links: LinkRecord list
+        /// The shops people keep (#328).
+        Shops: Map<CharacterId, Shop>
+        /// The ways whose length is known (#348). Any other is a short walk.
+        Ways: Way list
+        /// Every journey that was stopped, oldest first (#348).
+        Stops: RoadStop list
+        /// The ride on offer (#348), until the party moves.
+        Ride: Ride option
+        /// Where the party was going when it was stopped (#348): what "we go on" means, until it moves.
+        Going: LocationId option
+        /// Places a journey went past without a halt (#348). One the party has not been to is only seen from the road.
+        Passed: Set<LocationId>
+        /// The day's march so far (#348).
+        March: March option
     }
 
 module World =
@@ -793,6 +910,13 @@ module World =
 
     let tryCharacter id (world: World) = world.Characters |> Map.tryFind id
     let tryItem id (world: World) = world.Items |> Map.tryFind id
+
+    /// A character's pronouns; None for a place, a thing or someone from a log before #311.
+    let pronounsOf (world: World) (entity: EntityRef) =
+        match entity with
+        | EntityRef.Character id -> tryCharacter id world |> Option.bind _.Pronouns
+        | _ -> None
+
     let tryLocation id (world: World) = world.Locations |> Map.tryFind id
     let tryQuest id (world: World) = world.Quests |> Map.tryFind id
 
@@ -873,6 +997,12 @@ module World =
             |> List.tryFind (fun act -> act.Began.IsSome && act.Ended.IsNone)
             |> Option.map _.Front.Name
         | _ -> None
+
+    /// The tag of a place made by a stop (#348): a spot beside a road, not a place on the map.
+    let roadside = "roadside"
+
+    let isRoadside (world: World) (place: LocationId) =
+        world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList

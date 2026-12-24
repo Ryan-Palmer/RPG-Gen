@@ -1,5 +1,5 @@
 /// The quest builder's words to the model (#222, docs/design/quest-builder.md): does an answer fit, its nearest fantasy
-/// form, and the brief with its gaps filled. Unmeasured until the runs on evals/briefs. No
+/// form, and the brief with its gaps filled. No
 /// example phrasings (docs/holly-lessons.md).
 module RPGGen.Engine.BriefPrompts
 
@@ -69,11 +69,11 @@ let briefUser (talk: Brief.Talk) =
           yield $"THE LENGTH: {scaleWords (talk.Scale |> Option.defaultValue StoryScale.Full)}"
           yield ""
           yield
-              $"WRITE NOW: the brief for this tale. Use everything the player said, and make up what was left to you so that it all belongs together. {intoFantasy} Write only what the party could know as the tale begins: no secrets, no twists, no ending."
+              $"WRITE NOW: the brief for this tale. Use everything the player said, and make up what was left to you so that it all belongs together. {intoFantasy} Write only what the party could know as the tale begins: no secrets, no twists, no ending. A small sum of money the player named stays as they said it. A great sum loses its number: write a rich reward, or great riches."
           yield "- Premise: the world and its trouble, in one or two short sentences."
           yield "- MainQuest: what the party sets out to do, in one short sentence."
           yield
-              $"- People: one to {Brief.maxPeople} people the party will meet, never the party itself. Every person the player named is here by that name. Name: a short name. Nature: who they are and what they are like, in one short sentence."
+              $"- People: one to {Brief.maxPeople} people the party will meet, never the party itself. Every person the player named is here by that name. Name: a short name. Nature: who they are and what they are like, in one short sentence. Pronouns: She, He, They or It, as the player said it where they did."
           yield
               $"- Places: one to {Brief.maxPlaces} places to visit. Every place the player named is here by that name. Name: a short name. About: what it is, in one short sentence. Safe: true only where the party can rest, talk and trade without danger."
           yield $"Every name is at most {Creation.maxName} characters, and no two are the same." ]

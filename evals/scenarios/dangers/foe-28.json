@@ -1,0 +1,11 @@
+{
+  "from": {
+    "Page": 7,
+    "Run": "20261220-153034-232-dev-head-a",
+    "Scenario": "greyhollow-descent",
+    "Seed": 3
+  },
+  "opening": "greyhollow",
+  "persona": "passive",
+  "turns": 6
+}

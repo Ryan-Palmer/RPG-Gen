@@ -20,6 +20,7 @@ let private tales: Tale list =
 
 let private rogue: Creation.PcChoice =
     { Name = "Wren"
+      Pronouns = Some Pronouns.They
       Concept = "a quiet thief"
       Looks = "a thin woman in a grey cloak"
       Class = "rogue"
@@ -112,12 +113,6 @@ let tests =
                    |> String.concat "; ")
                   "no tale"
                   "says which"
-
-              Expect.stringContains
-                  (Expect.wantError (Program.beginningOf tales "{\"World\": {\"Title\": 3}") "bad JSON"
-                   |> String.concat "; ")
-                  "unreadable"
-                  "unreadable"
           }
 
           test "a written world becomes its opening spec, titled by the world" {

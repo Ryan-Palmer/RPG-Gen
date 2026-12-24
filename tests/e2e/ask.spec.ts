@@ -22,6 +22,7 @@ async function open(page: BrowserPage, request: APIRequestContext) {
   const before = await stored(request);
   await page.goto(`/#/${story}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages - 1));
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
   await expect(quill(page)).toBeEnabled();
   await quill(page).focus();
   return before;
@@ -128,12 +129,12 @@ test.describe("ask the DM", () => {
     expect((await stored(request)).pages).toBe(before.pages);
 
     await quill(page).press("Enter");
-    await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
-    await expect.poll(async () => (await stored(request)).pages, { timeout: 20_000 }).toBe(before.pages + 1);
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages));
+    await expect.poll(async () => (await stored(request)).pages).toBe(before.pages + 1);
 
     // Tear the page out again, so later specs open the story as it was (once its plate is drawn: the tear-out
     // waits for the engraver).
-    await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#undo")).toBeVisible();
     page.once("dialog", (dialog) => void dialog.accept());
     await quill(page).fill("/tear-out");
     await quill(page).press("Enter");
@@ -192,15 +193,15 @@ test.describe("while the DM answers", () => {
 
       release();
       await expect(answers(page).first()).toContainText("Half a day north.");
-      await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages), { timeout: 20_000 });
-      await expect(page.locator("#right-page .live")).toHaveCount(0, { timeout: 20_000 });
+      await expect(page.locator("#book")).toHaveAttribute("data-page", String(before.pages));
+      await expect(page.locator("#right-page .live")).toHaveCount(0);
       expect(turns).toEqual([200]);
       const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] };
       expect(view.Pages.length).toBe(before.pages + 1);
       expect(view.Pages.at(-1)!.Input).toBe(words);
 
       // Tear the page out again, so later specs open the story as it was (once its plate is drawn).
-      await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator("#undo")).toBeVisible();
       page.once("dialog", (dialog) => void dialog.accept());
       await page.locator("#undo").click();
       await expect.poll(async () => (await stored(request)).pages).toBe(before.pages);
@@ -239,5 +240,30 @@ test.describe("while the DM answers", () => {
     await page.waitForTimeout(200);
     await expect(quill(page)).not.toBeFocused();
     await expect(page.locator("#panel")).toBeFocused();
+  });
+
+  test("words sent in another story do not wait for the first one's answer (#341)", async ({ page }) => {
+    const [first, second] = [story, "cliff-climb"];
+    await page.route(`**/api/stories/${second}/turns`, (route) => route.abort()); // sent is enough: no page is written
+    await page.goto(`/#/${first}`);
+    await expect(page.locator("#book")).toHaveAttribute("data-state", "still"); // else the question waits for the story (#268)
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(`**/api/stories/${first}/ask`, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await ask(page, "how far is the tower?");
+    // Words held for the first story are not sent in the second.
+    await quill(page).fill("We go north");
+    await quill(page).press("Enter");
+    await expect(page.locator("#quill-note")).toContainText("will be sent after");
+    await page.goto(`/#/${second}`);
+    await expect(page.locator("#quill-note")).toContainText("Your words were not sent");
+    await quill(page).fill("We walk along the shore");
+    const sent = page.waitForRequest(`**/api/stories/${second}/turns`);
+    await quill(page).press("Enter");
+    await sent;
+    release();
   });
 });

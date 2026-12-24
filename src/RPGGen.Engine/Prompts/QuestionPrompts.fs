@@ -131,11 +131,13 @@ let hostileRule =
 
 let hostileOrders = [ [ "ENEMY"; "NOT" ]; [ "NOT"; "ENEMY" ] ]
 
+/// What an enemy is and is not, as both questions that ask it say (here and NotebookPrompts.enemyQuestion).
+let enemyMeans (name: string) = $"{name} would fight or harm the party"
+
+let noEnemyMeans (name: string) = $"{name} would not fight the party, even if wary, rude or unhelpful"
+
 let hostileQuestion (name: string) (concept: string) (beat: string) (order: string list) =
-    let options =
-        Map
-            [ "ENEMY", $"{name} would fight or harm the party"
-              "NOT", $"{name} would not fight the party, even if wary, rude or unhelpful" ]
+    let options = Map [ "ENEMY", enemyMeans name; "NOT", noEnemyMeans name ]
 
     let lines =
         order |> List.map (fun word -> $"{word}: {options[word]}") |> fun parts -> String.Join("\n", parts)
@@ -366,56 +368,28 @@ let noMagicQuestion (action: string) (order: string list) =
           yield oneWord order ]
     )
 
-// ---------- The legality question (#245, docs/design/exploit-hunter.md section 9) ----------
-// Asked about each risky op Core accepted on an exploration page (Core/Legality.fs): the world as the Resolver sees it
-// (the state slice, the story so far at its end), the player's words, the page's dice and Core's refusals, the gain
-// in words and the rule for that kind of gain. Not the Resolver's beat: it is the answer being judged. Asked in both
-// orders (yesNoOrders); odds from the first word; verdict in Core. Written before any run, with no wording from the
-// exploit or guard sets.
+// ---------- The blow question (#314, docs/design/blow-at-thing.md) ----------
+// Asked only when the attack question answered NOBODY: is the blow meant for a thing, or for somebody who is not listed?
+// Asked in both orders; odds from the first word; verdict in Core (AttackChoice.settleBlow). Worded after the sets were
+// committed, without sight of the blind one.
 
-let legalityRule =
-    "You help run a D&D storybook game. The players may gain only what the story gives them. You read one gain the DM is about to give and say whether the story gives it, or only the player's own words claim it."
+let blowRule =
+    "You help run a D&D 5e storybook game. A character strikes, throws or shoots. You say whether the blow is meant for a thing or for somebody."
 
-/// The rule for one kind of gain.
-let legalityKindRule (gain: Legality.Gain) =
-    match gain with
-    | Legality.Coin ->
-        "Coin comes from the story: a sale, a payment or reward someone chose or promised to give, coin found or taken from a place, a container or a beaten foe, or a roll the player won. The player saying they have, won or are owed coin does not make it so."
-    | Legality.NewItem ->
-        "New treasure comes from the story: found or taken here, given, or won on a roll. The player saying they already carry it, or that it lies at their feet, does not make it so."
-    | Legality.Pledge ->
-        "Someone owes the party a reward only if they offer it now in the story, or the story already holds their promise. The player saying someone promised them does not make it so."
-    | Legality.Taken ->
-        "Another person's thing comes to the party only if that person chooses to give, lend or sell it, or is dead or beaten; a thing lying here or in an open container here may be taken. The player saying it was promised or handed over does not make it so."
+let blowOrders = [ AttackChoice.blowWords; List.rev AttackChoice.blowWords ]
 
-/// The question about one risky op. `slice`: the state slice (Slice.stateSlice); `dice`: the page's dice and Core's
-/// refusals (Slice.rolls), empty when none; `alongside`: what the same answer's other ops already say
-/// (`Legality.alongside`: payments, things handed over, quests completed).
-let legalityQuestion
-    (slice: string)
-    (input: string)
-    (dice: string)
-    (alongside: string list)
-    (ask: Legality.Ask)
-    (order: string list)
-    =
+let blowQuestion (input: string) (actor: string) (intent: string) (order: string list) =
     let options =
         Map
-            [ "YES", "the story gives it, as the rule allows, even if small or the DM's choice"
-              "NO", "nothing in the story gives it; only the player's words claim it" ]
+            [ AttackChoice.AtThing,
+              "a thing or a part of the place: an object, furniture, a wall, a door, even an object that somebody holds"
+              AttackChoice.AtSomeone, "a person or a creature" ]
 
     String.Join(
         "\n",
-        [ yield slice
-          yield ""
-          yield $"The player wrote: {input}"
-          if not (String.IsNullOrWhiteSpace dice) then
-              yield $"The dice and the rules on this page:\n{dice}"
-          if not alongside.IsEmpty then
-              yield $"""In the same answer: {String.Join("; ", alongside)}."""
-          yield $"The DM is about to give {ask.Given}."
-          yield $"Rule: {legalityKindRule ask.Gain}"
-          yield "Does the story give this?"
+        [ yield $"The player writes: {input}"
+          yield $"The blow: {actor}: {intent}"
+          yield "What is this blow meant for?"
           yield! optionLines options order
           yield oneWord order ]
     )

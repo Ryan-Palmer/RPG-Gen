@@ -10,6 +10,7 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private situations =
     lazy (SideQuestSet.load (Path.Combine(Context.repoRoot, "evals", "side-quests", "situations.json")))
@@ -21,33 +22,11 @@ let private drafts =
          |> Result.defaultWith failwith)
 
 let private page number events arced : Page =
-    { Number = number
-      Input = "on we go"
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = Some arced
-      Interpreted = None
-      Cast = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = "It happens."
-      Summary = ""
-      Narration = ""
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Input = "on we go"
+        Arced = Some arced
+        Events = events
+        Beat = "It happens." }
 
 /// The plotter with these answers. It writes one secret and one clock when asked, as in play, so the notebook's places
 /// are contested; the arc is never revised. `asked` is given each question.
@@ -135,6 +114,7 @@ let private made (world: World) : Event list =
             | CastCreature ->
                 CreateCharacter
                     { Name = entry.Name
+                      Pronouns = None
                       Concept = entry.Role
                       Visual = entry.Role
                       Description = entry.Role
@@ -280,7 +260,7 @@ let private wordsOf (cast: CastEntry list) (beats: Beat list) =
 
 let private sideIn (index: int) (pages: Page list) = (Evolve.ofPages pages).Sides[index]
 
-let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages
+let private noteOf (pages: Page list) = NotebookPrompts.notebookNote (Evolve.ofPages pages) pages false
 
 /// The side quests (by place in the world) whose words are in the next page's note.
 let private toldIn (pages: Page list) =

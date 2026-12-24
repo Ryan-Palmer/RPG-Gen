@@ -16,6 +16,7 @@ let private steadied = "Kai's breath steadies and focus returns"
 
 let private kai: Setup.PcSpec =
     { Name = "Kai"
+      Pronouns = None
       Concept = "monk"
       Visual = "monk"
       Description = "monk"
@@ -57,6 +58,7 @@ let private world =
             opened
             [ CreateCharacter
                   { Name = "Wolf"
+                    Pronouns = None
                     Concept = "Wolf"
                     Visual = "Wolf"
                     Description = "Wolf"
@@ -143,7 +145,14 @@ let private secondWindSpends (events: Event list) =
 let tests =
     testList
         "features in the facts (#197)"
-        [ test "a turn's check turned by Tactical Mind is told; one that still fails is not" {
+        [ test "a hero spared by Gentle's mercy is told, with no hit points (#402)" {
+              Expect.equal
+                  (Slice.facts world world [ MercyBegan; HeroSpared bramId ])
+                  [ $"{world.Characters[bramId].Name} is all but felled, and is still in the fight" ]
+                  "one fact"
+          }
+
+          test "a turn's check turned by Tactical Mind is told; one that still fails is not" {
               // d20 5 fails DC 15; the d10's 10 turns it and spends a Second Wind use.
               Expect.contains (turn [ 5; 10 ] world [ act bramId "Bram climbs" climb ]) quickThinking "turned"
 

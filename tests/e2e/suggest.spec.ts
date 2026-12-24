@@ -107,8 +107,8 @@ test.describe("suggested moves under the quill", () => {
     expect(urls).toHaveLength(1);
 
     // The new page is written with the move as its words, never a suggestion of its own.
-    await expect(page.locator("#book")).toHaveAttribute("data-page", String(count), { timeout: 20_000 });
-    await expect(quill(page)).toBeEnabled({ timeout: 20_000 });
+    await expect(page.locator("#book")).toHaveAttribute("data-page", String(count));
+    await expect(quill(page)).toBeEnabled();
     const view = (await (await request.get(`/api/stories/${story}`)).json()) as { Pages: { Input: string }[] };
     expect(view.Pages.at(-1)?.Input).toBe(moves.careful);
     expect(JSON.stringify(view)).not.toContain(moves.bold);
