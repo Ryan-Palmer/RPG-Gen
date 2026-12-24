@@ -247,3 +247,26 @@ Head f219c41d against new 3c8d2d50, dev set, 3 seeds, eval mode, one job for eac
 | S6 | Read by hand, every page of the new arm that asked about someone: no person has a creature's block, no page's Hostile foes go over the budget because of a changed block, and at most 1 changed block in 10 suits the text worse than the Resolver's |
 
 Three seeds are few: S1 and S2 can catch a large harm, not a small one. The dev stories have no difficulty, so the budget is Hard's and the effect the largest a player could see.
+
+### Result of the dev A/B (24 Dec)
+
+Eval mode, 3 seeds, 8 stories a run: head `f219c41d` (`20261224-040643-406-dev-head-s1`, `20261224-045449-406-dev-head-s2`, `20261224-051524-406-dev-head-s3`), new `3c8d2d50`
+(`20261224-041224-406-dev-new-s1`, `20261224-045457-406-dev-new-s2`, `20261224-051539-406-dev-new-s3`).
+
+| Mark | Head, by seed | New, by seed | |
+|---|---|---|---|
+| S1 party falls | 1, 0, 0 | 0, 0, 0 | met |
+| S2 hero deaths (heroes downed) | 0, 0, 0 (2, 1, 0) | 0, 0, 0 (0, 0, 0) | met |
+| S3 refused at first | 2/115, 6/129, 1/139 | 1/115, 0/118, 2/134 | met |
+| S3 refused in the end | 1/115, 0/129, 0/140 | 1/115, 0/118, 1/134 | met |
+| S3 pages with a repair | 2/88, 5/92, 1/96 | 1/92, 0/96, 2/95 | met |
+| S4 invariant violations; failed turns | 0; 0 | 0; 0 | met |
+| S5 it fired | | 8 asked about, 2 changed | met, barely |
+| S6 by hand, all 8 pages | | no person asked about; both changed blocks at exactly the budget (200 XP); neither suits worse | met |
+
+- **Changed:** two walking suits of armour, both in `greyhollow-descent` seed 3, now `animated-armor`. They stand in two places, so neither page counts the other.
+- **Kept, rightly:** a giant rat, two skeletons, and two shapes in the dark (a wolf and a zombie).
+- **Kept, and a miss:** "a hollow suit of rusted plate mail" (seed 1) stayed a zombie, because the two orders of the second question disagreed.
+- **What this does not show:** no changed creature was fought, so S1 and S2 say nothing about how a changed block plays. Fewer downed heroes in the new arm is chance. The dev stories make few
+  creatures; the evidence that the right block is found is the blind half's (41 of 48 against 20).
+- The storyteller made the same "Silent Sentinel" twice, on pages 6 and 7. The question only changes blocks, so it did not cause that.
