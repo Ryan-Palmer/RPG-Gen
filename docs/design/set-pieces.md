@@ -807,3 +807,29 @@ number of stories.
 **The nouns, read before the run (24 Dec).** One agent read all 79 listed nouns in every sentence they land in. Five read badly and are gone: `thorns` giant and dead traveller, `draught` candle stand,
 `market` merchant and giant ("a stone merchant" reads as a living trader, "stone giant" as a monster). Four of the doubtful ones are gone too: heath, gorge, dead watchman, dead ferryman. Three shared
 sentences that did not suit a guard who is she or he are changed. "Merchant" is still in the scene that the frozen fit question shows; play never uses it.
+
+**The retest, `20261224-025605-275-fit3` (24 Dec): fit and names pass, but a shape is picked too seldom, so the round fails.** 24 first acts, 33 different places, none seen before.
+
+| # | Result | |
+|---|---|---|
+| F1d legal | 6 of 6 acts where a choice was asked, none with a retry | passes |
+| F2d fit | 6 of 6 | passes |
+| F3d names | 6 of 6 | passes |
+| F4d gives the solution away | none | passes |
+| F5d a shape is picked | **6 of 24** (quay 3, draught 2, market 1); the mark is 8 | **fails** |
+
+Six cases are few: 6 of 6 shows that the earlier faults are gone, not how often a fault still comes.
+
+**What was learned.**
+
+1. *The model's jobs are now small enough to be done well.* A yes/no question for each place and nouns from lists took fit from 11 of 18 to 6 of 6 and names from 8 of 18 to 6 of 6.
+2. *The limit is the places, not the question.* One more agent, who saw no results, labelled the 33 places with every shape (`evals/setpieces/places-new.json`). Only 8 of the 24 acts have a place that surely suits
+   any shape, so even a perfect judge would only just reach the mark. The question found 5 of the 8 sure pairs. It said yes to 7 pairs in all: those 5, 2 that the labeller calls EITHER, and none it calls NO.
+3. *Why.* The writer invents the places first and an obstacle must then find one that suits it. 17 of the 33 suit no shape: small rooms and taverns (5), stairs and their landings (5), canals, trenches and tidal flats (4), ledges and hollows (2),
+   a camp on several levels (1). Each obstacle needs one particular kind of place, so more shapes would each add a little and need a question set of their own.
+4. *Not measured:* a story asks again at each act until it has its set piece, so a whole story would have one more often than a first act does.
+
+**If it is taken further, turn the order round:** code picks the shape (and one of its settings) before the act is written, and the writer is told to give one beat a place of that kind. Then the fit question, its
+tuning set and the choice call are not needed, and the lists, the shapes, the group check and the play rules stay. That is a redesign for Ryan to decide on, not another round of this one.
+
+Not run: the question sets of `chapel`, `market` and `quay`, the play run, the `choir` recording (its test fails until then), the full gate.
