@@ -222,14 +222,15 @@ let private answering (reply: string) =
         member _.GetService(_, _) = null
         member _.Dispose() = () }
 
-/// Streams one of `replies` for each call in turn; a None call fails.
-let private narrating (replies: string option list) =
+/// Streams one of `replies` for each call in turn; a None call fails. `seen` gets each request's words.
+let private narrating (seen: ResizeArray<string>) (replies: string option list) =
     let calls = ref 0
 
     { new IChatClient with
         member _.GetResponseAsync(_, _, _) = failwith "the narrator only streams"
 
-        member _.GetStreamingResponseAsync(_, _, _) =
+        member _.GetStreamingResponseAsync(messages, _, _) =
+            seen.Add(messages |> Seq.map _.Text |> String.concat "\n")
             let reply = replies[calls.Value]
             calls.Value <- calls.Value + 1
 
@@ -243,8 +244,7 @@ let private narrating (replies: string option list) =
         member _.Dispose() = () }
 
 /// A turn whose page is where the party has just come to this arc's turning point (it names no place, so any new one).
-let private arrivalTurn (replies: string option list) =
-    let opening = openingPage ()
+let private arrivalTurn (seen: ResizeArray<string>) (opening: Page) (replies: string option list) =
     let start = Evolve.ofPages [ opening ]
     let there = LocationId "somewhere-new"
 
@@ -261,6 +261,11 @@ let private arrivalTurn (replies: string option list) =
                   PartyMoved(there, start.Party) ]
             Input = "We go."
             Narration = "one" }
+
+    // Bound as the plot step binds a page's new places.
+    let moved =
+        { moved with
+            Events = moved.Events @ StoryArc.bind start 1 moved.Events }
 
     use http = new System.Net.Http.HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
     let agent name client = Llm.agent client name "" 0.0f
@@ -281,7 +286,7 @@ let private arrivalTurn (replies: string option list) =
         { Shared.create http Llm.defaults with
             Interpreter = agent "interpreter" (answering (Json.serialize { Actions = [ action ] }))
             Resolver = agent "resolver" (answering (Json.serialize resolution))
-            Narrator = agent "narrator" (narrating replies) }
+            Narrator = agent "narrator" (narrating seen replies) }
 
     let shown = ResizeArray<Shared.TurnEvent>()
 
@@ -610,7 +615,9 @@ let tests =
                   })
 
           test "an arrival is written as the page's last paragraph, and recorded (#336)" {
-              let earlier, page, shown = arrivalTurn [ Some "The path opens."; Some "A crate splits." ]
+              let earlier, page, shown =
+                  arrivalTurn (ResizeArray()) (openingPage ()) [ Some "The path opens."; Some "A crate splits." ]
+
               Expect.equal page.Narration "The path opens.\n\nA crate splits." "the whole page"
               Expect.stringContains page.Beat "A crate splits." "what later readers read"
               Expect.contains shown (Shared.NarrationDelta "\n\nA crate splits.") "streamed after the page"
@@ -623,7 +630,8 @@ let tests =
           }
 
           test "a call that fails leaves the page as it was, and the event waits (#336)" {
-              let earlier, page, _ = arrivalTurn [ Some "The path opens."; None ]
+              let earlier, page, _ = arrivalTurn (ResizeArray()) (openingPage ()) [ Some "The path opens."; None ]
+
               Expect.equal page.Narration "The path opens." "the page stands"
               Expect.isEmpty (page.Events |> List.filter _.IsBeatReached) "nothing recorded"
 
@@ -673,6 +681,109 @@ let tests =
 
               let note = NotebookPrompts.notebookNote (Evolve.ofPages told) told false
               Expect.isFalse (note.Contains happening.What) "nor in a later page's note"
+          }
+
+          test "the party arrives on the page that makes the place (#336)" {
+              let opening = openingPage ()
+              let start = Evolve.ofPages [ opening ]
+              let arc = start.Arc.Value
+              let turn = (StoryArc.turnOf 1 arc).Value
+
+              let some =
+                  arc.Cast |> List.find (fun entry -> StoryArc.entityOf entry = Some(Location start.PartyLocation))
+
+              let market =
+                  { some with
+                      Key = CastKey "k99"
+                      Name = "Eel Market"
+                      Bound = None }
+
+              let happening: Happening =
+                  { Key = HappeningKey "h1-1"
+                    Of = OfAct 1
+                    When = OnArrival market.Key
+                    What = "A crate splits."
+                    Needs = []
+                    Told = None }
+
+              // The turning point is out of the way, so the event is the one that is due.
+              let drafted =
+                  { opening with
+                      Events = opening.Events @ [ HappeningsDrafted([ happening ], [ market ]); BeatGone(turn.Key, 0) ] }
+
+              let there = LocationId "eel-market"
+
+              let travel =
+                  { blank 1 with
+                      Events =
+                          [ LocationCreated
+                                { Id = there
+                                  Name = "Eel Market"
+                                  Description = ""
+                                  Visual = ""
+                                  Exits = []
+                                  Tags = Set.empty }
+                            PartyMoved(there, start.Party) ] }
+
+              let ask (_: string) (_: string) (_: string list -> string) = System.Threading.Tasks.Task.FromResult false
+
+              let arriving = (ArcStep.arrive ask [ drafted; travel ]).GetAwaiter().GetResult()
+
+              Expect.equal (arriving |> Option.bind _.Tell) (Some happening.What) "due on the travel page"
+          }
+
+          test "a newcomer's secret role never reaches the call's view (#336)" {
+              let opening = openingPage ()
+              let start = Evolve.ofPages [ opening ]
+              let arc = start.Arc.Value
+
+              let here =
+                  arc.Cast |> List.find (fun entry -> StoryArc.entityOf entry = Some(Location start.PartyLocation))
+
+              // The place the turn's party is in, and no turning point before the event.
+              let turn = (StoryArc.turnOf 1 arc).Value
+
+              let there =
+                  { here with
+                      Key = CastKey "k97"
+                      Name = "Somewhere New"
+                      Bound = None }
+
+              let netta =
+                  { here with
+                      Key = CastKey "k98"
+                      Kind = CastPerson
+                      Name = "Ysolde Marr"
+                      Role = "the secret poisoner of the wells"
+                      Bound = None }
+
+              let happening: Happening =
+                  { Key = HappeningKey "h1-1"
+                    Of = OfAct 1
+                    When = OnArrival there.Key
+                    What = "Ysolde Marr waves."
+                    Needs = [ netta.Key ]
+                    Told = None }
+
+              let drafted =
+                  { opening with
+                      Events =
+                          opening.Events @ [ HappeningsDrafted([ happening ], [ there; netta ]); BeatGone(turn.Key, 0) ] }
+
+              let seen = ResizeArray<string>()
+
+              let _, page, _ = arrivalTurn seen drafted [ Some "The path opens."; Some "Ysolde Marr waves." ]
+
+              Expect.isTrue
+                  (page.Events
+                   |> List.exists (fun event ->
+                       match event with
+                       | CharacterCreated who -> who.Concept = netta.Role
+                       | _ -> false))
+                  "made, with the role the arc gave"
+
+              Expect.equal seen.Count 2 "the page and the arrival"
+              Expect.isFalse (seen[1].Contains netta.Role) "and the call never sees it"
           }
 
           test "no push of the main arc on a side quest's page, though the count before it calls for one (#227)" {

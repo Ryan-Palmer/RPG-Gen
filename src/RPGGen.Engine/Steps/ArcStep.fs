@@ -673,8 +673,11 @@ type Arriving =
 /// unless the page tells it, so until then it waits there.
 let arrive (ask: string -> string -> (string list -> string) -> Task<bool>) (pages: Page list) =
     task {
-        let world = Evolve.ofPages pages
         let number = (List.last pages).Number
+        // A place or person this page made is the arc's only once bound, which the plot step records after the page: the
+        // travel page itself is where the party arrives.
+        let shown = Evolve.ofPages pages
+        let world = Evolve.fold shown (StoryArc.bind shown number (List.last pages).Events)
 
         match world.Arc with
         | None -> return None
