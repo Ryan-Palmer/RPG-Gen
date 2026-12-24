@@ -288,6 +288,40 @@ let tests =
               Expect.isLessThanOrEqual weathers.Length 1 "the same weather is told once"
           }
 
+          test "only the button for a place with a real road is a journey; a place they cannot set out for is refused" {
+              let turn toward : Shared.PlayerTurn =
+                  { Shared.PlayerTurn.first "We go to Far Ford." with
+                      Toward = toward }
+
+              let journeyOf pages toward = Pipeline.journeyOf pages (turn toward)
+              Expect.equal (journeyOf (pagesWith [ road 8 ]) None) (Ok None) "words alone"
+              Expect.equal (journeyOf (pagesWith []) (Some ford)) (Ok None) "no length: as before"
+              Expect.isTrue (Expect.wantOk (journeyOf (pagesWith [ road 8 ]) (Some ford)) "ok").IsSome "a journey"
+              Expect.isError (journeyOf (pagesWith [ road 8 ]) (Some here)) "they are there"
+              Expect.isError (journeyOf (pagesWith []) (Some(LocationId "nowhere"))) "no such place"
+          }
+
+          test "every place the map offers can be set out for, and no other: from the far end and from a roadside too" {
+              let opened = pagesWith [ road 8 ]
+              let went toward = PartyMoved(toward, world.Party)
+
+              let more number events = { blank number with Events = events }
+
+              let stopped = fst drafts.Value |> List.head |> fst |> _.Events |> more 1
+
+              for pages in
+                  [ opened
+                    opened @ [ more 1 [ went ford ] ]
+                    opened @ [ more 1 [ went ford; went here ] ]
+                    opened @ [ stopped ] ] do
+                  for place in (Chart.ofPages pages (Evolve.ofPages pages)).Places do
+                      let sent: Shared.PlayerTurn =
+                          { Shared.PlayerTurn.first "We go." with
+                              Toward = Some place.Id }
+
+                      Expect.equal (Pipeline.journeyOf pages sent).IsOk place.MaySetOut $"{place.Name}"
+          }
+
           testTask "on a quiet journey only the Narrator writes, and it is told the journey" {
               let! page, request, _ = played header.Seed "The road is long, and then the ford."
               Expect.equal page.Narration "The road is long, and then the ford." "told"
