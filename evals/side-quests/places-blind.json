@@ -1,0 +1,8 @@
+{"Seed":502,"Situations":"situations-blind","Odd":false,"Jobs":2,"Towns":[
+{"Situation":"blind-01","Settings":["Water"]},
+{"Situation":"blind-02","Settings":["Farm"]},
+{"Situation":"blind-03","Settings":["City"]},
+{"Situation":"blind-04","Settings":["Mountain"]},
+{"Situation":"blind-05","Settings":["Coast"]},
+{"Situation":"blind-06","Settings":["Wild","Farm"]}
+]}
