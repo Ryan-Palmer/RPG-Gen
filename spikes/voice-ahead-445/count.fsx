@@ -43,7 +43,8 @@ let spread name (values: float list) =
     if sorted.IsEmpty then printfn $"{name}: none"
     else printfn "%s: n %d, least %.1f, quarter %.1f, median %.1f, three quarters %.1f, most %.1f" name sorted.Length sorted.Head sorted[sorted.Length / 4] (median sorted) sorted[3 * sorted.Length / 4] (List.last sorted)
 
-/// Seconds of sound, at the narrator's 11.2 characters a second (#46: 409 characters in 36.4 s).
+/// Seconds of sound, at 11.2 characters a second (#46: 409 characters in 36.4 s). Too slow: the marks' six pages were read
+/// at 14.8 (voice-ahead.md, section 6). Kept, as the marks were set with it.
 let sound (text: string) = float text.Length / 11.2
 
 /// Of a first line: pages since the person was first here (0: the same page), and the sound before the line.
@@ -63,6 +64,12 @@ let report (made: int) (stories: int) (pages: int) (firsts: First list) =
     spread "seconds of silence before the line, made at the line" (firsts |> List.map (fun one -> max 0.0 (7.2 - 0.16 * one.Lead)))
     for least in [ 0.0; 1.0; 2.0; 3.0 ] do
         printfn "  over %.0f s: %d" least (firsts |> List.filter (fun one -> 7.2 - 0.16 * one.Lead > least) |> List.length)
+    // The same by the marks' run: 14.8 characters and 0.125 s saved up a second, a voice in 8.1 s and in 6.8 s at best.
+    for made in [ 8.1; 6.8 ] do
+        let silences = firsts |> List.map (fun one -> max 0.0 (made - 0.125 * float one.Told.Length / 14.8))
+        spread $"as measured, a voice in {made} s: seconds of silence before the line" silences
+        printfn "  none: %d, over 5 s: %d" (silences |> List.filter ((=) 0.0) |> List.length) (silences |> List.filter (fun silence -> silence > 5.0) |> List.length)
+
     printfn "  first page of the story (opening): %d" (firsts |> List.filter (fun one -> one.Page = 0) |> List.length)
 
 match args with
@@ -89,6 +96,22 @@ match args with
                                     | _ -> () ]
                       |> List.distinctBy fst
                       |> List.map snd
+                  // How many pages each person speaks on, from the page they first do (#445, section 7).
+                  let speaking =
+                      [ for index, page in List.indexed pages do
+                            match keys |> List.tryFind (fun key -> key.Source = $"{scenario} seed {seed} p{page.Number}") with
+                            | None -> ()
+                            | Some key ->
+                                let quotes = Speakers.quotations page.Narration
+                                for quote, name in List.zip quotes reader[key.Id] do
+                                    match people[index] |> List.tryFind (fun person -> String.Equals(person.Name, name.Trim(), StringComparison.OrdinalIgnoreCase)) with
+                                    | Some person when Speakers.quotes page.Narration |> List.contains quote -> person, index
+                                    | _ -> () ]
+                      |> List.distinctBy (fun (person, index) -> Clips.path person, index)
+
+                  for _, lines in speaking |> List.groupBy (fst >> Clips.path) do
+                      printfn "SPEAKS %d pages, of %d the story had left; child %b" lines.Length (pages.Length - snd lines.Head) (Portraits.isChild (fst lines.Head))
+
                   yield here.Count, pages.Length - 1, firsts ]
     report (all |> List.sumBy (fun (made, _, _) -> made)) all.Length (all |> List.sumBy (fun (_, pages, _) -> pages)) (all |> List.collect (fun (_, _, firsts) -> firsts))
 

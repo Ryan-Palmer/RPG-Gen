@@ -2,6 +2,8 @@
 
 24 Dec. Offline: no model has run and nothing is built. The counts are from `spikes/voice-ahead-445/count.fsx`. "Estimated" means worked out from #46's timings.
 
+**Built and measured: two of the four marks failed (section 6). It does not merge; section 7 has what could replace it.** Sections 1 to 5 are as they were before the run.
+
 **Proposal: way (a). A grown-up's voice is made when the reading comes to their line, not before the page.** No state is added. The first sound is then as fast as on
 any page, but about 1 first line in 6 has a pause of 1 to 4 s before it (estimated). A child's first page is read by the narrator (section 4).
 
@@ -83,3 +85,56 @@ arrives. Each mark is the new reading less the mean of the two kept ones, and th
 If mark 2 or 3 fails, (b) is designed in full and the marks stay. **Mark 3 accepts a pause that can be heard**, up to 5 s on a page with an early line.
 The recordings of the six pages are kept, so Ryan can hear the longest pause.
 The marks were accepted as written and are frozen (24 Dec, before the build).
+
+## 6. The marks: 2 and 3 fail (24 Dec, 13:35 to 13:50, build 8c963fd8)
+
+Play mode, Gemma loaded and idle, nothing else on the card. Log and recordings: `.run/445-marks` in this branch's worktree, not committed. **Way (a) of section 3 does not merge.**
+
+| # | Mark | Result |
+|---|---|---|
+| 1 | First sound, new less kept: median at most 0.5 s, no page over 1 s | -0.02 s, most 0.37 s: pass |
+| 2 | Silence after 45 s of sound: at most 1 s | 3.22, 2.06 and 3.73 s: **fail** |
+| 3 | Silence on any page: at most 5 s | 6.55 s: **fail** (the others 4.76 and 3.71 s) |
+| 4 | GPU memory: at most 30.5 GB | 27.5 GB: pass |
+
+**Why the lead was so small: three numbers were wrong, all in the same direction.** Sound is measured in the recordings; "saved up" is the time the voice took less the silence heard.
+
+| | Expected | Measured |
+|---|---|---|
+| The narrator's pace, so the sound before the line | 11.2 characters a second | 14.3 to 15.7: a quarter less sound (page 4: 39.5 s, not 52.1 s) |
+| Time to make 1 s of sound | 0.84 s | 0.87 to 0.91 s, once 0.95 s |
+| Saved up for each second read | 0.16 s | 0.12 to 0.14 s, on page 6 0.06 s |
+| Making a voice | 7.2 s | 6.8 to 9.2 s, median 7.8 s |
+
+On page 4 the design expected 8.3 s saved up. The pace takes away 2.0 s and the speed 1.2 s, so 5.1 s was left for a voice of 8.3 s: 3.2 s of silence.
+The pace came from **one** page of 409 characters with short lines and pauses, which was too little to set it by. Page 6 was made more slowly than the same page minutes before
+(0.95 against 0.89 s a second); why is not known. LM Studio had no request in that time.
+
+## 7. Two other ways (offline; nothing built)
+
+**(a) The narrator says everybody's lines on their first page, and the voice is made after it**, as is built for children. No silence at all, and less code: nothing is made during a
+reading. The next turn waits for the same work as now. The person has their own voice from the next page they speak on.
+
+**(b) The voice begins as soon as the page's text names the speaker.** The lead cannot carry it. The text is known before the reading begins, but the voice and the
+reading share one model, one at a time, so an earlier start only moves the silence towards the start of the page. To hide a voice of 8.1 s takes about 65 s of sound before the line.
+None of the 44 pages has that (56 s at most); worked out with these numbers, all 44 would have a silence, 3.3 s in the middle. Before the picture there would be time, but the picture would come
+7 to 9 s later, and the two cannot be on the card together. **Not possible as asked.**
+
+**How often (a) would be heard**
+
+| | Talk (#379's two blind runs, 19 stories, 190 pages) | Ordinary play with #379 (`379-dev-a-new`, `-b-new`, 8 stories, 96 pages) |
+|---|---|---|
+| Pages where a person speaks | 142 | 9 |
+| Of these, a person's first, so in the narrator's voice | 44 (31%) | 6 (67%) |
+| People who speak | 44 | 6 |
+| Speak again on a later page | 41 | 2 |
+| **Speak on one page only, so never in their own voice** | **3 (7%)** | **4 (67%)** |
+
+The talk speakers are the blind reader's; the ordinary ones I named myself from the pages (`ordinary.fsx`), and one of the 6 is the leader of a band. The stories are 10 and 12 pages long,
+so somebody met late has less time to speak again. The ordinary sample is small, but it is the play that is closest to Ryan's.
+
+**A small addition that would mend this:** after a page is read, make the voice of everyone who is *here*, not only of those who spoke. All 50 people above were here at least one page before
+their first line, so each could have had a voice by then, if the player does not go on too soon. It is the same loop as in (a) with a longer list; the voice being made must then stop when a
+player acts (today a first take is finished), or a turn waits up to 9 s for someone who may never speak. In the ordinary runs that is 7 voices for 8 stories.
+
+**Proposed:** (a) with that addition. Whether the narrator may say a person's first lines, and for how many people always, is Ryan's to say.
