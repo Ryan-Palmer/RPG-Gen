@@ -247,7 +247,7 @@ let tests =
           }
 
           test "the person is told no rule about coins: told one, healers refused offered silver (#329)" {
-              Expect.isFalse (AskedPrompts.personRule.Contains Slice.goldOnly) "the person sets no price"
+              Expect.isFalse (AskedPrompts.personRule.Contains "silver") "the person sets no price"
           }
 
           test "the Resolver's note: a fact about what was asked, and nothing without an answer" {

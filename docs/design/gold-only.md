@@ -119,7 +119,7 @@ A stack is then sold whole. In an old story, the worth that the sheet shows neve
 
 **Core:** the types in section 4; `Gold.words` ("46 gold", "no gold") for every sum, with `Text.money` deleted; the price table and `salePrice`; the limits without `* 100`; `Setup` without `* 100`; #324's `sums`, which reads silver and copper from words; `Payments.divide`, where 5 gold among 3 members is 3, 1 and 1.
 
-**Prompts:** one shared sentence, "Coin is gold, in whole pieces. There is no silver or copper money, and nothing costs less than 1 gold", for those who write prices or prose: the Resolver, the narrator, the opening, the arc and job writers, the brief and the person who is asked.
+**Prompts:** one shared sentence, "Every sum is in gold, in whole pieces, and the least is 1 gold. Silver or copper coins the player offers are good money: count them as gold, 10 silver or 100 copper to 1 gold, rounded up" (reworded after the first run, section 9), for those who write prices or prose: the Resolver, the narrator, the opening, the arc and job writers and the brief. Not the person who is asked (section 9).
 The Resolver's `ChangeGold`, treasure and care lines say gold. The Interpreter's own words do not change, but the party's sheet that it reads now says "8 gold" where it said "8 gp", so its set is run once. A silver compass stays silver.
 
 **Page:** the sheet, item worth, the wizard, the bound book, the DM screen and the table's answers all say "gold".
@@ -174,11 +174,12 @@ Both arms were frozen before #350: head at `3616a118`, new at `9abf8dfe`. The ru
 | Paid care given, of 9 | 9 | 0 |
 | The person asked says no | 0 of 26 | 9 of 30 |
 
-The nine noes are the nine tries where a member offers a healer silver. The person asked had been told that there is no silver money and that nothing costs less than 1 gold, so they turned the silver down. That person answers only yes or no and never names a price, so the sentence is deleted there: their rule is again head's, word for word. The writers of prices and prose keep it.
+The nine noes are the nine tries where a member offers a healer silver. The person asked had been told that there is no silver money and that nothing costs less than 1 gold, so they turned the silver down. That person answers only yes or no and never names a price, so the sentence is deleted there: their rule is again head's, word for word. 
+An offline check then found the same denial in the four other prompts that shared the sentence: the Resolver, the narrator, the arc writer and the brief writer. A player who offers silver must be understood by everyone, so the sentence now says what silver is worth, as `Rulings` already counts it.
 
 This set has now shown us its fault, so a second run on it only checks the repair. `p-ribs` and `p-news` in `prices`, not yet run, are the unseen test of silver and copper offered to a person.
 
-Watch in the next run: in one of the three care lines the Resolver wrote a price of 0 for "two silver" (`d-buy-maud-self`, all three tries). Those turns also held the healer's no, so the cause is not known.
+Watch in the next run: in one of the three care lines the Resolver wrote a price of 0 for "two silver" (`d-buy-maud-self`, all three tries). Those turns also held the healer's no, so the cause is not known. The new sentence covers it.
 
 ## 10. Order
 

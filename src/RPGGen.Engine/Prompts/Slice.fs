@@ -5,9 +5,10 @@ open System
 open System.Text
 open RPGGen.Core
 
-/// What every writer of prices or prose is told of money (#329, docs/design/gold-only.md).
+/// What every writer of prices or prose is told of money (#329, docs/design/gold-only.md). Silver a player offers is
+/// good money, at the worth `Rulings` counts it; told that there is none, healers refused it.
 let goldOnly =
-    "Coin is gold, in whole pieces. There is no silver or copper money, and nothing costs less than 1 gold."
+    "Every sum is in gold, in whole pieces, and the least is 1 gold. Silver or copper coins the player offers are good money: count them as gold, 10 silver or 100 copper to 1 gold, rounded up."
 
 let private clock (GameTime minutes) =
     let day = minutes / 1440 + 1
