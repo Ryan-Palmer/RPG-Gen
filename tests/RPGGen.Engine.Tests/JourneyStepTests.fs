@@ -1,0 +1,188 @@
+/// A page that is only a journey (#348, docs/design/travel.md section 13), and the lengths asked for behind the page.
+module RPGGen.Engine.Tests.JourneyStepTests
+
+open System.Net.Http
+open System.Threading
+open System.Threading.Tasks
+open Expecto
+open Microsoft.Extensions.AI
+open RPGGen.Core
+open RPGGen.Engine
+open RPGGen.Engine.Tests.NotebookPromptTests
+
+let private here = world.PartyLocation
+let private ford = LocationId "far-ford"
+
+let private made =
+    let exit toward label : Exit =
+        { To = toward
+          Label = label
+          Tags = Set.empty }
+
+    [ LocationCreated
+          { world.Locations[here] with
+              Id = ford
+              Name = "Far Ford"
+              Exits = [] }
+      ExitAdded(here, exit ford "the long road")
+      ExitAdded(ford, exit here "the road back") ]
+
+let private road count =
+    WayMeasured
+        { One = here
+          Other = ford
+          Miles = count
+          Terrain = Terrain.Open }
+
+let private pagesWith events =
+    [ { blank 0 with
+          Events = setupEvents @ made @ events } ]
+
+let private header = PipelineTests.header
+
+let private draftWith seed pages =
+    let journey = Expect.wantSome (Road.alone pages (Evolve.ofPages pages) ford) "a road"
+    JourneyStep.draft { header with Seed = seed } pages "We go to Far Ford." journey
+
+let private stopIn (page: Page) =
+    page.Events
+    |> List.tryPick (function
+        | RoadStopped stop -> Some stop
+        | _ -> None)
+
+/// Drafts over many seeds: with a stop, and without.
+let private drafts =
+    lazy
+        ([ 1UL .. 400UL ]
+         |> List.map (fun seed -> draftWith seed (pagesWith [ road 8 ]))
+         |> List.partition (fun (page, _) -> (stopIn page).IsSome))
+
+let private odds answer (words: string list) =
+    Some(Map [ for word in words -> word, (if word = answer then 0.97 else 0.01) ])
+
+let private measured answer =
+    let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+    let ask: RoadStep.Ask =
+        fun agent _ _ words ->
+            asked.Enqueue agent
+            Task.FromResult(odds (if agent = "waycheck" then answer else "YES") words)
+
+    let events = (RoadStep.measureNew ask (pagesWith [])).GetAwaiter().GetResult()
+
+    events
+    |> List.filter (function
+        | WayMeasured way -> Set [ way.One; way.Other ] = Set [ here; ford ]
+        | _ -> false),
+    List.ofSeq asked
+
+[<Tests>]
+let tests =
+    testList
+        "a journey's page (#348)"
+        [ test "how long it takes, as somebody would say it" {
+              for minutes, words in
+                  [ 20, "half an hour"
+                    60, "an hour"
+                    95, "an hour and a half"
+                    160, "two and a half hours"
+                    480, "eight hours" ] do
+                  Expect.equal (JourneyStep.howLong minutes) words $"{minutes}"
+          }
+
+          test "one with nothing on the way ends at the place, and says so" {
+              for page, note in snd drafts.Value do
+                  let after = Evolve.ofPages (pagesWith [ road 8 ] @ [ page ])
+                  Expect.equal after.PartyLocation ford "there"
+                  Expect.stringContains page.Beat "they come to Far Ford" "told"
+                  Expect.stringContains note "Nothing happens on the way" "and the Narrator is held to it"
+                  Expect.equal page.Cast (Some []) "nobody new"
+          }
+
+          test "one that is stopped tells the thing and leaves the choice; the world holds after each" {
+              let before = Evolve.ofPages (pagesWith [ road 8 ])
+              let stopped = fst drafts.Value
+              Expect.isGreaterThan stopped.Length 20 "enough to look at"
+
+              for page, note in stopped do
+                  let stop = (stopIn page).Value
+                  let after = Evolve.fold before page.Events
+                  Expect.equal (Invariants.check before after) (Invariants.check before before) "nothing new is broken"
+                  Expect.equal after.PartyLocation stop.Place "at the roadside"
+                  Expect.equal after.Going (Some ford) "going on is to the ford"
+                  Expect.isFalse (page.Beat.Contains "{") "every slot is filled"
+                  Expect.stringContains note "Do not tell what the party does" "the choice is the player's"
+                  Expect.isFalse (page.Beat.Contains after.Locations[stop.Place].Name) "our name is not in the beat"
+
+                  match stop.Row with
+                  | Some id ->
+                      let row = Tables.OnTheRoad.met |> List.find (fun row -> row.Id = id)
+                      Expect.stringContains page.Beat row.Choice "what is at stake"
+                      Expect.equal page.Cast.Value.Length row.People.Length "its people are in the picture"
+                  | None -> Expect.isTrue (stop.Kind.IsThreat || stop.Kind.IsWeather) "code's own"
+          }
+
+          test "only the button for a place with a real road is a journey; a place they cannot set out for is refused" {
+              let turn toward : Shared.PlayerTurn =
+                  { Shared.PlayerTurn.first "We go to Far Ford." with
+                      Toward = toward }
+
+              let journeyOf pages toward = Pipeline.journeyOf pages (turn toward)
+              Expect.equal (journeyOf (pagesWith [ road 8 ]) None) (Ok None) "words alone"
+              Expect.equal (journeyOf (pagesWith []) (Some ford)) (Ok None) "no length: as before"
+              Expect.isTrue (Expect.wantOk (journeyOf (pagesWith [ road 8 ]) (Some ford)) "ok").IsSome "a journey"
+              Expect.isError (journeyOf (pagesWith [ road 8 ]) (Some here)) "they are there"
+              Expect.isError (journeyOf (pagesWith []) (Some(LocationId "nowhere"))) "no such place"
+          }
+
+          testTask "in a turn only the Narrator writes, and it is told the journey" {
+              let requests = System.Collections.Concurrent.ConcurrentQueue<string>()
+              let narrator = new NarrationTests.StubChat([ "The road is long, and then the ford." ]) :> IChatClient
+
+              let listening =
+                  { new IChatClient with
+                      member _.GetResponseAsync(messages, options, ct) =
+                          narrator.GetResponseAsync(messages, options, ct)
+
+                      member _.GetStreamingResponseAsync(messages, options, ct) =
+                          messages |> Seq.iter (fun message -> requests.Enqueue message.Text)
+                          narrator.GetStreamingResponseAsync(messages, options, ct)
+
+                      member _.GetService(_, _) = null
+                      member _.Dispose() = () }
+
+              let engine =
+                  { Shared.create (new HttpClient(new JoinStepTests.Answers([]))) Llm.defaults with
+                      Narrator = Llm.agent listening "narrator" "" 0.0f }
+
+              let pages = pagesWith [ road 8 ]
+
+              let! turned =
+                  Pipeline.turnOrAsk
+                      engine
+                      header
+                      pages
+                      { Shared.PlayerTurn.first "We go to Far Ford." with
+                          Toward = Some ford }
+                      ignore
+                      CancellationToken.None
+
+              match turned with
+              | Ok(Shared.Written page) ->
+                  Expect.equal page.Narration "The road is long, and then the ford." "told"
+                  Expect.isEmpty page.Actions "nothing was interpreted"
+                  Expect.stringContains (String.concat "\n" requests) "JOURNEY:" "with its note"
+              | other -> failtest $"no page: {other}"
+          }
+
+          test "a new way is measured from the answer: a few steps has no miles, a day is asked about its land" {
+              Expect.equal (measured "STEPS" |> fst) [] "steps"
+              let day, asked = measured "ROAD"
+              Expect.equal day.Length 1 "one length for the way, not two"
+              Expect.contains asked "roughcheck" "and its land"
+              Expect.equal (measured "ROAD" |> fst) day "the same each time"
+
+              match day with
+              | [ WayMeasured way ] -> Expect.equal way.Terrain Terrain.Rough "rough"
+              | _ -> ()
+          } ]

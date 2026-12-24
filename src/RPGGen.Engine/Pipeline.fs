@@ -662,6 +662,13 @@ let private writeTurn
             else
                 closeStage header number pages before resolved resolverStep mechanics play
 
+        // The first page to walk a way as a journey gives it its length (#348).
+        let closing =
+            if play.IsSome || fallen.IsSome then
+                closing
+            else
+                closing @ Road.measured before answered.Time (mechanics.Events @ resolverStep.Events)
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
@@ -762,6 +769,79 @@ let private writeTurn
         return page
     }
 
+/// A page that is only a journey (#348): code makes it, the Narrator tells it.
+let private journeyPage
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (input: string)
+    (journey: Road.Journey)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let total = Stopwatch.StartNew()
+        use span = Telemetry.span "turn"
+        span.Tag("rpggen.story", header.Id)
+        span.Tag("rpggen.page", pages.Length)
+        span.Tag("rpggen.input", input)
+        emit (Stage "rolling")
+        let page, note = JourneyStep.draft header pages input journey
+        let before = Evolve.ofPages pages
+        let after = Evolve.fold before page.Events
+        emit (Resolved(page.Beat, page.Summary, 0, page.Shot))
+        emit (Stage "narrating")
+
+        let resolution =
+            { Beat = page.Beat
+              Time = Moments 1
+              Ops = []
+              Illustration = page.Shot |> Option.defaultValue { Shot = ""; Mood = "" }
+              Summary = page.Summary }
+
+        let request =
+            narrationRequest before after pages input [] resolution (JourneyStep.told page.Events) None
+
+        let! narration, call = narrate engine (request + note) emit ct
+        let settingClock = Stopwatch.StartNew()
+
+        let seen =
+            PlayersView.worldWith
+                pages
+                (String.concat "\n" [ narration; page.Summary; resolution.Illustration.Shot ])
+                after
+
+        let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
+
+        let page =
+            { page with
+                Narration = narration
+                Setting = setting
+                Timings =
+                    Map
+                        [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
+                          "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                          "setting", seconds settingClock
+                          "total", seconds total ] }
+
+        emit (PageReady page)
+        return page
+    }
+
+/// The journey that this turn is by itself (#348): the map's button was pressed for a place that the party may set out
+/// for, and a road leads there. Error: it may not. None: words like any others, also for a place a few steps away.
+let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option, string> =
+    match sent.Toward with
+    | None -> Ok None
+    | Some toward ->
+        let world = Evolve.ofPages pages
+        let seen = PlayersView.seen pages "" world
+        let visited = pages |> List.collect Evolve.pageEvents |> Evolve.visited
+
+        match Travel.maySetOut seen visited toward with
+        | Ok() -> Ok(Road.alone pages world toward)
+        | Error _ -> Error "the party cannot set out for there now"
+
 /// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
 /// (#224: whether they mean to ask someone into the party).
 let turnOrAsk
@@ -773,10 +853,15 @@ let turnOrAsk
     ct
     =
     task {
-        match! writeTurn engine header pages sent emit ct with
-        | Ok page -> return Ok(Written page)
-        | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
-        | Error(Broke error) -> return Error error
+        match journeyOf pages sent with
+        | Error reason -> return Error reason
+        | Ok(Some journey) ->
+            return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
+        | Ok None ->
+            match! writeTurn engine header pages sent emit ct with
+            | Ok page -> return Ok(Written page)
+            | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
+            | Error(Broke error) -> return Error error
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.
@@ -792,7 +877,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                 send
                     { Input = input
                       Answering = true
-                      Invites = Some invites }
+                      Invites = Some invites
+                      Toward = None }
             | written -> Threading.Tasks.Task.FromResult written
 
         match turned with

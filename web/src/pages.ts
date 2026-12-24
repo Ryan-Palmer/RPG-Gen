@@ -25,6 +25,9 @@ export interface PageContext {
   deals?: DealView[];
   traders?: PersonView[];
   trade?: (trader: string) => void;
+  /** Where the journey that stopped on this page was going (#348), on the latest page. */
+  going?: { Id: string; Name: string };
+  goOn?: () => void;
 }
 
 const isOpening = (page: Page) => page.Number === 0;
@@ -304,8 +307,16 @@ export function rightPage(page: Page, context: PageContext): HTMLElement {
     ),
     // Under the text, not in it, so that it is in reach however long the page.
     ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))),
+    ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []),
     el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }),
   );
+}
+
+/** The road stopped them on the way: the button goes on (#348). */
+function goingOn(name: string, goOn: () => void): HTMLElement {
+  const button = el("button", { type: "button", class: "seal-button", text: "Go on" });
+  button.addEventListener("click", goOn);
+  return el("div", { class: "trader-here going-on" }, el("p", {}, "On the road to ", el("b", { text: name })), button);
 }
 
 const stageWords: Record<string, string> = {

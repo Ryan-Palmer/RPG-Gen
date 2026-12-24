@@ -4,6 +4,8 @@
 module RPGGen.Core.Road
 
 open RPGGen.Core.Clock
+open RPGGen.Core.Tables
+open RPGGen.Core.Tables.Rows
 
 // ---------- The odds, for play to tune ----------
 
@@ -87,6 +89,27 @@ let measured (world: World) (time: TimePassed) (events: Event list) : Event list
                 Miles = min 1000 miles
                 Terrain = terrain } ]
     | _ -> []
+
+/// The ways a page made that have no length yet, one end first, each once with its label. Not a roadside's: it has one.
+let newWays (before: World) (after: World) : (LocationId * Exit) list =
+    let joined (world: World) (one, other) =
+        let leads from toward =
+            world.Locations.TryFind from
+            |> Option.exists (_.Exits >> List.exists (fun exit -> exit.To = toward))
+
+        leads one other || leads other one
+
+    [ for location in after.Locations.Values do
+          for exit in location.Exits do
+              if
+                  exit.To <> location.Id
+                  && after.Locations.ContainsKey exit.To
+                  && not (World.isRoadside after location.Id || World.isRoadside after exit.To)
+                  && (measure after location.Id exit.To).IsNone
+                  && not (joined before (location.Id, exit.To))
+              then
+                  location.Id, exit ]
+    |> List.distinctBy (fun (from, exit) -> Set.ofList [ from; exit.To ])
 
 // ---------- What the questions say (section 13) ----------
 
@@ -202,6 +225,9 @@ let journey (known: Known) (world: World) (goal: LocationId) : Journey option =
                 match path |> List.tryFindIndex halts with
                 | Some first -> List.truncate (first + 1) path
                 | None -> path })
+
+/// How long the march is, in minutes, without the nights.
+let marching (world: World) (journey: Journey) = march world journey.Path
 
 // ---------- Who waits by the road ----------
 
@@ -346,6 +372,18 @@ let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World
 let private enemiesAt (world: World) (place: LocationId) =
     Encounter.foesAt world place |> List.filter Dangers.mayThreaten
 
+/// The journey to `goal` when it makes a page of its own: half an hour's march or more, with nobody dying, no foe here who
+/// could attack, and no danger that the party was warned of and must answer. Else the player's words are played like any
+/// others.
+let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
+    let dying = world.Party |> List.choose world.Characters.TryFind |> List.exists DeathSaves.rolling
+
+    if dying || not (enemiesAt world world.PartyLocation).IsEmpty || (Dangers.live pages world).IsSome then
+        None
+    else
+        journey (known pages world) world goal
+        |> Option.filter (fun journey -> march world journey.Path >= stroll)
+
 let private enemyAtAnEnd (world: World) (from: LocationId, next: LocationId) =
     not (enemiesAt world from @ enemiesAt world next).IsEmpty
 
@@ -476,6 +514,77 @@ let private stopped (rng: Rng) (world: World) (path: LocationId list) =
                     - (if enemyAtAnEnd world hit.Road then worse else 0)
 
                 rolled >= needed && not (quiet hit)))
+
+/// Where a look stops naming somebody and begins to describe them: "a hawk catcher | with a scratched face".
+let private describing =
+    set [ "with"; "in"; "on"; "at"; "up"; "by"; "who"; "bent"; "crouched"; "standing" ]
+
+/// What to call somebody of whom the table has only a look: "Hawk Catcher".
+let calledBy (look: string) =
+    (look.Split ',' |> Array.head).Split ' '
+    |> Array.toList
+    |> List.skipWhile (set [ "a"; "an"; "the"; "his"; "her" ]).Contains
+    |> List.indexed
+    |> List.takeWhile (fun (index, word) -> not (describing.Contains word || index > 0 && word.EndsWith "ing"))
+    |> List.map snd
+    |> List.map (fun word -> word.Substring(0, 1).ToUpperInvariant() + word.Substring 1)
+    |> String.concat " "
+
+/// A row of the road table for a stop, never one this story has told, as long as one is left. Not for weather, whose sky
+/// code picks, nor for a threat, whose foes code counts. We do not know that a world has magic or gods, so no row that
+/// needs them; nor what kind of place the road's ends are, so none that asks.
+let private rowFor (rng: Rng) (world: World) (kind: RoadKind) (terrain: Terrain) =
+    let wanted =
+        match kind with
+        | RoadKind.Traveller -> Some MetKind.Traveller
+        | RoadKind.News _ -> Some MetKind.News
+        | RoadKind.Need -> Some MetKind.Need
+        | RoadKind.Sight -> Some MetKind.Sight
+        | RoadKind.Find -> Some MetKind.Find
+        | RoadKind.Weather
+        | RoadKind.Threat -> None
+
+    let fits (row: OnRoad) =
+        Some row.Kind = wanted
+        && row.Land |> Option.forall ((=) terrain)
+        && row.Ends.IsEmpty
+        && allowed row.Needs Set.empty
+        && (not kind.IsNews || row.Text.Contains "{place}" = (kind <> RoadKind.News None))
+
+    let told = world.Stops |> List.choose _.Row |> Set.ofList
+    let fitting = OnTheRoad.met |> List.filter fits
+
+    match fitting |> List.filter (fun row -> not (told.Contains row.Id)), fitting with
+    | [], [] -> None
+    | [], rows
+    | rows, _ -> Some rows[rng.Next rows.Length - 1]
+
+/// The people of a row, at the roadside.
+let private peopleOf (world: World) (place: LocationId) (row: OnRoad) : Event list =
+    row.People
+    |> List.fold
+        (fun (there: World, events, names) met ->
+            let called = calledBy met.Look
+            let name = if List.contains called names then $"Other {called}" else called
+
+            let made =
+                Decide.newNpc
+                    there
+                    { Name = name
+                      Pronouns = Some met.Pronouns
+                      Concept = met.Look
+                      Visual = met.Look
+                      Description = met.Look
+                      StatBlock = None
+                      Attitude = Indifferent
+                      Place = Place "here"
+                      Carrying = [] }
+                    place
+                    (CharacterId(Slug.unique (World.idTaken there) (Slug.ofName name)))
+
+            Evolve.fold there made, events @ made, called :: names)
+        (world, [], [])
+    |> fun (_, events, _) -> events
 
 /// The roadside of a road: the one it has, or a new one with a way to each end, named by the ends the players know.
 let private spot (known: Known) (world: World) (hit: Hit) : LocationId * Event list =
@@ -631,6 +740,8 @@ let travel
                     |> snd
                 | kind -> kind, []
 
+            let row = rowFor rng world kind hit.Way.Terrain
+
             Some(
                 marched
                 @ made
@@ -640,9 +751,11 @@ let travel
                           From = from
                           Next = next
                           Kind = kind
+                          Row = row |> Option.map _.Id
                           Goal = journey.Goal
                           At = there.Clock } ]
                 @ extras
+                @ (row |> Option.map (peopleOf there place) |> Option.defaultValue [])
             )
 
     stopped rng world journey.Path

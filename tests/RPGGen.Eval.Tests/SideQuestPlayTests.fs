@@ -61,7 +61,8 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Odds = fun _ _ _ _ -> Task.FromResult []
               Hooks = None
               Noted = ignore }
-      Looks = None }
+      Looks = None
+      Ways = None }
 
 let private plotter = listening ignore
 

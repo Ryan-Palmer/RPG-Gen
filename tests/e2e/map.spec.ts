@@ -81,6 +81,32 @@ test("Go back there takes a turn", async ({ page, request }) => {
   expect(view.Pages.at(-1)!.Input).toBe(`We go back to ${name}.`);
 });
 
+test("the map and the button under a stopped page send the place itself, not only its name (#348)", async ({ page }) => {
+  await page.route(`**/api/stories/${story}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    view.Going = { Id: "far-mill", Name: "Far Mill" };
+    await route.fulfill({ response, json: view });
+  });
+  const sent: { Input: string; Toward?: string }[] = [];
+  await page.route(`**/api/stories/${story}/turns`, (route) => { sent.push(route.request().postDataJSON()); return route.abort(); });
+
+  await openMap(page, story);
+  const place = panel(page).locator(".map-spot.visited:not(.here)");
+  await place.click();
+  const name = await panel(page).locator(".map-slip-name").textContent();
+  await panel(page).locator(".map-go").click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ Input: `We go back to ${name}.`, Toward: expect.any(String) });
+
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator(".going-on")).toContainText("On the road to Far Mill");
+  await page.locator(".going-on").getByRole("button", { name: "Go on" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toMatchObject({ Input: "We go on to Far Mill.", Toward: "far-mill" });
+});
+
 test("on a phone the sheet slides, with the slip under it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openMap(page, story);

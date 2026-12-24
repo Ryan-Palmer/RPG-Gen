@@ -351,10 +351,23 @@ let ofPages (pages: Page list) (world: World) : Chart =
         Map.toList (bends sheets)
         |> List.filter (fun ((one, other), _) -> known.States.ContainsKey one && known.States.ContainsKey other)
       Party =
-        standing.TryFind world.PartyLocation
-        |> Option.bind (fun (number, _) ->
-            Layout.standing (letters known sheets) sheets[number] world.PartyLocation
-            |> Option.bind (fun spot -> shown.TryFind number |> Option.map (fun number -> number, spot)))
+        let at =
+            match standing.TryFind world.PartyLocation with
+            | Some(number, _) ->
+                Layout.standing (letters known sheets) sheets[number] world.PartyLocation
+                |> Option.map (fun spot -> number, spot)
+            | None ->
+                // Stopped by the road (#348): half way along it.
+                world.Stops
+                |> List.tryFindBack (fun stop -> stop.Place = world.PartyLocation)
+                |> Option.bind (fun stop ->
+                    sheets
+                    |> Map.toList
+                    |> List.tryPick (fun (number, sheet) ->
+                        Layout.halfway sheet stop.From stop.Next |> Option.map (fun spot -> number, spot)))
+
+        at
+        |> Option.bind (fun (number, spot) -> shown.TryFind number |> Option.map (fun number -> number, spot))
       Regions =
         sheets
         |> Map.toSeq

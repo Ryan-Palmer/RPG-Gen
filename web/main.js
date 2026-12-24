@@ -112,6 +112,8 @@ function context(page) {
         deals: state.view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
         traders: !state.view || state.view.Ended || state.writing || page.Number !== latest() ? [] : state.view.People.filter((person) => person.Trades),
         trade: (trader) => void openTrade(trader),
+        going: state.view && !state.view.Ended && !state.writing && page.Number === latest() ? state.view.Going : undefined,
+        goOn: () => state.view?.Going && travel(state.view.Going.Id, `We go on to ${state.view.Going.Name}.`),
     };
 }
 function spreadAt(index) {
@@ -589,8 +591,22 @@ function giveBackSent() {
     input.value = sent.typed;
     say("That page was not written. Your words are kept: send them again.");
 }
+/** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
+function send(typed, toward) {
+    if (state.writing)
+        return say("Wait for the page being written to finish.", true);
+    closePanel();
+    // The panel may have been opened from an earlier page: the turn is taken on the latest.
+    void goToNamed(latest()).then(() => {
+        if (input.disabled)
+            return say("Go to the latest page to do that.", true);
+        void quill.submit(typed, (typed) => play(typed, undefined, toward));
+    });
+}
+/** Set out for a place by its id, so nobody has to read it out of the words (#348). */
+const travel = (to, typed) => send(typed, to);
 /** Send the words for a page. `answer`: what the reader chose when the DM asked about them (#224). */
-async function play(typed, answer) {
+async function play(typed, answer, toward) {
     const view = state.view;
     if (!view || state.writing || state.tearing)
         return;
@@ -641,7 +657,7 @@ async function play(typed, answer) {
                     failed = true;
                 feed(live, event);
             }
-        }, watched);
+        }, watched, toward);
         if (!shown && !failed && question === undefined) {
             if (await storedAnyway())
                 shown = show();
@@ -1015,17 +1031,8 @@ function renderPanel() {
             }
         },
         fork: (page) => void forkHere(page),
-        command: (typed) => {
-            if (state.writing)
-                return say("Wait for the page being written to finish.", true);
-            closePanel();
-            // The panel may have been opened from an earlier page: the turn is taken on the latest.
-            void goToNamed(latest()).then(() => {
-                if (input.disabled)
-                    return say("Go to the latest page to do that.", true);
-                void quill.submit(typed, play); // not written in the quill, which may hold words not sent yet (#341)
-            });
-        },
+        command: (typed) => send(typed),
+        travel: (to, name, back) => travel(to, `We go ${back ? "back " : ""}to ${name}.`),
     });
     const scroll = panelBody.scrollTop;
     // What the reader has chosen in a card's form stays through a redraw, and the focus with it (#341).

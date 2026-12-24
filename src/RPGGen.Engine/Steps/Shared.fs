@@ -27,17 +27,20 @@ type TurnEvent =
 
 /// What the player sent for a turn. `Answering`: the DM has asked about these words already (#224), so their page is
 /// written; nobody is asked twice. `Invites`: whom the player chose to ask to join the party; None when they carried on.
+/// `Toward`: the place that the map's button sets out for (#348); None for the player's own words.
 type PlayerTurn =
     { Input: string
       Answering: bool
-      Invites: CharacterId option }
+      Invites: CharacterId option
+      Toward: LocationId option }
 
 module PlayerTurn =
     /// Words sent for the first time.
     let first (input: string) =
         { Input = input
           Answering = false
-          Invites = None }
+          Invites = None
+          Toward = None }
 
 /// What a turn came to (#224): its page, or the DM's question, with nothing rolled and nothing to store.
 type Turned =

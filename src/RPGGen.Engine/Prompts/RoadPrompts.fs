@@ -48,3 +48,21 @@ let roughQuestion from toward label beat (order: string list) =
           yield $"Is the way from {fst from} to {fst toward} hard going on foot?"
           yield! optionLines options order
           yield oneWord order ]
+
+// ---------- The page of a journey: added to the Narrator's request ----------
+
+let private journeyNote =
+    "\n\nJOURNEY: This page is a journey, and code has decided all of it. Tell the way in passing: the land, the light, the hours going by. Tell it with the things of this world: change what does not belong in it."
+
+let arrivalNote =
+    $"{journeyNote} Nothing happens on the way: they meet nobody, and no person or place but those above is named. End as they arrive and see the place."
+
+/// `spot`: the roadside's name, which is ours and not for the page.
+let stopNote (isThreat: bool) (spot: string) =
+    let end' =
+        if isThreat then
+            "They have been seen in time: nobody attacks, nobody is hurt, and there is still room to turn aside, hide, talk or go round."
+        else
+            "Show it plainly, with the people in it if it has any, and what those say or want."
+
+    $"{journeyNote} End the page with the party standing before what stops them. {end'} Do not tell what the party does, says or decides about it: that is the player's next page. Do not use the words \"{spot}\" or \"at stake\", and promise no reward."

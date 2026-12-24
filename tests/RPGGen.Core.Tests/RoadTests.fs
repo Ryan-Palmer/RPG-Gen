@@ -360,6 +360,41 @@ let tests =
                 } ]
 
           testList
+              "a page of its own"
+              [ test "half an hour's march or more; not with a hero dying, a foe here, or a danger to answer" {
+                    let alone pages goal = Road.alone pages (Evolve.ofPages pages) goal
+                    let pages = story []
+                    Expect.isSome (alone pages mill) "eight miles"
+                    Expect.isNone (alone (story [ way foot kiln ]) kiln) "a way with no length is a few steps"
+                    let near = story [ way foot kiln @ [ miles foot kiln 1 Terrain.Open ] ]
+                    Expect.isNone (alone near kiln) "twenty minutes"
+                    Expect.isNone (alone (story [ [ LifeChanged(heroes.Head, Down) ] ]) mill) "a hero is dying"
+
+                    Expect.isNone
+                        (alone (story [ [ stranger "Hound" Hostile (Some "wolf") foot ] ]) mill)
+                        "a foe is here"
+
+                    Expect.isNone (alone pages vault) "no way they may go"
+                }
+
+                test "the ways a page made are the ones with no length, once each, and never a roadside's" {
+                    let before = Evolve.ofPages (story [])
+                    let camp = LocationId "camp"
+                    let after = Evolve.fold before (place camp "Camp" :: way foot camp)
+
+                    Expect.equal
+                        (Road.newWays before after |> List.map (fun (from, exit) -> set [ from; exit.To ]))
+                        [ set [ foot; camp ] ]
+                        "one way"
+
+                    Expect.isEmpty (Road.newWays after after) "an old way stays as it is"
+                    let measured = Evolve.fold after [ miles foot camp 2 Terrain.Open ]
+                    Expect.isEmpty (Road.newWays before measured) "it has a length"
+                    let _, stopped = travel (stopAt80 1) (story []) mill
+                    Expect.isEmpty (Road.newWays before stopped) "a roadside"
+                } ]
+
+          testList
               "a stop"
               [ test "it is a real place on that road, with a way on and back, and the goal is kept" {
                     let pages = story []
@@ -510,6 +545,63 @@ let tests =
                     let near = story [ way foot kiln @ [ miles foot kiln 1 Terrain.Open ] ]
                     let _, after = travel (stopAt80 1) near kiln
                     Expect.isEmpty after.Stops "twenty minutes"
+                }
+
+                test "a row of the table is told: its people wait there, and no row comes twice while another is left" {
+                    let events, after = travel (stopAt80 1) (story []) mill
+                    let stop = lastStop after
+                    let rowOf id = Tables.OnTheRoad.met |> List.find (fun row -> Some row.Id = id)
+                    let row = rowOf stop.Row
+                    Expect.equal row.Kind Tables.Rows.MetKind.Traveller "a traveller's"
+
+                    let met =
+                        after.Characters.Values |> Seq.filter (fun person -> person.Location = stop.Place) |> Seq.toList
+
+                    let people = met |> List.filter (fun person -> not (List.contains person.Id after.Party))
+                    Expect.equal people.Length row.People.Length "its people"
+                    Expect.all people (fun person -> person.Attitude = Indifferent) "nobody's friend or foe yet"
+
+                    let rows =
+                        [ for first in 1..60 ->
+                              let _, again =
+                                  travel
+                                      [ 20; 80; 1; 1; first; 1; 1 ]
+                                      (story [] @ [ page 1 [ went mill; RoadStopped stop; TimeAdvanced(5 * 1440) ] ])
+                                      quarry
+
+                              (lastStop again).Row ]
+
+                    Expect.isFalse (rows |> List.contains stop.Row) "not told twice"
+                    Expect.isNonEmpty events "it happened"
+                }
+
+                test "weather and threats keep code's own words, and news that names a place has a row with room for it" {
+                    for kind in 1..44 do
+                        let _, after = travel (stopAt80 kind) (story []) mill
+                        let stop = lastStop after
+
+                        let row =
+                            stop.Row
+                            |> Option.map (fun id -> Tables.OnTheRoad.met |> List.find (fun row -> row.Id = id))
+
+                        match stop.Kind with
+                        | RoadKind.Weather
+                        | RoadKind.Threat -> Expect.isNone row "none"
+                        | RoadKind.News about ->
+                            Expect.equal (row.Value.Text.Contains "{place}") about.IsSome "room for the name"
+                        | _ -> Expect.isSome row "a row"
+                }
+
+                test "everybody on the table can be called something short" {
+                    for row in Tables.OnTheRoad.met do
+                        for met in row.People do
+                            let called = Road.calledBy met.Look
+                            Expect.isTrue (called.Length > 2 && called.Split(' ').Length <= 5) $"{met.Look} -> {called}"
+
+                    Expect.equal
+                        (Road.calledBy "a hawk catcher with a scratched face")
+                        "Hawk Catcher"
+                        "the look is cut off"
                 }
 
                 test "how often: about one short journey in seven, and one in four of a day's" {

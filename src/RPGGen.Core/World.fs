@@ -839,6 +839,8 @@ type RoadStop =
         From: LocationId
         Next: LocationId
         Kind: RoadKind
+        /// The row of the road table that was told (`Tables.OnTheRoad`); None for weather and threats, which have none.
+        Row: string option
         /// Where the party was going.
         Goal: LocationId
         At: GameTime

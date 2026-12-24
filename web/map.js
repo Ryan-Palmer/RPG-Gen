@@ -274,7 +274,7 @@ function about(place, view, actions, look, tell) {
             ? `The way there leaves from ${listed(from.map((other) => other.Name))}.`
             : "We cannot set out for it now.";
     const go = el("button", { type: "button", class: "map-go", "data-go": place.Id, text: place.State === "visited" ? "Go back there" : "Go there" });
-    const setOut = () => actions.command(`We go ${place.State === "visited" ? "back " : ""}to ${place.Name}.`);
+    const setOut = () => actions.travel(place.Id, place.Name, place.State === "visited");
     go.addEventListener("click", () => (place.Leaf ? tell(place, setOut) : setOut()));
     const end = (to, name) => {
         const link = el("button", { type: "button", class: "map-page", text: name });

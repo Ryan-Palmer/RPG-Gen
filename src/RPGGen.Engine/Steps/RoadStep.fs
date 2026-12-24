@@ -34,3 +34,46 @@ let stretch (ask: Ask) (way: NewWay) =
 let land (ask: Ask) (way: NewWay) =
     aboutWay ask "roughcheck" RoadPrompts.roughRule RoadPrompts.roughQuestion [ "YES"; "NO" ] way
     |> Task.map Road.land
+
+/// The lengths of the ways that the last page made (#348), as events for it. Gemma says how far each looks, code rolls the
+/// miles, the same for the same way of the same page. One that is a few steps, or that could not be asked, has none.
+let measureNew (ask: Ask) (pages: Page list) : Task<Event list> =
+    match List.rev pages with
+    | [] -> Task.FromResult []
+    | last :: earlier ->
+        let world = Evolve.ofPages pages
+        let beat = if last.Beat = "" then last.Narration else last.Beat
+
+        let described place =
+            let location = world.Locations[place]
+            location.Name, location.Description
+
+        Road.newWays (Evolve.ofPages (List.rev earlier)) world
+        |> TaskSeq.ofList
+        |> TaskSeq.mapAsync (fun (from, exit) ->
+            task {
+                let way =
+                    { From = described from
+                      Toward = described exit.To
+                      Label = exit.Label
+                      Beat = beat }
+
+                let! stretch = stretch ask way
+
+                let key = $"way {world.Bible.Title} {Id.location from} {Id.location exit.To}"
+
+                match Road.miles (Rng.forKey 0UL last.Number key) stretch with
+                | None -> return []
+                | Some miles ->
+                    // Under an hour the land makes no difference worth a question.
+                    let! terrain = if stretch = Road.Stretch.Walk then Task.FromResult Terrain.Open else land ask way
+
+                    return
+                        [ WayMeasured
+                              { One = from
+                                Other = exit.To
+                                Miles = miles
+                                Terrain = terrain } ]
+            })
+        |> TaskSeq.toListAsync
+        |> Task.map List.concat

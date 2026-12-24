@@ -1,0 +1,172 @@
+/// A page that is only a journey (#348, docs/design/travel.md section 13): Core has moved the party, passed the time and
+/// rolled what stops them, so code writes the beat, the summary and the shot, and the Narrator alone tells it.
+module RPGGen.Engine.JourneyStep
+
+open System
+open RPGGen.Core
+
+let private listed (names: string list) =
+    match List.rev names with
+    | [] -> ""
+    | [ only ] -> only
+    | last :: earlier -> String.Join(", ", List.rev earlier) + " and " + last
+
+/// "three hours", "a day and a half": as somebody would say it.
+let howLong (minutes: int) =
+    let words =
+        [| "no"
+           "one"
+           "two"
+           "three"
+           "four"
+           "five"
+           "six"
+           "seven"
+           "eight"
+           "nine"
+           "ten"
+           "eleven"
+           "twelve" |]
+
+    let count number = if number < words.Length then words[number] else string number
+
+    match (minutes + 15) / 30 with
+    | halves when halves <= 1 -> "half an hour"
+    | 2 -> "an hour"
+    | 3 -> "an hour and a half"
+    | halves when halves % 2 = 0 -> $"{count (halves / 2)} hours"
+    | halves -> $"{count (halves / 2)} and a half hours"
+
+/// What the road table says of a stop, with its place put in; None for weather and threats.
+let private rowOf (world: World) (stop: RoadStop) =
+    stop.Row
+    |> Option.bind (fun id -> Tables.OnTheRoad.met |> List.tryFind (fun row -> row.Id = id))
+    |> Option.map (fun row ->
+        match stop.Kind with
+        | RoadKind.News(Some about) ->
+            { row with
+                Text = row.Text.Replace("{place}", world.Locations[about].Name) }
+        | _ -> row)
+
+/// What stands before the party at a stop, and what is at stake in it.
+let private met (after: World) (stop: RoadStop) =
+    match rowOf after stop, stop.Kind with
+    | Some row, _ -> row.Text, $" At stake: {row.Choice}"
+    | None, RoadKind.Weather -> $"The weather turns on them: {after.Weather}.", ""
+    | None, RoadKind.Threat ->
+        let foes =
+            Encounter.foesAt after stop.Place
+            |> List.map (fun foe -> $"{foe.Name} ({foe.Description})")
+            |> listed
+
+        $"Ahead on the road, seen in time and still some way off: {foes}.", ""
+    | None, _ -> "Something by the road makes them stop and look.", ""
+
+/// The page as code makes it, not yet told, and the note for the Narrator.
+let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Road.Journey) : Page * string =
+    let before = Evolve.ofPages pages
+    let rng = Rng.forPageMixed header.Seed pages.Length
+    let travelled = Road.travel rng header.Difficulty pages before journey
+    let arrived = Evolve.fold before travelled
+    // The DCs of what the page changed (#135), as every page forgets them.
+    let events = travelled @ Obstacles.forgotten arrived travelled
+    let after = Evolve.fold before events
+    let nameOf place = after.Locations[place].Name
+    let start = nameOf before.PartyLocation
+
+    let through =
+        events
+        |> List.collect (function
+            | RoadTaken(through, _) -> through
+            | _ -> [])
+
+    let past =
+        if through.IsEmpty then "" else $" The road takes them past {listed (List.map nameOf through)}."
+
+    // On the road by day; each night's camp is told apart.
+    let nights = events |> List.filter _.IsLongRestEnded |> List.length
+
+    let slept =
+        match nights with
+        | 0 -> ""
+        | 1 -> " They camp by the road for one night."
+        | count -> $" They camp by the road for {count} nights."
+
+    let onTheWay = howLong (World.minutes after.Clock - World.minutes before.Clock - nights * 16 * 60)
+    let party = after.Party |> List.choose after.Characters.TryFind |> List.map _.Name |> listed
+
+    let stop =
+        events
+        |> List.tryPick (function
+            | RoadStopped stop -> Some stop
+            | _ -> None)
+
+    let beat, summary, shot, note =
+        match stop with
+        | Some stop ->
+            let spot = nameOf stop.Place
+            let text, stake = met after stop
+
+            $"The party leaves {start} on the road to {nameOf stop.Goal}.{past}{slept} After {onTheWay} of walking, before they are there, they come upon something and stop. {text}{stake}",
+            $"On the road from {start} to {nameOf stop.Goal} the party stopped. {text}",
+            $"{party} on the road, seen from behind. Before them: {text}",
+            RoadPrompts.stopNote stop.Kind.IsThreat spot
+        | None ->
+            let arrival = nameOf after.PartyLocation
+
+            let onward =
+                if journey.Goal = after.PartyLocation then
+                    ""
+                else
+                    $" It is a stage on the way: {nameOf journey.Goal} is further off."
+
+            $"The party walks from {start} to {arrival}.{past}{slept} They are {onTheWay} on the road, nothing stops them, and they come to {arrival}.{onward}",
+            $"The party travelled from {start} to {arrival}.",
+            $"A wide shot: {party} arrive at {arrival}.",
+            RoadPrompts.arrivalNote
+
+    { Number = pages.Length
+      Input = input
+      Actions = []
+      Rolls = []
+      Round = None
+      Defaulted = None
+      Requested = []
+      Rejected = []
+      Repaired = false
+      Asides = None
+      Counter = None
+      ChapterTitle = None
+      Chronicle = None
+      Plotted = None
+      Arced = None
+      Interpreted = None
+      Cast =
+        Some
+            [ for event in events do
+                  match event with
+                  | CharacterCreated person -> person.Id
+                  | _ -> () ]
+      Setting = None
+      FirstOps = None
+      FirstRejected = None
+      Events = events
+      Beat = beat
+      Summary = summary
+      Narration = ""
+      Shot = Some { Shot = shot; Mood = "" }
+      ImagePrompt = None
+      Image = None
+      Audio = None
+      Timings = Map.empty },
+    note
+
+/// What of the page's events the Narrator is told as facts: the beat has the road, its hours and its places.
+let told (events: Event list) =
+    events
+    |> List.filter (function
+        | LocationCreated _
+        | ExitAdded _
+        | TimeAdvanced _
+        | PartyMoved _ -> false
+        | _ -> true)

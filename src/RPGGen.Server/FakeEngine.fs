@@ -405,7 +405,7 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
                         cancel
             }
       Turn =
-        fun _ pages sent emit cancel ->
+        fun header pages sent emit cancel ->
             task {
                 let input = sent.Input
                 use turn = Telemetry.span "turn"
@@ -416,13 +416,22 @@ let private plain (title: string) (canned: Page list) (pace: float) : Backend =
 
                 // A slash command is parsed as in the real pipeline: refused with its reason (no page), or the
                 // canned page carries the command's actions in place of the Interpreter's.
-                match Commands.ofInput players input, offered with
-                | Some(Error reason), _ -> return Error reason
-                | None, Some who when not sent.Answering ->
+                match Pipeline.journeyOf pages sent, Commands.ofInput players input, offered with
+                | Error reason, _, _ -> return Error reason
+                // A journey (#348) is the real one, told in the words that code gives the Narrator.
+                | Ok(Some journey), _, _ ->
+                    emit (Shared.Stage "rolling")
+                    let page, _ = JourneyStep.draft header pages input journey
+                    do! pause pauses.Roll cancel
+                    emit (Shared.Resolved(page.Beat, page.Summary, 0, page.Shot))
+                    let! written = narrate { page with Narration = page.Beat } emit cancel
+                    return written |> Result.map Shared.Written
+                | Ok None, Some(Error reason), _ -> return Error reason
+                | Ok None, None, Some who when not sent.Answering ->
                     emit (Shared.Stage "interpreting")
                     do! pause pauses.Interpret cancel
                     return Ok(Shared.DmAsks(CompanionPrompts.offer players.Characters[who].Name, who))
-                | command, _ ->
+                | Ok None, command, _ ->
                     // The canned fight (#102): a turn that mentions wolves starts it, and each turn while it runs plays
                     // the next round, with its own orders; any other turn is the next canned page.
                     match FakeFight.next world pages.Length input with
@@ -608,4 +617,5 @@ let plotter: PlotStep.Plotter =
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = plan.Scene }: Plot.NextScene))
       // No arc in the fake engine's stories (#211): its pages are canned.
       Arc = None
-      Looks = None }
+      Looks = None
+      Ways = None }
