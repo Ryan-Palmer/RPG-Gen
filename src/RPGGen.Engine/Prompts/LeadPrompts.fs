@@ -28,6 +28,12 @@ let private saysLine (place: string) =
 let leadUser (about: string option) (world: World) (pages: Page list) (destination: Leads.Destination) =
     let place = destination.Entry.Name
 
+    let where =
+        if Leads.indoors world then
+            "in another part of the same building or vessel"
+        else
+            "in the same town or by the same road"
+
     String.concat
         "\n"
         [ yield! known about world pages destination
@@ -36,7 +42,7 @@ let leadUser (about: string option) (world: World) (pages: Page list) (destinati
           yield
               $"- Reason: what the party would want to find out or put right, a few words that follow \"We think we must\", beginning with a verb. Clear to a reader who knows nothing yet. It does not name {place}."
           yield
-              $"- Place: the name of a new place a short walk away, where that person is to be found: in the same town or by the same road. Not {place}, and no name that is in use already."
+              $"- Place: the name of a new place a short walk away, where that person is to be found: {where}. Not {place}, and no name that is in use already."
           yield "- Who: the person's own name, new in this story."
           yield "- Role: who they are, in a few words, and how they come to know."
           yield "- Pronouns: the person's."

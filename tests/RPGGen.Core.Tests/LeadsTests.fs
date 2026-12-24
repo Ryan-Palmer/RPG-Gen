@@ -129,6 +129,20 @@ let tests =
               Expect.isNone (Leads.due pages world "Hello.") "a page has named it"
           }
 
+          test "in one building or vessel the lead is close by, with no miles" {
+              let aboard =
+                  { before with
+                      Arc =
+                          Some
+                              { before.Arc.Value with
+                                  Surrounds = Some Surrounds.Rooms } }
+
+              let made = Expect.wantOk (Leads.ofDraft aboard 0 draft) "the draft passes"
+              Expect.isFalse (made |> List.exists _.IsWayMeasured) "no way measured"
+              Expect.isTrue (made |> List.exists _.IsLeadLaid) "the lead is laid"
+              Expect.isTrue (laid |> List.exists _.IsWayMeasured) "elsewhere it is a mile"
+          }
+
           test "a place that only the picture's prompt names is not known to the party" {
               let drawn =
                   { page 1 "They look out over the marsh." [ PartyMoved(lead.At, start.Party) ] with
