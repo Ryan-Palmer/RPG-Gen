@@ -81,6 +81,22 @@ If 1 or 2 fails, #386 comes out again.
 f219c41d, the newest dev run without #386. It also lacks what else landed between (#389, the picture questions of #373 and #374), so a
 difference is not proof about #386 alone. The sheet is `openings-sheet.fsx`, the readers' instructions `openings-reader.md`.
 
+**Result (24 Dec, `20261224-082511-386-new-s1`, `-085255-386-new-s2`, `-085305-386-new-s3`): failed on mark 2.** Both readers give the same
+ids for every fault, over 48 stories:
+
+| Mark | Needed | Head | New | |
+|---|---|---|---|---|
+| 1. DROPPED | fewer than head | 13 of 24 | 5 of 24 | passes |
+| 2. AGAIN | at most 1 more than head | 1 of 24 | 3 of 24 | **fails** |
+| 3. The line, by code | 48 requests, no other | | 48 due, 0 missing, 0 of 240 extra | passes |
+
+By Fisher's test (two-sided) the gain in DROPPED has p = 0.04, the rise in AGAIN p = 0.61: so few stories cannot show whether AGAIN really rose. The
+mark's margin of 1 was set without measuring its noise. It was still the mark, and it says that #386 comes out.
+
+The three (`again.fsx`): a boat that fled on page 0 flees again on page 1, as a new splash (the clearest); a man washed up on page 0 washes up on
+page 2, told of as "a man"; the party walks to another place and finds the man and crate of page 0 there. In each the Resolver's beat
+retells the event, so the cause may be the line itself, though it says "on page 0" and that the pages have moved on.
+
 Not done: the plotter is not told, and the scene question it writes after page 0 may point elsewhere.
 Not done: the "short list of what was left open"; it belongs with the notebook.
 
