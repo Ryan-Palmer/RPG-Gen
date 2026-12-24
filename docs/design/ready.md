@@ -152,3 +152,23 @@ What became of the 27 getting-ready lines in most repeats:
 - 24 of 27 fits the saved lines (35 of 41): the act is read about seven times in eight.
 - One move of the 15 came back as a check for "striking a thing" in 2 of 3 repeats. B4 counts it as played (see above).
 - The set is spent: its misses have been read. The guards and the story run were not run, because each was to follow a pass.
+
+## 6. The last round (24 Dec, written before any run of it)
+
+The coordinator gave one more round, the last for this ticket. #416 (a dagger is a knife) is fixed on its own. The third wording
+says that bracing for an attack and standing guard over someone are getting ready, and that getting ready needs no roll.
+
+**Order:** after #351 has landed or been dropped, on top of that. First one check on seen lines, then the wording is frozen,
+then the blind set once, then the guards and the story run of section 4.
+
+**The seen check** (saved attacks 64, saved getting-ready lines every third 41, and the spent blind set once): attacks at least 63 of 64;
+getting ready at least 35 of 41; no attack or deed of the spent set lost against its run of 24 Dec. If it misses, the second wording
+is taken instead, and is not tuned again.
+
+**The blind set** `ready-blind2`: a fresh author who saw neither the prompt, the seen lines nor the first set wrote 80 lines from
+the same brief; a second reader labels them without the labels, and every line the reader doubts or reads otherwise is
+dropped. Of the rest, the first 27 getting ready, 18 attacks, 15 moves and 10 deeds in the author's order are kept, so the marks are
+exactly those of section 4: **B1 25 of 27**, B2 at most 1, B3 none lost, B4 at most 1, B5 at most 1, B6 none. The number of moves
+that come back as a check for "striking a thing" is reported beside B4.
+
+**If a mark fails,** the change does not land and #322 goes back to the backlog with what was found.
