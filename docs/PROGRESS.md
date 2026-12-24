@@ -28,7 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
-#455 a find that a hero picks up (24 Dec, branch `claude/picked-up-455`, offline, **nothing built**; `docs/design/picked-up.md`). On 16 of 237 things that the state leaves on the ground the page says a hero has them (about 0.6 of 100 pages); the plan says so on 4. Proposed: a closed question on the finished page, after #449. Waiting for the coordinator to read it.
+#455 a find that a hero picks up (24 Dec, branch `claude/picked-up-455`, offline, **nothing built**; `docs/design/picked-up.md`). On 16 of 237 things that the state leaves on the ground the page says a hero has them (about 0.6 of 100 pages); the plan says so on 4. **Parked** by the coordinator: rare, no saved story broke, and it would let the Narrator's words change the state.
 
 #442 people fight with their own things (24 Dec, branch `claude/own-things-442` on top of #429, not merged; `docs/design/own-things.md`). Commoners are made with no club; code gives each one thing as they first come into a fight (`Core/Arms.fs`, table `WorkThings.fs`). The blind check passed (2 misfits of 60, limit 3; no child given anything). Both cassettes replay unchanged. Not run: 20 fight openings on the GPU.
 

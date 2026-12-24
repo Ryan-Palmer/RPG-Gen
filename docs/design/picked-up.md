@@ -1,6 +1,6 @@
 # A find that a hero picks up (#455)
 
-**Status (24 Dec): draft for the coordinator. Nothing is built; the marks are not frozen.** Scripts and brief: `spikes/picked-up-455/`.
+**Status (24 Dec): parked by the coordinator; nothing is built and the marks were never frozen.** It is rare, no saved story broke because of it, and the design would let the Narrator's words change the state. Take it up again if play shows that finds go missing. Scripts and brief: `spikes/picked-up-455/` on the branch `claude/picked-up-455`.
 
 ## 1. The count
 
