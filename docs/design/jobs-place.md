@@ -209,7 +209,8 @@ truth or gave no real choice (ice road, truffle wood, white clay diggings), and 
 - **Every trouble has `Settings`,** the type and the meaning that a `Threat` has: the land of the towns where all that it speaks of can be found. Empty means wherever its place is. I read all 58 rows against that rule, alone; no second reader has.
 - **13 rows are now offered in fewer lands:** hay cliff, cracked dam and pawned cheese cellar (Mountain), cockle sands, ballast hill, witness lodgings and sailors' pay office (Coast), burial club office (Coast, Water), underwater crawl and underground canal (Under), mushroom quarry and brick field (City), beast healer's room (Farm).
 - **The two misfits:** brick field needs a courthouse with cells, and its place says so too, so it is offered in cities only. Flight of locks no longer speaks of a hill; its place still has nine gates, so a flat marsh town can still make a reader stop. One more small change: the underwater crawl's asker is a well digger now, not a bargeman.
-- **Harsh:** no row needs it. None holds people in chains, poisons them, drives them from home or lays the dead in the street, so a `Trouble` has no `Needs` field.
+- **Harsh:** I tagged no row, so a `Trouble` has no `Needs` field. The nearest is abandoned paint works, whose old green gave people headaches. Nobody makes it any more, and the job is about what cures it.
+- **Still open:** `Setting` says what land a town has, not how big it is. Witness lodgings needs a court, and can still come up in a small harbour. Truffle wood's eleven farms can still come up in wild country.
 - **What a town can be offered now:** from 14 rows (Coast, Under) to 18 (Farm, Mountain). A test keeps every land at six jobs or more.
 - The three sample sets are spent, and give fewer jobs now than in their runs. Commit `4708a212` gives the second blind run again.
 
