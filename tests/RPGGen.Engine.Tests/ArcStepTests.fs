@@ -395,6 +395,23 @@ let tests =
                   "brief"
           }
 
+          test "the turning point's place is made before page 0, with its miles, and page 0 is not told of it (#469)" {
+              let page = openingPage ()
+              let world = Evolve.ofPages [ page ]
+              let place = world.Locations.Values |> Seq.find (fun place -> place.Name = "Mill Yard")
+
+              Expect.isTrue
+                  (page.Events
+                   |> List.exists (fun event ->
+                       match event with
+                       | WayMeasured way -> way.Other = place.Id && way.Miles > 0
+                       | _ -> false))
+                  "measured"
+
+              let narrator = Slice.playersSlice (PlayersView.seen [ page ] "" world) [ page ]
+              Expect.isFalse (narrator.Contains "Mill Yard") narrator
+          }
+
           test "after the opening: the start place is judged, the aim becomes a secret and the front a clock" {
               let fake = fakeWriter [ spine ]
               let result = step (plotter (fun _ -> false) fake) [ openingPage () ]

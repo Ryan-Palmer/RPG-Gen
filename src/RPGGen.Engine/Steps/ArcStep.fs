@@ -468,7 +468,7 @@ let private openingArrivals (world: World) (arc: Arc) : Event list =
 
 /// The people of the arc's opening, made where the story starts (§6), and their binds: the ops are decided like the
 /// setup's. Cast people already in the world are only brought there.
-let openingPeople (world: World) : Event list =
+let private peopleThere (world: World) : Event list =
     match world.Arc with
     | None -> []
     | Some arc ->
@@ -484,16 +484,16 @@ let openingPeople (world: World) : Event list =
             let after = Evolve.fold world events
             events @ StoryArc.bind after 0 events @ openingArrivals world arc
 
-/// The aim's unsited route entries made or picked now (Ryan, 17 Dec: "Site clues at once"), with their binds: an
-/// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
-/// exit from it. Decided like the setup's ops. Page `page`.
-let siteRoutes (world: World) (page: int) : Event list =
-    // The turning point's place too (#469), with the miles of the way to it.
-    let goal = StoryArc.goalDue world
-
-    let entries =
-        StoryArc.unsited world @ (goal |> Option.map fst |> Option.toList) |> List.distinctBy _.Key
-
+/// Cast entries made or picked now, with their binds: an entry whose namesake is in the world is bound to it; a person
+/// or thing is made where the party is, a place with an exit from it, and the turning point's place (`goal`) with the
+/// miles of that way (#469). Decided like the setup's ops.
+let private sited
+    (seed: uint64)
+    (world: World)
+    (page: int)
+    (goal: (CastEntry * Goal) option)
+    (entries: CastEntry list)
+    =
     let picked =
         entries
         |> List.choose (fun entry -> StoryArc.namesake world entry |> Option.map (fun entity -> entry, entity))
@@ -502,7 +502,7 @@ let siteRoutes (world: World) (page: int) : Event list =
         entries
         |> List.filter (fun entry -> not (picked |> List.exists (fun (held, _) -> held.Key = entry.Key)))
 
-    let created = CastMade.made (uint64 (13 + page)) world made
+    let created = CastMade.made seed world made
 
     let pickedBinds =
         picked
@@ -532,6 +532,25 @@ let siteRoutes (world: World) (page: int) : Event list =
 
     let afterMade = Evolve.fold world created
     pickedBinds @ created @ measured @ StoryArc.bind afterMade page created
+
+/// The aim's unsited route entries sited now (Ryan, 17 Dec: "Site clues at once"), and the turning point's place when
+/// it is due. Page `page`.
+let siteRoutes (world: World) (page: int) : Event list =
+    let goal = StoryArc.goalDue world
+
+    StoryArc.unsited world @ (goal |> Option.map fst |> Option.toList)
+    |> List.distinctBy _.Key
+    |> sited (uint64 (13 + page)) world page goal
+
+/// What the arc puts into the world before page 0 is written: the people there as the book opens, and the first
+/// turning point's place, so the way to it has its miles from the start (#469). The place stays hidden until named.
+let openingPeople (world: World) : Event list =
+    let people = peopleThere world
+    let after = Evolve.fold world people
+
+    match StoryArc.goalDue after with
+    | Some(entry, goal) -> people @ sited 12UL after 0 (Some(entry, goal)) [ entry ]
+    | None -> people
 
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
