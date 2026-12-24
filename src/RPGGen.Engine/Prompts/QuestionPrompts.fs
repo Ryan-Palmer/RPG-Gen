@@ -344,9 +344,11 @@ let castTiebreakQuestion
 let endPicker =
     """You keep the record of a D&D storybook. The record is a list of lines, and each line is given to the storyteller as
 something that is true now. You read the page just written and give the numbers of the lines it has made untrue: what they
-say is over, undone, or no longer so.
-A line about something that happened, was said or was found out stays true. So does a line the page does not touch, and one
-that is only old or unimportant. Most pages end no line: then give an empty list."""
+say is over, undone, or no longer so. What a person was doing, feeling or planning is over when they die or are gone for
+good, and so is how a thing was when it is used up, taken away or destroyed, even if the page does not speak of the line.
+A line about something that happened, was seen, was said or was found out stays true. So does a line the page does not touch,
+one of which only a part has changed, and one that is only old or unimportant. Most pages end no line: then give an empty
+list."""
 
 let private endedPage (last: Page) =
     $"THE PLAYER WROTE:\n{last.Input.Trim()}\n\nWHAT HAPPENED:\n{last.Beat.Trim()}\n\nTHE PAGE:\n{last.Narration.Trim()}"
@@ -358,13 +360,13 @@ let endedPick (lines: Ended.Line list) (last: Page) =
     $"THE RECORD:\n{record}\n\n{endedPage last}\n\nWhich lines of the record are no longer true after this page?"
 
 let endedRule =
-    "You help run a D&D storybook game. You read one line of the story's record and the page just written, and say whether the line is still true now. What happened once stays true; a state that is over does not."
+    "You help run a D&D storybook game. You read one line of the story's record and the page just written, and say whether the line is still true now. What happened, was seen, was said or was found out once stays true. A state that is over does not: what a person was doing, feeling or planning is over when they die or are gone for good, and how a thing was is over when it is used up, taken away or destroyed."
 
 let endedQuestion (line: Ended.Line) (last: Page) (order: string list) =
     let options =
         Map
-            [ Ended.still, "the line is still true after this page, or the page does not say"
-              Ended.ended, "the page plainly shows that the line is no longer true" ]
+            [ Ended.still, "the line, or the main part of it, is still true after this page, or the page does not say"
+              Ended.ended, "after what this page tells, the main part of the line can no longer be true" ]
 
     String.concat
         "\n"
