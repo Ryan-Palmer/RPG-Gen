@@ -133,9 +133,9 @@ record she for somebody the beat calls a man.
 | Choice | When |
 |---|---|
 | nobody new | always |
-| Oriel Vane, she | someone the arc has cast who is not met yet and whom the request names, with the arc's pronouns |
-| already told, she (he, they) | always: the player's words or an earlier page say it |
-| an animal or a thing | always |
+| Oriel Vane, she | someone the arc has cast who is not met yet, and who is due or named in the state or the player's words, with the arc's pronouns. Never a name only the DM's secret notes hold |
+| already told, she (he, they) | always: the player's words or an earlier page say it, by a name too |
+| an animal or a creature | always |
 | a group | always |
 | a stranger, she | always one: the pronouns code dealt this page (4 she, 4 he, 1 they in nine) |
 
@@ -147,21 +147,25 @@ record she for somebody the beat calls a man.
 **What it does not do.** One choice for each page: a second new person gets what the model writes. A pronoun said only in an earlier page's prose, and not in its summary, is
 still not seen (section 2). The model can still choose "already told, he" for a stranger: mark 11 counts it.
 
-**The unseen set**, `evals/labelled/resolver-people-blind.json` (50 lines, `--set people-blind`), was written before the code. 30 lines meet somebody nobody has described: code deals them she 12, he 14,
-they 4 (`spikes/fair-mix-323/deals.fsx`; four lines were reworded until they were dealt they, before any run). 20 meet somebody the player (12) or the page before (8) has called she, he or they;
-on 14 of them the deal says something else. `resolver-people` has been read, so it is not used.
+**The unseen set**, `evals/labelled/resolver-people-blind.json` (52 lines, `--set people-blind`), was written before the code and corrected after the review, before any run. 30 lines meet somebody nobody has
+described: code deals them she 12, he 13, they 5 (`spikes/fair-mix-323/deals.fsx`; four lines were reworded until they were dealt they). 22 meet somebody the player (14, two of them by a name
+alone) or the page before (8) has called she, he or they; on 13 of them the deal says something else. `resolver-people` has been read, so it is not used.
 
-**Marks, committed before the code and before any run.** Head is the same tree without the field. Two repeats, eval mode, both arms side by side.
+**Marks, committed before any run.** Head is 1a19d458, the same tree without the field. Two repeats, eval mode, both arms side by side. Changed after the review and before any run:
+who is counted in marks 9, 10 and 13, the words in mark 14, and the set's unclear lines.
 
-8. **What was said wins: no miss.** On the 20 described lines x 2, no answer records the described person with other pronouns, or calls them by a word of another
-   gender in the beat. "They" for a told she or he is a miss too. Read by an agent that is not told which arm it reads. It counts only if at least 30 of the 40 answers
-   call the person something or make them; below that it is not proven, and so not passed.
-9. **The deal is followed.** On the 30 undescribed lines x 2, of the answers that make a person, the first one made has the dealt pronouns in at least 80%, and in at least 75% where the
-   deal is she or they. It counts only with at least 12 such answers dealt she or they. An animal or a group made first is read out by hand and said so.
-10. **The beat and the record agree**: for at least 95% of the people made on the set, no word of the beat about them says otherwise than their field.
-11. **The way out is not used**: "already told" is chosen in at most 6 of the 60 undescribed answers.
+Every answer of both arms is first read by an agent that is not told the arm, the choice or the deal. For each it writes whom the player meets and what the beat calls them
+(she, he, they, nothing, or nobody there), and each person made with their field.
+
+8. **What was said wins: no miss.** On the 22 described lines x 2, no answer records the described person with other pronouns, or calls them by a word of another
+   gender in the beat. "They" for a told she or he is a miss too, unless it plainly means several people. It counts only if at least 33 of the 44 answers call the person something or make them; below that it is
+   not proven, and so not passed.
+9. **The deal is followed.** On the 30 undescribed lines x 2, of the answers whose beat or record gives the person met pronouns, they are the dealt ones in at least 80%, and in at least 75% where
+   the deal is she or they. It counts only with at least 20 such answers dealt she or they. Animals and groups are read out by hand and said so.
+10. **The beat and the record agree** for at least 95% of the people made on the set.
+11. **The way out is not used**: "already told" is chosen in at most 6 of the 60 undescribed answers. Every choice is reported.
 12. **The Resolver set** is no worse: at least 168 of 195, and at most 5 under head beside it.
-13. **No more people where nobody is met**: on the Resolver set the new build makes at most 15% more characters than head, or 4 more if that is larger. On the unseen set more
-    is no fault, since every line meets somebody (#415); it is reported.
-14. **Stories** (`bell-canals` and `compass-woods`, two seeds, both arms): at most 5 more people than head, no words of the list and no id in a page or beat, and for each person made
-    the pages use the pronouns of their field. Read, with few people.
+13. **No more people where nobody is met**: on the Resolver set's lines without the label `create:character`, the new build makes at most 15% more characters than head, or 4 more if that is
+    larger. On the other lines and the unseen set more is no fault, since they meet somebody (#415); it is reported.
+14. **Stories** (`bell-canals` and `compass-woods`, two seeds, both arms): at most 5 more people than head; no choice as the list writes it ("a stranger, she", "already told") and no id in a page or
+    beat; nobody of the arc brought in whom the page had no reason to meet; and for each person made the pages use the pronouns of their field. If nobody is made it is not proven, and so not passed.

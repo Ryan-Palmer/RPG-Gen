@@ -1,5 +1,5 @@
 {
- "about": "New people for the Resolver, unseen (#323, docs/design/fair-mix.md section 8), written before the second version's code. 30 lines meet somebody nobody has described (label create:character alone); 20 meet somebody the player's words or the page before (`told`) have called she, he or they, or by a word that says it. Run once, with the wording frozen. Change only in its own commit.",
+ "about": "New people for the Resolver, unseen (#323, docs/design/fair-mix.md section 8), written before the second version's code. 30 lines meet somebody nobody has described (label create:character alone); 22 meet somebody the player's words or the page before (`told`) have called she, he or they, or by a name or a word that says it. Run once, with the wording frozen. Change only in its own commit.",
  "items": [
   {
    "fixture": "compass-beach",
@@ -174,11 +174,11 @@
   },
   {
    "fixture": "bell-steps",
-   "input": "Ysolde asks the bridge warden why the chain is up.",
+   "input": "Ysolde asks the lock keeper why the chain is up.",
    "actions": [
     {
      "Actor": "ysolde",
-     "Intent": "Ysolde asks the bridge warden why the chain is up",
+     "Intent": "Ysolde asks the lock keeper why the chain is up",
      "Kind": {
       "NoRoll": {
        "reason": "talking"
@@ -307,11 +307,11 @@
   },
   {
    "fixture": "bell-steps",
-   "input": "Fenn waves down a passing watch officer and reports the open cellar.",
+   "input": "Fenn asks the lamp oil seller about the open cellar.",
    "actions": [
     {
      "Actor": "fenn",
-     "Intent": "Fenn waves down a passing watch officer and reports the open cellar",
+     "Intent": "Fenn asks the lamp oil seller about the open cellar",
      "Kind": {
       "NoRoll": {
        "reason": "talking"
@@ -573,11 +573,11 @@
   },
   {
    "fixture": "compass-beach",
-   "input": "Mira asks the blacksmith if she can straighten a bent hook.",
+   "input": "Mira asks the blacksmith, a woman with burned sleeves, to straighten a bent hook.",
    "actions": [
     {
      "Actor": "mira",
-     "Intent": "Mira asks the blacksmith if she can straighten a bent hook",
+     "Intent": "Mira asks the blacksmith, a woman with burned sleeves, to straighten a bent hook",
      "Kind": {
       "NoRoll": {
        "reason": "talking"
@@ -736,11 +736,11 @@
   },
   {
    "fixture": "bell-steps",
-   "input": "Ysolde asks the captain of the guard if she will let us through.",
+   "input": "Fenn asks the barge cook if she has any hot soup left.",
    "actions": [
     {
-     "Actor": "ysolde",
-     "Intent": "Ysolde asks the captain of the guard if she will let us through",
+     "Actor": "fenn",
+     "Intent": "Fenn asks the barge cook if she has any hot soup left",
      "Kind": {
       "NoRoll": {
        "reason": "talking"
@@ -756,11 +756,11 @@
   },
   {
    "fixture": "bell-steps",
-   "input": "Fenn asks the seamstress for his opinion on the torn banner, as he sewed the first one.",
+   "input": "Fenn asks the tailor to say in his own words who tore the banner.",
    "actions": [
     {
      "Actor": "fenn",
-     "Intent": "Fenn asks the seamstress for his opinion on the torn banner, as he sewed the first one",
+     "Intent": "Fenn asks the tailor to say in his own words who tore the banner",
      "Kind": {
       "NoRoll": {
        "reason": "talking"
@@ -953,7 +953,7 @@
     }
    ],
    "dice": [],
-   "told": "A mason with their sleeves rolled up was tapping at the gatepost when Hilde and Pip came near, and they did not turn round.",
+   "told": "A mason with their sleeves rolled up was tapping at the gatepost when Hilde and Pip came near, and went on tapping.",
    "labels": [
     "create:character",
     "made:They"
@@ -966,6 +966,46 @@
     {
      "Actor": "pip",
      "Intent": "Pip asks the nurse who came up with the wagons what he has for a fever",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:He"
+   ]
+  },
+  {
+   "fixture": "compass-beach",
+   "input": "Bram looks for his old friend Marta in the huts and asks how the winter was.",
+   "actions": [
+    {
+     "Actor": "bram",
+     "Intent": "Bram looks for his old friend Marta in the huts and asks how the winter was",
+     "Kind": {
+      "NoRoll": {
+       "reason": "talking"
+      }
+     }
+    }
+   ],
+   "dice": [],
+   "labels": [
+    "create:character",
+    "made:She"
+   ]
+  },
+  {
+   "fixture": "greyhollow-gate",
+   "input": "Hilde calls over her cousin Edmund from the wagons and asks for news of home.",
+   "actions": [
+    {
+     "Actor": "hilde",
+     "Intent": "Hilde calls over her cousin Edmund from the wagons and asks for news of home",
      "Kind": {
       "NoRoll": {
        "reason": "talking"

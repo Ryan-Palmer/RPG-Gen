@@ -222,6 +222,9 @@ let private requestFor
             let words = Commands.turnSaid before mechanics actions input
             Prompts.resolveUser resolverSlice words shownActions rollText mechanicsFacts, words
 
+    // Whom the page may bring in (#323). A round brings in nobody.
+    let newcomers = if told.IsSome then [] else ArcPrompts.newcomers mechanics.World (resolverSlice + words)
+
     let whole =
         request
         + Prompts.questNote mechanics.World
@@ -230,12 +233,9 @@ let private requestFor
         + pacing
         + AskedPrompts.resolverNote mechanics.World answer
         + CompanionPrompts.joinNote mechanics.World joining
+        + ArcPrompts.newcomerNote newcomers
 
-    // Whom the page may bring in (#323). A round brings in nobody.
-    let newcomers =
-        if told.IsSome then [] else ArcPrompts.newcomers mechanics.World (resolverSlice + words) whole
-
-    whole + ArcPrompts.newcomerNote newcomers, newcomers
+    whole, newcomers
 
 /// What the rules need to judge an answer.
 let private contextFor

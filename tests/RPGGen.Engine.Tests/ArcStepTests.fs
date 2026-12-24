@@ -481,12 +481,11 @@ let tests =
                                           { entry with
                                               Pronouns = Some Pronouns.She }) }) }
 
-              let listed told asked = ArcPrompts.newcomers known told asked
+              let listed told = ArcPrompts.newcomers known told
 
-              let named =
-                  listed "Mira waits." "A frantic oriel vane is seen near the salt ledger, and Netta Crane saw it."
+              let named = listed "A frantic oriel vane is seen near the salt ledger, and Netta Crane saw it."
 
-              let quiet = listed "Mira waits." "A quiet night."
+              let quiet = listed "A quiet night."
 
               Expect.equal
                   (named |> List.except quiet)
@@ -496,7 +495,7 @@ let tests =
               for said in [ "already told, she"; "already told, he"; "already told, they"; "nobody new" ] do
                   Expect.contains quiet said "what the player said is always on the list"
 
-              let stranger told = listed told "" |> List.filter _.StartsWith("a stranger")
+              let stranger told = listed told |> List.filter _.StartsWith("a stranger")
 
               Expect.equal
                   (stranger "Mira waits.\r\nBram too.")
