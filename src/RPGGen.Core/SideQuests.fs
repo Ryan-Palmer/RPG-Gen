@@ -274,6 +274,7 @@ module SideQuests =
                   What = Notebook.tidy what
                   Lead = Notebook.tidy lead
                   Turn = false
+                  Goal = None
                   Needs = needs |> List.choose (StoryArc.keyOfName cast) |> List.distinct
                   Routes = []
                   Opened = None

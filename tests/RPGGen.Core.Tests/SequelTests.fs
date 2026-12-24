@@ -583,7 +583,8 @@ let tests =
                     TurningPoint =
                       { What = "The well runs black."
                         Lead = "a smell"
-                        Needs = needs } }
+                        Needs = needs
+                        Place = "" } }
 
               let spine cast present : ArcDraft.Spine =
                   { Throughline = "a fever"
@@ -696,6 +697,7 @@ let tests =
                     What = "it happens"
                     Lead = "the way there"
                     Turn = turn
+                    Goal = None
                     Needs = []
                     Routes = []
                     Opened = None

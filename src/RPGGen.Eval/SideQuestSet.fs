@@ -111,7 +111,8 @@ let private arcOf (world: World) (situation: Situation) : Event list =
               TurningPoint =
                 { What = what
                   Lead = $"the answer to: {question}"
-                  Needs = needs } }
+                  Needs = needs
+                  Place = "" } }
 
         { Throughline = situation.Main.Throughline
           Ending = situation.Main.Question

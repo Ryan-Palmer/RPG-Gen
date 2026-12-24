@@ -76,6 +76,7 @@ let private pages =
                 What = "something is learned"
                 Lead = "a lead"
                 Turn = false
+                Goal = None
                 Needs = [ CastKey "k2"; CastKey "k3" ]
                 Routes = []
                 Opened = None

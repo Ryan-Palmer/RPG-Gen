@@ -162,6 +162,7 @@ let private turningOn entity : Arc =
             What = ""
             Lead = ""
             Turn = true
+            Goal = None
             Needs = [ key ]
             Routes = []
             Opened = None

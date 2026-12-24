@@ -427,6 +427,9 @@ type Route =
         Via: CastKey option
     }
 
+/// Where a turning point waits (#469). `Far`: the way there is measured in days, else it is a road of a few hours.
+type Goal = { Place: CastKey; Far: bool }
+
 /// Something that happens or is learned. A situation, never a deed of the party.
 type Beat =
     {
@@ -450,6 +453,9 @@ type Beat =
         Reached: int option
         /// The page on which it became unreachable (it is replaced, never deleted).
         Lost: int option
+        /// The place a turning point waits at (#469, act-journey.md): the arc writer names it, code holds the turn
+        /// there. None for other beats, and for every turn drafted before.
+        Goal: Goal option
     }
 
 type Front =

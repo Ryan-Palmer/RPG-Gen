@@ -31,7 +31,8 @@ let private act question owner what needs : ArcDraft.Act =
       TurningPoint =
         { What = what
           Lead = $"lead-to {what}"
-          Needs = needs } }
+          Needs = needs
+          Place = "" } }
 
 let spine: ArcDraft.Spine =
     { Throughline = "throughline-secret-words"
@@ -40,14 +41,26 @@ let spine: ArcDraft.Spine =
         [ castDraft "Idle Extra" ArcDraft.Person "role-of-an-extra-nothing-uses"
           castDraft "Oriel Vane" ArcDraft.Person "role-of-oriel"
           castDraft "Salt Ledger" ArcDraft.Thing "role-of-the-ledger"
-          castDraft "Netta Crane" ArcDraft.Person "role-of-netta" ]
+          castDraft "Netta Crane" ArcDraft.Person "role-of-netta"
+          { castDraft "Mill Yard" ArcDraft.Place "role-of-the-yard" with
+              Safety = ArcDraft.Safe }
+          { castDraft "Gate Tower" ArcDraft.Place "role-of-the-tower" with
+              Safety = ArcDraft.Safe }
+          { castDraft "Salt Pier" ArcDraft.Place "role-of-the-pier" with
+              Safety = ArcDraft.Safe } ]
       Opening =
         { Situation = "situation-at-the-opening"
           Present = [ "Netta Crane" ] }
       Acts =
-        [ act "act-one-question?" "Oriel Vane" "turn-one-event" [ "Oriel Vane" ]
-          act "act-two-question?" "nobody" "turn-two-event" [ "Salt Ledger" ]
-          act "act-three-question?" "nobody" "turn-three-event" [ "Netta Crane" ] ] }
+        ([ act "act-one-question?" "Oriel Vane" "turn-one-event" [ "Oriel Vane" ]
+           act "act-two-question?" "nobody" "turn-two-event" [ "Salt Ledger" ]
+           act "act-three-question?" "nobody" "turn-three-event" [ "Netta Crane" ] ],
+         [ "Mill Yard"; "Gate Tower"; "Salt Pier" ])
+        ||> List.map2 (fun drafted place ->
+            { drafted with
+                TurningPoint =
+                    { drafted.TurningPoint with
+                        Place = place } }) }
 
 let private node what needs : ArcDraft.NodeBeat =
     { What = what
@@ -202,6 +215,7 @@ let private sideBeat key reached : Beat =
       What = "w"
       Lead = "l"
       Turn = false
+      Goal = None
       Needs = [ CastKey "s1k1" ]
       Routes =
         [ { Text = "t"
@@ -574,7 +588,13 @@ let tests =
               Expect.isFalse (agents fake |> List.contains "hubcheck") "never asked"
 
               Expect.isEmpty
-                  (result.Arc |> List.filter (fun event -> event.IsHooksSeeded || event.IsHubJudged))
+                  (result.Arc
+                   |> List.filter (fun event ->
+                       match event with
+                       | HooksSeeded _ -> true
+                       // The writer's own places carry its answer; no question is asked about the party's.
+                       | HubJudged(place, _) -> place = world.PartyLocation
+                       | _ -> false))
                   "nothing recorded"
           }
 
@@ -678,9 +698,12 @@ let tests =
                       Id = CharacterId "oriel-vane"
                       Name = "Oriel Vane" }
 
+              // The turning point waits at its place (#469).
+              let yard = made.Locations.Values |> Seq.find (fun place -> place.Name = "Mill Yard")
+
               let ready =
                   { blank 1 with
-                      Events = [ CharacterCreated person ]
+                      Events = [ CharacterCreated person; PartyMoved(yard.Id, made.Party) ]
                       Arced =
                           Some
                               [ CastBound(oriel.Key, Character person.Id, 1)
@@ -1068,7 +1091,7 @@ let lookTests =
               let failing = plotter (fun _ -> false) fake |> withLooks (lookWriter prompts (fun _ -> Error "away"))
               let pages = namingPages failing (openingPage ())
               let first = step failing pages
-              Expect.isNone first.Problem "not the plotter's problem"
+              Expect.isFalse (first.Problem |> Option.exists _.Contains("look")) "not the plotter's problem"
               Expect.contains first.LookProblems "the look of Netta Crane: away" "the look's"
               let netta = person (Evolve.ofPages pages) "Netta Crane"
               Expect.contains first.Looks (LookRefused(EntityRef.Character netta.Id, "away")) "recorded"

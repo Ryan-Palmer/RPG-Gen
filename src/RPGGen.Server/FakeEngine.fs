@@ -80,6 +80,7 @@ let arc (page: int) (here: LocationId) : Arc =
           Turn = turn
           Needs = []
           Routes = []
+          Goal = None
           Opened = opened
           Pushed = None
           Reached = reached

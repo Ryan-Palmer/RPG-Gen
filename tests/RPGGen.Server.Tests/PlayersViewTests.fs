@@ -68,6 +68,7 @@ let private arc: Arc =
             What = "arc-beat-hidden"
             Lead = "arc-lead-hidden"
             Turn = true
+            Goal = None
             Needs = [ CastKey "k1" ]
             Routes =
               [ { Text = "arc-route-hidden"

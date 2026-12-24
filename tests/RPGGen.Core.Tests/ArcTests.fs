@@ -63,7 +63,8 @@ let private act question front owner what needs : ArcDraft.Act =
       TurningPoint =
         { What = what
           Lead = $"the way to: {what}"
-          Needs = needs } }
+          Needs = needs
+          Place = "" } }
 
 let spine: ArcDraft.Spine =
     { Throughline = "A fence ships the drowned bell out of Cliff Foot."
@@ -925,5 +926,105 @@ let private keyTests =
                   "named"
           } ]
 
+// ---------- A turning point's place (#469) ----------
+
+let private placed (names: string list) =
+    { spine with
+        Acts =
+            List.map2
+                (fun (act: ArcDraft.Act) name ->
+                    { act with
+                        TurningPoint = { act.TurningPoint with Place = name } })
+                spine.Acts
+                names }
+
+let private journeyArc =
+    Expect.wantOk (StoryArc.ofSpine world here 0 (placed [ "Tallow Foundry"; "Cliff Foot"; "Tallow Foundry" ])) "passes"
+
+/// The drafted arc with its act 1 open, before the foundry is made.
+let private journeyStart () =
+    let turn = journeyArc.Beats.Head
+    Evolve.fold world [ ArcDrafted journeyArc; BeatOpened(turn.Key, 0) ]
+
+/// The foundry made with a way from Cliff Foot, and bound.
+let private journeyMade (tags: string list) =
+    let foundry = LocationId "tallow-foundry"
+    let entry = journeyArc.Cast |> List.find (fun entry -> entry.Name = "Tallow Foundry")
+
+    Evolve.fold
+        (journeyStart ())
+        [ LocationCreated
+              { Id = foundry
+                Name = entry.Name
+                Description = entry.Name
+                Visual = entry.Name
+                Exits = []
+                Tags = Set.empty }
+          ExitAdded(
+              here,
+              { To = foundry
+                Label = "the way to the foundry"
+                Tags = Set.ofList tags }
+          )
+          CastBound(entry.Key, Location foundry, 0) ]
+
+let private journeyTests =
+    testList
+        "a turning point's place"
+        [ test "a cast place that is not the start, one for each act; else the act has none" {
+              let goals = journeyArc.Beats |> List.map _.Goal
+              let foundry = journeyArc.Cast |> List.find (fun entry -> entry.Name = "Tallow Foundry")
+              Expect.equal goals [ Some { Place = foundry.Key; Far = false }; None; None ] "goals"
+              Expect.equal (StoryArc.placeless journeyArc) [ 2; 3 ] "the start and a taken place"
+              Expect.isFalse ((StoryArc.unused journeyArc).Contains foundry.Key) "kept in the cast"
+          }
+
+          test "act 1 is never days off" { Expect.isFalse (StoryArc.far world 1) "a road" }
+
+          test "the place is due until it is made" {
+              let world = journeyStart ()
+              Expect.isSome (StoryArc.goalDue world) "not made"
+              Expect.isNone (StoryArc.goalDue (journeyMade [])) "made"
+          }
+
+          test "the turning point is not told away from its place, and is there" {
+              let made = journeyMade []
+              let turn = journeyArc.Beats.Head
+              Expect.isTrue (StoryArc.elsewhere made turn) "at Cliff Foot"
+              Expect.isNone (StoryArc.nextTurn made) "not here"
+
+              let there = Evolve.fold made [ PartyMoved(LocationId "tallow-foundry", world.Party) ]
+              Expect.equal (StoryArc.nextTurn there |> Option.map _.Key) (Some turn.Key) "told at its place"
+          }
+
+          test "arriving opens it, once the turning point is what the story leans to" {
+              let beats, added = Expect.wantOk (StoryArc.ofDetail world 0 1 journeyArc detail) "detail"
+
+              let nodesDone = ActDetailed(1, beats, added) :: [ for node in beats -> BeatReached(node.Key, 0) ]
+
+              let made = Evolve.fold (journeyMade []) nodesDone
+              let unopened = journeyMade []
+              Expect.isNone (StoryArc.toOpen unopened false) "not away from it"
+
+              let there =
+                  Evolve.fold made [ PartyMoved(LocationId "tallow-foundry", world.Party) ]
+                  |> fun arrived ->
+                      let arc = arrived.Arc.Value
+
+                      { arrived with
+                          Arc =
+                              Some
+                                  { arc with
+                                      Beats = arc.Beats |> List.map (fun beat -> { beat with Opened = None }) } }
+
+              Expect.equal (StoryArc.toOpen there false |> Option.map _.Turn) (Some true) "here"
+          }
+
+          test "no open way there: the turning point is told as any other" {
+              let made = journeyMade [ "locked" ]
+              Expect.isNone (StoryArc.waitsAt made journeyArc.Beats.Head) "nobody can get there"
+              Expect.isFalse (StoryArc.elsewhere made journeyArc.Beats.Head) "not held back"
+          } ]
+
 [<Tests>]
-let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests ]
+let tests = testList "story arc" [ spineTests; playTests; safeTests; editTests; keyTests; journeyTests ]

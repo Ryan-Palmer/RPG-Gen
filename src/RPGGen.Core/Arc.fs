@@ -56,6 +56,8 @@ module ArcDraft =
             Lead: string
             /// Cast names.
             Needs: string list
+            /// The cast name of the place where it happens (#469).
+            Place: string
         }
 
     type Act =
@@ -421,19 +423,83 @@ module StoryArc =
         | Some({ Aim = Some beat } as thread) -> asked thread beat |> List.filter _.Bound.IsNone
         | _ -> []
 
+    // ---------- The turning point's place (#469, act-journey.md) ----------
+
+    /// Whether an act's turning point is days off rather than a road of a few hours: never act 1, one time in three
+    /// after it. The same for the request to the arc writer and for the draft it gives back.
+    let far (world: World) (actNumber: int) =
+        let party = world.Party |> List.choose (fun id -> World.tryCharacter id world) |> List.map _.Name
+
+        let key = String.concat "|" (world.Bible.Title :: string actNumber :: party)
+        actNumber > 1 && (Rng.seeded (Rng.hashText key)).Next 3 = 1
+
+    /// The places that open ways lead to from `queue`, none of them locked or hidden.
+    [<TailCall>]
+    let rec private reachedFrom (world: World) (seen: Set<LocationId>) (queue: LocationId list) =
+        match queue with
+        | [] -> seen
+        | here :: rest ->
+            let next =
+                world.Locations.TryFind here
+                |> Option.map _.Exits
+                |> Option.defaultValue []
+                |> List.filter (fun exit ->
+                    not (exit.Tags.Contains "locked" || exit.Tags.Contains "hidden" || seen.Contains exit.To))
+                |> List.map _.To
+                |> List.distinct
+
+            reachedFrom world (seen + Set.ofList next) (next @ rest)
+
+    /// The place this beat waits at, while an open way leads there from where the party is. None: it is told as any
+    /// other (it has none, the place is not made, or nobody can get there).
+    let waitsAt (world: World) (beat: Beat) : LocationId option =
+        match world.Arc, beat.Goal with
+        | Some arc, Some goal ->
+            match tryCast goal.Place arc |> Option.bind entityOf with
+            | Some(Location place) ->
+                let here = world.PartyLocation
+
+                if (reachedFrom world (Set.singleton here) [ here ]).Contains place then Some place else None
+            | _ -> None
+        | _ -> None
+
+    /// The beat waits at a place where the party is not: nothing brings it to them.
+    let elsewhere (world: World) (beat: Beat) =
+        waitsAt world beat |> Option.exists (fun place -> place <> world.PartyLocation)
+
+    /// The current act's turning point's place while it is not in the world: code makes it, a way from where the party is.
+    let goalDue (world: World) : (CastEntry * Goal) option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone ->
+            current arc
+            |> Option.bind (fun act -> turnOf act.Number arc)
+            |> Option.filter waiting
+            |> Option.bind _.Goal
+            |> Option.bind (fun goal ->
+                tryCast goal.Place arc |> Option.filter _.Bound.IsNone |> Option.map (fun entry -> entry, goal))
+        | _ -> None
+
+    /// The acts whose turning point has no place to wait at.
+    let placeless (arc: Arc) : int list =
+        arc.Beats |> List.filter (fun beat -> beat.Turn && beat.Goal.IsNone) |> List.map _.Act
+
     /// The aim beat when its "next turn" line is due on the next page (§7): opened, every needed entry bound and with
-    /// the party. The only line that makes a beat happen.
+    /// the party. The only line that makes a beat happen. A beat that waits at a place (#469) asks for the party there
+    /// and for nothing else.
     let nextTurn (world: World) =
         match world.Arc, serving world with
         | Some arc, Some({ Aim = Some beat } as thread) when beat.Opened.IsSome && arc.Closed.IsNone ->
             // Every bound need is with the party; an unbound one is offered on the same page (it is due), since some
             // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
             let ready =
-                beat.Pushed.IsSome
-                || beat.Needs
-                   |> List.forall (fun key ->
-                       entriesOf thread.Cast [ key ]
-                       |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
+                match waitsAt world beat with
+                | Some place -> place = world.PartyLocation
+                | None ->
+                    beat.Pushed.IsSome
+                    || beat.Needs
+                       |> List.forall (fun key ->
+                           entriesOf thread.Cast [ key ]
+                           |> List.exists (fun entry -> entry.Bound.IsNone || present world entry))
 
             if ready then Some beat else None
         | _ -> None
@@ -733,6 +799,17 @@ module StoryArc =
 
                 let needs, needProblems = needsOf cast $"act {number}'s turning point" draft.TurningPoint.Needs
 
+                // A place of the cast, not where the story starts (#469). Else none: the act is told as before.
+                let goal =
+                    cast
+                    |> List.tryFind (fun entry ->
+                        entry.Kind = CastPlace
+                        && sameName entry.Name (tidy draft.TurningPoint.Place)
+                        && not (startEntry |> List.exists (fun held -> held.Key = entry.Key)))
+                    |> Option.map (fun entry ->
+                        { Place = entry.Key
+                          Far = far world number })
+
                 let turn =
                     { Key = BeatKey $"{actLetter number}1"
                       Act = number
@@ -741,6 +818,7 @@ module StoryArc =
                       Turn = true
                       Needs = needs
                       Routes = []
+                      Goal = goal
                       Opened = None
                       Pushed = None
                       Reached = None
@@ -801,6 +879,19 @@ module StoryArc =
             @ presentProblems
             @ List.concat actProblems
 
+        // One place for each act: a later turning point at an earlier one's has none.
+        let turns =
+            acts
+            |> List.map snd
+            |> List.mapFold
+                (fun (taken: Set<CastKey>) (beat: Beat) ->
+                    match beat.Goal with
+                    | Some goal when taken.Contains goal.Place -> { beat with Goal = None }, taken
+                    | Some goal -> beat, taken.Add goal.Place
+                    | None -> beat, taken)
+                Set.empty
+            |> fst
+
         match problems with
         | [] ->
             Ok
@@ -811,7 +902,7 @@ module StoryArc =
                       Situation = tidy spine.Opening.Situation
                       Present = present }
                   Acts = List.map fst acts
-                  Beats = List.map snd acts
+                  Beats = turns
                   Cast = cast
                   Closed = None }
         | _ -> Error problems
@@ -847,6 +938,7 @@ module StoryArc =
                   What = words world cast draft.What
                   Lead = words world cast draft.Lead
                   Turn = false
+                  Goal = None
                   Needs = needs
                   Routes = []
                   Opened = None
@@ -951,6 +1043,7 @@ module StoryArc =
             Set.unionMany
                 [ arc.Beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
                   arc.Acts |> List.choose _.Front.Owner |> Set.ofList
+                  arc.Beats |> List.choose (fun beat -> beat.Goal |> Option.map _.Place) |> Set.ofList
                   Set.ofList (arc.Opening.Place :: arc.Opening.Present) ]
 
         let unused =
@@ -973,6 +1066,7 @@ module StoryArc =
             Set.unionMany
                 [ arc.Beats |> List.collect (fun beat -> beat.Needs @ List.choose _.Via beat.Routes) |> Set.ofList
                   arc.Acts |> List.choose _.Front.Owner |> Set.ofList
+                  arc.Beats |> List.choose (fun beat -> beat.Goal |> Option.map _.Place) |> Set.ofList
                   Set.ofList (arc.Opening.Place :: arc.Opening.Present) ]
 
         arc.Cast
@@ -1240,7 +1334,7 @@ module StoryArc =
         match List.tryLast pages with
         | Some last when last.Number > 0 && last.Round.IsNone && not (waits now) ->
             match aim now with
-            | Some beat when beat.Pushed.IsNone && (nextTurn now).IsNone ->
+            | Some beat when beat.Pushed.IsNone && (nextTurn now).IsNone && not (elsewhere now beat) ->
                 match beat.Opened with
                 | Some opened ->
                     let waited =
@@ -1461,7 +1555,10 @@ module StoryArc =
     let toOpen (world: World) (pushedHome: bool) : Beat option =
         aim world
         |> Option.filter (fun beat ->
-            beat.Opened.IsNone && (pushedHome || secretOf world.Notebook beat |> Option.exists Notebook.earned))
+            beat.Opened.IsNone
+            && (pushedHome
+                || waitsAt world beat = Some world.PartyLocation
+                || secretOf world.Notebook beat |> Option.exists Notebook.earned))
 
     // ---------- Revisions (§8) ----------
 
@@ -1766,6 +1863,7 @@ module StoryArc =
                                 What = words world (arc.Cast @ added) drafted.What
                                 Lead = words world (arc.Cast @ added) drafted.Lead
                                 Turn = false
+                                Goal = None
                                 Needs = fst needs
                                 Routes = []
                                 Opened = None

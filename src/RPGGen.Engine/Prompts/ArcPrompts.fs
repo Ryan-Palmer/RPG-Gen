@@ -71,6 +71,14 @@ let private knownWithParty (about: string option) (world: World) (pages: Page li
           yield "THE PARTY (never in the cast):"
           yield! partyLines world ]
 
+/// How far each act's turning point lies (#469, StoryArc.far), in words.
+let private distances (world: World) =
+    [ 1; 2; 3 ]
+    |> List.map (fun number ->
+        let far = if StoryArc.far world number then "several days' journey" else "half a day's road"
+        $"act {number}'s, {far}")
+    |> String.concat "; "
+
 /// Call 1, the spine, before the opening page (or after the first turn page of a story with no arc): the story
 /// starts at `start`, in the world as it is. `pages`: the story so far (only the opening page, or none).
 let spineUser (about: string option) (world: World) (pages: Page list) (start: Location) =
@@ -89,7 +97,9 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
           yield
               $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people and creatures there."
           yield
-              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs)."
+              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs), Place (the exact name of the Place in your Cast where it happens: a different one for each act, and never {start.Name})."
+          // Rolled before the writer is asked (#469), so that what it writes fits the walk there.
+          yield $"- How far each act's Place is from {start.Name}: {distances world}."
           yield
               $"The last act's turning point is the event that settles the ending question: something that happens, which the party can be there for; never a choice or deed of the party.{tie} Every name in Present, Owner and Needs is the exact name of an entry in your Cast: put anyone and anything you name there in the Cast."
           yield! askedFor world ]

@@ -345,6 +345,32 @@ let draftWith
                         return Ok kept
                     }
 
+            // A turning point with no good place (#469): one more draft. The arc is kept either way, and such an act is
+            // told as before.
+            let! spine =
+                match spine with
+                | Ok arc when not (StoryArc.placeless arc).IsEmpty ->
+                    task {
+                        calls.Noted "place fired"
+
+                        let note =
+                            "\n\nSOME TURNING POINTS OF YOUR LAST DRAFT HAD NO GOOD PLACE; WRITE THE WHOLE DRAFT AGAIN:\n"
+                            + String.concat
+                                "\n"
+                                (StoryArc.placeless arc
+                                 |> List.map (fun number ->
+                                     $"- act {number}: Place must be the exact name of a Place in your Cast, not {place.Name}, and no other act's."))
+
+                        match! twice calls.Spine spineCheck (spinePrompt + note) ct with
+                        | Ok remade when (StoryArc.placeless remade).Length < (StoryArc.placeless arc).Length ->
+                            calls.Noted "place fixed"
+                            return Ok remade
+                        | _ ->
+                            calls.Noted "place kept"
+                            return Ok arc
+                    }
+                | _ -> Task.FromResult spine
+
             match spine with
             | Error error -> return Error $"the spine: {error}"
             | Ok arc ->
@@ -465,7 +491,11 @@ let openingPeople (world: World) : Event list =
 /// entry whose namesake is in the world is bound to it; a person or thing is made where the party is, a place with an
 /// exit from it. Decided like the setup's ops. Page `page`.
 let siteRoutes (world: World) (page: int) : Event list =
-    let entries = StoryArc.unsited world
+    // The turning point's place too (#469), with the miles of the way to it.
+    let goal = StoryArc.goalDue world
+
+    let entries =
+        StoryArc.unsited world @ (goal |> Option.map fst |> Option.toList) |> List.distinctBy _.Key
 
     let picked =
         entries
@@ -485,8 +515,26 @@ let siteRoutes (world: World) (page: int) : Event list =
                 | Location place -> StoryArc.choices world entry place
                 | _ -> []))
 
+    let measured =
+        [ for event in created do
+              match event, goal with
+              | LocationCreated location, Some(entry, goal) when location.Name = entry.Name ->
+                  let stretch = if goal.Far then Road.Stretch.Days else Road.Stretch.Road
+                  let rng = Rng.seeded (Rng.hashText $"{world.Bible.Title}|{entry.Name}")
+
+                  match Road.miles rng stretch with
+                  | Some miles ->
+                      yield
+                          WayMeasured
+                              { One = world.PartyLocation
+                                Other = location.Id
+                                Miles = miles
+                                Terrain = Terrain.Open }
+                  | None -> ()
+              | _ -> () ]
+
     let afterMade = Evolve.fold world created
-    pickedBinds @ created @ StoryArc.bind afterMade page created
+    pickedBinds @ created @ measured @ StoryArc.bind afterMade page created
 
 /// What the arc's part of the plot step asks the model: the side questions (an agent name, a rule and the question
 /// for an option order, answered YES or not by the notebook's rule) and the arc writer.
@@ -688,7 +736,12 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
             // The push, outside safe places only (§7, Ryan 17 Dec), and never while `waits`. At least, not
             // exactly: a side quest can take the page that made the count. A beat is pushed once (`pushedHome`).
             let outside = not (StoryArc.waits world)
-            let home = turnPage && outside && drift >= 2 * StoryArc.driftAfter
+            // A turning point that waits at its place (#469) is not brought to the party.
+            let home =
+                turnPage
+                && outside
+                && drift >= 2 * StoryArc.driftAfter
+                && not (StoryArc.aim world |> Option.exists (StoryArc.elsewhere world))
 
             let opened =
                 StoryArc.toOpen world home
