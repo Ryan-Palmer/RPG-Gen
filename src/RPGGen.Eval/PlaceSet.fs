@@ -17,6 +17,8 @@ type Item =
         Near: (string * string) list
         /// The kinds a reader accepts, the best first.
         Kinds: PlaceKind list
+        /// The blind set's first key, by a reader who did not see `Near`: reported beside the new one, which decides.
+        KindsBefore: PlaceKind list option
     }
 
 /// The sets name a kind by its case, so that a change of the question's answer words leaves the files alone.
@@ -29,8 +31,10 @@ let private kindNamed =
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
 
+    let kinds (words: JsonElement) = [ for word in words.EnumerateArray() -> kindNamed[string (word.GetString())] ]
+
     [ for entry in doc.RootElement.GetProperty("items").EnumerateArray() ->
-          let text (name: string) = entry.GetProperty(name).GetString() |> string
+          let text (name: string) = string (entry.GetProperty(name).GetString())
 
           { Id = text "id"
             Name = text "name"
@@ -38,7 +42,11 @@ let load (path: string) =
             Near =
               [ for near in entry.GetProperty("near").EnumerateArray() ->
                     string (near.GetProperty("name").GetString()), string (near.GetProperty("description").GetString()) ]
-            Kinds = [ for word in entry.GetProperty("kinds").EnumerateArray() -> kindNamed[word.GetString() |> string] ] } ]
+            Kinds = kinds (entry.GetProperty "kinds")
+            KindsBefore =
+              match entry.TryGetProperty "kindsBefore" with
+              | true, words -> Some(kinds words)
+              | _ -> None } ]
 
 let setName =
     function

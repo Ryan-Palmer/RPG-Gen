@@ -21,5 +21,27 @@ let run (set: string) (repeats: int) (label: string) =
             |> List.map (fun (line, count) -> $"{line} (x{count})")
 
         let marks = PlaceSet.marks outcomes
-        return SetRun.finish run marks {| Missed = missed; Marks = marks |}
+
+        let before =
+            let keys =
+                items
+                |> List.choose (fun item -> item.KindsBefore |> Option.map (fun kinds -> item.Id, kinds))
+                |> Map.ofList
+
+            if keys.IsEmpty then
+                []
+            else
+                outcomes
+                |> List.map (fun outcome ->
+                    { outcome with
+                        Wanted = keys[outcome.Id] })
+                |> PlaceSet.marks
+
+        return
+            SetRun.finish
+                run
+                marks
+                {| Missed = missed
+                   Marks = marks
+                   MarksByTheOldKey = before |}
     }
