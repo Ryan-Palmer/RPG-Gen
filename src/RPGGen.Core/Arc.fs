@@ -1092,20 +1092,12 @@ module StoryArc =
     let clockOf (notebook: DmNotebook) (front: Front) =
         notebook.Clocks |> List.tryFind (fun clock -> clock.Name = front.Name)
 
-    /// The current act's front's state, for revisions (§8): stopped (its owner died) or filled (its outcome came).
-    type FrontState =
-        | Moving
-        | Stopped
-        | Filled
-
-    let frontState (world: World) (act: Act) =
-        match clockOf world.Notebook act.Front with
-        | Some clock when clock.Filled >= clock.Steps.Length -> Filled
-        | Some clock when clock.Stopped -> Stopped
-        | _ ->
-            match world.Arc, act.Front.Owner with
-            | Some arc, Some owner when tryCast owner arc |> Option.exists (gone world) -> Stopped
-            | _ -> Moving
+    /// The act's front has stopped (§8): its owner died.
+    let private frontStopped (world: World) (act: Act) =
+        clockOf world.Notebook act.Front |> Option.exists _.Stopped
+        || (match world.Arc, act.Front.Owner with
+            | Some arc, Some owner -> tryCast owner arc |> Option.exists (gone world)
+            | _ -> false)
 
     // ---------- After a page: drift, the push, tension, callbacks ----------
 
@@ -1820,7 +1812,7 @@ module StoryArc =
                 | _ -> false))
 
     /// The revision code calls for after the last of `pages` (§8), if any: a lost beat first, then the current
-    /// front stopped or filled, then drift. At most one that is not an act break in `revisionGap` turn pages; a
+    /// front stopped, then drift. At most one that is not an act break in `revisionGap` turn pages; a
     /// trigger answered before is not asked again (a lost turning point is, until it is replaced).
     let trigger (pages: Page list) : Revision option =
         let world = Evolve.ofPages pages
@@ -1845,10 +1837,10 @@ module StoryArc =
             let front =
                 current arc
                 |> Option.bind (fun act ->
-                    match frontState world act with
-                    | Filled when not (answered pages (FrontFilled act.Number)) -> Some(FrontFilled act.Number)
-                    | Stopped when not (answered pages (FrontStopped act.Number)) -> Some(FrontStopped act.Number)
-                    | _ -> None)
+                    if frontStopped world act && not (answered pages (FrontStopped act.Number)) then
+                        Some(FrontStopped act.Number)
+                    else
+                        None)
 
             // Never in a safe place (§7: lingering there is the player's choice), nor while a side quest is served.
             let drifted =
