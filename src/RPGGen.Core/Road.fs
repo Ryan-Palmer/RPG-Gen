@@ -77,10 +77,7 @@ let private march (world: World) (path: LocationId list) =
 let private isJourney (world: World) (path: LocationId list) =
     march world path >= stroll
     && steps world.PartyLocation path
-       |> List.exists (fun (one, other) ->
-           World.isRoadside world one
-           || World.isRoadside world other
-           || minutesOf world (one, other) > shortWalkMinutes)
+       |> List.exists (fun way -> World.isCutRoad world way || minutesOf world way > shortWalkMinutes)
 
 /// The length a page gives to the way it was the first to walk: its time is a journey (`TimePassed.Travel`, the
 /// Resolver's own pick), and the party made one move, along one way. `world`: before the page; `events`: the page's.
@@ -106,7 +103,8 @@ let measured (world: World) (time: TimePassed) (events: Event list) : Event list
                 Terrain = terrain } ]
     | _ -> []
 
-/// The ways a page made that have no length yet, one end first, each once with its label. Not a roadside's: it has one.
+/// The ways a page made that have no length yet, one end first, each once with its label. The road's own two parts
+/// at a roadside have one.
 let newWays (before: World) (after: World) : (LocationId * Exit) list =
     let joined (world: World) (one, other) =
         let leads from toward =
@@ -120,7 +118,6 @@ let newWays (before: World) (after: World) : (LocationId * Exit) list =
               if
                   exit.To <> location.Id
                   && after.Locations.ContainsKey exit.To
-                  && not (World.isRoadside after location.Id || World.isRoadside after exit.To)
                   && (measure after location.Id exit.To).IsNone
                   && not (joined before (location.Id, exit.To))
               then

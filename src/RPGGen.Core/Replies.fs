@@ -119,12 +119,14 @@ let isOnPage (narration: string) (line: Line) =
         |> Set.ofList
 
     match Pacing.words line.Says |> Array.distinct with
-    // Only a number ("40."): figures are no words.
+    // Only a price ("40."): figures are no words.
     | [||] ->
-        let says = line.Says.TrimEnd '.'
+        let figures (text: string) = Regex.Matches(text, @"\d+") |> Seq.map _.Value |> Set.ofSeq
 
-        Speakers.quotations narration
-        |> List.exists (fun quote -> (Speakers.text narration quote).Contains says)
+        let there =
+            Speakers.quotations narration |> List.map (Speakers.text narration >> figures) |> Set.unionMany
+
+        Set.isSubset (figures line.Says) there
     | words ->
         let there = words |> Array.filter quoted.Contains |> Array.length
         float there >= enough * float words.Length

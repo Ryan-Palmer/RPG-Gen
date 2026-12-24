@@ -357,6 +357,8 @@ let tests =
                   "a bare number is looked for too"
 
               Expect.isTrue (Replies.isOnPage "“40,” said Tam." { line with Says = "40." }) "and found"
+              Expect.isTrue (Replies.isOnPage "“For you, 40,” said Tam." { line with Says = "40!" }) "whatever ends it"
+              Expect.isTrue (Replies.isOnPage "Tam said nothing." { line with Says = "..." }) "nothing to look for"
           }
 
           testTask "the line joins the beat, and the storyteller is told who speaks" {

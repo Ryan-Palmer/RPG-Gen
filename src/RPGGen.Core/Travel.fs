@@ -15,9 +15,13 @@ type Bar =
     | NoWayBack
 
 /// The party may go back to any place it has been to, however far, and to a new place only when a way there leaves from
-/// where it is.
+/// where it is, or a way that is not the road itself from a roadside it can go back to: the map does not show that one, so
+/// nobody could go there first (#479).
 let maySetOut (seen: Seen) (visited: Set<LocationId>) (toward: LocationId) : Result<unit, Bar> =
     let here = seen.World.PartyLocation
+    let ways = waysFrom seen visited
+    let isNext place = ways place |> List.exists (fun way -> way.To = toward)
+    let mayGoBack place = leads ways place (Set.singleton here) [ here ]
 
     if toward = here then
         Error AlreadyThere
@@ -26,8 +30,16 @@ let maySetOut (seen: Seen) (visited: Set<LocationId>) (toward: LocationId) : Res
     elif seen.World.Combat.IsSome then
         Error InAFight
     elif visited.Contains toward then
-        if leads (waysFrom seen visited) toward (Set.singleton here) [ here ] then Ok() else Error NoWayBack
-    elif waysFrom seen visited here |> List.exists (fun way -> way.To = toward) then
+        if mayGoBack toward then Ok() else Error NoWayBack
+    elif
+        isNext here
+        || visited
+           |> Set.exists (fun place ->
+               World.isRoadside seen.World place
+               && not (World.isCutRoad seen.World (place, toward))
+               && isNext place
+               && mayGoBack place)
+    then
         Ok()
     else
         Error NotNextToHere
