@@ -58,7 +58,6 @@ let private gear name : Setup.GearSpec =
       Count = 1
       Equip = false }
 
-/// What is sold in lots comes with its count (#419), or it would be a broken lot and sell for nothing.
 let private many count (gear: Setup.GearSpec) = { gear with Count = count }
 
 /// The class's starting equipment (option A in the SRD's class tables). The first weapon, the armour and the shield
