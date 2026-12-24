@@ -11,9 +11,12 @@ let private troubles = Troubles.troubles
 let private everywhere = Places.places |> List.collect _.Settings |> Set.ofList
 
 let private rollOf (trouble: Rows.Trouble) =
+    let rng = Rng.seeded 3UL
+
     Places.places
     |> List.filter (fun place -> place.Name = trouble.Place)
-    |> Jobs.roll (Rng.seeded 3UL) troubles [ "Old Tam" ] 1
+    |> Jobs.places rng everywhere troubles
+    |> Jobs.roll rng [ "Old Tam" ] 1
     |> List.exactlyOne
 
 let private made (roll: JobRoll) =
@@ -118,16 +121,18 @@ let tests =
           test "a town gets different places that suit its land, and all its people have names of their own" {
               for seed in 1UL .. 40UL do
                   let rng = Rng.seeded seed
-                  let places = Jobs.places rng (Set.singleton Rows.Setting.Coast) Places.places
+                  let places = Jobs.places rng (Set.singleton Rows.Setting.Coast) troubles Places.places
 
-                  for place in places do
+                  for place, trouble in places do
+                      Expect.isTrue (Rows.suits trouble.Settings (Set.singleton Rows.Setting.Coast)) trouble.Title
+
                       Expect.isTrue
                           (place.Settings.IsEmpty || List.contains Rows.Setting.Coast place.Settings)
                           place.Name
 
                       Expect.isEmpty place.Needs place.Name
 
-                  let jobs = Jobs.places rng everywhere Places.places |> Jobs.roll rng troubles [] 3
+                  let jobs = Jobs.places rng everywhere troubles Places.places |> Jobs.roll rng [] 3
                   let names = jobs |> List.collect (fun job -> [ job.Asker; job.First; job.Second ])
                   Expect.hasLength jobs 3 "three jobs"
                   Expect.hasLength (List.distinct names) 9 "nine names"
@@ -139,7 +144,35 @@ let tests =
           }
 
           test "a place whose name is in the story already is not used again" {
-              let places = Places.places |> List.filter (fun place -> place.Name = troubles.Head.Place)
-              let taken = [ "The " + troubles.Head.Place ]
-              Expect.isEmpty (Jobs.roll (Rng.seeded 3UL) troubles taken 1 places) "not twice in one story"
+              let rng = Rng.seeded 3UL
+              let places = Jobs.places rng everywhere [ troubles.Head ] Places.places
+              Expect.hasLength places 1 "the one place"
+              Expect.isEmpty (Jobs.roll rng [ "The " + troubles.Head.Place ] 1 places) "not twice in one story"
+          }
+
+          test "two jobs that are nearly the same are never in one story" {
+              for one, other in Troubles.near do
+                  let pair = troubles |> List.filter (fun trouble -> trouble.Place = one || trouble.Place = other)
+                  Expect.hasLength pair 2 $"{one} and {other} have a trouble each"
+
+                  for seed in 1UL .. 5UL do
+                      let rng = Rng.seeded seed
+                      let places = Jobs.places rng everywhere pair Places.places
+                      let first = Jobs.roll rng [] 2 places |> List.exactlyOne
+                      Expect.isEmpty (Jobs.roll rng [ Jobs.placeName first ] 2 places) $"{one}: nor from the next town"
+          }
+
+          test "a trouble is offered only where its place is, and a town of any land has six jobs" {
+              for trouble in troubles do
+                  let place = Places.places |> List.find (fun place -> place.Name = trouble.Place)
+
+                  if not place.Settings.IsEmpty then
+                      Expect.isTrue
+                          (trouble.Settings |> List.forall (fun land -> List.contains land place.Settings))
+                          place.Name
+
+              for land in everywhere do
+                  let rng = Rng.seeded 3UL
+                  let jobs = Jobs.places rng (Set.singleton land) troubles Places.places |> Jobs.roll rng [] 6
+                  Expect.hasLength jobs 6 $"{land}"
           } ]

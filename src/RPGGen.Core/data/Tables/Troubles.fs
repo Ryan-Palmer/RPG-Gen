@@ -7,6 +7,7 @@ open RPGGen.Core.Tables.Rows
 
 let troubles: Trouble list =
     [ { Place = "wall of letters"
+        Settings = []
         Title = "Letters to a Living Man"
         Asker =
           { Look = "a saddler in good health"
@@ -31,6 +32,7 @@ let troubles: Trouble list =
         Shown = "On a sill at each end of the wall stands a chessboard, with the same game on both."
         Pay = Small }
       { Place = "cliff edge row"
+        Settings = []
         Title = "The Couple Who Won't Move"
         Asker =
           { Look = "a young bricklayer with a baby on her arm"
@@ -56,6 +58,7 @@ let troubles: Trouble list =
         Shown = "Under the kitchen mat is a hatch, and on the steps below it stands a barrow of wet bricks."
         Pay = Small }
       { Place = "hay cliff"
+        Settings = [ Setting.Mountain ]
         Title = "The Eleven-Year Rope"
         Asker =
           { Look = "a rope maker with burnt palms"
@@ -80,6 +83,7 @@ let troubles: Trouble list =
         Shown = "The figure on the ledge wears her coat, and boots three sizes bigger than hers."
         Pay = Fair }
       { Place = "cockle sands"
+        Settings = [ Setting.Coast ]
         Title = "Two Lines of Branches"
         Asker =
           { Look = "a donkey driver with one donkey left"
@@ -105,6 +109,7 @@ let troubles: Trouble list =
           "Two slates hang on the tide post, his and hers. The days that he has marked safe are the very days that she has crossed out."
         Pay = Fair }
       { Place = "swallow hole"
+        Settings = []
         Title = "The Bath That Healed"
         Asker =
           { Look = "a retired glove maker with healed hands"
@@ -129,6 +134,7 @@ let troubles: Trouble list =
         Shown = "Behind a hedge upstream is a long stone trough, stained yellow, with wet wool along its edges."
         Pay = Small }
       { Place = "almshouse row"
+        Settings = []
         Title = "Rent in Buttons"
         Asker =
           { Look = "a button maker with a face like thunder"
@@ -154,6 +160,7 @@ let troubles: Trouble list =
           "On her wall are nineteen rows of chalk strokes, a stroke a week, and a horn button is drawn through every stroke of the first row."
         Pay = Fair }
       { Place = "coffin road"
+        Settings = []
         Title = "The Empty Coffin"
         Asker =
           { Look = "a barley farmer who comes in to every market"
@@ -179,9 +186,10 @@ let troubles: Trouble list =
         Shown = "In the bearers' shed stands the coffin, with a list pinned to it of who is to weep, and where."
         Pay = Small }
       { Place = "underwater crawl"
+        Settings = [ Setting.Under ]
         Title = "The Hall Under the Hill"
         Asker =
-          { Look = "a bargeman who dives for lost anchors"
+          { Look = "a well digger who dives for lost buckets"
             Pronouns = Pronouns.He }
         Why =
           "{first} is his sister, and she has found a dry hall under the hill. The way is under water, and she takes in her rope whenever {asker} comes near. She has taken a lamp seller through. She and {asker} no longer eat at one table."
@@ -204,6 +212,7 @@ let troubles: Trouble list =
           "Scratched round the hall, at the height of a man sitting down, is: THE KNOT SLIPPED. DO NOT TELL MY SON."
         Pay = Fair }
       { Place = "book bindery"
+        Settings = []
         Title = "Half a Will"
         Asker =
           { Look = "a cook with a scorched recipe book"
@@ -229,6 +238,7 @@ let troubles: Trouble list =
           "The lower half of the will has tooth marks along its edge, and by the glue pot hangs a portrait of a fat spaniel with a key on his collar."
         Pay = Small }
       { Place = "castle for sale"
+        Settings = []
         Title = "Sixty-One Steps"
         Asker =
           { Look = "a farmer with hens in her kitchen"
@@ -253,6 +263,7 @@ let troubles: Trouble list =
         Shown = "One step lies turned over in the grass. It says: HERE LIES ANN OF THE MILL. SHE WAS RIGHT."
         Pay = Fair }
       { Place = "midstream island"
+        Settings = []
         Title = "Four Fights Lost"
         Asker =
           { Look = "a carter who pulls her own cart"
@@ -279,6 +290,7 @@ let troubles: Trouble list =
           "Each wall of the new house is exactly as long as the boxer. In the grass along the newest one is the print of a big man lying very straight."
         Pay = Small }
       { Place = "log raft camp"
+        Settings = []
         Title = "Boots on the Pine"
         Asker =
           { Look = "a bootmaker with a shop full of boots"
@@ -305,6 +317,7 @@ let troubles: Trouble list =
           "In the cook's tent hang twelve tin mugs, each with a name scratched on it. The thirteenth is the best polished, and has no name."
         Pay = Fair }
       { Place = "saffron field"
+        Settings = []
         Title = "Two Hundred Returned Buns"
         Asker =
           { Look = "a spice seller eating a stale bun"
@@ -331,6 +344,7 @@ let troubles: Trouble list =
           "In the barn stands a crate with the landlord's arms on it. Nine glass jars are in it, all full of orange petals, and the tenth hole is empty."
         Pay = Fair }
       { Place = "blown field"
+        Settings = []
         Title = "The Field Over the Hedge"
         Asker =
           { Look = "the farmer from West Farm, in very clean boots"
@@ -358,6 +372,7 @@ let troubles: Trouble list =
           "On the old gatepost that he has dug clear, somebody has carved a puffing face, a row of beans and a judge's scales. The face blows towards West Farm."
         Pay = Fair }
       { Place = "digging out store"
+        Settings = []
         Title = "Five Times Dug Out"
         Asker =
           { Look = "a baker with a cold oven"
@@ -385,6 +400,7 @@ let troubles: Trouble list =
           "The sweep's bag hangs on the last peg. There is no brush in it, only candle ends, a flask of soup, a pack of cards and knee pads worn through."
         Pay = Small }
       { Place = "burnt record office"
+        Settings = []
         Title = "Land for Two Towns"
         Asker =
           { Look = "a timber merchant with splinters in a good coat"
@@ -411,6 +427,7 @@ let troubles: Trouble list =
           "Two measuring rods lean on the burnt wall, each with the town's seal on its end. The black one from the ashes is a third shorter than the new one."
         Pay = Fair }
       { Place = "mule ledge"
+        Settings = []
         Title = "Sacks of Straw"
         Asker =
           { Look = "a salt carrier with a hoarse voice"
@@ -438,6 +455,7 @@ let troubles: Trouble list =
           "In the stable door a mule with nothing on her back has sat down in the road. The next one gets a sack of straw, and walks out by herself."
         Pay = Small }
       { Place = "fasting caves"
+        Settings = []
         Title = "Half a Stone Heavier"
         Asker =
           { Look = "a seamstress in a much patched shawl"
@@ -464,6 +482,7 @@ let troubles: Trouble list =
           "His belt hangs outside his cave. New holes have been cut in it, each tighter than the last, and the leather is worn at every one."
         Pay = Unpaid }
       { Place = "pay office"
+        Settings = []
         Title = "A Penny for the Band"
         Asker =
           { Look = "a labourer with a dented trumpet"
@@ -490,6 +509,7 @@ let troubles: Trouble list =
           "Where plaster has dropped off the back wall, an iron band as broad as a hand runs across a crack. Beside its great screw are forty strokes of chalk."
         Pay = Small }
       { Place = "notice wall"
+        Settings = []
         Title = "A Sow Among the Cakes"
         Asker =
           { Look = "a pastry cook with trotter marks on her apron"
@@ -515,6 +535,7 @@ let troubles: Trouble list =
           "In the peeled corner, under a foot of paper, the first notice shows. It says: STICK NO BILLS ON THIS WALL. BY ORDER."
         Pay = Fair }
       { Place = "bat dung pit"
+        Settings = []
         Title = "The Snake on the Ladder"
         Asker =
           { Look = "a dung seller with an empty cart"
@@ -542,6 +563,7 @@ let troubles: Trouble list =
           "In the ladder hand's hut hangs an old show bill. On it are a snake along a ladder, a man in spangles, and a crowd clapping with all its hands."
         Pay = Fair }
       { Place = "village seed loft"
+        Settings = []
         Title = "The Sack Left Behind"
         Asker =
           { Look = "a farmer with an empty seed basket"
@@ -569,6 +591,7 @@ let troubles: Trouble list =
           "Under every sack but one lies a pinch of sawdust. The only mouse in the loft is sitting on the beam above that one."
         Pay = Unpaid }
       { Place = "burial club office"
+        Settings = [ Setting.Coast; Setting.Water ]
         Title = "Thirty Years of Pennies"
         Asker =
           { Look = "a goose woman who walks in on market days"
@@ -595,6 +618,7 @@ let troubles: Trouble list =
           "In the shed behind the counter stand full-size coffins with wet sand in them. Each has a keel, and its handles sit just where oars would rest."
         Pay = Small }
       { Place = "ballast hill"
+        Settings = [ Setting.Coast ]
         Title = "The Captain's Black Stones"
         Asker =
           { Look = "a beekeeper with a honey stall"
@@ -622,6 +646,7 @@ let troubles: Trouble list =
           "Pinned to a barrow of black stones is a chart of one island, drawn over and over, each outline smaller than the last, down to a dot."
         Pay = Fair }
       { Place = "witness lodgings"
+        Settings = [ Setting.Coast ]
         Title = "One More Thing, My Lord"
         Asker =
           { Look = "a salt maker with fish scales on his apron"
@@ -648,6 +673,7 @@ let troubles: Trouble list =
           "He has drawn on the tablecloth in gravy: a street, a blue door, a girl with a plait. Beside each he has written what he was eating."
         Pay = Small }
       { Place = "sailors' pay office"
+        Settings = [ Setting.Coast ]
         Title = "The Two Mrs Marrows"
         Asker =
           { Look = "a grocer with bare shelves and a full slate"
@@ -674,6 +700,7 @@ let troubles: Trouble list =
           "Out of the sea bag between them sticks a razor, still in the shop's paper, and both women have tar in the creases of their hands."
         Pay = Fair }
       { Place = "upright wreck"
+        Settings = []
         Title = "Forty Sailors, No Rent"
         Asker =
           { Look = "a lodging house keeper with a stiff neck"
@@ -701,6 +728,7 @@ let troubles: Trouble list =
           "The deck is scrubbed white. On the cabin table lies the log, written up this morning: ALL HANDS WELL. WIND GOOD. NO PROGRESS."
         Pay = Unpaid }
       { Place = "mudflat guides' hut"
+        Settings = []
         Title = "A Cake for Eighty"
         Asker =
           { Look = "a baker with icing in his eyebrows"
@@ -727,6 +755,7 @@ let troubles: Trouble list =
           "By the hut door the guides have painted how many people live on the island. The 91 is crossed out, and the 90 under it is still wet."
         Pay = Fair }
       { Place = "street boat loft"
+        Settings = []
         Title = "The Unpaid Flood Boat"
         Asker =
           { Look = "a laundress with a ground-floor room"
@@ -753,6 +782,7 @@ let troubles: Trouble list =
           "Behind a thin wall is a bedroom with doors as wide as a barn's. A boat hoist hangs over the double bed, with washing on its chain."
         Pay = Unpaid }
       { Place = "pawnbroker's shop"
+        Settings = []
         Title = "The Saturday Saw"
         Asker =
           { Look = "a wedding fiddler with a borrowed drum"
@@ -781,6 +811,7 @@ let troubles: Trouble list =
           "On the counter is a slate with nine shops drawn on it, joined by arrows into a ring. Beside it stands a little pot of gold paint."
         Pay = Small }
       { Place = "rented burial vault"
+        Settings = []
         Title = "The Only Dry Niche"
         Asker =
           { Look = "a glazier in a widow's shawl"
@@ -807,6 +838,7 @@ let troubles: Trouble list =
           "On a small table by the chair lie a bell and a minute book, open at: PRESENT, ONE. ABSENT, TWO HUNDRED AND SIX. CARRIED."
         Pay = Small }
       { Place = "mushroom quarry"
+        Settings = [ Setting.City ]
         Title = "The Roped-Off Steps"
         Asker =
           { Look = "a pie seller with a full tray"
@@ -832,6 +864,7 @@ let troubles: Trouble list =
         Shown = "High above the lamps, a cat and five kittens are asleep on top of the thin pillar."
         Pay = Small }
       { Place = "burnt playhouse"
+        Settings = []
         Title = "The Missing Last Act"
         Asker =
           { Look = "an innkeeper with a hammer in her belt"
@@ -858,6 +891,7 @@ let troubles: Trouble list =
           "Under the prompter's stool are four boxes of ticket stubs, marked WEDDING, REVENGE, HE COMES HOME and THE DOG LIVES."
         Pay = Fair }
       { Place = "healing shrine"
+        Settings = []
         Title = "A Crutch Left Behind"
         Asker =
           { Look = "a knife grinder whom strangers touch for luck"
@@ -885,6 +919,7 @@ let troubles: Trouble list =
           "The crutches on the beams are all exactly one length. A grown pilgrim leaning on a borrowed one is bent over like a hook."
         Pay = Fair }
       { Place = "ice cutters' barn"
+        Settings = []
         Title = "The Flowers in the Ice"
         Asker =
           { Look = "a baker with flour in his eyebrows"
@@ -910,6 +945,7 @@ let troubles: Trouble list =
           "Beside the flowers the ice has melted into a smooth round hole with brown hairs stuck to it. A puff of steam comes out, then nothing, then another puff."
         Pay = Fair }
       { Place = "underground canal"
+        Settings = [ Setting.Under ]
         Title = "Two Boats, One Tunnel"
         Asker =
           { Look = "a glass maker with soot on a silk scarf"
@@ -936,6 +972,7 @@ let troubles: Trouble list =
           "Bits of straw float on the water. From both ends of the tunnel they drift towards the two boats, and there they go under."
         Pay = Rich }
       { Place = "cracked dam"
+        Settings = [ Setting.Mountain ]
         Title = "Asleep in a Rowing Boat"
         Asker =
           { Look = "a plum grower in a cork jacket"
@@ -962,6 +999,7 @@ let troubles: Trouble list =
           "On the keeper's wall are two lists of dates, headed GLASS and MINE. Every date under MINE is one day after a date under GLASS."
         Pay = Small }
       { Place = "damp weaving cellar"
+        Settings = []
         Title = "Rent Forgiven in Red Thread"
         Asker =
           { Look = "a landlady with a large account book"
@@ -989,6 +1027,7 @@ let troubles: Trouble list =
           "The weavers see only feet, so their notebook has the speaker's shoes drawn beside each saying. Beside the rent are two bare feet, under the hem of a nightgown."
         Pay = Small }
       { Place = "pawned cheese cellar"
+        Settings = [ Setting.Mountain ]
         Title = "The Supper He Owes"
         Asker =
           { Look = "a hill farmer in his one good jacket"
@@ -1014,6 +1053,7 @@ let troubles: Trouble list =
           "The rim of the oldest cheese is polished like a cartwheel, with grass in the cracks. Over its shelf hang nine blue ribbons."
         Pay = Small }
       { Place = "blocked mine tunnel"
+        Settings = []
         Title = "Half the Miners Won't Dig"
         Asker =
           { Look = "a laundress with chapped hands"
@@ -1040,6 +1080,7 @@ let troubles: Trouble list =
           "The foreman's coat always hangs on the rockfall. Behind it is a gap, and through that a light, a shovel, and four lamps of a shape that nobody uses here."
         Pay = Unpaid }
       { Place = "flight of locks"
+        Settings = []
         Title = "The Mile Between Two Gates"
         Asker =
           { Look = "a wine merchant without any wine"
@@ -1054,18 +1095,19 @@ let troubles: Trouble list =
           { Who =
               { Look = "the top lock keeper, in a clean collar"
                 Pronouns = Pronouns.He }
-            Wants = "To have his wife come up the hill with her trunk, and say that she has lost." }
+            Wants = "To have his wife come along the towpath with her trunk, and say that she has lost." }
         Second =
           { Who =
               { Look = "the bottom lock keeper, his wife, with a pipe"
                 Pronouns = Pronouns.She }
-            Wants = "To have her husband come down the hill with his bag, like a man who pays what he owes." }
+            Wants = "To have her husband come along the towpath with his bag, like a man who pays what he owes." }
         Really =
           "Nineteen years ago they bet on who would be the first to say a kind word. The loser must move in with the winner. The bargees who carry their messages grew tired of the insults, and softened a few on the way. Now each has a kind word from the other, and both have won."
         Shown =
           "In both lock houses the table is laid for two. By the second plate lies a note, and both notes are in one bargee's big handwriting: I MISS YOU."
         Pay = Rich }
       { Place = "ice road"
+        Settings = []
         Title = "The Sledge Under the Ice"
         Asker =
           { Look = "a sledge maker who hires out what he makes"
@@ -1092,6 +1134,7 @@ let troubles: Trouble list =
           "Where the sledge went down, hundreds of pike crowd at the edge of the hole with their mouths out of the water. They do not swim away from a hand."
         Pay = Fair }
       { Place = "locked weaving mill"
+        Settings = []
         Title = "A Coat Made of Curtains"
         Asker =
           { Look = "a tailor whose windows have no curtains"
@@ -1118,6 +1161,7 @@ let troubles: Trouble list =
           "Inside hang seven strips of cloth, the first full of holes, the last nearly perfect. On the one threaded loom lies a shuttle cut from a wooden spoon."
         Pay = Fair }
       { Place = "flood mound"
+        Settings = []
         Title = "Seven Cows in the Bedroom"
         Asker =
           { Look = "a dairywoman who sells milk at every door"
@@ -1145,6 +1189,7 @@ let troubles: Trouble list =
           "The dancers never go round in a ring. They come up the path from the fields in one long line, and each holds an empty halter."
         Pay = Small }
       { Place = "dry wharf"
+        Settings = []
         Title = "Geese That Pay as Ships"
         Asker =
           { Look = "a goose keeper with straw on her shawl"
@@ -1172,6 +1217,7 @@ let troubles: Trouble list =
           "The crane is greased and the mooring posts are newly tarred. Two lines of pegs, a river's width apart, run from the wharf to the water."
         Pay = Small }
       { Place = "timber raft landing"
+        Settings = []
         Title = "The Hut on the Raft"
         Asker =
           { Look = "a joiner whose house has no roof"
@@ -1199,6 +1245,7 @@ let troubles: Trouble list =
           "Inside, one blue line bends and forks over all four walls, from floor to roof. Small black rocks are painted along it, each with a depth in feet."
         Pay = Fair }
       { Place = "shearing barn"
+        Settings = []
         Title = "Eleven Idle Shearers"
         Asker =
           { Look = "a wool merchant with ink on her cuffs"
@@ -1226,6 +1273,7 @@ let troubles: Trouble list =
           "The barn floor is swept as clean as a plate. Behind her stool stand six fat sacks of wool scraps, tied with a hatter's ribbon."
         Pay = Rich }
       { Place = "brick field"
+        Settings = [ Setting.City ]
         Title = "One Rude Brick"
         Asker =
           { Look = "a master builder with two small boys and no house"
@@ -1251,6 +1299,7 @@ let troubles: Trouble list =
           "Over his desk, stamp and field deed share a nail. Both say: THIS BRICK IS SQUARE, AND THICK, AND RED. SO IS THE BRICK FIELD OWNER'S HEAD."
         Pay = Fair }
       { Place = "water sharing house"
+        Settings = []
         Title = "A Smaller Hole"
         Asker =
           { Look = "a coppersmith with nothing to hammer"
@@ -1278,6 +1327,7 @@ let troubles: Trouble list =
           "Four milking stools stand by the tub, worn shiny. All four are turned away from the bowl and towards the keeper's chair."
         Pay = Small }
       { Place = "white clay diggings"
+        Settings = []
         Title = "Nineteen Barrels Down a Hole"
         Asker =
           { Look = "a cider maker with a barrel strapped to his back"
@@ -1305,6 +1355,7 @@ let troubles: Trouble list =
           "The road mender's barrow goes off full of white clay and comes back full of new road stones. A spider has closed the slot of his tin marked ROAD PENNY."
         Pay = Fair }
       { Place = "truffle wood"
+        Settings = []
         Title = "Too Many Crosses"
         Asker =
           { Look = "a truffle seller with nothing on her stall but chestnuts"
@@ -1332,6 +1383,7 @@ let troubles: Trouble list =
           "Behind every oak with a cross somebody kneels with a small spade, pretending to pick mushrooms. There are the baker, the smith and both of the constable's aunts."
         Pay = Unpaid }
       { Place = "slipped village"
+        Settings = []
         Title = "Rent at a Slant"
         Asker =
           { Look = "a turnip farmer who has to buy his turnips"
@@ -1357,6 +1409,7 @@ let troubles: Trouble list =
           "Pegs run down the grass, each with a month on it. The lowest house has passed five. By the last, on the common, somebody has already planted cabbages."
         Pay = Fair }
       { Place = "abandoned paint works"
+        Settings = []
         Title = "Green Sheets"
         Asker =
           { Look = "a laundress with green fingertips"
@@ -1383,6 +1436,7 @@ let troubles: Trouble list =
           "On a bench lies a shutter in the old green paint. A handful of the dust has sprouted on it like moss, and under the moss the wood is bare."
         Pay = Small }
       { Place = "beast healer's room"
+        Settings = [ Setting.Farm ]
         Title = "The Ring in the Pig"
         Asker =
           { Look = "a cooper with straw in his hair"
@@ -1409,6 +1463,7 @@ let troubles: Trouble list =
           "The ring on the shelf trails a muddy ribbon with a chewed end. The rest of the ribbon hangs out of the hedge layer's pocket, tied to a bigger ring."
         Pay = Small }
       { Place = "moor pony pound"
+        Settings = []
         Title = "The Gate off Its Hinges"
         Asker =
           { Look = "a pedlar with a saddle on her own back"
@@ -1437,6 +1492,7 @@ let troubles: Trouble list =
           "Behind the trough is a pot of treacle that smells of aniseed, with a brush in it. The stallion licks a brown mare over the wall, and foals push in."
         Pay = Small }
       { Place = "chair leg workshop"
+        Settings = []
         Title = "Forty Chairs, No Legs"
         Asker =
           { Look = "a chair maker who eats his dinner on the floor"
@@ -1464,6 +1520,7 @@ let troubles: Trouble list =
           "Out of the driver's saddlebag sticks a chair leg, painted white with a red neck, and dented all over. Under it is a wooden ball as big as a head."
         Pay = Fair }
       { Place = "forest glassworks"
+        Settings = []
         Title = "Coal in the Best Bedroom"
         Asker =
           { Look = "an innkeeper with coal dust on his apron"
@@ -1491,6 +1548,7 @@ let troubles: Trouble list =
           "The bark has dropped off the logs by the furnace. The wood is covered in tunnels as fine as lace, with a fat beetle at the end of each."
         Pay = Rich }
       { Place = "honey tree wood"
+        Settings = []
         Title = "One Spoonful of Honey"
         Asker =
           { Look = "a gingerbread baker with nothing on her shelves"
@@ -1516,3 +1574,15 @@ let troubles: Trouble list =
         Shown =
           "The wall over the keeper's bed is warm and it trembles. Honey runs down the wallpaper into a wash basin, and bees stream in at a crack by the window."
         Pay = Fair } ]
+
+/// Places whose troubles are nearly the same secret or the same choice, as fresh readers of all the rows found them
+/// (jobs-place.md, sections 10 and 12). One story never gets both of a pair.
+let near: (string * string) list =
+    [ "flood mound", "water sharing house"
+      "dry wharf", "ballast hill"
+      "timber raft landing", "blocked mine tunnel"
+      "sailors' pay office", "upright wreck"
+      "street boat loft", "white clay diggings"
+      "chair leg workshop", "pawned cheese cellar"
+      "cliff edge row", "digging out store"
+      "castle for sale", "log raft camp" ]
