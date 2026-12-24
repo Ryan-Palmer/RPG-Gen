@@ -250,6 +250,9 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield $"WRITE NOW: act {act.Number} in detail. Its question: {act.Question} Its turning point: {turn}"
           yield
               $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
+          // The first mystery is the one the first page shows (#380).
+          if act.Number = 1 then
+              yield $"- The first beat is about what is happening as the book opens: {arc.Opening.Situation}"
           yield
               "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
 
