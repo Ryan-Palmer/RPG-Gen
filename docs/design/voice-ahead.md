@@ -193,3 +193,46 @@ them speaks for the first time on each later page. Its quotes are given to that 
 parts work together, and mark 7 says how often. `slot.sh` runs it all in about 14 minutes.
 
 The pairs' own spread is reported beside the means. Marks 2 and 3 say what a voice costs a player who acts while one is being made; a player who acts later pays nothing.
+
+## 10. Section 9's marks: 4 and 7 fail (24 Dec, 15:42 to 15:54, build 71a0a5ca)
+
+Play mode, one run, log in `.run/445-ahead` of this branch's worktree. The limits are not moved.
+
+| # | Mark | Result |
+|---|---|---|
+| 1 | Until the turn may begin, 10 moments: at most 0.3 s | at most 0.001 s: pass |
+| 2 | Text later by: mean 0.5 s, most 1 s | 0.14 s, 0.19 s: pass |
+| 3 | Picture later by: mean 1 s, most 2 s | 0.58 s, 1.06 s: pass (with none, the pictures differ by 0.52 s among themselves) |
+| 4 | First lines that wait, of 3: 0 | 3: **fail** |
+| 5 | Voices made more than once, clips changed: 0 | 0: pass, but no voice was made ahead in the chain, so it says little |
+| 6 | GPU memory: at most 30.5 GB | 29.5 GB: pass (section 8 expected 27.5) |
+| 7 | The estimate with the times measured, 20 s after the sound: at most 5 of 44 wait | 14: **fail** |
+
+**Why the lines waited: no voice was ever begun ahead.** The script acted too early. It took the sound to be over at the first sound plus the length of the sound, which is true only when the voice is made
+faster than it is heard. This time a second of sound took 1.34 to 1.66 s (0.87 to 0.91 in section 6). Page 0 was 64.9 s of sound that took 99 s to make: the script's moment, 85 s after the first
+sound, was already past when the reading ended, so it acted at once, about 3 s after the last sound and not 20. The plot step's 4 s were still running (the turn then began after 0.93 s, which is what was left of
+them, on every page). With the player waiting, no voice is begun. So each was made before its page, as today. The clips were never "made and not used".
+
+So mark 4 did not try what it was written to try. That is a fault of the script; it does not show that the feature works.
+
+**What is not the script's fault.** With a slow voice nothing is saved up while a page is read, and a voice took 10.7, 11.5 and 13.8 s (6.8 to 9.2 before). At 20 s after the sound there is time for one voice, not two or three:
+
+| Seconds after the sound | 0 | 5 | 10 | 20 | 30 |
+|---|---|---|---|---|---|
+| Of 44 first lines, waiting, by section 6's times | 44 | 42 | 14 | 3 | 0 |
+| By this run's times | 44 | 44 | 44 | 14 | 3 |
+
+**Why the voice was slow is not known.** Gemma's answers were steady (0.79 to 0.85 s), so the card was probably not shared. Other sessions built and tested on this PC in those minutes, and the sidecar needs
+the CPU too; the load was not recorded, so this is a guess.
+
+## 11. New marks, set before the next run
+
+They do not replace 4 and 7, which stay failed. `slot.sh <folder> chain` runs only the chain, up to the first line of its last page, and now records the CPU load.
+
+| # | Mark | Limit |
+|---|---|---|
+| 8 | The same chain, each page asked for 20 s after its sound is over **as the reader hears it** (each piece when it comes, or when the one before ends): first lines that wait, of 3 | 0 |
+| 9 | Section 8's estimate with that run's times, 20 s after the sound | at most 5 of 44 |
+
+Told beside them: the seconds to make a second of sound, each voice's seconds, and the CPU load. The PC should be as in play: no builds or tests of other sessions. About 6 minutes, 9 if the voice is as slow
+as in section 10. If either fails, voices made after each page do not make the pause rare enough, and Ryan decides whether they are worth having.

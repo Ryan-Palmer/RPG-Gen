@@ -1,5 +1,6 @@
-// The marks of docs/design/voice-ahead.md, section 9, with the server's own steps (Pictures.pageThenPicture, Voice.makeAhead).
-//   dotnet fsi spikes/voice-ahead-445/marks.fsx <new folder> [fake]
+// The marks of docs/design/voice-ahead.md, sections 9 and 11, with the server's own steps (Pictures.pageThenPicture, Voice.makeAhead).
+//   dotnet fsi spikes/voice-ahead-445/marks.fsx <new folder> [chain] [fake]
+// `chain`: only the chain (marks 8 and 9), up to the first line of its last page.
 // Needs Gemma in play mode, ComfyUI on 8188 and the voice sidecar on 8766 (slot.sh starts and stops the sidecar); `fake` needs
 // none of them, to try the script. Build RPGGen.slnx first. (at-the-line.fsx is the script of section 6's marks.)
 #load "../refs.fsx"
@@ -22,6 +23,7 @@ open RPGGen.Server
 let args = fsi.CommandLineArgs |> Array.tail |> List.ofArray
 let folder = Path.GetFullPath args.Head
 let isFake = List.contains "fake" args
+let onlyChain = List.contains "chain" args
 if Directory.Exists folder then failwith $"{folder} is there already: give a new folder"
 Directory.CreateDirectory folder |> ignore
 let stories = Store.StoriesRoot(Path.Combine(folder, "stories"))
@@ -113,13 +115,30 @@ let begun = ConcurrentQueue<string>()
 /// Sound: when it came, and its seconds.
 let sounds = ConcurrentQueue<float * float>()
 
-/// The fake one makes a voice in 7 s, as the real one does.
+/// The fake one makes a voice in 7 s, and a second of sound in 1.5 s (as slow as in section 10's run).
 let speaker =
     let real =
         if isFake then
             let fake = Voice.fake 0.0
 
             { fake with
+                Speak =
+                    fun text clip first ct ->
+                        task {
+                            let! spoken = fake.Speak text clip first ct
+
+                            return
+                                spoken
+                                |> Result.map (fun speech ->
+                                    { speech with
+                                        Pcm =
+                                            speech.Pcm
+                                            |> TaskSeq.mapAsync (fun pcm ->
+                                                task {
+                                                    do! Task.Delay(TimeSpan.FromSeconds(1.5 * Speech.seconds speech.Rate pcm.LongLength), ct)
+                                                    return pcm
+                                                }) })
+                        }
                 Design =
                     fun description words ct ->
                         task {
@@ -223,6 +242,11 @@ let part (name: string) (work: unit -> Task<unit>) =
             printfn "%s: NOT MEASURED, %s" name error.Message
     }
 
+/// When the sound is over for the reader, as web/src/voice.ts plays it: each piece when it comes, or when the one before ends.
+/// (Section 9's run took the first sound plus the length, which is too early when the voice is made slower than it is heard.)
+let heardUntil () =
+    sounds |> Seq.fold (fun over (at, length) -> max over (at + 0.05) + length) 0.0
+
 let chain () =
     task {
         if people.Length <> speakers.Length then failwithf "not the three people: %A" (people |> List.map _.Name)
@@ -251,14 +275,26 @@ let chain () =
                     let turn =
                         Pictures.pageThenPicture engraver stories header (List.truncate index pages) (fun _ _ -> Task.FromResult(Ok page)) ignore ignore CancellationToken.None
 
+                    while sounds.IsEmpty do
+                        if now () - shown > 240.0 then failwith $"page {index} was not read in four minutes"
+                        do! Task.Delay 100
+
+                    if onlyChain && index = pages.Length - 1 then
+                        // Nothing after its first line is needed. The script ends, and the reading with it.
+                        let waited = designs |> Seq.filter (fun design -> design.From > shown) |> Seq.length
+                        printfn "  page %d: first sound %.1f s after the page; voices made before it: %d" index (fst (Seq.head sounds) - shown) waited
+                        return waited
+                    else
+
                     // Until the reading is over: no sound for 3 s after some came (between sentences it is under 1 s).
-                    while sounds.IsEmpty || now () - fst (Seq.last sounds) < 3.0 do
+                    while now () - fst (Seq.last sounds) < 3.0 do
                         if now () - shown > 240.0 then failwith $"page {index} was not read in four minutes"
                         do! Task.Delay 100
 
                     let first, length = fst (Seq.head sounds), sounds |> Seq.sumBy snd
                     let before = designs |> Seq.filter (fun design -> design.From > shown && design.From < first) |> List.ofSeq
-                    do! seconds (first + length + 20.0 - now ())
+                    let over = heardUntil ()
+                    do! seconds (over + 20.0 - now ())
                     let running = isMaking ()
                     let act = now ()
                     do! Pictures.settled engraver
@@ -266,7 +302,7 @@ let chain () =
                     let! stored = turn
                     stored |> Result.map ignore |> Result.defaultWith failwith
                     let ahead = designs |> Seq.filter (fun design -> design.From > first) |> List.ofSeq
-                    printfn "  page %d: first sound %.1f s after the page, %.1f s of sound (%.2f s to make each second); voices made before it: %d; after it: %s; a voice running at the act: %b, the turn began after %.2f s" index (first - shown) length ((fst (Seq.last sounds) - first) / length) before.Length (ahead |> List.map (fun design -> sprintf "%.1f s%s" (design.To - design.From) (if design.Made then "" else " (stopped)")) |> String.concat ", ") running settled
+                    printfn "  page %d: first sound %.1f s after the page, %.1f s of sound (%.2f s to make each second); voices made before it: %d; after it: %s; the act %.1f s after the sound was over, a voice running: %b, the turn began after %.2f s" index (first - shown) length ((fst (Seq.last sounds) - first) / length) before.Length (ahead |> List.map (fun design -> sprintf "%.1f s%s" (design.To - design.From) (if design.Made then "" else " (stopped)")) |> String.concat ", ") (act - over) running settled
                     // The next page's text, as in play.
                     let! _ = text ()
                     return before.Length
@@ -278,7 +314,7 @@ let chain () =
         for person in people do printfn "  %s: clip %b, made %A" person.Name (File.Exists(clipOf person)) (made |> List.tryFind (fun (look, _) -> Some look = Clips.description None person) |> Option.map snd)
         let clips = Directory.GetFiles(Path.Combine(Store.folder stories header.Id, "clips"), "*.wav")
         let changed = clips |> Array.filter (fun clip -> chain |> List.filter _.Made |> List.exists (fun design -> abs ((File.GetLastWriteTime clip - DateTime.Now).TotalSeconds + now () - design.To) < 2.0) |> not)
-        tell $"4, first lines that waited, of {speakers.Length}: {List.sum waits} (0)" (List.sum waits = 0)
+        tell $"{(if onlyChain then 8 else 4)}, first lines that waited, of {speakers.Length}: {List.sum waits} (0)" (List.sum waits = 0)
         tell $"5, voices made more than once: {made |> List.filter (snd >> (<>) 1) |> List.length}, clips written later than their voice: {changed.Length} (0)" (made |> List.forall (snd >> (=) 1) && changed.Length = 0)
         let times = chain |> List.filter _.Made |> List.map (fun design -> design.To - design.From) |> List.sort
         printfn "  voices made in %A s" (times |> List.map (fun time -> Math.Round(time, 1)))
@@ -402,8 +438,10 @@ let pairs () =
 
 (task {
     do! part "marks 4 and 5" chain
-    do! part "mark 1" acts
-    do! part "marks 2 and 3" pairs
+
+    if not onlyChain then
+        do! part "mark 1" acts
+        do! part "marks 2 and 3" pairs
 })
     .GetAwaiter()
     .GetResult()
