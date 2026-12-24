@@ -33,7 +33,7 @@ type Gain =
     }
 
 /// The haggling room of a trade, in gold: a sale or purchase may be off its price by this much, or by the price itself.
-let private haggling = 500
+let private haggling = 5
 
 /// A won check of this DC or less makes a gain cheap.
 let private cheapDc = 10
