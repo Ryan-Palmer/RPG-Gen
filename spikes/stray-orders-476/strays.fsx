@@ -1,3 +1,4 @@
+// Runs only on commit e30d468f, which holds the rule: docs/design/stray-orders.md, section 4.
 // #476: what `CastChoice.dropRefusedTargets` drops from the saved fight orders. No model.
 //   dotnet fsi spikes/stray-orders-476/strays.fsx <folder of runs>
 // Each saved answer is taken as the model gave it. "At risk": a party member's order beside a cast aimed at them.

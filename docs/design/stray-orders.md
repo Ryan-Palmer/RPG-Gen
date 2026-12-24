@@ -32,3 +32,32 @@ It leaves the stray attacks, dodges and checks. No rule on words can part them s
 - **S3:** over all saved fight answers, no refusal of an act the player's words give is dropped, read line by line.
 
 One run. If S1 or S3 fails the rule is dropped, not patched.
+
+## 4. The rule fails its marks and is out (24 Dec, one run, no model)
+
+| Mark | Result | Needed | |
+|---|---|---|---|
+| S1 heroes with an act taken for bare targets | 2 of 37 | at most 1 | **fail** |
+| S2 bare targets found | 13 of 44 | 22 | **fail** |
+| S3 saved fight answers | 8 dropped, all strays | no true refusal | pass |
+
+The two are one line: "... on Garrick, Korga and Shen. Garrick takes on the grey wolf, **the other two** go for the scarred one." It misses most bare targets, because players write "Bless on Garrick pls", "Shen, who is bleeding badly", "blesses Garrick and Shen and charges". More patterns would chase the last line each time. Dropped, not patched. Code in `e30d468f`, removed here; the 60 lines are `spikes/stray-orders-476/lines.json` and are spent.
+
+## 5. Proposal: one closed question (not built)
+
+**When.** In a fight, after the cast question: a hero who is the target of another's cast on this line and whose own order is Impossible. That was 16 heroes in 144 fight answers of #441's set; none in the 499 saved played round pages that cast or name a spell, where few heroes were cast on without an act of their own. So it costs nothing on nearly every page and two short calls on the others.
+
+**The question**, with the player's words and the hero's name: do these words give Shen something to do this round? ACT, or ONLY (a spell or a deed is done to Shen). Asked in both orders. The order is dropped only when ONLY holds 0.9 of the odds in both, as with `givesNobodyAnAct` (#297). Any doubt or failed call keeps it.
+
+**What the hero then does:** the default of section 1, as anyone the words leave out. In round 1 that is on guard, later their last attack again. The player sees no odd refusal and no lost turn. A stray attack, dodge or check stays, so an order that can be played is still never lost.
+
+**Marks.** A fresh author's 60 lines, 30 bare and 30 with an act, at least 10 of the acts refusable, committed before the run. The spent 60 are for tuning, one run.
+
+- **T1:** each hero asked about 3 times; dropped at 2 of 3. Of the heroes with an act, at most 1 is dropped.
+- **T2:** of the bare targets, at least three quarters are dropped.
+- **T3:** #441's 24 fight lines and 5 frozen fight lines, head and new, 3 repeats: no line fewer right than head, and refused orders of bare targets at most a third of head's.
+- **T4:** no errors; the two calls take under 1 second at the median.
+
+If one fails: stop, and #476 is parked with what is written here.
+
+**GPU, eval mode:** tuning about 2 minutes, unseen lines about 4, T3 about 8. **14 minutes in three jobs.** No prompt of another step changes and no cassette can.
