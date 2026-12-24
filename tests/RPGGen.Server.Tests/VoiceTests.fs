@@ -535,8 +535,7 @@ let tests =
 
                           Expect.equal
                               (List.ofSeq order)
-                              ([ "say first: The Keeper looks up."; "say: \"The bell is gone.\""
-                                 "say: he mutters." ]
+                              ([ "say first: The Keeper looks up."; "say: \"The bell is gone.\""; "say: he mutters." ]
                                @ List.replicate 3 "design")
                               "the narrator, then three takes"
 
