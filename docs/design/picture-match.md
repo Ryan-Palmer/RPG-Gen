@@ -103,6 +103,10 @@ most two shots of a story and two of a place name, so that no one place decides;
 kinds, and the marks are on all of it. If it passes, the frozen pages are answered. If it fails, #374 stays out, #373 with it unless weather can
 stand without this answer, and #375 goes alone. There is no third threshold.
 
+**Result (24 Dec, `20261224-014927-373-setting-last`): passes.** Outdoor shots 107 right, 5 wrong (3.8%), 21 not answered, of 133; covered shots 139 right,
+2 wrong (1.3%), 8 not answered, of 149; not answered in all 29 of 282 (10.3%). Shots the readers differed on or called "either" are not counted (14 of 296).
+The hard kinds alone: 37, 1, 7 of 45 outdoors; 23, 0, 0 of 23 covered.
+
 ## 3. The redraw (marks fixed before any drawing)
 
 **Pages.** The frozen set (`evals/images/dev.jsonl`), each page with its `Setting` and its `Cast` as Gemma answers them once, by the rules of play; the same file for both arms.
