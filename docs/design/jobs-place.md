@@ -1,6 +1,6 @@
 # Side jobs that start from a place and its trouble (#272)
 
-**Status (24 Dec): built as far as the samples; the model call is out (section 9). The blind run passed six of the seven marks it could judge; P7 failed on one row (section 10). Not in play yet.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
+**Status (24 Dec): built as far as the samples; the model call is out (section 9). The first blind run failed P7 on one row (section 10); the second, on 36 new rows, passed all seven marks (section 12). Not in play yet.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
 
 ## 1. In short
 
@@ -171,3 +171,30 @@ The coordinator holds the rule: P7 stays failed, and 36 more rows are written fo
 - **Judging** as in sections 6 and 7: the same six old jobs, two new fresh readers, the same words. **The marks are the same: P2 8, P3 3, P4 10, P5 10, P6 at most 2, P7 0, P8 10, each for both readers.** P1 is out.
 - **The other 24** get one more fresh reader, for P7 and P8 only: first the offers, then the facts. No bar. A row that fails there is mended or taken out before play, and the count is reported.
 - **All seven pass:** Ryan gets six jobs to read. One fails: it stays failed, and the coordinator decides.
+
+## 12. The second blind run (24 Dec): all seven marks pass
+
+Run `20261224-154216-272-place-blind2`, once. Rows frozen in `4708a212`; its first eight hex digits gave the seed, 1191748114.
+
+**Before it.** Six authors wrote six rows each (`7482c547`, as written); no place was turned down. A fresh reader then read all 58 rows and was strict: nine of the 36 must change. Three had the secret or choice of an older row (burial club office, timber raft landing, honey tree wood), three more hinted at the
+truth or gave no real choice (ice road, truffle wood, white clay diggings), and three did not add up (rented burial vault, locked weaving mill, moor pony pound). The authors mended once: six rows got new truths, and 17 more were repaired. I changed no row myself. Nobody read the rows for sameness again after the mends.
+
+| Mark | Bar | Reader 1 | Reader 2 | |
+|---|---|---|---|---|
+| P2 Take | 8 | 10 | 10 | pass |
+| P3 New ones in the first six | 3 | 6 | 6 | pass |
+| P4 Care | 10 | 12 | 12 | pass |
+| P5 Clear | 10 | 12 | 12 | pass |
+| P6 Alike | at most 2 | 0 | 0 | pass |
+| P7 Hidden told | 0 | 0 | 0 | pass |
+| P8 Possible | 10 | **10** | **10** | pass, with nothing to spare |
+
+- **P8 only just.** Both readers turned down the same two jobs, and only because the place does not suit the town: a courthouse with cells in a village of thirty households (brick field), and nine locks up a hill beside a flat marsh town (flight of locks). Code matches a place to the kind of land, not to the town's size or shape.
+  In play a job's place lies on the map outside the town, which may help with the second but not with the first.
+- **Not taken, by both:** Green Sheets (the job is scrubbing walls) and Forty Chairs, No Legs (a shopping trip). So the weak spot is now a dull task, not a missing reason to care.
+- **The old six measure the reader:** they would take three and three of the six (last time four and four). Average rank, 1 the best: new 8.2 and 8.1, old 12.2 and 12.3. As before, the sheet was not blind to style, so P3 says little.
+- **The other 24, one fresh reader.** First it wrote what it guessed from each offer, as a suspicious player: 0 guesses right, 12 partly, 12 wrong. Told: 0 of 24. Possible: 23 of 24. The one failure was again the town (eleven fishing families in a farming village, truffle wood); the row is mended, now a wagon builder and eleven
+  farms, and that mend is not read blind.
+- Ends of the twelve: 6 person, 2 place, 4 thing.
+- **What this does not show** is the same as in section 10: whether the party gets mixed up in the trouble in play, or whether what is so comes out. The readers are models, not Ryan. And 91 places have no trouble yet.
+- **By the rule:** Ryan gets six jobs to read. They are the first that the seed gave for each of the six towns, not the best six.
