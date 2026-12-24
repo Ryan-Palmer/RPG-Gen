@@ -62,7 +62,7 @@ round and never heal, flee, cast or use a feature, so read the change and not th
 - **At Normal this is a bigger step than the one that put Multiattack at Hard only** (#346: 65% to 44% at its worst). It is built for every difficulty, as asked.
   It is for Ryan: keep it, one breath a fight below Hard, or Hard only. More hero deaths come with "one breath" at Normal, since the fight goes on longer and fewer
   of them are lost early.
-- **No story can meet the dragon yet:** the storyteller cannot name its block until #406 lands, so nothing in play changes today.
+- **A story can meet the dragon once #406 is merged**, and only when the budget allows it: two heroes of level 6 at Hard or with no difficulty, 7 at Normal, 9 at Gentle.
 
 ## 5. What is not done
 

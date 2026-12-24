@@ -266,7 +266,9 @@ Eval mode, 3 seeds, 8 stories a run: head `f219c41d` (`20261224-040643-406-dev-h
 
 - **Changed:** two walking suits of armour, both in `greyhollow-descent` seed 3, now `animated-armor`. They stand in two places, so neither page counts the other.
 - **Kept, rightly:** a giant rat, two skeletons, and two shapes in the dark (a wolf and a zombie).
-- **Kept, and a miss:** "a hollow suit of rusted plate mail" (seed 1) stayed a zombie, because the two orders of the second question disagreed.
+- **Kept, and a miss:** "a hollow suit of rusted plate mail" (seed 1) stayed a zombie. The question answered armour (0.73), but 200 XP
+  more was over the budget: page 4 had made the same being as "Shadowy Figure", a zombie of 50 XP, in the same place. The party then fought both.
 - **What this does not show:** no changed creature was fought, so S1 and S2 say nothing about how a changed block plays. Fewer downed heroes in the new arm is chance. The dev stories make few
   creatures; the evidence that the right block is found is the blind half's (41 of 48 against 20).
-- The storyteller made the same "Silent Sentinel" twice, on pages 6 and 7. The question only changes blocks, so it did not cause that.
+- The storyteller made the same "Silent Sentinel" twice, on pages 6 and 7. The question only changes blocks, so it did not cause that. A creature made twice costs the budget twice, so the second one may lose its right
+  block, as in seed 1.
