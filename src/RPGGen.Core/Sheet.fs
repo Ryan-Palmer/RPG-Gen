@@ -14,7 +14,11 @@ let score (scores: AbilityScores) =
 
 let modifier (character: Character) ability = Rules.modifier (score character.Abilities ability)
 
-let proficiency (character: Character) = Rules.proficiencyBonus character.Level
+/// A hero's by level, a creature's by its stat block's Challenge Rating (#367).
+let proficiency (character: Character) =
+    match character.StatBlock |> Option.bind Srd.tryStatBlock with
+    | Some block -> Srd.blockProficiency block
+    | None -> Rules.proficiencyBonus character.Level
 
 /// Whether the character's class gives them a feature at their level (#27; Features.gained).
 let hasFeature (character: Character) (feature: Features.Feature) = Features.has character.Class character.Level feature
@@ -169,17 +173,18 @@ let private trained (character: Character) (weapon: Srd.WeaponData) =
 let monkWeapon (weapon: Srd.WeaponData) =
     not weapon.Ranged && (not weapon.Martial || weapon.Properties |> List.contains "light")
 
+let private wieldsShield (world: World) (character: Character) =
+    equippedItems world character
+    |> List.exists (function
+        | ShieldItem _ -> true
+        | _ -> false)
+
 /// Martial Arts applies (#27): a Monk "unarmed or wielding only Monk weapons" and not "wearing armor or wielding a
 /// Shield".
 let martialArts (world: World) (character: Character) =
     hasFeature character Features.MartialArts
     && (bodyArmor world character).IsNone
-    && not (
-        equippedItems world character
-        |> List.exists (function
-            | ShieldItem _ -> true
-            | _ -> false)
-    )
+    && not (wieldsShield world character)
 
 /// Rage Damage (#27): "When you make an attack using Strength ... and deal damage", the bonus from the Barbarian
 /// table, while the Rage lasts.
@@ -241,34 +246,59 @@ let attackWith (world: World) (character: Character) (weapon: ItemId option) : A
             let withMartialArts = monk && monkWeapon weaponData
 
             let ability =
-                if weaponData.Ranged then Dexterity
-                elif weaponData.Properties |> List.contains "finesse" || withMartialArts then best
+                // A Dart is Ranged and Finesse: the better of the two (#360).
+                if weaponData.Properties |> List.contains "finesse" || withMartialArts then best
+                elif weaponData.Ranged then Dexterity
                 else Strength
 
             let abilityModifier = modifier character ability
 
+            // Versatile: both hands on it when no Shield is in the way (#360).
+            let weaponDice =
+                if wieldsShield world character then weaponData.Damage else Srd.twoHandedDamage weaponData
+
             // Martial Arts Die: "roll 1d6 in place of the normal damage" of a Monk weapon, when that is better.
             let dice =
-                if withMartialArts && Srd.average martialDie > Srd.average weaponData.Damage then
+                if withMartialArts && Srd.average martialDie > Srd.average weaponDice then
                     martialDie
                 else
-                    weaponData.Damage
+                    weaponDice
+
+            // SRD 5.2.1 "Damage Rolls": a weapon that rolls no dice (the Blowgun) adds no ability modifier (#360).
+            let bonus = if dice.Count = 0 then 0 else abilityModifier
 
             { Name = weaponData.Name
               ToHit = abilityModifier + (if trained character weaponData then proficiency character else 0)
-              Damage = dice |> Dice.plus (abilityModifier + rageDamage character ability)
+              Damage = dice |> Dice.plus (bonus + rageDamage character ability)
               DamageType = weaponData.DamageType
               Ranged = weaponData.Ranged }
     | None, None, first :: _ -> first
     | None, None, [] -> unarmed
 
+/// The conditions that stop a character acting, the heaviest first.
+let incapacitating = [ Unconscious; Petrified; Paralyzed; Stunned; Incapacitated ]
+
+/// SRD 5.2.1 Heavy: Disadvantage with a Heavy weapon for a Strength score under 13 (Melee) or a Dexterity score under
+/// 13 (Ranged). Not for a stat block's own line, which has its numbers already (#360).
+let heavyHampers (world: World) (character: Character) (weapon: ItemId option) =
+    weapon
+    |> Option.bind world.Items.TryFind
+    |> Option.bind (fun item ->
+        match item.Kind with
+        | Weapon key -> Srd.tryWeapon key
+        | _ -> None)
+    |> Option.exists (fun data ->
+        data.Properties |> List.contains "heavy"
+        && not (character.Attacks |> List.exists (fun line -> line.Name = data.Name))
+        && (if data.Ranged then character.Abilities.Dex else character.Abilities.Str) < 13)
+
+/// Held where they are (Grappled, Restrained): Speed 0, so no standing up, no Dodge and no running away (#360).
+let held (character: Character) =
+    character.Conditions.ContainsKey Grappled || character.Conditions.ContainsKey Restrained
+
 /// Characters who can still act.
 let canAct (character: Character) =
-    character.Life = Alive
-    && not (
-        [ Incapacitated; Paralyzed; Petrified; Stunned; Unconscious ]
-        |> List.exists character.Conditions.ContainsKey
-    )
+    character.Life = Alive && not (incapacitating |> List.exists character.Conditions.ContainsKey)
 
 // ---------- Stat-block strikes (#97, docs/combat-rounds.md §6) ----------
 

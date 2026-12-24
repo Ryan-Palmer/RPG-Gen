@@ -17,11 +17,11 @@ let private fillers = set [ "the"; "a"; "an" ]
 /// A name's words ignoring case, numbers, "the"/"a"/"an" and order: "The Chapel Keeper 2" -> "chapel keeper".
 let nameKey (name: string) = Text.words name |> Seq.filter (fillers.Contains >> not) |> Seq.sort |> String.concat " "
 
-/// Words that describe a kind, a role or a look, not a person (docs/evals.md, Recreations, 9 Dec, #58): the SRD
-/// stat block keys and names, plus the creature, role and descriptor words the saved dev runs use in names.
+/// Words that describe a kind, a role or a look, not a person (docs/evals.md, Recreations, 9 Dec, #58): the keys and
+/// names of the stat blocks on offer, plus the creature, role and descriptor words the saved dev runs use in names.
 let private genericWords =
     let statBlockWords =
-        Srd.statBlocks
+        Srd.offeredBlocks
         |> List.collect (fun block -> [ block.Key; block.Name ])
         |> List.collect (fun text -> Regex.Matches(text.ToLowerInvariant(), "[a-z]+") |> Seq.map _.Value |> Seq.toList)
 

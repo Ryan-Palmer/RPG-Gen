@@ -630,6 +630,21 @@ let tests =
                   (deal 6 54)
                   "several sums make the lot"
 
+              Expect.equal
+                  (priced [ "Two platinum, he says." ] [] (deal 6 2000))
+                  (deal 6 2000)
+                  "platinum is 10 gold (#360)"
+
+              Expect.equal (priced [ "An electrum piece, no less." ] [] (deal 6 50)) (deal 6 50) "electrum is 5 silver"
+
+              // "10 Torches", one of them: ten are bought, and the price of one would be wrong (#360).
+              let counted =
+                  match deal 1 10 with
+                  | CreateItem spec :: rest -> CreateItem { spec with Name = "10 Torches" } :: rest
+                  | other -> other
+
+              Expect.equal (priced [] [] counted) counted "a count in the name leaves the charge alone"
+
               let words = "\"Done,\" says Mira, and pays fifteen silver."
 
               Expect.equal

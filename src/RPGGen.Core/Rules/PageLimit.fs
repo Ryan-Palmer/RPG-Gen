@@ -126,7 +126,7 @@ let private own (start: World) (accepted: (int * Op * World) list) =
     | quests -> int64 quests.Length * int64 limits.Reward
 
 /// A sum in words.
-let private money (cp: int64) = Legality.money (int (min cp (int64 System.Int32.MaxValue)))
+let private money (cp: int64) = Text.money (int (min cp (int64 System.Int32.MaxValue)))
 
 /// What the party may gain, in cp: `own`, and what they pay and hand over.
 let private room (start: World) (accepted: (int * Op * World) list) (after: World) =
@@ -156,7 +156,7 @@ let over (accepted: (int * Op * World) list) (after: World) : (int * string) lis
                     if int64 cp + worth > int64 limit then
                         Some(
                             index,
-                            $"a promise to the party may be worth no more than they may gain in coin and treasure on one page, at most {Legality.money limit}; leave the PromiseReward out"
+                            $"a promise to the party may be worth no more than they may gain in coin and treasure on one page, at most {Text.money limit}; leave the PromiseReward out"
                         )
                     else
                         None
@@ -187,6 +187,17 @@ let over (accepted: (int * Op * World) list) (after: World) : (int * string) lis
 
         let most = room start accepted after
 
+        /// The promise this gain looks like, to be written as one: a thing its promiser holds, or the very sum owed.
+        let asPromise (op: Op) (gain: int64) =
+            Promises.opened start
+            |> List.tryFind (fun promise ->
+                match op with
+                | TransferItem(item, _) when start.Items.ContainsKey item -> Promises.holds start promise.From item
+                | _ -> gain = int64 promise.Cp)
+            |> Option.map (fun promise ->
+                $" (if this is what {start.Characters[promise.From].Name} promised, write a KeepPromise instead)")
+            |> Option.defaultValue ""
+
         let _, refused =
             gains
             |> List.fold
@@ -197,7 +208,7 @@ let over (accepted: (int * Op * World) list) (after: World) : (int * string) lis
                         left,
                         refused
                         @ [ index,
-                            $"with no payment, promise paid or quest completed behind it, the party gains at most {money most} in coin and treasure on one page, all members together, won roll or not; leave the {Denials.opName op} out" ])
+                            $"with no payment, promise paid or quest completed behind it, the party gains at most {money most} in coin and treasure on one page, all members together, won roll or not{asPromise op gain}; leave the {Denials.opName op} out" ])
                 (most, [])
 
         promises @ refused

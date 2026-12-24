@@ -1,4 +1,4 @@
-// Push-to-talk (#45) against the fake engine, with Chromium's fake microphone (it beeps): hold F2 or the Speak button,
+// Push-to-talk (#45) against the fake engine, with a microphone that hears one steady tone: hold F2 or the Speak button,
 // and the fake engine's words are written into the quill, never sent. Silence, a slip of a press, a refused microphone,
 // a sidecar that is off and a page being written are each answered.
 import { expect, test } from "@playwright/test";
@@ -17,15 +17,54 @@ const quill = (page: BrowserPage) => page.locator("#input");
 const speak = (page: BrowserPage) => page.locator("#dictate");
 const note = (page: BrowserPage) => page.locator("#status");
 
-/** A new story from the first tale, opened; what the page posts is noted. */
-async function open(page: BrowserPage, request: APIRequestContext) {
-  const begun = await request.post("/api/stories", { data: {} });
+/** A microphone that hears one steady tone, this loud. A second recorder on it counts the pieces of sound it was given,
+ *  so that a test waits until sound was really recorded: a busy machine can take seconds to begin. */
+const microphone = (page: BrowserPage, loudness: number) =>
+  page.addInitScript((loudness) => {
+    const Recorder = window.MediaRecorder; // the real one: a test may break the page's
+    const start = Recorder.prototype.start;
+    navigator.mediaDevices.getUserMedia = async () => {
+      const context = new AudioContext();
+      const volume = context.createGain();
+      volume.gain.value = loudness;
+      const out = context.createMediaStreamDestination();
+      const source = context.createOscillator();
+      source.connect(volume).connect(out);
+      source.start();
+      const pieces = { recorded: 0 };
+      Object.assign(window, { pieces });
+      const second = new Recorder(out.stream);
+      second.addEventListener("dataavailable", (event) => (pieces.recorded += event.data.size > 0 ? 1 : 0));
+      start.call(second, 100);
+      return out.stream;
+    };
+  }, loudness);
+
+test.beforeEach(({ page }) => microphone(page, 0.5));
+
+/** Speak for a while: ten pieces of a tenth of a second are recorded. */
+async function talk(page: BrowserPage) {
+  await expect(speak(page)).toHaveAttribute("data-state", "recording");
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { pieces: { recorded: number } }).pieces.recorded))
+    .toBeGreaterThan(10);
+}
+
+/** A story of the test's own, open at its opening page. */
+async function newStory(request: APIRequestContext): Promise<string> {
+  const begun = await request.post("/api/stories/silver-compass/fork", { data: { Page: 0 } });
   expect(begun.ok()).toBe(true);
+  return ((await begun.json()) as { Id: string }).Id;
+}
+
+/** A new story, opened; what the page posts is noted. */
+async function open(page: BrowserPage, request: APIRequestContext) {
+  const id = await newStory(request);
   const posted: string[] = [];
   page.on("request", (sent) => {
     if (sent.method() === "POST") posted.push(new URL(sent.url()).pathname);
   });
-  await page.goto(`/#/${begun.headers()["x-story-id"]}`);
+  await page.goto(`/#/${id}`);
   await expect(page).toHaveURL(/\/0$/); // the story is shown: the address names its page
   await expect(quill(page)).toBeEnabled();
   return posted;
@@ -33,11 +72,10 @@ async function open(page: BrowserPage, request: APIRequestContext) {
 
 const sentTurns = (posted: string[]) => posted.filter((url) => url.endsWith("/turns"));
 
-/** Hold the key long enough for the fake microphone to beep. */
-async function holdKey(page: BrowserPage, milliseconds = 1500): Promise<void> {
+/** Hold the key and speak. */
+async function holdKey(page: BrowserPage): Promise<void> {
   await page.keyboard.down("F2");
-  await expect(speak(page)).toHaveAttribute("data-state", "recording");
-  await page.waitForTimeout(milliseconds);
+  await talk(page);
   await page.keyboard.up("F2");
 }
 
@@ -48,7 +86,7 @@ test("holding F2 writes the words after what was typed, and sends nothing", asyn
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
   await expect(page.locator("#voice")).toHaveAttribute("data-hushed", "true");
   if (takeScreens) await page.screenshot({ path: path.join(screens, "dictation-listening.png") });
-  await page.waitForTimeout(1500);
+  await talk(page);
   await page.keyboard.up("F2");
 
   await expect(quill(page)).toHaveValue(`Bram says: ${heard}`);
@@ -66,7 +104,7 @@ test("holding the Speak button does the same, and keeps the focus in the quill",
   await speak(page).hover();
   await page.mouse.down();
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
-  await page.waitForTimeout(1500);
+  await talk(page);
   await page.mouse.up();
   await expect(quill(page)).toHaveValue(heard);
   await expect(quill(page)).toBeFocused();
@@ -75,27 +113,24 @@ test("holding the Speak button does the same, and keeps the focus in the quill",
 
 test("a slip of a press records nothing", async ({ page, request }) => {
   const posted = await open(page, request);
-  await holdKey(page, 50);
+  // Let go as the recording begins, from inside the page: a press timed from here is long on a busy machine.
+  await speak(page).evaluate((button) =>
+    new MutationObserver((_, watching) => {
+      if ((button as HTMLElement).dataset.state !== "recording") return;
+      watching.disconnect();
+      document.dispatchEvent(new KeyboardEvent("keyup", { key: "F2" }));
+    }).observe(button, { attributeFilter: ["data-state"] }),
+  );
+  await page.keyboard.down("F2");
   await expect(note(page)).toContainText("while you speak");
+  await page.keyboard.up("F2");
   await expect(speak(page)).toHaveAttribute("data-state", "idle");
   await expect(quill(page)).toHaveValue("");
   expect(posted).not.toContain("/api/dictation");
 });
 
 test("silence writes no words", async ({ page, request }) => {
-  // A microphone that hears nothing at all.
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      const context = new AudioContext();
-      const silence = context.createGain();
-      silence.gain.value = 0;
-      const out = context.createMediaStreamDestination();
-      const source = context.createOscillator();
-      source.connect(silence).connect(out);
-      source.start();
-      return out.stream;
-    };
-  });
+  await microphone(page, 0);
   await open(page, request);
   await holdKey(page);
   await expect(note(page)).toContainText("I heard no words");
@@ -139,7 +174,7 @@ test("while a page is being written the microphone rests", async ({ page, reques
   await page.keyboard.up("F2");
   await expect(note(page)).toContainText("The quill is resting");
   expect(posted).not.toContain("/api/dictation");
-  await expect(speak(page)).toBeEnabled({ timeout: 30_000 });
+  await expect(speak(page)).toBeEnabled();
 });
 
 test("sending the quill's words while still speaking drops the recording", async ({ page, request }) => {
@@ -150,7 +185,7 @@ test("sending the quill's words while still speaking drops the recording", async
   await quill(page).press("Enter");
   await expect(speak(page)).toHaveAttribute("data-state", "idle");
   await page.keyboard.up("F2");
-  await expect(speak(page)).toBeEnabled({ timeout: 30_000 });
+  await expect(speak(page)).toBeEnabled();
   await expect(quill(page)).toHaveValue("");
   expect(posted).not.toContain("/api/dictation");
 });
@@ -176,7 +211,7 @@ const openTracks = (page: BrowserPage) =>
 async function endedBy(page: BrowserPage, meanwhile: () => Promise<unknown>): Promise<void> {
   await page.keyboard.down("F2");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
-  await page.waitForTimeout(1500);
+  await talk(page);
   await meanwhile();
   await expect(quill(page)).toHaveValue(heard);
   await expect(speak(page)).toHaveAttribute("data-state", "idle");
@@ -221,7 +256,7 @@ test("Escape drops the recording", async ({ page, request }) => {
 
 test("words for a story the reader has left are not written", async ({ page, request }) => {
   await open(page, request);
-  const other = (await request.post("/api/stories", { data: {} })).headers()["x-story-id"]!;
+  const other = await newStory(request);
   await page.route("**/api/dictation", async (route) => {
     await page.evaluate((id) => (location.hash = `#/${id}`), other);
     await expect(page).toHaveURL(new RegExp(`${other}/0$`));
@@ -237,7 +272,7 @@ test("clicking Speak starts, and clicking again stops", async ({ page, request }
   await open(page, request);
   await speak(page).click();
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
-  await page.waitForTimeout(1500);
+  await talk(page);
   await speak(page).click();
   await expect(quill(page)).toHaveValue(heard);
   expect(await openTracks(page)).toBe(0);
@@ -247,7 +282,7 @@ test("a screen reader's click, with no pointer, starts and stops", async ({ page
   await open(page, request);
   await speak(page).dispatchEvent("click");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
-  await page.waitForTimeout(1500);
+  await talk(page);
   await speak(page).dispatchEvent("click");
   await expect(quill(page)).toHaveValue(heard);
 });
@@ -258,7 +293,7 @@ test("tabbing away from a held Speak button ends the recording", async ({ page, 
   await speak(page).focus();
   await page.keyboard.down("Space");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
-  await page.waitForTimeout(1500);
+  await talk(page);
   await page.keyboard.press("Tab");
   await expect(quill(page)).toHaveValue(heard);
   await page.keyboard.up("Space");

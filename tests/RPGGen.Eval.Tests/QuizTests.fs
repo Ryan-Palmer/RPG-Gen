@@ -6,40 +6,15 @@ open Expecto
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number summary events : Page =
-    { Number = number
-      Input = if number = 0 then "" else "We go on."
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = None
-      Interpreted = None
-      Cast = None
-      Setting = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = ""
-      Summary = summary
-      Narration = ""
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Input = if number = 0 then "" else "We go on."
+        Events = events
+        Summary = summary }
 
-let private openingEvents =
-    lazy (Setup.opening Samples.compass |> Result.defaultWith (fun errors -> failtest $"%A{errors}"))
+let private openingEvents = lazy (Builders.compass.Value)
 
 let private world = lazy (Evolve.fold Evolve.empty openingEvents.Value)
 

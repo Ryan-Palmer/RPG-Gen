@@ -24,6 +24,8 @@ type Drawn =
         Timings: Map<string, float>
         GpuBefore: int
         GpuAfter: int option
+        /// Why the CPU read the words of one of the pictures (#34).
+        WordsOnCpu: string option
         Error: string option
     }
 

@@ -224,7 +224,6 @@ type StoryView =
     {
         Header: HeaderView
         Pages: Page list
-        Sheet: string // the Phase 1 text page's sheet: the players' view below, as text
         /// The sheet the suggester and the asker read (Suggest.prompt, Questions.prompt). It still describes the places in
         /// sight, which the page must not, so it is never sent.
         [<JsonIgnore>]
@@ -240,6 +239,9 @@ type StoryView =
         /// Every player character is dead (#126): the tale ends here. The page closes the book under the last page and
         /// offers tear-out and fork in place of the quill; the server refuses new turns.
         Ended: bool
+        /// The last page's picture has still to be drawn (#363; `Pictures.plateToCome`, set by the server). Any other plate
+        /// without a picture stays without.
+        PlateToCome: bool
         Dice: PageDice list
         /// Each page's music mood, in page order (#47; MusicMoods.ofPages).
         Moods: string list
@@ -706,7 +708,7 @@ let private unnamedArcMade (pages: Page list) (world: World) =
 let bracket (written: string option) =
     written |> Option.map (fun pronouns -> $" ({pronouns})") |> Option.defaultValue ""
 
-/// The Phase 1 text page's sheet, written from the players' view only (never from the model's state slice, which
+/// The sheet the suggester and the asker read, written from the players' view only (never from the model's state slice, which
 /// holds hidden exits, people's attitudes and hit points, facts and lore).
 let playersSheet
     (title: string)
@@ -811,28 +813,13 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
         |> Seq.sortBy (fun place -> not place.Here, place.Name)
         |> Seq.toList
 
-    let sheetWith places = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
-
     let map = mapView story.Pages world
-
-    // The sheet the page reads knows what the map knows.
-    let shownPlaces =
-        map.Places
-        |> List.sortBy (fun place -> not place.Here, place.Name)
-        |> List.map (fun place ->
-            { Id = place.Id
-              Name = place.Name
-              Description = if place.State = "visited" then place.Description else "not visited yet"
-              Here = place.Here
-              Visited = (place.State = "visited")
-              Exits = place.Ways })
 
     { Header =
         { headerView story.Header with
             MayFollow = Sequel.mayFollow world }
       Pages = story.Pages |> List.map forPlayers
-      Sheet = sheetWith shownPlaces
-      TableSheet = sheetWith places
+      TableSheet = playersSheet story.Header.Title (clock world.Clock) world.Weather party places quests
       Party = party
       Quests = quests
       Map = map
@@ -866,6 +853,7 @@ let ofStoryWithPortraits (portraitsOf: CharacterId -> string list) (story: Store
       Chapters = chapters
       Recap = Recap.ofPages story.Pages chapters
       Ended = World.partyDead world || StoryArc.closed world
+      PlateToCome = false
       Dice =
         // Each page's dice from the world before it (a round page's order of battle is that page's fight).
         story.Pages
@@ -1019,7 +1007,8 @@ let creation: CreationView =
       Difficulties =
         [ { Key = StoryDifficulty.Gentle
             Name = "Gentle"
-            About = "Fewer and weaker foes: the SRD's Low encounter budget." }
+            About =
+              "Fewer and weaker foes: the SRD's Low encounter budget. Once a fight, a blow that would fell a hero leaves them at 1 hit point." }
           { Key = StoryDifficulty.Normal
             Name = "Normal"
             About = "A fair fight: the SRD's Moderate encounter budget." }

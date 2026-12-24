@@ -89,6 +89,25 @@ let tests =
                       why
           }
 
+          test "a child is one by who their look, else their concept, says they are" {
+              let wren = person "Wren" "A dwarf child, red braids"
+
+              for who, child, why in
+                  [ wren, true, "a child"
+                    { wren with Pronouns = None }, true, "in a log before #311"
+                    { wren with
+                        Pronouns = Some Pronouns.It },
+                    false,
+                    "no person"
+                    person "Ada" "a tired woman with a child on her hip", false, "the first word"
+                    { person "Pip" "patched coat" with
+                        Concept = "a boy of the docks" },
+                    true,
+                    "the concept"
+                    person "Keeper" "stooped, grey robe", false, "nothing says" ] do
+                  Expect.equal (Portraits.isChild who) child why
+          }
+
           test "a fork or a tear-out keeps no clip of someone who has no look yet" {
               let page look =
                   { NotebookPromptTests.blank 0 with

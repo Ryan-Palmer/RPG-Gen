@@ -1,0 +1,224 @@
+# Why every page sounds the same (#381, with #387, #388 and #393)
+
+23 December 2026. The cause, a proposal and its marks, all written before any run. Counts are over the 65 stories of #358 (1,091 turn
+pages), by `spikes/same-images-381/trace.fsx` and `shape.fsx`. No model was used.
+
+## 1. In short
+
+- **"Heavy" is the model's own voice.** It is on 95% of opening pages, 94% of pages 1 to 3 and 92% after page 25, and on 85% of the pages where nothing in the
+  Narrator's request holds it. Our own three worlds (533 words) never use it.
+- **The rhythmic thud builds up.** In the 18 stories of about 20 pages or more, "rhythm" goes from 65% of pages (1 to 8) to 78% (9 and later), and thuds and scrapes from
+  52% to 69% (means over stories, `build-up.fsx`). The first version of this line said 50% to 78% and 38% to 71%. That was five stories only, with a sixth left out that
+  falls, so it was too strong. The stories differ widely: the rise is 13 points give or take 6 for "rhythm", and 17 give or take 8 for thuds. The plan, the state and the beat carry these on. So there are two faults, and one cure may not reach both.
+- **Every page is the same length.** The beat has 63 words and the page 144, whether nothing happened or four things did. The added 80 words are more of the
+  same prose as the beat, no more scenic than the beat itself.
+- **Proposal:** two changes of wording, a length set by code, and the last page's beat shown to both writers (#393). What follows about *why* is a guess
+  until run 1, which changes one thing at a time.
+
+A reviewer read the first version of this note (8b0f6975) and found that it claimed too much: that nothing builds up, that scenery on top of the beat was
+the fault, and that the ending line does most of the dark endings. The counts did not show these. This version is corrected, and the marks are changed.
+No run had been made.
+
+## 2. The counts
+
+**Uses in 1,000 words of each text**
+
+| Text | Words each | heavy | rhythm | weather, air, smell |
+|---|---|---|---|---|
+| Our own three worlds (533 words in all) | - | 0 | 0 | - |
+| Plan (the notebook) | 238 | 5.2 | 4.6 | 12.6 |
+| Summary, one sentence | 18 | 2.7 | 3.0 | 14.3 |
+| Shot, one line for the picture | 29 | 1.5 | 0.2 | 17.7 |
+| **Beat** | 63 | **9.5** | **6.3** | **30.7** |
+| **Opening page** | 151 | **10.1** | **4.9** | **31.2** |
+| **Turn page** | 144 | **10.9** | **5.9** | **31.4** |
+| **Round page in a fight** (no plan is shown) | 150 | **11.2** | **3.5** | **35.8** |
+
+The beat is already asked for in "plain sentences", with no word about the senses, and it is as heavy as the page. So the Narrator's sense line may do little,
+and asking for plain words may do little too. The one-line texts use the word a quarter as often.
+
+**What each source carries to the page.** "Nothing" means that the word is in no part of the Narrator's request.
+
+| Word | On the page | If the beat has it | If only the state has it | If only the story so far has it | If nothing has it |
+|---|---|---|---|---|---|
+| heavy | 93% | 98% of 571 | 90% of 325 | 87% of 202 | **85% of 137** |
+| rhythmic | 75% | 94% of 420 | 69% of 289 | 67% of 224 | **61% of 302** |
+| shadow | 51% | 81% of 310 | 44% of 240 | 50% of 181 | 35% of 437 |
+| thud, scrape | 61% | 94% of 409 | 54% of 331 | 53% of 267 | 30% of 275 |
+| salt, brine | 53% | 91% of 182 | 67% of 440 | 60% of 156 | 22% of 395 |
+
+("Only" means not in the beat; it may be in another source too.) These are saved pages, so they show what goes together, not what causes what.
+
+- **The beat** has "heavy" on 42% of pages when neither the state nor the DM note has it, 51% when only the state does and 61% when the note does. For
+  "rhythmic": 24%, 43% and 54%. Part of that is the same story telling of the same thud.
+- **The worn-phrase note goes with fewer repeats** of some words. Of pages with the word on one of the last eight pages, "rhythm" is on 66% if the note holds it and
+  79% if not; "silence" 22% and 45%; "heavy" 92% and 95%; "shadow" and thuds hardly differ. #381 asks to name single words there. That was ruled out for this
+  ticket (Gemma then uses them more, `holly-lessons.md`), and these counts do not overturn it: the note picks words that have just
+  peaked, so part of the fall would come by itself. The coordinator kept the rule for this round (section 5, G11).
+
+**Endings (#387).** 56% of last sentences are dark, against 30% of all other sentences, so about 26 points are special to the ending. The beats, which have no line about
+endings, show 45% against 33%. If the beat ends dark the page does 66% of the time, and if not 48%. Beats end dark 49% of the time when the DM note holds such a word
+and 25% when it does not; a pushed complication makes no difference (45% and 45%).
+
+**Length (#388).** No event that moves the story on: 62 words of beat, 145 of page. Four or more: 64 and 145. The middle 80% of pages have 135 to 154 words.
+
+## 3. The measure
+
+`RPGGen.Eval sameness <run>` ([evals.md](../evals.md), "Sameness"), committed before any change. The ten house words are chosen from the run itself, so a new
+favourite counts against the change. **It can be fooled**, and the review showed how, on the 120 pages chosen then (the new gate pages: 47, 46 and 52 as saved, 26, 44 and 28 when cut):
+
+| The saved pages, edited by a script | HouseShare | HouseRate | DarkEndings |
+|---|---|---|---|
+| as saved | 48 | 48 | 55 |
+| cut to the asked length | 32 | 45 | 32 |
+| ten words swapped for others with the same sense | 30 | 30 | 39 |
+
+So a shorter page alone lowers the share, and other words for the same image lower everything. Only a reader can see the second. Two marks below are for that.
+
+## 4. The proposal
+
+1. **The Narrator** (one prompt, and one line that code writes):
+   - follow the people (what they do, say, want and feel), with one detail of the place at most, in place of "add sight, sound, smell and
+     feeling";
+   - end when the beat is told, on what a person did, said or learned, in place of "invites the next deed";
+   - a length from code: 50 to 80 words when nothing moved the story on, 80 to 110 for one such event, 110 to 150 for more.
+     Openings and fights keep today's length.
+2. **The Resolver's beat** (one line): who does what, who answers and how it turns out, with no scenery. It is tested whatever change 1 does, because the beat
+   is as heavy as the page and a shorter page is mostly beat.
+3. **The last page's beat** shown to both (section 7).
+
+No words are listed or forbidden, and no call is added.
+
+## 5. The runs and their marks
+
+**Run 1, which part of the Narrator's request does what** (`narrate.fsx play tune`; approved, in the queue). 72 saved turns told again by the Narrator alone, with the same beat and
+facts. Arms: head twice (noise); the sense line taken out; the new people line in its place; the new ending line; 50 to 80 words; no worn note; temperature 1.3; and
+change 1 whole. It has no pass mark: it picks the wording. **Guesses, written first:** `nosense` moves `HouseRate` by less than 5; `short` moves the share and not the
+rate; `ending` lowers `DarkEndings` by 10 points or more.
+
+**Run 1b, the Resolver's side** (its own request): the Resolver and then the Narrator, for change 2's line and for section 7. At most two rounds of tuning in all.
+
+**Run 2, the gate,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
+both). The Resolver and the Narrator write each page again. Arms: head, head2, change 1, changes 1 and 2, changes 1 to 3. "Head" below is the mean of the two heads,
+and "cut" is head's own pages cut to the asked length. The largest set that passes everything is taken, and the next smaller one if it does not.
+
+| Mark | Passes when |
+|---|---|
+| G1 `HouseShare` | at most two thirds of head, and at least 3 points under cut |
+| G2 `HouseRate` | falls by a fifth or more (cut alone gives about a twentieth) |
+| G3 no new favourite | no word is used more often in 1,000 words than head's first word (the script prints this before run 2) |
+| G4 `DarkEndings` | at most 38% (other sentences: 30%) |
+| G5 length | busy pages at least 30 words longer than quiet ones; 80% of pages from 10 words under the asked range to 10 over it, spoken lines left out |
+| G6 the beat is told | `BeatKept` (house words left out) at most 6 points below head; game words on at most 5% of pages |
+| G7 faithful | blind readers, all 120 pairs, beat and facts shown: pages that leave out something that matters, and pages that add an event, each at most 5 points more than head |
+| G8 better | the same readers prefer new in 60% or more of the pairs where they choose |
+| G9 the place | "could you picture the place?": yes at most 5 points less often than for head |
+| G10 the images | 20 sets of 6 pages from unlike stories, one set of each arm side by side: readers name head as the set that repeats itself more in 70% or more |
+
+Two blind Opus readers; a mark takes the mean of the two, and their agreement is reported. Head against head2 is read as well, mixed in, as the control. If the readers tell those two
+apart by more than 10 points in G8 or G10, the reading is not used. Length is counted without spoken lines, so a line that #379 has somebody say counts against neither change.
+G9 has a margin because without one a page just as good would fail about half of the time.
+
+**Run 3, in play:** the dev set, 3 seeds, head and new: G1 to G6, no failed turn, first op rejections within the spread of the saved dev runs, and the `resolver-labelled` sets
+against head for change 2. Then the long set, 2 seeds (six stories of 24 turns), head and new, for the mark that the coordinator asked for on 23 December, before any run:
+
+| Mark | Passes when |
+|---|---|
+| G11 the long story | on pages 9 and later (each story counts the same), "rhythm" and "thud, scrape" are each on at least 15 points fewer pages than with head, and are used no more often in 1,000 words |
+
+Two sets of six stories from the same build differ by luck: 19 times in 20 the fall is under 14 points for "rhythm" and under 12 for thuds (`build-up.fsx`), so 15 is just outside the noise.
+The rise from pages 1 to 8 is reported and is no mark, because it differs too much from story to story (standard deviation 26 and 34 points).
+If changes 1 to 3 pass the rest and fail G11, one arm that names single worn words may be proposed. It needs a control that shows regression to the mean,
+because the note picks words that have just peaked. Today's worn note stays as it is in this round.
+
+#388 is about whole stories: two readers also compare 12 stories whole.
+`LengthOk` (90 to 160 words) becomes G5 for the new build.
+
+**Refusals and failed rolls** (added 23 December, before any run; #392 asked). The length rule counts events, and a refusal or a failed roll is no event.
+Of 431 saved pages with no event, 363 hold one (139 a refusal), and so do 11 of the 13 in the tuning set and 33 of the 41 in the gate set. So a page of 50 to 80 words may lose the reason
+why an act did not work. After run 1 those 11 pages of `all` are read beside `head` for it. If two or more leave out a refusal, a failure or its reason that `head` tells, such a page is asked for 80 to 110 words,
+before the wording is frozen. In run 2, G7 is also reported for these pages alone.
+
+If nothing passes, this note says so and nothing is built. #381's own mark is that the shares fall by half; G1 is softer, and that will be said.
+
+## 6. Beside #379 (people answer in words)
+
+#379 changes none of the prompt lines above. It adds the spoken words to the end of the beat, and a note after "Tell it." that ends "The page is
+no longer for it." Whoever lands second drops that sentence, so the length line rules. Change 2 keeps the words "the Beat", which #379's
+Resolver note refers to. #379's own length mark counts all words, and it reports the words outside quotation marks beside it.
+
+## 7. The last page's words (#393)
+
+Written 23 December, before any run. #393 asks to show the storyteller the last page, because details drift. That could make the voice copy itself, so
+it is one question with #381 and is measured in the same runs. The rows are the 28 of #368 (`long-story-reading.md`) where the last page held the
+answer. Two readers sorted them, each without the other's answers: they agree on where
+the mistake starts in 23 of 28, and on what the beat holds in 26.
+
+**What the 28 rows say**
+
+| Where the wrong statement starts | Reader 1: rows, held by the last *beat* | Reader 2 |
+|---|---|---|
+| Resolver's beat | 15, 10 | 14, 10 |
+| Storyteller's own words | 8, 6 | 7, 3 |
+| Player's words, told as true | 4, 2 | 4, 2 |
+| Code's dice or refusal | 1, 1 | 3, 2 |
+| **All** | **28, 19** | **28, 17** |
+
+- **Showing it to the storyteller alone can reach 7 or 8 of the 28 at the most.** Half start in the Resolver, which does not see the last page either.
+- **The last beat is enough for 17 to 19 of 28.** Both steps are shown one summary line of the last page, and the beat behind it is dropped: the shield
+  clattered to the floor; the locket hit the man's teeth; the smugglers vanished into the cave.
+- **Of the nine that both leave**, three are the opening page, which has no beat (#386 now tells the Resolver the opening's event). One has a wrong beat and a right page.
+  Five are details of the telling: a wooden bucket that turns iron, heavy boots that turn thin, oars and then an engine, a
+  climb that turns into a descent, a fall that goes too far.
+- **Scenery feeds the drift.** Three of those five are scenery that nobody recorded. Less of it (change 1) leaves less to contradict. This is a guess that the
+  run can test.
+
+**What it costs and what it may do to the voice** (1,035 pages; `last-page.fsx`):
+
+| Text of the last page | Tokens | Phrases of four words that a page shares with it today |
+|---|---|---|
+| summary (shown today) | 28 | 0.0% |
+| beat | 92 | 0.2% |
+| last paragraph | 134 | 0.5% |
+| whole page | 212 | 0.7% |
+
+A page shares 2.6% with its own beat, which it is shown. So today there is almost no copying from the last page, and any rise will be easy to see.
+The beat has the stock words as often as the page (section 2), so it is a risk too, but there is less of it.
+
+**Nothing hidden may reach the storyteller through it.** Of 1,035 saved beats, 4 name something that the players' view of the next page still hides (a fish market not
+yet found, a man not yet named). So the storyteller's copy goes through the same check as facts and lore (`PlayersView.namesHidden`): a beat that names something hidden is
+left out and the summary line stands alone. A test covers it. This is a condition for landing, whatever the marks say. The Resolver sees everything already.
+
+**Proposal: change 3.** In the Resolver's and the storyteller's request, the last page's beat stands after the story so far, as what happened just before this
+page. Nothing new is written or stored. The paragraph and the whole page are tried beside it, and **the smallest text that passes is taken**.
+"Only the facts that code can take" is what the state holds already. The drift is in what no op recorded, so code has nothing more to give.
+
+**The runs**
+
+- **Run 1b, tuning** (its own GPU request): the 28 rows' pages, 3 times each. The Resolver and then the storyteller write the page again. Arms: head twice,
+  last beat, last paragraph, last page. The storyteller has the wording of run 1.
+- **The gate pages:** 35 fresh rows from 25 stories of #358 that #368 did not read, frozen in `spikes/same-images-381/last-page-rows.json`. Two readers each judged
+  162 candidate pages against the page before, by #368's rule, before any run. They agree on 35, and 11 more were found by one only (left out).
+  14 have weight 1, 20 weight 2 and one weight 3. #358's readers had marked every candidate for some contradiction, so this is no rate.
+- **Run 2** plays its 120 pages once and the 35 rows 3 times.
+
+Random pages cannot measure this: #368 found 28 such rows on 1,214 pages, about 3 in 120. The rows were chosen because they went wrong, so some
+will come right by chance. That is why head plays them again, twice.
+
+| Mark | Passes when |
+|---|---|
+| D1 fewer contradictions | on the fresh rows, two blind readers (last page and new page shown, the arm hidden) find at most half as many pages against the last page as with head |
+| D2 none made | on the 120 random pages, at most 3 more pages against the last page than with head |
+| D3 the voice | `HouseShare` and `HouseRate` at most 2.5 above change 1 alone, and G1 and G2 still hold |
+| D4 no copying | phrases of four words shared with the last page: at most 2 points above head |
+| D5 no loop | in play (run 3), `HouseShare` of pages 9 and later at most 5 points above pages 1 to 8. Only play can show this, because the words come round again |
+| D6 speed | the time to the storyteller's first words at most 0.2 s longer at the median, in play mode; the Resolver's extra time is reported |
+
+If D1 passes and D3 or D4 fails, the next smaller text is tried. If the beat itself fails, #393 waits for change 2. The changes land in separate commits, so each can be taken back.
+
+**Neighbours that change what the Narrator is sent:** #379 (spoken words), #385 and #386 (who cannot act; the opening's event), #392 (false claims) and #400 (round
+pages). #400 rebuilds a round page's request, which
+change 3 leaves alone. Change 1's fixed instructions do reach round pages: they get a length line that keeps 90 to 160 words, and run 3 also plays the
+`combat` set, head and new, with its own round-page marks. #392 owns the four rows that begin with the player's words. Its note comes before the length
+line, which stays last. A beat can carry an old false claim forward, so D1's readers' misses are checked for that. Whoever lands
+second runs its gate again.

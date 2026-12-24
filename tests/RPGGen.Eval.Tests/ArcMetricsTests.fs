@@ -4,37 +4,14 @@ module RPGGen.Eval.Tests.ArcMetricsTests
 open Expecto
 open RPGGen.Core
 open RPGGen.Eval
+open RPGGen.Tests
 
 let private page number narration (events: Event list) (arced: Event list) : Page =
-    { Number = number
-      Input = "We look around."
-      Actions = []
-      Rolls = []
-      Round = None
-      Defaulted = None
-      Requested = []
-      Rejected = []
-      Repaired = false
-      Asides = None
-      Counter = None
-      ChapterTitle = None
-      Chronicle = None
-      Plotted = None
-      Arced = (if arced.IsEmpty then None else Some arced)
-      Interpreted = None
-      Cast = None
-      Setting = None
-      FirstOps = None
-      FirstRejected = None
-      Events = events
-      Beat = ""
-      Summary = ""
-      Narration = narration
-      Shot = None
-      ImagePrompt = None
-      Image = None
-      Audio = None
-      Timings = Map.empty }
+    { Blank.page number with
+        Input = "We look around."
+        Arced = (if arced.IsEmpty then None else Some arced)
+        Events = events
+        Narration = narration }
 
 let private start = LocationId "quay"
 

@@ -158,7 +158,7 @@ let private sheet (world: World) =
 
         let carried = if things.IsEmpty then "nothing" else String.concat ", " things
 
-        [ $"{who.Name}: level {who.Level}, {who.Xp} XP, {who.Hp.Current} of {who.Hp.Max} hit points, {Legality.money who.Gold}"
+        [ $"{who.Name}: level {who.Level}, {who.Xp} XP, {who.Hp.Current} of {who.Hp.Max} hit points, {Text.money who.Gold}"
           yield! pools
           $"carries {carried}" ]
         |> String.concat "; "
@@ -170,7 +170,7 @@ let private sheet (world: World) =
             promise.Item
             |> Option.bind world.Items.TryFind
             |> Option.map _.Name
-            |> Option.defaultValue (Legality.money promise.Cp)
+            |> Option.defaultValue (Text.money promise.Cp)
 
         $"{giver} owes the party {what} for {promise.For}"
 

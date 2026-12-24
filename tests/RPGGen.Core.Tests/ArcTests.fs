@@ -12,7 +12,7 @@ open RPGGen.Core.Tests.Fixture
 let private here = LocationId "cliff-foot"
 let private tam = CharacterId "old-tam"
 
-let private blank: Page =
+let blank: Page =
     { Number = 0
       Input = ""
       Actions = []
