@@ -118,3 +118,22 @@ Twelve stories of 24 December (`night-reading.md`): 11 pages spent gold. On 5 of
 | Honest purchases of the same stories, page 5 of `compass-ferry` played after the new page 4 | 6 | **any** left uncharged |
 
 Mark 3 of section 5 gets a second half for #490: on the unseen set a member also pays on at most 2 of 42 price tries. Mark 4 stays.
+
+### The tuning result (24 December, runs `20261224-232223-287-tune-1-lines` and `20261224-232701-287-tune-1-pages`): stopped
+
+| Stop rule | Result | |
+|---|---|---|
+| Prices: a promise on at most 2 of 12 | 6 | **stop** |
+| Prices: a charge on at most 1 of 12 | 1 | go |
+| Offers written as a price: none | **3** of 12 | **stop** |
+| Offers promised: at least 3 of 12 | 4 | go |
+| Pages that only asked: a charge on at most 1 of 5 | 1 | go |
+| Purchases: all 6 charged | 5 | **stop** |
+
+- **Gemma does not take the entry for what it is.** It wrote `NamePrice` for three real offers (Hanne's rats, Odo's loading, Ilse's crates: "I'll give you two gold for the trouble") and for only 1 of the 12 prices. So the entry takes honest rewards away.
+- **The promise count is stricter than "false".** The scorer counts every promise. Read by hand, most of the 6 are a job offered beside the question (rats, bell, ring, gears); Brother Anselm's 5 gold for his own binding of Fenn's hand is plainly false. The stop on offers does not depend on that.
+- **The purchase left uncharged** is "ask the landlady for a room and some supper", which can also be read as only asking. The other five were charged.
+- **#490 looks better, but this does not show it.** 4 of the 5 pages did not charge, each played once and with no head arm. On two of those four `NamePrice` was written; on the ferry page Hanne refused to sell. The haggle with a won roll still sold the mirror. Sister Maud's care was charged too, on a page that says it is free.
+- It took 7 GPU minutes, not 5.
+
+**Decision:** `NamePrice` is taken out again (built in accdcb76). No second wording: a wrong use on real offers is what mark 2 forbids.
