@@ -129,14 +129,15 @@ let shelf (world: World) (trader: CharacterId) (shop: Shop) =
     |> List.filter (fun item -> item.Holder = HeldBy trader && inSight item)
     |> List.map (good >> emptyFirst world)
 
+/// The companion whose own thing it is, also when they have lent it to somebody else of the party. The dead never leave, so
+/// nothing is kept for them.
+let private owner (world: World) (item: ItemId) =
+    world.Party
+    |> List.choose world.Characters.TryFind
+    |> List.tryFind (fun one -> one.Life <> Dead && one.Brought |> Option.exists (Set.contains item))
+
 /// What a member of the party carries, packs and pouches included.
 let pack (world: World) (member': Character) =
-    // Also when a companion has lent it to somebody else of the party.
-    let owner (item: Item) =
-        world.Party
-        |> List.choose world.Characters.TryFind
-        |> List.tryFind (fun one -> one.Brought |> Option.exists (Set.contains item.Id))
-
     /// An open quest names it, and it is no plain thing that any shop has.
     let wanted (item: Item) =
         let named = Cues.wholeWords [ Regex.Escape item.Name ]
@@ -152,7 +153,7 @@ let pack (world: World) (member': Character) =
 
         { good with
             Barred =
-                match owner item with
+                match owner world item.Id with
                 | Some companion -> Some $"it is {companion.Name}'s own"
                 | None when wanted item -> Some "a quest needs it"
                 | None -> good.Barred })
@@ -437,8 +438,7 @@ let private close (world: World) (trader: CharacterId) (shop: Shop) (deal: Deal)
         Evolve.fold world made, events @ made
 
     // Nothing bought joins what is a companion's own, and nothing sold what the trader keeps.
-    let joins (id: ItemId) =
-        world.Characters[deal.Receiver].Brought |> Option.forall (fun brought -> not (brought.Contains id))
+    let joins (id: ItemId) = (owner world id).IsNone
 
     let onShelf (id: ItemId) = List.contains id shop.Goods
 
