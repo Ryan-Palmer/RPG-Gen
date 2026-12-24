@@ -81,65 +81,65 @@ let private greyhollow =
         { Name = "The Queen's Postern"
           Is = "A small door in the cliff that only the old queens used." } }
 
-let private compassInland =
+let private compassNorth =
     { Opening = Samples.compass
       Before =
-        "Twice they had taken the inland road, over the ford to the salt merchants' town, and twice come back with sand still in their boots. Cliff Foot had nothing new to show them."
+        "They had been up the north track and back, by the signal hill to the boat builders' cove, and knew every bend of it. Cliff Foot looked smaller each time they came home to it."
       Near =
-        { Name = "Kelp Yard"
-          Is = "A stone yard where seaweed is burned in long pits, with racks of it drying on every wall." }
+        { Name = "The Net Lofts"
+          Is = "Tall black sheds on stilts, with nets hung from every beam." }
       Middle =
-        { Name = "Marl Ford"
-          Is = "A wide shallow ford marked with white posts, and a hut for the man who keeps them." }
+        { Name = "Signal Hill"
+          Is = "A round green hill with a basket of firewood on a pole at the top." }
       Goal =
-        { Name = "Saltmarket"
-          Is = "A small walled town with one gate, white streets and gulls on every roof." }
+        { Name = "Keel Cove"
+          Is = "A deep cove full of half-built boats, with planks steaming over long fires." }
       Elsewhere =
-        { Name = "Heron Weir"
-          Is = "A weir of woven willow across a slow river, with a house built on top of it." }
+        { Name = "Oyster Bank"
+          Is = "A bank of white shells by a slow creek, with three huts on it." }
       Secret =
-        { Name = "The Wreckers' Cellar"
-          Is = "A cellar under the dunes, stacked with other people's cargo." } }
+        { Name = "The Lamp Room"
+          Is = "A sealed room in the cliff where the old lamps are still kept." } }
 
-let private bellDyke =
+let private bellFerry =
     { Opening = Samples.drownedBell
       Before =
-        "They knew the north dyke by now, with its pump house and the brick kilns at the end of it. It had brought them back to the steps with dust on their coats."
+        "They had gone up the west embankment twice, past the eel market to the paper mills, and come back both times by the same stones. Saint Orla's Steps were as crowded and as sly as ever."
       Near =
-        { Name = "The Glass Yard"
-          Is = "Three furnaces under one long roof, with broken glass heaped by colour outside." }
+        { Name = "The Dye Works"
+          Is = "Long sheds over a ditch that runs red one day and blue the next." }
       Middle =
-        { Name = "The Pump House"
-          Is = "A tall brick house on the dyke, with a beam that rises and falls through its wall." }
+        { Name = "The Eel Market"
+          Is = "A paved square with stone troughs, all of them moving." }
       Goal =
-        { Name = "Kiln End"
-          Is = "Rows of brick kilns like beehives, and the brickmakers' cottages in between." }
+        { Name = "Rag Mills"
+          Is = "Three water mills in a row, with sheets of paper drying in every loft." }
       Elsewhere =
-        { Name = "Osier Island"
-          Is = "A low island of willow beds, reached by a plank road." }
+        { Name = "Poplar Bank"
+          Is = "A straight bank planted with poplars, and a tea house at the end of it." }
       Secret =
-        { Name = "The Drowned Vault"
-          Is = "A vault below the water line, where the Doge's old seals are kept." } }
+        { Name = "The Ledger House"
+          Is = "A shuttered house where the Doge's true accounts are hidden." } }
 
-let private greyhollowPass =
+let private greyhollowEast =
     { Opening = Samples.greyhollow
       Before =
-        "The way over the shoulder of the mountain was no longer strange to them: they had gone by the hermit's chapel to the mining town and come back. The gate stood as it had stood."
+        "They knew the east road now, by the charcoal clearing to the walled orchard town, and had come back up it for the second time. The gate was just as they had left it."
       Near =
-        { Name = "Goat Fold"
-          Is = "A round stone fold on a shelf of grass, with a hut built into its wall." }
+        { Name = "The Falling Barn"
+          Is = "A great barn propped up with tree trunks on its downhill side." }
       Middle =
-        { Name = "The Hermit's Chapel"
-          Is = "A chapel no bigger than a cart, with a bell hung in the tree beside it." }
+        { Name = "The Charcoal Clearing"
+          Is = "A black clearing with four smoking mounds, and a hut made of bark." }
       Goal =
-        { Name = "Tin Street"
-          Is = "A mining town of one steep street, with a stream running down the middle of it." }
+        { Name = "Quince Walls"
+          Is = "A small town inside a high round wall, with fruit trees trained up both sides of it." }
       Elsewhere =
-        { Name = "The Larch House"
-          Is = "A tall wooden inn alone among larches, painted red." }
+        { Name = "Slate Water"
+          Is = "A long dark lake with a road of flat stones along its shore." }
       Secret =
-        { Name = "The Bricked Gallery"
-          Is = "An old mine gallery, bricked up from the inside." } }
+        { Name = "The Second Gate"
+          Is = "A gate like the first, buried to its lintel in scree." } }
 
 let private lone =
     { Opening = Samples.lone
@@ -207,32 +207,33 @@ let private blindCases =
       case "g7" greyhollow Goal (7, 5) Terrain.Rough "find"
       case "g8" greyhollow Goal (7, 5) Terrain.Rough "weather" ]
 
-/// The second set, after the first was spent: other places, other rows of the road table, eight nights.
-let private secondCases =
-    [ case "d1" compassInland Goal (7, 7) Terrain.Open "quiet"
-      case "d2" compassInland Near (4, 4) Terrain.Open "quiet"
-      case "d3" compassInland Goal (10, 25) Terrain.Open "night"
-      case "d4" compassInland Goal (12, 13) Terrain.Rough "night"
-      case "d5" compassInland Goal (8, 6) Terrain.Rough "threat"
-      case "d6" compassInland Goal (7, 7) Terrain.Open "traveller"
-      case "d7" compassInland Goal (7, 7) Terrain.Open "need"
-      case "d8" compassInland Near (8, 8) Terrain.Rough "sight"
-      case "d9" compassInland Goal (8, 7) Terrain.Open "news"
-      case "e1" bellDyke Near (5, 5) Terrain.Open "quiet"
-      case "e2" bellDyke Goal (6, 6) Terrain.Rough "quiet"
-      case "e3" bellDyke Goal (11, 22) Terrain.Open "night"
-      case "e4" bellDyke Goal (7, 6) Terrain.Open "threat"
-      case "e5" bellDyke Near (8, 8) Terrain.Open "threat"
-      case "e6" bellDyke Goal (7, 6) Terrain.Open "traveller"
-      case "e7" bellDyke Goal (7, 6) Terrain.Open "find"
-      case "e8" bellDyke Goal (8, 8) Terrain.Open "news"
-      case "h1" greyhollowPass Goal (12, 24) Terrain.Rough "night"
-      case "h2" greyhollowPass Goal (6, 6) Terrain.Rough "threat"
-      case "h3" greyhollowPass Goal (6, 6) Terrain.Rough "traveller"
-      case "h4" greyhollowPass Goal (6, 6) Terrain.Rough "need"
-      case "h5" greyhollowPass Goal (6, 6) Terrain.Open "sight"
-      case "h6" greyhollowPass Goal (6, 6) Terrain.Rough "find"
-      case "h7" greyhollowPass Goal (6, 6) Terrain.Rough "weather" ]
+/// The third set, for pages that code and the Narrator tell between them: other places; the rows of the road table that
+/// the tuning pages do not tell; eight nights, and two stops on a second day.
+let private thirdCases =
+    [ case "k1" compassNorth Goal (6, 8) Terrain.Open "quiet"
+      case "k2" compassNorth Near (5, 5) Terrain.Open "quiet"
+      case "k3" compassNorth Goal (12, 21) Terrain.Open "night"
+      case "k4" compassNorth Goal (11, 14) Terrain.Rough "night"
+      case "k5" compassNorth Goal (7, 7) Terrain.Rough "threat"
+      case "k6" compassNorth Goal (6, 8) Terrain.Open "traveller"
+      case "k7" compassNorth Goal (23, 23) Terrain.Open "need"
+      case "k8" compassNorth Near (9, 9) Terrain.Rough "sight"
+      case "k9" compassNorth Goal (6, 8) Terrain.Open "news"
+      case "m1" bellFerry Near (4, 4) Terrain.Open "quiet"
+      case "m2" bellFerry Goal (7, 5) Terrain.Rough "quiet"
+      case "m3" bellFerry Goal (9, 26) Terrain.Open "night"
+      case "m4" bellFerry Goal (6, 8) Terrain.Open "threat"
+      case "m5" bellFerry Near (9, 9) Terrain.Open "threat"
+      case "m6" bellFerry Goal (6, 8) Terrain.Open "traveller"
+      case "m7" bellFerry Goal (6, 8) Terrain.Open "find"
+      case "m8" bellFerry Goal (6, 8) Terrain.Open "news"
+      case "n1" greyhollowEast Goal (13, 23) Terrain.Rough "night"
+      case "n2" greyhollowEast Goal (5, 7) Terrain.Rough "threat"
+      case "n3" greyhollowEast Goal (5, 7) Terrain.Rough "traveller"
+      case "n4" greyhollowEast Goal (5, 7) Terrain.Rough "need"
+      case "n5" greyhollowEast Goal (5, 7) Terrain.Open "sight"
+      case "n6" greyhollowEast Goal (5, 7) Terrain.Rough "find"
+      case "n7" greyhollowEast Goal (5, 7) Terrain.Rough "weather" ]
 
 let private tuningCases =
     [ case "t1" lone Goal (8, 6) Terrain.Open "quiet"
@@ -444,16 +445,20 @@ let private picked (cases: Case list) (seeds: int) (told: Set<string>) =
         (told, Map.empty)
     |> fun (items, (told, _)) -> items, told
 
-/// The pages of a set; none tells what another set tells. `pages` was read on 24 December and is spent: the first page
-/// of each of its cases is `pages-tune-2`. `pages-2` is the one to be read next.
+/// The pages of a set. `pages` was read on 24 December and is spent: the first page of each of its cases is
+/// `pages-tune-2`. `pages-3` is the one to be read next, and tells nothing that a tuning page tells. (`pages-2`, spent
+/// too, is in the history: commit f2aa7bd8.)
 let items (set: string) : Item list =
     let tuning, told = picked tuningCases 1 Set.empty
-    let spent, told = picked blindCases 2 told
+    let spent = picked blindCases 2 told |> fst
+    let tuningAgain = spent |> List.chunkBySize 2 |> List.map List.head
 
     match set with
-    | "pages-2" -> picked secondCases 2 told |> fst
+    | "pages-3" ->
+        let told = told + (tuningAgain |> List.collect (_.Told >> Option.toList) |> Set.ofList)
+        picked thirdCases 2 told |> fst
     | "pages" -> spent
-    | "pages-tune-2" -> spent |> List.chunkBySize 2 |> List.map List.head
+    | "pages-tune-2" -> tuningAgain
     | _ -> tuning
 
 type Outcome =

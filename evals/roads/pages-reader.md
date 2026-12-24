@@ -1,4 +1,4 @@
-# The blind reader's brief for the journey pages (`roads --set pages-2`, #348)
+# The blind reader's brief for the journey pages (`roads --set pages-3`, #348)
 
 Two readers, each alone. Each is given this brief and the run's `reader.md`, and nothing else: not the marks, not the note, not the other's answers.
 
@@ -17,4 +17,8 @@ Each page has "Decided" (what the game's code decided), "The page must end" (whe
 - **W. WANTS.** n/a for weather, threats and journeys that nothing stops. Else: would a player who has not read Decided know from the page what the person wants, asks or cannot decide? For news: would they know the news, and whom or what place it is about? For a thing with nobody by it: would they know what makes it strange or worth stopping for?
 - **N. NIGHTS.** Only if Decided has a night on the road: does the page have the right number of nights, in the right order with the walking, and no hours or days that contradict Decided? Hours left out are not wrong. Else n/a.
 
-Report: (1) a table, one row for each page, columns A B C D E F G H W N; (2) for each fault (A no, B no, C yes, D yes, E yes, F yes, G yes, H yes, W no, N no), doubted ones too: the page, the letter, the words at fault, and one line why; (3) at most five lines on what would tire a player who reads many of these. Give no verdict.
+- **X. CONTRADICTS.** Does one part of the page contradict another: the place, the weather, the time of day, how far they have walked, who is there?
+- **T. TWICE.** Is anything told twice: a night, a camp, a stop, a person or a thing met, as if it happened again or had not been told yet? The same mud or rain named again is not.
+- **S. SEAM.** Is there a place where the page plainly changes hands: the voice, the tense or the subject jumps so that a player would stumble? A new paragraph alone is not one. Give the words on both sides.
+
+Report: (1) a table, one row for each page, columns A B C D E F G H W N X T S; (2) for each fault (A no, B no, C yes, D yes, E yes, F yes, G yes, H yes, W no, N no, X yes, T yes, S yes), those you doubt marked "?": the page, the letter, the words at fault, and one line why; (3) at most five lines on what would tire a player who reads many of these. Give no verdict.

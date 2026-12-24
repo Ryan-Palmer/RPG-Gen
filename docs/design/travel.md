@@ -311,6 +311,20 @@ Round 2 (`20261224-084836-348-pages-tune4`, build `f2aa7bd8`, one new reader): t
 | P8 | 6 of 8 nights; pages 35 and 36 make "night after night" and "day after day" of two nights (both in doubt) | **fail** |
 
 `Openings` 0.408 ("long" 58%, "damp" 48%). Do not use this run's times: the `skirmish` cassette was being recorded on the same model until about 08:50:30, so the first pages waited in its queue (their words are not touched by that). So the page does not land. The four wrong facts are of four kinds (words given to the wrong person, a distance moved, an offer turned round, a filled hole empty), and two rounds of wording had not brought the tuning pages to none: more wording is not likely to reach 1 in 22. This set is spent too.
+
+**Code tells the encounter and the nights; the Narrator tells the walk** (decided by the coordinator, 24 December). Each row of the road table that a page can tell (89: weather and threats keep the Narrator, whose marks held twice) gets its words for the page, `Told`: past tense, one or two sentences, no hero in them, nothing that is only at stake told as done. The page is put together by code: the nights, the Narrator's walk, the encounter. The Narrator is not told what the encounter is, so it cannot tell it wrong or twice; its walk meets nobody and brings no news.
+
+**The third set, `pages-3`** (written down and committed before any of this was built or run): 48 pages on three new maps, of the same kinds as the second set; a row may have been told in a spent set, since its words are now code's, but not in a tuning page. Two blind readers with the brief `evals/roads/pages-reader.md`. **A page has a fault when either reader lists it as sure, or when both list it as doubted** (an answer without a fault counts as none, doubted or not). A page with a join is one told from the road table, or one with a night.
+
+| | Set | Mark |
+|---|---|---|
+| P1 to P8 | as for the second set | as for the second set |
+| J1 | pages with a join | at most 1 contradicts itself: place, weather, time of day, who is there (X) |
+| J2 | the same | at most 1 tells anything twice (T) |
+| J3 | the 22 told from the road table | on at most 1 the walk meets anybody or anything, or brings news (E) |
+| J4 | pages with a join | the seam is plain to see on at most one in five (S) |
+
+`pages-3` is run only if one reader of the 24 tuning pages lists, sure and doubted together: none under A, C, D, F and G, at most 1 under each of E, H, X, T, W and N, and at most 3 under S.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 
