@@ -59,14 +59,17 @@ If mark 2 fails, the word lists stay as they are (frozen), and the rule does not
 | 3. Other ops on all saved pages (97,900 ops) that the rule takes | **0**. No other op names a dropped thing (an `Equip`, say), so none loses its footing | pass |
 | 4. Both cassettes | replay without a miss | pass |
 
-- **What it does to the count:** of all 210 handovers since 8 Dec it drops 94; since 20 Dec 69 of 144. They are on 91 pages.
+- **What it does to the count:** since 20 Dec it drops 69 of the 91 unspoken handovers; since 8 Dec 94 of the 124. They are on 91 pages.
 - **The honest one lost** is "borrows my lockpicks": Thieves' Tools are known by "pick" and "picks", not by one word "lockpicks". The lists are frozen, so it stays a miss. The player can say the tool's name.
 - **What still gets through:** of the 94 distinct unspoken faults, 66 are dropped here and 6 by #284's rule (their target was the taker's own lantern or dagger, an id that is no hero's).
-  The other 22 stay: 20 because the player's words hold "it", "them" or "this" ("keeps five gold **out of it**"), 2 because the giver is dead. The reader also said "no" to handovers whose words
+  The other 22 stay: 20 (all of them reward splits or a purchase of 22 and 23 Dec, the commonest kind) because the player's words hold "it", "them" or "this" ("keeps five gold **out of it**"), 2 because the giver is dead. The reader also said "no" to handovers whose words
   do name the thing somewhere: they are outside a rule on words.
 - **What the player gets instead** is not touched: on 46 of the 91 pages nothing is made and no coin moves. Some of those tell of bread or paper that nobody then holds. That is the Resolver's gap, not this rule's.
 
-**Limits.** Mark 1 is a seen set: I had read those handovers before the rule was written, though the reader had not seen the rule. Mark 2's plans were written by its author, not by Gemma, and
+**What could come next.** A shorter list of unnamed words would let back in 12 of the 94 (without "them"), or none (only mine, yours, this, these, those, thing, stuff). The two sets are spent for that:
+the reading and the 60 honest lines were opened for this rule, so a shorter list needs a new honest set.
+
+**Limits.** The ticket asks for a new set. The honest side has one; the fault side does not. Mark 1 is a seen set: I had read those handovers before the rule was written, though the reader had not seen the rule. Mark 2's plans were written by its author, not by Gemma, and
 its lines have no acts. The rule has not been played live.
 
 The reader's answers are in `spikes/bread-sword-457/reading/`; `sheet.fsx` makes the sheet again.
