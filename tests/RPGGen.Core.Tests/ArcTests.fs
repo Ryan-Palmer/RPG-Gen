@@ -1064,6 +1064,15 @@ let private journeyTests =
               let under = Evolve.fold outside [ BeatOpened(door.Value.Key, 1) ]
               Expect.equal (StoryArc.nextTurn under |> Option.map _.Turn) (Some false) "and is under way"
 
+              // An event whose person is elsewhere is not brought to the door.
+              let needy = door.Value.Needs
+
+              if not needy.IsEmpty then
+                  let away =
+                      Evolve.fold outside [ for key in needy -> CastBound(key, Location(LocationId "cliff-foot"), 1) ]
+
+                  Expect.notEqual (StoryArc.toOpen away false |> Option.map _.Key) (Some door.Value.Key) "not that one"
+
               let inside = Evolve.fold under [ GoalEntered(turn.Key, 2) ]
               Expect.isNone (StoryArc.atGate inside) "in"
               let opened = StoryArc.toOpen inside false

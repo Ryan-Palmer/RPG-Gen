@@ -336,6 +336,31 @@ module StoryArc =
         |> Option.map (fun secret -> secret.Clues |> List.filter _.FoundOn.IsSome |> List.length)
         |> Option.defaultValue 0
 
+    /// The world entity a bound entry stands for.
+    let entityOf (entry: CastEntry) = entry.Bound |> Option.map fst
+
+    /// A cast entry's notebook clue site, once it is bound to something that still exists.
+    let siteOf (world: World) (entry: CastEntry) =
+        match entityOf entry with
+        | Some(Character id) when world.Characters.ContainsKey id -> Some(WithPerson id)
+        | Some(Location id) when world.Locations.ContainsKey id -> Some(AtPlace id)
+        | Some(Item id) when world.Items.ContainsKey id -> Some(OnThing id)
+        | _ -> None
+
+    /// Whether a bound entry is with the party now (the notebook's `reachable` test, but a dead person or a
+    /// destroyed thing is not here). An unbound entry is not.
+    let present (world: World) (entry: CastEntry) =
+        match entityOf entry with
+        | Some(Character id) ->
+            World.tryCharacter id world
+            |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation)
+        | Some(Location id) -> id = world.PartyLocation
+        | Some(Item id) ->
+            World.tryItem id world |> Option.exists (fun item -> not (item.Tags.Contains "destroyed"))
+            && siteOf world entry |> Option.exists (Notebook.reachable world)
+        | Some(Quest _)
+        | None -> false
+
     /// The main arc's beat that the story leans toward (§7): the turning point when it is in reach, else the waiting
     /// node beat with the most found routes (the first of equals). One beat at a time. None outside an act, or with no
     /// arc.
@@ -347,6 +372,14 @@ module StoryArc =
                 let node =
                     beatsOf act.Number arc
                     |> List.filter (fun beat -> not beat.Turn && waiting beat)
+                    // Outside a barred place (#469) only an event whose people are there, or not met yet.
+                    |> List.filter (fun beat ->
+                        (atGate world).IsNone
+                        || beat.Needs
+                           |> List.forall (fun key ->
+                               arc.Cast
+                               |> List.filter (fun entry -> entry.Key = key)
+                               |> List.forall (fun entry -> entry.Bound.IsNone || present world entry)))
                     |> List.indexed
                     |> List.sortBy (fun (index, beat) -> -(foundRoutes world beat), index)
                     |> List.tryHead
@@ -404,31 +437,6 @@ module StoryArc =
     /// What a beat asks for now: the places of its clues until it is opened, then the cast it needs.
     let private asked (thread: Thread) (beat: Beat) =
         entriesOf thread.Cast (if beat.Opened.IsSome then beat.Needs else beat.Routes |> List.choose _.Via)
-
-    /// The world entity a bound entry stands for.
-    let entityOf (entry: CastEntry) = entry.Bound |> Option.map fst
-
-    /// A cast entry's notebook clue site, once it is bound to something that still exists.
-    let siteOf (world: World) (entry: CastEntry) =
-        match entityOf entry with
-        | Some(Character id) when world.Characters.ContainsKey id -> Some(WithPerson id)
-        | Some(Location id) when world.Locations.ContainsKey id -> Some(AtPlace id)
-        | Some(Item id) when world.Items.ContainsKey id -> Some(OnThing id)
-        | _ -> None
-
-    /// Whether a bound entry is with the party now (the notebook's `reachable` test, but a dead person or a
-    /// destroyed thing is not here). An unbound entry is not.
-    let present (world: World) (entry: CastEntry) =
-        match entityOf entry with
-        | Some(Character id) ->
-            World.tryCharacter id world
-            |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation)
-        | Some(Location id) -> id = world.PartyLocation
-        | Some(Item id) ->
-            World.tryItem id world |> Option.exists (fun item -> not (item.Tags.Contains "destroyed"))
-            && siteOf world entry |> Option.exists (Notebook.reachable world)
-        | Some(Quest _)
-        | None -> false
 
     /// A bound entry that is dead or destroyed.
     let gone (world: World) (entry: CastEntry) =
@@ -512,7 +520,13 @@ module StoryArc =
               match beat.Goal |> Option.bind (fun goal -> tryCast goal.Place arc) with
               | None ->
                   $"act {beat.Act}: Place must be the exact name of a Place in your Cast, not {start}, and no other act's."
-              | Some entry when arc.Opening.Situation.Contains(bare entry.Name, StringComparison.OrdinalIgnoreCase) ->
+              | Some entry when
+                  Regex.IsMatch(
+                      arc.Opening.Situation,
+                      Cues.boundedPattern "A-Za-z0-9" (bare entry.Name),
+                      RegexOptions.IgnoreCase
+                  )
+                  ->
                   $"the opening's Situation names {entry.Name}, act {beat.Act}'s Place: leave it out, the party learns of it later."
               | Some _ -> () ]
 
@@ -527,8 +541,6 @@ module StoryArc =
             let ready =
                 match waitsAt world beat with
                 | Some place -> place = world.PartyLocation && (atGate world).IsNone
-                // The event outside the gate is under way there, whoever it needs.
-                | None when (atGate world).IsSome && not beat.Turn -> true
                 | None ->
                     beat.Pushed.IsSome
                     || beat.Needs
