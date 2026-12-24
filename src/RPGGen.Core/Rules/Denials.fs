@@ -53,6 +53,8 @@ type Denials =
         Told: CharacterId option
         /// Someone who did not agree to join the party on this page (#224): they do not come along, nor warm to it.
         Outside: CharacterId option
+        /// The open jobs whose goal this page cannot meet (#334).
+        Held: JobVisit.Held list
     }
 
 /// The party members whose own roll on the page succeeded, or the check they helped with (#440): a passed check, a won
@@ -191,7 +193,8 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Said = ""
       Answer = None
       Told = None
-      Outside = None }
+      Outside = None
+      Held = [] }
 
 /// The same denials, judging these ops together.
 let withOps (ops: Op list) (denials: Denials) = { denials with Ops = ops }
@@ -449,3 +452,4 @@ let contradiction (denials: Denials) (world: World) (op: Op) =
     pageContradiction denials world op
     |> Option.orElse (refusedByPerson denials world op)
     |> Option.orElse (outsider denials world op)
+    |> Option.orElse (JobVisit.refused (holderOf world Set.empty) world denials.Held op)

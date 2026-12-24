@@ -111,26 +111,20 @@ type private Spoken(word: string) =
         }
 
 /// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
-/// answers the closed questions.
-let private turnWith (odds: HttpMessageHandler) (pages: Page list) (answer: Reply option) (narration: string) =
+/// answers the closed questions; `action` is what Mira does, `resolution` what the Resolver writes.
+let playWith
+    (odds: HttpMessageHandler)
+    (pages: Page list)
+    (action: PlannedAction)
+    (resolution: Resolution)
+    (narration: string)
+    =
     task {
         use http = new HttpClient(odds)
         let resolving, narrating = ResizeArray<string>(), ResizeArray<string>()
         let events = ResizeArray<Shared.TurnEvent>()
 
-        let resolution: Resolution =
-            { Beat = "Tam shakes his head."
-              Reply = answer
-              Time = Moments 6
-              Ops = []
-              Illustration = { Shot = "Tam sits"; Mood = "grey" }
-              Summary = "Mira asked." }
-
-        let actions =
-            { Actions =
-                [ { Actor = miraId
-                    Intent = "ask about the tide"
-                    Kind = NoRoll "talking" } ] }
+        let actions = { Actions = [ action ] }
 
         let agent name client = Llm.agent client name "" 0.0f
         let engine = Shared.create http Llm.defaults
@@ -160,6 +154,26 @@ let private turnWith (odds: HttpMessageHandler) (pages: Page list) (answer: Repl
 
         return Expect.wantOk page "played", streamed, List.ofSeq resolving, List.ofSeq narrating
     }
+
+/// What the Resolver writes when Mira asks Tam.
+let resolutionWith (answer: Reply option) : Resolution =
+    { Beat = "Tam shakes his head."
+      Reply = answer
+      Time = Moments 6
+      Ops = []
+      Illustration = { Shot = "Tam sits"; Mood = "grey" }
+      Summary = "Mira asked." }
+
+/// Mira asks about the tide.
+let private turnWith (odds: HttpMessageHandler) (pages: Page list) (answer: Reply option) (narration: string) =
+    playWith
+        odds
+        pages
+        { Actor = miraId
+          Intent = "ask about the tide"
+          Kind = NoRoll "talking" }
+        (resolutionWith answer)
+        narration
 
 /// The same with no answer to any closed question.
 let private turn pages answer narration =

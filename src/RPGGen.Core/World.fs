@@ -607,8 +607,14 @@ type JobPlace =
         Wants: (CharacterId * string) list
         /// What is so, and nobody in town knows.
         Really: string
+        /// Which of them stands in the way of the goal until the party has heard them.
+        Against: CharacterId
+        /// The thing the job is about, if somebody or something at the place has it.
+        Thing: ItemId option
         /// What gives it away.
         Shown: string
+        /// Anybody who walks in can see it; if not, somebody has to look.
+        InView: bool
     }
 
 /// A job someone or somewhere holds. Only words until the party takes it.

@@ -13,11 +13,12 @@ open RPGGen.Engine.Settle
 
 /// One Resolver answer. On a round page (`told`, #210) the answer is one line per turn told, and code joins them into
 /// the beat (`RoundTurns.beat`); its turns with no line and lines dropped come back beside it, (0, 0) off a round page.
-/// `repliers` (#379): who may answer the party.
+/// `repliers` (#379): who may answer the party; `mustReply`: one of them does.
 let private resolve
     (engine: Engine)
     (world: World)
     (repliers: Character list)
+    (mustReply: bool)
     (told: RoundTurns.Round option)
     (prompt: string)
     ct
@@ -27,7 +28,8 @@ let private resolve
         | None ->
             let ids =
                 { Schema.Ids.ofWorld world with
-                    Repliers = repliers |> List.map (_.Id >> Id.character) }
+                    Repliers = repliers |> List.map (_.Id >> Id.character)
+                    MustReply = mustReply }
 
             let schema = Schema.forType<Resolution> ids
             let! result, raw, call = Llm.runJson<Resolution> engine.Resolver "Resolution" schema prompt ct
@@ -246,6 +248,7 @@ let private requestFor
     (answer: Asked.Answer option)
     (joining: Recruit.Answer option)
     (repliers: Character list)
+    (speaker: Character option)
     =
     let resolverSlice = Slice.resolversState mechanics.World pages
 
@@ -297,6 +300,7 @@ let private requestFor
     + CompanionPrompts.joinNote mechanics.World joining
     + NightPrompts.resolverNote mechanics.World mechanics.Events
     + Prompts.replyNote (repliers |> List.map (fun person -> person, AskPerson.aim mechanics.World person.Id))
+    + (speaker |> Option.map NotebookPrompts.standsNote |> Option.defaultValue "")
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -325,6 +329,7 @@ let private contextFor
                     Said = input
                     Answer = answer
                     Told = gift
+                    Held = JobVisit.held before pages
                     Outside =
                         joining
                         |> Option.filter (fun answer -> answer.Reply.IsRefuses || answer.Reply.IsNotAsked)
@@ -421,6 +426,7 @@ let private repairStage
     (before: World)
     (mechanics: Mechanics.Outcome)
     (repliers: Character list)
+    (mustReply: bool)
     (pages: Page list)
     (actions: PlannedAction list)
     (input: string)
@@ -442,7 +448,15 @@ let private repairStage
         let! unsettledRepair, _, repairCall =
             task {
                 try
-                    return! resolve engine mechanics.World repliers told (Prompts.repairUser prompt first.Rejected) ct
+                    return!
+                        resolve
+                            engine
+                            mechanics.World
+                            repliers
+                            mustReply
+                            told
+                            (Prompts.repairUser prompt first.Rejected)
+                            ct
                 with
                 | :? OperationCanceledException when ct.IsCancellationRequested ->
                     return raise (OperationCanceledException ct)
@@ -523,18 +537,34 @@ let resolveWith
         // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
         let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
 
+        // At a job's place whoever is against the goal answers first, whoever the party speaks to (#334).
+        let speaker =
+            if round.IsSome then
+                None
+            else
+                JobVisit.speaker mechanics.World pages
+                |> Option.filter (fun person -> company |> List.exists (fun other -> other.Id = person.Id))
+
+        // Their yes to an ask waits: on this page they say what they want.
+        let answer =
+            answer
+            |> Option.filter (fun answer ->
+                not (answer.Yes && speaker |> Option.exists (fun person -> person.Id = answer.Ask.Person)))
+
         // Somebody who has answered an ask was spoken to: nothing to find out.
         let! repliers, _, spokenCalls =
-            if answer.IsSome || joining.IsSome then
-                Threading.Tasks.Task.FromResult((company, [], []))
-            else
-                SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages said company ct
+            match speaker with
+            | Some person -> Threading.Tasks.Task.FromResult(([ person ], [], []))
+            | None when answer.IsSome || joining.IsSome -> Threading.Tasks.Task.FromResult((company, [], []))
+            | None -> SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages said company ct
 
-        let prompt = requestFor fight told engine before mechanics pages said actions answer joining repliers
+        let prompt =
+            requestFor fight told engine before mechanics pages said actions answer joining repliers speaker
+
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
-            resolve engine mechanics.World repliers told prompt ct |> Task.map withExtras
+            resolve engine mechanics.World repliers speaker.IsSome told prompt ct |> Task.map withExtras
 
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
@@ -582,6 +612,7 @@ let resolveWith
                     before
                     mechanics
                     repliers
+                    speaker.IsSome
                     pages
                     actions
                     input
@@ -633,7 +664,7 @@ let aftermath
             + note
 
         let! (raw, turnGaps), _, resolveCall =
-            resolve engine mechanics.World [] None prompt ct |> Task.map withExtras
+            resolve engine mechanics.World [] false None prompt ct |> Task.map withExtras
 
         let first =
             { Resolution = { raw with Ops = [] }

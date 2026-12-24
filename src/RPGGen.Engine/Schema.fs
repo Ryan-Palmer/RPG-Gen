@@ -56,6 +56,8 @@ type Ids =
         /// `ReplierId` (#379): who here can answer the party; the enum always ends with "nobody". Empty when nobody can,
         /// and then the Resolver's `Reply` is left out of its object.
         Repliers: string list
+        /// One of them answers, so "nobody" is no choice (#334, `JobVisit.speaker`).
+        MustReply: bool
     }
 
     static member Empty =
@@ -76,7 +78,8 @@ type Ids =
           Turns = []
           Promises = []
           Healers = []
-          Repliers = [] }
+          Repliers = []
+          MustReply = false }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -186,7 +189,7 @@ let private idEnum (ids: Ids) (dataType: Type) =
     elif dataType = typeof<HealerId> then
         Some ids.Healers
     elif dataType = typeof<ReplierId> then
-        Some(ids.Repliers @ [ Replies.nobody ])
+        Some(if ids.MustReply then ids.Repliers else ids.Repliers @ [ Replies.nobody ])
     elif dataType = typeof<Place> then
         Some("here" :: ids.Locations)
     elif dataType = typeof<Destination> then

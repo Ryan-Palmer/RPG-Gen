@@ -126,6 +126,14 @@ let tests =
                       Expect.isFalse (text.Contains '{') text
 
                   Expect.isFalse ([ hook.Title; hook.Goal; place.Why ] |> List.exists _.Contains(place.Really)) "hidden"
+                  Expect.contains (place.Wants |> List.map fst) place.Against "one of the two is against the goal"
+
+                  let isThere =
+                      match trouble.Thing with
+                      | Some(_, (Rows.ThingAt.Place | Rows.ThingAt.First)) -> true
+                      | _ -> false
+
+                  Expect.equal place.Thing.IsSome isThere "the thing they have to get there"
           }
 
           test "a town gets different places that suit its land, and all its people have names of their own" {

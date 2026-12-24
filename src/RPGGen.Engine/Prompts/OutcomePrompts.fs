@@ -66,6 +66,9 @@ let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Pag
 
         [ yield! looks |> List.map (fun look -> $"FOUND NOTHING: {look}.")
           $"In plain sight here: {sight}."
-          $"Tell something of what is in plain sight. {noClue}" ]
+          $"Tell something of what is in plain sight. {noClue}"
+          // What a job's place shows (#334) is no find: the players have been told of it.
+          for shown in JobVisit.inSight before pages do
+              $"FOUND NOTHING means nothing more than this, which the party has seen already and still sees: {shown} Never write that it is gone, blank or empty of meaning; only that they cannot tell yet what it means." ]
         |> String.concat "\n"
         |> sprintf "\n\nWHAT CAME OF IT (true, whatever the player's words say):\n%s"

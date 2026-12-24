@@ -752,14 +752,28 @@ let private writeTurn
 
         let line = reply |> Option.bind Result.toOption
 
+        // What code tells at a job's place (#334): what gives the trouble away, and who stood in the way if their words were
+        // left out.
+        let atJob =
+            if play.IsSome || fallen.IsSome then
+                []
+            else
+                [ match JobVisit.speaker mechanics.World pages, line with
+                  | Some person, None when World.present after |> List.exists (fun other -> other.Id = person.Id) ->
+                      $"{person.Name} stands in the party's way, and will not have it."
+                  | _ -> ()
+                  yield! JobVisit.told before pages after mechanics.Rolls ]
+
+        let withJob text = String.concat " " (text :: atJob)
+
         match reply with
         | Some(Error why) -> Nets.replyDropped (string why) answered.Reply
         | _ -> ()
 
         let resolution =
             { answered with
-                Beat = answered.Beat |> Replies.toldAfter line |> Deaths.toldAfter died
-                Summary = Deaths.toldAfter died answered.Summary }
+                Beat = answered.Beat |> Replies.toldAfter line |> withJob |> Deaths.toldAfter died
+                Summary = answered.Summary |> withJob |> Deaths.toldAfter died }
 
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 

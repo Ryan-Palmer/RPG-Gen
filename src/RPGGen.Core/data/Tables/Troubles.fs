@@ -27,9 +27,11 @@ let troubles: Trouble list =
               { Look = "a candle seller with a stall by the wall"
                 Pronouns = Pronouns.She }
             Wants = "To have no letter moved until she has had her answer. She is winning." }
+        Against = Against.Second
         Really =
           "{first} and {second} swore before witnesses never to speak or write to one another again. So they play chess through a dead man, and they took a name for him from a saddle. The game is in its third year."
         Shown = "On a sill at each end of the wall stands a chessboard, with the same game on both."
+        InView = true
         Pay = Small }
       { Place = "cliff edge row"
         Settings = []
@@ -53,9 +55,11 @@ let troubles: Trouble list =
               { Look = "his wife, with brick dust in her hair"
                 Pronouns = Pronouns.She }
             Wants = "To tell the neighbours everything, move to a house with a stove, and sleep at night." }
+        Against = Against.First
         Really =
           "The two of them are holding up the row. Every night they go down through the kitchen floor and brick up what the sea has opened. The bricks come out of the town's own sea wall, and whoever has the end house next must do the same or lose all nine."
         Shown = "Under the kitchen mat is a hatch, and on the steps below it stands a barrow of wet bricks."
+        InView = false
         Pay = Small }
       { Place = "hay cliff"
         Settings = [ Setting.Mountain ]
@@ -78,9 +82,11 @@ let troubles: Trouble list =
               { Look = "a goatherd of nineteen with grass in his hair"
                 Pronouns = Pronouns.He }
             Wants = "To mow the ledge in his own hat and under his own name." }
+        Against = Against.First
         Really =
           "{first} has not been over the edge for four years. {second} mows in her coat and hat, while she sits behind a rock and shouts at herself. A ledge goes back to the village when its owner stops mowing, and it is all that she has."
         Shown = "The figure on the ledge wears her coat, and boots three sizes bigger than hers."
+        InView = true
         Pay = Fair }
       { Place = "cockle sands"
         Settings = [ Setting.Coast ]
@@ -103,10 +109,12 @@ let troubles: Trouble list =
               { Look = "a cockle picker with a bundle of sticks"
                 Pronouns = Pronouns.She }
             Wants = "To have the guide's line pulled up, because her brother nearly drowned on it." }
+        Against = Against.First
         Really =
           "Both lines are true, and both are false. Since the spring the river under the sand has had two beds, and it changes from one to the other every week. Each line is safe while the other drowns people. Neither of the two believes it, because it is the other who says so."
         Shown =
           "Two slates hang on the tide post, his and hers. The days that he has marked safe are the very days that she has crossed out."
+        InView = true
         Pay = Fair }
       { Place = "swallow hole"
         Settings = []
@@ -129,9 +137,11 @@ let troubles: Trouble list =
               { Look = "the bath man from the inn, out of breath"
                 Pronouns = Pronouns.He }
             Wants = "To have the sheep sent over the hill for good, before a guest walks this way." }
+        Against = Against.First
         Really =
           "It is sheep dip. {first} washes four hundred sheep in the brook against the itch, and what cures a sheep cures a glove maker. Without the sheep there is no cure, and the guests have been lying in it for six years."
         Shown = "Behind a hedge upstream is a long stone trough, stained yellow, with wet wool along its edges."
+        InView = false
         Pay = Small }
       { Place = "almshouse row"
         Settings = []
@@ -154,10 +164,12 @@ let troubles: Trouble list =
               { Look = "an old horn carver with a magnifying glass"
                 Pronouns = Pronouns.She }
             Wants = "To go on until the account is closed, which will take her the rest of her life." }
+        Against = Against.Second
         Really =
           "{second} carved buttons for {asker}'s father for nineteen years, and was turned out with nothing. Every Sunday she lets herself into the shop with her old key and takes one week's wages in buttons, never one more. She did not know about the apprentice."
         Shown =
           "On her wall are nineteen rows of chalk strokes, a stroke a week, and a horn button is drawn through every stroke of the first row."
+        InView = false
         Pay = Fair }
       { Place = "coffin road"
         Settings = []
@@ -181,9 +193,11 @@ let troubles: Trouble list =
               { Look = "a woman of ninety in excellent boots"
                 Pronouns = Pronouns.She }
             Wants = "To go once more, by the flat way through the barley." }
+        Against = Against.First
         Really =
           "The coffin is {second}'s, and she was walking behind it. She is practising her funeral, because she has been to four hundred and never saw one done properly. If {first} swears, {asker} will lock the gate, and on the day itself they must carry her over the hill."
         Shown = "In the bearers' shed stands the coffin, with a list pinned to it of who is to weep, and where."
+        InView = false
         Pay = Small }
       { Place = "underwater crawl"
         Settings = [ Setting.Under ]
@@ -206,10 +220,12 @@ let troubles: Trouble list =
               { Look = "a lamp seller who has been through once"
                 Pronouns = Pronouns.He }
             Wants = "To tell {asker} himself. He says that a grown man has a right to his own bad news." }
+        Against = Against.First
         Really =
           "Their father was lost in the caves twenty years ago. He reached the hall, and lived long enough to write on the wall. {asker} was sixteen, and he tied that rope."
         Shown =
           "Scratched round the hall, at the height of a man sitting down, is: THE KNOT SLIPPED. DO NOT TELL MY SON."
+        InView = false
         Pay = Fair }
       { Place = "book bindery"
         Settings = []
@@ -232,10 +248,12 @@ let troubles: Trouble list =
               { Look = "a paper seller, very well lodged"
                 Pronouns = Pronouns.He }
             Wants = "To buy the paper and hear no more of it. He has lived in that house for nine years." }
+        Against = Against.Second
         Really =
           "The house was left to Biscuit, a spaniel, and after him to whoever fed him. Biscuit bit the will in two before it was read. {asker}'s mother cooked his dinners for eleven years. Then the old man died, and {second} fed him until the end."
         Shown =
           "The lower half of the will has tooth marks along its edge, and by the glue pot hangs a portrait of a fat spaniel with a key on his collar."
+        InView = false
         Pay = Small }
       { Place = "castle for sale"
         Settings = []
@@ -258,9 +276,11 @@ let troubles: Trouble list =
               { Look = "a sales clerk with three pens"
                 Pronouns = Pronouns.He }
             Wants = "To see the steps carted off as they lie, right side up, and no stone looked at twice." }
+        Against = Against.First
         Really =
           "The steps are gravestones. Some lord had them out of the old burying ground two hundred years ago and laid them with the writing down. Half the names on them are names that people in the town still have, and {asker}'s is one."
         Shown = "One step lies turned over in the grass. It says: HERE LIES ANN OF THE MILL. SHE WAS RIGHT."
+        InView = true
         Pay = Fair }
       { Place = "midstream island"
         Settings = []
@@ -284,10 +304,12 @@ let troubles: Trouble list =
               { Look = "the ferryman's son, a champion with a worried face"
                 Pronouns = Pronouns.He }
             Wants = "One honest fight, with the boxer trying his hardest, even if it costs him the title." }
+        Against = Against.First
         Really =
           "The law of neither bank reaches the island. It has a rule of its own, which only the ferrymen remember: the winner takes the purse, and the loser keeps the ground he falls on. {first} has lived in other people's back rooms for thirty years. He has fallen in a neat square, and still needs a floor."
         Shown =
           "Each wall of the new house is exactly as long as the boxer. In the grass along the newest one is the print of a big man lying very straight."
+        InView = true
         Pay = Small }
       { Place = "log raft camp"
         Settings = []
@@ -311,10 +333,12 @@ let troubles: Trouble list =
               { Look = "the camp cook, who has hidden the only ladder"
                 Pronouns = Pronouns.He }
             Wants = "To keep the boots on the pine, though he will not say why, and goes red when he is asked." }
+        Against = Against.Second
         Really =
           "The hatter sold his boots to a new hand on the night he left. Next day the river took the new hand, and gave back only the boots. {second} had cooked him his one breakfast, forgot to ask his name, and is ashamed to say so. The boots are all the grave that the man has."
         Shown =
           "In the cook's tent hang twelve tin mugs, each with a name scratched on it. The thirteenth is the best polished, and has no name."
+        InView = false
         Pay = Fair }
       { Place = "saffron field"
         Settings = []
@@ -338,10 +362,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To carry home nine more jars as good as the first one. His master has never been so pleased with a rent." }
+        Against = Against.Second
         Really =
           "{asker} was sent the landlord's rent. The landlord wants ten jars a year from a field that fills eleven, so for twelve years the cousins have paid him in marigold and sold the saffron. This year one of them mixed up two jars. He has tasted saffron at last, and wants more."
         Shown =
           "In the barn stands a crate with the landlord's arms on it. Nine glass jars are in it, all full of orange petals, and the tenth hole is empty."
+        InView = false
         Pay = Fair }
       { Place = "blown field"
         Settings = []
@@ -366,10 +392,12 @@ let troubles: Trouble list =
               { Look = "her old father, with a spade as worn as a spoon"
                 Pronouns = Pronouns.He }
             Wants = "To dig the gate free and send the soil home, because he knows what it is to plough stones." }
+        Against = Against.First
         Really =
           "When {second} was a boy, the wind blew the other way. The same soil left this farm for West Farm, where {asker}'s grandfather sowed beans in it, went to law, and won. What the wind brings, beans may keep. Only {second} remembers, and he has not told his daughter that she would win too."
         Shown =
           "On the old gatepost that he has dug clear, somebody has carved a puffing face, a row of beans and a judge's scales. The face blows towards West Farm."
+        InView = true
         Pay = Fair }
       { Place = "digging out store"
         Settings = []
@@ -394,10 +422,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants =
               "To take him to live where it never snows. The poor man cannot pay a call, she says, without being buried." }
+        Against = Against.First
         Really =
           "{first} has never once been caught by the snow. He is thin enough to crawl into a drift, so he goes in to whoever is buried, and keeps them company until the shovels come. Those five say that he was paying a call, because his wife would stop him. If he digs, nobody goes in."
         Shown =
           "The sweep's bag hangs on the last peg. There is no brush in it, only candle ends, a flask of soup, a pack of cards and knee pads worn through."
+        InView = true
         Pay = Small }
       { Place = "burnt record office"
         Settings = []
@@ -421,10 +451,12 @@ let troubles: Trouble list =
               { Look = "a surveyor with a bright new rod"
                 Pronouns = Pronouns.She }
             Wants = "To measure the whole town again, and give everybody a paper that says what is really there." }
+        Against = Against.First
         Really =
           "Nobody has claimed too much. The office's own rod, which has measured every plot for two hundred years, is nearly a third too short, and by that rod the town really is two towns. One true measuring would put the sum right, and tell every household that it owns half of what it paid for."
         Shown =
           "Two measuring rods lean on the burnt wall, each with the town's seal on its end. The black one from the ashes is a third shorter than the new one."
+        InView = true
         Pay = Fair }
       { Place = "mule ledge"
         Settings = []
@@ -449,10 +481,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants =
               "To close the road for a season and cut the waiting places deeper, so that no beast need stand at the edge." }
+        Against = Against.First
         Really =
           "The mules have learnt the rule. The one with no load has to stand on the outside, over the drop, so not one of them will now leave the stable without a sack on her back. No driver will admit that he takes orders from a mule. {asker}'s own still goes bare, because she is blind on that side."
         Shown =
           "In the stable door a mule with nothing on her back has sat down in the road. The next one gets a sack of straw, and walks out by herself."
+        InView = true
         Pay = Small }
       { Place = "fasting caves"
         Settings = []
@@ -476,10 +510,12 @@ let troubles: Trouble list =
               { Look = "a thin man whose coat has begun to fit"
                 Pronouns = Pronouns.He }
             Wants = "To have the paper signed with no reason on it, because {asker} will read it." }
+        Against = Against.First
         Really =
           "The scales are right, and he never cheated. The rule allows three bowls of barley broth a day, and that is more than {second} eats at home. For two years he has come in at night and said that he had supper at work, so that there would be enough for {asker}."
         Shown =
           "His belt hangs outside his cave. New holes have been cut in it, each tighter than the last, and the leather is worn at every one."
+        InView = true
         Pay = Unpaid }
       { Place = "pay office"
         Settings = []
@@ -503,10 +539,12 @@ let troubles: Trouble list =
               { Look = "a fiddler with four friends and a very big drum"
                 Pronouns = Pronouns.She }
             Wants = "To be the band. They have come for the pennies, and mean to play here every pay day." }
+        Against = Against.First
         Really =
           "The band is iron. The pay office split down the middle forty years ago, and a hoop under the plaster, right round the building, holds it together. The pennies pay a smith to tighten it every year, and there is not one to spare. {first} tells nobody, because nobody would come in."
         Shown =
           "Where plaster has dropped off the back wall, an iron band as broad as a hand runs across a crack. Beside its great screw are forty strokes of chalk."
+        InView = true
         Pay = Small }
       { Place = "notice wall"
         Settings = []
@@ -529,10 +567,12 @@ let troubles: Trouble list =
               { Look = "a swineherd with eleven pigs and no yard"
                 Pronouns = Pronouns.He }
             Wants = "To have the bottom notice left where it is, so that his pigs may go on walking where they like." }
+        Against = Against.Second
         Really =
           "The oldest notice on the wall forbids anybody to stick a notice on it. Nobody ever took it down, so it is still the law, and no law pasted on top of it was ever lawful. {first} has stuck up bills there for forty years, and has only now read of it in his grandfather's paste book."
         Shown =
           "In the peeled corner, under a foot of paper, the first notice shows. It says: STICK NO BILLS ON THIS WALL. BY ORDER."
+        InView = true
         Pay = Fair }
       { Place = "bat dung pit"
         Settings = []
@@ -557,10 +597,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To leave the snake where she eats well, and haul the dung up on a rope for {asker}, bad back and all." }
+        Against = Against.Second
         Really =
           "She is a show snake. {second} toured the fairs with her until he could no longer feed her. She climbs a ladder, lies along it, and waits for applause. If somebody claps she comes down and follows them home, and she eats a goose a day. He dares not clap, and is ashamed to say why."
         Shown =
           "In the ladder hand's hut hangs an old show bill. On it are a snake along a ladder, a man in spangles, and a crowd clapping with all its hands."
+        InView = false
         Pay = Fair }
       { Place = "village seed loft"
         Settings = []
@@ -585,10 +627,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To have every sack cut open in front of everybody, and be told why there is not a rat in the place." }
+        Against = Against.First
         Really =
           "That sack holds the only seed corn in the village. Last winter every other family came to {first} by night for the key, ate its own seed, and filled its sack with sawdust. She sealed them all again, and each believes that it was the only one. The absent family left because they would not eat theirs."
         Shown =
           "Under every sack but one lies a pinch of sawdust. The only mouse in the loft is sitting on the beam above that one."
+        InView = true
         Pay = Unpaid }
       { Place = "burial club office"
         Settings = [ Setting.Coast; Setting.Water ]
@@ -612,10 +656,12 @@ let troubles: Trouble list =
               { Look = "a young widow with fish scales on her sleeves"
                 Pronouns = Pronouns.She }
             Wants = "To keep the use of {asker}'s coffin until {asker} needs it. Five people eat by it." }
+        Against = Against.Second
         Really =
           "Her pennies became a coffin long ago. By an old law only six families here may own a boat, but a coffin is not a boat. So the club builds its coffins with keels, and the members fish from them, but nobody has told {asker}. {second} rows {asker}'s. Selling it would give them all away."
         Shown =
           "In the shed behind the counter stand full-size coffins with wet sand in them. Each has a keel, and its handles sit just where oars would rest."
+        InView = false
         Pay = Small }
       { Place = "ballast hill"
         Settings = [ Setting.Coast ]
@@ -640,10 +686,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants =
               "To have every stone stay. What is tipped out there is the town's, and only the hill keeps the sea wind off its roofs." }
+        Against = Against.First
         Really =
           "The stones are {first}'s home. Ships carried his island off as ballast, a load at a time, and he took the load that put it under water. By law its people keep their fishing grounds only while some of it stands dry at high tide. He means to pile it up again."
         Shown =
           "Pinned to a barrow of black stones is a chart of one island, drawn over and over, each outline smaller than the last, down to a dot."
+        InView = true
         Pay = Fair }
       { Place = "witness lodgings"
         Settings = [ Setting.Coast ]
@@ -667,10 +715,12 @@ let troubles: Trouble list =
               { Look = "a goatherd, witness for the other side"
                 Pronouns = Pronouns.She }
             Wants = "To have {first} sign and be done, so that the court lets her go home to her goats." }
+        Against = Against.First
         Really =
           "A falling crate knocked out {first}'s memory, and the foreign cook's dishes are bringing it back. Soup gave him the salt pans, and eel pie gave him a sister. No dish has given him his name yet. The one he uses came off a flour sack, and a witness who signs a false name does not count."
         Shown =
           "He has drawn on the tablecloth in gravy: a street, a blue door, a girl with a plait. Beside each he has written what he was eating."
+        InView = true
         Pay = Small }
       { Place = "sailors' pay office"
         Settings = [ Setting.Coast ]
@@ -694,10 +744,12 @@ let troubles: Trouble list =
               { Look = "a small woman who ties her shawl with a sailor's knot"
                 Pronouns = Pronouns.She }
             Wants = "To have Tom Marrow alive and on the crew list for the next voyage." }
+        Against = Against.First
         Really =
           "There is no Tom Marrow. The fleet signs on only married men, because they come home. So {first} and {second} made one up, and they go to sea as him in turn. Whoever sails signs the half wages over to the other. {first} has had enough of the sea, and {second} loves nothing else."
         Shown =
           "Out of the sea bag between them sticks a razor, still in the shop's paper, and both women have tar in the creases of their hands."
+        InView = true
         Pay = Fair }
       { Place = "upright wreck"
         Settings = []
@@ -722,10 +774,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To have the sails down before they pull her over, and the chest ashore. Everybody he sends out turns out to be one of the forty." }
+        Against = Against.First
         Really =
           "A crew earns wages until the sails come down. So after each gale the forty set them again, and for two years they have been paid to sail a rock. It eats up the fleet's wages, but no captain hires men off a wreck. They tell {asker} that they go fishing, and {second} is ashamed to tell her more."
         Shown =
           "The deck is scrubbed white. On the cabin table lies the log, written up this morning: ALL HANDS WELL. WIND GOOD. NO PROGRESS."
+        InView = true
         Pay = Unpaid }
       { Place = "mudflat guides' hut"
         Settings = []
@@ -749,10 +803,12 @@ let troubles: Trouble list =
               { Look = "an old porter sitting by his sister's coffin"
                 Pronouns = Pronouns.He }
             Wants = "To be on the island before {first}, and to sleep there. He has brought his own chair." }
+        Against = Against.First
         Really =
           "The island lets ninety-one people live on it, and never one more. The death of {second}'s sister has left one place, and whoever asks first will have it. Without it {first} cannot live with her husband. {second} gave up his own place at sixteen, on the day his sister was born, and has not been home since."
         Shown =
           "By the hut door the guides have painted how many people live on the island. The 91 is crossed out, and the 90 under it is still wet."
+        InView = true
         Pay = Fair }
       { Place = "street boat loft"
         Settings = []
@@ -776,10 +832,12 @@ let troubles: Trouble list =
               { Look = "the penny collector, with a heavy bag"
                 Pronouns = Pronouns.She }
             Wants = "To see one boat go down to the river, so that she can ask for pennies with a straight face." }
+        Against = Against.First
         Really =
           "No boat can leave the loft. The pennies never paid for the varnish, so nine years ago {first} walled off one end and let it to three families. Their rent keeps the boats beautiful. The only doors wide enough for a boat are in their bedroom."
         Shown =
           "Behind a thin wall is a bedroom with doors as wide as a barn's. A boat hoist hangs over the double bed, with washing on its chain."
+        InView = false
         Pay = Unpaid }
       { Place = "pawnbroker's shop"
         Settings = []
@@ -805,10 +863,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To buy {asker}'s fiddle with it, instead of paying his bill. After two years anybody may buy a pledge." }
+        Against = Against.Second
         Really =
           "The gold piece that {first} lends on the saw is lead. The joiner pays the baker with it, she pays the miller, and so on round nine shops that all owe one another. By Monday it has cleared every debt and is back with the joiner. Only {first} knows, and she will not charge for lead."
         Shown =
           "On the counter is a slate with nine shops drawn on it, joined by arrows into a ring. Beside it stands a little pot of gold paint."
+        InView = true
         Pay = Small }
       { Place = "rented burial vault"
         Settings = []
@@ -832,10 +892,12 @@ let troubles: Trouble list =
               { Look = "the vault keeper, with a bucket in each hand"
                 Pronouns = Pronouns.She }
             Wants = "To have {first} out, and every rent paid as before. Buckets and plaster cost money." }
+        Against = Against.First
         Really =
           "The vault belongs to its tenants, who vote at meetings. A tenant is whoever is named on a rent card. Families pay, but the cards name their dead, so only {first} can come and vote. He has voted to end all rent. The bones put out for arrears may go home, but nobody will pay to stop the drips."
         Shown =
           "On a small table by the chair lie a bell and a minute book, open at: PRESENT, ONE. ABSENT, TWO HUNDRED AND SIX. CARRIED."
+        InView = true
         Pay = Small }
       { Place = "mushroom quarry"
         Settings = [ Setting.City ]
@@ -859,9 +921,11 @@ let troubles: Trouble list =
               { Look = "a mason with ninety cartloads of stone on order"
                 Pronouns = Pronouns.He }
             Wants = "To build the pillar up thick, right to the roof, and be paid by the cartload." }
+        Against = Against.First
         Really =
           "The pillar holds up nothing. It stops a foot short of the roof. The city paid the old quarrymen for each pillar they left, so they left a few for show. {first} knows, but the growers are far behind with the rent of their homes, and theirs is the first case when the court opens."
         Shown = "High above the lamps, a cat and five kittens are asleep on top of the thin pillar."
+        InView = true
         Pay = Small }
       { Place = "burnt playhouse"
         Settings = []
@@ -885,10 +949,12 @@ let troubles: Trouble list =
               { Look = "the playwright, in his only coat"
                 Pronouns = Pronouns.He }
             Wants = "To have his last act read out to the whole city, exactly as he wrote it." }
+        Against = Against.First
         Really =
           "{first} asks each caller how they hope it ended, takes a penny, and tells them just that. A sailor's widow went home singing. The true last act is one line long. The playwright had not been paid for the first four, so he sank the ship with everybody on it."
         Shown =
           "Under the prompter's stool are four boxes of ticket stubs, marked WEDDING, REVENGE, HE COMES HOME and THE DOG LIVES."
+        InView = true
         Pay = Fair }
       { Place = "healing shrine"
         Settings = []
@@ -913,10 +979,12 @@ let troubles: Trouble list =
               { Look = "the turner who makes the crutches, a very short man"
                 Pronouns = Pronouns.He }
             Wants = "To take down every crutch he ever made and burn it, and not be asked why." }
+        Against = Against.First
         Really =
           "It is the crutches that lame people. {second} measured them all against himself, and they bend anybody taller sideways. Whoever leaves one behind is soon well. {asker}'s leg healed years ago. His back hurts because it is growing straight, and the crutch would lame him again."
         Shown =
           "The crutches on the beams are all exactly one length. A grown pilgrim leaning on a borrowed one is bent over like a hook."
+        InView = true
         Pay = Fair }
       { Place = "ice cutters' barn"
         Settings = []
@@ -939,10 +1007,12 @@ let troubles: Trouble list =
               { Look = "a young ice cutter with a bucket of fish"
                 Pronouns = Pronouns.She }
             Wants = "To pull the wall of ice down and let the warm air in. She says that it is cruel to wait." }
+        Against = Against.First
         Really =
           "A bear is asleep in the sawdust behind that block. She came in for the winter, and in the barn the winter never ends, so she has slept for two years and grown thin. The cutters tell nobody, because the town would shoot her. Take the block out, and the warm air wakes a hungry bear."
         Shown =
           "Beside the flowers the ice has melted into a smooth round hole with brown hairs stuck to it. A puff of steam comes out, then nothing, then another puff."
+        InView = true
         Pay = Fair }
       { Place = "underground canal"
         Settings = [ Setting.Under ]
@@ -966,10 +1036,12 @@ let troubles: Trouble list =
               { Look = "a goatherd from the next valley, wet to the knees"
                 Pronouns = Pronouns.He }
             Wants = "To let the water run where it runs now. He has not carried a bucket since the boats met." }
+        Against = Against.First
         Really =
           "Neither boat can move. There is a hole in the floor of the canal, and the water sucks both of them down on it like corks, while each crew thinks that the other is holding on. What leaks past them fills the wells of the next valley, which had been dry for thirty years."
         Shown =
           "Bits of straw float on the water. From both ends of the tunnel they drift towards the two boats, and there they go under."
+        InView = true
         Pay = Rich }
       { Place = "cracked dam"
         Settings = [ Setting.Mountain ]
@@ -993,10 +1065,12 @@ let troubles: Trouble list =
               { Look = "the landowner, with a bunch of keys to empty cottages"
                 Pronouns = Pronouns.She }
             Wants = "To have the crack covered and the glass gone, before her last tenants pack up and go." }
+        Against = Against.First
         Really =
           "The dam is sound, and it is the mountain that moves. A day after each glass breaks, rock comes down in the mine. So {first} hangs out a red shirt, and the miners who know the sign stay in bed. He cannot say how he knows, because the mine would stop their pay."
         Shown =
           "On the keeper's wall are two lists of dates, headed GLASS and MINE. Every date under MINE is one day after a date under GLASS."
+        InView = false
         Pay = Small }
       { Place = "damp weaving cellar"
         Settings = []
@@ -1021,10 +1095,12 @@ let troubles: Trouble list =
               { Look = "a thread winder, the only tenant who still pays"
                 Pronouns = Pronouns.She }
             Wants = "To have the five cloths called worthless, and to see everybody pay as she does." }
+        Against = Against.First
         Really =
           "The weavers weave what they hear from the street, and they heard this from {asker}. She walks in her sleep, up and down the pavement, and lets her tenants off one by one, by name. Awake, she cannot live without the rent. Asleep, she cannot bear to take it."
         Shown =
           "The weavers see only feet, so their notebook has the speaker's shoes drawn beside each saying. Beside the rent are two bare feet, under the hem of a nightgown."
+        InView = false
         Pay = Small }
       { Place = "pawned cheese cellar"
         Settings = [ Setting.Mountain ]
@@ -1047,10 +1123,12 @@ let troubles: Trouble list =
               { Look = "an old neighbour with a fork and three teeth"
                 Pronouns = Pronouns.She }
             Wants = "To eat the slice that she was promised when she still had all her teeth." }
+        Against = Against.First
         Really =
           "The cheese is a champion. Every spring {first} carries it over the pass to the downhill cheese race, where it runs under another name, and it has won nine times. The prizes come to four times {asker}'s loan. He has heard nothing about it, and he means to have it eaten."
         Shown =
           "The rim of the oldest cheese is polished like a cartwheel, with grass in the cracks. Over its shelf hang nine blue ribbons."
+        InView = true
         Pay = Small }
       { Place = "blocked mine tunnel"
         Settings = []
@@ -1074,10 +1152,12 @@ let troubles: Trouble list =
               { Look = "a day miner whose brother is behind the rock"
                 Pronouns = Pronouns.She }
             Wants = "To dig until there is no rock left, whoever is the poorer for it." }
+        Against = Against.First
         Really =
           "Somebody digs from the other side, at night. The next valley lost men in the same fall and wants them back. The night shift hears the picks and thinks that it is the dead, and {first} lets them. With the rock gone it is an hour's walk to that valley. By mule it is four days."
         Shown =
           "The foreman's coat always hangs on the rockfall. Behind it is a gap, and through that a light, a shovel, and four lamps of a shape that nobody uses here."
+        InView = false
         Pay = Unpaid }
       { Place = "flight of locks"
         Settings = []
@@ -1101,10 +1181,12 @@ let troubles: Trouble list =
               { Look = "the bottom lock keeper, his wife, with a pipe"
                 Pronouns = Pronouns.She }
             Wants = "To have her husband come along the towpath with his bag, like a man who pays what he owes." }
+        Against = Against.First
         Really =
           "Nineteen years ago they bet on who would be the first to say a kind word. The loser must move in with the winner. The bargees who carry their messages grew tired of the insults, and softened a few on the way. Now each has a kind word from the other, and both have won."
         Shown =
           "In both lock houses the table is laid for two. By the second plate lies a note, and both notes are in one bargee's big handwriting: I MISS YOU."
+        InView = false
         Pay = Rich }
       { Place = "ice road"
         Settings = []
@@ -1128,10 +1210,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants =
               "To keep all weight off the old road. If the ice opens there, the new road may split too, and the town lives by it." }
+        Against = Against.First
         Really =
           "{first} means to go through. The fish have no air left under the ice. In a winter like this, when he was a boy, every fish in the lake died, and the shore went hungry for nine years. He wants a hole too big to freeze over, and he knows what it may do to the road."
         Shown =
           "Where the sledge went down, hundreds of pike crowd at the edge of the hole with their mouths out of the water. They do not swim away from a hand."
+        InView = true
         Pay = Fair }
       { Place = "locked weaving mill"
         Settings = []
@@ -1155,10 +1239,12 @@ let troubles: Trouble list =
               { Look = "the head weaver, knitting very fast"
                 Pronouns = Pronouns.She }
             Wants = "To sit at her own loom by the south window again, and never to have to look at an account book." }
+        Against = Against.First
         Really =
           "The quarrel began when {first} said that any fool can weave. He shut himself in to prove it, and his first yard took him a month. Now he weaves well, and he is happy for the first time in his life. He would give {second} the whole mill in exchange for her loom."
         Shown =
           "Inside hang seven strips of cloth, the first full of holes, the last nearly perfect. On the one threaded loom lies a shuttle cut from a wooden spoon."
+        InView = false
         Pay = Fair }
       { Place = "flood mound"
         Settings = []
@@ -1183,10 +1269,12 @@ let troubles: Trouble list =
               { Look = "the biggest farmer on the flats, light on his feet"
                 Pronouns = Pronouns.He }
             Wants = "To lead the dance, as his family leads in everything, or else to see the class closed." }
+        Against = Against.First
         Really =
           "The mound has room for every cow. Last time herds drowned below it, because nine farmers were fighting on the path over who should go up first. One of them sold his place to {first} and told her what to teach. The dance is the way up that path, each farm in its turn, and the dancers do not know."
         Shown =
           "The dancers never go round in a ring. They come up the path from the fields in one long line, and each holds an empty halter."
+        InView = true
         Pay = Small }
       { Place = "dry wharf"
         Settings = []
@@ -1211,10 +1299,12 @@ let troubles: Trouble list =
               { Look = "a cowherd who has learned to read"
                 Pronouns = Pronouns.She }
             Wants = "To have the keeper's chest opened, and every penny given back to the people who paid it." }
+        Against = Against.First
         Really =
           "The paper allows the fee for one purpose: to bring the river back. Six keepers have saved every penny, and told nobody, because people would laugh. Now the chest can very nearly pay the diggers. The town would have ships again, and the water would run straight over the only grass that {asker}'s geese have."
         Shown =
           "The crane is greased and the mooring posts are newly tarred. Two lines of pegs, a river's width apart, run from the wharf to the water."
+        InView = true
         Pay = Small }
       { Place = "timber raft landing"
         Settings = []
@@ -1239,10 +1329,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants =
               "To sit in that hut for one day with pen and ink, and to nail up what she has drawn at every landing." }
+        Against = Against.First
         Really =
           "The walls of the hut are the only chart of the river. Five generations of pilots painted it, and moved it from raft to raft, but now the boards would crumble. Bargemen drown on rocks that are marked there. If they could all see it, nobody would ever pay a pilot again."
         Shown =
           "Inside, one blue line bends and forks over all four walls, from floor to roof. Small black rocks are painted along it, each with a depth in feet."
+        InView = false
         Pay = Fair }
       { Place = "shearing barn"
         Settings = []
@@ -1267,10 +1359,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To see her on the full rate like the rest of them. He has gone without a week's pay for her sake, and he is proud of it." }
+        Against = Against.First
         Really =
           "{first} asked for the beginners' rate. It is small, but the beginner also keeps the sweepings off the floor, and hatters have begun to buy them for felt. She earns three times what {second} does. The farmer gave her his word to say nothing, because there are eleven others and only one floor."
         Shown =
           "The barn floor is swept as clean as a plate. Behind her stool stand six fat sacks of wool scraps, tied with a hatter's ribbon."
+        InView = true
         Pay = Rich }
       { Place = "brick field"
         Settings = [ Setting.City ]
@@ -1293,10 +1387,12 @@ let troubles: Trouble list =
               { Look = "his cousin, who reads every brick before it is loaded"
                 Pronouns = Pronouns.She }
             Wants = "To see one load go out with no rhyme in it. She has brought a stool, and she can wait." }
+        Against = Against.First
         Really =
           "{first} stamps the rhyme himself, at night. His grandfather got the field as a gift from a brother who thought him vain, and the deed says that one brick in each load must carry the rhyme. The first load without it gives the field back to the brother's family, which is {second}."
         Shown =
           "Over his desk, stamp and field deed share a nail. Both say: THIS BRICK IS SQUARE, AND THICK, AND RED. SO IS THE BRICK FIELD OWNER'S HEAD."
+        InView = false
         Pay = Fair }
       { Place = "water sharing house"
         Settings = []
@@ -1321,10 +1417,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To have {first}, and nobody but {first}, in that chair for ever, and the bowl afloat for twice as long." }
+        Against = Against.Second
         Really =
           "It is not about water. {first} tells a story while the bowl floats, and stops when it sinks. She began it six years ago, when the four still settled their turns with spades, and nobody has been hit since. Now she has run out. Everybody in the story is dead except the horse."
         Shown =
           "Four milking stools stand by the tub, worn shiny. All four are turned away from the bowl and towards the keeper's chair."
+        InView = true
         Pay = Small }
       { Place = "white clay diggings"
         Settings = []
@@ -1349,10 +1447,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To keep the road open all his life, and to see one narrow strip cut each week, never two and never none." }
+        Against = Against.First
         Really =
           "The clay under a road belongs to its road mender. Nine years ago {asker} talked the town out of paying the road penny, and nobody has asked since who buys the stones. {second} sells the underside of the road to mend the top. If the digging stops, so does the mending."
         Shown =
           "The road mender's barrow goes off full of white clay and comes back full of new road stones. A spider has closed the slot of his tin marked ROAD PENNY."
+        InView = true
         Pay = Fair }
       { Place = "truffle wood"
         Settings = []
@@ -1377,10 +1477,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.She }
             Wants =
               "To have everybody go home, and to fell the oaks that she has paid for. Eleven farms bring in their harvest on wagons that she has patched too often." }
+        Against = Against.First
         Really =
           "{first} is not muddled at all. The wood has been sold to {second} for timber, but by custom no oak is felled while somebody hunts truffles under it. So he has told half the town, one by one and in private, which oak is the best. Each of them believes that nobody else knows."
         Shown =
           "Behind every oak with a cross somebody kneels with a small spade, pretending to pick mushrooms. There are the baker, the smith and both of the constable's aunts."
+        InView = true
         Pay = Unpaid }
       { Place = "slipped village"
         Settings = []
@@ -1403,10 +1505,12 @@ let troubles: Trouble list =
               { Look = "a washerwoman who empties her tubs uphill"
                 Pronouns = Pronouns.She }
             Wants = "To pay nobody, sign nothing, and break the spade of anybody who digs a drain." }
+        Against = Against.Second
         Really =
           "The village is still sliding, a yard or so a month, and {second} keeps the ground wet to help it along. At the foot of the hill is common land, where nobody pays rent. Once the village is there, {asker} has his field back and no tenants. A drain would stop it where it is."
         Shown =
           "Pegs run down the grass, each with a month on it. The lowest house has passed five. By the last, on the common, somebody has already planted cabbages."
+        InView = true
         Pay = Fair }
       { Place = "abandoned paint works"
         Settings = []
@@ -1430,10 +1534,12 @@ let troubles: Trouble list =
               { Look = "the last of the paint makers, with a bucket and a stiff brush"
                 Pronouns = Pronouns.He }
             Wants = "To scrub off every speck of the green he made, with his own hands, and then sleep well." }
+        Against = Against.First
         Really =
           "The green on the walls is no longer paint. It is a mould that eats the poison in the paint, and it grows nowhere else. {first} dusts it over bedroom walls that are still green, and in a year they are clean. She calls it a powder, because nobody would pay for mould."
         Shown =
           "On a bench lies a shutter in the old green paint. A handful of the dust has sprouted on it like moss, and under the moss the wood is bare."
+        InView = true
         Pay = Small }
       { Place = "beast healer's room"
         Settings = [ Setting.Farm ]
@@ -1457,10 +1563,12 @@ let troubles: Trouble list =
               { Look = "a hedge layer in a new coat, with earth on his knees"
                 Pronouns = Pronouns.He }
             Wants = "To bury the ring good and deep, and then go and order a wedding cake." }
+        Against = Against.First
         Really =
           "It is {first}'s own ring. Where she and {second} grew up, a couple who part bury their two rings under one tree, and if the rings come up, they are married again. The pig was digging for truffles. {second} has promised to marry somebody else, and {first} finds that she is not sorry."
         Shown =
           "The ring on the shelf trails a muddy ribbon with a chewed end. The rest of the ribbon hangs out of the hedge layer's pocket, tied to a bigger ring."
+        InView = true
         Pay = Small }
       { Place = "moor pony pound"
         Settings = []
@@ -1486,10 +1594,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To have the stallion in the yard on sorting day. He is eleven foals short for the mine, and thinks that the horse knows why." }
+        Against = Against.First
         Really =
           "A foal goes to the owner of the mare it runs to, and foals run to aniseed. {first} rubs it on her own mares, to keep {second}'s foals out of the mine. The stallion loves aniseed too, and licks her mares in front of everybody. So it was {first} who lifted the gate off."
         Shown =
           "Behind the trough is a pot of treacle that smells of aniseed, with a brush in it. The stallion licks a brown mare over the wall, and foals push in."
+        InView = true
         Pay = Small }
       { Place = "chair leg workshop"
         Settings = []
@@ -1514,10 +1624,12 @@ let troubles: Trouble list =
               { Look = "a mule driver in a very good hat"
                 Pronouns = Pronouns.She }
             Wants = "To take every leg where she has always taken it, and to keep the turner happy in his wood." }
+        Against = Against.Second
         Really =
           "No leg from this hut has ever been in a chair. {second} sells them to the quarrymen over the hill as skittles, for three times what a chair maker can pay, and gives {first} his full share. He is so proud that for nine years she has described to him the judges who sit on his chairs."
         Shown =
           "Out of the driver's saddlebag sticks a chair leg, painted white with a red neck, and dented all over. Under it is a wooden ball as big as a head."
+        InView = true
         Pay = Fair }
       { Place = "forest glassworks"
         Settings = []
@@ -1542,10 +1654,12 @@ let troubles: Trouble list =
                 Pronouns = Pronouns.He }
             Wants =
               "To go on burning wood, straight through the trees behind the inn. He will not put one lump of coal on his fire." }
+        Against = Against.Second
         Really =
           "A beetle is killing the forest from tree to tree. {second} cuts only the trees that have it, so for nineteen moves the furnace has burnt the beetle too. With coal, the whole forest will go. He has told {first}, but she thinks that he is afraid for his job. The beetle is already behind the inn."
         Shown =
           "The bark has dropped off the logs by the furnace. The wood is covered in tunnels as fine as lace, with a fat beetle at the end of each."
+        InView = true
         Pay = Rich }
       { Place = "honey tree wood"
         Settings = []
@@ -1569,10 +1683,12 @@ let troubles: Trouble list =
               { Look = "an owner of six pines, with a saw"
                 Pronouns = Pronouns.She }
             Wants = "To get back every drop that is owed to the owners, and to saw through whatever is in the way." }
+        Against = Against.First
         Really =
           "The bees take it. A huge swarm has settled in the walls of {first}'s house, and all day it robs the pines and carries the honey home. He is deaf, but he feels the humming through his bed, and has not slept so well since he was a boy. So he told the owners about a bear."
         Shown =
           "The wall over the keeper's bed is warm and it trembles. Honey runs down the wallpaper into a wash basin, and bees stream in at a crack by the window."
+        InView = false
         Pay = Fair } ]
 
 /// Places whose troubles are nearly the same secret or the same choice, as fresh readers of all the rows found them
