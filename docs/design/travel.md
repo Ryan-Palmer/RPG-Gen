@@ -361,6 +361,23 @@ How they are counted (written before any run). P6 and J3 count the 22 pages told
 | A5 | ten pages by code in a row, one fresh reader | does not tire before page 5, and would live with them for ten journeys |
 
 A1 to A3 and A5 need no GPU: a fault there is a fault in the code or the table, mended before the 17 pages are run.
+
+**A is built** (24 December, chosen by the coordinator). `JourneyStep.draft` gives a page that code has told, or a page and the Narrator's note. The walk's note, the two streams and the notes about nights are gone. The rule that keeps other places from the Narrator stays, against the table above: it also guards the pages that it still writes. The page's summary holds the encounter in the page's own words, so the Interpreter and the Resolver of the next turn read what the player read, and the state has the people; a test looks at every kind of row.
+
+*A5, ten pages by code in a row from one story played by the map's button (`.run/probe348/chain.fsx`), one fresh reader each time.*
+
+| | Tires at | Would live with them |
+|---|---|---|
+| First version: a sentence with the road, the places passed and the weather, then "there was somebody to stop for" | page 4: **failed** | no |
+| Second: one short sentence (who, how far, which road, the hour if it is not day), then the encounter. The weather only when it is another than on the last journey | page 6 | yes with weeks between, no if read close together |
+
+The second passes narrowly. The announcement had only served the join. The form is counted over the pages that code told, so no two in a row have the same one.
+
+*A1 to A3, the 31 pages by code of `pages-3`.* Two blind readers, one after the other: no sure fault. Both doubted one page (dust behind a cart, in fog and drizzle), which counts, so A1 was missed by one; A2 and A3 had none. Mended: that row, two more that called their ground dry, a pie that was in a dish on the page and in a cloth in the table, and the pages that named nobody of the party. A third reader read the eight pages that this changed: no fault, none doubted.
+
+*What all the readers say, and no mark counts:* the encounters are the lively part. The frame is plain, "The weather was ..." is flat, nobody of the party acts, and an arrival after nights shows nothing of the place.
+
+*Next:* the 17 pages of the Narrator (`roads --set pages-3`, which now runs only those), for A4.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 
