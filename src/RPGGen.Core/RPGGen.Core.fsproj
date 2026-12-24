@@ -68,6 +68,7 @@
     <Compile Include="Care.fs" />
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
+    <Compile Include="Rules/JobPayment.fs" />
     <Compile Include="Rules/Gifts.fs" />
     <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />

@@ -352,7 +352,7 @@ module Notebook =
     ///   more page, and ticks when it has waited `Every` pages. A long rest moves none: resting is never punished (#338).
     /// - On the page that makes `nudgeAfter` stuck pages in a row, the fullest running clock ticks now, as a
     ///   complication. Later stuck pages of the same run bring no other (#164).
-    /// - In a safe place (#211 §7) no clock ticks or waits, and no nudge comes.
+    /// - In a safe place (#211 §7), or at the place of an open job (#334), no clock ticks or waits, and no nudge comes.
     /// - While a side quest is served, the main front's clock stands still the same way (#227, `World.waitingFront`).
     /// - An agenda is kept only while its owner has a running clock (#164).
     /// - An answered scene is closed.
@@ -374,9 +374,9 @@ module Notebook =
                     | Some owner when running clock && not (alive world owner) -> { clock with Stopped = true }
                     | _ -> clock)
 
-            // In a safe place (#211 §7: a town, an inn, a camp) nothing presses the party: no clock ticks or waits,
-            // and no stall nudge comes.
-            let safe = world.Judged.TryFind world.PartyLocation = Some true
+            // In a safe place (#211 §7: a town, an inn, a camp), or at an open job's (#334), nothing presses the party: no
+            // clock ticks or waits, and no stall nudge comes.
+            let safe = World.isCalm world
 
             let waiting = World.waitingFront world
             let paused (clock: ProgressClock) = Some clock.Name = waiting

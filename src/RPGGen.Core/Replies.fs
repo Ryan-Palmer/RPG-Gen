@@ -32,6 +32,10 @@ let private untold (world: World) (speaker: Character) =
           if not (Notebook.earned secret) then
               secret.Truth
       yield! world.Notebook.Agendas.Values
+      // A job's place (#334): what is so there, and what the others there want.
+      for place in world.Hooks |> List.choose _.Place do
+          place.Really
+          yield! place.Wants |> List.filter (fst >> (<>) speaker.Id) |> List.map snd
       for person in world.Characters.Values do
           if not (List.contains person.Id world.Party) then
               person.Concept
