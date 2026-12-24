@@ -30,7 +30,9 @@ let private built =
       "still here", PartyMove.stillWords
       "gone", PartyMove.goneWords
       "where", PartyMove.placeWords @ [ PartyMove.somewhereNew ]
-      "blow", AttackChoice.blowWords ]
+      "blow", AttackChoice.blowWords
+      "edge", List.map fst (QuestionPrompts.edgeOptions "Mira" "the wolf")
+      "leave", List.map fst (QuestionPrompts.leaveOptions "Bram") ]
 
 [<Tests>]
 let tests =
