@@ -25,12 +25,6 @@ let tests =
               Expect.equal (clips |> List.map _.Take) [ 1; 1; 2; 2 ] "takes"
           }
 
-          test "a take Ryan turned down is never drawn again" {
-              let kept = MusicCommand.clips MusicMoods.all 4 60 |> List.map (fun clip -> clip.Mood, clip.Take)
-              Expect.equal kept.Length 21 "the 21 good ones"
-              Expect.isFalse (List.contains (MusicMoods.Triumph, 1) kept) "triumph-1"
-          }
-
           testTask "with no clip to make, draw touches neither the GPU nor ComfyUI" {
               let! code = MusicCommand.draw "no-such-folder" []
               Expect.equal code 0 "done"

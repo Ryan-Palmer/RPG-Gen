@@ -44,6 +44,7 @@ let run
     (mode: Cassette.Mode)
     (storiesRoot: string)
     (start: Shared.Engine -> Threading.Tasks.Task<Result<Page, string>>)
+    (seed: uint64)
     (script: string list)
     =
     task {
@@ -58,7 +59,7 @@ let run
             { LogVersion = Store.currentLogVersion
               Id = id
               Title = Samples.compass.Bible.Title
-              Seed = 42UL
+              Seed = seed
               Created = now
               Parent = None
               Style = None

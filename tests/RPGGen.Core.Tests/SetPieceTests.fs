@@ -397,6 +397,7 @@ let private blank: Page =
       Asides = None
       ChapterTitle = None
       Chronicle = None
+      Setting = None
       Plotted = None
       Arced = None
       Interpreted = None

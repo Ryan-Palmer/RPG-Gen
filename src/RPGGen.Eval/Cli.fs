@@ -27,25 +27,25 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end. `--script`: a
         // one-off script on that opening, one input per line (not an eval; for checking a flow by eye). `--choir`: the
         // `choir` cassette's (#275), a set piece solved.
-        let start, script =
+        let start, seed, script =
             if has "--skirmish" then
-                Play.compass Samples.skirmishSetup, Samples.skirmishScript
+                Play.compass Samples.skirmishSetup, Samples.skirmishSeed, Samples.skirmishScript
             elif has "--choir" then
                 let opened =
                     SetPieceSet.openingPage "chapel" Samples.drownedBell
                     |> Result.bind (Samples.withSetup SetPieceFixtures.choirGear)
 
-                (fun _ -> System.Threading.Tasks.Task.FromResult opened), SetPieceFixtures.choirScript
+                (fun _ -> System.Threading.Tasks.Task.FromResult opened), 42UL, SetPieceFixtures.choirScript
             else
-                Play.compass [], Play.script
+                Play.compass [], 42UL, Play.script
 
         match text "--record", text "--script" with
         | _ when has "--skirmish" && has "--choir" -> Error "--skirmish and --choir do not go together"
         | Some _, Some _ -> Error "--record and --script do not go together"
-        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories start script))
+        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories start seed script))
         | None, Some file ->
-            Ok(fun () -> Context.wait (Play.run Cassette.Live stories start (Context.scriptLines file)))
-        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories start script))
+            Ok(fun () -> Context.wait (Play.run Cassette.Live stories start seed (Context.scriptLines file)))
+        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories start seed script))
     | [ "labelled" ], [] ->
         let repeats = count "--repeats" 3
         let label = text "--label"
@@ -185,6 +185,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let words = has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile words repeats label))
+    | [ "edges" ], [] ->
+        // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "seen"
+            let label = text "--label" |> Option.defaultValue "edges"
+            Ok(fun () -> Context.wait (EdgesCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown edge set '{other}' (use blind, or no --set for the seen set)"
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
@@ -230,6 +239,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let label = text "--label" |> Option.defaultValue "setpieces-places"
         Ok(fun () -> Context.wait (SetPiecesCommand.places (count "--repeats" 1) label))
     | [ "setpieces"; "story" ], [ run ] -> Ok(fun () -> SetPiecesCommand.story run)
+    | [ "creatures" ], [] ->
+        // The creature questions' sets (#406): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "creatures"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" as set, true -> Ok(fun () -> CreaturesCommand.check set)
+        | "tune" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (CreaturesCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown creature set '{other}' (tune or blind)"
     | [ "dangers" ], [] ->
         // The danger questions' sets (#286): `--check` the sets' counts (no model).
         let label = text "--label" |> Option.defaultValue "dangers"
@@ -259,11 +277,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "quest-pay" -> Ok "quest-pay.json"
             | Some "gains" -> Ok "gains.json"
             | Some "quest-pay-2" -> Ok "quest-pay-2.json"
+            | Some "hand-in" -> Ok "hand-in.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2 or gains)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains or hand-in)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"

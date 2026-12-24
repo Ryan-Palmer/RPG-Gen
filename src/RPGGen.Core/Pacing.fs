@@ -120,6 +120,8 @@ let substantive (event: Event) =
     | ZoneChanged _
     | RoundTimerSet _
     | RoundTimerCleared _
+    | EdgeWon _
+    | EdgeEnded _
     | DeathSaveRolled _
     | MercyBegan
     | HeroSpared _
@@ -137,6 +139,8 @@ let substantive (event: Event) =
     | ActEnded _
     | PlaceJudged _
     | HubJudged _
+    | KindJudged _
+    | RegionOpened _
     | MapDrawn _
     | BookClosed _
     | BeatOpened _
@@ -147,6 +151,8 @@ let substantive (event: Event) =
     | ArcEdited _
     | ArcRevised _
     | BriefGiven _
+    | PeopleGiven _
+    | PeopleKept _
     | ScaleKept _
     | SecretsCarried _
     | ShapesCarried _

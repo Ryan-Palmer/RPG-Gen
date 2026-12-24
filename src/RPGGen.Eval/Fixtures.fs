@@ -132,7 +132,8 @@ let private fighting (order: Combatant list) (world: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private wolvesOrder =
     [ partyAt "mira" 17; foeAt "grey-wolf" 14 Close; foeAt "scarred-wolf" 14 Near; partyAt "bram" 9 ]
@@ -214,6 +215,7 @@ let private member' name pronouns concept classKey (str, dex, con, int, wis, cha
         |> List.map (fun (name, kind, equip) ->
             { Name = name
               Kind = kind
+              Count = 1
               Equip = equip })
       GoldGp = 10 }
 
@@ -286,7 +288,8 @@ let private lanternOpening: Setup.OpeningSpec =
               [ "Battleaxe", Weapon "battleaxe", true; "Scale Mail", Armor "scale-mail", true ] ]
       Weather = "a grey, still morning"
       StartMinutes = 9 * 60
-      Brief = None }
+      Brief = None
+      Given = [] }
 
 /// XP awards until every party member has reached `level` (the level-ups bring the feature pools and spell slots).
 [<TailCall>]
@@ -410,7 +413,11 @@ let viewPage (number: int) (events: Event list) (narration: string) (arced: Even
       Plotted = None
       Arced = (if arced.IsEmpty then None else Some arced)
       Interpreted = None
-      Cast = None }
+      Cast = None
+      Setting = None }
+
+/// A page of these words alone, for a set whose lines answer the page before (#323).
+let told (narration: string) = viewPage 0 [] narration []
 
 /// The events these ops make on `world` (every one must be accepted).
 let private decided (world: World) (ops: Op list) =

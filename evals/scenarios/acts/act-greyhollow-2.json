@@ -1,0 +1,14 @@
+{
+  "opening": "greyhollow",
+  "setup": [{"CreateCharacter": {"Name": "Goblin Sneak", "Concept": "a goblin with a notched scimitar", "Visual": "small goblin in leather with a notched scimitar", "Description": "", "StatBlock": "goblin-warrior", "Attitude": "Hostile", "Place": "here", "Carrying": []}}, {"CreateLocation": {"Name": "The Stair Down", "Description": "Worn steps descend into the dark below the gate.", "Visual": "worn stone stair descending into darkness", "ConnectTo": "here", "WayThere": "down the stair", "WayBack": "up the stair to the gate", "PartyEntersNow": false}}],
+  "script": [
+    "Pip looses an arrow at the goblin sneak.",
+    "Hilde kicks up the ash of the old fire to blind the goblin.",
+    "Pip hops about squawking like a goose until the goblin gapes at him.",
+    "Hilde demands that the goblin throw down its blade.",
+    "We keep fighting.",
+    "Pip offers the goblin his lunch if it will just go away.",
+    "Hilde pins the goblin's blade against the wall with her shield.",
+    "We rest among the rubble."
+  ]
+}
