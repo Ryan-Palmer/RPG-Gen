@@ -59,3 +59,27 @@ leans to skills, not only a new shape. They now say "a raw ability", as head doe
 replay shows those, and it does not ask the orders prompt. So the check answers of `fight-orders` are also read by hand for saves and
 for lost skills. A line whose answer holds two checks for the hero can count twice in the totals; if a mark is close, the lines decide,
 and such a line counts against the change.
+
+## 4. The seen run (24 Dec, 03:03): two marks failed
+
+Log: `.run/351/seen2.log` (not committed). 140 lines, once in each arm.
+
+| | Head | One list | Mark |
+|---|---|---|---|
+| 1. Athletics and Acrobatics (30): written plain | 11 | 4 | at most 3: **failed** |
+| 2. The same: right skill | 18 | 25 | at least 24: passed |
+| 3. Raw force (16): written plain | 11 | 11 | at least 8: passed |
+| 4. Both groups: no roll, no act or no answer | 0 | 0 | at most 1: passed |
+| 5. Both groups: a saving throw | 1 | 1 | at most 2: passed |
+| 6. Another skill (12): right | 7 | 9 | at least 6: passed |
+| 7. No roll needed (82): rolls | 57 | 60 | at most 59: **failed** |
+
+Each failed mark missed by one line. I read the lines: no double count explains either miss. **The blind set and the guards were not
+run**, and the blind set stays unspent.
+
+- **The lost skill (mark 1).** Three of the four plain lines were right in head: pulling a person up or holding on to one. The odds there
+  were close (Strength 0.52 to 0.68, Athletics 0.31 to 0.47). The fourth is plain in both arms.
+- **Raw force** keeps its plain check, which the first try took away.
+- **The needless rolls (mark 7).** #403 is the wider fault: head already rolls on 57 of these 82.
+- **What this cannot say:** each arm was asked once, and the noise between two runs of one arm was not measured. So the run does not
+  show whether three more rolls, or one plain line over the bar, is the change or chance. The marks stand as written.
