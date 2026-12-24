@@ -322,8 +322,7 @@ type private Odds(word: string) =
         }
 
 let private resolution ops : Resolution =
-    { Newcomer = None
-      Beat = "beat"
+    { Beat = "beat"
       Time = Moments 6
       Ops = ops
       Illustration = { Shot = "shot"; Mood = "mood" }
