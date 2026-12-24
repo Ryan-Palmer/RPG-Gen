@@ -29,24 +29,6 @@ let firstPages (folder: string) =
                   row.GetProperty("Start").GetInt32(), row.GetProperty("Arm").GetString(), told, read<Page> row "Page"
               | _ -> () ]
 
-/// The first five letters of each word of four or more that is not a stop word: "scraping" and "scrape" are one.
-let stems (text: string) =
-    Pacing.words text
-    |> Seq.filter (fun word -> word.Length >= 4 && not (Pacing.stopWords.Contains word))
-    |> Seq.map (fun word -> word[..4])
-    |> Set.ofSeq
-
-/// What the page says after its first paragraph, where the party still makes camp and falls asleep; all of a page of one.
-let afterSleep (text: string) =
-    match text.Split("\n\n", 2) with
-    | [| _; rest |] when rest.Trim() <> "" -> rest
-    | _ -> text
-
-/// The event's words that the page has too, and all of the event's.
-let shared (night: NightEvent) (page: Page) =
-    let words = stems night.What
-    Set.intersect words (stems (afterSleep page.Narration)), words
-
 /// Set on the first two runs, before #439's was read by this check.
 let bar = fsi.CommandLineArgs |> Array.tryItem 1 |> Option.map float |> Option.defaultValue 0.2
 let folders = if fsi.CommandLineArgs.Length > 2 then [ fsi.CommandLineArgs[2] ] else [ "night-338"; "night-338b" ]
@@ -61,18 +43,16 @@ for folder in folders do
         let scored =
             items
             |> List.map (fun (start, night, page) ->
-                let both, words = shared night page
-                float both.Count / float words.Count, both.Count, words.Count, start, both)
-            |> List.sortBy (fun (share, _, _, _, _) -> share)
+                Night.share night page.Narration, start)
+            |> List.sort
 
-        let line = scored |> List.map (fun (share, _, _, _, _) -> $"{share:F2}") |> String.concat " "
-        let under = scored |> List.filter (fun (share, _, _, _, _) -> share < bar) |> List.length
+        let line = scored |> List.map (fun (share, _) -> $"{share:F2}") |> String.concat " "
+        let under = scored |> List.filter (fun (share, _) -> share < bar) |> List.length
         printfn "%d under %.2f" under bar
         printfn "%s %s (%d): %s" folder label items.Length (if items.Length > 60 then "" else line)
         scored
 
-    for share, both, words, start, which in show "told" told |> List.truncate 4 do
-        printfn "    place %d: %d of %d, %.2f %s" start both words share (String.concat " " which)
+    show "told" told |> ignore
 
     let quiet =
         [ for start, arm, _, page in pages do
@@ -81,8 +61,7 @@ for folder in folders do
                       if other = start then
                           start, night, page ]
 
-    for share, both, words, start, which in show "quiet" quiet |> List.rev |> List.truncate 4 do
-        printfn "    place %d: %d of %d, %.2f %s" start both words share (String.concat " " which)
+    show "quiet" quiet |> ignore
 
     let others =
         [ for start, night, _ in told do
@@ -93,5 +72,5 @@ for folder in folders do
     let scored = show "other places" others
 
     for bar in [ 0.05; 0.1; 0.15; 0.2; 0.25 ] do
-        let under = scored |> List.filter (fun (share, _, _, _, _) -> share < bar) |> List.length
+        let under = scored |> List.filter (fun (share, _) -> share < bar) |> List.length
         printfn "    under %.2f: %d of %d" bar under scored.Length

@@ -271,6 +271,44 @@ let told (world: World) (events: Event list) : NightEvent option =
         | NightTold(key, _) -> world.Nights.Values |> Seq.collect id |> Seq.tryFind (fun night -> night.Key = key)
         | _ -> None)
 
+/// The first five letters of each word of four or more that is not a stop word: "scraping" and "scrape" are one.
+let private stems (text: string) =
+    Pacing.words text
+    |> Seq.filter (fun word -> word.Length >= 4 && not (Pacing.stopWords.Contains word))
+    |> Seq.map (fun word -> word[..4])
+    |> Set.ofSeq
+
+/// How much of the event's own words a page has (0 to 1) after its first paragraph, where the party still makes camp and
+/// falls asleep; in all of a page of one paragraph (#437, spikes/night-437/count.fsx).
+let share (night: NightEvent) (narration: string) =
+    let after =
+        match narration.Split("\n\n", 2) with
+        | [| _; rest |] when rest.Trim() <> "" -> rest
+        | _ -> narration
+
+    let words = stems night.What
+
+    if words.IsEmpty then 1.0 else float (Set.intersect words (stems after)).Count / float words.Count
+
+/// Below this share the page left the event out. Of 43 pages that told theirs the lowest has 0.28; the one that did not, 0.07.
+let private leftOut = 0.2
+
+/// The event that the last of `pages` should have told and left out is ready again, for a later rest. Once: an event is
+/// tried twice at most.
+let missed (pages: Page list) (world: World) : Event list =
+    let tries (night: NightEvent) =
+        pages
+        |> List.filter (fun page -> told world page.Events |> Option.exists (fun one -> one.Key = night.Key))
+        |> List.length
+
+    match List.tryLast pages with
+    | None -> []
+    | Some last ->
+        told world last.Events
+        |> Option.filter (fun night -> share night last.Narration < leftOut && tries night = 1)
+        |> Option.map (fun night -> NightReady(night.Key, last.Number))
+        |> Option.toList
+
 /// Whoever an earlier night brought from elsewhere and left where the party slept goes home once the party has gone on, so
 /// that a visit never moves what the story keeps with them. Not one who joined, or whom the story has moved since.
 let home (pages: Page list) (world: World) : Event list =
