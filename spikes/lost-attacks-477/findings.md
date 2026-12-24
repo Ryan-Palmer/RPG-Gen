@@ -9,6 +9,6 @@
 
 **Saved runs** (`count.fsx`; the same line and wording once a day): 109 attacks outside a fight on somebody not hostile, 23 refused by this rule.
 
-- 10 to 21 December: 8 of 46. 22 to 24 December: 15 of 62. The lines repeat, so this shows no clear change, and the rule itself has not changed.
+- 10 to 21 December: 8 of 47. 22 to 24 December: 15 of 62. The lines repeat, so this shows no clear change, and the rule itself has not changed.
 - In 9 of the 23 the player's own words name the person: 5 different lines or so. One of them must stay refused: "Bram draws his weapon and prepares to defend the boy", read as an attack on Lost Boy (#317).
 - In the other 14 the player describes them ("hurls it at the nearest gull").
