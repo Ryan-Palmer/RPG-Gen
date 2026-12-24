@@ -353,11 +353,13 @@ let tests =
                               @ [ miles foot kiln 24 Terrain.Open; miles kiln den 6 Terrain.Open ] ]
 
                     let events, there = travel nothing pages kiln
-                    let night = Clock.passTime there (3 * 3600)
+                    let night = Rest.restFor (3 * 60) (Rng.fixedRolls [ 4 ]) there LongRest
                     let woken = Evolve.fold there night
-                    let broken = pages @ [ page 2 events; page 3 (night @ [ LongRestEnded woken.Clock ]) ]
+                    let broken = pages @ [ page 2 events; page 3 night ]
                     let _, on = travel nothing broken den
                     Expect.equal (minutesBetween woken on) 120 "two hours on, and no second camp"
+                    // The rest is written ahead of the clock; the march after it counts all the same.
+                    Expect.equal (Road.marchedToday on) 120 "a new day's march"
                 }
 
                 testProperty

@@ -917,7 +917,7 @@ type RoadStop =
         At: GameTime
     }
 
-/// How far the party has marched since it last lay still for eight hours, and when it last marched.
+/// How far the party has marched since it last lay still for eight hours or had a long rest, and when it last marched.
 type March = { Minutes: int; Until: GameTime }
 
 /// Somebody at the party's place would take them there, for this much gold or a hand with the load.

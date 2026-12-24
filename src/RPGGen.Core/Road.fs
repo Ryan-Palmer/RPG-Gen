@@ -289,16 +289,11 @@ let private campEnds (rested: int option) (now: int) =
     elif slept <= seven + 5 * 60 then slept
     else seven + 24 * 60
 
-/// The minutes of today's march so far: none once the party has lain still for eight hours, or had a long rest since, also
-/// one that an event of the night cut short (#338).
+/// The minutes of today's march so far: none once the party has lain still for eight hours. A long rest ends the day too,
+/// also one that an event of the night cut short (`Evolve`).
 let marchedToday (world: World) =
     match world.March with
-    | Some march when
-        world.LastLongRest
-        |> Option.forall (fun rested -> World.minutes rested <= World.minutes march.Until)
-        && World.minutes world.Clock - World.minutes march.Until < 8 * 60
-        ->
-        min day march.Minutes
+    | Some march when World.minutes world.Clock - World.minutes march.Until < 8 * 60 -> min day march.Minutes
     | _ -> 0
 
 /// The nights within a march of so many minutes, on a day that has `already` seen some: one after each full day that it
