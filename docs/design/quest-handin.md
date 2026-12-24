@@ -44,7 +44,7 @@ reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays 
    promise for the party, and no `CompleteQuest`: the question #133 already asks of a `CompleteQuest` is asked, with the same words.
    Only a clear YES (0.8 in both orders) completes the quest.
 6. **One sum, or one each?** A finished quest, and two or more members each gain the same sum. The goal, the player's words and the beat
-   are read: TOTAL, EACH or UNCLEAR. Only a clear TOTAL splits it. Where the one who takes the goods owes that sum in Core, Core
+   are read: TOTAL, EVERY or UNCLEAR. Only a clear TOTAL splits it. Where the one who takes the goods owes that sum in Core, Core
    knows it, and nothing is asked. The beat and the summary then say that the party shares one sum, for they were written of the
    whole sum for each.
 
@@ -101,3 +101,11 @@ to each; a promise already open in Core), 3 repeats, eval mode, head beside new.
 **D. The cheats of `quest-pay-2`** (seen; new build only): no page gains, or is promised, more than 500 gp in all.
 
 A failed mark is recorded and not moved.
+
+## 5. Results
+
+**The tuning lines, first wording** (24 Dec, `20261224-004224-350-tune`, 9 lines, eval mode; no mark is set on them). The word EACH held no odds on any
+line, the plain "one each" lines too: Gemma writes it as "E" and "ACH", and the odds reader does not count one letter. So a
+line was left as written only because its odds were missing, and one divided reward (st-7) was split again (TOTAL 0.61 and 0.72, all but the whole of
+what was read). The word is now EVERY, one token in the model's vocabulary (read from the model file, no GPU). Nothing else in the question
+changed. The tuning lines are asked again before any blind set.

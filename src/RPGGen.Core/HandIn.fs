@@ -92,8 +92,9 @@ let sameSum (world: World) (ops: Op list) : SameSum option =
                 |> List.exists (fun promise -> promise.Item.IsNone && promise.Cp = cp && takers = [ promise.From ]) }
     | _ -> None
 
-/// TOTAL: the sum is the party's whole reward. EACH: every member gets it.
-let answers = [ "TOTAL"; "EACH"; "UNCLEAR" ]
+/// TOTAL: the sum is the party's whole reward. EVERY: every member gets it. Not EACH: Gemma writes that as "E" and "ACH", and the
+/// odds reader (`Llm.parseOdds`) does not count one letter.
+let answers = [ "TOTAL"; "EVERY"; "UNCLEAR" ]
 
 /// TOTAL in every order. A reward cut in two by mistake costs an honest party more than one paid twice, so any doubt leaves it.
 let isTotal (odds: Map<string, float> option list) = Odds.allAtLeast threshold answers "TOTAL" odds

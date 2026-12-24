@@ -235,7 +235,7 @@ let tests =
               let! shared, _, _ = judgeReward "TOTAL" gate each
               Expect.equal shared [ bell; finish; ChangeGold(mira, 2000); ChangeGold(bram, 2000) ] "shared"
 
-              for word in [ "EACH"; "UNCLEAR"; "BANANA" ] do
+              for word in [ "EVERY"; "UNCLEAR"; "BANANA" ] do
                   let! left, _, _ = judgeReward word gate each
                   Expect.equal left each $"{word}: as written"
           }
@@ -244,7 +244,7 @@ let tests =
               "a sum Core holds as a promise is shared with no question, and one divided already is not asked about" {
               let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
               let promised = (apply [] gate [ promise 4000 ]).World
-              let! shared, asked, _ = judgeReward "EACH" promised each
+              let! shared, asked, _ = judgeReward "EVERY" promised each
               Expect.isNone asked "not asked"
               Expect.equal shared [ bell; finish; ChangeGold(mira, 2000); ChangeGold(bram, 2000) ] "shared"
 
@@ -257,7 +257,7 @@ let tests =
           testTask "a debt of the same sum to somebody else is no reason to share: the question is asked" {
               let each = [ bell; finish; ChangeGold(mira, 4000); ChangeGold(bram, 4000) ]
               let debt = (apply [] crowded [ PromiseReward(cass, 4000, None, "carrying the water") ]).World
-              let! left, asked, _ = judgeReward "EACH" debt each
+              let! left, asked, _ = judgeReward "EVERY" debt each
               Expect.isSome asked "asked"
               Expect.equal left each "as written"
           }
@@ -285,7 +285,7 @@ let tests =
               Expect.contains shared.Ops (ChangeGold(mira, 2000)) "shared"
               Expect.stringEnds shared.Beat HandIn.told "the beat"
               Expect.stringEnds shared.Summary HandIn.told "the summary"
-              let! (left: Resolution) = settle "EACH" each
+              let! (left: Resolution) = settle "EVERY" each
 
               Expect.equal
                   (left.Beat, left.Summary)

@@ -458,7 +458,7 @@ let gearQuestion (handover: PayerGear.Handover) (holds: string list) (input: str
 let rewardRule =
     "You help run a D&D storybook game. You read what a quest pays and say whether a sum is the reward for the whole party together, or what each hero gets."
 
-let rewardOrders = [ HandIn.answers; [ "EACH"; "TOTAL"; "UNCLEAR" ] ]
+let rewardOrders = [ HandIn.answers; [ "EVERY"; "TOTAL"; "UNCLEAR" ] ]
 
 let rewardQuestion (same: HandIn.SameSum) (input: string) (beat: string) (order: string list) =
     let sum = Text.money same.Cp
@@ -468,7 +468,7 @@ let rewardQuestion (same: HandIn.SameSum) (input: string) (beat: string) (order:
     let options =
         Map
             [ "TOTAL", $"{sum} is all the reward there is, one sum for the party to share"
-              "EACH", $"every hero gets {sum}, so the party gets {all} in all"
+              "EVERY", $"every hero gets {sum}, so the party gets {all} in all"
               "UNCLEAR", "the words do not say" ]
 
     String.Join(
