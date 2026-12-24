@@ -302,7 +302,18 @@ let private detailWith
                     let! happenings =
                         twice
                             calls.Happenings
-                            (StoryArc.ofHappenings world page number { arc with Cast = cast })
+                            // With this act's routes: the turning point's place may come from one.
+                            (StoryArc.ofHappenings
+                                world
+                                page
+                                number
+                                { arc with
+                                    Cast = cast
+                                    Beats =
+                                        (arc.Beats
+                                         |> List.filter (fun beat ->
+                                             not (beats |> List.exists (fun made -> made.Key = beat.Key))))
+                                        @ beats })
                             (ArcPrompts.happeningsUser about world pages shown act)
                             ct
 

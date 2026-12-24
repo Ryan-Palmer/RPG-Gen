@@ -265,7 +265,7 @@ let happeningsUser (about: string option) (world: World) (pages: Page list) (arc
           yield
               $"WRITE NOW: {countWord StoryArc.happeningsPerAct} things that happen in act {act.Number} only if the party comes to where they are. The act's turning point is at {turnPlace}: {turn |> Option.map _.What |> Option.defaultValue String.Empty}"
           yield
-              "- Each happens at its own place, never the turning point's. The story does not need them: a party that never goes there loses nothing it must have."
+              $"- Each happens at its own place, never the turning point's and never where the party is now ({world.Locations[world.PartyLocation].Name}). The story does not need them: a party that never goes there loses nothing it must have."
           yield
               "- What: one page-sized sentence saying what happens there as the party arrives, something they can see and must answer (help, refuse, stop it, take a side). Never what the party does."
           yield

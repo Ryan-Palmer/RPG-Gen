@@ -436,7 +436,11 @@ marks in `spikes/events-336/turn-read-*.json`).
 
 - **Drafting:** the code check threw away both events when one was bad: two at one place, the turning point's place,
   where the party stands, a place not in the cast, or over 200 characters (replayed from the model server's log,
-  `spikes/events-336/why.fsx`).
+  `spikes/events-336/why.fsx`). Now each event stands alone:
+  replayed, the logged answers give at least one usable event in 9 of the 10 openings (an offline count, not a run).
+- **Two faults found with it, fixed:** the turning point's place was read before this act's routes existed, so an event
+  could be drafted there (one story's was); and an event could be told while the turning point was being told. Neither
+  happens now.
 - **Telling:** in two stories the page given the note did not tell the event, and nothing tells it again. The note's
   wording was new for this run ("if their action takes them away ... do not tell it yet"); the first experiment's
   wording told 23 of 24 and #335's rerun 6 of 7. The wording is the suspect, not shown.

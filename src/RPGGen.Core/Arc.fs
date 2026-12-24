@@ -455,15 +455,21 @@ module StoryArc =
         | Some arc when arc.Closed.IsNone && world.Serving.IsNone ->
             current arc
             |> Option.bind (fun act ->
-                world.Happenings
-                |> List.tryFind (fun happening ->
-                    happening.Of = OfAct act.Number
-                    && happening.Told.IsNone
-                    && (let (OnArrival key) = happening.When
+                // Nothing else comes while the act's turning point is being told and answered (#335).
+                if turnOf act.Number arc |> Option.exists (fun turn -> turn.Opened.IsSome || turn.Reached.IsSome) then
+                    None
+                else
+                    world.Happenings
+                    |> List.tryFind (fun happening ->
+                        happening.Of = OfAct act.Number
+                        && happening.Told.IsNone
+                        && (let (OnArrival key) = happening.When
 
-                        tryCast key arc
-                        |> Option.exists (fun place -> cameTo pages world (defaultArg act.Began 0) (Some place)))
-                    && not (happening.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world)))))
+                            tryCast key arc
+                            |> Option.exists (fun place -> cameTo pages world (defaultArg act.Began 0) (Some place)))
+                        && not (
+                            happening.Needs |> List.exists (fun key -> tryCast key arc |> Option.exists (gone world))
+                        )))
         | _ -> None
 
     /// The act's turning point, when the party has come to where it happens (#335): a turn page out of a fight, the party
@@ -1012,20 +1018,20 @@ module StoryArc =
                 @ placeProblems
                 @ (if shared.IsEmpty then [] else [ $"{what}: it needs someone the turning point needs" ]))
 
-        let places = made |> List.map (fst >> _.When)
+        // Each event stands alone: a bad one is left out, and only a draft with none is sent back (the run of 24
+        // December lost both of an opening's events to one in 7 of 10).
+        let kept = made |> List.filter (snd >> List.isEmpty) |> List.map fst |> List.distinctBy _.When
 
-        let problems =
-            castProblems
-            @ (if drafts.Length < happeningsPerAct then
-                   [ $"there are {drafts.Length} events; write {happeningsPerAct}" ]
-               else
-                   [])
-            @ (if (List.distinct places).Length < places.Length then [ "two events are at one place" ] else [])
-            @ (made |> List.collect snd)
+        let used =
+            kept
+            |> List.collect (fun happening ->
+                let (OnArrival place) = happening.When
+                place :: happening.Needs)
 
-        match problems with
-        | [] -> Ok(List.map fst made, added)
-        | _ -> Error problems
+        match castProblems, kept with
+        | [], _ :: _ -> Ok(kept, added |> List.filter (fun entry -> List.contains entry.Key used))
+        | [], [] -> Error("no event can be used" :: (made |> List.collect snd))
+        | _ -> Error(castProblems @ (made |> List.collect snd))
 
     /// The beats of an act with their routes from call 3: each beat keeps its first `routes` usable routes, and every
     /// beat must have that many. A route's site is a cast name or anywhere.

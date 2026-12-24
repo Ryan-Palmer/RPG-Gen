@@ -601,13 +601,17 @@ let private arrivalTests =
               Expect.equal made.Length 2 "two"
               Expect.equal added.Length 1 "the new place"
 
-              Expect.isError
-                  (StoryArc.ofHappenings start 0 1 arc (draft [ "Tallow Foundry"; "The Gull Inn" ]))
-                  "the turning point's place"
+              let usable places =
+                  StoryArc.ofHappenings start 0 1 arc (draft places)
+                  |> Result.map (fun (made, added) -> made.Length, added.Length)
 
-              Expect.isError
-                  (StoryArc.ofHappenings start 0 1 arc (draft [ "The Gull Inn"; "The Gull Inn" ]))
-                  "one place"
+              Expect.equal
+                  (usable [ "Tallow Foundry"; "The Gull Inn" ])
+                  (Ok(1, 0))
+                  "the turning point's place is left out"
+
+              Expect.equal (usable [ "The Gull Inn"; "The Gull Inn" ]) (Ok(1, 0)) "one a place"
+              Expect.isError (usable [ "Tallow Foundry"; "Nowhere" ]) "none"
           }
 
           test "an event is due when the party comes to its place, once, and never if they do not (#336)" {
@@ -626,6 +630,9 @@ let private arrivalTests =
               let drafted = Evolve.fold world [ HappeningsDrafted([ happening ], []) ]
 
               Expect.equal (StoryArc.happeningDue pages drafted |> Option.map _.Key) (Some happening.Key) "arrived"
+
+              let opened = Evolve.fold drafted [ BeatOpened(BeatKey "a1", 1) ]
+              Expect.isNone (StoryArc.happeningDue pages opened) "not while the turning point is being told"
 
               let told = Evolve.fold drafted [ HappeningTold(happening.Key, 1) ]
               Expect.isNone (StoryArc.happeningDue pages told) "once"
