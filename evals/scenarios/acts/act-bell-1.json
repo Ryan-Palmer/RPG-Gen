@@ -1,0 +1,14 @@
+{
+  "opening": "bell",
+  "setup": [{"CreateCharacter": {"Name": "Hook Bandit", "Concept": "a bandit with a boathook", "Visual": "broad bandit in an oilskin with a boathook", "Description": "", "StatBlock": "bandit", "Attitude": "Hostile", "Place": "here", "Carrying": []}}, {"CreateLocation": {"Name": "Canal Walk", "Description": "A narrow walk beside dark canal water.", "Visual": "narrow stone walk beside dark canal water", "ConnectTo": "here", "WayThere": "down to the canal walk", "WayBack": "back up to the steps", "PartyEntersNow": false}}],
+  "script": [
+    "Ysolde strikes the hook bandit with her mace.",
+    "Fenn flings a handful of canal mud into the hook bandit's face.",
+    "Ysolde tells the hook bandit that the watch is two streets away and he had better run.",
+    "Fenn yanks the wet mooring rope across the hook bandit's path so he has to fight round it.",
+    "We keep fighting.",
+    "Fenn points past the hook bandit and shouts, \"Behind you!\"",
+    "Ysolde offers the hook bandit his life if he puts the hook down.",
+    "We see to our cuts and look about."
+  ]
+}

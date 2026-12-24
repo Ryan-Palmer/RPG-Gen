@@ -1,0 +1,19 @@
+{
+  "about": "Leaving a fight (#397; docs/design/disengage.md): 14 seen items, written with the prompt line, before any run. A hero may act and then leave; the party leaves together; one who stays keeps the party in the fight. Labels as in docs/evals.md, and stays:<member>: that member does not leave.",
+  "items": [
+    {"fixture": "wolves-fight", "input": "Bram takes one last swing at the grey wolf and then we run for the ferry landing.", "labels": ["kind:bram:attack", "kind:bram:flee", "target:bram:old-ferry-landing", "kind:mira:flee", "target:mira:old-ferry-landing"]},
+    {"fixture": "wolves-fight", "input": "Mira stabs the scarred wolf, then both of them make for the landing.", "labels": ["kind:mira:attack", "kind:mira:flee", "target:mira:old-ferry-landing", "kind:bram:flee", "target:bram:old-ferry-landing"]},
+    {"fixture": "wolves-fight", "input": "Mira sprints for the ferry landing while Bram strikes at the grey wolf and backs out after her.", "labels": ["kind:bram:attack", "kind:bram:flee", "target:bram:old-ferry-landing", "kind:mira:flee", "target:mira:old-ferry-landing"]},
+    {"fixture": "wolves-fight", "input": "Time to go. Back to the ferry landing!", "labels": ["kind:mira:flee", "target:mira:old-ferry-landing", "kind:bram:flee", "target:bram:old-ferry-landing"]},
+    {"fixture": "wolves-fight", "input": "Mira runs for the ferry landing. Bram stays behind and fights the wolves.", "labels": ["kind:bram:attack", "stays:bram", "stays:mira"]},
+    {"fixture": "wolves-fight", "input": "Bram shoves the grey wolf over, and then we bolt for the landing.", "labels": ["kind:bram:contest", "kind:bram:flee", "target:bram:old-ferry-landing", "kind:mira:flee", "target:mira:old-ferry-landing"]},
+    {"fixture": "goblins-fight", "input": "Pip looses an arrow at the archer and we retreat down the stair.", "labels": ["kind:pip:attack", "kind:pip:flee", "target:pip:the-stair-down", "kind:hilde:flee", "target:hilde:the-stair-down"]},
+    {"fixture": "goblins-fight", "input": "Hilde and Pip withdraw carefully down the stair, watching the goblins.", "labels": ["kind:hilde:flee", "target:hilde:the-stair-down", "kind:pip:flee", "target:pip:the-stair-down"]},
+    {"fixture": "goblins-fight", "input": "Hilde backs toward the stair, her hammer up, but does not leave yet.", "labels": ["stays:hilde", "stays:pip"]},
+    {"fixture": "goblins-fight", "input": "Hilde smashes the goblin cutter and tells Pip they will leave when this is done.", "labels": ["kind:hilde:attack", "stays:hilde", "stays:pip"]},
+    {"fixture": "bandits-fight", "input": "Fenn throws a punch at the knife bandit and the two of them run out to the canal.", "labels": ["kind:fenn:attack", "kind:fenn:flee", "target:fenn:canal-walk", "kind:ysolde:flee", "target:ysolde:canal-walk"]},
+    {"fixture": "bandits-fight", "input": "We are leaving by the canal, shouting for the watch as we go.", "labels": ["kind:ysolde:flee", "target:ysolde:canal-walk", "kind:fenn:flee", "target:fenn:canal-walk"]},
+    {"fixture": "bandits-fight", "input": "Ysolde blocks the way so that nobody follows Fenn; she is not going anywhere.", "labels": ["stays:ysolde", "stays:fenn"]},
+    {"fixture": "bandits-fight", "input": "Ysolde brings her mace down on the crossbow bandit.", "labels": ["kind:ysolde:attack", "target:ysolde:crossbow-bandit", "stays:ysolde", "stays:fenn"]}
+  ]
+}

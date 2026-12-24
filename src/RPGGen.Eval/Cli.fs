@@ -174,6 +174,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let words = has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile words repeats label))
+    | [ "edges" ], [] ->
+        // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "seen"
+            let label = text "--label" |> Option.defaultValue "edges"
+            Ok(fun () -> Context.wait (EdgesCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown edge set '{other}' (use blind, or no --set for the seen set)"
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->

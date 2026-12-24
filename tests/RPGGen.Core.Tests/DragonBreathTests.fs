@@ -48,7 +48,8 @@ let private fightWith others round zone (current: World) =
                   @ ([ miraId; bramId ] |> List.map (combatant PartySide 5 None))
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private fight round zone current = fightWith [] round zone current
 

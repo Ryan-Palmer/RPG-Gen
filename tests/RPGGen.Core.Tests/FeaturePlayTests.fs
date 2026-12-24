@@ -492,7 +492,8 @@ let private fighting (order: Combatant list) (current: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 /// Fixed dice per combatant; drawing for anyone else fails the test.
 let private dice (rolls: (CharacterId * int list) list) =

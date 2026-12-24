@@ -279,10 +279,10 @@ let endTests =
               let shoved = Contested(miraId, d20, wolfId, d20, true)
               let held = Contested(bramId, d20, greyId, d20, false)
               let ops = [ wolfDown; bramDown; tamDown; poisoned ]
-              let kept, prone = Combat.dropResolverProne fight [ shoved; held ] ops
+              let kept, prone = Combat.dropResolverProne fight [ shoved; held ] [] ops
               Expect.equal kept [ wolfDown; tamDown; poisoned ] "the shoved wolf, a bystander, another condition"
               Expect.equal prone [ bramDown ] "Bram was only hit"
-              let keptNone, proneAll = Combat.dropResolverProne fight [] ops
+              let keptNone, proneAll = Combat.dropResolverProne fight [] [] ops
               Expect.equal keptNone [ tamDown; poisoned ] "no contest: no Prone in the fight"
               Expect.equal proneAll [ wolfDown; bramDown ] "both dropped"
           }
@@ -387,7 +387,7 @@ let fleeTests =
     testList
         "the party flees (#99, §3.2, #109)"
         [ property
-              "everyone flees by one way: opportunity attacks, then the party moves and the fight ends Fled, with XP only for foes gone before (#360)"
+              "everyone flees by one way: no parting hits (#397), then the party moves and the fight ends Fled, with XP only for foes gone before (#360)"
               (Gen.choose (1, 400))
               (fun seed ->
                   let play = roundTwo (uint64 seed) [ flees miraId; flees bramId ]
@@ -438,24 +438,256 @@ let fleeTests =
 
                       Expect.equal world.PartyLocation cave "the party is at the cave"
                       Expect.isNone world.Combat "the fight is over"
-                      // The wolf was Close: its own attack, then one as the party leaves its reach. A wolf whose
+                      // The wolf was Close: its own attack, and none as the party leaves its reach. A wolf whose
                       // morale broke in round 1 (#100: Pack, bloodied) has fled and makes none.
                       let wolfStayed = play.Fight.Order |> List.exists (fun combatant -> combatant.Id = wolfId)
-                      Expect.equal (attacksBy wolfId) (if wolfStayed then 2 else 0) "turn plus opportunity attack"
+                      Expect.equal (attacksBy wolfId) (if wolfStayed then 1 else 0) "its turn, no parting hit (#397)"
                   else
                       Expect.isSome world.Combat "nobody stands to leave: close decides (PartyFell)")
 
-          test "one member flees while another fights: the flee is refused and the fight goes on" {
-              let play = roundTwo 11UL [ flees miraId; act bramId "Bram guards" (Dodge "guards") ]
+          test "only a foe that was Close when the round began strikes as the party leaves (#397)" {
+              // The grey wolf stays away; Bram and Mira have enough health to stand whatever is rolled.
+              let first = roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get
 
-              Expect.contains
+              let attacks zone condition =
+                  let ready =
+                      [ miraId; bramId; wolfId; greyId ]
+                      |> List.fold (fun current id -> fresh id current) first.Outcome.World
+                      |> fun world ->
+                          { world with
+                              Characters =
+                                  world.Characters
+                                  |> Map.map (fun id character ->
+                                      if id = wolfId then
+                                          { character with
+                                              Conditions = condition }
+                                      elif id = greyId then
+                                          { character with Life = Dead }
+                                      else
+                                          { character with
+                                              Conditions = Map.empty
+                                              Hp =
+                                                  { character.Hp with
+                                                      Current = 99
+                                                      Max = 99 } }) }
+
+                  let next = Evolve.fold ready [ ZoneChanged(wolfId, zone); RoundBegan 2 ]
+
+                  let play =
+                      Combat.playRoundWith
+                          None
+                          11UL
+                          4
+                          next
+                          []
+                          first.Orders
+                          [ flees miraId; act bramId "Bram guards" (Dodge "guards") ]
+                      |> Option.get
+
+                  Expect.equal play.Outcome.World.PartyLocation cave "the party left"
+
                   play.Outcome.Rolls
-                  (Refused(miraId, "the party leaves together, by one way out"))
-                  "refused"
+                  |> List.filter (function
+                      | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = wolfId
+                      | _ -> false)
+                  |> List.length
 
-              Expect.isSome play.Outcome.World.Combat "the fight goes on"
-              Expect.equal play.Outcome.World.PartyLocation arena.PartyLocation "nobody moved"
+              Expect.equal (attacks Close Map.empty) 2 "its turn, then the last strike"
+              Expect.equal (attacks Near Map.empty) 1 "it closed in during the round: its turn alone"
+              Expect.equal (attacks Far Map.empty) 0 "too far for either"
+              Expect.equal (attacks Close (Map [ Unconscious, None ])) 0 "one that cannot act strikes nobody"
           }
+
+          testList
+              "each hero answers for their own act as the party leaves (#397)"
+              [ // The wolf and the grey wolf are Close all round; both heroes stand whatever is rolled.
+                let ready change =
+                    (roundOne 11UL arena [ miraStrikes wolfId "wolf" ] |> Option.get).Outcome.World
+                    |> fun world ->
+                        { world with
+                            Characters =
+                                world.Characters
+                                |> Map.map (fun id character ->
+                                    let hp = if List.contains id world.Party then 99 else 11
+
+                                    change
+                                        id
+                                        { character with
+                                            Life = Alive
+                                            Conditions = Map.empty
+                                            Hp =
+                                                { character.Hp with
+                                                    Current = hp
+                                                    Max = hp } }) }
+                    |> fun world ->
+                        Evolve.fold world [ ZoneChanged(wolfId, Close); ZoneChanged(greyId, Close); RoundBegan 2 ]
+
+                let leaving world orders =
+                    let play = Combat.playRoundWith None 11UL 4 world [] [] orders |> Option.get
+                    Expect.equal play.Outcome.World.PartyLocation cave "the party left"
+                    let inTurns = play.Outcome.Turns |> List.sumBy (snd >> List.length)
+
+                    let parting =
+                        play.Outcome.Rolls
+                        |> List.skip inTurns
+                        |> List.choose (function
+                            | Attacked(foe, target, _, _, _, _, _, _) -> Some(foe, target)
+                            | _ -> None)
+
+                    play, parting
+
+                let same _ character = character
+                let guards id = act id "guards" (Dodge "guards")
+
+                let refused (play: RoundPlay) = play.Outcome.Rolls |> List.exists _.IsRefused
+
+                test "one runs while the other strikes: both leave, and only the one who struck is struck at" {
+                    let orders = [ flees miraId; act bramId "Bram strikes" (Attack(wolfId, None)) ]
+                    let play, parting = leaving (ready same) orders
+                    Expect.isNonEmpty parting "a parting hit"
+                    Expect.all parting (fun (_, target) -> target = bramId) "never at Mira"
+                    Expect.isFalse (refused play) "nothing is refused"
+
+                    Expect.isTrue
+                        (play.Outcome.Rolls
+                         |> List.exists (function
+                             | Attacked(who, _, _, _, _, _, _, _) -> who = bramId
+                             | _ -> false))
+                        "Bram struck"
+                }
+
+                test "one who stays keeps the fight on, and the reason is told beside a blow" {
+                    let why = "Bram stays, so the party does not leave"
+
+                    let orders =
+                        [ act miraId "Mira strikes" (Attack(wolfId, None))
+                          guards bramId
+                          act miraId "leaves" (Impossible why) ]
+
+                    let play = Combat.playRoundWith None 11UL 4 (ready same) [] [] orders |> Option.get
+                    Expect.isFalse (play.Outcome.Events |> List.exists _.IsPartyMoved) "nobody left"
+
+                    Expect.equal
+                        (play.Outcome.Rolls
+                         |> List.choose (function
+                             | Refused(who, reason) -> Some(who, reason)
+                             | _ -> None))
+                        [ miraId, why ]
+                        "the reason, as it is"
+                }
+
+                test "an act and then leaving is played as the act, whichever comes first" {
+                    for orders in [ [ guards miraId; flees miraId ]; [ flees miraId; guards miraId ] ] do
+                        let play, parting = leaving (ready same) (orders @ [ flees bramId ])
+                        Expect.all parting (fun (_, target) -> target = miraId) "at Mira alone"
+                        Expect.equal parting.Length 2 "by both wolves"
+                        Expect.isFalse (refused play) "leaving is not a second act"
+                }
+
+                test "words and an act the rules forbid are no act: no parting hit" {
+                    for kind in [ NoRoll "calls out"; Impossible "nobody holds it" ] do
+                        let _, parting = leaving (ready same) [ act miraId "x" kind; flees miraId; flees bramId ]
+                        Expect.isEmpty parting $"%A{kind}"
+                }
+
+                test "an act refused on its turn is no act: no parting hit" {
+                    // Nobody holds that weapon, so the turn comes to nothing.
+                    let orders =
+                        [ act bramId "Bram strikes" (Attack(wolfId, Some(ItemId "no-such-blade"))); flees miraId ]
+
+                    let play, parting = leaving (ready same) orders
+                    Expect.isTrue (refused play) "the blow is refused"
+                    Expect.isEmpty parting "no parting hit"
+                }
+
+                test "why a forbidden act did not happen is kept beside the leaving" {
+                    let orders =
+                        [ act miraId "Mira casts a spell" (Impossible "Mira knows no magic")
+                          flees miraId
+                          flees bramId ]
+
+                    let play, _ = leaving (ready same) orders
+                    Expect.contains play.Outcome.Rolls (Refused(miraId, "Mira knows no magic")) "its own reason"
+                }
+
+                test "when the last foe falls there is nothing to run from: the fight is won, and the party stays" {
+                    let nearlyWon =
+                        ready (fun id character ->
+                            if id = greyId then
+                                { character with Life = Dead }
+                            elif id = wolfId then
+                                { character with
+                                    Hp = { character.Hp with Current = 1 } }
+                            else
+                                character)
+
+                    let orders = [ act bramId "Bram strikes" (Attack(wolfId, None)); flees miraId ]
+
+                    let won =
+                        [ 1UL .. 40UL ]
+                        |> List.map (fun seed ->
+                            Combat.playRoundWith None seed 4 nearlyWon [] [] orders |> Option.get |> _.Outcome)
+                        |> List.filter (fun outcome -> outcome.World.Characters[wolfId].Life = Dead)
+
+                    Expect.isNonEmpty won "some blows land"
+
+                    for outcome in won do
+                        Expect.isFalse (outcome.Events |> List.exists _.IsPartyMoved) "nobody left"
+
+                        let ends =
+                            outcome.Events @ Combat.close outcome.World
+                            |> List.choose (function
+                                | FightEnded how -> Some how
+                                | _ -> None)
+
+                        Expect.equal ends [ FightEnd.Won ] "won, once"
+                }
+
+                test "a member with no order of their own goes along, unhurt" {
+                    let play, parting = leaving (ready same) [ flees miraId ]
+                    Expect.isEmpty parting "no parting hit"
+                    Expect.equal play.Defaulted [ bramId ] "code gave Bram's order"
+                }
+
+                test "one who is down or cannot act is carried, and nobody strikes at them" {
+                    let held =
+                        ready (fun id character ->
+                            if id = bramId then
+                                { character with
+                                    Conditions = Map [ Paralyzed, None ] }
+                            else
+                                character)
+
+                    let down =
+                        ready (fun id character ->
+                            if id = bramId then
+                                { character with
+                                    Life = Down
+                                    Hp = { character.Hp with Current = 0 } }
+                            else
+                                character)
+
+                    for world in [ held; down ] do
+                        let play, parting = leaving world [ guards miraId; flees miraId ]
+                        Expect.all parting (fun (_, target) -> target = miraId) "at Mira alone"
+
+                        Expect.equal
+                            play.Outcome.World.Characters[bramId].Location
+                            cave
+                            "Bram is out of the fight with her"
+
+                        let told = RoundTurns.ofRound world play.Outcome.World play.Orders play.Outcome
+
+                        Expect.equal
+                            told.Leaving
+                            (Some
+                                { Away = [ miraId ]
+                                  Carried = [ bramId ]
+                                  Strikers = parting |> List.map fst })
+                            "told"
+
+                        Expect.contains (RoundTurns.ids told) RoundTurns.endId "with a line of its own"
+                } ]
 
           test "a flee toward a place with no way there is refused" {
               let nowhere = act miraId "runs" (Flee(LocationId "the-moon"))
@@ -684,7 +916,7 @@ let contestTests =
               for play in shoves do
                   Expect.contains play.Outcome.Events (ConditionAdded(wolfId, Prone, None)) "Prone by rule"
                   let prone = AddCondition(wolfId, Prone, None)
-                  let kept, _ = Combat.dropResolverProne play.Fight play.Outcome.Rolls [ prone ]
+                  let kept, _ = Combat.dropResolverProne play.Fight play.Outcome.Rolls play.Outcome.Events [ prone ]
                   Expect.equal kept [ prone ] "kept for a contest loser"
 
                   let unapplied, dropped = Rulings.dropApplied play.Outcome.World play.Outcome.Events kept
@@ -754,7 +986,8 @@ let turnTests =
                     Events = []
                     Fallbacks = []
                     Added = []
-                    Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ] }
+                    Turns = [ wolfId, skipped; bramId, [ Skipped(bramId, "stunned") ] ]
+                    Demanded = [] }
 
               let slain = Evolve.fold arena [ LifeChanged(wolfId, Dead) ]
 
@@ -797,7 +1030,8 @@ let turnTests =
                               Who = id
                               Orders = []
                               Rolls = [] } ]
-                    End = [ Skipped(bramId, "x") ] }
+                    End = [ Skipped(bramId, "x") ]
+                    Leaving = None }
 
               let line id text = { Turn = TurnId id; Line = text }
 
