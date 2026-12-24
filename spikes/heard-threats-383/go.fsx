@@ -171,9 +171,14 @@ match fsi.CommandLineArgs[1] with
     let engine = Shared.create http Llm.defaults
     let cases = read fsi.CommandLineArgs[2]
 
+    let clock = Diagnostics.Stopwatch.StartNew()
+
     let answers =
-        [ for _ in 1..3 do
-              for case in cases do
+        [ for repeat in 1..3 do
+              for index, case in List.indexed cases do
+                  if repeat = 1 && index = 10 then
+                      printfn $"20 calls took {clock.Elapsed.TotalSeconds:F1} s"
+
                   let odds =
                       [ for order in [ words; List.rev words ] do
                             fst (Shared.askOdds engine "gocheck" rule (question case order) words CancellationToken.None).Result ]
@@ -181,6 +186,8 @@ match fsi.CommandLineArgs[1] with
                   let said = verdict odds
                   File.AppendAllText(fsi.CommandLineArgs[3], Json.serialize {| Id = case.Id; Label = case.Label; Said = said; Odds = odds |} + "\n")
                   case, said ]
+
+    printfn $"{answers.Length * 2} calls took {clock.Elapsed.TotalSeconds:F0} s"
 
     // The majority of the three; "GO" only counts when sure.
     let settled =
