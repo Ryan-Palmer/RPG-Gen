@@ -112,6 +112,8 @@ let all: Net list =
       // `Sales.capped`), as the Resolver wrote them.
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
+      // Coin that repeats a treasure's worth (#413, `TreasureCoin`).
+      acts "moneyTwice" None None (drops "moneydropped")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")

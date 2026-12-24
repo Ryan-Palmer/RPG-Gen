@@ -648,7 +648,7 @@ type Paid =
         World: World
         Events: Event list
         Rejected: Rejection list
-        /// The refused ops that would have changed nothing (`Decide.Applied.Idle`, #325), each with its position in the
+        /// The refused ops the answer is right without (`Decide.Applied.Idle`, #325, #413), each with its position in the
         /// page's ops (in the smaller answer when `Lowered`, whose ops leave them out). Never an AwardXp.
         Idle: (int * Op) list
         XpDropped: Rejection list

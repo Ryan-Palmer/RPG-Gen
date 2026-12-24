@@ -196,7 +196,7 @@ Steps 1 to 4 merge together: a prompt that says copper over types in gold would 
 
 ## 12. Small sums that are equal by chance
 
-Some rules know a payment by its exact sum. In whole gold two honest sums are equal more often. The replay found one rule where that matters: #353 (a treasure is not also paid as coin) refused **17 honest coins found beside a ring or a trinket**, both now worth 1.
+Some rules know a payment by its exact sum. In whole gold two honest sums are equal more often. The replay found one rule where that matters: #353 and #413 (a treasure is not also paid as coin; code drops the coin) took away **17 honest coins found beside a ring or a trinket**, both now worth 1.
 So that rule now starts at 2 gold. It also lets pass the 24 repeats of 1 gold or less that v2 catches, at 1 gold each. That is the cheaper mistake.
 
 After it, three refusals in 38,971 pages are new. All three come from replaying old sums below 1 gold (a payment of 20 cp reads as 0), and new play cannot write those. The other exact-sum rules inside `Decide` (`Payments.repeats`, `Promises.justPaid`) refused nothing more. The replay does not run `Rulings.fixPrices` and `Rulings.recharged`; the guards of the GPU run do.

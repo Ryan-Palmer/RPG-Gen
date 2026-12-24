@@ -313,7 +313,17 @@ let rewards =
           test "a treasure and its worth in coin are one reward; sums made alike by the limit are two (#353)" {
               let crown worth = treasure "Crown" worth "mira"
               let same = play [ finished; crown 20; ChangeGold(mira, 20) ]
-              Expect.equal (refused same) [ ChangeGold(mira, 20) ] "the same money again"
+              Expect.isEmpty same.Rejected "nothing to repair (#413)"
+
+              Expect.equal
+                  (same.Idle |> List.map (fun (_, dropped) -> dropped.Op))
+                  [ ChangeGold(mira, 20) ]
+                  "the same money again"
+
+              let over = play [ finished; crown (reward * 2); ChangeGold(mira, reward * 2) ]
+              Expect.isSome over.Lowered "the crown is brought down"
+              Expect.isEmpty over.Rejected "and the dropped coin stays dropped"
+              Expect.equal (gained hall over |> fst) 0 "no coin"
 
               let applied = play [ finished; crown reward; ChangeGold(mira, reward * 3) ]
               Expect.isEmpty applied.Rejected "different sums as written"
