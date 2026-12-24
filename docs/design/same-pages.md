@@ -8,7 +8,9 @@ The words are Gemma's own voice; another model or a trained one may change that.
 
 **Result for #388 (24 December): the shorter page fails** two of its marks: the place is lost on the shortened pages, and too few of the new pages are preferred (section 5, "Run 1c").
 
-**Next step:** #393's gate (section 5, "The gate of #393"). Tuning is over.
+**Result for #393 (24 December): the gate passes** all six marks (section 5, "The gate of #393"). Shown the whole last page, both writers contradict it on 6.5 of 102 fresh rows, against 45 today.
+
+**Next step:** the cassettes recorded again, then #393 in play (D5, D6 and the `combat` set).
 
 ## 1. In short
 
@@ -236,6 +238,28 @@ D4b and D4c are new: the coordinator asks to watch copying above all, and four-w
 **After a review, still before the run:** two pages leave the gate. `rrkwk` 20 follows the fall of the whole party, where play sends another request; `hqjrg` 1 was also a tuning row. That leaves 34 fresh rows and 119 random pages.
 32 of the random pages are other pages of the tuning rows' stories. The scripts leave out what a ruling, an asked person or a death save would add, in all arms alike. The review names D2's and D4c's 3 pages as perhaps within chance: the marks stay, and head
 beside head says how much chance there is.
+
+**Result, 24 December: all six marks pass.** Runs `20261224-092056-393-gate-head-fresh`, `20261224-112120-393-gate-new-fresh`, `20261224-174300-393-gate-head2-fresh`, `20261224-185740-393-gate-head-gate`,
+`20261224-193953-393-gate-new-gate` and `20261224-204133-393-gate-head2-gate`; head is `e11d055d`'s `src`, new is `704a5a53`.
+
+| Mark | head | head again | new | allowed | |
+|---|---|---|---|---|---|
+| D1 against the last page, 102 fresh | 43.5 | 46.5 | 6.5 | 22.5 | passes |
+| D2 the same, 119 random | 9 | 8.5 | 4 | 11.75 | passes |
+| D3 `HouseShare`, random | 61.5 | 60.6 | 55.7 | 63.6 | passes |
+| D3 `HouseRate`, random | 52.7 | 51.2 | 46.0 | 54.5 | passes |
+| D4 four-word phrases of the last page, fresh | 0.7% | 0.8% | 0.3% | 2.8% | passes |
+| D4 the same, random | 0.7% | 0.7% | 0.5% | 2.7% | passes |
+| D4b 8 words in a row, random | 1 | 4 | 1 | 5.5 | passes |
+| D4c told again, random | 28.5 | 24 | 18 | 29.25 | passes |
+
+- **The two readers agree** on 643 of 663 pages (against) and 631 (told again). On the fresh rows new goes wrong on 6 and 5 of the 34 rows, head on 20 or 21.
+- **Shown the page, the writers repeat it less.** On the fresh rows 12.5 pages tell it again, against 31. This was not a mark there.
+- **The house words fall a little:** `HouseShare` by 5.3 points (2.3 to 8.3) and `HouseRate` by 6.0 (3.8 to 8.4). That is more than the heads differ, but far from what #381 asked for.
+- **The Resolver's orders hardly change:** 2.18 a page against 2.24 on the fresh rows and 2.02 against 2.07 on the random pages; 0.09 rejected against 0.06, and 0.00 against 0.025. Its beats are about 7 words longer.
+- **The hidden-name check** kept the last page from the storyteller on 1 of the 221 new pages: the turn had just moved somebody the arc made to a place the players do not know, and the page named them.
+- **How blind it was:** each reader had only the pages and the rule, but their start-up text shows this branch's commit titles, which name #393. Nothing they saw ties a page to an arm. Two readers shared a scratch folder and one wrote over the other's helper script; every file of answers has all its lines and matches the reader's own list of quotes.
+- **What it does not show:** the fresh rows were chosen because they went wrong, so 45 of 102 is not how often play does. The random pages are nearer to that: 8.75 of 119 today, 4 with the change. Whether the gain holds over a long story is for play to show (D5).
 
 D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 
