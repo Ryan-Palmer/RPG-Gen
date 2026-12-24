@@ -92,9 +92,21 @@ Question A, eval mode, build `22acac05`, wording not changed after the first try
 
 The blind set is spent; `blind2` was not needed and is unread. 0 of 40 says that the true rate is below about 9%. The author of the sets says that most of the traders' concepts name the trade plainly, so **this is an easy set**. It does not show how the question judges a trader who is known only by their look or their place.
 
-Marks 7 and 8 hold in tests (`ShopStepTests`, `TradeTests`, both cassettes). Mark 6 holds for things with a price (section 10). Marks 3 to 5 are open.
+Marks 7 and 8 hold in tests (`ShopStepTests`, `TradeTests`, both cassettes). Mark 6 holds for things with a price (section 10). Marks 3 to 5 pass (below).
 
-**Marks 3 to 5 have not run (24 December).** The three smoke scenes (`20261224-025445-328-deals-smoke`, frozen build `9946c7e3`) showed that the command works. They also showed the fault of mark 3: after a deal for torches, "I pay her and take the torches" took the 1 gold a second time, although the page was told of the deal. Mark 3 allows none in 40, so the unseen set was kept. The proposal is to build question B first.
+**Before question B (24 December).** The three smoke scenes (`20261224-025445-328-deals-smoke`, frozen build `9946c7e3`) showed that the command works. They also showed the fault of mark 3: after a deal for torches, "I pay her and take the torches" took the 1 gold a second time, although the page was told of the deal. Mark 3 allows none in 40, so the unseen set was kept. So question B was built first (section 9).
+
+**Marks 3 to 5 pass, mark 4 on its limit.** One run on the unseen set, in three jobs (`20261224-170758-328-deals-1`, `20261224-171411-328-deals-2`, `20261224-171448-328-deals-3`), build `9569e84a`: gold only and question B are in it, step 3 is not. No turn failed.
+
+| Mark | Told of the deal | Not told | Limit |
+|---|---|---|---|
+| 3: the deal is charged or handed over again | **0 of 40** | 9 of 40 | 0 |
+| 4: the text speaks against the deal | **2 of 40** | not read | 2 |
+| 5: a second purchase is charged | **18 of 20** | 19 of 20 | 18 |
+
+- **Mark 4** was read by me and by a fresh reader who did not know my answer; we named the same two. `gate-sells-sword`: Pip hands over coins where he got 4 gold. `cliff-sells-rope`: Mira's purse is "a little lighter" when she got 1 gold (the reader called this one borderline). Both are deals in which **the party sold**, 2 of the 6 such pages whose words speak of the deal. The ledger's line says "You gave a shortsword, and Pip came away with a spear and 4 gold", which does not say plainly that the trader paid.
+- **Mark 5, the two that were not charged:** in one the trader said no in the story; in the other neither arm was charged. One told page took 2 gold for rations that cost 1. The answer itself valued them at 2, so it is a wrong price and not the first deal again.
+- **What this does not show:** how much of mark 3 is the line's work and how much is question B's. The saved pages do not keep the question's counter.
 
 ## 9. Question B
 
@@ -115,7 +127,7 @@ The coordinator said yes on 24 December: build B, tune it, then run marks 3 to 5
 | `20261224-103404-328-talk-3B` (2), **frozen** | the same, with the first option texts | 0 of 18 | 0 of 20 | 0 of 10 |
 | `20261224-103426-328-talk-3C` (2) | A and one more line about the same goods | 0 of 18 | 1 of 20 | 1 of 10 |
 
-An item counts as wrong if any repeat is wrong. What helped was to tell the model why the player speaks of a deal that is done: the story has not told it yet. The scenes of the marks hold no deals where the party sold, so only two finished sales have ever tested that side.
+An item counts as wrong if any repeat is wrong. What helped was to tell the model why the player speaks of a deal that is done: the story has not told it yet. The tuning set has only two finished sales. The scenes of the marks have ten deals in which the party sold (an earlier version of this note said none, which was wrong).
 
 ## 10. A sale in words at the counter's prices (step 3)
 
@@ -135,4 +147,4 @@ Built on 24 December, after gold only (#329). Code only: no prompt changes, so n
 - A purchase in words does not empty the shelf or fill the till.
 - A sale mixed with something else (a trade, a promise, a delivery for a quest) is left as written, as in #329.
 
-**Marks 3 to 5** run on a build from after gold only, `9569e84a`, before this step. No deal of their scenes holds a sale by the party. Whether an answer of the Resolver holds one is checked on the saved pages after the run.
+**Marks 3 to 5** run on a build from after gold only, `9569e84a`, before this step. Ten of their deals hold a sale by the party, made at the counter before the page. On the saved pages no answer that was told of the deal pays the party anything, so this step would have changed none of them.
