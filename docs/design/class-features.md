@@ -163,8 +163,9 @@ picks `UseFeature`.
 
 ## 7. Not done here
 
-- Action Surge (needs a second action in a round), Wild Shape, Innate Sorcery, Magical Cunning, Favored Enemy and
-  Paladin's Smite (free casts, after #119): `Decide.useFeature` has them; none is offered to the model yet.
+- Action Surge (needs a second action in a round), Wild Shape, Innate Sorcery and Magical Cunning: no order can ask for
+  them. Their rules were deleted on 23 Dec (#362); take them from git (`UseFeature.fs` before then) to wire them. Favored
+  Enemy's and Paladin's Smite's free casts are paid when the spell is cast by name (`Spellcasting.featurePool`, #360).
 - Tactical Mind and Uncanny Metabolism were wired on 13 Dec (#190): Tactical Mind in `Mechanics.rollCheck`, Uncanny
   Metabolism as initiative is rolled (`Combat.atInitiative`). The page text does not name either yet (only the heal
   and the turned check show).

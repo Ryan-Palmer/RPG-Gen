@@ -73,7 +73,7 @@ Chosen from section 2 first, then so that every kind of place has something. The
 
 | | Who |
 |---|---|
-| Breath and other actions with a recharge | young white dragon, winter wolf, giant spider (web), ghost (possession) |
+| Breath and other actions with a recharge (the dragon's is built: [dragon-breath.md](dragon-breath.md), #407) | winter wolf, giant spider (web), ghost (possession) |
 | Actions with a saving throw | harpy's song, pirate, wight, ghost's visage |
 | A hold on a hit | giant crab, octopus, crocodile, griffon |
 | Other effects of a hit | ghoul's claw (it bites; the claw is never picked), centipede and the giant's thrown trash (Poisoned), shadow (Strength), specter (maximum HP), merfolk (Speed), ooze (armour) |
