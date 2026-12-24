@@ -28,6 +28,15 @@ let private tables =
       "rumours", rumours |> List.map (fun row -> $"{row.Text} {row.Really}"), [ "{other}"; "{thing}"; "{place}" ]
       "things", things |> List.map (fun row -> $"{row.Nature}. {row.Past}"), [] ]
 
+let private settings =
+    [ Setting.City
+      Setting.Coast
+      Setting.Water
+      Setting.Farm
+      Setting.Mountain
+      Setting.Under
+      Setting.Wild ]
+
 let private words (text: string) = Regex.Matches(text, @"[\w'-]+").Count
 
 let private slots (text: string) = [ for found in Regex.Matches(text, @"\{[^}]*\}?") -> found.Value ]
@@ -112,15 +121,18 @@ let tests =
               Expect.isGreaterThanOrEqual atPlaces.Length 30 "enough secrets lead to a place"
           }
 
+          test "threats: a gentle world of any one setting, without magic or gods, has enough of them" {
+              for setting in settings do
+                  let fitting =
+                      threats
+                      |> List.filter (fun row ->
+                          suits row.Settings (Set.singleton setting) && allowed row.Needs Set.empty)
+
+                  Expect.isGreaterThanOrEqual fitting.Length 12 $"{setting}"
+          }
+
           test "places: enough for every setting, and all that a place needs" {
-              for setting in
-                  [ Setting.City
-                    Setting.Coast
-                    Setting.Water
-                    Setting.Farm
-                    Setting.Mountain
-                    Setting.Under
-                    Setting.Wild ] do
+              for setting in settings do
                   let fitting = places |> List.filter (fun row -> suits row.Settings (Set.singleton setting))
                   Expect.isGreaterThanOrEqual fitting.Length 30 $"{setting}"
 

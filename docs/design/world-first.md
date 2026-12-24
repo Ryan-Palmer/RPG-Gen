@@ -675,7 +675,7 @@ about what readers alone do in 9 runs of 10. The plans themselves vary too. With
 
 ## 15. The last act: one new design, on paper
 
-24 December. Nothing here is built or run. If its run fails, the rolled plan stops for good.
+24 December. Only the table (change 2) is done; nothing else is built or run. If its run fails, the rolled plan stops for good.
 
 ### What the roll costs the players
 
@@ -707,7 +707,7 @@ about what readers alone do in 9 runs of 10. The plans themselves vary too. With
 
 ### The smallest change
 
-**1. The last act is a second short call, with closed choices.** The first call writes acts 1 and 2 as today, and no ending question. The second gets that plan and writes act 3 and the ending question:
+**1. The last act is a second short call, with closed choices (not built).** The first call writes acts 1 and 2 as today, and no ending question. The second gets that plan and writes act 3 and the ending question:
 
 - **Owner:** one of the people or creatures known from act 1. Code makes the list. It was never empty in P's 48 plans: one name in 23, two or three in 25.
 - **Needs:** only entries already in the cast; first a place that acts 1 and 2 leave free, if there is one (40 of 48).
@@ -715,7 +715,21 @@ about what readers alone do in 9 runs of 10. The plans themselves vary too. With
 
 It cannot stop a nameless darkness in the *words* of act 3. A line in today's one call would be smaller, but it asks in prose for what a schema can enforce.
 
-**2. A trouble says where it can happen.** Each of the 73 rows gets settings, as places have, and one new need, `Harsh`, for a trouble that a gentle world would not hold. By hand; no model. This would have stopped about 3 of the 6 that do not suit, which is just what mark 3 needs.
+**2. A trouble says where it can happen (done, 24 December).** Every row has settings, from the set that places have, and a need `Harsh` for a trouble that a gentle world would not hold (`docs/design/roll-tables.md`). Nothing in play reads them yet.
+Twelve rows are new, for Under and Wild. A gentle world of one setting keeps 13 (City, Under, Wild) to 33 (Farm).
+
+- **It should mend mark 3.** 5 of the 6 plans that did not suit had a trouble that the labels now refuse. In 18 of the 48 plans none of the three troubles on offer suited the world, so the model had no good choice.
+- **Whether it helps mark 2 is not known.** By the labels in the table, 18 of 21 plans with a suitable trouble hang together, and 18 of 27 without. But I knew the failed plans when I labelled. By the blind reader's labels alone there is nothing: 19 of 26, and 17 of 22.
+
+### How play would not tell one trouble twice
+
+The run dealt each plan of a world other troubles, so its 0% says nothing of this. By chance alone two books in a gentle world of one setting share their trouble in 3% to 8%. The rule for play, by code:
+
+- Each row gets a fixed id that is never renamed, as the road's rows have, and page 0 stores the id of the trouble told.
+- A new story's three are dealt from the rows that suit, less those told in the player's saved stories, in any world.
+- If fewer than three are left, those told longest ago come back. In the thinnest worlds that is after 11 books.
+
+A new run would deal by this same rule, plan after plan. It cannot deal 24 different ones any more, and mark 1 then tests what play would do.
 
 ### The run, if it is approved
 
@@ -732,10 +746,19 @@ H, and E (P with both changes): 8 plans each on six **new** worlds by a fresh au
 | 7 | Places the story uses besides the start | no fewer than H |
 
 - **Mark 5 is easier than before, said openly.** A blind reader sorts the unrolled people into "a person's own name" and "a band, or what somebody is"; only the first counts. By my own reading P would have passed it, with about 43. Mark 7a is met and goes.
-- **Mark 1** shows that plans follow the roll. The run deals 24 different troubles to a world; the count before it shows if fewer suit.
 - **GPU:** smoke 3 minutes, run 30, in four jobs. E is guessed at 22 s a plan: 4 more than P, 9 more than H. Also about half a million reader tokens.
 
-**The odds are below even.** Mark 2: I expect 39 to 44 of 48, and 41 to 45 is needed. Mark 3 passes only if all goes as hoped. Mark 4 would be about 33 for the stricter reader, against 31. All must pass. My guess is one in four.
+**The odds.** All marks must pass. With the last act alone I guessed one in four. Now that the table is mended I guess one in three:
 
-**So first the part without a model:** settings and `Harsh` for the 73 rows, and how many troubles each world keeps. It mends the table for any later use. Then decide on the GPU.
+- *Mark 2:* 39 to 44 of 48 expected, 41 to 45 needed. This is the weak one.
+- *Mark 3:* likely to pass now. *Mark 4:* about 33 for the stricter reader, against 31, if marks 2 and 3 hold.
+
+**What would raise them: a check on the finished plan, tested first on plans we have.** One closed question to Gemma: does the last act settle the trouble that the first act began? On NO, the last act is written once more. It is worth having only if Gemma sees what the readers saw. The 144 saved plans of the
+two rolls have the readers' answers, 35 of them "does not hang together". So first ask Gemma about those, each in both orders: about 5 GPU minutes, a guess, and no new plans.
+
+- *Pass:* it finds at least 18 of the 35, and wrongly stops at most 11 of the other 109. Then it joins E, and I would guess one in two.
+- *Fail:* no check. Then I would not spend the 33 minutes on one in three.
+
+A larger run would only make the answer surer, and easier marks would only hide the fault.
+
 **All pass:** region, roll and last act go into Core. **Any fails:** the rolled plan stops, with no third design.
