@@ -72,7 +72,7 @@ let commands =
           [ "labelled" ]
           []
           [ set; repeats; label ]
-          "[--set confirm|owner|adversarial|features|view|view-blind|hostile|play|play-confirm|fight-orders[-blind|-adversarial|-features]] [--repeats N] [--label L]"
+          "[--set confirm|owner|adversarial|features|view|view-blind|hostile|play|play-confirm|fight-orders[-blind|-adversarial|-features|-leaving|-stay]] [--repeats N] [--label L]"
       spec
           [ "resolver-labelled" ]
           []
@@ -115,6 +115,7 @@ let commands =
           []
           [ set; "--words", Switch; repeats; label ]
           "[--set blind] [--words] [--repeats N] [--label L]"
+      spec [ "edges" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
           [ "setpieces" ]
           []
@@ -141,7 +142,7 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|promise|brief|quest-pay|gains] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|promise|brief|quest-pay|quest-pay-2|gains|hand-in|paid-again] [--check] [--repeats N] [--label L]"
       spec [ "gifts" ] [] [ set; repeats; label ] "[--set seen|blind|offers|blind2] [--repeats N] [--label L]"
       spec
           [ "exploits"; "hunt" ]

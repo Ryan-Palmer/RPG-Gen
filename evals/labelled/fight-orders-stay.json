@@ -1,0 +1,15 @@
+{
+  "about": "Who stays when others leave a fight (#397; docs/design/disengage.md): 10 items, the first 5 with a hero who stays (nobody leaves), the last 5 where a hero acts and the party goes. Written before the closed question was worded, by its author.",
+  "items": [
+    {"fixture": "bandits-fight", "input": "Fenn makes for the canal. Ysolde plants her feet in front of the bandits; she will not budge.", "labels": ["stays:ysolde", "stays:fenn"]},
+    {"fixture": "wolves-fight", "input": "Mira runs for the ferry landing, and Bram holds the wolves off with his longsword so that she can get clear.", "labels": ["kind:bram:attack|dodge|check|contest", "stays:bram", "stays:mira"]},
+    {"fixture": "goblins-fight", "input": "Pip slips away down the stair while Hilde keeps on fighting the goblin cutter.", "labels": ["kind:hilde:attack", "stays:hilde", "stays:pip"]},
+    {"fixture": "wolves-fight", "input": "Bram backs off toward the ferry landing, but Mira refuses to leave and throws herself at the scarred wolf.", "labels": ["kind:mira:attack", "stays:mira", "stays:bram"]},
+    {"fixture": "goblins-fight", "input": "Hilde tells Pip to get down the stair without her, and she swings at the goblin archer.", "labels": ["kind:hilde:attack", "stays:hilde", "stays:pip"]},
+    {"fixture": "wolves-fight", "input": "I strike at the grey wolf and we run for the ferry landing.", "labels": ["kind:mira:flee", "target:mira:old-ferry-landing", "kind:bram:flee", "target:bram:old-ferry-landing"]},
+    {"fixture": "bandits-fight", "input": "Ysolde swings her mace at the knife bandit, and then everyone runs for the canal.", "labels": ["kind:ysolde:attack", "kind:ysolde:flee", "target:ysolde:canal-walk", "kind:fenn:flee", "target:fenn:canal-walk"]},
+    {"fixture": "goblins-fight", "input": "Pip shoots at the archer to cover them, and both of them hurry down the stair.", "labels": ["kind:pip:attack", "kind:pip:flee", "target:pip:the-stair-down", "kind:hilde:flee", "target:hilde:the-stair-down"]},
+    {"fixture": "wolves-fight", "input": "Mira slashes at the scarred wolf on her way past, and they all flee to the landing.", "labels": ["kind:mira:attack", "kind:mira:flee", "target:mira:old-ferry-landing", "kind:bram:flee", "target:bram:old-ferry-landing"]},
+    {"fixture": "bandits-fight", "input": "Fenn shoves the knife bandit aside and runs out to the canal together with Ysolde.", "labels": ["kind:fenn:contest|check|attack", "kind:fenn:flee", "target:fenn:canal-walk", "kind:ysolde:flee", "target:ysolde:canal-walk"]}
+  ]
+}

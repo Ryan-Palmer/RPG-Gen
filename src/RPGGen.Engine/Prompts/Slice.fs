@@ -464,6 +464,15 @@ let facts (before: World) (after: World) (events: Event list) =
           | CombatantLeft(who, LeftHow.Fled) -> $"{characterName who} flees the fight"
           | CombatantLeft(who, LeftHow.Yielded) -> $"{characterName who} yields"
           | ZoneChanged(who, zone) -> $"{characterName who} is now {Zone.words zone}"
+          | EdgeWon edge ->
+              match edge.Kind with
+              | EdgeKind.Open ->
+                  $"{characterName edge.On} is open to the party's blows, thanks to {characterName edge.By}"
+              | EdgeKind.Hindered -> $"{characterName edge.On} is hampered by {characterName edge.By} and strikes badly"
+              | EdgeKind.Unbalanced ->
+                  $"{characterName edge.On} is thrown off by {characterName edge.By}: its next blow goes badly"
+              | EdgeKind.Hidden -> $"{characterName edge.On} is out of the foes' sight"
+              | EdgeKind.Steeled -> $"{characterName edge.On} refuses to give up"
           | DeathSaveRolled(who, tally) when tally.Successes >= 3 -> $"{characterName who} is stable"
           | DeathSaveRolled(who, tally) ->
               $"{characterName who} clings to life ({tally.Successes} successes, {tally.Failures} failures)"
@@ -551,6 +560,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | FeatureEnded(who, _, _)
     | ResourceSet(who, _, _) -> person who
     | CombatantJoined combatant -> person combatant.Id
+    | EdgeWon edge -> person edge.On && person edge.By
     | FactSet(key, value) -> tells $"{key} {value}"
     | LoreAdded text -> tells text
     | QuestStarted quest -> tells $"{quest.Title}. {quest.Goal}"

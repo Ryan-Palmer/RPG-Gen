@@ -133,7 +133,8 @@ let tests =
                                 Order = []
                                 Timers = []
                                 StartedOnPage = 1
-                                Fled = None } }
+                                Fled = None
+                                Edges = None } }
 
               Expect.equal (NotebookPrompts.notebookNote fighting (pages 2) false) "" "no note in a fight"
           }
@@ -343,9 +344,13 @@ let tests =
                   "the scene check (its endings are not shown: measured worse, 12 Dec)"
 
               let clueAsked =
-                  NotebookPrompts.clueQuestion notebook.Secrets.Head.Clues.Head "in" "beat" [ "YES"; "NO" ]
+                  NotebookPrompts.clueQuestion notebook.Secrets.Head.Clues.Head "in" "beat" "told.\nOn." [ "YES"; "NO" ]
 
-              Expect.stringStarts clueAsked "Clue: clue-on-the-beach\n" "the clue check names the clue"
+              Expect.stringStarts
+                  clueAsked
+                  "Clue: clue-on-the-beach\nThe player wrote: in\nWhat happened: beat\nThe page the player read: told. On.\nDid the party"
+                  "the clue, then the beat and the page as the player reads it (#303)"
+
               Expect.stringEnds clueAsked "Answer with one word: YES, NO." "in the order asked"
 
               let hinderAsked = NotebookPrompts.hinderQuestion notebook.Clocks.Head "in" "beat" [ "YES"; "NO" ]

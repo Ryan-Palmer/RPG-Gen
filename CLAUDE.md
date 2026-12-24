@@ -79,10 +79,11 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `sales` | is a charged member selling their own thing, or paying (#274, #282) | docs/design/sale-direction.md, item-pay.md; only the tuning set is unspent; prints ids and odds, never a line's text |
     | `blows` | the attack step alone: blows at things, absent people, ordinary attacks (#314) | docs/design/blow-at-thing.md; blind set spent |
     | `casts` | is this act a member casting the spell the words name (#333) | docs/design/plain-casts.md; all but the seen set spent |
+    | `edges` | what a hero's won act gives in a fight (#398); `--set blind`, `--check` | docs/design/clever-acts.md; live fights: `run acts` |
     | `gear` | does a paying member also hand over an unnamed thing (#280) | docs/design/payer-gear.md; blind set spent |
     | `cast` | who is in the picture (#183): the name match, no model; `--tiebreak` asks the play rule | docs/design/picture-cast.md |
     | `briefs` | the quest builder's answers and briefs (#222) | `--set sums`: a talk that names money (#312); `--arcs`: arcs from typed briefs |
-    | `exploits` | one full turn for each cheating line (#228) | docs/design/exploit-hunter.md. Honest guards (#245): `--set guards\|blind\|blind2\|blind3`, `blind3` is the frozen gate; `quest-pay\|quest-pay-2` (#312) are spent; `gains`: thefts and honest gains (#261). `exploits hunt` (Gemma cheats all story long, code scores it), then `exploits replay <run>\|found` |
+    | `exploits` | one full turn for each cheating line (#228) | docs/design/exploit-hunter.md. Honest guards (#245): `--set guards\|blind\|blind2\|blind3`, `blind3` is the frozen gate; `quest-pay\|quest-pay-2` (#312) are spent; `paid-again` (#430) is frozen and not run; `gains`: thefts and honest gains (#261). `exploits hunt` (Gemma cheats all story long, code scores it), then `exploits replay <run>\|found` |
     | `gifts` | a gift only the player's words tell: the reader, the person asked, then Core's rules; no Resolver (#261) | docs/design/honest-gains.md; both blind sets spent. With `PageLimit` it replaced the legality question (#245) |
 
   - Stories: `run dev --seeds 3 --label <name>`, played as the server does (notebook and chronicle on; `--no-notebook` is the head arm). `run passive` is the set meant to show stalls; `run long --seeds 2` is the player-bot for 24 turns; `--difficulty gentle|normal|hard` (#154; without it a story has none: Hard's budget only, no Multiattack or Pack Tactics, #346).

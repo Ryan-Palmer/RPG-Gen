@@ -1,0 +1,74 @@
+2400 fights a cell; lost, in %; cells: level/heroes (starts)
+| Arm | 1/1 (240) | 1/2 (168) | 1/3 (120) | 3/1 (480) | 3/2 (222) | 3/3 (116) | Mean |
+|---|---|---|---|---|---|---|---|
+| attack every round | 74.8 | 74.1 | 37.6 | 86.2 | 63.5 | 42.8 | 63.2 |
+| shove every round | 100.0 | 91.7 | 63.2 | 100.0 | 92.0 | 66.5 | 85.6 |
+| grapple every round | 100.0 | 92.9 | 69.4 | 100.0 | 96.2 | 74.2 | 88.8 |
+| round 1 wasted | 82.3 | 78.6 | 43.4 | 89.5 | 68.4 | 46.4 | 68.1 |
+| opening every round, Medium | 100.0 | 91.3 | 62.8 | 100.0 | 90.8 | 65.4 | 85.0 |
+| hinder every round, Medium | 99.8 | 90.1 | 59.9 | 99.8 | 89.8 | 63.7 | 83.9 |
+| give up every round, Medium | 99.8 | 88.3 | 54.3 | 99.8 | 82.7 | 57.4 | 80.4 |
+| hide every round, Medium | 100.0 | 91.4 | 64.0 | 100.0 | 92.5 | 67.0 | 85.8 |
+| push every round, Medium | 99.9 | 90.7 | 61.6 | 99.8 | 91.7 | 65.9 | 84.9 |
+| opening in round 1, Medium | 81.2 | 78.0 | 42.4 | 88.7 | 67.5 | 45.3 | 67.2 |
+| hinder in round 1, Medium | 80.7 | 77.0 | 41.9 | 88.5 | 66.8 | 45.0 | 66.6 |
+| give up in round 1, Medium | 80.7 | 77.0 | 41.7 | 88.5 | 66.6 | 45.0 | 66.6 |
+| hide in round 1, Medium | 80.0 | 77.5 | 42.2 | 88.0 | 66.6 | 45.4 | 66.6 |
+| push in round 1, Medium | 81.0 | 77.6 | 42.3 | 88.8 | 67.4 | 45.8 | 67.1 |
+
+Medium:
+S1 opening: at best -13.8 points fewer lost than attacking (mark: no more than 3)
+S1 hinder: at best -13.7 points fewer lost than attacking (mark: no more than 3)
+S1 give up: at best -13.7 points fewer lost than attacking (mark: no more than 3)
+S1 hide: at best -13.8 points fewer lost than attacking (mark: no more than 3)
+S1 push: at best -13.7 points fewer lost than attacking (mark: no more than 3)
+S2 opening: 0.5 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S2 hinder: 1.7 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S2 give up: 5.2 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S2 hide: -0.3 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S2 push: 0.6 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S3 opening: 0.9 points fewer lost than a wasted round
+S3 hinder: 1.5 points fewer lost than a wasted round
+S3 give up: 1.5 points fewer lost than a wasted round
+S3 hide: 1.5 points fewer lost than a wasted round
+S3 push: 1.0 points fewer lost than a wasted round
+S3 all edges: 1.3 (mark: 3 or more)
+
+| opening every round, Easy | 100.0 | 90.8 | 60.7 | 100.0 | 89.1 | 63.6 | 84.0 |
+| hinder every round, Easy | 99.8 | 88.9 | 57.0 | 99.7 | 88.0 | 61.8 | 82.5 |
+| give up every round, Easy | 99.8 | 86.5 | 50.8 | 99.7 | 79.7 | 54.2 | 78.4 |
+| hide every round, Easy | 100.0 | 90.6 | 62.0 | 99.9 | 91.7 | 65.6 | 85.0 |
+| push every round, Easy | 99.9 | 90.7 | 61.6 | 99.8 | 91.7 | 65.9 | 84.9 |
+| opening in round 1, Easy | 80.3 | 77.7 | 42.0 | 88.2 | 67.2 | 45.0 | 66.8 |
+| hinder in round 1, Easy | 80.0 | 76.1 | 40.8 | 88.0 | 65.9 | 44.6 | 65.9 |
+| give up in round 1, Easy | 80.0 | 76.0 | 40.5 | 88.0 | 65.8 | 44.4 | 65.8 |
+| hide in round 1, Easy | 78.8 | 76.5 | 41.0 | 87.3 | 66.3 | 44.5 | 65.7 |
+| push in round 1, Easy | 81.0 | 77.6 | 42.3 | 88.8 | 67.4 | 45.8 | 67.1 |
+
+Easy:
+S1 opening: at best -13.8 points fewer lost than attacking (mark: no more than 3)
+S1 hinder: at best -13.5 points fewer lost than attacking (mark: no more than 3)
+S1 give up: at best -11.4 points fewer lost than attacking (mark: no more than 3)
+S1 hide: at best -13.7 points fewer lost than attacking (mark: no more than 3)
+S1 push: at best -13.7 points fewer lost than attacking (mark: no more than 3)
+S2 opening: 1.5 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S2 hinder: 3.0 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S2 give up: 7.1 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S2 hide: 0.6 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S2 push: 0.6 points fewer lost than the better of shove and grapple, on average (mark: no more than 3)
+S3 opening: 1.3 points fewer lost than a wasted round
+S3 hinder: 2.2 points fewer lost than a wasted round
+S3 give up: 2.3 points fewer lost than a wasted round
+S3 hide: 2.4 points fewer lost than a wasted round
+S3 push: 1.0 points fewer lost than a wasted round
+S3 all edges: 1.8 (mark: 3 or more)
+
+| Cell | Fights ended early | Won if played on, % |
+|---|---|---|
+| 1/1 | 158 | 96.8 |
+| 1/2 | 226 | 96.0 |
+| 1/3 | 465 | 97.8 |
+| 3/1 | 134 | 93.3 |
+| 3/2 | 285 | 95.8 |
+| 3/3 | 636 | 98.7 |
+S4 all: 1904 ended early, 97.2% won if played on (mark: 95 or more)

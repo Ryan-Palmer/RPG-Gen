@@ -127,7 +127,8 @@ let private fight =
                       Zone = Some Far } ]
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private roundTwo page current orders =
     Combat.playRoundWith None 11UL page current [] [] orders
