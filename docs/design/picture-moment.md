@@ -97,6 +97,24 @@ where it is, so the questions are asked again: `shots` now asks them, and the ca
 - The tuning pages come first, as a look only: one blind reader says for each page whether its people are under the open sky.
 - If mark 14 fails, no pages are drawn before the coordinator has seen it.
 
+### Tuning rounds of the shot line
+
+Read blind, two readers, runs 1 and 3 mixed. The gate asks 90%, at most 10% and at most 4%.
+
+| Round (40 tuning pages) | Shows a told act, both readers | Only stand, lie or look | Not told (both; split) |
+|---|---|---|---|
+| 1 `20261224-010000-371-tune1` | 36 | 6 | 23 |
+| 2 `20261224-025327-371-tune2` | not read blind | | |
+| 3 `20261224-063313-371-tune3` | 33 | 7 | 2; 1 |
+
+Round 3 would fail the gate. It takes the page's last moment and not its act (Pip lies on the stairs, and the page tells of the fall), and once it gives Mira's fall to
+Bram. The place questions on these lines: none wrong on the 35 pages with one answer (one blind label), 3 of them not answered.
+
+**Round 4, planned before it runs** (one more than the three planned). Two arms: A, a new wording (the act's own moment; moving and handling before standing and
+looking); B, the same with the act written before whose it is. Both run on the 40 seen pages and on 40 more that no wording was tuned on (`--set tune2`).
+Two blind readers read only the new pages, both arms mixed. The better arm on act minus not told is frozen if it has at least 36 of 40 acts, at most 4 that only stand, lie or
+look, and at most 1 not told (two readers, a third for the split ones). If neither has that, the coordinator hears it before another round.
+
 ### Results
 
 **Mark 3, the hands question: pass** (24 Dec, one run, eval mode; `spikes/hands-371`, labels committed in aa68744e before it). Two readers labelled 60 saved
