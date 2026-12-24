@@ -1,0 +1,39 @@
+# Harmless people hold no clubs (#429)
+
+Everybody made with no other stat block gets the commoner's, whose club is there for a fight's numbers. The storyteller was told of it, so ferrymen and bakers stood on the page with a club in the hand.
+
+## Where the page heard of it
+
+Saved runs since 20 December, pages outside a fight (`count.fsx`):
+
+| A commoner who is not hostile | People and pages | The page names a club that is not in their look |
+|---|---|---|
+| made on this page, and here | 146 | 141 of 145 (97%) |
+| here since before | 8,053 | 459 of 7,845 (6%) |
+
+The ticket's 31% (152 of 497) counts every page that makes such a person, also somewhere else. On the page that meets them it is nearly always. On those pages the beat names the club once in 146: it comes from the Narrator's facts, "there is Club" and "Wenna readies Club". The line of who is here ("carrying Club") feeds the later pages, mostly through the beat (305).
+
+## The rule (`Core/Arms.fs`)
+
+The storyteller is not told of the club that the commoner's block handed out, in the line or in the facts, as long as its holder is alive, not hostile, not in a fight and not in the party, and their look does not name it. They have it all the time: a fight's numbers, `Asked.holdings` (what can be asked for) and `Objects.known` (what is here) read the world. Nothing is added to the prompt, so it reads as on the road (#348), where such people are made with empty hands.
+
+- **Guards keep their spears, hostile or not.** A guard, bandit or scout is one because the story chose that block, and the look almost never says it is armed (7 of 663 guards who are not hostile). Hiding every block's weapon would disarm them.
+- **A weapon the story gave them is told.** It has words of its own, or was put away, or changed hands: the handed-out club is the one in their hand with nothing said of it.
+- **The dead and the fallen:** the club is told, so a search finds it.
+- **Someone alive who is searched or robbed:** the club is in the world and its id is still offered to the Resolver, but its state no longer names it, so the Resolver is less likely to think of it. In every saved run a page took such a club 13 times, some of them the same story played twice.
+
+Other readers. The same words: the Interpreter, the Resolver, the notebook and the arc's writer. Not from them: the picture (the person's look and the shot line), Ask the DM, and a person who is asked for something ("You have with you: Club", unchanged). A hero's or companion's sheet is unchanged.
+
+**Check with no model** (`same.fsx`, 19,159 saved pages, both builds): where no such club is about, the state and facts are the same byte for byte (12,270 pages). On all others only the club's words are gone, but for 29 pages of someone with two clubs, who keeps the one that the story made.
+
+## The replay, written before any run
+
+`pages.tsv`, drawn by a fixed order, one page for each different player line: 40 pages that made a harmless commoner (arrive), 30 with one already there that named a club (stay), 40 with a foe or guard beside a harmless commoner that named the foe's or guard's weapon (armed; elsewhere the prompt does not change). Each is played as a whole turn, twice with v2 and twice with this branch, the builds side by side, with the same dice. The pages of stay and armed were chosen for what they said, so both builds will say it less often than the saved pages did: only the two builds are compared.
+
+Two blind readers get the pages of arrive and stay that end with a harmless commoner there, mixed, with those people's names and looks and no word of builds (`reader.md`).
+
+- **M1** Pages where both readers say that a harmless commoner has a weapon: this branch's share is at most a quarter of head's.
+- **M2** Pages of armed that tell a foe's or guard's weapon: at most 12 points under head. (One standard error is about 7 points.)
+- **M3** Nothing else worse, over all 220 pages of a build: pages repaired, and first answers with a refused op, at most 9 points over head (two standard errors); turns failed, pages outside 80 to 180 words, harmless commoners turned hostile, and weapons made anew for one, each at most 5 points over head.
+
+A failed mark is recorded and not moved. Not covered: opening pages, whose facts change in the same way, and long play.
