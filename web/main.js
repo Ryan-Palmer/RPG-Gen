@@ -977,7 +977,7 @@ async function writeOwn() {
                 });
                 return [];
             },
-        }, keptWorld());
+        }, kept(worldKey));
     }
     openPanel("wizard");
 }
@@ -985,20 +985,26 @@ async function writeOwn() {
 // written, for the page leaves with the reader (#480).
 const worldKey = "rpggen.world";
 const beginningKey = "rpggen.beginning";
-function keptWorld() {
-    const kept = sessionStorage.getItem(worldKey);
-    sessionStorage.removeItem(worldKey);
-    return kept ? JSON.parse(kept) : undefined;
+/** Whoever was being written in the character library, kept likewise. */
+const characterKey = "rpggen.character";
+/** What a form held before the reload, taken once. */
+function kept(key) {
+    const words = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
+    return words ? JSON.parse(words) : undefined;
 }
 window.addEventListener("pagehide", () => {
-    const form = state.wizard ?? state.begun;
-    if (!form)
-        return; // one kept before and not opened since stays kept
-    const written = form.written();
-    if (written)
-        sessionStorage.setItem(worldKey, JSON.stringify(written));
-    else
-        sessionStorage.removeItem(worldKey);
+    const keepForm = (key, form) => {
+        if (!form)
+            return; // one kept before and not opened since stays kept
+        const written = form.written();
+        if (written)
+            sessionStorage.setItem(key, JSON.stringify(written));
+        else
+            sessionStorage.removeItem(key);
+    };
+    keepForm(worldKey, state.wizard ?? state.begun);
+    keepForm(characterKey, state.characters);
 });
 const keepBeginning = (beginning) => sessionStorage.setItem(beginningKey, JSON.stringify(beginning));
 /** Its opening is stored, or is a moment later: the server may have been at its last line as the page was left. */
@@ -1034,7 +1040,7 @@ async function openCharacters() {
         const offer = await api.getCreation().catch(sayError);
         if (!offer)
             return;
-        state.characters ??= createCharacters(offer, () => openPanel("library"));
+        state.characters ??= createCharacters(offer, () => openPanel("library"), kept(characterKey));
     }
     openPanel("characters");
     state.characters.load();

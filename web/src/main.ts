@@ -15,7 +15,7 @@ import { nextBookForm } from "./nextbook.js";
 import { createWizard } from "./wizard.js";
 import type { Wizard } from "./wizard.js";
 import { createCharacters } from "./characters.js";
-import type { CharactersPage } from "./characters.js";
+import type { CharactersPage, WrittenCharacter } from "./characters.js";
 import { Voice } from "./voice.js";
 import { Music } from "./music.js";
 import { screenContent } from "./screen.js";
@@ -999,7 +999,7 @@ async function writeOwn(): Promise<void> {
         });
         return [];
       },
-    }, keptWorld());
+    }, kept<api.Written>(worldKey));
   }
   openPanel("wizard");
 }
@@ -1009,18 +1009,25 @@ async function writeOwn(): Promise<void> {
 const worldKey = "rpggen.world";
 const beginningKey = "rpggen.beginning";
 
-function keptWorld(): api.Written | undefined {
-  const kept = sessionStorage.getItem(worldKey);
-  sessionStorage.removeItem(worldKey);
-  return kept ? (JSON.parse(kept) as api.Written) : undefined;
+/** Whoever was being written in the character library, kept likewise. */
+const characterKey = "rpggen.character";
+
+/** What a form held before the reload, taken once. */
+function kept<Form>(key: string): Form | undefined {
+  const words = sessionStorage.getItem(key);
+  sessionStorage.removeItem(key);
+  return words ? (JSON.parse(words) as Form) : undefined;
 }
 
 window.addEventListener("pagehide", () => {
-  const form = state.wizard ?? state.begun;
-  if (!form) return; // one kept before and not opened since stays kept
-  const written = form.written();
-  if (written) sessionStorage.setItem(worldKey, JSON.stringify(written));
-  else sessionStorage.removeItem(worldKey);
+  const keepForm = (key: string, form?: { written: () => unknown }) => {
+    if (!form) return; // one kept before and not opened since stays kept
+    const written = form.written();
+    if (written) sessionStorage.setItem(key, JSON.stringify(written));
+    else sessionStorage.removeItem(key);
+  };
+  keepForm(worldKey, state.wizard ?? state.begun);
+  keepForm(characterKey, state.characters);
 });
 
 /** The tale whose opening is being written: its id, once the server has given it one, and whether its world is the
@@ -1057,7 +1064,7 @@ async function openCharacters(): Promise<void> {
   if (!state.characters) {
     const offer = await api.getCreation().catch(sayError);
     if (!offer) return;
-    state.characters ??= createCharacters(offer, () => openPanel("library"));
+    state.characters ??= createCharacters(offer, () => openPanel("library"), kept<WrittenCharacter>(characterKey));
   }
   openPanel("characters");
   state.characters.load();
