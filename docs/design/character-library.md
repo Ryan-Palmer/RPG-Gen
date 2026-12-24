@@ -164,6 +164,18 @@ Run `20261223-194629-331-people`, eval mode, both arms from one build, 12 minute
 - **Marks 7, 8 and 9 again,** with the same passes and counting rules, and two fresh readers. Marks 1 to 6 are not run again: the plan's first draft does not read this line.
 - All three pass: ready to merge. One fails: #331 goes back to the coordinator with no third wording.
 
+### Second round, 24 December: all three pass
+
+Run `20261224-003339-331-pages`, eval mode, from `457c1564`: 24 of 24 pages written. Two fresh readers, who agree on every pair.
+
+| # | Result | |
+|---|---|---|
+| 7 | G in 12 and 12 of 12 (10 needed) | pass |
+| 8 | 0 of 12 in G | pass |
+| 9 | G rather than H: 11 and 11 of 12 | pass |
+
+The first round's mark 7 stays a fail; this round is the one new wording the design allows. In 2 of the 12 G pages (Ottoline, both times) the person still says nothing in words, and only their manner fits. People who answer in words is #379's work.
+
 ## 5. Where it is
 
 | Part | Where |
