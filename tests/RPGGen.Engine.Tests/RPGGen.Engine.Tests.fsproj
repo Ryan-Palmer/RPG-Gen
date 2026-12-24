@@ -55,6 +55,7 @@
     <Compile Include="DeathsTests.fs" />
     <Compile Include="DangerStepTests.fs" />
     <Compile Include="AfterPageWordsTests.fs" />
+    <Compile Include="HarmlessClubTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />
