@@ -160,6 +160,10 @@ let all: Net list =
       // The cast step's seconds are above 0 with nobody to ask, so they count no asked pages.
       net "cast" (elsewhere "castasked") None None None
       net "tiebreak" (elsewhere "tiebreakasked") None None (elsewhere "tiebreakoverturned")
+      // Do the player's words speak to somebody here (#379)? It fires when they speak to nobody: no reply is asked for.
+      acts "spokenTo" (count "spokenasked") (seconds "spokencheck") (count "spokennobody")
+      // The words of the person spoken to (#379): told, and added to the page by code.
+      net "reply" None None (elsewhere "replied") (elsewhere "replyadded")
       acts "foeOrders" None None (elsewhere "foefallbacks")
       acts "fightHarm" None None (elsewhere harmDropped)
       acts "fightXp" None None (elsewhere xpDropped)
@@ -198,3 +202,12 @@ let read (counted: Counted) =
 
 /// The names of the side questions' seconds.
 let secondsKeys = (all |> List.choose _.Seconds |> List.map _.Name) @ [ "joinclass"; "setting" ]
+
+/// Keep a reply that code dropped (#379), and why: a span of the turn, so calls.jsonl has it. Hidden from the DM screen
+/// until the spoilers are asked for: it may say what the players must not know.
+let replyDropped (why: string) (reply: Reply option) =
+    match reply with
+    | Some { Who = ReplierId who; Says = says } when who <> Replies.nobody ->
+        use span = Telemetry.spoilerSpan "replydrop"
+        span.Tag("rpggen.question", $"{why}: {who} says: {says}")
+    | _ -> ()

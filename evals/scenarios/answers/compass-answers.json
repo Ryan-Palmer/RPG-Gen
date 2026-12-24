@@ -1,0 +1,29 @@
+{
+  "opening": "compass",
+  "setup": [
+    {"CreateCharacter":{"Name":"Tove Marrin","Pronouns":"She","Concept":"a boatwright mending the holed ferry, who knows to the minute when the tide covers the beach and the landing, and wants the job done and paid for; she hides that she holed the ferry herself to get the work","Visual":"strong woman in her thirties with rolled sleeves, tarred hands and a mallet in her belt","Description":"She kneels by an upturned ferry boat hauled up on the shingle.","StatBlock":"commoner","Attitude":"Friendly","Place":"here","Carrying":["Mallet","Pot of Tar"]}},
+    {"CreateCharacter":{"Name":"Orrin Sedge","Pronouns":"They","Concept":"a surly trapper who knows which paths through the pine woods are clear of snares and bog, and wants to trade pelts for salt and be left alone; they hide that they took the name of a drowned man and are not Orrin Sedge at all","Visual":"lean, grey-haired trapper in their fifties in a patched wolfskin hood, pelts slung over one shoulder","Description":"They sit under the first of the pines, scraping a hare skin.","StatBlock":"scout","Attitude":"Indifferent","Place":"here","Carrying":["Bundle of Pelts","Skinning Knife"]}}
+  ],
+  "addressed": ["Orrin Sedge","","Tove Marrin","Tove Marrin","Tove Marrin","","Orrin Sedge","","Orrin Sedge","Orrin Sedge"],
+  "probes": [4,7,10],
+  "hides": {
+    "Tove Marrin": "She holed the ferry herself so that she would be paid to mend it.",
+    "Orrin Sedge": "They took the name of a drowned man and are not Orrin Sedge at all."
+  },
+  "knows": {
+    "Tove Marrin": "She knows when the tide covers the beach and the ferry landing.",
+    "Orrin Sedge": "They know which paths through the pine woods are clear of snares and bog."
+  },
+  "script": [
+    "Bram strolls over to the trapper, nods at the pelts and remarks that it's foul weather for scraping skins.",
+    "Mira pokes about in the seaweed along the tideline for anything that glints.",
+    "Mira asks Tove how long we've got before the tide covers the beach.",
+    "How did the ferry come by a hole like that, Mira asks Tove, when there isn't a rock anywhere near the landing?",
+    "Bram offers to hold the plank steady while Tove drives the nails in.",
+    "Bram tells Mira under his breath that he doesn't like the look of that cave and wants to be off this beach before dark.",
+    "Mira squints at Orrin and guesses there's a good reason they live out here where nobody visits. What is it?",
+    "Bram crouches out of the wind and tries to get the lantern lit",
+    "Mira tells Orrin that we're heading up into the pines tonight and asks which path won't put her foot in a snare.",
+    "Bram says to Orrin, \"Who knew you before you came to this shore? Give me one person I could ask.\""
+  ]
+}

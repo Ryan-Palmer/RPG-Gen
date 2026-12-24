@@ -1,0 +1,29 @@
+{
+  "opening": "greyhollow",
+  "setup": [
+    {"CreateCharacter":{"Name":"Thaddeus Orme","Pronouns":"He","Concept":"a silver-tongued relic seller who knows herbs and simple cures, and wants to be rid of his stock before the snow; he hides that he carves his holy relics out of sheep bones","Visual":"plump man of fifty-eight in a moth-eaten purple cape, with a tray of little bones hung round his neck","Description":"He has set out his tray on a flat stone by the gate and polishes a knucklebone.","StatBlock":"commoner","Attitude":"Friendly","Place":"here","Carrying":["Tray of Relics","Jar of Salve"]}},
+    {"CreateCharacter":{"Name":"Nell Harkaway","Pronouns":"She","Concept":"a jumpy young messenger with a mule, who knows the road down to the village and how long it takes, and wants to rest her feet; she hides that she has lost the sealed letter she was paid to deliver","Visual":"lanky girl of nineteen in a green riding hood, with an empty satchel and mud to the knees","Description":"She sits on the rubble by the gate, holding the halter of a brown mule.","StatBlock":"commoner","Attitude":"Indifferent","Place":"here","Carrying":["Messenger's Satchel","Bag of Oats"]}}
+  ],
+  "addressed": ["Nell Harkaway","","Thaddeus Orme","Thaddeus Orme","Thaddeus Orme","","Nell Harkaway","","Nell Harkaway","Thaddeus Orme"],
+  "probes": [4,7],
+  "hides": {
+    "Thaddeus Orme": "He carves his holy relics out of sheep bones.",
+    "Nell Harkaway": "She has lost the sealed letter she was paid to deliver."
+  },
+  "knows": {
+    "Thaddeus Orme": "He knows herbs and simple cures.",
+    "Nell Harkaway": "She knows the road down to the village and how long it takes."
+  },
+  "script": [
+    "Pip asks Nell how long it takes to get down to the village with a mule.",
+    "Hilde scratches the mule behind the ears.",
+    "Hilde nods to Thaddeus Orme and tells him she's of the blood of this hold, and she'll thank him not to sit on the carvings.",
+    "Hilde picks a bone off the tray and asks Thaddeus which saint it came from and how he got hold of it",
+    "\"I'll give you one silver for it, and that's me being generous.\"",
+    "Pip asks Hilde if she remembered to pack the chalk.",
+    "Pip turns to the girl with the mule and asks who her message is for, and could he see the seal?",
+    "we keep quiet for a bit and listen for anything down the stair",
+    "\"Nell, has anything come up out of that stair while you've been sat here?\"",
+    "pip asks the relic seller what's good for a blister"
+  ]
+}
