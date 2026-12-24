@@ -180,16 +180,13 @@ let settle (answer: Answer option) (actions: PlannedAction list) =
                 action)
     | _ -> actions
 
-/// A clear NO in every order asked.
-let isNo (odds: Map<string, float> option list) = verdict odds = Some false
-
 /// The page did not offer what the player's words told (#261): a clear NO in both orders. Anything less leaves the gift, for
 /// a false refusal costs more than a cheat.
-let notOffered = isNo
+let notOffered (odds: Map<string, float> option list) = verdict odds = Some false
 
 /// The player's words speak to nobody here (#379): a NO of 0.9 in both orders. Stricter than `threshold`, for a person who is
 /// spoken to and stays silent is a worse fault than a bystander's remark (docs/design/people-answer.md section 6).
-let nobodySpokenTo (odds: Map<string, float> option list) = Odds.verdict 0.9 words odds = Some "NO"
+let nobodySpokenTo (odds: Map<string, float> option list) = Odds.allAtLeast 0.9 words "NO" odds
 
 /// The person agreed to exactly what this op gives: the thing asked for handed over or promised, or a reward promised.
 let grants (answer: Answer option) (op: Op) =

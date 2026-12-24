@@ -123,6 +123,9 @@ the others here? It reads the last page, who is here and the words, in both orde
 leaves the request as it is on head: no `Reply` in the schema and no note. Any doubt lets them answer, since a person who is spoken to and stays
 silent is the worse fault. It asks once for everybody here, not for each person: the Resolver already picks the right one (29 of 30).
 
+It reads the words the Resolver reads (`Commands.turnSaid`), so nobody answers a member who is down (#385). It is not asked when somebody
+has just answered an ask (#263) or an offer to join (#224): they were spoken to.
+
 **Tuning.** `20261224-092637-379-spokento` asked it on 163 saved pages, all seen. At 0.8, the share every other refusal needs, 91 of the 93 pages that
 speak to somebody let them answer. The two misses gave YES 0.18 and 0.14 in the first order (a greeting; a question to Orrin). So a NO must reach 0.9: by the same odds
 93 of 93 let somebody answer, and 24 of the 27 that speak to neither ask for no line, as before. The other 3 are one hero talking to another. Of 43 more pages

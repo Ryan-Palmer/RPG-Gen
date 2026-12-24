@@ -2,6 +2,7 @@
 /// check, and the line's way to the page. The calls are stubbed.
 module RPGGen.Engine.Tests.ReplyTests
 
+open System.ClientModel.Primitives
 open System.Net.Http
 open System.Threading
 open System.Threading.Tasks
@@ -61,8 +62,17 @@ let private notebook secret agenda =
 /// Answers with `text`, and keeps every request it was sent.
 let private recording (requests: ResizeArray<string>) (text: string) =
     { new IChatClient with
-        member _.GetResponseAsync(messages, _, _) =
-            requests.Add(messages |> Seq.map _.Text |> String.concat "\n")
+        member this.GetResponseAsync(messages, options, _) =
+            // The schema goes on the raw options (Llm.responseFormat).
+            let schema =
+                options
+                |> Option.ofObj
+                |> Option.bind (_.RawRepresentationFactory >> Option.ofObj)
+                |> Option.bind (fun raw -> raw.Invoke this |> Option.ofObj)
+                |> Option.map (ModelReaderWriter.Write >> string)
+                |> Option.defaultValue ""
+
+            requests.Add((messages |> Seq.map _.Text |> String.concat "\n") + schema)
             Task.FromResult(ChatResponse(ChatMessage(ChatRole.Assistant, text)))
 
         member _.GetStreamingResponseAsync(messages, _, _) =
@@ -72,10 +82,39 @@ let private recording (requests: ResizeArray<string>) (text: string) =
         member _.GetService(_, _) = null
         member _.Dispose() = () }
 
-/// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked.
-let private turn (pages: Page list) (answer: Reply option) (narration: string) =
+/// The odds calls: the player's words speak to somebody (`word`, for certain); every other question gets no odds.
+type private Spoken(word: string) =
+    inherit HttpMessageHandler()
+    let asked = System.Collections.Concurrent.ConcurrentQueue<string>()
+    member _.Asked = List.ofSeq asked
+
+    override _.SendAsync(request, ct) =
+        task {
+            let! body =
+                match request.Content with
+                | null -> Task.FromResult ""
+                | content -> content.ReadAsStringAsync ct
+
+            if body.Contains "have a character speak to one of the others?" then
+                asked.Enqueue body
+
+                let token =
+                    $"""{{"token":"{word}","logprob":0.0,"top_logprobs":[{{"token":"{word}","logprob":0.0}}]}}"""
+
+                let reply =
+                    $"""{{"choices":[{{"index":0,"message":{{"role":"assistant","content":"{word}"}},"logprobs":{{"content":[{token}]}}}}]}}"""
+
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK, Content = new StringContent(reply))
+            else
+                return
+                    new HttpResponseMessage(System.Net.HttpStatusCode.NotFound, Content = new StringContent "no odds")
+        }
+
+/// A turn on `pages`: the page, the text as it streamed, and what the Resolver and the Narrator were asked. `odds`
+/// answers the closed questions.
+let private turnWith (odds: HttpMessageHandler) (pages: Page list) (answer: Reply option) (narration: string) =
     task {
-        use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
+        use http = new HttpClient(odds)
         let resolving, narrating = ResizeArray<string>(), ResizeArray<string>()
         let events = ResizeArray<Shared.TurnEvent>()
 
@@ -121,6 +160,10 @@ let private turn (pages: Page list) (answer: Reply option) (narration: string) =
 
         return Expect.wantOk page "played", streamed, List.ofSeq resolving, List.ofSeq narrating
     }
+
+/// The same with no answer to any closed question.
+let private turn pages answer narration =
+    turnWith (new Cassette.Handler(Cassette.Replay "no-such-folder")) pages answer narration
 
 [<Tests>]
 let tests =
@@ -343,6 +386,29 @@ let tests =
               Expect.equal who [ tam ] "one order's no is not enough"
               let! _, (asked: string list), (calls: string list) = ask [] []
               Expect.equal (asked.Length, calls.Length) (0, 0) "nobody here, nothing asked"
+          }
+
+          testTask "a clear no takes the reply out of the Resolver's request; a yes leaves it in" {
+              let no = new Spoken "NO"
+              let! (page: Page), _, (resolving: string list), _ = turnWith no met None "The rain falls."
+              Expect.isFalse ((List.last resolving).Contains "WHO CAN ANSWER") "no note"
+              Expect.isFalse ((List.last resolving).Contains "\"Reply\"") "no field"
+              Expect.equal (page.Timings["spokenasked"], page.Timings["spokennobody"]) (1.0, 1.0) "counted"
+              Expect.equal (no.Asked |> List.distinct |> List.length) 2 "asked in both option orders"
+
+              let yes = new Spoken "YES"
+              let! (page: Page), _, (resolving: string list), _ = turnWith yes met None "The rain falls."
+              Expect.stringContains (List.last resolving) "WHO CAN ANSWER" "the note"
+              Expect.stringContains (List.last resolving) "\"Reply\"" "the field"
+              Expect.equal (yes.Asked.Length, page.Timings["spokennobody"]) (1, 0.0) "settled by the first"
+          }
+
+          testTask "the question reads what the Resolver reads: no words of a member who is down (#385)" {
+              let down = [ page 0 (setup @ [ CharacterCreated tam; LifeChanged(miraId, Down) ]) "Mira falls." ]
+              let spoken = new Spoken "YES"
+              let! _ = turnWith spoken down None "The rain falls."
+              Expect.isFalse (spoken.Asked.Head.Contains "asks about the tide") "Mira says nothing"
+              Expect.stringContains spoken.Asked.Head "Nothing for those who can act." "Bram can"
           }
 
           testTask "with nobody to answer, neither request says a word of it" {

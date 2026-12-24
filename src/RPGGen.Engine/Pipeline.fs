@@ -698,7 +698,7 @@ let private writeTurn
         // 4. Narrate
         emit (Stage "narrating")
 
-        // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `requestFor`
+        // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `resolveWith`
         // has it for the Resolver.
         let told =
             match play with

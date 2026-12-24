@@ -243,9 +243,7 @@ let private requestFor
         match told with
         | Some round ->
             Prompts.resolveRoundUser resolverSlice input (Prompts.roundTurns mechanics.World round) mechanicsFacts
-        | None ->
-            let words = Commands.turnSaid before mechanics actions input
-            Prompts.resolveUser resolverSlice words shownActions rollText mechanicsFacts
+        | None -> Prompts.resolveUser resolverSlice input shownActions rollText mechanicsFacts
 
     request
     + Prompts.questNote mechanics.World
@@ -451,10 +449,17 @@ let resolveWith
         // Whom the players can see, and who can talk (#379); a round page has no reply.
         let company = if round.IsSome then [] else Asked.company (PlayersView.world pages mechanics.World)
 
-        let! repliers, _, spokenCalls =
-            SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages input company ct
+        // The words without the acts of those who cannot act (#385): what the question and the Resolver read.
+        let said = if round.IsSome then input else Commands.turnSaid before mechanics actions input
 
-        let prompt = requestFor fight told engine before mechanics pages input actions answer joining repliers
+        // Somebody who has answered an ask was spoken to: nothing to find out.
+        let! repliers, _, spokenCalls =
+            if answer.IsSome || joining.IsSome then
+                Threading.Tasks.Task.FromResult((company, [], []))
+            else
+                SideQuestions.spokenTo (askOdds engine "spokencheck") mechanics.World pages said company ct
+
+        let prompt = requestFor fight told engine before mechanics pages said actions answer joining repliers
         let context = contextFor tier rng before mechanics pages input actions round answer gift joining
 
         let! (unsettled, turnGaps), _, resolveCall =
