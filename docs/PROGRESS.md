@@ -32,7 +32,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #449 a told gift goes to the hero it was given to (24 Dec; `docs/design/new-thing-holder.md`; mark 7 failed, Ryan accepts it). **Left:** with #379 2 of 36 gifts are lost, before it 3 (#474).
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place: 58 of 149 places have a trouble, all marks of the second blind set pass (24 Dec, not in play; `docs/design/jobs-place.md`). **Next:** Ryan reads six jobs.
-- #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). **Left:** 20 fight openings on the GPU.
+- #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began. **Next:** #477, a plain attack that starts no fight.
 - #435 moved, but still on the way: the line for the Storyteller failed 3 of 5 marks and is taken out (24 Dec; `docs/design/on-the-way.md` § 7, `on-the-way-cause.md`). **Next:** one pass of the question "did they all go?", for #336.
 - #436 small acts the player writes that no page tells (24 Dec, counted, nothing built; `docs/design/lost-acts.md`). A third of the lines with several acts lose one. Proposed: one closed check between the beat and the page.
 - #434 the opening's crate or boat is not in the state (24 Dec, counted; `docs/design/opening-thing.md`). **Next:** replay the 39 tries (`spikes/opening-thing-434/replay.fsx`, 35 min GPU).
