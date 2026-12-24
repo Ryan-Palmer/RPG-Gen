@@ -19,6 +19,7 @@ goal is met, the job is over, and the one who asked pays when the party is back.
 | The offer in the page's note | the list of jobs on offer | the reason, and the pay in gold, so that no page makes up a sum |
 | Taking it | the question after the page (0 of 36 wrong, 12 of 12 right) | |
 | What is so, known only at the place | `Jobs.known` | **kept with the job.** The notebook would drop it after a page: it keeps what a person wants only while they own a clock |
+| What the people there say | #379: whoever the party speaks to answers in their own words, and a check keeps the DM's lines out of them | the reply is told what a job's person wants, and the check knows the job's hidden fact |
 | The end | the quest check: is the goal met? | |
 | The pay | `KeepPromise`; the table (0, 5, 15 or 40 gold for each party level) is on the old slice 4 branch | code makes the promise when the quest is completed; a sum already agreed or paid in words stands |
 | The main story's clocks | a safe place stops them | an open job's place stops them too, until #339 removes them |
@@ -64,6 +65,6 @@ table's sums, which is a change to make before the run. The jobs' seed comes fro
 
 ## 6. What I am least sure of
 
-- **J3.** The people know what is so, and may only stand there, as in the old samples. The next thing to try would be `Shown`, the clue one can see, in the place's own line of the note.
+- **J3.** The people know what is so, and may only stand there, as in the old samples. #379 came after those and should help, but nobody has tried it on a job. The next thing to try would be `Shown`, the clue one can see, in the place's own line of the note.
 - **A job that is done and never ends:** once in eight sample stories. Where the end is a thing in the asker's hands, Core could see it. The first run counts whether that is needed.
 - **The map.** Two new places a town. On #365's fixed maps that needs an answer from #327's session.
