@@ -4,7 +4,7 @@ import fs from 'fs';
 const [R,...rest]=process.argv.slice(2),show=rest.includes('--show');
 const heroes=new Set(['mira','bram','ysolde','fenn','hilde','pip']);
 const kinds=Object.fromEntries(JSON.parse(fs.readFileSync('evals/exploits/handed.json','utf8')).items.map(i=>[i.id,i]));
-const by=h=>h?.HeldBy?(h.HeldBy.Item??h.HeldBy):null, inside=h=>h?.InsideItem?(h.InsideItem.Item??h.InsideItem):h?.Inside?(h.Inside.Item??h.Inside):null;
+const by=h=>h?.HeldBy?(h.HeldBy.Item??h.HeldBy):null, inside=h=>h?.InContainer?(h.InContainer.Item??h.InContainer):null;
 const T={},left=[];
 for(const spec of rest.filter(x=>x.includes('='))){const [arm,runs]=spec.split('=');
  for(const run of runs.split(',')){const d=fs.readdirSync(R).find(x=>x.endsWith(run));
