@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#404** (24 Dec): always-prepared spells come on top of the number prepared; heroes in play get theirs at a Long Rest or the next level. No model run: 7 of 1,933 frozen requests gain a spell id. **Left:** "uses his Entangle spell" may still be refused. `docs/design/always-prepared.md`.
 - **#477** (24 Dec): a plain attack on somebody not hostile was refused when the model's rewording left out their name. Code now reads the player's own words; no saved line strikes somebody not named. `spikes/lost-attacks-477/findings.md`. **Left:** #478, targets only described.
 - **#379** (24 Dec): a person you speak to answers in their own words. Marks 3, 4 and 10 failed, Ryan accepts it ("Yes, put it in"). **Left:** #474 a gift told and never made, a repair is being built (`never-made-gift.md`); #454 parked. `docs/design/people-answer.md`.
 - **#443** (24 Dec): a dragon's breath comes only after a page that shows it drawn in, at Normal and Hard, so never in round 1. All six marks pass on 36 pages. **Left:** when it meets #400 the signs must go into `Ending.Events`, and the set is played again. `docs/design/dragon-breath.md` § 5.
@@ -49,7 +50,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 | Ticket | Record | What would reopen it |
 |---|---|---|
-| #404 always-prepared spells | `always-prepared.md` | #441 is in (24 Dec): taken up again |
 | #273 chained checks | `chained-checks.md` § 10 | #428 mended, then new marks and a new blind set |
 | #276 ordinary ties | `ordinary-ties.md` | the question's noise measured first |
 | #287 a price question makes a promise | `npc-question.md` § 15, 16 | bar the promise and the payment on such a page |

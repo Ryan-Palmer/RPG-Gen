@@ -55,12 +55,20 @@ let highestSlot (classKey: string) (level: int) =
         | Spells.HalfCaster -> (atLevel Spells.halfSlots level).Length
 
 /// The spells code prepares for a class at a level: as many of the class's picks (Spells.picks) as the table gives
-/// cantrips and prepared spells, levelled spells only of levels it has slots for. None for a class with no spells.
+/// cantrips and prepared spells, levelled spells only of levels it has slots for, and on top of that number the spells
+/// the class always has prepared (Spells.alwaysPrepared, #404). None for a class with no spells.
 let prepared (classKey: string) (level: int) : Set<string> option =
     Spells.tryCasting classKey
     |> Option.map (fun entry ->
         let cantrips, levelled = Spells.picks |> Map.tryFind classKey |> Option.defaultValue ([], [])
         let highest = highestSlot classKey level
+
+        let always =
+            Spells.alwaysPrepared
+            |> Map.tryFind classKey
+            |> Option.defaultValue []
+            |> List.filter (fun (from, _) -> from <= level)
+            |> List.map snd
 
         let eligible =
             levelled
@@ -70,6 +78,7 @@ let prepared (classKey: string) (level: int) : Set<string> option =
         Set.ofList (
             List.truncate (atLevel entry.Cantrips level) cantrips
             @ List.truncate (atLevel entry.Prepared level) eligible
+            @ always
         ))
 
 /// Each pool whose size changes, unless `same` says it does not: new uses arrive unspent, and a pool the sheet lacks full.
@@ -86,6 +95,24 @@ let resized (same: Resource -> Resource -> bool) (character: Character) (pools: 
               )
           | None -> ResourceGranted(character.Id, name, pool) ]
 
+/// The spells code prepares for this class at `level` that the character does not know yet, added to those they do; no
+/// event when none is missing.
+let private learn (character: Character) (classKey: string) (level: int) =
+    [ match prepared classKey level with
+      | Some picked ->
+          let known = character.Spells |> Option.defaultValue Set.empty |> Set.union picked
+
+          if character.Spells <> Some known then
+              SpellsSet(character.Id, known)
+      | None -> () ]
+
+/// A Long Rest is when most casters may prepare their spells anew. Here it gives a hero from an older story the spells
+/// that code prepares today and they lack (#404). One from before spells (#24) has no slots either: a level gives both.
+let prepareAnew (character: Character) =
+    match character.Class, character.Spells with
+    | Some classKey, Some _ -> learn character classKey character.Level
+    | _ -> []
+
 /// What reaching `level` changes for a caster: each slot pool whose size changes (new slots arrive unspent; a pool
 /// the sheet lacks, as in a log written before #24, arrives full), and the spells code prepares, added to those
 /// already known.
@@ -94,13 +121,7 @@ let levelUp (character: Character) (level: int) : Event list =
     | None -> []
     | Some classKey ->
         [ yield! resized (fun existing pool -> existing.Max = pool.Max) character (pools classKey level)
-          match prepared classKey level with
-          | Some picked ->
-              let known = character.Spells |> Option.defaultValue Set.empty |> Set.union picked
-
-              if character.Spells <> Some known then
-                  SpellsSet(character.Id, known)
-          | None -> () ]
+          yield! learn character classKey level ]
 
 // ---------- Concentration (SRD 5.2.1 Rules Glossary) ----------
 
@@ -418,6 +439,9 @@ let private names (text: string) (name: string) =
     let named = wordsOf name
     words.Contains named || words.Contains(" " + named.Replace(" ", "") + " ")
 
+/// Spells whose names are things people do or say every day (#404): the name alone offers no cast.
+let everydayNames = set [ "entangle"; "heroism"; "speak-with-animals" ]
+
 /// Words that ask for magic without naming a spell: "cast", "a spell", "a cantrip".
 let private magicWords =
     Regex(@"\b(?:cast(?:s|ing)?|spells?|cantrips?)\b", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
@@ -426,7 +450,8 @@ let private magicWords =
 /// the player's words ask for magic, so every other turn keeps the schema and prompt it had before casts. Of `casters`
 /// (the party, or in a fight the members who can act), the casters the words name, or all of them when the words name
 /// none of `casters`; a named non-caster ("Bram casts fireball") narrows to nobody. Then offered when the words say
-/// cast, spell or cantrip, or name a spell one of those casters knows ("Fenn flicks a firebolt"); otherwise nobody.
+/// cast, spell or cantrip, or name a spell one of those casters knows ("Fenn flicks a firebolt"), save `everydayNames`
+/// ("wishes he could speak with animals"); otherwise nobody.
 /// Quoted lines are a character speaking, not the player's orders.
 let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
     let voice = Cues.outsideQuotes input
@@ -442,7 +467,9 @@ let offeredCasters (world: World) (input: string) (casters: CharacterId list) =
         |> List.exists (fun character ->
             character.Spells
             |> Option.defaultValue Set.empty
-            |> Set.exists (fun key -> Spells.tryFind key |> Option.exists (fun spell -> names voice spell.Name)))
+            |> Set.exists (fun key ->
+                not (everydayNames.Contains key)
+                && Spells.tryFind key |> Option.exists (fun spell -> names voice spell.Name)))
 
     if magicWords.IsMatch voice || namesAKnownSpell then knowers |> List.map _.Id else []
 
