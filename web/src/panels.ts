@@ -76,6 +76,7 @@ function abilities(character: MemberView): HTMLElement {
         el("span", { class: "ability-key", text: ability.Key }),
         el("span", { class: "ability-modifier", text: signed(ability.Modifier) }),
         el("span", { class: "ability-score", text: String(ability.Score) }),
+        ability.Save ? el("span", { class: "visually-hidden", text: ", saving throws proficient" }) : null,
       ),
     ),
   );
@@ -153,11 +154,14 @@ function likenesses(character: MemberView, storyId: string): HTMLElement | null 
 /** Keep this hero for other stories (#330). */
 function keepButton(character: MemberView, actions: PanelActions): HTMLElement | null {
   if (!character.ClassName) return null;
-  const keep = el("button", { type: "button", class: "plain-button quiet member-keep", text: "Keep in the character library" });
+  const keep = el("button", { type: "button", class: "plain-button quiet member-keep", text: "Keep in the character library", "aria-label": `Keep in the character library: ${character.Name}` });
   keep.addEventListener("click", () => {
     keep.disabled = true;
     void actions.keep(character.Id).then(
-      () => (keep.textContent = "Kept in the character library"),
+      () => {
+        keep.textContent = "Kept in the character library";
+        keep.removeAttribute("aria-label");
+      },
       () => (keep.disabled = false),
     );
   });
@@ -314,7 +318,7 @@ function journal(view: StoryView, actions: PanelActions, current: number): HTMLE
             entry.Input ? el("span", { class: "entry-input", text: entry.Input }) : null,
             el("span", { class: "entry-summary", text: entry.Summary || (entry.Number === 0 ? "The tale begins." : "") }),
           ),
-          el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here" }),
+          el("button", { type: "button", class: "entry-fork", "data-fork": entry.Number, text: "Tell it another way from here", "aria-label": `Tell it another way from here: ${entry.Number === 0 ? "the opening" : `page ${entry.Number}`}` }),
           // Asked at the table on this page (#120): kept with it, torn out with it.
           entry.Asides?.length
             ? el(
@@ -374,7 +378,7 @@ function galleryPlate(page: Page, view: StoryView, actions: PanelActions): HTMLE
         "span",
         { class: "gallery-empty" },
         el("span", { class: "gallery-shot", text: page.Shot?.Shot ?? (opening ? view.Header.Title : "No shot was set down for this plate.") }),
-        el("span", { class: "gallery-note", text: "Plate to be drawn" }),
+        view.PlateToCome && page === view.Pages.at(-1) ? el("span", { class: "gallery-note", text: "Plate to be drawn" }) : null,
       );
   const open = el(
     "button",
@@ -399,7 +403,7 @@ function gallery(view: StoryView, actions: PanelActions): HTMLElement[] {
     title("The Gallery", icons.frame),
     el("p", { class: "panel-sub", text: `${drawn} of ${count} ${count === 1 ? "plate" : "plates"} engraved` }),
     el("ol", { class: "gallery" }, ...view.Pages.map((page) => galleryPlate(page, view, actions))),
-    el("h4", { class: "gallery-heading", text: "The party" }),
+    el("h3", { class: "gallery-heading", text: "The party" }),
     view.Party.length
       ? el(
           "ul",
@@ -446,7 +450,7 @@ function askToJoin(person: PersonView, view: StoryView, actions: PanelActions): 
     "Who asks",
     view.Party.filter((member) => member.Life === "alive").map((member) => member.Name),
   );
-  const ask = el("button", { type: "submit", disabled: barred !== undefined }, "Ask to join");
+  const ask = el("button", { type: "submit", disabled: barred !== undefined, "aria-label": `Ask to join: ${person.Name}` }, "Ask to join");
   // Two people of one name are told apart by id (#341).
   const who = view.People.some((other) => other.Id !== person.Id && other.Name === person.Name) ? person.Id : person.Name;
   const form = el("form", { class: "person-ask" }, by, el("span", { text: "asks with" }), skill, ask, barred ? el("p", { class: "person-barred", text: barred }) : null);
@@ -521,12 +525,12 @@ function bestiary(view: StoryView, actions: PanelActions): HTMLElement[] {
 const names = (list: string[]) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`);
 
 function taleCard(tale: Tale, actions: PanelActions): HTMLElement {
-  const begin = el("button", { type: "button", class: "begin", "data-tale": tale.Key }, svg(icons.quill, "begin-icon"), "Begin this tale");
+  const begin = el("button", { type: "button", class: "begin", "data-tale": tale.Key, "aria-label": `Begin this tale: ${tale.Title}` }, svg(icons.quill, "begin-icon"), "Begin this tale");
   begin.addEventListener("click", () => actions.newStory(tale.Key));
   return el(
     "li",
     { class: "tale" },
-    el("h3", { class: "tale-title", text: tale.Title }),
+    el("h4", { class: "tale-title", text: tale.Title }),
     el("p", { class: "tale-genre", text: tale.Genre }),
     tale.Party.length ? el("p", { class: "tale-party", text: `with ${names(tale.Party)}` }) : null,
     begin,
@@ -540,7 +544,7 @@ function ownTaleCard(actions: PanelActions): HTMLElement {
   return el(
     "li",
     { class: "tale own-tale" },
-    el("h3", { class: "tale-title", text: "A tale of your own" }),
+    el("h4", { class: "tale-title", text: "A tale of your own" }),
     el("p", { class: "tale-genre", text: "Your world, your place, your party of one to four." }),
     write,
   );
@@ -605,7 +609,6 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
             ? el("span", { class: "volume-parent", text: `Goes on from ${earlier.Title}` })
             : null,
         el("span", { class: "volume-date", text: new Date(story.Created).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }),
-        el("span", { class: "volume-id", text: story.Id }),
       );
       button.addEventListener("click", () => actions.openStory(story.Id));
       const next = story.MayFollow
@@ -619,11 +622,11 @@ function library(stories: StoryHeader[], tales: Tale[], currentId: string | unde
   characters.addEventListener("click", () => actions.characters());
   return [
     title("The Library", icons.book),
-    el("h4", { class: "library-heading", text: "Begin a new tale" }),
+    el("h3", { class: "library-heading", text: "Begin a new tale" }),
     el("ul", { class: "tales" }, ...tales.map((tale) => taleCard(tale, actions)), ownTaleCard(actions)),
-    el("h4", { class: "library-heading", text: "Your characters" }),
+    el("h3", { class: "library-heading", text: "Your characters" }),
     el("p", { class: "library-characters" }, characters),
-    el("h4", { class: "library-heading", text: "On the shelves" }),
+    el("h3", { class: "library-heading", text: "On the shelves" }),
     stories.length ? shelf : empty("The shelves are bare."),
   ];
 }

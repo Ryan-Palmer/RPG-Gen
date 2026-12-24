@@ -62,8 +62,8 @@ let sells (world: World) (promisers: CharacterId list) (op: Op) =
 /// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
 /// 36). Coin taken from a member who pays what they promised, the same sum again, is the payment once more: it left their
-/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else go to the
-/// legality question.
+/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else are
+/// not judged here.
 let duplicates (accepted: (int * Op * World) list) =
     let party (world: World) (who: CharacterId) = world.Party |> List.contains who
 

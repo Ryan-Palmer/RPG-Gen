@@ -136,7 +136,8 @@ let commands =
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|brief] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|promise|brief|quest-pay|gains] [--check] [--repeats N] [--label L]"
+      spec [ "gifts" ] [] [ set; repeats; label ] "[--set seen|blind|offers|blind2] [--repeats N] [--label L]"
       spec
           [ "exploits"; "hunt" ]
           []
@@ -147,16 +148,6 @@ let commands =
           [ "<run>" ]
           [ repeats; label ]
           "[--repeats N] [--label L]   (<run>: a hunt's folder name, or found: the frozen finds)"
-      spec
-          [ "legality" ]
-          []
-          [ "--build", Switch; "--force", Switch; "--check", Switch; set; repeats; label ]
-          "[--set S] [--build [--force] | --check | [--repeats N] [--label L]]"
-      spec
-          [ "legality-compare" ]
-          [ "<base-run>"; "<new-run>" ]
-          [ set ]
-          "[--set S] (legality runs: folder names or unique suffixes)"
       spec
           [ "run" ]
           [ "<set>" ]
