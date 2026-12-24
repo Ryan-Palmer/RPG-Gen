@@ -39,6 +39,7 @@ let private page (number: int) : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -83,7 +84,7 @@ let private withStory (count: int) (test: Store.StoriesRoot -> string -> unit) =
         for number in 0 .. count - 1 do
             Expect.wantOk (Store.append stories storyId (page number)) $"page {number} stored"
             Expect.wantOk (Store.appendAside stories storyId number (aside number)) $"aside {number} recorded"
-            Expect.wantOk (Store.appendNotebook stories storyId number (notebook number)) $"notebook {number} recorded"
+            Expect.wantOk (Store.appendPlot stories storyId number (notebook number) []) $"notebook {number} recorded"
 
         Expect.wantOk (Store.appendChronicle stories storyId (count - 1) (entry (count - 1))) "chronicle recorded"
         test stories (Store.folder stories storyId)

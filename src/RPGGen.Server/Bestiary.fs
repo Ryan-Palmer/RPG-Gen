@@ -166,8 +166,10 @@ let private notesOn (id: CharacterId) (step: Step) : string list =
     |> List.choose (function
         | AttitudeChanged(who, value) when who = id -> Some $"Turned {attitude value}"
         | DescriptionUpdated(Character who, text) when who = id -> Some text
+        // An immunity, or a wound halved to nothing (#360).
+        | Damaged(who, 0, _, reason, _) when who = id -> Some $"Not hurt by {reason}"
         | Damaged(who, amount, _, reason, _) when who = id -> Some $"Took {amount} damage ({reason})"
-        | Healed(who, amount, _) when who = id -> Some $"Healed {amount}"
+        | Healed(who, amount, _) when who = id && amount > 0 -> Some $"Healed {amount}"
         | LifeChanged(who, Dead) when who = id ->
             match struckBy step.After id step.Page with
             | [] -> Some "Died"

@@ -87,8 +87,8 @@ let allyBeside (world: World) (attacker: Character) (target: Character) =
 
 /// Whether an attack earns Sneak Attack: a Rogue's attack with a Finesse or Ranged weapon (`weapon`: None for an
 /// Unarmed Strike or an improvised weapon, which are neither), rolled with Advantage, or with an able ally beside the
-/// target. SRD: either way, "you don't have Disadvantage on the attack roll", so Advantage that only cancelled a
-/// Disadvantage (a roll that shows Normal) does not qualify: the sources from the two sheets are checked too.
+/// target and no Disadvantage on the roll. A roll whose Advantage and Disadvantage cancelled "has neither" (SRD 5.2.1),
+/// so with an ally beside the target it qualifies (#360).
 let sneakAttackApplies
     (world: World)
     (attacker: Character)
@@ -99,10 +99,6 @@ let sneakAttackApplies
     Sheet.hasFeature attacker Features.SneakAttack
     && weapon |> Option.exists (fun data -> data.Ranged || data.Properties |> List.contains "finesse")
     && advantage <> Disadvantage
-    && not (
-        Checks.attackSources world attacker target (weapon |> Option.exists _.Ranged)
-        |> List.contains Disadvantage
-    )
     && (advantage = Advantage || allyBeside world attacker target)
 
 /// Sneak Attack's extra dice: d6s from the Rogue table, doubled on a Critical Hit (SRD: "roll the attack's damage

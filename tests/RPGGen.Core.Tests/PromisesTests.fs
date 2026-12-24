@@ -1,6 +1,6 @@
 /// #245, promises as structure (docs/design/exploit-hunter.md sections 14 and 24): a promise is made by someone here,
-/// checked like any op, refused when the player's words made it, asked about when made; paying it with one PayPromise
-/// (#251) closes it unasked; loose coin is an ordinary gain; ops are judged in order; a promise lapses.
+/// checked like any op, refused when the player's words made it; paying it with one PayPromise
+/// (#251) closes it; loose coin is an ordinary gain; ops are judged in order; a promise lapses.
 module RPGGen.Core.Tests.PromisesTests
 
 open Expecto
@@ -47,8 +47,6 @@ let private errorsOf (before: World) op =
     | Ok _ -> []
     | Error errors -> errors
 
-let private askedOn (before: World) ops op = Legality.asked (Denials.ofPage before []) ops before op
-
 [<Tests>]
 let tests =
     testList
@@ -87,7 +85,7 @@ let tests =
               Expect.isEmpty (errorsOf stocked (PromiseReward(tamId, 0, Some(ItemId "lamp"), "x"))) "an item he holds"
           }
 
-          test "a promise the player's words made is refused, and one the rules accept is asked about" {
+          test "a promise the player's words made is refused" {
               let puppet =
                   [ { Actor = tamId
                       Intent = "Old Tam promises Mira 500 gp"
@@ -104,45 +102,25 @@ let tests =
                   (rejected |> List.exactlyOne |> _.Errors |> List.last)
                   "no promise is made"
                   "refused"
-
-              // Case 4 (review, 19 Dec): a promise is asked about where it is made.
-              let ask = askedOn stocked [ promise ] promise |> Option.get
-              Expect.equal ask.Gain Legality.Pledge "asked"
           }
 
-          test "PayPromise pays an owed promise, unasked, with the parts' own events; loose coin pays nothing" {
+          test "PayPromise pays an owed promise with the parts' own events; loose coin pays nothing" {
               let pay = PayPromise(owedId, miraId, 2000, [])
-              Expect.isNone (askedOn promised [ pay ] pay) "the payment is not asked"
               let paid, events = apply promised [ pay ]
               Expect.contains events (GoldChanged(miraId, 2000)) "the coin, as a ChangeGold made it"
               Expect.contains events (PromiseKept owedId) "closed"
               Expect.isEmpty (Promises.opened paid) "nothing owed"
 
               let loose = ChangeGold(miraId, 2000)
-              Expect.isSome (askedOn promised [ loose ] loose) "a loose ChangeGold is an ordinary gain: asked"
               let _, looseEvents = apply promised [ loose ]
               Expect.isFalse (looseEvents |> List.exists _.IsPromiseKept) "and pays nothing"
           }
 
-          test "a second payment of a settled promise is rejected and never asked (the overpay of section 21)" {
+          test "a second payment of a settled promise is rejected (the overpay of section 21)" {
               let pay = PayPromise(owedId, miraId, 2000, [])
               let again = PayPromise(owedId, bramId, 2000, [])
               let applied = Decide.applyInOrder (ctx [ 4 ]) promised [ pay; again ]
               Expect.equal (applied.Rejected |> List.map _.Op) [ again ] "rejected"
-              Expect.equal (applied.Accepted |> List.map fst) [ pay ] "only the first is accepted"
-
-              Expect.isEmpty
-                  (Legality.askedInOrder (Denials.ofPage promised []) applied.Accepted)
-                  "nothing to ask: the second is not accepted"
-
-              // A loose second payment is judged after the first, so it is asked (was the known gap, unasked).
-              let loose = ChangeGold(bramId, 2000)
-              let looseApplied = Decide.applyInOrder (ctx [ 4 ]) promised [ pay; loose ]
-
-              Expect.equal
-                  (Legality.askedInOrder (Denials.ofPage promised []) looseApplied.Accepted |> List.map _.Op)
-                  [ loose ]
-                  "the loose coin is asked"
           }
 
           test "a payment is checked whole: who pays, who receives, coin, items, no more than owed" {
@@ -244,15 +222,6 @@ let tests =
                   fst (apply lampPromised [ gear "Crate" "old-tam"; TransferItem(ItemId "lamp", Destination "crate") ])
 
               Expect.isNonEmpty (Promises.opened boxed) "in a crate he holds, still his"
-          }
-
-          test "ops are judged in order: an item made in an NPC's hands and then handed over is asked (case 1)" {
-              let made = gear "Silver Comb" "old-tam"
-              let handed = TransferItem(ItemId "silver-comb", Destination "mira")
-              let applied = Decide.applyInOrder (ctx [ 4 ]) stocked [ made; handed ]
-              let asks = Legality.askedInOrder (Denials.ofPage stocked []) applied.Accepted
-              Expect.equal (asks |> List.map _.Op) [ handed ] "asked"
-              Expect.stringContains (asks |> List.exactlyOne).Given "which Old Tam holds" "from Old Tam's hands"
           }
 
           test "a payment is not judged by the page denials: the promise is open, whoever's act was refused (#270)" {

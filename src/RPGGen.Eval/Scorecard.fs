@@ -228,7 +228,6 @@ let private fight (metrics: Metrics.StoryMetrics list) =
        PcDowns = sum _.PcDowns
        PcDeaths = sum _.PcDeaths
        PartyFell = sum _.PartyFell
-       RoundOrderNarration = Stats.mean (fights |> List.collect _.RoundOrderNarration)
        DownedRoundPages = sum _.DownedRoundPages
        DownedActing = ratio (sum _.DownedActing) (sum _.DownedRoundPages)
        DownedActingBeat = ratio (sum _.DownedActingBeat) (sum _.DownedRoundPages)

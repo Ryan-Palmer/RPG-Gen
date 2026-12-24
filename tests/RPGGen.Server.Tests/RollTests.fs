@@ -3,13 +3,8 @@
 module RPGGen.Server.Tests.RollTests
 
 open System.Collections.Concurrent
-open System.IO
-open System.Text
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
@@ -19,37 +14,14 @@ let private rolling
     (prompts: ConcurrentQueue<string>)
     (answer: Result<Creation.WorldChoice, string>)
     : Backend.Backend =
-    { Tales = []
-      Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-      Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
-      Suggest = fun _ _ -> Task.FromResult(Error "not used")
-      Builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
-      RollWorld =
-        fun prompt _ ->
-            prompts.Enqueue prompt
-            Task.FromResult answer
-      Ask = fun _ _ _ -> Task.FromResult(Error "not used")
-      Chronicle = fun _ _ -> Task.FromResult(Error "not used") }
+    { Fixture.unused with
+        RollWorld =
+            fun prompt _ ->
+                prompts.Enqueue prompt
+                Task.FromResult answer }
 
 /// POST the route with `body`: the status and the reply's text.
-let private post (backend: Backend.Backend) (body: string) : Task<int * string> =
-    task {
-        let context = DefaultHttpContext()
-
-        context.RequestServices <-
-            ServiceCollection()
-                .AddGiraffe()
-                .AddSingleton<Json.ISerializer>(Json.Serializer(RPGGen.Engine.Json.options))
-                .BuildServiceProvider()
-
-        context.Request.Method <- "POST"
-        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-        context.Response.Body <- new MemoryStream()
-        let finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-        let! _ = Roll.roll backend (Pictures.none ()) finish context
-        let text = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
-        return context.Response.StatusCode, text
-    }
+let private post backend body = Http.send (Roll.roll backend (Pictures.none ())) "POST" body
 
 let private replyOf (text: string) =
     match Json.deserialize<Roll.Reply> text with

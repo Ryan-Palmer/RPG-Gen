@@ -23,15 +23,15 @@ let writer (engine: Engine) : Writer =
             try
                 match ask.Kind with
                 | CastPerson ->
-                    let! result, _, _ =
-                        Llm.runJson<PersonLook.Draft> engine.PersonDescriber "personlook" Schema.personLook prompt ct
+                    let! draft =
+                        Llm.jsonAnswer<PersonLook.Draft> engine.PersonDescriber "personlook" Schema.personLook prompt ct
 
-                    return result |> Result.bind (PersonLook.text ask.Pronouns) |> Result.mapError firstLine
+                    return draft |> Result.bind (PersonLook.text ask.Pronouns >> Result.mapError firstLine)
                 | CastCreature
                 | CastPlace
                 | CastThing ->
-                    let! result, _, _ = Llm.runJson<Schema.LookDraft> engine.Describer "look" Schema.look prompt ct
-                    return result |> Result.map _.Look |> Result.mapError firstLine
+                    let! draft = Llm.jsonAnswer<Schema.LookDraft> engine.Describer "look" Schema.look prompt ct
+                    return draft |> Result.map _.Look
             with
             | :? OperationCanceledException -> return Error "the call was cancelled"
             | error -> return Error $"transport: {error.Message}"

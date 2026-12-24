@@ -94,7 +94,7 @@ let private targetOf (order: PlannedAction) =
     | _ -> None
 
 let private choices seed (current: World) lastRound =
-    FoeAi.foeOrders (seeded seed current) current (combatOf current) lastRound []
+    FoeAi.foeOrders None (seeded seed current) current (combatOf current) lastRound []
     |> List.map (fun order -> order.Actor, targetOf order)
 
 /// How often each target is picked for this foe over seeds 1..400.
@@ -116,7 +116,7 @@ let private struck actor target : PlannedAction =
 let private dataTests =
     testList
         "temperaments as stat-block data (#100)"
-        [ test "every SRD stat block has the temperament its creature fights with" {
+        [ test "every stat block on offer has the temperament its creature fights with" {
               let expected =
                   [ "commoner", Cowardly
                     "bandit", Cowardly
@@ -135,7 +135,7 @@ let private dataTests =
                     "wolf", Pack ]
 
               Expect.equal
-                  (statBlocks |> List.map (fun block -> block.Key, block.Temperament))
+                  (offeredBlocks |> List.map (fun block -> block.Key, block.Temperament))
                   expected
                   "one per block, in the data's order"
           }
@@ -312,7 +312,7 @@ let private targetTests =
 
               let given = struck wolfId bramId
 
-              let chosen = FoeAi.foeOrders (seeded 1UL current) current (combatOf current) [] [ given ]
+              let chosen = FoeAi.foeOrders None (seeded 1UL current) current (combatOf current) [] [ given ]
               Expect.equal (chosen |> List.map _.Actor) [ greyId ] "only the grey wolf chooses"
           } ]
 
@@ -602,6 +602,7 @@ let private pageOf (number: int) (play: RoundPlay) : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = play.Outcome.Events
@@ -764,7 +765,7 @@ let private determinismTests =
               // Every other stream fails if drawn from.
               let streamOf id = if id = banditId then Rng.fixedRolls [ 1 ] else noDraw
 
-              let chosen = FoeAi.foeOrders streamOf current (combatOf current) [] []
+              let chosen = FoeAi.foeOrders None streamOf current (combatOf current) [] []
               Expect.equal (chosen |> List.map _.Actor) [ banditId ] "the bandit chose, alone on its stream"
           }
 
@@ -774,7 +775,7 @@ let private determinismTests =
 
               let streamOf id = if id = wolfId then Rng.fixedRolls [ 1 ] else noDraw
 
-              let chosen = FoeAi.foeOrders streamOf current (combatOf current) [] []
+              let chosen = FoeAi.foeOrders None streamOf current (combatOf current) [] []
               Expect.equal (chosen |> List.map targetOf |> List.distinct |> List.length) 1 "one target"
           } ]
 

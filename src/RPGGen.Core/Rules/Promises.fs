@@ -62,8 +62,8 @@ let sells (world: World) (promisers: CharacterId list) (op: Op) =
 /// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
 /// 36). Coin taken from a member who pays what they promised, the same sum again, is the payment once more: it left their
-/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else go to the
-/// legality question.
+/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else are
+/// not judged here.
 let duplicates (accepted: (int * Op * World) list) =
     let party (world: World) (who: CharacterId) = world.Party |> List.contains who
 
@@ -138,6 +138,22 @@ let worth (item: Item) =
         // No sum is too large to compare: it stops at the largest an int holds.
         int (min (int64 value * int64 (max 1 item.Quantity)) (int64 System.Int32.MaxValue))
     | _ -> 0
+
+/// Why a purse is gone when its coin has paid a promise (`paidFrom`). Nobody is told of it: the page tells of the coin.
+let paidOut = "its coin paid the promise"
+
+/// The purse `cp` paid on a promise of coin came out of (#354, docs/design/paid-purse.md): a treasure the promiser holds
+/// that is worth exactly this coin, or, when the coin settles the promise, all that was promised. The same reward held twice, so
+/// it goes with the payment and cannot be given again. None when the promiser is in the party: they pay from their own coin.
+let paidFrom (world: World) (promise: Promise) (cp: int) =
+    let all = promise.Cp + (world.PaidHere.TryFind promise.Id |> Option.defaultValue 0)
+
+    if cp <= 0 || List.contains promise.From world.Party then
+        None
+    else
+        world.Items.Values
+        |> Seq.tryFind (fun item ->
+            holds world promise.From item.Id && (worth item = cp || cp >= promise.Cp && worth item = all))
 
 /// The SRD price of a thing, all its pieces together, in cp; None for anything the tables do not list.
 let price (item: Item) =

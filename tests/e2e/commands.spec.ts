@@ -2,14 +2,7 @@
 // page, a refused command keeping its words with the reason beside them, and the book commands done in the page.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-
-const story = "silver-compass";
-
-async function pageCount(request: APIRequestContext): Promise<number> {
-  const response = await request.get(`/api/stories/${story}`);
-  expect(response.ok()).toBeTruthy();
-  return ((await response.json()) as { Pages: unknown[] }).Pages.length;
-}
+import { pageCount, quill, story, write } from "./helpers.js";
 
 /** The Default actor's verbs, as the quill offers them. */
 async function verbs(request: APIRequestContext) {
@@ -23,12 +16,11 @@ async function verbs(request: APIRequestContext) {
   return actor!.Verbs;
 }
 
-const quill = (page: BrowserPage) => page.locator("#input");
 const popup = (page: BrowserPage) => page.locator("#quill-options");
 const options = (page: BrowserPage) => page.locator("#quill-options [role=option]");
 
 /** Open the story on its latest page, with the quill free and focused. */
-async function open(page: BrowserPage, request: APIRequestContext) {
+async function openLatest(page: BrowserPage, request: APIRequestContext) {
   const count = await pageCount(request);
   await page.goto(`/#/${story}`);
   await expect(page.locator("#book")).toHaveAttribute("data-page", String(count - 1));
@@ -39,7 +31,7 @@ async function open(page: BrowserPage, request: APIRequestContext) {
 
 test.describe("slash commands in the quill", () => {
   test("typing / offers the commands, then each argument's choices; keyboard first", async ({ page, request }) => {
-    await open(page, request);
+    await openLatest(page, request);
     await quill(page).pressSequentially("/");
     await expect(popup(page)).toBeVisible();
     await expect(quill(page)).toHaveAttribute("aria-expanded", "true");
@@ -72,7 +64,7 @@ test.describe("slash commands in the quill", () => {
   });
 
   test("a command turns a page and is stored as typed", async ({ page, request }) => {
-    const count = await open(page, request);
+    const count = await openLatest(page, request);
     await quill(page).pressSequentially("/rest s");
     await quill(page).press("Enter"); // accept "short"
     await expect(quill(page)).toHaveValue("/rest short ");
@@ -86,9 +78,8 @@ test.describe("slash commands in the quill", () => {
   });
 
   test("a refused command keeps its words, with the reason by the quill, and turns no page", async ({ page, request }) => {
-    const count = await open(page, request);
-    await quill(page).fill("/go nowhere-at-all");
-    await quill(page).press("Enter");
+    const count = await openLatest(page, request);
+    await write(page, "/go nowhere-at-all");
     await expect(page.locator("#quill-note")).toHaveText(/there is no way nowhere-at-all from here/);
     await expect(quill(page)).toHaveValue("/go nowhere-at-all");
     await expect(quill(page)).toBeFocused();
@@ -100,9 +91,8 @@ test.describe("slash commands in the quill", () => {
   });
 
   test("book commands open a ribbon, bind the book and tear out a page, with no turn", async ({ page, request }) => {
-    const count = await open(page, request);
-    await quill(page).fill("/party");
-    await quill(page).press("Enter");
+    const count = await openLatest(page, request);
+    await write(page, "/party");
     await expect(page.locator("#panel")).toBeVisible();
     await expect(page.locator("#panel")).toHaveAttribute("data-panel", "party");
     await expect(quill(page)).toHaveValue("");
@@ -114,10 +104,9 @@ test.describe("slash commands in the quill", () => {
     expect(await pageCount(request)).toBe(count);
 
     // Tear out the page the command wrote (once its plate is drawn: the tear-out waits for the engraver).
-    await expect(page.locator("#undo")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#undo")).toBeVisible();
     page.once("dialog", (dialog) => void dialog.accept());
-    await quill(page).fill("/tear-out");
-    await quill(page).press("Enter");
+    await write(page, "/tear-out");
     await expect(page.locator("#book")).toHaveAttribute("data-page", String(count - 2));
     expect(await pageCount(request)).toBe(count - 1);
   });
@@ -128,7 +117,7 @@ test.describe("slash commands in the quill", () => {
       const Verbs = [{ Verb: "recruit", Usage: "/recruit <person>", Help: "", Arguments: [{ Name: "person", Optional: false, Choices }] }];
       await route.fulfill({ json: { Actors: [{ Actor: "mira", Name: "Mira", Verbs }] } });
     });
-    await open(page, request);
+    await openLatest(page, request);
     await quill(page).pressSequentially("/recruit tam");
     await expect(page.locator("#quill-options .quill-option-label")).toHaveText(["Tam", "Tamsin", "Old Tam"]);
     await quill(page).press("Enter");

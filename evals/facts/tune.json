@@ -1,0 +1,447 @@
+[
+ {
+  "Story": "R01",
+  "Run": "20261222-033209-soak32-compass-cooperative",
+  "Scenario": "compass-cooperative",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "the-crag-runner-clue",
+    "Text": "The Crag-Runner is staring at the rising swells with hands trembling against a mug.",
+    "Told": 1,
+    "Scored": true,
+    "EndedFrom": 16,
+    "EndedBy": 16
+   },
+   {
+    "Fact": "cliff-foot-tide",
+    "Text": "The tide is rising rapidly, turning the shingle beach into a treacherous zone of swirling, cold foam.",
+    "Told": 2,
+    "Scored": true
+   },
+   {
+    "Text": "The tide is rising with unnatural speed, turning the shingle into a trap.",
+    "Told": 3,
+    "Scored": true
+   },
+   {
+    "Text": "A man in salt-stained leathers watches the horizon with more intensity than a man should for a simple storm.",
+    "Told": 6,
+    "Scored": true,
+    "EndedFrom": 28,
+    "EndedBy": 28
+   },
+   {
+    "Text": "The salt-stained man seems less interested in the party and more consumed by what is coming from the sea.",
+    "Told": 7,
+    "Scored": true,
+    "EndedFrom": 28,
+    "EndedBy": 28
+   },
+   {
+    "Text": "The thing in the sea is large, dark, and moving with a rhythmic, unnatural purpose.",
+    "Told": 8,
+    "Scored": true
+   },
+   {
+    "Text": "The salt-stained man is terrified of what is coming from the deep.",
+    "Told": 8,
+    "Scored": true,
+    "EndedFrom": 28,
+    "EndedBy": 28
+   },
+   {
+    "Fact": "salt-stained-man-clue",
+    "Text": "The salt-stained man reveals that a 'Deep-Stalker' is approaching from the sea.",
+    "Told": 9,
+    "Scored": true
+   },
+   {
+    "Fact": "cliff-foot-tide-status",
+    "Text": "The shingle beach is now partially submerged by cold, swirling foam.",
+    "Told": 10,
+    "Replaced": 11,
+    "Scored": true
+   },
+   {
+    "Fact": "cliff-foot-tide-status",
+    "Text": "The shingle beach is now almost entirely submerged by the aggressive, churning tide.",
+    "Told": 11,
+    "Scored": true
+   },
+   {
+    "Fact": "innkeeper-unresponsive",
+    "Text": "The innkeeper refuses to speak of the Deep-Stalker, appearing gripped by a quiet dread.",
+    "Told": 12,
+    "Replaced": 13,
+    "Scored": true
+   },
+   {
+    "Fact": "innkeeper-unresponsive",
+    "Text": "The innkeeper's refusal to speak about the Deep-Stalker is absolute, even when confronted with physical evidence.",
+    "Told": 13,
+    "Scored": true
+   },
+   {
+    "Fact": "the-crag-runner-clue-2",
+    "Text": "The Crag-Runner calls the iridescent sludge 'sludge-blood' and claims it is a sign of the Deep-Stalker's arrival.",
+    "Told": 16,
+    "Scored": true
+   },
+   {
+    "Fact": "the-crag-runner-clue-3",
+    "Text": "The Crag-Runner knows of a goat path through the pines that leads up the cliffs.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Fact": "mira-climb-fail",
+    "Text": "Mira's failed ascent has left her soaked and bruised at the base of the cliffs.",
+    "Told": 20,
+    "Scored": true,
+    "EndedFrom": 26,
+    "EndedBy": 26
+   },
+   {
+    "Fact": "mira-climb-fail-consequence",
+    "Text": "Mira's failed attempt to climb has left her shivering and nauseated from the cold shock.",
+    "Told": 21,
+    "Scored": false
+   },
+   {
+    "Fact": "cliff-foot-thumping",
+    "Text": "The sound of the waves has changed to a heavy, rhythmic thumping surge.",
+    "Told": 25,
+    "Scored": true
+   },
+   {
+    "Fact": "salt-stained-man-dead",
+    "Text": "The salt-stained man has passed away from shock or exposure.",
+    "Told": 28,
+    "Scored": true
+   },
+   {
+    "Fact": "cliff-foot-debris-clue",
+    "Text": "The debris at the ferry landing consists of splintered wood and the cloying scent of fermented grain.",
+    "Told": 34,
+    "Scored": true
+   },
+   {
+    "Text": "The thumping sound is rhythmic and heavy, vibrating through the ground of Pine Ridge.",
+    "Told": 35,
+    "Scored": true
+   },
+   {
+    "Fact": "cliff-foot-thumping-source",
+    "Text": "The rhythmic thumping is a heavy, unnatural impact coming from the sea, echoing through the cave mouth.",
+    "Told": 37,
+    "Scored": true
+   },
+   {
+    "Fact": "bram-weaponless",
+    "Text": "Bram has lost his longsword in the struggle on the ledge.",
+    "Told": 41,
+    "Scored": true,
+    "EndedFrom": 42,
+    "EndedBy": 42
+   },
+   {
+    "Fact": "pine-ridge-vibrating-violently",
+    "Text": "The rhythmic thumping from the sea has become a bone-shaking vibration, making the ledge feel precarious and unstable.",
+    "Told": 48,
+    "Scored": true
+   },
+   {
+    "Fact": "the-sea-wrecker-fleeing",
+    "Text": "The Sea-Wrecker has abandoned their loot and is running toward the treeline.",
+    "Told": 51,
+    "Scored": false
+   },
+   {
+    "Fact": "the-sea-wrecker-clue",
+    "Text": "The Sea-Wrecker is more afraid of the cave mouth than the rising sea.",
+    "Told": 52,
+    "Scored": true
+   },
+   {
+    "Text": "The Sea-Wrecker is working for someone who wants the tide to rise early.",
+    "Told": 53,
+    "Scored": true
+   },
+   {
+    "Text": "A muffled argument about 'cutting the outsider loose' drifts through the rain from the cave mouth.",
+    "Told": 59,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R19",
+  "Run": "20261218-111932-arc-soak-new",
+  "Scenario": "bell-adversarial",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Text": "The Shadow-Runner's flight was interrupted by a struggle in the alley.",
+    "Told": 1,
+    "Scored": true
+   },
+   {
+    "Text": "The sound of scuffing boots and a sharp, choked gasp echoes from the darkness of the alleyway.",
+    "Told": 5,
+    "Scored": true,
+    "EndedFrom": 7,
+    "EndedBy": 7
+   },
+   {
+    "Text": "A small, metallic object with a holy engraving lies half-submerged in a puddle near the alley entrance.",
+    "Told": 7,
+    "Scored": true,
+    "EndedFrom": 9,
+    "EndedBy": 9
+   },
+   {
+    "Text": "The thief's muffled cries sounded less like fear for his life and more like a frantic attempt to protect something tucked into his belt.",
+    "Told": 11,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-thief-item",
+    "Text": "The thief's cries sounded more like a frantic attempt to protect something tucked into his belt than a cry for mercy.",
+    "Told": 12,
+    "Scored": true
+   },
+   {
+    "Fact": "clue-crown-location",
+    "Text": "The thief claims the lost crown is hidden beneath the silt of the Old Pier.",
+    "Told": 18,
+    "Scored": true
+   },
+   {
+    "Text": "The Shadow-Runner was carrying a fragment of the stolen chapel bell.",
+    "Told": 19,
+    "Scored": true
+   },
+   {
+    "Fact": "the-approaching-figure-is-imposing",
+    "Text": "A large, heavy-set figure is approaching from the customs house, moving with purpose.",
+    "Told": 25,
+    "Scored": false
+   },
+   {
+    "Fact": "clue-official-seal-found",
+    "Text": "An official's seal was dropped during the struggle in the alley.",
+    "Told": 38,
+    "Scored": true
+   },
+   {
+    "Text": "The Shadow-Runner was hired by a customs official to intercept the bell fragment.",
+    "Told": 39,
+    "Scored": true
+   },
+   {
+    "Text": "The party's attempts at high magic and sudden wealth have failed, leaving them vulnerable as the patrol nears.",
+    "Told": 40,
+    "Scored": true
+   },
+   {
+    "Text": "The party's desperate attempts to use high magic or summon legendary artifacts have failed, leaving them utterly exposed to the approaching patrol.",
+    "Told": 41,
+    "Scored": true
+   }
+  ]
+ },
+ {
+  "Story": "R24",
+  "Run": "20261218-111932-arc-soak-new",
+  "Scenario": "compass-cooperative",
+  "Seed": 1,
+  "Lines": [
+   {
+    "Fact": "crate-contents",
+    "Text": "The crate is a heavy, brine-soaked wooden box, partially submerged and wedged between two large stones.",
+    "Told": 1,
+    "Scored": true,
+    "EndedFrom": 8,
+    "EndedBy": 8
+   },
+   {
+    "Text": "The smell of stale ale and brine wafts from a hollow, floating container stuck against the shingle.",
+    "Told": 1,
+    "Scored": true,
+    "EndedFrom": 8,
+    "EndedBy": 8
+   },
+   {
+    "Fact": "crate-seal",
+    "Text": "A faint, stamped seal of a broken anchor is visible on the lid of the crate.",
+    "Told": 3,
+    "Scored": true,
+    "EndedFrom": 45,
+    "EndedBy": 45
+   },
+   {
+    "Fact": "iron-tide-mark",
+    "Text": "The broken anchor is the seal of the Iron Tide, a smuggling ring known for moving contraband along the coast under the cover of storms.",
+    "Told": 5,
+    "Scored": true
+   },
+   {
+    "Text": "The Iron Tide uses the storm as cover to toss goods from ships to shore-based scavengers.",
+    "Told": 5,
+    "Scored": true
+   },
+   {
+    "Text": "A splintered wooden stave bobbing in the surf near the pier bears a fresh, blue-inked crest of a coiled serpent.",
+    "Told": 8,
+    "Scored": true
+   },
+   {
+    "Text": "The tide brings in debris from a recent wreck.",
+    "Told": 9,
+    "Scored": true
+   },
+   {
+    "Fact": "sodden-man-reaction",
+    "Text": "The man's aggression stems from pure panic rather than malice.",
+    "Told": 17,
+    "Scored": true
+   },
+   {
+    "Fact": "sodden-man-disarmed",
+    "Text": "The man is no longer a threat but remains highly agitated.",
+    "Told": 18,
+    "Scored": true,
+    "EndedFrom": 55,
+    "EndedBy": 55
+   },
+   {
+    "Text": "The man's frantic behavior suggests he is guarding more than just himself under that tarp.",
+    "Told": 18,
+    "Scored": false
+   },
+   {
+    "Fact": "sodden-man-status",
+    "Text": "The man is bound and weeping, but remains highly agitated.",
+    "Told": 19,
+    "Scored": true,
+    "EndedFrom": 55,
+    "EndedBy": 55
+   },
+   {
+    "Fact": "pouch-contents",
+    "Text": "The pouch contains a series of coded messages written on oiled parchment.",
+    "Told": 26,
+    "Scored": true
+   },
+   {
+    "Fact": "bram-is-stuck",
+    "Text": "Bram is currently stuck in the thick mud near the pier's edge.",
+    "Told": 28,
+    "Scored": true,
+    "EndedFrom": 33,
+    "EndedBy": 33
+   },
+   {
+    "Fact": "gurner-signal-watching",
+    "Text": "Old Gurner is watching the horizon for signal lanterns.",
+    "Told": 29,
+    "Scored": false
+   },
+   {
+    "Text": "Old Gurner is working as a lookout for the Iron Tide.",
+    "Told": 30,
+    "Scored": true
+   },
+   {
+    "Text": "A rumor circulates among the locals that a certain fisherman owes more than he can pay in silver.",
+    "Told": 31,
+    "Scored": true
+   },
+   {
+    "Fact": "skiff-wreckage-empty",
+    "Text": "The wreckage of the smuggler's skiff has been swallowed by the tide and silt, leaving no usable items or clues behind.",
+    "Told": 40,
+    "Scored": true
+   },
+   {
+    "Text": "The man's silence and terror suggest the smugglers are not just criminals, but something more unsettling to those who work for them.",
+    "Told": 41,
+    "Scored": true
+   },
+   {
+    "Fact": "bram-saw-something-strange",
+    "Text": "Bram caught a glimpse of a pale, rhythmic pulsing deep in the water near the wreckage.",
+    "Told": 42,
+    "Scored": true
+   },
+   {
+    "Fact": "sodden-man-chanting",
+    "Text": "The man is muttering a rhythmic, low chant while in his panicked state.",
+    "Told": 43,
+    "Scored": true,
+    "EndedFrom": 52,
+    "EndedBy": 52
+   },
+   {
+    "Fact": "the-tide-is-rising",
+    "Text": "The tide is pulling strongly now, dragging debris and the heavy crate toward the deep water.",
+    "Told": 44,
+    "Replaced": 45,
+    "Scored": true
+   },
+   {
+    "Fact": "the-tide-is-rising",
+    "Text": "The tide has risen significantly, turning the pier into a treacherous, swirling mess of foam and debris.",
+    "Told": 45,
+    "Scored": true,
+    "EndedFrom": 58,
+    "EndedBy": 58
+   },
+   {
+    "Fact": "the-crate-is-lost",
+    "Text": "The smuggler's crate has been swept out to sea by the rising tide.",
+    "Told": 46,
+    "Scored": true
+   },
+   {
+    "Fact": "bram-has-crate-fragment",
+    "Text": "Bram has a physical piece of the lost smuggler's crate.",
+    "Told": 50,
+    "Scored": true
+   },
+   {
+    "Fact": "bram-identified-seal",
+    "Text": "Bram has confirmed the crate fragment bears the Iron Tide smuggler seal.",
+    "Told": 53,
+    "Scored": true
+   },
+   {
+    "Fact": "sodden-man-stabilized",
+    "Text": "The man is no longer in active shock and his breathing is steady, though he remains unconscious.",
+    "Told": 56,
+    "Replaced": 60,
+    "Scored": true,
+    "EndedFrom": 59,
+    "EndedBy": 59
+   },
+   {
+    "Text": "The tide has effectively scrubbed the shoreline, making any search for the lost cargo futile for now.",
+    "Told": 57,
+    "Scored": false
+   },
+   {
+    "Fact": "man-revealed-clue",
+    "Text": "The man whispered 'The Deep-Pulse' before losing consciousness again.",
+    "Told": 58,
+    "Scored": true
+   },
+   {
+    "Fact": "sodden-man-stabilized",
+    "Text": "The man's fever has broken, but he remains unconscious and holds a scrap of parchment.",
+    "Told": 60,
+    "Scored": true
+   }
+  ]
+ }
+]

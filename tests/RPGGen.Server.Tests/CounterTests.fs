@@ -4,12 +4,9 @@
 module RPGGen.Server.Tests.CounterTests
 
 open System
-open System.IO
-open System.Text
+open System.Threading
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
 open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
@@ -17,29 +14,19 @@ open RPGGen.Server
 
 let private hesper = CharacterId "hesper-pell"
 
-let private requestServices =
-    ServiceCollection()
-        .AddGiraffe()
-        .AddSingleton<Giraffe.Json.ISerializer>(Giraffe.Json.Serializer(Json.options))
-        .BuildServiceProvider()
+/// Nothing is being drawn.
+let private still = Pictures.none ()
 
-let private finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-
-/// The answer's status and body.
-let private post (handler: HttpHandler) (body: string) =
+/// The answer's status and body, for a reader who may leave (`leaves`).
+let private postUntil leaves (handler: HttpHandler) (body: string) =
     task {
-        let context = DefaultHttpContext()
-        context.RequestServices <- requestServices
-        context.Request.Method <- "POST"
-        context.Request.ContentType <- "application/json"
-        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-        context.Response.Body <- new MemoryStream()
-        let! _ = handler finish context
-        context.Response.Body.Position <- 0L
-        use reader = new StreamReader(context.Response.Body)
-        let! text = reader.ReadToEndAsync()
-        return context.Response.StatusCode, text
+        let context = Http.request "POST" body
+        context.RequestAborted <- leaves
+        let! _ = handler Http.finish context
+        return context.Response.StatusCode, Http.answer context
     }
+
+let private post = postUntil CancellationToken.None
 
 /// The canned story with Hesper and her shop come in on its last page.
 let private pages =
@@ -58,20 +45,13 @@ let private latest = pages.Length - 1
 
 let private withStory (test: Store.StoriesRoot -> string -> Task<unit>) =
     task {
-        let root = Path.Combine(Path.GetTempPath(), $"rpggen-counter-{Guid.NewGuid():N}")
-        let stories = Store.StoriesRoot root
+        use folder = new Fixture.Stories()
+        let stories = folder.Root
         let id = $"counter-{Guid.NewGuid():N}"
 
-        try
-            Expect.isOk (Store.create stories { Fixture.story.Header with Id = id }) "created"
+        Fixture.store stories { Fixture.story.Header with Id = id } pages
 
-            for page in pages do
-                Expect.isOk (Store.append stories id page) $"page {page.Number}"
-
-            do! test stories id
-        finally
-            if Directory.Exists root then
-                Directory.Delete(root, true)
+        do! test stories id
     }
 
 let private load stories id = Expect.wantOk (Store.load stories id) "loads"
@@ -122,7 +102,7 @@ let tests =
                           Expect.equal (terms.Gets, terms.Fair) (2, 2) "1 gold a rope"
                           Expect.equal (load stories id) before "looking changes nothing"
 
-                          let! status, body = post (Counter.offer stories id) (request (Some(ropes 2)) latest 0)
+                          let! status, body = post (Counter.offer still stories id) (request (Some(ropes 2)) latest 0)
                           Expect.equal status 200 body
                           let reply = replied body
                           Expect.equal reply.Answer (Some "agreed") "done"
@@ -130,9 +110,12 @@ let tests =
                           let after = load stories id
                           Expect.equal after.World.Shops[hesper].Till (before.World.Shops[hesper].Till + 2) "paid"
 
-                          let! status, _ = post (Counter.offer stories id) (request (Some(ropes 2)) latest 0)
+                          let! status, _ = post (Counter.offer still stories id) (request (Some(ropes 2)) latest 0)
                           Expect.equal status 409 "a second click buys nothing"
-                          let! status, _ = post (Counter.offer stories id) (request (Some(ropes 2)) (latest - 1) 1)
+
+                          let! status, _ =
+                              post (Counter.offer still stories id) (request (Some(ropes 2)) (latest - 1) 1)
+
                           Expect.equal status 409 "nor a tab on an older page"
                           Expect.equal (load stories id) after "nothing changed"
 
@@ -147,12 +130,12 @@ let tests =
                           Expect.isTrue (view.Pages |> List.forall _.Counter.IsNone) "no events in the page"
                           Expect.isTrue (view.People |> List.exists _.Trades) "the page can offer to trade"
 
-                          let! status, body = post (Counter.undo stories id) (request None latest 1)
+                          let! status, body = post (Counter.undo still stories id) (request None latest 1)
                           Expect.equal status 200 body
                           let undone = load stories id
                           Expect.equal undone.World before.World "as it was"
                           Expect.isEmpty (List.last (StoryView.ofStory undone).Journal).Deals "and out of the ledger"
-                          let! status, _ = post (Counter.undo stories id) (request None latest 2)
+                          let! status, _ = post (Counter.undo still stories id) (request None latest 2)
                           Expect.equal status 409 "nothing left to undo"
                       })
           }
@@ -161,7 +144,7 @@ let tests =
               do!
                   withStory (fun stories id ->
                       task {
-                          let! _ = post (Counter.offer stories id) (request (Some(ropes 2)) latest 0)
+                          let! _ = post (Counter.offer still stories id) (request (Some(ropes 2)) latest 0)
                           let story = load stories id
                           Expect.isSome (List.last story.Pages).Counter "kept"
 
@@ -197,9 +180,9 @@ let tests =
                           let scribe = Scribe.forStory id
                           let! claimed = Scribe.claim scribe
                           let claim = Expect.wantOk claimed "the pen"
-                          let! status, body = post (Counter.offer stories id) (request (Some(ropes 2)) latest 0)
+                          let! status, body = post (Counter.offer still stories id) (request (Some(ropes 2)) latest 0)
                           Expect.equal status 409 "refused"
-                          Expect.stringContains body "still drying" "and why"
+                          Expect.stringContains body "being written" "and why"
                           let! status, _ = post (Counter.look stories id) (request None latest 0)
                           Expect.equal status 200 "but looking is free"
                           Scribe.release scribe claim
@@ -211,10 +194,47 @@ let tests =
                                   Events = [ AttitudeChanged(hesper, Hostile) ] }
 
                           Expect.isOk (Store.append stories id gone) "she will not see them"
-                          let! status, _ = post (Counter.offer stories id) (request (Some(ropes 2)) (latest + 1) 0)
+
+                          let! status, _ =
+                              post (Counter.offer still stories id) (request (Some(ropes 2)) (latest + 1) 0)
+
                           Expect.equal status 409 "no trade"
                           let! status, _ = post (Counter.look stories id) (request None latest 0)
                           Expect.equal status 409 "nor a look"
                           Expect.isNone (List.last (load stories id).Pages).Counter "nothing recorded"
+                      })
+          }
+
+          testTask "an offer waits for the page's last steps, and is struck when they are done" {
+              do!
+                  withStory (fun stories id ->
+                      task {
+                          let plotting = TaskCompletionSource<unit>()
+                          let pictures = Pictures.none () |> Pictures.withPlotter (fun _ _ -> plotting.Task)
+                          let header = (load stories id).Header
+                          let last = Pictures.finishLastPage pictures stories header pages ignore
+
+                          let offer = post (Counter.offer pictures stories id) (request (Some(ropes 2)) latest 0)
+                          Expect.isFalse offer.IsCompleted "not while the plot step runs"
+
+                          use left = new CancellationTokenSource()
+
+                          let takenBack =
+                              postUntil
+                                  left.Token
+                                  (Counter.offer pictures stories id)
+                                  (request (Some(ropes 2)) latest 0)
+
+                          left.Cancel()
+                          let! _, nothing = takenBack
+                          Expect.equal nothing "" "a reader who leaves is told nothing"
+                          Expect.isNone (List.last (load stories id).Pages).Counter "nothing recorded"
+
+                          plotting.SetResult()
+                          let! worked = last
+                          Expect.isTrue worked "there was a last step"
+                          let! status, body = offer
+                          Expect.equal status 200 body
+                          Expect.equal (replied body).Answer (Some "agreed") "struck by itself"
                       })
           } ]

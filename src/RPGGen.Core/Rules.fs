@@ -116,10 +116,14 @@ module StoryDifficulty =
     /// (`Harm.stabiliseDying`). Normal, Hard and a story without a difficulty keep them.
     let rollsDeathSaves (difficulty: StoryDifficulty option) = difficulty <> Some StoryDifficulty.Gentle
 
-    /// Whether creatures play their Multiattack, Pack Tactics and Undead Fortitude (#346): at Hard only. More attacks, most
-    /// of them with Advantage, or a foe that gets up again are the deadliest of the creatures' rules
-    /// (docs/design/creature-abilities.md, section 6).
+    /// Whether creatures play their Multiattack, Pack Tactics and Undead Fortitude (#346) and use their breath
+    /// (#407): at Hard only. More attacks, most of them with Advantage, a foe that gets up again, or a breath over every hero
+    /// are the deadliest of the creatures' rules (docs/design/creature-abilities.md, section 6; dragon-breath.md, section 4).
     let foesPressHome (difficulty: StoryDifficulty option) = difficulty = Some StoryDifficulty.Hard
+
+    /// Whether the first blow of a fight that would fell a hero leaves them at 1 hit point (#402, Ryan, 23 Dec): at
+    /// Gentle only.
+    let sparesOnce (difficulty: StoryDifficulty option) = difficulty = Some StoryDifficulty.Gentle
 
     /// The DC bias (#154): the rung code rolls against for a DC the Interpreter picked. Gentle is one rung easier,
     /// never below Very easy (DC 5); Normal, Hard and a story without a difficulty keep the pick (the SRD gives only
@@ -154,7 +158,7 @@ type DamageType =
     | Slashing
     | Thunder
 
-/// SRD 5.2.1 travel pace: Slow 2, Normal 3, Fast 4 miles an hour (18, 24 or 30 miles in a day of 8 hours).
+/// SRD 5.2.1 travel pace: Slow 2, Normal 3, Fast 4 miles an hour (its table's miles a day, 18, 24 and 30, are rounded).
 [<RequireQualifiedAccess>]
 type Pace =
     | Slow

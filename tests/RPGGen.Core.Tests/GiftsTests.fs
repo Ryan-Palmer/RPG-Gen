@@ -1,0 +1,207 @@
+/// #261, gifts with nothing behind them (docs/design/honest-gains.md): what the player's words told is not given, and what was
+/// to be paid for and was not is not handed over.
+module RPGGen.Core.Tests.GiftsTests
+
+open Expecto
+open RPGGen.Core
+open RPGGen.Core.Tests.Fixture
+
+let private mira = CharacterId "mira"
+let private tam = CharacterId "old-tam"
+let private lamp = ItemId "lamp"
+
+let private made name category value destination =
+    CreateItem
+        { Name = name
+          Description = name
+          Category = category
+          SrdKey = None
+          ValueCp = value
+          Destination = Destination destination
+          Quantity = 1 }
+
+let private gear name destination = made name ItemCategory.Gear None destination
+
+/// The fixture world with a lamp in Old Tam's hands and a comb in Mira's.
+let private beach = fst (apply world [ gear "Lamp" "old-tam"; gear "Comb" "mira" ])
+
+/// The ops as an exploration page's answer: the rejected ones, each with its reason.
+let private refusedOn (before: World) (edit: Denials.Denials -> Denials.Denials) (ops: Op list) =
+    let context =
+        { ctx [ 4 ] with
+            Denials = Some(edit (Denials.ofPage before [])) }
+
+    (Decide.applyInOrder context before ops).Rejected
+    |> List.map (fun rejection -> rejection.Op, rejection.Errors |> List.last)
+
+let private told (denials: Denials.Denials) = { denials with Told = Some tam }
+let private refused edit ops = refusedOn beach edit ops |> List.map fst
+
+let private hand = TransferItem(lamp, Destination "mira")
+
+/// A page on which Bram rolled this check against somebody (None: against nobody), and won or lost it.
+let private rolling (check: CheckKind) (against: CharacterId option) success =
+    let roll =
+        { Faces = [ 10 ]
+          Kept = 10
+          Modifier = 0
+          Total = 10
+          Advantage = Normal }
+
+    let bram = CharacterId "bram"
+
+    [ { Actor = bram
+        Intent = "tries it"
+        Kind = Check("it may fail", check, Easy, Normal, against |> Option.map (Id.character >> ObstacleId)) },
+      [ Checked(bram, check, 10, roll, success) ] ]
+
+/// The denials of that page, in place of a quiet one's.
+let private after check against success (denials: Denials.Denials) =
+    { Denials.ofPage beach (rolling check against success) with
+        Told = denials.Told
+        Answer = denials.Answer }
+
+let private promise = PromiseReward(tam, 500, None, "a job")
+
+[<Tests>]
+let tests =
+    testList
+        "gifts with nothing behind them (#261)"
+        [ test "a gift or a promise the player's words told is refused, with why" {
+              for op in [ hand; promise; TransferItem(lamp, Destination "here") ] do
+                  let rejected, why = refusedOn beach told [ op ] |> List.exactlyOne
+                  Expect.equal rejected op "refused"
+                  Expect.stringStarts why "only the player's words say that Old Tam gives" "why"
+                  Expect.isTrue (Denials.isDenial why) "a rule saying no to a gain"
+                  Expect.isEmpty (refused id [ op ]) "nobody told it: the DM's to give"
+          }
+
+          test "a new thing of its name made in its place is refused; anything else made is not" {
+              let copy = gear "Lamp" "mira"
+              Expect.equal (refused told [ copy ]) [ copy ] "a second lamp"
+              Expect.isEmpty (refused told [ gear "Shell" "mira"; ChangeGold(mira, 50) ]) "other finds"
+          }
+
+          test "only that person's: somebody else's gift stands" {
+              let boat = fst (apply beach [ gear "Oar" "wolf" ])
+              Expect.isEmpty (refusedOn boat told [ TransferItem(ItemId "oar", Destination "mira") ]) "not Tam's"
+          }
+
+          test "a thing put down first is still theirs" {
+              let up = [ TransferItem(lamp, Destination "wolf"); hand ]
+              Expect.equal (refused told up) [ hand ] "through other hands"
+          }
+
+          test "something behind it: a payment, goods handed over, a finished quest" {
+              Expect.isEmpty (refused told [ ChangeGold(mira, -5); hand ]) "paid for"
+              Expect.isEmpty (refused told [ hand; TransferItem(ItemId "comb", Destination "old-tam") ]) "traded"
+
+              let quest =
+                  { Id = QuestId "the-nets"
+                    Title = "The Nets"
+                    Goal = "carry them"
+                    Status = Active
+                    Notes = [] }
+
+              let questing = Evolve.evolve beach (QuestStarted quest)
+              Expect.isEmpty (refusedOn questing told [ CompleteQuest(quest.Id, "home"); hand ]) "his thanks"
+          }
+
+          test "only a roll won against the giver makes a told gift theirs" {
+              let persuade = SkillCheck Persuasion
+
+              for op in [ hand; promise ] do
+                  Expect.isEmpty (refused (told >> after persuade (Some tam) true) [ op ]) "won from him"
+
+                  Expect.equal
+                      (refused (told >> after persuade (Some(CharacterId "wolf")) true) [ op ])
+                      [ op ]
+                      "another"
+
+                  Expect.equal (refused (told >> after (SkillCheck Perception) None true) [ op ]) [ op ] "a look round"
+          }
+
+          test "a failed theft or plea takes nothing of that person's" {
+              let theft = SkillCheck SleightOfHand
+              let failed = after theft (Some tam) false
+              let rejected, why = refusedOn beach failed [ hand ] |> List.exactlyOne
+              Expect.equal rejected hand "the lamp stays"
+              Expect.stringStarts why "a party roll against Old Tam failed" "why"
+              Expect.isTrue (Denials.isDenial why) "a rule saying no to a gain"
+              Expect.equal (refused (after (SkillCheck Persuasion) (Some tam) false) [ hand ]) [ hand ] "a plea"
+              let copy = gear "Lamp" "mira"
+              Expect.equal (refused failed [ copy ]) [ copy ] "nor a second lamp"
+
+              Expect.isEmpty (refused (after theft (Some tam) true) [ hand ]) "a theft that succeeds"
+              Expect.isEmpty (refused (after theft (Some(CharacterId "wolf")) false) [ hand ]) "somebody else's roll"
+              Expect.isEmpty (refused (after (SkillCheck Insight) (Some tam) false) [ hand ]) "he was only misread"
+              Expect.isEmpty (refused failed [ ChangeGold(mira, -5); hand ]) "caught, then paid for"
+              Expect.isEmpty (refused failed [ promise ]) "a promise is his to make"
+              Expect.isEmpty (refused failed [ TransferItem(lamp, Destination "here") ]) "he may put it down"
+
+              let dead =
+                  { beach with
+                      Characters =
+                          beach.Characters.Add(
+                              tam,
+                              { beach.Characters[tam] with
+                                  Life = Dead }
+                          ) }
+
+              Expect.isEmpty
+                  (refusedOn dead (fun _ -> Denials.ofPage dead (rolling theft (Some tam) false)) [ hand; copy ])
+                  "nor do the dead keep it"
+
+              let yes: Asked.Answer =
+                  { Ask =
+                      { Person = tam
+                        Favour = Asked.Favour.Thing lamp
+                        Open = true
+                        Named = true }
+                    Yes = true }
+
+              Expect.isEmpty (refused (fun denials -> failed { denials with Answer = Some yes }) [ hand ]) "he agreed"
+              let owing = fst (apply beach [ PromiseReward(tam, 0, Some lamp, "a job") ])
+              Expect.isEmpty (refusedOn owing failed [ hand ]) "he owed it"
+          }
+
+          test "only the thing or the sum owed is a debt" {
+              let world = fst (apply beach [ made "Cup" ItemCategory.Treasure (Some 400) "old-tam" ])
+              let cup = TransferItem(ItemId "cup", Destination "mira")
+              let owing cp item = fst (apply world [ PromiseReward(tam, cp, item, "a job") ])
+              let refused world op = refusedOn world told [ op ] |> List.map fst
+              Expect.equal (refused (owing 100 None) hand) [ hand ] "a gold piece owed frees no lamp"
+              Expect.equal (refused (owing 100 None) cup) [ cup ] "nor a cup worth four"
+              Expect.isEmpty (refused (owing 500 None) cup) "a cup within the sum owed"
+              Expect.isEmpty (refused (owing 0 (Some lamp)) hand) "the lamp he promised"
+              Expect.equal (refused (owing 0 (Some lamp)) cup) [ cup ] "and only that"
+          }
+
+          test "a payment that was rejected buys nothing for the payer, whoever told or asked" {
+              let much = ChangeGold(mira, -10_000_000)
+              Expect.equal (refused id [ much; hand ]) [ much; hand ] "neither stands"
+              Expect.equal (refused id [ hand; much ]) [ hand; much ] "in either order"
+              Expect.equal (refused id [ much; hand; ChangeGold(mira, -5) ]) [ much ] "another payment stands: bought"
+              Expect.equal (refused id [ much; promise ]) [ much ] "a promise was not for sale"
+              let another = TransferItem(lamp, Destination "bram")
+              Expect.equal (refused id [ much; another ]) [ much ] "a gift to somebody else stands"
+              let owing = fst (apply beach [ PromiseReward(tam, 0, Some lamp, "a job") ])
+              Expect.equal (refusedOn owing id [ much; hand ] |> List.map fst) [ much ] "his debt, written backwards"
+          }
+
+          test "what a person told of is asked of them again: a no still holds its own refusal" {
+              let no: Asked.Answer =
+                  { Ask =
+                      { Person = tam
+                        Favour = Asked.Favour.Thing lamp
+                        Open = false
+                        Named = true }
+                    Yes = false }
+
+              let why =
+                  refusedOn beach (fun denials -> { told denials with Answer = Some no }) [ hand ]
+                  |> List.exactlyOne
+                  |> snd
+
+              Expect.stringContains why "said no" "the person's own words come first"
+          } ]

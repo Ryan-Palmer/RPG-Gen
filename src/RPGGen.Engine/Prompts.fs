@@ -267,6 +267,94 @@ let downNote (before: World) (after: World) (fight: Combat) =
           $" DIED THIS ROUND: {names died}. They take no part after their death." ]
     |> String.concat ""
 
+/// Appended to the Resolver's and the Narrator's requests on a turn page (#385): the party members who could not act as
+/// it began and still cannot, with why; the dead only when the player gave them an act (`given`), or every later page
+/// would name them. Empty when everyone can act, so the request is then as it was.
+let unableNote (before: World) (after: World) (given: CharacterId list) =
+    let unable (world: World) id = world.Characters.TryFind id |> Option.filter (Sheet.canAct >> not)
+
+    let state (character: Character) =
+        match character.Life with
+        | Dead -> "dead"
+        | Down -> "unconscious"
+        | Alive ->
+            Sheet.incapacitating
+            |> List.tryFind character.Conditions.ContainsKey
+            |> Option.map (fun condition -> $"{condition}".ToLowerInvariant())
+            |> Option.defaultValue "unable to act"
+
+    match
+        before.Party
+        |> List.filter (unable before >> Option.isSome)
+        |> List.choose (unable after)
+        |> List.filter (fun character -> character.Life <> Dead || List.contains character.Id given)
+    with
+    | [] -> ""
+    | fallen ->
+        let names =
+            fallen |> List.map (fun character -> $"{character.Name} ({state character})") |> String.concat ", "
+
+        $"\n\nCANNOT ACT: {names}. They do, say and use nothing on this page, not even as a try that fails. Others may tend or move them."
+
+/// What both writers read in place of the player's words on the page after the whole party falls (#389).
+let nobodyActed = "Nobody in the party could act."
+
+/// The first line of that page, written by code under the player's words: a writer asked to say it told a failed try on
+/// 16 of 20 live pages.
+let undone = "Whatever they had meant to do, nobody was left standing to do it."
+
+/// That page's facts, appended to the Resolver's and the Narrator's requests: what code made of it (`Aftermath.after`) and
+/// how each hero is after it. "" on any other page.
+let aftermathNote (after: World) (aftermath: Aftermath.Aftermath option) =
+    let names (things: string list) = String.concat ", " things
+
+    let heroes =
+        after.Party
+        |> List.choose after.Characters.TryFind
+        |> List.map (fun hero ->
+            if hero.Life = Dead then $"{hero.Name} is dead."
+            elif Sheet.canAct hero then $"{hero.Name} is alive and wakes."
+            else $"{hero.Name} is alive and does not wake yet.")
+        |> String.concat " "
+
+    match aftermath with
+    | None -> ""
+    | Some { Kind = Aftermath.Kind.AllDied } ->
+        "\n\nAFTERMATH: The whole party had fallen, and now every one of them has died of their wounds. Tell their end, quietly. Nobody saves or wakes them, and none of them does anything."
+    | Some aftermath ->
+        let foes = aftermath.Foes |> List.map _.Name |> names
+
+        let taken =
+            if aftermath.Taken.IsEmpty then
+                ""
+            else
+                $" with the party's weapons ({aftermath.Taken |> List.map _.Name |> names})"
+
+        let what =
+            match aftermath.Kind with
+            | Aftermath.Kind.Captured ->
+                $"The party are prisoners. {foes} stayed{taken}, and no longer fight: they watch and wait, and can be spoken to."
+            | Aftermath.Kind.Robbed way ->
+                let did =
+                    if aftermath.Taken.IsEmpty then
+                        "searched the party, found no weapon to take and left"
+                    else
+                        $"robbed the party and left{taken}"
+
+                $"{foes} {did}, by this way: {way.Label}. Show plainly which way they went. They are not coming back."
+            | Aftermath.Kind.LeftForDead(Some way) ->
+                $"{foes} left the party for dead and wandered off, by this way: {way.Label}. They took nothing and are not coming back."
+            | _ when aftermath.Foes.IsEmpty -> "The party lay where they fell. Nobody took anything."
+            | _ ->
+                $"{foes} left the party for dead and no longer care about them, though still there. They took nothing."
+
+        let friend =
+            aftermath.Friend
+            |> Option.map (fun friend -> $" {friend.Name} tended the party while they lay there.")
+            |> Option.defaultValue ""
+
+        $"\n\nAFTERMATH: The whole party had fallen in the last page. An hour has passed. {heroes} {what}{friend} The heroes are together where they fell, and still have everything else they carried. All of this has already happened: ask for no ops. Nobody in the party did or tried anything while they lay there. Tell how they wake, weak and hurt, and what they find. End with the next move theirs."
+
 /// What a turn without a roll did (#210), from the order code played: an Attack order that rolled nothing is code's
 /// dodge (a foe with nobody to fight), so it keeps on guard like a Dodge.
 let private unrolledAct (world: World) (turn: RoundTurns.Told) =
@@ -277,6 +365,7 @@ let private unrolledAct (world: World) (turn: RoundTurns.Told) =
     | Some order ->
         match order.Kind with
         | Dodge _
+        | Breathe _
         | Attack _ -> $"{name} keeps on guard"
         | Flee _ -> $"{name} heads for the way out"
         | Yield _ -> $"{name} yields"
@@ -342,11 +431,23 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Checked(who, SavingThrow _, _, _, resisted) when taker.IsSome && taker <> Some who ->
         let caster = taker |> Option.map name |> Option.defaultValue ""
 
+        let breath =
+            turn
+            |> Option.bind (fun told ->
+                told.Orders
+                |> List.tryPick (fun order ->
+                    match order.Kind with
+                    | Breathe breath -> Some breath
+                    | _ -> None))
+
         Some(
-            if resisted then
-                $"{name who} resists {caster}'s spell"
-            else
-                $"{name who} does not resist {caster}'s spell"
+            match breath with
+            // The result is the act (#407): half of a breath still hurts, so nobody "resists" it.
+            | Some breath ->
+                let share = if resisted then "half the force" else "the full force"
+                $"{name who} takes {share} of {caster}'s {breath}"
+            | None when resisted -> $"{name who} resists {caster}'s spell"
+            | None -> $"{name who} does not resist {caster}'s spell"
         )
     | Checked(who, SavingThrow ability, _, _, held) ->
         Some(

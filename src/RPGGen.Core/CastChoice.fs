@@ -2,6 +2,8 @@
 /// what its answer makes of one. A wrong cast costs a slot and an honest act, so any doubt leaves the act as it was.
 module RPGGen.Core.CastChoice
 
+open System.Text.RegularExpressions
+
 /// The acts a missed cast is written as, and nothing else, since the cast takes the act's place and its roll goes:
 /// - an act with no roll, unless code would read it as drinking a potion;
 /// - an easy Religion or Arcana check, or Medicine when the spell heals (never a check to stabilise otherwise);
@@ -96,3 +98,169 @@ let settle
         { action with
             Intent = $"{caster} casts {spell.Name}{aimed}: {action.Intent}"
             Kind = Cast(SpellId spell.Key, people |> List.map _.Id) }
+
+/// "smite" as an act, and the words that leave it undone: "without smiting", "I don't want to smite", "save my smite",
+/// "instead of a smite".
+let private smiting = Cues.wholeWords [ "smites?"; "smiting"; "smote" ]
+
+let private unsmitten =
+    Regex(
+        @"(?:\b(?:not|cannot|never|no|without|saves?|saving|keeps?|keeping|instead\s+of|rather\s+than|refus\w+|avoid\w*|hold\w*\s+back)|n['’]t)\s+(?:\w+\s+){0,3}(?:smites?|smiting)\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
+
+/// Who the player says smites.
+type private Smiter =
+    /// "I", or nobody named.
+    | Speaker
+    | Member of CharacterId
+    /// Someone else: "the priest smites", "while she smites".
+    | Other
+
+/// The player's words outside quotes, cut where another person starts to act, each with who acts in it. A member of the
+/// party acts where their name starts a clause or stands just before "smites"; anyone else only just before "smites".
+let private told (world: World) (input: string) =
+    let positions (pattern: string) (text: string) =
+        Regex.Matches(text, pattern, RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+        |> Seq.map _.Index
+        |> List.ofSeq
+
+    let smites = @"\s+(?:(?!(?:and|then|but)\b)\w+\s+)?(?:smites?|smote)\b"
+
+    let starts (sentence: string) =
+        [ for character in world.Characters.Values do
+              let isMember = List.contains character.Id world.Party
+
+              for name in Cues.namingWords character.Name do
+                  let name = Regex.Escape name
+                  let who = if isMember then Member character.Id else Other
+
+                  for at in positions $@"\b{name}{smites}" sentence do
+                      at, who
+
+                  if isMember then
+                      for at in positions $@"(?:^\s*|,\s*|\b(?:and|then|but|while|as)\s+){name}\b(?!['’])" sentence do
+                          at, who
+          for at in positions @"\bI\b" sentence do
+              at, Speaker
+          for at in positions @"\b(?:the|an?)\s+\w+\s+(?:smites|smote)\b|\bwhile\s+(?:s?he|they)\b" sentence do
+              at, Other ]
+        |> List.sortBy fst
+
+    [ for sentence in Regex.Split(Cues.outsideQuotes input, @"[.!?;\r\n]+") do
+          let cuts = (0, Speaker) :: starts sentence @ [ sentence.Length, Speaker ]
+
+          for (from, who), (upTo, _) in List.pairwise cuts do
+              who, sentence[from .. upTo - 1] ]
+
+/// The smite these words mean for this hero, if they know it and something is left to pay for it: the one the words name,
+/// else Divine Smite, else the only one they know.
+let private smiteOf (hero: Character) (text: string) =
+    let isKnown (spell: Spells.SpellData) = hero.Spells.IsSome && (Spellcasting.unknownReason hero spell).IsNone
+
+    let hasPay (spell: Spells.SpellData) =
+        let left pool = hero.Resources.TryFind pool |> Option.exists (fun uses -> uses.Current > 0)
+
+        (Spellcasting.featurePool hero spell.Key |> Option.exists left)
+        || [ spell.Level .. 9 ] |> List.exists (Spellcasting.slotPool >> left)
+
+    let smites = Spells.spells |> List.filter _.Key.EndsWith("-smite")
+    let named = Spellcasting.namedSpells text
+
+    match smites |> List.filter (fun spell -> named.Contains spell.Key), smites |> List.filter isKnown with
+    | spell :: _, _ -> Some spell
+    | [], known ->
+        known
+        |> List.tryFind (fun spell -> spell.Key = "divine-smite")
+        |> Option.orElse (List.tryExactlyOne known)
+    |> Option.filter (fun spell -> isKnown spell && hasPay spell)
+
+/// The blows that carry a spell (#405, docs/design/smites.md). An attack of a hero who knows a smite and can pay, when the
+/// player says that this hero smites, is the cast: the model is offered no cast for "I smite the wolf". And a cast that lands with a weapon's hit
+/// is one swing with the same hero's attack on the same foe. A cast has no weapon, so its words name the attack's.
+let smites (world: World) (input: string) (actions: PlannedAction list) =
+    let isSaid (text: string) = smiting.IsMatch text && not (unsmitten.IsMatch text)
+
+    // "Attacks the wolf and casts divine smite" can come back with no foe for the cast: it is the attack's.
+    let actions =
+        actions
+        |> List.map (fun action ->
+            match action.Kind with
+            | Cast(SpellId(Spells.Carried _) as spell, targets) when List.forall ((=) action.Actor) targets ->
+                actions
+                |> List.tryPick (fun other ->
+                    match other.Kind with
+                    | Attack(target, _) when other.Actor = action.Actor -> Some target
+                    | _ -> None)
+                |> Option.map (fun target ->
+                    { action with
+                        Kind = Cast(spell, [ target ]) })
+                |> Option.defaultValue action
+            | _ -> action)
+
+    let attackers = actions |> List.filter _.Kind.IsAttack |> List.map _.Actor
+    let smiting = told world input |> List.filter (snd >> isSaid)
+
+    /// The player's words that make this attack a smite: the hero's own, or those that name nobody when this is the only
+    /// attack or its words say smite too. The model's word alone spends no slot.
+    let meant (action: PlannedAction) =
+        let isIts actors = actors = [ action.Actor ] || isSaid action.Intent
+
+        smiting
+        |> List.tryPick (fun (who, words) ->
+            match who with
+            | Member id when id = action.Actor && isIts (attackers |> List.filter ((=) id)) -> Some words
+            | Speaker when isIts attackers -> Some words
+            | _ -> None)
+
+    let carries (action: PlannedAction) =
+        match action.Kind with
+        | Cast(SpellId(Spells.Carried _), [ target ]) -> Some(action.Actor, target)
+        | _ -> None
+
+    /// The words with the attack's weapon.
+    let withWeapon (weapon: ItemId option) (words: string) =
+        match weapon |> Option.bind world.Items.TryFind with
+        | Some item when not (words.Contains(item.Name, System.StringComparison.OrdinalIgnoreCase)) ->
+            $"{words.TrimEnd('.', ' ')} with the {item.Name}"
+        | _ -> words
+
+    // One smite for a hero on a page: the first attack that is one.
+    let smitten, _ =
+        actions
+        |> List.mapFold
+            (fun (casters: Set<CharacterId>) action ->
+                match action.Kind, world.Characters.TryFind action.Actor, meant action with
+                | Attack(target, weapon), Some hero, Some words when
+                    List.contains hero.Id world.Party && not (casters.Contains hero.Id)
+                    ->
+                    match smiteOf hero words with
+                    | Some spell ->
+                        { action with
+                            Intent = withWeapon weapon action.Intent
+                            Kind = Cast(SpellId spell.Key, [ target ]) },
+                        casters.Add hero.Id
+                    | None -> action, casters
+                | _ -> action, casters)
+            (actions |> List.choose carries |> List.map fst |> Set.ofList)
+
+    let carried = smitten |> List.choose carries |> Set.ofList
+
+    let weapons =
+        smitten
+        |> List.choose (fun action ->
+            match action.Kind with
+            | Attack(target, weapon) when carried.Contains(action.Actor, target) ->
+                Some((action.Actor, target), weapon)
+            | _ -> None)
+        |> Map.ofList
+
+    smitten
+    |> List.choose (fun action ->
+        match action.Kind, carries action with
+        | Attack(target, _), _ when carried.Contains(action.Actor, target) -> None
+        | _, Some blow ->
+            Some
+                { action with
+                    Intent = withWeapon (weapons.TryFind blow |> Option.flatten) action.Intent }
+        | _ -> Some action)

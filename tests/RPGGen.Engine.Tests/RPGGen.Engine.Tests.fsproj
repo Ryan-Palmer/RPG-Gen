@@ -18,6 +18,7 @@
     <Compile Include="CastSchemaTests.fs" />
     <Compile Include="CassetteTests.fs" />
     <Compile Include="LineBreakTests.fs" />
+    <Compile Include="AnswerWordsTests.fs" />
     <Compile Include="ReloadRetryTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="SkirmishTests.fs" />
@@ -25,6 +26,7 @@
     <Compile Include="ComfyTests.fs" />
     <Compile Include="IllustrateTests.fs" />
     <Compile Include="ResolveTests.fs" />
+    <Compile Include="CreatureStepTests.fs" />
     <Compile Include="CompanionStepTests.fs" />
     <Compile Include="NarrationTests.fs" />
     <Compile Include="LoopTests.fs" />
@@ -42,7 +44,6 @@
     <Compile Include="InterpreterViewTests.fs" />
     <Compile Include="StoreSharingTests.fs" />
     <Compile Include="NoMagicPromptTests.fs" />
-    <Compile Include="LegalityPromptTests.fs" />
     <Compile Include="AskPersonTests.fs" />
     <Compile Include="BlowTests.fs" />
     <Compile Include="CastQuestionTests.fs" />
@@ -51,6 +52,7 @@
     <Compile Include="DeathsTests.fs" />
     <Compile Include="ReplyTests.fs" />
     <Compile Include="DangerStepTests.fs" />
+    <Compile Include="AfterPageWordsTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />
@@ -59,6 +61,7 @@
     <Compile Include="CharacterStoreTests.fs" />
     <Compile Include="MusicTests.fs" />
     <Compile Include="ClipsTests.fs" />
+    <Compile Include="PitchTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

@@ -2,52 +2,29 @@
 /// new-story request.
 module RPGGen.Server.Tests.BriefsTests
 
-open System.IO
-open System.Text
 open System.Threading.Tasks
 open Expecto
-open Microsoft.AspNetCore.Http
-open Microsoft.Extensions.DependencyInjection
-open Giraffe
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Server
 
 let private builder = FakeEngine.builder (fun _ -> Task.CompletedTask)
 
-let private backendWith (builder: BriefStep.Builder) : Backend.Backend =
-    { Tales = []
-      Opening = fun _ _ _ _ -> Task.FromResult(Error "not used")
-      Turn = fun _ _ _ _ _ -> Task.FromResult(Error "not used")
-      Suggest = fun _ _ -> Task.FromResult(Error "not used")
-      Builder = builder
-      RollWorld = fun _ _ -> Task.FromResult(Error "not used")
-      Ask = fun _ _ _ -> Task.FromResult(Error "not used")
-      Chronicle = fun _ _ -> Task.FromResult(Error "not used") }
-
-let private post handler (builder: BriefStep.Builder) (body: string) : Task<int * string> =
-    task {
-        let context = DefaultHttpContext()
-
-        context.RequestServices <-
-            ServiceCollection()
-                .AddGiraffe()
-                .AddSingleton<Json.ISerializer>(Json.Serializer(RPGGen.Engine.Json.options))
-                .BuildServiceProvider()
-
-        context.Request.Method <- "POST"
-        context.Request.Body <- new MemoryStream(Encoding.UTF8.GetBytes body)
-        context.Response.Body <- new MemoryStream()
-        let finish: HttpFunc = fun ctx -> Task.FromResult(Some ctx)
-        let! _ = handler (backendWith builder) (Pictures.none ()) finish context
-        let text = Encoding.UTF8.GetString((context.Response.Body :?> MemoryStream).ToArray())
-        return context.Response.StatusCode, text
-    }
+let private post handler (builder: BriefStep.Builder) body =
+    Http.send
+        (handler
+            { Fixture.unused with
+                Builder = builder }
+            (Pictures.none ()))
+        "POST"
+        body
 
 let private reply<'T> (text: string) =
     match Json.deserialize<'T> text with
     | Ok value -> value
     | Error error -> failtest error
+
+let private newStoryOf = Program.newStoryOf (fun _ -> Error "nobody")
 
 let private canned: QuestBrief =
     Expect.wantOk (Brief.ofDraft StoryScale.Short FakeEngine.brief) "the canned brief is sound"
@@ -117,7 +94,7 @@ let tests =
               let posted premise people places =
                   $"""{{"World":{Json.serialize FakeEngine.rolledWorld},"Brief":{{"Premise":{premise},"MainQuest":"Find it","People":{people},"Places":{places},"Scale":"Full"}}}}"""
 
-              Expect.isOk (Program.newStoryOf [] (posted "\"A coast\"" $"[{person}]" $"[{place}]")) "sound"
+              Expect.isOk (newStoryOf [] (posted "\"A coast\"" $"[{person}]" $"[{place}]")) "sound"
 
               for body in
                   [ posted "null" $"[{person}]" $"[{place}]"
@@ -125,7 +102,7 @@ let tests =
                     posted "\"A coast\"" $"[{person},null]" $"[{place}]"
                     posted "\"A coast\"" """[{"Name":null,"Nature":"a fence"}]""" $"[{place}]"
                     posted "\"A coast\"" $"[{person}]" $"[{place},null]" ] do
-                  Expect.isError (Program.newStoryOf [] body) body
+                  Expect.isError (newStoryOf [] body) body
           }
 
           test "a new story carries its brief; without one there is none; a brief's faults are reasons" {
@@ -135,12 +112,13 @@ let tests =
                         World = Some world
                         Style = None
                         Difficulty = None
-                        Brief = brief }
+                        Brief = brief
+                        People = None }
                       : Program.NewStoryRequest
                   )
 
               let briefOf body =
-                  match Program.newStoryOf [] body with
+                  match newStoryOf [] body with
                   | Ok(_, Backend.Written(spec, _), _) -> spec.Brief
                   | other -> failtest $"{other}"
 
@@ -180,7 +158,7 @@ let tests =
                           |> List.mapi (fun index pc -> if index = 1 then { pc with Name = "Aldo Brine" } else pc) }
 
               Expect.equal
-                  (Program.newStoryOf [] (request (Some clash) named))
+                  (newStoryOf [] (request (Some clash) named))
                   (Error
                       [ "the premise is empty"; "aldo brine is in the party and in the tale you asked for: rename one" ])
                   "both reasons"

@@ -205,6 +205,11 @@ let private movedOn (world: World) : Event list =
 /// A day's march, in minutes.
 let private day = Srd.marchingHoursPerDay * 60
 
+/// The days on the way between two places, when its length is known.
+let days (world: World) (one: LocationId) (other: LocationId) =
+    measure world one other
+    |> Option.map (fun _ -> max 1 ((minutesOf world (one, other) + day - 1) / day))
+
 /// What is left of a day after its march.
 let private camp = 24 * 60 - day
 
@@ -652,7 +657,7 @@ let ride (rng: Rng) (pages: Page list) (waiting: Set<LocationId>) (world: World)
                 |> List.sumBy (fun (one, other) ->
                     measure world one other |> Option.map _.Miles |> Option.defaultValue 0)
 
-            // SRD 5.2.1: a coach between towns costs 3 copper a mile. In whole gold, for the whole party.
+            // Our own fare, 3 copper a mile: the SRD 5.2.1 has none (#360). In whole gold, for the whole party.
             [ RideOffered
                   { Toward = place
                     Gold = max 1 ((miles * 3 + 99) / 100) } ]
