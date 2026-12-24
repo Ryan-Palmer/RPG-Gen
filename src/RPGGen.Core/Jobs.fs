@@ -129,6 +129,6 @@ module Jobs =
                     Description = thing
                     Category = ItemCategory.Gear
                     SrdKey = None
-                    ValueCp = None
+                    Worth = None
                     Destination = Destination holder
                     Quantity = 1 } ]
