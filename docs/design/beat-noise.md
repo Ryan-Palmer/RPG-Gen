@@ -37,7 +37,7 @@ One line of the Resolver's prompt, on turn pages outside fights (a round keeps t
 | 3. Gate | 120 unread pages, the Resolver and then the Narrator, head twice and new twice | 46 min |
 
 - **The pages** are one from each of 180 stories that no reader has seen (`tune-pages.json`, `gate-pages.json`). The word counts did include them, and a few of their clue lines may have been printed.
-- **Readers** are new for each step and blind to the build; two judge each text. The sheets and the scorer are committed before step 1.
+- **Readers** are new for each step and blind to the build; two judge each text. Step 1: `step1.fsx` and `reader-step1.md`, committed before it. Step 3 gets its own before it runs.
 - **Step 1 stops the work** if signs fall by less than 5 points, or empty endings by less than 10, or if beats still average more than 2.3 sentences. The error of the first is about 4 to 5 points,
   so a real fall of 9 would be stopped about one time in six. There is no second wording.
 
