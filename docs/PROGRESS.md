@@ -28,6 +28,8 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+Third bug hunt (24 Dec, branch `claude/bug-hunt-live-1224`, not merged): what went live since #341, above all travel, nights, own things, rewards and music. Six finders side by side, then a fresh review. Fixed, each with a test that failed first: a night cut short did not end the day's march (36 hours for a walk of two); an unconscious party set out by the map's button; the dead walked on journey pages; the DM's notes for the next page were lost on a journey; somebody who left after a dream was put back; no figures on the map at some stops; our own name for a roadside in the bestiary and a chapter title; the music on a journey; a purse taken off the dead closed the giver's debt; a companion's lent thing could be sold; a horseshoe fought as a hoe; "Mira" named Mira's dagger; a journey's kept words were sent as plain words after a reload. Filed: #464 to #468. All 28 story copies and the saved runs read as before (three of 7 Dec do not load, as known).
+
 #442 people fight with their own things (24 Dec, branch `claude/own-things-442` on top of #429, not merged; `docs/design/own-things.md`). Commoners are made with no club; code gives each one thing as they first come into a fight (`Core/Arms.fs`, table `WorkThings.fs`). The blind check passed (2 misfits of 60, limit 3; no child given anything). Both cassettes replay unchanged. Not run: 20 fight openings on the GPU.
 
 #404 always-prepared spells (24 Dec; `docs/design/always-prepared.md`): both rounds of the model run failed, no code landed (it stays on branch `claude/always-prepared-404`), and its line sets are spent. **Next:** #441, a plain cast of a known spell is often not cast; #404 waits for it.
