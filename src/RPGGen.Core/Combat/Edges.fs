@@ -51,9 +51,9 @@ let private read (answer: RulingAnswer option) (world: World) (foes: CharacterId
     match action.Kind with
     | _ when not (List.contains action.Actor world.Party) -> Settled
     | Check(_, (SkillCheck Medicine | SavingThrow _), _, _, _) -> Settled
-    | Contest(_, opponent, _) when not (List.contains opponent foes) -> Settled
     | Check(_, SkillCheck Stealth, _, _, _)
     | Contest(SkillCheck Stealth, _, _) -> if foes.IsEmpty then Settled else Hides
+    | Contest(_, opponent, _) when not (List.contains opponent foes) -> Settled
     | Check(_, (OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), _, _, _)
     | Contest((OfStrength | SkillCheck Acrobatics | AbilityCheck Dexterity), _, _) when held -> Settled
     | Contest(OfStrength, opponent, _) ->
@@ -97,6 +97,8 @@ let won
     let success =
         match action.Kind, roll with
         | Check _, Checked(who, _, _, _, true)
+        // Hiding from one who is gone is a check (#479).
+        | Contest(SkillCheck Stealth, _, _), Checked(who, _, _, _, true)
         | Contest _, Contested(who, _, _, _, true) -> who = action.Actor
         | _ -> false
 

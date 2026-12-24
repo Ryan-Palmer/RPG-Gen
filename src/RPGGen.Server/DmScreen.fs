@@ -231,6 +231,8 @@ let words (world: World) (event: Event) : string =
     | ResourceGranted(who, Srd.BreathPool, _) -> $"{character who}'s breath is spent"
     | ResourceSet(who, resource, current) -> $"{character who}'s {resource} is now {current}"
     | HitDiceSet(who, remaining) -> $"{character who} has {remaining} Hit Dice left"
+    // An old story's few copper pieces, paid or gained (#329).
+    | GoldChanged(who, 0) -> $"{character who}'s purse stays as it was"
     | GoldChanged(who, gold) when gold >= 0 -> $"{character who} gains {Gold.words gold}"
     | GoldChanged(who, gold) -> $"{character who} spends {Gold.words -gold}"
     | DescriptionUpdated(target, text) -> $"{entity target} is now described: {text}"

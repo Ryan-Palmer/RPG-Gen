@@ -239,6 +239,9 @@ let client (http: HttpClient) (settings: Settings) =
 
 let private url (client: Client) (path: string) = Uri(client.Settings.Address, path)
 
+/// How the Error starts when nothing listens at ComfyUI's address: it is not running, so it holds no memory either.
+let notRunning = "ComfyUI is not running"
+
 /// One HTTP exchange: status and body bytes, or why there was none. Cancellation by the caller's token is told
 /// apart from HttpClient's own timeout (both throw TaskCanceledException).
 let private exchange (client: Client) (request: unit -> HttpRequestMessage) (ct: CancellationToken) =
@@ -252,6 +255,8 @@ let private exchange (client: Client) (request: unit -> HttpRequestMessage) (ct:
         // However it is thrown: a request cancelled as it is sent can come as an AggregateException (#361).
         | _ when ct.IsCancellationRequested -> return Error "cancelled"
         | :? OperationCanceledException -> return Error "the HTTP request timed out"
+        | :? HttpRequestException as error when error.HttpRequestError = HttpRequestError.ConnectionError ->
+            return Error $"{notRunning} at {client.Settings.Address}: {error.Message}"
         | :? HttpRequestException as error ->
             return Error $"ComfyUI not reachable at {client.Settings.Address}: {error.Message}"
         | error -> return Error $"ComfyUI request failed: {error.Message}"
