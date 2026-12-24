@@ -330,12 +330,12 @@ Counted: one job was done and never ended by the game (`sit-01`, the boots hande
 
 ## 10. After the run (24 Dec)
 
-**The two failures, fixed in the schema. Not run on the model yet.** Both jobs of a town were worded in one call, in one shape for all nine tasks, where some fields were "empty when it says so". The model also made up every
+**The two failures: one is now impossible, the other is not. Not run on the model yet.** Both jobs of a town were worded in one call, in one shape for all nine tasks, where some fields were "empty when it says so". The model also made up every
 person's name. Now each job has its own call, and the call has only the fields that the job needs:
 
 - **A name used twice:** two people can no longer share one. Code rolls names from the names table (#364), none of them for two people, and the schema allows only those. A place or a thing could still take a used name; the check and the retry stay for that.
-- **An empty field:** a job about nobody else has no field for an object, and one that hides nothing has none for a secret, so there is no "leave it empty" to get wrong. A field the job does have could still
-  come back empty. `minLength` would stop that, but we have never tried it on LM Studio, so it needs a short probe first.
+- **An empty field:** not made impossible. The job that failed (`sit-02`, make peace) needs its object, and a schema that asks for a string still takes an empty one. `minLength` would stop that, but we have never
+  tried it on LM Studio, so it needs a short probe first. What is gone is the field where a job needs none: the model wrote "Empty" or "none" into it in 5 of the 16 accepted jobs.
 - One failed job no longer costs the town its other job. The eval keeps every try, so the next failure can be read.
 - To look at in the next run: the table's names (Velk, Kranix) beside towns whose people have English names, and the time of two calls instead of one.
 

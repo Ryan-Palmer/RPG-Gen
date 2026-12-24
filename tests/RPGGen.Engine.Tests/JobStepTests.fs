@@ -93,6 +93,14 @@ let tests =
                           Expect.equal (words (at [ "Object"; "Name" ] schema)) roll.OtherNames "another name"
           }
 
+          test "the request lists the names that the schema allows" {
+              let roll = rollOf JobTask.MakePeace None
+              let request = JobPrompts.user world [] roll
+
+              for name in roll.Names @ roll.OtherNames do
+                  Expect.stringContains request name "offered"
+          }
+
           testTask "a job that is refused twice does not cost the next one" {
               let rolls = Jobs.rollAll (Rng.seeded 3UL) Jobs.rows [] [ asker ] [ JobTask.FindOut; JobTask.FindOut ]
 

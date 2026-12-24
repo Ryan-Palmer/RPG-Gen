@@ -74,6 +74,9 @@ let private rolled (world: World) (roll: JobRoll) =
       for place in roll.Places do
           let people = String.concat ", " place.Trades
           $"  - {place.Name} (people there: {people}). {place.See} {place.Ask}"
+      $"""- Names for the person at the place: {String.concat ", " roll.Names}."""
+      if not roll.OtherNames.IsEmpty then
+          $"""- Names for the object, who is a person too: {String.concat ", " roll.OtherNames}."""
       $"- The person at the place wants something for themselves: {ended (filled roll.Theirs)}"
       yield! howLine roll.How
       match roll.Want.Answer with
