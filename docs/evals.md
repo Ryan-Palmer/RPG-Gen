@@ -40,6 +40,9 @@ Lost items (#284): `--set lost`, 28 items; labels `lost:<item>` (an op left it i
 
 Condition sets (#281): `--set conditions` and `--set conditions-blind`, 30 items each, both seen; labels
 `condition:<who>:<names>` and `no-condition:<who>:<names>`; items on a mid-fight fixture play the whole round.
+`resolver-people.json` (`--set people`, #323, `docs/design/fair-mix.md`): 38 lines that meet someone new, 20 not described and 18 described by the player or the page before (read, so for tuning).
+`resolver-people-blind.json` (`--set people-blind`): 52 lines of the same kinds, 30 and 22; run once on 24 Dec, so seen now.
+`made:<pronouns>|...` is right when someone is made and everyone made has one of them. `dotnet fsi scripts/pronoun-counts.fsx <runs>` counts pronouns by who makes the character.
 
 `evals/labelled/interpreter-confirm.json`: 24 fresh Interpreter items (8 no-roll, 8 refuse, 8 roll guards),
 written on 8 Dec after the baseline misses had been read. They guard against tuning to the 60-item set. Run
