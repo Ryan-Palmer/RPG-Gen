@@ -59,7 +59,8 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 | #478 targets only described | `described-targets.md` (branch `claude/described-targets-478`) | met in Ryan's own play |
 | #371, #372 the shot line from the page | `picture-moment.md` | another design, on new pages; #372 alone perhaps |
 | #376, #377, #378 portraits | `portraits.md` | a shot line that knows who does what (#371 failed) |
-| #351, #322, #317 names of acts and checks | `one-check-list.md`, `ready.md`, `forced-names.md` | a cure that also stops the needless roll |
+| #351 names of checks | `one-check-list.md`, `forced-names.md` | a cure that also stops the needless roll |
+| #317, #322 getting ready to strike | `ready-question.md` (code on `claude/ready-is-not-attack-317`) | lines from stand-offs like the failed ones, and a new blind set |
 | #283 breath under water | `breath.md` | count again since #277, #281 and #293 |
 | #253 people as their own agents | `npc-agents.md` § 13 | — |
 | #298 options panel | `options-panel.md` § 10 | Ryan's five questions, after play |
