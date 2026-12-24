@@ -13,8 +13,7 @@ let private bram = CharacterId "bram"
 let private wolf = CharacterId "grey-wolf"
 
 /// Every question the plot step can ask about what the party did on a page.
-let private allFive =
-    [ "scenecheck"; "cluecheck"; "answercheck"; "beatcheck"; "takencheck" ]
+let private allFive = [ "scenecheck"; "cluecheck"; "answercheck"; "beatcheck"; "takencheck" ]
 
 let private wolfHere =
     Expect.wantOk
