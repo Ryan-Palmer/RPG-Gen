@@ -164,6 +164,11 @@ What it costs, or does not mend:
   hero was drawn in some made-up act, or in a stranger's place. The remedy is a shot line that names everyone the moment needs (#371's part).
 - bell-trouble 3: the shot leaves out Ysolde, and FLUX draws Fenn twice instead.
 - bell-trouble 7: they climb an outside wall by a window. The answer was "covered", so the picture puts them in a room.
+- **The 7 wrong-place marks that are left (M2) are on four bell-trouble pages. The next picture ticket can start here.** Five are for the room itself: page 6 (2 and 1) and
+  page 8 (1 and 1) look like a canvas tent, page 9 (1 and 0) like a timber room with a rock ceiling; all three should be the stone customs house. The other two are page 7
+  (2 and 1), a climb up an outside wall that was answered "covered".
+- Pages that did not lose the look have wrong places too: bell-canals 5 (2 and 2: a counter open to the canal, under chapel bells) and 6 (1 and 1: a chapel, not the customs house),
+  greyhollow-trouble 10 (1 and 1: the stair goes up), compass-shore 7 (1 and 2: on the beach, not the ledge), and one reader's 1 on compass-trouble 8, bell-canals 9 and compass-shore 11.
 - "Indoors, with a roof or rock overhead" can look like a tent or a cave: 3 of the 4 customs-house pages' rooms are not stone. It names no kind of room, because nothing in the
   world says it.
 - bell-night 1: the story's clock says day, the page's words say evening. The picture goes by the clock.
