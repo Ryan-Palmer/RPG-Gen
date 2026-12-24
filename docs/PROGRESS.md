@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#470** (24 Dec): after #363's review: a phone's status line takes its own room under a panel, panels' words grow only when the reader asks, and Trade keeps the page out of reach at any width. A browser test each.
 - **#461** (merged 24 Dec): 179 things to meet on the road, more ways to tell a journey; blind readers 6 to 7, before 4 to 5. Not seen in play. `docs/design/travel.md`.
 - **Bug hunt 2** (merged 24 Dec): 14 bugs in travel, nights, trade and rewards, each with a test. Left: #464 to #468.
 - **#456** (merged 24 Dec): a missing thing refuses an act only when the act needs it; hiding with no opponent here is a DC 15 check. Left: the cheating sets beside head, a page read in play. `docs/design/wrong-refusals.md`.
