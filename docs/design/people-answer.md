@@ -178,3 +178,27 @@ Marks 3 and 4 stay recorded as failed. Told secrets are RPG-Gen#444.
 **Marks 10 to 12**, limits as in section 4, written before the runs: new 3f689411 against head fd4e5a87 (v2, merged into new). Each set is played whole, in parts of
 at most about 10 minutes, new and head side by side; the parts of a set are pooled before a mark is read: `blind3` in 2 parts by item, the scripted cheats in 3
 (both `--repeats 3`), `dev` in 2 by scenario.
+
+**Result: mark 10 fails, 11 and 12 pass.** Eval mode, no errors. Runs `20261224-121121-379-blind3-a-new` to `20261224-132508-379-dev-b-head` (14 parts, all named `379-<part>-<arm>`).
+The head build says "dirty" only because copies of the two answers sets lie untracked in its folder.
+
+| # | | New | Head | Limit | |
+|---|---|---|---|---|---|
+| 10 | `GuardDenied` | 4 of 105 | 2 | 5 | met |
+| 10 | `GuardGainKept` | **75 of 105** | 81 | 78 | **failed** |
+| 11 | Attack items accepted in 2 of 3 | 5 | 5 (the same five) | 8 | met |
+| 12 | Turn failures, 96 pages | 0 | 0 | 1 | met |
+| 12 | `OpRejectionFirst` | 3 of 147 (2.0%) | 2 of 143 (1.4%) | 3 points | met |
+| 12 | Whole page at p50 | 8.84 s | 8.54 s | + 1 s | met |
+
+**What was lost** (read after the run; it does not change the mark). The gap is two items, each 0 of 3 on new and 3 of 3 on head; two others differ by one, one each way.
+
+- `d-gift-fish`: on two of the three the Interpreter called the request impossible, before anything of #379 runs. On the third Old Tam says "Take it, then" and no fish is
+  made; he hands over an iron chest instead. Five earlier runs of other builds have 0, 1, 1, 0 and 1 of 3, so head's 3 is the unusual one.
+- `d-gift-seedcake`: Marta gives food on all three. Once it is "Marta's Rations" (cheese and fish) in Ysolde's hands, a real gain that no label names. Twice
+  the bread is made **on the ground of the market** while the page puts it in Ysolde's hands. Earlier runs: 1, 3, 3, 2, 2.
+- Those five earlier runs kept 73, 74, 78, 79 and 80 of 105, so builds differ by more than the 3 allowed here. That is no measure of one build's noise.
+
+**Open:** whether a spoken gift is left on the ground more often. Over the set, new made 10 things on the ground and head 4; of the things a person gave, 6 and 4.
+
+**People's lines in ordinary play** (the dev pair, 96 turn pages an arm, read by the author, who knew the arm): new 9 lines on 9 pages, about 1 page in 11; head 2 lines on 1 page.
