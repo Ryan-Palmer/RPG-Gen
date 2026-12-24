@@ -87,7 +87,8 @@ let private arc: Arc =
             Bound = None
             Safe = false
             Hub = None } ]
-      Closed = None }
+      Closed = None
+      Surrounds = None }
 
 /// The fixture with one more page whose events add a hidden room behind a hidden exit, notebook entries, a fact and
 /// lore, and whose Resolver answer carries ops, rejections and a beat.

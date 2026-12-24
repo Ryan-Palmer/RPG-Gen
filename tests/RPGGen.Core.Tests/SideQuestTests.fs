@@ -75,7 +75,8 @@ let private arc: Arc =
       Cast =
         [ castEntry "k1" CastPlace "Cliff Foot" (Some(Location here, 0))
           castEntry "k2" CastPerson "Netta Crane" None ]
-      Closed = None }
+      Closed = None
+      Surrounds = None }
 
 let private clock name : ProgressClock =
     { Name = name

@@ -23,9 +23,7 @@ let private act number : ArcDraft.Act =
       TurningPoint =
         { What = $"turn {number}"
           Lead = $"lead {number}"
-          Needs = []
-          Place = ""
-          Barrier = "" } }
+          Needs = [] } }
 
 let private spine: ArcDraft.Spine =
     { Throughline = "throughline"

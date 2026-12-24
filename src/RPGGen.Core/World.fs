@@ -427,6 +427,14 @@ type Route =
         Via: CastKey option
     }
 
+/// What lies round the start of a story (#469): it sets how far an act's place is. Another part of one building or
+/// vessel, across one town, or out in the country.
+[<RequireQualifiedAccess>]
+type Surrounds =
+    | Rooms
+    | Town
+    | Country
+
 /// Where a turning point waits (#469). `Far`: the way there is measured in days, else it is a road of a few hours.
 /// `Barrier`: what keeps people out when the party arrives ("": nothing does). `Entered`: the page on which they tried
 /// to get past it, which gets them in whether or not the try succeeds.
@@ -511,6 +519,8 @@ type Arc =
         Cast: CastEntry list
         /// The page after which the book closed (§6): it takes no more turns.
         Closed: int option
+        /// None: a story drafted before #469, told as country.
+        Surrounds: Surrounds option
     }
 
 /// A small typed change to the arc's future (§8). Core refuses any that touches what a page has shown (Arc.fs).

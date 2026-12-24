@@ -25,6 +25,8 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
           Spine = fun _ _ -> none ()
           Detail = fun _ _ _ -> none ()
           Routes = fun _ _ _ _ -> none ()
+          Move = fun _ _ -> failwith "not asked"
+          Surrounds = fun _ _ -> failwith "not asked"
           Revise = fun _ _ _ -> none ()
           Nights =
             fun afters people prompt _ ->
@@ -89,7 +91,8 @@ let private pages =
               cast "k2" "Wenna Reed" CastPerson None
               cast "k3" "The Salt Mill" CastPlace None
               cast "k4" "Pell" CastPerson None ]
-          Closed = None }
+          Closed = None
+          Surrounds = None }
 
     [ { blank 0 with
           Events = setupEvents @ [ ArcDrafted arc ] }

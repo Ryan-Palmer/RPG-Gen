@@ -129,7 +129,8 @@ let arc (page: int) (here: LocationId) : Arc =
           // The players hear this name (`way`), so it bears no mark.
           { entry "c3" CastPlace "The Far Light" None (Some(EntityRef.Location farLight, page)) with
               Name = "The Far Light" } ]
-      Closed = None }
+      Closed = None
+      Surrounds = None }
 
 /// How the players learn where the fake arc's first act leads (#486): the turn that starts the arc sends them to the Ferry
 /// House, and one whose words say "far light" names the place. The words of both are for the players.
@@ -212,7 +213,8 @@ let finishedArc: Arc =
       Acts = []
       Beats = []
       Cast = []
-      Closed = None }
+      Closed = None
+      Surrounds = None }
 
 /// The canned last page (#223). The book closes in the step after it (`closing`), as in play.
 let lastPage (canned: Page list) (number: int) (input: string) : Page =

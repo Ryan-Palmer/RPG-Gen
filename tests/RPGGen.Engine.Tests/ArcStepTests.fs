@@ -31,9 +31,7 @@ let private act question owner what needs : ArcDraft.Act =
       TurningPoint =
         { What = what
           Lead = $"lead-to {what}"
-          Needs = needs
-          Place = ""
-          Barrier = "" } }
+          Needs = needs } }
 
 let spine: ArcDraft.Spine =
     { Throughline = "throughline-secret-words"
@@ -42,26 +40,28 @@ let spine: ArcDraft.Spine =
         [ castDraft "Idle Extra" ArcDraft.Person "role-of-an-extra-nothing-uses"
           castDraft "Oriel Vane" ArcDraft.Person "role-of-oriel"
           castDraft "Salt Ledger" ArcDraft.Thing "role-of-the-ledger"
-          castDraft "Netta Crane" ArcDraft.Person "role-of-netta"
-          { castDraft "Mill Yard" ArcDraft.Place "role-of-the-yard" with
-              Safety = ArcDraft.Safe }
-          { castDraft "Gate Tower" ArcDraft.Place "role-of-the-tower" with
-              Safety = ArcDraft.Safe }
-          { castDraft "Salt Pier" ArcDraft.Place "role-of-the-pier" with
-              Safety = ArcDraft.Safe } ]
+          castDraft "Netta Crane" ArcDraft.Person "role-of-netta" ]
       Opening =
         { Situation = "situation-at-the-opening"
           Present = [ "Netta Crane" ] }
       Acts =
-        ([ act "act-one-question?" "Oriel Vane" "turn-one-event" [ "Oriel Vane" ]
-           act "act-two-question?" "nobody" "turn-two-event" [ "Salt Ledger" ]
-           act "act-three-question?" "nobody" "turn-three-event" [ "Netta Crane" ] ],
-         [ "Mill Yard"; "Gate Tower"; "Salt Pier" ])
-        ||> List.map2 (fun drafted place ->
-            { drafted with
-                TurningPoint =
-                    { drafted.TurningPoint with
-                        Place = place } }) }
+        [ act "act-one-question?" "Oriel Vane" "turn-one-event" [ "Oriel Vane" ]
+          act "act-two-question?" "nobody" "turn-two-event" [ "Salt Ledger" ]
+          act "act-three-question?" "nobody" "turn-three-event" [ "Netta Crane" ] ] }
+
+/// The second call's answer (#469): each act's turning point at its own place, barred by `barrier`.
+let private moveOf (barrier: string) (prompt: string) : ArcDraft.PlaceDraft =
+    let act, place =
+        [ 2, "Gate Tower"; 3, "Salt Pier" ]
+        |> List.tryFind (fun (act, _) -> prompt.Contains $"ACT {act}'S KEY EVENT")
+        |> Option.defaultValue (1, "Mill Yard")
+
+    let turn = [ "one"; "two"; "three" ][act - 1]
+
+    { Place = place
+      What = $"turn-{turn}-event"
+      Lead = $"lead-to turn-{turn}-event"
+      Barrier = barrier }
 
 let private node what needs : ArcDraft.NodeBeat =
     { What = what
@@ -92,8 +92,9 @@ type Fake =
     { Asked: ConcurrentQueue<string * string>
       Writer: ArcStep.ArcWriter }
 
-/// A fake arc writer: spines from `spines` in turn (the last repeats), the detail and routes above.
-let fakeWriter (spines: ArcDraft.Spine list) =
+/// A fake arc writer: spines from `spines` in turn (the last repeats), the detail and routes above, each turning point's
+/// place barred by `barrier`.
+let private barredWriter (barrier: string) (spines: ArcDraft.Spine list) =
     let asked = ConcurrentQueue<string * string>()
     let count = ref 0
 
@@ -121,6 +122,15 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 let index = min count.Value (spines.Length - 1)
                 count.Value <- count.Value + 1
                 Task.FromResult(Ok spines[index])
+          Move =
+            fun prompt _ ->
+                asked.Enqueue("move", prompt)
+                Task.FromResult(Ok(moveOf barrier prompt))
+          Surrounds =
+            fun question _ ->
+                asked.Enqueue("surrounds", question [ "ONE"; "CITY"; "OPEN" ])
+                let country = Some(Map [ "ONE", 0.0; "CITY", 0.0; "OPEN", 1.0 ])
+                Task.FromResult [ country; country; country ]
           Detail =
             fun _ prompt _ ->
                 asked.Enqueue("detail", prompt)
@@ -157,10 +167,12 @@ let fakeWriter (spines: ArcDraft.Spine list) =
           Leads = None
           Noted = ignore } }
 
+let fakeWriter (spines: ArcDraft.Spine list) = barredWriter "" spines
+
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()
 
-let private draftedFrom (draft: ArcDraft.Spine) =
-    let fake = fakeWriter [ draft ]
+let private draftedFrom (barrier: string) =
+    let fake = barredWriter barrier [ spine ]
 
     let events, problem =
         Expect.wantOk (run (ArcStep.draft fake.Writer world [] world.PartyLocation 0 CancellationToken.None)) "drafted"
@@ -170,7 +182,7 @@ let private draftedFrom (draft: ArcDraft.Spine) =
     let people = ArcStep.openingPeople arcWorld
     events @ people
 
-let private drafted () = draftedFrom spine
+let private drafted () = draftedFrom ""
 
 let private openingPage () =
     { blank 0 with
@@ -245,7 +257,7 @@ let tests =
                       "ok"
 
               Expect.isNone problem "no problem"
-              Expect.equal (agents fake) [ "spine"; "detail"; "routes" ] "three calls"
+              Expect.equal (agents fake) [ "spine"; "surrounds"; "move"; "detail"; "routes" ] "three calls"
               let arc = (Evolve.fold world events).Arc.Value
 
               Expect.equal
@@ -320,7 +332,12 @@ let tests =
 
               let result = run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None)
               Expect.isOk result "kept"
-              Expect.equal (agents fake) [ "spine"; "spine"; "detail"; "routes" ] "one redraft, no loop"
+
+              Expect.equal
+                  (agents fake)
+                  [ "spine"; "spine"; "surrounds"; "move"; "detail"; "routes" ]
+                  "one redraft, no loop"
+
               let again = fake.Asked |> Seq.filter (fst >> (=) "spine") |> Seq.item 1 |> snd
               Expect.stringContains again "FAILED A CHECK" "told"
               Expect.stringContains again ArcPrompts.underWayFailed "the question named"
@@ -394,6 +411,53 @@ let tests =
                   (ArcPrompts.openingBrief opened)
                   "\nThis is already happening as the book opens: show it under way on this page, the people here in the middle of it, and the party arriving into it: situation-at-the-opening"
                   "brief"
+          }
+
+          test "rooms need no road, a town under an hour, and a move refused twice leaves the act as planned (#469)" {
+              let measured (answer: string) =
+                  let fake = barredWriter "" [ spine ]
+
+                  let odds =
+                      Some(Map [ for word in [ "ONE"; "CITY"; "OPEN" ] -> word, (if word = answer then 1.0 else 0.0) ])
+
+                  let writer =
+                      { fake.Writer with
+                          Surrounds = fun _ _ -> Task.FromResult [ odds; odds; odds ] }
+
+                  let events, _ =
+                      Expect.wantOk
+                          (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                          "drafted"
+
+                  let arcWorld =
+                      Evolve.ofPages
+                          [ { blank 0 with
+                                Events = setupEvents @ events } ]
+
+                  ArcStep.openingPeople arcWorld
+                  |> List.choose (fun event ->
+                      match event with
+                      | WayMeasured way -> Some way.Miles
+                      | _ -> None)
+
+              Expect.isEmpty (measured "ONE") "rooms"
+              Expect.equal (measured "CITY") [ 1 ] "town"
+
+              let fake = barredWriter "" [ spine ]
+
+              let writer =
+                  { fake.Writer with
+                      Move = fun _ _ -> Task.FromResult(Error "away") }
+
+              let events, problem =
+                  Expect.wantOk
+                      (run (ArcStep.draft writer world [] world.PartyLocation 0 CancellationToken.None))
+                      "drafted"
+
+              Expect.isNone problem "the act is still detailed"
+
+              let drafted = Evolve.fold world events
+              Expect.isTrue (drafted.Arc.Value.Beats |> List.forall _.Goal.IsNone) "no place"
           }
 
           test "the turning point's place is made before page 0, with its miles, and page 0 is not told of it (#469)" {
@@ -742,22 +806,12 @@ let tests =
           }
 
           test "outside a barred place, a try to get in is asked about and gets them in (#469)" {
-              let barred =
-                  { spine with
-                      Acts =
-                          spine.Acts
-                          |> List.map (fun act ->
-                              { act with
-                                  TurningPoint =
-                                      { act.TurningPoint with
-                                          Barrier = "barrier-words" } }) }
-
-              let fake = fakeWriter [ barred ]
+              let fake = barredWriter "barrier-words" [ spine ]
               let calls = plotter (fun agent -> agent = "entrycheck") fake
 
               let first =
                   { blank 0 with
-                      Events = setupEvents @ draftedFrom barred }
+                      Events = setupEvents @ draftedFrom "barrier-words" }
 
               let opening = recorded (step calls [ first ]) [ first ]
               let made = Evolve.ofPages opening

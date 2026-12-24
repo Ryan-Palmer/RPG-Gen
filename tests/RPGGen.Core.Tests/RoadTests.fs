@@ -179,7 +179,8 @@ let private turningOn entity : Arc =
             Safe = false
             Hub = None
             Pronouns = None } ]
-      Closed = None }
+      Closed = None
+      Surrounds = None }
 
 let private invariantsHold (before: World) (after: World) = Expect.isEmpty (Invariants.check before after) "invariants"
 
@@ -1125,7 +1126,8 @@ let tests =
                               Some
                                   [ ArcDrafted
                                         { turningOn (Location kiln) with
-                                            Closed = None }
+                                            Closed = None
+                                            Surrounds = None }
                                     BookClosed 1 ] } ]
 
               let sequel = Expect.wantOk (Sequel.ofBook "The Road" pages) "a sequel"

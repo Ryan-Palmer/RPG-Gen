@@ -616,6 +616,9 @@ let private sizeAt (path: string list) (least: int) (most: int) =
 
 
 /// Call 1, the spine: three acts, each front with 3 to 5 steps, a few cast entries.
+/// The place a turning point waits at, written when its act begins (#469).
+let arcMove = forType<ArcDraft.PlaceDraft> Ids.Empty
+
 let arcSpine =
     forType<ArcDraft.Spine> Ids.Empty
     |> sizeAt [ "Acts" ] StoryArc.actCount StoryArc.actCount

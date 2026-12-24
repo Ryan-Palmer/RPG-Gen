@@ -76,7 +76,8 @@ let private arc: Arc =
         [ beat "a1" true "the bell lies broken up in the guild foundry" [ route; route; route ]
           beat "a2" false "the keeper admits he sold the key" [ route; route; route ] ]
       Cast = [ entry "k1" "The Quay" CastPlace (Some(Location start, 0)); entry "k2" "Oriel" CastPerson None ]
-      Closed = None }
+      Closed = None
+      Surrounds = None }
 
 /// A non-player made as a page makes one.
 let private person (name: string) : Character =
