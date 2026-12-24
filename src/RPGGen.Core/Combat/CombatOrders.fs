@@ -97,9 +97,26 @@ let spreadTarget
     |> List.tryHead
     |> Option.map snd
 
+/// Whom a free attack spell was cast at (#423): a cantrip that harms and has one target. Not one with an area, which
+/// could catch a friend, nor one the caster does not know (its cast was refused, and would be again).
+let private freeAttackAt (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Cast(spell, [ target ]) ->
+        Spells.tryFind (Id.spell spell)
+        |> Option.filter (fun data ->
+            data.Level = 0
+            && data.Targets = Spells.Creatures 1
+            && Spells.harms data
+            && world.Characters.TryFind action.Actor
+               |> Option.bind _.Spells
+               |> Option.exists (Set.contains data.Key))
+        |> Option.map (fun _ -> target)
+    | _ -> None
+
 /// Fill in an order for every combatant who can act and has none. A party member repeats last round's attack
 /// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call). A smite is repeated as a plain
-/// blow, since nobody asked for another slot (#423); True Strike costs nothing and is repeated as it was. A foe attacks a standing
+/// blow, since nobody asked for another slot (#423); True Strike costs nothing and is repeated as it was. So is an attack
+/// cantrip at one foe (`freeAttackAt`). A foe attacks a standing
 /// party member with its first line, spread across the party (`spreadTarget`, counting the foes' given orders
 /// too), else Dodges. Those who cannot act get
 /// nothing (their turn is Skipped). Returns the orders (given first, then the defaults in initiative order) and
@@ -158,6 +175,7 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
                      lastRound
                      |> List.tryPick (fun action ->
                          blowAt action.Kind
+                         |> Option.orElse (freeAttackAt world action)
                          |> Option.filter (fun _ -> action.Actor = combatant.Id)
                          |> Option.map (fun target -> target, action))
                      |> Option.filter (fun (target, _) ->

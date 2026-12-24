@@ -28,6 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
+#423 a hero with no new order repeats a free attack cantrip at the same foe, after the smite repeated as a plain blow (24 Dec, branch `claude/cantrip-again-423`, not merged; `docs/design/smites.md`). Core only; both cassettes replay.
 #408 the questions after a page read what the writers read (24 Dec, branch `claude/turn-said-408`, not merged). The words are swapped once, at the start of the plot step, so a question added there gets them too. Tests only; not played live.
 #407 the young white dragon breathes, first part (24 Dec, branch `claude/dragon-breath-407`, not merged; `docs/design/dragon-breath.md`). Core rules, code's choice, and lines that give each hero's result. No model used; both cassettes replay unchanged. Two heroes of level 8 win 5% of simulated fights at Normal, 65% against claws. **Next:** Ryan on how deadly it may be; the other special abilities.
 
