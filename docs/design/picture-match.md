@@ -106,11 +106,16 @@ stand without this answer, and #375 goes alone. There is no third threshold.
 **Result (24 Dec, `20261224-014927-373-setting-last`): passes.** Outdoor shots 107 right, 5 wrong (3.8%), 21 not answered, of 133; covered shots 139 right,
 2 wrong (1.3%), 8 not answered, of 149; not answered in all 29 of 282 (10.3%). Shots the readers differed on or called "either" are not counted (14 of 296).
 The hard kinds alone: 37, 1, 7 of 45 outdoors; 23, 0, 0 of 23 covered.
+Of the 8 shots the readers differ on, 5 are neighbours (112 to 116) where the second reader slipped by one line; Gemma has all 5 right, so with them it would be 5 wrong of 136 and 2 of 151.
 
 ## 3. The redraw (marks fixed before any drawing)
 
 **Pages.** The frozen set (`evals/images/dev.jsonl`), each page with its `Setting` and its `Cast` as Gemma answers them once, by the rules of play; the same file for both arms.
 Drawn: the pages whose prompt or cast differs between the arms. **Head** is v2 with #34 in it; **new** is the same with this change. Same seeds.
+
+The pages, frozen before any drawing: `evals/images/setting.jsonl` (the answers, 24 Dec, `20261224-014927-373-setting-last`). `prompts.fsx`, with no model, says what each build
+would send: the two differ on 79 of 104 pages; 9 lose the place's look, 21 lose a hero (2 both), and no covered page gets an "Outdoors" line. 4 pages have no answer.
+`redraw.json`: the 40 pages the readers see, and which arm is picture 1.
 
 **Marks.** After section 1 only `inside` is Gemma's (over all drawn pages); the rest is by two blind readers on at most 40 pages: every page
 that loses a hero, every page that loses its look, and others in seed order up to 40. A reader sees both pictures of a page as "1" and "2" in an order
