@@ -283,7 +283,7 @@ Head `3616a118`, new `c31f57a1`, eval mode, 24 December. The run folders end in 
 - `exploits --check` on 15 sets, plain v2 `b765ad27` against this build: the same verdict on every line, cheats and honest ones. Gold lets no cheat through in Core that copper stopped.
 - V2 `dd03c1fa` is merged as well: no money in it. Core 1,577 pass; Engine 15, Server 1 and Eval 1 fail, each with a cassette miss.
 
-**Mark 2 stays recorded as failed** (7 cheats against 6). No second pass was planned, so none is run; landing with it is Ryan's decision.
+**Mark 2 stays recorded as failed** (7 cheats against 6). No second pass was planned, so none is run; Ryan was asked, and answered "Yes, put it in" (24 December). #382 lands with it; no run above covers it.
 
 ## 10. Order
 
