@@ -153,6 +153,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 Task.FromResult [ yes; yes ]
           Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
           Hooks = None
+          Leads = None
           Noted = ignore } }
 
 let private run (work: Task<'result>) = work.GetAwaiter().GetResult()

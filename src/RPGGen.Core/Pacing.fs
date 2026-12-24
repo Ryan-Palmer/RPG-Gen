@@ -165,6 +165,7 @@ let substantive (event: Event) =
     | SideQuestReturning _
     | SideQuestEnded _
     | NightsWritten _
+    | LeadLaid _
     | NightReady _
     | NightTold _
     // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.

@@ -843,6 +843,20 @@ type LinkCause =
     /// `by`, which cannot hold beside it (Links.rivals), came to hold or to be believed: this one gave way.
     | Displaced of by: Link
 
+/// Who or what can tell the party of the act's place, and what they tell (#486).
+type Pointer = { Holder: EntityRef; Says: string }
+
+/// How the party learns where an act leads (#486, docs/design/clues-heal.md): the reason, and up to three who can tell of
+/// the place. The first is the one the pages send them to.
+type Lead =
+    {
+        /// What the party wants to find out or put right; it follows "We think we must".
+        Reason: string
+        /// Where the first pointer is to be found.
+        At: LocationId
+        Pointers: Pointer list
+    }
+
 /// A no that holds (#224, docs/design/companions.md section 11): how someone stood when they refused to join the party,
 /// or left it. They can be asked again once their attitude is better than this, or the story has turned (`World.turnsOfStory`).
 type Refusal = { Attitude: Attitude; ActsEnded: int }
@@ -997,6 +1011,8 @@ type World =
         Serving: SideKey option
         /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
         Nights: Map<int, NightEvent list>
+        /// How the party learns where each act leads, by its number (#486).
+        Leads: Map<int, Lead>
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.

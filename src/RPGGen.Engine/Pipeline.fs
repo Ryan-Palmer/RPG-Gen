@@ -143,8 +143,29 @@ let private openingFrom
         let arcSeconds = seconds arcClock
         let arcWorld = Evolve.fold setupWorld arcEvents
         let people = ArcStep.openingPeople arcWorld
-        let events = setup @ arcEvents @ people
-        let world = Evolve.fold arcWorld people
+        let peopled = Evolve.fold arcWorld people
+
+        // Who can tell the party where the act leads (#486), before the page that sends them there. A failure costs the
+        // page only that line: it is asked for again after the page.
+        let! leads =
+            task {
+                match writer |> Option.bind _.Leads with
+                | None -> return []
+                | Some writer ->
+                    try
+                        let! leads, problem = LeadStep.step writer peopled [] ct
+                        problem |> Option.iter (fun problem -> span.Tag("rpggen.lead_problem", problem))
+                        return leads
+                    with
+                    | :? OperationCanceledException when ct.IsCancellationRequested ->
+                        return raise (OperationCanceledException ct)
+                    | error ->
+                        span.Tag("rpggen.lead_problem", error.Message)
+                        return []
+            }
+
+        let events = setup @ arcEvents @ people @ leads
+        let world = Evolve.fold peopled leads
         emit (Stage "narrating")
 
         let draft =
@@ -210,7 +231,10 @@ let private openingFrom
         let! narration, call =
             narrate
                 engine
-                (Prompts.openingUser (Slice.narratorsState seen []) + ArcPrompts.openingBrief world + brief)
+                (Prompts.openingUser (Slice.narratorsState seen [])
+                 + ArcPrompts.openingBrief world
+                 + LeadPrompts.openingLine (Leads.due [] world "")
+                 + brief)
                 emit
                 ct
 

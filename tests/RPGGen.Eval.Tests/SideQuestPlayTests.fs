@@ -61,6 +61,7 @@ let private listening (asked: string -> unit) (yes: string -> bool) : PlotStep.P
               Odds = fun _ _ _ _ -> Task.FromResult []
               Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
               Hooks = None
+              Leads = None
               Noted = ignore }
       Looks = None
       Shops = None

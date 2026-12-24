@@ -41,9 +41,8 @@ let creation (entry: CastEntry) : Op =
               Destination = Destination "here"
               Quantity = 1 }
 
-/// These entries made where the party is, decided like the setup's ops.
-let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
-    if entries.IsEmpty then
+let private decided (seed: uint64) (world: World) (ops: Op list) : Event list =
+    if ops.IsEmpty then
         []
     else
         let context: Decide.Context =
@@ -54,5 +53,22 @@ let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
               RoundPage = false
               Budget = Decide.Budget.Unchecked }
 
-        let _, events, _ = Decide.applyOps context world (entries |> List.map creation)
+        let _, events, _ = Decide.applyOps context world ops
         events
+
+/// These entries made where the party is, decided like the setup's ops.
+let made (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
+    decided seed world (entries |> List.map creation)
+
+/// People and creatures made at this place of the world (#486).
+let madeAt (place: LocationId) (seed: uint64) (world: World) (entries: CastEntry list) : Event list =
+    entries
+    |> List.map creation
+    |> List.map (fun op ->
+        match op with
+        | CreateCharacter spec ->
+            CreateCharacter
+                { spec with
+                    Place = Place(Id.location place) }
+        | other -> other)
+    |> decided seed world

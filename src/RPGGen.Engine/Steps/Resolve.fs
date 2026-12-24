@@ -277,6 +277,11 @@ let private requestFor
             else
                 ""
 
+    let way =
+        match fight with
+        | Some _ -> ""
+        | None -> LeadPrompts.note (Leads.due pages before input)
+
     let care =
         match fight with
         | Some _ -> ""
@@ -293,6 +298,7 @@ let private requestFor
     + care
     + note
     + pacing
+    + way
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
     + NightPrompts.resolverNote mechanics.World mechanics.Events

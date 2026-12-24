@@ -42,10 +42,11 @@ let private arcMadeOn (page: Page) =
 
             let bound =
                 afterDraft
-                |> List.choose (fun event ->
+                |> List.collect (fun event ->
                     match event with
-                    | CastBound(_, entity, 0) -> Some entity
-                    | _ -> None)
+                    | CastBound(_, entity, 0) -> [ entity ]
+                    | LeadLaid(_, lead) -> Location lead.At :: (lead.Pointers |> List.map _.Holder)
+                    | _ -> [])
                 |> Set.ofList
 
             let carried =

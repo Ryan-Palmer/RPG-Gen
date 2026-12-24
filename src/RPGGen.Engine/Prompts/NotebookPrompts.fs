@@ -124,7 +124,7 @@ let plotUser (world: World) (pages: Page list) (wanted: Notebook.Needs) (lastSce
           yield "YOUR NOTEBOOK:"
           yield notebookText world
           // The story arc's direction (#211 §7): nothing without an arc.
-          yield! ArcPrompts.plotLines world pages
+          yield! ArcPrompts.plotLines world pages |> List.filter (Leads.givesAway pages world >> not)
           yield ""
           yield "WRITE NOW:"
           yield! asks ]
@@ -265,7 +265,9 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
     let number = pages.Length
 
     // The story arc's lines (#211 §6, §7): none without an arc, so the request is then as before.
-    let arcLines = ArcPrompts.noteLines world number
+    // No line gives away the act's place before somebody has told the party of it (#486).
+    let keeps = Leads.givesAway pages world >> not
+    let arcLines = ArcPrompts.noteLines world number |> List.filter keeps
 
     if world.Combat.IsSome || (Notebook.isEmpty notebook && arcLines.IsEmpty) then
         ""
@@ -298,7 +300,7 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                     "COMPLICATION: the scene has stalled. Something happens now that the party must answer: a new danger, an arrival or a turn for the worse that bears on the scene question.")
 
         let clues =
-            match Notebook.cluesOnOffer world number with
+            match Notebook.cluesOnOffer world number |> List.filter (snd >> _.Text >> keeps) with
             | _ when foundNothing -> []
             | [] -> []
             | offered ->
@@ -306,20 +308,27 @@ let notebookNote (world: World) (pages: Page list) (strikes: bool) (foundNothing
                 :: [ for _, clue in offered -> $"- {clue.Text} ({siteWords world clue.Site})" ]
 
         let earned =
-            match Notebook.recentlyEarned world pages with
+            match Notebook.recentlyEarned world pages |> List.filter keeps with
             | [] -> []
             | truths ->
                 "THE PARTY HAS EARNED THIS (it may come out plainly now, when the action fits; record it with AddLore):"
                 :: [ for truth in truths -> $"- {truth}" ]
 
         let wants =
-            match Notebook.agendasHere world with
+            match Notebook.agendasHere world |> List.filter (snd >> keeps) with
             | [] -> []
             | agendas ->
                 "WHAT THEY WANT:"
                 :: [ for character, wanted in agendas -> $"- {character.Name} [{Id.character character.Id}]: {wanted}" ]
 
-        match sceneLines @ pending @ dangerLines world pages strikes @ clues @ earned @ wants @ arcLines with
+        match
+            List.filter keeps (sceneLines @ pending)
+            @ dangerLines world pages strikes
+            @ clues
+            @ earned
+            @ wants
+            @ arcLines
+        with
         | [] -> ""
         | lines ->
             "\n\nDM NOTES (your own plan, hidden from the players: use it to decide what happens, never quote it):\n"

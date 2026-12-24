@@ -10,6 +10,15 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
 
+/// The calls that tell the party where an act leads (#486).
+type LeadWriter =
+    {
+        /// Somebody new near by.
+        New: string -> CancellationToken -> Task<Result<Leads.LeadDraft.Lead, string>>
+        /// One more who can tell, one of these ids.
+        More: string list -> string -> CancellationToken -> Task<Result<Leads.LeadDraft.Pointer, string>>
+    }
+
 /// The arc writer's calls, so a fake can stand in for them (the server's fake engine, the tests). Each takes the
 /// request text.
 type ArcWriter =
@@ -28,6 +37,8 @@ type ArcWriter =
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
         Hooks: (string list -> string -> CancellationToken -> Task<Result<SideDraft.Hooks, string>>) option
+        /// None: nobody is made to tell of an act's place (fakes, older tests).
+        Leads: LeadWriter option
         /// A yes/no question on the draft (the agent's name, the rule, the question for an option order): the odds in
         /// each order (QuestionPrompts.yesNoOrders).
         Odds: string -> string -> (string list -> string) -> CancellationToken -> Task<Map<string, float> option list>
@@ -71,6 +82,12 @@ let writer (engine: Engine) : ArcWriter =
         fun afters people prompt ct ->
             run<Night.NightDraft.Nights> engine "nights" (Schema.nights afters people) prompt ct
       Hooks = None
+      Leads =
+        Some
+            { New = fun prompt ct -> run<Leads.LeadDraft.Lead> engine "lead" Schema.lead prompt ct
+              More =
+                fun holders prompt ct ->
+                    run<Leads.LeadDraft.Pointer> engine "pointer" (Schema.pointer holders) prompt ct }
       Odds =
         fun agent rule question ct ->
             task {

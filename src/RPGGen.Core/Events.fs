@@ -189,6 +189,8 @@ type Event =
     // Events in the night (#338, docs/design/night-events.md). Night.fs decides each before it is made.
     /// Those written for this act, once; none is an answer too.
     | NightsWritten of act: int * nights: NightEvent list
+    /// How the party learns where this act leads (#486): laid, or mended when somebody who could tell of it is lost.
+    | LeadLaid of act: int * lead: Lead
     /// The party has done what it waits for: a long rest may tell it.
     | NightReady of night: NightKey * page: int
     /// Told on this page, by the long rest that ends (or would) at `morning`.

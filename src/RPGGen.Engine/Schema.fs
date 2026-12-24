@@ -648,6 +648,12 @@ let arcRoutes (beats: string list) (sites: string list) =
     |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
     |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
 
+/// Somebody near by who can tell the party of the act's place (#486).
+let lead = forType<Leads.LeadDraft.Lead> Ids.Empty
+
+/// One more who can: one of these ids.
+let pointer (holders: string list) = forType<Leads.LeadDraft.Pointer> Ids.Empty |> enumAt [ "Holder" ] holders
+
 /// An act's events in the night (#338): each After from this list, each Who one of these people or nobody.
 let nights (afters: string list) (people: string list) =
     forType<Night.NightDraft.Nights> Ids.Empty

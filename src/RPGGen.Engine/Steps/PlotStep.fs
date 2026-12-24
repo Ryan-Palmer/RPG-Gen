@@ -273,6 +273,20 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc nights pages
 
+            // Who can tell the party where the act leads (#486): laid, added to or mended.
+            let! leads, leadProblem =
+                match calls.Arc |> Option.bind _.Leads with
+                | Some writer when last.Round.IsNone ->
+                    task {
+                        try
+                            return! LeadStep.step writer (Evolve.ofPages pages) pages ct
+                        with error ->
+                            return [], Some $"the way to the act's place failed: {error.Message}"
+                    }
+                | _ -> Threading.Tasks.Task.FromResult([], None)
+
+            let pages = withArc leads pages
+
             // The danger on its way to the party (#286), once the notebook and the arc have moved. A fault leaves it as it
             // was, and then it does not strike: nobody judged the page (Dangers.strikes).
             let! danger, dangerEvents, dangerProblem =
@@ -319,7 +333,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                 | _ -> Threading.Tasks.Task.FromResult([], None)
 
             let pages = withArc (ways @ shops) pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ dangerEvents @ ways @ shops
+            let arcEvents = arcBefore @ arcAfter @ revised @ nights @ leads @ dangerEvents @ ways @ shops
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 
@@ -382,7 +396,9 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let problems =
                 arcProblems
-                @ List.choose id [ reviseProblem; nightProblem; dangerProblem; wayProblem; shopProblem; problem ]
+                @ List.choose
+                    id
+                    [ reviseProblem; nightProblem; leadProblem; dangerProblem; wayProblem; shopProblem; problem ]
 
             // The looks (#243), last: after the plan, so they never take its time, with their own deadline inside the
             // caller's, and never after a round page (a fight's pages name no one new to the arc). Kept apart from the

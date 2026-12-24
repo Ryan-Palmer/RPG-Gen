@@ -46,6 +46,7 @@ let empty: World =
       Serving = None
       Sides = []
       Nights = Map.empty
+      Leads = Map.empty
       Factions = Map.empty
       Links = []
       Shops = Map.empty
@@ -715,6 +716,9 @@ let evolve (world: World) (event: Event) : World =
         |> fun ended ->
             { ended with
                 Serving = ended.Serving |> Option.filter ((<>) key) }
+    | LeadLaid(act, lead) ->
+        { world with
+            Leads = world.Leads.Add(act, lead) }
     | NightsWritten(act, nights) ->
         { world with
             Nights = world.Nights.Add(act, nights) }

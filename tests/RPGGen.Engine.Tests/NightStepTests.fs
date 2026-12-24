@@ -31,6 +31,7 @@ let private writer (answers: Result<NightDraft.Nights, string> list) =
                 asked.Enqueue(afters, people, prompt)
                 Task.FromResult answers[asked.Count - 1]
           Hooks = None
+          Leads = None
           Odds = fun _ _ _ _ -> none ()
           Noted = ignore }
 
