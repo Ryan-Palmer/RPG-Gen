@@ -933,7 +933,7 @@ let main args =
 
     let app = builder.Build()
     app.UseWebSockets() |> ignore
-    // Ahead of everything that can change a story (#305).
+    // Ahead of everything another site could start, change or read (#305, #460).
     CrossSite.guard app |> ignore
     maker |> Option.iter (fun maker -> NewMusic.giveWay maker app |> ignore)
     let web = Path.Combine(repoRoot, "web")

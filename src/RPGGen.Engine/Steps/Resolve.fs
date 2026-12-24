@@ -49,7 +49,7 @@ type Attempt =
         /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
         /// the same money twice, #413), "copydropped" (a thing handed over and made too, #411), "untolddropped" (`Untold`).
         Dropped: (string * Op) list
-        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`), left out before the rules see them. No repair is
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. No repair is
         /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
         Untold: Rejection list
     }
@@ -82,7 +82,10 @@ let attempt
     =
     let world, rested = mechanics.World, mechanics.Rested
     let intents = mechanics.Played |> List.map (fst >> _.Intent)
-    let told, untold = LetGo.dropUntold world input (raw.Beat :: intents) raw.Ops
+    let plan = raw.Beat :: intents
+    let told, taken = LetGo.dropUntold world input plan raw.Ops
+    let told, handedOver = BetweenHeroes.dropUntold world input plan told
+    let untold = taken @ handedOver
     let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
