@@ -1,6 +1,6 @@
 # Side jobs that start from a place and its trouble (#272)
 
-**Status (24 Dec): built as far as the samples; the model call is out (section 9). The blind run passed seven marks of eight; P7 failed on one row (section 10). Not in play yet.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
+**Status (24 Dec): built as far as the samples; the model call is out (section 9). The blind run passed six of the seven marks it could judge; P7 failed on one row (section 10). Not in play yet.** Ryan read six sample jobs and said yes to starting from the place. This replaces sections 2 to 4 of `jobs.md`; its record of the first samples stays.
 
 ## 1. In short
 
@@ -69,7 +69,7 @@ It asks if the offers are good. **It cannot show if the party gets mixed up in t
 | Runs | at most three | one |
 
 Code draws the blind places first. The author may turn down a place with no natural asker, with a reason, and gets the next one drawn; more than three times is reported. The rows, towns and brief are committed before the blind run. No job is drawn again after it. Every example in the brief
-and the prompt is an odd row. `--check` shows, with no model, that no place or town is in both sets, that each place suits its town's land, and that each job's parts apply.
+and the prompt is an odd row. `JobSamplesTests` shows, with no model, that no place or town is in both sets, that each place suits its town's land, and that each job's parts apply.
 
 **The six old jobs mixed in,** the ones on Ryan's page:
 `20261224-004549-272-samples`: `sit-03-1`, `sit-10-1`, `sit-07-2`. `20261224-071928-272-min-length`: `sit-04-2`, `sit-03-1`, `sit-05-2`.
@@ -128,16 +128,17 @@ early. Before that I look into why six of the eight sample stories spoke of a cl
 - **What changes in the test, said before the blind set is read.** Section 4, step 2, is now code alone. P1 is held by the code checks and tests (every blind row keeps to the brief's lengths and slots, and Core takes every part). It is no longer a mark that a model could fail. All other marks stand. The blind
   "run" is `jobs samples --set blind`, no model, still once. Of the 10 minutes of GPU time, under one was used.
 
-## 10. The blind run (24 Dec): P7 failed, the rest passed
+## 10. The blind run (24 Dec): P7 failed, six marks passed, P1 not measured
 
 Run `20261224-150344-272-place-blind`, once, at commit `2cd0134a` (rows, towns and brief frozen in it).
 
 **Before it.** One author wrote the towns, another the twelve rows; no place was turned down. A fresh reader then checked all 22 rows for sameness and for truths not worth finding. It named one pair with nearly the same secret (hay cliff, mule ledge) and four other rows with a fault that would spoil the job (saffron field,
-coffin road, underwater crawl, book bindery). Each author mended their own rows once; mule ledge and saffron field got new truths. Nobody checked the whole table again after that.
+coffin road, underwater crawl, book bindery). Each author mended their own rows once; mule ledge and saffron field got new truths. I also changed the draw after I had
+seen the draft, so that a job's three people have names with different first letters. So the rows were mended against a reader's list before the freeze, and none after it until the marks were in.
 
 | Mark | Bar | Reader 1 | Reader 2 | |
 |---|---|---|---|---|
-| P1 Words (code checks and tests only, section 9) | 11 | 12 | 12 | pass |
+| P1 Words | 11 | | | not measured: the call it scored is gone (section 9) |
 | P2 Take | 8 | 10 | 11 | pass |
 | P3 New ones in the first six | 3 | 6 | 6 | pass |
 | P4 Care | 10 | 12 | 12 | pass |
@@ -150,6 +151,10 @@ coffin road, underwater crawl, book bindery). Each author mended their own rows 
   only seen at the place. That mend is not tested blind.
 - **The old six measure the reader:** both would take four of the six, so these were not harsher readers than before. Average rank, 1 the best: new 7.6 and 6.9, old 13.3 and 14.7.
 - **Not taken:** Five Times Dug Out (both: a chore quarrel that promises little) and The Field Over the Hedge (one: the task is to watch soil carted).
+- **The sheet was not blind to style:** the old six are short model text and the new ones are fuller hand-written text. So P3 and the ranks mostly say again what tuning said.
 - Ends of the twelve: 4 things, 3 persons, 3 places, 2 answers. A job costs no model call.
+- **One more fresh reader read the table as it is now, for sameness.** No two rows have the same secret, and one truth of 22 is not worth the walk (mule ledge: the choice is thin). Two pairs come to the same choice: cliff edge row and digging out store (a man thought selfish keeps others safe),
+  castle for sale and log raft camp (what was asked for is a grave). Eight pairs are near, and pay office is in the most of them. The reader before saw one of the two pairs as near and the other as only looking alike. Nothing was rewritten for it: these rows would no longer be the ones that the blind readers
+  judged. For the next rows: change pay office, digging out store, log raft camp and mule ledge first, never offer the two of a pair in one story, and do not use chalk strokes as the clue again.
 - **What this does not show:** whether the party gets mixed up in the trouble in play, or whether what is so comes out. The readers are models, not Ryan. And 127 places have no trouble yet.
 - **By the rule in section 7:** the row is mended, and the next blind run needs new places and towns. The table needs the rows in any case.

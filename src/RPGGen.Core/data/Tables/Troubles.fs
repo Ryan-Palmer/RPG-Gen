@@ -36,7 +36,7 @@ let troubles: Trouble list =
           { Look = "a young bricklayer with a baby on her arm"
             Pronouns = Pronouns.She }
         Why =
-          "The houses at {place} are shared out by lot, and nobody moves in until everybody has. {asker} has drawn one at last. An old couple who drew a safe house will not leave the end one, so she and the baby live over a stable."
+          "The houses at {place} are shared out by lot, and nobody moves in until everybody has moved out. {asker} has drawn one at last. One old couple will not leave the end house, so she and the baby live over a stable."
         Goal =
           "Go to {place} and get {first} and {second} to carry their bed out of the end house, so that everybody else can move in."
         End = TroubleEnd.Person
@@ -110,7 +110,7 @@ let troubles: Trouble list =
           { Look = "a retired glove maker with healed hands"
             Pronouns = Pronouns.She }
         Why =
-          "The brook at {place} comes up again in the baths at the inn. They cured {asker}'s hands after twenty years, and she sold her house to live beside them. Now people laugh that it is brook water, and the innkeeper may fill them in."
+          "The brook at {place} comes up in the baths at the inn. They cured {asker}'s hands after twenty raw years, and she sold her house to live beside them. Now people laugh that it is only brook water, and the innkeeper may close them."
         Goal = "Go to {place}, find out what is in that water that heals, and come and tell {asker}."
         End = TroubleEnd.Answer
         Thing = None
