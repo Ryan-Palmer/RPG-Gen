@@ -193,7 +193,7 @@ let private called (name: string) =
         Visual = $"the look of {name}" }
 
 /// Store this page and take its last steps, with `plotter`.
-let private pageWith voice plotter stories header page =
+let private storedWith voice plotter stories header page =
     let engraver = Pictures.none () |> Pictures.withPlotter plotter |> Pictures.withVoice voice
 
     engraver,
@@ -711,7 +711,7 @@ let tests =
                           let order = ConcurrentQueue<string>()
                           let voice = Voice.start (recording order) nobody stories ignore
                           let plotter: Plots.Plotter = fun _ _ -> task { order.Enqueue "plot" }
-                          let _, turn = pageWith voice plotter stories header page
+                          let _, turn = storedWith voice plotter stories header page
                           let! _ = turn
 
                           Expect.equal
@@ -767,7 +767,7 @@ let tests =
                                           "recorded"
                                   }
 
-                          let engraver, turn = pageWith voice plotter stories header page
+                          let engraver, turn = storedWith voice plotter stories header page
                           let! _ = turn
 
                           Expect.equal
@@ -816,7 +816,7 @@ let tests =
                               let people = [ first; called "Bert" ]
                               let clip person = Path.Combine(Store.folder stories header.Id, Clips.path person)
                               let voice = Voice.start slow nobody stories logged.Enqueue
-                              let engraver, turn = pageWith voice noPlot stories header (bringing people)
+                              let engraver, turn = storedWith voice noPlot stories header (bringing people)
                               do! started.Task.WaitAsync(TimeSpan.FromSeconds 5.0)
                               do! (Pictures.settled engraver).WaitAsync(TimeSpan.FromSeconds 5.0)
                               let! _ = turn
@@ -851,7 +851,7 @@ let tests =
                           let voice = Voice.start failing nobody stories logged.Enqueue
 
                           let _, turn =
-                              pageWith voice noPlot stories header (bringing [ called "Anna"; called "Bert" ])
+                              storedWith voice noPlot stories header (bringing [ called "Anna"; called "Bert" ])
 
                           let! result = turn
                           Expect.isOk result "the page"
