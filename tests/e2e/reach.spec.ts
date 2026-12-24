@@ -7,11 +7,18 @@ const phone = { width: 375, height: 812 };
 
 const ribbon = (page: BrowserPage, name: string) => page.locator(`.ribbon[data-panel="${name}"]`);
 
-/** Nothing in `part` reaches past the screen's sides. */
+/** Nothing in `part` reaches past the screen's sides. The panel lies askew, more so as it opens, which carries the rows far
+ *  below the fold sideways: it is measured straight, all in one go so that nothing is drawn between. */
 async function fits(page: BrowserPage, part: string) {
-  const past = await page.locator(part).evaluateAll((elements) =>
-    elements.filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map((element) => element.className),
-  );
+  const past = await page.locator("#panel").evaluate((panel: HTMLElement, part) => {
+    for (const animation of panel.getAnimations()) animation.finish();
+    panel.style.transform = "none";
+    const past = [...document.querySelectorAll(part)]
+      .filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+      .map((element) => element.className);
+    panel.style.transform = "";
+    return past;
+  }, part);
   expect(past).toEqual([]);
 }
 
@@ -95,6 +102,7 @@ test("the DM Screen's spoiler button keeps the focus, and its calls fit a phone"
   await page.locator(".screen-spoilers").press("Enter");
   await expect(page.locator(".screen-spoilers")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".screen-spoilers")).toBeFocused();
+  await expect(page.locator(".screen-beat").first()).toBeVisible(); // the arc is fetched after the press
   await fits(page, "#panel-body *");
 });
 

@@ -194,7 +194,9 @@ let applyEdit (edit: ArcEdit) (arc: Arc) : Arc =
             { entry with
                 Name = name
                 Role = role
-                Wants = wants })
+                Wants = wants
+                // Somebody else has no pronouns yet: whoever makes them on a page chooses (#323).
+                Pronouns = if Names.nameKey entry.Name = Names.nameKey name then entry.Pronouns else None })
     | NewFrontOwner(number, owner) ->
         arc
         |> updateAct number (fun act ->

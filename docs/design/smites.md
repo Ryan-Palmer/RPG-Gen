@@ -30,6 +30,7 @@ The attack's roll names both: "Pell attacks the Ogre with Longsword and Divine S
 
 - **Bonus Action:** in a round, a hero who also uses a Bonus Action feature (Lay on Hands, Divine Sense, Bardic Inspiration) makes a plain blow. The smite is refused with "one bonus action per round" and the slot is kept. This holds for all of these spells but True Strike and Flame Blade.
 - **One slot a turn** (SRD, line 9929): a round already plays one action for each hero, and no Bonus Action feature takes a spell slot. Outside a fight there is no such rule in code.
+- **No new order:** the hero repeats last round's blow without the spell, so no slot is spent unasked (#423). True Strike is free and is repeated as it was. So is an attack cantrip (Fire Bolt and the like) at one foe who still stands: never a spell that costs a slot, and never one with an area (Acid Splash), which could catch a friend. Foes count a smite as a blow from the hero who made it.
 - **Extra Attack** is not in the game (class features stop at level 3), so a turn has one swing with a weapon.
 - **Ensnaring Strike's hold** ends in a fight at the end of the round of the target's next turn: this round if that turn is still to come, else the next. The SRD holds for the whole Concentration, and a creature may spend an action to break free with a Strength (Athletics) check. Code gives foes no such order, so the full minute would have no way out.
 

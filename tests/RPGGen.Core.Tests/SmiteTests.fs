@@ -509,6 +509,75 @@ let fights =
               Expect.equal name "Dagger and True Strike" "an action, not a Bonus Action"
           }
 
+          test "with no new order the smite's blow is repeated, and spends no slot (#423)" {
+              let start = fighting Close plain
+              let combat = start.Combat |> Option.get
+              let sword = World.itemsHeldBy pell plain |> List.find (fun item -> item.Name = "Longsword") |> _.Id
+
+              let repeated current order =
+                  CombatOrders.withDefaults current combat [ order ] []
+                  |> fst
+                  |> List.find (fun next -> next.Actor = order.Actor)
+
+              let smite = cast pell "Pell smites the ogre with the Longsword" "divine-smite" [ ogre ]
+
+              Expect.equal
+                  (repeated start smite)
+                  (act pell "Pell keeps attacking Ogre" (Attack(ogre, Some sword)))
+                  "a plain blow with the same sword"
+
+              let shot = cast rhea "Rhea shoots the ogre" "ensnaring-strike" [ ogre ]
+              Expect.isTrue (repeated start shot).Kind.IsAttack "Ensnaring Strike too"
+
+              let truly = cast rhea "Rhea strikes true" "true-strike" [ ogre ]
+              Expect.equal (repeated start truly).Kind truly.Kind "True Strike costs nothing: the same again"
+
+              let dead = Evolve.fold start [ LifeChanged(ogre, Dead) ]
+              Expect.isTrue (repeated dead smite).Kind.IsDodge "no blow at the dead"
+          }
+
+          test "with no new order a free attack cantrip is cast again; a slot or an area is not (#423)" {
+              let start =
+                  fighting Close plain
+                  |> knowing rhea [ "fire-bolt"; "sacred-flame"; "acid-splash"; "guiding-bolt"; "light" ]
+
+              let combat = start.Combat |> Option.get
+
+              let repeated current spell targets =
+                  CombatOrders.withDefaults current combat [ cast rhea $"Rhea casts {spell}" spell targets ] []
+                  |> fst
+                  |> List.find (fun next -> next.Actor = rhea)
+                  |> _.Kind
+
+              for spell in [ "fire-bolt"; "sacred-flame" ] do
+                  Expect.equal
+                      (repeated start spell [ ogre ])
+                      (cast rhea "" spell [ ogre ]).Kind
+                      $"{spell} at the same foe again"
+
+              for spell, targets, why in
+                  [ "guiding-bolt", [ ogre ], "it costs a slot"
+                    "acid-splash", [ ogre ], "its area could catch a friend"
+                    "light", [ ogre ], "it harms nobody"
+                    "poison-spray", [ ogre ], "Rhea does not know it"
+                    "fire-bolt", [ pell ], "Pell is no foe" ] do
+                  Expect.isTrue (repeated start spell targets).IsDodge $"{spell}: {why}"
+
+              let dead = Evolve.fold start [ LifeChanged(ogre, Dead) ]
+              Expect.isTrue (repeated dead "fire-bolt" [ ogre ]).IsDodge "nothing at the dead"
+          }
+
+          test "a foe counts a smite as a blow from the one who made it (#423)" {
+              let start = fighting Close plain
+              let combat = start.Combat |> Option.get
+
+              // Equal claims but for the blow: the one who struck the ogre draws it.
+              let drawn who =
+                  CombatOrders.spreadTarget start combat [ cast who "the ogre" "divine-smite" [ ogre ] ] Map.empty ogre
+
+              Expect.equal (drawn pell, drawn rhea) (Some pell, Some rhea) "the nearest threat"
+          }
+
           test "a smite starts the fight Close, a shot with Ensnaring Strike starts it Near" {
               let start actor spell = Combat.partyAttacks 7UL 4 plain [ cast actor "the ogre" spell [ ogre ] ]
 

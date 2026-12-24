@@ -76,6 +76,8 @@ let documented =
       "deals --part 2 --label 328-deals-2"
       "deals score a,b,c"
       "deals --set talk --repeats 2 --label 328-talk"
+      "creatures --set blind --repeats 3 --label 406-blind"
+      "creatures --set tune --check"
       "jobs check"
       "jobs hubs --set confirm --repeats 3 --label L"
       "jobs taken --set confirm --repeats 3"
