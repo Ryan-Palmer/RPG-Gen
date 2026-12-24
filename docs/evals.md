@@ -99,6 +99,9 @@ fixture's state, not what the model sees: the slice gives class and level but no
 on the first one's roll, and look-alikes. Their labels (`chain:helps`, `chain:needs`, `chain:aims`, `no-chain`) are scored
 only on branch `claude/chained-checks-262-f37789`. Both were read after their runs, so a redesign needs a new unseen set.
 
+The redesign (#273, parked too) added `interpreter-folds.json` (62 lines, for tuning) and `interpreter-folds-blind.json` (141 lines).
+**Both are spent.** The same labels, scored only on branch `claude/plan-steps-273-ec0901`.
+
 ### Class feature sets (#27; written 10 Dec, before any run)
 
 Design: `docs/design/class-features.md`. The feature kind is in a request only when the player's words name a
@@ -2137,6 +2140,21 @@ An A/B with head and new side by side, in eval mode (example: the Resolver set):
 **Eval-mode runs are not compared with parallel-1 runs, or parallel-1 baselines, until the item noise at parallel
 2 is measured** (two copies of one build side by side, compared). Until then, both sides of an A/B run in the same
 mode. Latency and story-run timings are read only from play-mode runs.
+
+## Never across an engine change (#427; 24 Dec)
+
+LM Studio's engine (the llama.cpp runtime) went from **2.89.0 to 2.90.0** when it restarted after the crash at 22:39 on
+23 December. The first saved run on 2.90.0 is `20261223-225553-323-res-new`. #276 saw odds move by up to 0.12 across that
+line with nothing else changed; the cause is not proven.
+
+- Never judge a mark, or take a decision, from a base on one version and a new run on the other. Repeat the base, side by
+  side with the new run.
+- The same holds for any later change of the engine or of the model file.
+- `compare`, `jobs compare`, `images compare`, `latency` and `sameness` say so above their result when the runs recorded
+  different engines or model names (`Settings.Runtime`, `Model`), and name the runs that recorded no engine. It is a
+  warning: old runs stay readable. A run records the model's name only, not its file, so a new build under the same name
+  is not seen.
+- `images judge` records its engine since 24 Dec; its earlier runs have none.
 
 ## Noise and decisions
 

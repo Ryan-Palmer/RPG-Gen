@@ -17,7 +17,8 @@ let private wolfId = id "wolf"
 let private weapon name key equip : Setup.GearSpec =
     { Name = name
       Kind = Weapon key
-      Equip = equip }
+      Equip = equip
+      Count = 1 }
 
 let private pc name classKey (str, dex, con, int, wis, cha) skills gear : Setup.PcSpec =
     { Name = name

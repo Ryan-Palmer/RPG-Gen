@@ -34,26 +34,31 @@ let private scores str dex con int wis cha =
 let private dagger: Setup.GearSpec =
     { Name = "Dagger"
       Kind = Weapon "dagger"
+      Count = 1
       Equip = true }
 
 let private greataxe: Setup.GearSpec =
     { Name = "Greataxe"
       Kind = Weapon "greataxe"
+      Count = 1
       Equip = true }
 
 let private staff: Setup.GearSpec =
     { Name = "Quarterstaff"
       Kind = Weapon "quarterstaff"
+      Count = 1
       Equip = true }
 
 let private plate: Setup.GearSpec =
     { Name = "Plate"
       Kind = Armor "plate-armor"
+      Count = 1
       Equip = false }
 
 let private shield: Setup.GearSpec =
     { Name = "Buckler"
       Kind = Armor "shield"
+      Count = 1
       Equip = false }
 
 /// Una the barbarian, Lyra the bard, Cora the cleric, Dorn the druid, Bram the fighter, Kai the monk, Pell the paladin,
