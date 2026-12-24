@@ -634,6 +634,29 @@ the model's answers, with the same first bar.
 (bar 4 in 5), so a due event would wait about one page in six. No fresh set was made, and the call is not merged.
 What a later try needs first: #435, so that Core's place and the words agree.
 
+**An event one page later: does not solve it** (24 December, the coordinator's idea: an event begins only on a page
+that starts with the party at the place, never on the page that moves them). Counted on #391's labelled moves
+(`evals/labelled/who-gate*.json`), no GPU, no build: 136 of the 170 have a saved next page. Two blind readers for each
+half marked where the party is as each page ends (`spikes/events-336/next-page/`); a page they differ on is left out.
+
+| Where the event would be told | Cases | Party truly there | Party not there |
+|---|---|---|---|
+| Today: the page that moves them | 136 | 71 (54%) | 61 |
+| One page later | 124 | 89 (75%) | **29 (25%)** |
+
+- **Lost at once:** on 12 of 136 (9%) the next page moves the party on, so the event is not told. On 6 of the 12 they
+were truly there on the move page.
+- **It mends and it does not:** of 53 moves not there on the move page, 29 are there a page later and 24 are not. Of 63
+there, 3 are gone a page later.
+- **My own failed mark would not move.** The five followed cases of the call's run were all on a page that began with
+Core having the party there, and none moved them, so this rule allows all five. Of the 6 pages where both readers had
+the party gone, the event would still begin on 4 (bar 0).
+- **Limits:** the player lines are mostly scripted; the readers judged the first page with the second in view.
+
+**Advice: do not build it.** It costs a page's delay and about 1 event in 11, and still tells 1 in 4 to a party that is
+not there. #335 and #336 stay in the Backlog. What would help is Core's place agreeing with the words (#435), where both
+tries so far have failed.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
