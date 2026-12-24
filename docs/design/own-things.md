@@ -113,3 +113,20 @@ So "the page names the thing" rests on 3 pages. A fair check needs people for wh
 **A second and last set (coordinator), written before its run.** The marks are the same. `fair.fsx` holds the rule and `fair.tsv` the 20 places that it took, the first that fit in the order of a hash, one for each name and each story. Each person gets a thing; no earlier page or line says "club" or names the thing; nobody there has a club in their look or among their things; and Core starts a fight from the line, which is written by code ("Mira attacks Silas with the shortsword."). The part about looks was added after the first draw and before any play: 7 of its 20 people had a Club of their own from an old page, and the first mark could not fail on them. `fair.fsx score` counts: a page names the thing if a fight began and it says the thing's last word ("hook" for Boat Hook), and any page that says "club" or "cudgel" is read.
 
 **An old story that is carried on:** where a saved page has already told of somebody's club, a new page may tell of it again, though they have none now; that is left as it is.
+
+### The last set: the first mark passed, the second failed (24 December, once)
+
+Build from v2 `d481755e`, eval mode; `fair-played.jsonl`. Nothing is tuned from it.
+
+| Mark | Result | |
+|---|---|---|
+| No page gives that person a club that is not theirs | 0 of 20 pages | passed |
+| At least 15 pages name the thing they have | 8 | failed |
+
+A fight began on 9 of the 20 pages, and the person took up the expected thing on all 9. Of those, 8 name it.
+
+- **Named (8):** The Debt-Collector (cosh), Old Marrow (plank), Old Man Harl, Old Hobb and Salty Pete (boat hook), Old Tam (fishing knife), Elara the Smuggler (belaying pin), The Black Silt (cosh).
+- **A fight, not named (1):** The Ferryman (oar): the first blow killed them.
+- **No fight (11), so nobody took anything up:** Thistle, Slick-Eye, The Silent Toll, Silas the Mute, Silas, Kaelen, Captain Vane, Gravel-Tooth, Silas Vane, The Silversmith, Gammer Wen. The rule for the set checked that Core starts a fight from an attack action. It could not check that the turn makes one of the line, and on these pages none began. Their pages tell of a blow that misses, stops short, or finds nobody there.
+
+Why those 11 lines began no fight is not known: the script did not save the page's actions. All 20 people were Indifferent with one kind of line, so the attitude does not explain it. It is a question about how a plain attack line is read, not about whose thing it is.
