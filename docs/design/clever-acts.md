@@ -105,6 +105,8 @@ Seen runs (at most 3, to word the question; `20261224-012141-398-seen-1` is the 
 
 **What this does not show.** L2's mark is weak: v2 passes it too, because the storyteller already told of effects that the dice did not have. 13 of 15 against 6 of 10 is not a sure difference; L1 is the one that shows the change. L3 rests on 7 won fights, and v2 had no agreed case either, so the live runs do not show that #401's fault is gone; the simulated marks do that. The readers agreed on all 25 pages and on 9 of 10 fights. The runs were made before v2's dragon's breath was merged in.
 
+**When hiding ends (24 Dec, a second review).** Hidden outlasted Divine Spark, a shove, a grapple and the hero's own fall. It now ends with any act against a foe, won or lost (a trick counts when the edge question says that it aims at the foe), with any spell, and when the hero falls. Closing in, a refused act and hiding again do not end it.
+
 **With the dragon's breath (#407):** a hindrance or a foe thrown off balance has no effect on a breath, which makes no attack roll; the edge lasts for the attacks after it. The tries that decide a won fight play the breath and its recharge too.
 
 ## 5. For the coordinator to decide

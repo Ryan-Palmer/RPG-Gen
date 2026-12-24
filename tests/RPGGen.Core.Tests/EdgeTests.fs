@@ -259,6 +259,58 @@ let wonActs =
               Expect.equal (advantageOf banditId next) Normal "seen again"
           }
 
+          test "any act against a foe ends hiding, won or lost; hiding again and an act on nobody do not" {
+              let hidden = oneBandit |> give [ miraId, EdgeKind.Hidden ]
+
+              let endings answer kind rolls =
+                  let act = order miraId "tries it" kind
+                  let answers = answer |> Option.map (answered act) |> Option.defaultValue RulingAnswers.none
+
+                  (play answers [ miraId, rolls ] hidden [ act; dodge bramId; dodge banditId ]).Events |> ended
+
+              let seen = [ miraId, EdgeKind.Hidden ]
+              let strength = Contest(SkillCheck Athletics, banditId, SkillCheck Athletics)
+              let trick = check (SkillCheck SleightOfHand)
+
+              for rolls in [ [ 20; 1 ]; [ 1; 20 ] ] do
+                  for hold in [ Grapple; ShoveDown; PushAway ] do
+                      Expect.equal (endings (Some(ContestAnswer hold)) strength rolls) seen $"{hold} {rolls}"
+
+              for roll in [ 20; 1 ] do
+                  Expect.equal (endings (Some(EdgeAnswer(banditId, Hinder))) trick [ roll ]) seen $"a trick {roll}"
+
+                  Expect.isEmpty
+                      (endings (Some(EdgeAnswer(banditId, NoEdge))) trick [ roll ])
+                      $"no foe's business {roll}"
+
+                  Expect.isEmpty (endings None (check (SkillCheck Stealth)) [ roll ]) $"hiding again {roll}"
+          }
+
+          test "a hero who falls is not hidden, and is not when they are up again" {
+              let current = oneBandit |> withHp miraId 1 |> give [ miraId, EdgeKind.Hidden; banditId, EdgeKind.Open ]
+
+              let struck =
+                  play
+                      RulingAnswers.none
+                      [ banditId, [ 19; 18; 6; 6; 6 ] ]
+                      current
+                      [ order miraId "waits" (NoRoll "waits")
+                        dodge bramId
+                        order banditId "strikes" (Attack(miraId, None)) ]
+
+              Expect.equal struck.World.Characters[miraId].Life Down "she falls"
+
+              let edges (world: World) =
+                  world.Combat
+                  |> Option.bind _.Edges
+                  |> Option.defaultValue []
+                  |> List.map (fun edge -> edge.On, edge.Kind)
+
+              Expect.equal (edges struck.World) [ banditId, EdgeKind.Open ] "only the foe's edge is left"
+              let up = Evolve.fold struck.World [ LifeChanged(miraId, Alive) ]
+              Expect.equal (edges up) [ banditId, EdgeKind.Open ] "up again, in plain sight"
+          }
+
           test "Medicine, saving throws and a held hero's struggle are not asked about" {
               let asked current kind =
                   Edges.asked None current [ banditId ] (order miraId "tries it" kind) |> Option.isSome
@@ -370,6 +422,21 @@ let wonActs =
               Expect.equal (saves most) 0 "unhurt"
           }
 
+          test "told to give up, an unhurt foe saves when it is the last of several, not while another stands" {
+              let saves current =
+                  FoeAi.moraleWith None (dice [ thugId, [ 20 ]; banditId, [ 20 ] ]) [ thugId ] current current
+                  |> fst
+                  |> List.length
+
+              let two = arena |> fighting [ foe thugId Close; foe banditId Close ]
+              Expect.equal (saves two) 0 "another stands"
+              let slain = two |> update banditId (fun bandit -> { bandit with Life = Dead })
+              Expect.equal (saves slain) 1 "the other fell"
+              Expect.equal (saves (Evolve.fold two [ CombatantLeft(banditId, LeftHow.Fled) ])) 1 "the other fled"
+              Expect.equal (saves (Evolve.fold two [ AttitudeChanged(banditId, Indifferent) ])) 1 "the other yielded"
+              Expect.equal (saves (arena |> fighting [ foe thugId Close ])) 0 "it was always alone"
+          }
+
           test "a foe that holds when told to give up is not asked again" {
               let start = oneBandit |> withHp banditId 1
               let rolls, held = FoeAi.moraleWith None (dice [ banditId, [ 20 ] ]) [ banditId ] start start
@@ -428,7 +495,60 @@ let wonFights =
               Expect.isFalse (Combat.decided None 7UL 9 current []) "the captain may yet win"
           }
 
-          test "the same page plays the same way" {
-              let current = strong |> withHp banditId 3 |> fighting [ foe banditId Close ]
-              Expect.equal (page current).Outcome.Events (page current).Outcome.Events "the same events"
+          test "several foes, one of whom runs: the fight ends once, and each foe is paid for once" {
+              let current =
+                  strong
+                  |> withHp zombieId 1
+                  |> withHp banditId 1
+                  |> fighting [ foe zombieId Close; foe banditId Near ]
+
+              let play = page current
+              let after = play.Outcome.World
+              Expect.equal after.Characters[zombieId].Life Dead "the mindless one falls"
+
+              let events = play.Outcome.Events @ Combat.close after
+              let count test = events |> List.filter test |> List.length
+              Expect.equal (count ((=) (CombatantLeft(banditId, LeftHow.Fled)))) 1 "the bandit runs"
+              Expect.equal (count _.IsFightEnded) 1 "one end"
+              Expect.equal (count _.IsXpGained) current.Party.Length "XP once for each hero"
+
+              let paid =
+                  events
+                  |> List.collect (function
+                      | FoesPaid foes -> foes
+                      | _ -> [])
+
+              Expect.equal (List.sort paid) (List.sort [ zombieId; banditId ]) "both, once"
+              Expect.isNone (Evolve.fold after (Combat.close after)).Combat "over"
+          }
+
+          test "the tries leave the story's own dice alone" {
+              // The page beside the same round played by hand, with no tries before the foes' end.
+              let current =
+                  strong
+                  |> withHp zombieId 1
+                  |> withHp banditId 1
+                  |> fighting [ foe zombieId Close; foe banditId Close ]
+
+              let fight = current.Combat.Value
+
+              let ends =
+                  [ 1UL .. 20UL ]
+                  |> List.map (fun seed ->
+                      let given = [ dodge miraId; dodge bramId ]
+                      let streamOf = Initiative.streams seed 9 fight
+                      let chosen = FoeAi.foeOrders None streamOf current fight [] given
+                      let all, _ = CombatOrders.withDefaults current fight [] (given @ chosen)
+                      let round = Round.roundWith None streamOf Set.empty current all
+                      let saves, broke = FoeAi.moraleWith None streamOf round.Demanded current round.World
+                      let before = Evolve.fold round.World broke
+                      let finish = FoeAi.overcome streamOf before before.Combat.Value
+
+                      let played = (Combat.playRoundWith None seed 9 current [] [] given |> Option.get).Outcome
+                      Expect.isTrue (Combat.decided None seed 9 before all) "sixty tries were played"
+                      Expect.equal played.Rolls (round.Rolls @ saves) $"the same dice, seed {seed}"
+                      Expect.equal played.Events (round.Events @ broke @ finish) $"the same end, seed {seed}"
+                      finish |> List.filter (fun event -> event.IsCombatantLeft || event.IsAttitudeChanged))
+
+              Expect.isGreaterThan (ends |> List.distinct).Length 1 "the bandit's end is drawn from those dice"
           } ]

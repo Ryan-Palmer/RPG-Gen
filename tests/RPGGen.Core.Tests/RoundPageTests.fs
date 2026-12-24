@@ -649,6 +649,31 @@ let fleeTests =
                     Expect.equal play.Defaulted [ bramId ] "code gave Bram's order"
                 }
 
+                test "a member with no order does not run when the party cannot leave that way" {
+                    let nowhere = act miraId "runs" (Flee(LocationId "nowhere"))
+
+                    let play =
+                        Combat.playRoundWith
+                            None
+                            11UL
+                            4
+                            (ready same)
+                            []
+                            [ act bramId "strikes" (Attack(wolfId, None)) ]
+                            [ nowhere ]
+                        |> Option.get
+
+                    let bram = play.Orders |> List.filter (fun order -> order.Actor = bramId) |> List.map _.Kind
+                    Expect.equal bram [ Attack(wolfId, None) ] "Bram fights on"
+
+                    Expect.isFalse
+                        (play.Outcome.Rolls
+                         |> List.exists (function
+                             | Refused(who, _) -> who = bramId
+                             | _ -> false))
+                        "and does not lose his turn"
+                }
+
                 test "one who is down or cannot act is carried, and nobody strikes at them" {
                     let held =
                         ready (fun id character ->

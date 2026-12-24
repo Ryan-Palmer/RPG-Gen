@@ -79,6 +79,11 @@ let private chosenAt difficulty (current: World) =
 
 let private chosen = chosenAt hard
 
+let private dodge id : PlannedAction =
+    { Actor = id
+      Intent = "keeps on guard"
+      Kind = Dodge "on guard" }
+
 let private breath: PlannedAction =
     { Actor = dragonId
       Intent = "breathes"
@@ -291,6 +296,29 @@ let returning =
 
               Expect.isTrue (seen |> List.exists (fst >> (=) (Some 0))) "it was spent for a while"
               Expect.isTrue (seen |> List.exists (fst >> (=) (Some 1))) "it came back"
+          }
+
+          test "counts when code asks whether the fight is won (#401): not while a breath can still fell a hero" {
+              let current hp dragonHp =
+                  lair
+                  |> withHp miraId hp
+                  |> withHp bramId hp
+                  |> change dragonId (fun dragon ->
+                      { dragon with
+                          Hp = { dragon.Hp with Current = dragonHp } })
+                  |> fight 3 Close
+
+              let decided difficulty world = Combat.decided difficulty 7UL 9 world []
+              Expect.isFalse (decided hard (current 40 12)) "its breath is ready"
+              Expect.isTrue (decided None (current 40 12)) "it never breathes below Hard"
+
+              let play =
+                  Combat.playRoundWith hard 7UL 9 (current 200 1) [] [] [ dodge miraId; dodge bramId ] |> Option.get
+
+              let after = play.Outcome.World
+              Expect.exists play.Orders _.Kind.IsBreathe "it breathes"
+              Expect.isTrue (decided hard (current 200 1)) "and is beaten all the same"
+              Expect.isSome (Combat.ending after after.Combat.Value) "the fight ends on that page"
           }
 
           test "is ready again when a new fight begins" {

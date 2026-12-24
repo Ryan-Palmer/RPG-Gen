@@ -183,4 +183,29 @@ let tests =
 
               let acts, _ = played "STAY" "Mira strikes and runs." both
               Expect.equal acts [ mira, Attack(CharacterId "wolf", None); mira, Flee cave ] "a blow, then away"
+          }
+
+          test "the exit the orders name is everyone's, whatever a hero's own order says" {
+              let twoWays: Orders.RoundOrders =
+                  { Orders = [ order "mira" run ]
+                    Leave = Some(ExitId "harbour") }
+
+              let harbour = Flee(LocationId "harbour")
+              let acts, _ = played "GO" "We run for the harbour!" twoWays
+              Expect.equal acts [ mira, harbour; bram, harbour ] "one way out"
+          }
+
+          test "words, or a try the rules forbid, are no reason to stay until the hero is asked" {
+              for kind in [ Orders.OrderKind.Talk "calls out"; Orders.OrderKind.Impossible "no magic" ] do
+                  let orders: Orders.RoundOrders =
+                      { Orders = [ order "mira" run; order "bram" kind ]
+                        Leave = None }
+
+                  let input = "Mira runs. Bram shouts at the wolf."
+                  Expect.equal (asked input orders) [ bram ] "Bram is asked"
+                  let going, _ = played "GO" input orders
+                  Expect.contains going (mira, Flee cave) "Mira runs"
+                  let staying, _ = played "STAY" input orders
+                  Expect.contains staying (mira, stays "Bram") "he stays when he says so"
+                  Expect.isFalse (staying |> List.exists (fun (_, kind) -> kind.IsDodge)) "and keeps his one act"
           } ]
