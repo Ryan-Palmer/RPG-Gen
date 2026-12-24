@@ -44,7 +44,7 @@ Without the two unfair lines, head in round 2 is 39 of 48 outside a fight, not 3
 | The act's words name the cast | 15 | 1 |
 | They paraphrase it | 2 | 36 |
 
-This is a link and not yet a proof: the 54 answers come from six lines, and all 36 lost ones from three of them. Outside a fight the link is weak (44 of 87 against 36 of 153 cast by the Interpreter). `spikes/plain-casts-441/intents.fsx` counts it.
+**Refuted by the tuning run (section 6).** This was a link and not yet a proof: the 54 answers come from six lines, and all 36 lost ones from three of them. Outside a fight the link is weak (44 of 87 against 36 of 153 cast by the Interpreter). `spikes/plain-casts-441/intents.fsx` counts it.
 
 Both prompts also list the kinds without Cast. It is told only in the note after the player's words. In a fight the prompt has "never add a spell" since #397, and Impossible covers "a second action in the same round", which is the reason most of the refusals give. #404's runs are older than "never add a spell".
 
@@ -72,3 +72,35 @@ If A fails in a fight, the next step is the cast question there, not a second wo
 Reported, no mark: members given something to do who got no act, at head and new.
 
 One tuning run on 22 spent lines of #404 (`tune.json`). If only R1 fails: stop, and the design of the cast question for fights goes to the coordinator; no second wording. If another mark fails: no second blind set for the same cure.
+
+## 6. The tuning run (24 Dec, `20261224-175221-441-tune`, eval mode, 3 repeats, new build only): the blind set is not spent
+
+| Spent lines | Right |
+|---|---|
+| Casts outside a fight (13 lines) | 35 of 39 (head in #404's rounds: 66 of 78) |
+| Casts in a fight (3 lines) | 0 of 9 (head 0) |
+| Unknown spells to be refused (6 lines) | 18 of 18 |
+
+- **The lead of section 3 was wrong.** In a fight the act now names the spell in 9 of 9 answers, and all 9 are Impossible: "has already used her action to cast a spell this round", "a second action in the same round". The words of the act do not decide the kind.
+- **The note's second sentence did not help.** One refusal quotes it ("the rules state a caster gets no act of their own from a cast"). Garrick and Shen still got orders in 3 of 3 answers to Bless.
+- **Outside a fight, A trades one loss for another.** The Interpreter casts by itself in 29 of 39 answers, but Mage Armor on himself is refused 3 times in 3 (head has it right 6 of 6, by the cast question). The question is not asked about an Impossible act.
+- **B works on the line it was for:** Mage Hand 3 of 3, by the question (head 0 of 6).
+
+R1 cannot be expected to pass with this build and R3's stray orders would fail, so the blind run was not started. The set stays unseen.
+
+## 7. Proposal: the cast question in a fight too (not built)
+
+**Drop A, keep B, add C.** No prompt changes then, so #440 and the cassettes are not touched.
+
+**C1. When code asks.** In a fight, after `orderChecks`, and outside one: also about an act the Interpreter called Impossible. In a fight only when the words say "casts <spell>" of that member (`saysCast`), who knows the spell. The acts: Impossible, an attack when the spell harms, no roll, Dodge, or an easy check. All 36 known-spell losses in #404's fights are of these kinds (24 Impossible, 12 attacks). A refusal written by code's own checks is not asked about.
+
+**C2. The question** is #333's, unchanged: twice, in both orders, and both must agree on the people. Core then checks slot, armour and targets, so a cast that cannot be paid for is still refused, with the true reason. Someone dead or not here is not in the list, so that refusal stands.
+
+**C3. Stray orders, by code.** When a member is a target of the cast and the player's words give them no more than their name, their order is dropped and code plays its default, as for anyone left out. This is what stops "Odo is the one casting the spell, not Shen" from costing Shen his turn.
+
+**Risks.**
+- The Interpreter's fair refusals ("she has no staff") may become casts. For Light that is mild; the question's answer is final.
+- `told` was written for smites and cuts a list of names into clauses. C3 needs its own tests on lists ("himself, Garrick and Shen"), and an offline count over the saved fight orders that no order somebody gave is dropped.
+- Two more calls on such a page. They are rare: 3 of the 30 plain casts in saved play were in a fight.
+
+**Marks:** section 5's, with the same unseen set, and one more: **R6**, over the saved fight-orders answers, C3 drops no order the labels ask for (offline, before the run).
