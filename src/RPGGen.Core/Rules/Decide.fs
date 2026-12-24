@@ -1291,6 +1291,13 @@ let private changesNothing (world: World) (accepted: Op list) (op: Op) =
     | CreateCharacter spec -> Names.isNamedPerson spec.Name && List.contains op accepted
     | _ -> false
 
+/// Of the ops in `Applied.Idle`, those that are the same money twice (`TreasureCoin`): `changesNothing` never takes a sum
+/// of coin or an item made.
+let sameMoney (idle: Op) =
+    match idle with
+    | ChangeGold(_, cp) -> cp <> 0
+    | idle -> idle.IsCreateItem
+
 /// Ops applied in order (`applyInOrder`): the world after them, their events, the rejected ops, and each accepted op
 /// with the world it was decided against, in answer order (#251: by position, so two equal ops stay two). `Lowered`: the whole answer as applied and what the page tells of it, when a finished quest's
 /// reward was brought down (`PageLimit.lowered`, #312).
@@ -1299,16 +1306,23 @@ type Applied =
         World: World
         Events: Event list
         Rejected: Rejection list
-        /// Refused ops that would have changed nothing (`changesNothing`, #325), each with its position in the answer:
-        /// not in Rejected.
+        /// Refused ops the answer is right without, each with its position in it: those that would have changed nothing
+        /// (`changesNothing`, #325) and the same money twice (`TreasureCoin`, #413). Not in Rejected, so not repaired.
         Idle: (int * Rejection) list
         Accepted: (Op * World) list
         Lowered: PageLimit.Lowered option
     }
 
-/// One pass of `applyInOrder`: an op with reasons beside it is rejected with them, unseen by the rules.
+/// What the whole answer showed of an op, before the rules see it.
+type private Verdict =
+    | Unjudged
+    | Refused of reasons: string list
+    /// The same money as a treasure in the answer (`TreasureCoin`): dropped, not repaired.
+    | Repeats
+
+/// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
 /// Also returns each accepted op with its position.
-let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) list) =
+let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list) =
     // The page denials judge these ops together (#244): a purchase or a completed quest among them.
     let ctx =
         { ctx with
@@ -1345,8 +1359,12 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
 
     let start = world
 
-    let folder (ctx: Context, world, events, (rejections, idle), accepted) (index, (op, forced)) =
-        let decided = if List.isEmpty forced then decideFrom start ctx world op else Error forced
+    let folder (ctx: Context, world, events, (rejections, idle), accepted) (index, (op, verdict)) =
+        let decided =
+            match verdict with
+            | Unjudged -> decideFrom start ctx world op
+            | Refused reasons -> Error reasons
+            | Repeats -> Error [ "the same money as a treasure in this answer" ]
 
         match decided with
         | Ok decided ->
@@ -1369,7 +1387,9 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
             let refused = { Op = op; Errors = errors }
 
             let refusals =
-                if changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op then
+                if
+                    verdict = Repeats || changesNothing world (accepted |> List.map (fun (_, earlier, _) -> earlier)) op
+                then
                     rejections, idle @ [ index, refused ]
                 else
                     rejections @ [ refused ], idle
@@ -1387,7 +1407,7 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * string list) 
       Lowered = None },
     accepted
 
-/// The ops of an answer without those that would have changed nothing (`Applied.Idle`, by position).
+/// The ops of an answer without those it is right without (`Applied.Idle`, by position).
 let private withoutIdle (applied: Applied) (ops: Op list) =
     let idle = applied.Idle |> List.map fst |> Set.ofList
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
@@ -1398,16 +1418,18 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
-/// the repair is then asked for the whole answer again. `judged`: the ops, each with the reasons it stays rejected for;
+/// the repair is then asked for the whole answer again. `judged`: the ops, each with what was found of it so far;
 /// `down`: a sum was lowered already.
 [<TailCall>]
 let rec private settled
     (ctx: Context)
     (world: World)
-    (judged: (Op * string list) list)
+    (judged: (Op * Verdict) list)
     (down: bool)
     (applied: Applied, accepted)
     =
+    let refuse = List.map (fun (index, reason) -> index, Refused [ reason ])
+
     let unearned =
         match ctx.Denials with
         | Some denials ->
@@ -1416,12 +1438,12 @@ let rec private settled
                 match Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op) with
                 | [] when not down ->
                     let idle = applied.Idle |> List.map (fun (_, refused) -> refused.Op)
-                    TreasureCoin.again idle accepted applied.World
-                | unearned -> unearned
-            | duplicates -> duplicates
+                    TreasureCoin.again idle accepted applied.World |> List.map (fun index -> index, Repeats)
+                | unearned -> refuse unearned
+            | duplicates -> refuse duplicates
         | None -> []
 
-    let found = if unearned.IsEmpty then PageLimit.over accepted applied.World else unearned
+    let found = if unearned.IsEmpty then refuse (PageLimit.over accepted applied.World) else unearned
 
     match found with
     | [] ->
@@ -1436,19 +1458,21 @@ let rec private settled
             let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
             let idle = Map.ofList applied.Idle
 
-            let reasons, _ =
-                ops
+            let verdicts, _ =
+                judged
                 |> List.indexed
                 |> List.mapFold
-                    (fun (rejected: Rejection list) (index, _) ->
+                    (fun (rejected: Rejection list) (index, (_, verdict)) ->
                         match idle.TryFind index with
-                        | Some refused -> refused.Errors, rejected
-                        | None when stood.Contains index -> [], rejected
-                        | None -> rejected.Head.Errors, rejected.Tail)
+                        | Some _ when verdict = Repeats -> Repeats, rejected
+                        | Some refused -> Refused refused.Errors, rejected
+                        | None when stood.Contains index -> Unjudged, rejected
+                        | None -> Refused rejected.Head.Errors, rejected.Tail)
                     applied.Rejected
 
             let judged =
-                List.zip fair reasons |> List.choose (fun (op, reasons) -> op |> Option.map (fun op -> op, reasons))
+                List.zip fair verdicts
+                |> List.choose (fun (op, verdict) -> op |> Option.map (fun op -> op, verdict))
 
             settled ctx world judged true (applyPass ctx world judged)
     | found ->
@@ -1456,7 +1480,7 @@ let rec private settled
 
         let judged =
             judged
-            |> List.mapi (fun index (op, reasons) -> op, reasons @ (found.TryFind index |> Option.toList))
+            |> List.mapi (fun index (op, verdict) -> op, found.TryFind index |> Option.defaultValue verdict)
 
         settled ctx world judged down (applyPass ctx world judged)
 
@@ -1468,7 +1492,7 @@ let rec private settled
 /// the page's limit (#271); the story's setup, the arc and table answers are neither. Last, what a companion sold to the
 /// party or paid it as a reward is no longer theirs to take back (`Companions.givenForGood`, #324).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
-    let judged = ops |> List.map (fun op -> op, [])
+    let judged = ops |> List.map (fun op -> op, Unjudged)
     let applied, accepted = applyPass ctx world judged
 
     let applied =
@@ -1484,7 +1508,7 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
         Events = applied.Events @ given }
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops
-/// (with those that would have changed nothing: only the Resolver's answers let them pass).
+/// (with those in `Idle`: only the Resolver's answers let them pass).
 let applyOps (ctx: Context) (world: World) (ops: Op list) =
     let applied = applyInOrder ctx world ops
     applied.World, applied.Events, applied.Rejected @ List.map snd applied.Idle

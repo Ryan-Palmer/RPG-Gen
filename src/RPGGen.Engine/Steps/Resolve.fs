@@ -46,7 +46,8 @@ type Attempt =
         Rejected: Rejection list // by the rules (Decide)
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
-        /// "idledropped" (refused, and would have changed nothing: `Decide.Applied.Idle`, #325).
+        /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
+        /// the same money twice, #413).
         Dropped: (string * Op) list
     }
 
@@ -63,7 +64,7 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// Results the dice already fixed are code's too (#133, Rulings): ops for what the mechanics applied (a won shove's
 /// Prone, a drunk potion), a hero's conditions (#281) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts). A refused op that
-/// would have changed nothing goes last, so it calls for no repair (#325, Decide.Applied.Idle).
+/// would have changed nothing, or is the same money twice, goes last, so it calls for no repair (#325, #413, Decide.Applied.Idle).
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
@@ -97,6 +98,8 @@ let attempt
             let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
             kept, raw.Beat, raw.Summary
 
+    let twice, idle = paid.Idle |> List.map snd |> List.partition Decide.sameMoney
+
     { Resolution =
         { raw with
             Beat = beat
@@ -111,7 +114,8 @@ let attempt
         @ under "companionheld" companionHeld
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
         @ under "pricefixed" priceFixed
-        @ under "idledropped" (paid.Idle |> List.map snd) }
+        @ under "idledropped" idle
+        @ under "moneydropped" twice }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
