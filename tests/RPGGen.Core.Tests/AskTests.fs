@@ -165,6 +165,17 @@ let tests =
                   "its save"
           }
 
+          test "Revivify cannot be cast, and the answer says so (#409)" {
+              let text = Expect.wantSome (ask "what does revivify do?") "answered"
+
+              Expect.stringContains
+                  text
+                  "It cannot be cast in this game: nothing brings back the dead. Trying spends no slot."
+                  "as the cast is refused"
+
+              Expect.isFalse (text.Contains "The story tells") "the story does not tell it"
+          }
+
           test "a narrated spell has its own sentence, never a broken one (#146)" {
               let text = Expect.wantSome (ask "what does light do?") "answered"
               Expect.stringContains text "The story tells what it does." "its sentence"
