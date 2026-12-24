@@ -32,6 +32,8 @@ let private outcome kind told coin more : DealSet.Outcome =
       Input = ""
       Narration = ""
       Requested = []
+      DealAsked = None
+      DealDropped = None
       Error = None }
 
 let private passed outcomes = DealSet.marks outcomes |> List.map _.Passed

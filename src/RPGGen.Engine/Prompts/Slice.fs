@@ -154,7 +154,7 @@ let private settled (world: World) (pages: Page list) : string list =
           "SINCE THE LAST PAGE, bought and sold (settled: paid and handed over, and the purses and packs above already show it):"
           for trader, line in deals do
               let from = world.Characters.TryFind trader |> Option.map _.Name |> Option.defaultValue "a trader"
-              // The ledger speaks to the reader: "You paid Hesper Pell 1 gold. Hesper Pell gave Bram some rope."
+              // The deal speaks to the player: "You paid Hesper Pell 1 gold. Hesper Pell gave Bram some rope."
               let told = if line.StartsWith "You " then "The party " + line.Substring 4 else line
               $"- With {from}: {told}" ]
 

@@ -102,7 +102,7 @@ let private offers =
 
               Expect.equal
                   entry.Line
-                  (Some "You paid Hesper Pell 7 gold. Hesper Pell gave Mira a hooded lantern and 20 torches.")
+                  (Some "You paid 7 gold, and Mira came away with a hooded lantern and 20 torches.")
                   "the ledger"
           }
 
@@ -137,7 +137,7 @@ let private offers =
                     "You gave Hesper Pell Garnet. Hesper Pell gave Mira a hooded lantern."
                     "a gift", { empty with Sold = garnet }, "You gave Hesper Pell Garnet." ] do
                   let _, entry, _ = taken [] market hesper deal
-                  Expect.equal entry.Line (Some line) kind
+                  Expect.equal entry.Told (Some line) kind
 
               // A trader the story only calls "the pedlar" starts a sentence like anybody else.
               let hesperNamed =
@@ -150,7 +150,7 @@ let private offers =
                           ) }
 
               let _, entry, _ = taken [] hesperNamed hesper { empty with Sold = garnet; Coin = -10 }
-              Expect.equal entry.Line (Some "You gave the pedlar Garnet. The pedlar paid Mira 10 gold.") "a capital"
+              Expect.equal entry.Told (Some "You gave the pedlar Garnet. The pedlar paid Mira 10 gold.") "a capital"
           }
 
           test "a new ranger's arrows are sold as their lot of 20; a few arrows are not" {
@@ -187,7 +187,7 @@ let private offers =
                           Coin = -1 }
 
               Expect.equal (gold after mira) (gold armed mira + 1) "1 gold for them"
-              Expect.stringStarts (Expect.wantSome entry.Line "a line") "You gave Hesper Pell 20 arrows." "the ledger"
+              Expect.stringStarts (Expect.wantSome entry.Line "a line") "You gave 20 arrows" "the ledger"
 
               // A few left of them, and the single "Arrows" of a story from before #419.
               for left in [ 5; 1 ] do
@@ -260,7 +260,7 @@ let private offers =
 
               let _, entry, after = taken [] market hesper deal
               Expect.equal (gold after bram - gold market bram, gold after mira - gold market mira) (10, 0) "to Bram"
-              Expect.stringEnds (entry.Line |> Option.defaultValue "") ". Hesper Pell paid Bram 10 gold." "the ledger"
+              Expect.stringEnds (entry.Line |> Option.defaultValue "") "and Bram came away with 10 gold." "the ledger"
 
               let dead = Evolve.fold market [ LifeChanged(bram, Dead) ]
 
@@ -722,8 +722,8 @@ let private newShops =
 
                   entry.Line
 
-              Expect.stringStarts (Expect.wantSome (sold 1) "one") "You gave Hesper Pell a handaxe" "one"
-              Expect.stringStarts (Expect.wantSome (sold 3) "three") "You gave Hesper Pell 3 handaxes" "three"
+              Expect.stringStarts (Expect.wantSome (sold 1) "one") "You gave a handaxe" "one"
+              Expect.stringStarts (Expect.wantSome (sold 3) "three") "You gave 3 handaxes" "three"
           }
 
           test "a deal at the counter leaves the page's whole limit for the next answer" {

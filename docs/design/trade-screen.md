@@ -235,7 +235,7 @@ The times are estimates from the narrator's call (0.89 s a page in play).
 
 ## 8. On the page
 
-- **One line for each closed deal,** under the page's text, in the hand of a ledger: "You gave Hesper Pell a crowbar and paid Hesper Pell 4 gold. Hesper Pell gave Mira a hooded lantern." Code writes it.
+- **One line for each closed deal,** under the page's text, in the hand of a ledger: "You gave a crowbar and paid 4 gold, and came away with a hooded lantern." Code writes it.
 - **No turn, and no story time.** Clocks do not move, nobody attacks, and no picture is drawn. A slow player may browse for an hour.
 - It is in the Journal and in the bound book too.
 - **The next page is told** in one line: what changed hands at the counter, and that it is settled. Without that the storyteller would not know. With it, there is a risk that the Resolver charges for it again. That is the main thing step 1 has to measure.

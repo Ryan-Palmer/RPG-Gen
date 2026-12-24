@@ -305,6 +305,9 @@ type CounterEntry =
         Trader: CharacterId
         /// The deal in the ledger's words; None when nothing changed hands.
         Line: string option
+        /// The same deal for whoever writes the next page (#471), with who gave and who paid named on both sides. None when
+        /// nothing changed hands, and in stories saved before it: they are told `Line`.
+        Told: string option
         Roll: RollResult option
         /// True: the deal before it is taken back, and `Events` are what stays of it (a roll made stays made).
         TakesBack: bool

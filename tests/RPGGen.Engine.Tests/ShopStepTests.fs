@@ -79,6 +79,7 @@ let tests =
               let entry line takesBack : CounterEntry =
                   { Trader = smith
                     Line = line
+                    Told = None
                     Roll = None
                     TakesBack = takesBack
                     Events = [] }
@@ -90,15 +91,24 @@ let tests =
                   [ { pages.Head with
                         Counter = Some entries } ]
 
-              let bought = entry (Some "You paid Ada Forge 2 gold. Ada Forge gave Bram a dagger.") false
+              let bought = entry (Some "You paid 2 gold, and Bram came away with a dagger.") false
 
               for slice in slices (dealt [ bought ]) do
                   Expect.stringContains slice "SINCE THE LAST PAGE" "said"
 
                   Expect.stringContains
                       slice
-                      "- With Ada Forge: The party paid Ada Forge 2 gold. Ada Forge gave Bram a dagger."
+                      "- With Ada Forge: The party paid 2 gold, and Bram came away with a dagger."
                       "the ledger's line"
+
+              // What names who paid goes before the ledger's line, which a story saved before it still tells (#471).
+              let named =
+                  { bought with
+                      Told = Some "You paid Ada Forge 2 gold." }
+
+              for slice in slices (dealt [ named ]) do
+                  Expect.stringContains slice "- With Ada Forge: The party paid Ada Forge 2 gold." "who paid"
+                  Expect.isFalse (slice.Contains "came away") "not both"
 
               let plain = slices pages
               Expect.equal (slices (dealt [])) plain "no deal: the same to the byte"

@@ -372,14 +372,34 @@ let private counted (item: Item) (count: int) =
         | [| head; rest |] -> $"{count} {plural head} of {rest}"
         | _ -> $"{count} {plural name}"
 
-/// The deal in words, for the reader's ledger and for whoever writes the next page (#471): who gave and who paid is said
-/// for each side, because a page told only that Pip "came away with 4 gold" let Pip pay it. The party is "You".
-let private ledger (trader: Character) (receiver: Character) (deal: Deal) got given =
-    let words goods = goods |> List.map (fun (good: Good, lots) -> counted good.Item (lots * good.Lot)) |> Names.joinAnd
+let private goodsWords goods = goods |> List.map (fun (good: Good, lots) -> counted good.Item (lots * good.Lot))
 
+/// The deal for the reader, under the trader's name.
+let private ledger (receiver: Character) (deal: Deal) got given =
+    let gave =
+        [ if not (List.isEmpty given) then
+              "gave " + Names.joinAnd (goodsWords given)
+          if deal.Coin > 0 then
+              $"paid {deal.Coin} gold" ]
+
+    let took =
+        [ yield! goodsWords got
+          if deal.Coin < 0 then
+              $"{-deal.Coin} gold" ]
+
+    let first = if gave.IsEmpty then "You gave nothing" else "You " + Names.joinAnd gave
+
+    if took.IsEmpty then
+        $"{first}."
+    else
+        $"{first}, and {receiver.Name} came away with {Names.joinAnd took}."
+
+/// The deal for whoever writes the next page (#471): who gave and who paid is said for each side, because a page told only
+/// that Pip "came away with 4 gold" let Pip pay it. The party is "You", as in the ledger.
+let private told (trader: Character) (receiver: Character) (deal: Deal) got given =
     let side (giver: string) (taker: string) goods coin =
         [ if not (List.isEmpty goods) then
-              $"gave {taker} {words goods}"
+              $"gave {taker} {Names.joinAnd (goodsWords goods)}"
           if coin > 0 then
               $"paid {taker} {coin} gold" ]
         |> function
@@ -505,9 +525,10 @@ let offer (rng: Rng) (world: World) (trader: CharacterId) (deal: Deal) : Result<
             weigh terms deal.Coin
             |> Result.requireSome $"""{person.Name} will not bargain: {terms.Firm |> Option.defaultValue ""}."""
 
-        let entry line roll events (shop: Shop) =
+        let entry deal roll events (shop: Shop) =
             { Trader = trader
-              Line = line
+              Line = deal |> Option.map fst
+              Told = deal |> Option.map snd
               Roll = roll
               TakesBack = false
               Events = events @ [ ShopSet(trader, shop) ] }
@@ -517,9 +538,9 @@ let offer (rng: Rng) (world: World) (trader: CharacterId) (deal: Deal) : Result<
         let closed roll change =
             let events, after = close world trader shop deal goods sold
 
-            let line = ledger person receiver deal (goodsOf stock @ goodsOf goods) (goodsOf sold)
+            let got, given = goodsOf stock @ goodsOf goods, goodsOf sold
 
-            entry (Some line) roll events (change after)
+            entry (Some(ledger receiver deal got given, told person receiver deal got given)) roll events (change after)
 
         let soured (shop: Shop) = { shop with Mood = colder world shop }
         let haggled (shop: Shop) = { shop with Haggled = Some(day world) }
@@ -554,6 +575,7 @@ let lastDeal (trader: CharacterId) (page: Page) =
 let takeBack (before: World) (deal: CounterEntry) : CounterEntry =
     { Trader = deal.Trader
       Line = None
+      Told = None
       Roll = None
       TakesBack = true
       Events =
@@ -769,4 +791,4 @@ let settledSince (pages: Page list) =
     |> Option.bind _.Counter
     |> Option.defaultValue []
     |> CounterEntry.standing
-    |> List.choose (fun entry -> entry.Line |> Option.map (fun line -> entry.Trader, line))
+    |> List.choose (fun entry -> entry.Told |> Option.orElse entry.Line |> Option.map (fun line -> entry.Trader, line))

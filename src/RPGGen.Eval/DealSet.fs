@@ -110,7 +110,7 @@ let page (scene: Scene) : Result<Page, string> =
 /// The same page, its deal in the purses and packs but told to nobody: the arm without the line.
 let untold (page: Page) =
     { page with
-        Counter = page.Counter |> Option.map (List.map (fun entry -> { entry with Line = None })) }
+        Counter = page.Counter |> Option.map (List.map (fun entry -> { entry with Line = None; Told = None })) }
 
 /// Why the second purchase could not be paid for after the deal: no listed price, or more than the receiver has.
 let unpayable (scene: Scene) (page: Page) =
@@ -153,12 +153,15 @@ type Outcome =
         Input: string
         Narration: string
         Requested: Op list
+        /// Question B's counters: how often it was asked, and the ops it dropped. Runs before #471 do not hold them.
+        DealAsked: float option
+        DealDropped: float option
         /// Why there is no page.
         Error: string option
     }
 
 let private outcome (scene: Scene) (told: bool) (before: Page) (played: Result<Page, string>) =
-    let line = before.Counter |> Option.defaultValue [] |> List.tryPick _.Line |> Option.defaultValue ""
+    let line = before.Counter |> Option.defaultValue [] |> List.tryPick _.Told |> Option.defaultValue ""
 
     let price =
         scene.Second
@@ -179,6 +182,8 @@ let private outcome (scene: Scene) (told: bool) (before: Page) (played: Result<P
           Input = scene.Input
           Narration = ""
           Requested = []
+          DealAsked = None
+          DealDropped = None
           Error = Some error }
     | Ok page ->
         let was = Evolve.ofPages [ before ]
@@ -203,6 +208,8 @@ let private outcome (scene: Scene) (told: bool) (before: Page) (played: Result<P
           Input = scene.Input
           Narration = page.Narration
           Requested = page.Requested
+          DealAsked = page.Timings.TryFind "dealasked"
+          DealDropped = page.Timings.TryFind "dealdropped"
           Error = None }
 
 /// Both arms of a scene, one after the other: with the line first in every other scene.
