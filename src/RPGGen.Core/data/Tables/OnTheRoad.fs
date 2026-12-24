@@ -41,7 +41,7 @@ let met: OnRoad list =
           "A jetty begins in dry grass, far from the lake that has shrunk away from it. It has been made longer again and again to reach the boats, and the last stretch is built of front doors."
         Told =
           Some
-              "A jetty began in dry grass, far from the lake that had shrunk away from it. It had been made longer again and again to reach the boats, and the last stretch of it was built of front doors."
+              "Beside the road a jetty began in dry grass, far from the lake that had shrunk away from it. It had been made longer again and again to reach the boats, and the last stretch of it was built of front doors."
         Choice = "It is a dry walk to the water, over other people's front doors."
         People = []
         Ride = false
@@ -165,7 +165,7 @@ let met: OnRoad list =
           "An old man is going from the third of his six children to the fourth, three weeks early. He asks the party to say he was turned out by a leaking roof."
         Told =
           Some
-              "An old man with a bedroll and his own cup was going from the third of his six children to the fourth, three weeks early. He was looking for somebody who would say that a leaking roof had turned him out."
+              "An old man came by with a bedroll and his own cup, on his way from the third of his six children to the fourth, three weeks early. He was looking for somebody who would say that a leaking roof had turned him out."
         Choice = "A small lie would spare him, but his daughter would believe it."
         People =
           [ { Look = "an old man with a bedroll and his own cup"
@@ -182,7 +182,7 @@ let met: OnRoad list =
           "One small white goat stands in the village pound. The fine for taking it out is painted on the gate, and has been crossed out and made larger five times."
         Told =
           Some
-              "One small white goat stood in the village pound. The fine for taking it out was painted on the gate, and had been crossed out and made larger five times."
+              "The road ran by a village pound with one small white goat in it. The fine for taking it out was painted on the gate, and had been crossed out and made larger five times."
         Choice = "Who is so determined that this goat should stay?"
         People = []
         Ride = false
@@ -197,7 +197,7 @@ let met: OnRoad list =
           "A man is carrying a front door on his back. His father left the house to his sister and the door to him, and he is looking for a buyer."
         Told =
           Some
-              "A man came sweating along the road with a green front door on his back. His father had left the house to his sister and the door to him, and he was looking for a buyer."
+              "A man came sweating along with a green front door on his back. His father had left the house to his sister and the door to him, and he was looking for a buyer."
         Choice = "His lawful share, or a sister and her children with a hole for a door."
         People =
           [ { Look = "a sweating man with a green door on his back"
@@ -280,7 +280,7 @@ let met: OnRoad list =
           "Beside the road a bridge with three good arches stands in a dry field, where the river used to run. The toll box is still nailed to it, and there are bright new coins inside."
         Told =
           Some
-              "A bridge with three good arches stood beside the road in a dry field, where the river used to run. The toll box was still nailed to it, and there were bright new coins inside."
+              "A bridge with three good arches stood in a dry field, where the river used to run. The toll box was still nailed to it, and there were bright new coins inside."
         Choice = "Who empties the box, and why do people still pay?"
         People = []
         Ride = false
@@ -344,7 +344,7 @@ let met: OnRoad list =
           "A reed cutter who has come by way of {place} says a grain ship has run aground across a parish boundary. Each parish is emptying its own half, and the ship has begun to tip."
         Told =
           Some
-              "A reed cutter with a hook over her shoulder had come by way of {place}, and she told of a grain ship run aground across a parish boundary. Each parish was emptying its own half, and the ship had begun to tip."
+              "A reed cutter came by way of {place} with a hook over her shoulder, telling of a grain ship that had run aground across a parish boundary. Each parish was emptying its own half, and the ship had begun to tip."
         Choice = "There is grain for two parishes, but the ship may roll over."
         People =
           [ { Look = "a reed cutter with a hook over her shoulder"
@@ -374,7 +374,7 @@ let met: OnRoad list =
           "A dealer has sold the same mule three times, and each buyer came back bruised. He wants a person it has never met to ride it ten yards while he watches its ears."
         Told =
           Some
-              "A dealer with a bruise the shape of a hoof had sold the same mule three times, and each buyer had come back bruised. He wanted somebody it had never met to ride it ten yards while he watched its ears."
+              "A dealer with a bruise the shape of a hoof was holding a mule at arm's length. He had sold it three times, and each buyer had come back bruised; he wanted somebody it had never met to ride it ten yards while he watched its ears."
         Choice = "It may show what frightens the mule, and it may break somebody's arm."
         People =
           [ { Look = "a mule dealer with a bruise the shape of a hoof"
@@ -440,7 +440,7 @@ let met: OnRoad list =
           "A kitchen maid says candles cost double because the chandlers agreed on it over dinner. She was carrying the plates, and wants to know whom she could safely tell."
         Told =
           Some
-              "Candles cost double, said a kitchen maid with a basket of them, because the chandlers had agreed on it over dinner. She had been carrying the plates, and wanted to know whom she could safely tell."
+              "A kitchen maid was waiting with a basket of dear candles. They cost double because the chandlers had agreed on it over dinner; she had been carrying the plates, and wanted to know whom she could safely tell."
         Choice = "Cheaper candles for everybody, or a kitchen maid who keeps her place."
         People =
           [ { Look = "a kitchen maid with a basket of dear candles"
@@ -457,7 +457,7 @@ let met: OnRoad list =
           "A prisoner is carrying the constable she is chained to, who has a fever. She asks for help getting him to a bed, and mentions which of his pockets holds the key."
         Told =
           Some
-              "A muddy prisoner came along the road with a constable over her shoulder: she was chained to him, and he had a fever. She asked for help getting him to a bed, and mentioned which of his pockets held the key."
+              "A muddy prisoner came along with a constable over her shoulder: she was chained to him, and he had a fever. She asked for help getting him to a bed, and mentioned which of his pockets held the key."
         Choice = "The key is in reach, and the constable is too ill to object."
         People =
           [ { Look = "a muddy prisoner with a constable over her shoulder"
@@ -555,7 +555,7 @@ let met: OnRoad list =
           "Between here and {place}, an eel catcher says, somebody has been emptying other people's traps and leaving a fair price in each. He wants to know who pays so well and never asks."
         Told =
           Some
-              "An eel catcher with wet sleeves said that somewhere between that spot and {place}, somebody had been emptying other people's traps and leaving a fair price in each. He wanted to know who paid so well and never asked."
+              "An eel catcher with wet sleeves sat puzzling aloud: somewhere between that spot and {place}, somebody had been emptying other people's traps and leaving a fair price in each. He wanted to know who paid so well and never asked."
         Choice = "Who pays a fair price for eels and will not ask first?"
         People =
           [ { Look = "an eel catcher with wet sleeves and a full purse"
@@ -585,7 +585,7 @@ let met: OnRoad list =
           "A midwife says that the river has cut a new bed and put her village in the next county. She has a new baby to register, and each county's clerk has told her to ask the other."
         Told =
           Some
-              "The river had cut a new bed and put a midwife's village in the next county. She stood by the road with a register that nobody would sign, for she had a new baby to register, and each county's clerk had told her to ask the other."
+              "A midwife stood with a register that nobody would sign. The river had cut a new bed and put her village in the next county, and when she went to register a new baby, each county's clerk had told her to ask the other."
         Choice = "Until one clerk gives way, the baby belongs to no county."
         People =
           [ { Look = "a midwife with a register nobody will sign"
@@ -647,7 +647,7 @@ let met: OnRoad list =
         Ends = []
         Text = "The scarecrow in the barley wears a tax collector's coat, with the badge and every button still on it."
         Told =
-          Some "The scarecrow in the barley wore a tax collector's coat, with the badge and every button still on it."
+          Some "In the barley stood a scarecrow in a tax collector's coat, with the badge and every button still on it."
         Choice = "The farm may know where the coat came from, and where the collector went."
         People = []
         Ride = false
@@ -694,7 +694,7 @@ let met: OnRoad list =
           "A shepherd's dog has done no work since his wife died, because the whistle it knew was hers. He asks everybody who passes to try a few notes while he watches the dog."
         Told =
           Some
-              "On a shepherd's boots lay a dog that had done no work since the man's wife died, because the whistle it knew was hers. He asked everybody who passed to try a few notes while he watched it."
+              "A shepherd stood with his dog lying on his boots. It had done no work since his wife died, because the whistle it knew was hers, and he asked everybody who passed to try a few notes while he watched the dog."
         Choice = "The dog might work again, but he would hear her whistle every day."
         People =
           [ { Look = "a shepherd with a dog lying on his boots"
@@ -728,7 +728,7 @@ let met: OnRoad list =
           "A man paid to make a pilgrimage for a rich brewer has to confess the brewer's sins at the shrine. He cannot read the list, and asks what is on it."
         Told =
           Some
-              "A pilgrim held a folded list at arm's length. A rich brewer was paying him to confess the brewer's sins at the shrine, but he could not read the list, and asked what was on it."
+              "A pilgrim stood in the road, holding a folded list at arm's length. A rich brewer was paying him to confess the brewer's sins at the shrine, but he could not read the list, and asked what was on it."
         Choice = "Can he confess for another man without somebody learning the brewer's shame?"
         People =
           [ { Look = "a paid pilgrim holding a folded list at arm's length"
@@ -777,7 +777,7 @@ let met: OnRoad list =
           "A horse doctor says that horses are coughing in three inns, and all three bought hay at {place}. She wants to know what other travellers' beasts have been eating before she accuses anybody."
         Told =
           Some
-              "Horses were coughing in three inns, said a horse doctor who was carrying hay seeds in a paper, and all three had bought hay at {place}. Before she accused anybody, she wanted to know what other travellers' beasts had been eating."
+              "A horse doctor was stopping travellers, with hay seeds in a paper. Horses were coughing in three inns, and all three had bought hay at {place}; before she accused anybody, she wanted to know what other travellers' beasts had been eating."
         Choice = "A wrong guess would ruin an honest hay seller."
         People =
           [ { Look = "a horse doctor with hay seeds in a paper"
@@ -828,7 +828,7 @@ let met: OnRoad list =
           "A ropemaker says the hands at {place} have stopped singing while they work. The new overseer fined them for a verse about him, and now everything takes twice as long."
         Told =
           Some
-              "A ropemaker was humming with his mouth shut. The hands at {place} had stopped singing while they worked, he said, because the new overseer had fined them for a verse about him, and now everything took twice as long."
+              "A ropemaker came by, humming with his mouth shut. The hands at {place} had stopped singing while they worked, he said, because the new overseer had fined them for a verse about him, and now everything took twice as long."
         Choice = "Whoever learns the verse and sings it may be fined too."
         People =
           [ { Look = "a ropemaker humming with his mouth shut"
@@ -862,7 +862,7 @@ let met: OnRoad list =
           "During the flood a farmer led her bull up into the hayloft to save him. The water has gone, the bull likes it there, and the floor has begun to bend over her kitchen."
         Told =
           Some
-              "A farmer was looking up at her bull through a hole in a barn floor. During the flood she had led him into the hayloft to save him, and now the water was gone, the bull liked it there, and the floor had begun to bend over her kitchen."
+              "In a barn by the road, a farmer was looking up at her bull through a hole in the floor above. During the flood she had led him into the hayloft to save him, and now the water was gone, the bull liked it there, and the floor had begun to bend over her kitchen."
         Choice = "The floor will not last, and the bull likes his new home."
         People =
           [ { Look = "a farmer looking up through a hole in a barn floor"
@@ -879,7 +879,7 @@ let met: OnRoad list =
           "A map of the district is cut into a white chalk hillside, with a square for each village. One square has lately been cut wider, taking a corner from each neighbour, and the spade is still standing in it."
         Told =
           Some
-              "A map of the district was cut into a white chalk hillside, with a square for each village. One square had lately been cut wider, taking a corner from each of its neighbours, and the spade was still standing in it."
+              "A map of the district was cut into a white chalk hillside above the road, with a square for each village. One square had lately been cut wider, taking a corner from each of its neighbours, and the spade was still standing in it."
         Choice = "The neighbours may not have looked up at the hill yet."
         People = []
         Ride = false
@@ -1024,7 +1024,7 @@ let met: OnRoad list =
           "A quarryman says that frost has split the hill above his village and shown good blue slate under the common. The young want a pit, the old want their grass, and both have asked him how deep it goes."
         Told =
           Some
-              "Frost had split the hill above a quarryman's village and shown good blue slate under the common, and he stood turning a piece of it in his hands. The young wanted a pit, the old wanted their grass, and both had asked him how deep it went."
+              "A quarryman stood turning a piece of blue slate in his hands. Frost had split the hill above his village and shown good slate under the common; the young wanted a pit, the old wanted their grass, and both had asked him how deep it went."
         Choice = "Work for the young, or grazing for the old."
         People =
           [ { Look = "a quarryman turning a piece of blue slate in his hands"
@@ -1089,7 +1089,7 @@ let met: OnRoad list =
           "An old man in polished boots cannot say which village his daughter lives in. He knows she has three children, a blue door and a dog he does not care for."
         Told =
           Some
-              "An old man in polished boots, holding a cabbage, could not say which village his daughter lived in. He knew that she had three children, a blue door and a dog he did not care for."
+              "An old man in polished boots stood holding a cabbage, unable to say which village his daughter lived in. He knew that she had three children, a blue door and a dog he did not care for."
         Choice = "How many doors will he knock at before one is blue?"
         People =
           [ { Look = "an old man in polished boots, holding a cabbage"
@@ -1202,7 +1202,7 @@ let met: OnRoad list =
           "A tax clerk is measuring the flood marks on every barn, since flooded farms pay nothing this year. He has just found a fresh one on a hilltop, and wants a witness to sign for it."
         Told =
           Some
-              "A thin clerk with brown paint on his thumb was measuring the flood marks on every barn, since flooded farms paid nothing that year. He had just found a fresh one on a hilltop, and wanted a witness to sign for it."
+              "A thin clerk with brown paint on his thumb was going from barn to barn, measuring the flood marks, since flooded farms paid nothing that year. He had just found a fresh one on a hilltop, and wanted a witness to sign for it."
         Choice = "An honest tax book, or one family's year without a bill."
         People =
           [ { Look = "a thin clerk with a measuring rod and brown paint on his thumb"
@@ -1266,7 +1266,7 @@ let met: OnRoad list =
           "An old lock keeper is on the first holiday of his life, one mile from home. He wants to know how far people usually go, and what they do when they get there."
         Told =
           Some
-              "One mile from home, an old lock keeper in a clean collar was on the first holiday of his life, with a very small bag. He wanted to know how far people usually went, and what they did when they got there."
+              "An old lock keeper in a clean collar came strolling along with a very small bag, one mile from home and on the first holiday of his life. He wanted to know how far people usually went, and what they did when they got there."
         Choice = "He will stop to look at everything, and he has all day."
         People =
           [ { Look = "an old man in a clean collar with a very small bag"
@@ -1283,7 +1283,7 @@ let met: OnRoad list =
           "A loom mender heard at {place} that the weavers of the district have agreed to cut every bolt of cloth a hand short. He is asking travellers to let him measure their shirts."
         Told =
           Some
-              "The weavers of the district had agreed to cut every bolt of cloth a hand short, or so a loom mender had heard at {place}. He had a measuring stick with him, and was asking travellers to let him measure their shirts."
+              "A loom mender with a measuring stick was stopping travellers, and asking them to let him measure their shirts. He had heard at {place} that the weavers of the district had agreed to cut every bolt of cloth a hand short."
         Choice = "Buyers would get honest cloth, but every weaver in the district would be angry."
         People =
           [ { Look = "a loom mender with a measuring stick"
@@ -1317,7 +1317,7 @@ let met: OnRoad list =
           "By law the toll table may never stand empty. The collector's daughter is being married in the next field, and he is looking for a stranger to mind his chair while he goes."
         Told =
           Some
-              "By law the toll table was never to stand empty, and the collector's daughter was being married in the next field. He had a flower in his buttonhole, and was looking for a stranger to mind his chair while he went."
+              "A toll collector with a flower in his buttonhole sat at the toll table, which by law was never to stand empty. His daughter was being married in the next field, and he was looking for a stranger to mind his chair while he went."
         Choice = "A father at the wedding, or a stranger in charge of the toll money."
         People =
           [ { Look = "a toll collector with a flower in his buttonhole"
@@ -1381,7 +1381,7 @@ let met: OnRoad list =
           "A miller's daughter has walked from {place}, telling every household on the way that there is chalk in the flour they buy. The flour is her father's, and she says so."
         Told =
           Some
-              "A young woman with flour in the seams of her boots had walked from {place}, telling every household on the way that there was chalk in the flour they bought. The flour was her father's, and she said so."
+              "Along the road from {place} came a young woman with flour in the seams of her boots, telling every household on the way that there was chalk in the flour they bought. The flour was her father's, and she said so."
         Choice = "Clean bread for his customers, or a daughter who can still go home."
         People =
           [ { Look = "a young woman with flour in the seams of her boots"
@@ -1434,7 +1434,7 @@ let met: OnRoad list =
           "A shearer has heard at {place} that the wool buyers are staying away this year. The next village has just borrowed money against its fleeces, and he does not know whether to say so."
         Told =
           Some
-              "A shearer with his blades rolled in a blanket had heard at {place} that the wool buyers were staying away that year. The next village had just borrowed money against its fleeces, and he did not know whether to say so."
+              "A shearer sat with his blades rolled in a blanket, brooding on what he had heard at {place}: the wool buyers were staying away that year. The next village had just borrowed money against its fleeces, and he did not know whether to say so."
         Choice = "The village may be saved from a debt, or frightened by hearsay."
         People =
           [ { Look = "a shearer with his blades rolled in a blanket"
@@ -1543,7 +1543,7 @@ let met: OnRoad list =
           "A rope hangs down the cliff to a falcon's ledge, with a basket on the end. The basket is full of chopped liver, and the falcon is eating it."
         Told =
           Some
-              "A rope hung down the cliff to a falcon's ledge, with a basket on the end of it. The basket was full of chopped liver, and the falcon was eating it."
+              "From the top of a cliff, a rope hung down to a falcon's ledge, with a basket on the end of it. The basket was full of chopped liver, and the falcon was eating it."
         Choice = "Is somebody feeding the bird, or getting ready to catch it?"
         People = []
         Ride = false
@@ -1558,7 +1558,7 @@ let met: OnRoad list =
           "A puppet carver has sold every constable he had at {place}, where the children told him they were holding a trial. They have ordered a judge, and he wonders what the case is."
         Told =
           Some
-              "A puppet carver was carrying a half-made judge under his arm. He had sold all his constables at {place}, where the children had told him that they were holding a trial; now they had ordered a judge, and he wondered what the case was."
+              "A puppet carver was walking the road with a half-made judge under his arm. He had sold all his constables at {place}, where the children had told him that they were holding a trial; now they had ordered a judge, and he wondered what the case was."
         Choice = "It may be only a game, or the children may have seen something."
         People =
           [ { Look = "a puppet carver with a half-made judge under his arm"
@@ -1575,7 +1575,7 @@ let met: OnRoad list =
           "A cook was dismissed when a wedding party fell ill, and she carries the last of the pie in a cloth to prove it was not the pie. She offers everybody a slice."
         Told =
           Some
-              "A cook in a clean apron held out a dish with the last of a wedding pie. She had been dismissed when the wedding party fell ill, and she offered everybody a slice to prove that the pie was not to blame."
+              "A cook in a clean apron stood holding out a dish with the last of a wedding pie. She had been dismissed when the wedding party fell ill, and she offered everybody a slice to prove that the pie was not to blame."
         Choice = "One slice may clear her name, and may put the eater to bed."
         People =
           [ { Look = "a cook in a clean apron, holding out a pie dish"
@@ -1654,7 +1654,7 @@ let met: OnRoad list =
           "A mason says her crew has stopped work at {place}, because the new hands were hired at more than the old ones get. She asks everybody she meets not to take the job."
         Told =
           Some
-              "A mason with her tools wrapped in her apron said that her crew had stopped work at {place}, because the new hands were hired at more than the old ones got. She asked everybody she met not to take the job."
+              "Along the road came a mason with her tools wrapped in her apron. Her crew had stopped work at {place}, because the new hands were hired at more than the old ones got, and she asked everybody she met not to take the job."
         Choice = "Each traveller who takes the work weakens the crew's case."
         People =
           [ { Look = "a mason with her tools wrapped in her apron"
@@ -1671,7 +1671,7 @@ let met: OnRoad list =
           "Two villages have been cutting one chalk figure into the hillside, starting from opposite ends. The front is plainly a horse, the back is plainly a cow, and two scrapers lie where they meet."
         Told =
           Some
-              "Two villages had been cutting one chalk figure into the hillside, starting from opposite ends. The front was plainly a horse, the back was plainly a cow, and two scrapers lay where they met."
+              "On the hillside above the road was a chalk figure that two villages had been cutting from opposite ends. The front was plainly a horse, the back was plainly a cow, and two scrapers lay where they met."
         Choice = "A horse for one village, or a cow for the other."
         People = []
         Ride = false
@@ -1829,7 +1829,7 @@ let met: OnRoad list =
           "The district cannot hang anybody without its hangwoman, and she has walked out with the rope in her bag. She believes the man in the cells did nothing, and is looking for a higher judge to say so."
         Told =
           Some
-              "The district's hangwoman, stout and in Sunday black, had walked out with the rope in her bag, and nobody could be hanged without her. She believed that the man in the cells had done nothing, and was looking for a higher judge to say so."
+              "The district's hangwoman, stout and in Sunday black, was walking away from her work with the rope in her bag, and nobody could be hanged without her. She believed that the man in the cells had done nothing, and was looking for a higher judge to say so."
         Choice = "One man may live, and she has broken her oath to help him."
         People =
           [ { Look = "a stout woman in Sunday black with a heavy bag"
@@ -1846,7 +1846,7 @@ let met: OnRoad list =
           "Black cloud is coming in over the water, and eleven boats are still out. The beacon keeper has broken his wrist, and needs hands to feed the fire on a tower roof with no rail."
         Told =
           Some
-              "A beacon keeper stood with his arm tied up in a scarf, for he had broken his wrist. Eleven boats were still out on the water, and he needed hands to feed the fire on a tower roof with no rail."
+              "A beacon keeper stood at the foot of his tower with his arm tied up in a scarf, for he had broken his wrist. Eleven boats were still out on the water, and he needed hands to feed the fire on its roof, which had no rail."
         Choice = "Eleven crews will steer by that fire, and the roof is no place in wind."
         People =
           [ { Look = "a beacon keeper with his arm tied up in a scarf"
@@ -1897,7 +1897,7 @@ let met: OnRoad list =
           "Iron pegs climb a sheer cliff beside the road to a green front door with a lamp lit over it. The lowest nine have been sawn off, and the bright stumps are out of anybody's reach."
         Told =
           Some
-              "Iron pegs climbed a sheer cliff beside the road to a green front door with a lamp lit over it. The lowest nine had been sawn off, and the bright stumps were out of anybody's reach."
+              "Iron pegs climbed a sheer cliff to a green front door with a lamp lit over it. The lowest nine had been sawn off, and the bright stumps were out of anybody's reach."
         Choice = "Somebody up there wants no callers, or somebody below wants them kept in."
         People = []
         Ride = false

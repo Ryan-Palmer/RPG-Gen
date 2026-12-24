@@ -179,7 +179,7 @@ let tests =
                       for word in words do
                           Expect.stringContains (telling.Nights.ToLower()) (word.ToLower()) $"{miles} miles"
 
-                      Expect.stringContains telling.Note telling.Nights "the Narrator has read them"
+                      Expect.isFalse (telling.Note.Contains telling.Nights) "the Narrator is not shown them, to copy"
                       Expect.isFalse (telling.Beat.Contains "camp") "and is given only the last day"
                       Expect.equal (JourneyStep.whole telling "On.") $"{telling.Nights}\n\nOn." "first on the page"
           }

@@ -178,7 +178,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
         if nights = 0 then
             $"The party leaves {start} on the road to {toward}.{past}"
         else
-            $"The party is on the road from {start} to {toward}.{past} The nights are over, and it is the day after the last of them."
+            $"The party is on the road from {start} to {toward}.{past} It is a new day on the road."
 
     let beat, summary, shot, telling =
         match stop with
@@ -204,14 +204,14 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                     { Nights = nightsTold
                       Met = told
                       Beat = $"{setOut goal} They walk for {lastWalk} and are still on the way."
-                      Note = RoadPrompts.walkNote nightsTold (nameOf stop.Place)
+                      Note = RoadPrompts.walkNote (nights > 0) (nameOf stop.Place)
                       Events =
                         events |> List.filter (fun event -> not (event.IsCharacterCreated || event.IsRoadStopped)) }
                 | None ->
                     { Nights = nightsTold
                       Met = ""
                       Beat = $"{setOut goal} After {lastWalk} of walking, before they are there, {stopped}"
-                      Note = RoadPrompts.stopNote nightsTold stop.Kind.IsThreat (nameOf stop.Place)
+                      Note = RoadPrompts.stopNote (nights > 0) stop.Kind.IsThreat (nameOf stop.Place)
                       Events = events }
 
             $"The party leaves {start} on the road to {goal}.{past}{camped} {onTheWay} {stopped}",
@@ -238,7 +238,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             { Nights = nightsTold
               Met = ""
               Beat = $"{setOut arrival} They walk {arrived}"
-              Note = RoadPrompts.arrivalNote nightsTold arrival
+              Note = RoadPrompts.arrivalNote (nights > 0) arrival
               Events = events }
 
     { Number = pages.Length
