@@ -527,6 +527,38 @@ the second run) and then judged once, frozen, on the 96 pages of the note test a
 the worse error (the act ends on something the players never read): **at most 1 wrong yes, and fewer wrong noes than
 today's question.**
 
+**The note test, 24 December: not met.** 96 pages, none failed (`evals/runs/20261224-073311-336-note-test/`; readers
+and key in `spikes/events-336/note-*.json`, scored by `note-score.fsx`). The readers agreed on every "told".
+
+| Arm | Told (bar 20 of 24) | Played (bar 22) | Followed them away (bar: as A) |
+|---|---|---|---|
+| A, today's note | 4 | 23 | 0 |
+| B, no "do not tell it yet" | 12 | 23 | 1 |
+| C, no "next turn" line | 6 | 23 | 0 |
+| D, neither | **19** | 22 | 2 (cases 14 and 18; one reader for the second) |
+
+- The two lines hide each other. Today's note tells 4 of 24.
+- D's five misses (cases 12, 13, 16, 22, 23) are not a harness fault: the notes are whole and carry the event. The
+  first experiment told all five with "COMPLICATION ... whatever they are doing", which is stronger, and chases.
+- Today's question agreed with the readers on these pages: 1 false no of 19 told pages in D, none wrongly yes. The
+  run 2 noes were pages that told only part.
+
+**So the wording is given up for a short call of its own. Design, not built:**
+
+- **When:** on the arrival page itself. After the Resolver's ops, code knows where the party stands. If they are at
+  the place of a turning point or event that no page has told, and today's strict question says the story has not
+  told it already, one narrator call writes it. If their action took them away, nothing is called: it waits. So
+  nothing can follow them, which a note cannot promise (it is written before the Resolver decides the move).
+- **Where the text goes:** the last paragraph of that page, streamed after the page's own text, so the player reads
+  it and answers it. The first text is no later, and the web page needs no change.
+- **What code records:** told, on that page. No after-page question, so no false no. The arrival note goes. For a
+  turning point the act ends on the next turn page, as now.
+- **Cost:** one narrator call, at most 3 per act. On the test's pages a narration took 0.9 s median, 1.0 s p95
+  (1.8 and 2.2 when another job shared the GPU). The paragraph is shorter than a page. Not measured itself.
+- **Marks** (24 saved arrivals): told on the page 22; action still played 22; followed them away 0; contradicts
+  the text above it (both readers) at most 2; added time p95 at most 1.5 s.
+- **The cheaper choice:** D as the note. No extra time, but 19 of 24 and 2 followed them away.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
