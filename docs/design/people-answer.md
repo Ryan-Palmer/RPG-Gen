@@ -130,6 +130,7 @@ has just answered an ask (#263) or an offer to join (#224): they were spoken to.
 speak to somebody let them answer. The two misses gave YES 0.18 and 0.14 in the first order (a greeting; a question to Orrin). So a NO must reach 0.9: by the same odds
 93 of 93 let somebody answer, and 24 of the 27 that speak to neither ask for no line, as before. The other 3 are one hero talking to another. Of 43 more pages
 with no label, read by hand, 9 let somebody answer, and all 9 call out, ask or sing to be heard. The wording did not change.
+The 0.9 was chosen after the two misses were seen, so only the second blind run confirms it.
 
 **Why not the reader of #263.** It asks who is asked *for* a thing or a deed, and says `nobody` for a greeting or a plain question.
 
@@ -139,4 +140,4 @@ a local may name an ordinary inn is a ticket of its own.
 **The second blind run.** `evals/scenarios/answers2/`: ten scenarios of ten lines, 60 spoken to a person and 40 to neither (14 of those to another
 hero), written by an agent that has read no prompt, code or design. Played once, `--seeds 1`, head and new side by side: 100 pages an arm. The marks of
 section 4 stand, by the same two-reader method. Mark 2, 5 of 27, is the same share of 40: at most 7. The counts of marks 4 and 6 stay as they are,
-though there are 10 more pages. Mark 9 was asked of the first run's quotes; this change does not touch what it reads.
+though there are 10 more pages. Builds: new 4eff0669, head 0bfe50ce (v2, merged into new). Mark 9 was asked of the first run's quotes; this change does not touch what it reads.
