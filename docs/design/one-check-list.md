@@ -101,3 +101,11 @@ written after the seen results, so only the blind set can pass the change. If an
 
 **A limit, known before the runs:** at temperature 0 two runs differ only by what LM Studio does not repeat exactly. Play is at 0.2 and
 will move more, so this spread is a low estimate of the noise in play. That makes the reading stricter, not kinder.
+
+### Changed before any of those runs started: play's temperature
+
+None of the four runs above had started. They are replaced by **three fresh runs of each arm at temperature 0.2**, the Interpreter's
+in play, since repeats at 0 cannot show play's noise. The requests are the same but for the temperature. The failed run of section 4 was
+at 0; it stays recorded and is **not** counted with these.
+
+The three rules above stay as written, now on these three runs of each arm. The limit named above no longer applies.

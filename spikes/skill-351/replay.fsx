@@ -5,13 +5,37 @@
 //   dotnet fsi spikes/skill-351/replay.fsx head|new <that arm's requests>      (one arm alone)
 #load "../refs.fsx"
 
+open System
 open System.IO
+open System.Net.Http
+open System.Text
 open System.Threading
 open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let http = Cassette.httpClient Cassette.Live
+/// The Interpreter's temperature in play (`Steps/Shared.fs`). `Llm.jsonWithLogprobs` asks at 0, where repeats show almost none
+/// of play's noise, so the request is changed on its way out. The runs of sections 6 (first note) and 4 (second) asked at 0.
+type AtPlayTemperature(inner: HttpMessageHandler) =
+    inherit DelegatingHandler(inner)
+
+    member private _.Send'(request, ct) = base.SendAsync(request, ct)
+
+    override this.SendAsync(request, ct) =
+        task {
+            if request.Method = HttpMethod.Post then
+                let! body = request.Content.ReadAsStringAsync ct
+                let changed = body.Replace("\"temperature\":0,", "\"temperature\":0.2,")
+
+                if changed = body then
+                    failwith "the request has no temperature to change"
+
+                request.Content <- new StringContent(changed, Encoding.UTF8, "application/json")
+
+            return! this.Send'(request, ct)
+        }
+
+let http = new HttpClient(new AtPlayTemperature(new HttpClientHandler()), Timeout = TimeSpan.FromMinutes 10.)
 
 type Request =
     { Label: string
