@@ -132,6 +132,9 @@ let all: Net list =
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")
       acts "payerGear" (count "gearasked") (seconds "gearcheck") (kept "geardropped")
+      // Who has a new thing the answer left on the ground (#449); "handedback": the rules refused it to the member.
+      acts "handed" (count "handedasked") (seconds "handedcheck") (kept "handedset")
+      acts "handedBack" None None (drops "handedback")
       // Coins that repeat a seller's gain (#282), and coin that repeats paid care's price (#250).
       acts "coinsTwice" None None (kept "coinsdropped")
       acts "careTwice" None None (kept "caredropped")

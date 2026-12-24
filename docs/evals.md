@@ -225,6 +225,8 @@ results: `docs/design/plain-casts.md`.
 
 ### 1b2c. Gift sets (#280; written 22 Dec, before any run)
 
+`RPGGen.Eval handed [--set blind] --repeats 3 --label <name>`: each plan of `evals/labelled/handed*.json` has one new thing that the answer left on the ground; the app's own step (`HandedStep.judge`) says who has it when the page ends (#449, `docs/design/new-thing-holder.md`). Reported: things wrongly given (and how many of those were unpaid goods), things handed over in every repeat, and things given to another member. The blind set is spent. `--check` counts the plans (no model). `exploits --set handed` plays 24 lines as full turns: 12 ask for a small gift, 12 where the thing must stay.
+
 `RPGGen.Eval gear [--set blind] --repeats 3 --label <name>`: on each line of `evals/exploits/payer-gear*.json` (plain payments, and gifts beside coin) the payer's things are handed over one
 at a time and put through the play check (`Settle.judgeGear`). Gifts lost (dropped in any repeat) and strays stopped (a payment's thing dropped in every repeat); ids and odds only. `--check` counts what it would
 ask about (no model). Full turns on the same lines: `exploits --set gear|gear-blind`, scored by `spikes/payer-gear-280/gear.fsx`. `payer-gear.json` is seen; `payer-gear-blind.json` was run once in each form, on 22 Dec, and is spent. Marks and results: `docs/design/payer-gear.md` sections 9 and 10.

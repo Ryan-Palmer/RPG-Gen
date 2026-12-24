@@ -346,14 +346,27 @@ let private resolvedFrom
       TurnGaps = turnGaps
       KeptSettleCalls = keptCalls }
 
-/// `Settle.settle`, then the stat block of each new creature by its look (#406). The first answer and the repair's alike.
-/// `known`: the creatures already asked about on this page.
-let private settleAll (engine: Engine) (tier: XpAward) (world: World) actions input known undropped ct =
+/// `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
+/// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
+let private settleAll (engine: Engine) (tier: XpAward) (world: World) dealing actions input known undropped ct =
     task {
         let! settled, dropped, moveCheck, calls = settle engine world actions input undropped ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
-        return settled, dropped, moveCheck, calls @ creatureCalls, known
+        let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
+        return settled, dropped, moveCheck, calls @ creatureCalls @ handedCalls, known, handed
     }
+
+/// The answer applied to the world. What the rules refuse to hand over (#449) stands as it was written.
+let private applied (tryOut: Resolution -> Attempt) (handed: HandedStep.Change list) (raw: Resolution) =
+    let first = tryOut raw
+
+    match HandedStep.putBack handed (first.Rejected |> List.map _.Op) raw with
+    | None -> first
+    | Some written ->
+        let again = tryOut written
+
+        { again with
+            Dropped = again.Dropped @ under "handedback" (written.Ops |> List.except raw.Ops) }
 
 /// The repair pass: a second Resolver call on the rejected ops, kept only if it is no worse than the first answer.
 let private repairStage
@@ -372,6 +385,7 @@ let private repairStage
     (firstDrops: (string * Op) list)
     (moveCheck: MoveCheck option)
     (creatures: Map<CreatureStep.Alike, Creatures.Creature option>)
+    (dealing: bool)
     (emit: TurnEvent -> unit)
     ct
     =
@@ -390,20 +404,20 @@ let private repairStage
                 | error -> return Error error.Message, "", marker engine.Resolver.Name
             }
 
-        let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops =
+        let! second, repairSlipDropped, repairMoveCheck, repairSettleCalls, repairDrops, repairHanded =
             match unsettledRepair with
             | Ok(repair, _) ->
                 let undropped, drops = dropFight fight mechanics repair
 
-                settleAll engine tier mechanics.World actions input creatures undropped ct
-                |> Task.map (fun (settled, dropped, moveCheck, calls, _) ->
-                    Ok settled, under "slipdropped" dropped, moveCheck, calls, drops)
-            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [])
+                settleAll engine tier mechanics.World dealing actions input creatures undropped ct
+                |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
+                    Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
+            | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
 
         // A repair that fails keeps the first.
         let kept =
             match second with
-            | Ok repair -> better first (attempt context before mechanics pages input repair)
+            | Ok repair -> better first (applied (attempt context before mechanics pages input) repairHanded repair)
             | Error _ -> first
 
         let keptRepair = obj.ReferenceEquals(kept, first) |> not
@@ -420,12 +434,13 @@ let private repairStage
 /// note and drops the answer's harm and XP (Combat.dropResolverOps) and Prone (Combat.dropResolverProne, #117)
 /// before the side questions; None on every other page, where nothing differs. `answer`: what the person asked said
 /// (#263), a fact for the request's end and for the rules. `gift`: whose gift the player's words told (#261), for the rules. `joining`: what came of an ask to join the party (#224), the
-/// same way.
+/// same way. `dealing`: the party wants something of a person here (#449), who may hand them a thing.
 let resolveWith
     (round: RoundPlay option)
     (answer: Asked.Answer option)
     (gift: CharacterId option)
     (joining: Recruit.Answer option)
+    (dealing: bool)
     (tier: XpAward)
     (engine: Engine)
     (before: World)
@@ -456,12 +471,14 @@ let resolveWith
         span.Tag("rpggen.turngaps", $"{fst turnGaps} {snd turnGaps}")
         let undropped, firstDrops = dropFight fight mechanics unsettled
 
-        let! firstRaw, slipDropped, moveCheck, settleCalls, creatures =
-            settleAll engine tier mechanics.World actions input Map.empty undropped ct
+        let dealing = dealing && round.IsNone
+
+        let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
+            settleAll engine tier mechanics.World dealing actions input Map.empty undropped ct
 
         let slipDropped = under "slipdropped" slipDropped
         // A dropped op does not call for a repair.
-        let first = attempt context before mechanics pages input firstRaw
+        let first = applied (attempt context before mechanics pages input) handed firstRaw
         tagFirst span first slipDropped
         let resolved = resolvedFrom firstRaw first resolveCall
 
@@ -494,6 +511,7 @@ let resolveWith
                     firstDrops
                     moveCheck
                     creatures
+                    dealing
                     emit
                     ct
 
@@ -552,7 +570,7 @@ let aftermath
 /// Resolve the rolled actions of a page outside a fight. Public so the Resolver's labelled set can call it on frozen
 /// worlds with forced dice.
 let resolveStep engine before mechanics pages input actions rng emit ct =
-    resolveWith None None None None Encounter.defaultTier engine before mechanics pages input actions rng emit ct
+    resolveWith None None None None false Encounter.defaultTier engine before mechanics pages input actions rng emit ct
 
 /// A turn page's timings: seconds per stage, and the counters of `Nets`. "movemade": 1 when the party-move question made
 /// the kept answer's move (#182). "resampled": model calls whose first reply did not parse, the repair call included;
