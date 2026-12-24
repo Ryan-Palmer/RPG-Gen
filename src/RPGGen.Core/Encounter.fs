@@ -71,8 +71,8 @@ let over (tier: XpAward) (world: World) (arrival: Character) : Over option =
               Spent = spent
               Xp = xp arrival }
 
-/// The stat blocks that fit in `left` XP, strongest first.
-let fitting (left: int) = Srd.statBlocks |> List.filter (fun block -> block.Xp <= left) |> List.sortByDescending _.Xp
+/// The stat blocks on offer that fit in `left` XP, strongest first.
+let fitting (left: int) = Srd.offeredBlocks |> List.filter (fun block -> block.Xp <= left) |> List.sortByDescending _.Xp
 
 /// The XP left for Hostile foes at the arrival's place: up to the ceiling while the chapter's one foe over the budget
 /// may still come (`oneOver`) and the foes there fit the budget; otherwise up to the budget. Never below 0.
@@ -147,7 +147,9 @@ let refusal (oneOver: bool) (refused: Refused) (over: Over) =
 
 /// The Hostile arrivals on a page that broke the budget, in order, each with how: characters created Hostile, those the page's
 /// accepted `SetAttitude ... Hostile` ops turned, and Hostile ones its accepted `MoveCharacter` ops brought to a place
-/// (#171) (not code's own: an attack, a fight's start, a combatant's move). `before` is the world before the page.
+/// (#171) (not code's own: an attack, a fight's start, a combatant's move). The arc's own person whom an accepted
+/// `CreateCharacter` brought instead of making them again (#356) counts as moved and turned. `before` is the world before
+/// the page.
 let overBudgetArrivals (tier: XpAward) (before: World) (page: Page) =
     let rejected = page.Rejected |> List.map _.Op
 
@@ -169,6 +171,19 @@ let overBudgetArrivals (tier: XpAward) (before: World) (page: Page) =
             | _ -> None)
         |> Set.ofList
 
+    let again =
+        accepted
+        |> List.choose (fun op ->
+            match op with
+            | CreateCharacter spec -> Some(Names.nameKey spec.Name)
+            | _ -> None)
+        |> Set.ofList
+
+    let asked (listed: Set<CharacterId>) (world: World) who =
+        listed.Contains who
+        || world.Characters.TryFind who
+           |> Option.exists (fun character -> again.Contains(Names.nameKey character.Name))
+
     Evolve.pageEvents page
     |> List.fold
         (fun (world, found) event ->
@@ -176,9 +191,9 @@ let overBudgetArrivals (tier: XpAward) (before: World) (page: Page) =
                 match event with
                 | CharacterCreated character when character.Kind = NonPlayer && character.Attitude = Hostile ->
                     Some character
-                | AttitudeChanged(who, Hostile) when turned.Contains who ->
+                | AttitudeChanged(who, Hostile) when asked turned world who ->
                     world.Characters.TryFind who |> Option.map (fun character -> { character with Attitude = Hostile })
-                | CharacterMoved(who, toward) when moved.Contains who ->
+                | CharacterMoved(who, toward) when asked moved world who ->
                     world.Characters.TryFind who
                     |> Option.filter (fun character ->
                         character.Kind = NonPlayer

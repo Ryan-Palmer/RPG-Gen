@@ -105,15 +105,6 @@ let tests =
                   | _ -> ()
           }
 
-          test "the odds text joins each order's odds, none where there were none" {
-              Expect.equal
-                  (RulingsSet.oddsText [ Some(Map [ "A", 0.912; "B", 0.088 ]); None ])
-                  "A 0.912, B 0.088 | none"
-                  "two orders"
-
-              Expect.equal (RulingsSet.oddsText []) "" "no orders"
-          }
-
           test "the rulings report: all, by ruling, by kind, then the wrong drinks" {
               let items = rulingsItems.Value
               let drink = items |> List.find (fun item -> item.Ruling = "drink" && item.Label = "no-drink")

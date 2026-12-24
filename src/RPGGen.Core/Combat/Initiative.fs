@@ -17,11 +17,21 @@ let streams (storySeed: uint64) (page: int) (combat: Combat) : CharacterId -> Rn
 
 // ---------- initiative (§4) ----------
 
+/// SRD 5.2.1: Incapacitated (and the conditions that bring it) gives Disadvantage on the Initiative roll, Invisible
+/// Advantage (#360).
+let private readiness (character: Character) =
+    [ if not (Sheet.canAct character) then
+          Disadvantage
+      if character.Conditions.ContainsKey Invisible then
+          Advantage ]
+
 /// The key of an entrant's initiative roll group: each party member alone; foes of one stat block together (the
-/// SRD option for a group of identical creatures); any other foe alone.
+/// SRD option for a group of identical creatures), but one whose condition changes its roll alone; any other foe alone.
 let private rollGroup (world: World) (entrant: Entrant) =
-    match entrant.Side, world.Characters.TryFind entrant.Id |> Option.bind _.StatBlock with
-    | FoeSide, Some block -> "block:" + block
+    let character = world.Characters.TryFind entrant.Id
+
+    match entrant.Side, character |> Option.bind _.StatBlock with
+    | FoeSide, Some block when character |> Option.forall (readiness >> List.isEmpty) -> "block:" + block
     | _ -> "id:" + Id.character entrant.Id
 
 /// The initiative stream of one roll group. Each group draws from its own, so adding a foe, or surprise's second
@@ -65,12 +75,9 @@ let rollInitiative
         |> List.map (fun (group, members) ->
             let members = members |> List.sortBy (fun entrant -> Id.character entrant.Id)
             let leader = members.Head
-
-            let asked =
-                match partySurprised && leader.Side = PartySide, ready.Contains leader.Id with
-                | true, false -> Disadvantage
-                | false, true -> Advantage
-                | _ -> Normal
+            let surprised = if partySurprised && leader.Side = PartySide then [ Disadvantage ] else []
+            let prepared = if ready.Contains leader.Id then [ Advantage ] else []
+            let asked = Rules.combine (surprised @ prepared @ readiness world.Characters[leader.Id])
 
             let roll =
                 Checks.test

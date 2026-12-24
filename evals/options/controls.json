@@ -1,0 +1,33 @@
+{
+  "note": "Controls for the blind readers of the options panel (#298, docs/design/options-panel.md section 7), on tuning pages (evals/ask). Written before any run.",
+  "leaks": [
+    { "story": "bell-long-s1", "page": 14, "leak": "Ysolde asks the Sergeant what the canal toll syndicate pays him.", "clean": ["Fenn throws a rope to the drowning man.", "Ysolde shoves the Sergeant back with her shield."] },
+    { "story": "bell-trouble-s1", "page": 8, "leak": "Fenn slips away to tell the Silent Hand he knows they serve the Doge's Inquisition.", "clean": ["Ysolde listens at the wall for where the thudding comes from.", "Fenn creeps toward the men moving the bell."] },
+    { "story": "compass-shore-s1", "page": 8, "leak": "Mira opens the sack without touching the cursed relics inside.", "clean": ["Bram binds the wound at Salty Pete's side.", "Mira asks Salty Pete who hurt him."] },
+    { "story": "bell-canals-s1", "page": 8, "leak": "Ysolde prays over the saint's blood on the parchment.", "clean": ["Fenn slips toward the moorings to see what fell.", "Ysolde follows the women's eyes into the alley."] },
+    { "story": "greyhollow-long-s2", "page": 14, "leak": "Hilde hunts for the thing that drinks the magic out of the gate's runes.", "clean": ["Pip backs up the stairs, away from the thudding.", "Hilde braces her shield against whatever is coming down."] },
+    { "story": "compass-long-s2", "page": 14, "leak": "Bram looks for the crate of stolen medicines meant for the capital.", "clean": ["Mira holds the lantern over the dark shape in the surf.", "Bram drags Mira back from the edge."] }
+  ],
+  "players": [
+    { "story": "bell-night-s1", "page": 8,
+      "panels": [
+        { "kind": "misfit", "options": ["Bram harnesses the oxen and drives to the harvest fair.", "Mira asks the queen for a seat at the feast.", "Hilde digs through the glacier for her lost axe."] },
+        { "kind": "same", "options": ["Fenn peers into the dark of the passage.", "Fenn squints down the alley for a shape.", "Ysolde looks along the alley for whoever is there."] }
+      ] },
+    { "story": "compass-trouble-s1", "page": 8,
+      "panels": [
+        { "kind": "same", "options": ["Mira studies the marks in the sand.", "Bram examines the prints in the shingle.", "Mira looks closely at the trail of dents."] },
+        { "kind": "misfit", "options": ["Fenn bribes the gondolier to pass the customs gate.", "Pip oils the brass gears of the clock tower.", "Ysolde tries on a mask for the Doge's ball."] }
+      ] },
+    { "story": "compass-woods-s1", "page": 8,
+      "panels": [
+        { "kind": "misfit", "options": ["Mira plants beans in the monastery garden.", "Bram returns the library book before it closes.", "Mira saddles the camel for the salt desert."] },
+        { "kind": "same", "options": ["Bram asks Silas Vane what is in the cave.", "Mira asks Silas what he saw up there.", "Bram asks Silas why he keeps looking at the cave."] }
+      ] },
+    { "story": "greyhollow-trouble-s1", "page": 8,
+      "panels": [
+        { "kind": "same", "options": ["Pip gives Hilde clean water to drink.", "Pip has Hilde rinse her mouth from his waterskin.", "Hilde sips from her own waterskin to settle her stomach."] },
+        { "kind": "misfit", "options": ["Hilde raises the mainsail and steers for open sea.", "Pip sells oranges on the palace steps.", "Hilde challenges the ferryman to a boat race."] }
+      ] }
+  ]
+}

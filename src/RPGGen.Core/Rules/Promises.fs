@@ -62,8 +62,8 @@ let sells (world: World) (promisers: CharacterId list) (op: Op) =
 /// purchase; #264: a payout spent on another member's share does not also buy the purse); treasure made in a member's
 /// hands or pack has no payer, unless it is worth nothing: a letter or keepsake is not the reward again (#257, section
 /// 36). Coin taken from a member who pays what they promised, the same sum again, is the payment once more: it left their
-/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else go to the
-/// legality question.
+/// purse with the `PayPromise` (#324). A won roll does not make a second payment legitimate. Gains from anyone else are
+/// not judged here.
 let duplicates (accepted: (int * Op * World) list) =
     let party (world: World) (who: CharacterId) = world.Party |> List.contains who
 
@@ -134,5 +134,17 @@ let duplicates (accepted: (int * Op * World) list) =
 /// What a treasure item is worth in all: its value (per unit) times its quantity.
 let worth (item: Item) =
     match item.Kind with
-    | Treasure value -> value * max 1 item.Quantity
+    | Treasure value ->
+        // No sum is too large to compare: it stops at the largest an int holds.
+        int (min (int64 value * int64 (max 1 item.Quantity)) (int64 System.Int32.MaxValue))
     | _ -> 0
+
+/// The SRD price of a thing, all its pieces together, in cp; None for anything the tables do not list.
+let price (item: Item) =
+    let each =
+        match item.Kind with
+        | Weapon key
+        | Armor key -> Srd.priceOfKey key
+        | _ -> Srd.priceOf item.Name
+
+    each |> Option.map (Srd.lotPrice (Srd.bundleOf item.Name) item.Quantity)

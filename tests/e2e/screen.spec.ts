@@ -44,11 +44,16 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
 
   // A repaired page keeps its first attempt; a refused order its reason; a rejection its reasons.
   const repaired = cards.filter({ has: page.locator(".screen-repaired") }).first();
-  await repaired.locator("summary").click();
+  await repaired.locator("> summary").click();
   await expect(repaired.locator(".screen-repaired")).toBeVisible();
+  // The raw orders are folded away; unfolded, they stay so as the screen is drawn again (below).
+  const raw = repaired.locator(".screen-raw").first();
+  await expect(raw.locator(".screen-ops")).toBeHidden();
+  await raw.locator("summary").click();
+  await expect(raw.locator(".screen-ops")).toBeVisible();
   await expect(repaired.locator(".screen-counts")).toContainText("repaired");
   const refused = cards.filter({ has: page.locator(".screen-refused") }).first();
-  await refused.locator("summary").click();
+  await refused.locator("> summary").click();
   await expect(refused.locator(".screen-refused li").first()).toContainText(": ");
   // The canned pages were written before calls were recorded: they say so.
   await expect(cards.first().locator(".screen-none").first()).toHaveText("No calls recorded for this page.");
@@ -59,7 +64,7 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
   const live = panel.locator(".screen-live");
   await expect(live.locator(".screen-call").first()).toBeVisible();
   await expect(live.locator("h3")).toHaveText("Page 9: being written");
-  await expect(cards.first()).toHaveAttribute("data-number", "9", { timeout: 20_000 });
+  await expect(cards.first()).toHaveAttribute("data-number", "9");
   await expect(live).toHaveCount(0);
 
   const latest = cards.first();
@@ -75,6 +80,8 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
     /^http:\/\/127\.0\.0\.1:18888\/traces\/detail\/[0-9a-f]{32}\?spanId=[0-9a-f]{16}$/,
   );
 
+  await expect(raw.locator(".screen-ops")).toBeVisible();
+
   // The notebook is a spoiler: not on the screen, not even fetched, until the reader asks.
   await expect(panel.locator(".screen-notebook")).toHaveCount(0);
   expect(notebookAsked).toEqual([]);
@@ -85,7 +92,7 @@ test("the DM screen shows each page from the log, a watched turn live, and the n
     .poll(async () => {
       const response = await request.get(`/api/stories/${id}/screen/notebook`);
       return ((await response.json()) as { Number: number }[]).some((line) => line.Number === 9);
-    }, { timeout: 20_000 })
+    })
     .toBe(true);
   notebookAsked.length = 0;
   await toggle.click();
@@ -135,7 +142,7 @@ test("the story arc is behind the spoiler toggle, and never reaches the browser 
   await page.locator("#input").fill("We ask about the prophecy.");
   await page.locator("#input").press("Enter");
   await (await turn).finished();
-  await expect(panel.locator(".screen-page").first()).toHaveAttribute("data-number", "9", { timeout: 20_000 });
+  await expect(panel.locator(".screen-page").first()).toHaveAttribute("data-number", "9");
   await expect(panel.locator(".screen-page").first().locator(".screen-events")).toContainText("the DM's arc changes");
 
   // Closed: not asked for, in no reply, nowhere in the page.

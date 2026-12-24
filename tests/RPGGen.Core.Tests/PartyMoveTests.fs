@@ -237,8 +237,8 @@ let tests =
 
               Expect.isSome
                   (PartyMove.newPlace { sketch with Name = "Ledge Cave" })
-                  "a name that clashes gets its own id, not a refusal"
+                  "a name that is taken is no refusal"
 
-              let clash, _ = apply world [ (PartyMove.newPlace { sketch with Name = "Ledge Cave" }).Value ]
-              Expect.notEqual clash.PartyLocation cave "a new place, not the old cave"
+              let known, _ = apply world [ (PartyMove.newPlace { sketch with Name = "Ledge Cave" }).Value ]
+              Expect.equal known.PartyLocation cave "the cave there is, never a second one (#368)"
           } ]

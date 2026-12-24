@@ -271,6 +271,35 @@ let downNote (before: World) (after: World) (fight: Combat) =
           $" DIED THIS ROUND: {names died}. They take no part after their death." ]
     |> String.concat ""
 
+/// Appended to the Resolver's and the Narrator's requests on a turn page (#385): the party members who could not act as
+/// it began and still cannot, with why; the dead only when the player gave them an act (`given`), or every later page
+/// would name them. Empty when everyone can act, so the request is then as it was.
+let unableNote (before: World) (after: World) (given: CharacterId list) =
+    let unable (world: World) id = world.Characters.TryFind id |> Option.filter (Sheet.canAct >> not)
+
+    let state (character: Character) =
+        match character.Life with
+        | Dead -> "dead"
+        | Down -> "unconscious"
+        | Alive ->
+            Sheet.incapacitating
+            |> List.tryFind character.Conditions.ContainsKey
+            |> Option.map (fun condition -> $"{condition}".ToLowerInvariant())
+            |> Option.defaultValue "unable to act"
+
+    match
+        before.Party
+        |> List.filter (unable before >> Option.isSome)
+        |> List.choose (unable after)
+        |> List.filter (fun character -> character.Life <> Dead || List.contains character.Id given)
+    with
+    | [] -> ""
+    | fallen ->
+        let names =
+            fallen |> List.map (fun character -> $"{character.Name} ({state character})") |> String.concat ", "
+
+        $"\n\nCANNOT ACT: {names}. They do, say and use nothing on this page, not even as a try that fails. Others may tend or move them."
+
 /// What a turn without a roll did (#210), from the order code played: an Attack order that rolled nothing is code's
 /// dodge (a foe with nobody to fight), so it keeps on guard like a Dodge.
 let private unrolledAct (world: World) (turn: RoundTurns.Told) =

@@ -28,10 +28,10 @@ const right = (page: BrowserPage) => page.locator("#right-page");
 
 /** Write a turn in the quill and wait for its page to settle. */
 async function turn(page: BrowserPage, words: string, number: number) {
-  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await expect(page.locator("#input")).toBeEnabled();
   await page.locator("#input").fill(words);
   await page.locator("#input").press("Enter");
-  await expect(right(page).locator(".live")).toHaveCount(0, { timeout: 20_000 });
+  await expect(right(page).locator(".live")).toHaveCount(0);
   await expect(page.locator("#book")).toHaveAttribute("data-page", String(number));
   await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
 }

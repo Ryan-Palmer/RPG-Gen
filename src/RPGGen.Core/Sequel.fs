@@ -469,7 +469,7 @@ let private threadOf (sequel: Sequel) : Thread option =
                     promise.Item
                     |> Option.bind (fun item -> World.tryItem item world)
                     |> Option.map _.Name
-                    |> Option.defaultValue (Legality.money promise.Cp)
+                    |> Option.defaultValue (Text.money promise.Cp)
 
                 Person(who.Id, $"who still owes the party {owed}")))
 
