@@ -599,3 +599,13 @@ The audit's "fixPrices 0 in story play" holds only because stories rarely buy an
 - 2026-12-24 — **#394: no question behind the page takes ended facts off the record.** On the three tuning stories the first wording took off 6.7% of the lines that were still true and the second 13.3%; the mark is 3% and decides on its own, because a true fact lost is worse than an old one kept. The wrong picks are as sure as the right ones, so no limit on the odds saves it. The gate set (18 stories, 221 scored lines) was not spent. The same lore is still stored only once (23 Dec). Evidence: `20261224-010049-394-tune1`, `20261224-023029-394-tune2-v1`, `20261224-023537-394-tune2-v2`; `docs/design/facts-that-end.md` section 4.
 - 2026-12-24 — Coin that repeats a treasure's worth is dropped in code, not sent back for a repair (#413). Why: the rule knows which op is wrong, and in 4 of 5 live repairs the model kept the coin and left the treasure lying there. Evidence: `20261223-234323-353-new`; offline, 324 saved answers with the same outcome before and after, 276 with no repair needed (`docs/design/treasure-coin.md`).
 - 2026-12-24 — The exploit hunter (#228) measures real holes: 6 of its 7 finds work again (L4), and explore tries win 5 of 11 against a noise floor of about 19%. The long hunt waits until the finds are fixed, #354 first. Evidence: `20261223-194254-228-short2`, `20261224-003105-228-replay` (`docs/design/exploit-hunter.md` 41.9).
+- 2026-12-24 — **#403: about one roll in six needs no roll, and the roll question stays as it is.** Two blind readers on 340 random different rolls from saved eval stories since 21 Dec: 55 needless (16%, 95% interval 11 to 22%; 19%, 11 to 28%, weighted by how often each was rolled), 243 fair, 42 split; 28 of the 55 failed. The question we already ask errs both ways: of 45 sampled acts whose roll it took away, 10 needed one. One tuning run (`evals/runs/20261223-403-needless`) of three other wordings, on 141 Easy lines (74 fair, 67 needless); cost is 2 for each fair roll lost and 1 for each needless roll kept; each at its cheapest limit:
+
+  | Wording | Limit | Fair lost | Needless kept | Cost |
+  |---|---|---|---|---|
+  | today | 0.7 | 9 | 35 | 53 |
+  | the page before shown | 0.5 | 4 | 40 | 48 |
+  | plainer answers | 0.7 | 12 | 18 | 42 |
+  | both | 0.5 | 9 | 23 | 41 |
+
+  The best is 77% of today's cost and the mark, written first, was 75%: it fails. On the 21 social lines it takes away 4 of 9 fair rolls, against 1 today. No blind set was drawn, no game code changed, and no second round of wordings (coordinator). `docs/design/needless-rolls.md`.
