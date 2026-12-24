@@ -91,7 +91,7 @@ let private along (way: int) (party: string list) start goal (land: Terrain opti
         $"It was {light.Split(' ')[1]} on the road to {goal}, and {everybody} {be} {hours} out from {start}."
     | 3, lead :: (_ :: _ as rest) ->
         $"{lead} was in front and {listed rest} behind, {hours} along the road from {start} to {goal}{atHour}."
-    | 3, _ -> $"{everybody} was alone, {hours} along the road from {start} to {goal}{atHour}."
+    | 3, _ -> $"{everybody} walked on, {hours} along the road from {start} to {goal}{atHour}."
     | _ -> $"On the road to {goal}{atHour}, {hours} of {country} lay behind {everybody}."
 
 /// The day after `nights` nights on the road: "second".
