@@ -16,7 +16,7 @@ let isStartOf (word: string) (token: string) =
 /// read them all again if the model changes.
 let private whole =
     "0 1 2 3 4 5 6 7 8 9 A ACT B BOUND CLAIM DAYS ENDED ENEMY EVERY FALL FALSE FIVE FOUR GO GONE HAND HAS KEEP LONG NEW NO NONE \
-     NOT ONE OPEN OTHER OWN PAY PERSON PUSH READY ROAD ROLL SELL SHORT SIX THING THREE TRADE TWO YES \
+     NOT ONE OPEN OTHER OWN PAY PERSON PUSH READY ROAD ROLL SELL SHORT SIX STOP THING THREE TRADE TWO YES \
      C D E F G H I J K L M N O P Q R S T U V"
 
 /// Words the model writes in pieces, with the first piece. The last line's cannot be read: each was tried and lost, or
@@ -38,6 +38,7 @@ let private pieces =
       "STRUCK", "STR"
       "UNCLEAR", "UNC"
       "WALK", "WAL"
+      "WEAK", "WE"
       yield! [ "CURE", "C"; "EACH", "E"; "EIGHT", "E"; "GIVES", "G"; "KEEPS", "K"; "TOLD", "T"; "TOWN", "T" ] ]
 
 /// Each known word and the first token the model writes it with.

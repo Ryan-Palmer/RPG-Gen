@@ -36,6 +36,15 @@ type CheckKind =
     | AbilityCheck of ability: Ability // a raw check with no skill, e.g. Strength to force a door
     | SavingThrow of ability: Ability
 
+[<AutoOpen>]
+module Strength =
+    /// A contest of strength, which a shove or a grapple is: Athletics, or plain Strength (#398).
+    let (|OfStrength|_|) (check: CheckKind) =
+        match check with
+        | SkillCheck Athletics
+        | AbilityCheck Strength -> true
+        | _ -> false
+
 /// SRD conditions. Exhaustion is a level on the character, not a member here.
 type Condition =
     | Blinded

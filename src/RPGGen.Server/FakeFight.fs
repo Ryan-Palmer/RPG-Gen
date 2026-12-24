@@ -197,7 +197,8 @@ let private roundOne (world: World) (number: int) (input: string) =
                         Order = order
                         Timers = []
                         StartedOnPage = number
-                        Fled = None } ]
+                        Fled = None
+                        Edges = None } ]
             |> roll (Initiative([ leader.Id ], leaderRoll, leaderRoll.Total))
             |> roll (Initiative([ greyWolf; scarredWolf ], wolvesRoll, wolvesRoll.Total))
             |> fun script ->

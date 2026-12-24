@@ -128,7 +128,8 @@ let start (storySeed: uint64) (page: int) (world: World) (partySurprised: bool) 
           Order = order
           Timers = []
           StartedOnPage = page
-          Fled = None },
+          Fled = None
+          Edges = None },
     rolls
 
 /// What the party's features do as initiative is rolled (#190): a Monk 2's Uncanny Metabolism
