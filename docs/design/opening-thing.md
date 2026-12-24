@@ -1,11 +1,7 @@
 # The thing in the opening's event (#434)
 
-24 Dec. Offline count and reading of saved stories; nothing is built.
-
-**The question was: does the Resolver nearly always make the thing when the player goes for it? No: in 10 of 39 tries.** It is never refused, and 33 of the 39 tries are
-answered on the page, but in 13 of 39 a player could notice something wrong. By the rule set for this ticket that asks for the smallest fix, and it is
-below, with marks. **The advice departs from the rule: do not build yet; measure today's build first,** because every try that could be read is older than two
-changes made for this (#386, #424).
+24 Dec. **Not built: today's build passes the mark.** A player who goes for the opening's thing could notice something wrong in 3.5 of 39 tries (4 and 3 in two passes; mark: 4 or
+fewer), against 13 of 39 on pages of 17 to 22 Dec. The first sections are the reading of those old pages; the replay is below, and after it the fix that was designed and is not needed.
 
 ## What was counted
 
@@ -71,10 +67,31 @@ The coordinator's decision, 24 Dec: replay first. It waits until #433 is in v2 o
 event in the record and the Resolver is told of it, the try on page 3 among them. In the other (a `compass-chaotic` story) #433's rule keeps the event off, as it would in play.
 
 **Pass 1 was cut short** (`20261224-185457-434-replay-1`, eval mode, no turn failed): pages took about 13 s with two evals at once, not 8, so the 17 minutes gave the first two pages of all 39 tries and one third page.
-By the rule above it does not count as it stands, and nobody has read it. `replay.fsx resume` plays only the missing pages, from the saved stories with the same dice, on the same build; the marks and the 36 of 39 do not change.
-It needs more GPU minutes than were approved, so it waits for the coordinator's word.
+By the rule above it did not count as it stood. Pass 2 stopped at the same place (`20261224-185735-434-replay-2`). **So the runs were finished in two parts:** with the coordinator's word for up to 20 minutes more,
+`replay.fsx resume` played only the 38 missing pages of each pass, from the saved stories, with the same dice and the same frozen build. Nobody read a page before both were whole. The marks and the 36 of 39 did not change.
 
-## The smallest fix, if it is needed
+### What it gave
+
+Runs `20261224-193946-434-replay-1-whole` and `20261224-194543-434-replay-2-whole`, eval mode, all three pages of all 39 tries in both, no failed turn. Two new readers for each pass.
+
+| Of 39 | Old pages | Pass 1 | Pass 2 |
+|---|---|---|---|
+| Passed over on the page | 6 | 4 | 2 |
+| Wrong on a later page | 7 | 0 | 1 |
+| **A player could notice (mark: 4 or fewer, mean of the passes)** | **13** | **4** | **3** |
+| Double in the record only | 3 | 0 | 0 |
+| In the state by the last page | 10 | 8 | 9 |
+
+**Passed: 3.5.** It is close to the mark, so what could move it:
+
+- **Tries that the tally left out.** The new readers said of three tries (2 in pass 1, 3 in pass 2) that the player goes for another crate or boat than the event's, so their pages were not judged; the old readers had judged them, and found
+  one fault and one double in the record. Two faults more would have failed the mark. So, after the tally, two more readers judged those tries for the thing the player does go for, with the old pages of the same tries mixed in,
+  unlabelled (`20261224-200000-434-other-things`). Both found nothing wrong in the six new ones, and both found the fault and the double in the old. The mean stays 3.5. This check was not set before the run.
+- **What is left is mostly one kind:** the player goes to look, and the page turns to something else. Two tries do it in both passes. The state has no part in that. Taking, opening or searching the thing (15 tries) went well every time.
+- The state still gets the thing in only 8 or 9. That was the ticket's complaint, and it is as before; it no longer shows on the page within three pages. Longer than that was not looked at.
+- The 39 are the same openings and lines, not new ones, and the pages before the try are the old build's. What of the gain is #433's and what other changes' since 17 Dec was not measured.
+
+## The smallest fix (not built; kept in case it is needed)
 
 1. The arc writer's Present line also asks for the thing that the event is about, if there is one. By the rule that is there, it is then in the cast.
 2. `StoryArc.ofSpine` keeps things in Present, and `ArcStep.openingPeople` makes them as it does the people.
