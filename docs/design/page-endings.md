@@ -132,3 +132,13 @@ Two blind readers; a mark takes their mean. Head is today's v2, run twice and av
 | Both cassettes | by the coordinator | not timed; about 10 |
 
 Each row runs only if the one above it passed.
+
+**Two marks added before any run** (asked for by the coordinator, 24 December).
+
+| Mark | Passes when |
+|---|---|
+| E10 no pattern | In play: for each story of the dev runs that has ten turn pages in a row, a reader gets the last two sentences of those ten, head's and new's stories mixed and not named, and says if the endings feel made to a pattern. New's share of "yes" is at most head's plus 10 points, mean of two readers |
+| E11 time | `Resolve` p95 at most 4.5 s and `Narrate` p95 at most 1.5 s (`evals/latency-budgets.json`) in a play-mode run; and beside head in the paired runs, p50 of the two together at most 0.5 s more |
+
+The arms of `tell.fsx` take turns page by page, so the paired times share the same load. In eval mode their p95 is no test of the budget. The pages of a replay are not ten in a row, so E10 is
+first seen in play; until then E2 and E3 stand for it.

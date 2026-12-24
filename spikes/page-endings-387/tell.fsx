@@ -145,6 +145,8 @@ else
             match! resolve arm (index, turn) with
             | Error error -> printfn $"{arm} {turn.Source.Code} {turn.Number}: {error}"
             | Ok(step, page) ->
+                let telling = Diagnostics.Stopwatch.StartNew()
+
                 match! tellPage step.Resolution.Ending page with
                 | None -> printfn $"{arm} {turn.Source.Code} {turn.Number}: not told"
                 | Some text ->
@@ -162,6 +164,8 @@ else
                                Ops = step.FirstOps |> List.map (Json.serialize >> fun op -> op.Split('"')[1])
                                Rejected = step.First.Rejected.Length
                                Repaired = step.Repaired
+                               ResolveSeconds = step.ResolveCall.Seconds
+                               NarrateSeconds = telling.Elapsed.TotalSeconds
                                Text = text |}
                         + "\n"
                     )

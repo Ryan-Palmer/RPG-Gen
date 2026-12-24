@@ -31,6 +31,8 @@ type Counted =
       Beat: string
       Offered: PageEnd list option
       Ending: PageEnding option
+      ResolveSeconds: float option
+      NarrateSeconds: float option
       Text: string }
 
 type Ended = { Arm: string; Chosen: string }
@@ -233,6 +235,15 @@ let counts (run: string) (arm: string) =
     printfn $"{arm}: {rows.Length} pages; E8 ops {ops:F2}, first rejections {rejected:F2} a page, repaired {repaired}"
     let words, beat = mean (fun row -> (Text.words row.Text).Length), mean (fun row -> (Text.words row.Beat).Length)
     printfn $"  dark: last sentence {of' dark last}, the one before {of' dark before}, all others {of' dark others}; {words:F0} words, beat {beat:F0}"
+
+    let time (name: string) (seconds: float list) =
+        if not seconds.IsEmpty then
+            let sorted = List.sort seconds
+            let at share = sorted[int (share * float (sorted.Length - 1))]
+            printfn $"  E11 {name}: p50 {at 0.5:F2} s, p95 {at 0.95:F2} s"
+
+    time "resolve" (rows |> List.choose _.ResolveSeconds)
+    time "narrate" (rows |> List.choose _.NarrateSeconds)
 
     let kinds = rows |> List.choose _.Ending |> List.countBy _.Ends
     let signs = kinds |> List.filter (fst >> _.IsSign) |> List.sumBy snd
