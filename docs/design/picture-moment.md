@@ -179,6 +179,11 @@ it is. Over it, the call may land only after `PageReady`: the picture and the vo
 **Over 2 s at p95 is a no**, and the ticket ends with the gate pages unread. The delay to the first voice is counted as the whole call, p50 and p95. What the Resolver saves by writing no line is not taken off: this run does not measure it.
 After the timing, the gate waits for the coordinator's word.
 
+**The timing, run** (24 Dec, run 20261224-111931-371-play, play mode, 40 pages, none failed). The whole call: **1.015 s in the middle, 1.27 s at p95**, 1.57 s the longest; 22 of 40 are over 1 s.
+The middle is over the limit, if only by .015 s, so the call may land only after `PageReady`, and that is built only if the gate passes. The p95 is under 2 s, so the ticket goes on.
+The first voice would come later by about 1.0 s in the middle and 1.3 s at p95.
+The untold words are gone: everyone whom a line calls fallen or still is so on their page, and no line has the Smugglers. These are the tuning pages; they say nothing about the gate.
+
 **After a gate that passes: the drawing check.** A better line is worth nothing if the picture is not better. Marks 8 to 10 above, drawn once on the gate's 48 pages, old line against new, same seeds, both with v2's portraits; two blind readers.
 Their limits stand. The hint from #378 (the first portrait is the person the line names first) is not in it: it needs its own mark and pages no one has seen.
 
