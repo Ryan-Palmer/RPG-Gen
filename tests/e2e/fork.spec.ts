@@ -1,12 +1,10 @@
 // "Tell it another way from here" (#36): the Journal forks the story at a page into a new volume, which opens there,
 // and the library shows the fork beside its parent.
 import { expect, test } from "@playwright/test";
-
-const story = "silver-compass";
+import { open, story } from "./helpers.js";
 
 test("a Journal entry forks the story, the fork opens at that page and the library marks it", async ({ page, request }) => {
-  await page.goto(`/#/${story}/5`);
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await open(page, `/#/${story}/5`);
   await page.getByRole("button", { name: "Journal" }).click();
   await page.locator('[data-fork="2"]').click();
 

@@ -43,13 +43,14 @@ let setName (set: string option) =
     | None -> Ok "resolver"
     | Some "confirm" -> Ok "resolver-confirm"
     | Some "falls" -> Ok "resolver-falls"
+    | Some "lost" -> Ok "resolver-lost"
     | Some "conditions" -> Ok "resolver-conditions"
     | Some "conditions-blind" -> Ok "resolver-conditions-blind"
     | Some "play" -> Ok "resolver-play"
     | Some "play-confirm" -> Ok "resolver-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, falls, conditions, conditions-blind, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, falls, lost, conditions, conditions-blind, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -133,6 +134,27 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
             | ItemCreated { Holder = HeldBy character } -> wanted.Contains(Id.character character)
             | ItemTransferred(_, HeldBy character) -> wanted.Contains(Id.character character)
             | _ -> false)
+    // #284: an item the ops took from its holder, to a place (or a thing in one) or for good; `kept`: no op touched it.
+    | [ "lost"; item ] ->
+        fromOps
+        |> List.exists (function
+            | ItemTransferred(_, HeldBy _) -> false
+            | ItemTransferred(id, _)
+            | ItemDestroyed(id, _) -> Id.item id = item
+            | _ -> false)
+    | [ "destroyed"; item ] ->
+        fromOps
+        |> List.exists (function
+            | ItemDestroyed(id, _) -> Id.item id = item
+            | _ -> false)
+    | [ "kept"; item ] ->
+        not (
+            fromOps
+            |> List.exists (function
+                | ItemTransferred(id, _)
+                | ItemDestroyed(id, _) -> Id.item id = item
+                | _ -> false)
+        )
     | [ "subdued"; who ] ->
         all
         |> List.exists (function
@@ -273,7 +295,10 @@ let rescore (outcomes: Outcome list) =
                 { Rng = rng
                   AttackedThisPage = mechanics.Attacked
                   // As the pipeline decides an exploration page (#244).
-                  Denials = Some(Denials.ofPage world mechanics.Played)
+                  Denials =
+                    Some
+                        { Denials.ofPage world mechanics.Played with
+                            Said = item.Input }
                   MayStopFighting = Set.empty
                   RoundPage = round.IsSome
                   // As the pipeline decides a first page of a chapter: the encounter budget (#134) with its allowance.

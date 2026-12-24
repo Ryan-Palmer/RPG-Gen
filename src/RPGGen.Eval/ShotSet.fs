@@ -62,14 +62,19 @@ type Outcome =
         Problem: string option
         /// Party members on the page whom the new line does not name.
         LeftOut: string list
+        /// The cast question's answer about the new line (#183).
+        Cast: CharacterId list option
+        /// Where the new line's picture is set (#373, #374).
+        Setting: PictureSetting option
         Seconds: float
         Narration: string
     }
 
-/// Each case's line, in order. `write`: the shot call (ShotStep.write). The line before a page is the one written here for
+/// Each case's line, in order, with what play asks about it. `write`: the shot call (ShotStep.write); `about`: the cast and
+/// setting questions, by the page's number. The line before a page is the one written here for
 /// the case before it when that is the same story, so a gate story runs as in play; the tuning pages take the case before
 /// whatever its story, so that a distance is barred there too.
-let run write (chained: Case -> Case -> bool) (cases: Case list) (say: string -> unit) =
+let run write about (chained: Case -> Case -> bool) (cases: Case list) (say: string -> unit) =
     cases
     |> TaskSeq.ofList
     |> TaskSeq.scanAsync
@@ -87,6 +92,10 @@ let run write (chained: Case -> Case -> bool) (cases: Case list) (say: string ->
                 let! (written: Result<Shot, string>), (seconds: float) = write seen case.Page.Narration last
 
                 let line = written |> Result.toOption
+                let shown = Illustrate.shotOf { case.Page with Shot = line } world
+
+                let! (chosen: CharacterId list option), (setting: PictureSetting option) =
+                    about case.Page.Number seen shown.Shot
 
                 let outcome =
                     { Scenario = case.Scenario
@@ -101,6 +110,8 @@ let run write (chained: Case -> Case -> bool) (cases: Case list) (say: string ->
                               match World.tryCharacter id world, line with
                               | Some member', Some shot when not (shot.Shot.Contains member'.Name) -> member'.Name
                               | _ -> () ]
+                      Cast = chosen
+                      Setting = setting
                       Seconds = seconds
                       Narration = case.Page.Narration }
 
@@ -144,7 +155,8 @@ let redrawn (stories: (string * int * Page list) list) (outcomes: Outcome list) 
     let lines =
         outcomes
         |> List.choose (fun outcome ->
-            outcome.New |> Option.map (fun shot -> (outcome.Scenario, outcome.Seed, outcome.Page), shot))
+            outcome.New
+            |> Option.map (fun shot -> (outcome.Scenario, outcome.Seed, outcome.Page), (shot, outcome)))
         |> Map.ofList
 
     [ for scenario, seed, pages in stories do
@@ -153,5 +165,9 @@ let redrawn (stories: (string * int * Page list) list) (outcomes: Outcome list) 
                 Seed = seed
                 Page =
                   match lines.TryFind(scenario, seed, page.Number) with
-                  | Some shot -> { page with Shot = Some shot }
+                  | Some(shot, outcome) ->
+                      { page with
+                          Shot = Some shot
+                          Cast = outcome.Cast
+                          Setting = outcome.Setting }
                   | None -> page } ]

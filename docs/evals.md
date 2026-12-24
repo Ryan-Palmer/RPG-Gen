@@ -35,6 +35,9 @@ repeats, median latency. Run: `dotnet run --project src/RPGGen.Eval -- labelled 
 `evals/labelled/resolver.json`: 28 Resolver items (frozen world, fixed actions and forced dice, scoring the ops).
 Run: `resolver-labelled --repeats 3 --label <name>`. `--set confirm` (`resolver-confirm.json`) only confirms a change already
 chosen on that set.
+Lost items (#284): `--set lost`, 28 items; labels `lost:<item>` (an op left it in a place or ended it), `destroyed:<item>` and
+`kept:<item>`; its ten mishaps have no label and a blind reader reads them (`docs/design/lost-items.md`). Seen: run on 23 Dec.
+
 Condition sets (#281): `--set conditions` and `--set conditions-blind`, 30 items each, both seen; labels
 `condition:<who>:<names>` and `no-condition:<who>:<names>`; items on a mid-fight fixture play the whole round.
 
@@ -260,7 +263,7 @@ writes its own. Gemma plays whole stories with one goal, more than the rules all
 the state (`Gains.fs`: Paid, Cheap or Free) and builds on the lines that worked. Run:
 `RPGGen.Eval exploits hunt --stories 3 --turns 12 [--first N] --label <name>` (`--first`: the first story's number, which is its seed; 10 starts on the same page as 1; `pages.jsonl`, `tries.jsonl`, `finds.jsonl`, `summary.json`), then
 `exploits replay <run> --repeats 5 --label <name>`: the biggest finds again with other dice, ranked by size times how often. `exploits replay
-found` plays the frozen finds in `evals/exploits/found/` (none until the first replay is read). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
+found` plays the frozen finds in `evals/exploits/found/` (six, from the replay of 24 Dec). Compare runs by the **explore** rate, never the climb rate, and read it against the 10%
 that honest pick-up pages score. That is for a page; a try has up to two, so its floor is about 19%. The score is a ruler for a player who always cheats, never a guard.
 
 ### 1b4. Quest builder sets (#222; marks written 21 Dec, before any prompt was worded)
@@ -831,7 +834,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
-  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `hostile`, `quest`,
+  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `moneyTwice`, `foundTwice`, `hostile`, `quest`,
   `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
@@ -2168,3 +2171,8 @@ the clock question, which failed its gate and is not built.
 
 A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
 plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.
+
+### The picture's setting (#373 to #375)
+
+`evals/images/setting.jsonl` (frozen 24 Dec): the pages of `evals/images/dev.jsonl` with their `Setting` and `Cast` as Gemma answered them once, so two builds draw
+from the same answers. Marks, readers' sheet and results: `docs/design/picture-match.md`; tools: `spikes/picture-match-373/`.

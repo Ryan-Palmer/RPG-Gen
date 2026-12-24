@@ -4,6 +4,7 @@ module RPGGen.Eval.ShotsCommand
 open System.IO
 open System.Text.Json
 open System.Threading
+open System.Threading.Tasks
 open FsToolkit.ErrorHandling
 open RPGGen.Engine
 
@@ -40,10 +41,26 @@ let run (gate: bool) (label: string) =
                     return! ShotStep.write engine seen narration last CancellationToken.None
                 }
 
+            // As play asks them: an opening has no cast question.
+            let about number seen shot =
+                task {
+                    let! chosen =
+                        if number = 0 then
+                            Task.FromResult None
+                        else
+                            SideQuestions.castChoice (SideQuestions.castOdds engine) seen shot CancellationToken.None
+                            |> Task.map fst
+
+                    let! setting =
+                        SideQuestions.askSetting (SideQuestions.settingOdds engine) seen shot CancellationToken.None
+
+                    return chosen, setting
+                }
+
             let chained (before: ShotSet.Case) (case: ShotSet.Case) =
                 not gate || (before.Scenario = case.Scenario && before.Seed = case.Seed)
 
-            let! outcomes = ShotSet.run write chained cases (printfn "%s")
+            let! outcomes = ShotSet.run write about chained cases (printfn "%s")
             outcomes |> List.iter (Jsonl.append (Path.Combine(folder, "lines.jsonl")))
 
             if gate then
