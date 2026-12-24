@@ -28,7 +28,7 @@ Phase 0 is done (go given by Ryan, 7 Dec); its record is `docs/phase0-findings.m
 
 ## Last done
 
-#383 threats only heard (24 Dec, branch `claude/heard-threats-383`, offline, **nothing built**; `docs/design/heard-threats.md`). 24 threats in 36 stories hang on for more than 3 pages and never end; in 15 the party won a roll or struck at the thing and still got only a sound. Proposed: when the player goes to it, that page shows what it is or ends it. **Next:** the coordinator's word on the design, then step 1, the question alone.
+#383 threats only heard (24 Dec, branch `claude/heard-threats-383`, offline, **nothing built**; `docs/design/heard-threats.md`). 24 threats in 36 stories hang on for more than 3 pages and never end; in 15 the party won a roll or struck at the thing and still got only a sound. Proposed: when the player goes to it, that page shows what it is or ends it. Step 1, the question alone: the wording, the tuning set, the blind set and the marks are committed; no model asked yet. **Next:** GPU time from the coordinator, then `spikes/heard-threats-383/go.fsx ask` on `tune.jsonl`, and `blind.jsonl` once. If a mark fails, the work stops there.
 
 #442 people fight with their own things (24 Dec, branch `claude/own-things-442` on top of #429, not merged; `docs/design/own-things.md`). Commoners are made with no club; code gives each one thing as they first come into a fight (`Core/Arms.fs`, table `WorkThings.fs`). The blind check passed (2 misfits of 60, limit 3; no child given anything). Both cassettes replay unchanged. Not run: 20 fight openings on the GPU.
 

@@ -75,6 +75,10 @@ Fresh pages only: none of these 36 stories, none of the first try's.
 needs the writer's kind to agree (`invented` and `other` are both "not GO"). From the saved acts, in the file's order: the first 20 GO, 10 READY and 30 OTHER; if there are fewer, all of them, and the marks keep their shares, rounded against the question.
 The wording was committed before any act was drawn; it may change on the 65 tuning acts only, and the blind set is asked once.
 
+**The set as it came out** (no model asked yet). The readers agree on 172 of 173 (both are one model, so this says little about people). Saved acts: 14 GO, 7 READY, 30 OTHER. Written: 14 `go`, 16 `invented`, 15 `other`; none dropped.
+So the marks are: **saved, a sure GO on at least 11 of 14 and on none of the 37 others; written, on at least 11 of 14 `go`, none of 16 `invented`, at most 1 of 15 `other`.** All five must hold.
+Files: `tune.jsonl`, `blind.jsonl` (ids: `b` saved, `g` go, `i` invented, `o` other).
+
 Each step runs only if the one before passes. Guess, written first: step 1 finds 14 to 17 and is the likeliest to fail.
 
 **Done when** (changed on 24 December, coordinator): when the party goes to it, that page shows it or ends it.
