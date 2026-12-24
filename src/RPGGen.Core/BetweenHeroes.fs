@@ -37,14 +37,14 @@ let dropUntold (world: World) (input: string) (texts: string list) (ops: Op list
     let coin (who: CharacterId) (moves: int -> bool) =
         ops
         |> List.exists (function
-            | ChangeGold(payer, cp) -> payer = who && moves cp
+            | ChangeGold(payer, gold) -> payer = who && moves gold
             | _ -> false)
 
     let untold op =
         match handedOver world op with
         | Some(giver, item, taker) when
             not (LetGo.tells (input :: texts) item)
-            && not (coin giver.Id (fun cp -> cp > 0) && coin taker.Id (fun cp -> cp < 0))
+            && not (coin giver.Id (fun gold -> gold > 0) && coin taker.Id (fun gold -> gold < 0))
             ->
             Some
                 { Op = op
