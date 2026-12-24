@@ -1348,13 +1348,7 @@ let tests =
                   let before = new FakeComfy(comfy)
 
                   let! first =
-                      Illustrate.page
-                          (clientOf before)
-                          unreadGpu
-                          (Store.StoriesRoot root)
-                          story
-                          1
-                          CancellationToken.None
+                      Illustrate.page (hasty before) unreadGpu (Store.StoriesRoot root) story 1 CancellationToken.None
 
                   Expect.equal
                       (Expect.wantOk first "page 1").Portraits
@@ -1366,7 +1360,7 @@ let tests =
                   let after = new FakeComfy(comfy)
 
                   let! second =
-                      Illustrate.page (clientOf after) unreadGpu (Store.StoriesRoot root) story 2 CancellationToken.None
+                      Illustrate.page (hasty after) unreadGpu (Store.StoriesRoot root) story 2 CancellationToken.None
 
                   let second = Expect.wantOk second "page 2"
                   Expect.equal second.Portraits [ scarred ] "only Mira is drawn again"
@@ -1401,7 +1395,7 @@ let tests =
                   let again = new FakeComfy(comfy)
 
                   let! back =
-                      Illustrate.page (clientOf again) unreadGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                      Illustrate.page (hasty again) unreadGpu (Store.StoriesRoot root) story 1 CancellationToken.None
 
                   Expect.equal (Expect.wantOk back "page 1 again").Portraits [] "no portrait drawn"
 
@@ -1448,14 +1442,10 @@ let tests =
 
               try
                   let fake = new FakeComfy(comfy)
-                  // Room for the reads on a loaded machine; it returns as soon as the image is done.
-                  let client =
-                      { clientOf fake with
-                          Settings =
-                              { quick with
-                                  ImageTimeout = TimeSpan.FromSeconds 10.0 } }
 
-                  let! result = Illustrate.page client idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                  let! result =
+                      Illustrate.page (clientOf fake) idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+
                   Expect.equal (Expect.wantOk result "illustrated").Image "pages/0.png" "the picture"
 
                   Expect.isFalse
@@ -1492,7 +1482,7 @@ let tests =
                   let fake = new FakeComfy(failing)
 
                   let! result =
-                      Illustrate.page (clientOf fake) unreadGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                      Illustrate.page (hasty fake) unreadGpu (Store.StoriesRoot root) story 0 CancellationToken.None
 
                   Expect.stringContains (Expect.wantError result "failed") "Value not in list: unet_name" "reason"
                   Expect.isTrue (fake.Seen |> List.exists (fun request -> request.Path = "/free")) "freed anyway"
@@ -1530,7 +1520,7 @@ let tests =
                   { clientOf fake with
                       Settings =
                           { quick with
-                              ImageTimeout = TimeSpan.FromSeconds 30.0 } }
+                              FreeTimeout = TimeSpan.FromSeconds 3.0 } }
 
               let cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds 100.0)
 
@@ -1582,7 +1572,7 @@ let tests =
               try
                   let! result =
                       Illustrate.page
-                          (clientOf (new FakeComfy(comfy)))
+                          (hasty (new FakeComfy(comfy)))
                           gpu
                           (Store.StoriesRoot root)
                           story
@@ -1643,7 +1633,7 @@ let tests =
 
                   let! page =
                       Illustrate.page
-                          (clientOf pageFake)
+                          (hasty pageFake)
                           unreadGpu
                           (Store.StoriesRoot root)
                           styled
@@ -1655,7 +1645,7 @@ let tests =
 
                   let! cover =
                       Illustrate.cover
-                          (clientOf coverFake)
+                          (hasty coverFake)
                           unreadGpu
                           (Store.StoriesRoot root)
                           styled
@@ -1674,7 +1664,7 @@ let tests =
                   let oldFake = new FakeComfy(comfy)
 
                   let! oldPage =
-                      Illustrate.page (clientOf oldFake) unreadGpu (Store.StoriesRoot root) old 1 CancellationToken.None
+                      Illustrate.page (hasty oldFake) unreadGpu (Store.StoriesRoot root) old 1 CancellationToken.None
 
                   Expect.isOk oldPage "old page drawn"
                   let bibleStyle = styleOf (worldAt old.Pages 1).Bible
@@ -1752,7 +1742,7 @@ let tests =
                       let fake = new FakeComfy(comfy)
 
                       let! result =
-                          Illustrate.page (clientOf fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
+                          Illustrate.page (hasty fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
 
                       let illustration = Expect.wantOk result "the picture is made all the same"
                       Expect.isTrue (File.Exists(Path.Combine(root, "s", "pages", "0.png"))) "on disk"
@@ -1800,7 +1790,7 @@ let tests =
                   let fake = new FakeComfy(willing)
 
                   let! result =
-                      Illustrate.page (clientOf fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
+                      Illustrate.page (hasty fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
 
                   let illustration = Expect.wantOk result "the picture is made all the same"
                   Expect.stringContains (illustration.WordsOnCpu |> Option.defaultValue "") "still 22700 MiB" "says why"
@@ -1867,7 +1857,7 @@ let tests =
                       let fake = new FakeComfy(willing)
 
                       let! result =
-                          Illustrate.page (clientOf fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
+                          Illustrate.page (hasty fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
 
                       Expect.stringStarts (Expect.wantError result "no picture") Illustrate.noRoom "says why"
 

@@ -121,6 +121,25 @@ let tests =
                   Expect.equal (Evolve.fold gate applied.Events) applied.World "the events hold it all"
           }
 
+          test "a purse, its worth in coin and the promise of it are one reward, and cost no repair (#413)" {
+              let purse =
+                  CreateItem
+                      { Name = "Leather Purse"
+                        Category = ItemCategory.Treasure
+                        Description = "a leather purse"
+                        Quantity = 1
+                        SrdKey = None
+                        ValueCp = Some 4000
+                        Destination = Destination "bram" }
+
+              let coin = ChangeGold(bram, 4000)
+              let applied = apply puppet gate [ bell; finish; purse; coin; promise 4000 ]
+              Expect.isEmpty applied.Rejected "nothing to repair"
+              Expect.equal (applied.Idle |> List.map (snd >> _.Op)) [ coin; promise 4000 ] "both are dropped"
+              Expect.isEmpty (owed applied.World) "nothing is owed"
+              Expect.equal (PageLimit.gain gate applied.World) 4000L "paid once"
+          }
+
           test "a part now and the rest later stands, and so does a promise for a new quest" {
               let part = apply [] gate [ bell; finish; ChangeGold(bram, 1000); promise 3000 ]
               Expect.equal (owed part.World) [ 3000 ] "the rest is owed"
