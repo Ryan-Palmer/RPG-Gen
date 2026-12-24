@@ -307,6 +307,9 @@ let skirmishSetup: Op list =
     [ wolf "Grey Wolf" "a lean, hungry wolf" "lean grey wolf with bared teeth"
       wolf "Scarred Wolf" "a wolf with a torn ear" "big dark wolf with a torn ear and a scarred muzzle" ]
 
+/// The dice of the `skirmish` cassette: a fight of at least two rounds (with 42 the party wins in the first since #398).
+let skirmishSeed = 43UL
+
 let skirmishScript =
     [ "Bram swings his longsword at the grey wolf."
       "We keep fighting."
