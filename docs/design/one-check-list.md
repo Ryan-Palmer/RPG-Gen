@@ -51,3 +51,11 @@ tuning set, `--set confirm` and `--set fight-orders`. No class loses more than 2
 temperature 0.2.
 
 A mark that fails is recorded and not moved.
+
+**Mended after a review, before any run (24 Dec):** the prompts said "a bare ability where no skill fits", which is a new rule that
+leans to skills, not only a new shape. They now say "a raw ability", as head does.
+
+**What the guards cannot see:** their labels take Strength or Athletics for raw force, and score a Strength save as Strength. Only the
+replay shows those, and it does not ask the orders prompt. So the check answers of `fight-orders` are also read by hand for saves and
+for lost skills. A line whose answer holds two checks for the hero can count twice in the totals; if a mark is close, the lines decide,
+and such a line counts against the change.

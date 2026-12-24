@@ -29,8 +29,8 @@ What each check covers (SRD):
 Helping someone else is not its own roll: give the helped character Advantage instead.
 
 Kinds:
-- Check: give the reason first, then the check by its name (a skill, a bare ability where no skill fits, or a
-  saving throw against a danger), then the difficulty:
+- Check: give the reason first, then the check by its name (a skill, a raw ability, or a saving throw against a
+  danger), then the difficulty:
   VeryEasy 5, Easy 10, Medium 15, Hard 20, VeryHard 25, NearlyImpossible 30. Most tasks are Easy to Hard.
   Advantage only when circumstances clearly help (an ally helping, perfect tools); Disadvantage when they
   clearly hinder (darkness, haste, injury). Otherwise Normal.
@@ -194,7 +194,7 @@ intent, then the kind.
 Kinds:
 - Attack: striking a foe in the fight. Give the target and the weapon item the actor holds (null for unarmed).
 - Check: something that could fail and is not an attack. The reason, then the check by its name (a skill,
-  a bare ability where no skill fits, or a saving throw such as SavingThrowDexterity), then the difficulty: Easy 10, Medium 15, Hard 20. Tending a
+  a raw ability, or a saving throw such as SavingThrowDexterity), then the difficulty: Easy 10, Medium 15, Hard 20. Tending a
   fallen friend is Medicine. Standing up is never an order or a check: the code stands a prone member up as part
   of their turn.
 - Contest: acting against a foe who resists: a shove or grapple is Athletics against Athletics or Acrobatics; a
