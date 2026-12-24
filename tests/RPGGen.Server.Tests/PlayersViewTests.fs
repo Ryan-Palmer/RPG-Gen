@@ -179,7 +179,7 @@ let private sealMade =
           Description = "the guild's seal"
           Category = ItemCategory.Gear
           SrdKey = None
-          ValueCp = None
+          Worth = None
           Destination = Destination "here"
           Quantity = 1 }
 

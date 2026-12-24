@@ -43,29 +43,30 @@ let private rewarded (start: World) (accepted: (int * Op * World) list) : (Quest
     | [ quest ], [ taker ] -> Some(quest, Some taker)
     | _ -> None
 
-/// What each payment of the answer brings a member, in cp: coin, treasure made in their hands, or a purse somebody outside
-/// the party hands them. A promise paid by code (`PayPromise`) is judged by `Promises`.
+/// What each payment of the answer brings a member, in gold: coin, treasure made in their hands, or a purse somebody living
+/// outside the party hands them. A promise paid by code (`PayPromise`) is judged by `Promises`.
 let private payments (accepted: (int * Op * World) list) =
     accepted
     |> List.choose (fun (_, op, world) ->
         let holder target = Denials.holderOf world Set.empty target
         let toMember target = holder target |> Option.exists (inParty world)
 
+        let isGiver who =
+            not (inParty world who)
+            && world.Characters.TryFind who |> Option.exists (fun person -> person.Life <> Dead)
+
         match op with
-        | ChangeGold(who, cp) when cp > 0 && inParty world who -> Some cp
+        | ChangeGold(who, gold) when gold > 0 && inParty world who -> Some gold
         | CreateItem({ Category = ItemCategory.Treasure
-                       ValueCp = Some value
-                       Destination = Destination target } as spec) when value > 0 && toMember target ->
-            Some(int (min (int64 value * int64 (max 1 spec.Quantity)) (int64 System.Int32.MaxValue)))
-        | TransferItem(item, Destination target) when
-            toMember target && holder (Id.item item) |> Option.exists (inParty world >> not)
-            ->
-            world.Items.TryFind item |> Option.map Promises.worth |> Option.filter (fun cp -> cp > 0)
+                       Worth = Some value
+                       Destination = Destination target }) when value > 0 && toMember target -> Some value
+        | TransferItem(item, Destination target) when toMember target && holder (Id.item item) |> Option.exists isGiver ->
+            world.Items.TryFind item |> Option.map Promises.worth |> Option.filter (fun gold -> gold > 0)
         | _ -> None)
 
 /// The sum is what the answer pays, in all or in one of its payments. Any other sum may be a part, with more to come.
-let private isPaid (payments: int list) (cp: int) =
-    cp > 0 && (List.contains cp payments || int64 cp = (payments |> List.sumBy int64))
+let private isPaid (payments: int list) (gold: int) =
+    gold > 0 && (List.contains gold payments || int64 gold = (payments |> List.sumBy int64))
 
 /// The promises of an answer that finishes a quest which are no reward of their own, by position, each with its reason: one
 /// of the sum the answer pays, from the one who took the goods or, with no goods, from anybody (`paidHere`); and one of the
@@ -83,7 +84,7 @@ let repeated (accepted: (int * Op * World) list) : (int * string) list =
         accepted
         |> List.choose (fun (index, op, _) ->
             match op with
-            | PromiseReward(who, cp, None, _) when isTheirs who && isPaid payments cp -> Some(index, paidHere)
+            | PromiseReward(who, gold, None, _) when isTheirs who && isPaid payments gold -> Some(index, paidHere)
             | PromiseReward(who, _, Some item, _) when List.contains (item, who) handed ->
                 if payments.IsEmpty then
                     Some(
@@ -119,7 +120,7 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
         let promised =
             dropped
             |> List.tryPick (function
-                | PromiseReward(who, cp, None, _) -> Some(who, cp)
+                | PromiseReward(who, gold, None, _) -> Some(who, gold)
                 | _ -> None)
 
         let from = promised |> Option.map fst |> Option.orElse taker
@@ -133,7 +134,7 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
             Promises.opened start
             |> List.filter (fun promise ->
                 open' |> List.exists (fun left -> left.Id = promise.Id)
-                && isPaid payments promise.Cp
+                && isPaid payments promise.Amount
                 && from |> Option.map (fun who -> promise.From = who) |> Option.defaultValue (isHere promise.From))
 
         match debts, from with
@@ -152,7 +153,7 @@ let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event
             [ PromiseMade
                   { Id = id
                     From = from
-                    Cp = sum
+                    Amount = sum
                     Item = None
                     For = quest.Title
                     Made = after.Clock

@@ -192,21 +192,23 @@ module Combat =
     // ---------- a won fight ends (#401, docs/design/clever-acts.md section 3) ----------
 
     /// One round of a fight under way: the foes' orders, code's defaults, every turn, then morale. Returns every order,
-    /// who was defaulted, and the round.
+    /// who was defaulted, the round, and the signs of the breaths to come (#443), which are not in it: a won fight that code
+    /// ends has none.
     let private playBegun answers difficulty streamOf (world: World) (fight: Combat) lastRound orders =
         let chosen = foeOrders difficulty streamOf world fight lastRound orders
         let all, defaulted = withDefaults world fight lastRound (orders @ chosen)
         let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) world all
         let saves, broke = moraleWith difficulty streamOf played.Demanded world played.World
         let steadied = Evolve.fold played.World broke
-        let recharged = recharge streamOf steadied
+        let recharged = recharge difficulty streamOf steadied
 
         all,
         defaulted,
         { played with
             World = Evolve.fold steadied recharged
             Rolls = played.Rolls @ saves
-            Events = played.Events @ broke @ recharged }
+            Events = played.Events @ broke @ recharged },
+        signs difficulty (Evolve.fold steadied recharged)
 
     /// The tries at playing a fight on, and how many of them must be won with no more heroes down.
     let private tries, private triesWon = 60, 54
@@ -242,7 +244,7 @@ module Combat =
         | None -> standing > 0 && heroesUp world >= standing
         | Some _ when rounds = 0 -> false
         | Some fight ->
-            let orders, _, played =
+            let orders, _, played, coming =
                 playBegun
                     RulingAnswers.none
                     difficulty
@@ -252,7 +254,8 @@ module Combat =
                     lastRound
                     (blows world fight)
 
-            let next = Evolve.fold played.World (close played.World)
+            let shown = Evolve.fold played.World coming
+            let next = Evolve.fold shown (close shown)
             wonCleanly difficulty seed (page + 1) standing orders (rounds - 1) next
 
     /// Whether the heroes have won a fight that still runs: the foes that have not fled have half their HP or fewer
@@ -316,7 +319,8 @@ module Combat =
 
                 let angered = Evolve.fold world hostile
                 let began, rolls = start storySeed page angered false foes
-                let ready = freshBreaths angered (foes |> List.map fst)
+                let ids = foes |> List.map fst
+                let ready = freshBreaths angered ids @ Arms.takeUp angered ids
                 Some(hostile @ began :: mercy difficulty @ atInitiative storySeed page angered @ ready, rolls)
 
         started
@@ -327,13 +331,17 @@ module Combat =
             |> Option.map (fun fight ->
                 // One set of streams for the page: the foes' choices draw first, then their turns go on from there.
                 let streamOf = streams storySeed page fight
-                let all, defaulted, played = playBegun answers difficulty streamOf begun fight lastRound orders
-                let finish = finishing difficulty storySeed page streamOf played.World all
+
+                let all, defaulted, played, coming =
+                    playBegun answers difficulty streamOf begun fight lastRound orders
+
+                let finish = finishing difficulty storySeed page streamOf (Evolve.fold played.World coming) all
+                let last = if finish.IsEmpty then coming else finish
 
                 let outcome =
                     { played with
-                        World = Evolve.fold played.World finish
-                        Events = played.Events @ finish }
+                        World = Evolve.fold played.World last
+                        Events = played.Events @ last }
 
                 let position id =
                     fight.Order
@@ -430,7 +438,11 @@ module Combat =
             let began, rolls =
                 start storySeed page world (starts |> List.exists snd) (foes |> List.map (fun id -> id, Near))
 
-            began :: mercy difficulty @ atInitiative storySeed page world @ freshBreaths world foes, rolls
+            began :: mercy difficulty
+            @ atInitiative storySeed page world
+            @ freshBreaths world foes
+            @ Arms.takeUp world foes,
+            rolls
 
     /// `ambushWith` a story that has no difficulty.
     let ambush storySeed page world ops = ambushWith None storySeed page world ops

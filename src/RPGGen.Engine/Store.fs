@@ -12,7 +12,7 @@ open System.Text.RegularExpressions
 open FsToolkit.ErrorHandling
 open RPGGen.Core
 
-let currentLogVersion = 1
+let currentLogVersion = 2
 
 type Story =
     { Header: StoryHeader
@@ -285,13 +285,13 @@ let private readSide<'a> (path: string) : Result<SideFile<'a>, string> =
                     $"left out a torn last line of {name} ({line.Length} characters; a write was cut short)") })
 
 /// The file's lines that read. A torn last line, or a file that cannot be read (it counts as none), is told to `report`.
-let private readable (report: string -> unit) (file: Result<SideFile<'a>, string>) : 'a list =
+let private readable (report: Log.Note -> unit) (file: Result<SideFile<'a>, string>) : 'a list =
     match file with
     | Error error ->
-        report error
+        report (Log.fault error)
         []
     | Ok file ->
-        file.Torn |> Option.iter report
+        file.Torn |> Option.iter (Log.fault >> report)
         file.Read
 
 /// The file's lines that do not read. A file that cannot be read just now counts as none.
@@ -300,11 +300,12 @@ let private unread (file: Result<SideFile<'a>, string>) = file |> Result.map _.U
 /// A side file that only adds to its pages (pictures, audio, chronicle): the lines that read as 'a. Everything left out is
 /// told to `report`; a line that does not read stays on disk (a tear-out keeps it, forgetFrom). A picture or a chronicle
 /// entry never costs the story.
-let private recordedReporting<'a> (report: string -> unit) (path: string) =
+let private recordedReporting<'a> (report: Log.Note -> unit) (path: string) =
     let file = readSide<'a> path
     let lines = readable report file
 
-    unread file |> List.iter (fun line -> report $"left out {line.Place}: {line.Why} (kept on disk)")
+    unread file
+    |> List.iter (fun line -> report (Log.because $"left out {line.Place}, kept on disk" line.Why))
 
     lines
 
@@ -539,14 +540,14 @@ let private appendPage (page: Page) (path: string) = appendLine wholeOrBlank (Js
 /// is not stored while one is known and cannot be (#240). A side file that cannot be read just now (a lock, a scan) is
 /// told to `log` and does not cost the turn. No page is written after a line of the world that does not read
 /// (unreadWorldLines): the error names it. Errors name no path (they reach the browser in the turn's Failed event).
-let appendWith (log: string -> unit) root (id: string) (page: Page) =
+let appendWith (log: Log.Note -> unit) root (id: string) (page: Page) =
     result {
         do! requireStory root id
 
         let unforgotten = forgetFrom root id page.Number
 
         unforgotten
-        |> List.iter (fun reason -> log $"story '{id}': before page {page.Number}, {reason.Text}")
+        |> List.iter (fun reason -> log (Log.fault $"story '{id}': before page {page.Number}, {reason.Text}"))
 
         do!
             unforgotten
@@ -569,7 +570,7 @@ let appendWith (log: string -> unit) root (id: string) (page: Page) =
     }
 
 /// Add a page to a story (`appendWith`), logging to stderr.
-let append root (id: string) (page: Page) = appendWith (eprintfn "Store: %s") root id page
+let append root (id: string) (page: Page) = appendWith (Log.write "Store") root id page
 
 /// Record a stored page's picture. A later line for the page replaces it. A page with none keeps its own Image (pages
 /// stored with their picture, before pictures.jsonl).
@@ -644,7 +645,7 @@ let recordedCalls root (id: string) = readSide<CallLine>(callsPath root id) |> r
 
 /// The story. A torn last line of pages.jsonl (half a page from a write cut short; see pageLines) is left out and
 /// told to `report`; the next append or tear-out cuts it off. Any other line that is not a page is an Error.
-let loadWith (report: string -> unit) root (id: string) : Result<Story, string> =
+let loadWith (report: Log.Note -> unit) root (id: string) : Result<Story, string> =
     result {
         do! requireStory root id
         let! headerText = tryReadText (headerPath root id) |> Result.requireSome "story.json cannot be read"
@@ -658,8 +659,10 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
 
         torn
         |> Option.iter (fun line ->
-            report
-                $"story '{id}': left out a torn last line of pages.jsonl ({line.Length} characters; a page write was cut short)")
+            report (
+                Log.fault
+                    $"story '{id}': left out a torn last line of pages.jsonl ({line.Length} characters; a page write was cut short)"
+            ))
 
         let! pages =
             lines
@@ -667,7 +670,10 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
                 Json.deserialize<Page> line |> Result.mapError (fun error -> $"page line {index + 1}: {error}"))
             |> List.sequenceResultM
 
-        let side (message: string) = report $"story '{id}': {message}"
+        let side (note: Log.Note) =
+            report
+                { note with
+                    What = $"story '{id}': {note.What}" }
 
         let asides = readSide<AsideLine>(asidesPath root id)
         let notebooks = readSide<NotebookLine>(notebookPath root id)
@@ -677,8 +683,11 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
         // the world read without it, and no new page is written (append).
         unreadWorldLines asides notebooks deals
         |> List.iter (fun line ->
-            side
-                $"{line.Place} does not read ({line.Why}); the world is read without it and no new page is written until it is fixed; {wayOut line}")
+            side (
+                Log.because
+                    $"{line.Place} does not read; the world is read without it and no new page is written until it is fixed; {wayOut line}"
+                    line.Why
+            ))
 
         let asides = readable side asides
         let deals = readable side deals
@@ -715,7 +724,7 @@ let loadWith (report: string -> unit) root (id: string) : Result<Story, string> 
     }
 
 /// The story (loadWith), a torn last line reported on stderr.
-let load root (id: string) = loadWith (eprintfn "Store: %s") root id
+let load root (id: string) = loadWith (Log.write "Store") root id
 
 /// Every readable story header of a story with at least one whole page, newest first. A story with no pages (its
 /// opening was interrupted, e.g. the server stopped mid-opening) cannot be shown or played, so it is left out; its
@@ -743,7 +752,7 @@ let list (StoriesRoot root) =
 /// `append` forgets before a page is stored under that number again, so no page ever takes another page's lines, and
 /// no kept page loses its own (#240). Only a story with a story.json: never a folder of something else. Errors name no
 /// path; `log` hears a side file that could not be rewritten.
-let tearOutWith (log: string -> unit) root (id: string) =
+let tearOutWith (log: Log.Note -> unit) root (id: string) =
     result {
         do! requireStory root id
         // A torn last line is not a page: it is never what is torn out, and the rewrite drops it.
@@ -757,12 +766,14 @@ let tearOutWith (log: string -> unit) root (id: string) =
 
         forgetFrom root id torn
         |> List.iter (fun failure ->
-            log
-                $"story '{id}': after tearing out page {torn}, {failure.Text} (its lines are forgotten before the next page)")
+            log (
+                Log.fault
+                    $"story '{id}': after tearing out page {torn}, {failure.Text} (its lines are forgotten before the next page)"
+            ))
     }
 
 /// Tear out the last page (`tearOutWith`), logging to stderr.
-let tearOut root (id: string) = tearOutWith (eprintfn "Store: %s") root id
+let tearOut root (id: string) = tearOutWith (Log.write "Store") root id
 
 
 let newStoryId (title: string) (now: DateTimeOffset) =
@@ -898,7 +909,7 @@ let mayFollow root (id: string) =
 /// Copy the people of a closed book into its sequel (#223): the portrait of the look the carried world describes them by
 /// (not always their first: a look can be written after they were drawn, #243), as their first there, and their voice if it was made from the look they still have (#46, Clips.carried). One not made yet is
 /// left out: it is made when it is needed. A copy that fails costs only that file; it is told to `log`.
-let carryPeople (log: string -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
+let carryPeople (log: Log.Note -> unit) root (earlier: Story) (sequel: StoryHeader) (setup: Event list) =
     let made =
         setup
         |> List.choose (fun event ->
@@ -910,7 +921,7 @@ let carryPeople (log: string -> unit) root (earlier: Story) (sequel: StoryHeader
 
     let copy (from: string) (toward: string) (what: string) =
         if (tryRead (copyAs (folder root earlier.Header.Id) (folder root sequel.Id) from) toward).IsNone then
-            log $"story '{sequel.Id}': {what} could not be copied"
+            log (Log.fault $"story '{sequel.Id}': {what} could not be copied")
 
     for id, carried in made do
         let theirs = looks.TryFind id |> Option.defaultValue []

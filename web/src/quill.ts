@@ -23,6 +23,9 @@ export const heldNote = "The DM is answering; your words will be sent after.";
 export const earlyNote = "The story is still being opened; your words will be sent after.";
 export const unsentNote = "Your words were not sent: check the story, then send them again.";
 
+/** How to answer the DM's question about a command (#297). */
+export const moreOrdersNote = "Add an order for each after a semicolon, as in: /dodge; name: /dodge. Or send it again as it is.";
+
 /** Commands about the book itself: done in the page, no page written. */
 export const bookVerbs = [
   { Verb: "tear-out", Help: "tear out the last page" },
@@ -308,10 +311,13 @@ export class Quill {
     }
   }
 
-  /** The DM asks before the page is written (#224): the question goes on the card with its answers, and the words stay in
-   *  the quill. */
+  /** The DM asks before the page is written: the question goes on the card with its answers (#224), and the words stay in
+   *  the quill. With no answers to choose (#297) the words are added to there, a command in its own way. */
   dmAsks(typed: string, question: string, choices: Choice[]): void {
     this.table.asks(typed, question, choices);
+    if (choices.length) return;
+    if (typed.startsWith("/")) this.say(moreOrdersNote);
+    this.input.setSelectionRange(this.input.value.length, this.input.value.length);
   }
 
   private say(text: string): void {

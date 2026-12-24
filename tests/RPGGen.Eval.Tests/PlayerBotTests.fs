@@ -36,7 +36,7 @@ let tests =
 
               Expect.equal
                   (scenarios |> List.map _.Player)
-                  [ Runner.Bot(EvalPrompts.Passive, 15); Runner.Scripted [ "Mira waits." ] ]
+                  [ Runner.Bot(EvalPrompts.Passive, 15); Runner.Scripted [ Runner.Say "Mira waits." ] ]
                   "players"
 
               Expect.equal (scenarios |> List.map _.Player.Turns) [ 15; 1 ] "turns"

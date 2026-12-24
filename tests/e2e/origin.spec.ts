@@ -1,4 +1,4 @@
-// Requests from another site are refused (#305), as a real browser sends them: a page on localhost is another origin
+// Requests from another site are refused (#305, #460), as a real browser sends them: a page on localhost is another origin
 // to the server on 127.0.0.1.
 import { expect, test } from "@playwright/test";
 
@@ -18,6 +18,26 @@ test("another origin's page can neither change a story nor listen to the WebSock
   }, baseURL!);
   expect(got).toBe("refused");
   expect(await count()).toBe(before);
+});
+
+test("another origin's page can start no read, nor frame the book, but a link to the book opens", async ({ page, baseURL }) => {
+  await page.goto(baseURL!.replace("127.0.0.1", "localhost"));
+  const statusOf = async (path: string, act: () => Promise<unknown>) => {
+    const answer = page.waitForResponse((response) => response.url() === `${baseURL}${path}`);
+    await act();
+    return (await answer).status();
+  };
+  const suggestions = "/api/stories/silver-compass/suggestions";
+  expect(await statusOf(suggestions, () => page.evaluate((url) => void fetch(url, { mode: "no-cors" }), baseURL + suggestions))).toBe(403);
+  const frame = (url: string) => void document.body.append(Object.assign(document.createElement("iframe"), { src: url }));
+  expect(await statusOf("/", () => page.evaluate(frame, `${baseURL}/`))).toBe(403);
+  const follow = (url: string) => void Object.assign(document.createElement("a"), { href: url }).click();
+  expect(await statusOf("/", () => page.evaluate(follow, `${baseURL}/`))).toBe(200);
+});
+
+test("a name pointed at this computer reads nothing", async ({ request, baseURL }) => {
+  const port = new URL(baseURL!).port;
+  expect((await request.get("/api/stories", { headers: { Host: `example.com:${port}` } })).status()).toBe(403);
 });
 
 test("the book's own page still changes and listens, and so does a script with no Origin", async ({ page, request }) => {

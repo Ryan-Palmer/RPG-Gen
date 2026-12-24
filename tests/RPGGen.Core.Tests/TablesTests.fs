@@ -156,6 +156,23 @@ let tests =
                   if List.contains row.Foe [ Some "skeleton"; Some "zombie" ] then
                       Expect.contains row.Needs Need.Magic row.Id
 
+              // What the page says of them, word for word.
+              for row in met do
+                  Expect.equal
+                      row.Told.IsNone
+                      (row.Kind = MetKind.Weather || row.Kind = MetKind.Threat)
+                      $"{row.Id}: told"
+
+                  for told in Option.toList row.Told do
+                      let unquoted = Regex.Replace(told, "'[A-Z][^']*[.!?]'", "it")
+                      let sentences = Regex.Matches(unquoted, "[.!?]( |$)").Count
+                      Expect.isTrue (sentences = 1 || sentences = 2) $"{row.Id}: {sentences} sentences"
+                      Expect.equal (slots told) (slots row.Text) $"{row.Id}: its place"
+
+                      Expect.isFalse
+                          (Regex.IsMatch(told, @"\b(the party|heroes|you|is|are|has)\b"))
+                          $"{row.Id}: past, no hero"
+
               for kind in
                   [ MetKind.Traveller
                     MetKind.News
@@ -165,6 +182,12 @@ let tests =
                     MetKind.Weather
                     MetKind.Threat ] do
                   Expect.isGreaterThanOrEqual (met |> List.filter (fun row -> row.Kind = kind)).Length 10 $"{kind}"
+
+              // Those that a page can tell (#461): a story should not come to the end of a kind.
+              for kind in [ MetKind.Traveller; MetKind.News; MetKind.Need; MetKind.Sight; MetKind.Find ] do
+                  let told = met |> List.filter (fun row -> row.Kind = kind && row.Ends.IsEmpty && row.Needs.IsEmpty)
+
+                  Expect.isGreaterThanOrEqual told.Length 25 $"{kind}"
 
               Expect.isGreaterThanOrEqual (met |> List.filter _.Ride).Length 5 "rides"
           }
