@@ -449,6 +449,10 @@ marks in `spikes/events-336/turn-read-*.json`).
   page's note again (`StoryArc.untold`). Before, a skipped note left the act with nothing to end it. A page that told
   it and got a no would be asked for it twice; the run had 0 such noes in 3 told pages.
 
+**Marks for the second run, written 24 December before it.** As above, with one change: the first mark is now
+"openings with at least one event that passes the code check and both readers: 8 of 10" (the check keeps each event on
+its own). #335's marks are unchanged, and "told exactly once" counts a telling on the arrival page or the next.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
