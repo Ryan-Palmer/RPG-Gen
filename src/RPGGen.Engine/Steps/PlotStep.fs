@@ -101,7 +101,15 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
                   Problem = None
                   Looks = []
                   LookProblems = [] }
-        | Some last ->
+        | Some written ->
+            // Every question below reads the words the writers read (#408), not an act nobody did: `last.Input` is those.
+            let earlier = List.truncate (pages.Length - 1) pages
+
+            let last =
+                { written with
+                    Input = Commands.pageSaid (Evolve.ofPages earlier) written }
+
+            let pages = earlier @ [ last ]
             let before = (Evolve.ofPages pages).Notebook
 
             let ask accepted agent rule question =

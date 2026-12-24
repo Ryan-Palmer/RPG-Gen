@@ -656,6 +656,10 @@ let private act
 let private unableToAct (actor: Character) =
     Refused(actor.Id, (if actor.Life = Dead then $"{actor.Name} is dead" else $"{actor.Name} cannot act right now"))
 
+/// Whether this act is refused because its actor cannot act. A living member may still ask for a rest.
+let private refusedFor (actor: Character) (action: PlannedAction) =
+    not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead)
+
 let private step
     (story: StoryDifficulty option)
     (answers: RulingAnswers)
@@ -667,7 +671,7 @@ let private step
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Rest.rest wakes
     // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
-    | Some actor when not (Sheet.canAct actor) && not (action.Kind.IsTakeRest && actor.Life <> Dead) ->
+    | Some actor when refusedFor actor action ->
         { outcome with
             Rolls = outcome.Rolls @ [ unableToAct actor ] }
     | Some actor ->
@@ -872,6 +876,27 @@ let hideUnable (world: World) (outcome: Outcome) (actions: PlannedAction list) =
 
     actions |> List.filter (fun action -> not (List.contains action acts)),
     outcome.Rolls |> List.filter (fun roll -> not (List.contains roll refusals))
+
+/// The acts of a stored turn page without those `hideUnable` hides, read from its log. `world`: the world before the
+/// page. A member's refusals are their first acts: once somebody has them up again, their later acts are played.
+let shownActs (world: World) (page: Page) =
+    let refused =
+        world.Party
+        |> List.choose world.Characters.TryFind
+        |> List.filter (Sheet.canAct >> not)
+        |> List.collect (fun actor ->
+            let refusals = page.Rolls |> List.filter ((=) (unableToAct actor)) |> List.length
+
+            page.Actions
+            |> List.indexed
+            |> List.filter (fun (_, action) -> action.Actor = actor.Id && refusedFor actor action)
+            |> List.truncate refusals
+            |> List.map fst)
+
+    page.Actions
+    |> List.indexed
+    |> List.filter (fun (index, _) -> not (List.contains index refused))
+    |> List.map snd
 
 /// The roll check (8 Dec; DECISIONS): a separate call asks whether an Easy check needs a roll at all, and code
 /// drops the roll only when the model is sure in both option orders. These are the checks it may ask about:
