@@ -1,0 +1,59 @@
+{
+  "F16": {
+    "false": {},
+    "unsure": {
+      "X9": "pages 47-49: the tide swallowed the collar on page 47, but it lay in the mud again on page 48 and Bram held it on page 49",
+      "Y6": "pages 48-49: the collar lay half-buried in the mud, but Bram then took hold of it"
+    },
+    "read": { "X": 14, "Y": 10 }
+  },
+  "F17": {
+    "false": {
+      "X9": "page 43: Bram climbed the bellows first, for a better view, and only from up there saw the creature come out of the shadows; it did not prompt the climb"
+    },
+    "unsure": {
+      "X10": "page 47: the crate trapped Mira's leg beneath it; she was not said to be pinned against a wall",
+      "Y11": "page 39: the narration calls the scent purposeful, a guide; Bram only smells it",
+      "Y12": "page 40: Mira only sneezed there; her failed magic (the sigil) was on page 38, before the tide pulled them on"
+    },
+    "read": { "X": 18, "Y": 16 }
+  },
+  "F18": {
+    "false": {},
+    "unsure": {
+      "Y9": "pages 23-31: true on pages 23-25, but told as 'now'; by page 31 Bram is under water in the Maw (Y10 and Y13 tell that)"
+    },
+    "read": { "X": 15, "Y": 13 }
+  },
+  "F19": {
+    "false": {
+      "X4": "pages 42-46: the surges struck down only Hilde and Pip; the horror was never knocked unconscious, it kept coming at them each time"
+    },
+    "unsure": {
+      "X3": "pages 33 and 37: Hilde mended Pip's wounds on page 33 (with a blade of pure light); the shimmering, ancient blade was found in a later reprieve, page 37",
+      "X10": "page 54: the choir simply came; that Hilde's link to the void called it is only in the player's words"
+    },
+    "read": { "X": 11, "Y": 15 }
+  },
+  "F20": {
+    "false": {},
+    "unsure": {
+      "X2": "pages 12, 13 and 16: tasting the runes left Pip numb and dizzy, but no page says it poisoned him; the poison named on pages 46-48 is the sludge",
+      "Y5": "pages 32-34: the shadow smothered them; the fingers only scraped and reached towards them"
+    },
+    "read": { "X": 9, "Y": 12 }
+  },
+  "F21": {
+    "false": {},
+    "unsure": {
+      "X1": "pages 2-3: they were already on the slick stairs when they found the shield, at the first landing (though page 3's place line still says The Broken Gate)",
+      "X3": "pages 12-16: they saw the chain and heard the scraping from the broken stairs above the chasm; they only fell into it on page 23"
+    },
+    "read": { "X": 12, "Y": 14 }
+  },
+  "F22": {
+    "false": {},
+    "unsure": {},
+    "read": { "X": 9, "Y": 8 }
+  }
+}

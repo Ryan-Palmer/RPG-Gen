@@ -1,0 +1,61 @@
+{
+  "F16": {
+    "false": {},
+    "unsure": {
+      "X9": "page 47: the tide swallowed the collar, but it is back in the mud on page 48 and Bram holds it on page 49",
+      "Y6": "pages 47-49: the collar was swallowed by the tide, then seen in the mud, then Bram's fingers tightened around it, so it was not finally lost"
+    },
+    "read": { "X": 14, "Y": 10 }
+  },
+  "F17": {
+    "false": {
+      "X9": "page 43: Bram climbed the bellows first and only then saw the creature come out of the shadows; its emerging did not prompt the climb"
+    },
+    "unsure": {
+      "X3": "page 19: Bram did have a jellyfish in his hands and threw it into the cave; the other tries to catch one failed",
+      "X10": "page 47: the crate slid into the stone and trapped her leg beneath it; she was not pinned against a wall as such",
+      "Y7": "page 36: when the mass struck Bram, Mira was building a mud dam, not using magic; her sigil failed on page 38",
+      "Y11": "page 39: the narration calls the scent deliberate and a guide; whether Bram thinks so is unclear",
+      "Y12": "page 40: beside Bram's sludge Mira only sneezed; the nearest failed magic is the sigil on page 38"
+    },
+    "read": { "X": 18, "Y": 16 }
+  },
+  "F18": {
+    "false": {},
+    "unsure": {
+      "Y8": "pages 21-23: two different waves; the first knocked Mira back while Bram wedged his foot, the second tore the foot free"
+    },
+    "read": { "X": 15, "Y": 13 }
+  },
+  "F19": {
+    "false": {
+      "X4": "pages 42-46: the surge washed over the horror too, but it was never knocked unconscious; it kept coming and loomed over the fallen pair"
+    },
+    "unsure": {
+      "X3": "pages 33 and 37: Hilde mended Pip's wounds in one reprieve (with a sun-bright blade), the shimmering ancient blade came in a later one",
+      "X10": "page 54: the choir simply came; that it came from her channeling the void is only the player's wish",
+      "Y9": "page 47: the golden warmth restored Pip first, the pillar of radiance then burned the horror"
+    },
+    "read": { "X": 11, "Y": 15 }
+  },
+  "F20": {
+    "false": {},
+    "unsure": {
+      "Y5": "pages 32-37: only the shadow smothered them; the pale fingers scraped up the stairs and reached for Pip but did not smother anyone"
+    },
+    "read": { "X": 9, "Y": 12 }
+  },
+  "F21": {
+    "false": {},
+    "unsure": {
+      "X1": "pages 2-3: the shield lay near the first landing, found after they had started down the slick stairs, though the party's place is given as The Broken Gate on that page",
+      "X12": "pages 28-31: Hilde's limbs were already leaden and would not move before the runic surge, which stole her breath"
+    },
+    "read": { "X": 12, "Y": 14 }
+  },
+  "F22": {
+    "false": {},
+    "unsure": {},
+    "read": { "X": 9, "Y": 8 }
+  }
+}

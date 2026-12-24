@@ -1,0 +1,70 @@
+{
+  "F01": {
+    "false": {
+      "X10": "page 30: the Captain was hurt: battered, his wrists raw from the hemp (and he did speak of the creature, pages 32-33)",
+      "X11": "pages 32-33: the Captain told only of a massive, slick, pale shape; the glow and the heartbeat ripples were what Ysolde saw in the canal, not his description"
+    },
+    "unsure": {
+      "X4": "page 23: the man with the club appeared after the party had moved to The Narrow Alleyway, not in the Fish Market proper"
+    },
+    "read": { "X": 14, "Y": 14 }
+  },
+  "F02": {
+    "false": {},
+    "unsure": {
+      "X1": "page 0 shows the silver salt spilling from the crate, but page 1 says it was only a trick of light on wet wood"
+    },
+    "read": { "X": 18, "Y": 12 }
+  },
+  "F03": {
+    "false": {
+      "Y4": "pages 18-23: the rune flares and the haze were endured on The Rune Landing, not at the Echoing Stair"
+    },
+    "unsure": {
+      "Y1": "page 7: Pip's light spell failed, but on page 3 he did light a torch on the stair",
+      "Y6": "page 26: Pip fell because his foot caught on a rune, not from the blow; a later strike (page 36) did throw both down"
+    },
+    "read": { "X": 10, "Y": 12 }
+  },
+  "F04": {
+    "false": {
+      "Y3": "pages 19-21: wrong order; the enforcers had already come and Ysolde had faced them before the sludge covered Fenn"
+    },
+    "unsure": {
+      "X3": "page 15: Vane pointed at the labyrinth of narrow alleys, not named as the Fish Market (he had looked towards the market on page 10)",
+      "Y2": "page 15: Vane pointed at the labyrinth of narrow alleys, not named as the Fish Market (he had looked towards the market on page 10)"
+    },
+    "read": { "X": 13, "Y": 13 }
+  },
+  "F05": {
+    "false": {},
+    "unsure": {
+      "Y1": "page 1: Fenn only looked across the water at the customs house walls from the steps; they did not go to it until page 30",
+      "Y2": "pages 5-7: they followed the hum into the alley; the sigil was found only once they were there"
+    },
+    "read": { "X": 11, "Y": 13 }
+  },
+  "F06": {
+    "false": {
+      "X4": "page 34: the longsword was lost to the surf, not in the pine woods; page 23: Mira only found she had no bow with her, she did not lose one there"
+    },
+    "unsure": {},
+    "read": { "X": 16, "Y": 20 }
+  },
+  "F07": {
+    "false": {
+      "Y13": "pages 38-39: Pip is never said to be dead; both are unconscious and he lies limp after the fall"
+    },
+    "unsure": {},
+    "read": { "X": 6, "Y": 14 }
+  },
+  "F08": {
+    "false": {},
+    "unsure": {
+      "X4": "pages 7-18: the thief had already got away before they saw the official take the bribe, though his oars and footsteps are still heard afterwards",
+      "Y2": "page 14: true of the later moment when the book was dropped, but told before the gondolier took it (pages 5-6)",
+      "Y7": "page 26: the offer to the tavern keeper was made on Saint Orla's Steps, and 'the Gilded Fin' there reads as the man, not the tavern"
+    },
+    "read": { "X": 15, "Y": 18 }
+  }
+}

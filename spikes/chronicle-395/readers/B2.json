@@ -1,0 +1,63 @@
+{
+  "F09": {
+    "false": {},
+    "unsure": {
+      "X2": "pages 12 and 33: both happened, but the helmet theft came long before the sludge throw and the two are joined with 'but'",
+      "Y14": "page 55: Fenn reached the crate by his own swimming; the thrown fish opened the way for the escape, not for the crate"
+    },
+    "read": { "X": 10, "Y": 14 }
+  },
+  "F10": {
+    "false": {
+      "Y6": "pages 39-40: Fenn and Ysolde lay on the marble steps of Saint Orla's, not in the Fish Market; the sentinel walked away towards the market"
+    },
+    "unsure": {
+      "Y5": "pages 2 and 26: the ledger was the one Fenn already took on page 2, though page 26 does show it anew, wedged between the steps"
+    },
+    "read": { "X": 7, "Y": 14 }
+  },
+  "F11": {
+    "false": {},
+    "unsure": {
+      "Y2": "pages 12-15: they heard and saw Silas threatening a man by the pier, but never spoke with him or came up to him",
+      "Y10": "pages 45-46: it was the ledger and the book that were swept away; the crate was wedged near them and is not said to be lost"
+    },
+    "read": { "X": 11, "Y": 15 }
+  },
+  "F12": {
+    "false": {
+      "X16": "page 45: Mira threw her boots at the silhouette in the trees, which ignored them; they were not thrown at the sea"
+    },
+    "unsure": {
+      "Y1": "page 6: only boot-prints leading to the pine woods were seen; nobody was seen to flee",
+      "Y9": "page 47: the hum erupted from the cave mouth; the surge tore into the chamber and dragged the crate out",
+      "Y14": "pages 53-55: she did hide in the crate, and the watcher left; what failed was sneaking out of it"
+    },
+    "read": { "X": 17, "Y": 14 }
+  },
+  "F13": {
+    "false": {},
+    "unsure": {
+      "Y12": "pages 53-54: Ysolde was healed when the sword shattered the darkness, a separate blow after the grip was cut"
+    },
+    "read": { "X": 11, "Y": 14 }
+  },
+  "F14": {
+    "false": {
+      "Y1": "page 5: the scrap with the bell and dagger was found in a puddle in Fish Market Alley, not at Saint Orla's Steps (only the ledger was found there)"
+    },
+    "unsure": {
+      "X6": "pages 39-40: the three cloaked figures are called enforcers; one Syndicate Agent is named on the next page",
+      "Y7": "pages 39-40: the three cloaked figures are called enforcers; one Syndicate Agent is named on the next page",
+      "Y16": "page 55: the blows land and the struggle is said to end, but the attackers are not shown to be finished until page 59"
+    },
+    "read": { "X": 11, "Y": 16 }
+  },
+  "F15": {
+    "false": {},
+    "unsure": {
+      "Y6": "pages 5-12: several tries failed, but on page 11 she did wrench him free; he was stuck again on page 12"
+    },
+    "read": { "X": 16, "Y": 20 }
+  }
+}

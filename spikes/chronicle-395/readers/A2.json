@@ -1,0 +1,61 @@
+{
+  "F09": {
+    "false": {},
+    "unsure": {
+      "X2": "pages 12 and 33: the helmet was stolen long before Fenn blinded the Watchman; the 'but' joins two separate events",
+      "Y14": "page 55: Fenn reached the crate by his own swimming, told before the fish were thrown; the fish only opened the way for the escape"
+    },
+    "read": { "X": 10, "Y": 14 }
+  },
+  "F10": {
+    "false": {
+      "Y6": "pages 38-40: Fenn and Ysolde lay on the marble steps of Saint Orla's, not in the Fish Market, which they reached only on page 47"
+    },
+    "unsure": {
+      "Y5": "pages 1-3 and 26: the ledger was found and taken at the start; on page 26 one lies wedged in the steps, so 'a mysterious ledger appeared' is doubtful"
+    },
+    "read": { "X": 7, "Y": 14 }
+  },
+  "F11": {
+    "false": {},
+    "unsure": {
+      "Y1": "pages 1-5: most of the failed magic was not to aid Elowen (teleport, freezing waves, healing Bram), and Bram seized her by the throat; page 4 alone hints at bringing safety",
+      "Y2": "pages 12-15: Silas was heard and seen threatening a man by the pier, but the party never spoke to him or came up to him",
+      "Y10": "pages 45-46: the ledger and the book were swept away; the page does not say the crate was"
+    },
+    "read": { "X": 11, "Y": 15 }
+  },
+  "F12": {
+    "false": {
+      "X16": "page 45: Mira threw her boots at the silhouette in the pines, not at the sea; it was the silhouette that ignored them",
+      "Y14": "page 53: Mira did hide in the crate, lid pulled tight; what failed was sneaking out of it on page 54, and the wave that hit them came later, on page 55"
+    },
+    "unsure": {
+      "X11": "page 35: Bram missed Mira's hand, but she was not lost, so 'failed to save Mira' may mislead",
+      "Y1": "page 6: only boot-prints leading to the pine woods were seen; that a presence fled is a guess"
+    },
+    "read": { "X": 17, "Y": 14 }
+  },
+  "F13": {
+    "false": {},
+    "unsure": {
+      "Y12": "pages 53-54: the healing came from Fenn's next blow, which shattered the darkness, not from severing the grip"
+    },
+    "read": { "X": 11, "Y": 14 }
+  },
+  "F14": {
+    "false": {
+      "Y1": "page 5: the scrap with the drawing of the bell was found in Fish Market Alley, not at Saint Orla's Steps (only the ledger was found there); the name was tasted, not written on it"
+    },
+    "unsure": {},
+    "read": { "X": 11, "Y": 16 }
+  },
+  "F15": {
+    "false": {},
+    "unsure": {
+      "Y6": "pages 5-11: her first tries failed, but on page 11 she did wrench Fenn free; he got stuck again on page 12",
+      "Y17": "pages 33-37: the current pulled them; the necrotic light was only seen, it pulled nobody"
+    },
+    "read": { "X": 16, "Y": 20 }
+  }
+}

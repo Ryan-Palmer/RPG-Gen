@@ -1,0 +1,76 @@
+{
+  "F01": {
+    "false": {
+      "X10": "page 30: the Captain was battered, his wrists raw from the rope, so not uninjured; pages 32-33: he did speak about the creature",
+      "X11": "pages 32-33: Vane described a massive, slick, pale, bloated shape; the glow and the heartbeat ripples were seen by Ysolde, never told by him"
+    },
+    "unsure": {
+      "X4": "page 23: the man with the club was met in the Narrow Alleyway, not the Fish Market",
+      "Y9": "pages 15-16: the bracket was found on the way, one page before the party is placed at the Fish Market"
+    },
+    "read": { "X": 14, "Y": 14 }
+  },
+  "F02": {
+    "false": {},
+    "unsure": {
+      "X1": "page 0 shows the silver salt spilling out, but page 1 says its lustre was only light on wet wood"
+    },
+    "read": { "X": 18, "Y": 12 }
+  },
+  "F03": {
+    "false": {
+      "Y4": "pages 18-24: the rune flares and the haze happened on the Rune Landing, not at the Echoing Stair",
+      "Y6": "page 26: Pip fell because his foot snagged on a rune while he ran for cover, not from the force of the strikes"
+    },
+    "unsure": {
+      "Y1": "pages 3-7: they did light a torch on the stair and the runes gave light; only Pip's light spell and his searches failed"
+    },
+    "read": { "X": 10, "Y": 12 }
+  },
+  "F04": {
+    "false": {
+      "X3": "page 15: Vane pointed toward the labyrinth of narrow alleys, not the Fish Market; the shouts from the market were a separate thing",
+      "Y2": "page 15: Vane pointed toward the labyrinth of narrow alleys, not the Fish Market",
+      "Y3": "pages 19-21: the men in dark coats came and Ysolde stepped into their path before Fenn slipped and was covered in the sludge, not after"
+    },
+    "unsure": {
+      "Y12": "page 36: Fenn was blinded and dizzy but had just steadied himself when he was struck; he was not yet incapacitated"
+    },
+    "read": { "X": 13, "Y": 13 }
+  },
+  "F05": {
+    "false": {},
+    "unsure": {
+      "Y1": "pages 1-2: they only saw the residue on the customs house walls from the steps, and the velvet was at the water's edge by the steps, not at a customs house",
+      "Y2": "pages 5-7: they followed the hum; the sigil on the velvet was found only once they were in the alley",
+      "Y11": "pages 31-34: the whistle came from the watcher; the sentence can be read as if it was what alerted him"
+    },
+    "read": { "X": 11, "Y": 13 }
+  },
+  "F06": {
+    "false": {
+      "X4": "pages 22-23 and 34: in the woods they only noticed the longsword and bow were missing; the longsword was lost to the tide and surf, not in the pine woods"
+    },
+    "unsure": {},
+    "read": { "X": 16, "Y": 20 }
+  },
+  "F07": {
+    "false": {
+      "Y13": "pages 38-39: Pip is limp and broken but never said to be dead; both are called senseless"
+    },
+    "unsure": {
+      "X3": "page 16: the armour was bitten away on the stairs during the flight, just before they reached the scavenger-pit ledge",
+      "Y1": "page 7: the red powder was found on the deep stairs, not at the Broken Gate, though the sentence does say 'while descending'"
+    },
+    "read": { "X": 6, "Y": 14 }
+  },
+  "F08": {
+    "false": {
+      "Y7": "pages 26-28: the Gilded Fin is the tavern keeper himself, met by the canal on Saint Orla's Steps; they never went to a place of that name"
+    },
+    "unsure": {
+      "Y2": "page 14: the ledger was tossed into the shallows and showed the relics only after the gondolier had taken it and fled (pages 5-6), but this is told before it"
+    },
+    "read": { "X": 15, "Y": 18 }
+  }
+}
