@@ -43,6 +43,8 @@ A failed mark is recorded and not moved. Not covered: opening pages, whose facts
 
 ## The result (24 December): M1 failed, M2 and M3 passed
 
+Landed on Ryan's word ("Yes, put it in"), told that M1 failed and that opening pages and long play were not tested. M1 stays recorded as failed.
+
 Build `9bb75d25` against v2 `23282352`, eval mode, side by side. After ten minutes 104 pages were played; 440 would have taken 42 minutes, so by the time rule there was one play of each page: 110 in each build, 21 minutes.
 
 | Mark | v2 | This branch | Limit | |
