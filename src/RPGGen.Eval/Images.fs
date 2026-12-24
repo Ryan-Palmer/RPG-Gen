@@ -315,14 +315,7 @@ let draw
                                 |> TaskSeq.mapAsync (fun number ->
                                     task {
                                         let! outcome =
-                                            Illustrate.page
-                                                (Hands.asking http Llm.defaults)
-                                                client
-                                                Gpu.used
-                                                root
-                                                story
-                                                number
-                                                CancellationToken.None
+                                            Illustrate.page client Gpu.used root story number CancellationToken.None
 
                                         let line: ImageSheets.Drawn =
                                             match outcome with
