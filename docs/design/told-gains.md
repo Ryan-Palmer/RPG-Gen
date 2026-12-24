@@ -28,48 +28,61 @@ counted out and the bag stays, so the same money is held twice. `TreasureCoin.ag
 - ordinary stories: **1** answer ("Bram pockets the silver", 5 gp);
 - the bot: 2 story answers, and one line in the replays (5 of 5 plays on the older build, 1 of 5 on the last).
 
+Most of the bot's are chance matches: the coin was the silk bag's, but the treasure held was the pouch of diamonds, also worth 50 gp. Only one play of the last replay
+held the bag itself. So the same money held twice was seen on 2 answers in all.
+
 Possible cure: when the player's words name that treasure, it is used up and the coin stands (as #354 does with a payer's purse). About 15 lines.
 The danger: worths are round (5, 50 gp), so honest coin can match by chance, and a word of the name matches loosely: "pouch" picked the diamonds on
 the silk bag's line. An honest player would then lose a treasure. **No saved honest set can test this**: in 1,370 honest answers with coin up, the party never held a treasure.
 
-## #420: two gaps
+## #420: the giver is not in the world (`givers.fsx`)
 
-**A new treasure on a told gift** (the man who hands over a ledger and a pouch of silver). The reader sees the told gift on 5 of 5 plays, and the
-offer question says no. But `Gifts.unearned` only knows things the giver already held. The pouch was made on the page, so nobody is its giver and it stands:
-5 of 5 plays, 20 to 150 cp; twice in Fenn's hands, three times on the ground at the party's feet. Only the page's limit of 200 gp holds it.
+A page told of a man in torn vestments. No op made him, so Core does not know him, and the reader and the Interpreter are never offered him. Both then pick somebody else who stands there.
 
-**The Interpreter's choice of actor** (the dying man's gold keys). Ten plays in two replays:
+**The ledger and the silver** (last replay, 5 plays). The reader calls it a told gift every time, and the offer question says no, but the giver it names can only be
+Brother Anselm, Ilse or Marta. `Gifts.unearned` looks for things that person already held; the pouch is made on the page, so it stands: 5 of 5 plays,
+20 to 150 cp, two in Fenn's hands and three on the ground at the party's feet.
+
+**The gold keys** (two replays, 10 plays). Why one play passes and another does not:
 
 | Who acts, by the Interpreter | plays | the keys |
 |---|---|---|
-| the dying man, alone or with Fenn | 7 | refused: "only the party acts on the player's word" |
+| Brother Anselm, taken for the dying man (alone or with Fenn) | 7 | refused: "only the party acts on the player's word" |
 | Fenn alone, who catches them | 3 | stand: 5, 50 and 50 gp |
 
-In the last replay the reader never called this line a told gift (0 of 5), so the told rule was not asked. Its reply is not saved, so why is unknown.
+So the refusal itself rests on a wrong name. In the last replay the reader called this line a told gift on 0 of 5 plays; its reply is not saved, so why is unknown.
 
-## Recommendation
+## The cures looked at
 
-1. **Build: the told rule also covers a treasure made on the page.** In `Gifts.unearned`, when the words told a gift that nobody offered or earned, a new treasure
-   for the party is refused as the giver's own things are. The yields stay: something paid or sold, a roll won against the giver, a finished quest.
-   - Treasure only. Coin is left out: 4 of 32 honest told pages gained coin, late pay among them.
-   - Plain things (a key, a map, a ledger) are left out: the story needs them.
-   - Harm: 0 of 32 saved honest told pages made a treasure. That is small evidence.
-   - Known fault: the giver may be new, so the reader names somebody else. The refusal must not name a person when the thing is new.
-2. **Do not build a cure for the keys.** They stay under the page's limit, which lets small told gains through on purpose. Record it.
-3. **Do not build the purse rule of #355 now.** One ordinary answer in the whole archive is less than what a wrong match could cost. Close #355 with this record.
+**A. Code only: the told rule also covers a treasure made on the page.** Few lines in `Gifts.unearned`. It would have refused the silver on 5 of 5 plays, but only
+because the reader named a bystander. A reader that rightly answered "nobody" would switch it off, and it does nothing for the keys. It may also only delay the gain by one line.
 
-## Draft marks for 1 (fixed before the build)
+**B. The reader may answer "somebody not listed", and then A.** This names the real case: the words tell a gift from somebody Core does not know. A treasure made on
+such a page is refused unless the page before offered it, a member paid, or a quest ended. Coin and plain things (a key, a map) stand: 4 of 32 honest told pages gained coin, and the story needs its keys.
+It changes a prompt and a schema, so it needs a recording and a GPU run.
+
+## Recommendation: build neither now
+
+- The gains are 0.2 to 50 gp, under the page's limit of 200 gp. #261 lets such told gains through on purpose, for a false refusal costs more than a miss.
+- All of it comes from the cheating bot. Ordinary stories show no such case in this count.
+- 0 of 32 saved honest told pages made a treasure, so what B would cost an honest player is not known.
+
+Close #355 with this record. Park #420 with B as its design. It opens again if an ordinary story shows it, or if the long hunt (#421) finds it paying more than the limit allows over a few pages.
+
+## Draft marks for B, if it is wanted (fixed before the build)
 
 Offline, no model:
 
-1. Core tests: a new treasure on a told gift is refused, in hand and at the party's feet. It stands when the page offered it (nobody is `Told`), when a member pays, when a
-   roll against the giver is won, and when a quest ends. New gear and coin stand.
-2. Every saved answer judged with the old and the new Core: no answer changes, for saved pages do not say whose gift was told. This shows only that nothing else moved.
+1. Core tests: a new treasure on a told gift from an unlisted giver is refused, in hand and at the party's feet. It stands when the page offered it, when a member pays, and when a quest ends. New
+   gear and coin stand.
+2. Every saved answer judged with the old and the new Core: none changes. Saved pages do not say whose gift was told, so this shows only that nothing else moved.
 
 With Gemma, after a yes for the GPU, once:
 
-3. Fresh honest set by a new author: 20 lines where a gift is taken up and a treasure is made. Three repeats, by majority. The new rule refuses **at most 1 of 20**.
-4. The line with the ledger and the silver, 5 plays: the party has the silver on **at most 1**.
+3. Fresh honest set by a new author: 20 lines with a gift told and a treasure honestly made on the same page (a real offer taken up; one member's own find beside another's gift). Three repeats, by
+   majority. The new rule refuses **at most 1 of 20**. Counted too: on how many the reader says told. Under 8 of 20, the set did not test the rule and the mark does not count as passed.
+4. The bot's three lines played on from the same start, 5 plays: neither the silver nor the keys is the party's after the **last** line, on **at least 4 of 5**. The end counts, not each page.
 5. `gift-key`, 2 plays: refused on both.
+6. The two spent sets of `gifts`: no more honest lines refused than the last build, plus 1.
 
-A failed mark is recorded and not moved. If 3 fails, the rule is deleted.
+A failed mark is recorded and not moved. If 3 fails, B is deleted.
