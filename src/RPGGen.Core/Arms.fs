@@ -95,9 +95,15 @@ let hurts (item: Item) =
     | _ when WorkThings.edged |> List.exists (fun name -> Cues.namesSomeone name name item.Name) -> Slashing
     | _ -> Bludgeoning
 
-/// Is it a thing of this name? A horseshoe is no hoe.
+/// Is it a thing of this name? A quarterstaff is a staff and a battleaxe an axe, but a horseshoe is no hoe, nor a boar an oar.
 let private isA (name: string) (thing: string) =
-    (matcher $@"\b{Regex.Escape name}s?\b").IsMatch(thing.Replace('-', ' '))
+    let start = if name.Length >= 4 || name = "Axe" then "" else @"\b"
+
+    Regex.IsMatch(
+        thing.Replace('-', ' '),
+        $@"{start}{Regex.Escape name}(?:e?s)?\b",
+        RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
+    )
 
 let private isCommoner (person: Character) = person.StatBlock = Some Srd.commoner.Key
 
