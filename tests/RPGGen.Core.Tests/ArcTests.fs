@@ -1082,6 +1082,29 @@ let private journeyTests =
               Expect.equal (StoryArc.nextTurn told |> Option.map _.Key) (Some turn.Key) "and is told"
           }
 
+          test "a place that is there already is no act's place" {
+              let foundry = journeyArc.Cast |> List.find (fun entry -> entry.Name = "Tallow Foundry")
+
+              let there =
+                  Evolve.fold
+                      world
+                      [ LocationCreated
+                            { world.Locations[world.PartyLocation] with
+                                Id = LocationId "the-tallow-foundry"
+                                Name = "The Tallow Foundry"
+                                Exits = [] } ]
+
+              let drafted =
+                  Expect.wantOk
+                      (StoryArc.ofSpine there here 0 (placed [ "Tallow Foundry"; "Cliff Foot"; "Tallow Foundry" ]))
+                      "passes"
+
+              let goals =
+                  drafted.Beats |> List.filter _.Turn |> List.map (fun beat -> beat.Goal |> Option.map _.Place)
+
+              Expect.isFalse (goals |> List.contains (Some foundry.Key)) "not the one next door"
+          }
+
           test "no open way there: the turning point is told as any other" {
               let made = journeyMade [ "locked" ]
               Expect.isNone (StoryArc.waitsAt made journeyArc.Beats.Head) "nobody can get there"

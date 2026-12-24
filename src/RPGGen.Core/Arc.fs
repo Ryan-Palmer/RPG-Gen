@@ -510,16 +510,17 @@ module StoryArc =
                 tryCast goal.Place arc |> Option.filter _.Bound.IsNone |> Option.map (fun entry -> entry, goal))
         | _ -> None
 
+    /// A place's name without its leading "the".
+    let private bare (name: string) =
+        if name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
+
     /// What is wrong with the places of a drafted arc (#469), one line each: a turning point with none, and one that the
     /// opening names already, which the party is to learn of on the way.
     let placeFaults (start: string) (arc: Arc) : string list =
-        let bare (name: string) =
-            if name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
-
         [ for beat in arc.Beats |> List.filter _.Turn do
               match beat.Goal |> Option.bind (fun goal -> tryCast goal.Place arc) with
               | None ->
-                  $"act {beat.Act}: Place must be the exact name of a Place in your Cast, not {start}, and no other act's."
+                  $"act {beat.Act}: Place must be the exact name of a Place in your Cast that is some way off: not {start}, not a place the party can already walk to, and no other act's."
               | Some entry when
                   Regex.IsMatch(
                       arc.Opening.Situation,
@@ -852,7 +853,12 @@ module StoryArc =
                     |> List.tryFind (fun entry ->
                         entry.Kind = CastPlace
                         && sameName entry.Name (tidy draft.TurningPoint.Place)
-                        && not (startEntry |> List.exists (fun held -> held.Key = entry.Key)))
+                        && not (startEntry |> List.exists (fun held -> held.Key = entry.Key))
+                        // Nor one that is there already, a short walk off (#484's places of an opening).
+                        && not (
+                            world.Locations.Values
+                            |> Seq.exists (fun place -> sameName (bare place.Name) (bare entry.Name))
+                        ))
                     |> Option.map (fun entry ->
                         { Place = entry.Key
                           Far = far world number
