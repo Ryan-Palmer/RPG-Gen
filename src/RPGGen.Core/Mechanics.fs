@@ -27,8 +27,7 @@ let private commit (outcome: Outcome) roll events =
         Events = outcome.Events @ events }
 
 /// Does the text name this character (Cues.namesSomeone: the id, or a whole name word of 3+ letters)?
-let private names (character: Character) (text: string) =
-    Cues.namesSomeone character.Name (Id.character character.Id) text
+let names (character: Character) (text: string) = Cues.namesSomeone character.Name (Id.character character.Id) text
 
 /// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
 let private sneakMark = ", a Sneak Attack"
@@ -648,7 +647,7 @@ let private act
         | Some reason -> refuse outcome actor.Id reason
         | None ->
             // One rest per page covers the whole party, however many members asked for it.
-            let events = if outcome.Rested then [] else Rest.rest rng world kind
+            let events = if outcome.Rested then [] else Night.rest rng world kind
 
             { commit outcome (Unrolled actor.Id) events with
                 Rested = true }
@@ -670,6 +669,11 @@ let private step
     =
     match outcome.World.Characters.TryFind action.Actor with
     | None -> refuse outcome action.Actor $"no character '{Id.character action.Actor}'"
+    // The page ends where the night's event comes (#338): what was ordered for after the sleep is not played.
+    | Some actor when
+        outcome.Events |> List.exists _.IsNightTold && not (action.Kind.IsTakeRest || action.Kind.IsNoRoll)
+        ->
+        refuse outcome actor.Id "something comes before this can be done; it waits for the next page"
     // A rest covers the whole party and needs nobody to act: the downed or sleeping rest too (Rest.rest wakes
     // the downed). Refusing it lost a night's sleep in the heldout gate (9 Dec). The dead do not rest.
     | Some actor when refusedFor actor action ->

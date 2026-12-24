@@ -138,6 +138,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue(agent, question [ "YES"; "NO" ])
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
+          Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
           Hooks = None
           Noted = ignore } }
 

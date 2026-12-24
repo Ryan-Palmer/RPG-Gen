@@ -528,6 +528,44 @@ type Revision =
     | Drift of pages: int
     | ActBreak of act: int
 
+// ---------- Events in the night (#338, docs/design/night-events.md) ----------
+// Hidden from the players until the long rest that tells one. Written once for each act.
+
+/// "n1", "n2": given by code, never reused in a story.
+type NightKey = NightKey of string
+
+type NightKind =
+    /// A person of the arc's cast comes to the party, or speaks if they are in it.
+    | Comes of CastKey
+    /// Shows; tells no fact as certain, and nothing in it is real.
+    | Dream
+    /// Something seen or heard at the camp, or news.
+    | Sign
+
+/// What the party must have done first. Code reads it from the log.
+type NightAfter =
+    | Met of CastKey
+    | Been of CastKey
+    /// This person is in the party.
+    | Joined of CastKey
+
+type NightMoment =
+    | InTheNight
+    | OnWaking
+
+type NightEvent =
+    {
+        Key: NightKey
+        Kind: NightKind
+        After: NightAfter
+        Moment: NightMoment
+        What: string
+        /// The page that made it ready.
+        Ready: int option
+        /// The end of the rest that told it.
+        Told: GameTime option
+    }
+
 // ---------- Side quests (#227, docs/design/side-quests-in-play.md) ----------
 // Hidden from the players, like the arc. Made of the main arc's own beats, routes and cast; code's rules for them read
 // whichever story the page serves (StoryArc.serving).
@@ -659,6 +697,28 @@ type RoundTimer =
       Condition: Condition
       EndsAfterRound: int }
 
+/// What a hero's won act gave (#398, docs/design/clever-acts.md): something the dice of the next attacks use.
+[<RequireQualifiedAccess>]
+type EdgeKind =
+    /// On a foe, one pushed away too: the party's attacks on it have Advantage.
+    | Open
+    /// On a foe: its attacks have Disadvantage.
+    | Hindered
+    /// On a foe told to give up: its next attack has Disadvantage.
+    | Unbalanced
+    /// On a hero who hid (the SRD's Hide): attacks on them have Disadvantage and their next attack has Advantage.
+    | Hidden
+    /// On a foe that held its nerve when told to give up: it is not asked again this fight.
+    | Steeled
+
+/// An edge, whom it is on and whose act won it. It is gone after `EndsAfterRound`; Unbalanced and Hidden end sooner,
+/// with the attack that uses them.
+type Edge =
+    { On: CharacterId
+      Kind: EdgeKind
+      By: CharacterId
+      EndsAfterRound: int }
+
 /// A fight in progress.
 type Combat =
     {
@@ -669,6 +729,9 @@ type Combat =
         /// The foes that fled this fight (`CombatantLeft Fled`, #136): out of the order, but they count for its XP.
         /// None: nobody yet (and logs from before #136).
         Fled: CharacterId list option
+        /// The edges won by the heroes' acts that still count (#398), one of each kind on anyone. None: none (and logs
+        /// from before #398).
+        Edges: Edge list option
     }
 
 /// How a combatant leaves a fight that goes on without them.
@@ -864,8 +927,9 @@ type World =
         Clock: GameTime
         /// Seconds past the clock's minute (0-59): pages shorter than a minute add up here (#1).
         Seconds: int
-        /// The clock when the party's last long rest ended (#158: the SRD asks 16 hours between long rests). None:
-        /// none yet, and logs written before #158.
+        /// The clock when the eight hours of the party's last long rest were over (#158: the SRD asks 16 hours between
+        /// long rests), or will be, when the party was woken in the night (#338, `World.nightLeft`). None: none yet, and logs written before
+        /// #158.
         LastLongRest: GameTime option
         Weather: string
         Notebook: DmNotebook
@@ -911,6 +975,8 @@ type World =
         Sides: SideQuest list
         /// The side quest the last turn page served; None for the main arc.
         Serving: SideKey option
+        /// The events in the night written for each act, by its number (#338); an empty list is an answer too.
+        Nights: Map<int, NightEvent list>
         /// Factions by id (#226).
         Factions: Map<FactionId, Faction>
         /// The web of links (#226), oldest first, one record for each link ever made or told of.
@@ -939,6 +1005,22 @@ module World =
         world.Arc
         |> Option.map (fun arc -> arc.Acts |> List.filter _.Ended.IsSome |> List.length)
         |> Option.defaultWith (fun () -> world.Quests.Values |> Seq.filter _.Status.IsCompleted |> Seq.length)
+
+    /// When a party wakes whose long rest has its eight hours at `rested`: then, or at 06:00 if that is in the dark (from
+    /// 20:00), so that a night ends in the morning (#338).
+    let morningAfter (GameTime rested) =
+        let hour = rested % 1440
+        let dawn, dusk = 6 * 60, 20 * 60
+
+        if hour < dawn then GameTime(rested + dawn - hour)
+        elif hour >= dusk then GameTime(rested + dawn + 1440 - hour)
+        else GameTime rested
+
+    /// Minutes until the morning of the last long rest: the party was woken in the night (#338). 0 at any other time.
+    let nightLeft (world: World) =
+        match world.LastLongRest with
+        | Some rested -> max 0 (minutes (morningAfter rested) - minutes world.Clock)
+        | None -> 0
 
     /// A round of a fight in seconds (SRD 5.2.1: "A round represents about 6 seconds in the game world").
     let secondsPerRound = 6

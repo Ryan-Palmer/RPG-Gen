@@ -1,0 +1,457 @@
+{
+  "about": "Unclear lines, second blind set (#297; docs/design/unclear-action.md section 10). For the smaller version: the DM asks only when a line gives nobody anything to do. asks = every hero who can act on such a line, else none, also when the line leaves a hero out (shape some). Two authors who saw neither the question nor any earlier line; a third reader, given only the rule, agreed with every label. Frozen: run once.",
+  "items": [
+    {
+      "id": "c01",
+      "shape": "covered",
+      "fixture": "bandits-fight",
+      "input": "Fenn fire bolt on crossbow guy and ysolde bonk the other one",
+      "asks": []
+    },
+    {
+      "id": "c02",
+      "shape": "covered",
+      "fixture": "bandits-fight",
+      "input": "we throw down our weapons. we give up, don't hurt us",
+      "asks": []
+    },
+    {
+      "id": "c03",
+      "shape": "covered",
+      "fixture": "lantern-fight",
+      "input": "korga rage and charge grey, shen with her. lysa sings something for them, odo stays back ready to heal, tamsin and garrick take the scarred wolf",
+      "asks": []
+    },
+    {
+      "id": "c04",
+      "shape": "covered",
+      "fixture": "bandits-fight",
+      "input": "i cast sleep and my cleric friend stands in front of me while i do it",
+      "asks": []
+    },
+    {
+      "id": "c05",
+      "shape": "covered",
+      "fixture": "goblins-fight",
+      "input": "kill em all",
+      "asks": []
+    },
+    {
+      "id": "c06",
+      "shape": "covered",
+      "fixture": "lantern-fight",
+      "input": "RUN. all of you, run!",
+      "asks": []
+    },
+    {
+      "id": "c07",
+      "shape": "covered",
+      "fixture": "goblins-fight",
+      "input": "Hilde smacks the cutter. Pip, the archer is yours.",
+      "asks": []
+    },
+    {
+      "id": "c08",
+      "shape": "covered",
+      "fixture": "wolves-fight",
+      "input": "mira shoot grey bram hit scarred",
+      "asks": []
+    },
+    {
+      "id": "c09",
+      "shape": "covered",
+      "fixture": "goblins-fight",
+      "input": "same as last time both of them",
+      "asks": []
+    },
+    {
+      "id": "c10",
+      "shape": "covered",
+      "fixture": "wolves-fight",
+      "input": "bram put your shield up and mira um mira climbs something and keeps shooting from there",
+      "asks": []
+    },
+    {
+      "id": "c11",
+      "shape": "covered",
+      "fixture": "bandits-fight",
+      "input": "Same again from both of us, please.",
+      "asks": []
+    },
+    {
+      "id": "c12",
+      "shape": "covered",
+      "fixture": "wolves-fight",
+      "input": "both of them go for the grey wolf",
+      "asks": []
+    },
+    {
+      "id": "c13",
+      "shape": "covered",
+      "fixture": "goblins-fight",
+      "input": "Hilde whispers a prayer and closes the wound in Pip's side. Pip, teeth gritted, puts an arrow into the archer by way of thanks.",
+      "asks": []
+    },
+    {
+      "id": "c14",
+      "shape": "covered",
+      "fixture": "bandits-fight",
+      "input": "Fenn flings a bolt of fire at the crossbowman, and Ysolde steps in close to the one with the knife and brings her mace down on his wrist.",
+      "asks": []
+    },
+    {
+      "id": "c15",
+      "shape": "covered",
+      "fixture": "goblins-fight",
+      "input": "pip ducks behind the rocks and hides and hilde um she smashes the cutter with her hammer",
+      "asks": []
+    },
+    {
+      "id": "c16",
+      "shape": "covered",
+      "fixture": "lantern-fight",
+      "input": "Korga and Garrick charge the scarred wolf, Shen kicks the grey one, Tamsin guards Odo while he heals whoever is worst hurt, and Lysa sings to put some heart into Korga.",
+      "asks": []
+    },
+    {
+      "id": "c17",
+      "shape": "covered",
+      "fixture": "lantern-fight",
+      "input": "By the light of the last lantern, with our backs together and our breath smoking in the cold, we all fall upon the scarred wolf at once!",
+      "asks": []
+    },
+    {
+      "id": "c18",
+      "shape": "covered",
+      "fixture": "bandits-fight",
+      "input": "\"You're hungry, not wicked,\" Ysolde calls to the bandits, lowering her mace. \"Walk away and we'll forget your faces.\" Behind her Fenn stays low and dodges, just in case the answer is a bolt.",
+      "asks": []
+    },
+    {
+      "id": "c19",
+      "shape": "covered",
+      "fixture": "wolves-fight",
+      "input": "Bram plants his boots in front of Old Tam and lifts his shield, daring the wolves to come through him, while Mira breathes out slowly and looses an arrow at the scarred one.",
+      "asks": []
+    },
+    {
+      "id": "c20",
+      "shape": "covered",
+      "fixture": "goblins-fight",
+      "input": "This isn't worth dying for. We throw down our weapons, the pair of us, and put our hands in the air.",
+      "asks": []
+    },
+    {
+      "id": "c21",
+      "shape": "some",
+      "fixture": "bandits-fight",
+      "input": "heal fenn",
+      "asks": []
+    },
+    {
+      "id": "c22",
+      "shape": "some",
+      "fixture": "bandits-fight",
+      "input": "fen hides behind the cart oh god oh god this is bad",
+      "asks": []
+    },
+    {
+      "id": "c23",
+      "shape": "some",
+      "fixture": "goblins-fight",
+      "input": "pip arrow archer",
+      "asks": []
+    },
+    {
+      "id": "c24",
+      "shape": "some",
+      "fixture": "lantern-fight",
+      "input": "Come on team!! Garrick swings at the nearest wolf.",
+      "asks": []
+    },
+    {
+      "id": "c25",
+      "shape": "some",
+      "fixture": "lantern-fight",
+      "input": "shen does that flurry thing again and lysa you look like youre gonna cry",
+      "asks": []
+    },
+    {
+      "id": "c26",
+      "shape": "some",
+      "fixture": "bandits-fight",
+      "input": "Ysolde's face goes pale but Fenn is already muttering the words for magic missile",
+      "asks": []
+    },
+    {
+      "id": "c27",
+      "shape": "some",
+      "fixture": "lantern-fight",
+      "input": "odo help whoever is bleeding the most",
+      "asks": []
+    },
+    {
+      "id": "c28",
+      "shape": "some",
+      "fixture": "wolves-fight",
+      "input": "bram hit it",
+      "asks": []
+    },
+    {
+      "id": "c29",
+      "shape": "some",
+      "fixture": "wolves-fight",
+      "input": "mira yells at old tam to get indoors while bram just stands there looking grim",
+      "asks": []
+    },
+    {
+      "id": "c30",
+      "shape": "some",
+      "fixture": "wolves-fight",
+      "input": "we're not done yet!! dagger out, I stab the grey one (I'm mira)",
+      "asks": []
+    },
+    {
+      "id": "c31",
+      "shape": "some",
+      "fixture": "lantern-fight",
+      "input": "Tamsin and Garrick attack, two blades, one wolf, no mercy.",
+      "asks": []
+    },
+    {
+      "id": "c32",
+      "shape": "some",
+      "fixture": "lantern-fight",
+      "input": "Lysa mocks the scarred wolf in rhyme, Shen slips round behind it, and Odo lays a healing hand on Garrick, who is pale and swaying on his feet.",
+      "asks": []
+    },
+    {
+      "id": "c33",
+      "shape": "some",
+      "fixture": "lantern-fight",
+      "input": "Korga howls louder than either wolf, lets the rage take her, and buries her axe in the grey one. The others can only stare.",
+      "asks": []
+    },
+    {
+      "id": "c34",
+      "shape": "some",
+      "fixture": "bandits-fight",
+      "input": "\"Looking for this?\" says Fenn, and he tosses his coin purse into the mud at the knife bandit's feet.",
+      "asks": []
+    },
+    {
+      "id": "c35",
+      "shape": "some",
+      "fixture": "wolves-fight",
+      "input": "I draw the bowstring to my cheek, wait until I can see the wolf's yellow eyes, and let fly. Bram looks grim beside me.",
+      "asks": []
+    },
+    {
+      "id": "c36",
+      "shape": "some",
+      "fixture": "bandits-fight",
+      "input": "ysolde just keeps her shield up and guards this round shes worried sick about fenn",
+      "asks": []
+    },
+    {
+      "id": "c37",
+      "shape": "some",
+      "fixture": "wolves-fight",
+      "input": "The fight goes on, howl and answer howl. Bram hacks at the scarred wolf.",
+      "asks": []
+    },
+    {
+      "id": "c38",
+      "shape": "some",
+      "fixture": "goblins-fight",
+      "input": "\"Grandmother's hammer has a name, little one, and you are about to learn it.\" Hilde swings for the cutter's knees.",
+      "asks": []
+    },
+    {
+      "id": "c39",
+      "shape": "some",
+      "fixture": "bandits-fight",
+      "input": "Fenn's hands are shaking, but the words come anyway, old and cold, and he hurls a ray of frost at whichever bandit is closer.",
+      "asks": []
+    },
+    {
+      "id": "c40",
+      "shape": "some",
+      "fixture": "wolves-fight",
+      "input": "mira kneels by old tam and tells him to stay down and keep quiet",
+      "asks": []
+    },
+    {
+      "id": "c41",
+      "shape": "vague",
+      "fixture": "goblins-fight",
+      "input": "next round. go.",
+      "asks": [
+        "hilde",
+        "pip"
+      ]
+    },
+    {
+      "id": "c42",
+      "shape": "vague",
+      "fixture": "wolves-fight",
+      "input": "ok so the fight carries on I guess",
+      "asks": [
+        "mira",
+        "bram"
+      ]
+    },
+    {
+      "id": "c43",
+      "shape": "vague",
+      "fixture": "wolves-fight",
+      "input": "poor old tam he looks absolutely terrified",
+      "asks": [
+        "mira",
+        "bram"
+      ]
+    },
+    {
+      "id": "c44",
+      "shape": "vague",
+      "fixture": "wolves-fight",
+      "input": "ugh these wolves",
+      "asks": [
+        "mira",
+        "bram"
+      ]
+    },
+    {
+      "id": "c45",
+      "shape": "vague",
+      "fixture": "lantern-fight",
+      "input": "um what a mess there's so many of us and it's still going badly",
+      "asks": [
+        "korga",
+        "lysa",
+        "odo",
+        "shen",
+        "tamsin",
+        "garrick"
+      ]
+    },
+    {
+      "id": "c46",
+      "shape": "vague",
+      "fixture": "bandits-fight",
+      "input": "\"Well,\" says Fenn, \"this is not how I pictured my afternoon.\"",
+      "asks": [
+        "ysolde",
+        "fenn"
+      ]
+    },
+    {
+      "id": "c47",
+      "shape": "vague",
+      "fixture": "goblins-fight",
+      "input": "I really dont like the look of that archer",
+      "asks": [
+        "hilde",
+        "pip"
+      ]
+    },
+    {
+      "id": "c48",
+      "shape": "vague",
+      "fixture": "bandits-fight",
+      "input": "battel continues",
+      "asks": [
+        "ysolde",
+        "fenn"
+      ]
+    },
+    {
+      "id": "c49",
+      "shape": "vague",
+      "fixture": "lantern-fight",
+      "input": "yesss this is awesome, keep it going!!",
+      "asks": [
+        "korga",
+        "lysa",
+        "odo",
+        "shen",
+        "tamsin",
+        "garrick"
+      ]
+    },
+    {
+      "id": "c50",
+      "shape": "vague",
+      "fixture": "bandits-fight",
+      "input": "Rain on the road, blood in the rain, and neither side willing to be the first to blink. The battle rages on.",
+      "asks": [
+        "ysolde",
+        "fenn"
+      ]
+    },
+    {
+      "id": "c51",
+      "shape": "vague",
+      "fixture": "wolves-fight",
+      "input": "The snow is red already and there is still so much of the night left. On it goes, tooth against steel.",
+      "asks": [
+        "mira",
+        "bram"
+      ]
+    },
+    {
+      "id": "c52",
+      "shape": "vague",
+      "fixture": "goblins-fight",
+      "input": "Hilde has buried too many friends to goblins, and the old anger sits in her chest like a coal.",
+      "asks": [
+        "hilde",
+        "pip"
+      ]
+    },
+    {
+      "id": "c53",
+      "shape": "vague",
+      "fixture": "bandits-fight",
+      "input": "We've come too far to lose everything to a pair of roadside thieves!",
+      "asks": [
+        "ysolde",
+        "fenn"
+      ]
+    },
+    {
+      "id": "c54",
+      "shape": "vague",
+      "fixture": "goblins-fight",
+      "input": "okay so next round i guess lets see how this goes",
+      "asks": [
+        "hilde",
+        "pip"
+      ]
+    },
+    {
+      "id": "c55",
+      "shape": "vague",
+      "fixture": "wolves-fight",
+      "input": "\"Is that all you've got in you, Bram?\" Mira laughs, breathless, and for a heartbeat it almost feels like old times.",
+      "asks": [
+        "mira",
+        "bram"
+      ]
+    },
+    {
+      "id": "c56",
+      "shape": "vague",
+      "fixture": "lantern-fight",
+      "input": "Six of us and two of them. Surely the gods are smiling tonight?",
+      "asks": [
+        "korga",
+        "lysa",
+        "odo",
+        "shen",
+        "tamsin",
+        "garrick"
+      ]
+    }
+  ]
+}

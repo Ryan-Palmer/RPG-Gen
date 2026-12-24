@@ -59,7 +59,8 @@ let private fighting (order: Combatant list) (current: World) =
                 Order = order
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private combatOf (current: World) =
     current.Combat |> Option.defaultWith (fun () -> failtest "a fight is in progress")
@@ -302,6 +303,29 @@ let private defaultTests =
                   (orders |> List.map _.Kind)
                   [ Attack(wolfId, shortsword); Dodge "no order given"; Attack(miraId, None); Attack(bramId, None) ]
                   "Mira again, Bram dodges; the wolf goes for Mira, who hit it; the grey wolf for Bram"
+          }
+
+          test "who is left out: able heroes with no order, in the party's order; a refused order is an order (#297)" {
+              let current =
+                  arena |> fighting [ party bramId 20; party miraId 15; foe wolfId 10 Close; foe greyId 5 Close ]
+
+              let combat = combatOf current
+              let leftOut = CombatOrders.leftOut current combat
+              Expect.equal (leftOut []) [ miraId; bramId ] "nobody has an order"
+              Expect.equal (leftOut [ dodge miraId; dodge wolfId ]) [ bramId ] "Bram has none"
+
+              Expect.isEmpty
+                  (leftOut
+                      [ dodge miraId
+                        { dodge bramId with
+                            Kind = Impossible "too far" } ])
+                  "refused, but given"
+
+              let bramDown = current |> update bramId (fun character -> { character with Life = Down })
+
+              Expect.equal (CombatOrders.leftOut bramDown combat []) [ miraId ] "Bram is down"
+              Expect.equal (CombatOrders.question current [ bramId ]) "What does Bram do?" "one"
+              Expect.equal (CombatOrders.question current [ miraId; bramId ]) "What do Mira and Bram do?" "two"
           }
 
           test "a given order stands; the fallen, the dead target and the downed get no repeat" {
@@ -722,7 +746,8 @@ let private roundTests =
                   freshRound
                       streams
                       current
-                      [ order miraId (Check("listens", SkillCheck Perception, Medium, advantage, None))
+                      [ // Not a check that wins an edge in the fight (#398): that would change the wolf's roll, not its dice.
+                        order miraId (Check("tends a cut", SkillCheck Medicine, Medium, advantage, None))
                         attack wolfId bramId None
                         attack bramId wolfId (weaponOf bramId current)
                         attack greyId bramId None ]

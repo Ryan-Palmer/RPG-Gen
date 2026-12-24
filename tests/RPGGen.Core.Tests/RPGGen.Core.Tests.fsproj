@@ -54,6 +54,7 @@
     <Compile Include="ObstaclesTests.fs" />
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
+    <Compile Include="EdgeTests.fs" />
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="GoldPricesTests.fs" />
     <Compile Include="TradeTests.fs" />
@@ -70,12 +71,14 @@
     <Compile Include="CharacterLibraryTests.fs" />
     <Compile Include="SideQuestTests.fs" />
     <Compile Include="RevealedLookTests.fs" />
+    <Compile Include="SecretNamesTests.fs" />
     <Compile Include="PersonLookTests.fs" />
     <Compile Include="SpeakersTests.fs" />
     <Compile Include="SequelTests.fs" />
     <Compile Include="SetPieceTests.fs" />
     <Compile Include="MusicMoodsTests.fs" />
     <Compile Include="GraphTests.fs" />
+    <Compile Include="NightTests.fs" />
     <Compile Include="RoadTests.fs" />
     <Compile Include="MapTests.fs" />
     <Compile Include="ArcCopyTests.fs" />

@@ -120,6 +120,8 @@ let substantive (event: Event) =
     | ZoneChanged _
     | RoundTimerSet _
     | RoundTimerCleared _
+    | EdgeWon _
+    | EdgeEnded _
     | DeathSaveRolled _
     | MercyBegan
     | HeroSpared _
@@ -160,6 +162,9 @@ let substantive (event: Event) =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _
+    | NightsWritten _
+    | NightReady _
+    | NightTold _
     // Nothing writes links in play yet (#226); the ticket that does decides whether one is news.
     | FactionFounded _
     | LinkChanged _

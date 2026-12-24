@@ -394,7 +394,15 @@ let facts (before: World) (after: World) (events: Event list) =
         | [] -> []
         | _ :: rest -> List.zip events ((rest |> List.map Some) @ [ None ])
 
-    [ for change, next in withNext do
+    // The sleep of a long rest that ends at 06:00 (#338): the page says that it is morning, never the hours.
+    let untilMorning =
+        events
+        |> List.tryFindIndex _.IsLongRestEnded
+        |> Option.map (fun ended -> List.take ended events)
+        |> Option.filter (fun rest -> World.minutes (Evolve.fold before rest).Clock % 1440 = 6 * 60)
+        |> Option.bind (List.tryFindIndexBack _.IsTimeAdvanced)
+
+    [ for index, (change, next) in List.indexed withNext do
           match change with
           | CharacterCreated character -> $"{character.Name} appears: {character.Description}"
           | ItemCreated item when not (Arms.told after item.Id) -> ()
@@ -435,7 +443,12 @@ let facts (before: World) (after: World) (events: Event list) =
           | QuestNoted(quest, note) -> note
           | QuestEnded(quest, Completed outcome) -> $"{after.Quests[quest].Title} is done: {outcome}"
           | QuestEnded(quest, Failed outcome) -> $"{after.Quests[quest].Title} has failed: {outcome}"
+          | TimeAdvanced _ when untilMorning = Some index -> "the party sleeps until morning"
           | TimeAdvanced minutes when minutes >= 60 -> $"{minutes / 60} hours pass"
+          | NightTold _ ->
+              match Night.told after [ change ] |> Option.map _.Moment with
+              | Some InTheNight -> "the party's sleep is broken in the dark, and it is still night"
+              | _ -> "the party has slept, and wakes"
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
           | Equipped(_, item) when not (Arms.told after item) -> ()
@@ -451,6 +464,15 @@ let facts (before: World) (after: World) (events: Event list) =
           | CombatantLeft(who, LeftHow.Fled) -> $"{characterName who} flees the fight"
           | CombatantLeft(who, LeftHow.Yielded) -> $"{characterName who} yields"
           | ZoneChanged(who, zone) -> $"{characterName who} is now {Zone.words zone}"
+          | EdgeWon edge ->
+              match edge.Kind with
+              | EdgeKind.Open ->
+                  $"{characterName edge.On} is open to the party's blows, thanks to {characterName edge.By}"
+              | EdgeKind.Hindered -> $"{characterName edge.On} is hampered by {characterName edge.By} and strikes badly"
+              | EdgeKind.Unbalanced ->
+                  $"{characterName edge.On} is thrown off by {characterName edge.By}: its next blow goes badly"
+              | EdgeKind.Hidden -> $"{characterName edge.On} is out of the foes' sight"
+              | EdgeKind.Steeled -> $"{characterName edge.On} refuses to give up"
           | DeathSaveRolled(who, tally) when tally.Successes >= 3 -> $"{characterName who} is stable"
           | DeathSaveRolled(who, tally) ->
               $"{characterName who} clings to life ({tally.Successes} successes, {tally.Failures} failures)"
@@ -538,6 +560,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | FeatureEnded(who, _, _)
     | ResourceSet(who, _, _) -> person who
     | CombatantJoined combatant -> person combatant.Id
+    | EdgeWon edge -> person edge.On && person edge.By
     | FactSet(key, value) -> tells $"{key} {value}"
     | LoreAdded text -> tells text
     | QuestStarted quest -> tells $"{quest.Title}. {quest.Goal}"

@@ -31,6 +31,8 @@ let private built =
       "gone", PartyMove.goneWords
       "where", PartyMove.placeWords @ [ PartyMove.somewhereNew ]
       "blow", AttackChoice.blowWords
+      "edge", List.map fst (QuestionPrompts.edgeOptions "Mira" "the wolf")
+      "leave", List.map fst (QuestionPrompts.leaveOptions "Bram")
       "kind of creature", Creatures.letters Creatures.kinds.Length
       yield!
           Creatures.kinds

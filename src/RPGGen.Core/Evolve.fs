@@ -45,6 +45,7 @@ let empty: World =
       Seeded = Map.empty
       Serving = None
       Sides = []
+      Nights = Map.empty
       Factions = Map.empty
       Links = []
       Shops = Map.empty
@@ -76,6 +77,13 @@ let private updateCharacter id update (world: World) =
         { world with
             Characters = world.Characters.Add(id, update character) }
     | None -> world
+
+let private updateNight key update (world: World) =
+    { world with
+        Nights =
+            world.Nights
+            |> Map.map (fun _ nights ->
+                nights |> List.map (fun night -> if night.Key = key then update night else night)) }
 
 let private updateItem id update (world: World) =
     match world.Items.TryFind id with
@@ -141,6 +149,18 @@ let private letGo (hold: HeldCondition) (world: World) =
                 | _ -> character) }
 
 let private sameTimer who condition (timer: RoundTimer) = timer.Who = who && timer.Condition = condition
+
+/// A fight's edges without the one of this kind on this combatant (#398).
+let private withoutEdge who kind (combat: Combat) =
+    combat.Edges
+    |> Option.defaultValue []
+    |> List.filter (fun edge -> not (edge.On = who && edge.Kind = kind))
+
+let private withoutHiding who (combat: Combat) =
+    { combat with
+        Edges =
+            combat.Edges
+            |> Option.map (List.filter (fun edge -> not (edge.On = who && edge.Kind = EdgeKind.Hidden))) }
 
 let private tags target update (world: World) =
     match target with
@@ -325,6 +345,8 @@ let evolve (world: World) (event: Event) : World =
     // ends it.
     | LifeChanged(who, life) ->
         world
+        // Nobody who falls is hidden still (#398).
+        |> (if life = Alive then id else updateCombat (withoutHiding who))
         |> updateCharacter who (fun character ->
             { character with
                 Life = life
@@ -541,6 +563,16 @@ let evolve (world: World) (event: Event) : World =
         |> updateCombat (fun combat ->
             { combat with
                 Timers = combat.Timers |> List.filter (not << sameTimer who condition) })
+    | EdgeWon edge ->
+        world
+        |> updateCombat (fun combat ->
+            { combat with
+                Edges = Some(withoutEdge edge.On edge.Kind combat @ [ edge ]) })
+    | EdgeEnded(who, kind) ->
+        world
+        |> updateCombat (fun combat ->
+            { combat with
+                Edges = Some(withoutEdge who kind combat) })
     | DeathSaveRolled(who, tally) ->
         world
         |> updateCharacter who (fun character ->
@@ -671,6 +703,11 @@ let evolve (world: World) (event: Event) : World =
         |> fun ended ->
             { ended with
                 Serving = ended.Serving |> Option.filter ((<>) key) }
+    | NightsWritten(act, nights) ->
+        { world with
+            Nights = world.Nights.Add(act, nights) }
+    | NightReady(key, page) -> world |> updateNight key (fun night -> { night with Ready = Some page })
+    | NightTold(key, morning) -> world |> updateNight key (fun night -> { night with Told = Some morning })
     | WayMeasured way ->
         { world with
             Ways = world.Ways @ [ way ] }

@@ -26,15 +26,18 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "play" ], [] ->
         // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end. `--script`: a
         // one-off script on that opening, one input per line (not an eval; for checking a flow by eye).
-        let setup, script =
-            if has "--skirmish" then Samples.skirmishSetup, Samples.skirmishScript else [], Play.script
+        let setup, seed, script =
+            if has "--skirmish" then
+                Samples.skirmishSetup, Samples.skirmishSeed, Samples.skirmishScript
+            else
+                [], 42UL, Play.script
 
         match text "--record", text "--script" with
         | Some _, Some _ -> Error "--record and --script do not go together"
-        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories setup script))
+        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories setup seed script))
         | None, Some file ->
-            Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup (Context.scriptLines file)))
-        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup script))
+            Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup seed (Context.scriptLines file)))
+        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup seed script))
     | [ "labelled" ], [] ->
         let repeats = count "--repeats" 3
         let label = text "--label"
@@ -146,6 +149,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "gear"
                 fun () -> Context.wait (GearCommand.run set (count "--repeats" 3) label))
+    | [ "unclear" ], [] ->
+        // Whom the DM asks about on a line in a fight (#297): `--check` the set's items (no model).
+        UnclearSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> UnclearCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "unclear"
+                fun () -> Context.wait (UnclearCommand.run set (count "--repeats" 3) label))
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"
@@ -174,6 +186,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let words = has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile words repeats label))
+    | [ "edges" ], [] ->
+        // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "seen"
+            let label = text "--label" |> Option.defaultValue "edges"
+            Ok(fun () -> Context.wait (EdgesCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown edge set '{other}' (use blind, or no --set for the seen set)"
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
@@ -248,11 +269,13 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "quest-pay" -> Ok "quest-pay.json"
             | Some "gains" -> Ok "gains.json"
             | Some "quest-pay-2" -> Ok "quest-pay-2.json"
+            | Some "hand-in" -> Ok "hand-in.json"
+            | Some "paid-again" -> Ok "paid-again.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2 or gains)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains, hand-in or paid-again)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"

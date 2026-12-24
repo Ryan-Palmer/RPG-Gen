@@ -128,10 +128,13 @@ let private genericWords =
 
     set (statBlockWords @ listed)
 
+/// Is this word (lower case, singular) a kind, a role or a look, and no name?
+let isGeneric (word: string) = genericWords.Contains word
+
 /// A named person: a name with at least one word that is not generic. "Goblin", "Goblin 2", "Cave Dweller",
 /// "Hooded Figure", "The Watcher" and "Gondolier" are kinds, roles or epithets; "Barnaby" and "Old Man Kaelen" are
 /// names. (The stat block is no test: every NPC has one, a commoner when none is chosen.)
 let isNamedPerson (name: string) =
     Regex.Matches(name.ToLowerInvariant(), "[a-z]+")
     |> Seq.map _.Value
-    |> Seq.exists (fun word -> not (fillers.Contains word) && not (genericWords.Contains word))
+    |> Seq.exists (fun word -> not (fillers.Contains word) && not (isGeneric word))

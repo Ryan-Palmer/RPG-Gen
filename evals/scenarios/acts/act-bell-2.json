@@ -1,0 +1,14 @@
+{
+  "opening": "bell",
+  "setup": [{"CreateCharacter": {"Name": "Grey Cultist", "Concept": "a cultist in a grey hood", "Visual": "thin cultist in a grey hood with a curved knife", "Description": "", "StatBlock": "cultist", "Attitude": "Hostile", "Place": "here", "Carrying": []}}, {"CreateCharacter": {"Name": "Tall Cultist", "Concept": "a tall cultist with a lantern", "Visual": "tall hooded cultist with a lantern and a curved knife", "Description": "", "StatBlock": "cultist", "Attitude": "Hostile", "Place": "here", "Carrying": []}}, {"CreateLocation": {"Name": "Canal Walk", "Description": "A narrow walk beside dark canal water.", "Visual": "narrow stone walk beside dark canal water", "ConnectTo": "here", "WayThere": "down to the canal walk", "WayBack": "back up to the steps", "PartyEntersNow": false}}],
+  "script": [
+    "Ysolde swings her mace at the tall cultist.",
+    "Fenn kicks the tall cultist's lantern over so the light goes in his eyes.",
+    "Ysolde recites the chapel's burial rite at the cultists to shake them.",
+    "Fenn slips into the shadow of the steps and waits for his moment.",
+    "We keep fighting.",
+    "Ysolde bangs her shield on the railing to draw their eyes while Fenn gets ready.",
+    "Fenn tells the last of them that their master has already sold them out.",
+    "We search what they carried."
+  ]
+}

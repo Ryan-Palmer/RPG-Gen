@@ -1059,19 +1059,16 @@ let private decideChangeGold (world: World) (who, cp) : Checked<Event list> =
     }
 
 /// Someone here promises the party a reward now (#245): present, able to speak for themself, outside the party and
-/// not Hostile; coin above 0 or an item they hold, not both; a reason; no promise of theirs still open.
+/// not Hostile; coin above 0 or an item they hold, not both; a reason; no promise of theirs still open; and not the reward
+/// they have just paid (#332), unless the answer starts a quest (`newJob`).
 let private decidePromiseReward
     (world: World)
+    (newJob: bool)
     (who: CharacterId, cp: int, item: ItemId option, reason: string)
     : Checked<Event list> =
     validation {
         let! promiser = findCharacter world who
-        let made = world.Promises |> List.filter (fun promise -> promise.From = who)
-
-        // The next number not taken: a sequel's world holds only the promises still open (#223).
-        let id =
-            Seq.initInfinite (fun index -> PromiseId $"{Id.character who}-{made.Length + 1 + index}")
-            |> Seq.find (fun id -> made |> List.forall (fun promise -> promise.Id <> id))
+        let id = Promises.nextId world who
 
         do!
             require
@@ -1087,7 +1084,7 @@ let private decidePromiseReward
                   notBlank "reason" reason
                   not (Promises.opened world |> List.exists (fun promise -> promise.From = who)),
                   $"{promiser.Name} has a promise to the party not yet paid"
-                  not (Promises.justPaid world who cp item),
+                  newJob || not (Promises.justPaid world who cp item),
                   $"{promiser.Name} has just paid the party this same reward, and it is not promised again; leave the PromiseReward out" ]
 
         return
@@ -1255,7 +1252,11 @@ let private decideOp (ctx: Context) (start: World) (world: World) (op: Op) : Che
     | ChangeGold(who, cp) -> decideChangeGold world (who, cp)
     | UpdateDescription(target, text) -> decideUpdateDescription world (target, text)
     | StartFight(foes, _, _) -> decideStartFight world foes
-    | PromiseReward(who, cp, item, reason) -> decidePromiseReward world (who, cp, item, reason)
+    | PromiseReward(who, cp, item, reason) ->
+        // Beside a new quest, the same sum again is for the new one (#350).
+        let newJob = ctx.Denials |> Option.exists (fun denials -> denials.Ops |> List.exists _.IsStartQuest)
+
+        decidePromiseReward world newJob (who, cp, item, reason)
     | KeepPromise _ -> Error [ "a promise is paid by the ops code fills in for it (Payments.fill)" ]
     | PayPromise(promise, receiver, cp, items) -> decidePayPromise world (promise, receiver, cp, items)
     | JoinParty(who, classKey) -> findCharacter world who |> Result.bind (Companions.join world classKey)
@@ -1314,7 +1315,8 @@ type Applied =
         Events: Event list
         Rejected: Rejection list
         /// Refused ops the answer is right without, each with its position in it: those that would have changed nothing
-        /// (`changesNothing`, #325), the same money twice (`TreasureCoin`, #413) and a thing made twice (`FoundTwice`, #411). Not in Rejected, so not repaired.
+        /// (`changesNothing`, #325), the same money twice (`TreasureCoin`, #413), a thing made twice (`FoundTwice`, #411) and a paid
+        /// reward's own promise (`Rewards.paidHere`, #350). Not in Rejected, so not repaired.
         Idle: (int * Rejection) list
         Accepted: (Op * World) list
         /// The ops that hand over a thing the answer only made (`FoundTwice.instead`, #424), each with the position of the CreateItem it took the
@@ -1328,7 +1330,7 @@ type private Verdict =
     | Unjudged
     | Refused of reasons: string list
     /// The same money as a treasure in the answer (`TreasureCoin`), or a thing it hands over made again (`FoundTwice`):
-    /// dropped, not repaired.
+    /// dropped, not repaired. So is a paid reward's own promise (`Rewards.paidHere`, #350).
     | Repeats of reason: string
 
 /// One pass of `applyInOrder`: an op refused already is rejected again, unseen by the rules.
@@ -1337,7 +1339,9 @@ let private applyPass (ctx: Context) (world: World) (judged: (Op * Verdict) list
     // The page denials judge these ops together (#244): a purchase or a completed quest among them.
     let ctx =
         { ctx with
-            Denials = ctx.Denials |> Option.map (Denials.withOps (List.map fst judged)) }
+            Denials =
+                ctx.Denials
+                |> Option.map (Denials.withOps (judged |> List.filter (snd >> _.IsUnjudged) |> List.map fst)) }
 
     // An op that brings on the chapter's one foe over the encounter budget spends it (#134): later ops are Strict.
     // Each event is judged in the world the ones before it left: someone may arrive and then turn (#356).
@@ -1424,10 +1428,27 @@ let private withoutIdle (applied: Applied) (ops: Op list) =
     let idle = applied.Idle |> List.map fst |> Set.ofList
     ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
 
-/// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: the
+/// Each `CompleteQuest` the rules refused and no earlier pass has marked, by position with the reason: a quest that did not end excuses no gain,
+/// so the page denials must judge the answer again without it (#350).
+let private refusedEnds (judged: (Op * Verdict) list) (applied: Applied) accepted =
+    let stood = accepted |> List.map (fun (index, _, _) -> index) |> Set.ofList
+
+    judged
+    |> List.indexed
+    |> List.choose (fun (index, (op, verdict)) ->
+        if op.IsCompleteQuest && verdict.IsUnjudged && not (stood.Contains index) then
+            applied.Rejected
+            |> List.tryFind (fun refused -> refused.Op = op)
+            |> Option.map (fun refused -> index, String.concat "; " refused.Errors)
+        else
+            None)
+
+/// Reject what only the whole answer shows to be wrong and apply the answer again, until a pass finds nothing new: a
+/// quest's end the rules refused (`refusedEnds`), the
 /// duplicates of a payment, then the gifts nothing stands behind (`Gifts`, #261), then a treasure paid as coin too
 /// (`TreasureCoin`, #353; not after a sum was lowered, for that can make two sums alike), then a thing handed over that is made again
-/// too (`FoundTwice`, #411), all on an exploration page, then the gains over the page's limit (`PageLimit.over`, #271), so a
+/// too (`FoundTwice`, #411), all on an exploration page, then a finished quest's reward promised beside its payment
+/// (`Rewards.repeated`, #350: dropped, not repaired; nor this after a sum was lowered), then the gains over the page's limit (`PageLimit.over`, #271), so a
 /// duplicate uses up none of it. Then a finished quest's reward is brought down (`PageLimit.lowered`, #312), and the
 /// smaller answer is judged the same way. Ends: each round rejects one more op or lowers a sum. A rejection is never
 /// lifted, even if a later pass rejects the PayPromise that made the op a duplicate, or lowers a sum the rules said no to;
@@ -1441,31 +1462,38 @@ let rec private settled
     (down: bool)
     (applied: Applied, accepted: (int * Op * World) list)
     : Applied * (int * Op * World) list =
+    let onPage find = ctx.Denials |> Option.map find |> Option.defaultValue []
     let refuse = List.map (fun (index, reason) -> index, Refused [ reason ])
+    let repeats reason = List.map (fun index -> index, Repeats reason)
+    let idle = applied.Idle |> List.map snd
 
-    let unearned =
-        match ctx.Denials with
-        | Some denials ->
-            match Promises.duplicates accepted with
-            | [] ->
-                match Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op) with
-                | [] when not down ->
-                    let idle = applied.Idle |> List.map snd
+    let found =
+        [ fun () -> refuse (refusedEnds judged applied accepted)
+          fun () -> onPage (fun _ -> refuse (Promises.duplicates accepted))
+          fun () -> onPage (fun denials -> refuse (Gifts.unearned denials accepted (applied.Rejected |> List.map _.Op)))
+          if not down then
+              fun () ->
+                  onPage (fun _ ->
+                      TreasureCoin.again (idle |> List.map _.Op) accepted applied.World
+                      |> repeats "the same money as a treasure in this answer")
 
-                    match TreasureCoin.again (idle |> List.map _.Op) accepted applied.World with
-                    | [] ->
-                        let copies =
-                            idle |> List.filter (fun refused -> refused.Errors = [ FoundTwice.reason ]) |> List.map _.Op
+              fun () ->
+                  onPage (fun denials ->
+                      let copies =
+                          idle |> List.filter (fun refused -> refused.Errors = [ FoundTwice.reason ]) |> List.map _.Op
 
-                        FoundTwice.again denials.Said copies accepted applied.World
-                        |> List.map (fun index -> index, Repeats FoundTwice.reason)
-                    | coin ->
-                        coin |> List.map (fun index -> index, Repeats "the same money as a treasure in this answer")
-                | unearned -> refuse unearned
-            | duplicates -> refuse duplicates
-        | None -> []
+                      FoundTwice.again denials.Said copies accepted applied.World |> repeats FoundTwice.reason)
 
-    let found = if unearned.IsEmpty then refuse (PageLimit.over accepted applied.World) else unearned
+              fun () ->
+                  Rewards.repeated accepted
+                  |> List.map (fun (index, reason) ->
+                      index, (if reason = Rewards.paidHere then Repeats reason else Refused [ reason ]))
+          fun () -> refuse (PageLimit.over accepted applied.World) ]
+        |> List.tryPick (fun find ->
+            match find () with
+            | [] -> None
+            | found -> Some found)
+        |> Option.defaultValue []
 
     match found with
     | [] ->
@@ -1538,7 +1566,8 @@ let private takingThings (ctx: Context) (world: World) (judged: (Op * Verdict) l
 /// (`Promises.duplicates`, #251) is rejected by position, and the answer applied again without it, until no new
 /// duplicate appears: rejecting one can undo the payout that covered another (`251c-blind3-new`, reeve-split r2: Mira's
 /// payout failed once her coin was rejected, and it had covered Bram's). There and on a round page, so are the gains over
-/// the page's limit (#271), and there a thing only made is taken instead (`takingThings`, #424); the story's setup, the arc and table answers are neither. Last, what a companion sold to the
+/// the page's limit (#271), and there a thing only made is taken instead (`takingThings`, #424); the story's setup, the arc and table answers are neither. A
+/// finished quest's payment is then kept as a promise paid (`Rewards.kept`, #350). Last, what a companion sold to the
 /// party or paid it as a reward is no longer theirs to take back (`Companions.givenForGood`, #324).
 let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
     let judged = ops |> List.map (fun op -> op, Unjudged)
@@ -1550,11 +1579,23 @@ let applyInOrder (ctx: Context) (world: World) (ops: Op list) : Applied =
         else
             applied
 
-    let given = Companions.givenForGood applied.Accepted
+    let paid =
+        if ctx.Denials.IsSome || ctx.RoundPage then
+            let dropped =
+                applied.Idle
+                |> List.map snd
+                |> List.filter (fun refused -> List.contains Rewards.paidHere refused.Errors)
+                |> List.map _.Op
+
+            Rewards.kept applied.Accepted dropped applied.World
+        else
+            []
+
+    let after = paid @ Companions.givenForGood applied.Accepted
 
     { applied with
-        World = Evolve.fold applied.World given
-        Events = applied.Events @ given }
+        World = Evolve.fold applied.World after
+        Events = applied.Events @ after }
 
 /// Apply ops in order, each against the world left by the ones before: the world after, the events, the rejected ops
 /// (with those in `Idle`: only the Resolver's answers let them pass).

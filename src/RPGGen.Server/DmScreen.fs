@@ -214,7 +214,7 @@ let words (world: World) (event: Event) : string =
     | PromiseLapsed id -> $"promise {Id.promise id} lapses (its promiser is dead, or the promised item left them)"
     | TimeAdvanced minutes -> $"{minutes} minutes pass"
     | SecondsPassed seconds -> $"{seconds} seconds pass"
-    | LongRestEnded at -> $"the long rest ends at {time at}"
+    | LongRestEnded at -> $"the long rest has its eight hours at {time at}"
     | WeatherSet weather -> $"the weather: {weather}"
     | XpGained(who, amount) -> $"{character who} gains {amount} XP"
     | FoesPaid foes -> foes |> List.map character |> String.concat ", " |> sprintf "XP paid for %s"
@@ -257,6 +257,9 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
+    | NightsWritten _
+    | NightReady _ -> "the DM's plans for the nights change"
+    | NightTold _ -> "an event in the night is told"
     // It may hold the spots of places that no page has shown yet (#327).
     | MapDrawn _ -> "the map is drawn further"
     | SequelBegan _ -> "the DM settles what the new book is about"
@@ -283,6 +286,10 @@ let words (world: World) (event: Event) : string =
     | RoundTimerSet timer ->
         $"{character timer.Who} is {plain timer.Condition} until the end of round {timer.EndsAfterRound}"
     | RoundTimerCleared(who, condition) -> $"{character who}'s round timer for {plain condition} is cleared"
+    | EdgeWon edge when edge.Kind = EdgeKind.Steeled -> $"{character edge.On} held when told to give up"
+    | EdgeWon edge ->
+        $"{character edge.On} is {plain edge.Kind} until the end of round {edge.EndsAfterRound} (won by {character edge.By})"
+    | EdgeEnded(who, kind) -> $"{character who} is no longer {plain kind}"
     | DeathSaveRolled(who, tally) ->
         $"{character who}'s death saves: {tally.Successes} successes, {tally.Failures} failures"
     | MercyBegan -> "Gentle: the first blow of this fight that would fell a hero will leave them at 1 HP"

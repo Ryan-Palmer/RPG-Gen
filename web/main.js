@@ -305,6 +305,8 @@ async function openStory(id, page, recap = false) {
     // The server answers 404 for a story whose opening failed; a view with no pages would leave no page to show.
     if (!view.Pages.length)
         throw new Error(`"${view.Header.Title}" has no pages: its opening was never written.`);
+    if (state.view?.Header.Id !== id)
+        questioned = undefined; // its question left the card with it
     state.view = view;
     state.pages = view.Pages;
     state.live?.dispose();
@@ -576,6 +578,9 @@ function onScreen(storyId, number, event) {
     if (state.panel === "screen")
         renderPanel();
 }
+/** The page the DM has asked about with no answers to choose (#297), as "story/number": what is sent for it next is the
+ *  answer, so the DM does not ask twice. A reload, or another story opened, forgets it. */
+let questioned;
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
 const keepSent = (storyId, number, typed) => sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
@@ -603,6 +608,7 @@ async function play(typed, answer) {
     state.writing = true;
     state.index = latest();
     const storyId = view.Header.Id;
+    const turn = `${storyId}/${page.Number}`;
     keepSent(storyId, page.Number, typed);
     let question;
     // The server holds this turn until the last page's picture is drawn.
@@ -626,14 +632,16 @@ async function play(typed, answer) {
     const watched = state.panel === "screen";
     try {
         await book.turn("forward", spreadAt(state.index));
-        await api.takeTurn(storyId, view.Pages.at(-1), typed, answer, (event) => {
+        await api.takeTurn(storyId, view.Pages.at(-1), typed, answer ?? (questioned === turn ? {} : undefined), (event) => {
             heard = true;
             if (event.kind === "Screen")
                 onScreen(storyId, page.Number, event.screen);
             else if (shown)
                 shown = shown.then(() => onPicture(storyId, page.Number, event));
-            else if (event.kind === "PageReady")
+            else if (event.kind === "PageReady") {
+                questioned = undefined;
                 shown = show();
+            }
             else if (event.kind === "Questioned")
                 question = event;
             else {
@@ -681,13 +689,19 @@ async function play(typed, answer) {
                 if (failed)
                     await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
                 const ask = question;
+                const invites = ask?.invites;
                 await refresh(storyId, true).then(() => {
                     if (ask === undefined)
                         return;
-                    quill.dmAsks(typed, ask.question, [
-                        { label: "Ask", choose: () => void play(typed, { Invites: ask.invites }) },
-                        { label: "Carry on", choose: () => void play(typed, {}) },
-                    ]);
+                    if (invites === undefined)
+                        questioned = turn; // only once the reader is shown it
+                    const choices = invites === undefined
+                        ? []
+                        : [
+                            { label: "Ask", choose: () => void play(typed, { Invites: invites }) },
+                            { label: "Carry on", choose: () => void play(typed, {}) },
+                        ];
+                    quill.dmAsks(typed, ask.question, choices);
                     say("");
                 }, (error) => {
                     // The story cannot be read again: back to its last page, without the one that was not written.

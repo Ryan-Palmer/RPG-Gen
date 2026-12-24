@@ -103,7 +103,7 @@ type PlannedAction =
 /// One typed message can drive several party members; usually it is one action.
 type Interpretation = { Actions: PlannedAction list }
 
-/// What a won Athletics contest does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
+/// What a won contest of strength does to its loser (#181): the SRD's grapple, a shove that knocks it Prone, a shove
 /// that pushes it away, or none of these (a race, an escape, a friendly match).
 type ContestEffect =
     | Grapple
@@ -111,16 +111,29 @@ type ContestEffect =
     | PushAway
     | NoHold
 
+/// What a hero's won act in a fight gives the party (#398, docs/design/clever-acts.md section 2).
+type ActEdge =
+    /// The party's attacks on the foe have Advantage.
+    | Opening
+    /// The foe's attacks have Disadvantage.
+    | Hinder
+    /// The foe may run or yield: a hurt one makes a morale save at the round's end. Its next attack has Disadvantage.
+    | GiveUp
+    /// The act is about something other than the fight.
+    | NoEdge
+
 /// The answer to a ruling's focused question (#181, docs/design/rulings-questions.md). The Engine asks before the
 /// dice, from the action's Intent; code's rulings read it. No answer (not asked, or odds not clear): the ruling's
 /// word check decides, as before.
 type RulingAnswer =
-    /// What a won Athletics contest does to its loser (`Rulings.contestWonWith`).
+    /// What a won contest of strength does to its loser (`Rulings.contestWonWith`).
     | ContestAnswer of ContestEffect
     /// Whether a no-roll act drinks the actor's healing potion (`Rulings.drinkWith`).
     | DrinkAnswer of bool
     /// Which dying ally a won Medicine check stabilises; None for no single one (`Harm.stabiliseWith`).
     | TendAnswer of CharacterId option
+    /// What a hero's act gives in a fight if its roll is won (`Edges.won`), and the foe it was asked about.
+    | EdgeAnswer of foe: CharacterId * edge: ActEdge
 
 /// The rulings' answers for a page's actions, by actor and Intent.
 type RulingAnswers = Map<CharacterId * string, RulingAnswer>
@@ -162,8 +175,11 @@ module Orders =
           Intent: string
           Kind: OrderKind }
 
-    /// The combat Interpreter's output: one order per party member the player gives one to (code refuses a second).
-    type RoundOrders = { Orders: Order list }
+    /// The combat Interpreter's output: one order per party member the player gives one to (code refuses a second), and
+    /// the exit the party leaves by at the round's end, if it does (#397: leaving is beside each member's own act).
+    type RoundOrders =
+        { Orders: Order list
+          Leave: ExitId option }
 
     /// The stored action for a party order: role ids back to world ids; a talk is an act with no roll.
     let toAction (order: Order) : PlannedAction =

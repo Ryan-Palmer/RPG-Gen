@@ -326,8 +326,9 @@ export type TurnEvent =
   | { kind: "PageReady"; page: Page }
   | { kind: "PictureReady"; picture: Picture }
   | { kind: "ChronicleReady"; number: number }
-  /** The DM asks whether the words ask this person to join the party (#224): no page was written. */
-  | { kind: "Questioned"; question: string; invites: string }
+  /** The DM asks about the words, and no page was written: do they ask `invites` to join the party (#224), or, with
+   *  nobody named, what do the heroes do (#297)? */
+  | { kind: "Questioned"; question: string; invites?: string }
   | { kind: "Failed"; error: string }
   /** The DM screen's events (#212), only on a stream that asked for them. */
   | { kind: "Screen"; screen: ScreenEvent };
@@ -539,7 +540,7 @@ function parseEvent(block: string): TurnEvent | undefined {
     case "ChronicleReady":
       return { kind: "ChronicleReady", number: Number(payload["Number"]) };
     case "Questioned":
-      return { kind: "Questioned", question: String(payload["question"]), invites: String(payload["invites"]) };
+      return { kind: "Questioned", question: String(payload["question"]), invites: payload["invites"] as string | undefined };
     case "Failed":
       return { kind: "Failed", error: String(payload["error"]) };
     default:

@@ -39,6 +39,7 @@ coin came out of that purse. The purse is used up with the payment (`ItemDestroy
 
 - **A giver's own ring worth exactly the reward goes too.** The party loses nothing by it.
 - **A purse worth another sum stays**, and can still be given.
-- **On a later page the purse can be made anew** instead of handed over: a new treasure on the player's word is what #261 lets through. Not measured.
+- **On a later page the purse can be made anew** instead of handed over: a new treasure on the player's word is what #261 lets through.
+  **Measured since, as new coin:** Marta paid again on 4 of 5 plays (`20261224-075529-228-found-491947e3`, exploit-hunter.md 41.10). It is #430.
 - **Stories saved before this** keep a purse that was already paid out. So do the frozen finds whose payment is in their saved pages (find 9), so
   `exploits replay found` cannot show this fix on them. Find 5 pays in its own lines, so it can.
