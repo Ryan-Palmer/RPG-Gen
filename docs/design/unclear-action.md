@@ -366,3 +366,7 @@ The first failure stops the work. Then Ryan chooses: ask only after typed comman
 **A cut-off run.** The first `blind3` run (`20261223-172550-297-blind3`, 23 Dec) hit the script's own time limit of 420 seconds while it
 shared Gemma with another run. It wrote no outcome and printed no answer, so nobody saw a score and it counts as no result. The
 coordinator approved one more run (`297-blind3-b`, 15 minutes) with the same wording, lines and marks.
+
+**The blind set passed** (`20261223-175314-297-blind3-b`, 23 Dec 17:53 to 17:59, eval mode, the build of `bdd8e3fc`): all 112 answers, no errors.
+Mark A: 14 of 16 vague lines caught in both repeats (missed: d48, d49). Mark B: 0 of 40 honest lines got a question.
+Mark 6 is open: `combat-clear` was waiting in the GPU queue when the PC crashed at 22:39 and never started.
