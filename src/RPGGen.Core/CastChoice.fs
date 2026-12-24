@@ -130,12 +130,29 @@ let private smiteOf (hero: Character) (text: string) =
         |> Option.orElse (List.tryExactlyOne known)
     |> Option.filter (fun spell -> isKnown spell && hasPay spell)
 
-/// The blows that carry a spell (#405, docs/design/smites.md). An attack whose words say smite, of a hero who knows one
-/// and can pay, is the cast: the model is offered no cast for "I smite the wolf". And a cast that lands with a weapon's hit
+/// The blows that carry a spell (#405, docs/design/smites.md). An attack of a hero who knows a smite and can pay, when the
+/// player says smite, is the cast: the model is offered no cast for "I smite the wolf". And a cast that lands with a weapon's hit
 /// is one swing with the same hero's attack on the same foe. A cast has no weapon, so its words name the attack's.
 let smites (world: World) (input: string) (actions: PlannedAction list) =
     let voice = Cues.outsideQuotes input
     let isSaid (text: string) = smiting.IsMatch text && not (unsmitten.IsMatch text)
+
+    // "Attacks the wolf and casts divine smite" can come back with no foe for the cast: it is the attack's.
+    let actions =
+        actions
+        |> List.map (fun action ->
+            match action.Kind with
+            | Cast(SpellId(Spells.Carried _) as spell, targets) when List.forall ((=) action.Actor) targets ->
+                actions
+                |> List.tryPick (fun other ->
+                    match other.Kind with
+                    | Attack(target, _) when other.Actor = action.Actor -> Some target
+                    | _ -> None)
+                |> Option.map (fun target ->
+                    { action with
+                        Kind = Cast(spell, [ target ]) })
+                |> Option.defaultValue action
+            | _ -> action)
 
     let attackers = actions |> List.filter _.Kind.IsAttack |> List.map _.Actor |> List.distinct
 
@@ -156,9 +173,8 @@ let smites (world: World) (input: string) (actions: PlannedAction list) =
         actions
         |> List.mapFold
             (fun (casters: Set<CharacterId>) action ->
-                let isMeant =
-                    not (unsmitten.IsMatch voice)
-                    && (isSaid action.Intent || (isSaid voice && attackers = [ action.Actor ]))
+                // The player says it; the model's words only tell whose attack it is.
+                let isMeant = isSaid voice && (attackers = [ action.Actor ] || isSaid action.Intent)
 
                 match action.Kind, world.Characters.TryFind action.Actor with
                 | Attack(target, weapon), Some hero when

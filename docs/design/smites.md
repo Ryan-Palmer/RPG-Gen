@@ -28,8 +28,8 @@ The attack's roll names both: "Pell attacks the Ogre with Longsword and Divine S
 
 ## Which words and which weapon
 
-- The model is offered a cast only for "cast", "spell", "cantrip" or a spell's full name. So "I smite the wolf" comes back as an attack. Code makes that attack the smite when the words say smite, the hero knows a smite and something is left to pay (`CastChoice.smites`). The smite is the one the words name, then Divine Smite, then the only one known. "Without smiting", "I don't want to smite" and "save my smite" stay plain attacks, and so does a "smite" with no slot left.
-- An attack and a smite by one hero at one foe on a page are one swing.
+- The model is offered a cast only for "cast", "spell", "cantrip" or a spell's full name. So "I smite the wolf" comes back as an attack. Code makes that attack the smite when the player's own words say smite, the hero knows a smite and something is left to pay (`CastChoice.smites`, after the attack question has settled the target and the weapon). The model's words alone never spend a slot. The smite is the one the words name, then Divine Smite, then the only one known. "Without smiting", "I don't want to smite" and "save my smite" stay plain attacks, and so does a "smite" with no slot left.
+- An attack and a smite by one hero at one foe on a page are one swing. A smite with no foe takes the foe of the same hero's attack.
 - A cast names no weapon. Code picks one that suits the spell: the one the words name, then one that suits the distance, then one equipped, then the one with the best dice. The smites take a melee weapon or a bare hand. Ensnaring Strike and True Strike need a weapon.
 - A smite at no foe is refused and spends nothing.
 
@@ -42,6 +42,9 @@ The sheet has no type or size, so `Srd.isUndead` and `Srd.isLarge` list the stat
 - What is not played is in `docs/rules-cuts.md`: the damage at the start of a turn, Shining Smite's Advantage and light, and Flame Blade's extra dice after the first swing.
 - Class picks (`Spells.picks`) give out only Divine Smite, Searing Smite and Ensnaring Strike. No hero is given the other three today.
 - Ask the DM's fact line for these six spells now gives their dice. The missed-cast question (#333) can now be asked about an attack that names one of them. Neither was tried with the model.
+- At Hard, a zombie that the weapon alone would fell gets no smite, and may stand again by Undead Fortitude.
+- On a miss the DM Screen shows the order as "Casts Divine Smite" and the dice as a miss with the weapon. No event says that the slot was kept.
+- The smite's damage is a wound of its own, so a target who concentrates makes two saves.
 - "I swing the flame blade" is an attack with it only when the model writes it as the cast.
 
 Tests: `tests/RPGGen.Core.Tests/SmiteTests.fs`.

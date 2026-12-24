@@ -209,6 +209,16 @@ let smites =
               Expect.equal (wounds outcome.Events) [ ogre, 15, Slashing; ogre, 10, Radiant ] "2d10+3 and 4d8"
           }
 
+          test "Resistance halves the smite's own damage" {
+              let petrified =
+                  play
+                      [ 15; 6; 5; 5 ]
+                      (Evolve.evolve plain (ConditionAdded(ogre, Petrified, None)))
+                      (cast pell "Pell's searing smite" "searing-smite" [ ogre ])
+
+              Expect.equal (wounds petrified.Events |> List.last) (ogre, 2, Fire) "half of 5"
+          }
+
           test "a higher slot and an Undead foe each add a d8" {
               let last = plain |> spend pell (Spellcasting.slotPool 1)
 
@@ -455,6 +465,22 @@ let words =
                   (settle "Pell uses his searing smite on the ogre" [ attack "Pell smites the ogre" ] |> kinds)
                   [ smite "searing-smite" ]
                   "the one it names"
+          }
+
+          test "a cast with no foe takes the foe of the hero's attack" {
+              for targets in [ []; [ pell ] ] do
+                  Expect.equal
+                      (settle
+                          "Pell attacks the ogre and casts divine smite"
+                          [ attack "Pell attacks the ogre"; cast pell "Pell casts divine smite" "divine-smite" targets ]
+                       |> kinds)
+                      [ smite "divine-smite" ]
+                      "one swing at the ogre"
+          }
+
+          test "the model's word alone spends no slot" {
+              let struck = [ attack "Pell smites the ogre" ]
+              Expect.equal (settle "Pell attacks the ogre" struck) struck "the player said attack"
           }
 
           test "other attacks stay attacks" {

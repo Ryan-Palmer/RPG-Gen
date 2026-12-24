@@ -104,18 +104,16 @@ let absentGuard = "refuseAbsent"
 
 /// The code checks on the Interpreter's actions that read only the words and the state, in order: `dropUnasked`, the
 /// spell check (#125), the jump check (#129), the
-/// named-target check (#132, on the view: whom the players can see and the slice the call read), the smites (#405) and the
-/// party only.
+/// named-target check (#132, on the view: whom the players can see and the slice the call read), and the party only.
 let private answerSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "refuseUnknown", Spellcasting.refuseUnknown world input
       "refuseBeyond", Jumps.refuseBeyond world input
       absentGuard, Targets.refuseAbsent view.Seen.World view.Slice input
-      "smites", CastChoice.smites world input
       "partyOnly", List.map (partyOnly world) ]
 
 /// The same checks on the orders call's actions (`Orders.toActions`), with `dropForTheFallen` (#116) after
-/// `dropUnasked` and `settleTrivial` last.
+/// `dropUnasked`, the smites (#405) after the named-target check, and `settleTrivial` last.
 let private orderSteps (world: World) (view: View) (input: string) : Check list =
     [ "dropUnasked", Mechanics.dropUnasked world input
       "dropForTheFallen", Mechanics.dropForTheFallen world input
@@ -185,7 +183,10 @@ let interpret (engine: Engine) (world: World) (view: View) (input: string) ct =
             let attackCalls = castCalls @ (asked |> List.collect snd) @ markers "attackchanged" attackChanged
             // The target question (#135), then stored DCs (Obstacles.settle), so the roll decisions below see the
             // difficulty that stands; then very easy checks need no roll (settleTrivial).
-            let! targeted, targetCalls = askTargets engine view.Seen.World input answeredAttacks ct
+            // The smites first (#405), once each attack has its target and weapon.
+            let! targeted, targetCalls =
+                askTargets engine view.Seen.World input (CastChoice.smites world input answeredAttacks) ct
+
             let settledDcs, dcKept, dcChanged = Obstacles.settle world targeted
             let actions = settledDcs |> List.map (Mechanics.settleTrivial world)
             span.Tag("rpggen.actions.interpreted", Json.serialize actions)
