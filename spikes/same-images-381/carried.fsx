@@ -65,7 +65,12 @@ let measures (sum: float[]) =
       1000.0 * sum[2] / sum[3]
       100.0 * sum[4] / sum[0] ]
 
-let byKey rows = rows |> List.map (fun row -> (row.Story, row.Number), row) |> Map.ofList
+/// A page told more than once (set `known`) keeps each telling, in its order.
+let byKey rows =
+    rows
+    |> List.groupBy (fun row -> row.Story, row.Number)
+    |> List.collect (fun ((story, number), told) -> told |> List.mapi (fun time row -> (story, number, time), row))
+    |> Map.ofList
 let headRows = arms |> List.filter (fun (name, _) -> List.contains name heads) |> List.map (snd >> byKey)
 
 printfn "\n| Arm | share | rate | dark ending | change in each, 95%% of 2,000 draws of stories |\n|---|---|---|---|---|"
@@ -78,7 +83,7 @@ for name, rows in arms do
     // Each story's sum in the arm and in each head.
     let stories =
         shared
-        |> List.groupBy fst
+        |> List.groupBy (fun (story, _, _) -> story)
         |> List.map (fun (_, keys) ->
             [ for rows in arm :: headRows -> keys |> List.map (fun key -> sums rows[key]) |> List.reduce add ])
         |> Array.ofList

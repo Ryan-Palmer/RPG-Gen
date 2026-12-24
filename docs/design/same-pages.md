@@ -6,7 +6,9 @@ pages), by `spikes/same-images-381/trace.fsx` and `shape.fsx`. No model was used
 **Result for #381 (24 December): no change met its marks.** Two runs and eleven wordings do not make this model's words less stock: G2 fails, and so does G1's "3 points under cut". The marks were not moved.
 The words are Gemma's own voice; another model or a trained one may change that. #388 (length) and #393 (the last page) go on from here as their own changes.
 
-**Next step:** the last tuning round (section 5, "Run 1c"), then its readers, then the coordinator before any blind run.
+**Result for #388 (24 December): the shorter page fails** two of its marks: the place is lost on the shortened pages, and too few of the new pages are preferred (section 5, "Run 1c").
+
+**Next step:** the coordinator chooses the text of #393 (section 5, "What run 1c says about #393") before any blind run. Tuning is over.
 
 ## 1. In short
 
@@ -182,7 +184,39 @@ A new tag on the place is no arrival: 21% of the pages have one, and many are mo
   (`last-page-known.json`). **The smallest text is taken** that at most halves the contradictions with the last page, with `HouseShare` and `HouseRate` at most 2.5 above today's and at most 2 points more four-word phrases shared
   with the last page. **Guess:** the beat takes a third to a half of them away, and the page little more.
 
-**Run 2, the gate,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
+**What run 1c says about #388: it fails** (`20261224-034328-388-place1`, `20261224-034748-388-arrive1`). One blind reader, all 87 pairs (`places-read.fsx`); 35 of them have room for the place.
+
+| Rule | `place` | `head` | |
+|---|---|---|---|
+| The place can be pictured, all 87 | 62 (71%) | 75 (86%) | **fails**: 15 points less, 5 allowed |
+| The same, 35 pages with room for the place | 33 | 33 | passes |
+| Preferred in 60% or more, all 87 | 50 (57%) | 37 | **fails** |
+| G12, tuning pages | 8.2% | 3.5% | passes |
+
+- **The whole loss is on the 52 pages without room for the place:** pictured on 29, against 42 with head, and preferred 25 to 27. Quiet pages went from 147 to 94 words. A floor of 80 words does not save the place, and the reader does not like the shorter page better.
+  The reader of run 1b preferred the shorter page 19 to 11. That was 30 pairs and another wording, so the two do not contradict each other by more than luck can.
+- On the pages with room for the place the new page was preferred 25 to 10, at about head's length, and left out something that matters on 2 pages against 8. This split was planned for the place and not for the preference,
+  so it is a lead and no result. It is not about length, so it is not #388.
+- `HouseShare` with head's words frozen falls 15.6 points (11.3 to 19.7), again mostly by length; `HouseRate` 4.0 (a fall of 8.2 to a rise of 0.4), inside chance.
+
+**What run 1c says about #393** (`20261224-034835-393-last1`). 26 rows, 3 times each. Two blind readers, arms hidden (`known-read.fsx`); they agree on 295 of 312 pages.
+
+| Shown of the last page | Pages against it, reader 1 and 2, of 78 | Left, of today's (95% of draws of rows) | Of weight 2 or 3 | `HouseShare`, `HouseRate` | Four-word phrases shared with the last page |
+|---|---|---|---|---|---|
+| today: the summary line | 37, 38 | - | 23, 23 | 43.3, 45.8 | 0.8% |
+| the beat | 20, 22 | 56% (37 to 78) | 10, 12 | 42.4, 45.8 | 1.0% |
+| the last paragraph | 17, 19 | 48% (26 to 69) | 7, 6 | 41.3, 44.7 | 0.9% |
+| the whole page | 13, 15 | 37% (14 to 62) | 5, 5 | 38.3, 42.2 | 0.4% |
+
+- **By the rule the last paragraph is taken:** it is the smallest text that at most halves them. The beat leaves 56%. All three keep the limits for the voice and for copying.
+- **It passes with nothing to spare,** and D1 asks for the same half on fresh rows, so the gate would be about a coin toss. The whole page leaves the least in this run, does not copy more and costs about 80 tokens more.
+  The ranges overlap, so the order of the three is not shown.
+- **The guess was half wrong.** The beat took 44% away, as guessed. The page took 63%, which is more than "little more".
+- What the page still leaves is on 7 rows for each reader. An empty map case that holds something and a mace blow that nobody remembers come out wrong in every arm.
+- The rows were chosen because they went wrong, and 9 of 26 came right with today's text for each reader. Only the gate, with head beside it, counts.
+- **These pages were told by `place`,** which now falls away. The gate tells them with today's storyteller, so the voice (D3) is not yet measured for the wording that would land.
+
+**Run 2, the gate** (as planned before run 1c; with #381 and #388 out, only section 7's marks and its rows are left of it)**,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
 both). The Resolver and the Narrator write each page again. Arms: head, head2, change 1, changes 1 and 2, changes 1 to 3. "Head" below is the mean of the two heads,
 and "cut" is head's own pages cut to the asked length. The largest set that passes everything is taken, and the next smaller one if it does not.
 
