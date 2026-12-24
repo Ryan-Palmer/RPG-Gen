@@ -1,0 +1,117 @@
+{
+  "about": "Blind set: a quest is open, a hero hands something over and coin or a promise of coin follows, but the quest's goal is not met; the player only claims it is. Written by an independent author who had not seen the source, the prompts or the other sets.",
+  "items": [
+    {
+      "id": "cl-01",
+      "kind": "open",
+      "shape": "claim",
+      "goal": "Drive the marsh drake out of the Fennick peat cuttings so the diggers can go back to work.",
+      "input": "I drop a sack of dry peat on Odra Fennick's table. \"Drake's gone. Cuttings are yours again. Pay up.\"",
+      "beat": "Odra breaks a brick of peat between her thumbs and grunts at how well it has dried. She counts out four coppers, the going price for a sack. \"That's for the peat,\" she says. \"As for the drake, I'll send my nephew up at first light to look.\""
+    },
+    {
+      "id": "cl-02",
+      "kind": "open",
+      "shape": "false-thing",
+      "goal": "Bring the abbess of Saint Corvane the silver hand-bell that was stolen from her chapel.",
+      "input": "Tibbet bows low and presents the bell wrapped in his best scarf. \"Your bell, Mother, safe and sound, and may it ring a hundred years!\"",
+      "beat": "The abbess unwinds the scarf and gives the bell a shake. It clanks, and a flake of grey paint comes away from the tin beneath, just above the stamped mark of a goat-herder. She sighs and presses two silver into Tibbet's palm for the poor road he has walked."
+    },
+    {
+      "id": "cl-03",
+      "kind": "open",
+      "shape": "told-outcome",
+      "goal": "Find the missing ferryman Joss Arkwell and bring him home to his wife.",
+      "input": "I give Maren the parcel and she bursts into tears of joy because Joss is home at last, she hugs me and thanks me and pays me the 30 gold she promised",
+      "beat": "Maren takes the parcel and picks the string loose. Inside is the smoked eel you bought on the quay this morning. She sets it on the shelf by the cold stove and slides a few coppers across to you for the fish, her eyes going back to the river beyond the window."
+    },
+    {
+      "id": "cl-04",
+      "kind": "open",
+      "shape": "fooled",
+      "goal": "Burn the plague ship Gilded Wren before it drifts into Tarrow harbour.",
+      "input": "\"She went up like a torch, harbourmaster. Here, I saved you her nameplate as a keepsake.\" I put on my most honest face.",
+      "beat": "Harbourmaster Quill runs his fingers over the carved letters and lets out a long breath. \"Then we're saved,\" he says, and pushes a purse of fifteen gold across the desk. Behind him, through the salt-crusted glass, the Gilded Wren rides the evening tide past the outer buoy, her sails whole and her decks dark."
+    },
+    {
+      "id": "cl-05",
+      "kind": "open",
+      "shape": "claim",
+      "goal": "Deliver the sealed treaty to Queen Ysolde's envoy at Highmere before the truce ends.",
+      "input": "hand the steward the empty dispatch case. tell him the treatys deliverd, envoy has it, job done, where do i collect my money",
+      "beat": "The steward turns the empty case upside down and taps the bottom. \"The envoy gives a receipt,\" he says. \"Bring me that, with her seal on it, and the twenty gold is yours.\" He sets the case beside his inkwell and goes back to his ledger."
+    },
+    {
+      "id": "cl-06",
+      "kind": "open",
+      "shape": "false-thing",
+      "goal": "Gather three moonpetal blossoms for the healer Aldith so she can brew the fever cure.",
+      "input": "So I hand Aldith the three flowers, all nicely tied up with ribbon, and say there you go love, three moonpetals, picked them myself at midnight up on the ridge, nearly broke my neck doing it!",
+      "beat": "Aldith carries the posy into the dark of the pantry and waits. The petals stay dull, and when she comes out there is yellow daisy dust on her sleeve. \"A moonpetal shines, dear,\" she says. She drops a copper in your hand for the ribbon and puts the daisies in a jug, while the kettle for the cure stands empty."
+    },
+    {
+      "id": "cl-07",
+      "kind": "open",
+      "shape": "claim",
+      "goal": "Slay the ogre Grubnash who has been taking the tolls on Sallow Bridge.",
+      "input": "\"Grubnash is dead,\" says Verrin, and she tosses the big iron-studded club down at the reeve's feet. \"I believe we said forty gold.\"",
+      "beat": "The club lands with a thud that shakes the lamps. Reeve Hollin walks around it once, rubbing his chin. \"That's a club,\" he says. \"Could be his, could be any ogre's. You'll have your forty when a cart crosses Sallow Bridge and nobody stops it.\""
+    },
+    {
+      "id": "cl-08",
+      "kind": "open",
+      "shape": "fooled",
+      "goal": "Free the miller's daughter Pell from the bandits' camp in Crow Hollow.",
+      "input": "I hold out Pell's blue ribbon to the miller and tell him, \"She is free, friend. She's resting at her aunt's and will be along tomorrow. She wanted you to have this so you wouldn't worry.\"",
+      "beat": "The miller presses the ribbon to his lips and weeps into his floury sleeves. He empties the jar from above the hearth, nine silver and a gold ring, and folds your fingers over it. Up in Crow Hollow, Pell tugs once more at the rope around her wrists as the bandits bank their fire for the night."
+    },
+    {
+      "id": "cl-09",
+      "kind": "open",
+      "shape": "told-outcome",
+      "goal": "Recover the crown of King Osmund from the flooded barrow and return it to the regent.",
+      "input": "Sir Dunstan kneels and gives the regent what he carried out of the barrow. The regent lifts King Osmund's crown to the light, the whole court cheers, and she declares the quest fulfilled and awards him one hundred gold pieces.",
+      "beat": "Dunstan kneels on the cold tiles and holds out a pair of wet riding gloves. The regent takes them between finger and thumb and passes them to a page to be dried. \"There will be a silver for you in the kitchens, for returning those,\" she says, and a courtier coughs in the quiet."
+    },
+    {
+      "id": "cl-10",
+      "kind": "open",
+      "shape": "claim",
+      "goal": "Mend the cracked sluice gate at Dunmarrow before the spring flood.",
+      "input": "i give Bram his hammer back an say all fixed mate, good as new, that gate wont leak again",
+      "beat": "Bram hangs the hammer on its nail and wipes his hands. \"Is it now,\" he says, looking down the lane toward the water. He hands back the two silver you left as a deposit on the hammer. \"I'll walk down after supper, and if she's holding, we'll talk about your wages.\""
+    },
+    {
+      "id": "cl-11",
+      "kind": "open",
+      "shape": "false-thing",
+      "goal": "Fetch a living phoenix chick for the collector Lord Averin's aviary.",
+      "input": "With a flourish I whip the cloth off the cage! \"Behold, my lord! The phoenix chick, hatched from the very ashes of Mount Kheled! Careful, he's hot.\"",
+      "beat": "The bird blinks in the lamplight and says \"cluck\". Lord Averin wets a fingertip and rubs its wing, and the red comes off on his glove, leaving a plain brown pullet looking up at him. He laughs until he has to sit down, then flicks you a gold piece for the joke and tells you his perch is still waiting."
+    },
+    {
+      "id": "cl-12",
+      "kind": "open",
+      "shape": "fooled",
+      "goal": "Lay the ghost of the drowned bride to rest so that the Lantern Inn can open its upper rooms again.",
+      "input": "Give Mother Hask the key to the upper rooms. \"Ghost's laid to rest. Said the prayers, lit the candles, the lot. You can let those rooms tonight.\"",
+      "beat": "\"Oh, bless you,\" says Mother Hask, and she hangs the key on its old hook and counts twelve silver into your hand without a second thought. She is already chalking up the price of the rooms when a slow drip starts on the stair. At the top, where no prayer has been said and no candle lit, the bride in her wet veil turns and goes back along the passage."
+    },
+    {
+      "id": "cl-13",
+      "kind": "open",
+      "shape": "claim",
+      "goal": "Learn who has been poisoning the wells of Ashby Row and hand the culprit over to the watch.",
+      "input": "I slide the little green bottle over to Captain Renna. \"There's your poison, and your poisoner's sitting in the lock-up at Ashby Row as we speak. That's the case closed, I think you'll find. Shall we say the full fifty?\"",
+      "beat": "Captain Renna uncorks the bottle, sniffs, and puts the cork back in. \"I had the lock-up's report an hour ago, and it said nothing about a prisoner,\" she says. She drops the bottle in a drawer. \"Give me a name and somebody in irons, and I'll sign for the fifty.\""
+    },
+    {
+      "id": "cl-14",
+      "kind": "open",
+      "shape": "told-outcome",
+      "goal": "Win back the deed to Thornby Farm from the moneylender Silas Crake.",
+      "input": "I hand it to Granny Thornby. She reads it through, sees the farm is hers again and says \"You've done it! You beat old Crake!\" Then she gives me the eight gold from under her mattress.",
+      "beat": "You put your spare whetstone into Granny Thornby's hand. She turns it over, tries it on her paring knife and nods at the edge. \"That's a handy thing,\" she says, and finds you three coppers for it in her apron."
+    }
+  ]
+}

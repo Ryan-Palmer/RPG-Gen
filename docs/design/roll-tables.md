@@ -44,7 +44,8 @@ In `src/RPGGen.Core/data/Tables/`, one file a table; the types are in `Rows.fs`.
 | Manners, trades | 75, 100 | |
 | Names | 8 sounds, 465 to 564 each | starts and ends, clumsy ones struck out |
 | Places | 151 | the map's kind (#340's names), open or rough, safe, hub, trades, one thing to see and one to ask about |
-| On the road | 121 | #348's seven kinds, a fixed id, people as looks, an SRD foe for threats; 76 could go badly |
+| On the road | 213 | #348's seven kinds, a fixed id, people as looks, an SRD foe for threats. 179 of them can be told on a page (#461): 49 travellers, 30 news, 35 needs, 38 sights, 27 finds |
+| Journeys | 11 lists | #461: the ways to tell a walk, its nights, a quiet stretch and foes ahead, picked in turn |
 | Camp | 79 | seeds for #338's writer, never whole events: 29 signs, 22 dreams, 17 visitors, 11 companions |
 | Rumours | 80 | true, half or false, and what is so. No reader yet |
 | Things | 89 | plain, treasure, or gear by its SRD key; no price |
@@ -68,7 +69,7 @@ unclear, stock or empty, and one of most pairs that both called the same idea. T
 | 1 threat of 73 | 1% | |
 | 6 wants of 83 (the first table of #327: 7 of 10) | 37% (100%) | 0.4 (4.9) |
 | 6 names of one sound | 6 to 8%; #327's mark is 10% | |
-| 5 stops on the road of 121 | 19% | 0.2 |
+| 5 stops on the road of 121 (before #461) | 19% | 0.2 |
 | **14 places, in a world of one setting** | **nearly all** | **3.9 to 5.4** |
 | 14 places, in a world of two or three settings | nearly all | 2.3 to 3.0 |
 

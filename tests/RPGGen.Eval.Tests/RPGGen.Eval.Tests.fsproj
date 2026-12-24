@@ -51,6 +51,8 @@
     <Compile Include="RulingsSetTests.fs" />
     <Compile Include="SetPieceSetTests.fs" />
     <Compile Include="DangerSetTests.fs" />
+    <Compile Include="RoadSetTests.fs" />
+    <Compile Include="CreatureSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
     <Compile Include="PaidTwiceTests.fs" />
     <Compile Include="PaymentsTests.fs" />
@@ -60,15 +62,20 @@
     <Compile Include="PageLimitTests.fs" />
     <Compile Include="SaleTests.fs" />
     <Compile Include="PayerGearTests.fs" />
+    <Compile Include="HandedTests.fs" />
+    <Compile Include="HandInTests.fs" />
     <Compile Include="PayTests.fs" />
     <Compile Include="SaleSetTests.fs" />
     <Compile Include="BlowSetTests.fs" />
     <Compile Include="CastSetTests.fs" />
+    <Compile Include="UnclearSetTests.fs" />
     <Compile Include="ArgsTests.fs" />
+    <Compile Include="EdgesSetTests.fs" />
     <Compile Include="BuildStampTests.fs" />
     <Compile Include="RunsRootTests.fs" />
     <Compile Include="NoMagicTests.fs" />
     <Compile Include="ResolverSetTests.fs" />
+    <Compile Include="SameEngineTests.fs" />
     <Compile Include="CompareTests.fs" />
     <Compile Include="LatencyRunTests.fs" />
     <Compile Include="FaultsReportTests.fs" />
@@ -84,12 +91,14 @@
     <Compile Include="MoveSummaryTests.fs" />
     <Compile Include="PictureCastWriteTests.fs" />
     <Compile Include="VoiceScoreTests.fs" />
-    <Compile Include="LegalitySetTests.fs" />
+    <Compile Include="GiftSetTests.fs" />
     <Compile Include="NetMetricsTests.fs" />
     <Compile Include="MusicCommandTests.fs" />
     <Compile Include="HarvestTests.fs" />
     <Compile Include="SideQuestPlayTests.fs" />
     <Compile Include="JobSetsTests.fs" />
+    <Compile Include="JobSamplesTests.fs" />
+    <Compile Include="JourneySetTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
 

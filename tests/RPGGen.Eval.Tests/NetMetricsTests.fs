@@ -128,15 +128,15 @@ let tests =
 
           test
               "denials fire on the first answer's rejections, read from their reasons; the question's own are not theirs" {
-              let coin = ChangeGold(CharacterId "mira", 500)
+              let coin = ChangeGold(CharacterId "mira", 5)
               let denial = "no coin is gained for words that acted for a non-player; leave the ChangeGold out"
 
               let asked =
-                  $"{Legality.questionWords} Mira 5 gp: only the player's words claim it; leave the ChangeGold out"
+                  $"{NetMetrics.legalityWords} Mira 5 gp: only the player's words claim it; leave the ChangeGold out"
 
-              // `Legality.echoed` keeps the question's words before its own ending.
+              // The same gain made again in the repair kept the question's words before its own ending.
               let echoed =
-                  $"{Legality.questionWords} Mira 5 gp: only the player's words claim it; the same gain in another form is refused too; leave the TransferItem out"
+                  $"{NetMetrics.legalityWords} Mira 5 gp: only the player's words claim it; the same gain in another form is refused too; leave the TransferItem out"
 
               let pages =
                   [ { page 1 [] with

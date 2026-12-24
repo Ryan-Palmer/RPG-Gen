@@ -207,12 +207,12 @@ let tests =
               let pages =
                   opening.Value
                   :: [ failedWith 1 [ ConditionAdded(mira, Prone, None) ]
-                       failedWith 2 [ GoldChanged(mira, -50) ]
+                       failedWith 2 [ GoldChanged(mira, -1) ]
                        failedWith 3 [ TagSet(Item(ItemId "rope"), "frayed") ]
                        failedWith 4 [ ExhaustionSet(mira, 1) ]
                        // Not costs: someone else's condition, coins gained, a tag on the place, the clock.
                        failedWith 5 [ ConditionAdded(stranger, Prone, None) ]
-                       failedWith 6 [ GoldChanged(mira, 50) ]
+                       failedWith 6 [ GoldChanged(mira, 1) ]
                        failedWith 7 [ TagSet(Location(LocationId "cliff-foot"), "misty") ]
                        failedWith 8 [ time ] ]
 

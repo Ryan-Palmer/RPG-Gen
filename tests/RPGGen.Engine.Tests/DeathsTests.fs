@@ -73,8 +73,8 @@ let private resolution ops : Resolution =
       Illustration = { Shot = "Bram kneels"; Mood = "grim" }
       Summary = "Bram watches over the unconscious Mira." }
 
-/// A turn on `dying` with the story seed `seed`: the page and what the turn told its watchers.
-let private turn (seed: uint64) ops =
+/// A turn on `dying` with the story seed `seed`, told in the words `told`: the page and what the turn told its watchers.
+let private turnTold (told: string) (seed: uint64) ops =
     task {
         // Every side question fails (no server there), which keeps its default.
         use http = new HttpClient(new Cassette.Handler(Cassette.Replay "no-such-folder"))
@@ -96,7 +96,7 @@ let private turn (seed: uint64) ops =
                                         Kind = NoRoll "watching" } ] }
                         ))
                 Resolver = agent "resolver" (answering (Json.serialize (resolution ops)))
-                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The rain falls on them both." ])) }
+                Narrator = agent "narrator" (new NarrationTests.StubChat([ told ])) }
 
         let header =
             { PipelineTests.header with
@@ -105,6 +105,8 @@ let private turn (seed: uint64) ops =
         let! page = Pipeline.turn engine header dying "Bram watches over her." events.Add CancellationToken.None
         return Expect.wantOk page "played", List.ofSeq events
     }
+
+let private turn = turnTold "The rain falls on them both."
 
 /// A story seed whose death save on page 2 ends with `wanted` for Mira.
 let private seedWhere wanted =
@@ -139,6 +141,91 @@ let tests =
                   (sliceOf (dying @ [ page ]))
                   "2. Bram watches over the unconscious Mira. Mira is dead."
                   "later"
+          }
+
+          testTask
+              "a page that tells the death only as an image ends with one plain sentence, live as it is kept (#296)" {
+              let told = "Mira lay still. The light had left her eyes."
+              let! (page: Page), (events: Shared.TurnEvent list) = turnTold told (seedWhere Dead) []
+
+              let shown =
+                  events
+                  |> List.choose (function
+                      | Shared.NarrationDelta text -> Some text
+                      | _ -> None)
+                  |> String.concat ""
+
+              let paragraphs = page.Narration.Split "\n\n"
+              Expect.equal paragraphs[0] told "the storyteller's words, untouched"
+              Expect.equal paragraphs.Length 2 "and one paragraph more"
+              Expect.stringContains paragraphs[1] "Mira" "her name"
+              Expect.equal shown page.Narration "what the open page shows is what is kept"
+              Expect.equal (List.last (Speech.sentences page.Narration)) paragraphs[1] "and the voice reads it, last"
+          }
+
+          testTask "a page that says it plainly, or on which nobody dies, is left as it is (#296)" {
+              let plain = "Mira lay still. Her breathing had ceased."
+              let! (page: Page), _ = turnTold plain (seedWhere Dead) []
+              Expect.equal page.Narration plain "told already"
+
+              for life in [ Down; Alive ] do
+                  let! (page: Page), _ = turn (seedWhere life) []
+                  Expect.equal page.Narration "The rain falls on them both." $"{life}"
+          }
+
+          test "what says a death plainly, and what does not (#296)" {
+              let mira = (Evolve.ofPages died).Characters[miraId]
+
+              for text in
+                  [ "Mira was dead."
+                    "Mira lay still. Then she was gone."
+                    "Mira fell. The rain came down. Her breathing had simply ceased."
+                    "The silence of the dead lay where Mira had stood."
+                    "Mira drew back, but her life had already departed." ] do
+                  Expect.isTrue (Deaths.isPlain text mira) text
+
+              for text in
+                  [ "The light left Mira's eyes."
+                    "Mira lay still, her life slipping away."
+                    "Mira plunged into the void."
+                    // Somebody else's death, on her sentence.
+                    "Mira struck once more, and the wolf died."
+                    "Mira drove the blade in. The goblin was dead."
+                    "Mira fell. The beast's breathing had ceased."
+                    // Spoken: a friend may be wrong.
+                    "Mira lay still. \"She was dead before I came,\" said Bram."
+                    "Nobody saw. Bram was dead." ] do
+                  Expect.isFalse (Deaths.isPlain text mira) text
+          }
+
+          test "two deaths in a story are not told in the same words, nor any of the first six (#296)" {
+              let mira = (Evolve.ofPages died).Characters[miraId]
+              let bram = (Evolve.ofPages died).Characters[bramId]
+              let first seed = Deaths.lastWord seed dying [ mira ] "The rain falls."
+              let second seed = Deaths.lastWord seed died [ { bram with Name = "Mira" } ] "The rain falls."
+
+              for seed in [ 0UL .. 11UL ] do
+                  Expect.isSome (first seed) "told"
+                  Expect.notEqual (first seed) (second seed) $"seed {seed}"
+
+              let six = [ 0UL .. 5UL ] |> List.map first |> List.distinct
+              Expect.equal six.Length 6 "six ways"
+
+              // Each must itself be plain, or a reader is no better off.
+              let both =
+                  [ 0UL .. 5UL ] |> List.map (fun seed -> Deaths.lastWord seed dying [ mira; bram ] "It rains.")
+
+              for sentence in List.choose id both do
+                  Expect.stringContains sentence "Mira and Bram" sentence
+                  Expect.isFalse (sentence.Contains "Bram was") $"two are not one: {sentence}"
+          }
+
+          test "only those the page leaves in doubt are named (#296)" {
+              let characters = (Evolve.ofPages died).Characters
+              let party = [ characters[miraId]; characters[bramId] ]
+              let sentence = Deaths.lastWord 0UL dying party "Mira was dead. Bram tumbled into the dark."
+              Expect.equal sentence (Some "Bram did not live through it.") "Bram alone"
+              Expect.isNone (Deaths.lastWord 0UL dying [] "The rain falls.") "nobody died"
           }
 
           testTask "nobody who lives is called dead: a save that holds, a natural 20" {

@@ -39,6 +39,7 @@ let private page (number: int) : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -155,7 +156,10 @@ let tests =
                   let unreadable = """{"Number":0,"Chronicle":"a shape this build does not know"}"""
                   File.WriteAllText(path, unreadable + "\n" + File.ReadAllText path)
                   let reported = Collections.Concurrent.ConcurrentQueue<string>()
-                  let story = Expect.wantOk (Store.loadWith reported.Enqueue stories storyId) "the story loads"
+
+                  let story =
+                      Expect.wantOk (Store.loadWith (Log.text >> reported.Enqueue) stories storyId) "the story loads"
+
                   Expect.isSome story.Pages[2].Chronicle "the readable entry is on its page"
                   Expect.exists reported (fun line -> line.Contains "chronicle.jsonl line 1") "the bad line is told"
                   Expect.wantOk (Store.tearOut stories storyId) "torn out"
@@ -174,7 +178,11 @@ let tests =
                       )
 
                   let logged = Collections.Concurrent.ConcurrentQueue<string>()
-                  Expect.wantOk (Store.appendWith logged.Enqueue stories storyId (page 3)) "the page is stored"
+
+                  Expect.wantOk
+                      (Store.appendWith (Log.text >> logged.Enqueue) stories storyId (page 3))
+                      "the page is stored"
+
                   held.Dispose()
                   Expect.equal (loaded stories).Pages.Length 4 "four pages"
 

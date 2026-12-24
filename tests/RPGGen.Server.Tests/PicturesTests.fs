@@ -47,6 +47,7 @@ let private drawing: Illustrate.Illustration =
       Cast = []
       Portraits = [ "portraits/mira.png" ]
       Timings = Map [ "page", 15.0; "free", 1.5; "portrait-mira", 11.0 ]
+      WordsOnCpu = None
       GpuBefore = 16000
       Freed = Ok 16500 }
 
@@ -88,7 +89,7 @@ let private turn (illustrator: Pictures.Illustrator) (outcome: Result<Page, stri
                     asked.Enqueue(story, number)
                     illustrator story number ct
 
-            let engraver = Pictures.engraver watched logged.Enqueue
+            let engraver = Pictures.engraver watched (RPGGen.Engine.Log.text >> logged.Enqueue)
 
             let! written =
                 Pictures.pageThenPicture
@@ -603,7 +604,9 @@ let tests =
                           let failing: Pictures.Illustrator =
                               fun _ _ _ -> Task.FromResult(Error "ComfyUI is not answering")
 
-                          let noPicture = Pictures.engraver failing logged.Enqueue |> Pictures.withCovers artist
+                          let noPicture =
+                              Pictures.engraver failing (RPGGen.Engine.Log.text >> logged.Enqueue)
+                              |> Pictures.withCovers artist
 
                           let! page =
                               Pictures.pageThenPicture
@@ -619,7 +622,10 @@ let tests =
                           Expect.isOk page "the page"
                           Expect.isEmpty covers "no cover asked for when the page's picture failed"
 
-                          let pictured = Pictures.engraver succeeds logged.Enqueue |> Pictures.withCovers artist
+                          let pictured =
+                              Pictures.engraver succeeds (RPGGen.Engine.Log.text >> logged.Enqueue)
+                              |> Pictures.withCovers artist
+
                           let story = Expect.wantOk (Store.load stories header.Id) "loads"
                           let next = { written with Number = 2 }
 
@@ -661,7 +667,7 @@ let tests =
                               | other -> events.Enqueue other
 
                           let engraver =
-                              Pictures.engraver succeeds logged.Enqueue
+                              Pictures.engraver succeeds (RPGGen.Engine.Log.text >> logged.Enqueue)
                               |> Pictures.withChronicler (fun _ _ -> failwith "the chronicler broke")
                               |> Pictures.withPlotter (fun _ pages ->
                                   task { plotted.Enqueue (List.last pages).Number })

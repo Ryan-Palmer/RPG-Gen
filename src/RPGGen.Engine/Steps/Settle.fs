@@ -290,7 +290,7 @@ let private settleMove (engine: Engine) (world: World) (input: string) (resoluti
 
 /// The side questions on a Resolver answer, in order, once each promise kept has its payment filled in (`Payments.fill`,
 /// #270; a promise the answer pays only in part is counted as "promisepart") and a price written twice beside paid care is dropped (`Care.once`,
-/// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the slip check, the payer's
+/// #250; counted in the page timings as "caredropped"): the hostile check, the quest check, the finish and reward checks (#347, #350), the slip check, the payer's
 /// gear check (#280), the sale check (#274), then the party-move check (#182). Returns the settled answer, the ops the slip check dropped, the move question as asked,
 /// and the side questions' calls.
 let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input: string) (resolution: Resolution) ct =
@@ -311,8 +311,12 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterHostile, _, hostileCalls = settleOps engine (hostileCheck actions beat) once ct
         let! afterQuests, _, questCalls = settleOps engine (questCheck world input beat) afterHostile ct
 
+        // One reward written whole for every member (#350): shared by code.
+        let oneSum = HandIn.oneSum world input beat afterQuests
+        let afterReward = oneSum |> Option.fold (fun ops one -> HandIn.share one ops) afterQuests
+
         let! afterSlips, slips, slipCalls =
-            settleOps engine (slipCheck world input beat afterQuests) afterQuests ct
+            settleOps engine (slipCheck world input beat afterReward) afterReward ct
         // Before the sale check: a stray beside a plain sale would hide its shape.
         let! afterGear, _, gearCalls = judgeGear engine world input afterSlips ct
         let! afterSales, _, saleCalls = judgeSale engine world input afterGear ct
@@ -320,76 +324,26 @@ let settle (engine: Engine) (world: World) (actions: PlannedAction list) (input:
         let! afterMove, moveCheck, moveCalls =
             settleMove engine world input { resolution with Ops = afterSales } ct
 
+        // The beat and the summary were written of the whole sum for each (#350).
+        let settled =
+            if oneSum.IsNone then
+                afterMove
+            else
+                { afterMove with
+                    Beat = $"{afterMove.Beat} {HandIn.told}"
+                    Summary = $"{afterMove.Summary} {HandIn.told}" }
+
         return
-            afterMove,
+            settled,
             slips |> List.filter (fun (_, _, dropped) -> dropped) |> List.map (fun (op, _, _) -> op),
             moveCheck,
-            parts @ repeated @ hostileCalls @ questCalls @ slipCalls @ gearCalls @ saleCalls @ moveCalls
-    }
-
-/// The legality question against the engine's model, in one order.
-let legalityOdds (engine: Engine) = fun rule question ct -> askOdds engine "legalcheck" rule question Legality.words ct
-
-/// The legality question (#245, Core/Legality.fs) on ops Core accepted: for each risky one (`Legality.asked`), "does
-/// the story give this?" in both orders ("legalcheck"). Returns the ops refused (NO clear in both orders) with their
-/// reasons, each question as asked, and the calls. Any failure, missing odds or a split lets the op stand. `odds` asks one question in one
-/// order (`legalityOdds`, or a fake in tests); `world`: after the page's dice (the question's slice and dice);
-/// `pages`: the story before this page; `accepted`: each op Core accepted with the world it was decided against, in
-/// answer order (`Decide.applyInOrder`): an op is judged after the ops before it (#251).
-let askLegality
-    (odds: string -> string -> CancellationToken -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
-    (world: World)
-    (pages: Page list)
-    (input: string)
-    (rolls: RollResult list)
-    (denials: Denials.Denials)
-    (accepted: (Op * World) list)
-    ct
-    =
-    task {
-        let ops = accepted |> List.map fst
-
-        // An op an earlier answer on the page was asked about and passed is not asked again (`Denials.Judged`).
-        let asks =
-            Legality.askedInOrder denials accepted
-            |> List.filter (fun ask -> not (List.contains ask.Op denials.Judged))
-
-        if asks.IsEmpty then
-            return [], [], []
-        else
-            let slice = Slice.stateSlice world pages
-            let dice = Slice.rolls world rolls
-            let alongside = Legality.alongside world ops
-
-            let! answered =
-                asks
-                |> inOrder (fun ask ->
-                    task {
-                        let! answers =
-                            QuestionPrompts.yesNoOrders
-                            |> inOrder (fun order ->
-                                odds
-                                    QuestionPrompts.legalityRule
-                                    (QuestionPrompts.legalityQuestion slice input dice alongside ask order)
-                                    ct)
-
-                        return ask, answers
-                    })
-
-            let checks: Legality.Checked list =
-                answered
-                |> List.map (fun (ask, answers) ->
-                    let odds = answers |> List.map fst
-
-                    { Gain = ask.Gain
-                      Given = ask.Given
-                      Odds = odds
-                      Refused = Legality.refuses odds })
-
-            let refused =
-                answered
-                |> List.filter (fun (_, answers) -> Legality.refuses (answers |> List.map fst))
-                |> List.map (fun (ask, _) -> ask.Op, Legality.refusal ask)
-
-            return refused, checks, answered |> List.collect (snd >> List.map snd)
+            parts
+            @ repeated
+            @ hostileCalls
+            @ questCalls
+            @ markers "rewardshared" (if oneSum.IsSome then 1 else 0)
+            @ slipCalls
+            @ gearCalls
+            @ saleCalls
+            @ moveCalls
     }

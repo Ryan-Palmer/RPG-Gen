@@ -2,9 +2,12 @@
 module RPGGen.Engine.Tests.IllustrateTests
 
 open System
+open System.Collections.Concurrent
+open System.Diagnostics
 open System.IO
 open System.Net.Http
 open System.Text
+open System.Text.RegularExpressions
 open System.Threading
 open Expecto
 open RPGGen.Core
@@ -67,6 +70,7 @@ let pageOf number events shot : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = events
@@ -109,6 +113,23 @@ let linksResolve (graph: Graph) =
 /// A GPU that is always at 18,000 MiB (so every free settles at once).
 let idleGpu (_: CancellationToken) = Threading.Tasks.Task.FromResult(Ok 18000)
 
+/// No reading, so the GPU's text encoder is not used: each picture is one prompt with its words in it.
+let unreadGpu (_: CancellationToken) = Threading.Tasks.Task.FromResult(Error "no nvidia-smi": Result<int, string>)
+
+/// Readings in turn, the last one for ever.
+let gpuReading (first: int list) (last: int) =
+    let readings = Collections.Concurrent.ConcurrentQueue first
+
+    fun (_: CancellationToken) ->
+        Threading.Tasks.Task.FromResult(
+            match readings.TryDequeue() with
+            | true, megabytes -> Ok megabytes
+            | _ -> Ok last
+        )
+
+/// The /prompt bodies a fake ComfyUI saw.
+let promptsOf (fake: FakeComfy) = fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
+
 /// A PNG header saying width x height (all pngSize reads), and the end chunk, so it counts as a whole PNG on disk
 /// (Store.isWholePng, #240).
 let pngHeader (width: int) (height: int) =
@@ -123,6 +144,54 @@ let pngHeader (width: int) (height: int) =
           [| 8uy; 2uy; 0uy; 0uy; 0uy |]
           [| 0uy; 0uy; 0uy; 0uy; 0x49uy; 0x45uy; 0x4Euy; 0x44uy; 0xAEuy; 0x42uy; 0x60uy; 0x82uy |] ]
 
+/// A story of its opening page only.
+let opening: Store.Story =
+    { Header =
+        { LogVersion = Store.currentLogVersion
+          Id = "s"
+          Title = "t"
+          Seed = 1UL
+          Created = DateTimeOffset.UnixEpoch
+          Parent = None
+          Style = None
+          Difficulty = None
+          Follows = None }
+      Pages = [ pageOf 0 openingEvents None ] }
+
+/// A ComfyUI that does all it is asked.
+let willing (request: Seen) (_: Seen list) =
+    match request.Path with
+    | "/upload/image" -> 200, utf8 """{"name":"x.png","subfolder":"rpggen","type":"input"}"""
+    | "/prompt" -> 200, utf8 """{"prompt_id":"x"}"""
+    | path when path.StartsWith "/history/" -> 200, utf8 (succeeded (path.Substring 9))
+    | "/view" -> 200, pngHeader 768 1024
+    | "/free" -> 200, [||]
+    | _ -> 404, [||]
+
+/// What `work` gives, and its work spans (Telemetry.workSpan) with their tags, in the order they ended.
+let private workOf (work: unit -> Threading.Tasks.Task<'result>) =
+    task {
+        let ended = ConcurrentQueue<Activity>()
+
+        use listener =
+            new ActivityListener(
+                ShouldListenTo = (fun source -> source.Name = Telemetry.workSourceName),
+                Sample = SampleActivity<ActivityContext>(fun _ -> ActivitySamplingResult.AllDataAndRecorded),
+                ActivityStopped = Action<Activity> ended.Enqueue
+            )
+
+        ActivitySource.AddActivityListener listener
+        // Other tests run beside this one: only the spans of this trace.
+        use asking = (new Activity("asking")).Start()
+        let! result = work ()
+
+        return
+            result,
+            [ for span in ended do
+                  if span.TraceId = asking.TraceId then
+                      span.OperationName, [ for tag in span.TagObjects -> string tag.Value ] ]
+    }
+
 [<Tests>]
 let tests =
     testList
@@ -130,18 +199,19 @@ let tests =
         [ test "portrait graph: FLUX.3 text-to-image, the exact API JSON" {
               let graph =
                   graph
+                      None
                       { picture [] with
                           Width = 768
                           Height = 1024 }
 
               Expect.equal
                   (toApi graph)
-                  """{"1":{"class_type":"UNETLoader","inputs":{"unet_name":"flux3-image-klein-int8-convrot.safetensors","weight_dtype":"default"}},"2":{"class_type":"CLIPLoader","inputs":{"clip_name":"qwen3vl_4b_int8_convrot.safetensors","type":"flux3","device":"cpu"}},"3":{"class_type":"VAELoader","inputs":{"vae_name":"flux2-vae.safetensors"}},"4":{"class_type":"CLIPTextEncode","inputs":{"clip":["2",0],"text":"a lantern"}},"5":{"class_type":"ConditioningZeroOut","inputs":{"conditioning":["4",0]}},"6":{"class_type":"EmptyFlux2LatentImage","inputs":{"width":768,"height":1024,"batch_size":1}},"7":{"class_type":"KSampler","inputs":{"model":["1",0],"positive":["4",0],"negative":["5",0],"latent_image":["6",0],"seed":42,"steps":16,"cfg":1,"sampler_name":"euler","scheduler":"simple","denoise":1}},"8":{"class_type":"VAEDecode","inputs":{"samples":["7",0],"vae":["3",0]}},"9":{"class_type":"SaveImage","inputs":{"images":["8",0],"filename_prefix":"rpggen"}}}"""
+                  """{"1":{"class_type":"UNETLoader","inputs":{"unet_name":"flux3-image-klein-int8-convrot.safetensors","weight_dtype":"default"}},"2":{"class_type":"VAELoader","inputs":{"vae_name":"flux2-vae.safetensors"}},"3":{"class_type":"CLIPLoader","inputs":{"clip_name":"qwen3vl_4b_int8_convrot.safetensors","type":"flux3","device":"cpu"}},"4":{"class_type":"CLIPTextEncode","inputs":{"clip":["3",0],"text":"a lantern"}},"5":{"class_type":"ConditioningZeroOut","inputs":{"conditioning":["4",0]}},"6":{"class_type":"EmptyFlux2LatentImage","inputs":{"width":768,"height":1024,"batch_size":1}},"7":{"class_type":"KSampler","inputs":{"model":["1",0],"positive":["4",0],"negative":["5",0],"latent_image":["6",0],"seed":42,"steps":16,"cfg":1,"sampler_name":"euler","scheduler":"simple","denoise":1}},"8":{"class_type":"VAEDecode","inputs":{"samples":["7",0],"vae":["2",0]}},"9":{"class_type":"SaveImage","inputs":{"images":["8",0],"filename_prefix":"rpggen"}}}"""
                   "snapshot"
           }
 
           test "page graph with two references: each cropped to its top half, then ReferenceMultiLatent" {
-              let graph = graph (picture [ reference "rpggen/s-mira.png"; reference "rpggen/s-bram.png" ])
+              let graph = graph None (picture [ reference "rpggen/s-mira.png"; reference "rpggen/s-bram.png" ])
               Expect.isTrue (linksResolve graph) "every link resolves to an earlier node"
 
               for index, image in [ 0, "rpggen/s-mira.png"; 1, "rpggen/s-bram.png" ] do
@@ -185,11 +255,33 @@ let tests =
           }
 
           test "four references fill four slots" {
-              let graph = graph (picture ([ 1..4 ] |> List.map (fun index -> reference $"r{index}.png")))
+              let graph = graph None (picture ([ 1..4 ] |> List.map (fun index -> reference $"r{index}.png")))
               let references = find "references" graph
               let slots = references.Inputs |> List.map fst |> List.filter (fun name -> name.StartsWith "images.")
               Expect.equal slots [ "images.image0"; "images.image1"; "images.image2"; "images.image3" ] "slots"
               Expect.isTrue (linksResolve graph) "links"
+          }
+
+          test "words read before: the picture's graph loads them from their file and names no text encoder (#34)" {
+              let graph = graph (Some "abc_00001_.safetensors") (picture [ reference "r.png" ])
+              Expect.isTrue (linksResolve graph) "links"
+
+              Expect.equal
+                  (find "prompt" graph |> input "conditioning_name")
+                  (Some(Text "abc_00001_.safetensors"))
+                  "the words' file"
+
+              Expect.isFalse ((toApi graph).Contains textEncoderModel) "no text encoder to load beside FLUX.3"
+          }
+
+          test "words graph: one text encoder on the GPU, a file for each prompt (#34)" {
+              let graph = wordsGraph [ "a1", "a lantern"; "b2", "a boat" ]
+              Expect.isTrue (linksResolve graph) "links"
+
+              Expect.equal
+                  (toApi graph)
+                  "{\"1\":{\"class_type\":\"CLIPLoader\",\"inputs\":{\"clip_name\":\"qwen3vl_4b_int8_convrot.safetensors\",\"type\":\"flux3\",\"device\":\"default\"}},\"2\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"1\",0],\"text\":\"a lantern\"}},\"3\":{\"class_type\":\"SaveConditioning\",\"inputs\":{\"conditioning\":[\"2\",0],\"filename_prefix\":\"words/a1\"}},\"4\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"clip\":[\"1\",0],\"text\":\"a boat\"}},\"5\":{\"class_type\":\"SaveConditioning\",\"inputs\":{\"conditioning\":[\"4\",0],\"filename_prefix\":\"words/b2\"}}}"
+                  "snapshot"
           }
 
           test "seeds are fixed per story and page (pinned), and differ between pages and portraits" {
@@ -224,7 +316,7 @@ let tests =
                     Mood = "Somber" }
 
               let place = World.tryLocation opened.PartyLocation opened
-              let prompt = pagePrompt engraving shot place [ mira; tam; bram ]
+              let prompt = pagePrompt engraving shot (settingOf opened shot None) [ mira; tam; bram ]
               Expect.stringStarts prompt "Mira leans toward Old Tam on the pier, Bram behind her." "shot first"
               Expect.stringContains prompt $"The place: {place.Value.Visual}." "place visual"
               Expect.stringContains prompt "Mood: Somber." "mood"
@@ -244,7 +336,7 @@ let tests =
           }
 
           test "page prompt with nobody present cites no reference" {
-              let prompt = pagePrompt engraving { Shot = "An empty beach"; Mood = "" } None []
+              let prompt = pagePrompt engraving { Shot = "An empty beach"; Mood = "" } [] []
               Expect.isFalse (prompt.Contains "<ref_image") "no references"
               Expect.isFalse (prompt.Contains "Mood:") "no empty mood"
           }
@@ -466,7 +558,11 @@ let tests =
                     Mood = "Somber" }
 
               let place = World.tryLocation greyhollow.PartyLocation greyhollow
-              snapshot "prompt-page-greyhollow.txt" (pagePrompt engraving shot place (party greyhollow))
+
+              snapshot
+                  "prompt-page-greyhollow.txt"
+                  (pagePrompt engraving shot (settingOf greyhollow shot None) (party greyhollow))
+
               snapshot "prompt-cover-greyhollow.txt" (coverPrompt engraving "Under Greyhollow" place (party greyhollow))
           }
 
@@ -527,12 +623,12 @@ let tests =
               let castOf shot = cast world shot None |> List.map _.Name
 
               Expect.equal
-                  (castOf "Old Tam waves at Bram")
+                  (castOf "Old Tam waves at Bram and the others")
                   [ "Bram"; "Old Tam"; "Mira" ]
                   "named (party in sheet order first), then the unnamed party"
 
               Expect.equal (castOf "A wide shot of the beach") [ "Mira"; "Bram" ] "the party when nobody is named"
-              Expect.equal (castOf "The Hermit shouts at Mira") [ "Mira"; "Bram" ] "someone elsewhere is not drawn"
+              Expect.equal (castOf "The Hermit shouts at Mira") [ "Mira" ] "someone elsewhere is not drawn"
 
               let many =
                   opened
@@ -552,7 +648,7 @@ let tests =
 
               let sneaking = { bram with Tags = set [ "hidden" ] }
               let world = opened |> withCharacters [ tam; lurker; sneaking ]
-              let shot = "Sable Quill watches Old Tam and Mira from the dark"
+              let shot = "Sable Quill watches Old Tam, Mira and Bram from the dark"
               Expect.equal (outsideParty world |> List.map _.Name) [ "Old Tam" ] "only the people the players can see"
               Expect.isEmpty (namedOutside world shot |> List.filter ((=) lurker.Id)) "not by the name match"
 
@@ -573,7 +669,7 @@ let tests =
               let drawn = cast world shot chosen
               Expect.isFalse (drawn |> List.exists (fun character -> character.Id = lurker.Id)) "not drawn"
               Expect.isTrue (drawn |> List.exists (fun character -> character.Id = bram.Id)) "a hiding member is drawn"
-              let prompt = pagePrompt "engraving" { Shot = shot; Mood = "" } None drawn
+              let prompt = pagePrompt "engraving" { Shot = shot; Mood = "" } [] drawn
               Expect.isFalse (prompt.Contains "soot-black") "their looks are not in the prompt"
           }
 
@@ -675,9 +771,9 @@ let tests =
                   "described, not named, and chosen"
 
               Expect.equal
-                  (castOf "Old Tam waves at Bram" [ CharacterId "guard" ])
+                  (castOf "Old Tam waves at Mira and Bram" [ CharacterId "guard" ])
                   [ "Mira"; "Bram"; "Customs Guard" ]
-                  "a name in the shot is not read"
+                  "a stranger's name in the shot is not read"
 
               Expect.equal
                   (castOf "A wide shot" [ CharacterId "hermit"; CharacterId "mira" ])
@@ -740,14 +836,114 @@ let tests =
               let drawn shot chosen = cast five shot (Some chosen) |> List.map _.Name
 
               Expect.equal
-                  (drawn "Corwin wrestles the rudder" [])
+                  (drawn "Corwin wrestles the rudder beside the others" [])
                   [ "Mira"; "Bram"; "Pip"; "Corwin Ash" ]
                   "the fifth, in sheet order"
 
               Expect.equal
-                  (drawn "Corwin and Hilde face a burly man" [ CharacterId "guard" ])
+                  (drawn "Corwin and Hilde face a burly man with the others" [ CharacterId "guard" ])
                   [ "Mira"; "Hilde"; "Corwin Ash"; "Customs Guard" ]
                   "and beside one chosen"
+          }
+
+          test "a hero the shot leaves out is not drawn (#375)" {
+              let guard = npc "guard" "Customs Guard" "a guard"
+              let world = opened |> withCharacters [ guard ]
+              let drawn shot chosen = cast world shot chosen |> List.map _.Name
+
+              for chosen in [ Some []; None ] do
+                  Expect.equal (drawn "Mira kneels at the water's edge" chosen) [ "Mira" ] "only the one it names"
+                  Expect.equal (drawn "Rain falls on the pier" chosen) [ "Mira"; "Bram" ] "it names nobody: all"
+
+                  Expect.equal
+                      (drawn "Seen from behind the party, Mira points at the cave" chosen)
+                      [ "Mira"; "Bram" ]
+                      "the whole party is in it"
+
+              let ash = opened |> withCharacters [ { bram with Name = "Bram Ash" } ]
+              let drift = cast ash "A drift of ash on the pier" (Some []) |> List.map _.Name
+              Expect.equal drift [ "Mira"; "Bram Ash" ] "a common word names no hero"
+
+              Expect.equal
+                  (drawn "Mira leans over the counter; a clerk frowns" (Some [ guard.Id ]))
+                  [ "Mira"; "Customs Guard" ]
+                  "nobody to stand in for the stranger"
+
+              Expect.equal
+                  (drawn "The guard bars the way" (Some [ guard.Id ]))
+                  [ "Mira"; "Bram"; "Customs Guard" ]
+                  "a shot of the stranger alone keeps the heroes"
+          }
+
+          test "setting: the look when it fits the shot, the weather and the light outdoors only (#373, #374)" {
+              let world =
+                  { opened with
+                      Clock = GameTime(18 * 60)
+                      Weather = "cold rain off the sea" }
+
+              let place = (World.tryLocation world.PartyLocation world).Value
+
+              let shot words = { Shot = words; Mood = "" }
+
+              let setting words underSky lookFits =
+                  settingOf
+                      world
+                      (shot words)
+                      (Some
+                          { UnderSky = underSky
+                            LookFits = lookFits })
+
+              let look = $"The place: {place.Visual}."
+              let weather = "The weather: cold rain off the sea."
+              Expect.equal (settingOf world (shot "Mira runs") None) [ look ] "no answer: the look alone"
+              Expect.equal (setting "Mira runs" true true) [ look; "Outdoors, at dusk."; weather ] "outdoors"
+              Expect.equal (setting "Mira runs" true false) [ "Outdoors, at dusk."; weather ] "not a room's look"
+
+              Expect.equal
+                  (setting "Mira at dawn" true true)
+                  [ look; "Outdoors."; weather ]
+                  "the shot has its own light"
+
+              Expect.equal (setting "Mira runs" false true) [ look ] "indoors: no weather"
+
+              Expect.equal
+                  (setting "Mira runs" false false)
+                  [ "Indoors, with a roof or rock overhead." ]
+                  "a building's outside is left out of a shot inside it"
+          }
+
+          test "setting questions: both answered or none, and a place without a look is not asked about" {
+              let ask (world: World) answer =
+                  let odds _ (question: string list -> string) _ =
+                      Threading.Tasks.Task.FromResult(answer (question [ "YES"; "NO" ]))
+
+                  (SideQuestions.askSetting odds world "Mira on the shore" CancellationToken.None)
+                      .GetAwaiter()
+                      .GetResult()
+
+              let yes = Some(Map [ "YES", 0.9; "NO", 0.1 ])
+              let no = Some(Map [ "YES", 0.2; "NO", 0.8 ])
+              let ofLook (question: string) = question.StartsWith "A place in the book"
+
+              Expect.equal
+                  (ask opened (fun question -> if ofLook question then [ no; no ] else [ yes; yes ]))
+                  (Some { UnderSky = true; LookFits = false })
+                  "each its own answer"
+
+              Expect.isNone
+                  (ask opened (fun question -> if ofLook question then [ yes; None ] else [ yes; yes ]))
+                  "one short"
+
+              Expect.isNone (ask opened (fun _ -> [ yes; no ])) "the two orders disagree"
+
+              let bare =
+                  { opened with
+                      Locations = opened.Locations |> Map.map (fun _ place -> { place with Visual = "" }) }
+
+              Expect.equal
+                  (ask bare (fun question -> if ofLook question then [ None ] else [ no; no ]))
+                  (Some { UnderSky = false; LookFits = true })
+                  "nothing to disagree"
           }
 
           test "a page's cast answer survives the page log and reaches the picture's cast (#183)" {
@@ -851,7 +1047,7 @@ let tests =
                   "its name alone"
 
               Expect.stringContains
-                  (pagePrompt engraving { Shot = "A hall"; Mood = "" } None [ drawn "knight"; drawn "spy" ])
+                  (pagePrompt engraving { Shot = "A hall"; Mood = "" } [] [ drawn "knight"; drawn "spy" ])
                   "The Hollow Knight is the figure in <ref_image_0>; Pell is the person in <ref_image_1>;"
                   "nor called a person"
           }
@@ -1132,8 +1328,23 @@ let tests =
               try
                   let fake = new FakeComfy(comfy)
                   let client = clientOf fake
-                  let! first = Illustrate.page client idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                  // Its steps are spans for the viewer (#463).
+                  let! first, steps =
+                      workOf (fun () ->
+                          Illustrate.page client idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None)
+
                   let first = Expect.wantOk first "illustrated"
+
+                  Expect.equal
+                      steps
+                      [ "words", []
+                        "room", []
+                        "draw", [ "portrait" ]
+                        "draw", [ "portrait" ]
+                        "draw", [ "page" ]
+                        "free", [] ]
+                      "its steps, and nobody named"
+
                   Expect.equal first.Image "pages/1.png" "relative, forward slashes"
 
                   Expect.equal
@@ -1143,18 +1354,47 @@ let tests =
 
                   Expect.equal first.Cast [ CharacterId "mira"; CharacterId "bram" ] "cast"
                   Expect.equal first.Seed (pageSeed storyId 1) "seed"
-                  Expect.containsAll first.Timings.Keys [ "portrait-bram"; "portrait-mira"; "page"; "free" ] "timings"
+
+                  Expect.containsAll
+                      first.Timings.Keys
+                      [ "words"; "portrait-bram"; "portrait-mira"; "page"; "free" ]
+                      "timings"
+
                   Expect.equal (first.GpuBefore, first.Freed) (18000, Ok 18000) "GPU before and after"
 
                   for relative in [ "pages/1.png"; "portraits/mira.png"; "portraits/bram.png" ] do
                       Expect.isTrue (File.Exists(Path.Combine(root, storyId, relative))) $"{relative} written"
 
-                  let prompts = fake.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.map _.Body
-                  Expect.equal prompts.Length 3 "two portraits and a page"
-                  Expect.stringContains prompts[2] "\"class_type\":\"ReferenceMultiLatent\"" "page uses references"
+                  Expect.equal first.WordsOnCpu None "the GPU read the words"
+
+                  let prompts = promptsOf fake
+                  Expect.equal prompts.Length 4 "the words, two portraits and a page"
+
+                  Expect.equal
+                      (Regex.Matches(prompts[0], "SaveConditioning").Count)
+                      3
+                      "the words of all three in one go"
+
+                  // Each picture loads its own words, in the order they were read, and names no text encoder.
+                  let saved =
+                      Regex.Matches(prompts[0], "words/([0-9a-f]{32})") |> Seq.map _.Groups[1].Value |> List.ofSeq
+
+                  for drawing, name in List.zip prompts.Tail saved do
+                      Expect.stringContains drawing $"\"conditioning_name\":\"{wordsFile name}\"" "its words"
+                      Expect.isFalse (drawing.Contains "CLIPLoader") "no text encoder beside FLUX.3"
+
+                  let asked =
+                      fake.Seen |> List.map _.Path |> List.filter (fun path -> path = "/prompt" || path = "/free")
+
+                  Expect.equal
+                      asked
+                      [ "/prompt"; "/free"; "/prompt"; "/prompt"; "/prompt"; "/free" ]
+                      "the text encoder leaves before FLUX.3 comes"
+
+                  Expect.stringContains prompts[3] "\"class_type\":\"ReferenceMultiLatent\"" "page uses references"
 
                   Expect.stringContains
-                      prompts[2]
+                      prompts[0]
                       "Mira is the person in <ref_image_0>; Bram is the person in <ref_image_1>"
                       "prompt cites the cast"
 
@@ -1173,8 +1413,8 @@ let tests =
 
                   Expect.equal
                       (again.Seen |> List.filter (fun request -> request.Path = "/prompt") |> List.length)
-                      1
-                      "only the page"
+                      2
+                      "the words and the page"
 
                   // A portrait cut short on disk (a crash mid-write) is missing: it is drawn again, whole (#240).
                   let mira = Path.Combine(root, storyId, "portraits", "mira.png")
@@ -1205,7 +1445,7 @@ let tests =
 
               let climb =
                   Some
-                      { Shot = "Mira climbs the rope"
+                      { Shot = "Mira climbs the rope Bram holds"
                         Mood = "" }
 
               let story: Store.Story =
@@ -1254,7 +1494,7 @@ let tests =
                   let before = new FakeComfy(comfy)
 
                   let! first =
-                      Illustrate.page (clientOf before) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                      Illustrate.page (hasty before) unreadGpu (Store.StoriesRoot root) story 1 CancellationToken.None
 
                   Expect.equal
                       (Expect.wantOk first "page 1").Portraits
@@ -1266,7 +1506,7 @@ let tests =
                   let after = new FakeComfy(comfy)
 
                   let! second =
-                      Illustrate.page (clientOf after) idleGpu (Store.StoriesRoot root) story 2 CancellationToken.None
+                      Illustrate.page (hasty after) unreadGpu (Store.StoriesRoot root) story 2 CancellationToken.None
 
                   let second = Expect.wantOk second "page 2"
                   Expect.equal second.Portraits [ scarred ] "only Mira is drawn again"
@@ -1301,7 +1541,7 @@ let tests =
                   let again = new FakeComfy(comfy)
 
                   let! back =
-                      Illustrate.page (clientOf again) idleGpu (Store.StoriesRoot root) story 1 CancellationToken.None
+                      Illustrate.page (hasty again) unreadGpu (Store.StoriesRoot root) story 1 CancellationToken.None
 
                   Expect.equal (Expect.wantOk back "page 1 again").Portraits [] "no portrait drawn"
 
@@ -1348,14 +1588,10 @@ let tests =
 
               try
                   let fake = new FakeComfy(comfy)
-                  // Room for the reads on a loaded machine; it returns as soon as the image is done.
-                  let client =
-                      { clientOf fake with
-                          Settings =
-                              { quick with
-                                  ImageTimeout = TimeSpan.FromSeconds 10.0 } }
 
-                  let! result = Illustrate.page client idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                  let! result =
+                      Illustrate.page (clientOf fake) idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+
                   Expect.equal (Expect.wantOk result "illustrated").Image "pages/0.png" "the picture"
 
                   Expect.isFalse
@@ -1392,7 +1628,7 @@ let tests =
                   let fake = new FakeComfy(failing)
 
                   let! result =
-                      Illustrate.page (clientOf fake) idleGpu (Store.StoriesRoot root) story 0 CancellationToken.None
+                      Illustrate.page (hasty fake) unreadGpu (Store.StoriesRoot root) story 0 CancellationToken.None
 
                   Expect.stringContains (Expect.wantError result "failed") "Value not in list: unet_name" "reason"
                   Expect.isTrue (fake.Seen |> List.exists (fun request -> request.Path = "/free")) "freed anyway"
@@ -1430,12 +1666,12 @@ let tests =
                   { clientOf fake with
                       Settings =
                           { quick with
-                              ImageTimeout = TimeSpan.FromSeconds 30.0 } }
+                              FreeTimeout = TimeSpan.FromSeconds 3.0 } }
 
               let cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds 100.0)
 
               try
-                  let! result = Illustrate.page client idleGpu (Store.StoriesRoot root) story 0 cancel.Token
+                  let! result = Illustrate.page client unreadGpu (Store.StoriesRoot root) story 0 cancel.Token
                   Expect.equal result (Error "cancelled") "cancelled"
                   let free = fake.Seen |> List.tryFind (fun request -> request.Path = "/free")
                   Expect.equal (free |> Option.map _.Method) (Some "POST") "POST /free sent despite the cancellation"
@@ -1469,20 +1705,20 @@ let tests =
                   | "/free" -> 200, [||]
                   | _ -> 404, [||]
 
-              // 18,000 MiB before the page; 25,000 ever after (another process grew, or ComfyUI kept its models).
+              // 18,000 MiB before the page; 23,000 ever after (another process grew, or ComfyUI kept its models).
               let readings = Collections.Concurrent.ConcurrentQueue [ 18000 ]
 
               let gpu (_: CancellationToken) =
                   Threading.Tasks.Task.FromResult(
                       match readings.TryDequeue() with
                       | true, megabytes -> Ok megabytes
-                      | _ -> Ok 25000
+                      | _ -> Ok 23000
                   )
 
               try
                   let! result =
                       Illustrate.page
-                          (clientOf (new FakeComfy(comfy)))
+                          (hasty (new FakeComfy(comfy)))
                           gpu
                           (Store.StoriesRoot root)
                           story
@@ -1493,7 +1729,7 @@ let tests =
                   Expect.equal illustration.Image "pages/0.png" "made"
                   Expect.isTrue (File.Exists(Path.Combine(root, "s", "pages", "0.png"))) "on disk"
                   let error = Expect.wantError illustration.Freed "not freed"
-                  Expect.stringStarts error "ComfyUI did not free its memory: GPU memory still 25000 MiB" "reason"
+                  Expect.stringStarts error "ComfyUI did not free its memory: GPU memory still 23000 MiB" "reason"
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)
@@ -1543,8 +1779,8 @@ let tests =
 
                   let! page =
                       Illustrate.page
-                          (clientOf pageFake)
-                          idleGpu
+                          (hasty pageFake)
+                          unreadGpu
                           (Store.StoriesRoot root)
                           styled
                           1
@@ -1555,8 +1791,8 @@ let tests =
 
                   let! cover =
                       Illustrate.cover
-                          (clientOf coverFake)
-                          idleGpu
+                          (hasty coverFake)
+                          unreadGpu
                           (Store.StoriesRoot root)
                           styled
                           CancellationToken.None
@@ -1574,7 +1810,7 @@ let tests =
                   let oldFake = new FakeComfy(comfy)
 
                   let! oldPage =
-                      Illustrate.page (clientOf oldFake) idleGpu (Store.StoriesRoot root) old 1 CancellationToken.None
+                      Illustrate.page (hasty oldFake) unreadGpu (Store.StoriesRoot root) old 1 CancellationToken.None
 
                   Expect.isOk oldPage "old page drawn"
                   let bibleStyle = styleOf (worldAt old.Pages 1).Bible
@@ -1585,4 +1821,199 @@ let tests =
               finally
                   if Directory.Exists root then
                       Directory.Delete(root, true)
-          } ]
+          }
+
+          // #34: any doubt about the GPU's text encoder means the CPU reads the words, never a failed picture.
+          for name, gpu, comfy, reason in
+              [ "no room", gpuReading [ 24400 ] 23900, willing, "no room for the text encoder: 24400 MiB in use"
+                "no reading of the memory",
+                (fun _ -> Threading.Tasks.Task.FromResult(Error "no nvidia-smi")),
+                willing,
+                "no nvidia-smi"
+                "the words refused",
+                idleGpu,
+                (fun request earlier ->
+                    if request.Path = "/prompt" && request.Body.Contains "SaveConditioning" then
+                        400, utf8 "{}"
+                    else
+                        willing request earlier),
+                "/prompt 400"
+                "the text encoder failed",
+                idleGpu,
+                (fun request earlier ->
+                    match earlier |> List.filter (fun seen -> seen.Path = "/prompt") with
+                    | [ words ] when request.Path.StartsWith "/history/" && words.Body.Contains "SaveConditioning" ->
+                        200,
+                        utf8
+                            $"""{{"{request.Path.Substring 9}":{{"outputs":{{}},"status":{{"status_str":"error","completed":false,"messages":[]}}}}}}"""
+                    | _ -> willing request earlier),
+                "ComfyUI reported an error"
+                "/free refused",
+                idleGpu,
+                (fun request earlier -> if request.Path = "/free" then 500, [||] else willing request earlier),
+                "/free 500"
+                "the text encoder does not finish",
+                idleGpu,
+                (fun request earlier ->
+                    match earlier |> List.filter (fun seen -> seen.Path = "/prompt") with
+                    | [ _ ] when request.Path.StartsWith "/history/" -> 200, utf8 "{}"
+                    | _ -> willing request earlier),
+                "no image after"
+                "the words' file not found (a ComfyUI started without comfy/words.yaml, or emptied since)",
+                idleGpu,
+                (fun request earlier ->
+                    if request.Path = "/prompt" && request.Body.Contains "ConditioningLoader" then
+                        400, utf8 "{}"
+                    else
+                        willing request earlier),
+                "/prompt 400"
+                "the drawing from the words' file failed",
+                idleGpu,
+                (fun request earlier ->
+                    let last = earlier |> List.tryFindBack (fun seen -> seen.Path = "/prompt")
+
+                    match last with
+                    | Some drawing when
+                        request.Path.StartsWith "/history/" && drawing.Body.Contains "ConditioningLoader"
+                        ->
+                        200,
+                        utf8
+                            $"""{{"{request.Path.Substring 9}":{{"outputs":{{}},"status":{{"status_str":"error","completed":false,"messages":[]}}}}}}"""
+                    | _ -> willing request earlier),
+                "ComfyUI reported an error" ] do
+              testTask $"the CPU reads the words: {name} (#34)" {
+                  let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+                  try
+                      let fake = new FakeComfy(comfy)
+
+                      let! result =
+                          Illustrate.page (hasty fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
+
+                      let illustration = Expect.wantOk result "the picture is made all the same"
+                      Expect.isTrue (File.Exists(Path.Combine(root, "s", "pages", "0.png"))) "on disk"
+                      Expect.stringContains (illustration.WordsOnCpu |> Option.defaultValue "") reason "says why"
+                      let last = promptsOf fake |> List.last
+                      Expect.stringContains last "\"device\":\"cpu\"" "the page's words read on the CPU"
+                      Expect.equal (fake.Seen |> List.last |> _.Path) "/free" "freed at the end"
+
+                      // Whatever became of the text encoder, it is told to leave before the next prompt.
+                      let afterWords =
+                          fake.Seen
+                          |> List.skipWhile (fun seen -> not (seen.Body.Contains "SaveConditioning"))
+                          |> List.skip (if name.StartsWith "no r" then 0 else 1)
+                          |> List.map _.Path
+                          |> List.filter (fun path -> path = "/prompt" || path = "/free")
+
+                      Expect.equal
+                          (List.tryHead afterWords)
+                          (if name.StartsWith "no r" then None else Some "/free")
+                          "no words sent without room or a reading; else /free next"
+
+                      let tried = promptsOf fake |> List.filter (fun body -> body.Contains "ConditioningLoader")
+
+                      Expect.isLessThanOrEqual
+                          tried.Length
+                          1
+                          "after one words file that did not do, the rest are not tried"
+                  finally
+                      if Directory.Exists root then
+                          Directory.Delete(root, true)
+              }
+
+          testTask "the CPU reads the words: the text encoder's memory did not come back (#34)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+              let readings = Collections.Concurrent.ConcurrentQueue [ 18000 ]
+
+              let gpu (_: CancellationToken) =
+                  Threading.Tasks.Task.FromResult(
+                      match readings.TryDequeue() with
+                      | true, first -> Ok first
+                      | _ -> Ok 22700
+                  )
+
+              try
+                  let fake = new FakeComfy(willing)
+
+                  let! result =
+                      Illustrate.page (hasty fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
+
+                  let illustration = Expect.wantOk result "the picture is made all the same"
+                  Expect.stringContains (illustration.WordsOnCpu |> Option.defaultValue "") "still 22700 MiB" "says why"
+
+                  for drawing in (promptsOf fake).Tail do
+                      Expect.stringContains drawing "\"device\":\"cpu\"" "every picture's words read on the CPU"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          testTask "a /free that ComfyUI missed, one it refused and a failed reading are tried again (#34)" {
+              let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+              let frees (seen: Seen list) = seen |> List.filter (fun request -> request.Path = "/free") |> List.length
+
+              let fake =
+                  new FakeComfy(fun request earlier ->
+                      // The second is refused.
+                      if request.Path = "/free" && frees earlier = 1 then 500, [||] else willing request earlier)
+
+              // The encoder leaves only after the fourth /free; the reading after the third fails.
+              let gpu (_: CancellationToken) =
+                  Threading.Tasks.Task.FromResult(
+                      match frees fake.Seen with
+                      | 0 -> Ok 18000
+                      | 3 -> Error "nvidia-smi failed: once"
+                      | sent when sent < 4 -> Ok 23000
+                      | _ -> Ok 18600
+                  )
+
+              try
+                  let! result =
+                      Illustrate.page
+                          { clientOf fake with
+                              Settings =
+                                  { quick with
+                                      FreeTimeout = TimeSpan.FromSeconds 3.0 } }
+                          gpu
+                          (Store.StoriesRoot root)
+                          opening
+                          0
+                          CancellationToken.None
+
+                  let illustration = Expect.wantOk result "drawn"
+                  Expect.equal illustration.WordsOnCpu None "the GPU read the words"
+
+                  let before =
+                      fake.Seen |> List.takeWhile (fun request -> not (request.Body.Contains "ConditioningLoader"))
+
+                  Expect.isGreaterThanOrEqual (frees before) 4 "FLUX.3 waited for the fourth"
+              finally
+                  if Directory.Exists root then
+                      Directory.Delete(root, true)
+          }
+
+          for name, gpu, encoded in
+              [ "the text encoder does not leave", gpuReading [ 22100 ] 27300, true
+                "another program holds the card", gpuReading [] 25000, false ] do
+              testTask $"no picture over the hard ceiling: {name} (#34)" {
+                  let root = Path.Combine(Path.GetTempPath(), $"rpggen-illustrate-{Guid.NewGuid():N}")
+
+                  try
+                      let fake = new FakeComfy(willing)
+
+                      let! result =
+                          Illustrate.page (hasty fake) gpu (Store.StoriesRoot root) opening 0 CancellationToken.None
+
+                      Expect.stringStarts (Expect.wantError result "no picture") Illustrate.noRoom "says why"
+
+                      Expect.equal
+                          (promptsOf fake |> List.map _.Contains("SaveConditioning"))
+                          (if encoded then [ true ] else [])
+                          "FLUX.3 is never asked for"
+
+                      Expect.equal (fake.Seen |> List.last |> _.Path) "/free" "freed at the end"
+                  finally
+                      if Directory.Exists root then
+                          Directory.Delete(root, true)
+              } ]

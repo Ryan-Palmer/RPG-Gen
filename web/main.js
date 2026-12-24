@@ -112,6 +112,8 @@ function context(page) {
         deals: state.view?.Journal.find((entry) => entry.Number === page.Number)?.Deals,
         traders: !state.view || state.view.Ended || state.writing || page.Number !== latest() ? [] : state.view.People.filter((person) => person.Trades),
         trade: (trader) => void openTrade(trader),
+        going: state.view && !state.view.Ended && !state.writing && page.Number === latest() ? state.view.Going : undefined,
+        goOn: () => state.view?.Going && travel(state.view.Going.Id, `We go on to ${state.view.Going.Name}.`),
     };
 }
 function spreadAt(index) {
@@ -305,6 +307,8 @@ async function openStory(id, page, recap = false) {
     // The server answers 404 for a story whose opening failed; a view with no pages would leave no page to show.
     if (!view.Pages.length)
         throw new Error(`"${view.Header.Title}" has no pages: its opening was never written.`);
+    if (state.view?.Header.Id !== id)
+        questioned = undefined; // its question left the card with it
     state.view = view;
     state.pages = view.Pages;
     state.live?.dispose();
@@ -503,6 +507,7 @@ async function turnShown(storyId, typed) {
     if (input.value.trim() === typed)
         input.value = ""; // words written while the DM asked (#224) are kept
     sessionStorage.removeItem(sentKey);
+    givenBack = undefined;
     say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
     state.writing = false;
     const read = await refresh(storyId).then(() => true, (error) => {
@@ -576,9 +581,14 @@ function onScreen(storyId, number, event) {
     if (state.panel === "screen")
         renderPanel();
 }
+/** The page the DM has asked about with no answers to choose (#297), as "story/number": what is sent for it next is the
+ *  answer, so the DM does not ask twice. A reload, or another story opened, forgets it. */
+let questioned;
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
-const keepSent = (storyId, number, typed) => sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
+const keepSent = (sent) => sessionStorage.setItem(sentKey, JSON.stringify(sent));
+/** The kept words, once they are back in the quill: sent as they are, they still set out for their place (#348). */
+let givenBack;
 input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
 /** Put the words of a page that was never written back in the quill, once. */
 function giveBackSent() {
@@ -587,10 +597,25 @@ function giveBackSent() {
     if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value)
         return;
     input.value = sent.typed;
+    givenBack = sent;
     say("That page was not written. Your words are kept: send them again.");
 }
+/** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
+function send(typed, toward) {
+    if (state.writing)
+        return say("Wait for the page being written to finish.", true);
+    closePanel();
+    // The panel may have been opened from an earlier page: the turn is taken on the latest.
+    void goToNamed(latest()).then(() => {
+        if (input.disabled)
+            return say("Go to the latest page to do that.", true);
+        void quill.submit(typed, (typed) => play(typed, undefined, toward));
+    });
+}
+/** Set out for a place by its id, so nobody has to read it out of the words (#348). */
+const travel = (to, typed) => send(typed, to);
 /** Send the words for a page. `answer`: what the reader chose when the DM asked about them (#224). */
-async function play(typed, answer) {
+async function play(typed, answer, toward) {
     const view = state.view;
     if (!view || state.writing || state.tearing)
         return;
@@ -603,7 +628,10 @@ async function play(typed, answer) {
     state.writing = true;
     state.index = latest();
     const storyId = view.Header.Id;
-    keepSent(storyId, page.Number, typed);
+    const turn = `${storyId}/${page.Number}`;
+    if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed)
+        toward ??= givenBack.toward;
+    keepSent({ storyId, number: page.Number, typed, toward });
     let question;
     // The server holds this turn until the last page's picture is drawn.
     const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";
@@ -626,14 +654,16 @@ async function play(typed, answer) {
     const watched = state.panel === "screen";
     try {
         await book.turn("forward", spreadAt(state.index));
-        await api.takeTurn(storyId, view.Pages.at(-1), typed, answer, (event) => {
+        await api.takeTurn(storyId, view.Pages.at(-1), typed, answer ?? (questioned === turn ? {} : undefined), (event) => {
             heard = true;
             if (event.kind === "Screen")
                 onScreen(storyId, page.Number, event.screen);
             else if (shown)
                 shown = shown.then(() => onPicture(storyId, page.Number, event));
-            else if (event.kind === "PageReady")
+            else if (event.kind === "PageReady") {
+                questioned = undefined;
                 shown = show();
+            }
             else if (event.kind === "Questioned")
                 question = event;
             else {
@@ -641,7 +671,7 @@ async function play(typed, answer) {
                     failed = true;
                 feed(live, event);
             }
-        }, watched);
+        }, watched, toward);
         if (!shown && !failed && question === undefined) {
             if (await storedAnyway())
                 shown = show();
@@ -681,13 +711,19 @@ async function play(typed, answer) {
                 if (failed)
                     await new Promise((resolve) => window.setTimeout(resolve, 2500)); // let the error be read
                 const ask = question;
+                const invites = ask?.invites;
                 await refresh(storyId, true).then(() => {
                     if (ask === undefined)
                         return;
-                    quill.dmAsks(typed, ask.question, [
-                        { label: "Ask", choose: () => void play(typed, { Invites: ask.invites }) },
-                        { label: "Carry on", choose: () => void play(typed, {}) },
-                    ]);
+                    if (invites === undefined)
+                        questioned = turn; // only once the reader is shown it
+                    const choices = invites === undefined
+                        ? []
+                        : [
+                            { label: "Ask", choose: () => void play(typed, { Invites: invites }) },
+                            { label: "Carry on", choose: () => void play(typed, {}) },
+                        ];
+                    quill.dmAsks(typed, ask.question, choices);
                     say("");
                 }, (error) => {
                     // The story cannot be read again: back to its last page, without the one that was not written.
@@ -1015,17 +1051,8 @@ function renderPanel() {
             }
         },
         fork: (page) => void forkHere(page),
-        command: (typed) => {
-            if (state.writing)
-                return say("Wait for the page being written to finish.", true);
-            closePanel();
-            // The panel may have been opened from an earlier page: the turn is taken on the latest.
-            void goToNamed(latest()).then(() => {
-                if (input.disabled)
-                    return say("Go to the latest page to do that.", true);
-                void quill.submit(typed, play); // not written in the quill, which may hold words not sent yet (#341)
-            });
-        },
+        command: (typed) => send(typed),
+        travel: (to, name, back) => travel(to, `We go ${back ? "back " : ""}to ${name}.`),
     });
     const scroll = panelBody.scrollTop;
     // What the reader has chosen in a card's form stays through a redraw, and the focus with it (#341).

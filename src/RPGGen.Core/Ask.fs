@@ -215,6 +215,35 @@ let private effectText (effect: Spells.SpellEffect) =
         let half = if save.Half && save.Damage.IsSome then " (half the damage on a success)" else ""
         let outcome = if failed = "" then "" else $": on a failure, {failed}{half}"
         $"It is a {string save.Ability} saving throw{outcome}."
+    | Spells.OnHit hit ->
+        let swing =
+            match hit.Swing with
+            | Spells.MeleeOrUnarmed -> "a hit with a melee weapon or an unarmed strike"
+            | Spells.AnyWeapon -> "a hit with a weapon"
+            | Spells.GuidedWeapon ->
+                "one attack with a weapon, which uses the spellcasting ability for its attack and damage"
+
+        let extra =
+            hit.Extra
+            |> Option.filter (fun damage -> damage.Dice.Count > 0)
+            |> Option.map (fun damage ->
+                let more =
+                    if hit.Bane > 0 then
+                        $" ({Dice.format { damage.Dice with Count = hit.Bane }} more to the undead and fiends)"
+                    else
+                        ""
+
+                $": {damageText damage} more{more}")
+            |> Option.defaultValue ""
+
+        let hold =
+            hit.Hold
+            |> Option.map (fun (ability, given) ->
+                $". The target makes a {string ability} saving throw: on a failure, it is {conditions given}, in a fight until the end of its next turn")
+            |> Option.defaultValue ""
+
+        let slot = if hit.Swing = Spells.GuidedWeapon then "" else " A miss spends no slot."
+        $"It lands with {swing}{extra}{hold}.{slot}"
     | Spells.AutoHit(damage, darts) ->
         $"""It is {plural darts "dart" "darts"} that always hit, each {damageText damage}."""
     | Spells.Healing(dice, addModifier) ->
@@ -251,6 +280,13 @@ let private spellText (party: Character list) (key: string) =
             | [] -> "Nobody in the party has it ready."
             | names -> $"""{String.concat " and " names} {(if names.Length = 1 then "has" else "have")} it ready."""
 
+        // Code refuses the cast (`CastSpell.castLanding`, #360, #409).
+        let effect =
+            if spell.Key = "revivify" then
+                "It cannot be cast in this game: nothing brings back the dead. Trying spends no slot."
+            else
+                effectText spell.Effect
+
         // The effect is the one at level 1; a damaging cantrip grows with its caster (#360).
         let grows =
             match spell.Scaling with
@@ -259,7 +295,7 @@ let private spellText (party: Character list) (key: string) =
             | _ -> ""
 
         Some
-            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effectText spell.Effect}{grows} {who}"
+            $"{spell.Name} is {level}. Casting time {castingText spell.CastingTime}, range {rangeText spell.Range}, duration {duration}. {effect}{grows} {who}"
 
 let private slotsText (character: Character) =
     let pools =

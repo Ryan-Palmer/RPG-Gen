@@ -62,6 +62,11 @@ let words =
                   DmScreen.words world (Damaged(who, 7, Piercing, "a wolf's bite", { Current = 3; Max = 10; Temp = 0 }))
 
               Expect.equal words $"{name} takes 7 Piercing damage from a wolf's bite: HP 3/10" "numbers kept"
+
+              Expect.equal
+                  (DmScreen.words world (HeroSpared who))
+                  $"{name} is left at 1 HP, still up: Gentle's one mercy of this fight is used"
+                  "Gentle's mercy (#402)"
           }
 
           test "the notebook's change is named, never shown" {
@@ -212,6 +217,12 @@ let recording =
                                   task {
                                       use question = Telemetry.span "rulingcheck"
                                       question.Tag("rpggen.question", "Does it drink? YES or NO")
+
+                                      // The work around the model's (#463) is no call.
+                                      do
+                                          use _ = Telemetry.workSpan "sentence"
+                                          ()
+
                                       question.Tag("rpggen.odds", "YES 0.20, NO 0.80")
                                       question.Fail "no odds"
 

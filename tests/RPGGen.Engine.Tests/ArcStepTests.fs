@@ -138,6 +138,7 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 asked.Enqueue(agent, question [ "YES"; "NO" ])
                 let yes = Some(Map [ "YES", 1.0; "NO", 0.0 ])
                 Task.FromResult [ yes; yes ]
+          Nights = fun _ _ _ _ -> Task.FromResult(Ok { Nights = [] })
           Hooks = None
           Noted = ignore } }
 
@@ -176,7 +177,8 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
             )
       Scene = fun _ _ -> Task.FromResult(Ok({ Scene = { Question = "scene?"; Endings = [] } }: Plot.NextScene))
       Arc = Some fake.Writer
-      Looks = None }
+      Looks = None
+      Ways = None }
 
 let private step (calls: PlotStep.Plotter) (pages: Page list) =
     run (PlotStep.plotStep calls pages CancellationToken.None)
@@ -447,7 +449,7 @@ let tests =
 
               let before = Evolve.ofPages (opening @ [ opened ])
               Expect.equal (StoryArc.nextTurn before |> Option.map _.Key) (Some(BeatKey "a2")) "the next turn"
-              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false
+              let note = NotebookPrompts.notebookNote before (opening @ [ opened ]) false false
 
               Expect.stringContains
                   note
@@ -607,7 +609,7 @@ let tests =
               let known = Evolve.ofPages opened
               Expect.equal (known.Hooks |> List.map _.Title) [ "The Lost Net"; "The Loud Ghost" ] "kept"
 
-              let note = NotebookPrompts.notebookNote known opened false
+              let note = NotebookPrompts.notebookNote known opened false false
               Expect.stringContains note "\"The Lost Net\"" "the title"
               Expect.stringContains note "goal-of-the-job" "the goal"
 
@@ -638,7 +640,7 @@ let tests =
 
               let after = opened @ [ { blank 1 with Arced = Some taking.Arc } ]
 
-              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false
+              let next = NotebookPrompts.notebookNote (Evolve.ofPages after) after false false
               Expect.isFalse (next.Contains "JOBS ON OFFER") "one job at a time"
 
               let away = fake (Ok { Hooks = [ job "The Lost Net" ] })
@@ -708,12 +710,83 @@ let tests =
               Expect.isTrue (StoryArc.closing before) "closing"
 
               Expect.stringContains
-                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false)
+                  (NotebookPrompts.notebookNote before (opening @ [ ended ]) false false)
                   "THE STORY ENDS ON THIS PAGE"
                   "the closing line"
 
               let result = step calls (opening @ [ ended; { blank 2 with Narration = "two" } ])
               Expect.contains result.Arc (BookClosed 2) "closed"
+          }
+
+          test "a revision that falls due on an aftermath (#389) is asked for there, not lost" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let quiet =
+                  [ for number in 1 .. StoryArc.driftAfter - 2 ->
+                        { blank number with
+                            Narration = $"quiet {number}" } ]
+
+              let number = StoryArc.driftAfter - 1
+
+              let fall =
+                  { blank number with
+                      Events = allFall (Evolve.ofPages opening) }
+
+              let before = opening @ quiet @ [ fall ]
+
+              let made =
+                  Expect.wantSome
+                      (Aftermath.after (fun _ -> true) 7UL (number + 1) (Evolve.ofPages before))
+                      "an aftermath is owed"
+
+              let pages =
+                  before
+                  @ [ { blank (number + 1) with
+                          Events = made.Events } ]
+
+              Expect.isTrue (Aftermath.outsidePlot pages) "outside the plot"
+              Expect.isSome (StoryArc.trigger pages) "drift falls due on it"
+              fake.Asked.Clear()
+              step calls pages |> ignore
+              Expect.equal (agents fake) [ "revise" ] "the reviser is asked, and nothing else"
+          }
+
+          test "the book does not close on an aftermath (#389): the next page is told to end it, and closes it" {
+              let fake = fakeWriter [ spine ]
+              let calls = plotter (fun _ -> false) fake
+              let opening = recorded (step calls [ openingPage () ]) [ openingPage () ]
+
+              let fall =
+                  { blank 1 with
+                      Events = allFall (Evolve.ofPages opening)
+                      Arced = Some [ ActEnded(1, 1); ActBegan(2, 1); ActEnded(2, 1); ActBegan(3, 1); ActEnded(3, 1) ]
+                      Narration = "one" }
+
+              let made =
+                  Expect.wantSome
+                      (Aftermath.after (fun _ -> true) 7UL 2 (Evolve.ofPages (opening @ [ fall ])))
+                      "an aftermath is owed"
+
+              let pages =
+                  opening
+                  @ [ fall
+                      { blank 2 with
+                          Events = made.Events
+                          Narration = "two" } ]
+
+              let pages = recorded (step calls pages) pages
+              let after = Evolve.ofPages pages
+              Expect.isFalse (StoryArc.closed after) "still open"
+
+              Expect.stringContains
+                  (NotebookPrompts.notebookNote after pages false false)
+                  "THE STORY ENDS ON THIS PAGE"
+                  "told"
+
+              let result = step calls (pages @ [ { blank 3 with Narration = "three" } ])
+              Expect.contains result.Arc (BookClosed 3) "closed on the page that was told"
           }
 
           test
@@ -834,7 +907,7 @@ let tests =
                     "lead-to" ] do
                   Expect.isFalse (slice.Contains words) $"the slice holds no '{words}'"
 
-              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false
+              let note = NotebookPrompts.notebookNote opened [ openingPage () ] false false
 
               for words in
                   [ "throughline-secret-words"

@@ -19,7 +19,7 @@ let private beach =
               Description = name
               Category = ItemCategory.Gear
               SrdKey = None
-              ValueCp = None
+              Worth = None
               Destination = Destination "old-tam"
               Quantity = 1 }
 
@@ -108,7 +108,7 @@ let tests =
               let debt item : Promise =
                   { Id = PromiseId "old-tam-1"
                     From = tamId
-                    Cp = if Option.isSome item then 0 else 2000
+                    Amount = if Option.isSome item then 0 else 2000
                     Item = item
                     For = "carrying his nets"
                     Made = beach.Clock
@@ -154,7 +154,7 @@ let tests =
                         Description = "a pelt"
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some 200
+                        Worth = Some 2
                         Destination = Destination "mira"
                         Quantity = 1 }
 
@@ -167,7 +167,7 @@ let tests =
                               Description = "a dagger"
                               Category = ItemCategory.Weapon
                               SrdKey = Some "dagger"
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "mira"
                               Quantity = 1 } ]
 
@@ -255,7 +255,7 @@ let tests =
                               Description = "a lantern"
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "old-tam"
                               Quantity = 1 } ]
                   |> fst
@@ -277,7 +277,7 @@ let tests =
           test "a no is narrow: everything not asked for still passes" {
               let thing = Asked.Favour.Thing lantern
               Expect.isEmpty (refused thing (TransferItem(net, Destination "mira"))) "another thing of his"
-              Expect.isEmpty (refused thing (PromiseReward(tamId, 500, None, "a job"))) "a reward"
+              Expect.isEmpty (refused thing (PromiseReward(tamId, 5, None, "a job"))) "a reward"
               Expect.isEmpty (refused Asked.Favour.Reward (TransferItem(lantern, Destination "mira"))) "a gift"
               Expect.isEmpty (refused Asked.Favour.Deed (SetAttitude(tamId, Hostile))) "his attitude may cool"
           }
@@ -285,7 +285,7 @@ let tests =
           test "no to a deed or a reward" {
               Expect.isNonEmpty (refused Asked.Favour.Deed (SetAttitude(tamId, Friendly))) "no warming"
               Expect.isNonEmpty (refused Asked.Favour.Deed (AddCondition(tamId, Charmed, None))) "not charmed"
-              Expect.isNonEmpty (refused Asked.Favour.Reward (PromiseReward(tamId, 500, None, "a job"))) "no promise"
+              Expect.isNonEmpty (refused Asked.Favour.Reward (PromiseReward(tamId, 5, None, "a job"))) "no promise"
           }
 
           test "a no yields to a won party roll" {
@@ -294,23 +294,6 @@ let tests =
                       Won = true }
 
               Expect.isEmpty (rejected won [ TransferItem(lantern, Destination "mira") ]) "won on the dice"
-          }
-
-          test "a yes: the legality question does not judge exactly that again" {
-              let give item = TransferItem(item, Destination "mira")
-              let asked answer op = Legality.asked (denials answer [ talk ]) [ op ] beach op
-              let yes favour = Some(said favour true)
-              let thing = yes (Asked.Favour.Thing lantern)
-              Expect.isSome (asked None (give lantern)) "asked without an answer"
-              Expect.isNone (asked thing (give lantern)) "he agreed to it"
-              Expect.isSome (asked thing (give net)) "not to the net"
-              Expect.isSome (asked thing (ChangeGold(miraId, 500))) "nor to coin"
-              Expect.isSome (asked (yes Asked.Favour.Deed) (give lantern)) "a deed is not a gift"
-
-              let promise = PromiseReward(tamId, 500, None, "a job")
-              Expect.isSome (asked None promise) "a promise is asked about"
-              Expect.isNone (asked (yes Asked.Favour.Reward) promise) "unless he agreed to one"
-              Expect.isSome (asked (Some(said (Asked.Favour.Thing lantern) false)) (give net)) "a no exempts nothing"
           }
 
           test "a yes makes the act the words wrote for them their own (#249)" {
@@ -338,7 +321,7 @@ let tests =
               let thing = Some(said (Asked.Favour.Thing lantern) true)
               Expect.isTrue (Asked.settle thing [ puppet ]).Head.Kind.IsImpossible "a yes to a thing licenses no act"
 
-              let promise = PromiseReward(tamId, 5000, None, "a job")
+              let promise = PromiseReward(tamId, 50, None, "a job")
 
               let ruby =
                   CreateItem
@@ -346,14 +329,14 @@ let tests =
                         Description = "a ruby"
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some 5000
+                        Worth = Some 50
                         Destination = Destination "mira"
                         Quantity = 1 }
 
               for favour in [ Asked.Favour.Thing lantern; Asked.Favour.Deed ] do
                   let page = denials (Some(said favour true)) [ talk; puppet ]
 
-                  for op in [ ChangeGold(miraId, 5000); ruby; promise ] do
+                  for op in [ ChangeGold(miraId, 50); ruby; promise ] do
                       let reasons = rejected page [ op ]
                       Expect.isNonEmpty reasons $"{favour}: {op}"
 
@@ -370,16 +353,6 @@ let tests =
               Expect.isEmpty
                   (rejected (denials (Some(said Asked.Favour.Reward true)) [ talk; puppet ]) [ promise ])
                   "the promise he agreed to"
-          }
-
-          test "a yes for a fair price settles nothing when the price was rejected" {
-              let yes = Some(said (Asked.Favour.Thing lantern) true)
-              let kept rejected = Asked.paidFor beach rejected yes
-              Expect.equal (kept []) yes "nothing rejected"
-              Expect.equal (kept [ SetFact("!!!", "x"); ChangeGold(miraId, 500) ]) yes "nothing the party gives"
-              Expect.isNone (kept [ ChangeGold(miraId, -5000) ]) "coin she does not have"
-              Expect.isNone (kept [ TransferItem(ItemId "rope", Destination "old-tam") ]) "goods for him"
-              Expect.equal (kept [ ChangeGold(tamId, -500) ]) yes "his own coin is not the party's price"
           }
 
           test "a hidden thing cannot be asked for, though its holder knows they have it" {

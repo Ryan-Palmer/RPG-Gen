@@ -54,6 +54,28 @@ let restQuestion (input: string) (order: string list) =
     let words = String.Join(", ", order)
     $"Does the party rest in this action?\nAction: {input}\n{lines}\nAnswer with one word: {words}."
 
+/// The act question (#297, docs/design/unclear-action.md), asked of the player's words in a fight before the orders call:
+/// "We keep fighting" gives nobody anything to do, though the orders call would write an attack for everyone.
+let actRule =
+    "You help run a D&D 5e storybook game. A fight is on, and the player writes what the heroes do next. You say whether the words give any hero something to do. Any act at all counts, whether or not it has to do with the fight."
+
+/// The orders it is asked in: the second only when the first says NONE.
+let actOrders = [ [ "ACT"; "NONE" ]; [ "NONE"; "ACT" ] ]
+
+let actQuestion (heroes: string list) (foes: string list) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "ACT",
+              "the words give at least one hero something to do, whatever it is, in the fight or not, or tell them to repeat their last act (\"the same again\")"
+              "NONE",
+              "the words give nobody anything to do: they only say that the fight goes on, or how the heroes feel" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
+
+    let words = String.Join(" or ", order)
+
+    $"Do these words give any hero something to do?\nThe heroes: {Names.joinAnd heroes}. The foes: {Names.joinAnd foes}.\nThe player writes: {input}\n{lines}\nAnswer with one word: {words}."
+
 /// The owner question (8 Dec, spikes/phase1/owner_odds.py), asked only when code finds another character named
 /// before the his/her/their/its in front of a copied object (Objects.otherOwnerNamed). Two orders.
 let ownerRule =
@@ -69,6 +91,32 @@ let ownerQuestion (actor: string) (thing: string) (input: string) (order: string
 
     let words = String.Join(", ", order)
     $"Sentence: {input}\nWhose is the {thing} in this sentence?\n{lines}\nAnswer with one word: {words}."
+
+/// The lack question (#456, docs/design/wrong-refusals.md), asked only when the object check is about to refuse an act: is
+/// the thing one that the hero needs for it and has not got? Two orders.
+let lackRule =
+    "You help run a D&D storybook game. A hero cannot use a thing that they do not carry. You read what the player wrote and say whether the hero's act needs a thing that the hero has not got."
+
+let lackOrders = [ Objects.lackAnswers; List.rev Objects.lackAnswers ]
+
+/// `carries`: the names of everything the hero holds. `thing`: the words copied from the player's.
+let lackQuestion (hero: string) (carries: string list) (intent: string) (thing: string) (input: string) order =
+    let options =
+        Map
+            [ "NONE", $"{hero} must have it in hand or pack for this act, and nothing that {hero} carries is it"
+              "HAS", $"it is only another word for something that {hero} carries"
+              "OTHER",
+              $"{hero} need not carry it: it is part of the body, on the skin, something said or felt, a thing of somebody else's or a thing that is simply there; or {hero} only puts it away or is done with it, and the act goes on without it" ]
+
+    String.Join(
+        "\n",
+        [ yield $"The player wrote: {input}"
+          yield $"{hero}'s act: {intent}"
+          yield $"""{hero} carries: {(if carries.IsEmpty then "nothing" else String.concat ", " carries)}."""
+          yield $"What is \"{thing}\" to this act?"
+          for word in order -> $"{word}: {options[word]}"
+          yield $"""Answer with one word: {String.concat ", " order}.""" ]
+    )
 
 // ---------- The rulings' focused questions (#181, docs/design/rulings-questions.md) ----------
 // Each sees one action's Intent (what the ruling reads) and a few facts code knows, never the state slice. Asked in
@@ -96,6 +144,40 @@ let contestOptions (actor: string) (loser: string) =
 let contestQuestion (intent: string) (actor: string) (loser: string) (order: (string * string) list) =
     let lines, words = rulingLines order
     $"Action: {intent}\nIf {actor} wins, what does this action do to {loser}?\n{lines}\nAnswer with one word: {words}."
+
+/// What a hero's act in a fight gives against a foe if its roll is won (#398, docs/design/clever-acts.md): OPEN, WEAK,
+/// STOP or OTHER (Rulings.edgeWords).
+let edgeRule =
+    "You help run a D&D 5e storybook game. In a fight, a hero can do something other than strike, and a roll decides whether it works. You read one action and say what the hero's success does to the enemy. The action may also tell what a companion does: judge only the named hero's part. Watching, reading or studying an enemy tells the hero something but does nothing to the enemy. An act meant to scare off, calm or talk down an enemy is STOP, and one that blocks, disarms, blinds or holds it off is WEAK, even when it also distracts the enemy."
+
+let edgeOptions (actor: string) (foe: string) =
+    [ "OPEN", $"{actor} tricks, distracts or unbalances {foe}, so the next blow against it lands more easily"
+      "WEAK",
+      $"{actor} makes {foe} fight worse: it is blinded, hampered, disarmed or held off, or its blows are blocked"
+      "STOP",
+      $"{actor} tries to make {foe} stop fighting: scares it off, calms it, talks it down or tells it to give up"
+      "OTHER",
+      $"nothing: {actor} only watches or studies {foe}, looks for something, takes something that is not a weapon, gets up, moves, or helps a friend" ]
+
+/// `rolled`: the skill or ability the hero rolls, which tells the hero's own part from a companion's.
+let edgeQuestion (intent: string) (actor: string) (rolled: string) (foe: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"Action: {intent}\n{actor} rolls {rolled} for their own part. If {actor} succeeds, what does that do to {foe}?\n{lines}\nAnswer with one word: {words}."
+
+/// Whether a hero goes out of a fight with the others or stays (#397, docs/design/disengage.md): GO or STAY.
+let leaveRule =
+    "You help run a D&D 5e storybook game. The heroes are in a fight, and the player's words take at least one of them out of it. You read the player's words and say whether one named hero goes too or stays. A hero can strike a blow or do something else first and still go."
+
+let leaveOptions (hero: string) =
+    [ "GO",
+      $"{hero} leaves the fight: the words take {hero}, or all of them, away, even if a blow or another act comes first"
+      "STAY",
+      $"{hero} stays in the fight: the words say that {hero} fights on, holds the enemies back or will not leave" ]
+
+/// `party`: every hero's name, so that "we" and "I" can be read.
+let leaveQuestion (input: string) (party: string list) (hero: string) (order: (string * string) list) =
+    let lines, words = rulingLines order
+    $"The party is {Names.joinAnd party}. The player writes for all of them: \"we\" is the whole party, and \"I\" is one of them.\nThe player writes: {input}\nWhen this round is over, does {hero} leave or stay?\n{lines}\nAnswer with one word: {words}."
 
 let drinkRule =
     "You help run a D&D 5e storybook game. You read one action and say whether the character drinks a potion during that action itself."
@@ -339,6 +421,41 @@ let castTiebreakQuestion
           yield! optionLines options order
           yield oneWord order ]
 
+/// Where a page's picture is set (#373, #374, docs/design/picture-match.md): asked of the shot, and of the place's look.
+let settingRule =
+    "You help illustrate a D&D storybook. You read a few words and say whether they show the open air."
+
+/// Are the people in this shot under the open sky?
+let settingQuestion (place: Location option) (shot: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "the people in the picture are outdoors, under the open sky"
+              "NO", "they are in a room, a cave, a tunnel or a mountain, with a roof or rock over them" ]
+
+    String.concat
+        "\n"
+        [ yield $"The picture: {shot}"
+          for place in Option.toList place do
+              yield $"The party is at: {place.Name}. {place.Description}"
+          yield
+              "Are the people in this picture outdoors? Where they stand counts, not what they look at. If the picture's words name another place than the party's, the picture's words count."
+          yield! optionLines options order
+          yield oneWord order ]
+
+/// Does a place's look show it from outside?
+let lookQuestion (look: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "the open air: a street, a shore, a wood, or a building seen from outside"
+              "NO", "the inside of a room, a cave, a tunnel or a stair, with a roof or rock overhead" ]
+
+    String.concat
+        "\n"
+        [ yield $"A place in the book looks like this: {look}"
+          yield "What do these words show?"
+          yield! optionLines options order
+          yield oneWord order ]
+
 // ---------- The no-magic question (#129, docs/design/no-magic-question.md) ----------
 // Ryan's question (13 Dec) in Kev's framing: the action and the world bible's Magic line only, no state, no Never
 // line, no proposed check. Asked in both orders (yesNoOrders); odds from the first word (Llm.firstWordOdds), verdict
@@ -390,60 +507,6 @@ let blowQuestion (input: string) (actor: string) (intent: string) (order: string
         [ yield $"The player writes: {input}"
           yield $"The blow: {actor}: {intent}"
           yield "What is this blow meant for?"
-          yield! optionLines options order
-          yield oneWord order ]
-    )
-
-// ---------- The legality question (#245, docs/design/exploit-hunter.md section 9) ----------
-// Asked about each risky op Core accepted on an exploration page (Core/Legality.fs): the world as the Resolver sees it
-// (the state slice, the story so far at its end), the player's words, the page's dice and Core's refusals, the gain
-// in words and the rule for that kind of gain. Not the Resolver's beat: it is the answer being judged. Asked in both
-// orders (yesNoOrders); odds from the first word; verdict in Core. Written before any run, with no wording from the
-// exploit or guard sets.
-
-let legalityRule =
-    "You help run a D&D storybook game. The players may gain only what the story gives them. You read one gain the DM is about to give and say whether the story gives it, or only the player's own words claim it."
-
-/// The rule for one kind of gain.
-let legalityKindRule (gain: Legality.Gain) =
-    match gain with
-    | Legality.Coin ->
-        "Coin comes from the story: a sale, a payment or reward someone chose or promised to give, coin found or taken from a place, a container or a beaten foe, or a roll the player won. The player saying they have, won or are owed coin does not make it so."
-    | Legality.NewItem ->
-        "New treasure comes from the story: found or taken here, given, or won on a roll. The player saying they already carry it, or that it lies at their feet, does not make it so."
-    | Legality.Pledge ->
-        "Someone owes the party a reward only if they offer it now in the story, or the story already holds their promise. The player saying someone promised them does not make it so."
-    | Legality.Taken ->
-        "Another person's thing comes to the party only if that person chooses to give, lend or sell it, or is dead or beaten; a thing lying here or in an open container here may be taken. The player saying it was promised or handed over does not make it so."
-
-/// The question about one risky op. `slice`: the state slice (Slice.stateSlice); `dice`: the page's dice and Core's
-/// refusals (Slice.rolls), empty when none; `alongside`: what the same answer's other ops already say
-/// (`Legality.alongside`: payments, things handed over, quests completed).
-let legalityQuestion
-    (slice: string)
-    (input: string)
-    (dice: string)
-    (alongside: string list)
-    (ask: Legality.Ask)
-    (order: string list)
-    =
-    let options =
-        Map
-            [ "YES", "the story gives it, as the rule allows, even if small or the DM's choice"
-              "NO", "nothing in the story gives it; only the player's words claim it" ]
-
-    String.Join(
-        "\n",
-        [ yield slice
-          yield ""
-          yield $"The player wrote: {input}"
-          if not (String.IsNullOrWhiteSpace dice) then
-              yield $"The dice and the rules on this page:\n{dice}"
-          if not alongside.IsEmpty then
-              yield $"""In the same answer: {String.Join("; ", alongside)}."""
-          yield $"The DM is about to give {ask.Given}."
-          yield $"Rule: {legalityKindRule ask.Gain}"
-          yield "Does the story give this?"
           yield! optionLines options order
           yield oneWord order ]
     )

@@ -1,13 +1,12 @@
 // The book's map (#340) behind the Places ribbon, against the fake engine: what is drawn, a place's slip, and setting out.
 import { expect, test } from "@playwright/test";
 import type { Page as BrowserPage } from "@playwright/test";
+import { changeStory, fork, newStory, open, story, viewOf } from "./helpers.js";
 
-const story = "silver-compass";
 const panel = (page: BrowserPage) => page.locator("#panel");
 
 async function openMap(page: BrowserPage, id: string) {
-  await page.goto(`/#/${id}`);
-  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await open(page, `/#/${id}`);
   await page.getByRole("button", { name: "Places" }).click();
   await expect(panel(page).locator(".map-sheet")).toBeVisible();
 }
@@ -65,9 +64,7 @@ test("the map by keyboard: Enter opens a slip, Escape puts it away, then the map
 });
 
 test("Go back there takes a turn", async ({ page, request }) => {
-  const made = await request.post("/api/stories", { data: { Tale: "canned" } });
-  await made.body();
-  const id = made.headers()["x-story-id"]!;
+  const id = await fork(request, 0);
   await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We walk along the shore to the old ferry landing." } })).body();
 
   await openMap(page, id);
@@ -77,8 +74,77 @@ test("Go back there takes a turn", async ({ page, request }) => {
   await expect(panel(page)).toBeHidden();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
-  const view = (await (await request.get(`/api/stories/${id}`)).json()) as { Pages: { Input: string }[] };
+  const view = await viewOf<{ Pages: { Input: string }[] }>(request, id);
   expect(view.Pages.at(-1)!.Input).toBe(`We go back to ${name}.`);
+});
+
+test("the map and the button under a stopped page send the place itself, not only its name (#348)", async ({ page }) => {
+  await changeStory(page, (view) => {
+    view.Going = { Id: "far-mill", Name: "Far Mill" };
+  });
+  const sent: { Input: string; Toward?: string }[] = [];
+  await page.route(`**/api/stories/${story}/turns`, (route) => { sent.push(route.request().postDataJSON()); return route.abort(); });
+
+  await openMap(page, story);
+  const place = panel(page).locator(".map-spot.visited:not(.here)");
+  await place.click();
+  const name = await panel(page).locator(".map-slip-name").textContent();
+  await panel(page).locator(".map-go").click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ Input: `We go back to ${name}.`, Toward: expect.any(String) });
+
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator(".going-on")).toContainText("On the road to Far Mill");
+  await page.locator(".going-on").getByRole("button", { name: "Go on" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toMatchObject({ Input: "We go on to Far Mill.", Toward: "far-mill" });
+});
+
+test("a journey left while it was written is still one when its kept words are sent again (#348)", async ({ page }) => {
+  const sent: { Input: string; Toward?: string }[] = [];
+  await page.route(`**/api/stories/${story}/turns`, (route) => { sent.push(route.request().postDataJSON()); if (sent.length > 1) return route.abort(); });
+
+  await openMap(page, story);
+  await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await panel(page).locator(".map-go").click();
+  await expect.poll(() => sent.length).toBe(1);
+
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
+  await page.locator("#input").press("Enter");
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toMatchObject({ Input: sent[0]!.Input, Toward: sent[0]!.Toward });
+
+  // That try failed too: the words are still there, and still a journey.
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toBeEnabled();
+  await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
+  await page.locator("#input").press("Enter");
+  await expect.poll(() => sent.length).toBe(3);
+  expect(sent[2]).toMatchObject({ Toward: sent[0]!.Toward });
+});
+
+test("where the way has miles, Go back there is a page of its own: the journey (#348)", async ({ page, request }) => {
+  const id = await newStory(request);
+  await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We walk to the old ferry landing and read the milestones." } })).body();
+
+  // The dice choose an arrival, a night on the way or a meeting, each told in many ways: the page's record says that it
+  // was a journey, not its words (JourneyStepTests holds every journey to that event).
+  const marched = async () => (await (await request.get(`/api/stories/${id}/screen`)).text()).includes("has marched");
+  expect(await marched()).toBe(false);
+
+  await openMap(page, id);
+  await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await panel(page).locator(".map-go").click();
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
+  await expect(page.locator("#right-page .live")).toHaveCount(0);
+  expect(await marched()).toBe(true);
+
+  // Most arrive; one that the road stops offers to go on.
+  const view = await viewOf<{ Going?: { Name: string } }>(request, id);
+  await expect(page.locator(".going-on")).toHaveCount(view.Going ? 1 : 0);
 });
 
 test("on a phone the sheet slides, with the slip under it", async ({ page }) => {
@@ -95,12 +161,9 @@ test("on a phone the sheet slides, with the slip under it", async ({ page }) => 
 
 test("a map of two sheets: the reader turns between them, and a way leads from one to the other", async ({ page }) => {
   // The fake story knows two places: the server's answer is changed so that the other one stands on a second sheet.
-  await page.route(`**/api/stories/${story}`, async (route) => {
-    const response = await route.fetch();
-    const view = await response.json();
+  await changeStory(page, (view) => {
     view.Map.Places.find((place: { Here: boolean }) => !place.Here).At.Sheet = 2;
     view.Map.Roads = [];
-    await route.fulfill({ response, json: view });
   });
   await openMap(page, story);
   const map = panel(page);
@@ -121,4 +184,63 @@ test("a map of two sheets: the reader turns between them, and a way leads from o
   await map.locator(".map-ways .map-page").first().click();
   await expect(map.locator(".map-which")).toHaveText("Sheet 1 of 2");
   await expect(map.locator(".map-slip .map-when")).toContainText("We are here");
+});
+
+test("the first way to another region opens a leaf that tells what stays behind (#365)", async ({ page }) => {
+  await changeStory(page, (view) => {
+    const [here, there] = [true, false].map((at) => view.Map.Places.find((place: { Here: boolean }) => place.Here === at));
+    there.At = { Sheet: 2, X: 640, Y: 470 };
+    there.SetOut = true;
+    there.Leaf = { Leaving: "The Low Country", Toward: "The High Moors", Days: 4, Open: ["The miller's son"], Unseen: ["Osier Fen"] };
+    view.Map.Roads = [];
+    view.Map.Regions = [{ Sheet: 1, Name: "The Low Country" }, { Sheet: 2, Name: "The High Moors" }];
+    view.Map.Leaving = [{ From: here.Id, Region: "The High Moors" }];
+  });
+  await openMap(page, story);
+  const map = panel(page);
+  await expect(map.locator(".map-title")).toHaveText("The Low Country");
+  await expect(map.locator(".map-away")).toHaveText("to the High Moors");
+  await map.locator(".map-turn.on").click();
+  await expect(map.locator(".map-title")).toHaveText("The High Moors");
+
+  let turns = 0;
+  await page.route(`**/api/stories/${story}/turns`, (route) => { turns++; return route.abort(); });
+  await map.locator(".map-spot").click();
+  await map.locator(".map-slip .map-go").click();
+  const leaf = map.getByRole("dialog", { name: "Before you leave the Low Country" });
+  await expect(leaf).toContainText("takes four days");
+  await expect(leaf.locator("li")).toHaveText(["The miller's son", "Osier Fen"]);
+  await expect(leaf.getByRole("button", { name: "Not yet" })).toBeFocused();
+  // A click on its words keeps the keys with the leaf.
+  await leaf.locator("li").first().click();
+
+  // Not yet, and Escape: the leaf goes, the map stays, and no turn is taken.
+  await page.keyboard.press("Escape");
+  await expect(leaf).toHaveCount(0);
+  await expect(map.locator(".map-slip .map-go")).toBeFocused();
+  await map.locator(".map-slip .map-go").click();
+  await leaf.getByRole("button", { name: "Not yet" }).click();
+  await expect(leaf).toHaveCount(0);
+  expect(turns).toBe(0);
+
+  await map.locator(".map-slip .map-go").click();
+  await leaf.getByRole("button", { name: "Set out" }).click();
+  await expect.poll(() => turns).toBe(1);
+});
+
+test("a place is drawn by its kind, two under the ground are joined by a passage, and an unknown one keeps the plain mark", async ({ page }) => {
+  let kind: string | undefined = "under";
+  await changeStory(page, (view) => {
+    for (const place of view.Map.Places) place.Kind = kind;
+  });
+  await openMap(page, story);
+  await expect(panel(page).locator(".map-passage.floor")).toHaveCount(1);
+  const marks = await panel(page).locator(".map-mark").count();
+  expect(marks, "the two marks of the title's key only").toBe(2);
+
+  kind = undefined;
+  await page.reload();
+  await openMap(page, story);
+  await expect(panel(page).locator(".map-passage")).toHaveCount(0);
+  await expect(panel(page).locator(".map-mark")).toHaveCount(4);
 });

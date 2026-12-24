@@ -331,6 +331,7 @@ let draw
                                                   Timings = made.Timings
                                                   GpuBefore = made.GpuBefore
                                                   GpuAfter = made.Freed |> Result.toOption
+                                                  WordsOnCpu = made.WordsOnCpu
                                                   Error = made.Freed |> Result.either (fun _ -> None) Some }
                                             | Error error ->
                                                 { Scenario = scenario
@@ -344,6 +345,7 @@ let draw
                                                   Timings = Map.empty
                                                   GpuBefore = 0
                                                   GpuAfter = None
+                                                  WordsOnCpu = None
                                                   Error = Some error }
 
                                         Jsonl.append (drawnFile folder) line
@@ -353,6 +355,8 @@ let draw
                                             |> Map.toList
                                             |> List.map (fun (stage, seconds) -> $"{stage} {seconds:F1}s")
                                             |> String.concat ", "
+
+                                        line.WordsOnCpu |> Option.iter (printfn "  words read on the CPU: %s")
 
                                         printfn
                                             "  %s p%d %s %s"
@@ -456,6 +460,8 @@ let report
        Judged = judgedName |> Option.defaultValue "judged"
        GitCommit = BuildStamp.current.Commit
        Model = model
+       // The judge's LM Studio engine (#427; omitted when unknown).
+       Runtime = ModelGuard.readRuntime (ModelGuard.runtimePreferencesPath ())
        Repeats = repeats.Length
        QuestionsPerRepeat = answers.Length
        SecondsPerQuestion =
@@ -670,6 +676,11 @@ let compare (repoRoot: string) (baseRuns: string) (newRun: string) (judgedName: 
         eprintfn "%s" error
         2
     | Ok(bases, (newName, newJudged)) ->
+        // The judge's engine: the pictures themselves come from ComfyUI.
+        (bases |> List.map fst) @ [ newName ]
+        |> List.map (RunsRoot.resolve repoRoot)
+        |> SameEngine.warn [ Path.GetFileName(reportFile "" judgedName) |> string ]
+
         let verdictsOf (judged: Vision.Judged list) = Vision.verdicts (Vision.majorities judged)
         let after = verdictsOf newJudged
         let against = bases |> List.map (fun (name, judged) -> name, Vision.pairs (verdictsOf judged) after)

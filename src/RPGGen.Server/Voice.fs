@@ -91,7 +91,7 @@ type private Reader =
     { Speaker: Speech.Speaker
       Who: Who
       Root: Store.StoriesRoot
-      Log: string -> unit }
+      Log: Log.Note -> unit }
 
 type Voice =
     private
@@ -135,7 +135,7 @@ let isOn (voice: Voice) = voice.Reader.IsSome
 
 /// A voice speaking with `speaker`, saving into `root`; `who` says who speaks each quote, and `log` hears why a page or
 /// a person was left without a voice.
-let start (speaker: Speech.Speaker) (who: Who) (root: Store.StoriesRoot) (log: string -> unit) =
+let start (speaker: Speech.Speaker) (who: Who) (root: Store.StoriesRoot) (log: Log.Note -> unit) =
     newVoice (
         Some
             { Speaker = speaker
@@ -161,12 +161,18 @@ let private alone (gate: SemaphoreSlim) (work: unit -> Task<'result>) =
 let private speak (voice: Voice) (reader: Reader) story (page: int option) (recording: Recording) (text: string) clip =
     alone voice.Lane (fun () ->
         task {
+            use span = Telemetry.workSpan "sentence"
+            span.Tag("rpggen.sentence", recording.Sentences)
+            span.Tag("rpggen.voice", if Option.isSome clip then "person" else "narrator")
+
             try
                 use deadline = new CancellationTokenSource(sentenceDeadline text)
                 let clock = Stopwatch.StartNew()
 
                 match! reader.Speaker.Speak text clip (recording.Sentences = 0) deadline.Token with
-                | Error error -> return Error error
+                | Error error ->
+                    span.Fail "not spoken"
+                    return Error error
                 | Ok speech ->
                     said
                         voice.Relay
@@ -182,6 +188,12 @@ let private speak (voice: Voice) (reader: Reader) story (page: int option) (reco
                         |> TaskSeq.fold
                             (fun (pcm: byte array list, first: float option) chunk ->
                                 tell voice.Relay (Pcm chunk)
+
+                                // The page's first sound; a line of the DM's is no page's.
+                                if first.IsNone && recording.Sentences = 0 && page.IsSome then
+                                    Telemetry.sinceReady Telemetry.timeToFirstSound
+                                    Telemetry.tagElapsed "reading" "rpggen.first_sound_seconds"
+
                                 chunk :: pcm, first |> Option.orElse (Some clock.Elapsed.TotalSeconds))
                             (recording.Pcm, None)
 
@@ -194,6 +206,7 @@ let private speak (voice: Voice) (reader: Reader) story (page: int option) (reco
                                 Speaking = recording.Speaking + clock.Elapsed.TotalSeconds
                                 FirstSound = recording.FirstSound |> Option.orElse first }
             with error ->
+                span.Fail "not spoken"
                 return Error error.Message
         })
 
@@ -211,7 +224,7 @@ let private say (voice: Voice) (reader: Reader) story page (recording: Recording
             match! speak voice reader story (Some page) recording text (Some clip) with
             | Ok recording -> return Ok recording
             | Error error ->
-                reader.Log $"story {story}, page {page}: the narrator speaks for {path} ({error})"
+                reader.Log(Log.because $"story {story}, page {page}: the narrator speaks for {path}" error)
 
                 match! speak voice reader story (Some page) recording text None with
                 | Error error -> return Error error
@@ -219,7 +232,7 @@ let private say (voice: Voice) (reader: Reader) story page (recording: Recording
                     try
                         File.Delete(fileOf reader.Root story path)
                     with error ->
-                        reader.Log $"story {story}: {path} could not be deleted ({error.Message})"
+                        reader.Log(Log.because $"story {story}: {path} could not be deleted" error.Message)
 
                     return
                         Ok
@@ -275,6 +288,7 @@ let hurried (voice: Voice) (work: Task) =
 /// take has a deadline of its own and frees the GPU lane after it. Error: none came out.
 let private designed (voice: Voice) (reader: Reader) (takes: int) (description: string) =
     task {
+        use _span = Telemetry.workSpan "newvoice"
         // Never disposed: it has no timer, and `hurried` may cancel it just as it ends.
         let extra, key = new CancellationTokenSource(), Guid.NewGuid()
         voice.Extra[key] <- extra
@@ -367,11 +381,13 @@ let pruneClips (root: Store.StoriesRoot) (story: Store.Story) : Result<unit, str
 /// Who speaks the page's quotes; nobody (the narrator reads it all) when the questions fail.
 let private speakersOf (reader: Reader) story (pages: Page list) =
     task {
+        use _span = Telemetry.workSpan "speakers"
+
         try
             use deadline = new CancellationTokenSource(whoDeadline)
             return! reader.Who pages deadline.Token
         with error ->
-            reader.Log $"story {story}: the narrator reads every line ({error.Message})"
+            reader.Log(Log.because $"story {story}: the narrator reads every line" error.Message)
             return []
     }
 
@@ -390,7 +406,10 @@ let private linesOf (voice: Voice) (reader: Reader) story (narration: string) sp
                     match! clipOf voice reader story sounds person with
                     | Ok clip -> return Some(path, (path, clip))
                     | Error error ->
-                        reader.Log $"story {story}: the narrator speaks for {Id.character person.Id} ({error})"
+                        reader.Log(
+                            Log.because $"story {story}: the narrator speaks for {Id.character person.Id}" error
+                        )
+
                         return None
                 })
             |> TaskSeq.toListAsync
@@ -414,6 +433,7 @@ let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
     | None -> Task.FromResult()
     | Some reader ->
         task {
+            use span = Telemetry.workSpan "reading"
             let page = List.last pages
             let! spoken = speakersOf reader story pages
 
@@ -449,13 +469,15 @@ let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
                                    page = page.Number
                                    audio = audio |}
                         | Error error ->
+                            span.Fail "no audio"
+
                             said
                                 voice.Relay
                                 {| kind = "silent"
                                    story = story
                                    page = page.Number |}
 
-                            reader.Log $"story {story}, page {page.Number}: no audio ({error})"
+                            reader.Log(Log.because $"story {story}, page {page.Number}: no audio" error)
                     })
         }
 
@@ -469,7 +491,7 @@ let sayLine (voice: Voice) (story: string) (text: string) : Task<unit> =
             task {
                 match! speak voice reader story None fresh text None with
                 | Ok _ -> ()
-                | Error error -> reader.Log $"story {story}: the DM's question was not read aloud ({error})"
+                | Error error -> reader.Log(Log.because $"story {story}: the DM's question was not read aloud" error)
 
                 // The line is over: the browsers' player goes idle.
                 said voice.Relay {| kind = "silent"; story = story |}
@@ -478,31 +500,43 @@ let sayLine (voice: Voice) (story: string) (text: string) : Task<unit> =
 /// The voice with another limit on each park (30 s unless set; a park takes about half a second).
 let withParkLimit (limit: TimeSpan) (voice: Voice) = { voice with ParkLimit = limit }
 
-/// Run `draw` with the GPU to itself: after any sentence being spoken, with the voice parked (a park that fails is
-/// logged, and the picture is drawn all the same). /speak brings the voice back on demand.
-let quietWhile (voice: Voice) (log: string -> unit) (draw: unit -> Task<'result>) : Task<'result> =
-    match voice.Reader with
-    | None -> draw ()
-    | Some reader ->
-        alone voice.Lane (fun () ->
+/// Run `work` with the GPU to itself: after any sentence being spoken, and with the voice parked, or why it is not. `ct`
+/// ends the wait for both. /speak brings the voice back on demand.
+let parkedWhile (voice: Voice) (ct: CancellationToken) (work: Result<unit, string> -> Task<'result>) : Task<'result> =
+    task {
+        // For the GPU's lane, then for the voice to be parked.
+        let! parked =
             task {
-                // Bounded: a sidecar that stalls must not hold the lane (and every turn) for ever.
-                let! parked =
-                    task {
-                        use limit = new CancellationTokenSource(voice.ParkLimit)
+                use span = Telemetry.workSpan "wait"
+                span.Tag("rpggen.waited_for", "the voice")
+                do! voice.Lane.WaitAsync ct
 
-                        try
-                            return! (reader.Speaker.Park limit.Token).WaitAsync limit.Token
-                        with error ->
-                            return Error error.Message
-                    }
+                // From here the lane is held: nothing may throw. Bounded, too: a sidecar that stalls must not hold the lane
+                // (and every turn) for ever.
+                try
+                    match voice.Reader with
+                    | None -> return Ok()
+                    | Some reader ->
+                        use limit = CancellationTokenSource.CreateLinkedTokenSource ct
+                        limit.CancelAfter voice.ParkLimit
+                        return! (reader.Speaker.Park limit.Token).WaitAsync limit.Token
+                with error ->
+                    return Error error.Message
+            }
 
-                match parked with
-                | Ok() -> ()
-                | Error error -> log $"the voice could not be parked before a picture: {error}"
+        try
+            return! work parked
+        finally
+            voice.Lane.Release() |> ignore
+    }
 
-                return! draw ()
-            })
+/// `parkedWhile` for a picture: a park that fails is logged, and the picture is drawn all the same.
+let quietWhile (voice: Voice) (log: Log.Note -> unit) (draw: unit -> Task<'result>) : Task<'result> =
+    parkedWhile voice CancellationToken.None (fun parked ->
+        parked
+        |> Result.defaultWith (fun error -> log (Log.because "the voice could not be parked before a picture" error))
+
+        draw ())
 
 // ---------- The fake speaker ----------
 

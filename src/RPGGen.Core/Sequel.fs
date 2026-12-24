@@ -15,6 +15,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
     [ yield StoryBegan(world.Bible, world.PartyLocation)
       yield SecretsCarried(Set.toList secrets)
       yield! world.Scale |> Option.map ScaleKept |> Option.toList
+      if not world.KeptPeople.IsEmpty then
+          yield PeopleKept world.KeptPeople
       yield! world.Locations.Values |> Seq.map LocationCreated
       yield! world.Ways |> List.map WayMeasured
       yield! world.Stops |> List.map RoadStopped
@@ -31,6 +33,8 @@ let private making (secrets: Set<EntityRef>) (world: World) : Event list =
       yield! world.Promises |> List.map PromiseMade
       yield! world.Judged |> Map.toList |> List.map PlaceJudged
       yield! world.Hubs |> Map.toList |> List.map HubJudged
+      yield! world.Kinds |> Map.toList |> List.map KindJudged
+      yield! world.Regions |> List.map RegionOpened
       yield! world.Factions.Values |> Seq.map FactionFounded
       yield! world.Links |> List.map (fun record -> LinkChanged(record, LinkCause.Made))
       yield TimeAdvanced(World.minutes world.Clock)
@@ -215,9 +219,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
 
     let kept = everything |> List.filter (unmet.Contains >> not) |> withNeeds world Set.empty
 
-    let secretNames = unmet |> Set.toList |> List.choose (entityName world)
+    let secrets =
+        unmet
+        |> Set.toList
+        |> List.choose (fun entity -> entityName world entity |> Option.map (fun name -> entity, name))
 
-    let tells (text: string) = not (secretNames |> List.exists (fun name -> PlayersView.named name text))
+    let tells (text: string) = not (secrets |> List.exists (fun secret -> PlayersView.mayTell secret text))
 
     let looks = firstLooks pages
 
@@ -231,9 +238,11 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Kind = if character.Life = Dead then NonPlayer else character.Kind
             Tags = if List.contains character.Id world.Party then character.Tags.Remove "hidden" else character.Tags
             Concept =
-                // A companion's says only their class: joining took the secret role out (#224).
+                // A companion's holds nothing secret: joining took the arc's role out (#224).
+                // Someone given to the arc is who the player says (#331).
                 if character.Joined.IsSome then character.Concept
                 elif unmet.Contains(Character character.Id) then $"someone from \"{title}\" the party never met"
+                elif (StoryArc.given world character.Name).IsSome then character.Concept
                 elif seen.ArcMade.Contains(Character character.Id) then $"someone the party knows from \"{title}\""
                 else character.Concept }
 
@@ -291,6 +300,13 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Weather = world.Weather
             Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
             Hubs = world.Hubs |> Map.filter (fun id _ -> kept.Contains(Location id))
+            Kinds = world.Kinds |> Map.filter (fun id _ -> kept.Contains(Location id))
+            Regions =
+                world.Regions
+                |> List.map (fun region ->
+                    { region with
+                        Places = region.Places |> Set.filter (fun id -> kept.Contains(Location id)) })
+                |> List.filter (_.Places.IsEmpty >> not)
             Promises =
                 Promises.opened world
                 |> List.filter (fun promise ->
@@ -298,6 +314,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
                     && promise.Item |> Option.forall (fun item -> not (unmet.Contains(Item item)))
                     && tells promise.For)
             Factions = world.Factions
+            KeptPeople =
+                world.Given @ world.KeptPeople
+                |> List.filter (fun person ->
+                    world.Characters.Values
+                    |> Seq.exists (fun character ->
+                        StoryArc.sameName character.Name person.Name && not (unmet.Contains(Character character.Id))))
             Ways =
                 world.Ways
                 |> List.filter (fun way -> kept.Contains(Location way.One) && kept.Contains(Location way.Other))
@@ -369,7 +391,7 @@ let ofBook (title: string) (pages: Page list) : Result<Sequel, string> =
                 |> List.filter (fun id -> not (List.contains id world.Party))
                 |> List.map (fun id ->
                     let who = finished.Characters[id]
-                    who.Name, finished.Locations[who.Location].Name)
+                    who.Name, World.placeName finished who.Location)
               Tale = tale
               Known = pages |> List.tryHead |> Option.bind pickedOn |> Option.map List.Cons |> Option.defaultValue []
               Others = [] }
@@ -469,7 +491,7 @@ let private threadOf (sequel: Sequel) : Thread option =
                     promise.Item
                     |> Option.bind (fun item -> World.tryItem item world)
                     |> Option.map _.Name
-                    |> Option.defaultValue (Legality.money promise.Cp)
+                    |> Option.defaultValue (Gold.words promise.Amount)
 
                 Person(who.Id, $"who still owes the party {owed}")))
 

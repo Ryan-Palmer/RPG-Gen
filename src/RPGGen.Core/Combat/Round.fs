@@ -31,6 +31,9 @@ type private State =
     }
 
 let private add (state: State) roll events =
+    // An attack uses up the edges it had (#398).
+    let events = events @ Edges.spent state.Outcome.World roll
+
     { state with
         Outcome =
             { state.Outcome with
@@ -118,17 +121,34 @@ let private attackWithLine
     | false, Near when inOrder -> strike state [ ZoneChanged(foe, Close) ] sources
     | _ -> strike state [] sources
 
-/// `attackWithLine` with a weapon, or with None the attacker's first line or an Unarmed Strike.
-let private attackTarget (rng: Rng) start (state: State) (attacker: Combatant) targetId weapon =
+/// `attackWithLine` with a weapon, or with None the attacker's first line or an Unarmed Strike. `carried`: the spell that
+/// lands with the blow, if any (#405).
+let private attackCarrying carried (rng: Rng) start (state: State) (attacker: Combatant) targetId weapon =
     let world = state.Outcome.World
 
-    attackWithLine
-        start
-        state
-        attacker
-        targetId
-        (Sheet.attackWith world world.Characters[attacker.Id] weapon)
-        (fun world actor target -> Mechanics.strike rng world actor target weapon)
+    let struck =
+        attackWithLine
+            start
+            state
+            attacker
+            targetId
+            (Sheet.attackWith world world.Characters[attacker.Id] weapon)
+            (fun world actor target -> Mechanics.strikeFor carried rng world actor target weapon)
+
+    match carried, List.rev struck.Outcome.Rolls with
+    | Some(spell, _), blow :: before ->
+        let rolls, events = Mechanics.landSpell rng struck.Outcome.World spell blow
+
+        { struck with
+            Outcome =
+                { struck.Outcome with
+                    World = Evolve.fold struck.Outcome.World events
+                    Rolls = List.rev before @ rolls
+                    Events = struck.Outcome.Events @ events } }
+    | _ -> struck
+
+let private attackTarget rng start state attacker targetId weapon =
+    attackCarrying None rng start state attacker targetId weapon
 
 /// A foe's attacks on its turn (#346), all at one target: at Hard its whole Multiattack (`Sheet.turnAttacks`), else one.
 /// The next is made only after an attack that left the target standing: a foe that spent the turn closing in has no
@@ -160,6 +180,58 @@ let private foeAttacks (rng: Rng) start (state: State) (attacker: Combatant) tar
         (state, true)
     |> fst
 
+/// A foe with nobody to fight keeps on guard.
+let private onGuard (state: State) (attacker: Combatant) =
+    let state = fallback state attacker.Id
+
+    { add state (Unrolled attacker.Id) [] with
+        Dodgers = state.Dodgers.Add attacker.Id }
+
+/// A foe's breath (#407, docs/design/dragon-breath.md): it catches every hero standing, or from Far off the turn is spent
+/// coming Near. The damage is rolled once, then a saving throw for each, half on a success; every die is the foe's.
+let private breatheTurn (rng: Rng) (start: Combat) (state: State) (attacker: Combatant) (actor: Character) =
+    let world = state.Outcome.World
+    let combat = currentCombat state start
+    let zone = combatantOf combat attacker.Id |> Option.bind _.Zone
+
+    match Srd.breathOf actor.StatBlock, standingOn world combat PartySide with
+    | None, _ -> add state (Refused(actor.Id, "it has no such breath")) []
+    | _, [] -> onGuard state attacker
+    | _, nearest :: _ when zone = Some Far ->
+        add state (Closed(actor.Id, nearest.Id, Near)) [ ZoneChanged(actor.Id, Near) ]
+    | Some breath, caught ->
+        let _, full = Rng.roll rng breath.Damage
+
+        let spent =
+            ResourceGranted(
+                actor.Id,
+                Srd.BreathPool,
+                { Current = 0
+                  Max = 1
+                  Recharge = Never }
+            )
+
+        caught
+        |> List.fold
+            (fun (state: State, before) hero ->
+                let world = Evolve.fold state.Outcome.World before
+                let target = world.Characters[hero.Id]
+                // A Dodge helps Dexterity saves only.
+                let asked = if breath.Save = Dexterity && dodges state target then Advantage else Normal
+                let roll = Checks.checkDc rng world target (SavingThrow breath.Save) breath.Dc asked
+
+                let amount =
+                    match roll with
+                    | Checked(_, _, _, _, true) -> full / 2
+                    | _ -> full
+
+                let hurt =
+                    Harm.damageRolled rng world false target amount breath.DamageType $"{actor.Name}'s {breath.Name}"
+
+                add state roll (before @ hurt), [])
+            (state, [ spent ])
+        |> fst
+
 let private attackTurn
     (rng: Rng)
     (start: Combat)
@@ -170,6 +242,7 @@ let private attackTurn
     (intent: string)
     (targetId: CharacterId)
     weapon
+    carried
     =
     let world = state.Outcome.World
     let combat = currentCombat state start
@@ -189,11 +262,7 @@ let private attackTurn
         else
             match foeTarget world combat with
             | Some other -> foeAttacks rng start (fallback state attacker.Id) attacker other weapon
-            | None ->
-                let state = fallback state attacker.Id
-
-                { add state (Unrolled attacker.Id) [] with
-                    Dodgers = state.Dodgers.Add attacker.Id }
+            | None -> onGuard state attacker
     | PartySide ->
         let fellThisRound =
             standingAtStart.Contains targetId
@@ -202,7 +271,7 @@ let private attackTurn
 
         if fellThisRound then
             match partyRetarget world combat with
-            | Some other -> attackTarget rng start (fallback state attacker.Id) attacker other weapon
+            | Some other -> attackCarrying carried rng start (fallback state attacker.Id) attacker other weapon
             | None -> add (fallback state attacker.Id) (Skipped(attacker.Id, "no foe left standing")) []
         else
             // The party's guards, as outside a fight (Mechanics.step), plus the side: never a party combatant.
@@ -221,7 +290,7 @@ let private attackTurn
                 target.Attitude <> Hostile && not (Cues.namesSomeone target.Name (Id.character target.Id) intent)
                 ->
                 refuse $"there is no such foe here ({target.Name} is not hostile)"
-            | Some _ -> attackTarget rng start state attacker targetId weapon
+            | Some _ -> attackCarrying carried rng start state attacker targetId weapon
 
 /// Flurry of Blows in a fight (#27; SRD 5.2.1: 1 Focus Point, two Unarmed Strikes as a Bonus Action). The foe is
 /// the one named if it still stands; one that fell this round, or none named, gives another (Close ones first).
@@ -285,6 +354,36 @@ let private flurry
 
         if standing first.Outcome.World foe then attackTarget rng start first attacker foe None else first
 
+/// A hero in hiding who did something to a foe, or cast a spell, is seen (`Edges.shown`). `before`: the state as the turn began.
+let private revealed (attacker: Combatant) (order: PlannedAction) (before: State) (state: State) =
+    let answer = RulingAnswers.tryFind state.Answers order
+    let rolls = state.Outcome.Rolls |> List.skip before.Outcome.Rolls.Length
+
+    let events =
+        if attacker.Side = PartySide then Edges.shown answer state.Outcome.World order rolls else []
+
+    { state with
+        Outcome =
+            { state.Outcome with
+                World = Evolve.fold state.Outcome.World events
+                Events = state.Outcome.Events @ events } }
+
+/// A hero's won act gives its edge (#398). `before`: the state as the turn began.
+let private edged (start: Combat) (attacker: Combatant) (order: PlannedAction) (before: State) (state: State) =
+    match List.tryLast state.Outcome.Rolls with
+    | Some roll when attacker.Side = PartySide ->
+        let answer = RulingAnswers.tryFind state.Answers order
+        let began = before.Outcome.World, currentCombat before start
+        let events, demanded = Edges.won answer began (currentCombat state start) order roll
+
+        { state with
+            Outcome =
+                { state.Outcome with
+                    World = Evolve.fold state.Outcome.World events
+                    Events = state.Outcome.Events @ events
+                    Demanded = state.Outcome.Demanded @ Option.toList demanded } }
+    | _ -> state
+
 let private takeTurn
     (streamOf: CharacterId -> Rng)
     (start: Combat)
@@ -329,6 +428,7 @@ let private takeTurn
     | Dodge _ ->
         { add state (Unrolled actor.Id) [] with
             Dodgers = state.Dodgers.Add actor.Id }
+    | Breathe _ -> breatheTurn rng start state attacker actor
     | NoRoll _ -> add state (Unrolled actor.Id) []
     | Impossible reason -> add state (Refused(actor.Id, reason)) []
     | TakeRest _ -> add state (Refused(actor.Id, "there is no resting in a fight")) []
@@ -358,10 +458,9 @@ let private takeTurn
             let foe = foeOf attacker opponentId
 
             let zone =
-                if check = SkillCheck Athletics && (combatantOf combat foe).IsSome then
-                    zoneBetween combat attacker opponentId
-                else
-                    Close
+                match check with
+                | OfStrength when (combatantOf combat foe).IsSome -> zoneBetween combat attacker opponentId
+                | _ -> Close
 
             match zone with
             | Far -> add state (Closed(actor.Id, opponentId, Near)) [ ZoneChanged(foe, Near) ]
@@ -370,7 +469,8 @@ let private takeTurn
             | Near -> contest [ ZoneChanged(foe, Close) ]
             | Close -> contest []
         | _ -> add state (Refused(actor.Id, "the opponent is not here")) []
-    | Attack(targetId, weapon) -> attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon
+    | Attack(targetId, weapon) ->
+        attackTurn rng start standingAtStart state attacker actor order.Intent targetId weapon None
     // A class feature (#27): code's guards and `UseFeature.useFeature`, every die from the user's stream.
     | UseFeature(feature, target) ->
         let combat = currentCombat state start
@@ -398,6 +498,12 @@ let private takeTurn
                         Dodgers = state.Dodgers.Add actor.Id }
                 else
                     state
+    // A spell that lands with a weapon's hit (#405) is an attack that carries it, with an attack's guards and zones.
+    | Cast(SpellId(Spells.Carried carried), target :: _) when attacker.Side = PartySide ->
+        match Mechanics.readySwing world actor order.Intent carried [] (Some target) with
+        | Error reason -> add state (Refused(actor.Id, reason)) []
+        | Ok weapon ->
+            attackTurn rng start standingAtStart state attacker actor order.Intent target weapon (Some carried)
     // A cast (#119): code's guards and `CastSpell.cast`, every die from the caster's stream. §8.2's range to zone
     // is not built: a spell reaches any foe in the fight, and a touch spell does not move the caster in.
     | Cast(spell, targets) ->
@@ -436,27 +542,6 @@ let private takeTurn
             | left -> cast (fallback state attacker.Id) left
         | _ -> cast state targets
 
-/// Where the party flees this round (§3.2: the party leaves together): Ok when every party member who can act
-/// has a Flee order through the same visible exit from here; otherwise the reason each Flee order is refused.
-let private fleeing (world: World) (start: Combat) (first: PlannedAction list) =
-    let towards =
-        actors world start PartySide
-        |> List.map (fun id ->
-            first
-            |> List.tryPick (fun order ->
-                match order.Kind with
-                | Flee toward when order.Actor = id -> Some toward
-                | _ -> None))
-
-    match towards |> List.choose id |> List.distinct with
-    | [ toward ] when towards |> List.forall Option.isSome ->
-        if Commands.exits world |> List.exists (fun exit -> exit.To = toward) then
-            Ok toward
-        else
-            Error "there is no such way out of here"
-    | [] -> Error "nobody flees"
-    | _ -> Error "the party leaves together, by one way out"
-
 /// Whether the party yields this round (§3.2): Ok when every party member who can act has a Yield order.
 let private yielding (world: World) (start: Combat) (first: PlannedAction list) =
     let yields =
@@ -467,31 +552,59 @@ let private yielding (world: World) (start: Combat) (first: PlannedAction list) 
     elif List.exists id yields then Error "the party yields together"
     else Error "nobody yields"
 
-/// The party leaves at the round's end, after every turn (§3.2). Each foe Close to the party that can act makes
-/// one opportunity attack on the weakest standing member as the party leaves its reach (#109, Ryan's call: by the
-/// rules; pursuit is the DM's, not code's). If anyone is still standing, the party moves (the fallen are carried)
-/// and the fight ends Fled, with XP for the foes already beaten (#360); if nobody is, the fight goes to `close` (PartyFell).
-let private leave (streamOf: CharacterId -> Rng) (start: Combat) (state: State) (toward: LocationId) =
+/// The Monk's features that hold a Disengage of their own (their Focus Point is checked where they are offered).
+let private freeDisengage (order: PlannedAction) =
+    match usableOf order.Kind with
+    | Some entry -> entry.Key = "patient-defense" || entry.Key = "step-of-the-wind"
+    | None -> false
+
+/// Whether this member leaves with no parting hit (#397, Ryan: "Yes, no parting hits"): one with no other act takes the
+/// SRD's Disengage, and so does one whose act came to nothing on their turn (refused, or no foe left for it).
+let private disengages (orders: PlannedAction list) (turns: (CharacterId * RollResult list) list) id =
+    let own = orders |> List.filter (fun order -> order.Actor = id)
+
+    let cameToNothing =
+        turns
+        |> List.exists (fun (who, rolls) ->
+            who = id && not rolls.IsEmpty && rolls |> List.forall (fun roll -> roll.IsRefused || roll.IsSkipped))
+
+    not (own |> List.exists Leaving.takesAction) || cameToNothing || own |> List.exists freeDisengage
+
+/// The party leaves at the round's end, after every turn (§3.2). Each foe that was Close to the party when the
+/// round began, and still is, and can act makes one opportunity attack as the party leaves its reach (#109, Ryan's call:
+/// by the rules; pursuit is the DM's, not code's), on the weakest standing member who did something else than leave
+/// (`disengages`). One who cannot act is carried, which provokes nobody. A foe that only closed in during
+/// the round makes none (#397). If anyone is still standing, the party moves (the fallen are carried)
+/// and the fight ends Fled, with XP for the foes already beaten (#360); if nobody is, or no foe is, the fight goes to
+/// `close` (PartyFell, or Won with the party still here: there is nothing left to run from).
+let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: State) (toward: LocationId) =
     let combat = currentCombat state start
+
+    let closeAtStart id = combatantOf start id |> Option.exists (fun foe -> foe.Zone = Some Close)
 
     let attacked =
         standingOn state.Outcome.World combat FoeSide
         |> List.filter (fun foe ->
             foe.Zone = Some Close
+            && closeAtStart foe.Id
             && state.Outcome.World.Characters.TryFind foe.Id
                |> Option.exists (fun character -> Sheet.canAct character && character.Attitude = Hostile))
         |> List.fold
             (fun (state: State) foe ->
                 let world = state.Outcome.World
 
-                match foeTarget world (currentCombat state start) with
+                let exposed id = Sheet.canAct world.Characters[id] && not (disengages orders state.Outcome.Turns id)
+
+                match foeTargetAmong exposed world (currentCombat state start) with
                 | Some target -> attackTarget (streamOf foe.Id) start state foe target None
                 | None -> state)
             state
 
     let world = attacked.Outcome.World
 
-    if standingOn world (currentCombat attacked start) PartySide |> List.isEmpty then
+    let nobodyLeft side = standingOn world (currentCombat attacked start) side |> List.isEmpty
+
+    if nobodyLeft PartySide || nobodyLeft FoeSide then
         attacked
     else
         // The fight's rounds reach the clock and its timers go with the party (#142).
@@ -520,7 +633,10 @@ let private turn
     let world = state.Outcome.World
 
     match Mechanics.standUp world.Characters[attacker.Id] order.Kind with
-    | [] -> takeTurn streamOf start standingAtStart leaving surrender state attacker order
+    | [] ->
+        takeTurn streamOf start standingAtStart leaving surrender state attacker order
+        |> revealed attacker order state
+        |> edged start attacker order state
     | standing ->
         let stood =
             { state with
@@ -530,7 +646,10 @@ let private turn
                         Events = state.Outcome.Events @ standing }
                 Stood = state.Stood.Add attacker.Id }
 
-        let taken = takeTurn streamOf start standingAtStart leaving surrender stood attacker order
+        let taken =
+            takeTurn streamOf start standingAtStart leaving surrender stood attacker order
+            |> revealed attacker order stood
+            |> edged start attacker order stood
 
         match List.tryLast taken.Outcome.Rolls with
         | Some(Refused(who, _) as refused) when who = attacker.Id -> add state refused []
@@ -585,7 +704,8 @@ let private emptyState (answers: RulingAnswers) (difficulty: StoryDifficulty opt
           Events = []
           Fallbacks = []
           Added = []
-          Turns = [] }
+          Turns = []
+          Demanded = [] }
       Dodgers = Set.empty
       Stood = Set.empty
       Answers = answers
@@ -613,9 +733,15 @@ let private refuseNoFight (orders: PlannedAction list) (state: State) =
     |> _.Outcome
 
 let private startPlan deathSaves streamOf (world: World) (start: Combat) (orders: PlannedAction list) =
+    let leaving = fleeing world start orders
+
+    // As the party leaves, a member's act comes before their leaving, whichever was written first (#397).
+    let rank order = if leaving.IsError then 0 else Leaving.rank order
+
     let first =
         orders
         |> List.filter (fun order -> inOrder start order.Actor && not (isBonusFeature order.Kind))
+        |> List.sortBy rank
         |> List.distinctBy _.Actor
 
     { DeathSaves = deathSaves
@@ -625,7 +751,7 @@ let private startPlan deathSaves streamOf (world: World) (start: Combat) (orders
       Orders = orders
       First = first
       StandingAtStart = start.Order |> List.map _.Id |> List.filter (standing world) |> Set.ofList
-      Leaving = fleeing world start first
+      Leaving = leaving
       Surrender = yielding world start first }
 
 /// The start of a turn ends the combatant's last Dodge, whether or not it can act now (a Patient Defense's too: its
@@ -674,8 +800,18 @@ let private fortitude (rng: Rng) (before: State) (after: State) =
 /// A combatant who can act plays its orders: a Bonus Action feature, then the action; Flurry of Blows after the
 /// action, so its strikes land on the foe the action closed with (#27).
 let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
-    let action = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
-    let after, before = bonusOf plan.Orders combatant.Id |> Option.toList |> List.partition strikes
+    let bonus = bonusOf plan.Orders combatant.Id
+
+    let action, state =
+        let first = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
+
+        // A smite is a Bonus Action too (#405): a feature has taken it, so the blow is a plain one.
+        match bonus |> Option.bind (fun _ -> first |> Option.bind (Mechanics.plainBlow plan.World)) with
+        | Some(spell, blow) when spell.CastingTime = Spells.BonusAction ->
+            Some blow, add state (Refused(combatant.Id, $"no {spell.Name} is cast: one bonus action per round")) []
+        | _ -> first, state
+
+    let after, before = bonus |> Option.toList |> List.partition strikes
 
     match before @ Option.toList action @ (after |> List.map (aimFlurry action)) with
     | [] when plan.World.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct ->
@@ -684,7 +820,9 @@ let private playOrders (plan: Plan) (combatant: Combatant) (state: State) =
         // Healed or freed earlier this round, when nobody could give them an order: code's default (#360).
         let added =
             if given.IsEmpty then
-                withDefaults state.Outcome.World (currentCombat state plan.Start) [] []
+                let toward = plan.Leaving |> Result.toOption
+
+                defaultsToward toward state.Outcome.World (currentCombat state plan.Start) [] []
                 |> fst
                 |> List.filter (fun order -> order.Actor = combatant.Id)
             else
@@ -719,17 +857,28 @@ let private actOnTurn (plan: Plan) (combatant: Combatant) (state: State) =
             add state (Skipped(combatant.Id, "the party yields")) []
         | None -> playOrders plan combatant state
 
-/// Anything past one action and one Bonus Action is refused, in the order given.
+/// Anything past one action and one Bonus Action is refused, in the order given. A Flee beside another act is not an
+/// extra as the party leaves: leaving is movement (#397).
 let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
+    let played = plan.First |> List.tryFind (fun order -> order.Actor = combatant.Id)
+
     let _, _, extras =
         plan.Orders
-        |> List.filter (fun order -> order.Actor = combatant.Id)
+        |> List.filter (fun order ->
+            order.Actor = combatant.Id && not (plan.Leaving.IsOk && order.Kind.IsFlee && played <> Some order))
+        // The act that was played, first, so that it is not the one refused.
+        |> List.sortBy (fun order -> if played = Some order then 0 else 1)
         |> List.fold
             (fun (bonusSeen, actionSeen, spare) order ->
                 if isBonusFeature order.Kind then
                     true, actionSeen, (if bonusSeen then spare @ [ order, "one bonus action per round" ] else spare)
                 else
-                    bonusSeen, true, (if actionSeen then spare @ [ order, "one action per round" ] else spare))
+                    let reason =
+                        match order.Kind with
+                        | Impossible why when plan.Leaving.IsOk || Leaving.tellsWhoStayed why -> why
+                        | _ -> "one action per round"
+
+                    bonusSeen, true, (if actionSeen then spare @ [ order, reason ] else spare))
             (false, false, [])
 
     extras |> List.fold (fun state (order, reason) -> add state (Refused(order.Actor, reason)) []) state
@@ -754,7 +903,7 @@ let private startingDodgers (dodging: Set<CharacterId>) (world: World) (start: C
 /// Whoever fled or yielded ends the fight, or the party leaves, once every turn is played.
 let private closeFight (plan: Plan) (played: State) =
     match plan.Leaving, plan.Surrender with
-    | Ok toward, _ -> leave plan.StreamOf plan.Start played toward
+    | Ok toward, _ -> leave plan.StreamOf plan.Start (plan.Orders @ played.Outcome.Added) played toward
     | _, Ok() ->
         let ended =
             Clock.endFight played.Outcome.World FightEnd.Surrendered
@@ -839,5 +988,8 @@ let endRound (world: World) =
     | Some combat ->
         let timers = timerExpiries world combat
 
-        timers @ durationExpiries (Evolve.fold world timers) combat @ [ RoundBegan(combat.Round + 1) ]
+        timers
+        @ durationExpiries (Evolve.fold world timers) combat
+        @ Edges.ending combat
+        @ [ RoundBegan(combat.Round + 1) ]
     | None -> []

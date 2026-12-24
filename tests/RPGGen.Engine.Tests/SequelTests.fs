@@ -186,9 +186,27 @@ let tests =
                   { book[1] with
                       Events = book[1].Events @ [ AttitudeChanged(netta.Id, Friendly) ] }
 
-              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ book[0]; friendly ]) "a sequel"
+              // The player had picked her from the library (#343).
+              let picked =
+                  { book[0] with
+                      Events =
+                          book[0].Events
+                          @ [ PeopleGiven
+                                  [ { Name = netta.Name
+                                      Pronouns = netta.Pronouns
+                                      Role = netta.Concept
+                                      Look = None
+                                      Talk = Some "Never says please." } ] ] }
+
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" [ picked; friendly ]) "a sequel"
               let! (page: Page), (asked: (string * string) list), (heard: string) = open' (sequelBy sequel)
               let opened = Evolve.ofPages [ page ]
+              Expect.stringContains heard "when spoken to: Never says please." "she talks as her file says"
+
+              Expect.isFalse
+                  ((planned asked |> List.head |> snd).Contains "WHAT THE PLAYERS ASKED FOR")
+                  "nobody asked for her in this book"
+
               Expect.equal opened.Characters[netta.Id].Location opened.PartyLocation "brought here"
 
               Expect.equal
@@ -280,6 +298,80 @@ let tests =
 
               Expect.stringContains (planned asked |> List.head |> snd) "Tie at least one act" "the arc writer's own"
               Expect.isFalse (heard.Contains "new book") "the storyteller"
+          }
+
+          testTask "the event the book opens with is told to the Resolver on pages 1 and 2 (#386)" {
+              let! (page: Page), (_: (string * string) list), (_: string) =
+                  open' (fun writer engine ->
+                      let opens (spine: ArcDraft.Spine) =
+                          { spine with
+                              Opening =
+                                  { spine.Opening with
+                                      Situation = "Netta Crane runs up the shore path." } }
+
+                      let writer =
+                          { writer with
+                              Spine =
+                                  fun request ct ->
+                                      task {
+                                          let! spine = writer.Spine request ct
+                                          return spine |> Result.map opens
+                                      } }
+
+                      Pipeline.openingWith (Some writer) engine Samples.compass ignore CancellationToken.None)
+
+              let world = Evolve.ofPages [ page ]
+              let line = "AS THE BOOK OPENED, on page 0"
+              let told = Slice.resolversState world [ page ]
+              Expect.stringContains told line "told on page 1"
+              Expect.stringContains told "Netta Crane runs up the shore path." "in its own words"
+              Expect.isFalse (page.Summary.Contains "shore path") "not in the Journal: the page may not have said it"
+
+              let seen = PlayersView.seenOn [ page ] [] "" world
+              Expect.isFalse ((Slice.narratorsState seen [ page ]).Contains line) "nor to the Narrator"
+
+              let next number =
+                  { NotebookPromptTests.blank number with
+                      Summary = "On they went." }
+
+              let has pages = (Slice.resolversState (Evolve.ofPages pages) pages).Contains line
+              Expect.isTrue (has [ page; next 1 ]) "and on page 2"
+              Expect.isFalse (has [ page; next 1; next 2 ]) "the story has moved on by page 3"
+
+              // An arc drafted after page 1: no page told its opening.
+              let drafted, others = page.Events |> List.partition _.IsArcDrafted
+
+              let late = [ { page with Events = others }; { next 1 with Arced = Some drafted } ]
+
+              Expect.isSome (Evolve.ofPages late).Arc "the arc is there"
+              Expect.isFalse (has late) "but its opening was never told"
+          }
+
+          testTask "a book from the quest builder and a later book are told their own opening's event too (#386)" {
+              let brief: QuestBrief =
+                  { Premise = "The tides no longer go out."
+                    MainQuest = "Find the Tide Witch."
+                    People = []
+                    Places = []
+                    Scale = StoryScale.Campaign }
+
+              let built writer engine =
+                  let spec =
+                      { Samples.compass with
+                          Brief = Some brief }
+
+                  Pipeline.openingWith (Some writer) engine spec ignore CancellationToken.None
+
+              let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" book) "a sequel"
+
+              for name, begin' in [ "quest builder", built; "a later book", sequelBy sequel ] do
+                  let! (page: Page), (_: (string * string) list), (_: string) = open' begin'
+                  Expect.isTrue (page.Events |> List.exists _.IsArcDrafted) $"{name}: the arc is in page 0's own events"
+
+                  Expect.stringContains
+                      (Slice.resolversState (Evolve.ofPages [ page ]) [ page ])
+                      "has happened since): situation-at-the-opening"
+                      name
           }
 
           test "a sequel is titled by its number" {
@@ -398,7 +490,12 @@ let tests =
                   draw (List.item 1 looks[member']) [| 2uy |]
                   let sequel = Expect.wantOk (Sequel.ofBook "Mill Ford" pages) "a sequel"
 
-                  Store.carryPeople failwith stories { Header = earlier; Pages = pages } next sequel.Setup
+                  Store.carryPeople
+                      (Log.text >> failwith)
+                      stories
+                      { Header = earlier; Pages = pages }
+                      next
+                      sequel.Setup
 
                   Expect.equal
                       (File.ReadAllBytes(file "second" (Portraits.original member')))
@@ -492,7 +589,12 @@ let tests =
                   for person in made do
                       Expect.isTrue (sequel.World.Characters.ContainsKey person.Id) $"{person.Name} goes on"
 
-                  Store.carryPeople failwith stories { Header = earlier; Pages = pages } next sequel.Setup
+                  Store.carryPeople
+                      (Log.text >> failwith)
+                      stories
+                      { Header = earlier; Pages = pages }
+                      next
+                      sequel.Setup
 
                   Expect.equal
                       (made |> List.filter (clip "second" >> File.Exists) |> List.map _.Name)

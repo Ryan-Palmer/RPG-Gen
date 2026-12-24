@@ -57,10 +57,10 @@ Commits: A = `71237bac`, B = `33e7cab8`, C = `706362fd`, D = the commit that add
 
 ## For Ryan: choices of play
 
-The first three matter most. Choice 1 is decided and built (Ryan, 23 Dec: "Yes, at a distance"). Choice 2 is Ryan-Palmer/RPG-Gen#405. The others are open, but for the two parts marked as fixed.
+The first three matter most. Choice 1 is decided and built (Ryan, 23 Dec: "Yes, at a distance"). Choice 2 is decided and built too (Ryan, 23 Dec: "Yes, add the dice"; `smites.md`). The others are open, but for the two parts marked as fixed.
 
 1. **Where a foe stands when the party shoots at it. Decided and built (E): Near, not Close.** A foe that anyone struck or touched on the same page still starts Close, and foes that start the fight are not changed. The saved fights hold 53 opening shots, nearly all with a bow. Played again with the same dice, 51 had Disadvantage before and 21 have it now: in 17 the foe won Initiative and moved in first, and in 4 a condition gives it (Frightened, Poisoned or Prone). Hits went from 25 to 39. The foe does not lose its turn: it moves in and strikes. The one exception was a foe that had to stand up first.
-2. **The smites, Ensnaring Strike, True Strike and Flame Blade are refused when the player names the foe.** Accepting them would spend the slot and the turn and do no damage, because code only narrates them. Suggested: give the smites their dice, then accept the target.
+2. **The smites, Ensnaring Strike, True Strike and Flame Blade were refused when the player named the foe. Decided and built (#405):** they have their dice, and the slot goes only when the blow lands.
 3. **Rough terrain halves the pace.** The SRD only caps the pace there. Decide before #348 (roads) goes into play. Suggested: rough ground means at most the Slow pace.
 4. A two-handed weapon works with a Shield equipped. Stow the shield, or refuse?
 5. A monk keeps Martial Arts beside a weapon that is not a Monk weapon.
@@ -86,6 +86,8 @@ The first three matter most. Choice 1 is decided and built (Ryan, 23 Dec: "Yes, 
 25. Some gear has no copper price (ammunition, foci, instruments).
 
 ## Not fixed, because it changes what the model is told
+
+Built and tried on 24 Dec, not merged (`always-prepared.md`): it waits for #441.
 
 **Always-prepared spells count against the number of prepared spells** (Ryan-Palmer/RPG-Gen#404). The SRD gives them on top. A ranger should also know Entangle at level 1, Ensnaring Strike at 2 and Goodberry at 3; a paladin Shield of Faith at 2 and Heroism at 3. A druid's Speak with Animals (from Druidic) is missing too. The fix is small: take the always-prepared spells out before the count in `Setup.pcAs` and `Spellcasting.levelUp`. It adds a spell to the caster's line in the prompt and to the spell list in the schema. Neither cassette has a caster, but the eval sets do, so it needs a new baseline.
 

@@ -5,23 +5,17 @@ import type { APIRequestContext, Page as BrowserPage, Route } from "@playwright/
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { book, fork, open, pageCount, still, story, write } from "./helpers.js";
 
-const story = "silver-compass";
 const other = "cliff-climb"; // the other canned story; both are titled "The Silver Compass", so tests rename this one
 const stories = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".run", `e2e-stories-${process.env.RPGGEN_E2E_PORT ?? "5081"}`);
 
-const book = (page: BrowserPage) => page.locator("#book");
 const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-async function lastPage(request: APIRequestContext): Promise<number> {
-  const response = await request.get(`/api/stories/${story}`);
-  expect(response.ok()).toBeTruthy();
-  return ((await response.json()) as { Pages: unknown[] }).Pages.length - 1;
-}
+const lastPage = async (request: APIRequestContext) => (await pageCount(request)) - 1;
 
 async function settledOn(page: BrowserPage, number: number) {
-  await expect(book(page)).toHaveAttribute("data-page", String(number));
-  await expect(book(page)).toHaveAttribute("data-state", "still");
+  await still(page, number);
   await expect(page.locator("#right-page .page-content")).toHaveAttribute("data-number", String(number));
 }
 
@@ -53,11 +47,6 @@ function pageErrors(page: BrowserPage): string[] {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   return errors;
-}
-
-async function write(page: BrowserPage, typed: string) {
-  await page.locator("#input").fill(typed);
-  await page.locator("#input").press("Enter");
 }
 
 test.describe("races between turns and stories (#59)", () => {
@@ -146,7 +135,7 @@ test("a bad page number or a broken address does not crash paging (#61)", async 
   await page.locator("body").press("ArrowLeft");
   await settledOn(page, last - 1);
   await page.goto("/#/%E0%A4%A/2"); // a malformed escape in the story id
-  await expect(book(page)).toHaveAttribute("data-state", "still");
+  await still(page);
   await expect(book(page)).not.toHaveClass(/closed/);
   await expect(page.locator("#right-page .page-content")).toBeVisible();
   expect(errors).toEqual([]);
@@ -326,8 +315,7 @@ test.describe("streams that end early (#65)", () => {
         body: sse([["Stage", { name: "opening" }]]),
       });
     });
-    await page.goto(`/#/${story}`);
-    await expect(book(page)).toHaveAttribute("data-state", "still");
+    await open(page);
     await page.getByRole("button", { name: "New story" }).click();
     page.once("dialog", (dialog) => void dialog.accept());
     await page.locator("[data-tale]").click();
@@ -338,9 +326,7 @@ test.describe("streams that end early (#65)", () => {
 
 test.describe("a turn this tab lost sight of (#341)", () => {
   async function begin(page: BrowserPage, request: APIRequestContext) {
-    const begun = await request.post("/api/stories", { data: { Tale: "canned" } });
-    await begun.body();
-    const id = begun.headers()["x-story-id"]!;
+    const id = await fork(request, 0);
     await page.goto(`/#/${id}`);
     await settledOn(page, 0);
     return id;

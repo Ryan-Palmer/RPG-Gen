@@ -3,10 +3,16 @@
 module RPGGen.Engine.Gpu
 
 open System
+open System.Collections.Generic
 open System.Diagnostics
+open System.Diagnostics.Metrics
 open System.Threading
 open System.Threading.Tasks
 open FSharp.Control
+
+/// The most the whole card should hold (MiB; CLAUDE.md, PLAN), and the hard ceiling. `scripts/dev.ps1` has its own copies.
+let targetMiB = 30500
+let ceilingMiB = 31500
 
 /// MiB in use on the first GPU, from `nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits`.
 let readUsed (output: string) : Result<int, string> =
@@ -72,6 +78,26 @@ let used (ct: CancellationToken) =
 
         return output |> Result.bind readUsed
     }
+
+/// The card's memory in use as a metric (#463), until the result is disposed. It is read only when metrics are sent
+/// (Telemetry.export, every 15 s), on the sender's own thread, so no turn waits for it; no reading, no number.
+let gauge (read: CancellationToken -> Task<Result<int, string>>) : IDisposable =
+    let meter = new Meter(Telemetry.sourceName)
+
+    let now () =
+        match (read CancellationToken.None).GetAwaiter().GetResult() with
+        | Ok megabytes -> [ Measurement(int64 megabytes * 1024L * 1024L, KeyValuePair("hw.id", box "0")) ]
+        | Error _ -> []
+
+    meter.CreateObservableUpDownCounter<int64>(
+        "hw.gpu.memory.usage",
+        (fun () -> Seq.ofList (now ())),
+        "By",
+        "Memory in use on the whole graphics card"
+    )
+    |> ignore
+
+    meter
 
 /// Read until a reading is at or below `limit` MiB, at most `timeout`. Ok with that reading; Error with the last
 /// one when the time runs out.

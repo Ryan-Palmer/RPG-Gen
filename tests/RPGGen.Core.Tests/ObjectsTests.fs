@@ -30,6 +30,42 @@ let objects =
               allowed "bram" "Bram drags the wolf by its scruff." "Wolf"
           }
 
+          test "an everyday name is met by the weapon it is said of (#416)" {
+              // Every weapon here is this one, so no other weapon's name can meet the word.
+              let armed name key words input =
+                  let world =
+                      { world with
+                          Items =
+                              world.Items
+                              |> Map.map (fun _ item ->
+                                  if item.Kind.IsWeapon then
+                                      { item with
+                                          Name = name
+                                          Kind = Weapon key }
+                                  else
+                                      item) }
+
+                  Objects.check world world.Characters[CharacterId "bram"] input (Some words)
+
+              let knife = "Bram gets his knife out so nobody can jump him."
+              Expect.isNone (armed "Dagger" "dagger" "his knife" knife) "a dagger is a knife"
+
+              Expect.equal
+                  (armed "Warhammer" "warhammer" "his knife" knife)
+                  (Some "Bram has no knife")
+                  "a hammer is not"
+
+              let sword = "Bram draws his sword."
+              Expect.isNone (armed "Rapier" "rapier" "his sword" sword) "a rapier is a sword"
+              Expect.isNone (armed "Scimitar" "scimitar" "his sword" sword) "and a scimitar"
+              Expect.equal (armed "Dagger" "dagger" "his sword" sword) (Some "Bram has no sword") "a dagger is not"
+
+              Expect.equal
+                  (armed "Dagger" "dagger" "enchanted knife" "Bram draws his enchanted knife.")
+                  (Some "Bram has no enchanted knife")
+                  "an adjective claims more"
+          }
+
           test "a general word is met by what the actor holds, not by its name (#278)" {
               allowed "bram" "Bram reaches for his weapon to defend them from the shadow." "his weapon"
               allowed "mira" "Mira readies her weapons." "weapons"
@@ -198,7 +234,7 @@ let objects =
           test "no money when the purse is empty" {
               let broke =
                   { world.Characters[CharacterId "bram"] with
-                      Gold = 0 }
+                      Purse = 0 }
 
               Expect.isSome (Objects.check world broke "Bram pays with his silver." (Some "silver")) ""
           }
@@ -304,6 +340,28 @@ let objects =
               Expect.isFalse (other "mira" "Mira asks Old Tam about his boat." "") "empty"
               Expect.isFalse (other "bram" "Bram tells the wolf to drop its bone." "bone") "its: never his (#311)"
               Expect.isFalse (other "bram" "Bram opens the chest with its key while Old Tam watches." "key") "Tam after"
+          }
+
+          test "the lack question is asked of ordinary things only (#456)" {
+              let bram = world.Characters[CharacterId "bram"]
+              Expect.isTrue (Objects.asksLack bram "his ribs" "Bram has no ribs") "a thing"
+              Expect.isFalse (Objects.asksLack bram "his money" "Bram has no money") "the sheet settles money"
+
+              Expect.isFalse
+                  (Objects.asksLack bram "his arrows" "Bram has no weapon that shoots arrows")
+                  "and ammunition"
+
+              Expect.isFalse
+                  (Objects.asksLack bram "his legendary blade" "Bram has no legendary blade")
+                  "a claim of more than an ordinary thing"
+          }
+
+          test "a refusal is let go only when every order is sure (#456)" {
+              let odds none has other = Some(Map [ "NONE", none; "HAS", has; "OTHER", other ])
+              Expect.isTrue (Objects.notLacking [ odds 0.1 0.5 0.4; odds 0.3 0.0 0.7 ]) "HAS and OTHER count together"
+              Expect.isFalse (Objects.notLacking [ odds 0.1 0.5 0.4; odds 0.4 0.3 0.3 ]) "one order unsure"
+              Expect.isFalse (Objects.notLacking [ odds 0.0 0.0 1.0; None ]) "no odds"
+              Expect.isFalse (Objects.notLacking []) "not asked"
           }
 
           test "the owner question says someone else's only when every order is sure" {

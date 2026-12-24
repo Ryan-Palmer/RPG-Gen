@@ -14,6 +14,7 @@ separately below when that digest lands. Status says what RPGGen does with each 
 | Worn-phrase note: name the repeated three-word openings and four-word phrases from the last 8 replies and say "don't say them again, nor the same thing in other words" (0/16 repeats vs 5/16 for "put it differently"). | M | **Applied** in `Prompts.wornPhrases` for the narrator (Phase 1). Measure with the eval repetition metric. |
 | Never quote example phrasings in rules: they become stock phrases (8/28, 8/74 replies). | M | Review prompts: keep examples only where they classify (skills), not for prose. Narrator prompt has none. |
 | Don't offer a "no answer" option as an equal choice; Gemma always takes it. | M/B | Matches our NoRoll finding (a bare-string case was always chosen). Every action kind is now an object. |
+| A name in a closed choice must not share its first letters with something the model may want to say instead: the grammar completes the wrong name with no error ("Acrobatics" became `Attack`). | M (ours, 23 Dec, #317) | Proven for the kind of act; the choices at risk are listed in `docs/design/forced-names.md`. |
 | Thinking off (`reasoning_effort: none`) everywhere; with thinking on, Gemma judges looped past 12k tokens. | M | Already so. |
 | With thinking off Gemma sometimes emits a stray leading "thought". | B | **Applied:** the narrator stream drops a lone leading "thought". |
 | Gemma can't do date arithmetic; compute dates in code. | M | Already: the clock is rendered as day N, HH:MM by code. |

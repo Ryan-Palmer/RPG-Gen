@@ -170,6 +170,16 @@ jobs:
           sudo apt-get update
           npx playwright install-deps chromium
 
+      # The .js files in web/ are committed: one that is stale, missing or without a source fails here. One job is enough.
+      - name: The page's .js files match web/src
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.group == 1 }}
+        run: |
+          Remove-Item web/*.js
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $changed = @(git status --porcelain -- web)
+          if ($changed) { $changed; throw 'web/*.js is not what web/src gives: run "npm run build" and commit the .js files' }
+
       # tsc, then this job's files (tests/e2e/groups.mjs) against the server in fake-engine mode on 127.0.0.1:5081.
       - name: Playwright (fake engine)
         id: e2e

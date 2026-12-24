@@ -51,14 +51,24 @@ let fighters (world: World) (combat: Combat) =
         |> Option.exists (fun character -> character.Life <> Dead && character.Location = world.PartyLocation))
     |> List.map _.Id
 
-/// A foe's default target:the standing party member with the lowest current HP; ties go to the earlier in the
+/// A foe's default target: of the standing party members who count, the one with the lowest current HP; ties go to the earlier in the
 /// initiative order (§6; the downed are left out while anyone stands, as D2 proposes).
-let foeTarget (world: World) (combat: Combat) =
+let foeTargetAmong (counts: CharacterId -> bool) (world: World) (combat: Combat) =
     standingOn world combat PartySide
+    |> List.filter (fun combatant -> counts combatant.Id)
     |> List.mapi (fun position combatant -> (world.Characters[combatant.Id].Hp.Current, position), combatant.Id)
     |> List.sortBy fst
     |> List.tryHead
     |> Option.map snd
+
+/// `foeTargetAmong` every standing member.
+let foeTarget (world: World) (combat: Combat) = foeTargetAmong (fun _ -> true) world combat
+
+/// Where a Flee order leaves to.
+let fleesTo (order: PlannedAction) =
+    match order.Kind with
+    | Flee toward -> Some toward
+    | _ -> None
 
 /// A party member's new target when theirs fell earlier in the round: a standing foe, Close ones first, then in
 /// initiative order.
@@ -67,6 +77,28 @@ let partyRetarget (world: World) (combat: Combat) =
     |> List.sortBy (fun combatant -> if combatant.Zone = Some Close then 0 else 1)
     |> List.tryHead
     |> Option.map _.Id
+
+// ---------- who the player's words leave out (#297, docs/design/unclear-action.md) ----------
+
+/// The party members who can act this round and have none of `orders`, in the party's order. An order code refused is
+/// still one the player gave.
+let leftOut (world: World) (combat: Combat) (orders: PlannedAction list) =
+    let able = actors world combat PartySide
+    let ordered = orders |> List.map _.Actor
+
+    world.Party |> List.filter (fun id -> List.contains id able && not (List.contains id ordered))
+
+/// The same for a command's orders: `/flee` and `/yield` are written once and are the whole party's.
+let leftOutByCommand (world: World) (combat: Combat) (orders: PlannedAction list) =
+    if orders |> List.exists (fun order -> order.Kind.IsFlee || order.Kind.IsYield) then
+        []
+    else
+        leftOut world combat orders
+
+/// The DM's question about them, in code's words: names only, so it suggests nothing.
+let question (world: World) (who: CharacterId list) =
+    let verb = if who.Length = 1 then "does" else "do"
+    $"What {verb} {who |> List.map (fun id -> world.Characters[id].Name) |> Names.joinAnd} do?"
 
 // ---------- default orders (§5, §6) ----------
 
@@ -81,12 +113,7 @@ let spreadTarget
     (foe: CharacterId)
     =
     let attacked attacker target =
-        lastRound
-        |> List.exists (fun action ->
-            action.Actor = attacker
-            && (match action.Kind with
-                | Attack(id, _) -> id = target
-                | _ -> false))
+        lastRound |> List.exists (fun action -> action.Actor = attacker && blowAt action.Kind = Some target)
 
     standingOn world combat PartySide
     |> List.mapi (fun position combatant ->
@@ -102,13 +129,56 @@ let spreadTarget
     |> List.tryHead
     |> Option.map snd
 
-/// Fill in an order for every combatant who can act and has none. A party member repeats last round's attack
-/// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call). A foe attacks a standing
+/// Whom a free attack spell was cast at (#423): a cantrip that harms and has one target. Not one with an area, which
+/// could catch a friend, nor one the caster does not know (its cast was refused, and would be again).
+let private freeAttackAt (world: World) (action: PlannedAction) =
+    match action.Kind with
+    | Cast(spell, [ target ]) ->
+        Spells.tryFind (Id.spell spell)
+        |> Option.filter (fun data ->
+            data.Level = 0
+            && data.Targets = Spells.Creatures 1
+            && Spells.harms data
+            && world.Characters.TryFind action.Actor
+               |> Option.bind _.Spells
+               |> Option.exists (Set.contains data.Key))
+        |> Option.map (fun _ -> target)
+    | _ -> None
+
+/// Where the party leaves this round (§3.2: it leaves together): Ok when a party member who can act has a Flee order
+/// through a visible exit from here, whatever the others do first (#397); otherwise the reason each Flee order is
+/// refused: two ways out, no such way, or a member who yields.
+let fleeing (world: World) (combat: Combat) (orders: PlannedAction list) =
+    let own =
+        let able = actors world combat PartySide
+        orders |> List.filter (fun order -> List.contains order.Actor able)
+
+    match own |> List.choose fleesTo |> List.distinct with
+    | [ toward ] when not (own |> List.exists _.Kind.IsYield) ->
+        if Commands.exits world |> List.exists (fun exit -> exit.To = toward) then
+            Ok toward
+        else
+            Error "there is no such way out of here"
+    | [] -> Error "nobody flees"
+    | _ -> Error "the party leaves together, by one way out"
+
+/// Fill in an order for every combatant who can act and has none. `toward`: where the party leaves this round, if it does.
+/// A party member repeats last round's attack
+/// (same target and weapon) if that target still stands, else Dodges (D1, Ryan's call); when the party leaves,
+/// they go too (#397: it leaves together). A smite is repeated as a plain blow, since nobody asked for another slot
+/// (#423); True Strike costs nothing and is repeated as it was. So is an attack cantrip at one foe (`freeAttackAt`). A
+/// foe attacks a standing
 /// party member with its first line, spread across the party (`spreadTarget`, counting the foes' given orders
 /// too), else Dodges. Those who cannot act get
 /// nothing (their turn is Skipped). Returns the orders (given first, then the defaults in initiative order) and
 /// who was defaulted, party and foes alike (a page's `Defaulted` keeps the party members).
-let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list) (orders: PlannedAction list) =
+let defaultsToward
+    (toward: LocationId option)
+    (world: World)
+    (combat: Combat)
+    (lastRound: PlannedAction list)
+    (orders: PlannedAction list)
+    =
     // A Bonus Action feature is not the member's action (#27): with no other order they still get the default.
     let ordered =
         orders
@@ -124,6 +194,11 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
             not (ordered.Contains combatant.Id)
             && world.Characters.TryFind combatant.Id |> Option.exists Sheet.canAct
             && (outOfFight world combatant).IsNone)
+
+    let again (action: PlannedAction) =
+        match Mechanics.plainBlow world action with
+        | Some(spell, blow) when spell.Level > 0 -> blow.Kind
+        | _ -> action.Kind
 
     let isFoe id = combatantOf combat id |> Option.exists (fun combatant -> combatant.Side = FoeSide)
 
@@ -153,18 +228,21 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
         |> List.map (fun combatant ->
             let act =
                 (match combatant.Side with
+                 | PartySide when toward.IsSome ->
+                     toward |> Option.map (fun toward -> $"{name combatant.Id} leaves with the others", Flee toward)
                  | PartySide ->
                      lastRound
                      |> List.tryPick (fun action ->
-                         match action.Kind with
-                         | Attack(target, weapon) when action.Actor = combatant.Id -> Some(target, weapon)
-                         | _ -> None)
+                         blowAt action.Kind
+                         |> Option.orElse (freeAttackAt world action)
+                         |> Option.filter (fun _ -> action.Actor = combatant.Id)
+                         |> Option.map (fun target -> target, action))
                      |> Option.filter (fun (target, _) ->
                          combatantOf combat target
                          |> Option.exists (fun foe -> foe.Side = FoeSide && (outOfFight world foe).IsNone)
                          && standing world target)
-                     |> Option.map (fun (target, weapon) ->
-                         $"{name combatant.Id} keeps attacking {name target}", Attack(target, weapon))
+                     |> Option.map (fun (target, action) ->
+                         $"{name combatant.Id} keeps attacking {name target}", again action)
                  | FoeSide ->
                      foeTargets.TryFind combatant.Id
                      |> Option.map (fun target -> $"{name combatant.Id} attacks {name target}", Attack(target, None)))
@@ -176,3 +254,7 @@ let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list)
             : PlannedAction))
 
     orders @ defaults, defaults |> List.map _.Actor
+
+/// `defaultsToward` the way out that these orders name, when the party can leave by it (`fleeing`).
+let withDefaults (world: World) (combat: Combat) (lastRound: PlannedAction list) (orders: PlannedAction list) =
+    defaultsToward (fleeing world combat orders |> Result.toOption) world combat lastRound orders

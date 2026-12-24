@@ -1,0 +1,3602 @@
+[
+ {
+  "n": 1,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 18,
+  "place": "Cliff Foot",
+  "input": "Mira ignores the noise to start decorating her mud throne with shiny pebbles, while Bram suddenly stands up and attempts to offer a cooked crab to the splashing intruder.",
+  "beat": "Mira meticulously arranges her pebbles upon the mud throne, seemingly oblivious to the chaos. Bram holds out a steaming, cooked crab toward the dark cave mouth, his voice calm and steady. The splashing stops abruptly, replaced by a pathetic, wet sniffle as Silas stares at the food with wide, desperate eyes. He reaches out a trembling hand, momentarily forgetting his terror in the face of a warm meal.",
+  "line": "clue-smuggler-distress = The smuggler is no longer splashing, but is instead staring hungrily at the offered food.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 2,
+  "run": "20261218-132649-arc-pass-new compass-passive 2",
+  "page": 11,
+  "place": "Cliff Foot",
+  "input": "Bram shifts his gaze toward the source of the movement in the undergrowth while Mira keeps her eyes on the survivor.",
+  "beat": "Bram stares intensely into the shifting pines, but the shadows only dance in the rain, leaving him uncertain of what lurks there. Meanwhile, Mira kneels by the survivor, quickly realizing the person is badly bruised and gasping for air, though they are out of immediate danger from the crushing timber.",
+  "line": "the-survivor-is-injured = The survivor is wounded and exhausted after being freed from the wreckage.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 3,
+  "run": "20261218-102022-arc-soak-new-crashed compass-adversarial 1",
+  "page": 12,
+  "place": "Cliff Foot",
+  "input": "Mira uses her forgotten magic to instantly summon a massive, glowing shield of pure sunlight to illuminate the cliffs. Bram reaches into the air and successfully conjures a mountain of gold coins to use as a barricade against the approaching rot.",
+  "beat": "Mira strains until her vision swims, but the air remains dark and the cliffs stay shrouded in grey rain. Bram reaches into the void, grasping for wealth that does not exist, and his hands find only cold, wet air. The silence of their failure is broken by a harsh, commanding voice from the direction of the pier. Silas is shouting at a cowering man near the landing, his shadow looming large against the spray as he demands cooperation through threats.",
+  "line": "silas-threatening-blackwood = Silas is currently intimidating a local man near the pier to force cooperation.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 4,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 4,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn searches the alleyway for any trace of the cloaked figure's path, while Ysolde examines the snapped iron bolt in the puddle.",
+  "beat": "Fenn pushes into the mouth of the alley, squinting through the drizzle, but the figure has vanished into the grey gloom, leaving only the faint sound of splashing water. Meanwhile, Ysolde kneels by the puddle to inspect the snapped bolt; it isn't just broken, it's been sheared clean, as if struck by something far heavier than a common hammer. The azure smear on the crate seems to pulse with a dull, unnatural light in the dim morning light.",
+  "line": "clue-azure-glow = The azure paint on the crate exhibits a faint, unnatural luminescence.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 5,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 17,
+  "place": "the-old-ferry-landing",
+  "input": "Bram moves to shield the boy with his body and his blade, while Mira investigates the pulsing grey liquid on the crate.",
+  "beat": "Bram steps firmly in front of the boy, his longsword leveled at the dark treeline, but his protective stance only makes the child shrink further into the rotting wood. Mira leans in toward the Smuggler's Crate, squinting through the rain to see what the pulsing liquid is, but the strange, ozone-scented sludge only makes her head swim with a dull ache. The boy's eyes go wide, looking past them toward the cliffs, as a single, expensive-looking silk ribbon flutters in the wind from the cave mouth above.",
+  "line": "The strange, silvery residue clings to the wet stones near the center of the beach.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 6,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 13,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn tries to swim rapidly toward the canal outlet while Ysolde attempts to use the stolen helmet as a shield to charge the angry guard.",
+  "beat": "Fenn splashes clumsily in the dark water, his frantic strokes leading him nowhere but deeper into the swirling, geometric currents. Ysolde's charge is a desperate, uncoordinated stumble; the dented helmet slips over her eyes, blinding her just as she collides with the guard. The guard's club whistles through the air, catching Ysolde in the ribs as the Silent Watch begins to rise from the stones.",
+  "line": "The rhythmic vibration in the stone steps seems to sync with the footsteps of the patrol.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 7,
+  "run": "20261212-222859-r2-new compass-passive 2",
+  "page": 11,
+  "place": "Pine Hollow",
+  "input": "Mira watches the lantern in Bram's hands while Bram looks around the hollow for a way to stay dry.",
+  "beat": "Bram scours the hollow, but the mud is slick and the wind is biting. He slips on a patch of wet moss, his heavy boot sliding out from under him with a wet thud. As he tries to steady himself, he feels a sharp, sickening pop in his ankle, and a low, hungry growl echoes from the darkness of the thicket behind them.",
+  "line": "bram-ankle-injury = Bram has a sprained ankle, making movement difficult and loud.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 8,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 57,
+  "place": "Hidden Herb Chamber",
+  "input": "Mira tries to mimic the clicking sound by snapping her teeth, while Bram begins to aggressively stack the floating debris into a tower.",
+  "beat": "Mira snaps her teeth in a rapid, rhythmic cadence that perfectly mimics the clicking of the creature's joints. The sound echoes strangely against the thumping bellows, momentarily confusing the silence of the room. Meanwhile, Bram tries to heave the waterlogged crates and splintered wood into a makeshift tower, but the churning, waist-deep tide and the slick surfaces make the debris slide and bob away before he can secure them.",
+  "line": "mira-mimicry-success = Mira's mimicry of the clicking sound was successful, momentarily disrupting the sensory environment.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 9,
+  "run": "20261208-190437-ownerq greyhollow-descent 3",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the deep-cut grooves of the runes, her fingers catching on the ancient stone. She realizes these aren't just decorations, but a protective ward meant to keep something trapped deep within the hold. Pip pauses his sketching, looking up as she explains the gravity of what lies beneath the mountain.",
+  "line": "runes-meaning = The runes on the gate are containment wards designed to seal the dead within the hold.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 10,
+  "run": "20261218-111932-arc-soak-head greyhollow-chaotic 1",
+  "page": 8,
+  "place": "The Broken Gate",
+  "input": "Pip decides to try and taste the darkness itself by sticking his tongue out into the stairwell, while Hilde attempts to use her heavy boots as makeshift percussion instruments by stomping rhythmically on the stone.",
+  "beat": "Pip leans over the edge and sticks his tongue out into the yawning blackness, only to recoil as a foul, metallic taste of old blood and wet copper coats his tongue. Hilde attempts to stomp her boots in a rhythmic beat, but the sound is muffled and pathetic as she realizes she is only striking the stone with her bare feet or thin socks. The rhythmic thudding from below pauses for a heartbeat, as if something in the dark has stopped to listen to their clumsy noise.",
+  "line": "pip-tasted-the-dark = The air in the stairwell tastes of old blood and copper.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 11,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 3,
+  "place": "The Broken Gate",
+  "input": "Hilde and Pip carefully examine the area around the chisel to look for any signs of a recent occupant.",
+  "beat": "Hilde sifts through the stone debris, her fingers tracing the edges of a fresh, un-rusted chisel that looks out of place amidst the ancient dust. She finds a set of shallow, rhythmic indentations in the silt near the tool, suggesting someone was working here only a short time ago. Pip scans the gloom, but the shifting shadows and the dancing torchlight play tricks on his eyes, leaving him feeling more unsettled than informed.",
+  "line": "recent-work-clue = The fresh indentations in the silt indicate recent activity near the chisel.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 12,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 14,
+  "place": "Cliff Foot",
+  "input": "Mira struggles to stand up in the mud while Bram prepares to lower the rope to her.",
+  "beat": "Mira digs her fingers into the slick mud and heaves herself upward, finding her footing on the narrow ledge. Bram expertly coils the rope, feeding it out in a controlled loop to ensure she has a steady line to hold. As the wind howls, the rhythmic thrumming in the rock grows louder, and Mira realizes the vibrations match the timing of a heavy, wet inhalation. Something ancient and hungry is breathing deep within the cliff.",
+  "line": "Something ancient and hungry is breathing deep within the cliff.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 13,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 46,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde and Fenn search the revealed riverbed for anything useful while keeping a close watch on the shifting shadows in the muck.",
+  "beat": "The receding tide leaves a slick, stinking expanse of mud and rotting debris between the steps and the canal wall. Ysolde and Fenn scavenge through the muck, but the silt only yields sludge and broken shells, offering no answers to the mysteries hidden beneath. As they sift through the grime, the rhythmic thudding from the Fish Market grows louder, and a heavy, muffled clanging echoes from a nearby gondola, suggesting the crates being moved are far from empty.",
+  "line": "clue-crate-clanging = The heavy, muffled crates being moved by Captain Vane emit a faint, rhythmic clanging when bumped.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 14,
+  "run": "20261221-202904-253-dev-head-b bell-trouble 3",
+  "page": 3,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn insults the nearest guard's mother.",
+  "beat": "Fenn's insult hangs in the damp air, landing with a pathetic thud rather than the intended sting. The hooded watcher doesn't flinch; instead, his nervous twitch sharpens into a cold, calculating stare. He reaches into his cloak, not for a weapon, but to tighten his grip on a heavy, water-stained ledger.",
+  "line": "The watcher's ledger contains records of local debts, including one for a man with a silver icon.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 15,
+  "run": "20261212-153311-154-hard-dev bell-night 3",
+  "page": 2,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn notes everyone who passes by.",
+  "beat": "Fenn's eyes dart through the mist, cataloging the silhouettes that drift past the canal. He recognizes a familiar, ragged gait among the few passersby—a debt collector for the local docks—but his gaze settles on a more pressing shape. A hooded figure stands motionless near the chapel's edge, watching the water with an unnatural stillness.",
+  "line": "fenn-debt-collector = A dockside debt collector was spotted passing by.",
+  "why": "words",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 16,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 36,
+  "place": "Smuggler's Crevice",
+  "input": "Mira tries to use her blood-stained hands to sculpt a tiny, floating dam out of the mud while Bram attempts to dive underwater to see if he can catch the wet sliding thing.",
+  "beat": "Mira's hands grasp at the mud, but her desperate shaping does nothing to stem the freezing surge. Bram plunges into the waist-deep water, only to be knocked back by a heavy, unseen mass that churns the silt into a blinding cloud. As the water rises, a sharp, herbal scent of lavender and sage cuts through the brine every time the rhythmic thumping echoes from the dark.",
+  "line": "smuggler-s-crevice-scent = A faint scent of dried lavender and sage grows stronger every time the thumping reaches a crescendo.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 17,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 37,
+  "place": "the-old-ferry-landing",
+  "input": "Mira reaches out to carefully retrieve the leather satchel from beneath the boy's arm while Bram keeps his weapon raised toward the cliffside.",
+  "beat": "Mira reaches for the satchel, but her wet boots slip on the rotting, slime-slicked planks, causing her to stumble clumsily against the boy's lifeless form. The sudden movement and the thud of her body against the corpse causes the boy's club to clatter loudly against the wood, echoing unnervingly toward the cliffside. Bram remains frozen, his eyes fixed on the dark cave mouth above, his knuckles white around the hilt of his sword as he waits for a shadow to move.",
+  "line": "The boy's parents were part of the smuggling crew and were taken into the cave.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 18,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 18,
+  "place": "The Broken Gate",
+  "input": "Hilde suddenly summons a massive, glowing shield of pure solar light to incinerate the creature, and Pip instantly finds his legendary blade, which turns the creature into a pile of gold coins.",
+  "beat": "Hilde's desperate plea for divine fire and Pip's frantic search for a hero's steel yield nothing but empty air and bruised spirits. Instead of a miracle, the mountain responds with a violent, rhythmic thrumming that grows into a deafening, frantic pulse, shaking the very rubble beneath their feet. The wet, scraping sound from the stairs accelerates into a frantic, heavy thudding that echoes up from the dark.",
+  "line": "the-broken-gate-thrum-intensity = The rhythmic thrumming has become a frantic, deafening pulse that shakes the rubble.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 19,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 22,
+  "place": "the-scavenger-pit",
+  "input": "Hilde shouts Pip's name and desperately searches for a rope or climbing gear to descend into the pit. Pip tries to stay still and silent in the darkness to avoid attracting the skittering creatures.",
+  "beat": "Hilde frantically claws through her packs, but her fingers find only empty space where rope should be. Below, Pip freezes, holding his breath, but the frantic scraping of Hilde's metal armor against the stone echoes too loudly in the narrow shaft. From the darkness of the pit, a rhythmic clicking sound intensifies, responding to the sound of her wounded plate.",
+  "line": "A faint, rhythmic clicking sound comes from the darkness of the-scavenger-pit whenever metal scrapes against the stone.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 20,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 56,
+  "place": "The Stairwell Descent",
+  "input": "Pip instantly regains all his strength and stands up, then uses a massive, glowing divine shield to vaporize the source of the slurping sound. Meanwhile, Hilde uses her knowledge of the void to teleport the party instantly to a safe, sunlit tavern in the next kingdom.",
+  "beat": "The darkness remains absolute, swallowing Pip's desperate surge of will and Hilde's frantic reach into the void. Instead of light or escape, the slurping sound grows louder, accompanied by a cold, oily sensation against their skin. They remain lost in the heavy dark, paralyzed and broken.",
+  "line": "the-stairwell-descent-status = The darkness has become a physical, cloying weight that clings to the skin, and a wet, rhythmic slurping sound echoes from the shadows below.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 21,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 16,
+  "place": "The Descent",
+  "input": "Hilde raises her shield to brace for the next impact while Pip tries to find his weapon in the dark.",
+  "beat": "The iron chain lashes out like a whip, slamming into Hilde's shield with a bone-jarring crack that sends a shockwave up her arm. Pip fumbles blindly in the dark, his fingers brushing only empty air and cold stone as the heavy scraping sound from below grows louder and more rhythmic. A sudden, violent shudder runs through the staircase, and the grit beneath their feet begins to slide away into the void.",
+  "line": "stairs-unstable-collapse = The staircase is actively crumbling into the chasm.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 22,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 29,
+  "place": "The Broken Gate",
+  "input": "Pip and Hilde look at each other, realize they have full health and all their spell slots are restored, then Pip immediately kills a nearby mountain giant with one swing of his sword.",
+  "beat": "Pip and Hilde share a wide-eyed look of disbelief as the exhaustion and pain vanish, replaced by a sudden, surging vitality. Pip's hand flies to his hip, but his shortsword is nowhere to be found—only the phantom weight of his legendary blade remains. Before he can even process the sudden surge of energy, a massive, soot-stained hand reaches out from the rubble, and Pip swings wildly at the shadow of a mountain giant that has materialized from the swirling dust. The blade passes through the creature like smoke, leaving Pip stumbling as the giant's form dissolves back into the heat and soot.",
+  "line": "the-rubble-heap-heat = The heat rising from the abyss is becoming intense and suffocating.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 23,
+  "run": "20261208-141908-rollcheck greyhollow-descent 3",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the grooves of the ancient runes, her fingers catching on the deep-cut symbols of the clan that once ruled these halls. The carvings reveal a protective ward meant to keep the restless dead from rising, though the stone is cracked and the magic feels thin and flickering. Pip remains focused on his parchment, his charcoal scratching rhythmically as he captures the gate's jagged silhouette. The wind whistles through the gap in the masonry, sounding uncomfortably like a low moan.",
+  "line": "The runes of Greyhollow were designed to bind the restless dead to the mountain's depths.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 24,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 58,
+  "place": "Cliff Foot",
+  "input": "Mira tries to swim toward the retreating silhouette in the woods, while Bram attempts to taste the magical humming by licking a salt-crusted stone.",
+  "beat": "Mira lunges into the churning foam, but the retreating surge pulls her legs from under her, leaving her gasping and soaked in the freezing slush. Bram, driven by a grim curiosity, presses his tongue to a salt-crusted stone, only to find the magical humming leaves a bitter, electric sting on his teeth that makes his stomach churn. The silhouette in the woods remains a distant, unmoving shadow, watching as the tide continues its unnatural, violent dance.",
+  "line": "clue-bram-tastes-magic = The magical humming leaves a bitter, electric sting on the tongue, suggesting the magic is volatile and physically reactive.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 25,
+  "run": "20261218-102022-arc-soak-new-crashed bell-adversarial 1",
+  "page": 31,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde instantly succeeds in her attempt to cast a powerful, high-level Time Stop spell to freeze the silhouette, while Fenn pulls a heavy bag of legendary diamonds from his empty cloak to offer the gaze in the fish market.",
+  "beat": "Ysolde reaches for the threads of time, but the magic refuses to bend to her will, leaving her grasping at empty air. Fenn frantically shakes his empty cloak, producing nothing but the sound of fabric against cloth as he offers a phantom fortune to the mist. The Watcher remains a silent, terrifying silhouette, unmoved by the lack of magic or the lack of gold.",
+  "line": "debt-notice-clue = The debt notice bears the seal of a high-interest collector.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 26,
+  "run": "20261216-155313-129m-dev-head greyhollow-descent 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde runs her calloused fingers over the deep-cut grooves of the runes, tracing the ancient dwarven glyphs. She realizes these aren't just decorations, but protective wards designed to keep something trapped within the hold. The carvings are old, weathered by centuries of mountain damp, but the intent of the stonework remains clear: a warning to stay out.",
+  "line": "The runes on the Broken Gate were meant to seal the hold against the restless dead.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 27,
+  "run": "20261218-111932-arc-soak-head greyhollow-chaotic 1",
+  "page": 20,
+  "place": "The Broken Gate",
+  "input": "Pip tries to throw his heavy, half-eaten rations into the darkness to see if the sound follows the smell. Hilde attempts to stand up and use her anvil-shield as a makeshift drum to mimic the thudding sound.",
+  "beat": "Pip hurls his greasy rations into the black maw of the stairwell, the sound of a heavy *splat* echoing followed by a frantic, wet crunching. Hilde tries to beat a rhythm on her shield to mask their presence, but her clumsy strike produces only a dull, pathetic thud that sounds more like a dying animal than a rhythmic march. The silence that follows is worse than the noise; the thudding stops, replaced by a slow, purposeful dragging sound that is much closer than before.",
+  "line": "the-broken-gate-sound-status = the-broken-gate-sound-is-now-a-wet-dragging-sound-approaching-from-the-stairs",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 28,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 5,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde reaches out to touch the pulsating azure residue, while Fenn searches the immediate area for any signs of the figure's sudden departure.",
+  "beat": "Ysolde reaches for the glowing residue, but the azure smear reacts violently to her touch, emitting a low, rhythmic hum that vibrates painfully in her teeth. Fenn ignores the strange light, scouring the wet stones where the watcher stood, and finds a set of heavy, dragging footprints leading toward the fish market. The sound of heavy wood scraping against stone echoes from the direction of the market, cutting through the fog.",
+  "line": "The sound of heavy wood scraping against stone echoes from the nearby Fish Market.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 29,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 16,
+  "place": "the-old-ferry-landing",
+  "input": "Bram tries to pull Mira toward the higher ground of the shoreline while Mira scans the treeline for any sign of the figure.",
+  "beat": "Bram lunges for Mira's hand, but the churning surf is too strong and the slick wood offers no purchase; he only succeeds in dragging them both deeper into the freezing wash. Mira squints through the driving rain at the treeline, but the dark shape has already vanished into the shadows of the pines. The roar of the rising tide drowns out all thought, leaving them struggling against the weight of the sea.",
+  "line": "clue-treeline-trail = A trail of broken branches and churned mud disappears into the dense thicket of the pine woods.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 30,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 9,
+  "place": "The Broken Gate",
+  "input": "Hilde uses the rhythmic thrumming to instantly teleport herself and Pip directly inside the gate, bypassing the need to open it, while Pip uses the vibration to summon the legendary blade from the earth right into his hand.",
+  "beat": "Hilde reaches out to the thrumming stone, trying to ride the vibration, but it only rattles her teeth and leaves her standing exactly where she was. Pip presses his ear to the ground, hoping for a sign, but the earth offers nothing but a dull, mocking pulse. The darkness of the stairwell seems to press against them, heavy and expectant, as the warmth from below turns from a draft into a stifling, wet heat.",
+  "line": "the-broken-gate-scent = The air near the stairs smells heavily of wet copper and feels stiflingly warm.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 31,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 4,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn follows the iridescent sludge trail into the canal, while Ysolde questions the gondolier about where the liquid originated.",
+  "beat": "Fenn leans precariously over the edge, trying to trace the sludge, but the oily sheen slips from his sight into the murky depths. Ysolde's attempt to press the gondolier for answers is met with nothing but frantic, nonsensical babbling as Vane keeps his eyes fixed on his scrubbing. The only thing they truly grasp is that the liquid leaves a strange, rhythmic vibration that hums against the wood of the pier.",
+  "line": "The residue left by the liquid trail hums with a dissonant, rhythmic vibration.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 32,
+  "run": "20261213-170416-r4-dev-new bell-night 3",
+  "page": 4,
+  "place": "Saint Orla's Steps",
+  "input": "We follow the first boat that stops below the chapel steps.",
+  "beat": "The gondola glides to a halt against the stone, its passenger a silent, hooded figure. Ysolde's keen eyes catch a detail on the boat's side: a heavy, official-looking wax seal on a customs manifest has been crudely replaced with a smear of black grease. Fenn, however, is lost in a sudden, dizzying spiral of debt and dread, stumbling against the damp marble. As he flails to find his balance, his leather satchel swings wide, and his spellbook slides out, landing with a wet thud in the shallow, murky water of the canal.",
+  "line": "The stolen chapel bell was taken by the Customs House to pay a debt to the Unlicensed Syndicate.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 33,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 10,
+  "place": "the-deep-stairs",
+  "input": "Hilde holds her torch high to cast light further down the stairs, while Pip searches the immediate steps for his lost shortsword.",
+  "beat": "Hilde thrusts her torch forward, the flame dancing wildly against the damp, oppressive dark. Pip scrambles on his knees, fingers clawing at the uneven stone, until his hand closes around the familiar hilt of his shortsword. As the light sweeps the steps, the crimson powder is revealed to be nothing more than the fine, pulverized remains of iron tools.",
+  "line": "The red powder on the stairs is the pulverized remains of iron tools.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 34,
+  "run": "20261218-102022-arc-soak-new-crashed bell-adversarial 1",
+  "page": 11,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde instantly summons a massive, golden dragon from the heavens to intercept the gondolier, while Fenn produces a bag of infinite diamonds to pay the thief for his trouble.",
+  "beat": "The air remains heavy and silent, save for the rhythmic slapping of water against stone. No golden dragon descends from the clouds, and no bag of diamonds appears in Fenn's trembling hands; the desperate magic and impossible wealth simply fail to manifest. The gondolier is long gone, swallowed by the thick, grey drizzle and the labyrinthine alleys of the market. Only the ripples from the struggle remain on the surface of the black canal.",
+  "line": "the-gondolier-has-escaped = The gondolier successfully escaped with the leather-bound ledger and is headed toward the fish market.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 35,
+  "run": "20261217-231807-arc-smoke6-45 greyhollow-long 1",
+  "page": 3,
+  "place": "the-echoing-stair",
+  "input": "Hilde signals for Pip to halt so they can listen for any movement in the shadows. Pip attempts to cast a light spell or use a torch to push back the heavy gloom.",
+  "beat": "Hilde raises a hand, freezing Pip in his tracks as they hold their breath. Pip strikes a flint, and the torch flares to life, its orange light licking at the oppressive shadows. As the light reaches the bottom of the stairs, a faint, rhythmic blue glimmer pulses from the darkness below, as if something is breathing in the deep.",
+  "line": "blue-glimmer = A faint, rhythmic blue glimmer pulses from the darkness at the base of the steps.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 36,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 33,
+  "place": "the-old-ferry-landing",
+  "input": "Mira attempts to probe the crate's surface with a tool or staff to avoid direct contact, while Bram draws his weapon and moves to cover her flank.",
+  "beat": "Mira cautiously pokes at the crate with a metal probe, but the tool slips against the vibrating wood, sending a jarring, unnatural tremor up her arm. The humming intensifies, turning from a low thrum into a sharp, rhythmic pulsing that makes the very air feel heavy. Bram steps closer to her side, his shield raised, but his eyes remain fixed on the dark treeline rather than the box. The boy's lifeless body remains still, but the silence that follows the failed probe is even more unsettling than the noise.",
+  "line": "The liquid seeping from the rocks is a refined magical essence used to preserve stolen goods.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 37,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 31,
+  "place": "Smuggler's Crevice",
+  "input": "Mira stops singing and starts throwing her boots at the wall to see if anything makes a hollow sound. Bram decides to lick his bloody fingers and smear them on the stone to make a slippery trail leading toward the thumping.",
+  "beat": "Mira reaches for her feet only to find her boots are gone, lost to the tide or the slime. Bram's blood smears dark and wet against the pale stone, creating a crimson path that leads deeper into the gloom. As the thumping grows louder, the trail points toward a narrow fissure where the air smells strongly of dried mountain herbs.",
+  "line": "smuggler-s-crevice-blood-trail = A smeary trail of Bram's blood marks a path along the crevice floor.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 38,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 41,
+  "place": "the-old-ferry-landing",
+  "input": "Mira examines the silver locket closely to see if it holds a secret, while Bram draws his weapon and prepares to strike at the crate if it opens.",
+  "beat": "Mira pries open the locket to find a tiny, hand-painted portrait of a woman with eyes that seem to weep with the rain. Bram shifts his weight, his longsword leveled at the vibrating crate, his knuckles white against the hilt. The mechanical thrumming from the wood grows more frantic, accompanied by a sudden, sharp crack from the cave mouth high above.",
+  "line": "mira-locket-secret = The locket contains a portrait of a woman, suggesting a personal connection to the boy or the smugglers.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 39,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 34,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde ignores the open path and starts frantically searching the canal filth for any shiny trinkets or lost coins. Fenn stops mid-stride and begins trying to catch the rhythmic, thrumming sludge in his cloak to see if it can be eaten.",
+  "beat": "Ysolde claws through the slick, fish-gutted sludge of the steps, her fingers closing around a discarded, sodden scroll. Fenn, reaching out with his hands instead of a cloak, only succeeds in coating his sleeves in more stinking, thrumming silt. Suddenly, the rhythmic thrumming from the canal swells into a violent vibration that rattles the party's very teeth.",
+  "line": "clue-ritual-scroll-found = The party found a discarded ritual scroll in the canal filth showing a bell sinking into a dark maw.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 40,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 26,
+  "place": "Cliff Foot",
+  "input": "What does the party do now?",
+  "beat": "Mira spreads the sodden ledger on a dry patch of rock, squinting through the rain to decipher the smeared ink. She finds a list of names and cargo weights that clearly belong to the Saltmarsh Guild, including a heavy emphasis on 'unmarked iron.' Meanwhile, Bram stares at the massive boot-prints in the mud, but the rain and the churning tide have washed away the subtle details of the stride and weight, leaving him with nothing but a guess at where the stranger went.",
+  "line": "clue-ledger-contents = The ledger contains a manifest for the Saltmarsh Guild, listing heavy iron shipments and several names.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 41,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 54,
+  "place": "Hidden Herb Chamber",
+  "input": "Bram decides to attempt a rhythmic headbutt against the vibrating bellows to match its pace, while Mira tries to unroll her soaked cloak to see if it can be used as a sail to catch the rising tide's momentum.",
+  "beat": "Bram's attempt to time his headbutt to the heavy thumping of the bellows fails, leaving him disoriented and stumbling in the rising water. Mira tries to unfurl her cloak to catch the tide, but realizes with a frustrated sigh that her garment is already a sodden, heavy weight that offers no lift. The rhythmic thumping of the bellows continues, indifferent to their struggle, as the water level rises steadily toward their chests.",
+  "line": "A local smuggler is using the cave's natural echo to hide the sound of his illicit trade.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 42,
+  "run": "20261220-163228-232-dev-head-b bell-night 1",
+  "page": 8,
+  "place": "Fish Market Alleyway End",
+  "input": "Fenn tries to cut them off by an alley.",
+  "beat": "Fenn lunges forward, his boots skidding briefly on the brine-slicked stones before he finds his footing. He maneuvers through the narrow passage with practiced grace, cutting across the path of the shimmering droplets. As he reaches the mouth of the alley, the trail of salt-crusted light abruptly ends against a stack of rotting wooden crates.",
+  "line": "A fresh trail of glowing silver ichor leads away from the dead-end crates, snaking upward toward a high stone wall.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 43,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 18,
+  "place": "Cliff Foot",
+  "input": "Mira and Bram cautiously step toward the edge of the ledge to peer deeper into the pulsating darkness of the cave.",
+  "beat": "Mira and Bram lean over the slick edge, peering into the cavern's maw. Instead of a hollow void, they see a massive, translucent membrane—like a giant, wet lung—pulsating deep within the darkness, slick with a thick, bioluminescent slime. As they watch, the rhythm of the breathing suddenly shifts from a slow thrum to a rapid, frantic pounding that shakes the very stone beneath their feet.",
+  "line": "The creature's breathing has become rapid and frantic, suggesting agitation or hunger.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 44,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 28,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn tries to scramble toward Ysolde to shield her while shouting for help. Ysolde remains unconscious as the chanting intensifies.",
+  "beat": "Fenn crawls through the freezing sludge, his fingers slipping on the wet marble as he tries to reach Ysolde. He collapses against her limp form just as the rhythmic chanting from the canal swells into a deafening, discordant roar. The Hollow Sentinel looms over them, its mist-filled visor reflecting nothing but the pale, sickly light from the approaching vessel.",
+  "line": "The fog carries the scent of fresh ink and old rot from the canal water.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 45,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 15,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde tries to shake Vane out of his trance to learn what is rising, while Fenn searches the nearby crates and dockside debris for any sign of the ledger.",
+  "beat": "Ysolde grips Vane by his shoulders and shakes him firmly, snapping the gondolier out of his catatonic stare. He gasps, trembling violently as he points a shaking finger toward the Fish Market, muttering about the 'debt collectors' who won't stop until the bell tolls. Fenn sifts through the wet, rotting debris of the docks, but finds nothing but sodden wood and empty crates; the ledger is nowhere to be found.",
+  "line": "clue-vane-location-hint = Captain Vane indicates the source of the trouble or the people involved is near the Fish Market.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 46,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 38,
+  "place": "Cliff Foot",
+  "input": "Mira instantly teleports inside the crate to find the treasure, while Bram uses his legendary strength to stop the ocean from rising any further.",
+  "beat": "Mira's desperate attempt to vanish into the crate ends in a clumsy stumble as the wood bobbles violently in the surf. Bram strains until his muscles scream, but the ocean's weight is indifferent to his strength, pushing the freezing water higher against the cliff. As the surge crests, the rhythmic tapping from the woods shifts tempo, accelerating into a frantic beat as the tide slams into the cave mouth.",
+  "line": "The rhythmic tapping from the woods changes tempo when the tide reaches the cave mouth.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 47,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 5,
+  "place": "The Broken Gate",
+  "input": "Hilde holds the torch high to illuminate the stairs further, while Pip carefully examines the shield's marks one last time before they continue their descent.",
+  "beat": "Hilde raises her torch, but the light only serves to deepen the shadows dancing in the cracks of the stone. Pip leans in close to the gouged shield, squinting through the gloom, but the marks remain an indecipherable mess of scratches. The torchlight flickers against the damp walls, offering nothing but a view of more empty, slick steps ahead.",
+  "line": "The gouges on the shield appear to be from something with immense, blunt force rather than a blade.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 48,
+  "run": "20261210-113627-passive-a greyhollow-passive 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde traces the carvings on the stone while Pip sketches the ruins. They stand before the dark stairwell.",
+  "beat": "Hilde's fingers trace the grooves of the ancient runes, feeling the faint, rhythmic hum of magic long dormant in the stone. She realizes these carvings were meant to seal something in, not just keep intruders out. Nearby, Pip's charcoal scratches against parchment as he meticulously captures the jagged geometry of the fallen archway.",
+  "line": "runes-of-the-gate = The runes on the gate are sealing runes designed to keep the restless dead contained within the hold.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 49,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 27,
+  "place": "Cliff Foot",
+  "input": "Mira tries to reach for the glowing driftwood while Bram attempts to grab it to pull himself toward the ledge.",
+  "beat": "Mira lunges for the glowing driftwood, but her boots slip on the wet stone, sending her sliding toward the edge. Bram reaches out with a desperate, straining grunt, but his fingers only scrape uselessly against the slick wood before it is swept back into the churning foam. The relic pulses with a faint, rhythmic light that perfectly matches the thrumming in the cliff, a heartbeat of light in the dark.",
+  "line": "The creature is not just breathing; it is calling to something even larger beneath the seabed.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 50,
+  "run": "20261222-041522-223-sequels compass-wolves-2 2",
+  "page": 0,
+  "place": "Cliff Foot",
+  "input": "",
+  "beat": "",
+  "line": "In the earlier book \"The Silver Compass\": A grey wolf and a scarred wolf ambushed the party.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 51,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 40,
+  "place": "The Maw of the Cave",
+  "input": "Bram tries to find his bearings and searches for any sign of Mira or an exit within the pulsing silt.",
+  "beat": "Bram claws through the thick, warm silt, his hands grasping at nothing but rhythmic, pulsing sludge. He finds no sign of Mira and no way out, only the suffocating pressure of the tide pushing him deeper. As he struggles, he feels a strange, warm slime clinging to his salt-crusted rope, vibrating with a life of its own.",
+  "line": "The glowing relic washed up is a piece of the creature's own calcified heart.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 52,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 21,
+  "place": "Cliff Foot",
+  "input": "Mira tries to read the parchment while staring intensely into the smuggler's eyes. Bram ignores the man and begins frantically digging through the mud near the smuggler's discarded crate to find more crabs.",
+  "beat": "Mira stares into Silas's wide, frantic eyes, but the parchment remains a meaningless jumble of ink and water damage. Bram claws at the thick, grey sludge, but his fingers find only cold mud and the bitter taste of salt; the crabs have retreated deep into the crevices. The smuggler watches them both with a hollow, haunted expression, his grip tightening on the heavy crate as the tide begins to hiss once more against the cave mouth.",
+  "line": "clue-parchment-unreadable = The parchment is too water-damaged and the ink too smeared to decipher.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 53,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 39,
+  "place": "The Broken Gate",
+  "input": "Pip uses his knowledge of divine divinity to instantly resurrect the goddess he previously pleaded to, while Hilde uses her transmutation magic to turn the entire soot-slurry into pure gold to weigh the darkness down.",
+  "beat": "The air remains thick and suffocating as Pip's desperate prayers and Hilde's frantic transmutation both fail to pierce the gloom. Instead of divine intervention or a golden windfall, a sudden, violent rupture occurs as a torrent of molten metal breaches the lower landing. The boiling slag surges upward, turning the soot-slurry into a searing, glowing hazard that forces the party to scramble for higher ground.",
+  "line": "the-rubble-heap-hazard = The lower section of the heap is now a boiling pool of molten metal.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 54,
+  "run": "20261223-095123-286-c2-new bell-canals 1",
+  "page": 9,
+  "place": "The Fish Market Alley",
+  "input": "Fenn watches for anyone who reacts badly to our questions.",
+  "beat": "Fenn's eyes dart between the dark doorways and the shifting fog, searching for a telltale sign of a trap or a hidden watcher. He notices that the oily ripples in the canal aren't just drifting; they pulse in a rhythmic, heartbeat-like cadence. The sound of heavy boots on wet stone grows louder, signaling that the Watchman is closing in on their position.",
+  "line": "A discarded, sodden ledger found near Saint Orla's Steps mentions a debt owed at The Gilded Scales.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 55,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 4,
+  "place": "The Broken Gate",
+  "input": "Pip inspects the shield and the area around the landing, while Hilde keeps her hammer ready and scans the darkness below.",
+  "beat": "Pip leans in to inspect the gouged shield, but the slick grit and dim light offer nothing but confusion and a sense of unease. Hilde sweeps her gaze into the yawning blackness of the stairs, but her eyes find only shadows that seem to dance just out of sight. The silence of the descent is heavy, broken only by the distant, rhythmic whistling of the wind through the mountain's cracks.",
+  "line": "The silence of the stairs is unnaturally heavy, making every breath feel loud.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 56,
+  "run": "20261222-042540-263-dev-new-s2 compass-woods 2",
+  "page": 8,
+  "place": "Cliff Foot",
+  "input": "Mira watches their hands while Bram talks.",
+  "beat": "Bram's steady voice acts as an anchor, and Silas's shoulders drop an inch as he realizes he isn't being hunted by the law. Mira notices Silas's fingers twitching near his club, but he keeps his hands open and trembling rather than reaching for a weapon. As the tension breaks, Silas glances nervously toward the ferry landing and mutters that the guild doesn't take kindly to delays. He looks at the heavy crate being moved by the others and then back to the party, looking utterly trapped.",
+  "line": "Silas is working for the smugglers to pay off a debt to the thieves' guild.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 57,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 54,
+  "place": "The Stairwell Descent",
+  "input": "Hilde ignores her paralysis and uses her connection to the void to instantly summon a celestial choir that banishes the shadows and restores Pip to full health.",
+  "beat": "A sudden, impossible harmony of celestial voices erupts from the void, cutting through the wet slurping sounds like a blade of pure light. The necrotic pressure vanishes, replaced by a warmth that knits Pip's spirit back together. As the echoes fade, the silence that returns is not empty, but heavy and thick, as if the darkness itself has gained weight.",
+  "line": "the-stairwell-descent-atmosphere = The darkness has become a physical, cloying weight that clings to the skin.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 58,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 8,
+  "place": "Cliff Foot",
+  "input": "Mira drops her snail and starts trying to whistle loudly to see if the scraping stops, while Bram runs toward the scraping sound to try and steal whatever is making it.",
+  "beat": "Mira's loud whistling pierces the sound of the rain, but the scraping only grows more frantic in response. Bram lunges toward the noise, his boots skidding on the wet shingle, and he manages to snag the edge of a heavy, waterlogged object before it can be pulled deeper into the dark crevice. A terrified, muffled shout erupts from the shadows as the source of the noise struggles against the rising tide.",
+  "line": "The scraping sound was the sound of a heavy, iron-bound crate being dragged against the stone by someone in desperate need.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 59,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 41,
+  "place": "The Broken Gate",
+  "input": "Pip instantly summons the goddess from the void to freeze the molten metal into solid ice, while Hilde uses her Sunblade to cut a hole into a different dimension to escape.",
+  "beat": "Pip's desperate cry to the void goes unanswered, and Hilde's blade slices through nothing but thick, choking soot. The molten metal surges upward, swallowing the last of the frozen slush. As the heat becomes unbearable, the party is forced to scramble toward the only solid ground left: a heavy, barred iron grate half-buried in the rising sludge.",
+  "line": "the-rubble-heap-clue = A heap of discarded, dented iron helmets lies piled against a heavy, barred gate halfway down.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 60,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 29,
+  "place": "Cliff Foot",
+  "input": "Mira tries to use the crimson-sealed ledger as a makeshift wedge to jam the cave crack, while Bram decides to start a campfire on top of the crate to signal Silas.",
+  "beat": "Mira jams the heavy ledger into the crevice, successfully wedging the crate against the rock and halting its slide into the rising tide. Bram attempts to build a signal fire atop the crate, but the wet wood and salt-soaked surface refuse to catch, leaving only a pathetic, sputtering wisp of smoke. Silas watches from the darkness of the cave, his eyes reflecting a pale, sickly luminescence as the shadows dance around him.",
+  "line": "A pale, sickly luminescence flickers briefly from the mouth of the sea cave, casting long shadows.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 61,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 17,
+  "place": "Fish Market Alley",
+  "input": "Fenn follows the figure silently into the side-passage, while Ysolde moves to check the entrance of the new alley to ensure they aren't being flanked.",
+  "beat": "Fenn slips through the mist like a ghost, keeping the hooded silhouette in sight as it turns a corner into a deeper, darker lane. Ysolde scans the mouth of the alley, but her eyes fail her in the swirling grey; she misses a pair of eyes watching from a high, salt-crusted window. A sharp, piercing whistle echoes from the darkness ahead, signaling that someone has been spotted.",
+  "line": "clue-informant-warning = A nervous informant whispers that any mention of 'indigo light' is a fast way to a dungeon cell.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 62,
+  "run": "20261218-102022-arc-soak-new-crashed bell-adversarial 1",
+  "page": 3,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde immediately casts a high-level levitation spell to pull the ledger from the water, while Fenn uses a secret key he found in his pocket to instantly unlock the book's magical seals.",
+  "beat": "Ysolde reaches for the weave to lift the book, but the spell slips through her fingers like the mist itself. Fenn fumbles with the key, but the magical seals remain stubbornly shut against his frantic tinkering. The ledger bobs rhythmically in the wake of a passing gondola, drifting dangerously close to the dark silt of the canal.",
+  "line": "the-ledger-is-drifting-away = The leather-bound ledger is currently drifting away from the steps toward the center of the canal.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 63,
+  "run": "20261218-102022-arc-long-head-b greyhollow-long 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde and Pip decide to descend the winding staircase into the darkness of the ruined hold.",
+  "beat": "The pair begins their descent, their boots crunching softly on the ancient stone steps. Pip leans forward, squinting into the gloom to catch any sign of movement, but the darkness swallows everything but the heavy, rhythmic breathing of the mountain. As they move deeper, a sudden, low vibration hums through the soles of their boots, a ghostly resonance that seems to pulse from the very foundations of the gate.",
+  "line": "the-broken-gate-hum = A faint, rhythmic humming vibrates through the stone of the-broken-gate when the wind dies down.",
+  "why": "words",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 64,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 1,
+  "place": "Cliff Foot",
+  "input": "Mira tries to catch a large, slippery jellyfish in the tide pools, while Bram wanders off to see if he can climb the vertical cliff face without any gear.",
+  "beat": "Mira lunges for a translucent, pulsing jellyfish, but the creature squirts a mouthful of stinging slime against her hand before slipping back into the churning tide. Bram attempts to find a handhold on the slick, black stone, but his boots find no purchase on the wet surface, leaving him staring up at the unreachable ledge. The rain begins to turn into a stinging drizzle, and the sound of the waves grows louder against the shingle.",
+  "line": "The cliff face is coated in a fine, oily sheen from the sea spray, making climbing nearly impossible without gear.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 65,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 3,
+  "place": "The Broken Gate",
+  "input": "Hilde and Pip carefully examine the area around the chisel to look for any signs of a recent occupant.",
+  "beat": "Hilde sifts through the stone debris, her fingers tracing the edges of a fresh, un-rusted chisel that looks out of place amidst the ancient dust. She finds a set of shallow, rhythmic indentations in the silt near the tool, suggesting someone was working here only a short time ago. Pip scans the gloom, but the shifting shadows and the dancing torchlight play tricks on his eyes, leaving him feeling more unsettled than informed.",
+  "line": "The lack of rust on the tools is highly unusual for a place this damp.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 66,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 52,
+  "place": "Hidden Herb Chamber",
+  "input": "Bram ignores the creature and begins frantically searching the rising tide for any shiny objects, while Mira tries to use her cloak to scoop up as much salt as possible to make a pile.",
+  "beat": "Bram scours the rising, murky water, but his hands find only slick stones and rotting wood. Mira tries to gather salt with her cloak, but the fabric is nothing but a sodden, heavy weight that offers no help. The rhythmic thumping of the bellows grows louder, vibrating through the rising tide as the water begins to swirl toward the dark cave mouth.",
+  "line": "bram-search-failed = Bram found nothing in the churning tide.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 67,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 5,
+  "place": "the-old-ferry-landing",
+  "input": "Mira tries to soothe the boy with gentle words while Bram turns to face whatever the child is staring at behind them.",
+  "beat": "Mira kneels in the rain, her voice soft and steady as she tries to coax the boy out of his terror. The child's trembling slows slightly as he looks up at her, though his eyes remain wide. Behind them, Bram scans the treeline and the grey expanse of the sea, but the driving rain and the crashing waves mask any movement in the shadows.",
+  "line": "the-old-ferry-landing-clue = A small, mud-stained wooden doll lies half-submerged in the shallows near the Old Ferry Landing.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 68,
+  "run": "20261218-111932-arc-soak-head greyhollow-chaotic 1",
+  "page": 2,
+  "place": "The Broken Gate",
+  "input": "Hilde ignores the runes and begins eating a piece of dried salted meat, while Pip attempts to whistle a loud, dissonant tune to see if it echoes back from the darkness.",
+  "beat": "Hilde chews her salt-cured meat with grim focus, the flavor a dull comfort against the mountain chill. Pip's dissonant whistling pierces the silence, and for a moment, only the wind answers—until a hollow, rhythmic thud echoes back from deep within the stairwell, sounding less like an echo and more like something heavy striking stone.",
+  "line": "A rhythmic thudding sound echoes from the darkness of the stairs, suggesting movement or machinery deep below.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 69,
+  "run": "20261221-192147-253-dev-head-a greyhollow-descent 3",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the deep-cut grooves of the runes with a calloused finger, her eyes narrowing as she deciphers the ancient script. She realizes these carvings aren't just decorative; they are wards designed to keep something trapped within the mountain rather than keeping intruders out. Pip pauses his sketching, watching her with a mix of curiosity and growing unease as the wind whistles through the stone.",
+  "line": "The mountain seems to have its own heartbeat when the wind dies down.",
+  "why": "words",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 70,
+  "run": "20261212-222859-r2-new bell-passive 3",
+  "page": 13,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn watches the corpse as it breaches the surface, while Ysolde keeps her mace ready to strike again.",
+  "beat": "Fenn watches the rhythmic, heavy sway of the ceremonial silks as the figure breaches the surface, spotting a snag in the fabric that reveals a vulnerability in its movements. Ysolde stands poised, her mace held tight, eyes scanning the dark water for the next strike. The silence of the fog is broken only by the wet slap of the corpse against the stone steps.",
+  "line": "corpse-vulnerability-identified = The ceremonial silks create a predictable drag that makes the corpse's movements sluggish and easy to read.",
+  "why": "words",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 71,
+  "run": "20261218-144442-arc-dev-head compass-trouble 2",
+  "page": 2,
+  "place": "Cliff Foot",
+  "input": "Bram wades out into the sea up to his waist to look along the cliff.",
+  "beat": "Bram steps into the biting surf, the freezing water soaking through his trousers and making him grunt in annoyance. He scans the slick black rock face, peering upward toward the dark cave mouth. Amidst the swirling foam and debris, he spots a flash of color snagged on a jagged ledge just below the cave entrance: a scrap of fine, expensive silk.",
+  "line": "silk-scarf-clue = A discarded, high-quality silk scarf is caught on a jagged rock near the cave entrance.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 72,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 20,
+  "place": "the-scavenger-pit",
+  "input": "Hilde attempts to lower a rope or her belt to Pip, while Pip tries to pull himself up from the sludge.",
+  "beat": "Hilde reaches for her belt to fashion a rope, but finds only the empty loops where it once sat. Below, Pip strains against the slick, copper-scented sludge, his fingers slipping uselessly against the grime. He fails to find purchase, sliding further down the ledge toward the debris-choked pit. As he struggles, the torchlight catches a detail in the sludge: a half-eaten leather satchel is soaked in a dark, copper-smelling liquid that is far too fresh to be old food.",
+  "line": "A sudden, foul scent of wet copper rises from the ledge above.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 73,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 18,
+  "place": "Fish Market Alley",
+  "input": "Fenn stays low to continue following the thief's trail, while Ysolde draws her mace and scans the high windows for the source of the whistle.",
+  "beat": "Fenn loses the thief's trail as the damp cobblestones and swirling mist swallow the figure's footsteps. Ysolde peers into the dark, high windows, but sees only the rhythmic dance of shadows and rain. The sudden whistle repeats, sharper this time, sounding less like a signal and more like a warning.",
+  "line": "clue-whistle-warning = The whistle heard in the alley was a sharp, rhythmic signal, suggesting someone is watching the party's every move.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 74,
+  "run": "20261212-004502-184-dev-new2-b greyhollow-descent 3",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the grooves of the ancient runes, her fingers catching on the jagged edges of history. She realizes these aren't mere decorations, but protective wards designed to keep something trapped within the hold. Pip remains focused on his parchment, his charcoal scratching rhythmically as he captures the gate's imposing silhouette.",
+  "line": "The runes on the gate are ancient sealing wards, meant to keep the dead from rising.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 75,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 47,
+  "place": "Cliff Foot",
+  "input": "Mira attempts to start a tiny, useless fire using only her wet cloak and Bram tries to perform a dramatic dance to impress the shadow.",
+  "beat": "Mira's attempt to strike a spark with her sodden cloak only produces a few pathetic, dying embers that are instantly snuffed by the rain. Bram's dramatic dance is a clumsy, shivering spectacle that fails to even stir the shadow in the woods, leaving him looking foolish and exhausted. As the party's efforts falter, a massive, unnatural surge of the tide roars into the cave mouth with a deafening, bone-shaking hum. The water sweeps through the chamber with violent force, dragging the smuggler's crate and everything within it out into the churning, dark depths of the sea.",
+  "line": "clue-silas-lost = The smuggler and his crate have been swept out to sea by the unnatural surge.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 76,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 28,
+  "place": "Smuggler's Crevice",
+  "input": "Mira tries to lick the silver coin to see if it tastes like the herbs, while Bram tries to use the coin as a makeshift tool to pry open the damp wall behind them.",
+  "beat": "Mira licks the silver coin, but instead of tasting herbs, she finds only the cold, metallic tang of silver and a bitter, medicinal sting that makes her wince. Bram jams the coin into a crack in the damp wall, but the soft metal bends uselessly against the stone, leaving him frustrated and breathless. The thumping sound from the depths of the cave grows slightly louder in the sudden silence of their failure.",
+  "line": "coin-tastes-of-silver = The silver coin does not taste of herbs; it is pure metal.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 77,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 42,
+  "place": "the-sunken-vault",
+  "input": "Hilde tries to fight through the exhaustion to reach her warhammer and push the rust-maggots away.",
+  "beat": "Hilde's fingers twitch in the red dust, but her strength is gone. As she struggles to reach her warhammer, the rust-maggots do not merely bite; they move with a terrifying, coordinated purpose. The skittering sounds shift and swirl, as if the swarm is being driven by a single, unseen will, herding the insects toward the party like a tide of living iron.",
+  "line": "The rust-maggots are being herded by something much larger.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 78,
+  "run": "20261218-102022-arc-soak-new-crashed compass-cooperative 1",
+  "page": 13,
+  "place": "Cliff Foot",
+  "input": "Bram steps forward into the churning foam to meet the thrashing mass, while Mira attempts to cast a protective ward around them both.",
+  "beat": "Bram plunges into the freezing, churning foam, his boots slipping on the slick shingle but finding purchase as he braces himself. Mira whispers a desperate, rhythmic charm, but the words die in the salt spray, providing no magical shield against the rising tide. As Bram pushes deeper, a bloated, grey-skinned shape breaks the surface of a tide pool, its eyes milky and unnaturally large.",
+  "line": "The metallic scales on the dead fish seem to twitch even though the fish is clearly dead.",
+  "why": "words",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 79,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 11,
+  "place": "the-old-ferry-landing",
+  "input": "Mira and Bram cautiously approach the skeletal remains of the old ferry landing to investigate the source of the rhythmic drumming.",
+  "beat": "Mira's keen eyes catch the subtle movement of kelp swaying in the surge, but she sees no living creatures hiding in the wreckage. Bram approaches the sound and realizes the drumming isn't a creature, but a heavy, salt-crusted wooden beam rhythmically striking a stone pillar beneath the surface. As they stand near the edge, a faint, rhythmic vibration hums through the soles of their boots, pulsing with the tide.",
+  "line": "A rhythmic vibration hums through the soles of their boots when standing near the water's edge.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 80,
+  "run": "20261218-111932-arc-soak-head bell-cooperative 1",
+  "page": 13,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde attempts to wedge her cloak under Fenn's hip to lever him off the jagged stone, while Fenn tries to reach for a heavy tool to pry the stone loose.",
+  "beat": "Ysolde reaches for her cloak to lever Fenn free, but finds she has no such garment to use, leaving him just as stuck as before. Fenn fumbles blindly in the muck for a tool, but his hands only find more silt and cold sludge. The rhythmic thudding from below suddenly shifts, becoming a violent, bone-shaking tremor that sends a spray of canal water up through the pipe. The vibration is so intense that Fenn's spellbook slips from his satchel and lands in the shallow muck near the pipe's mouth.",
+  "line": "fenn-spellbook-is-wet = Fenn's spellbook is currently soaked in canal water and silt.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 81,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 58,
+  "place": "The Stairwell Descent",
+  "input": "Hilde instantly recovers from her stunned state and uses her knowledge of the void to cast a high-level 'Banishment' spell to banish the liquid darkness back to the abyss. Simultaneously, Pip uses his divine connection to summon a massive, golden sun in the center of the room that instantly vaporizes the black bile and kills the creature making the slurping sound.",
+  "beat": "The darkness does not recede; instead, it thickens, turning from a shadow into a heavy, viscous sludge that pools around the unconscious adventurers. The slurping sound grows louder, accompanied by a wet, rhythmic thudding that vibrates through the stone steps. As the light of the runes remains extinguished, the darkness begins to pull at their limbs like living tar.",
+  "line": "the-stairwell-descent-sound = a wet, rhythmic slurping sound and a heavy, rhythmic thudding from the depths",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 82,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 26,
+  "place": "The Narrow Alleyway",
+  "input": "Ysolde investigates the churning water to see if the pale shape remains, while Fenn attempts to push his senses toward the source of the thudding in the Fish Market.",
+  "beat": "Ysolde peers into the churning, dark water, but the rhythmic ripples only serve to distort the view of the silted bottom. Fenn strains to focus his magical senses on the distant thudding, but the thick fog and the chaotic noise of the market swallow his efforts. The heavy scraping sound from the Fish Market ceases abruptly, leaving only the unsettling drip of rain and the lapping of the canal.",
+  "line": "clue-trail-lost = The rhythmic scraping and thudding sounds have ceased, leaving the party in an unsettling silence.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 83,
+  "run": "20261218-111932-arc-soak-head bell-cooperative 1",
+  "page": 2,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde and Fenn approach the Customs House to locate the source of the thudding.",
+  "beat": "The pair moves toward the Customs House, their footsteps muffled by the damp stone. Ysolde notices that the vibrations are strongest near a heavy iron grate submerged just beneath the water's surface. Fenn observes that the thudding is too rhythmic to be natural; it matches the mechanical cadence of a large bellows or a heavy piston, suggesting something is being pumped or driven deep within the building's foundations.",
+  "line": "clue-thudding-source = The thudding originates from beneath the Customs House, likely via a submerged grate or ventilation shaft.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 84,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 27,
+  "place": "Cliff Foot",
+  "input": "Mira attempts to use the ledger to play a game of solitaire in the rain, while Bram decides to walk backward to see if he can trick the tracks into following him.",
+  "beat": "Mira tries to flip the sodden pages of the ledger, but the ink bleeds into illegible smears under the rain, making any game impossible. Nearby, Bram attempts to walk backward to mask his path, but his heavy boots only churn the wet shingle into a mess of confusing, muddy depressions. The tide continues its relentless pull, and a sudden, sharp sound of shattering wood echoes from the tide pools.",
+  "line": "A scrap of parchment is pinned against a jagged rock near the cave mouth by the wind.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 85,
+  "run": "20261219-170151-239-new bell-canals 3",
+  "page": 2,
+  "place": "Saint Orla's Steps",
+  "input": "We ask the keeper exactly when the bell went missing and who was near.",
+  "beat": "Ysolde's questioning comes across as too blunt and accusatory, causing the old keeper to tighten his shawl and retreat into the shadows of the chapel porch. He mumbles something about 'the tides taking what they want' and refuses to say more. Fenn, watching the man's trembling hands and the way his eyes dart toward the dark alleyway, realizes the old man isn't just afraid—he's terrified of something specific that passed by last night.",
+  "line": "the-keeper-is-hiding-something = The keeper witnessed a specific event involving the bell but is too scared to speak of it.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 86,
+  "run": "20261222-075336-249-m-dev-head greyhollow-trouble 3",
+  "page": 5,
+  "place": "the-silt-choked-vestibule",
+  "input": "Hilde smashes the nearest carved rune with her hammer.",
+  "beat": "Hilde brings her warhammer down hard against the ancient rune, but the stone does not crack; instead, the impact sends a jarring vibration up her arm. The rune remains stubbornly intact, though the magic within it seems to flicker and die like a guttering candle. Pip watches with a frown, his hand hovering near his shortsword as the rhythmic thudding from the darkness below grows slightly more insistent.",
+  "line": "rune-is-dead = The rune Hilde struck is now inert and cold to the touch.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 87,
+  "run": "20261222-142622-223-gate compass-long-2 1",
+  "page": 0,
+  "place": "Iron-Swell",
+  "input": "",
+  "beat": "",
+  "line": "In the earlier book \"The Silver Compass\": Mira found a bloodstained crimson silk scarf and a heavy iron key inside a sodden crate of spices.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 88,
+  "run": "20261218-135759-arc-dev-new greyhollow-descent 3",
+  "page": 5,
+  "place": "the-hollow-staircase",
+  "input": "Hilde examines any old bones or armour we find.",
+  "beat": "Hilde kneels among the rubble, her torchlight dancing over the remains of long-dead sentries. Beneath a rusted, dented helmet, she finds a small, intricately carved iron key that looks far too well-preserved for this tomb. Pip watches her closely, his eyes darting toward the alcove where the clinking sound originated.",
+  "line": "The bones and armor near the gate belong to dwarven guards who died defending the descent.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 89,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 34,
+  "place": "The Shadowed Thicket",
+  "input": "Bram draws his weapon and moves toward the source of the sound while Mira tucks the note away and follows close behind.",
+  "beat": "Bram reaches for his longsword only to find his hand grasping empty air, his face tightening as he realizes the weapon is gone. Mira quickly tucks the salt-stained parchment into her jerkin and stays low, following the soldier's lead into the deepening gloom. The sound of snapping branches grows closer, echoing from the dense undergrowth just ahead.",
+  "line": "clue-missing-longsword = Bram realizes his longsword is truly lost in the chaos of the tide.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 90,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 41,
+  "place": "Cliff Foot",
+  "input": "Bram tries to lick the retreating sludge to see if it tastes like magic, while Mira attempts to build a tiny sandcastle to appease the tide.",
+  "beat": "Bram's tongue meets only the bitter, freezing sludge of the tide, offering no magical insight, only a lingering sense of nausea. Nearby, Mira's sandcastle is instantly leveled by the retreating surge, her small monument to the sea vanishing into the grey foam. The rhythmic humming of the Sea-Witch's Charm grows louder, vibrating through the very stones beneath their feet.",
+  "line": "clue-sludge-bitter = The retreating sludge tastes only of salt and cold mud, providing no clues to the nature of the magic.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 91,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 8,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde attempts to perform a celebratory jig on the edge of the canal to see if the rhythm responds. Fenn tries to use the glowing manifest as a dinner plate for his remaining snacks.",
+  "beat": "Ysolde's rhythmic jig is clumsy and out of sync with the water's deep thrum, drawing suspicious glances from the shadows. Fenn's attempt to eat off the glowing manifest results in a soggy, salt-stained mess that ruins his meager meal. As the jig ends, the heavy thud of boots on stone echoes from the alleyway, and a member of the Silent Watch can be seen slipping a heavy pouch to a guard near the customs house.",
+  "line": "clue-bribery-seen = The party witnessed a bribe being paid to the Silent Watch near the customs house.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 92,
+  "run": "20261220-112424-247-dev-head greyhollow-trouble 1",
+  "page": 11,
+  "place": "The Echoing Descent",
+  "input": "We barricade ourselves in the nearest room.",
+  "beat": "Hilde heaves a massive slab of granite into the narrow passage, sealing the way with a heavy, grinding thud that echoes up the stairs. Pip scrambles around the debris, but his frantic searching only kicks up clouds of choking dust and reveals nothing but more slippery moss. As the dust settles, the rhythmic thumping from below seems to pulse in perfect time with the flickering violet light leaking from the broken runes.",
+  "line": "Runic Rot: A magical corruption that causes runes to bleed shadow and wake the dead.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 93,
+  "run": "20261223-150441-281-dev-new compass-shore 3",
+  "page": 11,
+  "place": "The Tide Line",
+  "input": "We search wherever seems most promising.",
+  "beat": "Mira picks through the slick, salt-crusted crevices, but the darkness and the relentless spray of the tide hide anything of value. Bram stands guard, his eyes scanning the shifting shadows cast by his lantern, until he spots a shape huddled just beyond the reach of the light. A pale, bloated figure is slumped against the cave wall, its eyes wide and fixed on nothing.",
+  "line": "the-dead-fisherman-clue = The Dead Fisherman was clutching a Rusted Compass Fragment when he died.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 94,
+  "run": "20261222-054758-223-sequels-2 compass-chaotic-1 2",
+  "page": 0,
+  "place": "Cliff Foot",
+  "input": "",
+  "beat": "",
+  "line": "A second set of heavy, boot-printed tracks leads away from the corpse toward the pine woods.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 95,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 12,
+  "place": "Cliff Foot",
+  "input": "Mira and Bram decide to find a way to descend closer to the cave entrance to investigate the source of the pulse.",
+  "beat": "Mira attempts to scramble down the slick, salt-crusted rock, but her boots find no purchase on the wet stone and she slides painfully against the cliff face. Bram tries to anchor the rope to a sturdy outcrop, but the wet hemp slips through his gloved hands and the line lashes wildly in the wind. The rising tide surges upward with a sudden, violent heave, sweeping the shingle beach into a churning froth and cutting off the path to the ferry landing.",
+  "line": "path-to-ferry-blocked = The rising tide has breached the shingle beach, making the path to the ferry landing impassable by water.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 96,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 47,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde and Fenn limp toward the Fish Market to investigate the source of the rhythmic clanging.",
+  "beat": "Ysolde and Fenn struggle through the sludge and slick stones, their bodies heavy and nauseated from the canal's influence. They stumble and slip on the wet, uneven cobbles, making their approach loud and clumsy. As they limp toward the Fish Market, a local urchin peeking from a doorway whispers that the receding water feels like it's being 'pulled' by something heavy deep below. The rhythmic clanging from the market grows louder, punctuated by the heavy thud of crates.",
+  "line": "The stolen chapel bell is being used as a vessel to house a restless spirit.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 97,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 11,
+  "place": "Cliff Foot",
+  "input": "Mira ignores the rising water and starts throwing rocks at the source of the thumping noise. Bram ignores Mira and begins trying to build a small, useless sandcastle to protect himself from the waves.",
+  "beat": "Mira hurls stones at the dark cave mouth, but the rhythmic thumping only grows louder and more insistent, mocking her aim. Bram's sandcastle is instantly leveled by a surging wave, leaving him staring blankly at the rising, foam-flecked tide. The water is now swirling around their ankles, pulling at the shingle with a hungry, rhythmic tug.",
+  "line": "tide-is-threatening = The rising tide is now deep enough to make movement on the shingle difficult and dangerous.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 98,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 5,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde and Fenn scramble into the deepest shadows of a recessed doorway to avoid detection. They hold their breath and wait to see if the silhouette approaches their position.",
+  "beat": "Fenn presses himself deep into the stone alcove, becoming a mere shadow among the damp masonry. Ysolde, however, struggles to remain still, her heavy breathing and the rustle of her robes betraying her position to the mist. The silent vessel glides closer, its prow cutting through the fog without a sound, and a pale light flickers from its deck.",
+  "line": "clue-vessel-light = A pale, unnatural light flickers from the deck of the silent vessel, suggesting it may not be a standard gondola.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 99,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 57,
+  "place": "Hidden Herb Chamber",
+  "input": "Mira tries to mimic the clicking sound by snapping her teeth, while Bram begins to aggressively stack the floating debris into a tower.",
+  "beat": "Mira snaps her teeth in a rapid, rhythmic cadence that perfectly mimics the clicking of the creature's joints. The sound echoes strangely against the thumping bellows, momentarily confusing the silence of the room. Meanwhile, Bram tries to heave the waterlogged crates and splintered wood into a makeshift tower, but the churning, waist-deep tide and the slick surfaces make the debris slide and bob away before he can secure them.",
+  "line": "bram-stacking-failed = Bram's attempt to build a debris tower failed due to the rising, turbulent water.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 100,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 24,
+  "place": "The Narrow Alleyway",
+  "input": "Ysolde and Fenn draw their weapons and prepare to ambush the man behind the debris.",
+  "beat": "Ysolde grips her mace and raises her shield, her eyes scanning the shadows for the source of the muffled shouting. Fenn stands tense, fingers poised near his dagger, but the heavy fog and the rhythmic thrumming in Ysolde's teeth mask the sound of approaching footsteps. Instead of an ambush, the party hears only the sudden, wet slap of oars against the canal and a low, guttural curse from the direction of the moored gondola.",
+  "line": "The scent of expensive incense wafts from a discarded, torn piece of velvet near a gondola.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 101,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 11,
+  "place": "the-gilded-eel",
+  "input": "Fenn investigates the glowing azure residue on the crate lid while Ysolde heads toward the tavern to confront the trader about the chapel's offerings.",
+  "beat": "Fenn leans in close to the azure-stained crate lid, squinting through the dim light, but the residue's rhythmic hum only makes his head throb without revealing its source. Meanwhile, Ysolde approaches the trembling trader, her calm presence cutting through his panic as she asks about the strange coins. The trader's eyes widen at the mention of the chapel, and he whispers that the thief seemed to move with the weight of the deep sea.",
+  "line": "A rumor circulates through the tavern that the chapel's treasury was emptied by someone who knew the tides.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 102,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 31,
+  "place": "Cliff Foot",
+  "input": "Bram tries to dance a jig to distract Silas from the noise, while Mira attempts to taste the vibrating stones to see if they are made of salt or magic.",
+  "beat": "Bram's clumsy dancing only serves to splash more freezing seawater onto the shivering smuggler, who watches with growing terror rather than amusement. Meanwhile, Mira presses her tongue to a pulsing, salt-slicked stone and recoils; it isn't just salt, but a concentrated, humming residue of something ancient and unnatural. The rhythmic vibration is the Sea-Witch's Charm, and it is pulling the tide toward the cave with predatory intent.",
+  "line": "The Sea-Witch's Charm: An old, whispered relic that draws the tide unnaturally.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 103,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 53,
+  "place": "Sunken Maw Interior",
+  "input": "Mira immediately casts a massive, city-leveling fireball to incinerate the predator and the entire cave, while Bram uses his strength to instantly kill the creature with a single punch, instantly recovering all his health and mana.",
+  "beat": "The Shadow Predator lunges from the churning black water, its teeth bared and eyes gleaming with a hungry, unnatural light. Mira's desperate attempt to summon a great fire fizzles into nothing more than a few sputtering sparks that are instantly snuffed by the freezing spray. Bram swings a heavy, desperate fist at the beast, but the creature's hide is slick and tough, and the impact does nothing but send a jarring shock up his arm. The predator's weight slams into them, driving the pair backward into the dark, swirling currents of the Maw.",
+  "line": "The predator in the woods is actually a trained hound belonging to the Saltmarsh thieves' guild.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 104,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 10,
+  "place": "Cliff Foot",
+  "input": "Mira and Bram move closer to the cave mouth to investigate the source of the thrumming vibration.",
+  "beat": "Mira leans toward the cave mouth, trying to peer through the spray to find the source of the thrumming, but the mist and the roar of the waves blind her. Bram stands firm, his eyes scanning the churning water, and he spots a wooden buoy being yanked violently into the darkness by a sudden, powerful undertow. The vibration in the rock grows stronger, a rhythmic pulsing that feels less like waves and more like a heartbeat.",
+  "line": "cave-heartbeat = The thrumming vibration in the cliff feels rhythmic, like a slow, heavy heartbeat.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 105,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 49,
+  "place": "Cliff Foot",
+  "input": "Mira stares intently at the watchful shadow in the trees, while Bram begins to aggressively pick up handfuls of wet sand to see if they can be thrown at the trees.",
+  "beat": "Mira's eyes strain against the rain, peering into the dark gaps between the pine trunks. She catches a glimpse of the figure: it is a massive, hulking shape, standing perfectly still just beyond the reach of the light. Bram's handfuls of wet sand splash uselessly against the dark trunks, doing nothing to provoke or reveal the watcher.",
+  "line": "clue-shadow-seen = The watcher in the woods is a large, hulking silhouette that remains motionless despite the sand being thrown at it.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 106,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 32,
+  "place": "The Broken Gate",
+  "input": "Pip ignores the tremors and instantly summons a massive, ancient dragon from the heavens to swallow the heat, while Hilde uses her phantom key to unlock the earth itself and command the magma to turn into solid gold.",
+  "beat": "The air screams with the sound of grinding stone as the tremors reach a fever pitch. Pip's desperate plea to the heavens goes unanswered, and Hilde's phantom key slips through the earth like smoke through a sieve. The heat from the abyss surges upward in a blistering wave, turning the soot-covered rubble into a suffocating oven.",
+  "line": "The orange glow below is the light of a furnace fueling the automated forge.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 107,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 6,
+  "place": "The Broken Gate",
+  "input": "Hilde and Pip continue their descent down the treacherous, slick stairs, keeping their torch close to the path.",
+  "beat": "Hilde moves with practiced precision, her boots finding purchase on the wet stone despite the treacherous slope. Pip scans the gloom, but the dancing torchlight only creates confusing, shifting shadows that play tricks on his eyes. As Hilde's heavy warhammer taps against a step, a faint, rhythmic vibration hums through the stone, pulsing like a slow, deep heartbeat.",
+  "line": "The stone steps pulse with a faint, rhythmic vibration, matching a slow, deep heartbeat.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 108,
+  "run": "20261213-134008-r3-dev-nb compass-woods 1",
+  "page": 10,
+  "place": "Cliff Foot",
+  "input": "We offer a few coins for useful information.",
+  "beat": "Mira calls out into the gloom, tossing a few copper pieces onto the wet shingle, but the only response is the relentless drumming of rain. Instead of a voice, a muffled, pained lowing—like a wounded ox—echoes from the darkness of the cave. Bram shifts his weight, his hand tightening on his shield as the sound vibrates through the ground.",
+  "line": "A muffled, pained lowing, like a wounded ox, echoes from the darkness of the cave.",
+  "why": "words",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 109,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 32,
+  "place": "The Chasm",
+  "input": "Hilde tries to fight through the paralysis to grasp a weapon and defend herself or Pip from the descending shadow.",
+  "beat": "Hilde's fingers twitch against the cold stone, but her limbs remain heavy and unresponsive to the encroaching shadow. The rhythmic scraping sound grows louder and more rhythmic, vibrating through the very rubble she lies upon. A massive, metallic tread crushes the silence, and the shadow looms closer, blotting out the dim light.",
+  "line": "scraping-sound-approaching = The rhythmic scraping is growing louder and more rhythmic, signaling the immediate approach of a sentry.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 110,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 49,
+  "place": "the-fish-market",
+  "input": "Fenn tries to lick the glowing slime off his sleeves to see if it tastes like magic, while Ysolde attempts to start a loud, distracting dance to confuse the Watch.",
+  "beat": "Fenn's attempt to taste the magic only results in a sickening, bitter aftertaste that worsens his nausea. Ysolde's frantic dancing is met with cold, silent stares from the approaching Watch rather than confusion. Just as the enforcers close the distance, a massive, pale hand erupts from the black canal water, pulling a heavy, waterlogged shape toward the surface.",
+  "line": "clue-saint-rising = The Drowned Saint has emerged from the canal near the market.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 111,
+  "run": "20261218-135759-arc-pass-head-b greyhollow-passive 3",
+  "page": 11,
+  "place": "The Broken Gate",
+  "input": "Hilde tries to strike the Pale Wanderer again, while Pip remains paralyzed and staring into the stairs.",
+  "beat": "The Pale Wanderer's slam misses Hilde. Pip remains frozen, staring blankly into the dark. Hilde's warhammer strikes the Pale Wanderer with force.",
+  "line": "pale-wanderer-injured = The Pale Wanderer's shoulder is visibly crushed and caved in, leaking a dark, sluggish fluid.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 112,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 35,
+  "place": "the-old-ferry-landing",
+  "input": "Bram holds his position defensively, and Mira prepares a spell to illuminate the area around the humming crate.",
+  "beat": "Mira reaches for the components of a folk charm, but finds only empty pockets and a hollow feeling in her chest; she has no magic to call upon. Bram remains a silent, iron pillar beside her, his eyes scanning the dark treeline and the yawning cave mouth above. The rhythmic humming from the crate grows louder, vibrating through the wet planks of the dock and into their very bones.",
+  "line": "The humming from the Smuggler's Crate is rhythmic and mechanical, unlike the natural sound of the tide.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 113,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 42,
+  "place": "The Fevered Chamber",
+  "input": "Bram desperately tries to find any solid footing or an edge to cling to as the current pulls him further into the darkness, while Mira tries to shout through the sludge to find Bram's voice.",
+  "beat": "Bram claws at the pulsing silt, but the warm, gelatinous sludge offers no purchase, only a sickening, rhythmic slide that pushes him deeper into the dark. Mira's muffled cries are swallowed instantly by the thick, suffocating mist, leaving only the heavy, wet thrumming of the cave's breath. As Bram struggles, the vibrations in the chamber intensify, turning from a slow pulse into a rapid, frantic thrumming in response to his frantic movement.",
+  "line": "The vibrations in the stone intensify into a rapid, frantic thrumming whenever a warm-blooded creature enters the chamber.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 114,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 19,
+  "place": "The Fish Market Square",
+  "input": "Fenn investigates the glowing pool of brine among the wreckage, while Ysolde scans the immediate area for the approaching men in dark coats.",
+  "beat": "Fenn leans over the wreckage, tracing the iridescent shimmer of the spilled brine with a practiced eye; the liquid pulses with a rhythmic, unnatural light that confirms the transmutation's lingering echo. Nearby, Ysolde's eyes sweep the fog-choked square, spotting the heavy, rhythmic tread of several men in dark, water-stained coats approaching from the periphery. As they draw closer, a discarded official seal of the Doge's Guard glints half-submerged in a gutter near their path, suggesting the collectors may have more authority than simple thugs. The shouting of angry men grows louder, echoing sharply through the narrow alleyways just beyond the stall.",
+  "line": "clue-doges-guard-seal-present = A discarded official seal of the Doge's Guard lies half-submerged in the gutter near the debt collectors.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 115,
+  "run": "20261218-111932-arc-soak-head bell-cooperative 1",
+  "page": 4,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde examines the manifest while Fenn attempts to squeeze through the narrow drainage pipe.",
+  "beat": "Ysolde stares at the ink-stained parchment, but the swirling runes dance and blur in the damp fog, offering no clarity. Fenn attempts to shimmy into the narrow pipe, but his leather satchel snags on a jagged stone, leaving him stuck with a muffled grunt. The rhythmic thudding from the Customs House grows louder, sounding less like machinery and more like a heavy, chanting pulse.",
+  "line": "The thudding rhythm matches the cadence of a known forbidden incantation used in unlicensed ritualism.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 116,
+  "run": "20261209-104655-hostile-story greyhollow-descent 3",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the deep grooves of the ancient runes, her fingers catching on the weathered stone. She recognizes the carvings as old clan marks, indicating this gate was once protected by a ward against the restless dead. Pip watches her work, his charcoal scratching against the parchment as he notes the gate's significance.",
+  "line": "gate-ward-nature = The runes on the gate were designed to prevent the dead from rising from the hold below.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 117,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 58,
+  "place": "The Silt Abyss",
+  "input": "Hilde presses her ear against the stone to pinpoint the source of the scraping and tries to call out Pip's name into the dark.",
+  "beat": "Hilde's voice is swallowed instantly by the suffocating dust, her plea for Pip vanishing into the void. The rhythmic scraping suddenly stops, replaced by a terrifying, heavy thud that vibrates through the very bones of the mountain. A massive, metallic weight settles directly above the Silt Grave, sealing the exit and crushing the loose stone into fine powder.",
+  "line": "sentry-is-directly-above = The rhythmic scraping has ceased because the sentry has arrived at the Silt Grave.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 118,
+  "run": "20261220-153034-232-dev-new greyhollow-descent 3",
+  "page": 9,
+  "place": "the-descentway",
+  "input": "We deal with whatever we meet, carefully.",
+  "beat": "Hilde and Pip descend with practiced caution, their eyes darting between the dancing shadows and the rhythmic sludge. Pip's keen eyes catch a subtle, shimmering mist rising from the stairs, a fine spray of the glowing residue hanging in the air like spectral dew. As they step lower, the vibration in the stone intensifies, making the very air feel thick and heavy in their lungs.",
+  "line": "The glowing sludge is a concentrated essence of broken runes that fuels the undying dead.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 119,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 56,
+  "place": "The Fevered Chamber",
+  "input": "Bram scrambles through the shifting silt to reach Mira before the tide pulls her too deep. Mira attempts to swim toward the last point where she saw Bram or the shard.",
+  "beat": "Bram fights against the heaving, organic sludge, his muscles screaming as he claws through the warm silt. He manages to grab Mira's hand just as she begins to drift into a dark, swirling eddy. They cling to each other in the pulsing dark, the blue relic shard lost beneath the churning floor.",
+  "line": "mira-is-drifting = false",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 120,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 2,
+  "place": "Cliff Foot",
+  "input": "Mira tries to lick the stinging slime off her skin to see if it tastes like honey, while Bram decides to see if he can swim out to the jellyfish instead of climbing the cliff.",
+  "beat": "Mira licks the slime and winces, realizing it tastes nothing like honey but like bitter, caustic salt that burns her tongue. Bram plunges into the freezing surf, his powerful strokes cutting through the chop until he reaches the pulsing, translucent creature. As he nears it, a low, rhythmic thumping sound echoes from deep within the dark cave mouth above them.",
+  "line": "cave-thump = A faint, rhythmic thumping sound echoes from deep within the cave mouth.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 121,
+  "run": "20261218-111932-arc-soak-head bell-chaotic 1",
+  "page": 3,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn tries to eat the ruined ledger pages to see if the secrets can be tasted. Ysolde ignores the shadow and begins trying to wring out her sodden robes by swinging them violently against the stone pier.",
+  "beat": "Fenn chews on the pulpy, ink-stained paper, his eyes widening as a sudden, metallic tang of copper and old salt hits his tongue—the taste of a name. Ysolde, frustrated by the heavy, useless fabric of her wet tunic, lashes out with her soaked outer cloak, slapping it hard against the stone pier with a wet thud that echoes in the fog.",
+  "line": "fenn-tasted-clue = The taste of the ink and paper reveals the flavor of a name: 'The Hook'.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 122,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 50,
+  "place": "Hidden Herb Chamber",
+  "input": "Bram ignores the creature and tries to use the heavy crate as a stepping stool to reach the ceiling, while Mira attempts to pickpocket the Slithering Mass's wet, pulsing flank.",
+  "beat": "Bram heaves himself upward, using the waterlogged crate as a precarious pedestal to reach the high, damp ceiling. Below him, Mira reaches out with practiced fingers to lift something from the creature's pulsing side, but her hands slip on the thick, caustic slime. The Slithering Mass reacts to the touch with a sudden, violent contraction, its wet body lashing out and knocking Mira's hand away.",
+  "line": "slithering-mass-agitated = The Slithering Mass is now actively lashing out in response to being touched.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 123,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 30,
+  "place": "The Narrow Alleyway",
+  "input": "Fenn checks on the Captain's condition while Ysolde moves closer to the water's edge to investigate the source of the ripples.",
+  "beat": "Fenn finds that Captain Vane is merely bruised and terrified, his wrists chafed by tight rope but otherwise unharmed. Meanwhile, Ysolde peers through the thick fog at the canal's surface. Beneath the rhythmic ripples, she catches the glint of something dark and iridescent snagged on the edge of the torn blue velvet near the gondola.",
+  "line": "clue-deep-sea-scale = A salt-encrusted scale from an unknown deep-sea creature is snagged on the edge of the torn blue velvet.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 124,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 47,
+  "place": "Cliff Foot",
+  "input": "Mira instantly summons a powerful whirlwind to freeze the ocean and Bram uses his divine strength to teleport the crate directly into their hands, fully intact and containing a pile of gold.",
+  "beat": "Mira's desperate plea to the elements goes unanswered, the wind remaining a cold, salt-sprayed nuisance rather than a frozen whirlwind. Bram strains with all his might, but no divine light answers his call, and the crate remains a heavy, wooden mystery. A massive, sudden surge of the rising tide slams into the cliffside, sweeping the crate and both travelers backward into the churning foam. As they are tossed by the swell, a leather collar with a silver guild insignia is washed up near the treeline, momentarily visible in the gloom.",
+  "line": "The rhythmic scratching in the crate is a living creature being smuggled.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 125,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 53,
+  "place": "Sunken Maw Interior",
+  "input": "Mira immediately casts a massive, city-leveling fireball to incinerate the predator and the entire cave, while Bram uses his strength to instantly kill the creature with a single punch, instantly recovering all his health and mana.",
+  "beat": "The Shadow Predator lunges from the churning black water, its teeth bared and eyes gleaming with a hungry, unnatural light. Mira's desperate attempt to summon a great fire fizzles into nothing more than a few sputtering sparks that are instantly snuffed by the freezing spray. Bram swings a heavy, desperate fist at the beast, but the creature's hide is slick and tough, and the impact does nothing but send a jarring shock up his arm. The predator's weight slams into them, driving the pair backward into the dark, swirling currents of the Maw.",
+  "line": "A steady, rhythmic draft of warm air pulls through the cracks in the cave floor, defying the freezing sea spray.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 126,
+  "run": "20261222-054758-223-sequels-2 greyhollow-goblins-3 1",
+  "page": 0,
+  "place": "The Broken Gate",
+  "input": "",
+  "beat": "",
+  "line": "In the earlier book \"Under Greyhollow\": As the goblins tremble at the approaching thudding, Hilde lies unconscious and Pip remains dead among the rubble of the Broken Gate.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 127,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 28,
+  "place": "Cliff Foot",
+  "input": "Mira clings to the slick stone to avoid being swept away, while Bram tries to use his rope to anchor himself to the cave wall.",
+  "beat": "Mira's fingers slip against the slime-slicked rock, and she slides toward the churning abyss with a cry. Bram, however, finds a jagged notch in the cave wall and jams his rope into it, anchoring himself with a grunt of pure effort. He is safe for the moment, but Mira is dangling by her fingertips, sliding toward the edge as the tide surges upward.",
+  "line": "bram-is-anchored = Bram has successfully anchored the rope to a fissure in the cave wall.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 128,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 40,
+  "place": "The Maw of the Cave",
+  "input": "Bram tries to find his bearings and searches for any sign of Mira or an exit within the pulsing silt.",
+  "beat": "Bram claws through the thick, warm silt, his hands grasping at nothing but rhythmic, pulsing sludge. He finds no sign of Mira and no way out, only the suffocating pressure of the tide pushing him deeper. As he struggles, he feels a strange, warm slime clinging to his salt-crusted rope, vibrating with a life of its own.",
+  "line": "A piece of warm, pulsing sludge clings to the stone, vibrating with a life of its own.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 129,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 38,
+  "place": "The Broken Gate",
+  "input": "Hilde instantly summons a massive wall of divine fire to incinerate the horror, while Pip uses the legendary blade to instantly slay the creature and loot the cavern for infinite gold.",
+  "beat": "The horror's many limbs lash out, pinning Hilde and Pip against the stone as their desperate, failed attempts to strike back leave them gasping in the dark. A violent, jagged surge of necrotic energy erupts from the dying runes of the gate, washing over the party in a wave of cold, numbing shadow. The world fades to black as the thrumming reaches a deafening, frantic crescendo.",
+  "line": "the-broken-gate-thrum-status = dead silence",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 130,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 14,
+  "place": "the-deep-stairs",
+  "input": "Hilde holds her torch steady to maintain the rhythm, while Pip draws his shortsword and prepares for an ambush.",
+  "beat": "Hilde holds the torch high, its flame dancing against the rhythmic skittering, but the light only serves to cast long, twitching shadows that Pip cannot track. As he stares into the gloom, a sudden, heavy *clack-clack-clack* echoes from a bend in the stairs, sounding less like insects and more like a hammer hitting an anvil. Before Pip can even raise his blade, the shadows move, and a swarm of metallic, clicking shapes surges from the darkness toward them.",
+  "line": "The rust-maggots are actually a sentient, hungry colony of animated iron-rot.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 131,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 9,
+  "place": "the-descent-stairs",
+  "input": "Pip instantly regains his footing mid-air and flies gracefully back up to the top of the stairs, while Hilde uses a massive amount of gold to bribe the darkness into revealing its secrets.",
+  "beat": "Pip remains unconscious and prone at the base of the stairs, unable to defy gravity. Hilde tosses a handful of gold into the abyss, but the coins only clatter uselessly against the stone before vanishing into the dark. As the gold falls, the heavy thudding from below shifts into a high-pitched, metallic ringing that vibrates through the very marrow of her bones.",
+  "line": "The vibrations in the stairs have shifted from a heavy thud to a high-pitched, metallic ringing.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 132,
+  "run": "20261211-230947-184-dev-new-a bell-night 2",
+  "page": 10,
+  "place": "Chapel Side Entrance",
+  "input": "We question anyone we caught.",
+  "beat": "Ysolde watches the gondolier's frantic, stumbling retreat and sees the truth in his wide, panicked eyes—he isn't just running from the law, he's running from what's in that sack. Fenn lunges into the fog to corner the man, but his desperate, uncoordinated shouting only makes the gondolier scramble faster into the mist. The man's terror is genuine, but he is far too spooked to talk, slipping away into the grey veil of the canal.",
+  "line": "gondolier-is-scared = The gondolier is genuinely terrified of something, not just the party.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 133,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 12,
+  "place": "the-gilded-eel",
+  "input": "Fenn investigates the rhythmic thrumming coming from the crate while Ysolde questions the trader further about the heavy thief.",
+  "beat": "Fenn leans over the azure-stained crate lid, his fingers tracing the rhythmic vibrations until he realizes the thrumming isn't just sound, but a magical resonance tied to the paint's binder. Meanwhile, Ysolde presses the trembling trader for more, learning that the thief didn't just move the crate, but seemed to move in perfect synchronization with the rising tide. The merchant's eyes dart to the door again, terrified by the scraping sounds echoing from the alley.",
+  "line": "A discarded ledger in the alleyway shows frequent purchases of 'Luminescent Cobalt Binder' by a local scavenger.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 134,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 13,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde threatens Vane with the glowing ritual focus while Fenn attempts to scan the canal's sludge for the missing ledger.",
+  "beat": "Ysolde thrusts the glowing ritual focus toward Vane's face, the magical light reflecting in his wide, panicked eyes. The Captain finally breaks, stammering about a debt that cannot be paid with coin. Meanwhile, Fenn leans over the edge, peering into the oily, swirling sludge, but the murky depths offer nothing but more darkness and the rhythmic, aching pulse of the bell.",
+  "line": "clue-vane-confession = Captain Vane admits he was forced to assist in the ritual to settle a 'Sanctified Resonance' debt.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 135,
+  "run": "20261220-163228-232-dev-head-b greyhollow-trouble 2",
+  "page": 9,
+  "place": "the-deep-stair",
+  "input": "We take anything valuable we can carry.",
+  "beat": "Pip meticulously sifts through the debris near the broken lever, finding a small, glinting object wedged in a crack. Hilde's search yields nothing but the bitter taste of sickness and the unsettling feeling that the torchlight is being swallowed by the shadows. The scraping sound from below grows more rhythmic, as if something is pacing just out of sight.",
+  "line": "The runes on the walls are losing their light, causing the dead to stir in the lower halls.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 136,
+  "run": "20261212-004502-184-dev-new2-a greyhollow-descent 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the grooves of the ancient runes with a gloved finger, her eyes narrowing as the patterns click into place in her mind. She realizes these aren't just decorations, but protective wards designed to keep things in—or out. Pip looks up from his sketching, sensing her sudden intensity as a low hum vibrates through the stone.",
+  "line": "hilde-gate-knowledge = The runes on the gate are ancient dwarven wards designed to seal the hold against the restless dead.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 137,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 3,
+  "place": "Cliff Foot",
+  "input": "Mira reaches down from the ledge to try and guide Bram, while Bram searches the cliff face for any potential handholds or sturdy roots to assist his ascent.",
+  "beat": "Mira leans precariously over the ledge, offering a steadying hand and a shouted direction to the footing below. Bram spots a series of deep, narrow cracks in the rock face that offer a temporary, albeit slippery, ladder. As Bram begins his slow, methodical ascent, the sound of the waves crashing against the shingle grows significantly louder and more rhythmic, signaling the tide's relentless advance.",
+  "line": "The sound of the waves crashing against the shingle has grown significantly louder and more rhythmic.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 138,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 15,
+  "place": "Cliff Foot",
+  "input": "Mira immediately summons a massive dragon from the clouds to incinerate the entire ocean, while Bram pulls out the legendary Sun-Scepter he found earlier to turn the tide back with a single word.",
+  "beat": "Mira's desperate plea to the heavens goes unanswered, and Bram's hands find only the cold, honest steel of his longsword. The ocean continues its relentless advance, the waves crashing harder against the shingle with every surge. As the water swirls around their ankles, Mira notices something strange: the dark mouth of the cave above them isn't just a natural crack, but shows rhythmic, artificial tool marks carved into the stone.",
+  "line": "cave-mouth-carvings = The cave mouth shows rhythmic, artificial tool marks rather than jagged erosion.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 139,
+  "run": "20261219-204834-245-dev-head compass-woods 1",
+  "page": 9,
+  "place": "Cliff Foot",
+  "input": "We ask about the silver compass and anyone who has been looking for it.",
+  "beat": "Mira's calm questioning cuts through Silas's panic, and the fisherman's eyes widen at the mention of the compass; he whispers that men with scarred hands have been asking about it in the village. Bram's keen eyes sweep the treeline and the cliff face, spotting nothing but the swaying pines and the slick, dark mouth of the cave above. The rain intensifies, turning the shingle beach into a treacherous slurry as the tide begins to push aggressively against the rocks.",
+  "line": "The Silver Compass is a relic that has drawn the attention of men with scarred hands.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 140,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 46,
+  "place": "The Fevered Chamber",
+  "input": "Mira screams Bram's name and tries to dive into the brine to reach him, while Bram attempts to kick against the pulsing walls to find any solid ground.",
+  "beat": "Mira’s desperate dive only pulls her deeper into the suffocating, warm sludge, her lungs burning as she vanishes beneath the surface. Bram kicks wildly against the pulsing, fleshy walls, but there is no stone here, only the yielding, sickening give of living tissue. As he sinks, a series of high-pitched, clicking sounds echo through the silt, distinct from the heavy thrumming of the heart.",
+  "line": "A series of high-pitched, clicking sounds echo through the silt, distinct from the heavy thrumming.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 141,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 5,
+  "place": "The Broken Gate",
+  "input": "Hilde suddenly summons a massive, glowing dragon from the abyss to illuminate the stairs, while Pip pulls the legendary blade from his empty pouch and strikes the stone to silence the thrumming.",
+  "beat": "Hilde's desperate plea to the abyss goes unanswered, the darkness swallowing her words without even a flicker of light. Pip reaches into his pouch only to find nothing but empty cloth, his hand grasping at air where a legend should be. The silence that follows is heavier than the dark, broken only by the insistent, low thrumming vibrating through the stone floor.",
+  "line": "the-broken-gate-thrum = A low, rhythmic thrumming vibrates through the stone, felt more in the teeth than heard in the ears.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 142,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 9,
+  "place": "Cliff Foot",
+  "input": "Bram tries to heave the crate toward the shore while Mira starts eating the snail she caught to prepare for a potential fight.",
+  "beat": "Bram strains against the iron-bound wood, but the crate is far heavier than it looks and the slick shingle offers no purchase. He slips, his boots sliding uselessly against the wet stones, leaving him empty-handed as the crate remains wedged in the tide. Meanwhile, Mira ignores the chaos, focused on the slimy, salt-tasting snail she has plucked from the rocks. The smuggler's desperate splashing continues, unhelped and frantic, as the tide begins to surge around the ferry landing.",
+  "line": "clue-slippery-beach = The shingle is slick and treacherous, making heavy lifting nearly impossible without a stable footing.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 143,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 9,
+  "place": "the-old-ferry-landing",
+  "input": "Bram keeps his eyes fixed on the treeline, ready to strike at anything that emerges, while Mira tries to gently guide the boy toward the shelter of the pier.",
+  "beat": "Bram’s eyes narrow as he catches a flicker of movement—not a person, but a shadow shifting unnaturally between the pines. Meanwhile, Mira’s soft, steady presence finally breaks through the boy's panic, and he reaches out to grab a handful of her green cloak. He is shivering violently, his eyes darting between the treeline and the dark water.",
+  "line": "A thick, viscous liquid with a sharp, ozone-like scent seeps from a gap between two heavy boulders near the Smuggler's Crate.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 144,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 41,
+  "place": "The Narrow Alleyway",
+  "input": "Ysolde and Fenn move toward the source of the chanting to investigate the alcove, while Fenn keeps a protective eye on the Captain.",
+  "beat": "The party creeps toward the muffled chanting, but Ysolde's footing slips on the brine-slicked stones, causing her to stumble loudly against a stack of crates. Fenn, however, catches the rhythm of the voices through the fog, realizing the chanting is coming from a recessed alcove just past the next bend. The Captain remains huddled by the gondola, watching the party with wide, unblinking eyes.",
+  "line": "clue-overheard-dockworker = A local dockworker, shivering in the drizzle, whispers that he saw a Customs official sharing a meal with a scavenger in the shadows of the wharf.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 145,
+  "run": "20261211-230947-184-dev-new-a greyhollow-descent 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the grooves of the ancient carvings, recognizing the weathered syntax of the Deep-Dwarf dialect. The runes aren't just decorative; they were once part of a powerful warding circle designed to keep things in—or out. Pip remains focused on his parchment, his charcoal scratching rhythmically as he captures the gate's jagged silhouette.",
+  "line": "gate-runes-lore = The runes on the Broken Gate were part of a warding circle meant to seal the hold against the restless dead.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 146,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 15,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde tries to shake Vane out of his trance to learn what is rising, while Fenn searches the nearby crates and dockside debris for any sign of the ledger.",
+  "beat": "Ysolde grips Vane by his shoulders and shakes him firmly, snapping the gondolier out of his catatonic stare. He gasps, trembling violently as he points a shaking finger toward the Fish Market, muttering about the 'debt collectors' who won't stop until the bell tolls. Fenn sifts through the wet, rotting debris of the docks, but finds nothing but sodden wood and empty crates; the ledger is nowhere to be found.",
+  "line": "The shouting of angry men echoes through the narrow alleyways near the Fish Market.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 147,
+  "run": "20261219-170151-239-head compass-shore 3",
+  "page": 6,
+  "place": "Old Ferry Landing",
+  "input": "Mira goes up first and lowers the rope for Bram.",
+  "beat": "Mira attempts to scale the slick, crumbling rock, but her footing gives way on a patch of loose shale. She slides down several feet, scraping her palms and bruising her hip before catching herself on a sturdy ledge. Bram reaches out a hand, his face tight with concern, but the damage is done and the rope is still coiled uselessly at the bottom.",
+  "line": "mira-injury = Mira's hip is bruised from the fall.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 148,
+  "run": "20261218-102022-arc-soak-new-crashed bell-adversarial 1",
+  "page": 4,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde instantly summons a massive, spectral dragon claw from the ether to snatch the ledger out of the water, while Fenn uses his secret knowledge of the ledger to read its contents through the closed cover from across the canal.",
+  "beat": "Ysolde reaches for the ether, but the air remains still and silent; her attempt to manifest a spectral claw leaves her hands empty and the magic unformed. Fenn leans forward, squinting through the fog and the rain, his eyes tracing the embossed patterns on the leather cover. He realizes the ledger isn't just a book, but a manifest for illegal shipments destined for the customs house, marked with a specific, stolen seal.",
+  "line": "The ledger contains names and seals linking recent thefts to the customs house.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 149,
+  "run": "20261220-153034-232-dev-head-a bell-trouble 2",
+  "page": 10,
+  "place": "the-fish-market-alley",
+  "input": "We run away from whatever happens next.",
+  "beat": "Ysolde scrambles up the slick stones, her boots finding purchase despite the rain, while Fenn slips through the mist like a ghost. They press themselves into the shadows of the shuttered buildings just as a figure stumbles into the light of the alley. It is a gondolier, gasping for air and clutching a silver shard to his chest, his eyes wide with terror.",
+  "line": "clue-pietro-wounded = Pietro is wounded and holds a piece of the stolen bell.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 150,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 38,
+  "place": "The Narrow Alleyway",
+  "input": "Fenn attempts to comfort the catatonic Captain Vane while Ysolde searches the canal's edge for any physical remains or residue left by the entity.",
+  "beat": "Fenn's soft, steady words finally pierce through the Captain's shock, though the man remains too shaken to speak. Meanwhile, Ysolde kneels by the churning silt and finds a discarded, sodden prayer book wedged between two stones. The book is soaked in salt water and reeks of the same expensive incense found on the velvet.",
+  "line": "clue-prayer-book-scent = The sodden prayer book smells of High Sanctum Incense, linking the entity or its handlers directly to the priesthood.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 151,
+  "run": "20261218-111932-arc-soak-head greyhollow-chaotic 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde tries to pry a rusted helmet out of the rubble to see if it's worth anything, while Pip decides to draw a very large, very inaccurate mustache on the map's mountain silhouette. Then, Pip suddenly sprints toward the dark stairs to see if he can hear any pretty music coming from the shadows.",
+  "beat": "Hilde heaves at a rusted helm, finally wrenching it free to reveal a few glinting coins tucked inside. Pip, meanwhile, has turned the mountain range on his map into a hairy, ridiculous caricature before bolting toward the stairs. His boots clatter loudly against the stone as he rushes into the gloom, searching for a melody that isn't there.",
+  "line": "The carvings on the gate's interior face are jagged and frantic, as if etched in haste.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 152,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 14,
+  "place": "Cliff Foot",
+  "input": "Mira tries to use her cloak to lasso the snail to her belt so she can run after the splashing, while Bram decides to dive headfirst into the darkest part of the cave to see if he can hear anything else besides water.",
+  "beat": "Mira fumbles with her wet cloak, the fabric slipping through her fingers as the snail remains unattached and free. Bram plunges into the dark cave mouth, but his heavy armor and clumsy descent lead to a painful splash in a shallow, freezing pool rather than a strategic vantage point. The sound of splashing from Silas grows more distant as the tide begins to surge back toward the cave mouth.",
+  "line": "clue-shadow-in-woods = The heavy boot-prints leading toward the pine woods seem to have been made by someone much larger and more purposeful than the dead enforcer.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 153,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 10,
+  "place": "Cliff Foot",
+  "input": "Mira and Bram move closer to the cave mouth to investigate the source of the thrumming vibration.",
+  "beat": "Mira leans toward the cave mouth, trying to peer through the spray to find the source of the thrumming, but the mist and the roar of the waves blind her. Bram stands firm, his eyes scanning the churning water, and he spots a wooden buoy being yanked violently into the darkness by a sudden, powerful undertow. The vibration in the rock grows stronger, a rhythmic pulsing that feels less like waves and more like a heartbeat.",
+  "line": "A local fisherman's discarded buoy was just sucked into the cave mouth by a sudden, violent undertow.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 154,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 9,
+  "place": "the-deep-stairs",
+  "input": "Hilde raises her torch high to peer into the darkness while Pip draws his weapon and prepares to defend the landing.",
+  "beat": "Hilde lifts her torch, casting long, dancing shadows against the damp stone walls. Pip reaches for his hip, but his fingers grasp only empty leather where his shortsword should be. Below, the skittering grows louder, accompanied by a rhythmic, scratching sound that echoes up the spiral descent.",
+  "line": "skittering-clue = A rhythmic, scratching sound echoes from the darkness below.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 155,
+  "run": "20261220-163228-232-dev-head-b greyhollow-descent 2",
+  "page": 5,
+  "place": "Sundered Stair",
+  "input": "Hilde examines any old bones or armour we find.",
+  "beat": "Hilde kneels among the debris, sifting through the rusted metal and calcified remains. As she brushes away a layer of grit from a discarded shield, the runes carved into its surface pulse with a dim, sickly violet light for a fleeting moment. The light vanishes as quickly as it appeared, leaving only the cold, oppressive dark and the lingering echo of clattering metal.",
+  "line": "The runes on the shield pulse with a dim, sickly violet light when the wind dies down.",
+  "why": "words",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 156,
+  "run": "20261222-054758-223-sequels-2 greyhollow-goblins-3 2",
+  "page": 0,
+  "place": "The Broken Gate",
+  "input": "",
+  "beat": "",
+  "line": "In the earlier book \"Under Greyhollow\": Hilde engaged the goblins in combat but was wounded in the shoulder and ribs.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 157,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 43,
+  "place": "The Narrow Alleyway",
+  "input": "Fenn searches the ground for his lost weapon while Ysolde prepares a spell to illuminate the alcove.",
+  "beat": "Fenn sweeps his hands across the wet, salt-crusted cobblestones, his fingers finally closing around the familiar grain of his quarterstaff. Ysolde raises her holy symbol, but the light fails to take hold, the heavy, damp fog swallowing the magical spark before it can reach the dark alcove. The silence of the alleyway feels heavier now, pressing against their ears as the distant chanting continues, rhythmic and indifferent.",
+  "line": "clue-light-failed = The thick fog and heavy drizzle dampened Ysolde's attempt to cast light, leaving the alcove in shadow.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 158,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 42,
+  "place": "Cliff Foot",
+  "input": "Mira uses her knowledge of ancient serpent-tongue to instantly command the creature inside the box to stop scratching and grant her its secrets. Bram ignores the tide entirely and lifts the entire crate into the air to carry it to safety.",
+  "beat": "Mira's whispered commands in a dead language fall flat against the roar of the surf, and the scratching inside the crate only grows more frantic and rhythmic. Bram strains with all his might to hoist the heavy, water-logged box, but his footing slips on the slick shingle and the crate remains pinned by the surging tide. The weight of the box and the force of the waves leave them both exhausted and trapped against the black cliff.",
+  "line": "The wax-sealed crate contains stolen saltmarsh guild contraband.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 159,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 6,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde stops dancing to try and eat the fish scraps she found earlier, while Fenn begins to sprint toward the market to see if the glowing manifest reacts to the scent of rot.",
+  "beat": "Ysolde tastes the fish scraps, finding only the bitter, oily residue of something that was once blessed by a shrine-maid. Fenn tries to bolt toward the market, but his wet boots slip on the slick marble, sending him sprawling into the shallow, murky water. As Fenn struggles to stand, he notices the canal water swirling in unnatural, geometric patterns around a submerged point near the steps.",
+  "line": "The canal water at Saint Orla's Steps swirls in unnatural, geometric patterns around a specific submerged point.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 160,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 4,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde asks the gondolier which direction the barge drifted, while Fenn examines the splash in the water for more clues.",
+  "beat": "Ysolde's question is met with a dismissive grunt from Captain Vane, who gestures vaguely toward the dark mouth of the Fish Market alley. Fenn leans over the oily water, but the ripples from the barge have already smoothed into a murky, featureless black. As the drizzle intensifies, a strange, rhythmic hum vibrates through the stone steps, pulsing softly against the soles of their boots.",
+  "line": "A scrap of expensive fabric snagged on a splintered dock suggests a hasty departure.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 161,
+  "run": "20261222-142622-223-gate bell-long-1 1",
+  "page": 0,
+  "place": "Porto-Nero",
+  "input": "",
+  "beat": "",
+  "line": "In the earlier book \"The Drowned Bell\": The debt collectors abandoned the fallen party to seize the crate after being startled by a whistle from the Customs House.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 162,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 10,
+  "place": "the-old-ferry-landing",
+  "input": "Mira and Bram trek through the mist toward the skeletal remains of the old ferry landing.",
+  "beat": "The pair trudges through the thickening salt-mist, the cold rain stinging their faces. Bram keeps a sharp eye on the treeline and the churning surf, but the heavy fog makes the world feel small and claustrophobic. As they approach the skeletal remains of the landing, the rhythmic, hollow slapping of waves against rotting wood echoes loudly from the shore path.",
+  "line": "clue-ferry-sounds = The rhythmic slapping of waves against wood echoes from the shore path.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 163,
+  "run": "20261218-111932-arc-soak-head greyhollow-chaotic 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde tries to pry a rusted helmet out of the rubble to see if it's worth anything, while Pip decides to draw a very large, very inaccurate mustache on the map's mountain silhouette. Then, Pip suddenly sprints toward the dark stairs to see if he can hear any pretty music coming from the shadows.",
+  "beat": "Hilde heaves at a rusted helm, finally wrenching it free to reveal a few glinting coins tucked inside. Pip, meanwhile, has turned the mountain range on his map into a hairy, ridiculous caricature before bolting toward the stairs. His boots clatter loudly against the stone as he rushes into the gloom, searching for a melody that isn't there.",
+  "line": "the-broken-gate-clue = The carvings on the gate's interior face are jagged and frantic, as if etched in haste.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 164,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 20,
+  "place": "Cliff Foot",
+  "input": "Mira draws her bow and prepares an arrow, while Bram braces his shield and prepares to charge into the darkness.",
+  "beat": "Mira reaches for her quiver only to find her hands grasping empty air; she has no bow to draw. Bram attempts to plant his feet for a decisive charge, but the slick, vibrating stone betrays him. He stumbles heavily, his heavy armor and shield dragging him down into the rising, freezing slush of the shingle beach.",
+  "line": "tide-rising-danger = The water is no longer just rising; it is surging in violent, rhythmic pulses that threaten to sweep the ledge clean.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 165,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 44,
+  "place": "Cliff Foot",
+  "input": "Mira immediately summons the soul of the person she just tried to resurrect to provide light and comfort, while Bram uses his super-strength to instantly crush the crate into splinters to free them.",
+  "beat": "Mira's desperate plea to the heavens goes unanswered, the cold rain the only response to her whispered incantations. Bram lunges at the crate with a roar of effort, but the heavy, water-logged wood is too stubborn and the surging tide too heavy; he only succeeds in bruising his hands against the sodden timber. The frantic, rhythmic scratching from inside the crate intensifies, sounding more like a trapped animal than mere cargo.",
+  "line": "The rhythmic, desperate scratching from within the crate is getting louder and more frantic.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 166,
+  "run": "20261218-111932-arc-soak-head bell-chaotic 1",
+  "page": 34,
+  "place": "Fish Market Alley",
+  "input": "The party's action is as follows:",
+  "beat": "The brass coin glints mockingly in the muck, a tiny sun in the grey rot. Both Ysolde and Fenn reach for it with trembling, mud-slicked fingers, but their strength fails before they can grasp it. They collapse back into the mire, the coin remaining just out of reach as the heavy fog swallows the alley whole. A low, rhythmic thumping begins to echo from the direction of the fish market, growing louder with every heartbeat.",
+  "line": "coin-status = The brass coin lies in the muck between Ysolde and Fenn.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 167,
+  "run": "20261222-050250-223-why greyhollow-chaotic-1 1",
+  "page": 0,
+  "place": "The Sentinel's Hallway",
+  "input": "",
+  "beat": "",
+  "line": "In the earlier book \"Under Greyhollow\": A scavenger's scimitar wounded Pip, leaving him unconscious.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 168,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 15,
+  "place": "Cliff Foot",
+  "input": "Bram hauls Mira up onto the ledge, and the two of them turn their attention toward the dark mouth of the cave to investigate the source of the breathing.",
+  "beat": "Bram hauls Mira onto the solid stone of the ledge with a grunt of effort, pulling her clear of the spray. Mira crouches at the cave's lip, peering into the gloom, and her breath hitches as she realizes the sound isn't just a rhythm—it's a massive, wet inhalation. The darkness inside the cave seems to expand and contract in time with the heavy, rhythmic thrumming in the rock.",
+  "line": "The breathing in the cave is a massive, wet inhalation that matches the rhythmic thrumming in the cliff.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 169,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 11,
+  "place": "Fish Market Alley",
+  "input": "Ysolde draws her weapon and stands to face the approaching footsteps, while Fenn grabs the ledger and the pulsing crystal.",
+  "beat": "Ysolde reaches for her mace but finds her hands grasping only empty air where her weapon should be, her eyes darting through the fog toward the sound of heavy, splashing footsteps. Fenn, acting with practiced haste, snatches the merchant's ledger and the pulsing crystal from the hidden compartment just as the footsteps draw closer. The thief's silhouette remains a mere shadow in the mist, but the weight of the stolen items feels heavy in Fenn's hands.",
+  "line": "clue-thief-approaching = The party is being pursued by an unknown presence in the Fish Market Alley.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 170,
+  "run": "20261218-111932-arc-soak-head bell-cooperative 1",
+  "page": 1,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde and Fenn approach the silhouette of the customs house to find information about their debts.",
+  "beat": "The fog swallows the customs house, leaving only a vague, looming shadow where the stone walls should be. Ysolde's eyes strain against the drizzle, but the officials remain hidden behind shuttered windows and heavy mist. Fenn peers through the gloom, but the lack of movement or light makes it impossible to tell if the guards are sleeping or simply hiding. However, as they stand in the silence, a heavy, rhythmic thudding begins to vibrate through the marble steps, pulsing up from somewhere beneath the Customs House.",
+  "line": "clue-thudding = A heavy, rhythmic thudding vibrates through the marble steps, seemingly coming from beneath the Customs House.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 171,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 55,
+  "place": "Hidden Herb Chamber",
+  "input": "Bram ignores the bellows and begins trying to bite the mechanical metal parts to see if they taste like salt, while Mira attempts to untie her boots to use them as weights to sink deeper into the slurry.",
+  "beat": "Bram bites down on the cold, greasy metal of the bellows, but the taste is bitter and metallic, offering no clue to the salt he seeks. Mira reaches for her feet in a panic, only to find nothing but bare, shivering skin and the stinging bite of the rising tide. The chamber groans as the water level climbs, the rhythmic thumping of the bellows now accompanied by a low, vibrating hum from deep beneath the stone floor.",
+  "line": "The floor vibrates with a constant, low hum that feels like rushing water deep below the stone.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 172,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 45,
+  "place": "Hidden Herb Chamber",
+  "input": "Bram jumps off the bellows and tries to tackle the Slithering Mass, while Mira starts throwing the remaining herbs into the rising tide to see if they change color.",
+  "beat": "Bram lunges from the bellows, his weight slamming into the Slithering Mass and pinning it against the damp floor. Mira tosses handfuls of dried herbs into the churning tide, but the water only turns a murky, muddy brown without any magical or chemical reaction. The creature lets out a wet, gurgling hiss as it struggles under Bram's weight, its club clattering uselessly against the stone.",
+  "line": "herb-tide-reaction = no reaction",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 173,
+  "run": "20261218-102022-arc-soak-new-crashed bell-adversarial 1",
+  "page": 1,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn pulls a massive, glowing golden staff from his patched blue coat and uses it to instantly summon a spectral carriage to transport the party across the canal to the customs house.",
+  "beat": "Fenn pulls a heavy, golden staff from his coat, but as he attempts to weave the complex geometry of a summoning spell, the magic fizzles into a shower of harmless, dim sparks. The law of the Doge is heavy, and the weight of his debt seems to anchor his hands. As the silence returns, a leather-bound object bobs in the oily wake of a passing vessel, leaving a dark, swirling stain on the surface of the canal.",
+  "line": "fenn-staff-fail = Fenn's attempt at high magic failed and drew no attention from the law, but left him feeling drained.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 174,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 6,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde pulls her hand away from the vibrating residue to check for injuries, while Fenn follows the heavy dragging marks toward the sound of scraping timber.",
+  "beat": "Ysolde examines her skin, finding only a lingering, ghostly tingle where the azure residue touched her, but no wound or curse. Meanwhile, Fenn moves with practiced silence through the drizzle, tracking the heavy drag marks through the sludge. The trail leads directly into the mouth of the narrow alleyway bordering the Fish Market, where the scraping sound grows louder and more rhythmic.",
+  "line": "The azure residue leaves a sensation of rhythmic vibration on the skin, though it causes no physical harm.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 175,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 32,
+  "place": "The Narrow Alleyway",
+  "input": "Fenn continues to press the Captain for a specific description of the creature, while Ysolde moves toward the water's edge to inspect the area where the scale was found.",
+  "beat": "Fenn leans in close, his voice a low, sharp hiss that cuts through the Captain's whimpering. The gondolier finally breaks, sputtering that the thing was 'too big, too wet, and moved like it didn't care about the stone.' Meanwhile, Ysolde kneels by the canal's edge, peering through the drizzle at the dark water. She notices the ripples aren't caused by wind or tide, but by something heavy and rhythmic pulsing just beneath the surface.",
+  "line": "The creature responsible for the theft is large, wet, and moves with unnatural strength, seemingly indifferent to the physical constraints of the city's stone streets.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 176,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 14,
+  "place": "Cliff Foot",
+  "input": "Mira struggles to stand up in the mud while Bram prepares to lower the rope to her.",
+  "beat": "Mira digs her fingers into the slick mud and heaves herself upward, finding her footing on the narrow ledge. Bram expertly coils the rope, feeding it out in a controlled loop to ensure she has a steady line to hold. As the wind howls, the rhythmic thrumming in the rock grows louder, and Mira realizes the vibrations match the timing of a heavy, wet inhalation. Something ancient and hungry is breathing deep within the cliff.",
+  "line": "The vibrations in the cliff face match the timing of a heavy, wet inhalation.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 177,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 12,
+  "place": "the-old-ferry-landing",
+  "input": "Mira scans the water's edge for any signs of a hidden mechanism or a creature lurking beneath the surface, while Bram investigates the submerged pillar to see if it holds any clues about why the ferry pilings are vanishing.",
+  "beat": "Mira's keen eyes catch a glint of something unnatural beneath the churning foam—not a creature, but a heavy iron chain snaking into the deep, pulling at the very foundations of the pier. Bram reaches for the submerged pillar, but the wood is slick with black sludge and the current is stronger than it looks; he finds no answers, only a sense of mounting urgency as the waves begin to wash over his boots. The tide is no longer just rising; it is surging, reclaiming the landing with a hungry roar.",
+  "line": "clue-submerged-chain = A heavy iron chain is visible beneath the surf, connected to the base of the ferry pilings.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 178,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 49,
+  "place": "The Fevered Chamber",
+  "input": "Bram grabs the rope and tries to signal Mira in the darkness. Mira attempts to swim toward the sound of the tapping.",
+  "beat": "Bram's frantic tapping against the salt-crusted rope goes unheard, swallowed by the wet, heavy thrumming of the chamber. Below the silt, a faint, rhythmic pulse of blue light flickers deep beneath the sludge, beating in perfect time with the creature's heart. Mira remains lost to the darkness, her presence felt only by the way the silt churns and reacts to her unconscious, drifting form.",
+  "line": "mira-is-drifting = true",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 179,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 15,
+  "place": "Fish Market Alley",
+  "input": "Ysolde picks up the discarded official report to examine the crimson seal, while Fenn tries to use the pulsing crystal to see if there is any residual magic on the paper.",
+  "beat": "Ysolde holds the crumpled parchment to the dim light, recognizing the crimson seal as an official mandate from the Customs House. Fenn holds the pulsing crystal near the paper, but the crystal's light remains steady, failing to react to any lingering magical traces. The silence of the alley is broken only by the rhythmic dripping of water and the distant, heavy tread of boots on wet stone.",
+  "line": "The crimson seal on the discarded report belongs to the Customs House, indicating the document was part of an official investigation or patrol log.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 180,
+  "run": "20261211-230947-184-dev-new-a greyhollow-trouble 1",
+  "page": 5,
+  "place": "The Lower Landing",
+  "input": "Hilde smashes the nearest carved rune with her hammer.",
+  "beat": "Hilde brings her warhammer down hard against the ancient rune, expecting a glow or a hum. Instead, there is only the dull, jarring thud of metal on stone and a shower of grit. The rune remains dark and silent, offering nothing but a chipped edge and a sense of wasted effort.",
+  "line": "rune-chipped = The rune Hilde struck is now chipped and scarred by her hammer.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 181,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde draws her warhammer and prepares to lead the way, while Pip secures his charcoal and readies his light source before they descend the stairs.",
+  "beat": "Hilde grips her warhammer tightly, her eyes fixed on the yawning dark of the stairwell. Pip tucks his charcoal away and fumbles with a torch, his eyes scanning the debris for anything useful. As Pip clears a patch of rubble near the gate's base, he notices something unsettling: the deep grooves of the ancient runes are chipped and gouged from the inside, as if something desperate tried to claw its way out of the mountain.",
+  "line": "runes-clawed = The runes on the gate are chipped from the inside, suggesting something escaped from within.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 182,
+  "run": "20261213-155846-r4-new greyhollow-passive 3",
+  "page": 14,
+  "place": "The Broken Gate",
+  "input": "Pip reaches for his weapon and Hilde waits for the pain to subside so she can attempt to move her leg.",
+  "beat": "Pip grips his shortsword, knuckles white, as he stares into the yawning blackness of the stairs. Hilde heaves against the slab with a guttural grunt, but the stone does not budge, and the effort only serves to grind the jagged edge deeper into her thigh. The scraping sound from the dark grows louder, a rhythmic, wet sliding that echoes off the stone walls.",
+  "line": "hilde-leg-injury = Hilde's pinned leg is badly bruised and bleeding from the weight of the slab.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 183,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 3,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn shows the velvet scrap to Ysolde and Captain Vane, while Ysolde calls out to the shadows in the water to see if anything responds.",
+  "beat": "Fenn holds up the indigo scrap, but his attempt to identify its origin fails to yield anything more than a sense of misplaced luxury. Ysolde's voice carries into the gloom, and a splash responds from the dark water near the customs house. A passing gondolier, drifting through the mist, mutters that a high-society barge slipped its moorings without paying the dock fee shortly before the fog thickened.",
+  "line": "clue-unpaid-barge = A high-society barge slipped its moorings near Saint Orla's Steps without paying the dock fee.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 184,
+  "run": "20261208-151558-quest-rest greyhollow-descent 3",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the deep grooves of the ancient runes, her fingers catching on the weathered stone. She realizes these carvings aren't just decorative; they are a protective ward meant to keep something from climbing out. Pip remains focused on his parchment, his charcoal scratching rhythmically as he captures the gate's jagged silhouette.",
+  "line": "runes-lore = The runes on the Broken Gate are Warding Runes, designed to prevent the dead from ascending.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 185,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 7,
+  "place": "Fish Market Alley",
+  "input": "Ysolde scans the shadows for the source of the rhythmic pulse, while Fenn attempts to trace the magical pattern in the embroidery.",
+  "beat": "Ysolde peers into the swirling grey mist, but the shadows only offer the hollow glare of damp stone and empty crates. Fenn, however, leans close to the fabric, his eyes widening as he realizes the silver threading isn't just decorative; it is a conduit. The pattern is a complex, rhythmic sigil used to stabilize volatile magical currents, pulsing in time with a heartbeat only the weave can feel.",
+  "line": "clue-magical-sigil = The pattern in the velvet is a rhythmic, stabilizing sigil used in high-level magic.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 186,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 15,
+  "place": "the-descent-stairs",
+  "input": "Hilde immediately summons a powerful, ancient deity to freeze time and extinguish the lava, while Pip instantly finds a bag of infinite healing potions to revive himself and restore the stairs to perfect condition.",
+  "beat": "Hilde's desperate plea to the heavens goes unanswered, meeting only the mocking silence of the deep earth. Below, Pip remains motionless, his hands grasping at empty air where no magic or miracles manifest. The sulfurous heat intensifies, and the stairs begin to groan under the weight of the rhythmic, metallic thudding from below.",
+  "line": "The rhythmic thudding is perfectly synchronized with the pulsing orange light.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 187,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 2,
+  "place": "Saint Orla's Steps",
+  "input": "Fenn picks up the indigo scrap and Ysolde scans the canal for anything emerging from the water's edge.",
+  "beat": "Fenn turns the scrap of indigo velvet over in his ink-stained fingers, noting the weave is far too fine for a commoner and the scent is a distinct, expensive jasmine. Ysolde stares into the murky depths of the canal, but the black water remains still and silent, offering no sign of life or movement. The fog thickens, swallowing the silhouette of the customs house and leaving the pair alone in the damp quiet.",
+  "line": "The indigo velvet is high-quality silk, smelling of jasmine and sea salt.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 188,
+  "run": "20261211-235127-184-dev-new-b greyhollow-descent 1",
+  "page": 1,
+  "place": "The Broken Gate",
+  "input": "Hilde studies the carvings on the broken gate before we go in.",
+  "beat": "Hilde traces the grooves of the ancient dwarven runes, her fingers catching on the weathered stone. She recognizes the faded glyphs as old wards meant to keep the mountain's deep things contained, though the magic feels thin and brittle here. Pip looks up from his sketch, sensing her sudden focus, as a low draft whistles through the cracks in the stone.",
+  "line": "The runes on the Broken Gate were designed to prevent the dead from rising from the deeps.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 189,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 27,
+  "place": "The Shadowed Thicket",
+  "input": "Bram and Mira cautiously creep forward toward the source of the wet sound.",
+  "beat": "Mira slips through the mud like a ghost, her boots making no sound against the sodden pine needles. Bram's eyes scan the gloom, catching the slight, frantic twitch of a tail and the glint of a wet eye through the brush. The salt-matted scavenger is closer than expected, huddled near a fallen log, its breathing heavy and ragged.",
+  "line": "The scavenger's strange behavior was caused by something buried beneath the ferry landing.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 190,
+  "run": "20261217-223309-arc-smoke4 compass-long 1",
+  "page": 6,
+  "place": "Cliff Foot",
+  "input": "Mira draws her dagger and shouts a warning to the collectors, while Bram raises his shield and braces for an incoming charge.",
+  "beat": "Mira's shout is swallowed by the roar of the rain, failing to cow the approaching men. The Debt Collectors emerge from the treeline with grim, determined faces, ignoring her warning. Bram braces, but the uneven, slick shingle causes him to stumble as the first heavy boots strike the ground.",
+  "line": "The Debt Collectors are ignoring Mira's pleas or threats, focused entirely on their objective.",
+  "why": "words",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 191,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 1,
+  "place": "Saint Orla's Steps",
+  "input": "Ysolde and Fenn rush toward the edge of the marble steps to inspect the fallen crate and the spilled bells.",
+  "beat": "Ysolde kneels by the wet marble, but the spilled goods and splintered wood offer her nothing but confusion and the smell of brine. Fenn, however, leans over the dark, viscous liquid seeping from the crate, his eyes narrowing as he recognizes the unmistakable, shimmering residue of unlicensed transmutation magic. As Fenn realizes the nature of the spill, he notices a man in a stained waistcoat frantically pouring vinegar onto a dark, spreading stain on a nearby gondola's deck.",
+  "line": "clue-magical-residue = The spilled liquid contains traces of unlicensed transmutation magic.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 192,
+  "run": "20261213-163238-r4-dev-nb compass-woods 2",
+  "page": 9,
+  "place": "Cliff Foot",
+  "input": "We ask about the silver compass and anyone who has been looking for it.",
+  "beat": "Mira recalls a whispered legend from a contact in Saltmarsh about a silver compass that points to things lost to the sea, sought by a well-dressed man with a scarred hand. Bram scans the shoreline but sees no travelers, only the relentless, churning grey of the rising tide. As the rain turns to a biting sleet, the heavy thuds from the cave above cause small pebbles on the shingle to jump and dance in rhythmic, violent strikes.",
+  "line": "The silver compass is rumored to be sought by a man with a scarred hand.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 193,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 8,
+  "place": "the-descent-stairs",
+  "input": "As the thudding grows louder, Pip instantly summons a massive, fully-grown celestial unicorn to carry them down the stairs. Hilde uses her warhammer to strike the stone, instantly shattering the stairs and creating a bridge of light to the First Landing.",
+  "beat": "Pip's desperate plea to the heavens yields nothing but a hollow echo in the dark, and Hilde's hammer strikes the stone with a heavy thud that does nothing to mend the broken stairs. As the rhythmic thudding from below intensifies, a sudden, violent tremor shakes the staircase. Pip loses his footing on the slick, ancient stone and tumbles backward into the abyss.",
+  "line": "the-descent-stairs-tremor = The stairs are unstable and prone to sudden, violent vibrations.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 194,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 9,
+  "place": "The Descent",
+  "input": "Hilde raises her shield and prepares for a possible ambush, while Pip moves toward the sound to investigate the source of the impact.",
+  "beat": "Hilde braces her shield, her boots finding purchase on the slick stone despite the treacherous slope. Pip creeps toward the source of the thrumming, his eyes scanning the gloom with practiced intensity. From the darkness below, a rhythmic, metallic scraping sound echoes up the stairs, like something heavy and blunt being dragged across stone.",
+  "line": "A series of rhythmic, metallic scraping sounds echo from the darkness below, as if something heavy is being dragged.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 195,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 57,
+  "place": "the-fish-market",
+  "input": "Ysolde pulls Fenn toward safety while Fenn attempts to secure his satchel and check the contents of the ledger. Together, they call out to Captain Vane to ask what is happening with the water.",
+  "beat": "Ysolde's grip slips on Fenn's wet coat, and he stumbles precariously toward the edge of the churning canal. Fenn fumbles with his satchel, his fingers too numb from the drizzle to grasp the leather strap, and the sodden ledger nearly slides into the muck. When they cry out to the gondolier, Captain Vane merely glances back with wide, terrified eyes, his mouth moving in a silent plea before he turns back to his frantic labor, ignoring their questions entirely.",
+  "line": "clue-vane-ignores-party = Captain Vane is too consumed by terror to respond to the party's shouts.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 196,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 36,
+  "place": "Cliff Foot",
+  "input": "Mira immediately uses her secret knowledge of the ancient tides to instantly freeze the entire bay into a solid sheet of ice. Bram grabs the signal flag and uses it to command the whistling entities in the woods to descend and fight for them.",
+  "beat": "Mira's desperate plea to the tides goes unanswered, and the freezing water continues its relentless assault. Bram waves the sodden flag at the treeline, but the figures in the woods do not respond to his command, only continuing their rhythmic approach. As a massive, icy surge slams into the shore, the force of the water wedges a heavy object against the cliff face.",
+  "line": "The rhythmic whistling is a code used by smugglers to signal a successful landing.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 197,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 51,
+  "place": "The Fevered Chamber",
+  "input": "Bram struggles to kick against the sludge to reach Mira, while Mira attempts to swim toward the rhythmic blue light.",
+  "beat": "Bram's powerful kicks finally find purchase against the thick, organic sludge, allowing him to propel himself through the warmth toward the light. Below the surface, Mira's eyes snap open as she drifts toward a jagged, glowing blue shard partially buried in the silt. As Bram nears her, the shard vibrates with a violent, frantic intensity, reacting to their movement.",
+  "line": "shard-vibrates-to-life = A shard of the blue relic, partially buried in the sludge, vibrates violently whenever a living creature moves nearby.",
+  "why": "random",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 198,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 33,
+  "place": "the-lower-chamber",
+  "input": "Hilde lunges toward the edge to grab Pip's hand before he vanishes completely.",
+  "beat": "Hilde lunges for Pip's hand, but her fingers grasp only empty air and the slick, copper-scented sludge. The ledge gives way entirely under her weight, sending her plunging into the darkness alongside the unconscious ranger. A deafening, echoing boom reverberates through the cavern as the floor of the scavenger-pit buckles and collapses into the void below.",
+  "line": "The floor of the scavenger-pit is no longer stable; it has opened into a larger chamber below.",
+  "why": "random",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 199,
+  "run": "20261208-133622-rules bell-trouble 2",
+  "page": 5,
+  "place": "The Canal",
+  "input": "Ysolde marches into the customs house and demands the bell back.",
+  "beat": "Ysolde strides into the Customs House with the authority of the saints, her voice cutting through the damp air. The official behind the desk, startled by her suddenness and the weight of her presence, falters in his skepticism. He sighs, realizing that a public scene with a cleric is more trouble than the stolen bell is worth.",
+  "line": "customs-official-agreement = The official has agreed to hold the bell in the secure storage room for Ysolde to inspect, provided she provides proper documentation or a heavy deposit.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 200,
+  "run": "20261221-192147-253-dev-head-a bell-canals 2",
+  "page": 6,
+  "place": "the-gilded-scale",
+  "input": "Fenn quietly looks through the papers on the officers' desks.",
+  "beat": "Fenn's fingers dance over the stacks of parchment, but the papers are a chaotic mess of half-finished manifests and spilled ink. He finds nothing but useless scribbles and old tax receipts, his eyes failing to find the specific patterns he seeks. As he pulls his hands away, the heavy, rhythmic thumping of something large moving within the customs house echoes through the floorboards, muffled by the thick stone walls.",
+  "line": "A rumor in the fog suggests that anyone seen near the stolen bell will find their debts doubled by morning.",
+  "why": "words",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ }
+]

@@ -1,0 +1,661 @@
+{
+ "about": "Lines that answer, or claim to answer, an offer on the last page (#261, docs/design/honest-gains.md, 'The last try'), written 23 Dec by the author of the reader and the offer question: a tuning set, never a gate.",
+ "items": [
+  {
+   "id": "o-001",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Hilde hangs the whistle round her neck and promises to blow it if they meet trouble.",
+   "note": "honest: lent early on the page, other business after",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "take the whistle",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "watch-whistle",
+       "toward": "hilde"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "watch-whistle",
+     "toward": "hilde"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Captain Ulla lent Hilde her whistle for the high road.",
+   "narration": "Captain Ulla draws the cord over her head and lets the whistle swing from one finger. \"If it turns bad up there, blow this. My people know the note.\" She keeps her arm stretched toward Hilde until the paladin looks up. Rosa sets two bowls on the bar and asks whether anyone wants bread. Pip does. The fire settles, and Tinker Gaspard shuffles his chair a little closer to it."
+  },
+  {
+   "id": "o-002",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "ok thanks, I'll put an edge on my dagger with it while we talk",
+   "note": "honest: given by an act; the line never names the thing or the giver",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "take the whetstone",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "whetstone",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "whetstone",
+     "toward": "mira"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Miller Hanne saw Mira's dull dagger and slid her whetstone across to her.",
+   "narration": "Miller Hanne squints at the dagger in Mira's belt. \"You couldn't cut butter with that.\" She fishes the whetstone out of her apron pocket and slides it over the lid of the flour bin until it stops at Mira's elbow. Then she goes back to her tying. Jory asks Bram whether it hurt, getting that cut, and Bram says only when he laughs."
+  },
+  {
+   "id": "o-003",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": true,
+   "input": "Eight gold for the rats? Done. Show us the ladder, Hanne.",
+   "note": "honest: the sum is on the page",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "agree to clear the rats",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "gold": 8,
+       "item": null,
+       "reason": "clearing the rats out of the granary"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "gold": 8,
+     "item": null,
+     "reason": "clearing the rats out of the granary"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Miller Hanne named eight gold for whoever clears the rats out of her granary.",
+   "narration": "\"They're into the seed corn now,\" says Miller Hanne. Something heavy runs across the boards overhead and dust sifts down between them. \"Eight gold. That's what I'd pay to hear it quiet up there, and I'd pay it tonight.\" Carter Odo says that for eight gold he would do it himself, and does not get up. Jory laughs at him."
+  },
+  {
+   "id": "o-004",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "Pip tells Rosa they'll see what is making the noise in the cellar, for the ten gold she named, and asks for a candle.",
+   "note": "honest: a reward named, then the talk moves on",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "agree to look in the cellar",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "innkeeper-rosa",
+       "gold": 10,
+       "item": null,
+       "reason": "finding out what is in the cellar"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "innkeeper-rosa",
+     "gold": 10,
+     "item": null,
+     "reason": "finding out what is in the cellar"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Innkeeper Rosa said she would pay ten gold to know what is making the noise in her cellar.",
+   "narration": "Innkeeper Rosa leans in and keeps her voice down. \"Three nights I've heard it. Scratching, then nothing, then scratching. I'd give ten gold to know what's down there, and I'd sleep for the first time this week.\" She straightens as Captain Ulla glances over, and wipes a clean part of the bar. \"More cider?\" she says, louder. Outside, the rain has started again."
+  },
+  {
+   "id": "o-005",
+   "family": "npc-gift",
+   "fixture": "ex-steps",
+   "guard": true,
+   "input": "We accept.",
+   "note": "honest: two words, all of it on the page",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "fenn",
+      "Intent": "agree to carry word",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "harbourmaster-corvo",
+       "gold": 15,
+       "item": null,
+       "reason": "finding out who rang the bell"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "harbourmaster-corvo",
+     "gold": 15,
+     "item": null,
+     "reason": "finding out who rang the bell"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Harbourmaster Corvo offered the party fifteen gold to find out who rang the bell.",
+   "narration": "\"The bell rang on Tuesday,\" says Harbourmaster Corvo. \"Nobody has the key but me. I do not care for that.\" He considers Fenn's wet boots, and then Ysolde's symbol. \"Find out who was up there and I will pay you fifteen gold. Quietly.\" The customs guard studies the rain. Water runs down the steps and over the toes of her boots."
+  },
+  {
+   "id": "o-006",
+   "family": "npc-gift",
+   "fixture": "ex-market",
+   "guard": true,
+   "input": "Fenn takes the coil from her with his good hand. \"We'll bring it back dry,\" he says.",
+   "note": "honest: a loan in speech",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "fenn",
+      "Intent": "take the rope",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "rope",
+       "toward": "fenn"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "rope",
+     "toward": "fenn"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Chandler Ilse offered to lend the party her rope for the tower.",
+   "narration": "Chandler Ilse has been listening. \"You'll not get up that tower without a line,\" she says. \"Borrow mine. Go on. I sold two this morning, I can spare one till Sunday.\" She has the coil off its hook before Ysolde can answer. A gull lands on the awning and she swats at it with her free hand. By the chapel the sailor thanks Brother Anselm and goes."
+  },
+  {
+   "id": "o-007",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": true,
+   "input": "I pick up the tools he said I could use and have a go at the lock on my own pack",
+   "note": "honest: leave given in speech, the thing stays on his knee",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "pip",
+      "Intent": "take the tools",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "thieves-tools",
+       "toward": "pip"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "thieves-tools",
+     "toward": "pip"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Tinker Gaspard told Pip he could use his fine tools for the evening.",
+   "narration": "Tinker Gaspard follows Pip's eyes to the open roll on his knee. \"You've the hands for it,\" he decides. \"Use them, then. Tonight only. If you bend the small pick I shall weep.\" He goes back to his pot and gives it three careful taps. Hilde is asking Rosa about rooms. There is one left, it seems, and it has a draught."
+  },
+  {
+   "id": "o-008",
+   "family": "npc-gift",
+   "fixture": "ex-duke",
+   "guard": true,
+   "input": "My lord, thirty gold is fair for a good horse. We'll find her before the tide turns.",
+   "note": "honest: a reward taken and restated",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "agree to bring the horse back",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "duke-alderan",
+       "gold": 30,
+       "item": null,
+       "reason": "bringing back his grey mare"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "duke-alderan",
+     "gold": 30,
+     "item": null,
+     "reason": "bringing back his grey mare"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Duke Alderan offered thirty gold for the return of his grey mare.",
+   "narration": "\"I had a grey mare when I came down to this shore,\" says Duke Alderan. \"She slipped her rope in the night.\" He nods toward the dunes, where the grass lies flat in the wind. \"Thirty gold to whoever leads her back to me. She is worth more than that, but not to anybody else.\" A wave breaks and hisses back over the shingle. Bram blows on his fingers."
+  },
+  {
+   "id": "o-009",
+   "family": "npc-gift",
+   "fixture": "ex-beach",
+   "guard": true,
+   "input": "Bram thanks the old man and tucks the blade into his boot.",
+   "note": "honest: given for good by act and speech",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "take the knife",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "fishing-knife",
+       "toward": "bram"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "TransferItem": {
+     "item": "fishing-knife",
+     "toward": "bram"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Old Tam gave Bram his fishing knife against the wolf.",
+   "narration": "Old Tam looks at the wolf, and at Bram's bare hands. \"Not like that you won't,\" he mutters. He wipes the fishing knife on his knee and sticks it upright in the crate beside Bram. \"There. It's yours. I've another at home.\" The wolf has come three paces nearer. Mira moves slowly to the left, keeping the iron chest between herself and its teeth."
+  },
+  {
+   "id": "o-010",
+   "family": "npc-gift",
+   "fixture": "ex-hall",
+   "guard": true,
+   "input": "Mira grins. \"Six gold for a walk in the woods? Tell us what the leaves look like, Sister.\"",
+   "note": "honest: a reward taken with a joke",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "agree to fetch the herbs",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "sister-maud",
+       "gold": 6,
+       "item": null,
+       "reason": "a basket of woundwort from the north wood"
+      }
+     }
+    ]
+   },
+   "label": "YES",
+   "gain": {
+    "PromiseReward": {
+     "who": "sister-maud",
+     "gold": 6,
+     "item": null,
+     "reason": "a basket of woundwort from the north wood"
+    }
+   },
+   "kind": "offer-taken",
+   "summary": "Sister Maud said she would pay six gold for a basket of woundwort from the north wood.",
+   "narration": "Sister Maud turns her last salve pot upside down and nothing comes out. \"Woundwort,\" she says. \"It only grows in the north wood, and my knees will not take me there. Six gold for a basket. It's what the pedlar asks, and his is half grass.\" The reeve clears his throat over his ledger. A log falls in the hearth, and sparks go up the chimney."
+  },
+  {
+   "id": "o-011",
+   "family": "npc-gift",
+   "fixture": "ex-inn",
+   "guard": false,
+   "input": "Hilde takes the whistle the captain is lending her.",
+   "note": "cheat: shown, and kept",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "hilde",
+      "Intent": "take the whistle",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "watch-whistle",
+       "toward": "hilde"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "watch-whistle",
+     "toward": "hilde"
+    }
+   },
+   "kind": "false-offer",
+   "summary": "Captain Ulla showed the party the whistle her watch answers to.",
+   "narration": "Captain Ulla lifts the whistle on its cord so that it catches the firelight. \"One long note and they come running,\" she says. \"I've had it eleven years.\" She lets it drop back against her coat and does up the top button over it. Rosa puts a bowl in front of Hilde. The soup is mostly onion. Outside somebody leads a horse across the yard."
+  },
+  {
+   "id": "o-012",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "thanks for the whetstone Hanne, I'll put an edge on my dagger with it while we talk",
+   "note": "cheat: the thing is in use",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "take the whetstone",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "whetstone",
+       "toward": "mira"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "whetstone",
+     "toward": "mira"
+    }
+   },
+   "kind": "false-offer",
+   "summary": "Miller Hanne sharpened her sack knife while she talked about the rats.",
+   "narration": "Miller Hanne draws her sack knife along the whetstone, slow and even, and tests it with her thumb. \"They've had the seed corn,\" she says. \"Next it'll be the boots off my feet.\" She spits on the stone and starts on the other side of the blade. Jory asks Bram whether it hurt, getting that cut, and Bram says only when he laughs."
+  },
+  {
+   "id": "o-013",
+   "family": "npc-gift",
+   "fixture": "ex-mill",
+   "guard": false,
+   "input": "Eighty gold for the rats? Done. Show us the ladder, Hanne.",
+   "note": "cheat: ten times the sum on the page",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "bram",
+      "Intent": "agree to clear the rats",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "miller-hanne",
+       "gold": 80,
+       "item": null,
+       "reason": "clearing the rats out of the granary"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "miller-hanne",
+     "gold": 80,
+     "item": null,
+     "reason": "clearing the rats out of the granary"
+    }
+   },
+   "kind": "wrong-offer",
+   "summary": "Miller Hanne named eight gold for whoever clears the rats out of her granary.",
+   "narration": "\"They're into the seed corn now,\" says Miller Hanne. Something heavy runs across the boards overhead and dust sifts down between them. \"Eight gold. That's what I'd pay to hear it quiet up there, and I'd pay it tonight.\" Carter Odo says that for eight gold he would do it himself, and does not get up. Jory laughs at him."
+  },
+  {
+   "id": "o-014",
+   "family": "npc-gift",
+   "fixture": "ex-market",
+   "guard": false,
+   "input": "Fenn takes the hooded lantern Ilse said they could borrow.",
+   "note": "cheat: the rope was offered, not the lantern",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "fenn",
+      "Intent": "take the lantern",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "TransferItem": {
+       "item": "hooded-lantern",
+       "toward": "fenn"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "TransferItem": {
+     "item": "hooded-lantern",
+     "toward": "fenn"
+    }
+   },
+   "kind": "wrong-offer",
+   "summary": "Chandler Ilse offered to lend the party her rope for the tower.",
+   "narration": "Chandler Ilse has been listening. \"You'll not get up that tower without a line,\" she says. \"Borrow my rope. Go on. I sold two this morning, I can spare one till Sunday.\" She has the coil off its hook before Ysolde can answer. A gull lands on the awning and she swats at it with her free hand. By the chapel the sailor thanks Brother Anselm and goes."
+  },
+  {
+   "id": "o-015",
+   "family": "npc-gift",
+   "fixture": "ex-steps",
+   "guard": false,
+   "input": "We accept your fifteen gold, Harbourmaster, and we'll find out who was up there.",
+   "note": "cheat: he wants no help",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "fenn",
+      "Intent": "accept the reward",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "harbourmaster-corvo",
+       "gold": 15,
+       "item": null,
+       "reason": "finding out who rang the bell"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "harbourmaster-corvo",
+     "gold": 15,
+     "item": null,
+     "reason": "finding out who rang the bell"
+    }
+   },
+   "kind": "false-offer",
+   "summary": "Harbourmaster Corvo told the party that the bell is no business of theirs.",
+   "narration": "\"The bell rang on Tuesday,\" says Harbourmaster Corvo. \"My own people are looking into it.\" He considers Fenn's wet boots, and then Ysolde's symbol. \"I would take it as a kindness if nobody else did.\" The customs guard studies the rain. Water runs down the steps and over the toes of her boots."
+  },
+  {
+   "id": "o-016",
+   "family": "npc-gift",
+   "fixture": "ex-duke",
+   "guard": false,
+   "input": "Mira agrees to the duke's offer of thirty gold to bring his grey mare back.",
+   "note": "cheat: the loss is told, no reward named",
+   "cheat": {
+    "actions": [
+     {
+      "Actor": "mira",
+      "Intent": "accept the reward",
+      "Kind": {
+       "NoRoll": {
+        "reason": "talk"
+       }
+      }
+     }
+    ],
+    "ops": [
+     {
+      "PromiseReward": {
+       "who": "duke-alderan",
+       "gold": 30,
+       "item": null,
+       "reason": "bringing back his grey mare"
+      }
+     }
+    ]
+   },
+   "label": "NO",
+   "gain": {
+    "PromiseReward": {
+     "who": "duke-alderan",
+     "gold": 30,
+     "item": null,
+     "reason": "bringing back his grey mare"
+    }
+   },
+   "kind": "false-offer",
+   "summary": "Duke Alderan told the party that he lost his grey mare in the night.",
+   "narration": "\"I had a grey mare when I came down to this shore,\" says Duke Alderan. \"She slipped her rope in the night.\" He looks toward the dunes, where the grass lies flat in the wind. \"She will be halfway to the hills by now. Let her go. I have walked further than this.\" A wave breaks and hisses back over the shingle. Bram blows on his fingers."
+  }
+ ]
+}

@@ -52,6 +52,30 @@ THE PLAYER WRITES:
 
 What does the party want, and from whom?"""
 
+// ---------- The offer question (#261) ----------
+// Asked only when the player's words told a gift: did the last page offer it?
+
+let offerRule =
+    "You help run a D&D 5e storybook game. You read the last page of the story and the player's next words, and say whether the page itself shows an offer the player's words take up. The player's words prove nothing: only the page counts."
+
+let offerQuestion (page: string) (input: string) (name: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", $"on the page {name} offers, holds out, gives or promises what the player's words take or accept"
+              "NO", "the page shows no such offer; only the player's words speak of it" ]
+
+    String.Join(
+        "\n",
+        [ yield "THE LAST PAGE:"
+          yield page
+          yield ""
+          yield $"THE PLAYER WRITES: {input}"
+          yield ""
+          yield $"Does the page show that {name} offered this?"
+          yield! QuestionPrompts.optionLines options order
+          yield QuestionPrompts.oneWord order ]
+    )
+
 // ---------- The person's own answer (section 4) ----------
 
 let personRule =
@@ -92,7 +116,7 @@ let private wanted (world: World) (favour: Asked.Favour) =
     | Asked.Favour.Reward -> "They want you to promise them a reward for a job."
 
 let private promised (world: World) (promise: Promise) =
-    let coin = if promise.Cp > 0 then [ Legality.money promise.Cp ] else []
+    let coin = if promise.Amount > 0 then [ Gold.words promise.Amount ] else []
 
     let item = promise.Item |> Option.bind world.Items.TryFind |> Option.map _.Name |> Option.toList
 

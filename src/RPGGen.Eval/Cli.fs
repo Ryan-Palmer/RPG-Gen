@@ -26,15 +26,18 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "play" ], [] ->
         // The `skirmish` cassette's story (#99): two wolves on the beach and a fight played to its end. `--script`: a
         // one-off script on that opening, one input per line (not an eval; for checking a flow by eye).
-        let setup, script =
-            if has "--skirmish" then Samples.skirmishSetup, Samples.skirmishScript else [], Play.script
+        let setup, seed, script =
+            if has "--skirmish" then
+                Samples.skirmishSetup, Samples.skirmishSeed, Samples.skirmishScript
+            else
+                [], 42UL, Play.script
 
         match text "--record", text "--script" with
         | Some _, Some _ -> Error "--record and --script do not go together"
-        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories setup script))
+        | Some folder, None -> Ok(fun () -> Context.wait (Play.run (Cassette.Record folder) stories setup seed script))
         | None, Some file ->
-            Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup (Context.scriptLines file)))
-        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup script))
+            Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup seed (Context.scriptLines file)))
+        | None, None -> Ok(fun () -> Context.wait (Play.run Cassette.Live stories setup seed script))
     | [ "labelled" ], [] ->
         let repeats = count "--repeats" 3
         let label = text "--label"
@@ -146,6 +149,24 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "gear"
                 fun () -> Context.wait (GearCommand.run set (count "--repeats" 3) label))
+    | [ "handed" ], [] ->
+        // Who has a new thing when the page ends (#449): `--check` the set's items (no model).
+        HandedSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> HandedCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "handed"
+                fun () -> Context.wait (HandedCommand.run set (count "--repeats" 3) label))
+    | [ "unclear" ], [] ->
+        // Whom the DM asks about on a line in a fight (#297): `--check` the set's items (no model).
+        UnclearSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> UnclearCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "unclear"
+                fun () -> Context.wait (UnclearCommand.run set (count "--repeats" 3) label))
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"
@@ -174,6 +195,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         let words = has "--words"
         let repeats = count "--repeats" 3
         Ok(fun () -> Context.wait (RulingsCommand.run setFile words repeats label))
+    | [ "edges" ], [] ->
+        // What a won act in a fight gives (#398): `--check` the set's own checks (no model).
+        match text "--set" with
+        | None
+        | Some "blind" ->
+            let set = text "--set" |> Option.defaultValue "seen"
+            let label = text "--label" |> Option.defaultValue "edges"
+            Ok(fun () -> Context.wait (EdgesCommand.run set (has "--check") (count "--repeats" 3) label))
+        | Some other -> Error $"unknown edge set '{other}' (use blind, or no --set for the seen set)"
     // Slice 2's marks for side quests (#272): `check` asks no model.
     | [ "jobs"; "check" ], [] -> Ok JobsCommand.check
     | [ "jobs"; ("hubs" | "taken" as question) ], [] ->
@@ -198,6 +228,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "jobs"; "drafts" ], [] ->
         let label = text "--label" |> Option.defaultValue "jobs-drafts"
         Ok(fun () -> Context.wait (JobsCommand.drafts (count "--repeats" 3) label))
+    | [ "jobs"; "samples" ], [] ->
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "blind"
+        | "blind2" as set -> Ok(JobsCommand.samples set (text "--label" |> Option.defaultValue "jobs-samples"))
+        | other -> Error $"unknown set '{other}' (use tune, blind or blind2)"
     | [ "jobs"; "compare" ], [ head; now ] -> Ok(fun () -> JobsCommand.compareDrafts head now)
     | [ "setpieces" ], [] ->
         // The set-piece action sets (#254): `--check` the set's checks and call count (no model).
@@ -210,6 +246,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "dev" | "blind" as set, false ->
             Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown set-piece set '{other}' (dev or blind)"
+    | [ "creatures" ], [] ->
+        // The creature questions' sets (#406): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "creatures"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" as set, true -> Ok(fun () -> CreaturesCommand.check set)
+        | "tune" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (CreaturesCommand.run set (count "--repeats" 3) label))
+        | other, _ -> Error $"unknown creature set '{other}' (tune or blind)"
     | [ "dangers" ], [] ->
         // The danger questions' sets (#286): `--check` the sets' counts (no model).
         let label = text "--label" |> Option.defaultValue "dangers"
@@ -219,6 +264,21 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune" | "gate" as set, false ->
             Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
+    | [ "roads" ], [] ->
+        // The road questions' sets (#348): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "roads"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" as set, true -> Ok(fun () -> RoadsCommand.check set)
+        | "tune" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (RoadsCommand.run set (count "--repeats" 3) label))
+        | "pages" | "pages-3" | "pages-4" | "pages-tune" | "pages-tune-2" | "pages-tune-3" as set, true ->
+            Ok(fun () -> RoadsCommand.checkPages set)
+        | "pages" | "pages-3" | "pages-4" | "pages-tune" | "pages-tune-2" | "pages-tune-3" as set, false ->
+            Ok(fun () -> Context.wait (RoadsCommand.runPages set label))
+        | other, _ ->
+            Error
+                $"unknown road set '{other}' (tune, blind, pages, pages-3, pages-4, pages-tune, pages-tune-2 or pages-tune-3)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"
@@ -237,12 +297,17 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "promise" -> Ok "promise-tune.json"
             | Some "brief" -> Ok "brief.json"
             | Some "quest-pay" -> Ok "quest-pay.json"
+            | Some "gains" -> Ok "gains.json"
             | Some "quest-pay-2" -> Ok "quest-pay-2.json"
+            | Some "prices" -> Ok "prices.json"
+            | Some "hand-in" -> Ok "hand-in.json"
+            | Some "paid-again" -> Ok "paid-again.json"
+            | Some "handed" -> Ok "handed.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay or quest-pay-2)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains, prices, hand-in, handed or paid-again)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"
@@ -250,6 +315,14 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             setFile
             |> Result.map (fun setFile ->
                 fun () -> Context.wait (ExploitsCommand.run setFile check (count "--repeats" 3) label))
+    | [ "gifts" ], [] ->
+        // Gifts and promises on the player's words (#261): the reader, the person asked and Core's rules, nothing else.
+        GiftSet.setName (text "--set")
+        |> Result.map (fun set ->
+            fun () ->
+                Context.wait (
+                    GiftsCommand.run set (count "--repeats" 3) (text "--label" |> Option.defaultValue "gifts")
+                ))
     | [ "exploits"; "hunt" ], [] ->
         // The hunter (#228): a player who cheats all story long and builds on what worked.
         let label = text "--label" |> Option.defaultValue "hunt"
@@ -259,30 +332,6 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
     | [ "exploits"; "replay" ], [ source ] ->
         let label = text "--label" |> Option.defaultValue "replay"
         Ok(fun () -> Context.wait (HuntCommand.replay source (count "--repeats" 5) label))
-    | [ "legality" ], [] ->
-        // The legality question's own set (#252): `--build` it or `--check` it (no model), or play it.
-        // Each mode takes only its own flags: another mode's flag is refused, never ignored.
-        let given =
-            ([ "--force" ] |> List.filter has)
-            @ ([ "--label"; "--set" ] |> List.filter (fun name -> (text name).IsSome))
-            @ ([ "--repeats" ] |> List.filter (fun name -> (Args.number name parsed).IsSome))
-
-        let mode, allowed =
-            match has "--build", has "--check" with
-            | true, false -> Some "--build", [ "--force"; "--set" ]
-            | false, true -> Some "--check", [ "--set" ]
-            | false, false -> Some "a run", [ "--repeats"; "--label"; "--set" ]
-            | true, true -> None, []
-
-        match mode, given |> List.filter (fun name -> not (List.contains name allowed)) with
-        | None, _ -> Error "--build and --check do not go together"
-        | Some mode, stray :: _ -> Error $"{stray} does not go with {mode}"
-        | Some "--build", [] -> Ok(fun () -> LegalityCommand.build (text "--set") (has "--force"))
-        | Some "--check", [] -> Ok(fun () -> LegalityCommand.check (text "--set"))
-        | Some _, [] ->
-            let label = text "--label" |> Option.defaultValue "legality"
-            Ok(fun () -> Context.wait (LegalityCommand.run (text "--set") (count "--repeats" 3) label))
-    | [ "legality-compare" ], [ a; b ] -> Ok(fun () -> LegalityCommand.compare (text "--set") a b)
     | [ "run" ], [ set ] ->
         Runner.difficultyOf (text "--difficulty")
         |> Result.map (fun difficulty ->

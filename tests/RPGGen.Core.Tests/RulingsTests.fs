@@ -146,7 +146,7 @@ let tests =
                               Description = "red and bright"
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "mira"
                               Quantity = 1 } ]
 
@@ -227,7 +227,7 @@ let tests =
                               Description = "red and bright"
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "mira"
                               Quantity = 1 } ]
 
@@ -369,7 +369,8 @@ let tests =
                                 Order = []
                                 Timers = []
                                 StartedOnPage = 1
-                                Fled = None } }
+                                Fled = None
+                                Edges = None } }
 
               Expect.isEmpty (Rulings.overcome fighting dead []) "a fight on before"
           }
@@ -432,19 +433,19 @@ let tests =
                     Description = "a bundle"
                     Category = ItemCategory.Gear
                     SrdKey = None
-                    ValueCp = None
+                    Worth = None
                     Destination = Destination "mira"
                     Quantity = 10 }
 
-              let charge = ChangeGold(miraId, -1000)
+              let charge = ChangeGold(miraId, -10)
 
               let ops, _ =
-                  Rulings.fixPrices world [] [] "Mira buys iron spikes" [ CreateItem spikes; ChangeGold(miraId, -100) ]
+                  Rulings.fixPrices world [] [] "Mira buys iron spikes" [ CreateItem spikes; ChangeGold(miraId, -1) ]
 
-              Expect.equal ops [ CreateItem spikes; ChangeGold(miraId, -100) ] "10 spikes are 1 GP: left as written"
+              Expect.equal ops [ CreateItem spikes; ChangeGold(miraId, -1) ] "10 spikes are 1 GP: left as written"
 
               let fixedUp, _ = Rulings.fixPrices world [] [] "Mira buys iron spikes" [ CreateItem spikes; charge ]
-              Expect.equal fixedUp [ CreateItem spikes; ChangeGold(miraId, -100) ] "not 10 GP"
+              Expect.equal fixedUp [ CreateItem spikes; ChangeGold(miraId, -1) ] "not 10 GP"
 
               let twenty, _ =
                   Rulings.fixPrices
@@ -454,7 +455,7 @@ let tests =
                       "Mira buys iron spikes"
                       [ CreateItem { spikes with Quantity = 20 }; charge ]
 
-              Expect.equal (List.last twenty) (ChangeGold(miraId, -200)) "two bundles"
+              Expect.equal (List.last twenty) (ChangeGold(miraId, -2)) "two bundles"
           }
 
           test "what was put in a potion's bottle is not lost when it is drunk (#341)" {
@@ -464,7 +465,7 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination "bram"
                         Quantity = 1 }
 
@@ -496,7 +497,7 @@ let tests =
                               Description = "red and bright"
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "bram"
                               Quantity = 1 } ]
 
@@ -540,7 +541,7 @@ let tests =
                               Description = "red and bright"
                               Category = ItemCategory.Gear
                               SrdKey = None
-                              ValueCp = None
+                              Worth = None
                               Destination = Destination "bram"
                               Quantity = 1 } ]
 
@@ -555,23 +556,14 @@ let tests =
               Expect.isFalse (drunk "Bram doesn't drink his potion") "a near miss: doesn't drink"
           }
 
-          test "SRD prices, from the 5.2.1 tables" {
-              Expect.equal (Srd.priceOf "Torch") (Some 1) "1 CP"
-              Expect.equal (Srd.priceOf "torches") (Some 1) "plural"
-              Expect.equal (Srd.priceOf "a Potion of Healing") (Some 5000) "50 GP"
-              Expect.equal (Srd.priceOf "Alchemist’s Fire") (Some 5000) "curly apostrophe"
-              Expect.equal (Srd.priceOf "loaf of bread") (Some 2) "2 CP"
-              Expect.equal (Srd.priceOfKey "chain-mail") (Some 7500) "75 GP"
-              Expect.equal (Srd.priceOfKey "shortsword") (Some 1000) "10 GP"
-              Expect.equal (Srd.priceOf "Weathered Nautical Supplies") None "not in the tables"
-          }
-
-          test "a bundle word does not hide an SRD name (#186)" {
-              Expect.equal (Srd.priceOf "Bundle of Torches") (Some 1) "bundle of"
-              Expect.equal (Srd.priceOf "Torch Bundle") (Some 1) "a trailing bundle"
-              Expect.equal (Srd.priceOf "a pack of torches") (Some 1) "article and pack of"
-              Expect.equal (Srd.bundleOf "Bundle of Iron Spikes") 10 "the SRD bundle still counts ten"
-              Expect.equal (Srd.priceOf "Bundle of Weathered Rags") None "not in the tables"
+          test "names an answer writes for listed things (#133, #186)" {
+              let price name = Srd.listed name |> Option.map _.Gold
+              Expect.equal (price "torches") (Some 1) "plural"
+              Expect.equal (price "Alchemist’s Fire") (Some 50) "curly apostrophe"
+              Expect.equal (price "loaf of bread") (Some 1) "loaf of"
+              Expect.equal (price "Torch Bundle") (Some 1) "a trailing bundle"
+              Expect.equal (price "a pack of torches") (Some 1) "article and pack of"
+              Expect.equal (price "Bundle of Weathered Rags") None "not in the table"
           }
 
           test "an SrdKey of none prices the purchase by its name (#184, #186)" {
@@ -580,14 +572,14 @@ let tests =
                     Description = "pitch-soaked"
                     Category = ItemCategory.Gear
                     SrdKey = Some "none"
-                    ValueCp = None
+                    Worth = None
                     Destination = Destination "mira"
                     Quantity = 6 }
 
               for key in [ Some "none"; Some "None"; None ] do
                   let item = CreateItem { torches with SrdKey = key }
-                  let ops, _ = Rulings.fixPrices world [] [] "Mira buys torches" [ item; ChangeGold(miraId, -60) ]
-                  Expect.equal ops [ item; ChangeGold(miraId, -6) ] $"{key}: 6 torches at 1 CP"
+                  let ops, _ = Rulings.fixPrices world [] [] "Mira buys torches" [ item; ChangeGold(miraId, -1) ]
+                  Expect.equal ops [ item; ChangeGold(miraId, -1) ] $"{key}: 6 torches at 1 CP"
 
               let bundle =
                   CreateItem
@@ -595,8 +587,8 @@ let tests =
                           Name = "Torch Bundle"
                           SrdKey = Some "none" }
 
-              let ops, _ = Rulings.fixPrices world [] [] "Mira buys torches" [ bundle; ChangeGold(miraId, -600) ]
-              Expect.equal ops [ bundle; ChangeGold(miraId, -6) ] "Torch Bundle"
+              let ops, _ = Rulings.fixPrices world [] [] "Mira buys torches" [ bundle; ChangeGold(miraId, -6) ]
+              Expect.equal ops [ bundle; ChangeGold(miraId, -1) ] "Torch Bundle"
           }
 
           test "an agreed or haggled price stands; one that code changes changes for the seller too (#324)" {
@@ -606,36 +598,37 @@ let tests =
                         Description = ""
                         Category = ItemCategory.Gear
                         SrdKey = Some "torch"
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination "mira"
                         Quantity = quantity }
 
-              let deal quantity cp = [ torches quantity; ChangeGold(miraId, -cp); ChangeGold(wolfId, cp) ]
+              let deal quantity gold = [ torches quantity; ChangeGold(miraId, -gold); ChangeGold(wolfId, gold) ]
               let bought = "\"Done,\" says Mira. \"I'll take them.\""
               let priced told played ops = fst (Rulings.fixPrices world told played bought ops)
-              let listed = deal 6 6
+              let listed = deal 6 1
 
-              Expect.equal (priced [] [] (deal 6 50)) listed "no price was agreed: the list price, on both sides"
+              Expect.equal (priced [] [] (deal 6 5)) listed "no price was agreed: the list price, on both sides"
 
-              for told in [ "\"Five silver, then.\""; "He holds up a hand: 5 sp for the lot."; "50 cp it is." ] do
-                  Expect.equal (priced [ "Well?"; told ] [] (deal 6 50)) (deal 6 50) told
-
-              Expect.equal (priced [ "One silver piece each." ] [] (deal 6 60)) (deal 6 60) "agreed for each"
-              Expect.equal (priced [ "He wants two gold." ] [] (deal 6 50)) listed "another sum was named"
-              Expect.equal (priced [ "A gold ring gleams." ] [] (deal 6 100)) listed "a thing of gold is no price"
-              Expect.equal (priced [ "Two silver a bundle." ] [] (deal 6 40)) (deal 6 40) "agreed for each bundle"
+              for told in [ "\"Five gold, then.\""; "He holds up a hand: 5 gp for the lot."; "50 silver it is." ] do
+                  Expect.equal (priced [ "Well?"; told ] [] (deal 6 5)) (deal 6 5) told
 
               Expect.equal
-                  (priced [ "Three silver for these, two silver for those, and 4 cp for the sack." ] [] (deal 6 54))
-                  (deal 6 54)
+                  (priced [ "One silver piece each." ] [] (deal 6 6))
+                  (deal 6 6)
+                  "agreed for each: silver counts as gold (#329)"
+
+              Expect.equal (priced [ "He wants two gold." ] [] (deal 6 5)) listed "another sum was named"
+              Expect.equal (priced [ "A gold ring gleams." ] [] (deal 6 5)) listed "a thing of gold is no price"
+              Expect.equal (priced [ "Two gold a bundle." ] [] (deal 6 4)) (deal 6 4) "agreed for each bundle"
+
+              Expect.equal
+                  (priced [ "Three gold for these, and 4 gold for the sack." ] [] (deal 6 7))
+                  (deal 6 7)
                   "several sums make the lot"
 
-              Expect.equal
-                  (priced [ "Two platinum, he says." ] [] (deal 6 2000))
-                  (deal 6 2000)
-                  "platinum is 10 gold (#360)"
+              Expect.equal (priced [ "Two platinum, he says." ] [] (deal 6 20)) (deal 6 20) "platinum is 10 gold (#360)"
 
-              Expect.equal (priced [ "An electrum piece, no less." ] [] (deal 6 50)) (deal 6 50) "electrum is 5 silver"
+              Expect.equal (priced [ "Nine electrum, no less." ] [] (deal 6 5)) (deal 6 5) "electrum is half a gold"
 
               // "10 Torches", one of them: ten are bought, and the price of one would be wrong (#360).
               let counted =
@@ -648,8 +641,8 @@ let tests =
               let words = "\"Done,\" says Mira, and pays fifteen silver."
 
               Expect.equal
-                  (fst (Rulings.fixPrices world [] [] words (deal 6 150)))
-                  (deal 6 150)
+                  (fst (Rulings.fixPrices world [] [] words (deal 6 2)))
+                  (deal 6 2)
                   "a sum in the player's own words"
 
               let forBram =
@@ -667,21 +660,21 @@ let tests =
                     ChangeGold(bramId, -bram)
                     ChangeGold(wolfId, gain) ]
 
-              Expect.equal (priced [] [] (both 50 40 90)) (both 6 6 12) "one gain for two buyers"
+              Expect.equal (priced [] [] (both 5 4 9)) (both 1 1 2) "one gain for two buyers"
 
               let haggle skill success =
                   let roll = Checked(miraId, SkillCheck skill, 12, d20 (if success then 15 else 5), success)
                   [ act miraId "Mira haggles" (Check("the price", SkillCheck skill, Medium, Normal, None)), [ roll ] ]
 
-              Expect.equal (priced [] (haggle Persuasion true) (deal 6 50)) (deal 6 50) "talked down on this page"
-              Expect.equal (priced [] (haggle Persuasion false) (deal 6 50)) listed "the haggle failed"
-              Expect.equal (priced [] (haggle Athletics true) (deal 6 50)) listed "no haggle at all"
+              Expect.equal (priced [] (haggle Persuasion true) (deal 6 5)) (deal 6 5) "talked down on this page"
+              Expect.equal (priced [] (haggle Persuasion false) (deal 6 5)) listed "the haggle failed"
+              Expect.equal (priced [] (haggle Athletics true) (deal 6 5)) listed "no haggle at all"
 
-              let split = [ torches 6; ChangeGold(miraId, -50); ChangeGold(wolfId, 30); ChangeGold(bramId, 50) ]
+              let split = [ torches 6; ChangeGold(miraId, -5); ChangeGold(wolfId, 4); ChangeGold(bramId, 5) ]
 
               Expect.equal
                   (priced [] [] split)
-                  [ torches 6; ChangeGold(miraId, -6); ChangeGold(wolfId, 30); ChangeGold(bramId, 50) ]
+                  [ torches 6; ChangeGold(miraId, -1); ChangeGold(wolfId, 4); ChangeGold(bramId, 5) ]
                   "a gain of another sum, or a member's, is left"
           }
 
@@ -691,16 +684,16 @@ let tests =
                     Description = "pitch-soaked"
                     Category = ItemCategory.Gear
                     SrdKey = None
-                    ValueCp = None
+                    Worth = None
                     Destination = Destination "mira"
                     Quantity = 6 }
 
-              let charge = ChangeGold(miraId, -100)
+              let charge = ChangeGold(miraId, -5)
 
               let ops, changed =
                   Rulings.fixPrices world [] [] "Mira buys torches from the tinker" [ CreateItem torches; charge ]
 
-              Expect.equal ops [ CreateItem torches; ChangeGold(miraId, -6) ] "6 torches at 1 CP"
+              Expect.equal ops [ CreateItem torches; ChangeGold(miraId, -1) ] "6 torches are one lot"
               Expect.equal changed [ charge ] "the Resolver's charge"
 
               let named, _ =
@@ -726,12 +719,12 @@ let tests =
                           SrdKey = Some "torch" }
 
               let keyed, _ = Rulings.fixPrices world [] [] "Mira buys torches" [ bundle; charge ]
-              Expect.equal keyed [ bundle; ChangeGold(miraId, -6) ] "priced by its SRD key"
+              Expect.equal keyed [ bundle; ChangeGold(miraId, -1) ] "priced by its SRD key"
 
               let refunded, _ =
-                  Rulings.fixPrices world [] [] "Mira buys torches" [ bundle; charge; ChangeGold(miraId, 100) ]
+                  Rulings.fixPrices world [] [] "Mira buys torches" [ bundle; charge; ChangeGold(miraId, 1) ]
 
-              Expect.equal refunded [ bundle; charge; ChangeGold(miraId, 100) ] "a refund too: left alone"
+              Expect.equal refunded [ bundle; charge; ChangeGold(miraId, 1) ] "a refund too: left alone"
 
               let free, _ = Rulings.fixPrices world [] [] "Mira takes torches" [ CreateItem torches ]
               Expect.equal free [ CreateItem torches ] "code never adds a charge"
