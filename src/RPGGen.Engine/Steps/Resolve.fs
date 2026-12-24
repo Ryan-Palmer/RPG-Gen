@@ -117,7 +117,23 @@ let attempt
             // The sum the Resolver told was brought down: the page and later ones read what was paid.
             let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
 
-            kept, told raw.Beat, told raw.Summary
+            // The summary may tell of the op that was left out, and later pages read it (#468).
+            let still =
+                untold
+                |> List.choose (fun left ->
+                    match left.Op with
+                    | TransferItem(id, _)
+                    | DestroyItem(id, _) ->
+                        match paid.World.Items.TryFind id with
+                        | Some({ Holder = HeldBy who } as item) when
+                            List.contains who world.Party && LetGo.tells [ raw.Summary ] item
+                            ->
+                            Some $"{item.Name} stays with {world.Characters[who].Name}."
+                        | _ -> None
+                    | _ -> None)
+                |> List.distinct
+
+            kept, told raw.Beat, String.concat " " (told raw.Summary :: still)
 
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])

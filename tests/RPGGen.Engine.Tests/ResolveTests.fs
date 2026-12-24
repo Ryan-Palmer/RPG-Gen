@@ -328,6 +328,28 @@ let tests =
               Expect.equal given.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "old-tam")) "his now"
           }
 
+          test "a summary that tells of a hero's thing that stayed theirs is put right (#468)" {
+              let summary ops beat text =
+                  (attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { answer ops with
+                          Beat = beat
+                          Summary = text })
+                      .Resolution.Summary
+
+              let bread = "Mira breaks her bread and hands on the bigger half."
+              let tells = "Mira handed over her dagger."
+
+              for target in [ "old-tam"; "bram" ] do
+                  let take = TransferItem(ItemId "mira-dagger", Destination target)
+                  let name = world.Items[ItemId "mira-dagger"].Name
+                  Expect.equal (summary [ take ] bread tells) $"{tells} {name} stays with Mira." target
+                  Expect.equal (summary [ take ] bread "They ate.") "They ate." "nothing to put right"
+                  Expect.equal (summary [ take ] "Mira hands over her dagger." tells) tells "it was told, so it went"
+          }
+
           test "nor does it go to another hero: asked for bread, she keeps her dagger (#457)" {
               let take = TransferItem(ItemId "mira-dagger", Destination "bram")
 
