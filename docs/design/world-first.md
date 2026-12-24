@@ -763,3 +763,19 @@ H, and E (P with both changes): 8 plans each on six **new** worlds by a fresh au
 A larger run would only make the answer surer, and easier marks would only hide the fault.
 
 **All pass:** region, roll and last act go into Core. **Any fails:** the rolled plan stops, with no third design.
+
+## 16. Does Gemma see a broken plan?
+
+24 December, written before any call. The coordinator approved the 5-minute test of section 15. No plan is made.
+
+- **The plans:** the 144 rolled plans that have readers' verdicts: 48 each of run 1, its tuning and the roll with places. The typed briefs are out, as nobody judged whether they hang together.
+- **The verdict:** a plan is *sound* if both counted readers said that it hangs together, else *broken*, as in mark 2. A second reading changed 5 of 48 such verdicts, so no check can agree with all of them.
+- **The question:** Gemma gets what the readers got, the plan as `marks2.fsx` prints it, but with its names. YES or NO, both in `Engine/AnswerWords.fs`, asked in both orders. The score is the mean share of NO. Two wordings are tried.
+- **The split, by world:** the three sample worlds (compass, bell, greyhollow: 48 plans, 15 broken) choose the wording and the threshold, by a rule in `check-score.fsx`. The other nine worlds (96 plans, 20 broken) are the test. They are scored once, with the chosen wording only.
+
+| # | Mark, on the 96 | Pass |
+|---|---|---|
+| 1 | Broken plans that it finds | at least 10 of 20 |
+| 2 | Sound plans that it sends back for nothing | at most 7 of 76 |
+
+Both must pass. **Pass:** the check joins the design, and the coordinator decides on the 33 minutes. **Fail:** #327 stops.
