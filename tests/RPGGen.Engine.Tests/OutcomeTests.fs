@@ -173,6 +173,43 @@ let notes =
               Expect.stringContains note "NOT SO: Bram has no grapnel." "the fact"
           }
 
+          test "a thing handed over on the page is no longer missing when the storyteller reads the note" {
+              let mechanics = played 20 world [ climb ]
+
+              let dagger =
+                  world.Items.Values |> Seq.find (fun item -> item.Name = "Dagger" && item.Holder = HeldBy miraId)
+
+              let after = Evolve.fold world [ ItemTransferred(dagger.Id, HeldBy bramId) ]
+              let claims: Claims.Claim list = [ { Actor = bramId; Words = "his dagger" } ]
+
+              let note now = OutcomePrompts.note world now mechanics (NotebookPromptTests.pages 1) claims None
+
+              Expect.stringContains (note world) "NOT SO: Bram has no dagger; Mira has the Dagger." "the Resolver"
+              Expect.equal (note after) "" "the storyteller, once she has given it to him"
+          }
+
+          test "a thing that a clue on offer names is not told as in plain sight" {
+              let withClues = NotebookPromptTests.withNotebook NotebookPromptTests.notebook
+
+              let shard =
+                  { (world.Items.Values |> Seq.head) with
+                      Id = ItemId "clue"
+                      Name = "Clue on the Beach"
+                      Holder = InLocation world.PartyLocation
+                      Tags = Set.empty }
+
+              let note name =
+                  let world =
+                      { withClues with
+                          Items = withClues.Items.Add(shard.Id, { shard with Name = name }) }
+
+                  let mechanics = played 1 world [ look ]
+                  OutcomePrompts.note world mechanics.World mechanics (NotebookPromptTests.pages 1) [] None
+
+              Expect.isFalse ((note "Clue on the Beach").Contains "Clue on the Beach") "the clue's own thing"
+              Expect.stringContains (note "Net on the Beach") "Net on the Beach" "any other"
+          }
+
           test "clues are left out only after a failed look with nothing won" {
               let nothing face acts = Denials.foundNothing world (played face world acts).Rolls
 

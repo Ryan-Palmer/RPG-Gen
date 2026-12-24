@@ -33,6 +33,28 @@ let items =
 
 let engine = Shared.create (new HttpClient(Timeout = TimeSpan.FromMinutes 5.0)) Llm.defaults
 
+// The copier first: a thing it does not copy is never asked about, so a false claim it misses is told as true.
+if fsi.CommandLineArgs[1] = "copy" then
+    for index, line in File.ReadAllLines(Path.Combine(__SOURCE_DIRECTORY__, "tune-claims.tsv")) |> List.ofArray |> List.indexed do
+        match line.Split '\t' with
+        | [| truth; run; name; number; who; thing |] ->
+            let turn =
+                StoryJudge.readStories (Path.Combine(fsi.CommandLineArgs[2], run))
+                |> Result.defaultWith failwith
+                |> List.collect (fun story -> Saved.turns (run, story))
+                |> List.find (fun turn -> turn.Story = name && turn.Page.Number = int number)
+            let acts = turn.Page.Actions |> List.filter (fun action -> List.contains action.Actor turn.Before.Party)
+            let ids = Schema.Ids.ofSeen (PlayersView.seen turn.Earlier "" turn.Before)
+            let copied, _ =
+                (Shared.tryJson<Shared.ClaimedThings> engine.ClaimCopier "ClaimedThings" (Schema.forType<Shared.ClaimedThings> ids) (Prompts.objectsUser turn.Before turn.Page.Input acts) CancellationToken.None).Result
+            let shown =
+                match copied with
+                | Ok reply -> reply.Things |> List.map (fun claim -> $"{Id.character claim.Actor}: {claim.Words}") |> String.concat "; "
+                | Error error -> error
+            printfn $"{truth, -5} {index, 2} {who} [{thing}] <- {shown}  ({turn.Page.Input})"
+        | _ -> failwith line
+    exit 0
+
 let answered =
     [ for item in items do
           let ask = OutcomePrompts.claimQuestion item.Hero item.Carried item.Story item.Line (Objects.bare item.Thing)

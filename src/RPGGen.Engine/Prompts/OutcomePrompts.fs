@@ -65,8 +65,8 @@ let private instead (world: World) (actor: Character) =
     |> String.concat " "
 
 /// What the players can see where they stand: the people, the things and the ways on. Nothing hidden, and nothing the arc
-/// made that no page has named.
-let private plainSight (seen: PlayersView.Seen) =
+/// made that no page has named; nor a thing that a clue on offer names (`clues`: their words), which would give it away.
+let private plainSight (seen: PlayersView.Seen) (clues: Set<string> list) =
     let world = seen.World
     let here = world.PartyLocation
 
@@ -78,7 +78,10 @@ let private plainSight (seen: PlayersView.Seen) =
 
     let things =
         World.itemsAt here world
-        |> List.filter (fun item -> not (item.Tags.Contains "destroyed") && PlayersView.showsItem seen item.Id)
+        |> List.filter (fun item ->
+            not (item.Tags.Contains "destroyed")
+            && PlayersView.showsItem seen item.Id
+            && not (clues |> List.exists (Set.isSubset (Objects.words item.Name))))
         |> List.map _.Name
 
     let ways =
@@ -155,6 +158,10 @@ let note
 
     let seen = lazy (PlayersView.seen pages "" now)
 
+    // The fact is of the line, so of the world it was played in; a thing handed over on this page is no longer missing.
+    let claims = claims |> List.filter (Claims.holds now >> not)
+    let atDice = lazy (PlayersView.seen pages "" mechanics.World)
+
     // The rules may name someone the players have not met ("Captain Orrin Vesk is not here", of the player's "Orrin").
     let why actor reason =
         match Refusals.why actor reason with
@@ -169,7 +176,7 @@ let note
             | Refused(actor, intent, reason) ->
                 match why actor reason with
                 | Refusals.NobodyNear ->
-                    [ $"NOBODY NEAR: {intent}. Nobody it is meant for is close enough, so nobody is struck. {actor.Name} may stand ready." ]
+                    [ $"NOBODY NEAR: {intent}. Nobody it is meant for is near, so nothing comes of it yet and no blow is struck. It is no failure: {actor.Name} may go on, or stand ready." ]
                 | Refusals.Because why when List.contains actor.Id before.Party ->
                     [ $"NOT DONE: {intent}. Why: {why}. {instead before actor}".TrimEnd() ]
                 | Refusals.AboutSomeone why
@@ -183,6 +190,9 @@ let note
         |> List.collect (function
             | FailedLook intent -> [ $"FOUND NOTHING: {intent}." ]
             | _ -> [])
+
+    let clues =
+        Notebook.cluesOnOffer before pages.Length |> List.map (fun (_, clue) -> Objects.words clue.Text)
 
     // With something won on the page, a clue may still come of that.
     let noClue =
@@ -204,13 +214,14 @@ let note
               yield
                   "Let the page say once, in the story's own words, why it cannot be done, so that the reader knows the true cause. It is neither done nor a hard try that fades. No talk of levels, classes or rules."
           for claim in claims do
-              yield $"NOT SO: {Claims.fact seen.Value claim}."
+              yield $"NOT SO: {Claims.fact atDice.Value claim}."
           if not claims.IsEmpty then
               yield
                   "The player's line is wrong about this. The page never puts it in their hands: they go on with what they do have, or it must change hands first. Show it lightly, in a few words."
           yield! looks
           if not looks.IsEmpty then
-              yield $"In plain sight here: {plainSight seen.Value}.\nTell something of what is in plain sight. {noClue}"
+              yield
+                  $"In plain sight here: {plainSight seen.Value clues}.\nTell something of what is in plain sight. {noClue}"
           yield! failed
           if not failed.IsEmpty then
               yield "Let the page show what stopped them." ]

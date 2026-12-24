@@ -82,6 +82,11 @@ let told (pages: Page list) (actor: Character) (words: string) : string list =
     |> List.map _.Trim()
     |> List.append look
 
+/// The hero has the thing in `world`: after the page's ops it may have changed hands.
+let holds (world: World) (claim: Claim) =
+    keptBy world claim.Actor
+    |> List.exists (fun item -> meets (Objects.headWords claim.Words) item.Name)
+
 /// The question's answers.
 let answers = [ "FALSE"; "HAS"; "OTHER" ]
 
