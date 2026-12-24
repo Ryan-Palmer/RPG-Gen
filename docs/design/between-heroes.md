@@ -32,6 +32,13 @@ word lists are used as they are. No model, no prompt.
 - **A dead hero's things are left alone:** gathering them is told loosely ("searches the body").
 - A thing handed to the hero who holds it already is left as it is today.
 
+**Added after the advisor's review, before the reading or the honest lines were opened** (`guards.fsx`; of the 94 faults, how many each lets back in):
+
+- **The player's words hold an unnamed word** (it, them, this, that, these, those, mine, yours, thing, stuff): the handover stays, since "toss it over" may mean the thing. 20 of 94.
+- **Treasure stays:** a purse told as "half" is honest. 0 of 94. **A dead giver:** 2 of 94. **A trade between the two:** 0 of 94.
+
+These words are not #284's lists and name no thing. The 94 come from 39 player's lines (the 68 since 20 Dec from 18).
+
 ## 3. Marks (24 Dec, committed before the code, the reading and the honest lines)
 
 | Mark | Passes when |
