@@ -41,7 +41,8 @@ Today a wrong place costs an event told to a party that is not there. A true mov
 
 - **Scripted:** a perfect question mends 8 of the 29. It asks about 65 true moves, so at the best loss measured so far (about 12%) it breaks about 8.
 - **Player-bot:** it mends 5 of the 14 and breaks about 2 of 18.
-- **With no mistake at all**, 21 of 118 (18%) and 9 of 36 (25%) are still not there a page later. #336's bar for a party that left was 0. **So this cannot open the way for #288 by itself.**
+- **With no mistake at all**, 21 of 118 (18%) and 9 of 36 (25%) are still not there a page later. #336's bar for a party that left was 0. **So a corrected state does not open the way for #288.**
+- **The same answer could hold the event instead**, on every answer but "at the new place". A perfect reader would then never tell one early. But that is #336's question of section 2 again, which said yes on 2 of 6, and a party that stays split would wait on: 7 of the bot's 36.
 
 ## 4. How the four answers would be stored
 
@@ -59,7 +60,7 @@ The two readers also needed a fifth answer, "somewhere else": 12 scripted moves 
 - **Unspent pages: none that fit.** The two gate files are spent, and every player-bot move is now read (42 of the 45 were in a labelled set already). New ones need new stories.
 - **Marks:** of true moves, at most 3% undone; of moves where nobody left, at least 70% put back; a page later, at most 10% not there (25% and 39% today). At least 60 moves by a player who reads the page.
 - **GPU:** `run long --seeds 2` is 144 pages, about 30 minutes at 12 s a page. The saved long stories do not say how many moves that gives; I would plan for two such runs, then 3 minutes for the question.
-- **Odds:** the first two marks about 1 in 5. The third about 1 in 50, because section 3 puts a perfect question at 18 to 25%.
+- **Odds:** the first two marks about 1 in 5. The third next to none: section 3 puts even a perfect question at 18 to 25%.
 
 ## 6. What I would do instead
 
