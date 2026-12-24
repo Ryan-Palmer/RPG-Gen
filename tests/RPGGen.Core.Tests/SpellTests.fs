@@ -1933,6 +1933,30 @@ let missedCasts =
               | other -> failtestf "expected a refusal, got %A" other
           }
 
+          test "a member the words only name as a cast's target loses the order nobody gave; one they may give stays" {
+              let bless =
+                  { easy "cora" "Cora casts bless" with
+                      Kind =
+                          ActionKind.Cast(
+                              SpellId "bless",
+                              [ CharacterId "cora"; CharacterId "bram"; CharacterId "wren" ]
+                          ) }
+
+              let orders = [ easy "wren" "waits"; easy "bram" "strikes"; bless ]
+
+              let kept input = CastChoice.dropTargets casters input orders |> List.map (_.Actor >> Id.character)
+
+              for input, expected in
+                  [ "Cora casts bless on herself, Bram and Wren.", [ "cora" ]
+                    "The wolf turns. Cora casts bless on Bram and Wren before it springs.", [ "cora" ]
+                    "Cora casts bless on Bram and Wren, and Bram charges.", [ "bram"; "cora" ]
+                    "Bram charges while Cora casts bless on him and Wren.", [ "bram"; "cora" ]
+                    "Cora casts bless on Wren and Bram, who charges.", [ "bram"; "cora" ]
+                    "Cora casts bless on Bram and Wren. We all charge!", [ "wren"; "bram"; "cora" ]
+                    "Cora casts bless.", [ "wren"; "bram"; "cora" ] ] do
+                  Expect.equal (kept input) expected input
+          }
+
           test "a cast stands in only for the acts a missed cast is written as" {
               let asked input kind =
                   askedFor
