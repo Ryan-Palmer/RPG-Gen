@@ -39,7 +39,7 @@ reward as words in the goal. Where a promise is open, `KeepPromise` (#270) pays 
    of that sum owed by somebody here. No new state and no new event. Beside a `StartQuest` the same sum may be promised again.
 
 5. **Is the goal met?** (#347) Not in this change: a question's check for a quest left open though its goods were handed in. It is on a branch of
-   its own (`claude/finish-check-347`), for it failed mark B2 (section 5) and waits for Ryan's word.
+   its own (`claude/finish-check-347`), for it failed mark B2 (section 5) and Ryan left it out for now (24 Dec; tip `4876e225`). If it comes back, ask also whether the person accepts the thing as what they asked for (cl-02 was a tin bell).
 
 **From the promise, no question:**
 
