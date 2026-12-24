@@ -337,7 +337,7 @@ let tests =
               Expect.equal calls [ "spokencheck"; "spokencheck"; "spokenasked"; "spokennobody" ] "counted"
               Expect.stringContains asked.Head "Tam mends a net." "the last page is read"
               Expect.stringContains asked.Head "THE OTHERS HERE: Tam" "who is here"
-              let! (who: Character list), (asked: string list), _ = ask [ 0.4 ] [ tam ]
+              let! (who: Character list), (asked: string list), _ = ask [ 0.14 ] [ tam ]
               Expect.equal (who, asked.Length) ([ tam ], 1) "a doubt lets Tam answer at once"
               let! (who: Character list), _, _ = ask [ 0.02; 0.6 ] [ tam ]
               Expect.equal who [ tam ] "one order's no is not enough"

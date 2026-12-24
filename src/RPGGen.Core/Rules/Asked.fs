@@ -187,6 +187,10 @@ let isNo (odds: Map<string, float> option list) = verdict odds = Some false
 /// a false refusal costs more than a cheat.
 let notOffered = isNo
 
+/// The player's words speak to nobody here (#379): a NO of 0.9 in both orders. Stricter than `threshold`, for a person who is
+/// spoken to and stays silent is a worse fault than a bystander's remark (docs/design/people-answer.md section 6).
+let nobodySpokenTo (odds: Map<string, float> option list) = Odds.verdict 0.9 words odds = Some "NO"
+
 /// The person agreed to exactly what this op gives: the thing asked for handed over or promised, or a reward promised.
 let grants (answer: Answer option) (op: Op) =
     match answer with

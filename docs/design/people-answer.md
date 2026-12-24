@@ -119,9 +119,14 @@ Opus readers; neither missed a plant, and their counts are the same.
 ## 6. Bystanders (after the blind run)
 
 **The change.** Before the Resolver, one closed question (`AskedPrompts.spokenToQuestion`): do the player's words have a character speak to one of
-the others here? It reads the last page, who is here and the words, in both orders. A clear NO in both (`Asked.isNo`, 0.8, as for every refusal)
+the others here? It reads the last page, who is here and the words, in both orders. A clear NO in both (`Asked.nobodySpokenTo`, 0.9)
 leaves the request as it is on head: no `Reply` in the schema and no note. Any doubt lets them answer, since a person who is spoken to and stays
 silent is the worse fault. It asks once for everybody here, not for each person: the Resolver already picks the right one (29 of 30).
+
+**Tuning.** `20261224-092637-379-spokento` asked it on 163 saved pages, all seen. At 0.8, the share every other refusal needs, 91 of the 93 pages that
+speak to somebody let them answer. The two misses gave YES 0.18 and 0.14 in the first order (a greeting; a question to Orrin). So a NO must reach 0.9: by the same odds
+93 of 93 let somebody answer, and 24 of the 27 that speak to neither ask for no line, as before. The other 3 are one hero talking to another. Of 43 more pages
+with no label, read by hand, 9 let somebody answer, and all 9 call out, ask or sing to be heard. The wording did not change.
 
 **Why not the reader of #263.** It asks who is asked *for* a thing or a deed, and says `nobody` for a greeting or a plain question.
 

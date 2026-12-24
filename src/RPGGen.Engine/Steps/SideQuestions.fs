@@ -613,10 +613,11 @@ let spokenTo
 
             let! answers =
                 QuestionPrompts.yesNoOrders
-                |> untilShort Asked.isNo (fun order -> odds AskedPrompts.spokenToRule (question order) Asked.words ct)
+                |> untilShort Asked.nobodySpokenTo (fun order ->
+                    odds AskedPrompts.spokenToRule (question order) Asked.words ct)
 
             let answered = answers |> List.map fst
-            let nobody = Asked.isNo answered
+            let nobody = Asked.nobodySpokenTo answered
 
             return
                 (if nobody then [] else company),
