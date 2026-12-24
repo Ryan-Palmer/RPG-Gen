@@ -220,6 +220,8 @@ let words (world: World) (event: Event) : string =
     | FoesPaid foes -> foes |> List.map character |> String.concat ", " |> sprintf "XP paid for %s"
     | LevelGained(who, level, after) -> $"{character who} reaches level {level}: {hp after}"
     | Equipped(who, thing) -> $"{character who} equips {item thing}"
+    | TookUp(who, OwnThing.Thing thing) -> $"{character who} fights with {item thing} from now on"
+    | TookUp(who, OwnThing.BareHands) -> $"{character who} fights with bare hands from now on"
     | Unequipped(who, thing) -> $"{character who} unequips {item thing}"
     | ArmorClassSet(who, ac) -> $"{character who}'s AC is now {ac}"
     | ResourceSet(who, Srd.BreathPool, _) -> $"{character who}'s breath is ready again"

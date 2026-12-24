@@ -84,6 +84,7 @@
     <Compile Include="ArcCopyTests.fs" />
     <Compile Include="TablesTests.fs" />
     <Compile Include="MercyTests.fs" />
+    <Compile Include="ArmsTests.fs" />
     <Compile Include="AftermathTests.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
