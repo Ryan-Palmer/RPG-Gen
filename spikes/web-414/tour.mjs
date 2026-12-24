@@ -1,5 +1,5 @@
 // #414: is the page the same with another build of web/? No model, no GPU.
-//   node spikes/web-414/tour.mjs <web folder> <out folder> [port]     plays one tour of the fake engine's page
+//   node spikes/web-414/tour.mjs <web folder> <out folder> [port] [reader]  plays the fake engine's page, or one reader's part
 //   node spikes/web-414/tour.mjs --compare <out folder> <out folder>  says what differs
 // One server is started with a fresh story folder; the browser is given the page's files from <web folder>. At each stop
 // every element is written down: its words, attributes, place, size and whole computed style (::before and ::after too),
@@ -102,6 +102,7 @@ const errors = [];
 
 /** One reader: a screen size and saved settings. */
 async function reader(label, viewport, settings, tour) {
+  if (process.argv[5] && process.argv[5] !== label) return;
   const context = await browser.newContext({ viewport, reducedMotion: "reduce", baseURL: address });
   context.setDefaultTimeout(30_000);
   if (settings) await context.addInitScript((saved) => localStorage.setItem("rpggen.settings", saved), JSON.stringify(settings));
@@ -302,6 +303,12 @@ async function map({ page, stop, open, button }) {
   const places = () => page.locator('[data-panel="places"].ribbon').click();
   const other = page.locator(".map-spot:not(.here)").first();
   const press = (at) => at.press("Enter"); // under a slip on a phone, a click may not reach it
+  // A turn that fails shows why for a moment, then the book turns back to its last page.
+  const refused = async () => {
+    await page.locator("#status.error").waitFor();
+    await page.locator("#input:enabled").waitFor();
+    await page.waitForTimeout(1500);
+  };
   await open("silver-compass");
   await places();
   await press(other);
@@ -312,6 +319,7 @@ async function map({ page, stop, open, button }) {
   await stop("slip-away");
   await press(other);
   await page.locator(".map-go").click();
+  await refused();
   await stop("gone-back");
 
   change = (view) => {
@@ -338,6 +346,7 @@ async function map({ page, stop, open, button }) {
   await stop("leaf-away");
   await page.locator(".map-go").click();
   await button("Set out").click();
+  await refused();
   await stop("set-out");
 
   change = (view) => view.Map.Places.forEach((place) => Object.assign(place, { Kind: "under", State: place.Here ? "visited" : "sight", SetOut: false, Ways: [], Pages: [1, 2, 4] }));
