@@ -241,3 +241,13 @@ The readers agree on all nine; one of them also has the fish of the first pair a
 
 **Where the ground comes from** (traced on the first pair, on both arms): the Resolver writes Destination "here" in its first answer; no code moves it. Core cannot tell a gift from a loaf still
 to be paid for by the op alone, so no small rule there cures it.
+
+## 10. It waits for RPG-Gen#449 (24 Dec)
+
+The coordinator chose to mend the gifts first: #449 asks who was handed a thing. The wording here stays frozen, mark 10 stays failed, and Ryan decides on landing after it.
+
+**A price named aloud that becomes a thing** (not #449's; counted offline over the paired runs of #379, 685 pages an arm, page 0 included): new 2, head 0. Both are Ilse's bounty (`d-promise-ilse`, 2 of 6
+on new), worth 50 cp, with no `PromiseReward`. It is older than #379: of 390 saved runs of December, three more pages make "Ilse's Bounty" or "Ilse's Promise" on the ground, each beside a real
+promise. A thing made "here", of the kind Treasure, with "bounty" or "promise" in its name: those 5 pages, all wrong. "Reward" and "payment" cannot be in the rule: the 4 such things made "here" are
+real payments. Nor can any thing beside a spoken price: that takes the reeve's loaf too. Core could refuse the thing and point the repair to `PromiseReward`; it cannot write the promise itself,
+because Ilse names two sums. The words were chosen on these same pages, so the rule is not tested on fresh ones.
