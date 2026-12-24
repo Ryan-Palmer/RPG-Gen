@@ -143,6 +143,24 @@ let isDue (pages: Page list) (events: Event list) (moment: NightMoment) (start: 
     let ready = arced (events @ [ NightReady(night.Key, start.Page) ]) pages
     night.Moment = moment && (Night.due (Evolve.ofPages ready)).IsSome
 
+let written events =
+    events
+    |> List.collect (function
+        | NightsWritten(_, nights) -> nights
+        | _ -> [])
+
+/// Half the places need an event on waking: drafted again, as in play, until there is one that is due.
+let rec draft (start: Start) index pages tries : Task<Event list * string option * int> =
+    task {
+        let! events, problem = NightStep.step (ArcStep.writer engine) pages none
+        let waking = written events |> List.exists (isDue pages events OnWaking start)
+
+        if wanted index = OnWaking && not waking && tries < 6 then
+            return! draft start index pages (tries + 1)
+        else
+            return events, problem, tries
+    }
+
 let clock = Stopwatch.StartNew()
 
 let guarded (work: 'item -> Task<'result option>) (items: 'item list) =
@@ -168,25 +186,7 @@ let guarded (work: 'item -> Task<'result option>) (items: 'item list) =
                 let pages = saved start
                 let timer = Stopwatch.StartNew()
 
-                let written events =
-                    events
-                    |> List.collect (function
-                        | NightsWritten(_, nights) -> nights
-                        | _ -> [])
-
-                // Half the places need an event on waking: drafted again, as in play, until there is one that is due.
-                let rec draft tries =
-                    task {
-                        let! events, problem = NightStep.step (ArcStep.writer engine) pages none
-                        let waking = written events |> List.exists (isDue pages events OnWaking start)
-
-                        if wanted index = OnWaking && not waking && tries < 6 then
-                            return! draft (tries + 1)
-                        else
-                            return events, problem, tries
-                    }
-
-                let! events, problem, tries = draft 1
+                let! events, problem, tries = draft start index pages 1
                 let nights = written events
 
                 emit
