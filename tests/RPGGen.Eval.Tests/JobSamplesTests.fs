@@ -10,7 +10,7 @@ open RPGGen.Eval
 let private file name = Path.Combine(Context.repoRoot, "evals", "side-quests", name + ".json")
 
 let private sets =
-    [ for name in [ "places-tune"; "places-blind"; "places-blind2"; "places-play" ] do
+    [ for name in [ "places-tune"; "places-blind"; "places-blind2"; "places-play"; "places-play2" ] do
           if File.Exists(file name) then
               let set = JobSamples.load (file name)
               set, JobSamples.rolls set (SideQuestSet.load (file set.Situations)) ]

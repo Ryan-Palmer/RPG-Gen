@@ -98,7 +98,7 @@ let documented =
       "jobs samples --set blind"
       "jobs samples --label L"
       "jobs play --check"
-      "jobs play --rehearse --label L"
+      "jobs play --tune --label L"
       "jobs compare head new"
       "cast --label 183-base"
       "cast --set confirm"

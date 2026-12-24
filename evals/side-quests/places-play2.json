@@ -1,0 +1,10 @@
+{"Seed":1230137189,"Situations":"situations-play2","Jobs":1,
+"Spent":["cockle sands","brick field","mule ledge","healing shrine","pay office","chair leg workshop","witness lodgings","locked weaving mill","forest glassworks"],
+"Towns":[
+{"Situation":"play2-01","Settings":["Coast"],"Places":[]},
+{"Situation":"play2-02","Settings":["City"],"Places":[]},
+{"Situation":"play2-03","Settings":["Mountain"],"Places":[]},
+{"Situation":"play2-04","Settings":["Water"],"Places":[]},
+{"Situation":"play2-05","Settings":["Farm"],"Places":[]},
+{"Situation":"play2-06","Settings":["Wild"],"Places":[]}
+]}

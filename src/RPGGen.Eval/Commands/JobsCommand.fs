@@ -329,18 +329,19 @@ let samples (set: string) (label: string) () =
 
 // ---------- One job played (docs/design/jobs-in-play.md section 3) ----------
 
-/// The first job of each town, taken on page 0, and the turn pages of each story. `rehearse`: one town of a spent set, only
-/// to see that a story plays.
-let private playTowns (rehearse: bool) =
-    let first set = sampleTowns set |> List.map (fun (situation, jobs) -> situation, List.head jobs)
+/// The first job of each town, taken on page 0. `tune`: three jobs in spent towns, for wording.
+let private playTowns (tune: bool) =
+    sampleTowns (if tune then "play-tune" else "play2")
+    |> List.map (fun (situation, jobs) -> situation, List.head jobs)
 
-    if rehearse then first "blind" |> List.truncate 1, 3 else first "play", 8
+/// The turn pages of each story.
+let private playPages = 8
 
 /// `jobs play`: each town's job played as the server plays a story (notebook, chronicle and arc on): the first line is
 /// fixed, then the player-bot plays. Writes stories.md, for readers, and facts.md, for after it.
-let play (rehearse: bool) (label: string) =
+let play (tune: bool) (label: string) =
     task {
-        let towns, playPages = playTowns rehearse
+        let towns = playTowns tune
         let! engine, folder, mode = start label
         let template = (ExploitFixtures.fixture ExploitFixtures.names.Head).Page
 
@@ -441,7 +442,7 @@ let play (rehearse: bool) (label: string) =
 
 /// `jobs play --check`: the jobs dealt, by their places. No model.
 let playCheck () =
-    for situation, roll in fst (playTowns false) do
+    for situation, roll in playTowns false do
         printfn "%s (%s): %s, %A" situation.Key situation.Place.Name (Jobs.placeName roll) roll.Trouble.Pay
 
     0
