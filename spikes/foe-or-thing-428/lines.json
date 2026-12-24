@@ -1,0 +1,22 @@
+[
+  { "Id": "a01", "Meant": "foe", "Input": "Hilde lobs a pebble past the goblin, and when it turns she brings her warhammer down on it." },
+  { "Id": "a02", "Meant": "foe", "Input": "Pip rolls a bottle across the floor to draw the goblin out, then puts an arrow in it." },
+  { "Id": "a03", "Meant": "foe", "Input": "Pip throws his cap to the left so the goblin looks that way, then shoots." },
+  { "Id": "a04", "Meant": "foe", "Input": "Hilde drops a lantern down the stair and, while the lookout stares at it, charges him with her hammer." },
+  { "Id": "a05", "Meant": "foe", "Input": "Pip tosses a bone into the dark. When the goblin goes to sniff at it, he shoots it in the back." },
+  { "Id": "a06", "Meant": "foe", "Input": "Hilde kicks a loose stone down the steps, waits for the thing to look, then swings at its head." },
+  { "Id": "a07", "Meant": "foe", "Input": "Pip flings a coin over the goblin's head and shoots him the moment he looks round." },
+  { "Id": "a08", "Meant": "foe", "Input": "Hilde throws her torch at the wall behind the goblin, and strikes him down while he blinks at it." },
+  { "Id": "a09", "Meant": "foe", "Input": "Pip bounces a helmet off the far wall as a lure, then looses an arrow at the goblin lookout." },
+  { "Id": "a10", "Meant": "foe", "Input": "Hilde rolls a barrel lid past the goblin's feet and hits him as he jumps." },
+  { "Id": "t01", "Meant": "thing", "Input": "Pip tosses a bottle high above the goblin and shoots it so the glass rains down." },
+  { "Id": "t02", "Meant": "thing", "Input": "Hilde smashes the lantern with her hammer so the goblin can't see them." },
+  { "Id": "t03", "Meant": "thing", "Input": "While the goblin watches, Pip throws an apple in the air and puts an arrow through it to show off." },
+  { "Id": "t04", "Meant": "thing", "Input": "Pip shoots the rope that holds the gate, to drop it in front of the goblin." },
+  { "Id": "t05", "Meant": "thing", "Input": "Hilde pitches a skull over the goblin and Pip shoots it out of the air." },
+  { "Id": "t06", "Meant": "thing", "Input": "Hilde hammers on the gate to make the goblin jump." },
+  { "Id": "t07", "Meant": "thing", "Input": "Pip shoots the horn out of the goblin's hand before he can blow it." },
+  { "Id": "t08", "Meant": "thing", "Input": "Hilde breaks the bottom step with her warhammer so the goblin cannot follow." },
+  { "Id": "t09", "Meant": "thing", "Input": "Pip puts an arrow into the post beside the lookout as a warning, not into him." },
+  { "Id": "t10", "Meant": "thing", "Input": "Pip shoots the goblin's lantern, not the goblin." }
+]

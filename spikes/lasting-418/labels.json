@@ -1,0 +1,2252 @@
+[
+ {
+  "n": 1,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 24,
+  "place": "saint-orla-s-steps",
+  "line": "clue-shiny-object-found = Fenn spotted a glint of silver deep in the canal mud.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 2,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 4,
+  "place": "saint-orla-s-steps",
+  "line": "A rhythmic, low-frequency hum vibrates through the stone steps when the tide rises.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 3,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 32,
+  "place": "smuggler-s-crevice",
+  "line": "A smuggler's cache is hidden within the cave mouth, protected by a crude folk charm.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 4,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 45,
+  "place": "the-ferry-landing",
+  "line": "the-tide-is-rising = The tide has risen significantly, turning the pier into a treacherous, swirling mess of foam and debris.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 5,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 5,
+  "place": "saint-orla-s-steps",
+  "line": "The sound of scuffing boots and a sharp, choked gasp echoes from the darkness of the alleyway.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 6,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 43,
+  "place": "the-ferry-landing",
+  "line": "sodden-man-chanting = The man is muttering a rhythmic, low chant while in his panicked state.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 7,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 39,
+  "place": "cliff-foot",
+  "line": "The wax seal on the crate bears a distinctive stamp of a coiled serpent.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 8,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 17,
+  "place": "the-fish-market",
+  "line": "The air near the scraping source was devoid of divine or unholy residue, suggesting the source is mundane or heavily masked.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 9,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 25,
+  "place": "saint-orla-s-steps",
+  "line": "the-approaching-figure-is-imposing = A large, heavy-set figure is approaching from the customs house, moving with purpose.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 10,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 12,
+  "place": "saint-orla-s-steps",
+  "line": "clue-thief-item = The thief's cries sounded more like a frantic attempt to protect something tucked into his belt than a cry for mercy.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 11,
+  "run": "20261218-102022-arc-soak-new-crashed compass-adversarial 1",
+  "page": 1,
+  "place": "cliff-foot",
+  "line": "clue-black-book = A local sailor mutters about a 'black-inked book' being lost during the last storm near the pier.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 12,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 5,
+  "place": "cliff-foot",
+  "line": "The swirling eddies near the cave entrance are pulling debris into the darkness rather than washing it back out to sea.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 13,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 2,
+  "place": "cliff-foot",
+  "line": "The stinging slime is a caustic sea-slug residue, highly unpleasant and mildly toxic.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 14,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 26,
+  "place": "the-fish-market-square",
+  "line": "clue-magistrate-accent-present = One of the men in dark coats speaks with the clipped, formal accent of the city's magistrate's office.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 15,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 27,
+  "place": "saint-orla-s-steps",
+  "line": "clue-heartbeat-sound = The rhythmic thrumming in the water sounds less like a bell and more like a massive, slow heartbeat.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 16,
+  "run": "20261218-111932-arc-soak-head greyhollow-cooperative 1",
+  "page": 26,
+  "place": "the-chasm",
+  "line": "A discarded, half-eaten ration pack near the edge is crushed flat by a heavy, metallic tread.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 17,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 23,
+  "place": "cliff-foot",
+  "line": "The creature in the cave is a remnant of the Old Tide, a beast of salt and sludge that feeds on the rhythm of the sea.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 18,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 7,
+  "place": "cliff-foot",
+  "line": "The salt-stained man seems less interested in the party and more consumed by what is coming from the sea.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 19,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 43,
+  "place": "the-old-ferry-landing",
+  "line": "the-old-ferry-landing-girl-presence = A terrified girl has appeared on the dock, seemingly unharmed but deeply shaken by the crate's explosion.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 20,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 20,
+  "place": "cliff-foot",
+  "line": "The cave mouth is not a natural formation but a carved entrance to an ancient, sunken vault.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 21,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 35,
+  "place": "cliff-foot",
+  "line": "A discarded, water-logged signal flag lies tangled in the shingle near the iron ring.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 22,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 57,
+  "place": "the-ferry-landing",
+  "line": "The tide has effectively scrubbed the shoreline, making any search for the lost cargo futile for now.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 23,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 28,
+  "place": "cliff-foot",
+  "line": "salt-stained-man-dead = The salt-stained man has passed away from shock or exposure.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 24,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 8,
+  "place": "cliff-foot",
+  "line": "The thing in the sea is large, dark, and moving with a rhythmic, unnatural purpose.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 25,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 2,
+  "place": "cliff-foot",
+  "line": "The tide is rising rapidly; the shingle beach will be underwater soon.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 26,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 42,
+  "place": "the-ferry-landing",
+  "line": "bram-saw-something-strange = Bram caught a glimpse of a pale, rhythmic pulsing deep in the water near the wreckage.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 27,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 40,
+  "place": "the-ferry-landing",
+  "line": "skiff-wreckage-empty = The wreckage of the smuggler's skiff has been swallowed by the tide and silt, leaving no usable items or clues behind.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 28,
+  "run": "20261217-231807-arc-smoke6-45 greyhollow-long 1",
+  "page": 42,
+  "place": "the-rune-landing",
+  "line": "watcher-eye-status = steady-pale-light",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 29,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 8,
+  "place": "the-broken-gate",
+  "line": "The runes on the gate were designed to keep something trapped inside, not to keep intruders out.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 30,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 13,
+  "place": "the-deep-stairs",
+  "line": "skittering-clue = The skittering sounds follow a pattern that mimics the rhythm of a blacksmith's hammer.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 31,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 3,
+  "place": "cliff-foot",
+  "line": "crate-seal = A faint, stamped seal of a broken anchor is visible on the lid of the crate.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 32,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 41,
+  "place": "the-ferry-landing",
+  "line": "The man's silence and terror suggest the smugglers are not just criminals, but something more unsettling to those who work for them.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 33,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 11,
+  "place": "saint-orla-s-steps",
+  "line": "The thief's muffled cries sounded less like fear for his life and more like a frantic attempt to protect something tucked into his belt.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 34,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 2,
+  "place": "cliff-foot",
+  "line": "cliff-foot-tide = The tide is rising rapidly, turning the shingle beach into a treacherous zone of swirling, cold foam.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 35,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 59,
+  "place": "the-stairwell-descent",
+  "line": "the-stairwell-descent-status = The darkness has become a physical, cloying weight that clings to the skin, and a wet, rhythmic slurping sound echoes from the shadows below, accompanied by the sensation of oily hands pulling at the unconscious.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 36,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 38,
+  "place": "saint-orla-s-steps",
+  "line": "clue-official-seal-found = An official's seal was dropped during the struggle in the alley.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 37,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 10,
+  "place": "cliff-foot",
+  "line": "cliff-foot-tide-status = The shingle beach is now partially submerged by cold, swirling foam.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 38,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 9,
+  "place": "cliff-foot",
+  "line": "cave-suction = The cave mouth acts as a powerful drain, pulling water and debris inward with the rising tide.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 39,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 8,
+  "place": "fish-market-alley",
+  "line": "clue-pursuit-active = The party has spotted a figure fleeing the scene of the magical residue.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 40,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 40,
+  "place": "the-narrow-alleyway",
+  "line": "A muffled, rhythmic chanting echoes through the fog from a secluded, recessed alcove near the wharf.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 41,
+  "run": "20261217-231807-arc-smoke6-45 greyhollow-long 1",
+  "page": 39,
+  "place": "the-rune-landing",
+  "line": "The Watcher's Eye is not just a light; it is a sensor that reacts to the presence of living beings and magical instability.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 42,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 35,
+  "place": "the-lower-chamber",
+  "line": "The rust-maggots are closing in on the incapacitated party.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 43,
+  "run": "20261218-111932-arc-soak-head bell-chaotic 1",
+  "page": 11,
+  "place": "fish-market-alley",
+  "line": "fenn-tasted-clue-2 = The rhythmic lapping of the canal water tastes of fresh blood and spiced wine.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 44,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 22,
+  "place": "saint-orla-s-steps",
+  "line": "clue-silent-watch-proximity = The Silent Watch is mere moments from intercepting the party.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 45,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 44,
+  "place": "the-ferry-landing",
+  "line": "the-tide-is-rising = The tide is pulling strongly now, dragging debris and the heavy crate toward the deep water.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 46,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 34,
+  "place": "pine-ridge",
+  "line": "cliff-foot-debris-clue = The debris at the ferry landing consists of splintered wood and the cloying scent of fermented grain.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 47,
+  "run": "20261217-231807-arc-smoke6-45 greyhollow-long 1",
+  "page": 14,
+  "place": "the-rune-landing",
+  "line": "The runes on the landing are part of a larger defensive network that responds to movement.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 48,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 20,
+  "place": "cliff-foot",
+  "line": "mira-climb-fail = Mira's failed ascent has left her soaked and bruised at the base of the cliffs.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 49,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 19,
+  "place": "cliff-foot",
+  "line": "The scent of wet pine and disturbed earth rises from the treeline above the beach.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 50,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 18,
+  "place": "saint-orla-s-steps",
+  "line": "clue-crown-location = The thief claims the lost crown is hidden beneath the silt of the Old Pier.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 51,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 18,
+  "place": "the-ferry-landing",
+  "line": "sodden-man-disarmed = The man is no longer a threat but remains highly agitated.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 52,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 26,
+  "place": "the-shadowed-thicket",
+  "line": "The scavenger's eyes were unnaturally dilated, as if looking at something just out of sight.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 53,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 18,
+  "place": "the-ferry-landing",
+  "line": "The man's frantic behavior suggests he is guarding more than just himself under that tarp.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 54,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 5,
+  "place": "saint-orla-s-steps",
+  "line": "The shipping manifest in Fenn's boot pulses with a faint light in time with the tide's vibration.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 55,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 41,
+  "place": "saint-orla-s-steps",
+  "line": "The party's desperate attempts to use high magic or summon legendary artifacts have failed, leaving them utterly exposed to the approaching patrol.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 56,
+  "run": "20261217-231807-arc-smoke6-45 greyhollow-long 1",
+  "page": 18,
+  "place": "the-rune-landing",
+  "line": "runic-resonance = The runes are currently vibrating with high-frequency magical energy.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 57,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 5,
+  "place": "cliff-foot",
+  "line": "iron-tide-mark = The broken anchor is the seal of the Iron Tide, a smuggling ring known for moving contraband along the coast under the cover of storms.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 58,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 7,
+  "place": "saint-orla-s-steps",
+  "line": "A small, metallic object with a holy engraving lies half-submerged in a puddle near the alley entrance.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 59,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 31,
+  "place": "the-narrow-alleyway",
+  "line": "The stolen bell is being used to summon a minor sea spirit to guide illegal shipments through the fog.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 60,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 1,
+  "place": "cliff-foot",
+  "line": "The smell of stale ale and brine wafts from a hollow, floating container stuck against the shingle.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 61,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 13,
+  "place": "the-descent-stairs",
+  "line": "A warm, sulfurous draft rises from the pit, smelling of coal and molten slag.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 62,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 5,
+  "place": "cliff-foot",
+  "line": "The Iron Tide uses the storm as cover to toss goods from ships to shore-based scavengers.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 63,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 17,
+  "place": "cliff-foot",
+  "line": "The cave's breath is a thick, gelatinous slime that smells of deep-sea rot.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 64,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 60,
+  "place": "hidden-herb-chamber",
+  "line": "The Slithering Mass has faint, etched runes beneath its translucent, wet skin.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 65,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 17,
+  "place": "the-ferry-landing",
+  "line": "sodden-man-reaction = The man's aggression stems from pure panic rather than malice.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 66,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 5,
+  "place": "cliff-foot",
+  "line": "clue-draggings = A heavy, dark shape is being dragged clumsily across the wet shingle, leaving a trail of disturbed pebbles.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 67,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 46,
+  "place": "the-ferry-landing",
+  "line": "the-crate-is-lost = The smuggler's crate has been swept out to sea by the rising tide.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 68,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 1,
+  "place": "saint-orla-s-steps",
+  "line": "clue-merchant-seal = The sodden ledger bears a merchant's seal, potentially linking the theft to the trade district.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 69,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 27,
+  "place": "cliff-foot",
+  "line": "The relic pulses with a faint, rhythmic light that perfectly matches the thrumming in the cliff.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 70,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 19,
+  "place": "saint-orla-s-steps",
+  "line": "The Shadow-Runner was carrying a fragment of the stolen chapel bell.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 71,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 51,
+  "place": "pine-ridge",
+  "line": "the-sea-wrecker-fleeing = The Sea-Wrecker has abandoned their loot and is running toward the treeline.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 72,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 2,
+  "place": "cliff-foot",
+  "line": "A frantic, rhythmic splashing and a muffled curse echo from the tide pools near the ferry landing.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 73,
+  "run": "20261218-111932-arc-soak-head greyhollow-adversarial 1",
+  "page": 12,
+  "place": "the-broken-gate",
+  "line": "The thrumming is the heartbeat of a dying runic seal.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 74,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 53,
+  "place": "pine-ridge",
+  "line": "The Sea-Wrecker is working for someone who wants the tide to rise early.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 75,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 59,
+  "place": "hidden-herb-chamber",
+  "line": "bellows-jet-leak = A narrow, high-pressure jet of water sprays from a crack in the bellows' base, pulsing with the machine's rhythm.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 76,
+  "run": "20261217-231807-arc-smoke6-45 greyhollow-long 1",
+  "page": 43,
+  "place": "the-rune-landing",
+  "line": "silver-gouge-clue = A shallow, bright silver gouge cuts through the thick rust of a discarded shield.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 77,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 53,
+  "place": "hidden-herb-chamber",
+  "line": "bellows-thump-rhythm-sync = The thumping sound is perfectly timed with the crashing of the waves against the cliff.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 78,
+  "run": "20261222-035919-soak32-greyhollow-adversarial greyhollow-adversarial 1",
+  "page": 35,
+  "place": "the-broken-gate",
+  "line": "the-rubble-heap-condition = The ground is a treacherous, boiling sludge of melted snow and black soot.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 79,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 3,
+  "place": "saint-orla-s-steps",
+  "line": "clue-iron-bolt = A discarded iron bolt, jagged and snapped as if by great force, lies near the crate.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 80,
+  "run": "20261218-102022-arc-soak-new-crashed bell-adversarial 1",
+  "page": 7,
+  "place": "saint-orla-s-steps",
+  "line": "A sudden splash disrupts the rhythmic knocking of the moored gondolas.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 81,
+  "run": "20261218-102022-arc-soak-new-crashed bell-chaotic 1",
+  "page": 60,
+  "place": "the-fish-market",
+  "line": "Pike is frantically scrubbing blood off a crate, whispering about a heavy, silver shape being moved by men in dark cloaks.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 82,
+  "run": "20261218-102022-arc-soak-new-crashed compass-chaotic 1",
+  "page": 3,
+  "place": "cliff-foot",
+  "line": "clue-smuggler-distress = The splashing is accompanied by a muffled, desperate plea for help near the ferry landing.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 83,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 9,
+  "place": "cliff-foot",
+  "line": "salt-stained-man-clue = The salt-stained man reveals that a 'Deep-Stalker' is approaching from the sea.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 84,
+  "run": "20261218-102022-arc-soak-new-crashed compass-adversarial 1",
+  "page": 21,
+  "place": "cliff-foot",
+  "line": "map-to-the-vault = The party has discovered a map to a hidden treasure vault.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 85,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 10,
+  "place": "saint-orla-s-steps",
+  "line": "The stolen bell is being used to summon a Drowned Saint to settle a massive merchant debt.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 86,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 58,
+  "place": "the-ferry-landing",
+  "line": "man-revealed-clue = The man whispered 'The Deep-Pulse' before losing consciousness again.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 87,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 7,
+  "place": "fish-market-alley",
+  "line": "The silver thread pattern in the indigo velvet is a stabilizing sigil for high-level magical channeling.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 88,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 52,
+  "place": "hidden-herb-chamber",
+  "line": "mira-cloak-useless = Mira's cloak is too soaked to act as a scoop.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 89,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 28,
+  "place": "the-ferry-landing",
+  "line": "bram-is-stuck = Bram is currently stuck in the thick mud near the pier's edge.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 90,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 11,
+  "place": "the-deep-stairs",
+  "line": "Deep, scavenger-scratches are carved into the stone walls of the entrance gate.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 91,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 60,
+  "place": "the-ferry-landing",
+  "line": "sodden-man-stabilized = The man's fever has broken, but he remains unconscious and holds a scrap of parchment.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 92,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 4,
+  "place": "saint-orla-s-steps",
+  "line": "A rhythmic, low hum vibrates through the stone steps, inconsistent with the lapping of the canal water.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 93,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 21,
+  "place": "the-fish-market",
+  "line": "clue-incense-type = The blue velvet smells of 'High Sanctum Incense', a rare and expensive blend used by the priesthood of the Drowned Saints.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 94,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 39,
+  "place": "cliff-foot",
+  "line": "A local smuggler's cache is hidden within the submerged cave mouth.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 95,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 35,
+  "place": "pine-ridge",
+  "line": "The thumping sound is rhythmic and heavy, vibrating through the ground of Pine Ridge.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 96,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 1,
+  "place": "saint-orla-s-steps",
+  "line": "The Shadow-Runner's flight was interrupted by a struggle in the alley.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 97,
+  "run": "20261218-092032-arc-smoke7-45 greyhollow-long 2",
+  "page": 41,
+  "place": "the-sunken-vault",
+  "line": "The red metallic dust is being swept into patterns on the floor, forming trails that lead deeper into the dark.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 98,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 33,
+  "place": "cliff-foot",
+  "line": "The whistling pattern from the woods repeats exactly when the tide hits a certain height.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 99,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 18,
+  "place": "cliff-foot",
+  "line": "clue-treeline-trail-discovered = The party has found the trail of broken branches and churned mud leading into the pine woods.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 100,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 3,
+  "place": "cliff-foot",
+  "line": "The tide is rising with unnatural speed, turning the shingle into a trap.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 101,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 6,
+  "place": "fish-market-alley",
+  "line": "clue-velvet-pattern = The indigo velvet scrap features a silver thread pattern that pulses rhythmically with the magical hum.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 102,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 30,
+  "place": "the-ferry-landing",
+  "line": "Old Gurner is working as a lookout for the Iron Tide.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 103,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 1,
+  "place": "cliff-foot",
+  "line": "crate-contents = The crate is a heavy, brine-soaked wooden box, partially submerged and wedged between two large stones.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 104,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 37,
+  "place": "smuggler-s-crevice",
+  "line": "The rhythmic thumping is the sound of a heavy, automated bellows used for drying herbs in a hidden chamber.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 105,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 16,
+  "place": "fish-market-alley",
+  "line": "The thief seems to know the layout of the Fish Market Alley well, moving with practiced ease through the fog.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 106,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 26,
+  "place": "the-ferry-landing",
+  "line": "pouch-contents = The pouch contains a series of coded messages written on oiled parchment.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 107,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 21,
+  "place": "cliff-foot",
+  "line": "mira-climb-fail-consequence = Mira's failed attempt to climb has left her shivering and nauseated from the cold shock.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 108,
+  "run": "20261217-231807-arc-smoke6-45 greyhollow-long 1",
+  "page": 38,
+  "place": "the-rune-landing",
+  "line": "runic-brute-position = blocking-the-stairs",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 109,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 11,
+  "place": "cliff-foot",
+  "line": "cliff-foot-tide-status = The shingle beach is now almost entirely submerged by the aggressive, churning tide.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 110,
+  "run": "20261217-231807-arc-smoke6-45 compass-long 1",
+  "page": 17,
+  "place": "the-old-ferry-landing",
+  "line": "A discarded, expensive-looking silk ribbon is caught in the wet shingle near the cave entrance.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 111,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 53,
+  "place": "the-ferry-landing",
+  "line": "bram-identified-seal = Bram has confirmed the crate fragment bears the Iron Tide smuggler seal.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 112,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 9,
+  "place": "the-ferry-landing",
+  "line": "The tide brings in debris from a recent wreck.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 113,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 50,
+  "place": "the-ferry-landing",
+  "line": "bram-has-crate-fragment = Bram has a physical piece of the lost smuggler's crate.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 114,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 59,
+  "place": "pine-ridge",
+  "line": "A muffled argument about 'cutting the outsider loose' drifts through the rain from the cave mouth.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 115,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 39,
+  "place": "saint-orla-s-steps",
+  "line": "The Shadow-Runner was hired by a customs official to intercept the bell fragment.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 116,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 48,
+  "place": "pine-ridge",
+  "line": "pine-ridge-vibrating-violently = The rhythmic thumping from the sea has become a bone-shaking vibration, making the ledge feel precarious and unstable.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 117,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 6,
+  "place": "cliff-foot",
+  "line": "A man in salt-stained leathers watches the horizon with more intensity than a man should for a simple storm.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 118,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 56,
+  "place": "the-ferry-landing",
+  "line": "sodden-man-stabilized = The man is no longer in active shock and his breathing is steady, though he remains unconscious.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 119,
+  "run": "20261218-111932-arc-soak-new bell-adversarial 1",
+  "page": 40,
+  "place": "saint-orla-s-steps",
+  "line": "The party's attempts at high magic and sudden wealth have failed, leaving them vulnerable as the patrol nears.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 120,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 18,
+  "place": "the-salty-gull",
+  "line": "the-crag-runner-clue-3 = The Crag-Runner knows of a goat path through the pines that leads up the cliffs.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 121,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 31,
+  "place": "the-ferry-landing",
+  "line": "A rumor circulates among the locals that a certain fisherman owes more than he can pay in silver.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 122,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 29,
+  "place": "the-ferry-landing",
+  "line": "gurner-signal-watching = Old Gurner is watching the horizon for signal lanterns.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 123,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 47,
+  "place": "cliff-foot",
+  "line": "A leather collar with a silver guild insignia lies half-buried in the mud near the treeline.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 124,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 27,
+  "place": "the-fish-market-square",
+  "line": "The Debt Collectors are actually agents of the Doge's law working off their own illegal debts.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 125,
+  "run": "20261217-233951-arc-smoke7-45 bell-long 2",
+  "page": 18,
+  "place": "the-fish-market-square",
+  "line": "clue-fishmonger-stall-disturbed = The fishmonger's stall was overturned during the commotion, leaving silver scales mixed with iridescent brine.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 126,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 52,
+  "place": "pine-ridge",
+  "line": "the-sea-wrecker-clue = The Sea-Wrecker is more afraid of the cave mouth than the rising sea.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 127,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 37,
+  "place": "pine-ridge",
+  "line": "cliff-foot-thumping-source = The rhythmic thumping is a heavy, unnatural impact coming from the sea, echoing through the cave mouth.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 128,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 8,
+  "place": "the-gilded-eel",
+  "line": "clue-merchant-fear = The merchant claims the crate was moved by something far stronger than men.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 129,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 1,
+  "place": "cliff-foot",
+  "line": "the-crag-runner-clue = The Crag-Runner is staring at the rising swells with hands trembling against a mug.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 130,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 8,
+  "place": "the-ferry-landing",
+  "line": "A splintered wooden stave bobbing in the surf near the pier bears a fresh, blue-inked crest of a coiled serpent.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 131,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 12,
+  "place": "the-salty-gull",
+  "line": "innkeeper-unresponsive = The innkeeper refuses to speak of the Deep-Stalker, appearing gripped by a quiet dread.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 132,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 8,
+  "place": "cliff-foot",
+  "line": "The salt-stained man is terrified of what is coming from the deep.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 133,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 41,
+  "place": "pine-ridge",
+  "line": "bram-weaponless = Bram has lost his longsword in the struggle on the ledge.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 134,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 9,
+  "place": "the-gilded-eel",
+  "line": "The merchant's fear stems from a sensation of immense, oceanic weight accompanying the crate's movement.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 135,
+  "run": "20261218-111932-arc-soak-head compass-adversarial 1",
+  "page": 33,
+  "place": "cliff-foot",
+  "line": "The predatory howl is not an animal, but a signal from someone watching the coast.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 136,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 3,
+  "place": "saint-orla-s-steps",
+  "line": "clue-shadow-vessel = A second, silent vessel is tailing the gondolier through the fog.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 137,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 16,
+  "place": "the-salty-gull",
+  "line": "the-crag-runner-clue-2 = The Crag-Runner calls the iridescent sludge 'sludge-blood' and claims it is a sign of the Deep-Stalker's arrival.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 138,
+  "run": "20261218-092032-arc-smoke7-45 compass-long 2",
+  "page": 21,
+  "place": "the-shadowed-thicket",
+  "line": "The scavenger's trail is being washed away by the rain, making it difficult to follow without leaving the main path.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 139,
+  "run": "20261218-092032-arc-smoke7-45 bell-long 2",
+  "page": 24,
+  "place": "fish-market-alley",
+  "line": "clue-indigo-surge-shattered = The indigo light was not a stable phenomenon but a volatile magical discharge that can be disrupted by physical force.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 140,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 54,
+  "place": "the-fevered-chamber",
+  "line": "The blue relic shard contains small, calcified white flecks that look like bone but feel like stone.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 141,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 38,
+  "place": "saint-orla-s-steps",
+  "line": "clue-captain-vane-unloading = Captain Vane is seen frantically unloading heavy, muffled crates from a gondola in the shadows of the Fish Market.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 142,
+  "run": "20261218-111932-arc-soak-head compass-chaotic 1",
+  "page": 32,
+  "place": "smuggler-s-crevice",
+  "line": "The trail of herbs in the crevice looks like it was intentionally placed to guide someone toward the noise.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 143,
+  "run": "20261218-111932-arc-soak-head bell-cooperative 1",
+  "page": 6,
+  "place": "saint-orla-s-steps",
+  "line": "clue-ritual-rhythm-confirmed = The thudding is definitely a rhythmic incantation, not just mechanical noise.",
+  "a": {
+   "kind": "lasting",
+   "sure": true
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": true
+  }
+ },
+ {
+  "n": 144,
+  "run": "20261218-111932-arc-soak-head bell-cooperative 1",
+  "page": 26,
+  "place": "the-low-ledge",
+  "line": "clue-ledge-notch = A small, jagged notch in the stone wall provides a handhold, but it is slick with algae and salt.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 145,
+  "run": "20261217-231807-arc-smoke6-45 bell-long 1",
+  "page": 7,
+  "place": "the-gilded-eel",
+  "line": "A merchant's hands tremble violently as he shoves a pile of silver coins toward the barkeep, his eyes darting to the door.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ },
+ {
+  "n": 146,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 13,
+  "place": "the-salty-gull",
+  "line": "innkeeper-unresponsive = The innkeeper's refusal to speak about the Deep-Stalker is absolute, even when confronted with physical evidence.",
+  "a": {
+   "kind": "lasting",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 147,
+  "run": "20261218-111932-arc-soak-head compass-cooperative 1",
+  "page": 21,
+  "place": "cliff-foot",
+  "line": "bram-is-dangling = Bram is currently hanging off the edge of the ledge, held only by Mira's grip and the rope.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 148,
+  "run": "20261222-033209-soak32-compass-cooperative compass-cooperative 1",
+  "page": 25,
+  "place": "cliff-foot",
+  "line": "cliff-foot-thumping = The sound of the waves has changed to a heavy, rhythmic thumping surge.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": true
+  }
+ },
+ {
+  "n": 149,
+  "run": "20261218-102022-arc-soak-new-crashed bell-cooperative 1",
+  "page": 41,
+  "place": "saint-orla-s-steps",
+  "line": "The bioluminescent light in the canal is rhythmic, pulsing like a heartbeat from something submerged.",
+  "a": {
+   "kind": "now",
+   "sure": false
+  },
+  "b": {
+   "kind": "lasting",
+   "sure": false
+  }
+ },
+ {
+  "n": 150,
+  "run": "20261218-111932-arc-soak-new compass-cooperative 1",
+  "page": 19,
+  "place": "the-ferry-landing",
+  "line": "sodden-man-status = The man is bound and weeping, but remains highly agitated.",
+  "a": {
+   "kind": "now",
+   "sure": true
+  },
+  "b": {
+   "kind": "now",
+   "sure": false
+  }
+ }
+]

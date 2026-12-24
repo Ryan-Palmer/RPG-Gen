@@ -83,7 +83,8 @@ let private fake (sayYes: string -> bool) =
           Plan = fun _ _ _ -> Task.FromResult(Error "no plan")
           Scene = fun _ _ -> Task.FromResult(Error "no scene")
           Arc = None
-          Looks = None } }
+          Looks = None
+          Ways = None } }
 
 let private agents (model: Fake) =
     model.Asked

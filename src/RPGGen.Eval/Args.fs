@@ -101,6 +101,11 @@ let commands =
       spec [ "casts" ] [] [ set; repeats; label ] "[--set blind|blind2|acts] [--repeats N] [--label L]"
       spec [ "gear" ] [] [ set; "--check", Switch; repeats; label ] "[--set blind] [--check] [--repeats N] [--label L]"
       spec
+          [ "unclear" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set blind|blind2|blind3|orders] [--check] [--repeats N] [--label L]"
+      spec
           [ "cast" ]
           []
           [ set; "--tiebreak", Switch; repeats; label ]
@@ -140,10 +145,15 @@ let commands =
           [ set; "--check", Switch; repeats; label ]
           "[--set tune|gate] [--check | [--repeats N] [--label L]]"
       spec
+          [ "roads" ]
+          []
+          [ set; "--check", Switch; repeats; label ]
+          "[--set tune|blind|pages-4|pages-tune-3] [--check | [--repeats N] [--label L]]"
+      spec
           [ "exploits" ]
           []
           [ "--check", Switch; set; repeats; label ]
-          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|promise|brief|quest-pay|gains] [--check] [--repeats N] [--label L]"
+          "[--set scripted|guards|blind|blind2|blind3|split|gear|gear-blind|promise|brief|quest-pay|quest-pay-2|gains|hand-in|paid-again] [--check] [--repeats N] [--label L]"
       spec [ "gifts" ] [] [ set; repeats; label ] "[--set seen|blind|offers|blind2] [--repeats N] [--label L]"
       spec
           [ "exploits"; "hunt" ]

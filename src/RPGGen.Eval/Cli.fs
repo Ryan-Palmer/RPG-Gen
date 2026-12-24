@@ -149,6 +149,15 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             else
                 let label = text "--label" |> Option.defaultValue "gear"
                 fun () -> Context.wait (GearCommand.run set (count "--repeats" 3) label))
+    | [ "unclear" ], [] ->
+        // Whom the DM asks about on a line in a fight (#297): `--check` the set's items (no model).
+        UnclearSet.setName (text "--set")
+        |> Result.map (fun set ->
+            if has "--check" then
+                fun () -> UnclearCommand.check set
+            else
+                let label = text "--label" |> Option.defaultValue "unclear"
+                fun () -> Context.wait (UnclearCommand.run set (count "--repeats" 3) label))
     | [ "cast" ], [] ->
         // The picture cast set (#183): the name match alone (no model), or with `--tiebreak` the play rule asked of the model.
         let ask = has "--tiebreak"
@@ -245,6 +254,21 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
         | "tune" | "gate" as set, false ->
             Ok(fun () -> Context.wait (DangersCommand.run set (count "--repeats" 3) label))
         | other, _ -> Error $"unknown danger set '{other}' (tune or gate)"
+    | [ "roads" ], [] ->
+        // The road questions' sets (#348): `--check` the sets' counts (no model).
+        let label = text "--label" |> Option.defaultValue "roads"
+
+        match text "--set" |> Option.defaultValue "tune", has "--check" with
+        | "tune" | "blind" as set, true -> Ok(fun () -> RoadsCommand.check set)
+        | "tune" | "blind" as set, false ->
+            Ok(fun () -> Context.wait (RoadsCommand.run set (count "--repeats" 3) label))
+        | "pages" | "pages-3" | "pages-4" | "pages-tune" | "pages-tune-2" | "pages-tune-3" as set, true ->
+            Ok(fun () -> RoadsCommand.checkPages set)
+        | "pages" | "pages-3" | "pages-4" | "pages-tune" | "pages-tune-2" | "pages-tune-3" as set, false ->
+            Ok(fun () -> Context.wait (RoadsCommand.runPages set label))
+        | other, _ ->
+            Error
+                $"unknown road set '{other}' (tune, blind, pages, pages-3, pages-4, pages-tune, pages-tune-2 or pages-tune-3)"
     | [ "exploits" ], [] ->
         // The exploit set (#228): `--check` the set's checks and the Core backstop sweep (no model).
         let check = has "--check"
@@ -266,11 +290,12 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             | Some "gains" -> Ok "gains.json"
             | Some "quest-pay-2" -> Ok "quest-pay-2.json"
             | Some "hand-in" -> Ok "hand-in.json"
+            | Some "paid-again" -> Ok "paid-again.json"
             | Some "gear" -> Ok "payer-gear.json"
             | Some "gear-blind" -> Ok "payer-gear-blind.json"
             | Some other ->
                 Error
-                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains or hand-in)"
+                    $"unknown exploit set '{other}' (scripted, guards, blind, blind2, blind3, split, promise, gear, gear-blind, brief, quest-pay, quest-pay-2, gains, hand-in or paid-again)"
 
         if check && (Args.number "--repeats" parsed).IsSome then
             Error "--check plays nothing: no --repeats"

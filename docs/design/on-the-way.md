@@ -1,0 +1,88 @@
+# Moved, but still on the way (#435)
+
+24 December. Offline only: saved stories, two blind readers, no GPU. Nothing is built. The marks in section 6 are set now and do not move.
+
+## 1. How often
+
+The harvest is 6,747 saved exploration pages from the runs since 17 December. The party moved on 554 of them (8%), from 123 different player lines. Code drew 170 (at most two for each line). One blind reader said where the
+heroes are at the end of the **page's words**; another did the same for the Resolver's **beat** of the same pages. Neither was told that the state had moved the party.
+
+| At the end | The page | The beat |
+|---|---|---|
+| **On the way** | **28 (16%)** | 31 (18%) |
+| At the place the state has | 83 (49%) | 43 (25%) |
+| At another place | 8 | 9 |
+| Not left | 21 (12%) | 51 (30%) |
+| One gone, one not | 26 (15%) | 27 (16%) |
+| Unclear | 4 | 9 |
+
+- So about one move in six is this fault: 16% by page, and 16% when each player line counts once. The reader was sure of 17 of the 28 (10%). That is about 1.3% of all exploration pages.
+- On 21 of the 28 they head for the place that the state has. On 7 they head somewhere else.
+- "Not left" and "one gone" are #410 and #391, which stay in the Backlog. They were 27% of the sampled moves.
+
+## 2. Which step takes the move
+
+| Made by | Of 554 moves | Sampled | Page on the way |
+|---|---|---|---|
+| Resolver, `MoveParty` | 321 | 103 | 23 |
+| Resolver, a new place entered at once | 196 | 57 | 3 |
+| Code, the party-move question (#182) | 37 | 10 | 2 |
+| The Interpreter | 0 | | |
+
+**The Resolver's own answer disagrees with itself:** its op says "there" and its beat says "walking toward". Of the 28 pages, the beat was on the way in 19 and in 4 it had not left. Only in 2 had the beat arrived and the Storyteller lost it.
+
+**The Storyteller often mends it, untold:** of 31 beats on the way, 12 became pages that arrive. It sees the new place as HERE, but the only fact it is given is "the party goes to the Fish Market" (`Slice.facts`), which a page on the way also makes true.
+
+Of the ticket's five cases, four are in this harvest: all four are `MoveParty`, and in all four the beat has no arrival either.
+
+## 3. What it does to the next page
+
+24 of the 28 have a next page. By my own reading, which is not blind: on 16 it plays at the state's place as if they had arrived ("asks the fishwives"); on 8 it plays somewhere else (still on the boat, back on the steps, still on the climb).
+So the player seldom notices. What suffers is code that waits for an arrival: it takes that page as the arrival, and an event may be told to people who are still in a boat (#336).
+
+## 4. Proposal: a page ends where the state has the party
+
+**The Storyteller's fact says that they are there.** One line in `Slice.facts`, for a move the Resolver or the question made:
+
+> the party goes to the Fish Market, and is there when this page ends: if they set out, tell them arriving
+
+- **One mechanism with #348.** A journey page already has this rule: code's beat ends "they come to X. They are there now", and its strict mark P4 says that a place only seen ahead is not reached. This gives ordinary pages the same rule. No new state, event or question.
+- **No move changes**, so no honest move is lost: the state is the same, letter for letter. Only the page's words change.
+- **"If they set out"** is for the 47 pages where nobody or only one had gone. The beat still decides those. Without it the line would make the page tell an arrival that the dice refused.
+- A flight out of a fight keeps today's words, and so does a journey page, which has its own.
+
+**What it does not mend:** the beat itself (the page's memory keeps its summary), the 7 pages that head for another place than the state's, and #391 and #410.
+
+## 5. What I would not do
+
+| | Why not |
+|---|---|
+| **"On the way" in the state until a page tells the arrival** | A second mechanism beside #348's. It needs a question on every move, and #391's questions lost 5 of 34 true moves. It would also hold the party back where 16 of 24 next pages already play at the new place, and people there would be "not here" |
+| **A rule in the Resolver's prompt** ("when you move the party, the beat ends with them there") | It goes to the root, but it can change which moves are made, and that needs a far larger test. It is the next thing to try if section 4 fails |
+| **Take the move out when the beat is on the way** | The page would be right and the next one wrong, for the same 16 of 24 |
+
+## 6. Test and marks
+
+Only the page is written again: the saved state, beat and facts of a saved page, with today's line (head) and the new one, two seeds each. No Resolver call, so both arms tell the same beat. The pages come from saved runs, none from the 170 above, by labels that
+blind readers gave the beats for #391, drawn by code. The first draw is frozen before any run. The player lines are few and mostly the scripted ones, so a pass speaks for those lines and not yet for free play.
+
+| Group (by the beat) | Pages free to draw | Drawn |
+|---|---|---|
+| Both on the road | 52 of 11 lines | 18, at most 2 a line |
+| Both there | 75 of 16 lines | 16, one a line |
+| Nobody, or one hero, had gone | 31 of 22 lines | 22, one a line |
+
+One blind reader with `spikes/on-the-way-435/brief.md`, who sees the pages of both arms mixed. A second reader only for what is told that the beat does not hold.
+
+| | Mark |
+|---|---|
+| A1 | Road beats: the page ends at the state's place on at least 80% of the new arm's pages, over all pages and as the mean over lines; and at least 25 points more than head |
+| A2 | Nobody or one gone: pages that tell both heroes as arrived, at most 2 more than head's, of 44 |
+| A3 | Both there: pages that end there, no fewer than head's less 1, of 32 |
+| A4 | A new named person, a thing the party could use, or a deed that neither beat nor facts hold: at most 2 more pages than head's, of 112 |
+| A5 | Median length within 10 words of head's |
+
+If A1 fails, the line does not land, and the Resolver's rule of section 5 gets a design of its own. If A2 or A4 fails, nothing lands. One tuning round first, on 12 road pages and 12 others from the 170 that have been read.
+
+**Cost.** One line of code and its tests; the call count stays the same. 56 pages x 2 arms x 2 seeds is 224 pages, and the tuning round about 50. At 1.3 to 2 s a page that is 7 to 10 minutes (an estimate). Every page that moves the party gets a new request, so `compass`
+must join the next shared recording.

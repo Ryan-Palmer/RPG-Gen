@@ -258,7 +258,7 @@ let troubles: Trouble list =
           { Look = "a carter who pulls her own cart"
             Pronouns = Pronouns.She }
         Why =
-          "{asker} watches the prize fights from the river bank, and always bets on {first}, the best boxer on the island. This summer {first} has lost four fights running to the ferryman's son. {asker}'s mule went on the fourth, and now she pulls the cart herself."
+          "{asker} watches the prize fights from the river bank, and always bets on {first}, the best boxer on the island. This summer {first} has lost four fights running to the ferryman's son. {asker}'s mule went on the fourth."
         Goal =
           "Go to {place} and get {first} to give his word that he will fight the ferryman's son once more, and win. {asker} will bet her cart on it and get back the mule."
         End = TroubleEnd.Person

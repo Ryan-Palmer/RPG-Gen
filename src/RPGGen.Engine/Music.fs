@@ -11,8 +11,6 @@ open System.Threading.Tasks
 open RPGGen.Core.MusicMoods
 open RPGGen.Engine.Comfy
 
-let private style = "instrumental, medieval fantasy, acoustic, background score, no vocals"
-
 /// What ACE-Step is asked for: mood and instruments, never a named artist or piece.
 let tags (mood: MusicMood) =
     let score =
@@ -25,72 +23,18 @@ let tags (mood: MusicMood) =
         | Sorrow -> "sorrowful, lonely, tender, solo cello, slow piano, soft strings, 55 bpm"
         | Triumph -> "triumphant, joyful, bright, horns, strings, tambourine, folk dance, 110 bpm"
 
-    $"{style}, {score}"
+    $"instrumental, medieval fantasy, acoustic, background score, no vocals, {score}"
 
-/// Every mix of words for a mood's new clips (#320): its feeling, one instrument that leads, one under it, and a speed.
-let mixes (mood: MusicMood) : string list =
-    let feeling, leads, under, speeds =
-        match mood with
-        | Calm ->
-            "calm, warm, peaceful, slow",
-            [ "wooden flute"; "soft lute"; "recorder"; "fiddle"; "gentle harp" ],
-            [ "hurdy-gurdy drone"; "soft strings"; "plucked cittern"; "low whistle"; "hammered dulcimer" ],
-            [ 60; 70; 80 ]
-        | Mystery ->
-            "mysterious, curious, sparse, slow",
-            [ "celesta"; "low flute"; "psaltery"; "glass harmonica"; "solo viola" ],
-            [ "low strings"; "soft bells"; "airy pads"; "plucked harp"; "hurdy-gurdy drone" ],
-            [ 55; 65; 75 ]
-        | Tension ->
-            "tense, quiet, uneasy, slow",
-            [ "low cello drone"; "bowed psaltery"; "bass clarinet"; "low whistle"; "viola harmonics" ],
-            [ "muted plucked strings"
-              "distant frame drum"
-              "soft gongs"
-              "bowed double bass"
-              "sparse wooden percussion" ],
-            [ 50; 60; 70 ]
-        | Peril ->
-            "urgent, anxious, driving",
-            [ "staccato strings"; "fast fiddle"; "reed pipes"; "frantic lute"; "low brass" ],
-            [ "hand drums"
-              "deep frame drums"
-              "pulsing double bass"
-              "rattling percussion"
-              "hurdy-gurdy drone" ],
-            [ 110; 120; 130 ]
-        | Battle ->
-            "battle, fierce, heroic",
-            [ "full brass"; "fast strings"; "war horns"; "shawms"; "bagpipes" ],
-            [ "war drums"; "timpani"; "marching snare"; "deep taiko"; "clashing cymbals" ],
-            [ 130; 140; 150 ]
-        | Sorrow ->
-            "sorrowful, lonely, tender, slow",
-            [ "solo cello"; "solo violin"; "low flute"; "duduk"; "viola da gamba" ],
-            [ "slow piano"; "soft strings"; "sparse harp"; "quiet lute"; "soft organ drone" ],
-            [ 50; 55; 60 ]
-        | Triumph ->
-            "triumphant, joyful, bright, folk dance",
-            [ "horns"; "fiddle"; "trumpets"; "bagpipes"; "tin whistle" ],
-            [ "tambourine"; "strummed lute"; "full strings"; "hand drums"; "church bells" ],
-            [ 100; 110; 120 ]
-
-    [ for lead in leads do
-          for beneath in under do
-              for speed in speeds -> $"{style}, {feeling}, {lead}, {beneath}, {speed} bpm" ]
-
-/// One clip of the library. Its seed is fixed by mood and take, so with its words it can be made again.
+/// One clip of the library. Its seed is fixed by mood and take, so it can be made again.
 type Clip =
     { Mood: MusicMood
       Take: int
-      Words: string
       Seconds: int }
 
-/// A clip of a minute, from the mood's own words.
+/// A clip of a minute.
 let clip (mood: MusicMood) (take: int) =
     { Mood = mood
       Take = take
-      Words = tags mood
       Seconds = 60 }
 
 let seed (mood: MusicMood) (take: int) = uint64 (47000 + 100 * List.findIndex ((=) mood) all + take)
@@ -122,7 +66,7 @@ let graph (clip: Clip) : Graph =
           "words"
           "TextEncodeAceStepAudio"
           [ "clip", Link("checkpoint", 1)
-            "tags", Text clip.Words
+            "tags", Text(tags clip.Mood)
             "lyrics", Text "[instrumental]"
             "lyrics_strength", Number 0.99 ]
       node "nothing" "ConditioningZeroOut" [ "conditioning", link "words" ]
@@ -181,9 +125,9 @@ let liking (record: ClipRecord) =
 let unheard = 0.5
 
 /// The record of a clip with no votes.
-let private fresh (words: string) (mood: MusicMood, take: int) =
+let private fresh (mood: MusicMood, take: int) =
     { Mood = mood
-      Words = words
+      Words = tags mood
       Seed = seed mood take
       Ended = 0
       Refreshed = 0 }
@@ -199,7 +143,7 @@ let recordOf (folder: string) (file: string) : Result<ClipRecord, string> =
         with error ->
             Error error.Message
         |> Result.mapError (fun _ -> "the clip's record cannot be read")
-    | Some(mood, take), _ -> Ok(fresh (tags mood) (mood, take))
+    | Some(mood, take), _ -> Ok(fresh (mood, take))
 
 let private keep (folder: string) (file: string) (record: ClipRecord) : Result<ClipRecord, string> =
     try
@@ -213,36 +157,22 @@ let private keep (folder: string) (file: string) (record: ClipRecord) : Result<C
 
 /// Keep a fresh record of a clip just made, over any its name had before: it is a new clip.
 let keepNew (folder: string) (clip: Clip) : Result<unit, string> =
-    keep folder (fileName clip) (fresh clip.Words (clip.Mood, clip.Take)) |> Result.map ignore
+    keep folder (fileName clip) (fresh (clip.Mood, clip.Take)) |> Result.map ignore
 
 /// A clip turned down for good: its sound was deleted and its record kept, so that it is never made again.
 let turnedDown (folder: string) (file: string) =
     not (File.Exists(Path.Combine(folder, file)))
     && File.Exists(Path.Combine(folder, Path.ChangeExtension(file, ".json")))
 
-/// The next new clip of a mood: the number after its highest, turned-down clips counted, and words that none of its clips
-/// has had while there are any.
+/// The next new clip of a mood: the number after its highest, turned-down clips counted, so its seed is new.
 let nextClip (folder: string) (mood: MusicMood) : Clip =
-    let takes =
-        Directory.GetFiles folder
-        |> List.ofArray
-        |> List.choose (fun path -> takeOf (Path.ChangeExtension(FileInfo(path).Name, ".mp3")))
-        |> List.filter (fun (its, _) -> its = mood)
-        |> List.map snd
-        |> List.distinct
-
-    let used =
-        takes
-        |> List.choose (fun take -> recordOf folder (fileName (clip mood take)) |> Result.toOption)
-        |> List.map _.Words
-
-    let words =
-        match mixes mood |> List.except used with
-        | [] -> mixes mood
-        | unused -> unused
-
-    { clip mood (List.fold max 0 takes + 1) with
-        Words = List.randomChoice words }
+    Directory.GetFiles folder
+    |> List.ofArray
+    |> List.choose (fun path -> takeOf (Path.ChangeExtension(FileInfo(path).Name, ".mp3")))
+    |> List.filter (fun (its, _) -> its = mood)
+    |> List.map snd
+    |> List.fold max 0
+    |> fun highest -> clip mood (highest + 1)
 
 let private voting = obj ()
 

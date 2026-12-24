@@ -47,8 +47,11 @@ type Attempt =
         /// Ops code dropped or changed itself, each under its counter's name (`Nets`): "falldropped", "shapedropped",
         /// "companionheld" (for the companion question, #224), "ruledropped", "pricefixed" and
         /// "idledropped" and "moneydropped" (refused, and the answer is right without them: `Decide.Applied.Idle`, #325;
-        /// the same money twice, #413), "copydropped" (a thing handed over and made too, #411).
+        /// the same money twice, #413), "copydropped" (a thing handed over and made too, #411), "untolddropped" (`Untold`).
         Dropped: (string * Op) list
+        /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`), left out before the rules see them. No repair is
+        /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
+        Untold: Rejection list
     }
 
 /// Ops under their counter's name (`Nets`).
@@ -78,7 +81,9 @@ let attempt
     (raw: Resolution)
     =
     let world, rested = mechanics.World, mechanics.Rested
-    let unstarted, startsDropped = SideQuests.dropStarts world raw.Ops
+    let intents = mechanics.Played |> List.map (fst >> _.Intent)
+    let told, untold = LetGo.dropUntold world input (raw.Beat :: intents) raw.Ops
+    let unstarted, startsDropped = SideQuests.dropStarts world told
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
@@ -128,7 +133,9 @@ let attempt
         @ under "idledropped" idle
         @ under "moneydropped" twice
         @ under "copydropped" (copies |> List.map _.Op)
-        @ under "madetaken" (paid.Taken |> List.map (fun (index, _) -> ops[index])) }
+        @ under "madetaken" (paid.Taken |> List.map (fun (index, _) -> ops[index]))
+        @ under "untolddropped" (untold |> List.map _.Op)
+      Untold = untold }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
@@ -232,6 +239,7 @@ let private requestFor
     + pacing
     + AskedPrompts.resolverNote mechanics.World answer
     + CompanionPrompts.joinNote mechanics.World joining
+    + NightPrompts.resolverNote mechanics.World mechanics.Events
 
 /// What the rules need to judge an answer.
 let private contextFor
@@ -305,10 +313,12 @@ let private resolvedFrom
     (turnGaps: int * int)
     (keptCalls: Llm.CallRecord list)
     =
-    { Resolution = kept.Resolution
+    { Resolution =
+        { kept.Resolution with
+            Ops = kept.Resolution.Ops @ (kept.Untold |> List.map _.Op) }
       World = kept.World
       Events = kept.Events
-      Rejected = kept.Rejected
+      Rejected = kept.Rejected @ kept.Untold
       Dropped = kept.Dropped @ slipDropped @ fightDropped
       Repaired = repairCall.IsSome
       FirstOps = firstRaw.Ops
@@ -518,7 +528,8 @@ let aftermath
               World = mechanics.World
               Events = []
               Rejected = []
-              Dropped = under "ruledropped" raw.Ops }
+              Dropped = under "ruledropped" raw.Ops
+              Untold = [] }
 
         tagFirst span first []
         return resolvedFrom raw first resolveCall first None [] [] ([], false) [] turnGaps []
