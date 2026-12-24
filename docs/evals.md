@@ -190,8 +190,8 @@ Set pieces in play (#275; marks in its section 12):
 - `RPGGen.Eval setpieces story <run>` (no model; any story run): what became of each story's set piece, the questions' seconds, and
   `shut-pages.md`, the pages a reader needs for mark P4.
 - `RPGGen.Eval run shapes --seeds 3 --label <name>`: two solving scripts and a bluffing one for `thorns` and `draught` (`evals/scenarios/shapes/`).
-- `RPGGen.Eval setpieces fit <run>[,<run>...] [--take 24] --label <name>`: which shapes suit the places of saved first acts, and the choice among them, once each; `fits.md` is
-  the readers' sheet (marks F1b to F5).
+- `RPGGen.Eval setpieces acts [--set tune|test] --label <name>`: the first acts of the saved stories in `evals/setpieces/spines.json` (8 and 24), each written twice from its spine: once with no
+  obstacle asked for, which is a build without set pieces, and once with one. `blind.md` has both acts of each story in a random order (`key.json` says which is which), `obstacles.md` the obstacles; marks in section 14. `test` is run once.
 - `RPGGen.Eval setpieces places [--repeats N] --label <name>`: could a shape's obstacle stand at a place? Asked of each of the 36 places in `evals/setpieces/places.json` with each shape
   (tuning set), and scored against the labels at several thresholds.
 - `RPGGen.Eval setpieces --set chapel|thorns|draught|market|quay`: a blind set for each shape (64 items, by an agent who saw only the shape and the guide), run once.
