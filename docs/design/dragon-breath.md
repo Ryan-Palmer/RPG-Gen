@@ -40,3 +40,34 @@ the dragon breathes, with results after it. **Each hero's line is the result, an
 
 When the breath is ready, the dragon is not Far off, and **either two or more heroes stand, or it is round 1 or 2**. Otherwise it claws. No die is drawn for the choice.
 A breath is the whole turn: no Multiattack with it.
+
+## 4. How deadly
+
+`spikes/dragon-breath-407/fights.fsx`: whole fights in Core, the sample's two heroes at full health against one dragon, 2,000 seeds a cell. They attack every
+round and never heal, flee, cast or use a feature, so read the change and not the level. Fights won / fights where a hero died, in %:
+
+| Heroes | Dragon | Gentle | Normal | Hard |
+|---|---|---|---|---|
+| Level 6 | claws only | 44 / 0 | 28 / 41 | 0 / 23 |
+| | one breath a fight | 13 / 0 | 5 / 60 | 0 / 34 |
+| | **breath, back on 5-6 (built)** | 2 / 14 | 1 / 45 | 0 / 29 |
+| Level 8 | claws only | 78 / 0 | 65 / 30 | 1 / 32 |
+| | one breath a fight | 45 / 0 | 25 / 62 | 1 / 44 |
+| | **breath, back on 5-6 (built)** | 12 / 1 | 5 / 45 | 0 / 34 |
+| Level 10 | claws only | 97 / 0 | 94 / 12 | 7 / 38 |
+| | one breath a fight | 84 / 0 | 67 / 43 | 8 / 51 |
+| | **breath, back on 5-6 (built)** | 36 / 0 | 22 / 50 | 4 / 41 |
+
+- The dragon fits two heroes' budget from level 7 at Normal, 6 at Hard and 9 at Gentle.
+- **At Normal this is a bigger step than the one that put Multiattack at Hard only** (#346: 65% to 44% at its worst). It is built for every difficulty, as asked.
+  It is for Ryan: keep it, one breath a fight below Hard, or Hard only. More hero deaths come with "one breath" at Normal, since the fight goes on longer and fewer
+  of them are lost early.
+- **No story can meet the dragon yet:** the storyteller cannot name its block until #406 lands, so nothing in play changes today.
+
+## 5. What is not done
+
+- No page with a breath has been written by the model.
+- #400 moves the round's lines to `Engine/Prompts/RoundBeat.fs`. There a breath needs the two lines of section 1 in place of "resists it", and no opening line.
+- The page's dice show the saves, not the breath or its damage, and may show them under the turn before, as a spell's saves do today (`StoryView.turnsOf`).
+- `FightMetrics.strikers` does not know a breath, so a page that tells one may count as `AttackWithoutDice`. That is a metric, so a commit of its own.
+- Nothing tells the players that a breath is ready again.

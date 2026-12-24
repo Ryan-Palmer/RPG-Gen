@@ -306,6 +306,7 @@ let private unrolledAct (world: World) (turn: RoundTurns.Told) =
     | Some order ->
         match order.Kind with
         | Dodge _
+        | Breathe _
         | Attack _ -> $"{name} keeps on guard"
         | Flee _ -> $"{name} heads for the way out"
         | Yield _ -> $"{name} yields"
@@ -371,11 +372,23 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Checked(who, SavingThrow _, _, _, resisted) when taker.IsSome && taker <> Some who ->
         let caster = taker |> Option.map name |> Option.defaultValue ""
 
+        let breath =
+            turn
+            |> Option.bind (fun told ->
+                told.Orders
+                |> List.tryPick (fun order ->
+                    match order.Kind with
+                    | Breathe breath -> Some breath
+                    | _ -> None))
+
         Some(
-            if resisted then
-                $"{name who} resists {caster}'s spell"
-            else
-                $"{name who} does not resist {caster}'s spell"
+            match breath with
+            // The result is the act (#407): half of a breath still hurts, so nobody "resists" it.
+            | Some breath ->
+                let share = if resisted then "half the force" else "the full force"
+                $"{name who} takes {share} of {caster}'s {breath}"
+            | None when resisted -> $"{name who} resists {caster}'s spell"
+            | None -> $"{name who} does not resist {caster}'s spell"
         )
     | Checked(who, SavingThrow ability, _, _, held) ->
         Some(

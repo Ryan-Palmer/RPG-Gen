@@ -530,7 +530,8 @@ let standUp (actor: Character) (kind: ActionKind) =
         | Cast _
         | Dodge _
         | Flee _
-        | Yield _ -> true
+        | Yield _
+        | Breathe _ -> true
         | TakeRest _
         | Impossible _ -> false
 
@@ -562,7 +563,8 @@ let private act
     // Fight orders (model-hidden; Round.round plays them). Outside a fight they mean nothing.
     | Dodge _
     | Flee _
-    | Yield _ -> refuse outcome actor.Id "there is no fight"
+    | Yield _
+    | Breathe _ -> refuse outcome actor.Id "there is no fight"
     | Check(reason, kind, asked, advantage, against) ->
         // Sticky DCs (#135): a DC already set on what the check is against stands; otherwise this roll sets it.
         // The store keeps the Interpreter's pick; the story's bias (#154) is applied here, at the roll, so a Gentle
