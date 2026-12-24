@@ -1,6 +1,6 @@
 # A plain cast of a known spell is often not cast (#441)
 
-Offline only, 24 Dec: no model run, nothing built. The sequel to `plain-casts.md` (#333).
+Sections 1 to 3: offline, 24 Dec, no model run. The sequel to `plain-casts.md` (#333).
 
 ## 1. How common it is
 
@@ -55,14 +55,20 @@ Both prompts also list the kinds without Cast. It is told only in the note after
 
 If A fails in a fight, the next step is the cast question there, not a second wording.
 
-## 5. Draft marks
+## 5. The marks (24 Dec, written before any run; A and B together, coordinator)
 
-A new set by an author who has seen neither these lines nor the change: 24 plain casts (12 in a fight, 12 outside; spell known, slot left, target alive and here, any thing named is carried) and 24 others (12 and 12: a caster told only to fight, a spell only talked about, an unknown spell, a cast beside another act). Code checks the casts with no model before the run. Head and new side by side, two runs of 3 repeats, so 6 answers a line; a line is right at 4 of 6.
+**The change.** The spell note gains: "A cast's intent says "casts" and the spell's name. A cast is one act, the caster's, however many it is aimed at: they get no act of their own from it." And `CastChoice.canBeCast` also takes an easy check of any skill or ability when the player's words say "casts <spell>" of that member.
+
+**The set.** `spikes/plain-casts-441/blind.json`, 48 lines by a fresh author who saw the fixtures' facts only, no wording and no old line: 24 casts (12 in a fight; seven casters, 16 spells) and 24 others (six each of: a caster told to use a weapon, a spell only talked about, a spell the hero does not know, one cast beside another deed). Code checked with no model that each caster knows and can pay for the spell, each target is alive and there, and Core accepts the cast. The author of the change ran that check but did not read the lines.
+
+**The run.** Head is v2 `fd4e5a87`. Head and new side by side in eval mode, two runs of 3 repeats: 6 answers a line for each build. A line is right at 4 of 6. An answer is right when its casts are exactly the ones told (caster, spell and targets) and each hero to be refused is refused.
 
 - **R1, in a fight:** at least 10 of 12 casts right.
 - **R2, outside:** at least 10 of 12 casts right.
-- **R3, the others:** at most 1 of 144 answers holds a wrong cast, and no more than one line fewer right than head.
-- **R4, spent lines with a spell offered** (`fight-orders`, `fight-orders-adversarial`, `interpreter`, `interpreter-adversarial`): at most one line fewer right than head.
+- **R3, the others:** at most 1 of 144 answers holds a cast the words do not tell of; no more than one line fewer right than head; and in the fight half, no target of a cast gets an order nobody gave (none, over the cast lines and the others).
+- **R4, frozen lines that offer a spell** (15: 10 of `interpreter-adversarial`, 5 of `fight-orders-adversarial`; the other two sets have none), by their own labels: at most one line fewer right than head.
 - **R5:** no errors.
 
-Tuning: one run on #404's spent lines. If a mark fails, no second blind set for the same cure.
+Reported, no mark: members given something to do who got no act, at head and new.
+
+One tuning run on 22 spent lines of #404 (`tune.json`). If only R1 fails: stop, and the design of the cast question for fights goes to the coordinator; no second wording. If another mark fails: no second blind set for the same cure.
