@@ -172,6 +172,32 @@ let castChoice odds (world: World) (shot: string) (ct: CancellationToken) =
         return chosen, seconds
     }
 
+/// Where the picture is set (#373, #374): the setting question about the shot, then the look question about the place's
+/// look (a place without one has nothing to disagree). An answer stands when both orders give it at least 0.8 of the odds; None when
+/// either question has none: the prompt then says no more than the look.
+let askSetting odds (world: World) (shot: string) (ct: CancellationToken) =
+    let place = World.tryLocation world.PartyLocation world
+
+    let ask question =
+        odds QuestionPrompts.settingRule question ct
+        |> Task.map (Odds.verdict 0.8 [ "YES"; "NO" ] >> Option.map ((=) "YES"))
+
+    taskOption {
+        let! underSky = ask (QuestionPrompts.settingQuestion place shot)
+
+        let! lookUnderSky =
+            match place |> Option.map _.Visual |> Option.filter (String.IsNullOrWhiteSpace >> not) with
+            | Some look -> ask (QuestionPrompts.lookQuestion look)
+            | None -> TaskOption.some underSky
+
+        return
+            { UnderSky = underSky
+              LookFits = (lookUnderSky = underSky) }
+    }
+
+/// The setting questions against the engine's model.
+let settingOdds (engine: Engine) = fun rule question ct -> yesNoOdds engine "settingcheck" rule question ct
+
 /// The ruling question for one action (#181, docs/design/rulings-questions.md), if a ruling may read it: an
 /// Athletics contest, a no-roll act by someone holding a healing potion whose words name a potion or a drink, a
 /// Medicine check with two or more dying here. Its rule, its options, its wording for an option order, and how its

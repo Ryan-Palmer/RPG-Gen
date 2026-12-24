@@ -651,9 +651,9 @@ type Paid =
         World: World
         Events: Event list
         Rejected: Rejection list
-        /// The refused ops the answer is right without (`Decide.Applied.Idle`, #325, #413), each with its position in the
+        /// The refused ops the answer is right without (`Decide.Applied.Idle`, #325, #413, #411), each with its position in the
         /// page's ops (in the smaller answer when `Lowered`, whose ops leave them out). Never an AwardXp.
-        Idle: (int * Op) list
+        Idle: (int * Rejection) list
         XpDropped: Rejection list
         OvercomeXp: Event list
         /// The ops as applied, when a finished quest's reward was brought down (#312, `Decide.Applied`).
@@ -669,7 +669,7 @@ let applyPaying (context: Decide.Context) (before: World) (world: World) (rolls:
     let awards, others = ops |> List.indexed |> List.partition (fun (_, op) -> op.IsAwardXp)
     let awards = awards |> List.map snd
     let applied = Decide.applyInOrder context world (others |> List.map snd)
-    let idle = applied.Idle |> List.map (fun (index, refused) -> fst others[index], refused.Op)
+    let idle = applied.Idle |> List.map (fun (index, refused) -> fst others[index], refused)
     let after, events, rejected = applied.World, applied.Events, applied.Rejected
 
     let questCompleted =

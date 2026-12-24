@@ -834,7 +834,7 @@ outcome, so a net that no longer earns its keep can be found and cut (Ryan, from
   from each page's `Interpreted` trace (the raw answer and each check's verdict); runs saved
   before #259 have none, so these rows are absent there. A labelled run's outcomes keep the same trace.
 - Side questions and Resolver-side code, from the page timings: `attack`, `target`, `stickyDc`, `objects`, `owner`,
-  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `moneyTwice`, `hostile`, `quest`,
+  `roll`, `rest`, `noMagic`, `ruling`, `fallDamage`, `shapeMoves`, `ruleDrops`, `fixPrices`, `idleOps`, `moneyTwice`, `foundTwice`, `hostile`, `quest`,
   `slip`, `partyMove`, `offer`, `cast`, `tiebreak`, and a fight's `foeOrders`, `fightHarm`, `fightXp`,
   `fightProne`. The nets and their keys are one table, `Engine/Steps/Nets.fs` (#326), which the page timings, the
   latency report and this report read; a new counter is one line there.
@@ -2163,3 +2163,8 @@ the clock question, which failed its gate and is not built.
 
 A scenario file may have `"from": {"Run", "Scenario", "Seed", "Page"}`: the story plays on from that saved page of a run in `evals/runs` instead of writing an opening. The page's own
 plot step is taken again, so each arm of an A/B takes it with its own build. `run dangers --seeds 1` plays the 40 cases. They need the local runs they name.
+
+### The picture's setting (#373 to #375)
+
+`evals/images/setting.jsonl` (frozen 24 Dec): the pages of `evals/images/dev.jsonl` with their `Setting` and `Cast` as Gemma answered them once, so two builds draw
+from the same answers. Marks, readers' sheet and results: `docs/design/picture-match.md`; tools: `spikes/picture-match-373/`.
