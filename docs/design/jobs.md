@@ -1,6 +1,6 @@
 # Side jobs: a reason to go somewhere and meet somebody (#272)
 
-**Status (23 Dec): Ryan said yes ("let's go with it"), with play testing at the end.** First ten sample jobs (section 8), then Core. It replaces the five-part job, whose drafts failed three times
+**Status (24 Dec): the ten sample jobs failed their marks (section 9). Core waits for Ryan.** Ryan said yes to the design on 23 Dec ("let's go with it"), with play testing at the end. It replaces the five-part job, whose drafts failed three times
 (`side-quests-in-play.md` §8), and the one-event job proposed after it (in git at `d9951a80`).
 
 Ryan, 23 December: jobs "could be 'deliver something to person x' / 'fetch something from place Y' but could also be richer, in world
@@ -299,3 +299,31 @@ Counted, with no bar: jobs whose goal is met and that the game did not end; the 
 
 **What follows.** S3 and S7 decide whether jobs are worth building, with Ryan's own look at the same sheets. If S1 or S2 fails, the wording is worked on, and the next run needs new
 towns. If S6 fails, the note for a job's place gets a line of its own before Core is built. This is one run of one seed, so a mark that is one off is not a clear answer either way.
+
+## 9. The sample run: S4 and S8 pass, the rest fail (24 Dec)
+
+Run `20261224-004549-272-samples` (commit `24d54ce4`, eval mode, roll tables as at `8111d4fa`). Two fresh readers (Opus) who had not seen the design read all of it. Two of the ten calls failed twice, so there were
+16 jobs and 8 stories to read, not 20 and 10. The bars stay as they were.
+
+| Mark | Bar | Reader A | Reader B | Result |
+|---|---|---|---|---|
+| S1 Words accepted | 9 of 10 | 8 | | **fails** |
+| S2 Sound | 16 of 20 | 5 of 16 | 4 of 16 | **fails** |
+| S3 Worth going | 13 of 20 | 6 of 16 | 6 of 16 (the same six) | **fails** |
+| S4 Alike | at most 3 | 2, one pair | the same pair | passes |
+| S5 There | 9 of 10 | 8 of 8 | 8 of 8 | **fails**, only because two towns had no job to play |
+| S6 Hidden matters | 5 (7 of the 8 hide something) | 2 | 1 | **fails** |
+| S7 Worth reading | 7 of 10 | 4 of 8 | 4 of 8 (the same four) | **fails** |
+| S8 False end | 0 | 0 | 0 | passes; A calls `sit-05` borderline (peace was made with "the Weaver", and the job said the cress grower) |
+
+Counted: one job was done and never ended by the game (`sit-01`, the boots handed over on page 1). The call took 4.8 s (p50) and 9.2 s (p95).
+
+**What the readers said, the same from both**
+
+- **The parts do not belong together.** This is the main fault. Code rolls the want, the kind of place and the person's own want apart from each other, and the model has to join them: a kite on a roof
+  "because the parish map needs a lane", rats on a mill floor hunted in a burnt wood, pies and fishing nets asked about on a bog path. "Find the everyday reason why both are so" does not help.
+- **People who only stand and grip a club.** In `sit-03` one does so for four pages. Six of the eight stories name a club: the job's person is made with the `commoner` block, whose only attack is one.
+- **What is hidden hardly comes out.** It sits in the person's agenda, and they do not act on it. The one that both readers counted acts by itself (a rival who turns up).
+- **Liked most:** a small odd question with a person behind it, and something found by looking.
+
+**The two calls that failed.** `sit-02`: the look of the second job's object was empty. `sit-04`: a name was used twice. The run kept only the last problem of each, not the drafts, so what the first tries got wrong is not known.

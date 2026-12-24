@@ -611,3 +611,4 @@ The audit's "fixPrices 0 in story play" holds only because stories rarely buy an
   | both | 0.5 | 9 | 23 | 41 |
 
   The best is 77% of today's cost and the mark, written first, was 75%: it fails. On the 21 social lines it takes away 4 of 9 fair rolls, against 1 today. No blind set was drawn, no game code changed, and no second round of wordings (coordinator). `docs/design/needless-rolls.md`.
+- 2026-12-24 — **#272: the ten sample jobs fail six of their eight marks, so nothing is built in Core yet.** Run `20261224-004549-272-samples`, two fresh readers: 4 and 5 of 16 jobs sound (bar 16 of 20), 6 worth taking (13 of 20), 4 of 8 stories worth reading on (7 of 10); 8 of 10 calls accepted (9). Only "not alike" and "no false end" pass. The main fault is the roll: want, place and person are rolled apart, and the model cannot make them belong together. Table and reasons: `docs/design/jobs.md` section 9.
