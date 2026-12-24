@@ -160,3 +160,4 @@ Written on 24 December, before any run. Mark 4 was on its limit, and both faults
 - **Mark 4** is read by me and by a fresh reader who does not know what changed. A page that only one of us names counts as against the deal.
 - **First,** question B's tuning set runs twice again, because the question quotes the line. An item is wrong if either repeat is wrong. If more than 1 of the 48 is wrong, the unseen set stays unspent and the coordinator is told.
 - No tuning after the run.
+- **The tuning set passed** (`20261224-204026-471-talk`, build `c3e5e88e`): 1 of 48 wrong. No finished deal was charged again (0 of 18), no new trade was dropped (0 of 20), and 1 of 10 other payments was dropped (`other-5`).
