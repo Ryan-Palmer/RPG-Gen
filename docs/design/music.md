@@ -1,6 +1,6 @@
 # Music behind the page (#47)
 
-Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down keep a record without a sound and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); full precision without MP3 did not win a second one (section 6). The sampler is the last thing to try (section 7, approved).
+Status, 22 December 2026: player, mood choice and generator built and tested; ten sample clips made on the GPU (Calm, Tension and Peril two each, the other moods one). Ryan has since heard 28 clips and kept 21; the seven turned down keep a record without a sound and are never drawn again. ACE-Step 1.5 XL and more steps lost a blind test (section 5); full precision without MP3 did not win a second one (section 6). The sampler was the last thing to try, and the new settings won (section 7).
 
 ## 1. Decisions
 
@@ -132,6 +132,21 @@ Ten pairs find a large difference only: settings that Ryan truly prefers 8 times
 - **One more difference:** ACE-Step adds its correction 14 times (15 less 1); ComfyUI's node adds it 15 times.
 - **Heard:** seconds 10 to 22 of a clip of a minute, at one loudness. ComfyUI saves without loss, so the page's V0 MP3 is the only one, as in the library.
 - **Tried on the CPU first** (a ComfyUI of its own, 5 seconds of sound, a seed that is not in the test): it takes both workflows, guides the middle steps only, and gives sound without faults. Nobody listened to it.
+
+**Result (24 December): the new settings win, 8 picks of 10.** That is exactly the mark. All ten picks were made on a blind page; `spikes/sampler-47/pairs.fsx` is the key.
+
+| Mood | New settings | Template |
+|---|---|---|
+| Calm | 2 | 0 |
+| Tension | 2 | 0 |
+| Battle | 2 | 0 |
+| Peril | 1 | 1 |
+| Triumph | 1 | 1 |
+
+- **How sure:** luck alone gives 8 or more 1 time in 18. Two pairs a mood say nothing sure about one mood. Mystery and Sorrow were not tested.
+- **Sides:** the second clip was picked in 7 pairs of 10. Each setting was second in five pairs, so this favours neither.
+- **Time and memory (20 clips in 127 s):** 6.4 s a clip against 5.5 s for the template, the first clip left out (11.4 s with the model's loading). The memory rose by 8,741 MiB at most, under the 9,000 that `Music.neededMiB` allows.
+- **Next, by rule 2:** `Music.graph` takes the new settings, for new clips only. This also holds for the clip that "Play another tune" asks for (#320), which came after the rule was written. Not built yet.
 
 ## 8. Licence
 
