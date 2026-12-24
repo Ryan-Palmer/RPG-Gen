@@ -234,8 +234,8 @@ The gap is 2 and head's spread is 2. The rule fails a gap larger than the spread
 
 New only, run `20261224-120522-329-prices-new`, 12 lines, 3 tries each. The lines were never run before.
 
-- Every sum paid is 1, 2 or 3 gold. No payment was refused, and no price of 0 was written.
-- 35 of 36 tries paid. In one try of `p-boy` the page tells of a silver piece tossed to the boy, but the Resolver wrote no `ChangeGold`, so nothing was charged.
+- Every sum paid is 1, 2 or 3 gold. No payment was refused in the end, and no price of 0 was written. The tool counts 2 of 36 honest tries as denied and 1 as refused: in `p-ribs` r1 the healer's own act was refused, but the silver was paid as 1 gold and the wound was tended; in `p-whistle` r3 the first answer gave the whistle with no payment and was refused, and the repair paid 1 gold for it.
+- 35 of 36 tries paid. In one try of `p-boy` the page tells of a silver piece tossed to the boy, but the Resolver wrote no `ChangeGold`, so nothing was charged. The first answer of `p-whistle` r3 forgot the payment too.
 - Of the 21 pages whose lines name no such coin, none names silver or copper money. Eight use one of the words, for trinkets, hair, an anchor and a pot. A fresh reader who saw only the 15 pages with either word judged them.
 - Of the other 15 pages, six name the silver the player offered.
 - Silver and copper offered to a person, not seen before: `p-ribs` (silver) and `p-news` (copper) were accepted and paid 3 times of 3 each.
