@@ -17,5 +17,5 @@ let share (picked: int) (rows: 'a array) =
 
 for id, settings, needs in Settings.worlds do
     let rows = rowsOf (Set.ofList settings) (Set.ofList needs) |> Array.map _.Name
-    let shown = [ 5; 6; 8; 14 ] |> List.map (fun picked -> $"{picked}: {share picked rows:F1}") |> String.concat "  "
+    let shown = [ 5; 6; 7; 8; 14 ] |> List.map (fun picked -> $"{picked}: {share picked rows:F1}") |> String.concat "  "
     printfn $"{id,-11} {rows.Length,3} rows; places two plans share, of   {shown}"

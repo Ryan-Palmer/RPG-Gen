@@ -578,7 +578,7 @@ No stake is rolled: in 5 of the 11 tuned plans that failed, the rolled stake was
 One call puts it into the world's words (each place's own name, two sentences, the trade) and picks the trouble. Then today's plan is asked for over it: each act's turning point is at one of these places, and the cast takes
 only what the story needs. The world's settings (coast, farm ...) are labelled by hand here (`settings.fsx`). In the app that is one closed question, which is **not tested by this run**.
 
-**Seven and not fourteen**, since fewer rows of the table come back: two plans of one world share 0.5 to 1.2 of 7 places by simulation (`overlap.fsx`), and 2.7 to 5.6 of 14.
+**Seven and not fourteen**, since fewer rows of the table come back: two plans of one world share 0.6 to 1.4 of 7 places by simulation (`overlap.fsx`, all 12 worlds), and 2.5 to 5.6 of 14.
 
 **The limits of the test.** It is one region for the whole book. With a map for each act (#365) the later acts' places are rolled later, and that is not tested. Nor are the ways between places, which no plan reads.
 
@@ -624,4 +624,4 @@ about what readers alone do in 9 runs of 10. The plans themselves vary too. With
 4. All pass: the region goes into Core with #365's type, and the settings question gets its own small test.
 5. N by itself: all its marks pass, and names with pronouns go in alone, for #323's arc half. One fails: they do not.
 
-**Time:** eval mode, in the normal queue. A plan took 12 s in the last run and 15 to 16 s in run 1; the new call is guessed at 8 to 10 s. Smoke 4 to 5 minutes; the run 40 to 50.
+**Time:** eval mode, in the normal queue. A plan took 12 s in the last run and 15 s in run 1; the new call is guessed at 8 to 10 s. Smoke 4 to 5 minutes; the run 40 to 50.
