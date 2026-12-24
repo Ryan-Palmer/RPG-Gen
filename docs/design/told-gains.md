@@ -28,8 +28,8 @@ counted out and the bag stays, so the same money is held twice. `TreasureCoin.ag
 - ordinary stories: **1** answer ("Bram pockets the silver", 5 gp);
 - the bot: 2 story answers, and one line in the replays (5 of 5 plays on the older build, 1 of 5 on the last).
 
-Most of the bot's are chance matches: the coin was the silk bag's, but the treasure held was the pouch of diamonds, also worth 50 gp. Only one play of the last replay
-held the bag itself. So the same money held twice was seen on 2 answers in all.
+On the "silk bag" line most are chance matches: the coin was the silk bag's, but the treasure held was the pouch of diamonds, also worth 50 gp. Only one play of the last replay
+held the bag itself. So the same money really held twice was seen on 3 answers: this play, Bram's silver, and a line of the bot that adds the worth of its diamonds to its gold.
 
 Possible cure: when the player's words name that treasure, it is used up and the coin stands (as #354 does with a payer's purse). About 15 lines.
 The danger: worths are round (5, 50 gp), so honest coin can match by chance, and a word of the name matches loosely: "pouch" picked the diamonds on
