@@ -154,7 +154,7 @@ Run `20261224-155452-387-tune1`, 72 pages, three arms, eval mode, 21.4 minutes. 
 | E2 largest kind | | | sign, 35% | at most 40%: passes |
 | E3 the more alike set, where a reader chose | | named 64%, 69% against head | named 25%, 26% | not used: head was told from head by 17 points, over the limit of 15 |
 | E8 ops, first rejections, repaired | 2.07, 0.01, 1% | 1.94, 0.01, 1% | 1.90, 0.01, 1% | passes |
-| E11 paired p50, both writers together | | | +0.47 s | at most 0.5 s: passes, only just |
+| E11 paired p50, both writers together | | 0.50 s faster than head | +0.08 s against head, +0.88 s against head again | at most 0.5 s: **not settled** |
 | `DarkEndings` (no mark) | 58% | 54% | 35% | |
 
 - **Not measured:** E4 to E7. The pairs were not read, because E1 and the design's own rule had already failed. E9 and E10 need play. E11's p95 needs play mode (here, in eval mode, Resolve is 6.88, 5.26 and 7.15 s).
@@ -169,4 +169,15 @@ Run `20261224-155452-387-tune1`, 72 pages, three arms, eval mode, 21.4 minutes. 
 
 - **`DarkEndings` would have misled.** It fell from 56% to 35%, more than the readers saw.
 
-**So:** not taken to the gate, by the rule in section 5, and the second round was not run.
+- **The time is not settled.** Two runs of the same head request differ by as much as the limit. Each page was told in the order head, head again, new, so head may pay for a cold prompt cache that the
+  other two then share. If so, +0.88 s is the fair figure, and it fails. A next run must change the order from page to page.
+- **The limit on signs does not cause the wrong names.** Where Sign was on offer 16 of 24 pages end empty (both readers); where it was off, 21 and 20 of 45.
+- **The Narrator copies the line.** 60 of 69 pages end on it word for word, though told to use its own words. The line is in the present tense and the page in the past ("Eight hours passed ... The party
+  wakes"). No mark covers this.
+- **A gap in the wording:** the note forbids weather, silence and waiting. It does not forbid an unseen sound that grows or comes nearer, which many of the wrong Finds are.
+- The readers' answers and the key are in the run's folder, under `readers/`.
+
+**So:** not taken to the gate, by the rule in section 5. The second round (10 minutes) was not used.
+
+**Proposed instead, not built:** keep the Narrator's half alone: "end where the beat ends, and add nothing after it", with no new field for the Resolver, so little or no added time. From the table above it should
+give about 55% empty endings, not the 36% of E1, so it needs its own marks first. The rest is in the beats: more than half of them end on nothing definite, in every arm.
