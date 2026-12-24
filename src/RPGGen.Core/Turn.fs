@@ -44,6 +44,8 @@ type ActionKind =
     | [<ModelHidden>] Flee of toward: LocationId
     /// Give up the fight (ticket 6 plays it).
     | [<ModelHidden>] Yield of words: string
+    /// A creature's breath (#407), by its name: a foe's whole turn. It names no target: whoever stands in it is caught.
+    | [<ModelHidden>] Breathe of breath: string
 
 /// Names for kinds of action that the rules treat alike.
 [<AutoOpen>]

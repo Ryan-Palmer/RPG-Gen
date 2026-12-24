@@ -36,6 +36,7 @@
     <Compile Include="CombatTests.fs" />
     <Compile Include="CombatRoundTests.fs" />
     <Compile Include="CreatureAbilityTests.fs" />
+    <Compile Include="DragonBreathTests.fs" />
     <Compile Include="CreatureTests.fs" />
     <Compile Include="StatBlockTests.fs" />
     <Compile Include="SpellTests.fs" />
