@@ -115,6 +115,8 @@ let all: Net list =
       acts "moneyTwice" None None (drops "moneydropped")
       // A thing the answer hands to the party and makes anew too (#411, `FoundTwice`).
       acts "foundTwice" None None (drops "copydropped")
+      // A thing there to be taken that the answer only made, taken instead (#424, `FoundTwice.instead`).
+      acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")

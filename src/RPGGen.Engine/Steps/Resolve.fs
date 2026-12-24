@@ -65,6 +65,7 @@ let private under (name: string) (ops: Op list) = ops |> List.map (fun op -> nam
 /// Prone, a drunk potion), a hero's conditions (#281) and an AwardXp on a page where code pays XP are dropped the same way, and foes overcome
 /// without a fight pay their XP after the ops. A StartQuest for a job on offer goes too (#272, SideQuests.dropStarts). A refused op that
 /// would have changed nothing, or is the same money twice, goes last, so it calls for no repair (#325, #413, Decide.Applied.Idle).
+/// A thing only made that is there to be taken is handed over instead, and the page asks for that (#424, Decide.Applied.Taken).
 /// When a finished quest's reward was brought down (#312, PageLimit.lowered), the beat is followed by the sum that was paid,
 /// and code writes the summary, so no later page reads the larger one.
 /// `before`: the world before the page's mechanics; `pages`: the story before the page (an agreed price, #324).
@@ -95,7 +96,14 @@ let attempt
         | Some fair -> fair.Ops, $"{raw.Beat} {fair.Told}".Trim(), fair.Summary
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
-            let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
+            let taken = Map.ofList paid.Taken
+
+            let kept =
+                ops
+                |> List.indexed
+                |> List.filter (fst >> idle.Contains >> not)
+                |> List.map (fun (index, op) -> taken.TryFind index |> Option.defaultValue op)
+
             kept, raw.Beat, raw.Summary
 
     let copies, idle =
@@ -119,7 +127,8 @@ let attempt
         @ under "pricefixed" priceFixed
         @ under "idledropped" idle
         @ under "moneydropped" twice
-        @ under "copydropped" (copies |> List.map _.Op) }
+        @ under "copydropped" (copies |> List.map _.Op)
+        @ under "madetaken" (paid.Taken |> List.map (fun (index, _) -> ops[index])) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
 /// valid answer); on a tie in accepted ops, fewer rejections wins.
