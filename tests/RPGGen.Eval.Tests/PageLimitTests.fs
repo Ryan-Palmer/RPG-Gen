@@ -640,6 +640,19 @@ let rewards =
               Expect.equal (PageLimit.gain owing (playOn owing [ bars; pay ]).World) 0L "not what is put in it now"
           }
 
+          test "a purse of their own, or one that lies there, is counted out whole (#464)" {
+              for place in [ "mira"; "here" ] do
+                  let world = setUp [ treasure "Purse" reward place ]
+                  let opened = DestroyItem(ItemId "purse", "counted out")
+                  Expect.isEmpty (playOn world [ opened; ChangeGold(mira, reward) ]).Rejected place
+                  let more = ChangeGold(mira, reward + limit + 1)
+                  Expect.equal (refused (playOn world [ opened; more ])) [ more ] "but no more than was in it"
+
+              let hers = setUp [ treasure "Purse" reward "reeve-aldous" ]
+              let coin = ChangeGold(mira, reward)
+              Expect.equal (refused (playOn hers [ DestroyItem(ItemId "purse", ""); coin ])) [ coin ] "not hers to open"
+          }
+
           test "destroyed treasure is no gain, and a tiny thing beside a huge sum stays, worth nothing" {
               let purse = treasure "Purse" 10_000 "mira"
               let gone = play [ finished; purse; DestroyItem(ItemId "purse", "it burns") ]

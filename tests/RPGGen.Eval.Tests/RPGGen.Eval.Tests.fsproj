@@ -51,6 +51,8 @@
     <Compile Include="RulingsSetTests.fs" />
     <Compile Include="SetPieceSetTests.fs" />
     <Compile Include="DangerSetTests.fs" />
+    <Compile Include="ShopSetTests.fs" />
+    <Compile Include="DealSetTests.fs" />
     <Compile Include="RoadSetTests.fs" />
     <Compile Include="CreatureSetTests.fs" />
     <Compile Include="ExploitsTests.fs" />
@@ -61,6 +63,7 @@
     <Compile Include="HunterTests.fs" />
     <Compile Include="PageLimitTests.fs" />
     <Compile Include="SaleTests.fs" />
+    <Compile Include="DealTalkTests.fs" />
     <Compile Include="PayerGearTests.fs" />
     <Compile Include="HandedTests.fs" />
     <Compile Include="HandInTests.fs" />

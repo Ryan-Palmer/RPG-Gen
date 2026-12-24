@@ -115,7 +115,7 @@ test("an offer that must wait for the page says so, is taken back by leaving, an
     await open.click();
     await good("Rope").first().click();
     await offer.click();
-    await expect(verdict).toHaveText("The page is still drying: the deal waits for it");
+    await expect(verdict).toHaveText("The ink is still wet: the deal waits for it to dry");
     await expect(offer).toBeDisabled();
     await expect(get).toContainText("Rope");
   };
@@ -299,4 +299,34 @@ test("who carries it: apart from the pack in view, a list for six long names, an
   await open.click();
   await expect(trade.getByRole("heading", { name: "Hesper Pell" })).toBeVisible();
   await expect(carriers).toHaveCount(0);
+});
+
+test("the page behind the counter stays out of reach as the window goes from wide to narrow and back", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await meetHesper(page, request);
+  const { trade, open } = parts(page);
+  await open.click();
+  await expect(trade).toBeVisible();
+  for (const width of [600, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(page.locator(".masthead")).toHaveJSProperty("inert", true);
+  }
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await expect(page.locator(".masthead")).toHaveJSProperty("inert", false);
+});
+
+test("a shop that comes to light after its page puts the button there without a reload", async ({ page, request }) => {
+  const response = await request.post("/api/stories", { data: { Tale: "canned" } });
+  await response.body();
+  await page.goto(`/#/${response.headers()["x-story-id"]}`);
+  await expect(page.locator("#input")).toBeEnabled({ timeout: 20_000 });
+  await page.locator("#input").fill("We stop at Osric Vane's cart");
+  await page.locator("#input").press("Enter");
+  await expect(page.locator("#book")).toHaveAttribute("data-page", "1", { timeout: 20_000 });
+  await expect(page.locator(".trader-here")).toHaveCount(0); // nobody has asked yet
+  await expect(page.locator(".trader-here")).toContainText("Osric Vane keeps a shop here.", { timeout: 30_000 });
+  const { trade, good, open } = parts(page);
+  await open.click();
+  await expect(trade.getByRole("heading", { name: "Osric Vane" })).toBeVisible();
+  await expect(good("Handaxe").first()).toBeVisible();
 });

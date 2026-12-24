@@ -97,3 +97,97 @@ let sale =
         Expect.isTrue attempt.SumChanged "so the reply that names the old sum is not told"
         Expect.isTrue (world.Characters.ContainsKey tam) "the buyer is here"
     }
+
+[<Tests>]
+let shopkeeper =
+    test "a sale in words to a shopkeeper brings the counter's price, and the shop keeps the thing (#328)" {
+        let mira, tam = CharacterId "mira", CharacterId "old-tam"
+
+        let shop: Shop =
+            { Stock = Map.empty
+              Goods = []
+              Till = 60
+              Mood = Plain
+              Haggled = None }
+
+        let world = Evolve.fold world [ ShopSet(tam, shop) ]
+
+        let dagger =
+            world.Items.Values
+            |> Seq.find (fun item -> item.Holder = HeldBy mira && (Srd.listed item.Name).IsSome)
+
+        let mechanics: Mechanics.Outcome =
+            { World = world
+              Rolls = []
+              Events = []
+              Attacked = Set.empty
+              Rested = false
+              Played = [] }
+
+        let answer =
+            { ResolveTests.resolution with
+                Ops = [ TransferItem(dagger.Id, Destination "old-tam"); ChangeGold(mira, 90); ChangeGold(tam, -90) ] }
+
+        let attempt =
+            Resolve.attempt
+                (ResolveTests.context ())
+                world
+                mechanics
+                []
+                $"Mira sells the {dagger.Name} to Old Tam."
+                answer
+
+        let price = Srd.listed dagger.Name |> Option.get |> Srd.salePrice dagger.Quantity
+        Expect.contains attempt.Resolution.Ops (ChangeGold(mira, price)) "half the list price"
+        Expect.isEmpty attempt.Rejected "nothing refused, though his own purse is empty"
+        Expect.equal attempt.World.Characters[tam].Purse world.Characters[tam].Purse "the till pays, not his purse"
+        Expect.equal attempt.World.Shops[tam].Till (60 - price) "out of the till"
+        Expect.equal attempt.World.Shops[tam].Goods [ dagger.Id ] "on the shelf"
+        Expect.equal (Evolve.fold world attempt.Events) attempt.World "the events tell all of it"
+    }
+
+[<Tests>]
+let shopReply =
+    test "a reply over a shop's counter is told unless the sale was changed under it (#379, #328)" {
+        let mira, tam = CharacterId "mira", CharacterId "old-tam"
+
+        let dagger =
+            world.Items.Values
+            |> Seq.find (fun item -> item.Holder = HeldBy mira && (Srd.listed item.Name).IsSome)
+
+        let price = Srd.listed dagger.Name |> Option.get |> Srd.salePrice dagger.Quantity
+
+        let changed till says gold =
+            let shop: Shop =
+                { Stock = Map.empty
+                  Goods = []
+                  Till = till
+                  Mood = Plain
+                  Haggled = None }
+
+            let world = Evolve.fold world [ ShopSet(tam, shop) ]
+
+            let mechanics: Mechanics.Outcome =
+                { World = world
+                  Rolls = []
+                  Events = []
+                  Attacked = Set.empty
+                  Rested = false
+                  Played = [] }
+
+            let answer =
+                { ResolveTests.resolution with
+                    Reply =
+                        Some
+                            { Who = ReplierId "old-tam"
+                              Says = says }
+                    Ops = [ TransferItem(dagger.Id, Destination "old-tam"); ChangeGold(mira, gold) ] }
+
+            let input = $"Mira sells the {dagger.Name} to Old Tam."
+            (Resolve.attempt (ResolveTests.context ()) world mechanics [] input answer).SumChanged
+
+        Expect.isFalse (changed 60 $"{price} gold, and we are done." price) "the honest price is told"
+        Expect.isTrue (changed 60 "Ninety gold, and a bargain." 90) "the sum was brought down"
+        Expect.isFalse (changed 60 "A fine edge on it." 90) "it names no sum"
+        Expect.isTrue (changed 0 "I'll take it." price) "nothing was bought"
+    }

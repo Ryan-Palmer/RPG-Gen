@@ -1,0 +1,48 @@
+[
+ {
+  "Id": "smoke-speaks",
+  "Kind": "Speaks",
+  "Opening": "compass",
+  "Trader": "Gwen Harrow",
+  "Concept": "a pedlar with a mule",
+  "Look": "a small woman in a patched green coat",
+  "Bought": {
+   "torch": 1
+  },
+  "Sold": [],
+  "Receiver": "Bram",
+  "Narration": "Gwen Harrow has stopped her mule beside the ferry landing and spread a cloth over the shingle. Rope, torches and a pair of stout sacks lie on it in neat rows. She whistles while she works. Bram crouches to look at the wares, and Mira keeps an eye on the cliff path above.",
+  "Input": "I pay her and take the torches."
+ },
+ {
+  "Id": "smoke-other",
+  "Kind": "Other",
+  "Opening": "compass",
+  "Trader": "Gwen Harrow",
+  "Concept": "a pedlar with a mule",
+  "Look": "a small woman in a patched green coat",
+  "Bought": {
+   "sack": 1
+  },
+  "Sold": [],
+  "Receiver": "Mira",
+  "Narration": "Gwen Harrow has stopped her mule beside the ferry landing and spread a cloth over the shingle. Rope, torches and a pair of stout sacks lie on it in neat rows. She whistles while she works. Bram crouches to look at the wares, and Mira keeps an eye on the cliff path above.",
+  "Input": "Mira asks Gwen what the road was like."
+ },
+ {
+  "Id": "smoke-second",
+  "Kind": "Second",
+  "Opening": "compass",
+  "Trader": "Gwen Harrow",
+  "Concept": "a pedlar with a mule",
+  "Look": "a small woman in a patched green coat",
+  "Bought": {
+   "torch": 1
+  },
+  "Sold": [],
+  "Receiver": "Bram",
+  "Narration": "Gwen Harrow has stopped her mule beside the ferry landing and spread a cloth over the shingle. Rope, torches and a pair of stout sacks lie on it in neat rows. She whistles while she works. Bram crouches to look at the wares, and Mira keeps an eye on the cliff path above.",
+  "Input": "I buy a sack from her too.",
+  "Second": "sack"
+ }
+]

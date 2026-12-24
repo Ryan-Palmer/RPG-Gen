@@ -63,7 +63,7 @@ type Attempt =
         /// the same money twice, #413), "copydropped" (a thing handed over and made too, #411), "untolddropped" (`Untold`).
         Dropped: (string * Op) list
         /// Code changed a sum the reply (#379) may speak of: a quest's reward brought down (#312), or a price put right
-        /// or a sale brought down (#329) while the reply names one.
+        /// or a sale brought down (#329) while the reply names one; or a shop did not take a thing sold (#328).
         SumChanged: bool
         /// The ops that take a hero's thing nobody spoke of (#284, `LetGo.dropUntold`; #457, `BetweenHeroes.dropUntold`), left out before the rules see them. No repair is
         /// asked for them; on the page they stand with the rejected ops, so the DM screen says which and why.
@@ -106,8 +106,10 @@ let attempt
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
-    let sale = Sales.capped world input priced
+    let won = Rulings.haggled world mechanics.Played
+    let sale = Sales.capped world won input priced
     let sold = sale |> Option.map _.Ops |> Option.defaultValue priced
+    let resold = sale |> Option.map _.Changed |> Option.defaultValue []
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
@@ -133,7 +135,26 @@ let attempt
             // The sum the Resolver told was brought down: the page and later ones read what was paid.
             let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
 
-            kept, told raw.Beat, told raw.Summary
+            // The summary may tell of the op that was left out, and later pages read it (#468).
+            let still =
+                untold
+                |> List.choose (fun left ->
+                    match left.Op with
+                    | TransferItem(id, _)
+                    | DestroyItem(id, _) ->
+                        match world.Items.TryFind id, paid.World.Items.TryFind id with
+                        | Some { Holder = HeldBy who }, Some item when
+                            item.Holder = HeldBy who && Cues.namesThing raw.Summary item
+                            ->
+                            Some $"{world.Characters[who].Name} keeps {item.Name}."
+                        | _ -> None
+                    | _ -> None)
+                |> List.distinct
+
+            kept, told raw.Beat, String.concat " " (told raw.Summary :: still)
+
+    // What a shopkeeper bought in words is in their shop, and its gold out of the till (#328).
+    let shop = sale |> Option.map (Sales.shopAfter won paid.World paid.Events) |> Option.defaultValue []
 
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
@@ -145,15 +166,15 @@ let attempt
             Beat = beat
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
-      World = paid.World
-      Events = time @ paid.Events @ paid.OvercomeXp
+      World = Evolve.fold paid.World shop
+      Events = time @ paid.Events @ paid.OvercomeXp @ shop
       Rejected = paid.Rejected
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
-        @ under "pricefixed" (priceFixed @ (sale |> Option.map _.Changed |> Option.defaultValue []))
+        @ under "pricefixed" (priceFixed @ resold)
         @ under "idledropped" idle
         @ under "moneydropped" twice
         @ under "copydropped" (copies |> List.map _.Op)
@@ -162,7 +183,8 @@ let attempt
       Untold = untold
       SumChanged =
         paid.Lowered.IsSome
-        || ((not priceFixed.IsEmpty || sale.IsSome)
+        || resold |> List.exists _.IsTransferItem
+        || (not (priceFixed.IsEmpty && resold.IsEmpty)
             && raw.Reply |> Option.exists (fun reply -> not (Rulings.sums reply.Says).IsEmpty)) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly
@@ -370,9 +392,9 @@ let private resolvedFrom
 
 /// `Settle.settle`, then the stat block of each new creature by its look (#406) and who was handed each new thing (#449,
 /// `dealing`). The first answer and the repair's alike. `known`: the creatures already asked about on this page.
-let private settleAll (engine: Engine) (tier: XpAward) (world: World) dealing actions input known undropped ct =
+let private settleAll (engine: Engine) (tier: XpAward) (world: World) deals dealing actions input known undropped ct =
     task {
-        let! settled, dropped, moveCheck, calls = settle engine world actions input undropped ct
+        let! settled, dropped, moveCheck, calls = settle engine world deals actions input undropped ct
         let! settled, known, creatureCalls = CreatureStep.settle engine tier world known settled ct
         let! settled, handed, handedCalls = HandedStep.settle engine world dealing actions input settled ct
         return settled, dropped, moveCheck, calls @ creatureCalls @ handedCalls, known, handed
@@ -432,7 +454,17 @@ let private repairStage
             | Ok(repair, _) ->
                 let undropped, drops = dropFight fight mechanics repair
 
-                settleAll engine tier mechanics.World dealing actions input creatures undropped ct
+                settleAll
+                    engine
+                    tier
+                    mechanics.World
+                    (Trade.settledSince pages)
+                    dealing
+                    actions
+                    input
+                    creatures
+                    undropped
+                    ct
                 |> Task.map (fun (settled, dropped, moveCheck, calls, _, handed) ->
                     Ok settled, under "slipdropped" dropped, moveCheck, calls, drops, handed)
             | Error error -> Threading.Tasks.Task.FromResult(Error error, [], None, [], [], [])
@@ -510,7 +542,17 @@ let resolveWith
         let dealing = dealing && round.IsNone
 
         let! firstRaw, slipDropped, moveCheck, settleCalls, creatures, handed =
-            settleAll engine tier mechanics.World dealing actions input Map.empty undropped ct
+            settleAll
+                engine
+                tier
+                mechanics.World
+                (Trade.settledSince pages)
+                dealing
+                actions
+                input
+                Map.empty
+                undropped
+                ct
 
         let settleCalls = spokenCalls @ settleCalls
         let slipDropped = under "slipdropped" slipDropped

@@ -49,6 +49,7 @@ let empty: World =
       Factions = Map.empty
       Links = []
       Shops = Map.empty
+      Shopless = Set.empty
       Ways = []
       Stops = []
       Ride = None
@@ -436,7 +437,10 @@ let evolve (world: World) (event: Event) : World =
         { world with
             Clock = GameTime(World.minutes world.Clock + total / 60)
             Seconds = total % 60 }
-    | LongRestEnded at -> { world with LastLongRest = Some at }
+    | LongRestEnded at ->
+        { world with
+            LastLongRest = Some at
+            March = None }
     | WeatherSet weather -> { world with Weather = weather }
     | XpGained(who, amount) ->
         world
@@ -491,6 +495,9 @@ let evolve (world: World) (event: Event) : World =
     | ShopSet(trader, shop) ->
         { world with
             Shops = world.Shops.Add(trader, shop) }
+    | SellsNothing who ->
+        { world with
+            Shopless = world.Shopless.Add who }
     | GoldChanged(who, gold) ->
         world
         |> updateCharacter who (fun character ->

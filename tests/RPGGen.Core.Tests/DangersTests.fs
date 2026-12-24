@@ -303,6 +303,18 @@ let tests =
               let exit = Some(ObstacleId(Id.location cave))
               Expect.equal (after (answer persuasion (Some(ObstacleId "wolf")) true)) over "talked to the foe"
               Expect.equal (after (answer (SkillCheck Stealth) None true)) over "hid"
+
+              // Hiding from somebody who is not here (#456): the action stays a contest, the roll is a check.
+              let hid won =
+                  let page2 = answer (SkillCheck Stealth) None won
+
+                  { page2 with
+                      Actions =
+                          [ { page2.Actions.Head with
+                                Kind = Contest(SkillCheck Stealth, CharacterId "nobody", SkillCheck Perception) } ] }
+
+              Expect.equal (after (hid true)) over "hid from somebody elsewhere"
+              Expect.equal (after (hid false)) strikes "and failed to"
               Expect.equal (after (answer athletics exit true)) over "a way out"
               Expect.equal (after (answer persuasion (Some(ObstacleId "wolf")) false)) strikes "a lost roll"
               Expect.equal (after (answer (SkillCheck Perception) None true)) strikes "a won search"

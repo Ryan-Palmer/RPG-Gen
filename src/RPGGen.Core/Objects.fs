@@ -515,6 +515,26 @@ let checkAction (world: World) (actor: Character) (input: string) (action: Plann
         mustHold gear |> Option.orElse (check world actor input copied)
     | copied, _, _, _ -> check world actor input copied
 
+/// What the missing thing is to the act (#456, docs/design/wrong-refusals.md): it is needed and nothing held is it; it is
+/// another name for something held; or it is no thing the hero must hold for this act.
+let lackAnswers = [ "NONE"; "HAS"; "OTHER" ]
+
+/// `reason` refuses the act for a thing the player gave the actor, so the lack question is asked before it stands. Never
+/// about money or ammunition, which the sheet settles, nor a thing that claims to be more than ordinary ("his legendary
+/// blade"), which no plain thing stands in for.
+let asksLack (actor: Character) (objectWords: string) (reason: string) =
+    reason = $"{actor.Name} has no {bare (objectWords.Trim())}"
+    && (Set.intersect (headWords objectWords) coins).IsEmpty
+    && not (special.IsMatch objectWords)
+
+/// Chosen before any run, as the owner question's: 0.7 in every order.
+let lackThreshold = 0.7
+
+/// The refusal is let go: every order gives HAS and OTHER together the threshold. Missing or thin odds keep it.
+let notLacking (odds: Map<string, float> option list) =
+    Odds.sharesInEveryOrder lackAnswers odds
+    |> Option.exists (List.forall (fun order -> order "HAS" + order "OTHER" >= lackThreshold))
+
 /// The player's text could mark an object as someone's own, so the copy call is worth making. Without a cue
 /// `cued` never refuses, so turns without one skip the call.
 let mayCue (input: string) = Cues.ownership.IsMatch input

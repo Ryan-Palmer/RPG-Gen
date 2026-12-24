@@ -292,3 +292,11 @@ Another session's run held the second slot, so the arms ran mostly one after the
 - New's 3 things that must stay are two bowls of stew for the whole room, paid for, which #449's question put in Hilde's hands, and a "hearth fund" Pip paid.
 - **Not shown by this run:** `blind3` was not played again, so mark 10 (gains kept, 9 fewer over two pairs) and the seedcake, which showed the fault, are not measured on this build. The prices that
   become "bounty" things (section 10) are not mended. It is one run of 36 tries on lines seen before.
+
+## 12. It lands (Ryan, 24 Dec: "Yes, put it in")
+
+Ryan was told the numbers of section 11 and that marks 3, 4 and 10 stay failed. v2 `e1dc9119` is merged. One fault came with that merge and was mended: since #328 a sale over a shop's counter is always
+noted, so every reply that named an honest price would have been dropped. Now a reply goes only when the sale's sum was brought down and it names a sum, or when the shop did not take the thing.
+
+**The last check, mark 9 on the second blind run's lines** (`evals/speakers/answers2.jsonl`: 67 pages, 72 lines, labelled by that run's readers; frozen before the run). `speakers --set answers2 --repeats 3`, eval mode.
+Limits as in section 4, in every repeat: at least 90% of the people's lines go to their speaker, at most 2% to somebody else outside the party. If it fails, it does not land.

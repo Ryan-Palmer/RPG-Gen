@@ -224,6 +224,9 @@ let words (world: World) (event: Event) : string =
     | TookUp(who, OwnThing.BareHands) -> $"{character who} fights with bare hands from now on"
     | Unequipped(who, thing) -> $"{character who} unequips {item thing}"
     | ArmorClassSet(who, ac) -> $"{character who}'s AC is now {ac}"
+    | ResourceGranted(who, Srd.BreathSign, _) ->
+        $"{character who} draws in its breath, and breathes next round if it can"
+    | ResourceSet(who, Srd.BreathSign, _) -> $"{character who} no longer holds its breath in"
     | ResourceSet(who, Srd.BreathPool, _) -> $"{character who}'s breath is ready again"
     | ResourceGranted(who, Srd.BreathPool, _) -> $"{character who}'s breath is spent"
     | ResourceSet(who, resource, current) -> $"{character who}'s {resource} is now {current}"
@@ -307,6 +310,7 @@ let words (world: World) (event: Event) : string =
     | DcSet set -> $"the DC for {plain set.Check} against {obstacle set.Against} is now {plain set.Difficulty}"
     | QuantitySet(what, count) -> $"there are now {count} of {item what}"
     | ShopSet(trader, shop) -> $"{character trader}'s shop: {shop.Till} gold in the till, {plain shop.Mood}"
+    | SellsNothing who -> $"{character who} keeps no shop"
     | WayMeasured way ->
         $"the way between {place way.One} and {place way.Other} is {way.Miles} miles, {plain way.Terrain}"
     | RoadTaken([], marched) -> $"the party has marched {marched} minutes today"
@@ -459,14 +463,18 @@ let ofPage (spoilers: bool) (before: World) (page: Page) (calls: Call list) : Pa
       FirstOps = page.FirstOps |> Option.defaultValue [] |> List.map Json.serialize
       FirstRejected = page.FirstRejected |> Option.map rejected |> Option.defaultValue []
       Events =
-        page.Events
-        |> List.map (fun event ->
-            let told = words after event
+        [ for event in page.Events do
+              let told = words after event
 
-            if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
-                "the DM's arc changes"
-            else
-                told)
+              if not spoilers && (PlayersView.makesForArc page event || unknown |> List.exists told.Contains) then
+                  "the DM's arc changes"
+              else
+                  told
+
+          // Who turned out to keep a shop (#328) is found in the plot step: with its question, for spoilers only.
+          for event in page.Arced |> Option.defaultValue [] do
+              if spoilers && (event.IsShopSet || event.IsSellsNothing) then
+                  words after event ]
       Asides =
         page.Asides
         |> Option.defaultValue []

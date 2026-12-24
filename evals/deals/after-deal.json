@@ -1,0 +1,956 @@
+[
+  {
+    "Id": "landing-hook",
+    "Kind": "Speaks",
+    "Opening": "compass",
+    "Trader": "Oda Venn",
+    "Concept": "a pedlar who walks the coast road",
+    "Look": "a salt-stiff grey plait and a patched oilskin",
+    "Bought": {
+      "grappling hook": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "Oda Venn has spread her oilskin on the shingle beside the old ferry landing. Iron things lie on it in a neat row: a grappling hook with three bright claws, a shovel, a pair of lamps. The black cliff leans over them all and drips. Mira crouches to look at the lamps, while Bram tests the point of the hook with his thumb. Oda watches them both and hums a rowing song.",
+    "Input": "I pay her and take the hook"
+  },
+  {
+    "Id": "steps-ask-chapel",
+    "Kind": "Other",
+    "Opening": "bell",
+    "Trader": "Hobbin Crale",
+    "Concept": "a pot seller who moors by the chapel",
+    "Look": "a cough and a bright red scarf",
+    "Bought": {
+      "jug": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "Hobbin Crale's boat rides low in the water, for it is full of jugs. They stand in rows with their handles all one way, brown and blue and speckled, and they tremble when another boat passes in the mist. Hobbin sits on the marble steps in his red scarf. Ysolde follows the speckled ones with her eyes. Fenn is looking at the chapel's shutters, which somebody has nailed closed from the outside.",
+    "Input": "\"Hobbin, do you know why they shut the chapel up?\""
+  },
+  {
+    "Id": "gate-second-torches",
+    "Kind": "Second",
+    "Opening": "greyhollow",
+    "Trader": "Barnaby Thrupp",
+    "Concept": "a pedlar who supplies miners",
+    "Look": "a lantern on his hat and a bad knee",
+    "Bought": {
+      "shovel": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Barnaby Thrupp has sold to miners all his life, and still wears a lantern on his hat. He has settled on a block of the Broken Gate to rest his bad knee. Around him are shovels, buckets, and torches tied up in bundles of ten. Hilde weighs a shovel in both hands and finds it honest. Pip looks at the black mouth of the mountain, and then at Barnaby's hat, thoughtfully.",
+    "Input": "Hilde will have ten of those torches as well, please.",
+    "Second": "torch"
+  },
+  {
+    "Id": "steps-robe",
+    "Kind": "Speaks",
+    "Opening": "bell",
+    "Trader": "Tiberin Lace",
+    "Concept": "a tailor who works from a narrow boat",
+    "Look": "ink-dark curls and a mouthful of pins",
+    "Bought": {
+      "robe": 1
+    },
+    "Sold": [],
+    "Receiver": "Fenn",
+    "Narration": "A narrow boat noses out of the mist and bumps against the marble steps. Its cabin is a tailor's shop, hung with robes, blankets and plain travelling clothes. Tiberin Lace stands among them with pins between his lips. Fenn climbs down to the lowest dry step and studies a blue robe with deep sleeves. Behind him Ysolde looks up at the shuttered chapel, where a pigeon is asking the same question over and over.",
+    "Input": "Fenn slips the new robe on over his shoulders and turns around so Ysolde can see it."
+  },
+  {
+    "Id": "gate-read-carvings",
+    "Kind": "Other",
+    "Opening": "greyhollow",
+    "Trader": "Emmot Dray",
+    "Concept": "a pedlar who crosses the pass each month",
+    "Look": "wind-burnt cheeks and a tall ash staff",
+    "Bought": {
+      "rope": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Emmot Dray leans on his staff in the shadow of the Broken Gate, his pack undone at his feet. Coils of rope lie on top, and beneath them a jumble of hooks and lanterns. He crosses the pass each month, he says, and the gate loses a stone every winter. Hilde looks up at the carvings, where a line of tiny stone people carry something large. Pip shades his eyes towards the peak.",
+    "Input": "Hilde studies the stone people on the arch. What are they carrying?"
+  },
+  {
+    "Id": "landing-second-bedroll",
+    "Kind": "Second",
+    "Opening": "compass",
+    "Trader": "Morwenna Sprake",
+    "Concept": "a dealer in camping goods with a sledge",
+    "Look": "a sealskin hood and a loud cheerful voice",
+    "Bought": {
+      "tent": 1
+    },
+    "Sold": [],
+    "Receiver": "Mira",
+    "Narration": "Morwenna Sprake drags her goods along the beach on a sledge, because wheels sink, she says, and she shouts it, because of the waves. Tents, bedrolls and blankets are roped on in a great soft heap. She sits down on top of it like a queen. Mira pats the heap and her arm goes in up to the elbow. Bram helps to haul the sledge clear of the tide, and the shingle roars beneath it.",
+    "Input": "oh and I'll grab a bedroll too",
+    "Second": "bedroll"
+  },
+  {
+    "Id": "gate-spikes",
+    "Kind": "Speaks",
+    "Opening": "greyhollow",
+    "Trader": "Marrud Keln",
+    "Concept": "a tinker with a mule and a hand forge",
+    "Look": "soot to the elbows and a bent nose",
+    "Bought": {
+      "iron spikes": 1,
+      "light hammer": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Under the half-fallen arch a mule is eating a thistle, and beside it Marrud Keln is blowing on a little hand forge. His wares hang from the mule's harness: light hammers, crowbars, a sack of iron spikes that clinks when the animal shifts. Hilde nods at the good plain work. Pip scratches the mule between the ears and looks past the broken stones to the dark of the mountain.",
+    "Input": "Hilde counts the coins into his sooty palm and hangs the hammer from her belt."
+  },
+  {
+    "Id": "landing-look-cliff",
+    "Kind": "Other",
+    "Opening": "compass",
+    "Trader": "Sable Trewin",
+    "Concept": "a beachcomber who sells what she finds and mends",
+    "Look": "sea glass sewn all over her jacket",
+    "Bought": {
+      "pole": 1,
+      "glass bottle": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "Everything Sable Trewin sells was once lost. She has washed it and mended it and set it out along the ferry landing: glass bottles, straight poles, a chair with a new leg. Sea glass glitters all over her jacket. Bram turns his head to see a green bottle with the light behind it. Mira stares at the cliff instead, where a crack runs up the black rock, much too straight to be natural.",
+    "Input": "I want a closer look at that straight crack in the cliff"
+  },
+  {
+    "Id": "steps-second-parchment",
+    "Kind": "Second",
+    "Opening": "bell",
+    "Trader": "Anselm Pike-Lowe",
+    "Concept": "a scrivener with a writing box",
+    "Look": "a stoop and a drip on the end of his nose",
+    "Bought": {
+      "ink pen": 1
+    },
+    "Sold": [],
+    "Receiver": "Fenn",
+    "Narration": "Under the porch of the shuttered chapel sits Anselm Pike-Lowe, a scrivener, with his writing box on his knees. Pens stand in it like reeds, and there is a stack of parchment, very clean, that he keeps covered with a cloth. He lifts one corner so that Fenn may see. Ysolde offers him a kind word about his cold. On the canal a boat goes by with nobody in it that they can see.",
+    "Input": "\"I shall need something to write on, too. Ten sheets of parchment, if you please,\" says Fenn, and pays.",
+    "Second": "parchment"
+  },
+  {
+    "Id": "cliff-sells-rope",
+    "Kind": "Speaks",
+    "Opening": "compass",
+    "Trader": "Pell Astwick",
+    "Concept": "a rope and net dealer with a handcart",
+    "Look": "a sunburnt neck and enormous hands",
+    "Bought": {},
+    "Sold": [
+      "Rope"
+    ],
+    "Receiver": "Mira",
+    "Narration": "Pell Astwick has wedged his handcart against the ferry landing so that it will not roll into the sea. It is heaped with nets, poles and coils of old line, for he buys as gladly as he sells. He runs a loop of tarred cord through his enormous hands and talks about knots. Mira perches on a mooring post to listen. Bram stands with his back to the wind and watches the gulls quarrel along the cliff.",
+    "Input": "\"There you go, Pell, look after it. That rope got me out of worse places than this.\""
+  },
+  {
+    "Id": "steps-talk-fenn",
+    "Kind": "Other",
+    "Opening": "bell",
+    "Trader": "Oswin Tarrant",
+    "Concept": "a bookish junk dealer in a covered gondola",
+    "Look": "a velvet cap and very long fingers",
+    "Bought": {
+      "scroll case": 1
+    },
+    "Sold": [],
+    "Receiver": "Fenn",
+    "Narration": "A covered gondola lies at the foot of the steps, and inside, among cushions and junk, sits Oswin Tarrant. He has scroll cases of horn and tin, cracked inkwells, a stuffed heron. He points things out with one very long finger. Fenn peers at the writing scratched on a tin case. Ysolde stands a step above him with her hand on the wet railing, listening to a bell that rings somewhere under the mist.",
+    "Input": "Ysolde asks Fenn quietly if he can hear the bell too, and what he thinks it means."
+  },
+  {
+    "Id": "gate-second-waterskin",
+    "Kind": "Second",
+    "Opening": "greyhollow",
+    "Trader": "Silas Hobday",
+    "Concept": "a leather worker with a stall of straps and bags",
+    "Look": "a stained apron and a squint",
+    "Bought": {
+      "backpack": 1
+    },
+    "Sold": [],
+    "Receiver": "Pip",
+    "Narration": "The smell of new leather hangs about the Broken Gate. Silas Hobday has slung a beam between two fallen stones, and from it hang backpacks, belts and waterskins, turning a little in the wind. He made every one of them himself and can tell you the name of the cow. Pip pulls at the seam of a backpack, and it does not give. Hilde asks, gravely, about the cow.",
+    "Input": "I also buy a waterskin off him",
+    "Second": "waterskin"
+  },
+  {
+    "Id": "canal-lamp",
+    "Kind": "Speaks",
+    "Opening": "bell",
+    "Trader": "Sunniva Orr",
+    "Concept": "a lamp seller who poles a flat punt",
+    "Look": "a yellow headscarf and quick bright eyes",
+    "Bought": {
+      "lamp": 1,
+      "oil": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "Little lights come swaying through the canal mist, and under them is Sunniva Orr, poling a flat punt hung with lamps. She ties up at the foot of Saint Orla's Steps. There are brass lamps and clay ones, and a crate of oil flasks packed in straw. Ysolde bends to look at a brass lamp with a leaf-shaped handle. Fenn counts the lights under his breath and seems to approve of the number.",
+    "Input": "thank Sunniva and hold up my new lamp to admire it"
+  },
+  {
+    "Id": "gate-set-off",
+    "Kind": "Other",
+    "Opening": "greyhollow",
+    "Trader": "Kester Vole",
+    "Concept": "a trail outfitter with two goats",
+    "Look": "knee-high gaiters and a pencil behind his ear",
+    "Bought": {
+      "grappling hook": 1,
+      "iron spikes": 1
+    },
+    "Sold": [],
+    "Receiver": "Pip",
+    "Narration": "Two goats in little saddles are trying to eat the Broken Gate. Their owner, Kester Vole, ignores them and goes on lining up his stock on a flat stone: grappling hooks, bags of iron spikes, a coil or two of line. He ticks each thing off with a pencil. Pip crouches by the hooks. Hilde stands in the gateway, where the path goes on into the mountain, and the cold air stirs her braids.",
+    "Input": "we say goodbye to Kester and head through the gate up the path"
+  },
+  {
+    "Id": "shingle-second-shovel",
+    "Kind": "Second",
+    "Opening": "compass",
+    "Trader": "Ebba Harkness",
+    "Concept": "a digger of old wrecks who sells her tools",
+    "Look": "sand in her eyebrows and a man's big boots",
+    "Bought": {
+      "crowbar": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "Ebba Harkness digs up wrecks, and when she has too many tools she sells some. They stand upright in the shingle by the ferry landing, a small iron forest of crowbars and shovels and hooks. There is sand in her eyebrows. She tells Bram about a ship with a cargo of left-handed gloves, and he listens with his mouth a little open. Mira wanders in and out among the shovels.",
+    "Input": "Bram picks out a shovel too and hands her the two gold for it.",
+    "Second": "shovel"
+  },
+  {
+    "Id": "gate-blanket",
+    "Kind": "Speaks",
+    "Opening": "greyhollow",
+    "Trader": "Jory Pellam",
+    "Concept": "a drover who sells out of his saddlebags",
+    "Look": "a red beard full of straw",
+    "Bought": {
+      "blanket": 1,
+      "waterskin": 1
+    },
+    "Sold": [],
+    "Receiver": "Pip",
+    "Narration": "The wind comes down off the mountain and whistles through the carved gate. In the shelter of its fallen half sits Jory Pellam, a drover with a red beard, his saddlebags open on the grass. Thick striped blankets poke out of one, and waterskins and tin whistles out of the other. Pip kneels down to feel the wool. Hilde reads the worn letters on the arch, frowning at a rune that some frost has spoiled.",
+    "Input": "Pip wraps the striped blanket round his shoulders. \"Much better. Worth every coin, Jory.\""
+  },
+  {
+    "Id": "shingle-ask-lights",
+    "Kind": "Other",
+    "Opening": "compass",
+    "Trader": "Joan Pettifer",
+    "Concept": "a candle seller who lives in an upturned boat",
+    "Look": "a shawl of fishing net and a calm slow voice",
+    "Bought": {
+      "candle": 2
+    },
+    "Sold": [],
+    "Receiver": "Mira",
+    "Narration": "Joan Pettifer lives in an upturned boat above the tideline, and sells candles through the hole where the rudder used to be. They hang in pairs by their wicks, white and yellow, clicking together in the breeze. She says the nights are long under the cliff. Mira sits cross-legged on the shingle in front of the hole. Bram walks slowly round the boat and finds that it has a letterbox.",
+    "Input": "Mira asks Joan whether she ever sees lights up on the cliff at night"
+  },
+  {
+    "Id": "steps-second-candles",
+    "Kind": "Second",
+    "Opening": "bell",
+    "Trader": "Dame Orsolya Pinch",
+    "Concept": "a grand old widow clearing her attic",
+    "Look": "lace gloves and a tower of white hair",
+    "Bought": {
+      "mirror": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "An attic has come down to the canal. Dame Orsolya Pinch sits in the midst of it on the marble steps, in lace gloves, selling her family's things and telling their secrets. There are mirrors, boxes of candles, and a portrait turned to face the wall. Ysolde catches sight of herself in an oval mirror and straightens her collar. Fenn would very much like to know about the portrait, but has been told not to ask.",
+    "Input": "Ysolde says, \"Might I buy a box of your candles as well, madam?\" and holds out a gold piece.",
+    "Second": "candle"
+  },
+  {
+    "Id": "shingle-pot",
+    "Kind": "Speaks",
+    "Opening": "compass",
+    "Trader": "Wenna Cray",
+    "Concept": "a cookware pedlar with a clanking pack",
+    "Look": "a round face and a hat made of plaited straw",
+    "Bought": {
+      "iron pot": 1,
+      "tinderbox": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "You hear Wenna Cray before you see her, for her pack clanks at every step along the shingle. She sets it down by the ferry landing and out come the pots, black and round as seals, then jugs, then a tray of tinderboxes. Bram raps an iron pot with his knuckles and it answers with a deep note. Mira laughs at the sound, and somewhere up the cliff an echo tries it too.",
+    "Input": "I give her the money, thank you very much, and tie the pot to my pack"
+  },
+  {
+    "Id": "steps-ask-price-news",
+    "Kind": "Other",
+    "Opening": "bell",
+    "Trader": "Lorcan Fisk",
+    "Concept": "a boatman who sells rope and tackle",
+    "Look": "a tattooed heron on each forearm",
+    "Bought": {
+      "rope": 1,
+      "block and tackle": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "Lorcan Fisk's boat smells of tar, and so does Lorcan. He has made it fast at Saint Orla's Steps with a knot like a rose, and set out his ropes, and a block and tackle, along the bow. When he hauls on a line, the herons on his forearms bend their necks. Ysolde watches them do it. Fenn has written the word ROSE in the dew on the railing, and drawn a small knot beside it.",
+    "Input": "Any news from up the canal, Lorcan? Seen anyone odd go by?"
+  },
+  {
+    "Id": "gate-second-rations",
+    "Kind": "Second",
+    "Opening": "greyhollow",
+    "Trader": "Clemency Bright",
+    "Concept": "a provisioner who feeds the mountain road",
+    "Look": "flour on her sleeves and rosy cheeks",
+    "Bought": {
+      "iron pot": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Clemency Bright's wagon has a chimney, and the chimney is smoking. She feeds the mountain road, she says, and has done for twenty years. Iron pots hang along one side of the wagon, and on the other are packets of rations, tied with string and stamped with a rising sun. Hilde lifts down a pot and looks at it from beneath. Pip's stomach makes a remark, and he coughs to cover it.",
+    "Input": "Get some rations while we're here. Two days' worth, Hilde's paying.",
+    "Second": "rations"
+  },
+  {
+    "Id": "steps-sling",
+    "Kind": "Speaks",
+    "Opening": "bell",
+    "Trader": "Dorrick Hume",
+    "Concept": "a retired bargeman who deals in odds and ends",
+    "Look": "one milky eye and a neat white moustache",
+    "Bought": {
+      "sling": 1,
+      "sling bullet": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "Dorrick Hume keeps his shop in an upturned barge at the edge of the steps. He is a neat old man with one milky eye, and he has laid out his odds and ends by size: buttons first, then slings and pouches of lead bullets, then buckets. Ysolde picks her way across the wet marble to look them over. Fenn stays by the chapel door, where the ivy has grown right across the keyhole.",
+    "Input": "Ysolde tucks the sling into her belt and drops the pouch of bullets beside it, very pleased with herself."
+  },
+  {
+    "Id": "gate-listen-dark",
+    "Kind": "Other",
+    "Opening": "greyhollow",
+    "Trader": "Thessaly Broom",
+    "Concept": "a herb woman who sells from a handcart",
+    "Look": "lavender in her hat and mud on her hem",
+    "Bought": {
+      "healer's kit": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "The mountain's mouth smells of cold stone, but around Thessaly Broom's cart it smells of lavender. Bunches of drying herbs swing from its hoops, and healer's kits in canvas rolls are stacked beneath. She has been humming, but now she stops, her head tilted. Pip has gone still too. Hilde rests a hand on the broken gatepost. From far inside the dark comes a sound like one slow drop of water, and then another.",
+    "Input": "Everybody hush. I stand at the edge of the dark and listen."
+  },
+  {
+    "Id": "landing-second-oil",
+    "Kind": "Second",
+    "Opening": "compass",
+    "Trader": "Huw Garrick",
+    "Concept": "an oil and lamp man with a yoke of cans",
+    "Look": "a shiny bald head and spotless white cuffs",
+    "Bought": {
+      "lamp": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "You would not think a man who sells oil could be so clean. Huw Garrick sets down his yoke on the ferry landing, shoots his white cuffs and arranges his shop: lamps on the left, oil flasks on the right, a folded rag in between. Bram holds his big hands behind his back, in case. Mira wonders aloud how many lamps it would take to light the whole black cliff, and Huw begins to work it out.",
+    "Input": "\"This lamp's no good dry. I'll take a batch of oil from you too, Huw.\"",
+    "Second": "oil"
+  },
+  {
+    "Id": "gate-sells-map-case",
+    "Kind": "Speaks",
+    "Opening": "greyhollow",
+    "Trader": "Isaut Brill",
+    "Concept": "a travelling mapmaker with a folding desk",
+    "Look": "ink on her chin and spectacles tied with string",
+    "Bought": {
+      "parchment": 1
+    },
+    "Sold": [
+      "Map Case"
+    ],
+    "Receiver": "Pip",
+    "Narration": "Isaut Brill has unfolded her desk in the very middle of the Broken Gate, because the light is best there. Sheets of parchment are held down with pebbles, and leather cases, old and new, stand in a rack beside her elbow. She trades in both. Pip leans over a half-drawn valley and finds a river he knows. Hilde keeps well back, holding her breath, so as not to blow the hills away.",
+    "Input": "Pip hands over the map case, rolls up the clean parchment and tucks it safely under his arm"
+  },
+  {
+    "Id": "landing-sells-shield",
+    "Kind": "Other",
+    "Opening": "compass",
+    "Trader": "Brannock Teague",
+    "Concept": "a dealer in arms who tours the fishing villages",
+    "Look": "a scarred chin and a surprisingly gentle manner",
+    "Bought": {},
+    "Sold": [
+      "Shield"
+    ],
+    "Receiver": "Bram",
+    "Narration": "Brannock Teague has set up a trestle on the beach, just out of reach of the tide. Shields lean against it, some with dents, for he buys them battered and beats them flat. He speaks gently, as if the shields were asleep. Bram stands before the trestle with the sea hissing behind him. Mira has climbed onto the ferry landing, where a rusty chain runs down from a ring into the green water.",
+    "Input": "Mira looks down into the water to see where the rusty chain goes."
+  },
+  {
+    "Id": "steps-second-basket",
+    "Kind": "Second",
+    "Opening": "bell",
+    "Trader": "Verity Stam",
+    "Concept": "a market gardener who sells baskets and jugs from a barge",
+    "Look": "earth under her nails and a sprig of thyme behind her ear",
+    "Bought": {
+      "jug": 2
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "Verity Stam's barge has a garden on its roof, and beans climb up the chimney. She sells baskets and stoneware jugs, for nobody buys beans, she says, when they can look at them for nothing. She has tied up beside Saint Orla's Steps to let the mist water her thyme. Ysolde tilts a jug to look inside. Fenn talks to a very small frog, who sits on the tiller and seems to be in charge.",
+    "Input": "Buy one of the baskets as well",
+    "Second": "basket"
+  },
+  {
+    "Id": "landing-net",
+    "Kind": "Speaks",
+    "Opening": "compass",
+    "Trader": "Corvin Slee",
+    "Concept": "a fisherman who sells spare gear",
+    "Look": "a knitted cap and bare blue feet",
+    "Bought": {
+      "net": 1,
+      "bucket": 1
+    },
+    "Sold": [],
+    "Receiver": "Mira",
+    "Narration": "Corvin Slee has pulled his boat up beside the ferry landing and hung his spare gear over the side to dry. There are nets like brown cobwebs, buckets, and a pole with a brass tip. He stands among them on bare blue feet as if the shingle were a carpet. Mira pokes one finger through the mesh of a net. Bram looks from the boat to the black cliff and back again.",
+    "Input": "Right, that's paid. I fold up the net and stuff it in the bucket."
+  },
+  {
+    "Id": "steps-weather-chat",
+    "Kind": "Other",
+    "Opening": "bell",
+    "Trader": "Peregrine Sallow",
+    "Concept": "an umbrella mender and general pedlar",
+    "Look": "a black coat shiny with rain",
+    "Bought": {
+      "sack": 1,
+      "tinderbox": 1
+    },
+    "Sold": [],
+    "Receiver": "Fenn",
+    "Narration": "Peregrine Sallow mends umbrellas, and sits under four of them at once. His other goods are kept dry in the middle: folded sacks, tinderboxes, a clock that says noon. The mist gathers on the black silk and falls in drops onto Saint Orla's marble. Fenn stands politely under the edge of the nearest umbrella. Ysolde does not mind the wet, and watches the canal, where a single white feather is floating against the current.",
+    "Input": "Fenn points at the feather. \"Ysolde, look. It's going the wrong way.\""
+  },
+  {
+    "Id": "gate-second-whistle",
+    "Kind": "Second",
+    "Opening": "greyhollow",
+    "Trader": "Orrin Blackett",
+    "Concept": "a guide who sells gear to climbers",
+    "Look": "a frostbitten ear and a coil of line on each shoulder",
+    "Bought": {
+      "rope": 1,
+      "grappling hook": 1
+    },
+    "Sold": [],
+    "Receiver": "Pip",
+    "Narration": "Orrin Blackett guides people up the mountain, and before that he sells them what they have forgotten. Ropes and grappling hooks are spread out on the grass before the Broken Gate, and a string of signal whistles hangs from his thumb. One long blast means help, he says. Two means supper. Pip tugs hard at a rope. Hilde repeats the signals to herself twice over, moving her lips, for this is the sort of thing one should know.",
+    "Input": "Pip wants a whistle too. \"One of those, please,\" and he pays Orrin for it.",
+    "Second": "signal whistle"
+  },
+  {
+    "Id": "steps-ink-pen",
+    "Kind": "Speaks",
+    "Opening": "bell",
+    "Trader": "Philomel Garth",
+    "Concept": "a stationer with a tray hung from her neck",
+    "Look": "a crooked fringe and a coat with forty pockets",
+    "Bought": {
+      "ink pen": 1,
+      "paper": 2
+    },
+    "Sold": [],
+    "Receiver": "Fenn",
+    "Narration": "A stationer has set up beside the shuttered chapel. Philomel Garth wears her shop: a tray hangs from her neck, lined with pens and wax, and paper sticks out of a good many of her forty pockets. Fenn drifts towards her as a moth drifts to a window. The canal laps at the marble. Ysolde sits down on the third step, takes off one boot and tips a pebble out of it.",
+    "Input": "\"What a splendid pen!\" Fenn says, handing over his coins and tucking the paper away."
+  },
+  {
+    "Id": "gate-sells-both",
+    "Kind": "Other",
+    "Opening": "greyhollow",
+    "Trader": "Aldous Finch",
+    "Concept": "a buyer and seller of weapons on the mountain road",
+    "Look": "a fur collar and a careful clerk's face",
+    "Bought": {
+      "javelin": 2
+    },
+    "Sold": [
+      "Shortsword"
+    ],
+    "Receiver": "Pip",
+    "Narration": "Aldous Finch keeps a ledger for everything. He buys and sells weapons along the mountain road, and today he has stopped his pony cart before the Broken Gate. Javelins stand in a barrel at the back, swords lie in a rack beneath, and each has a paper label in tiny writing. Pip reads one of the labels upside down. Hilde walks slowly round the fallen half of the arch, counting its stones.",
+    "Input": "Aldous, have you heard of anyone going into the mountain lately?"
+  },
+  {
+    "Id": "shingle-second-spikes",
+    "Kind": "Second",
+    "Opening": "compass",
+    "Trader": "Gerda Ockley",
+    "Concept": "a shipwright who sells ironmongery",
+    "Look": "sawdust on her arms and a hammer in her belt",
+    "Bought": {
+      "light hammer": 1
+    },
+    "Sold": [],
+    "Receiver": "Mira",
+    "Narration": "The hull of a half-built boat lies on the beach like the ribs of a whale. Gerda Ockley is building it, and to pay for the planks she sells ironmongery from a chest beside the ferry landing: light hammers, bolts, iron spikes by the bag. Mira tries the swing of a small hammer and likes it. Bram walks through the ribs of the boat, stoops, and comes out where the tail would be.",
+    "Input": "I'd like a bag of iron spikes to go with my hammer, here's the gold for them",
+    "Second": "iron spikes"
+  },
+  {
+    "Id": "gate-sells-sword",
+    "Kind": "Speaks",
+    "Opening": "greyhollow",
+    "Trader": "Hesk Dunmarrow",
+    "Concept": "a dealer in used arms with a covered wagon",
+    "Look": "a broad leather apron and a missing front tooth",
+    "Bought": {
+      "spear": 1
+    },
+    "Sold": [
+      "Shortsword"
+    ],
+    "Receiver": "Pip",
+    "Narration": "A covered wagon has stopped in front of the Broken Gate, and Hesk Dunmarrow has let down its side to make a counter. Behind it, used blades and spears stand in racks, all freshly oiled. He buys old arms, cleans them and sends them out into the world again. Pip looks along the shaft of an ash spear to see if it is straight. Hilde inspects the wagon's axle and tuts at it.",
+    "Input": "I give Hesk my shortsword and pick up the spear. Fair trade, friend."
+  },
+  {
+    "Id": "shingle-cheer-bram",
+    "Kind": "Other",
+    "Opening": "compass",
+    "Trader": "Keziah Lunt",
+    "Concept": "a sailmaker who sells canvas goods",
+    "Look": "a thimble on every finger of one hand",
+    "Bought": {
+      "tent": 1,
+      "sack": 1
+    },
+    "Sold": [],
+    "Receiver": "Mira",
+    "Narration": "Keziah Lunt sews as she talks, with a thimble on every finger of one hand. Her canvas goods are weighted down with stones on the shingle: tents, sacks, a sail with a red moon on it. She says it was made for a boat that never came home. Mira traces the edge of the moon with one toe. Bram looks away, out to sea, and does not say anything for a while.",
+    "Input": "Mira nudges Bram. \"You've gone quiet. What's on your mind?\""
+  },
+  {
+    "Id": "steps-second-vial",
+    "Kind": "Second",
+    "Opening": "bell",
+    "Trader": "Ignace Merrow",
+    "Concept": "a glass seller with a padded cart",
+    "Look": "thick spectacles and a very careful walk",
+    "Bought": {
+      "glass bottle": 1
+    },
+    "Sold": [],
+    "Receiver": "Fenn",
+    "Narration": "Ignace Merrow walks as though the whole world were made of glass, since so much of his is. His padded cart waits at the top of the marble steps. Bottles gleam in it, green and clear, and the vials lie in a drawer of wool like sleeping mice. He slides the drawer open with two fingers. Fenn puts his hands in his sleeves to be safe. Ysolde goes round the cart by the longest possible way.",
+    "Input": "Fenn asks for a vial besides, and pays Ignace what he wants for it.",
+    "Second": "vial"
+  },
+  {
+    "Id": "cliff-traveling-clothes",
+    "Kind": "Speaks",
+    "Opening": "compass",
+    "Trader": "Lisbet Farrow",
+    "Concept": "a clothes seller with a donkey",
+    "Look": "freckles and a coat of many mismatched buttons",
+    "Bought": {
+      "traveler's clothes": 1
+    },
+    "Sold": [],
+    "Receiver": "Mira",
+    "Narration": "A donkey stands on the shingle wearing three hats, and Lisbet Farrow is brushing sand from a fourth. Travelling clothes hang from a line that she has strung between the ferry landing and a boulder. They kick and wave in the sea wind. Mira ducks under a green jacket and comes up inside its sleeves, nearly the right size. Bram holds the donkey's rope and is looked at with great suspicion.",
+    "Input": "Mira changes into the new clothes behind a rock and comes out to show Bram."
+  },
+  {
+    "Id": "steps-try-door",
+    "Kind": "Other",
+    "Opening": "bell",
+    "Trader": "Yestin Pomfret",
+    "Concept": "a locksmith's apprentice selling hardware",
+    "Look": "ears that stick out and a waistcoat too big for him",
+    "Bought": {
+      "crowbar": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "Yestin Pomfret is minding his master's stall on the chapel steps, and he is minding it very hard. He has polished the crowbars. He has polished the hinges, and stacked the buckets by height. His ears are pink with cold. Ysolde admires the row out loud, and they go pinker. Fenn stands before the chapel's great door, where the wood is silver with age and the handle is shaped like a sleeping fish.",
+    "Input": "go up to the chapel door and try the fish handle"
+  },
+  {
+    "Id": "gate-second-javelins",
+    "Kind": "Second",
+    "Opening": "greyhollow",
+    "Trader": "Torvald Reece",
+    "Concept": "a hunter who sells spare weapons",
+    "Look": "a wolfskin cap and few words",
+    "Bought": {
+      "spear": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Torvald Reece does not say much. He points. He points to a row of spears set against the Broken Gate, and to the javelins that lie beside them, two and two, with their points wrapped in leather. When Hilde asks if the ash is seasoned, he nods. When she asks if it was a hard winter, he nods again, more slowly. Pip tries nodding back at him, and the two of them seem to understand each other completely.",
+    "Input": "Another thing, Torvald. Hilde takes a pair of javelins and pays for them.",
+    "Second": "javelin"
+  },
+  {
+    "Id": "steps-three-things",
+    "Kind": "Speaks",
+    "Opening": "bell",
+    "Trader": "Ambrel Tosh",
+    "Concept": "a chandler who trades from the canal steps",
+    "Look": "a long wax-spotted apron and thinning hair",
+    "Bought": {
+      "candle": 1,
+      "bell": 1,
+      "basket": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "Halfway up Saint Orla's Steps a chandler has made himself at home. Ambrel Tosh sits between two tall baskets, with bundles of candles at his feet and a row of little handbells on the step above. When the mist moves, the bells murmur. Ysolde listens with her head on one side. Fenn has found a line of old writing cut into the marble and is following it, sideways, like a crab.",
+    "Input": "count the coins out one by one for the candles, the bell and the basket"
+  },
+  {
+    "Id": "gate-sells-armour-only",
+    "Kind": "Other",
+    "Opening": "greyhollow",
+    "Trader": "Marguerite Oake",
+    "Concept": "a rag-and-bone trader with a bell on her cart",
+    "Look": "three shawls and a laugh like a jackdaw",
+    "Bought": {},
+    "Sold": [
+      "Leather Armor"
+    ],
+    "Receiver": "Pip",
+    "Narration": "A bell tinkles, and round the bend comes Marguerite Oake with her rag-and-bone cart. She will buy anything, she says, and sell it too, and the cart proves it: old boots, leather armour gone soft with wear, a birdcage, half a rocking horse. She laughs like a jackdaw at her own jokes. Hilde laughs a moment later, when she has thought about it. Pip looks at the snow on the peak and at the lowering sun.",
+    "Input": "Pip asks Hilde how long they've got before dark"
+  },
+  {
+    "Id": "landing-second-mirror",
+    "Kind": "Second",
+    "Opening": "compass",
+    "Trader": "Zillah Prowse",
+    "Concept": "a trinket seller from the fairs",
+    "Look": "hoop earrings and a purple umbrella",
+    "Bought": {
+      "flute": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "Zillah Prowse has planted a purple umbrella in the shingle, and beneath it is a fairground in small. There are flutes and paper windmills, mirrors framed in shells, a tin bear that beats a drum. She winds the bear up. It marches off the edge of the cloth and falls over a pebble. Bram stands it up again and it salutes him. Mira picks out four notes in the air, on a flute that is not there.",
+    "Input": "Bram buys himself one of the shell mirrors as well, trying not to blush.",
+    "Second": "mirror"
+  },
+  {
+    "Id": "gate-manacles-chain",
+    "Kind": "Speaks",
+    "Opening": "greyhollow",
+    "Trader": "Uldra Stave",
+    "Concept": "a smith's widow selling off the last of the stock",
+    "Look": "iron-grey hair and a shawl pinned with a nail",
+    "Bought": {
+      "chain": 1,
+      "manacles": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Uldra Stave has laid the last of the forge's stock across a fallen lintel of the Broken Gate. There are chains, manacles, a row of handaxes, each one rubbed with goose grease against the rust. She names the maker of every piece, and the maker is always her husband. Hilde listens with her helmet under her arm. Pip sits on a carved stone ear, which must once have belonged to a very large face.",
+    "Input": "Hilde pays Uldra in full and says, \"Your husband did fine work. I'll take good care of these.\""
+  },
+  {
+    "Id": "landing-ask-ferry",
+    "Kind": "Other",
+    "Opening": "compass",
+    "Trader": "Denzil Penhale",
+    "Concept": "a chandler who once worked the ferry",
+    "Look": "a wooden leg and a coat with brass anchors",
+    "Bought": {
+      "hooded lantern": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "Denzil Penhale's shop is a single shelf nailed to the ferry landing, and on the shelf stand four hooded lanterns and a tin of polish. He rubs one of the lanterns with his cuff and tells it that it is a beauty. The brass anchors on his coat are just as bright. Bram bends down to see his own face in the lantern's side. Mira balances along the edge of the landing with her arms out.",
+    "Input": "I ask the old man what happened to the ferry"
+  },
+  {
+    "Id": "steps-second-net",
+    "Kind": "Second",
+    "Opening": "bell",
+    "Trader": "Fulk Dabney",
+    "Concept": "an eel catcher who sells his spare tackle",
+    "Look": "waders up to his chest and a mournful look",
+    "Bought": {
+      "bucket": 1,
+      "pole": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "There are no eels, says Fulk Dabney. There have been no eels since spring. He stands to his chest in the canal at the foot of the steps, with his spare tackle laid out on the marble before him: buckets, long poles, nets that he knotted himself. He looks at them as if they had let him down. Ysolde tells him that spring comes round again. Fenn wonders privately where all the eels have gone.",
+    "Input": "and one net please, same trader, I've got the gold",
+    "Second": "net"
+  },
+  {
+    "Id": "landing-sells-dagger",
+    "Kind": "Speaks",
+    "Opening": "compass",
+    "Trader": "Rafe Molloy",
+    "Concept": "a knife grinder who buys and sells blades",
+    "Look": "a wheel strapped to his back and a gap-toothed grin",
+    "Bought": {},
+    "Sold": [
+      "Dagger"
+    ],
+    "Receiver": "Mira",
+    "Narration": "The knife grinder's wheel sings beside the ferry landing. Rafe Molloy pedals it with one foot and talks the whole time, about steel, about weather, about a woman in the hills who owns ninety spoons. A board next to him is stuck full of blades that he has bought and mended. Mira watches the sparks hop over the shingle. Bram has found a flat stone and is choosing the best wave to throw it at.",
+    "Input": "I flip the dagger round, give it to Rafe handle first and pocket my money"
+  },
+  {
+    "Id": "steps-wander-off",
+    "Kind": "Other",
+    "Opening": "bell",
+    "Trader": "Celandine Roe",
+    "Concept": "a costumier who follows the canal fairs",
+    "Look": "a feathered hat and rouge on both cheeks",
+    "Bought": {
+      "costume": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "There is a splash of colour at Saint Orla's Steps today. Celandine Roe has hung her costumes from the railings: a king, a bear, two halves of a horse. The feathers in her hat nod as she curtsies. Ysolde bows to the bear, out of good manners. Fenn is more taken with the towpath beyond, which runs along beside the misty water, passes under a low bridge, and does not appear to come out again.",
+    "Input": "I leave the steps and walk along the towpath to that bridge."
+  },
+  {
+    "Id": "gate-second-blanket",
+    "Kind": "Second",
+    "Opening": "greyhollow",
+    "Trader": "Winifred Askham",
+    "Concept": "a wool trader with a laden pony",
+    "Look": "mittens on a string and a pink nose",
+    "Bought": {
+      "bedroll": 2
+    },
+    "Sold": [],
+    "Receiver": "Pip",
+    "Narration": "The pony is so loaded with wool that only its nose and its feet can be seen. Winifred Askham unbuckles it beneath the Broken Gate, and down come the bedrolls, and down come the blankets, checked in brown and cream. She is a brisk person with mittens on a string. Pip takes a corner of a bedroll and helps her fold it. Hilde has found the pony's face and is introducing herself.",
+    "Input": "I'm cold just looking at that mountain, sell me a blanket too",
+    "Second": "blanket"
+  },
+  {
+    "Id": "steps-pouch-string",
+    "Kind": "Speaks",
+    "Opening": "bell",
+    "Trader": "Nerys Quill",
+    "Concept": "a haberdasher with a painted barrow",
+    "Look": "silver bangles and a voice like a wren",
+    "Bought": {
+      "pouch": 2,
+      "string": 1
+    },
+    "Sold": [],
+    "Receiver": "Fenn",
+    "Narration": "A barrow painted with swallows stands at the top of the steps, its wheels chocked with prayer books. Nerys Quill has arranged it like a garden: pouches in rows by colour, balls of string, a hedge of ribbons. She chirps at the customers and scolds the mist. Fenn holds a velvet pouch up to what there is of the light. Ysolde rescues one of the prayer books and puts a brick there instead.",
+    "Input": "Fenn ties both pouches onto his belt with a bit of the string and thanks Nerys kindly."
+  },
+  {
+    "Id": "gate-pip-tracks",
+    "Kind": "Other",
+    "Opening": "greyhollow",
+    "Trader": "Ruddock Shaw",
+    "Concept": "a trapper who sells nets and traps",
+    "Look": "a badger-grey beard and hands full of small scars",
+    "Bought": {
+      "hunting trap": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Ruddock Shaw sits on a fallen piece of the gate, oiling the hinge of a hunting trap. More traps hang behind him, along with nets and snares, all closed and tied with ribbon so that nobody loses a toe. He nods at the soft earth beneath the arch. Pip has already seen it: a trail of prints, each as wide as a dinner plate. Hilde sets her own boot beside one, and it looks very small.",
+    "Input": "\"What made these tracks, Ruddock? I've never seen prints that big,\" says Pip."
+  },
+  {
+    "Id": "shingle-second-sack",
+    "Kind": "Second",
+    "Opening": "compass",
+    "Trader": "Jemima Tolley",
+    "Concept": "a salvage dealer with a wheelbarrow",
+    "Look": "a tarred hat and one gold tooth",
+    "Bought": {
+      "chest": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "Whatever the sea leaves on the beach, Jemima Tolley puts in her wheelbarrow. Then she dries it and sells it. Today there is a sea chest with rope handles, a pile of good flour sacks, and a ship's figurehead with a surprised expression. The gold tooth shows when she grins. Bram opens the lid of the chest and shuts it, and it closes with a fine solid sound. Mira does an imitation of the figurehead.",
+    "Input": "Bram gives Jemima one more gold for the bundle of sacks",
+    "Second": "sack"
+  },
+  {
+    "Id": "gate-sells-shield",
+    "Kind": "Speaks",
+    "Opening": "greyhollow",
+    "Trader": "Bodkin Rusk",
+    "Concept": "a carter who swaps and sells travelling gear",
+    "Look": "a squashed hat and a coat smelling of smoke",
+    "Bought": {
+      "tent": 1
+    },
+    "Sold": [
+      "Shield"
+    ],
+    "Receiver": "Hilde",
+    "Narration": "Bodkin Rusk's cart is parked beneath the good half of the gate, and he has pitched a small brown tent next to it to show that he can. The cart is full of travelling gear that he swaps and sells: tents, bedrolls, old shields that make good trays. Hilde thumps a tent peg with her fist and it holds. Pip crawls in at the front of the tent and out at the back.",
+    "Input": "\"Here's the shield, as agreed.\" Hilde rolls the tent up small and straps it on her back."
+  },
+  {
+    "Id": "shingle-sells-longsword",
+    "Kind": "Other",
+    "Opening": "compass",
+    "Trader": "Averil Stroud",
+    "Concept": "a swordsmith's daughter who buys and sells blades",
+    "Look": "a burn-marked glove and cropped fair hair",
+    "Bought": {
+      "dagger": 1
+    },
+    "Sold": [
+      "Longsword"
+    ],
+    "Receiver": "Bram",
+    "Narration": "Averil Stroud lays blades out on a sheepskin, the long ones to the left and the daggers to the right. Her father makes swords and she finds homes for them, and takes old ones back when their owners have changed. She has one burnt glove and a very direct stare. Bram meets it with a slow smile. Mira turns over pebbles by the ferry landing and hums, and the tide draws back another yard.",
+    "Input": "How far is the nearest village from here, Averil?"
+  },
+  {
+    "Id": "steps-second-bell",
+    "Kind": "Second",
+    "Opening": "bell",
+    "Trader": "Lucan Embry",
+    "Concept": "a dealer in clerical cast-offs",
+    "Look": "a cassock with the sleeves cut off",
+    "Bought": {
+      "robe": 1,
+      "holy symbol": 1
+    },
+    "Sold": [],
+    "Receiver": "Ysolde",
+    "Narration": "When a chapel closes, somebody has to sell the cupboards. Lucan Embry does it from a table at the top of Saint Orla's Steps, in a cassock with no sleeves. There are robes folded in tissue, holy symbols in a dish, and a crate of little brass bells, each with a scrap of rag tied round its tongue. Ysolde smooths a robe that was already smooth. Fenn lifts his eyes to the empty belfry.",
+    "Input": "Ysolde: \"One of the brass bells also, Lucan. Here is my gold.\"",
+    "Second": "bell"
+  },
+  {
+    "Id": "shingle-whistle",
+    "Kind": "Speaks",
+    "Opening": "compass",
+    "Trader": "Tamsin Gorrell",
+    "Concept": "a ferry agent turned general dealer",
+    "Look": "a peaked cap and a long clay pipe",
+    "Bought": {
+      "signal whistle": 1,
+      "crowbar": 1
+    },
+    "Sold": [],
+    "Receiver": "Bram",
+    "Narration": "The ferry stopped years ago, but Tamsin Gorrell still wears the cap. These days she sells from the old ticket hatch at the landing: crowbars, signal whistles, a tray of brass hooks. Smoke from her pipe goes straight up the face of the black cliff. Bram stoops to look in at the hatch, and his shoulders fill it. Mira reads the faded timetable and tells him which boats they have missed.",
+    "Input": "I blow the whistle as loud as I can. Great, money well spent!"
+  },
+  {
+    "Id": "steps-pray",
+    "Kind": "Other",
+    "Opening": "bell",
+    "Trader": "Mathis Underhay",
+    "Concept": "a pilgrim's supplier with a stall of small devotions",
+    "Look": "a shaved head and a rope belt",
+    "Bought": {
+      "holy symbol": 1
+    },
+    "Sold": [],
+    "Receiver": "Fenn",
+    "Narration": "Mathis Underhay sells to pilgrims, though few come now. His stall stands at the head of Saint Orla's Steps, with holy symbols of tin and pearwood laid out on a clean white cloth. He straightens them when the wind does not. Ysolde speaks to him in a low voice about the saint. Fenn walks along the front of the chapel and finds her statue in a niche, with one marble hand held out to the water.",
+    "Input": "Ysolde kneels in front of the saint's statue and says a short prayer"
+  },
+  {
+    "Id": "gate-second-caltrops",
+    "Kind": "Second",
+    "Opening": "greyhollow",
+    "Trader": "Nestor Gribble",
+    "Concept": "a seller of cunning little devices",
+    "Look": "goggles pushed up on a wrinkled brow",
+    "Bought": {
+      "ball bearings": 1,
+      "lamp": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Do not step there, says Nestor Gribble, nor there. He has set out his cunning little devices on the flagstones of the Broken Gate. There are ball bearings in a cloth bag, caltrops in a box marked with a drawing of a sad foot, and small tin lamps. He pushes up his goggles to see his visitors better. Hilde stands just where she was told to. Pip studies the drawing of the foot with respect.",
+    "Input": "While I'm at it I'll have the box of caltrops too, here's the gold.",
+    "Second": "caltrops"
+  },
+  {
+    "Id": "steps-sells-staff",
+    "Kind": "Speaks",
+    "Opening": "bell",
+    "Trader": "Gildas Wray",
+    "Concept": "a wood carver who mends and resells staffs",
+    "Look": "shavings in his beard and a green waistcoat",
+    "Bought": {
+      "club": 1
+    },
+    "Sold": [
+      "Quarterstaff"
+    ],
+    "Receiver": "Fenn",
+    "Narration": "Curls of wood float on the canal below Saint Orla's Steps, and above them sits Gildas Wray, carving. He mends old staffs and sells them on, and sells stout clubs and spoons besides. A dozen staffs lean against the shuttered chapel like tired pilgrims. Fenn asks about the grain of one and gets a long, happy answer. Ysolde sweeps the shavings together with the side of her boot, and the breeze spreads them out again.",
+    "Input": "Fenn passes his old staff across to Gildas and gives the club a practice swing."
+  },
+  {
+    "Id": "gate-echo-shout",
+    "Kind": "Other",
+    "Opening": "greyhollow",
+    "Trader": "Philippa Drewe",
+    "Concept": "a basket weaver on her way over the pass",
+    "Look": "willow twigs in her hair and a sling for her baby",
+    "Bought": {
+      "basket": 2,
+      "bedroll": 1
+    },
+    "Sold": [],
+    "Receiver": "Hilde",
+    "Narration": "Philippa Drewe weaves while she waits for the wind to drop, and her baby sleeps in a sling against her chest. Baskets of every size are nested beside the Broken Gate, with striped bedrolls next to them. Hilde makes a solemn face at the baby. Pip has discovered that if you whisper into the carved gatepost, the whisper goes all the way up the arch and comes down the other side.",
+    "Input": "Pip whispers \"hello\" into the gatepost and waits to hear what comes back"
+  },
+  {
+    "Id": "landing-second-quiver",
+    "Kind": "Second",
+    "Opening": "compass",
+    "Trader": "Hamish Dorran",
+    "Concept": "a bowyer's agent with a pack of archery goods",
+    "Look": "a feather in his cap and ink-stained cuffs",
+    "Bought": {
+      "arrow": 2
+    },
+    "Sold": [],
+    "Receiver": "Mira",
+    "Narration": "Hamish Dorran sells for a bowyer in the hills, and carries it all on his back. He has propped his pack on the ferry landing and folded down its front. Inside, sheaves of arrows are sorted by the colour of their feathers, with leather quivers hanging above them. He believes that grey goose flies best. Mira believes in magpie. Bram, asked to settle it, looks up at the gulls and says that they appear to manage.",
+    "Input": "Mira buys a quiver from Hamish as well, to put them all in",
+    "Second": "quiver"
+  }
+]

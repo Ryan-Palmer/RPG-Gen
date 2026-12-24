@@ -87,6 +87,7 @@ let private askedAfter (input: string) (acts: PlannedAction list) =
           Scene = fun _ _ -> Task.FromResult(Error "no scene")
           Arc = Some (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer
           Looks = None
+          Shops = None
           Ways = None }
 
     (PlotStep.plotStep calls (before @ [ page ]) CancellationToken.None).GetAwaiter().GetResult()

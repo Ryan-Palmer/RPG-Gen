@@ -135,6 +135,17 @@ export function fillNarration(container, text) {
 function ledgers(deals) {
     return [...new Set(deals.map((deal) => deal.Trader))].map((trader) => el("section", { class: "ledger" }, el("h3", { text: `At ${trader}'s counter` }), ...deals.filter((deal) => deal.Trader === trader).map((deal) => el("p", { text: deal.Line }))));
 }
+const traders = (context) => (context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id)));
+/** Draw who trades here again, under page `page` if it is on show: that comes to light a little after the page (#328). */
+export function redrawTraders(container, page, context) {
+    container.querySelectorAll(`.text-page[data-number="${page.Number}"]`).forEach((shown) => {
+        // Who stands there already stays, so a button that has the focus keeps it.
+        const before = [...shown.querySelectorAll(".trader-here")];
+        const now = traders(context).map((trader) => before.find((old) => old.dataset.trader === trader.dataset.trader) ?? trader);
+        before.filter((old) => !now.includes(old)).forEach((old) => old.remove());
+        now.filter((trader) => !before.includes(trader)).forEach((trader) => shown.querySelector(".folio")?.before(trader));
+    });
+}
 /** The right page: running head, the player's action, the dice, then the narration. */
 export function rightPage(page, context) {
     const narration = el("div", { class: "narration" });
@@ -152,7 +163,7 @@ export function rightPage(page, context) {
     // A chapter's first page: a vine down the margin beside its illuminated initial (book.css).
     chapter ? svg(vine, "vine") : null, narration, ...ledgers(context.deals ?? []), context.ended ? el("p", { class: "tale-end-line", text: "Here the tale ends." }) : null), 
     // Under the text, not in it, so that it is in reach however long the page.
-    ...(context.traders ?? []).map((person) => traderHere(person, () => context.trade?.(person.Id))), ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
+    ...traders(context), ...(context.going ? [goingOn(context.going.Name, () => context.goOn?.())] : []), el("footer", { class: "folio folio-right", text: page.Number === 0 ? "" : String(page.Number) }));
 }
 /** The road stopped them on the way: the button goes on (#348). */
 function goingOn(name, goOn) {

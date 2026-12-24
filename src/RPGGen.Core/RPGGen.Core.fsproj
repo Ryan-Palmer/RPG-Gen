@@ -18,6 +18,7 @@
     <Compile Include="data/Tables/PeopleNames.fs" />
     <Compile Include="data/Tables/Places.fs" />
     <Compile Include="data/Tables/OnTheRoad.fs" />
+    <Compile Include="data/Tables/Journeys.fs" />
     <Compile Include="data/Tables/Camp.fs" />
     <Compile Include="data/Tables/Rumours.fs" />
     <Compile Include="data/Tables/Things.fs" />
@@ -99,6 +100,7 @@
     <Compile Include="Slips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
+    <Compile Include="DealTalk.fs" />
     <Compile Include="LetGo.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />

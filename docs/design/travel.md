@@ -65,7 +65,7 @@ The first hit ends the rolling.
 
 | | Chance |
 |---|---|
-| A walk under half an hour | none |
+| A short walk (section 13) | none |
 | Two hours on an open road | 15% |
 | A day | 28% |
 
@@ -106,7 +106,7 @@ If #286 would not let a danger begin now (a fight lately, a hero down), there is
 
 - **Who:** a carter for a journey of up to a day, a caravan for a longer one. A boat waits until the map knows water.
 - **When:** the party comes to a place with work on offer (`Hubs`), one time in four, or meets a traveller on the road, one time in two. Never two offers at once.
-- **Where to:** a place at least half an hour's walk off that they have not been to. Half the time code picks one where a missable event waits (#336), if there is one; otherwise any. So an offer proves
+- **Where to:** a place that they have not been to, a journey off. Half the time code picks one where a missable event waits (#336), if there is one; otherwise any. So an offer proves
   nothing. That one may be a place no page has named yet: the carter is then who tells them of it. **Never the place of the act's turning point:** the party chooses to go there itself.
 - **What it costs:** 3 copper a mile (our own fare: the SRD 5.2.1 has none), in whole gold and at least 1, for the whole party. Or a hand with the load, for nothing.
 - **What it gives:** the whole way in one page, and nothing stops it. Places they pass are seen from the road, not visited. The road back is then theirs to use.
@@ -251,6 +251,8 @@ The three of "a few steps" are right: a fish market in the town, a market in the
 
 Two things seen: the journal and the beat called a start at a roadside by our own name for it ("Roadside between ..."); mended, with a test. A page made a new way of 9 miles between two places that were 38 miles apart by the measured roads.
 
+**A short walk is no journey** (#451, `Road.isJourney`, 24 December). A walk to a cave above the party had a page of its own, for a short walk rolls 1 to 3 miles and half an hour was enough. Now a journey has a way of over an hour in it (4 miles of open road, 2 of rough land), or a piece of a road that a stop cut in two, and is still half an hour or more. Several short walks one after another are ordinary play, and a ride is offered only for a journey. The question is the same. Counted again on the saved pages, no new run: in `451-roads` 35 of the 36 journeys stay (the walk of 3 miles to the Boiling House becomes an ordinary page), still in 6 stories of 6, so S1 holds; none of the 35 took over 3.4 s, so S2 holds. In the 16 ordinary stories the one offer, the cave ledge, goes: none of them offers a journey.
+
 **No short cuts past a long road** (#458, `Road.noShortCuts`, 24 December). A new way between two places that measured roads already join gets at least half the miles of the quickest road between them, also when it was read as a few steps. A road of three miles or less, a walk within a town, may have any short cut. The new ways of a page are taken one after another, so two of them through a new place are no short cut either. No question is added. A length that a page itself told, by walking the way for the first time (`Road.measured`), stays as told. Over all saved runs (3,484 stories, 6,819 new ways; only `451-roads` has measured roads) it changes one way, the one above: 9 miles become 19.
 
 **Before the blind sets** there is a tuning set of 24 ways and 24 lines. Each blind set is written and labelled by fresh readers, is run once, and is made up: nothing comes from saved stories. If L or G fails, that question
@@ -266,7 +268,7 @@ goes back to design and is not patched. If only G fails, the map's button can la
 
 It goes in three asks: the questions (10), the pages (15), then stories and cassette (21).
 
-**Built, 24 December (no GPU).** The map's button sends the place's id with the turn (`Toward`), and `Pipeline.journeyOf` decides what the turn is. It is a page of its own (`JourneyStep.draft`) when `Road.alone` finds half an hour's march or more, nobody dying, no foe standing
+**Built, 24 December (no GPU).** The map's button sends the place's id with the turn (`Toward`), and `Pipeline.journeyOf` decides what the turn is. It is a page of its own (`JourneyStep.draft`) when `Road.alone` finds a journey (half an hour or more, and not only short walks), nobody dying, no foe standing
 there and no danger to answer. Else the words are played as before, so a story without miles changes nothing. The Narrator is the only writer called; code writes the beat, the summary and the shot, and tells the nights and what the road table stopped them with (`JourneyStep.whole`). After a stop the page has a "Go on" button for the same goal.
 Behind each page, `RoadStep.measureNew` asks the lengths of the ways that it made; a fault leaves them short walks.
 
@@ -409,7 +411,24 @@ The second passes narrowly: something for Ryan to look at in play. The announcem
 
 Three of the four are among the seven threats, one among the eight quiet journeys, none among the two of weather. The eight arrivals: no fault (one reader doubted the seam at "Three water mills in a row, ...", a sentence with no verb, on two pages).
 
-**Code tells every threat** (the coordinator's decision, 24 December; A4 stays failed). Same-day threats have a page by code, as those after a night had: that the foes are a danger, that they are some way off, and that nothing has happened yet. Wolves, robbers and foes of the story's own (left at a roadside, shown by their own look) have three forms each, taken in turn over the threats alone, so no two in a row are alike (test). The seam is a colon for every place's look, with a small first letter unless it is a name. The Narrator tells only quiet walks of one day and a change of weather on the first day.
+**Code tells every threat** (the coordinator's decision, 24 December; A4 stays failed). Same-day threats have a page by code, as those after a night had: that the foes are a danger, that they are some way off, and that nothing has happened yet. Wolves, robbers and foes of the story's own (left at a roadside, shown by their own look) have three forms each (since #461: eight, eight and six, in `Tables/Journeys.fs`), taken in turn over the threats alone, so no two in a row are alike (test). The seam is a colon for every place's look, with a small first letter unless it is a name. The Narrator tells only quiet walks of one day and a change of weather on the first day.
+
+**Journeys read close together (#461, 24 December, no model).** The wording now lives in `data/Tables/Journeys.fs`, not in `JourneyStep`: lists of whole sentences, picked in turn, each true whatever the state is. The road table has 92 more rows that a page can tell (87 before, 179 now).
+
+*The reading.* Twelve pages that code tells, in a row, from one story played on by the map's button (`spikes/journeys-461/chain.fsx`, brief `reader.md` beside it): two stories, two fresh blind readers each. The same seeds each time, so the same kinds of page in the same order. Scores from 1 (one page again and again) to 10 (each its own):
+
+| | Four readers | "Twenty more?" |
+|---|---|---|
+| Before | 5, 5, 4, 4 | no, four times |
+| First try: more ways to say the same frame | 6, 5, 5, 5 | one yes, three no |
+| Second: no sum of hours, no word of where they set out, a small sight on a quiet journey | 6, 7, 6, 6 | three yes with a condition, one no |
+| Third: each quiet page has a shape of its own | 6, 6, 7, 7 | yes four times, with a condition |
+
+All sixteen liked the encounters and tired of the frame, so more words for the frame did little; less frame did more. The scores are of one model, from few readers: a direction, not a measure. After the last reading some sentences were mended (one more reader looked for faults in them and in every new row, and those were mended too), and the weather was moved to follow the place; no reader has scored those.
+
+The third try did not move the scores from the second (25 and 26 of 40). In the first story both readers still tired at page 4.
+
+*What the last readers still name.* The same two robbers with the same names and clothes on two pages (`Road.foes` names them); "not there yet, and it is late" when several stops come at dusk; quiet pages in a row, which are a night, a sight and an arrival in whatever order. The one-day quiet walk is the Narrator's and was not touched.
 
 *Marks for the code's pages* (written before the reading): one fresh reader, nine threats of all kinds and the eight arrivals. No sure fault, at most one page doubted. **Passed** (24 December): no sure fault; one page doubted, the seam before "Patched leather, and a cloth over the lower face so that nobody could swear to it afterwards". Every threat was plainly a danger, some way off, with nothing done yet. What would tire: the threats all end on "nothing had happened yet", and "The weather was ..." is flat.
 
