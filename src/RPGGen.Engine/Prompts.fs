@@ -305,7 +305,12 @@ let unableNote (before: World) (after: World) (given: CharacterId list) =
 let private unrolledAct (world: World) (turn: RoundTurns.Told) =
     let name = Slice.name world turn.Who
 
-    match turn.Orders |> List.tryFind (fun order -> not (isBonusFeature order.Kind)) with
+    let own = turn.Orders |> List.filter (fun order -> not (isBonusFeature order.Kind))
+
+    // Beside a leaving, the act that was played is not always the first written (#397).
+    let played = if own |> List.exists _.Kind.IsFlee then own |> List.sortBy Leaving.rank else own
+
+    match List.tryHead played with
     | None -> $"{name} keeps on guard"
     | Some order ->
         match order.Kind with
@@ -413,6 +418,13 @@ let private act (world: World) (forNarrator: bool) (turn: RoundTurns.Told option
     | Refused(who, why) ->
         match turn with
         | Some told when besideAct told && Leaving.tellsWhoStayed why -> Some why
+        // Forbidden, and all they do is leave: the player asked for it, so the page says why it did not happen.
+        | Some told when
+            besideAct told
+            && told.Orders |> List.exists _.Kind.IsFlee
+            && not (told.Orders |> List.exists Leaving.takesAction)
+            ->
+            Some $"{name who} does nothing else ({why})"
         | Some told when besideAct told ->
             if forNarrator then None else Some $"(a second order is not carried out: {why})"
         | _ -> Some $"{name who} does nothing this turn ({why})"

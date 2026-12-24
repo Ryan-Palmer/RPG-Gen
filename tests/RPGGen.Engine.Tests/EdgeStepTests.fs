@@ -121,6 +121,13 @@ let tests =
                   Expect.isFalse (calls |> List.exists (fun call -> call.Agent = "edgeused")) "not used"
           }
 
+          test "one failed call gives nothing, though the other answer was clear" {
+              // The first order lists OPEN first; the second, reversed, lists it last, and that call fails.
+              let first, last = "Answer with one word: OPEN", "Answer with one word: OTHER"
+              let kept, _, _ = ask [ last, "FAIL"; first, "OTHER" ] [ wolf ] RulingAnswers.none sand
+              Expect.equal kept None "no edge, for either side"
+          }
+
           test "nothing is asked with no foe in a round, or after a hold, a knock-down or a push" {
               let silent foes before action =
                   let _, asked, _ = ask [ edgeWords, "OPEN" ] foes before action

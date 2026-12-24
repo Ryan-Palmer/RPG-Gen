@@ -311,9 +311,9 @@ let askEdges
                     let! odds, answer, calls =
                         askEdge engine action.Intent actor.Name (rolledFor action.Kind) foe.Name ct
 
-                    // Unclear odds hinder the foe; no odds at all (a failed call) give nothing.
+                    // Unclear odds hinder the foe; a failed call, in either order, gives nothing.
                     let edge =
-                        if List.forall Option.isNone odds then None else answer |> Option.defaultValue Hinder |> Some
+                        if List.exists Option.isNone odds then answer else answer |> Option.defaultValue Hinder |> Some
 
                     return
                         edge |> Option.map (fun edge -> (action.Actor, action.Intent), EdgeAnswer(foe.Id, edge)),

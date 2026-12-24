@@ -17,35 +17,56 @@ let private staying (world: World) (who: CharacterId list) =
 /// Whether a refusal says that someone stayed.
 let tellsWhoStayed (reason: string) = reason.EndsWith stayed
 
+/// Whether an order uses the member's action, so that they cannot Disengage as well (#397). Words, a drunk potion, a
+/// Bonus Action feature and an act the rules forbid leave the action free.
+let takesAction (order: PlannedAction) =
+    match order.Kind with
+    | Flee _
+    | NoRoll _
+    | Impossible _ -> false
+    | kind -> not (isBonusFeature kind)
+
+/// Which of a member's orders is their act as the party leaves, the lowest first: an act comes before the leaving, and a
+/// forbidden one is never played in its place.
+let rank (order: PlannedAction) =
+    if takesAction order then 0
+    elif order.Kind.IsNoRoll then 1
+    elif order.Kind.IsFlee then 2
+    else 3
+
 let private isOwnAct (action: PlannedAction) = not (action.Kind.IsFlee || isBonusFeature action.Kind)
 
 let private flees (actions: PlannedAction list) id =
     actions |> List.exists (fun action -> action.Actor = id && action.Kind.IsFlee)
 
-/// Whether these orders take the party out: they name an exit, or the only acts in them are to run. Not when a member
+let private acts (actions: PlannedAction list) id =
+    actions |> List.exists (fun action -> action.Actor = id && isOwnAct action)
+
+/// The members who have an act of their own in `meant` and no order to run.
+let private others (meant: PlannedAction list) (members: CharacterId list) =
+    members |> List.filter (fun id -> acts meant id && not (flees meant id))
+
+/// Whether these orders take the party out: they name an exit, or one runs and nobody else has an act. `meant`: the orders
+/// the player asked for (`Mechanics.dropUnasked`), so that one of the model's own making keeps nobody. Not when a member
 /// gives up the fight: nobody runs from a surrender.
-let private goes (answer: Orders.RoundOrders) (actions: PlannedAction list) =
-    not (List.exists _.Kind.IsYield actions)
-    && (answer.Leave.IsSome || (List.exists _.Kind.IsFlee actions && not (List.exists isOwnAct actions)))
+let private goes (answer: Orders.RoundOrders) (members: CharacterId list) (meant: PlannedAction list) =
+    not (List.exists _.Kind.IsYield meant)
+    && (answer.Leave.IsSome || (List.exists _.Kind.IsFlee meant && (others meant members).IsEmpty))
 
 /// The members to ask about, each "go or stay?", when the orders take the party out: one with an act of their own that
 /// the player asked for, or one whom the words name and the orders forget. One who runs, or whom nobody names, is not
 /// asked: they go.
 let asked (world: World) (input: string) (members: CharacterId list) (answer: Orders.RoundOrders) =
-    let actions = answer.Orders |> List.collect Orders.toActions
+    let given = answer.Orders |> List.collect Orders.toActions
+    let meant = Mechanics.dropUnasked world input given
 
-    if not (goes answer actions) then
+    if not (goes answer members meant) then
         []
     else
-        let meant = Mechanics.dropUnasked world input actions
-
         members
         |> List.filter (fun id ->
-            let own (given: PlannedAction list) =
-                given |> List.exists (fun action -> action.Actor = id && isOwnAct action)
-
-            not (flees actions id)
-            && (own meant || (not (own actions) && Mechanics.names world.Characters[id] input)))
+            not (flees given id)
+            && (acts meant id || (not (acts given id) && Mechanics.names world.Characters[id] input)))
 
 /// The stored actions for the round: each order's (`Orders.toActions`), then, when the party leaves, a Flee for each of
 /// `members` (those who can act) whose order was another act or who had none. `stay`: the members who stay behind
@@ -53,21 +74,19 @@ let asked (world: World) (input: string) (members: CharacterId list) (answer: Or
 /// runs while another acts. Whoever would run is turned down, with who stayed as the reason.
 let actions
     (world: World)
+    (input: string)
     (members: CharacterId list)
     (stay: CharacterId list)
     (answer: Orders.RoundOrders)
     : PlannedAction list =
     let given = answer.Orders |> List.collect Orders.toActions
-    let leaves = goes answer given
+    let meant = Mechanics.dropUnasked world input given
+    let leaves = goes answer members meant
 
     let held =
-        if leaves then
-            stay
-        elif given |> List.exists _.Kind.IsFlee then
-            members
-            |> List.filter (fun id -> given |> List.exists (fun action -> action.Actor = id && isOwnAct action))
-        else
-            []
+        if leaves then stay
+        elif meant |> List.exists _.Kind.IsFlee then others meant members
+        else []
 
     match held, answer.Leave with
     | [], Some _ when not leaves -> given
@@ -80,28 +99,28 @@ let actions
                { PlannedAction.Actor = id
                  Intent = "leaves with the party"
                  Kind = Flee(Id.ofExit exit) }))
-    | _ ->
-        let reason = Impossible(staying world held)
+    | first :: _, _ ->
+        let why = staying world held
 
-        if given |> List.exists _.Kind.IsFlee then
+        let turnedDown =
             given
-            |> List.map (fun action -> if action.Kind.IsFlee then { action with Kind = reason } else action)
+            |> List.map (fun action -> if action.Kind.IsFlee then { action with Kind = Impossible why } else action)
             |> List.distinct
+
+        // With no order to run, or only one that the player never asked for, the reason goes beside the act of the first who
+        // stays. One who has no act keeps on guard, so that the reason is not all they do.
+        if
+            Mechanics.dropUnasked world input turnedDown
+            |> List.exists (fun action -> action.Kind = Impossible why)
+        then
+            turnedDown
         else
-            // Nobody has an order to run, so the reason goes beside someone's own act: it must cost nobody a turn.
-            let acting =
-                members
-                |> List.filter (fun id -> given |> List.exists (fun action -> action.Actor = id && isOwnAct action))
+            let beside kind =
+                { PlannedAction.Actor = first
+                  Intent = "stays in the fight"
+                  Kind = kind }
 
-            let teller =
-                acting
-                |> List.tryFind (fun id -> not (List.contains id held))
-                |> Option.orElse (List.tryHead acting)
-
-            given
-            @ (teller
-               |> Option.map (fun id ->
-                   { PlannedAction.Actor = id
-                     Intent = "leaves with the party"
-                     Kind = reason })
-               |> Option.toList)
+            turnedDown
+            @ [ if not (acts given first) then
+                    beside (Dodge "no order given")
+                beside (Impossible why) ]

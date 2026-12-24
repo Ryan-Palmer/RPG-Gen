@@ -145,6 +145,23 @@ let spent (world: World) (roll: RollResult) =
         |> List.map (fun edge -> EdgeEnded(edge.On, edge.Kind))
     | _ -> []
 
+/// The end of a caster's hiding, when the spell made no attack roll to use it up (`spent`).
+let shown (world: World) (rolls: RollResult list) (caster: CharacterId) =
+    let attacked =
+        rolls
+        |> List.exists (function
+            | Attacked(attacker, _, _, _, _, _, _, _) -> attacker = caster
+            | _ -> false)
+
+    let hidden =
+        world.Combat
+        |> Option.bind _.Edges
+        |> Option.defaultValue []
+        |> List.exists (fun edge -> edge.On = caster && edge.Kind = EdgeKind.Hidden)
+
+    [ if hidden && not attacked then
+          EdgeEnded(caster, EdgeKind.Hidden) ]
+
 /// The edges that are over when this round ends.
 let ending (combat: Combat) =
     combat.Edges

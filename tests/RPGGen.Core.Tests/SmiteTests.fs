@@ -458,6 +458,49 @@ let fights =
                   Expect.isFalse (outcome.Events |> List.exists _.IsEdgeWon) "and is no act of hers"
           }
 
+          test "a hidden caster has Advantage on the first ray alone, and a spell with a save ends the hiding (#398)" {
+              let withWren (current: World) =
+                  { current with
+                      Combat =
+                          current.Combat
+                          |> Option.map (fun combat ->
+                              { combat with
+                                  Order = combatant wren PartySide None 10 :: combat.Order }) }
+
+              let hidden =
+                  Evolve.evolve
+                      (fighting Near party |> withWren |> knowing wren [ "scorching-ray"; "burning-hands" ])
+                      (EdgeWon
+                          { On = wren
+                            Kind = EdgeKind.Hidden
+                            By = wren
+                            EndsAfterRound = 2 })
+
+              let endings (outcome: RoundOutcome) =
+                  outcome.Events |> List.filter ((=) (EdgeEnded(wren, EdgeKind.Hidden))) |> List.length
+
+              let rays =
+                  round (Map [ wren, [ 2; 3; 2; 2; 2; 2 ] ]) hidden [ cast wren "Wren casts" "scorching-ray" [ ogre ] ]
+
+              Expect.equal
+                  (rays.Rolls
+                   |> List.choose (function
+                       | Attacked(who, _, _, roll, _, _, _, _) when who = wren -> Some roll.Advantage
+                       | _ -> None))
+                  [ Advantage; Normal; Normal ]
+                  "one blow from hiding"
+
+              Expect.equal (endings rays) 1 "it ends once"
+
+              let hands =
+                  round
+                      (Map [ wren, [ 1; 1; 1 ]; ogre, [ 10; 10; 10; 10 ] ])
+                      hidden
+                      [ cast wren "Wren casts" "burning-hands" [ ogre ] ]
+
+              Expect.equal (endings hands) 1 "a spell is spoken"
+          }
+
           test "one who smites and then leaves can be struck as they go (#397)" {
               let withCave, _ =
                   apply

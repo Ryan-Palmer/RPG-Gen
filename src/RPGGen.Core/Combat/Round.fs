@@ -457,6 +457,9 @@ let private takeTurn
             match Mechanics.castSpell dodging rng world actor order.Intent ally spell targets with
             | Error reason -> add state (Refused(actor.Id, reason)) []
             | Ok(rolls, events) ->
+                // A spell is spoken, so it ends hiding even with no attack roll to use it up (#398).
+                let events = events @ Edges.shown state.Outcome.World rolls actor.Id
+
                 // The events with the first roll; a cast always has one (`castSpell`).
                 rolls
                 |> List.mapi (fun index roll -> roll, (if index = 0 then events else []))
@@ -506,15 +509,6 @@ let private yielding (world: World) (start: Combat) (first: PlannedAction list) 
     elif List.exists id yields then Error "the party yields together"
     else Error "nobody yields"
 
-/// Whether an order uses the member's action, so that they cannot Disengage as well (#397). Words, a drunk potion, a
-/// Bonus Action feature and an act the rules forbid leave the action free.
-let private takesAction (order: PlannedAction) =
-    match order.Kind with
-    | Flee _
-    | NoRoll _
-    | Impossible _ -> false
-    | kind -> not (isBonusFeature kind)
-
 /// The Monk's features that hold a Disengage of their own (their Focus Point is checked where they are offered).
 let private freeDisengage (order: PlannedAction) =
     match usableOf order.Kind with
@@ -522,17 +516,24 @@ let private freeDisengage (order: PlannedAction) =
     | None -> false
 
 /// Whether this member leaves with no parting hit (#397, Ryan: "Yes, no parting hits"): one with no other act takes the
-/// SRD's Disengage.
-let private disengages (orders: PlannedAction list) id =
+/// SRD's Disengage, and so does one whose act came to nothing on their turn (refused, or no foe left for it).
+let private disengages (orders: PlannedAction list) (turns: (CharacterId * RollResult list) list) id =
     let own = orders |> List.filter (fun order -> order.Actor = id)
-    not (own |> List.exists takesAction) || own |> List.exists freeDisengage
+
+    let cameToNothing =
+        turns
+        |> List.exists (fun (who, rolls) ->
+            who = id && not rolls.IsEmpty && rolls |> List.forall (fun roll -> roll.IsRefused || roll.IsSkipped))
+
+    not (own |> List.exists Leaving.takesAction) || cameToNothing || own |> List.exists freeDisengage
 
 /// The party leaves at the round's end, after every turn (§3.2). Each foe that was Close to the party when the
 /// round began, and still is, and can act makes one opportunity attack as the party leaves its reach (#109, Ryan's call:
 /// by the rules; pursuit is the DM's, not code's), on the weakest standing member who did something else than leave
 /// (`disengages`). One who cannot act is carried, which provokes nobody. A foe that only closed in during
 /// the round makes none (#397). If anyone is still standing, the party moves (the fallen are carried)
-/// and the fight ends Fled, with XP for the foes already beaten (#360); if nobody is, the fight goes to `close` (PartyFell).
+/// and the fight ends Fled, with XP for the foes already beaten (#360); if nobody is, or no foe is, the fight goes to
+/// `close` (PartyFell, or Won with the party still here: there is nothing left to run from).
 let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: State) (toward: LocationId) =
     let combat = currentCombat state start
 
@@ -549,7 +550,7 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
             (fun (state: State) foe ->
                 let world = state.Outcome.World
 
-                let exposed id = Sheet.canAct world.Characters[id] && not (disengages orders id)
+                let exposed id = Sheet.canAct world.Characters[id] && not (disengages orders state.Outcome.Turns id)
 
                 match foeTargetAmong exposed world (currentCombat state start) with
                 | Some target -> attackTarget (streamOf foe.Id) start state foe target None
@@ -558,7 +559,9 @@ let private leave (streamOf: CharacterId -> Rng) (start: Combat) orders (state: 
 
     let world = attacked.Outcome.World
 
-    if standingOn world (currentCombat attacked start) PartySide |> List.isEmpty then
+    let nobodyLeft side = standingOn world (currentCombat attacked start) side |> List.isEmpty
+
+    if nobodyLeft PartySide || nobodyLeft FoeSide then
         attacked
     else
         // The fight's rounds reach the clock and its timers go with the party (#142).
@@ -688,11 +691,7 @@ let private startPlan deathSaves streamOf (world: World) (start: Combat) (orders
     let leaving = fleeing world start orders
 
     // As the party leaves, a member's act comes before their leaving, whichever was written first (#397).
-    let rank (order: PlannedAction) =
-        if leaving.IsError || takesAction order then 0
-        elif order.Kind.IsNoRoll then 1
-        elif order.Kind.IsFlee then 2
-        else 3
+    let rank order = if leaving.IsError then 0 else Leaving.rank order
 
     let first =
         orders
@@ -831,7 +830,7 @@ let private refuseExtras (plan: Plan) (combatant: Combatant) (state: State) =
                 else
                     let reason =
                         match order.Kind with
-                        | Impossible why when Leaving.tellsWhoStayed why -> why
+                        | Impossible why when plan.Leaving.IsOk || Leaving.tellsWhoStayed why -> why
                         | _ -> "one action per round"
 
                     bonusSeen, true, (if actionSeen then spare @ [ order, reason ] else spare))

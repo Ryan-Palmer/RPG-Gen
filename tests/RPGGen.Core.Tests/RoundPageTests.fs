@@ -589,6 +589,59 @@ let fleeTests =
                         Expect.isEmpty parting $"%A{kind}"
                 }
 
+                test "an act refused on its turn is no act: no parting hit" {
+                    // Nobody holds that weapon, so the turn comes to nothing.
+                    let orders =
+                        [ act bramId "Bram strikes" (Attack(wolfId, Some(ItemId "no-such-blade"))); flees miraId ]
+
+                    let play, parting = leaving (ready same) orders
+                    Expect.isTrue (refused play) "the blow is refused"
+                    Expect.isEmpty parting "no parting hit"
+                }
+
+                test "why a forbidden act did not happen is kept beside the leaving" {
+                    let orders =
+                        [ act miraId "Mira casts a spell" (Impossible "Mira knows no magic")
+                          flees miraId
+                          flees bramId ]
+
+                    let play, _ = leaving (ready same) orders
+                    Expect.contains play.Outcome.Rolls (Refused(miraId, "Mira knows no magic")) "its own reason"
+                }
+
+                test "when the last foe falls there is nothing to run from: the fight is won, and the party stays" {
+                    let nearlyWon =
+                        ready (fun id character ->
+                            if id = greyId then
+                                { character with Life = Dead }
+                            elif id = wolfId then
+                                { character with
+                                    Hp = { character.Hp with Current = 1 } }
+                            else
+                                character)
+
+                    let orders = [ act bramId "Bram strikes" (Attack(wolfId, None)); flees miraId ]
+
+                    let won =
+                        [ 1UL .. 40UL ]
+                        |> List.map (fun seed ->
+                            Combat.playRoundWith None seed 4 nearlyWon [] [] orders |> Option.get |> _.Outcome)
+                        |> List.filter (fun outcome -> outcome.World.Characters[wolfId].Life = Dead)
+
+                    Expect.isNonEmpty won "some blows land"
+
+                    for outcome in won do
+                        Expect.isFalse (outcome.Events |> List.exists _.IsPartyMoved) "nobody left"
+
+                        let ends =
+                            outcome.Events @ Combat.close outcome.World
+                            |> List.choose (function
+                                | FightEnded how -> Some how
+                                | _ -> None)
+
+                        Expect.equal ends [ FightEnd.Won ] "won, once"
+                }
+
                 test "a member with no order of their own goes along, unhurt" {
                     let play, parting = leaving (ready same) [ flees miraId ]
                     Expect.isEmpty parting "no parting hit"

@@ -224,7 +224,7 @@ let tests =
               let orders = Expect.wantOk (Json.deserialize<Orders.RoundOrders> reply) "parses"
 
               Expect.equal
-                  (Leaving.actions fightWorld [ miraId; bramId ] [] orders
+                  (Leaving.actions fightWorld "Mira stabs at the wolf, and we run." [ miraId; bramId ] [] orders
                    |> List.map (fun action -> action.Actor, action.Kind))
                   [ miraId, Attack(wolfId, None)
                     miraId, Flee(LocationId "ledge-cave")
@@ -232,7 +232,13 @@ let tests =
                   "Mira strikes, then all leave"
 
               Expect.equal
-                  (Leaving.actions fightWorld [ miraId; bramId ] [] { orders with Leave = None } |> List.length)
+                  (Leaving.actions
+                      fightWorld
+                      "Mira stabs at the wolf, and we run."
+                      [ miraId; bramId ]
+                      []
+                      { orders with Leave = None }
+                   |> List.length)
                   1
                   "nobody leaves unasked"
 
@@ -243,7 +249,12 @@ let tests =
                     Kind = Orders.OrderKind.Flee(ExitId "ledge-cave") }
 
               let kinds orders =
-                  Leaving.actions fightWorld [ miraId; bramId ] [] { Orders = orders; Leave = None }
+                  Leaving.actions
+                      fightWorld
+                      "Mira stabs at the wolf, and we run."
+                      [ miraId; bramId ]
+                      []
+                      { Orders = orders; Leave = None }
                   |> List.map _.Kind
 
               Expect.equal
@@ -460,6 +471,23 @@ let tests =
                   text
                   "- mira: Mira attacks Wolf with longsword: hit, 5 damage; (a second order is not carried out: one action per round)"
                   "the attack stands"
+
+              // A forbidden act beside leaving (#397): never told as done, and its reason is told.
+              let forbidden =
+                  { kept with
+                      Orders =
+                          [ { Actor = miraId
+                              Intent = "casts a great fire"
+                              Kind = Impossible "no such spell" }
+                            { Actor = miraId
+                              Intent = "leaves"
+                              Kind = Flee(LocationId "cave") } ]
+                      Rolls = [ Unrolled miraId; Refused(miraId, "no such spell") ] }
+
+              let told = Prompts.turnAct fightWorld forbidden
+              Expect.isFalse (told.Contains "casts a great fire") "not as done"
+              Expect.stringContains told "heads for the way out" "what was played"
+              Expect.stringContains told "does nothing else (no such spell)" "and why no more"
           }
 
           test "a creature's ability is told in the turn that used it, and why a wound did what it did (#346)" {

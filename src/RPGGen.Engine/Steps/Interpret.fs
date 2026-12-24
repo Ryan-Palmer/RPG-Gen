@@ -318,7 +318,7 @@ let interpretOrders (engine: Engine) (world: World) (fight: Combat) (view: View)
                 let! stay, leaveCalls = askWhoStays engine world input members answer ct
                 // A feature order that names a foe to strike as well is two actions (#27), and so is an act before the
                 // party leaves (#397).
-                let raw = Leaving.actions world members stay answer
+                let raw = Leaving.actions world input members stay answer
                 let actions, guards = tracedOrderChecks world view input raw
 
                 let! checkedActions, objectCalls =

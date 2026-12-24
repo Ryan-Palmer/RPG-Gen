@@ -67,7 +67,7 @@ let private played word input orders =
     let stay, _ =
         (SideQuestions.askWhoStays engine world input [ mira; bram ] orders CancellationToken.None).Result
 
-    Leaving.actions world [ mira; bram ] stay orders
+    Leaving.actions world input [ mira; bram ] stay orders
     |> List.map (fun action -> action.Actor, action.Kind),
     answers.Asked
 
@@ -130,24 +130,57 @@ let tests =
               Expect.equal (asked "We surrender." yields) [] "nobody is asked"
 
               Expect.equal
-                  (Leaving.actions world [ mira; bram ] [] yields |> List.map (fun action -> action.Actor, action.Kind))
+                  (Leaving.actions world "We surrender." [ mira; bram ] [] yields
+                   |> List.map (fun action -> action.Actor, action.Kind))
                   [ mira, Yield "Enough"; bram, Yield "Enough" ]
                   "both yield, and no more is told"
           }
 
           test "the reason costs nobody a turn: it is beside an act when nobody has an order to run" {
               let both = leaving [ order "mira" strike; order "bram" strike ]
+              let input = "Mira and Bram strike and break off."
 
               Expect.equal
-                  (Leaving.actions world [ mira; bram ] [ bram ] both
+                  (Leaving.actions world input [ mira; bram ] [ bram ] both
                    |> List.map (fun action -> action.Actor, action.Kind))
                   [ mira, Attack(CharacterId "wolf", None)
                     bram, Attack(CharacterId "wolf", None)
-                    mira, stays "Bram" ]
-                  "beside Mira's blow"
+                    bram, stays "Bram" ]
+                  "beside Bram's blow"
 
               Expect.equal
-                  (Leaving.actions world [ mira; bram ] [ bram ] (leaving []))
-                  []
-                  "no act to put it beside: code's defaults play the round"
+                  (Leaving.actions world input [ mira; bram ] [ bram ] (leaving [])
+                   |> List.map (fun action -> action.Actor, action.Kind))
+                  [ bram, Dodge "no order given"; bram, stays "Bram" ]
+                  "with no order at all, Bram keeps on guard and the page still says why"
+          }
+
+          test "the reason outlives the check that drops unasked orders" {
+              let orders = leaving [ order "mira" run; order "bram" strike ]
+              let input = "Bram holds the wolf off."
+              let acts = Leaving.actions world input [ mira; bram ] [ bram ] orders
+
+              Expect.equal
+                  (Mechanics.dropUnasked world input acts |> List.map (fun action -> action.Actor, action.Kind))
+                  [ bram, Attack(CharacterId "wolf", None); bram, stays "Bram" ]
+                  "Mira's order was never asked for"
+          }
+
+          test "with no exit named, neither an order nobody asked for nor the runner's own blow keeps the party" {
+              let unasked =
+                  { Orders = [ order "mira" run; order "bram" strike ]
+                    Leave = None }
+                  : Orders.RoundOrders
+
+              let acts, questions = played "STAY" "Mira runs for the cave." unasked
+              Expect.contains acts (mira, Flee cave) "Mira runs"
+              Expect.isEmpty questions "nobody is asked"
+
+              let both =
+                  { Orders = [ order "mira" strike; order "mira" run ]
+                    Leave = None }
+                  : Orders.RoundOrders
+
+              let acts, _ = played "STAY" "Mira strikes and runs." both
+              Expect.equal acts [ mira, Attack(CharacterId "wolf", None); mira, Flee cave ] "a blow, then away"
           } ]
