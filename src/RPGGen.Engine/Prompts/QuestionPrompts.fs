@@ -54,6 +54,28 @@ let restQuestion (input: string) (order: string list) =
     let words = String.Join(", ", order)
     $"Does the party rest in this action?\nAction: {input}\n{lines}\nAnswer with one word: {words}."
 
+/// The act question (#297, docs/design/unclear-action.md), asked of the player's words in a fight before the orders call:
+/// "We keep fighting" gives nobody anything to do, though the orders call would write an attack for everyone.
+let actRule =
+    "You help run a D&D 5e storybook game. A fight is on, and the player writes what the heroes do next. You say whether the words give any hero something to do. Any act at all counts, whether or not it has to do with the fight."
+
+/// The orders it is asked in: the second only when the first says NONE.
+let actOrders = [ [ "ACT"; "NONE" ]; [ "NONE"; "ACT" ] ]
+
+let actQuestion (heroes: string list) (foes: string list) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "ACT",
+              "the words give at least one hero something to do, whatever it is, in the fight or not, or tell them to repeat their last act (\"the same again\")"
+              "NONE",
+              "the words give nobody anything to do: they only say that the fight goes on, or how the heroes feel" ]
+
+    let lines = order |> List.map (fun word -> $"{word}: {options[word]}") |> String.concat "\n"
+
+    let words = String.Join(" or ", order)
+
+    $"Do these words give any hero something to do?\nThe heroes: {Names.joinAnd heroes}. The foes: {Names.joinAnd foes}.\nThe player writes: {input}\n{lines}\nAnswer with one word: {words}."
+
 /// The owner question (8 Dec, spikes/phase1/owner_odds.py), asked only when code finds another character named
 /// before the his/her/their/its in front of a copied object (Objects.otherOwnerNamed). Two orders.
 let ownerRule =

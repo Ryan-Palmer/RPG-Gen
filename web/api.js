@@ -70,7 +70,7 @@ function parseEvent(block) {
         case "ChronicleReady":
             return { kind: "ChronicleReady", number: Number(payload["Number"]) };
         case "Questioned":
-            return { kind: "Questioned", question: String(payload["question"]), invites: String(payload["invites"]) };
+            return { kind: "Questioned", question: String(payload["question"]), invites: payload["invites"] };
         case "Failed":
             return { kind: "Failed", error: String(payload["error"]) };
         default:

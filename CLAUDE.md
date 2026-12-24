@@ -72,6 +72,7 @@ GPU: RTX 5090, 32.6 GB. Holly (`I:\Repos\Holly`) and RPGGen cannot run at the sa
     | `labelled` | the Interpreter, as play asks it (the no-magic question too, #129) | `--set blows\|blows-blind\|blows-other` play #314's sets from the Interpreter on |
     | `resolver-labelled` | the Resolver | |
     | `ask-labelled` | Ask the DM | `--set secrets`: near a hidden truth, judged by readers (#121) |
+    | `unclear` | does the DM ask about a line in a fight: only when it gives nobody anything to do (#297) | docs/design/unclear-action.md; `--set blind`, `blind2`, `blind3` spent. Fight stories run on `run combat-clear`, not `combat` |
     | `rulings` | the word check and the focused question (#181) | docs/design/rulings-questions.md; Lay on Hands by the words alone |
     | `setpieces` | does an action meet a part, was it a try (#254) | docs/design/set-pieces.md |
     | `dangers` | does a foe threaten the party, was it answered (#286) | docs/design/dangers.md; gate set spent; `run dangers --seeds 1` plays 40 saved stand-offs on |

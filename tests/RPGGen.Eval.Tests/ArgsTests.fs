@@ -67,6 +67,8 @@ let documented =
       "sales --set blind --check"
       "gear --repeats 3 --label L"
       "gear --set blind --check"
+      "unclear --repeats 3 --label L"
+      "unclear --set orders --check"
       "speakers --check"
       "speakers --set talk --repeats 3 --label 46-talk"
       "setpieces --set dev --repeats 3 --label 254-dev"
