@@ -10,7 +10,7 @@ The words are Gemma's own voice; another model or a trained one may change that.
 
 **Result for #393 (24 December): the gate passes** all six marks (section 5, "The gate of #393"). Shown the whole last page, both writers contradict it on 6.5 of 102 fresh rows, against 45 today.
 
-**Next step:** the cassettes recorded again, then #393 in play (D5, D6 and the `combat` set).
+**Next step:** #379 landed first and changes both requests, so the gate runs again on the merged code ("The gate again", section 5). Then #393 in play (D5, D6 and the `combat` set) and the cassettes.
 
 ## 1. In short
 
@@ -260,6 +260,13 @@ beside head says how much chance there is.
 - **The hidden-name check** kept the last page from the storyteller on 1 of the 221 new pages: the turn had just moved somebody the arc made to a place the players do not know, and the page named them.
 - **How blind it was:** each reader had only the pages and the rule, but their start-up text shows this branch's commit titles, which name #393. Nothing they saw ties a page to an arm. Two readers shared a scratch folder and one wrote over the other's helper script; every file of answers has all its lines and matches the reader's own list of quotes.
 - **What it does not show:** the fresh rows were chosen because they went wrong, so 45 of 102 is not how often play does. The random pages are nearer to that: 8.75 of 119 today, 4 with the change. Whether the gain holds over a long story is for play to show (D5).
+
+**The gate again, written on 24 December before it runs.** #379 (a person answers in their own words) and #382 (a look that found nothing) are in v2 now, and both add to the requests that #393 changes. Whoever lands second runs its gate again.
+
+- Head is v2 at `303ad7d7`, new is this branch with that v2 merged. The same rows, arms, readers' rule and marks, once. No wording has changed since the first gate.
+- `beats.fsx` now adds the reply and the look's note as play does. The question "did the party deal with somebody?" (#449) is left out in all arms alike.
+- **One mark more, D4d:** the writers now see the spoken lines of the last page. On each set, at most 3 more pages than head may have five spoken words in a row that the last page has in speech too (`last-page-read.fsx copied`). In the first gate no page of any arm had them.
+- All seven must pass. If one fails, #393 does not land as it is, whatever the first gate said.
 
 D5 and D6 come after, in play. The rows of the gate are turn pages, so round pages are first seen in play too (the `combat` set).
 

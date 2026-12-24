@@ -7,6 +7,7 @@
 open System
 open System.IO
 open System.Text.RegularExpressions
+open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 open Common
@@ -43,6 +44,10 @@ let longestRun (one: string) (two: string) =
         (Array.zeroCreate two.Length, 0)
     |> snd
 
+/// The words in quotation marks, as one text.
+let spoken (text: string) =
+    Speakers.quotations text |> List.map (Speakers.text text) |> String.concat " | "
+
 let told () =
     Directory.GetFiles(fsi.CommandLineArgs[3], "*.jsonl")
     |> List.ofArray
@@ -57,14 +62,14 @@ let lastPages () =
 
 if part = "copied" then
     let last = lastPages ()
-    printfn "| Arm | pages | four-word phrases that the last page has | pages with 8 words in a row from it | most in a row |\n|---|---|---|---|---|"
+    printfn "| Arm | pages | four-word phrases that the last page has | pages with 8 words in a row from it | most in a row | pages with 5 spoken words in a row that the last page says too |\n|---|---|---|---|---|---|"
 
     for arm, rows in told () |> List.groupBy fst do
         let texts = rows |> List.map (fun (_, row) -> last[row.Story, row.Number], row.Text)
         let share = 100.0 * (texts |> List.averageBy (fun (last, text) -> ProseMetrics.echoRate [ last ] text))
         let runs = texts |> List.map (fun (last, text) -> longestRun last text)
         let shown = rows |> List.filter (fun (_, row) -> row.LastPage) |> List.length
-        printfn $"| {arm} | {rows.Length}, last page shown on {shown} | {share:F1}%% | {runs |> List.filter (fun run -> run >= 8) |> List.length} | {List.max runs} |"
+        printfn $"| {arm} | {rows.Length}, last page shown on {shown} | {share:F1}%% | {runs |> List.filter (fun run -> run >= 8) |> List.length} | {List.max runs} | {texts |> List.filter (fun (last, text) -> longestRun (spoken last) (spoken text) >= 5) |> List.length} |"
 elif part = "make" then
     let random = Random 393
     let last = lastPages ()
