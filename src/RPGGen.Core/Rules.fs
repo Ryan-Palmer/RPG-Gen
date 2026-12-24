@@ -183,6 +183,35 @@ type TimePassed =
     | Travel of miles: int * pace: Pace * terrain: Terrain
 
 module Rules =
+    let abilities = [ Strength; Dexterity; Constitution; Intelligence; Wisdom; Charisma ]
+
+    let skills =
+        [ Acrobatics
+          AnimalHandling
+          Arcana
+          Athletics
+          Deception
+          History
+          Insight
+          Intimidation
+          Investigation
+          Medicine
+          Nature
+          Perception
+          Performance
+          Persuasion
+          Religion
+          SleightOfHand
+          Stealth
+          Survival ]
+
+    /// Every check by the one name the models write for it (#351): a skill, a bare ability, or a saving throw. One list
+    /// of whole names, so no kind of check is chosen before the skill is; as two choices, the hero's skill was often lost.
+    let checkNames =
+        [ for skill in skills -> string skill, SkillCheck skill
+          for ability in abilities -> string ability, AbilityCheck ability
+          for ability in abilities -> $"SavingThrow{ability}", SavingThrow ability ]
+
     let modifier (score: int) = int (floor (float (score - 10) / 2.0))
 
     let proficiencyBonus (level: int) = 2 + (max 1 level - 1) / 4

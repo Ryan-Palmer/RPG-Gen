@@ -2,6 +2,7 @@ module RPGGen.Engine.Json
 
 open System.Text.Json
 open System.Text.Json.Serialization
+open RPGGen.Core
 
 /// One JSON shape for the log, the API and model output:
 ///   unions are { "Case": { "field": ... } }, fieldless cases are plain strings ("Strength"),
@@ -17,7 +18,32 @@ let private fsharpOptions =
         .WithUnionUnwrapFieldlessTags()
         .WithSkippableOptionFields(SkippableOptionFields.Always, deserializeNullAsNone = true)
 
-let options = fsharpOptions.ToJsonSerializerOptions()
+/// Reads a check by its one name, as the models write it (#351: "Athletics", "Strength", "SavingThrowDexterity"), or as it
+/// is stored, { "SkillCheck": { "skill": "Athletics" } }. Always writes the stored shape.
+type private CheckConverter() =
+    inherit JsonConverter<CheckKind>()
+
+    let stored = fsharpOptions.ToJsonSerializerOptions()
+    let named = Map.ofList Rules.checkNames
+
+    override _.Read(reader, _, _) =
+        if reader.TokenType = JsonTokenType.String then
+            let name = reader.GetString() |> string
+
+            match named.TryFind name with
+            | Some check -> check
+            | None -> raise (JsonException $"no check is called '{name}'")
+        else
+            match JsonSerializer.Deserialize<CheckKind>(&reader, stored) with
+            | null -> raise (JsonException "a check is null")
+            | check -> check
+
+    override _.Write(writer, check, _) = JsonSerializer.Serialize<CheckKind>(writer, check, stored)
+
+let options =
+    let options = fsharpOptions.ToJsonSerializerOptions()
+    options.Converters.Insert(0, CheckConverter())
+    options
 
 let serialize (value: 'T) = JsonSerializer.Serialize<'T>(value, options)
 

@@ -28,12 +28,11 @@ type LibraryCharacter =
 /// Scores as the form makes them: the Standard Array placed, a +2 and a +1. Scores that no such choice gives are laid
 /// out in their own order instead, the highest first, with the +2 and the +1 on the two highest.
 let apart (scores: AbilityScores) : AbilityScores * Ability * Ability =
-    let abilities = [ Strength; Dexterity; Constitution; Intelligence; Wisdom; Charisma ]
 
-    let values (scores: AbilityScores) = abilities |> List.map (Sheet.score scores)
+    let values (scores: AbilityScores) = Rules.abilities |> List.map (Sheet.score scores)
 
     let exact =
-        List.allPairs abilities abilities
+        List.allPairs Rules.abilities Rules.abilities
         |> List.filter (fun (plus2, plus1) -> plus2 <> plus1)
         |> List.tryPick (fun (plus2, plus1) ->
             let placed = scores |> Creation.increase plus2 -2 |> Creation.increase plus1 -1
@@ -46,7 +45,7 @@ let apart (scores: AbilityScores) : AbilityScores * Ability * Ability =
     match exact with
     | Some choice -> choice
     | None ->
-        let order = abilities |> List.sortByDescending (Sheet.score scores)
+        let order = Rules.abilities |> List.sortByDescending (Sheet.score scores)
 
         let placed =
             List.zip order Creation.standardArray

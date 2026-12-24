@@ -130,6 +130,28 @@ let tests =
               Expect.isOk (Json.deserialize<StoryHeader> header) "max uint64 seed"
           }
 
+          test "a check is read by its one name or as it is stored, and always written as stored (#351)" {
+              for name, check in Rules.checkNames do
+                  Expect.equal (Json.deserialize<CheckKind> $"\"{name}\"") (Ok check) name
+                  Expect.equal (Json.deserialize<CheckKind>(Json.serialize check)) (Ok check) $"{name}, stored"
+
+              Expect.equal (Rules.checkNames |> List.map fst |> List.distinct |> List.length) 30 "every name once"
+
+              Expect.equal
+                  (Json.serialize (AbilityCheck Strength))
+                  """{"AbilityCheck":{"ability":"Strength"}}"""
+                  "the stored shape"
+
+              Expect.isError (Json.deserialize<CheckKind> "\"Lockpicking\"") "no such check"
+
+              let contest = """{"Contest":{"check":"Athletics","opponent":"wolf","opposing":"Strength"}}"""
+
+              Expect.equal
+                  (Json.deserialize<ActionKind> contest)
+                  (Ok(Contest(SkillCheck Athletics, CharacterId "wolf", AbilityCheck Strength)))
+                  "inside an action"
+          }
+
           // The combat log shape (#95). Later combat tickets write these into stories, so the shape is pinned here.
           test "combat events, roll results and a round page have a fixed JSON shape" {
               let mira = CharacterId "mira"

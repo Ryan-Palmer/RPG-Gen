@@ -255,7 +255,10 @@ let rec private schemaOf (scope: Scope) (dataType: Type) : JsonNode option =
     | Some [] -> None
     | Some values -> Some(enumOf values)
     | None ->
-        if dataType = typeof<string> then
+        // One list of names, not a kind of check and then its skill (#351; `Json.options` reads the names).
+        if dataType = typeof<CheckKind> then
+            Some(enumOf (Rules.checkNames |> List.map fst))
+        elif dataType = typeof<string> then
             Some(typeSchema "string")
         elif dataType = typeof<int> || dataType = typeof<int64> || dataType = typeof<uint64> then
             Some(typeSchema "integer")

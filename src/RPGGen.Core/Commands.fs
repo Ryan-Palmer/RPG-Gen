@@ -124,26 +124,6 @@ let skillName (skill: Skill) =
             string letter)
     |> String.concat ""
 
-let private allSkills =
-    [ Acrobatics
-      AnimalHandling
-      Arcana
-      Athletics
-      Deception
-      History
-      Insight
-      Intimidation
-      Investigation
-      Medicine
-      Nature
-      Perception
-      Performance
-      Persuasion
-      Religion
-      SleightOfHand
-      Stealth
-      Survival ]
-
 let private characterCandidate (character: Character) =
     { Value = character.Id
       Shown = character.Name
@@ -434,7 +414,7 @@ let private give (world: World) (actor: Character) (phrase: string) =
     |> Option.defaultValue (Error "say who gets it: /give <item> to <character>")
 
 let private skillCandidates =
-    allSkills
+    Rules.skills
     |> List.map (fun skill ->
         { Value = skill
           Shown = skillName skill
@@ -819,7 +799,7 @@ let private forActor (world: World) (actor: Character) =
     let party = world.Party |> List.choose world.Characters.TryFind
 
     let skills =
-        allSkills
+        Rules.skills
         |> List.sortBy (fun skill -> if actor.SkillProficiencies.Contains skill then 0 else 1)
         |> List.map (fun skill ->
             { Value = skillName skill

@@ -1,0 +1,53 @@
+# One list of checks (#351)
+
+The Interpreter often writes a plain Strength check for a climb, and the hero's Athletics is lost. A new name for the plain check
+cured that and took the plain check away from raw force (`plain-check-name.md`, section 6). This note is the second try.
+
+## 1. The cause, and the change
+
+Today the model picks a kind of check (`SkillCheck`, `AbilityCheck`, `SavingThrow`) and then the skill or the ability. When it picks
+the kind, it has not named the skill yet. The odds show that it wants to write neither name there, or that it likes `AbilityCheck`
+for its own sake.
+
+**The change:** `check` is one name from one list: the 18 skills, the 6 abilities, and `SavingThrowStrength` to `SavingThrowCharisma`.
+Athletics and Strength stand side by side, and choosing one is the whole decision.
+
+- Every choice is a string. A bare string among objects would always be chosen (`Turn.fs`), so the saves are names too. "Saving"
+  is also the word the model reached for where it wanted a save.
+- The names that share a beginning (Perception, Persuasion and Performance; Insight and Investigation) shared it before.
+- **Code:** the list is `Rules.checkNames`. `Schema.fs` offers it, and `Json.fs` reads it. Core and the stored stories keep
+  `CheckKind` in its old shape, and both shapes are read.
+- **Prompts:** the Check lines of the Interpreter and the orders call name the checks in place of the three kinds.
+- **Schema:** the Interpreter's goes from 5,515 to 3,745 characters on the first seen line (32% shorter). Only the checks differ.
+- **Cassettes:** `compass` and `skirmish` must be recorded again, since the prompts and schemas change.
+
+## 2. The sets
+
+The same as before: `spikes/skill-351/seen.tsv` (140 lines) and `blind.tsv` (162 lines, never run). I have read the written half of
+the blind lines, but no answer to any of them. Each arm's requests are made by its own build (`requests.fsx`; head is v2
+f219c41d), and `replay.fsx` asks them turn about, once, at temperature 0.
+
+## 3. Marks (written before any run)
+
+**Two errors, two bars.** A hero with Athletics who climbs on bare Strength loses 2 to 6 points of their own on the roll: the player
+chose that training, and it is taken away. A heave read as Athletics gives a trained hero those points where a strict DM would not, and
+costs an untrained hero nothing. The rules also let Athletics break things. So a lost skill may happen on 1 line in 10, and raw force
+may be read as a skill on half of its lines.
+
+| | Seen (30 / 16 / 12 / 82) | Blind (41 / 27 / 10 / 84) |
+|---|---|---|
+| 1. Athletics and Acrobatics lines written plain | at most 3 | at most 4 |
+| 2. The same lines with the right skill | at least 24, and no fewer than head | at least 33, and no fewer than head |
+| 3. Raw force written plain | at least 8 | at least 14 |
+| 4. Both groups: no roll, no act or no answer | at most 1 more than head | at most 1 more than head |
+| 5. Both groups: a saving throw | at most 1 more than head | at most 1 more than head |
+| 6. Another skill: right | at most 1 fewer than head | at most 1 fewer than head |
+| 7. No roll needed: rolls | at most 2 more than head | at most 2 more than head |
+
+If head writes fewer than 5 of the Athletics and Acrobatics lines plain, the set cannot show the cure, and that is the result.
+
+**The blind set** runs once, only if every seen mark holds. Then the **guards**, head against new, three repeats: `labelled` on the
+tuning set, `--set confirm` and `--set fight-orders`. No class loses more than 2 items by `compare`. The guards run as play does, at
+temperature 0.2.
+
+A mark that fails is recorded and not moved.
