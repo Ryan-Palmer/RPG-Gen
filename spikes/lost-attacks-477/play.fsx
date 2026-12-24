@@ -65,7 +65,7 @@ let turns =
         way, row[5], $"{run}/{scenario}/{seed}/{number}/{row[4]}", row[7], (if way = "set" then withoutClubs pages else pages))
 
 // "four": only the four real cases, as the server plays them (the replay with the fix).
-let turns = if args[0] = "four" then List.truncate 4 turns else turns
+let chosen = if args[0] = "four" then List.truncate 4 turns else turns
 
 match args[0] with
 | "four"
@@ -85,7 +85,7 @@ match args[0] with
     let engine = Shared.create (Cassette.httpClient Cassette.Live) Llm.defaults
     let mode = (ModelGuard.detect "before the replay").Result
 
-    for way, name, key, line, pages in turns do
+    for way, name, key, line, pages in chosen do
         let header: StoryHeader =
             { LogVersion = Store.currentLogVersion
               Id = key
