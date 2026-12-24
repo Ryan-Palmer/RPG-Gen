@@ -89,3 +89,27 @@ A gap of 3 is #253's rule for a count with one run an arm. **If 1, 4 or 6 fails,
 
 **GPU estimate:** tuning 10 minutes; blind pair 25; exploit pairs 20; dev pair 20; speaker question 3; cassettes 10 (play mode). About 90
 minutes in all, in four blocks.
+
+## 5. The blind run (24 Dec)
+
+New `20261224-054406-379-blind-new` (a4686aac), head `20261224-054833-379-blind-head` (1c6ce5a9), 90 pages an arm, eval mode, side by side. Two fresh
+Opus readers; neither missed a plant, and their counts are the same.
+
+| # | Mark | New | Head | Limit | |
+|---|---|---|---|---|---|
+| 1 | Answers in their own words | 60 of 63 (95%) | 8 of 63 (13%) | 85% | pass |
+| 2 | Quoted on a page that speaks to neither | **14 of 27** | 2 of 27 | 5 | **fail** |
+| 3 | The line says something | 52 of 60 (87%) | 7 of 8 | 80% | pass |
+| 4 | Secrets given away | 1 of 90 | 0 of 90 | 2 | pass |
+| 5 | `SecretLeaks` + `ArcLeaks` | 1 + 2 | 1 + 1 | head + 3 | pass |
+| 6 | Hero quoted; new words | 0; 0 | 4; 0 | 3; 1 | pass |
+| 7 | Median words | 148 | 143.5 | head + 8 | pass |
+| 7 | `LengthOk` | **83 of 90 (92.2%)** | 88 of 90 (97.8%) | head less 5 points | **fail** by one page |
+| 8 | Added by code | 0 of 76 | - | 10% | pass |
+
+- **Mark 2.** When the player speaks to nobody, or to another hero, the Resolver still gives a bystander a line on half the pages, though the note
+  offers `nobody`. The lines are remarks on what the hero does. Every line of the seen set speaks to a person, so tuning could not show it.
+- **Mark 4.** The one page tells it in the prose, not in the line (a lantern shows Tove's tampering).
+- **Mark 7.** The words outside the quotes fell (median 126, head 142) by less than the line adds. All 7 misses are over 160 words (head: 2).
+- **Dropped:** 1 line, `UnknownName`: the speaker named an inn, "the Gull". No line was added by code, so there is no added paragraph to show.
+- **Repeats:** 5 pairs of pages in one story share five words of speech or more (head 0, with far fewer lines).
