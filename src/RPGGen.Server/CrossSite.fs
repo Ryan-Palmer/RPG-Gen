@@ -1,5 +1,5 @@
-/// Requests that change a story are refused when another site sends them (#305): a page open in the same browser can
-/// reach 127.0.0.1. One check, ahead of every route and WebSocket.
+/// Requests that another site sends are refused (#305, #460): a page open in the same browser can reach 127.0.0.1, where
+/// a read may start a model call. One check, ahead of every file, route and WebSocket.
 module RPGGen.Server.CrossSite
 
 open System
@@ -15,40 +15,38 @@ let private header (request: HttpRequest) (name: string) =
     | value -> Some value
 
 /// `localhost` or an address, never a name: a site can point its own name at 127.0.0.1 (DNS rebinding), and its
-/// requests then carry an Origin that matches their Host.
+/// requests are then the book's own to the browser. A read of that kind carries neither header below, only the Host.
 let private addressedDirectly (host: HostString) =
     host.Host = "localhost" || fst (IPAddress.TryParse(host.Host.Trim('[', ']')))
 
-/// Whether `request` is another site's and may change something. Reading is left alone: a browser keeps one site from
-/// reading another's answers. A WebSocket counts as changing, since no such rule covers it. A request with neither
-/// header is no browser's (a script, a test), and passes.
-let refuses (request: HttpRequest) (isSocket: bool) : bool =
-    let reads =
-        HttpMethods.IsGet request.Method
-        || HttpMethods.IsHead request.Method
-        || HttpMethods.IsOptions request.Method
+/// A link followed to the book from elsewhere: the whole window goes there, not a frame, and not to a route of the API.
+let private opensBook (request: HttpRequest) =
+    HttpMethods.IsGet request.Method
+    && header request "Sec-Fetch-Mode" = Some "navigate"
+    && header request "Sec-Fetch-Dest" = Some "document"
+    && not (request.Path.StartsWithSegments(PathString "/api"))
 
-    if reads && not isSocket then
-        false
-    else
-        match header request "Origin", header request "Sec-Fetch-Site" with
-        | None, None -> false
-        | origin, site ->
-            // "none" is the reader's own doing (an address typed); "same-site" is another port, so another app.
-            let elsewhere = site |> Option.exists (fun site -> site <> "same-origin" && site <> "none")
-            let own = $"{request.Scheme}://{request.Host.Value}"
+/// Whether `request` is another site's, or was sent to a name. One with neither header is a script's or a test's, and
+/// passes when it is sent to an address.
+let refuses (request: HttpRequest) : bool =
+    // "none" is the reader's own doing (an address typed); "same-site" is another port, so another app.
+    let elsewhere =
+        header request "Sec-Fetch-Site"
+        |> Option.exists (fun site -> site <> "same-origin" && site <> "none")
 
-            let otherOrigin =
-                origin
-                |> Option.exists (fun origin -> not (String.Equals(origin, own, StringComparison.OrdinalIgnoreCase)))
+    let own = $"{request.Scheme}://{request.Host.Value}"
 
-            elsewhere || otherOrigin || not (addressedDirectly request.Host)
+    let otherOrigin =
+        header request "Origin"
+        |> Option.exists (fun origin -> not (String.Equals(origin, own, StringComparison.OrdinalIgnoreCase)))
 
-/// The check as middleware: put it after UseWebSockets (it asks whether a request is one) and ahead of the routes.
+    not (addressedDirectly request.Host) || ((elsewhere || otherOrigin) && not (opensBook request))
+
+/// The check as middleware: put it ahead of the files and the routes.
 let guard (app: IApplicationBuilder) =
     app.Use(
         Func<HttpContext, RequestDelegate, Task>(fun ctx next ->
-            if refuses ctx.Request ctx.WebSockets.IsWebSocketRequest then
+            if refuses ctx.Request then
                 Replies.problem
                     403
                     "this request came from another site, or did not use an address of this computer"

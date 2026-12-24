@@ -328,6 +328,29 @@ let tests =
               Expect.equal given.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "old-tam")) "his now"
           }
 
+          test "nor does it go to another hero: asked for bread, she keeps her dagger (#457)" {
+              let take = TransferItem(ItemId "mira-dagger", Destination "bram")
+
+              let handed beat =
+                  attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { answer [ SetFact("tide", "out"); take ] with
+                          Beat = beat }
+
+              let shared = handed "Mira breaks her bread and hands Bram the bigger half."
+              Expect.isEmpty shared.Rejected "nothing to repair"
+              Expect.equal shared.Resolution.Ops [ SetFact("tide", "out") ] "not among the ops that stand"
+              Expect.equal (shared.Untold |> List.map _.Op) [ take ] "left out, with its reason"
+              Expect.equal shared.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "mira")) "still hers"
+              Expect.equal (Nets.droppedAs "untolddropped" shared.Dropped) [ take ] "counted"
+
+              let given = handed "Mira hands Bram her dagger."
+              Expect.isEmpty given.Untold "told, so it goes"
+              Expect.equal given.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "bram")) "his now"
+          }
+
           test "a thing taken and made again is dropped once, under its own counter (#411)" {
               let horn destination =
                   CreateItem
