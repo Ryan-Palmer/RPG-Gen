@@ -232,6 +232,20 @@ let tests =
               accepted world page [ ChangeGold(bramId, 50) ]
           }
 
+          test "one member's coin reaches another, whoever's act was refused; coin nobody paid does not (#465)" {
+              for page in [ puppet; [ noRoll miraId; impossible bramId "Bram knows no spells" ] ] do
+                  let give = [ ChangeGold(miraId, -5); ChangeGold(bramId, 5) ]
+                  accepted world page give
+                  accepted world page (List.rev give)
+                  rejectedAmong world page [ ChangeGold(miraId, -5); ChangeGold(bramId, 6) ] |> ignore
+
+                  rejectedAmong world page [ ChangeGold(miraId, -5); ChangeGold(tamId, 5); ChangeGold(bramId, 5) ]
+                  |> ignore
+
+                  let much = [ ChangeGold(miraId, -100000); ChangeGold(bramId, 100000) ]
+                  Expect.hasLength (rejections world page much) 2 "she has not got it, so he gets nothing"
+          }
+
           test "look-alikes: coin for an unrefused member, a purchase, a small find after a failed check" {
               // Bram pockets the silver while Mira's act is refused.
               accepted world [ impossible miraId "Mira has no weapon"; noRoll bramId ] [ ChangeGold(bramId, 5) ]

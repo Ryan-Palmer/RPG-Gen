@@ -189,6 +189,28 @@ let tests =
               Expect.equal (refusedOn owing id [ much; hand ] |> List.map fst) [ much ] "his debt, written backwards"
           }
 
+          test "nothing is paid for a thing that was refused (#465)" {
+              let no: Asked.Answer =
+                  { Ask =
+                      { Person = tam
+                        Favour = Asked.Favour.Thing lamp
+                        Open = true
+                        Named = true }
+                    Yes = false }
+
+              let refused = refused (fun denials -> { denials with Answer = Some no })
+              let pay, paid = ChangeGold(mira, -1), ChangeGold(tam, 1)
+
+              for ops in [ [ pay; hand ]; [ pay; paid; hand ]; [ hand; paid; pay ] ] do
+                  Expect.equal (refused ops) ops "neither the thing nor the coin"
+
+              let made = gear "Lamp" "mira"
+              Expect.equal (refused [ pay; made ]) [ pay; made ] "nor for one made in its place"
+              Expect.equal (refused [ pay; hand; gear "Rope" "mira" ]) [ hand ] "she bought a rope"
+              Expect.equal (refused [ pay; ChangeGold(CharacterId "bram", 1); hand ]) [ hand ] "a share"
+              Expect.equal (refused [ pay; paid ]) [] "a gift of coin alone"
+          }
+
           test "what a person told of is asked of them again: a no still holds its own refusal" {
               let no: Asked.Answer =
                   { Ask =
