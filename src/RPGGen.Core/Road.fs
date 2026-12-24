@@ -350,7 +350,7 @@ let private pass (rng: Rng) (world: World) (through: LocationId list) (marching:
 let private halfDay = day / 2
 
 /// The foes a road may have, with a look for each: they fit any world that has roads.
-let private foes =
+let foes =
     [ "wolf", Pronouns.It, "a lean grey wolf", [ "Grey Wolf"; "Scarred Wolf"; "Young Wolf" ]
       "bandit",
       Pronouns.They,

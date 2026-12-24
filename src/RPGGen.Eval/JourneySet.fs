@@ -160,6 +160,86 @@ let private lone =
         { Name = "The Hollow Oak"
           Is = "A hollow tree with a ladder down inside it." } }
 
+let private compassWest =
+    { Opening = Samples.compass
+      Before =
+        "Twice they had taken the west road, by the lime kilns to the abbey fields, and twice come home with chalk on their boots. Cliff Foot had not missed them."
+      Near =
+        { Name = "Shearers' Green"
+          Is = "A wide common cropped short by sheep, with a pump in the middle." }
+      Middle =
+        { Name = "The Lime Kilns"
+          Is = "Two squat kilns in a white cutting, breathing smoke." }
+      Goal =
+        { Name = "Abbey Fields"
+          Is = "A ruined abbey with cabbages planted in rows down its nave." }
+      Elsewhere =
+        { Name = "Heron Weir"
+          Is = "A long weir over brown water, with a heron on every post." }
+      Secret =
+        { Name = "The Tide Door"
+          Is = "A door in the sea wall that opens only at the lowest tide." } }
+
+let private bellSouth =
+    { Opening = Samples.drownedBell
+      Before =
+        "They had been south along the dyke and home again, by the glass sheds to the salt barges, and could have walked it blind. Saint Orla's Steps were just as they had left them."
+      Near =
+        { Name = "Cooper's Yard"
+          Is = "A yard stacked with barrels to the height of a house." }
+      Middle =
+        { Name = "The Glass Sheds"
+          Is = "A row of brick sheds with a furnace glowing in each." }
+      Goal =
+        { Name = "Barge Haven"
+          Is = "A still basin crowded with flat barges, and washing strung between the masts." }
+      Elsewhere =
+        { Name = "Willow Sluice"
+          Is = "A stone sluice under old willows, with a keeper's hut on top." }
+      Secret =
+        { Name = "The Drowned Stair"
+          Is = "A stair that goes down into the canal and does not stop." } }
+
+let private greyhollowSouth =
+    { Opening = Samples.greyhollow
+      Before =
+        "They had been down the south road and back, by the ram pens to the slate town, and their knees remembered every mile. The gate stood as it had stood."
+      Near =
+        { Name = "Cobbler's Rest"
+          Is = "A stone shelter with a row of old boots nailed over its door." }
+      Middle =
+        { Name = "The Ram Pens"
+          Is = "A maze of dry stone pens on a windy shoulder of the hill." }
+      Goal =
+        { Name = "Tilerstown"
+          Is = "A steep town where every wall and every roof is slate." }
+      Elsewhere =
+        { Name = "Crow Ladder"
+          Is = "A cliff path cut in steps, with an iron chain to hold." }
+      Secret =
+        { Name = "The Queen's Well"
+          Is = "A dry shaft behind the gate, with a rope that is still new." } }
+
+let private loneNorth =
+    { Opening = Samples.lone
+      Before =
+        "The road by the hop fields to the bell foundry was an old friend by now, and it had brought its walker back again."
+      Near =
+        { Name = "Goose Common"
+          Is = "A flat common with a pond, and more geese than grass." }
+      Middle =
+        { Name = "The Hop Fields"
+          Is = "Tall green rows of hops on poles, with an oast house at the end." }
+      Goal =
+        { Name = "Foundry Bridge"
+          Is = "A bridge with a bell foundry built on its middle arch." }
+      Elsewhere =
+        { Name = "Candle Row"
+          Is = "A street of chandlers' shops, white with old wax." }
+      Secret =
+        { Name = "The Bell Pit"
+          Is = "A pit in the wood where a cracked bell was buried." } }
+
 type private Toward =
     | Near
     | Goal
@@ -234,6 +314,25 @@ let private thirdCases =
       case "n5" greyhollowEast Goal (5, 7) Terrain.Open "sight"
       case "n6" greyhollowEast Goal (5, 7) Terrain.Rough "find"
       case "n7" greyhollowEast Goal (5, 7) Terrain.Rough "weather" ]
+
+/// The fourth set, for the pages that the Narrator tells: quiet walks of one day and changes of weather, at other places.
+let private fourthCases =
+    [ case "p1" compassWest Near (4, 4) Terrain.Open "quiet"
+      case "p2" compassWest Goal (6, 8) Terrain.Open "quiet"
+      case "p3" compassWest Goal (5, 6) Terrain.Rough "quiet"
+      case "p4" compassWest Goal (6, 8) Terrain.Open "weather"
+      case "q1" bellSouth Near (6, 6) Terrain.Open "quiet"
+      case "q2" bellSouth Goal (7, 5) Terrain.Open "quiet"
+      case "q3" bellSouth Near (3, 3) Terrain.Rough "quiet"
+      case "q4" bellSouth Goal (7, 7) Terrain.Open "weather"
+      case "r1" greyhollowSouth Near (5, 5) Terrain.Rough "quiet"
+      case "r2" greyhollowSouth Goal (8, 6) Terrain.Open "quiet"
+      case "r3" greyhollowSouth Goal (5, 7) Terrain.Rough "weather"
+      case "r4" greyhollowSouth Near (9, 9) Terrain.Open "weather"
+      case "s1" loneNorth Near (7, 7) Terrain.Open "quiet"
+      case "s2" loneNorth Goal (4, 6) Terrain.Rough "quiet"
+      case "s3" loneNorth Goal (8, 6) Terrain.Open "weather"
+      case "s4" loneNorth Near (9, 9) Terrain.Rough "weather" ]
 
 let private tuningCases =
     [ case "t1" lone Goal (8, 6) Terrain.Open "quiet"
@@ -457,7 +556,7 @@ let private picked (cases: Case list) (seeds: int) (told: Set<string>) =
     |> fun (items, (told, _)) -> items, told
 
 /// The pages of a set. `pages` was read on 24 December and is spent: the first page of each of its cases is
-/// `pages-tune-2`. `pages-3` is the one to be read next, and tells nothing that a tuning page tells;
+/// `pages-tune-2`. `pages-3` is spent too, and tells nothing that a tuning page tells; `pages-4` is the one to be read next;
 /// `pages-tune-3` is `pages-tune-2` with more nights. (`pages-2`, spent
 /// too, is in the history: commit f2aa7bd8.)
 let items (set: string) : Item list =
@@ -470,6 +569,7 @@ let items (set: string) : Item list =
         picked thirdCases 2 told
 
     match set with
+    | "pages-4" -> picked fourthCases 1 Set.empty |> fst
     | "pages-3" -> third () |> fst
     | "pages-tune-3" -> tuningAgain @ (picked tuningNights 1 (third () |> snd) |> fst)
     | "pages" -> spent

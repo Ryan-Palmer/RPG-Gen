@@ -1,6 +1,6 @@
 /// A page that is only a journey (#348, docs/design/travel.md section 13): Core has moved the party, passed the time and
 /// rolled what stops them, so code writes the beat, the summary and the shot. Each page has one author: code tells the whole
-/// of one with an encounter from the road table or with a night, the Narrator the whole of any other.
+/// of one with foes ahead, an encounter from the road table or a night, the Narrator the whole of any other.
 module RPGGen.Engine.JourneyStep
 
 open System
@@ -116,12 +116,53 @@ let private nightsTold (way: int) (first: int) (nights: int) =
     | 2 -> $"{firstNight} The next day was all walking, and ended in another camp."
     | _ -> $"{firstNight} {opening (howMany (nights - 1))} more days were all walking, each with a camp at its end."
 
-/// Whether code told the page of these events: a journey with an encounter from the road table, or with a night.
+/// Foes seen ahead: that they are a danger, how far off, and that nothing has happened yet. `way`: which of three ways to
+/// say it. `isKnown`: the party has met them on an earlier page.
+let private danger (way: int) (isKnown: Character -> bool) (foes: Character list) =
+    // Foes of the road's own have a kind, by their look, and names that describe them ("Grey Wolf").
+    let kinds =
+        foes
+        |> List.map (fun foe ->
+            Road.foes |> List.tryPick (fun (kind, _, look, _) -> if foe.Concept = look then Some kind else None))
+
+    let who =
+        List.zip foes kinds
+        |> List.map (fun (foe, kind) ->
+            let look = foe.Visual.Trim().TrimEnd '.'
+
+            match kind with
+            | Some _ -> (if isKnown foe then "the " else "a ") + foe.Name.ToLowerInvariant()
+            // A foe of the story's own, left by a road, is shown by its own look.
+            | None when look.StartsWith "a " || look.StartsWith "an " -> $"{inside foe.Name}, {look},"
+            | None -> inside foe.Name)
+        |> String.concat " and "
+
+    match List.distinct kinds, way % 3 with
+    | [ Some "wolf" ], 0 ->
+        $"Some way ahead, {who} stood across the road, lean and low to the ground, and did not give way. That was how wolves stood before a hunt. Nothing had sprung yet."
+    | [ Some "wolf" ], 1 ->
+        $"{opening who} had come out onto the road some way ahead, lean and hungry, and had caught the scent of travellers. The next move might be a rush. So far there was only the stare."
+    | [ Some "wolf" ], _ ->
+        $"A low growl came from some way ahead, where {who} stood on the road, lean and bristling. Teeth were showing. Nobody had been bitten yet."
+    | [ Some "bandit" ], 0 ->
+        $"Some way ahead, {who} stood in the middle of the road, in patched leather, with a cloth over the lower face. It could only be a robbery in the making. Nobody had called out yet, and no weapon was drawn."
+    | [ Some "bandit" ], 1 ->
+        $"The road was watched. Some way ahead, {who} waited beside it to rob whoever came by, in patched leather, with a cloth pulled up to the eyes. So far there had been no word and no blow."
+    | [ Some "bandit" ], _ ->
+        $"Patched leather, and a cloth over the lower face so that nobody could swear to it afterwards: {who} meant to rob the next travellers on that road, and here they came. There was still some way between the two sides, and nothing had happened yet."
+    | _, 0 -> $"Some way ahead, {who} stood on the road, and meant harm. Nothing had happened yet."
+    | _, 1 ->
+        $"{opening who} had the road ahead, still some way off, and meant harm to whoever came along it. So far nobody had come closer."
+    | _ ->
+        $"The road ahead was not safe. Some way off, {who} had seen the travellers and did not make room. It had not come to blows yet."
+
+/// Whether code told the page of these events: a journey with foes ahead, an encounter from the road table or a
+/// night.
 let private isByCode (events: Event list) =
     events |> List.exists _.IsRoadTaken
     && events
        |> List.exists (function
-           | RoadStopped stop -> stop.Row.IsSome
+           | RoadStopped stop -> not stop.Kind.IsWeather
            | event -> event.IsLongRestEnded)
 
 /// The page as code makes it, and the note for the Narrator who is to tell it; None: code has told it.
@@ -253,24 +294,19 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                 match rowOf after stop |> Option.bind _.Told with
                 // What the later pages know of it is what the page says.
                 | Some told -> $"{summary} {told}", $"{there} {told}", None
-                | None when nights = 0 ->
-                    $"{summary} {text}", "", Some(RoadPrompts.stopNote stop.Kind.IsThreat (nameOf stop.Place))
-                | None when stop.Kind.IsWeather ->
+                | None when stop.Kind.IsThreat ->
+                    // Counted over the threats alone, so that no two in a row are told in the same way.
+                    let before' = before.Stops |> List.filter _.Kind.IsThreat |> List.length
+
+                    let told =
+                        Encounter.foesAt after stop.Place
+                        |> danger (int (header.Seed % 3UL) + before') (fun foe -> before.Characters.ContainsKey foe.Id)
+
+                    $"{summary} {text}", $"{there} {told}", None
+                | None when nights = 0 -> $"{summary} {text}", "", Some(RoadPrompts.weatherNote (nameOf stop.Place))
+                | None ->
                     $"{summary} {text}",
                     $"{there} The weather changed. There was {after.Weather} now, and the walk came to a halt beside the road.",
-                    None
-                | None ->
-                    let foes =
-                        Encounter.foesAt after stop.Place
-                        |> List.map (fun foe ->
-                            if before.Characters.ContainsKey foe.Id then
-                                foe.Name
-                            else
-                                $"a {foe.Name.ToLowerInvariant()}")
-                        |> listed
-
-                    $"{summary} {text}",
-                    $"{there} There was danger on the road ahead: {foes}. It was seen in time, and was still some way off.",
                     None
 
             $"The party leaves {start} on the road to {goal}.{past}{camped} {onTheWay} {stopped}",
@@ -304,12 +340,16 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
 
                     let seen = PlayersView.seenOn pages events arrival after
 
-                    if words = "" || words = arrival || PlayersView.namesHidden seen words then
-                        "."
-                    elif words.StartsWith "A " || words.StartsWith "An " || words.StartsWith "The " then
-                        $": {words[..0].ToLowerInvariant()}{words[1..].TrimEnd '.'}."
-                    else
-                        $". {words.TrimEnd '.'}."
+                    // A word that is part of a name keeps its capital.
+                    let isName =
+                        Seq.append
+                            (after.Locations.Values |> Seq.map _.Name)
+                            (after.Characters.Values |> Seq.map _.Name)
+                        |> Seq.exists (_.Split(' ') >> Array.contains (words.Split(' ')[0]))
+
+                    if words = "" || words = arrival || PlayersView.namesHidden seen words then "."
+                    elif isName && not (words.StartsWith "The ") then $": {words.TrimEnd '.'}."
+                    else $": {words[..0].ToLowerInvariant()}{words[1..].TrimEnd '.'}."
 
                 let came =
                     match way % 3 with

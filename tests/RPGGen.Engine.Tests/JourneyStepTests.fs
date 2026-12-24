@@ -196,7 +196,13 @@ let tests =
                   Expect.isMatch page.Narration "Far Ford(, at \\w+)?: a ford of flat stones\\.$" "its first sentence"
 
               for page in arrivalAt "Three huts by the water." do
-                  Expect.stringEnds page.Narration "Far Ford. Three huts by the water." "a sentence of its own"
+                  Expect.isMatch
+                      page.Narration
+                      "Far Ford(, at \\w+)?: three huts by the water\\.$"
+                      "no verb, so no sentence of its own"
+
+              for page in arrivalAt "Far End smokes on the other bank." do
+                  Expect.stringEnds page.Narration ": Far End smokes on the other bank." "a name keeps its capital"
 
               for page in arrivalAt "" do
                   Expect.isMatch page.Narration "Far Ford(, at \\w+)?\\.$" "nothing to show"
@@ -249,8 +255,15 @@ let tests =
 
                       for CharacterId person in page.Cast.Value do
                           Expect.stringContains state $"[{person}]" $"{id}: who is there"
+                  | None when stop.Kind.IsThreat ->
+                      Expect.isNone note "code tells it"
+                      Expect.isMatch page.Narration "(ay ahead|some way between)" "how far off"
+                      Expect.isMatch page.Narration "(yet|only the stare|no blow)" "and nothing has happened"
+
+                      for foe in Encounter.foesAt after stop.Place do
+                          Expect.stringContains page.Narration (foe.Name.ToLowerInvariant()) "who"
                   | None ->
-                      Expect.isTrue (stop.Kind.IsThreat || stop.Kind.IsWeather) "code's own"
+                      Expect.isTrue stop.Kind.IsWeather "the only other"
                       Expect.equal page.Narration "" "the Narrator tells it"
 
                       Expect.stringContains
@@ -259,15 +272,52 @@ let tests =
                           "the choice is the player's"
           }
 
-          test "a threat after a night is told by code: the foes, and that there is room" {
+          test "a threat after a night is told by code: the foes, and how far off" {
               let page =
                   [ 1UL .. 3000UL ]
                   |> List.map (fun seed -> draftWith seed (pagesWith [ road 33 ]) |> fst)
                   |> List.find (fun page ->
                       page.Events |> List.exists _.IsLongRestEnded && stopIn page |> Option.exists _.Kind.IsThreat)
 
-              Expect.stringContains page.Narration "danger on the road ahead: a " "who"
-              Expect.stringContains page.Narration "seen in time" "and not upon them"
+              Expect.isMatch page.Narration "(ay ahead|some way between)" "how far off"
+          }
+
+          test "two threats in a row are told in two ways, for each kind of foe" {
+              let earlier kind =
+                  RoadStopped
+                      { Place = LocationId "old-spot"
+                        From = LocationId "old-from"
+                        Next = LocationId "old-next"
+                        Kind = kind
+                        Row = None
+                        Goal = LocationId "old-next"
+                        At = GameTime 0 }
+
+              // The page's last sentences: from the foes on.
+              let told seed before =
+                  let page =
+                      draftWith seed (pagesWith (road 8 :: before @ [ earlier RoadKind.Sight; TimeAdvanced(48 * 60) ]))
+                      |> fst
+
+                  match stopIn page with
+                  | Some stop when stop.Kind.IsThreat -> Some(page.Narration.Split(". ") |> Array.last)
+                  | _ -> None
+
+              let pairs =
+                  [ 1UL .. 1500UL ]
+                  |> List.choose (fun seed ->
+                      Option.map2
+                          (fun first second -> first, second)
+                          (told seed [ earlier RoadKind.Weather ])
+                          (told seed [ earlier RoadKind.Threat ]))
+
+              Expect.isGreaterThan pairs.Length 20 "enough of them"
+              Expect.all pairs (fun (first, second) -> first <> second) "never alike"
+
+              Expect.hasLength
+                  (pairs |> List.collect (fun (first, second) -> [ first; second ]) |> List.distinct)
+                  6
+                  "three ways for wolves, three for robbers"
           }
 
           test "no two pages in a row that code tells begin in the same way, nor tell the same weather" {

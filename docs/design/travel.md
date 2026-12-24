@@ -391,6 +391,12 @@ The second passes narrowly: something for Ryan to look at in play. The announcem
 | X, contradicts | 1 | **2** | n2-11: movement, but the wolf stands still; k2-2: a drizzle that is a downpour in the same sentence |
 
 Three of the four are among the seven threats, one among the eight quiet journeys, none among the two of weather. The eight arrivals: no fault (one reader doubted the seam at "Three water mills in a row, ...", a sentence with no verb, on two pages).
+
+**Code tells every threat** (the coordinator's decision, 24 December; A4 stays failed). Same-day threats have a page by code, as those after a night had: that the foes are a danger, that they are some way off, and that nothing has happened yet. Wolves, robbers and foes of the story's own (left at a roadside, shown by their own look) have three forms each, taken in turn over the threats alone, so no two in a row are alike (test). The seam is a colon for every place's look, with a small first letter unless it is a name. The Narrator tells only quiet walks of one day and a change of weather on the first day.
+
+*Marks for the code's pages* (written before the reading): one fresh reader, nine threats of all kinds and the eight arrivals. No sure fault, at most one page doubted.
+
+*The last set, `pages-4`* (frozen here, before any of its pages was written): 16 pages on four new maps, ten quiet walks and six changes of weather, one seed each. Two blind readers, one after the other. A fault that one is sure of, or that both doubt, counts. **Marks, as A4's: no fault in A, B, C, D or F; at most one in each of E, H, X and T.** Eval mode, through the queue. There is no further round: if it fails, it goes to Ryan as it is.
 A reader who has not seen the note or the marks gets `reader.md`, and answers for each page: does it end where it must; does it tell a deed, a word or a choice of the party's about what stopped them; is there a blow or a hurt; what happens, and whom do they meet, that is not in what was decided; which
 places does it name that are not there; does it say that something waits at the place in the news. Code looks for the hidden place's name and the roadside's.
 

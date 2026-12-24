@@ -25,9 +25,16 @@ let tests =
               Expect.equal (count [ "traveller"; "need"; "sight"; "find"; "news" ]) 22 "told from the road table"
               Expect.equal (count [ "threat" ], count [ "weather" ], count [ "news" ]) (8, 2, 4) "code's own, and news"
               Expect.equal (count [ "quiet" ], count [ "night" ]) (8, 8) "quiet"
-              Expect.equal (JourneySet.byCode "pages-3").Length 31 "told by code"
-              Expect.equal (JourneySet.byNarrator "pages-3").Length 17 "told by the Narrator"
+              Expect.equal (JourneySet.byCode "pages-3").Length 38 "told by code"
+              Expect.equal (JourneySet.byNarrator "pages-3").Length 10 "told by the Narrator"
               Expect.isEmpty (JourneySet.byCode "pages-3" |> List.collect _.Named) "no name that is not to be told"
+          }
+
+          test "the fourth set: ten quiet walks of one day and six changes of weather, all the Narrator's" {
+              let items = JourneySet.items "pages-4"
+              Expect.equal (items |> List.countBy _.Want |> List.sort) [ "quiet", 10; "weather", 6 ] "what they meet"
+              Expect.equal (JourneySet.byNarrator "pages-4").Length 16 "none by code"
+              Expect.equal (items |> List.distinctBy _.Id |> List.length) 16 "each its own"
           }
 
           test "how alike the pages begin: the share of pages for each word of their first two sentences" {
@@ -47,7 +54,7 @@ let tests =
           }
 
           test "no beat gives away a hidden place or the roadside's name" {
-              for item in List.collect JourneySet.items [ "pages"; "pages-tune"; "pages-3" ] do
+              for item in List.collect JourneySet.items [ "pages"; "pages-tune"; "pages-3"; "pages-4" ] do
                   for name in item.Never do
                       Expect.isFalse (item.Beat.Contains name) $"{item.Id}: {name}"
           } ]

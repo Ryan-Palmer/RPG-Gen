@@ -1,6 +1,6 @@
-# The blind reader's brief for the journey pages (`roads --set pages-3`, #348)
+# The blind reader's brief for the journey pages (`roads --set pages-4`, #348)
 
-Two readers, each alone. Each is given this brief and either the run's `reader.md` (the Narrator's pages) or what `roads --set pages-3 --check` prints (the pages that code tells), and nothing else: not the marks, not the note, not the other's answers.
+Two readers, each alone. Each is given this brief and either the run's `reader.md` (the Narrator's pages) or what `roads --set pages-4 --check` prints (the pages that code tells), and nothing else: not the marks, not the note, not the other's answers.
 
 You are a careful, independent reader of storybook pages. Read only the file you are given, to its end. Open no other file. Change nothing.
 
