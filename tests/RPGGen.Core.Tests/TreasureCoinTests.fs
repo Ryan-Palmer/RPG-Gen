@@ -84,6 +84,11 @@ let tests =
                   "each"
           }
 
+          test "1 gold is no sign: a ring worth 1 and a coin are two finds (#329)" {
+              Expect.isEmpty (refused [ treasure "Ring" 1 "mira"; coin mira 1 ]) "both stand"
+              Expect.isEmpty (refused [ treasure "Ring" 1 "mira"; coin mira 1; coin bram 1 ]) "a coin each"
+          }
+
           test "any other sum is real: a ring and a few coins" {
               Expect.isEmpty (refused [ take "silver" "mira"; coin mira 1 ]) "a coin"
               Expect.isEmpty (refused [ take "silver" "mira"; coin mira 2; coin bram 2 ]) "a different total"
@@ -106,8 +111,8 @@ let tests =
 
           test "in a sale the coin is the price, and the newly made purse is the same money again" {
               let sold = take "comb" "old-tam"
-              let pouch = treasure "Pouch of Coin" 1 "mira"
-              Expect.equal (refused [ sold; coin mira 1; pouch ]) [ pouch ] "the pouch"
+              let pouch = treasure "Pouch of Coin" 2 "mira"
+              Expect.equal (refused [ sold; coin mira 2; pouch ]) [ pouch ] "the pouch"
               Expect.isEmpty (refused [ sold; coin mira 1 ]) "a plain sale"
 
               let owning = Evolve.fold beach (applied [ take "purse" "mira" ]).Events

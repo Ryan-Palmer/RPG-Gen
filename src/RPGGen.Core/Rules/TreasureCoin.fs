@@ -8,6 +8,8 @@ module RPGGen.Core.TreasureCoin
 /// that add up to it; any other sum stands (a ring and a few coins). Coin the members pay out in the answer covers as
 /// much coin up. Someone else's payment of a refused sum goes with it, or they would lose coin that nobody gets.
 /// In a sale the coin is the price, so the newly made treasure is what is refused.
+/// A worth of 1 gold is left alone: it is what most small finds are worth, so a coin beside one is no sign (#329: 17 honest
+/// finds in the saved runs).
 /// `idle`: the answer's ops that change nothing, for a purse taken again is one; `accepted`: as `Promises.duplicates`
 /// takes them; `after`: the world after them all.
 let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : (int * string) list =
@@ -23,7 +25,7 @@ let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : (
         let held =
             after.Items.Values
             |> Seq.filter (fun item ->
-                Promises.worth item > 0
+                Promises.worth item > 1
                 && not (item.Tags.Contains "destroyed")
                 && Denials.holderOf after Set.empty (Id.item item.Id) |> Option.exists party)
             |> Seq.map (fun item -> item.Id, item)
