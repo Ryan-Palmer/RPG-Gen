@@ -701,7 +701,7 @@ a:focus-visible, summary:focus-visible, input:not([type="text"]):focus-visible, 
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0 60px rgba(120, 84, 40, 0.22);
   transform: rotate(-0.35deg);
   animation: panel-in 320ms cubic-bezier(.2, .9, .3, 1);
-  font-size: clamp(13px, calc(1.95cqh * var(--text-scale)), 26px);
+  font-size: clamp(13px, calc(1.95cqh * var(--text-scale)), calc(18px * var(--text-scale)));
 }
 .panel[hidden] { display: none; }
 .panel:focus { outline: none; } /* it takes the focus when it opens; its frame already shows where it is */
@@ -1278,8 +1278,12 @@ textarea:disabled { opacity: 0.55; cursor: not-allowed; }
   .plate-frame { flex: none; height: 46vh; }
   .ribbon { min-width: 0; padding: 0 1.3em 0 0.9em; }
   .panel { position: fixed; inset: 1rem; z-index: 11; font-size: calc(15px * var(--text-scale)); } /* over the quill */
+  /* What the panel holds, then the note under it: the note takes its own room and lies over nothing. */
+  .panel:not([hidden]) { display: flex; flex-direction: column; }
+  .panel > .panel-body, .panel[data-panel="places"] > .panel-body { position: relative; inset: auto; flex: 1; min-height: 0; margin: 1.2em; }
+  .panel[data-panel="places"] > .panel-body { margin: 0; }
   .panel-note:not(:empty) {
-    display: block; position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 0.5em 1em 0.6em; text-align: center;
+    display: block; position: relative; margin: 0; padding: 0.5em 1em 0.6em; text-align: center;
     background: var(--paper-light); border-top: 1px solid rgba(43, 29, 20, 0.45); font-style: italic;
   }
   .panel-body { padding: 0.6em 0.9em 1.4em; }
@@ -1532,7 +1536,7 @@ html[data-motion="reduce"] .stage::after { content: "\2026"; animation: none !im
 .book:has(> .panel[data-panel="places"]:not([hidden])) .ribbons { left: calc(50% + var(--map-width) / 2 - 1.6em); }
 .panel[data-panel="places"] {
   inset: -0.6rem auto auto calc(50% - var(--map-width) / 2); width: var(--map-width); aspect-ratio: 1500 / 940;
-  font-size: clamp(13px, calc(1.1vw * var(--text-scale)), 26px); transform: none; animation: map-open 320ms ease-out; border-radius: 4px;
+  font-size: clamp(13px, calc(1.1vw * var(--text-scale)), calc(18px * var(--text-scale))); transform: none; animation: map-open 320ms ease-out; border-radius: 4px;
   box-shadow: 0 0 0 2px rgba(43, 29, 20, 0.6), 0 0 0 0.6rem var(--leather), 0 24px 50px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(120, 84, 40, 0.22);
 }
 .panel[data-panel="places"]::before { display: none; }

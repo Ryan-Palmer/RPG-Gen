@@ -301,3 +301,17 @@ test("who carries it: apart from the pack in view, a list for six long names, an
   await expect(trade.getByRole("heading", { name: "Hesper Pell" })).toBeVisible();
   await expect(carriers).toHaveCount(0);
 });
+
+test("the page behind the counter stays out of reach as the window goes from wide to narrow and back", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await meetHesper(page, request);
+  const { trade, open } = parts(page);
+  await open.click();
+  await expect(trade).toBeVisible();
+  for (const width of [600, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(page.locator(".masthead")).toHaveJSProperty("inert", true);
+  }
+  await trade.getByRole("button", { name: "Leave" }).click();
+  await expect(page.locator(".masthead")).toHaveJSProperty("inert", false);
+});
