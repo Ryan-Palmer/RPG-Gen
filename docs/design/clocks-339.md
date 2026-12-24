@@ -88,8 +88,9 @@ cassettes, which is a guess.
 | B | It waits at its place (#335) | what `player-paced.md` wants | blocked: Core's place is often wrong (#435) |
 | C | Leave the pushes | nothing breaks | a count of pages still moves the story in most stories |
 
-I advise C now and A next, with its own marks. **A is Ryan's to choose:** may the story's turn come as soon as the party
-knows enough, though they are somewhere else?
+**Decided (Ryan, 24 December): not A.** "No we should go to the place where the act happens, as in most games." So C for now:
+the pushes stay until the turn can start at its place. Ways to do that without trusting Core's place are in
+`act-endings.md` (branch `claude/events-336-record`): a "Go in" button at the place, and the map's "Set out".
 
 ## 4. The beats, routes and clues: not yet
 
