@@ -140,7 +140,7 @@ let private turn (plotted: DmNotebook) ops =
                                         Intent = "wait"
                                         Kind = NoRoll "waiting" } ] }))
                 Resolver = agent "resolver" (answering resolverAsked (Json.serialize resolution))
-                Narrator = agent "narrator" (new NarrationTests.StubChat([ "The rain falls." ])) }
+                TurnNarrator = agent "narrator" (new NarrationTests.StubChat([ "The rain falls." ])) }
 
         let! page =
             Pipeline.turn

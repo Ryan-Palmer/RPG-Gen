@@ -96,7 +96,7 @@ let private turnTold (told: string) (seed: uint64) ops =
                                         Kind = NoRoll "watching" } ] }
                         ))
                 Resolver = agent "resolver" (answering (Json.serialize (resolution ops)))
-                Narrator = agent "narrator" (new NarrationTests.StubChat([ told ])) }
+                TurnNarrator = agent "narrator" (new NarrationTests.StubChat([ told ])) }
 
         let header =
             { PipelineTests.header with
