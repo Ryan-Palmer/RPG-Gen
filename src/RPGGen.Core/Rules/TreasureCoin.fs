@@ -2,15 +2,16 @@
 /// Read from the whole answer, as `Promises.duplicates` is.
 module RPGGen.Core.TreasureCoin
 
-/// The accepted ops that give the party a treasure's worth again, by position, each with its reason. A treasure counts
+/// The positions of the accepted ops that give the party a treasure's worth again: code drops them, and asks for no
+/// repair (#413). A treasure counts
 /// when an op of the answer puts it in a member's hands or pack and a member still holds it at the end, so a purse
-/// counted out and gone is no second payment. Coin to members of exactly its worth is refused, as one sum or as shares
+/// counted out and gone is no second payment. Coin to members of exactly its worth is dropped, as one sum or as shares
 /// that add up to it; any other sum stands (a ring and a few coppers). Coin the members pay out in the answer covers as
-/// much coin up. Someone else's payment of a refused sum goes with it, or they would lose coin that nobody gets.
-/// In a sale the coin is the price, so the newly made treasure is what is refused.
+/// much coin up. Someone else's payment of a dropped sum goes with it, or they would lose coin that nobody gets.
+/// In a sale the coin is the price, so the newly made treasure is what is dropped.
 /// `idle`: the answer's ops that change nothing, for a purse taken again is one; `accepted`: as `Promises.duplicates`
 /// takes them; `after`: the world after them all.
-let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : (int * string) list =
+let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : int list =
     match accepted with
     | [] -> []
     | (_, _, start) :: _ ->
@@ -84,37 +85,25 @@ let again (idle: Op list) (accepted: (int * Op * World) list) (after: World) : (
             |> List.filter (fun (_, item) ->
                 let worth = Promises.worth item
                 int64 worth = total || ups |> List.exists (snd >> (=) worth))
-            |> List.map (fun (index, item) ->
-                index,
-                $"the coin in this answer already pays {Text.money (Promises.worth item)}, so the {item.Name} is the same money again; leave the CreateItem out")
+            |> List.map fst
         else
-            let worthOf (cp: int64) = treasures |> List.tryFind (Promises.worth >> int64 >> (=) cp)
+            let isWorth (cp: int64) = treasures |> List.exists (Promises.worth >> int64 >> (=) cp)
 
             let same =
-                match
-                    ups
-                    |> List.choose (fun (index, cp) -> worthOf (int64 cp) |> Option.map (fun item -> index, cp, item))
-                with
-                | [] ->
-                    worthOf total
-                    |> Option.map (fun item -> ups |> List.map (fun (index, cp) -> index, cp, item))
-                    |> Option.defaultValue []
+                match ups |> List.filter (snd >> int64 >> isWorth) with
+                | [] when isWorth total -> ups
                 | same -> same
 
-            let sum = same |> List.sumBy (fun (_, cp, _) -> int64 cp)
+            let sum = same |> List.sumBy (snd >> int64)
 
-            /// Coin someone outside the party pays: a refused sum, or all of them together.
+            /// Coin someone outside the party pays: a dropped sum, or all of them together.
             let theirs =
                 coin
-                |> List.choose (fun (index, who, cp) ->
-                    if party who || cp >= 0 then
-                        None
-                    else
-                        same
-                        |> List.tryFind (fun (_, up, _) -> -cp = up || -(int64 cp) = sum)
-                        |> Option.map (fun (_, _, item) -> index, cp, item))
+                |> List.filter (fun (_, who, cp) ->
+                    not (party who)
+                    && cp < 0
+                    && not same.IsEmpty
+                    && (-(int64 cp) = sum || same |> List.exists (fun (_, up) -> up = -cp)))
+                |> List.map (fun (index, _, _) -> index)
 
-            same @ theirs
-            |> List.map (fun (index, _, item) ->
-                index,
-                $"the {item.Name} is worth {Text.money (Promises.worth item)} already, so this coin is the same money again; leave the ChangeGold out")
+            List.map fst same @ theirs

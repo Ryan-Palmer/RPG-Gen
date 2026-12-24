@@ -352,22 +352,31 @@ let private stand (seed: int) (letters: Map<LocationId, int>) (ways: Set<Way>) (
                 Spots = sheet.Spots.Add(id, place.At) })
 
 /// Find room for the places that are on no sheet yet. `letters`: how long the name of every place shown is; `ways`: every
-/// way shown. Only a place too large for an empty sheet is left out.
-let add (seed: int) (letters: Map<LocationId, int>) (ways: Set<Way>) (sheets: Sheets) : Sheets =
+/// way shown; `region`: the region a place is in (#365), and no two share a sheet. Only a place too large for an empty
+/// sheet is left out.
+let add
+    (region: LocationId -> 'region)
+    (seed: int)
+    (letters: Map<LocationId, int>)
+    (ways: Set<Way>)
+    (sheets: Sheets)
+    : Sheets =
     let standing = sheets.Values |> Seq.collect _.Spots.Keys |> Set.ofSeq
     let missing = letters |> Map.keys |> Seq.filter (standing.Contains >> not) |> Set.ofSeq
 
     let settle (sheets: Sheets) id =
         let friends = friendsOf ways id
-        let last = if sheets.IsEmpty then 1 else Seq.max sheets.Keys
+        let next = if sheets.IsEmpty then 1 else Seq.max sheets.Keys + 1
 
-        let near =
+        let own =
             sheets
             |> Map.toList
-            |> List.filter (fun (_, sheet) -> friends |> Set.exists sheet.Spots.ContainsKey)
-            |> List.map fst
+            |> List.filter (fun (_, sheet) -> sheet.Spots.Keys |> Seq.exists (fun other -> region other = region id))
 
-        near @ [ last; last + 1 ]
+        let near =
+            own |> List.filter (fun (_, sheet) -> friends |> Set.exists sheet.Spots.ContainsKey) |> List.map fst
+
+        near @ (own |> List.tryLast |> Option.map fst |> Option.toList) @ [ next ]
         |> List.distinct
         |> List.tryPick (fun number ->
             sheets.TryFind number
