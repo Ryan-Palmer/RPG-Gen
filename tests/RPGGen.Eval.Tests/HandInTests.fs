@@ -233,6 +233,20 @@ let tests =
               Expect.equal (PageLimit.gain crowded paid.World) 40L "paid once"
           }
 
+          test "a purse taken off the dead pays nobody's debt" {
+              let searched =
+                  Evolve.fold crowded [ LifeChanged(cass, Dead); ItemTransferred(ItemId "leather-purse", HeldBy cass) ]
+
+              let purse = TransferItem(ItemId "leather-purse", Destination "bram")
+              let owing = (apply [] searched [ promise 40 ]).World
+              Expect.equal (owed (apply [] owing [ finish; purse ]).World) [ 40 ] "she still owes it"
+
+              Expect.equal
+                  (owed (apply [] searched [ finish; purse; promise 40 ]).World)
+                  [ 40 ]
+                  "and may promise it"
+          }
+
           test "a new job for the same sum is promised on the next page" {
               let paid = (apply [] gate [ bell; finish; ChangeGold(bram, 40) ]).World
               let next = apply [] paid [ StartQuest("The Rope", "Find the bell's rope"); promise 40 ]

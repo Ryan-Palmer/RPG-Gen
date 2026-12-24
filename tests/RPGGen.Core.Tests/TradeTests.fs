@@ -391,8 +391,46 @@ let private barred =
                   { market.Characters[bram] with
                       Brought = Some(Set [ ItemId "crowbars" ]) }
 
-              let good = Trade.pack market own |> List.find (fun good -> good.Item.Name = "Crowbars")
-              Expect.equal good.Barred (Some "it is Bram's own") "greyed out"
+              let theirs =
+                  { market with
+                      Characters = market.Characters.Add(bram, own) }
+
+              let barredIn (world: World) who =
+                  Trade.pack world world.Characters[who]
+                  |> List.find (fun good -> good.Item.Name = "Crowbars")
+                  |> _.Barred
+
+              Expect.equal (barredIn theirs bram) (Some "it is Bram's own") "greyed out"
+              let lent = Evolve.fold theirs [ ItemTransferred(ItemId "crowbars", HeldBy mira) ]
+              Expect.equal (barredIn lent mira) (Some "it is Bram's own") "lent, it is still his"
+              let left = Evolve.fold lent [ LifeChanged(bram, Dead) ]
+              Expect.equal (barredIn left mira) None "the dead never leave with it"
+
+              let torch = make bram "Torch" Gear 1
+              let made = Evolve.fold market [ torch ]
+              let id = made.Items.Values |> Seq.find (fun item -> item.Name = "Torch") |> _.Id
+
+              let hers =
+                  Evolve.fold
+                      { made with
+                          Characters =
+                              made.Characters.Add(
+                                  bram,
+                                  { made.Characters[bram] with
+                                      Brought = Some(Set [ id ]) }
+                              ) }
+                      [ ItemTransferred(id, HeldBy mira) ]
+
+              let _, _, after =
+                  taken
+                      []
+                      hers
+                      hesper
+                      { empty with
+                          Stock = Map [ "torch", 1 ]
+                          Coin = 1 }
+
+              Expect.equal after.Items[id].Quantity 1 "what she buys does not join it"
           }
 
           test "a thing nobody knows the price of brings 1 gold for all of it" {

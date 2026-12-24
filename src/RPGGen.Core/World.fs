@@ -911,7 +911,7 @@ type RoadStop =
         At: GameTime
     }
 
-/// How far the party has marched since it last lay still for eight hours, and when it last marched.
+/// How far the party has marched since it last lay still for eight hours or had a long rest, and when it last marched.
 type March = { Minutes: int; Until: GameTime }
 
 /// Somebody at the party's place would take them there, for this much gold or a hand with the load.
@@ -1138,6 +1138,13 @@ module World =
 
     let isRoadside (world: World) (place: LocationId) =
         world.Locations.TryFind place |> Option.exists _.Tags.Contains(roadside)
+
+    /// What a reader calls a place: a stop's own name is ours, and not for them.
+    let placeName (world: World) (place: LocationId) =
+        if isRoadside world place then
+            "the roadside"
+        else
+            world.Locations.TryFind place |> Option.map _.Name |> Option.defaultValue (Id.location place)
 
     let itemsHeldBy id (world: World) =
         world.Items |> Map.values |> Seq.filter (fun item -> item.Holder = HeldBy id) |> Seq.toList

@@ -87,6 +87,27 @@ let tests =
                   "moods"
           }
 
+          test "a journey's page names no mood: the next page's words are heard at once, and foes ahead are tension" {
+              let stopped: Event =
+                  RoadStopped
+                      { Kind = RoadKind.Threat
+                        Place = LocationId "spot"
+                        From = LocationId "ledge"
+                        Next = LocationId "town"
+                        Goal = LocationId "town"
+                        Row = None
+                        At = GameTime 0 }
+
+              Expect.equal
+                  (moods
+                      [ Some "eerie", [ moved ]
+                        Some "", [ moved ]
+                        Some "cozy", []
+                        Some "", [ LongRestEnded(GameTime 600); stopped ] ])
+                  [ Mystery; Mystery; Calm; Tension ]
+                  "moods"
+          }
+
           test "a death in a fight is mourned once the fight is over" {
               let died = LifeChanged(CharacterId "bram", Dead)
 

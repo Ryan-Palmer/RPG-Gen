@@ -507,6 +507,7 @@ async function turnShown(storyId, typed) {
     if (input.value.trim() === typed)
         input.value = ""; // words written while the DM asked (#224) are kept
     sessionStorage.removeItem(sentKey);
+    givenBack = undefined;
     say("The page is written."); // said once, by the one status region (the engraver's stage may follow it)
     state.writing = false;
     const read = await refresh(storyId).then(() => true, (error) => {
@@ -585,7 +586,9 @@ function onScreen(storyId, number, event) {
 let questioned;
 // A page left while it is written (a reload, a phone that slept) is not written: its words wait here for the reader.
 const sentKey = "rpggen.sent";
-const keepSent = (storyId, number, typed) => sessionStorage.setItem(sentKey, JSON.stringify({ storyId, number, typed }));
+const keepSent = (sent) => sessionStorage.setItem(sentKey, JSON.stringify(sent));
+/** The kept words, once they are back in the quill: sent as they are, they still set out for their place (#348). */
+let givenBack;
 input.addEventListener("input", () => sessionStorage.removeItem(sentKey)); // changed since: the old words are not wanted
 /** Put the words of a page that was never written back in the quill, once. */
 function giveBackSent() {
@@ -594,6 +597,7 @@ function giveBackSent() {
     if (!sent || sent.storyId !== state.view?.Header.Id || sent.number !== state.pages.length || input.value)
         return;
     input.value = sent.typed;
+    givenBack = sent;
     say("That page was not written. Your words are kept: send them again.");
 }
 /** Send words for a page past the quill, which may hold words not sent yet (#341). `toward`: the place they set out for. */
@@ -625,7 +629,9 @@ async function play(typed, answer, toward) {
     state.index = latest();
     const storyId = view.Header.Id;
     const turn = `${storyId}/${page.Number}`;
-    keepSent(storyId, page.Number, typed);
+    if (givenBack?.storyId === storyId && givenBack.number === page.Number && givenBack.typed === typed)
+        toward ??= givenBack.toward;
+    keepSent({ storyId, number: page.Number, typed, toward });
     let question;
     // The server holds this turn until the last page's picture is drawn.
     const stage = state.engraving?.storyId === storyId ? "waiting" : "interpreting";

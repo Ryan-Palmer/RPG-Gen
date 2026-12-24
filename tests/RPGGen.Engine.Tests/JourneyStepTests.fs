@@ -306,6 +306,25 @@ let tests =
                   Expect.isFalse (again.Narration.Contains "a ford of flat stones") again.Narration
           }
 
+          test "a short road that the night falls on is not called longer than a day" {
+              for seed in 1UL .. 60UL do
+                  let page, _ = draftWith seed (pagesWith [ road 8; RoadTaken([], 400) ])
+                  // One that is stopped before the night has none to tell of.
+                  Expect.isFalse (page.Narration.Contains "longer than a day") page.Narration
+          }
+
+          test "only those on their feet are said to walk: not the dead, nor one who is carried" {
+              let bram = world.Characters.Values |> Seq.find (fun someone -> someone.Name = "Bram")
+
+              for fell in
+                  [ [ LifeChanged(bram.Id, Down); LifeChanged(bram.Id, Dead) ]
+                    [ LifeChanged(bram.Id, Down); DeathSaveRolled(bram.Id, { Successes = 3; Failures = 0 }) ] ] do
+                  for seed in 1UL .. 60UL do
+                      let page, _ = draftWith seed (pagesWith (road 40 :: fell))
+                      Expect.isFalse (page.Narration.Contains "Bram") page.Narration
+                      Expect.isFalse (page.Shot.Value.Shot.Contains "Bram") page.Shot.Value.Shot
+          }
+
           test "one that is stopped has one author; the next turn is shown what the page tells, and who is there" {
               let opened = pagesWith [ road 8 ]
               let before = Evolve.ofPages opened

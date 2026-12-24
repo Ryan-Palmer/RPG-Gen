@@ -101,6 +101,31 @@ test("the map and the button under a stopped page send the place itself, not onl
   expect(sent[1]).toMatchObject({ Input: "We go on to Far Mill.", Toward: "far-mill" });
 });
 
+test("a journey left while it was written is still one when its kept words are sent again (#348)", async ({ page }) => {
+  const sent: { Input: string; Toward?: string }[] = [];
+  await page.route(`**/api/stories/${story}/turns`, (route) => { sent.push(route.request().postDataJSON()); if (sent.length > 1) return route.abort(); });
+
+  await openMap(page, story);
+  await panel(page).locator(".map-spot.visited:not(.here)").click();
+  await panel(page).locator(".map-go").click();
+  await expect.poll(() => sent.length).toBe(1);
+
+  await page.reload();
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
+  await page.locator("#input").press("Enter");
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toMatchObject({ Input: sent[0]!.Input, Toward: sent[0]!.Toward });
+
+  // That try failed too: the words are still there, and still a journey.
+  await expect(page.locator("#book")).toHaveAttribute("data-state", "still");
+  await expect(page.locator("#input")).toBeEnabled();
+  await expect(page.locator("#input")).toHaveValue(sent[0]!.Input);
+  await page.locator("#input").press("Enter");
+  await expect.poll(() => sent.length).toBe(3);
+  expect(sent[2]).toMatchObject({ Toward: sent[0]!.Toward });
+});
+
 test("where the way has miles, Go back there is a page of its own: the journey (#348)", async ({ page, request }) => {
   const id = await newStory(request);
   await (await request.post(`/api/stories/${id}/turns`, { data: { Input: "We walk to the old ferry landing and read the milestones." } })).body();

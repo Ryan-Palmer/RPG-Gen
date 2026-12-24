@@ -345,6 +345,23 @@ let tests =
                     Expect.equal (minutesBetween there inn) 10 "ten minutes to the inn"
                 }
 
+                test "a night that an event cuts short ends the day's march too" {
+                    let pages =
+                        story
+                            [ way foot kiln
+                              @ way kiln den
+                              @ [ miles foot kiln 24 Terrain.Open; miles kiln den 6 Terrain.Open ] ]
+
+                    let events, there = travel nothing pages kiln
+                    let night = Rest.restFor (3 * 60) (Rng.fixedRolls [ 4 ]) there LongRest
+                    let woken = Evolve.fold there night
+                    let broken = pages @ [ page 2 events; page 3 night ]
+                    let _, on = travel nothing broken den
+                    Expect.equal (minutesBetween woken on) 120 "two hours on, and no second camp"
+                    // The rest is written ahead of the clock; the march after it counts all the same.
+                    Expect.equal (Road.marchedToday on) 120 "a new day's march"
+                }
+
                 testProperty
                     "any march, begun at any hour: a camp after each eight hours, and on again between seven and noon"
                     (fun (miles': byte) (quarters: byte) (hasSlept: bool) ->
@@ -397,6 +414,11 @@ let tests =
                     let near = story [ way foot kiln @ [ miles foot kiln 1 Terrain.Open ] ]
                     Expect.isNone (alone near kiln) "twenty minutes"
                     Expect.isNone (alone (story [ [ LifeChanged(heroes.Head, Down) ] ]) mill) "a hero is dying"
+
+                    let down hero = [ LifeChanged(hero, Down); DeathSaveRolled(hero, { Successes = 3; Failures = 0 }) ]
+
+                    Expect.isSome (alone (story [ down heroes.Head ]) mill) "one is carried"
+                    Expect.isNone (alone (story [ List.collect down heroes ]) mill) "nobody is on their feet"
 
                     Expect.isNone
                         (alone (story [ [ stranger "Hound" Hostile (Some "wolf") foot ] ]) mill)

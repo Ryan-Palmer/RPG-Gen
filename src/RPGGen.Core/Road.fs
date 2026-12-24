@@ -361,7 +361,8 @@ let private campEnds (rested: int option) (now: int) =
     elif slept <= seven + 5 * 60 then slept
     else seven + 24 * 60
 
-/// The minutes of today's march so far: none once the party has lain still for eight hours.
+/// The minutes of today's march so far: none once the party has lain still for eight hours. A long rest ends the day too,
+/// also one that an event of the night cut short (`Evolve`).
 let marchedToday (world: World) =
     match world.March with
     | Some march when World.minutes world.Clock - World.minutes march.Until < 8 * 60 -> min day march.Minutes
@@ -464,13 +465,20 @@ let private threat (rng: Rng) (difficulty: StoryDifficulty option) (world: World
 let private enemiesAt (world: World) (place: LocationId) =
     Encounter.foesAt world place |> List.filter Dangers.mayThreaten
 
-/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nobody dying, no foe here who
-/// could attack, and no danger that the party was warned of and must answer. Else the player's words are played like any
+/// The journey to `goal` when it makes a page of its own: a march over a road (`isJourney`), with nobody dying, somebody on
+/// their feet, no foe here who could attack, and no danger that the party was warned of and must answer. Else the player's
+/// words are played like any
 /// others.
 let alone (pages: Page list) (world: World) (goal: LocationId) : Journey option =
-    let dying = world.Party |> List.choose world.Characters.TryFind |> List.exists DeathSaves.rolling
+    let party = world.Party |> List.choose world.Characters.TryFind
+    let dying = party |> List.exists DeathSaves.rolling
 
-    if dying || not (enemiesAt world world.PartyLocation).IsEmpty || (Dangers.live pages world).IsSome then
+    if
+        dying
+        || not (List.exists Sheet.canAct party)
+        || not (enemiesAt world world.PartyLocation).IsEmpty
+        || (Dangers.live pages world).IsSome
+    then
         None
     else
         journey (known pages world) world goal |> Option.filter (_.Path >> isJourney world)
