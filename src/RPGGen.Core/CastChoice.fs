@@ -67,6 +67,8 @@ let private saysCast (world: World) (input: string) (spell: Spells.SpellData) (a
 /// The acts a missed cast is written as, and nothing else, since the cast takes the act's place and its roll goes:
 /// - an act with no roll, unless code would read it as drinking a potion;
 /// - an easy Religion or Arcana check, or Medicine when the spell heals (never a check to stabilise otherwise);
+/// - a Nature or Animal Handling check, up to Medium, for a spell whose name alone offers no cast (`Spellcasting.everydayNames`,
+///   #404: "uses Entangle"): this question is its one way to a cast;
 /// - any other easy check of a skill or an ability, when the player's words say outright that the member casts it (#441);
 /// - an attack, when the spell harms ("casts hunter's mark and shoots" stays the shot);
 /// - when the words say outright that the member casts it, a refusal (Core then judges whether they can, and says why not)
@@ -80,6 +82,10 @@ let canBeCast (world: World) (input: string) (spell: Spells.SpellData) (action: 
        | NoRoll _ -> spell.Effect.IsHealing || (Rulings.drinkAsked world action).IsNone
        | Check(_, SkillCheck(Religion | Arcana), (VeryEasy | Easy), _, _) -> true
        | Check(_, SkillCheck Medicine, (VeryEasy | Easy), _, _) -> spell.Effect.IsHealing
+       | Check(_, SkillCheck(Nature | AnimalHandling), (VeryEasy | Easy | Medium), _, _) when
+           Spellcasting.everydayNames.Contains spell.Key
+           ->
+           true
        | Check(_, (SkillCheck _ | AbilityCheck _), (VeryEasy | Easy), _, _) -> isSaid.Value
        | Impossible _ -> isSaid.Value
        | Dodge _ -> world.Combat.IsSome
