@@ -72,9 +72,10 @@ moved, healed or cast. Two other readers judged all 114 pages of those lines, no
 | Lost, lines where a hero or the party has two or more acts | 7 of 39 | 6 of 39 |
 | Lost, other lines | 2 of 27 | 1 of 27 |
 
-- **#379 did not change it** that can be shown: 9 against 7, and most of the lines are the same ones.
-- **One small act in eight is lost, and one in six on lines with several acts** (13 of 78): ties her hair back, takes his boots off, a nod, a raised
-  hand, a word of thanks.
+- **No change from #379 can be shown:** 9 against 7. Each of these lines but one was played once in each build, and only 5 of the 11 losing lines lose an
+  act in both, so the difference is well inside chance.
+- **One small act in eight is lost** (16 of 132), and one in six on lines with several acts (13 of 78): ties her hair back, takes his boots off, a nod,
+  a raised hand, a word of thanks. The sets differ much: 15 of the 56 pages of the second answers set lost one, and none of the 42 pages of the first.
 
 | Where the 16 went | |
 |---|---|
@@ -82,7 +83,7 @@ moved, healed or cast. Two other readers judged all 114 pages of those lines, no
 | In the plan, but the beat left it out | 3 |
 | In the beat, but the page left it out | 1 |
 
-**The cause.** The Interpreter gives each hero one action, so the second small act is mostly dropped there. The Resolver tells the plan. That is not
+**The cause.** The Interpreter gives each hero one action, so one of the acts is dropped there, the first as often as a later one. The Resolver tells the plan. That is not
 the whole story: of the 34 small acts that the beat left out, **the Narrator told 17 all the same**, from the player's line, which it is given (one more it
 told as failed). Nothing in its prompt says that it should. It is told to add no events "beyond the beat".
 
@@ -95,13 +96,21 @@ note stands at the end of the Narrator's request. A first wording:
 
 | Way | Lost acts here it can reach | Cost and risk |
 |---|---|---|
-| **A note to the Narrator** | 15 of 16, and the last | no call; the Narrator changes nothing in the world. It may tell an act that the rules left out |
-| Two closed questions a clause (the first version of this page) | the same | about 0.7 s on each such turn, and rough clauses. The next step if the note fails mark 2 |
-| The Interpreter's sentence | 12 of 16 | tried in #440: skill checks fell under their gate |
-| The Resolver | 15 of 16 | it writes ops, so a small act may become a gain |
+| **A note to the Narrator** | 11 of 16 | no call; the Narrator changes nothing in the world. It may tell an act that the rules left out |
+| Two closed questions a clause (the first version of this page) | the same 11 | about 0.7 s on each such turn, and rough clauses. The next step if the note fails mark 2 |
+| The Interpreter's sentence | the 12 lost there | tried in #440: skill checks fell under their gate |
+| A note to the Resolver | at most 11 | it writes ops, so a small act may become a gain |
 
-**Limits.** 24 lines with several acts, 9 of which lost one in either build. They were written for talks and for the dev stories, by Claude. The three repeats of 7
-lines never differed, so pages count for less than lines. No evening is among them; the first count has those, and lost an act on 8 of 24.
+The other five: "drops a silver into Emeric's bowl with a word of thanks" is one clause to code (2), and three are a word to a friend played as another
+deed, where a few more words do not help.
+
+**Two things against the note.** It leaves "small or not" to the model in prose, with examples, where our rule is a closed choice; and it loosens "nothing beyond the
+beat". I still try it first, because no state hangs on it and mark 2 tests just that. If you hold to the rule, the closed questions are the choice, for about
+0.7 s. **How often the Narrator tells an act for free today:** the beat left out 9 acts that are not small, and the page told 3 of them (strolls over, counts
+the steps, a challenge shouted at the woods). None was a gain, but 9 is few.
+
+**Limits.** 24 lines with several acts, 9 of which lost one in either build. They were written for talks and for the dev stories, by Claude. The builds are
+those of #379's runs, before the last changes that landed with it (#449, replies over a shop's counter). No evening is among them; the first count has those, and lost an act on 8 of 24.
 
 **Seen on the way, not part of this:** a word said to a friend is played as the deed. "Pip tells Hilde he would like a closer look at the notes" became
 Pip sneaking up to them, in both builds, and Bram's mutter to Mira became a stare at the toll-keeper. That is 3 of 114 pages. It takes a
@@ -128,8 +137,10 @@ else. Two blind readers; a third decides where they differ.
 
 A failed mark is recorded and the set is spent.
 
-**GPU, estimated from today's times (about 10 s a turn, 2 s a page):** tuning 10 minutes, the unseen set 30 in four jobs, all in eval mode. No play-mode timing: no
-call is added, and mark 5 holds the length. The compass cassette has lines with two clauses, so it needs recording again, in a shared play-mode slot.
+**GPU, estimated from today's times (about 10 s a turn, 2 s a page):** tuning 15 minutes (the beats are made once, the pages for head and two wordings), the
+unseen set 30 in four jobs, all in eval mode. No play-mode timing: no
+call is added, and mark 5 holds the length. The compass cassette has lines with two clauses, so it needs recording again, in a shared play-mode slot;
+the skirmish cassette has them only in its fight.
 
 ## 7. To decide
 
