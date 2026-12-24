@@ -628,6 +628,12 @@ If it fails, the call goes back to the Backlog with this record. If it passes, n
 pages picked by code from saved runs (there, still on the way, gone elsewhere), labelled by a reader who does not see
 the model's answers, with the same first bar.
 
+**The yes/no question: not met; #336 goes back to the Backlog** (24 December; `spikes/events-336/there-answers.jsonl`,
+28 pages, 0.3 s each). Where both readers say the party is not there it answered yes on **2 of 6** (bar 0): fresh 7 and
+16, both the bell story, with the party among customs officers. Where both say it is there it answered yes on 18 of 21
+(bar 4 in 5), so a due event would wait about one page in six. No fresh set was made, and the call is not merged.
+What a later try needs first: #435, so that Core's place and the words agree.
+
 ### Slice 2: belief
 
 The roll and the rules of section 5. A second drafting call writes the belief and, when it is wrong, the lead event
