@@ -235,6 +235,11 @@ module StoryArc =
         let words = nameWords first
         not words.IsEmpty && words = nameWords second
 
+    /// The same name but for "the": a page's "the customs house" is the Customs House (#484).
+    let private samePlace (first: string) (second: string) =
+        let words name = nameWords name |> List.filter ((<>) "the")
+        not (words first).IsEmpty && words first = words second
+
     let private tidy = Notebook.tidy
 
     /// The word for nobody (a front's owner) and for anywhere (a route's site).
@@ -536,7 +541,7 @@ module StoryArc =
             |> Option.map (fun character -> Character character.Id)
         | CastPlace ->
             world.Locations.Values
-            |> Seq.tryFind (fun location -> sameName location.Name name)
+            |> Seq.tryFind (fun location -> samePlace location.Name name)
             |> Option.map (fun location -> Location location.Id)
         | CastThing ->
             world.Items.Values

@@ -45,7 +45,7 @@ Two blind readers read 113 pages (77 scripted since 23 December, 36 of the bot's
 
 ## 4. The two choices
 
-**A. The opening gives its places (advised).** `Samples.withSetup` already puts ops on an opening page. Each ready opening gets such a setup: its places, each with a line, a look and the way there and back. The app and the story runs use it. No model call, no prompt text, and no new field. The frozen sets that build on `Samples` directly (invites, deals, exploits, briefs, set pieces, journeys) keep the bare openings and do not change.
+**A. The opening gives its places (advised; built).** Each ready opening lists its places, each with a line, a look and the way there and back (`OpeningSpec.Nearby`), and `Setup.opening` makes them. `Samples.withSetup` was the first plan, but it runs after the arc is written, so the arc's writer would not see them and #469 could make one twice. The app and the story runs use `Samples.ready`. No model call and no prompt text. The frozen sets that build on `Samples` directly (invites, deals, exploits, briefs, set pieces, journeys) keep the bare openings and do not change.
 
 | Opening | Places |
 |---|---|
@@ -53,9 +53,9 @@ Two blind readers read 113 pages (77 scripted since 23 December, 36 of the bot's
 | The Silver Compass | the cliff ledge and its cave mouth, the old ferry landing, the pine woods |
 | Greyhollow | the stair down |
 
-- They are on the map from page 1 as seen and not visited. Nothing of the arc shows. An arc place is tied to one in the world only when the names are the same word for word (`Arc.sameName`), so "The Customs House" would become a second one beside "Customs House". The names are written without "the"; whether the arc's writer sees the places there are is to be checked first, and M3 and M6 watch it.
+- They are on the map from page 1 as seen and not visited. Nothing of the arc shows. An arc place is tied to one in the world only when the names are the same word for word (`Arc.sameName`), so "The Customs House" would become a second one beside "Customs House". So a cast place is now tied whether or not it has "the" (`StoryArc.inWorld`), and the writer sees the places, since they are in its state. **#469** makes an act's place when the act begins, but only one that is not in the world: it must not pick one of these for a place half a day off (told to its session).
 - **A story from the creation screens** has its first place written by the model, and nobody has counted how often that line tells of others. Of the 17 other openings in saved runs, one does (Mill Ford: a ruined mill, not made); Tarrow Cross names inns and a hall within the village itself. The run below counts it on 20 new ones; if 4 or more do, that draft needs its own step.
-- **Cost:** the `compass` cassette and dev runs change if they take the setup; the coordinator chooses when, with the next shared recording. Dev runs from before cannot be compared with runs after.
+- **Cost:** the two cassettes keep the bare opening, so they replay unchanged. Dev runs change. Dev runs from before cannot be compared with runs after.
 
 **B. A question on the move (held).** When the Resolver sends the party to a place that shares no word with the player's line, ask one closed question: is this the place the player named, or did they set out for another? For another, the small new-place call (#182) makes it. Since 23 December that would be asked on 136 of 4,008 pages, and all 14 wrong moves are among them. The other 122 are not in that count and look right (no reader has judged them), and our questions of this kind have cost 12 to 15% true moves. Build it only if A leaves more than 2%.
 
@@ -68,7 +68,7 @@ Two blind readers read 113 pages (77 scripted since 23 December, 36 of the bot's
 
 ## 6. Marks, before any run
 
-**The set:** 20 lines, each played as one turn from a saved story, 3 seeds, head and new: 120 turns. The starts are pages where the fault can happen: the story has one or two other places and not the named one (as on all 15). The new arm has the opening's places added at its page 0. 3 lines are the scripted ones for the whole party; 12 are new and set out for a place the opening tells of; 5 name one it does not (two ordinary, three impossible). The 17 new ones are written by an agent that has seen only the opening pages, all for the whole party. Two blind readers.
+**The set** (`spikes/missing-place-484/lines.json`, `turns.json`, frozen before the run): 20 lines, each played as one turn from 3 different saved stories (first planned as 3 seeds of one), head and new: 120 turns. "Another place" is one that was in the state before the turn and is not the named one, under any name; the names are compared by code and the doubtful ones read. The starts are pages where the fault can happen: the story has one or two other places and not the named one (as on all 15). The new arm has the opening's places added at its page 0. 3 lines are the scripted ones for the whole party; 12 are new and set out for a place the opening tells of; 5 name one it does not (two ordinary, three impossible). The 17 new ones are written by an agent that has seen only the opening pages, all for the whole party. Two blind readers.
 
 | # | Mark | Needed |
 |---|---|---|
