@@ -38,13 +38,13 @@ let land (ask: Ask) (way: NewWay) =
     aboutWay ask "roughcheck" RoadPrompts.roughRule RoadPrompts.roughQuestion [ "YES"; "NO" ] way
     |> Task.map Road.land
 
-/// The place the player's words surely send the whole party to: one of `places` (name and description), by its number.
+/// The place the player's words surely send the whole party to, with nothing else to play first: one of `places` (name and description), by its number.
 let going (ask: Ask) (here: string) (places: (string * string) list) (input: string) =
     task {
         let named =
             List.zip (List.truncate places.Length Road.placeWords) (List.truncate Road.placeWords.Length places)
 
-        let words = List.map fst named @ Road.stayWords
+        let words = List.map fst named @ [ Road.nowhere ]
         let listed = named |> List.map (fun (word, (name, description)) -> word, name, description)
 
         let! odds =
@@ -56,5 +56,17 @@ let going (ask: Ask) (here: string) (places: (string * string) list) (input: str
                 words
                 (Road.goingTo words >> Option.isSome)
 
-        return Road.goingTo words odds
+        match Road.goingTo words odds with
+        | None -> return None
+        | Some place ->
+            let! first =
+                inOrders
+                    ask
+                    "firstcheck"
+                    RoadPrompts.firstRule
+                    (RoadPrompts.firstQuestion here input)
+                    [ "YES"; "NO" ]
+                    Road.leavesAtOnce
+
+            return if Road.leavesAtOnce first then Some place else None
     }

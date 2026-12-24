@@ -57,9 +57,6 @@ let goingQuestion (here: string) (places: (string * string * string) list) (inpu
     let options =
         Map
             [ yield Road.nowhere, "none of these"
-              yield
-                  Road.later,
-                  "they go to one of these, but the words also do something here before they leave: speak with somebody, take, pay, search, fight or use a thing"
               for word, name, description in places -> word, described name description ]
 
     String.concat
@@ -69,5 +66,24 @@ let goingQuestion (here: string) (places: (string * string * string) list) (inpu
           yield "Which place does the whole party set out for now?"
           yield! optionLines options order
           yield
-              $"Choose {Road.nowhere} when they only talk, ask or make plans about a place, when only some of them go or they send somebody, when they stay or move about where they are, or when the place they go to is not here. How they travel, and what they say as they leave, is part of setting out."
+              $"Choose {Road.nowhere} when they only talk, ask or make plans about a place, when they do something else first, when only some of them go or they send somebody, when they stay or move about where they are, or when the place they go to is not here."
+          yield oneWord order ]
+
+let firstRule =
+    "You help run a D&D storybook game. The party sets out for another place. You read the player's words and say whether they do something else here before they leave."
+
+/// Asked only when the words surely name a place to go to.
+let firstQuestion (here: string) (input: string) (order: string list) =
+    let options =
+        Map
+            [ "YES",
+              "before they leave, somebody speaks with a person here, or takes, pays, searches, fights or uses something here"
+              "NO", "they only set out: getting ready, how they travel and what they say as they go are part of it" ]
+
+    String.concat
+        "\n"
+        [ yield $"The party is at: {here}"
+          yield $"The player writes: {input}"
+          yield "Do they do something else here before they leave?"
+          yield! optionLines options order
           yield oneWord order ]

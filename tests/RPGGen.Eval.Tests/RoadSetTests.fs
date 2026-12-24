@@ -41,6 +41,17 @@ let tests =
                   "the safe side"
           }
 
+          test "a sure place sends them off only when nothing else surely comes first" {
+              let mark first =
+                  marksOf (fun agent _ _ words ->
+                      let sure = if agent = "firstcheck" then first else words.Head
+                      Task.FromResult(Some(Map [ sure, 1.0 ])))
+                  |> List.find (fun mark -> mark.Name.StartsWith "G2")
+
+              Expect.equal (mark "YES").Found.Hits 0 "something else is played first"
+              Expect.equal (mark "NO").Found.Hits 24 "off they go"
+          }
+
           test "in doubt they stay: 0.7 for a place sends nobody" {
               let marks =
                   marksOf (fun _ _ _ words ->
