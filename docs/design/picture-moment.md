@@ -184,6 +184,9 @@ The middle is over the limit, if only by .015 s, so the call may land only after
 The first voice would come later by about 1.0 s in the middle and 1.3 s at p95.
 The untold words are gone: everyone whom a line calls fallen or still is so on their page, and no line has the Smugglers. These are the tuning pages; they say nothing about the gate.
 
+**The gate, queued on the coordinator's word** (24 Dec; `shots --set gate --label 371-gate`, once, eval mode, with v2 46263eee merged in). `spikes/shots-371/gate.cjs` makes the pack of 48 pages and counts marks 1, 2 and 14; it was committed before the run.
+Two blind readers read one after the other, a third only the split pages. A failed mark ends #371: no fifth wording and no second gate.
+
 **After a gate that passes: the drawing check.** A better line is worth nothing if the picture is not better. Marks 8 to 10 above, drawn once on the gate's 48 pages, old line against new, same seeds, both with v2's portraits; two blind readers.
 Their limits stand. The hint from #378 (the first portrait is the person the line names first) is not in it: it needs its own mark and pages no one has seen.
 
