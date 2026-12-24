@@ -176,6 +176,8 @@ let private wonAnswer (world: World) (foe: CharacterId) (page: Page) =
             | Check(_, asked, _, _, against) when action.Actor = actor && asked = check ->
                 check = SkillCheck Stealth
                 || against |> Option.exists (fun id -> id = ObstacleId(Id.character foe) || isExit id)
+            // Hiding from somebody who is not here is rolled as a check (#456).
+            | Contest(SkillCheck Stealth, _, _) -> action.Actor = actor && check = SkillCheck Stealth
             | _ -> false)
 
     page.Rolls

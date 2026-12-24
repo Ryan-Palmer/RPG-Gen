@@ -60,7 +60,7 @@ Run: `ask.fsx ask <set> <out>` through `gpu.sh`, about 320 short calls in all, u
 
 **Seen set (24 Dec, Gemma, eval mode, once):** mark 3 holds. 2 of 28 missing things were let through (2 allowed) and 26 of 32 good acts were played (22 needed): 16 of 18 no carried thing, 7 of 11 not needed, 3 of 3 another word. None of the 17 lines not judged was let through. **The wording stays as it was, and is frozen by this commit for the blind set.**
 
-**Blind set (24 Dec, Gemma, eval mode, once, wording as frozen in eed7f2cc):**
+**Blind set (24 Dec, Gemma, eval mode, once, wording as frozen in eed7f2cc; now spent).** Runs `evals/runs/20261224-lack-seen` and `20261224-lack-blind` (ids and odds). Every line asked had odds in both orders, so no refusal was kept by a failed call.
 
 | Mark | Needed | Result | |
 |---|---|---|---|
@@ -71,6 +71,10 @@ Played: 13 of 14 no carried thing, 12 of 13 not needed, 10 of 13 another word. T
 
 **Limits.** The labels, the blind lines and the players are all models or bots; no person has read them. The blind lines are clean sentences by one writer, so play will be harder: on the seen set, which is from play, 2 of 28 slipped through. Both are "her divine authority", which is a claim more than a thing. No page has been read with a refusal let go.
 
-**A failed hide** costs nothing in code: the page is told that the hero failed to hide, so whoever could notice may, and nothing else changes.
+**A failed hide:** the hero is not hidden, and a foe who was already threatening the party may strike (`Dangers.fs`); code takes nothing else. A won hide answers that threat, as a plain Stealth check does.
+
+**Does play ask it?** `fires.fsx` puts the 77 lines through the real `checkAction`: it is asked on 73. The other 4 name something "legendary" or the like, and stay refused.
+
+**The seen lines are public:** `lack-seen.jsonl` holds lines from eval runs, all by bots or set lines, none from Ryan's stories.
 
 **Left:** in one saved line a lantern passes over the hiding heroes and the Interpreter names a dead foe. Code cannot see the lantern's bearer, so that hide now happens with no roll.
