@@ -169,17 +169,19 @@ let sceneQuestion (scene: Scene) (input: string) (beat: string) (order: string l
         "the question is still open"
         order
 
-/// The clue check: did the page give the party this clue? Asked only about clues that were on offer on the page.
+/// The clue check: did the page give the party this clue? Asked only about clues that were on offer on the page. It
+/// reads the page as the player did, after the beat (#303): the Narrator tells what the Resolver wrote only as a fact
+/// or lore.
 let clueRule =
     "You help run a D&D storybook game. The party has a clue only when the story plainly shows them seeing, hearing, finding or being told it; a chance to find it is not enough."
 
-let clueQuestion (clue: Clue) (input: string) (beat: string) (order: string list) =
+let clueQuestion (clue: Clue) (input: string) (beat: string) (narration: string) (order: string list) =
     pageQuestion
         $"Clue: {clue.Text}"
         input
-        beat
+        (beat + "\nThe page the player read: " + narration.ReplaceLineEndings " ")
         "Did the party get this clue?"
-        "what happened plainly gives the party this clue"
+        "what happened, or the page, plainly gives the party this clue"
         "the party does not have it yet"
         order
 

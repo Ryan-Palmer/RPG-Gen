@@ -1,6 +1,7 @@
 /// What came of the party's acts, told to both writers in plain words (#382, #392, docs/design/refused-acts.md): an act
-/// refused and why, a look that finds nothing, and what stopped any other failed try. Code writes it from the dice, the sheets and what the players can see. Empty on a page with none of
-/// these, whose requests are then as they were. Never on a round page, which has its own note.
+/// refused and why, a look that finds nothing, and what stopped any other failed try. Code writes it from the dice, the
+/// sheets and what the players can see. Empty on a page with none of these, whose requests are then as they were. Never on
+/// a round page or an aftermath, which have their own notes.
 module RPGGen.Engine.OutcomePrompts
 
 open System
@@ -102,7 +103,8 @@ let private outcomes (before: World) (mechanics: Mechanics.Outcome) =
         | _ -> None)
 
 /// The note, at the end of the Resolver's request and of the storyteller's. `now`: the world its reader is shown (after
-/// the dice, and for the storyteller after the page's ops too), which says what is in plain sight. `answer`: what the person asked said, which stands in place of a refusal of their act.
+/// the dice, and for the storyteller after the page's ops too), which says what is in plain sight. `answer`:
+/// what the person asked said, which stands in place of a refusal of their act.
 let note (before: World) (now: World) (mechanics: Mechanics.Outcome) (pages: Page list) (answer: Asked.Answer option) =
     let hasAnswered (actor: Character) =
         answer |> Option.exists (fun answer -> answer.Ask.Named && answer.Ask.Person = actor.Id)

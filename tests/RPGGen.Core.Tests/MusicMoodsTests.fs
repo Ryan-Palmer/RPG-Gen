@@ -31,6 +31,7 @@ let private page number mood events : Page =
       ChapterTitle = None
       Chronicle = None
       Cast = None
+      Setting = None
       Plotted = None
       Arced = None
       Interpreted = None }
@@ -44,7 +45,8 @@ let private fight: Combat =
       Order = []
       Timers = []
       StartedOnPage = 1
-      Fled = None }
+      Fled = None
+      Edges = None }
 
 [<Tests>]
 let tests =

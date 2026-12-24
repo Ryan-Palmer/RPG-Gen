@@ -1,0 +1,161 @@
+/// A finished quest pays its reward once (#350, docs/design/quest-handin.md). On an answer that finishes a quest, a
+/// promise of the very sum the answer pays is the same reward, and so is one already open for that sum. The payment goes
+/// into Core as a promise made and kept, so the same promise is refused on the next page too (`Promises.justPaid`).
+/// Where code cannot tell whose reward a sum is, every promise stands: a reward refused costs more than one paid twice.
+module RPGGen.Core.Rewards
+
+/// Why a promise that only repeats the payment goes. It is no fault to repair: a second answer may lose the pay.
+let paidHere = "this answer already pays that reward"
+
+let private inParty (world: World) who = List.contains who world.Party
+
+/// The thing a member hands to somebody outside the party, with the one who takes it. `world`: before the op.
+let handedIn (world: World) (op: Op) : (ItemId * CharacterId) option =
+    match op with
+    | TransferItem(item, Destination target) ->
+        match Denials.holderOf world Set.empty (Id.item item), Denials.holderOf world Set.empty target with
+        | Some giver, Some taker when inParty world giver && not (inParty world taker) -> Some(item, taker)
+        | _ -> None
+    | _ -> None
+
+/// Each thing handed in, and each of them who takes something, once.
+let private goods (accepted: (int * Op * World) list) =
+    let handed = accepted |> List.choose (fun (_, op, world) -> handedIn world op)
+    handed, handed |> List.map snd |> List.distinct
+
+/// The quests the answer finishes that were there before it, unless it starts a new one: then a promise may be for that.
+let private finished (start: World) (accepted: (int * Op * World) list) =
+    if accepted |> List.exists (fun (_, op, _) -> op.IsStartQuest) then
+        []
+    else
+        accepted
+        |> List.choose (fun (_, op, _) ->
+            match op with
+            | CompleteQuest(quest, _) -> start.Quests.TryFind quest
+            | _ -> None)
+        |> List.distinctBy _.Id
+
+/// The one quest whose reward the answer's payments are, with the one who takes its goods, if anybody does. None when two
+/// quests end or goods go to two people: a payment may then be another quest's, or the price of something sold.
+let private rewarded (start: World) (accepted: (int * Op * World) list) : (Quest * CharacterId option) option =
+    match finished start accepted, snd (goods accepted) with
+    | [ quest ], [] -> Some(quest, None)
+    | [ quest ], [ taker ] -> Some(quest, Some taker)
+    | _ -> None
+
+/// What each payment of the answer brings a member, in cp: coin, treasure made in their hands, or a purse somebody outside
+/// the party hands them. A promise paid by code (`PayPromise`) is judged by `Promises`.
+let private payments (accepted: (int * Op * World) list) =
+    accepted
+    |> List.choose (fun (_, op, world) ->
+        let holder target = Denials.holderOf world Set.empty target
+        let toMember target = holder target |> Option.exists (inParty world)
+
+        match op with
+        | ChangeGold(who, cp) when cp > 0 && inParty world who -> Some cp
+        | CreateItem({ Category = ItemCategory.Treasure
+                       ValueCp = Some value
+                       Destination = Destination target } as spec) when value > 0 && toMember target ->
+            Some(int (min (int64 value * int64 (max 1 spec.Quantity)) (int64 System.Int32.MaxValue)))
+        | TransferItem(item, Destination target) when
+            toMember target && holder (Id.item item) |> Option.exists (inParty world >> not)
+            ->
+            world.Items.TryFind item |> Option.map Promises.worth |> Option.filter (fun cp -> cp > 0)
+        | _ -> None)
+
+/// The sum is what the answer pays, in all or in one of its payments. Any other sum may be a part, with more to come.
+let private isPaid (payments: int list) (cp: int) =
+    cp > 0 && (List.contains cp payments || int64 cp = (payments |> List.sumBy int64))
+
+/// The promises of an answer that finishes a quest which are no reward of their own, by position, each with its reason: one
+/// of the sum the answer pays, from the one who took the goods or, with no goods, from anybody (`paidHere`); and one of the
+/// very thing the party has just handed that person, which goes the same way beside a payment and is refused when nothing
+/// else is paid. `accepted`: as `Promises.duplicates` takes them.
+let repeated (accepted: (int * Op * World) list) : (int * string) list =
+    match accepted with
+    | (_, _, start) :: _ when not (finished start accepted).IsEmpty ->
+        let payments = payments accepted
+        let handed, _ = goods accepted
+        let rewarded = rewarded start accepted
+
+        let isTheirs who = rewarded |> Option.exists (snd >> Option.forall (fun taker -> taker = who))
+
+        accepted
+        |> List.choose (fun (index, op, _) ->
+            match op with
+            | PromiseReward(who, cp, None, _) when isTheirs who && isPaid payments cp -> Some(index, paidHere)
+            | PromiseReward(who, _, Some item, _) when List.contains (item, who) handed ->
+                if payments.IsEmpty then
+                    Some(
+                        index,
+                        "the party has just handed this over, so it is not their reward: promise or pay the reward of the quest"
+                    )
+                else
+                    Some(index, paidHere)
+            | _ -> None)
+    | _ -> []
+
+/// What Core keeps of a reward paid without a promise's own payment, as events that move no coin. The promise of that sum
+/// that was open before the answer is kept: that of the one who took the goods or, with no goods, the only one owed by
+/// somebody here. Else one is recorded as made and kept, by whoever wrote the dropped promise (`dropped`: the ops that
+/// `repeated` took out as `paidHere`) or by the one who took the goods. Nothing when code cannot tell whose the reward is
+/// (`rewarded`) or none is paid. `after`: the world the answer leaves.
+let kept (accepted: (Op * World) list) (dropped: Op list) (after: World) : Event list =
+    let accepted = accepted |> List.mapi (fun index (op, world) -> index, op, world)
+    let payments = payments accepted
+    let paysPromise = accepted |> List.exists (fun (_, op, _) -> op.IsPayPromise)
+
+    let start =
+        match accepted with
+        | (_, _, start) :: _ when not payments.IsEmpty && not paysPromise -> Some start
+        | _ -> None
+
+    match
+        start
+        |> Option.bind (fun start -> rewarded start accepted |> Option.map (fun found -> start, found))
+    with
+    | None -> []
+    | Some(start, (quest, taker)) ->
+        let promised =
+            dropped
+            |> List.tryPick (function
+                | PromiseReward(who, cp, None, _) -> Some(who, cp)
+                | _ -> None)
+
+        let from = promised |> Option.map fst |> Option.orElse taker
+        let open' = Promises.opened after
+
+        let isHere who =
+            start.Characters.TryFind who |> Option.exists (fun person -> person.Location = start.PartyLocation)
+
+        // One this answer made is still to be paid.
+        let debts =
+            Promises.opened start
+            |> List.filter (fun promise ->
+                open' |> List.exists (fun left -> left.Id = promise.Id)
+                && isPaid payments promise.Cp
+                && from |> Option.map (fun who -> promise.From = who) |> Option.defaultValue (isHere promise.From))
+
+        match debts, from with
+        | [ debt ], _ -> [ PromiseKept debt.Id ]
+        // A debt of another sum is still owed, and one person has one open promise at a time.
+        | _, Some from when open' |> List.forall (fun promise -> promise.From <> from) ->
+            let id = Promises.nextId after from
+
+            // A sum brought down (`PageLimit.lowered`) is no longer the one promised: what was paid counts.
+            let sum =
+                promised
+                |> Option.map snd
+                |> Option.filter (isPaid payments)
+                |> Option.defaultValue (int (min (payments |> List.sumBy int64) (int64 System.Int32.MaxValue)))
+
+            [ PromiseMade
+                  { Id = id
+                    From = from
+                    Cp = sum
+                    Item = None
+                    For = quest.Title
+                    Made = after.Clock
+                    Open = true }
+              PromiseKept id ]
+        | _ -> []

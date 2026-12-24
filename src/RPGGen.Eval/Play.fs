@@ -34,7 +34,7 @@ let print (event: Shared.TurnEvent) =
 
 /// `script`: the inputs to play (Samples.smokeScript, or a file given with --script). `setup`: ops decided onto the
 /// opening page (Samples.skirmishSetup for the `skirmish` cassette; none otherwise).
-let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: string list) =
+let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (seed: uint64) (script: string list) =
     task {
         use http = Cassette.httpClient mode
         let engine = Shared.create http Llm.defaults
@@ -47,7 +47,7 @@ let run (mode: Cassette.Mode) (storiesRoot: string) (setup: Op list) (script: st
             { LogVersion = Store.currentLogVersion
               Id = id
               Title = Samples.compass.Bible.Title
-              Seed = 42UL
+              Seed = seed
               Created = now
               Parent = None
               Style = None

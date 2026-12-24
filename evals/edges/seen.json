@@ -1,0 +1,322 @@
+[
+ {
+  "Id": "seen-01",
+  "Actor": "Fenn",
+  "Foe": "Watchman",
+  "Check": "SleightOfHand",
+  "Intent": "Fenn crawls through the sludge toward the Watchman's boots to tie them together, while Ysolde ignores the guard and tries to haggle with Silas the Mute for a heavy object.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-02",
+  "Actor": "Hilde",
+  "Foe": "Goblin",
+  "Check": "Intimidation",
+  "Intent": "Hilde shouts at the goblins to throw down their blades.",
+  "Label": "GIVEUP"
+ },
+ {
+  "Id": "seen-03",
+  "Actor": "Fenn",
+  "Foe": "Bandit",
+  "Check": "Intimidation",
+  "Intent": "Fenn tries to talk them down: the harbour watch is on its way.",
+  "Label": "GIVEUP"
+ },
+ {
+  "Id": "seen-04",
+  "Actor": "Fenn",
+  "Foe": "Drowned Dockworker",
+  "Check": "SleightOfHand",
+  "Intent": "Ysolde draws her weapon and prepares to defend Fenn, while Fenn tries to use the stolen incense to create a sudden distraction.",
+  "Label": "OPENING"
+ },
+ {
+  "Id": "seen-05",
+  "Actor": "Bram",
+  "Foe": "Scarred Wolf",
+  "Check": "Perception",
+  "Intent": "We search the beach for whatever the wolves were after.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-06",
+  "Actor": "Pip",
+  "Foe": "Skeletal Guard",
+  "Check": "Perception",
+  "Intent": "Pip checks his quiver for more arrows while Hilde scans the darkness where the guard fell. They move cautiously toward the edge of the abyss to see if anything else remains in the shadows.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-07",
+  "Actor": "Mira",
+  "Foe": "Scavenger",
+  "Check": "Acrobatics",
+  "Intent": "Mira attempts to use her quickness to disarm the scavenger, while Bram swings his longsword in a heavy downward arc to crush the creature's guard.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-08",
+  "Actor": "Hilde",
+  "Foe": "Skeletal Sentry",
+  "Check": "Acrobatics",
+  "Intent": "Hilde swings her warhammer at the lunging sentry while Pip attempts to parry the notched blade.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-09",
+  "Actor": "Pip",
+  "Foe": "Skeletal Sentry",
+  "Check": "Acrobatics",
+  "Intent": "Hilde swings her warhammer at the lunging sentry while Pip attempts to parry the notched blade.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-10",
+  "Actor": "Ysolde",
+  "Foe": "Thug",
+  "Check": "Athletics",
+  "Intent": "Ysolde and Fenn circle the thug to prevent him from reaching the crate. The party waits for the thug's next move.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-11",
+  "Actor": "Fenn",
+  "Foe": "Watchman",
+  "Check": "SleightOfHand",
+  "Intent": "Fenn tries to steal the Watchman's belt pouch while he is down, while Ysolde attempts to dance a celebratory jig to mock him.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-12",
+  "Actor": "Ysolde",
+  "Foe": "Watchman",
+  "Check": "Performance",
+  "Intent": "Fenn tries to steal the Watchman's belt pouch, while Ysolde dances a jig in front of him to hold his eye.",
+  "Label": "OPENING"
+ },
+ {
+  "Id": "seen-13",
+  "Actor": "Fenn",
+  "Foe": "Watchman",
+  "Check": "Athletics",
+  "Intent": "Fenn attempts to snatch the Watchman's halberd while he is still on the ground, while Ysolde suddenly decides to climb the chapel wall to see what is behind the shutters.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-14",
+  "Actor": "Ysolde",
+  "Foe": "Watchman",
+  "Check": "Athletics",
+  "Intent": "Fenn attempts to snatch the Watchman's halberd while he is still on the ground, while Ysolde suddenly decides to climb the chapel wall to see what is behind the shutters.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-15",
+  "Actor": "Mira",
+  "Foe": "Smuggler Boy",
+  "Check": "AnimalHandling",
+  "Intent": "Bram tries to pin the boy's arms to keep him from hurting himself or them, while Mira searches for a way to distract the child or calm his panic.",
+  "Label": "GIVEUP"
+ },
+ {
+  "Id": "seen-16",
+  "Actor": "Pip",
+  "Foe": "Skeletal Dwarf",
+  "Check": "Acrobatics",
+  "Intent": "Pip circles around the stumbling creature to find a better angle, while Hilde prepares to strike again with her heavy stone weapon.",
+  "Label": "OPENING"
+ },
+ {
+  "Id": "seen-17",
+  "Actor": "Pip",
+  "Foe": "Scavenger",
+  "Check": "Athletics",
+  "Intent": "Hilde tries to guard Pip while stumbling back from her wound, and Pip attempts to use his torch to corner the scavenger against the wall.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-18",
+  "Actor": "Hilde",
+  "Foe": "Stitched Horror",
+  "Check": "Athletics",
+  "Intent": "Hilde holds her position to block the Stitched Horror's next attack while Pip attempts to pull himself up and reach his sword.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-19",
+  "Actor": "Pip",
+  "Foe": "Stitched Horror",
+  "Check": "Athletics",
+  "Intent": "Hilde holds her position to block the Stitched Horror's next attack while Pip attempts to pull himself up and reach his sword.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-20",
+  "Actor": "Ysolde",
+  "Foe": "Enforcer",
+  "Check": "Athletics",
+  "Intent": "Ysolde attempts to shield Fenn's body with her own as the enforcer prepares to strike. Fenn tries to regain consciousness to cast a defensive spell.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-21",
+  "Actor": "Bram",
+  "Foe": "Scarred Wolf",
+  "Check": "Athletics",
+  "Intent": "Bram braces for the creature's next move while Mira lunges forward to strike the beast.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-22",
+  "Actor": "Ysolde",
+  "Foe": "Drowned Lurker",
+  "Check": "Perception",
+  "Intent": "Ysolde and Fenn struggle to stay afloat and keep their weapons ready while watching the Drowned Lurker's next move.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-23",
+  "Actor": "Fenn",
+  "Foe": "Thug",
+  "Check": "Investigation",
+  "Intent": "Fenn tries to find an opening in the thug's guard, while Ysolde attempts to push the attacker back.",
+  "Label": "OPENING"
+ },
+ {
+  "Id": "seen-24",
+  "Actor": "Bram",
+  "Foe": "Scarred Wolf",
+  "Check": "Intimidation",
+  "Intent": "Bram bangs his sword on his shield and roars to scare the wolf off.",
+  "Label": "GIVEUP"
+ },
+ {
+  "Id": "seen-25",
+  "Actor": "Ysolde",
+  "Foe": "Debt Collector",
+  "Check": "Persuasion",
+  "Intent": "Ysolde offers the Debt Collector the silver watch if he lets them walk away.",
+  "Label": "GIVEUP"
+ },
+ {
+  "Id": "seen-26",
+  "Actor": "Ysolde",
+  "Foe": "Enforcer",
+  "Check": "Religion",
+  "Intent": "Fenn scrambles to his feet and draws his dagger, while Ysolde raises her holy symbol to ward off the enforcer.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-27",
+  "Actor": "Mira",
+  "Foe": "Bandit",
+  "Check": "Perception",
+  "Intent": "Mira stays pressed against the stone and watches the bandit, while Bram holds the lantern steady and prepares to defend himself.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-28",
+  "Actor": "Ysolde",
+  "Foe": "Watchman",
+  "Check": "Athletics",
+  "Intent": "Ysolde attempts to drag Fenn's unconscious body away from the water's edge toward safer ground. Fenn remains unresponsive in the muck.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-29",
+  "Actor": "Mira",
+  "Foe": "Wolf",
+  "Check": "SleightOfHand",
+  "Intent": "Mira kicks a spray of shingle into the wolf's eyes.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-30",
+  "Actor": "Bram",
+  "Foe": "Wolf",
+  "Check": "Survival",
+  "Intent": "Bram tosses a strip of dried meat past the wolf so it turns its head.",
+  "Label": "OPENING"
+ },
+ {
+  "Id": "seen-31",
+  "Actor": "Fenn",
+  "Foe": "Thug",
+  "Check": "Deception",
+  "Intent": "Fenn stares over the thug's shoulder and shouts, \"Now, Captain!\"",
+  "Label": "OPENING"
+ },
+ {
+  "Id": "seen-32",
+  "Actor": "Bram",
+  "Foe": "Bandit",
+  "Check": "Insight",
+  "Intent": "Bram keeps his sword up and tries to read which of the bandits is giving the orders.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-33",
+  "Actor": "Mira",
+  "Foe": "Smuggler",
+  "Check": "Investigation",
+  "Intent": "Bram draws his weapon and prepares to defend the boy, while Mira approaches the cave mouth to investigate the source of the silk ribbon.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-34",
+  "Actor": "Ysolde",
+  "Foe": "Guard",
+  "Check": "Persuasion",
+  "Intent": "Ysolde lowers her mace and asks the guards to hear them out before anyone else bleeds.",
+  "Label": "GIVEUP"
+ },
+ {
+  "Id": "seen-35",
+  "Actor": "Hilde",
+  "Foe": "Scavenger Mouse",
+  "Check": "Perception",
+  "Intent": "Hilde struggles to regain her breath and desperately searches for her hammer while Pip tries to reach her side.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-36",
+  "Actor": "Pip",
+  "Foe": "Goblin",
+  "Check": "Performance",
+  "Intent": "Pip hops about squawking like a goose until the goblin gapes at him.",
+  "Label": "OPENING"
+ },
+ {
+  "Id": "seen-37",
+  "Actor": "Fenn",
+  "Foe": "Enforcer",
+  "Check": "Athletics",
+  "Intent": "Fenn heaves the fishing net over the enforcer's sword arm.",
+  "Label": "HINDER"
+ },
+ {
+  "Id": "seen-38",
+  "Actor": "Mira",
+  "Foe": "Crossbowman",
+  "Check": "Acrobatics",
+  "Intent": "Bram braces to intercept the crossbowman, while Mira vaults the cart and lands behind him.",
+  "Label": "OPENING"
+ },
+ {
+  "Id": "seen-39",
+  "Actor": "Hilde",
+  "Foe": "Runic Brute",
+  "Check": "Arcana",
+  "Intent": "Hilde studies the runes on the brute's chest to learn who made it.",
+  "Label": "OTHER"
+ },
+ {
+  "Id": "seen-40",
+  "Actor": "Hilde",
+  "Foe": "Goblin",
+  "Check": "Intimidation",
+  "Intent": "Hilde glares at the last goblin and points at the door.",
+  "Label": "GIVEUP"
+ }
+]

@@ -10,12 +10,21 @@ type Told =
       Orders: PlannedAction list
       Rolls: RollResult list }
 
+/// The party's leaving as told (#397): who gets away on their feet, who is carried, and the foes that struck as they
+/// went.
+type Leaving =
+    { Away: CharacterId list
+      Carried: CharacterId list
+      Strikers: CharacterId list }
+
 /// The round as told: the initiative rolls (round 1), the turns in initiative order, and the dice after every turn
-/// (opportunity attacks as the party leaves, morale saves), told as one more turn with the id `endId` when there are any.
+/// (opportunity attacks as the party leaves, morale saves) with the party's leaving, told as one more turn with the id
+/// `endId` when there are any.
 type Round =
     { Initiative: RollResult list
       Turns: Told list
-      End: RollResult list }
+      End: RollResult list
+      Leaving: Leaving option }
 
 /// The id of the dice after every turn.
 let endId = TurnId "round-end"
@@ -71,12 +80,31 @@ let ofRound (before: World) (after: World) (orders: PlannedAction list) (outcome
 
     let rest = outcome.Rolls |> List.skip (initiative.Length + inTurns) |> shown
 
+    let leaving =
+        if outcome.Events |> List.exists _.IsPartyMoved then
+            let away, carried =
+                after.Party |> List.partition (fun id -> after.Characters.TryFind id |> Option.exists Sheet.canAct)
+
+            Some
+                { Away = away
+                  Carried = carried
+                  Strikers =
+                    rest
+                    |> List.choose (function
+                        | Attacked(foe, _, _, _, _, _, _, _) -> Some foe
+                        | _ -> None) }
+        else
+            None
+
     { Initiative = initiative
       Turns = turns
-      End = rest }
+      End = rest
+      Leaving = leaving }
 
 /// The ids of every turn told, the end included, in order: the Resolver's enum.
-let ids (round: Round) = (round.Turns |> List.map _.Id) @ (if round.End.IsEmpty then [] else [ endId ])
+let ids (round: Round) =
+    (round.Turns |> List.map _.Id)
+    @ (if round.End.IsEmpty && round.Leaving.IsNone then [] else [ endId ])
 
 /// The beat from the Resolver's lines: for each turn told, in code's order, the first line written for it. A turn
 /// with no line is left out; a line for a turn code did not name, or a second line for a turn, is dropped. Also the

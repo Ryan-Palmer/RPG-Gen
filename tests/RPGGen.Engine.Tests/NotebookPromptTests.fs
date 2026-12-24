@@ -34,6 +34,22 @@ let setupEvents =
 /// The world after the opening page.
 let world = Evolve.fold Evolve.empty setupEvents
 
+/// The whole party of `world` down and stable, as a lost fight leaves them.
+let allFall (world: World) =
+    [ for id in world.Party do
+          Damaged(
+              id,
+              9,
+              Slashing,
+              "a blade",
+              { world.Characters[id].Hp with
+                  Current = 0 }
+          )
+
+          LifeChanged(id, Down)
+          ConditionAdded(id, Unconscious, None)
+          DeathSaveRolled(id, DeathSaves.stable) ]
+
 let clue text site : Clue =
     { Text = text
       Site = site
@@ -84,6 +100,7 @@ let blank number : Page =
       Arced = None
       Interpreted = None
       Cast = None
+      Setting = None
       FirstOps = None
       FirstRejected = None
       Events = []
@@ -116,7 +133,8 @@ let tests =
                                 Order = []
                                 Timers = []
                                 StartedOnPage = 1
-                                Fled = None } }
+                                Fled = None
+                                Edges = None } }
 
               Expect.equal (NotebookPrompts.notebookNote fighting (pages 2) false false) "" "no note in a fight"
           }
@@ -328,9 +346,13 @@ let tests =
                   "the scene check (its endings are not shown: measured worse, 12 Dec)"
 
               let clueAsked =
-                  NotebookPrompts.clueQuestion notebook.Secrets.Head.Clues.Head "in" "beat" [ "YES"; "NO" ]
+                  NotebookPrompts.clueQuestion notebook.Secrets.Head.Clues.Head "in" "beat" "told.\nOn." [ "YES"; "NO" ]
 
-              Expect.stringStarts clueAsked "Clue: clue-on-the-beach\n" "the clue check names the clue"
+              Expect.stringStarts
+                  clueAsked
+                  "Clue: clue-on-the-beach\nThe player wrote: in\nWhat happened: beat\nThe page the player read: told. On.\nDid the party"
+                  "the clue, then the beat and the page as the player reads it (#303)"
+
               Expect.stringEnds clueAsked "Answer with one word: YES, NO." "in the order asked"
 
               let hinderAsked = NotebookPrompts.hinderQuestion notebook.Clocks.Head "in" "beat" [ "YES"; "NO" ]

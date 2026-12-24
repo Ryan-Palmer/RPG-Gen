@@ -122,3 +122,68 @@ test("a map of two sheets: the reader turns between them, and a way leads from o
   await expect(map.locator(".map-which")).toHaveText("Sheet 1 of 2");
   await expect(map.locator(".map-slip .map-when")).toContainText("We are here");
 });
+
+test("the first way to another region opens a leaf that tells what stays behind (#365)", async ({ page }) => {
+  await page.route(`**/api/stories/${story}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    const [here, there] = [true, false].map((at) => view.Map.Places.find((place: { Here: boolean }) => place.Here === at));
+    there.At = { Sheet: 2, X: 640, Y: 470 };
+    there.SetOut = true;
+    there.Leaf = { Leaving: "The Low Country", Toward: "The High Moors", Days: 4, Open: ["The miller's son"], Unseen: ["Osier Fen"] };
+    view.Map.Roads = [];
+    view.Map.Regions = [{ Sheet: 1, Name: "The Low Country" }, { Sheet: 2, Name: "The High Moors" }];
+    view.Map.Leaving = [{ From: here.Id, Region: "The High Moors" }];
+    await route.fulfill({ response, json: view });
+  });
+  await openMap(page, story);
+  const map = panel(page);
+  await expect(map.locator(".map-title")).toHaveText("The Low Country");
+  await expect(map.locator(".map-away")).toHaveText("to the High Moors");
+  await map.locator(".map-turn.on").click();
+  await expect(map.locator(".map-title")).toHaveText("The High Moors");
+
+  let turns = 0;
+  await page.route(`**/api/stories/${story}/turns`, (route) => { turns++; return route.abort(); });
+  await map.locator(".map-spot").click();
+  await map.locator(".map-slip .map-go").click();
+  const leaf = map.getByRole("dialog", { name: "Before you leave the Low Country" });
+  await expect(leaf).toContainText("takes four days");
+  await expect(leaf.locator("li")).toHaveText(["The miller's son", "Osier Fen"]);
+  await expect(leaf.getByRole("button", { name: "Not yet" })).toBeFocused();
+  // A click on its words keeps the keys with the leaf.
+  await leaf.locator("li").first().click();
+
+  // Not yet, and Escape: the leaf goes, the map stays, and no turn is taken.
+  await page.keyboard.press("Escape");
+  await expect(leaf).toHaveCount(0);
+  await expect(map.locator(".map-slip .map-go")).toBeFocused();
+  await map.locator(".map-slip .map-go").click();
+  await leaf.getByRole("button", { name: "Not yet" }).click();
+  await expect(leaf).toHaveCount(0);
+  expect(turns).toBe(0);
+
+  await map.locator(".map-slip .map-go").click();
+  await leaf.getByRole("button", { name: "Set out" }).click();
+  await expect.poll(() => turns).toBe(1);
+});
+
+test("a place is drawn by its kind, two under the ground are joined by a passage, and an unknown one keeps the plain mark", async ({ page }) => {
+  let kind: string | undefined = "under";
+  await page.route(`**/api/stories/${story}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    for (const place of view.Map.Places) place.Kind = kind;
+    await route.fulfill({ response, json: view });
+  });
+  await openMap(page, story);
+  await expect(panel(page).locator(".map-passage.floor")).toHaveCount(1);
+  const marks = await panel(page).locator(".map-mark").count();
+  expect(marks, "the two marks of the title's key only").toBe(2);
+
+  kind = undefined;
+  await page.reload();
+  await openMap(page, story);
+  await expect(panel(page).locator(".map-passage")).toHaveCount(0);
+  await expect(panel(page).locator(".map-mark")).toHaveCount(4);
+});
