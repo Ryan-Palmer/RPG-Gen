@@ -125,6 +125,7 @@
     <Compile Include="Combat.fs" />
     <Compile Include="Combat/Losses.fs" />
     <Compile Include="Combat/ToldBlows.fs" />
+    <Compile Include="Combat/Mending.fs" />
   </ItemGroup>
 
   <ItemGroup>

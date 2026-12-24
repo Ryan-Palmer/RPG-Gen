@@ -257,7 +257,7 @@ let unarmedTurns (before: World) (rolls: RollResult list) (actions: PlannedActio
         not (attackers.Contains id)
         && before.Characters.TryFind id |> Option.exists (fun character -> character.Life = Alive))
 
-/// A blow a text tells that the round's dice do not have: whose, and where in the text it is told.
+/// A blow a text tells: whose, and where in the text it is told.
 type ToldBlow = { Who: CharacterId; At: int }
 
 /// The walk through a text's names, pronouns and attack words, in order.
@@ -288,7 +288,14 @@ type private Reading =
 /// until the next one named as doing something (#400). "his" and "her" are no subject ("her robes ... bit" is a blade), but
 /// their own weapon or blow is told of them ("her strike found only air", #400). A word naming several combatants counts only
 /// when none of the standing ones attacked. Members down all round are left out (#115's DownedActing). A heuristic.
-let find (before: World) (combat: Combat) (rolls: RollResult list) (actions: PlannedAction list) (text: string) =
+/// Every blow is given, with whether the dice have it: the likeliest who did not strike, or those who did.
+let private read
+    (before: World)
+    (combat: Combat)
+    (rolls: RollResult list)
+    (actions: PlannedAction list)
+    (text: string)
+    =
     let attackers = strikers rolls actions
     let contestants = contestants rolls
 
@@ -377,7 +384,7 @@ let find (before: World) (combat: Combat) (rolls: RollResult list) (actions: Pla
                 |> List.filter (List.isEmpty >> not)
                 |> List.distinct
 
-        let read (reading: Reading) (found: Match) =
+        let step (reading: Reading) (found: Match) =
             let has (group: string) = found.Groups[group].Success
 
             let named (group: string) = nameMap[found.Groups[group].Value.ToLowerInvariant()]
@@ -443,7 +450,7 @@ let find (before: World) (combat: Combat) (rolls: RollResult list) (actions: Pla
               Told = [] }
 
         (nothing, token.Matches text)
-        ||> Seq.fold read
+        ||> Seq.fold step
         |> _.Told
         |> List.rev
         |> List.collect (fun (index, isWeapon, someone) ->
@@ -452,10 +459,17 @@ let find (before: World) (combat: Combat) (rolls: RollResult list) (actions: Pla
             // In a contest, only a weapon's blow that they did not set out to strike is one.
             let hasStruck id = attackers.Contains id || (contestants.Contains id && (not isWeapon || ordersBlow id))
 
-            match up with
-            | likeliest :: _ when not (up |> List.concat |> List.exists hasStruck) ->
-                likeliest |> List.map (fun id -> { Who = id; At = index })
-            | _ -> [])
+            match up, up |> List.concat |> List.filter hasStruck |> List.distinct with
+            | [], _ -> []
+            | likeliest :: _, [] -> likeliest |> List.map (fun id -> false, { Who = id; At = index })
+            | _, struck -> struck |> List.map (fun id -> true, { Who = id; At = index }))
+
+/// The blows a text tells that the round's dice do not have.
+let find before combat rolls actions text =
+    read before combat rolls actions text |> List.filter (fst >> not) |> List.map snd
+
+/// The blows a text tells that the dice have, of everyone it may mean.
+let rolled before combat rolls actions text = read before combat rolls actions text |> List.filter fst |> List.map snd
 
 /// Who a text writes as attacking without dice (`find`), each once.
 let withoutDice before combat rolls actions text =
