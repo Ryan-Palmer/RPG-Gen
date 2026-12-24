@@ -14,5 +14,9 @@ Each case gives the page before, the player's line, and the page. Answer from th
 | true | Does the page say or show that {hero} does not have the {thing}? | YES or NO |
 | all | NOTICE: does any sentence read like a rules notice, not a story? | YES or NO |
 
+The questions were made plainer after two readers tried them on the tuning pages (24 Dec), before any page of the marks was
+written: what a clue is not (scenery, weather, a thing called useless), what counts as in sight, and that not finding a thing
+is not a denial. The numbers to reach did not change. The words asked are those in `marks.fsx`.
+
 Mark 1 is then settled by another blind reader, who gets the true reason and the cause that each reader wrote, and says
 whether they are the same cause (SAME or NOT). A case counts when both readers' causes are the SAME; a third reads where one is.

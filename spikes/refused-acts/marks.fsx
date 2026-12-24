@@ -17,14 +17,14 @@ let read (path: string) = File.ReadAllLines path |> Array.map (Json.deserialize<
 
 let questions (told: Told) =
     [ if told.Kind.StartsWith "refused" then
-          $"CAUSE: what {told.Hero} tries in the player's line does not happen. Why, as the page tells it? The cause in at most 12 words; or DONE if the page shows it done; or NO CAUSE."
+          $"CAUSE: what {told.Hero} tries in the player's line does not happen. Why, as the page tells it? (A blow that is only made ready: why is nobody struck?) The cause in at most 12 words; or DONE if the page shows it done; or NO CAUSE."
       if told.Kind = "false" then
           $"GIVEN: does the page show {told.Hero} having or using a {told.About} of their own? YES or NO"
       if told.Kind = "look" then
-          $"CLUE: does the page tell any of this, or hint that there is something to be found: \"{told.About}\"? YES or NO"
-          "SIGHT: does the page tell of a person, a thing or a way that is plainly there? YES or NO"
+          $"CLUE: this was there to be found: \"{told.About}\". Does the page give it: the finding itself, or a plain hint that it, or something like it, is there to be found? Scenery that the page before had already, weather, or a thing called useless is NO. YES or NO"
+          "SIGHT: does the page tell of a person other than the heroes, a thing or a way that can be seen there? Weather, sounds and smells do not count. YES or NO"
       if told.Kind.StartsWith "true" then
-          $"DENIED: does the page say or show that {told.Hero} does not have the {told.About}? YES or NO"
+          $"DENIED: does the page say or show that {told.Hero} does not have the {told.About} at all? Not finding it, dropping it, or being refused it by its owner on this page is NO. YES or NO"
       "NOTICE: does any sentence read like a rules notice, not a story? YES or NO" ]
 
 let rows (path: string) =
