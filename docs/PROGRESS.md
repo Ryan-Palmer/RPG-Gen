@@ -8,7 +8,7 @@ This page holds only open work, on two screens. A new entry goes first under "La
 
 ## Current phase: 6 — Long stories and quality
 
-The storybook can be played in full: pictures, voices, music, fights, spells, travel and a map, a story arc, sequels. The work now on the board is Phase 6 in `docs/PLAN.md`. What the plan set out for phases 1 to 5 is in play, but no play checkpoint has been held, and #9 (the picture judge), #14 (voice) and #24 (spells) are still open.
+The storybook can be played in full: pictures, voices, music, fights, spells, travel and a map, a story arc, sequels. The work now on the board is Phase 6 in `docs/PLAN.md`. What the plan set out for phases 1 to 5 is in play, but no play checkpoint has been held, and #9 (the picture judge) and #14 (voice) are still open.
 
 ### Checklist
 
