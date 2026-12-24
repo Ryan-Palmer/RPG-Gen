@@ -258,6 +258,76 @@ let data =
               Expect.equal (Spells.tryCasting "sorcerer").Value.Cantrips[9] 6 "sorcerer 10"
               Expect.equal (Spells.tryCasting "cleric").Value.Prepared[4] 9 "cleric 5"
               Expect.equal (Spells.tryCasting "wizard").Value.Prepared[19] 25 "wizard 20"
+          }
+
+          test "always-prepared spells come on top of the number prepared (#404)" {
+              // SRD 5.2.1: Druidic (Druid 1), Paladin's Smite (2), Faithful Steed (5), Favored Enemy (Ranger 1).
+              let ready classKey level = Spellcasting.prepared classKey level |> Option.defaultValue Set.empty
+
+              let gained classKey level =
+                  Set.difference (ready classKey level) (if level = 1 then Set.empty else ready classKey (level - 1))
+                  |> Set.toList
+
+              Expect.equal (gained "ranger" 1) [ "cure-wounds"; "entangle"; "hunters-mark" ] "ranger 1"
+              Expect.equal (gained "ranger" 2) [ "ensnaring-strike" ] "ranger 2"
+              Expect.equal (gained "ranger" 3) [ "goodberry" ] "ranger 3"
+              Expect.equal (gained "paladin" 1) [ "bless"; "cure-wounds" ] "paladin 1"
+              Expect.equal (gained "paladin" 2) [ "divine-smite"; "shield-of-faith" ] "paladin 2"
+              Expect.equal (gained "paladin" 3) [ "heroism" ] "paladin 3"
+              Expect.contains (gained "paladin" 5) "find-steed" "paladin 5"
+              Expect.contains (gained "druid" 1) "speak-with-animals" "druid 1"
+
+              for entry in Spells.casting do
+                  let always = Spells.alwaysPrepared |> Map.tryFind entry.Class |> Option.defaultValue []
+                  let _, levelled = Spells.picks[entry.Class]
+
+                  for from, key in always do
+                      Expect.isFalse (List.contains key levelled) $"{key} is not a pick too"
+                      Expect.contains (spell key).Classes entry.Class $"{key} is on the {entry.Class} list"
+
+                      Expect.isTrue
+                          ((spell key).Level <= Spellcasting.highestSlot entry.Class from)
+                          $"{key} has a slot from level {from}"
+
+                  for level in 1..3 do
+                      let count = always |> List.filter (fun (from, _) -> from <= level) |> List.length
+
+                      Expect.equal
+                          (ready entry.Class level).Count
+                          (entry.Cantrips[level - 1] + entry.Prepared[level - 1] + count)
+                          $"{entry.Class} {level}: the table's numbers and {count} more"
+          }
+
+          test "a ranger of an older story gets the missing spells on a Long Rest, or with a level (#404)" {
+              let old =
+                  { who "cora" casters with
+                      Class = Some "ranger"
+                      Spells = Some(set [ "hunters-mark"; "cure-wounds"; "fly" ]) }
+
+              let world =
+                  { casters with
+                      Characters = casters.Characters.Add(old.Id, old) }
+
+              let spellsAfter events = (Evolve.fold world events).Characters[old.Id].Spells
+              let rested kind = Rest.rest (Rng.fixedRolls [ 3 ]) world kind
+
+              Expect.equal
+                  (spellsAfter (rested LongRest))
+                  (Some(set [ "hunters-mark"; "cure-wounds"; "fly"; "entangle" ]))
+                  "Entangle; nothing is taken away"
+
+              Expect.equal (spellsAfter (rested ShortRest)) old.Spells "not on a Short Rest"
+
+              Expect.equal
+                  (spellsAfter (Spellcasting.levelUp old 2))
+                  (Some(set [ "hunters-mark"; "cure-wounds"; "fly"; "entangle"; "ensnaring-strike" ]))
+                  "with a level too"
+
+              let again = Evolve.fold world (rested LongRest)
+
+              Expect.isFalse
+                  (Rest.rest (Rng.fixedRolls [ 3 ]) again LongRest |> List.exists _.IsSpellsSet)
+                  "the next rest says nothing"
           } ]
 
 // ---------- sheets ----------

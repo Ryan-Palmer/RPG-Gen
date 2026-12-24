@@ -55,12 +55,20 @@ let highestSlot (classKey: string) (level: int) =
         | Spells.HalfCaster -> (atLevel Spells.halfSlots level).Length
 
 /// The spells code prepares for a class at a level: as many of the class's picks (Spells.picks) as the table gives
-/// cantrips and prepared spells, levelled spells only of levels it has slots for. None for a class with no spells.
+/// cantrips and prepared spells, levelled spells only of levels it has slots for, and on top of that number the spells
+/// the class always has prepared (Spells.alwaysPrepared, #404). None for a class with no spells.
 let prepared (classKey: string) (level: int) : Set<string> option =
     Spells.tryCasting classKey
     |> Option.map (fun entry ->
         let cantrips, levelled = Spells.picks |> Map.tryFind classKey |> Option.defaultValue ([], [])
         let highest = highestSlot classKey level
+
+        let always =
+            Spells.alwaysPrepared
+            |> Map.tryFind classKey
+            |> Option.defaultValue []
+            |> List.filter (fun (from, _) -> from <= level)
+            |> List.map snd
 
         let eligible =
             levelled
@@ -70,7 +78,26 @@ let prepared (classKey: string) (level: int) : Set<string> option =
         Set.ofList (
             List.truncate (atLevel entry.Cantrips level) cantrips
             @ List.truncate (atLevel entry.Prepared level) eligible
+            @ always
         ))
+
+/// The spells code prepares for this class at `level` that the character does not know yet, added to those they do; no
+/// event when none is missing.
+let private learn (character: Character) (classKey: string) (level: int) =
+    [ match prepared classKey level with
+      | Some picked ->
+          let known = character.Spells |> Option.defaultValue Set.empty |> Set.union picked
+
+          if character.Spells <> Some known then
+              SpellsSet(character.Id, known)
+      | None -> () ]
+
+/// A Long Rest is when most casters may prepare their spells anew. Here it gives a hero from an older story the spells
+/// that code prepares today and they lack (#404).
+let prepareAnew (character: Character) =
+    character.Class
+    |> Option.map (fun classKey -> learn character classKey character.Level)
+    |> Option.defaultValue []
 
 /// What reaching `level` changes for a caster: each slot pool whose size changes (new slots arrive unspent; a pool
 /// the sheet lacks, as in a log written before #24, arrives full), and the spells code prepares, added to those
@@ -90,13 +117,7 @@ let levelUp (character: Character) (level: int) : Event list =
                           Current = max 0 (min pool.Max (existing.Current + pool.Max - existing.Max)) }
                   )
               | None -> ResourceGranted(character.Id, name, pool)
-          match prepared classKey level with
-          | Some picked ->
-              let known = character.Spells |> Option.defaultValue Set.empty |> Set.union picked
-
-              if character.Spells <> Some known then
-                  SpellsSet(character.Id, known)
-          | None -> () ]
+          yield! learn character classKey level ]
 
 // ---------- Concentration (SRD 5.2.1 Rules Glossary) ----------
 
