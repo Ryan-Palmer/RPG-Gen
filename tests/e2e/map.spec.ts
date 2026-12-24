@@ -127,7 +127,8 @@ test("where the way has miles, Go back there is a page of its own: the journey (
   await panel(page).locator(".map-go").click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
-  await expect(page.locator("#right-page")).toContainText(/The party (walks from|leaves) /);
+  // The dice choose: an arrival, a night on the way, or a meeting on the road, which opens in other words (JourneyStep).
+  await expect(page.locator("#right-page")).toContainText(/The party (walks from|leaves) |road (to|from) /);
 
   // Most arrive; one that the road stops offers to go on.
   const view = await viewOf<{ Going?: { Name: string } }>(request, id);
