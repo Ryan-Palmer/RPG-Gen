@@ -482,6 +482,18 @@ let shown =
 
               Expect.isTrue (fled.Outcome.Events |> List.exists _.IsPartyMoved) "they got away"
               Expect.isFalse (shows fled.Outcome.Events) "nobody is left to see it"
+
+              let yieldTo id : PlannedAction =
+                  { Actor = id
+                    Intent = "yields"
+                    Kind = Yield "enough" }
+
+              let yielded =
+                  Combat.playRoundWith normal 7UL 9 (lair |> fight 1 Close) [] [] [ yieldTo miraId; yieldTo bramId ]
+                  |> Option.get
+
+              Expect.isTrue (yielded.Outcome.Events |> List.contains (FightEnded FightEnd.Surrendered)) "they gave up"
+              Expect.isFalse (shows yielded.Outcome.Events) "nobody is threatened any more"
           }
 
           test "the storyteller cannot spend a sign" {

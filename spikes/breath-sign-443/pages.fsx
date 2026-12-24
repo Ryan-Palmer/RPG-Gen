@@ -40,6 +40,11 @@ let stories =
       story "h3" hard 10 plain [ "We attack the dragon from two sides."; "Mira looks for a weak spot in its scales and Bram attacks."; "We attack from two sides again." ]
       story "h4" hard 10 named [ "Bram attacks Rimeclaw. Mira attacks Rimeclaw."; "Bram attacks Rimeclaw. Mira attacks Rimeclaw."; "Bram attacks Rimeclaw. Mira attacks Rimeclaw." ] ]
 
+/// Two at Normal, then one at Hard.
+let interleaved =
+    let ofNormal, ofHard = stories |> List.partition (fun told -> told.Difficulty = normal)
+    List.zip (List.chunkBySize 2 ofNormal) ofHard |> List.collect (fun (two, one) -> two @ [ one ])
+
 /// The compass beach with the heroes at their level and a Hostile dragon, as page 0.
 let opening (told: Story) =
     let setup = get (Setup.opening Samples.compass)
@@ -105,31 +110,40 @@ match fsi.CommandLineArgs |> Array.toList |> List.tail with
     let mode = ModelGuard.detect("before the run").Result
     let append name line = File.AppendAllLines(Path.Combine(folder, name), [ line ])
 
-    let rec play told (world: World) pages inputs =
+    /// One turn of a story, when it has one left: the world, its pages and the inputs still to play.
+    let turn (told, world: World, pages, inputs) =
         match inputs with
-        | input :: later when (DateTime.UtcNow - started).TotalMinutes < minutes && not (pages |> List.length > 1 && world.Combat.IsNone) ->
+        | input :: later when (DateTime.UtcNow - started).TotalMinutes < minutes && not (List.length pages > 1 && world.Combat.IsNone) ->
             (ModelGuard.ensure (ModelGuard.live mode) $"before {told.Id}").Wait()
 
             let header =
                 { ExploitFixtures.header (ExploitFixtures.fixture "ex-beach") told.Id 1 with
                     Difficulty = Some told.Difficulty }
 
-            match (Pipeline.turn engine header pages input ignore CancellationToken.None).Result with
+            let outcome, _ =
+                (Runner.withRetry (fun () -> Pipeline.turn engine header pages input ignore CancellationToken.None)).Result
+
+            match outcome with
             | Error error ->
                 printfn $"{told.Id}-{pages.Length}: FAILED {error}"
                 append "truth.tsv" $"{told.Id}-{pages.Length}\tFAILED"
+                told, world, pages, []
             | Ok page ->
                 let after = Evolve.fold world (Evolve.pageEvents page)
                 append "pages.jsonl" (Json.serialize {| Story = told.Id; Page = page |})
                 append "truth.tsv" (truth told after page)
                 append "packet.txt" $"===== {told.Id}-{page.Number} =====\nPLAYER: {page.Input}\n\n{page.Narration}\n"
                 printfn "%s" (truth told after page)
-                play told after (pages @ [ page ]) later
-        | _ -> ()
+                told, after, pages @ [ page ], later
+        | _ -> told, world, pages, []
 
-    for told in stories do
-        let world, page = opening told
-        play told world [ page ] told.Inputs
+    // Every story's first turn, then every second, then the third while there is time.
+    let start =
+        interleaved |> List.map (fun told ->
+            let world, page = opening told
+            told, world, [ page ], told.Inputs)
+
+    [ 1..3 ] |> List.fold (fun stories _ -> stories |> List.map turn) start |> ignore
 
     printfn $"{(DateTime.UtcNow - started).TotalMinutes:F1} minutes"
 | [] -> failwith "an out folder, or --check"
