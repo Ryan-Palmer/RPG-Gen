@@ -316,9 +316,9 @@ let private bookOpened (world: World) (pages: Page list) =
 /// The last page's words (#393), after its one line in the story so far, so what they told stays true. A page that names
 /// what `tells` refuses is left out whole.
 let private lastPage (tells: string -> bool) (pages: Page list) =
-    match List.tryLast pages with
-    | Some page when not (String.IsNullOrWhiteSpace page.Narration) && tells page.Narration ->
-        $"What happened on page {page.Number}, just before this one: {page.Narration.Trim()}\n"
+    match List.tryLast pages |> Option.map (fun page -> page.Number, PlayersView.ownWords page) with
+    | Some(number, words) when not (String.IsNullOrWhiteSpace words) && tells words ->
+        $"What happened on page {number}, just before this one: {words.Trim()}\n"
     | _ -> ""
 
 /// The Resolver's state: the slice, the last page, then its people's pronouns.

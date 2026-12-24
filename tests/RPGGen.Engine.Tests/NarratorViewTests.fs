@@ -136,11 +136,24 @@ let tests =
                   Expect.stringContains state line "the whole last page"
                   Expect.isFalse (state.Contains "An older page.") "and no page before it"
 
-              let resolver, narrator = states "Below the mill, the Cellar Guard yawned."
-              Expect.stringContains resolver "the Cellar Guard yawned" "the Resolver sees everything"
+              let resolver, narrator = states "By the nets, the Grey Lurker yawned."
+              Expect.stringContains resolver "the Grey Lurker yawned" "the Resolver sees everything"
               Expect.isFalse (narrator.Contains "yawned") "a page that names someone hidden is left out"
               Expect.isFalse (narrator.Contains "just before this one") "with its heading"
               Expect.isFalse ((fst (states "")).Contains "just before this one") "no words, no line"
+
+              // Code's recall of the last book is no page of this one (#223), and names nothing of it.
+              let recall = "The Grey Lurker sank.\n\n"
+
+              let sequel =
+                  { blank 0 with
+                      Events = setupEvents @ [ SequelBegan("a sickness", [], recall) ]
+                      Narration = recall + "The tide turned." }
+
+              Expect.stringContains
+                  (Slice.narratorsState (PlayersView.seen [ sequel ] "" hidden) [ sequel ])
+                  "just before this one: The tide turned.\n"
+                  "a sequel's first page, without the recall"
           }
 
           test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
