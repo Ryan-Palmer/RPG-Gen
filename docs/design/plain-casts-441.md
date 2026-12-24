@@ -104,3 +104,17 @@ R1 cannot be expected to pass with this build and R3's stray orders would fail, 
 - Two more calls on such a page. They are rare: 3 of the 30 plain casts in saved play were in a fight.
 
 **Marks:** section 5's, with the same unseen set, and one more: **R6**, over the saved fight-orders answers, C3 drops no order the labels ask for (offline, before the run).
+
+## 8. The marks for the second cure (24 Dec, written before any run of it; the coordinator's decision to build section 7)
+
+**The change.** A is out: no prompt differs from head. B stays (an easy check of any kind, when the words say "casts <spell>" of that member). C1: the cast question is asked in a fight too, and about an act the Interpreter called Impossible, both only when the words say so outright. A refusal written by code's own checks stands. The question's words are #333's. Core alone judges whether the cast can be paid for, and gives the reason. C3 is a commit of its own (R6).
+
+**The set.** The same unseen 48 lines (section 5), run once. New: `unfair.json`, 12 lines by another fresh author: a hero plainly casts a spell they know, at something a DM must refuse (five at a thing they do not have, four at somebody not here, three at the dead).
+
+**The run.** As in section 5: head is this branch's merge base with v2, both builds side by side, two runs of 3 repeats, a line is right at 4 of 6.
+
+- **R1 to R5:** as in section 5.
+- **R6, stray orders dropped in code (offline, before any run):** over all saved fight orders, none that a label or the player's words ask for is dropped. One, and C3 comes out; it is not patched.
+- **R7, fair refusals that become casts:** a line counts as cast when Core lets a cast through in 3 of its 6 answers or more. The new build has at most 1 such line in 12 more than head.
+
+One tuning run first, on the spent lines (`tune.json`). If a mark fails after the one run on the unseen lines: stop, and no second blind set for the same cure.

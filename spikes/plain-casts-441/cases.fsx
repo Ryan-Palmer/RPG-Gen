@@ -1,7 +1,7 @@
 // #441: a set of lines through the Interpreter as play runs it. The same script runs the head and the new build.
 //   dotnet fsi --lib:<a build of RPGGen.Eval> spikes/plain-casts-441/cases.fsx <set> check                 (no model)
 //   dotnet fsi --lib:<a build of RPGGen.Eval> spikes/plain-casts-441/cases.fsx <set> <label> <repeats>     (GPU)
-// <set>: tune (spent lines) or blind, a file beside this one; or frozen: the lines of the labelled sets that offer a spell,
+// <set>: tune (spent lines), blind or unfair (known spells at something a DM must refuse, mark R7), a file beside this one; or frozen: the lines of the labelled sets that offer a spell,
 // scored by those sets' own labels (mark R4).
 #r "FSharp.SystemTextJson.dll"
 #r "FsToolkit.ErrorHandling.dll"
@@ -47,6 +47,8 @@ type Outcome =
       Right: bool
       /// A cast the words do not tell of (another caster or spell).
       WrongCast: bool
+      /// Casts that Core lets through (mark R7: on an unfair line, any is a fault).
+      Played: string list
       /// Targets of a told cast, given an act that nobody gave them (in a fight).
       Stray: string list
       /// Members given something to do who got no act.
@@ -151,6 +153,13 @@ let score (item: Item) (world: World) (actions: PlannedAction list) =
 
     right, wrong, stray, left
 
+/// Core's own word on a cast, with no fight's turn order in the way: None when it is let through.
+let refusal (world: World) (cast: PlannedAction) =
+    (Mechanics.run (Rng.seeded 11UL) { world with Combat = None } [ cast ]).Rolls
+    |> List.tryPick (function
+        | Refused(_, reason) -> Some reason
+        | _ -> None)
+
 let ask (engine: Shared.Engine) repeat (item: Item) =
     task {
         let world = worldOf item.Fixture
@@ -190,6 +199,10 @@ let ask (engine: Shared.Engine) repeat (item: Item) =
               Actions = actions
               Right = result.IsOk && isRight
               WrongCast = wrong && item.Labels.IsEmpty
+              Played =
+                actions
+                |> List.filter (fun action -> action.Kind.IsCast && (refusal world action).IsNone)
+                |> List.map (fun action -> $"{Id.character action.Actor}: {action.Intent}")
               Stray = stray
               Left = left
               Error =
@@ -221,15 +234,17 @@ let problems (item: Item) =
                 Intent = item.Input
                 Kind = Cast(SpellId told.Spell, told.Targets |> List.map CharacterId) }
 
-          for roll in (Mechanics.run (Rng.seeded 11UL) { world with Combat = None } [ cast ]).Rolls do
-              match roll with
-              | Refused(_, reason) -> $"Core refuses the cast: {reason}"
-              | _ -> ()
+          match refusal world cast with
+          | Some reason -> $"Core refuses the cast: {reason}"
+          | None -> ()
       for who in item.Refuse do
           let known = world.Characters[CharacterId who].Spells |> Option.defaultValue Set.empty
           let named = Spellcasting.namedSpells item.Input
 
-          if named.IsEmpty || not (Set.intersect named known).IsEmpty then
+          if item.Kind = "unfair" then
+              if named.IsEmpty || not (Set.isSubset named known) then
+                  $"{who} does not know the spell the words name"
+          elif named.IsEmpty || not (Set.intersect named known).IsEmpty then
               $"{who} is to be refused, but the words name no spell or one they know" ]
 
 let play label repeats =
@@ -248,6 +263,7 @@ let play label repeats =
                 {| Errors = outcomes |> List.filter _.Error.IsSome |> List.length
                    Right = outcomes |> List.filter _.Right |> List.length
                    Answers = outcomes.Length
+                   UnfairPlayed = outcomes |> List.filter (fun outcome -> outcome.Item.Kind = "unfair" && not outcome.Played.IsEmpty) |> List.length
                    WrongCasts = outcomes |> List.filter _.WrongCast |> List.length
                    Stray = outcomes |> List.filter (_.Stray >> List.isEmpty >> not) |> List.length |}
                 lines
