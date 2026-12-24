@@ -19,5 +19,5 @@ const compare = fields => {
 const both = compare(['moment', 'actor'])
 console.log(`${key.length} pages, ${pairs.length} pairs differ`)
 console.log(`moment + actor: worse ${both.worse.length} (${both.worse.join(' ')}), better ${both.better.length} (${both.better.join(' ')})`)
-console.log(both.worse.length <= both.better.length + 1 ? 'PASS' : 'FAIL')
+console.log(pairs.length < 12 ? 'TOO FEW PAIRS' : both.worse.length <= both.better.length + 1 ? 'PASS' : 'FAIL')
 for (const field of ['moment', 'actor']) { const one = compare([field]); console.log(`  ${field} alone: worse ${one.worse.length}, better ${one.better.length}`) }

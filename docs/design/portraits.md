@@ -98,6 +98,7 @@ fewer things in a look, not more words about them.
 head is the v2 commit it stands on. Two blind readers with `sheet-check.md`, which has one key more: `actor`, the act is done by, or done to, the wrong one of the people.
 
 - **The mark.** A page's value is `moment` plus `actor`, both readers added. Over the new pairs whose pictures differ: pages worse in new are at most pages better in new, plus 1.
+- If fewer than 12 of the 24 pairs differ, the run says too little: that is the result, and not a pass (the coordinator, before any drawing).
 - The first 16 pairs are reported beside it and not pooled. They were read without `actor`, so only their `moment` is.
 - If it fails, #378 is not built, and the change of places goes to the shot line of #371, which knows who does what.
 - `spikes/portraits-376/check.mjs` scores it.
