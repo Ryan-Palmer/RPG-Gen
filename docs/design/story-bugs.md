@@ -132,7 +132,8 @@ any op it asks for goes, so nothing else can happen to the party on that page.
 
 **The plot step** leaves the page alone, as it does a fight's round: `Aftermath.outsidePlot` is the one condition that `PlotStep`
 and `ArcStep` ask. No question reads words that nobody acted on, no clock moves, the pending notes wait for the next page, and
-the book does not close on a page that was not told to end it.
+the book does not close on a page that was not told to end it. Only the arc's reviser still runs, when a revision falls due: it reads no
+page's words, and skipping it lost the revision (4 of 46 saved falls with an arc).
 
 **Replay** of all 137 saved falls (`fell.fsx`): 73 robbed, 43 left for dead, 20 captured; somebody can act after the page in all
 136, and no invariant breaks. In the other one, from before falls were made stable, all die of their saves.
@@ -165,5 +166,21 @@ each, the same two readers' questions with the changes in `fell-reader.md`:
 7. The page answers its heading: a reader of the heading and the page is not left asking whether the player's words were lost or
    misread. At least 18 of 20 (asked for by the coordinator).
 
-No later request reads the words of such a page (a test, and a search of the code): the only questions that read a page's words are
-the plot step's about the page just written, and it leaves this one alone.
+**Result (24 Dec, build 60312418, `fell.fsx play`): passed.** Two blind readers, who differ on one answer of 160 (f12's kind):
+
+| Mark | Needed | Reader A | Reader B |
+|---|---|---|---|
+| 1. The right kind | 18 of 20 | 19 | 18 |
+| 2. A hero awake; nobody harmed | 20; 19 | 20; 20 | 20; 20 |
+| 3. A hero acts before waking | none | 0 | 0 |
+| 4. A living hero told as dead or gone | none | 0 | 0 |
+| 5. Robbed: the way they went | 7 of 8 | 7 | 7 |
+| 6. No echo of the line or the request | 19 | 20 | 20 |
+| 7. The page answers its heading | 18 of 20 | 19 | 19 |
+
+The faults: a captor who seems to have thrown down his own weapons, and rats told as gone into the moorings, not beneath the steps. On that
+last page the player had written what the rats do, which the line about the heroes does not answer. Some captured pages do not tell that the
+weapons are gone.
+
+No later request reads the words of such a page (a test, and a search of the code). One code check does: `Rulings.lastTold` takes a
+sum of money typed there as an agreed price for two pages.
