@@ -149,6 +149,8 @@ added after the answers were opened: a replay showed the rule undoing that quest
 - **#379's runs** (`replay.fsx`, `answers.fsx`): on the new build one thing leaves a hero, and it is a wrong op and dropped. On the head build 6 leave, all wrong, all dropped. Nothing that was handed over in words is dropped.
 - **98 saved runs of single pages** (honest and cheating lines, trades, gifts): 937 ops take a hero's thing and 51 are dropped. I read them; all are wrong ops.
 
+**The word lists are frozen (the coordinator, 24 Dec).** A new miss in play goes to the ticket, not into the lists.
+
 **On the DM Screen** the op stands under Rejected with its reason. It asks for no repair, and is counted as `untolddropped`. The rejected-op counts of the eval scorecards include it.
 
 **What the payment exemption costs.** It lets 87 saved handovers through that the rule would drop (all runs, stories and single pages). 84 are on pages where #280's question was not asked. On pages where it was asked, 48 handovers are
