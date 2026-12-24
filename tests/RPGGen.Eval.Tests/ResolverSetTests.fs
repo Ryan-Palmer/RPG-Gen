@@ -38,7 +38,9 @@ let private sets =
       "resolver-falls"
       "resolver-lost"
       "resolver-conditions"
-      "resolver-conditions-blind" ]
+      "resolver-conditions-blind"
+      "resolver-people"
+      "resolver-people-blind" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
@@ -53,7 +55,8 @@ let private outcome
           Input = "x"
           Actions = []
           Dice = []
-          Labels = results |> List.map fst }
+          Labels = results |> List.map fst
+          Told = None }
       Repeat = 1
       Beat = ""
       Ops = []
@@ -95,6 +98,15 @@ let tests =
               Expect.isFalse (scored $"damage:{otherId}" fromRoll) "someone else was hurt"
               Expect.isTrue (ResolverSet.score "no-damage" fromRoll [] []) "a roll's damage does not count"
               Expect.isFalse (ResolverSet.score "no-damage" [] fromRoll []) "the ops hurt someone"
+          }
+
+          test "made: someone is made, and everyone made has one of the pronouns" {
+              let maker pronouns = CharacterCreated { other with Pronouns = Some pronouns }
+              Expect.isTrue (scored "made:She" [ maker Pronouns.She ]) "she"
+              Expect.isTrue (scored "made:They|She" [ maker Pronouns.She; maker Pronouns.They ]) "either"
+              Expect.isFalse (scored "made:She" [ maker Pronouns.She; maker Pronouns.He ]) "one is he"
+              Expect.isFalse (scored "made:She" [ CharacterCreated { other with Pronouns = None } ]) "none"
+              Expect.isFalse (scored "made:She" []) "nobody made"
           }
 
           test "no-op names an op case the answer did not even ask for" {
@@ -205,6 +217,8 @@ let tests =
               Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
               Expect.equal (ResolverSet.setName (Some "falls")) (Ok "resolver-falls") "falls"
               Expect.equal (ResolverSet.setName (Some "lost")) (Ok "resolver-lost") "lost (#284)"
+              Expect.equal (ResolverSet.setName (Some "people")) (Ok "resolver-people") "people"
+              Expect.equal (ResolverSet.setName (Some "people-blind")) (Ok "resolver-people-blind") "people, unseen"
               Expect.equal (ResolverSet.setName (Some "conditions")) (Ok "resolver-conditions") "conditions (#281)"
 
               Expect.equal
