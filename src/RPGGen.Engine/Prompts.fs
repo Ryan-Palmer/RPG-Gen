@@ -606,7 +606,7 @@ let replyNote (company: (Character * string option) list) =
                 $"- {person.Name} [{Id.character person.Id}]{wants}")
             |> String.concat "\n"
 
-        $"\n\nWHO CAN ANSWER:\n{people}\nReply, after the Beat: Who is the one of these people a party member speaks to on this page, or {Replies.nobody} when the party speaks to none of them. Says is what that person answers aloud: one or two short sentences in their own voice, only the spoken words. Give the party something: a thing they know, want, ask for or refuse, with the reason. It agrees with the Beat, the dice and the ops: after a failed roll they do not give what was sought. They know only what they have seen and what their life would teach them. What they hide, and what the DM NOTES hold back, they never say or hint at, however hard they are pressed; they turn it aside with something else that is true to them. Says is empty when Who is {Replies.nobody}."
+        $"\n\nWHO CAN ANSWER:\n{people}\nReply, after the Beat: Who is the one of these people the player's words speak to, never a bystander, even when the Beat tells their answer already; or {Replies.nobody} when the player's words speak to none of them. Says is what that person answers aloud: one or two short sentences in their own voice, only the spoken words. Give the party something: a thing they know, want, ask for or refuse, with the reason. It agrees with the Beat, the dice and the ops: after a failed roll they do not give what was sought. They know only what they have seen and what their life would teach them. What they hide, and what the DM NOTES hold back, they never say or hint at, however hard they are pressed; they turn it aside with something else that is true to them. Says is empty when Who is {Replies.nobody}."
 
 let repairUser (original: string) (rejections: Rejection list) =
     let lines =
@@ -661,7 +661,7 @@ let lineNote (line: Replies.Line option) =
     match line with
     | None -> ""
     | Some line ->
-        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, and say plainly beside them that {line.Speaker.Name} speaks. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it."
+        $"\n\n{line.Speaker.Name}'s words are already written. Put them on the page exactly, in quotation marks, with \"said {line.Speaker.Name}\" or the like beside them. Nobody else is quoted: tell what the party says without quotation marks. The page is no longer for it."
 
 let openingUser (slice: string) =
     $"{slice}\nThis is the first page. Open the story: set the scene at the party's location and introduce each member of the party by name and look, then leave them on the edge of adventure."
