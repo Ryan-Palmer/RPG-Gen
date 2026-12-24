@@ -374,8 +374,8 @@ let tests =
 
                               Expect.equal
                                   (List.ofSeq order)
-                                  [ "design: A man, stooped, grey robe"
-                                    "say first: The Keeper looks up."
+                                  [ "say first: The Keeper looks up."
+                                    "design: A man, stooped, grey robe"
                                     "tried"
                                     "say: \"The bell is gone.\""
                                     "say: He sits."
@@ -429,11 +429,13 @@ let tests =
 
               let reading =
                   [ "say first: The Keeper looks up."
+                    "design: A man, stooped, grey robe"
                     "say as [A man, stooped, grey robe]: \"The bell is gone.\""
                     "say: he mutters." ]
 
-              Expect.equal first ("design: A man, stooped, grey robe" :: reading) "designed, then spoken"
-              Expect.equal again reading "the kept clip, no new design"
+              Expect.equal first reading "designed, then spoken"
+
+              Expect.equal again (reading |> List.filter (_.StartsWith("design") >> not)) "the kept clip, no new design"
               Expect.equal clip "A man, stooped, grey robe" "kept in the story folder"
           }
 
@@ -464,10 +466,135 @@ let tests =
                                |> Seq.filter (fun line -> line.Contains "[" || line.StartsWith "design")
                                |> List.ofSeq)
                               [ "design: A man, stooped, grey robe"
-                                "design: A woman, stooped, grey robe"
                                 "say as [A man, stooped, grey robe]: \"The bell is gone.\""
+                                "design: A woman, stooped, grey robe"
                                 "say as [A woman, stooped, grey robe]: \"Then we go home.\"" ]
                               "each their own"
+                      })
+          }
+
+          testTask "a new person's voice is made when the reading comes to their line, once a page (#445)" {
+              let twice =
+                  { quoting with
+                      Narration = "The Keeper looks up. \"The bell is gone.\" He sits. \"Go home now.\"" }
+
+              let lines = Speech.sentences twice.Narration
+
+              for design, voiced in [ Ok(Text.Encoding.UTF8.GetBytes "his"), true; Error "silent", false ] do
+                  do!
+                      withStory (fun stories header ->
+                          task {
+                              let order = ConcurrentQueue<string>()
+
+                              let speaker =
+                                  { recording order with
+                                      Design =
+                                          fun _ _ _ ->
+                                              order.Enqueue "design"
+                                              Task.FromResult design }
+
+                              do!
+                                  Voice.readPage
+                                      (Voice.start speaker (speaks keeper) stories ignore)
+                                      header.Id
+                                      [ twice ]
+
+                              let by = if voiced then "say as [his]: " else "say: "
+
+                              Expect.equal
+                                  (List.ofSeq order)
+                                  [ "say first: The Keeper looks up."
+                                    "design"
+                                    by + "\"The bell is gone.\""
+                                    "say: He sits."
+                                    by + "\"Go home now.\"" ]
+                                  "made at the first line, and asked for once"
+
+                              Expect.equal (List.ofSeq order |> spoken) lines "no word is lost"
+                          })
+          }
+
+          testTask "the narrator says a child's first page, and the child's voice is made after it (#445)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let child = { keeper with Visual = "a skinny boy" }
+                          let order = ConcurrentQueue<string>()
+
+                          let speaker =
+                              { recording order with
+                                  Design =
+                                      fun _ _ _ ->
+                                          // The page is saved by now: the reader has all of it.
+                                          let wav = Path.Combine(Store.folder stories header.Id, "voice", "1.wav")
+                                          order.Enqueue(if File.Exists wav then "design" else "design too soon")
+                                          Task.FromResult(Ok(tone 280.0)) }
+
+                          let voice = Voice.start speaker (speaks child) stories ignore
+                          do! Voice.readPage voice header.Id [ quoting ]
+
+                          Expect.equal
+                              (List.ofSeq order)
+                              ([ "say first: The Keeper looks up."; "say: \"The bell is gone.\""
+                                 "say: he mutters." ]
+                               @ List.replicate 3 "design")
+                              "the narrator, then three takes"
+
+                          order.Clear()
+                          do! Voice.readPage voice header.Id [ quoting ]
+
+                          Expect.equal
+                              (order |> Seq.filter _.StartsWith("say as") |> Seq.length)
+                              1
+                              "then in their own voice"
+
+                          Expect.isFalse (order |> Seq.contains "design") "which is kept"
+                      })
+          }
+
+          testTask "a tear-out while a voice is made waits for the reading, and the voice goes with the person (#445)" {
+              do!
+                  withStory (fun stories header ->
+                      task {
+                          let started, goOn = TaskCompletionSource(), TaskCompletionSource()
+
+                          let speaker =
+                              { recording (ConcurrentQueue()) with
+                                  Design =
+                                      fun _ _ _ ->
+                                          task {
+                                              started.SetResult()
+                                              do! goOn.Task
+                                              return Ok [| 1uy |]
+                                          } }
+
+                          let engraver =
+                              Pictures.none ()
+                              |> Pictures.withVoice (Voice.start speaker (speaks keeper) stories ignore)
+
+                          let turn =
+                              Pictures.pageThenPicture
+                                  engraver
+                                  stories
+                                  header
+                                  before
+                                  (writer (Ok quoting))
+                                  ignore
+                                  ignore
+                                  CancellationToken.None
+
+                          do! started.Task
+                          let waiting = Pictures.settled engraver
+                          Expect.isFalse waiting.IsCompleted "it waits for the reading"
+                          goOn.SetResult()
+                          do! waiting.WaitAsync(TimeSpan.FromSeconds 20.0)
+                          let! _ = turn
+                          let clip = Path.Combine(Store.folder stories header.Id, Clips.path keeper)
+                          Expect.isTrue (File.Exists clip) "made"
+                          Expect.isOk (Store.tearOut stories header.Id) "torn out"
+                          let story = Expect.wantOk (Store.load stories header.Id) "loads"
+                          Expect.isOk (Voice.pruneClips stories story) "pruned"
+                          Expect.isFalse (File.Exists clip) "gone with the page"
                       })
           }
 

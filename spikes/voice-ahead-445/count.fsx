@@ -1,6 +1,7 @@
 // Who of a story's people ever speaks, how long after they come in, and what is read before their first line (#445).
 // No model. Build first.
 //   dotnet fsi count.fsx labelled <runs folder> <run>=<answers folder>,...    speakers by the blind readers of #379 (key.jsonl and a reader)
+//       then the six pages of the marks go to pages.jsonl beside this file, if it is not there (voice-ahead.md, section 5)
 //   dotnet fsi count.fsx play <runs folder> <run name part>,...               ordinary play: who is spoken to, as nobody has labelled it
 #load "../refs.fsx"
 
@@ -46,7 +47,10 @@ let spread name (values: float list) =
 let sound (text: string) = float text.Length / 11.2
 
 /// Of a first line: pages since the person was first here (0: the same page), and the sound before the line.
-type First = { Story: string; Page: int; Since: int; Lead: float; Whole: float }
+type First = { Story: string; Page: int; Since: int; Lead: float; Whole: float; Told: string; Quote: string; Person: Character option }
+
+/// A page for the marks, up to the end of a person's first line.
+type Picked = { Source: string; Lead: float; Before: string; Line: string; Person: Character }
 
 let report (made: int) (stories: int) (pages: int) (firsts: First list) =
     printfn "stories %d, turn pages %d, people who could have a voice %d, of whom speak %d; pages with a first line %d" stories pages made firsts.Length (firsts |> List.distinctBy (fun one -> one.Story, one.Page) |> List.length)
@@ -81,12 +85,28 @@ match args with
                                     match people[index] |> List.tryFind (fun person -> String.Equals(person.Name, name.Trim(), StringComparison.OrdinalIgnoreCase)) with
                                     | Some person when Speakers.quotes page.Narration |> List.contains quote ->
                                         Clips.path person,
-                                        { Story = $"{run}/{scenario} {seed}"; Page = index; Since = index - here[Clips.path person]; Lead = sound (page.Narration.Substring(0, quote.Start)); Whole = sound page.Narration }
+                                        { Story = $"{run}/{scenario} {seed}"; Page = index; Since = index - here[Clips.path person]; Lead = sound (page.Narration.Substring(0, quote.Start)); Whole = sound page.Narration; Told = page.Narration.Substring(0, quote.Start); Quote = Speakers.text page.Narration quote; Person = Some person }
                                     | _ -> () ]
                       |> List.distinctBy fst
                       |> List.map snd
                   yield here.Count, pages.Length - 1, firsts ]
     report (all |> List.sumBy (fun (made, _, _) -> made)) all.Length (all |> List.sumBy (fun (_, pages, _) -> pages)) (all |> List.collect (fun (_, _, firsts) -> firsts))
+
+    let file = Path.Combine(__SOURCE_DIRECTORY__, "pages.jsonl")
+
+    if not (File.Exists file) then
+        let grown =
+            all
+            |> List.collect (fun (_, _, firsts) -> firsts)
+            |> List.filter (fun one -> not (Portraits.isChild one.Person.Value))
+            |> List.sortBy (fun one -> one.Lead, one.Story)
+
+        [ 0; 1; grown.Length / 4; grown.Length / 2; 3 * grown.Length / 4; grown.Length - 1 ]
+        |> List.map (fun index ->
+            let one = grown[index]
+            { Source = $"{one.Story} p{one.Page}"; Lead = Math.Round(one.Lead, 1); Before = one.Told; Line = one.Quote; Person = one.Person.Value })
+        |> List.map Json.serialize
+        |> fun lines -> File.WriteAllLines(file, lines)
 | [ "play"; runs; parts ] ->
     let talk = Regex(@"[""“”]|\b(asks?|tells?|says?|shouts?|talks?|calls?|demands?|questions?|warns?|greets?|thanks?|promises?|offers?|whispers?|begs?|pleads?|persuades?)\b", RegexOptions.IgnoreCase)
     for part in parts.Split ',' do
@@ -103,7 +123,7 @@ match args with
                                     let named = before |> List.filter (fun person -> Cues.namesSomeone person.Name (Id.character person.Id) page.Input)
                                     let to' = if named.IsEmpty && before.Length = 1 then before else named
                                     for person in to' do
-                                        Clips.path person, { Story = $"{scenario} {seed}"; Page = index; Since = index - here[Clips.path person]; Lead = nan; Whole = sound page.Narration } ]
+                                        Clips.path person, { Story = $"{scenario} {seed}"; Page = index; Since = index - here[Clips.path person]; Lead = nan; Whole = sound page.Narration; Told = ""; Quote = ""; Person = Some person } ]
                           |> List.distinctBy fst
                           |> List.map snd
                       yield here.Count, pages.Length - 1, firsts ]
