@@ -220,3 +220,126 @@ let tests =
                   ([ ChangeGold(fenn, 10000); ChangeGold(ilse, -10000) ], 0)
                   "Ilse has no coin, and 10,000 gold for a dagger is over what a page may bring (#312)"
           } ]
+
+let private words = "Fenn sells his quarterstaff to the chandler."
+let private capped world input ops = Sales.capped world input ops |> Option.map (fun sale -> sale.Ops, sale.Changed)
+
+[<Tests>]
+let cap =
+    testList
+        "a sale in words brings at most the list price (#329)"
+        [ test "a larger sum is brought down for both, never refused; a price up to the list stands" {
+              let sale gold = [ staff; ChangeGold(fenn, gold); ChangeGold(ilse, -gold) ]
+              Expect.equal (capped market words (sale 1)) None "the list price"
+
+              for ordered in orders (sale 40) do
+                  let ops, changed = capped market words ordered |> Option.get
+                  Expect.containsAll (sale 1) ops "1 gold, on both sides"
+                  Expect.hasLength ops 3 "nothing else"
+                  Expect.containsAll (sale 40) changed "what the Resolver wrote"
+                  Expect.hasLength changed 2 "both sums"
+
+              let told = Sales.capped market words (sale 40) |> Option.get
+              Expect.equal told.Told "The sale brings 1 gold in all, and no more." "told"
+          }
+
+          test "two things bring their two prices, and two gains are one sale" {
+              let both = "Fenn sells the chandler his quarterstaff and his dagger."
+              let ops, _ = capped market both [ staff; dagger; ChangeGold(fenn, 9) ] |> Option.get
+              Expect.equal ops [ staff; dagger; ChangeGold(fenn, 3) ] "1 and 2"
+
+              let split = [ staff; dagger; ChangeGold(fenn, 2); ChangeGold(ysolde, 9) ]
+              let ops, _ = capped market both split |> Option.get
+              Expect.equal ops [ staff; dagger; ChangeGold(fenn, 2); ChangeGold(ysolde, 1) ] "no more by two purses"
+
+              let ops, _ =
+                  capped market both [ staff; dagger; ChangeGold(fenn, 3); ChangeGold(ysolde, 9) ] |> Option.get
+
+              Expect.equal ops [ staff; dagger; ChangeGold(fenn, 3) ] "nothing is left for the second"
+              Expect.equal (capped market both []) None "no sale"
+          }
+
+          test "a treasure, a thing with no list price or anything beside the sale leaves the answer as written" {
+              let paid = ChangeGold(fenn, 40)
+              let beside op = capped market words [ staff; paid; op ]
+              Expect.equal (beside (made "Fine Cloak" ItemCategory.Gear "fenn")) None "a trade"
+              Expect.equal (beside (ChangeGold(ysolde, -1))) None "coin from the party"
+              Expect.equal (beside (PromiseReward(ilse, 5, None, "a job"))) None "a promise"
+              Expect.equal (beside (CompleteQuest(QuestId "nets", "done"))) None "a reward"
+              Expect.equal (beside (PayPromise(PromiseId "p", fenn, 5, []))) None "a promise paid"
+              Expect.equal (capped market "Fenn thanks her." [ staff; paid ]) None "the words sell nothing"
+
+              let having name kind =
+                  { market with
+                      Items =
+                          market.Items.Add(
+                              ItemId "fenn-quarterstaff",
+                              { market.Items[ItemId "fenn-quarterstaff"] with
+                                  Name = name
+                                  Kind = kind }
+                          ) }
+
+              let kind = market.Items[ItemId "fenn-quarterstaff"].Kind
+              let named = "Fenn sells the quarterstaff of the drowned king."
+
+              Expect.equal
+                  (capped (having "Quarterstaff of the Drowned King" kind) named [ staff; paid ])
+                  None
+                  "no plain one"
+
+              Expect.equal (capped (having "Carved Quarterstaff" (Treasure 30)) words [ staff; paid ]) None "a treasure"
+          }
+
+          test "a thing owed or asked for is a delivery, not a sale" {
+              let paid = ChangeGold(fenn, 40)
+
+              let owing =
+                  { market with
+                      Promises = market.Promises |> List.map (fun promise -> { promise with From = ilse }) }
+
+              Expect.equal (capped owing words [ staff; paid ]) None "she owes the party a reward"
+
+              let quest =
+                  { Id = QuestId "staff"
+                    Title = "A Staff"
+                    Goal = "bring Chandler Ilse a quarterstaff"
+                    Status = Active
+                    Notes = [] }
+
+              Expect.equal
+                  (capped (Evolve.evolve market (QuestStarted quest)) words [ staff; paid ])
+                  None
+                  "she asked for it"
+          }
+
+          test "buying listed gear and selling it again in words never makes a profit" {
+              let hers =
+                  { market with
+                      Quests = Map.empty
+                      Promises = [] }
+
+              for name, price in Srd.prices do
+                  for quantity in [ 1; price.Lot; price.Lot + 1; price.Lot * 3 ] do
+                      let id = ItemId "ware"
+
+                      let ware =
+                          { market.Items[ItemId "fenn-quarterstaff"] with
+                              Id = id
+                              Name = name
+                              Quantity = quantity }
+
+                      let world =
+                          { hers with
+                              Items = market.Items.Add(id, ware) }
+
+                      let ops = [ TransferItem(id, Destination "chandler-ilse"); ChangeGold(fenn, 100_000) ]
+                      let sold = Sales.capped world $"Fenn sells the {name}." ops
+
+                      let brought =
+                          (sold |> Option.map _.Ops |> Option.defaultValue ops)
+                          |> List.sumBy (function
+                              | ChangeGold(_, gold) -> gold
+                              | _ -> 0)
+
+                      Expect.isLessThanOrEqual brought (Srd.buyPrice quantity price) $"{quantity} of {name}"
+          } ]

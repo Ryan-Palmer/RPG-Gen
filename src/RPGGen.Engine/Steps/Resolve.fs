@@ -80,7 +80,9 @@ let attempt
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
-    let sourced, conditionsDropped = Rulings.dropHeroConditions world priced
+    let sale = Sales.capped world input priced
+    let sold = sale |> Option.map _.Ops |> Option.defaultValue priced
+    let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
     let ops, xpDropped = Rulings.dropXp before world mechanics.Rolls unapplied
     let time = Clock.pageTime world rested raw.Time
@@ -95,7 +97,11 @@ let attempt
         | None ->
             let idle = paid.Idle |> List.map fst |> Set.ofList
             let kept = ops |> List.indexed |> List.filter (fst >> idle.Contains >> not) |> List.map snd
-            kept, raw.Beat, raw.Summary
+
+            // The sum the Resolver told was brought down: the page and later ones read what was paid.
+            let told text = sale |> Option.map (fun sale -> $"{text} {sale.Told}".Trim()) |> Option.defaultValue text
+
+            kept, told raw.Beat, told raw.Summary
 
     { Resolution =
         { raw with
@@ -110,7 +116,7 @@ let attempt
         @ under "shapedropped" (shapeDropped |> List.map _.Op)
         @ under "companionheld" companionHeld
         @ under "ruledropped" (startsDropped @ (conditionsDropped @ appliedDropped @ xpDropped |> List.map _.Op))
-        @ under "pricefixed" priceFixed
+        @ under "pricefixed" (priceFixed @ (sale |> Option.map _.Changed |> Option.defaultValue []))
         @ under "idledropped" (paid.Idle |> List.map snd) }
 
 /// Keep the repair if the rules accepted at least as many of its ops (an empty repair must not replace a mostly

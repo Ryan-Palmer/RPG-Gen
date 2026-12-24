@@ -41,3 +41,44 @@ let tests =
         Expect.isEmpty (priced "\"Five gold for the lot,\" says the smith.") "the agreed price"
         Expect.equal (priced "The smith nods.") [ "pricefixed", ChangeGold(mira, -5) ] "none agreed"
     }
+
+[<Tests>]
+let sale =
+    test "a sale above the list price is brought down in the resolve step, and the page is told the sum (#329)" {
+        let mira, tam = CharacterId "mira", CharacterId "old-tam"
+
+        let dagger =
+            world.Items.Values
+            |> Seq.find (fun item -> item.Holder = HeldBy mira && (Srd.listed item.Name).IsSome)
+
+        let mechanics: Mechanics.Outcome =
+            { World = world
+              Rolls = []
+              Events = []
+              Attacked = Set.empty
+              Rested = false
+              Played = [] }
+
+        let answer =
+            { ResolveTests.resolution with
+                Ops = [ TransferItem(dagger.Id, Destination "old-tam"); ChangeGold(mira, 90) ] }
+
+        let attempt =
+            Resolve.attempt
+                (ResolveTests.context ())
+                world
+                mechanics
+                []
+                $"Mira sells the {dagger.Name} to Old Tam."
+                answer
+
+        let price = Promises.price dagger |> Option.get
+        Expect.equal attempt.Dropped [ "pricefixed", ChangeGold(mira, 90) ] "as the Resolver wrote it"
+        Expect.contains attempt.Resolution.Ops (ChangeGold(mira, price)) "the list price"
+        Expect.isEmpty attempt.Rejected "nothing refused"
+
+        for text in [ attempt.Resolution.Beat; attempt.Resolution.Summary ] do
+            Expect.stringContains text $"The sale brings {price} gold in all" "told"
+
+        Expect.isTrue (world.Characters.ContainsKey tam) "the buyer is here"
+    }

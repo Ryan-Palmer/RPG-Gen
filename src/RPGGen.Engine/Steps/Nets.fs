@@ -108,7 +108,8 @@ let all: Net list =
       // Results code already applied by rule (#133, `Rulings.dropApplied`, `Rulings.dropXp`), or that code alone starts
       // (#272, `SideQuests.dropStarts`).
       acts "ruleDrops" None None (drops "ruledropped")
-      // Charges for SRD gear set to the SRD price, as the Resolver wrote them (#133, `Rulings.fixPrices`).
+      // Charges for SRD gear set to the SRD price (#133, `Rulings.fixPrices`), and a sale above it brought down (#329,
+      // `Sales.capped`), as the Resolver wrote them.
       acts "fixPrices" None None (drops "pricefixed")
       acts "idleOps" None None (drops "idledropped")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
