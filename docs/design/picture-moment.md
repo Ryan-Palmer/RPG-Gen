@@ -113,7 +113,12 @@ Bram. The place questions on these lines: none wrong on the 35 pages with one an
 **Round 4, planned before it runs** (one more than the three planned). Two arms: A, a new wording (the act's own moment; moving and handling before standing and
 looking); B, the same with the act written before whose it is. Both run on the 40 seen pages and on 40 more that no wording was tuned on (`--set tune2`).
 Two blind readers read only the new pages, both arms mixed. The better arm on act minus not told is frozen if it has at least 36 of 40 acts, at most 4 that only stand, lie or
-look, and at most 1 not told (two readers, a third for the split ones). If neither has that, the coordinator hears it before another round.
+look, and at most 1 not told (two readers, a third for the split ones). If neither has that, there is no fifth wording
+(the coordinator, 24 Dec: four rounds on one goal is already hill climbing on a small set). The failed lines go to the coordinator, grouped by cause, to choose between another
+design (code picks the act from the page's events and Gemma only words it) and leaving it.
+
+If the shot line does not land, the rest can: #373's place questions are in v2 already and read the Resolver's shot there, and the portraits (#376, #377) and the changed
+places (#378) do not read the shot line.
 
 ### Results
 
