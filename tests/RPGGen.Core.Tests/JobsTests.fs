@@ -131,6 +131,10 @@ let tests =
                   let names = jobs |> List.collect (fun job -> [ job.Asker; job.First; job.Second ])
                   Expect.hasLength jobs 3 "three jobs"
                   Expect.hasLength (List.distinct names) 9 "nine names"
+
+                  for three in List.chunkBySize 3 names do
+                      Expect.hasLength (three |> List.distinctBy Seq.head) 3 "no two alike in one job"
+
                   Expect.hasLength (jobs |> List.distinctBy _.Place.Name) 3 "three places"
           }
 

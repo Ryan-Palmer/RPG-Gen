@@ -120,8 +120,8 @@ let private facts (roll: JobRoll) =
     let text = Jobs.filled roll
 
     [ $"- Place: {Jobs.placeName roll}. {roll.Place.See}"
-      $"- There: {roll.First}. {roll.Trouble.First.Who.Look}. Wants: {text roll.Trouble.First.Wants}"
-      $"- There: {roll.Second}. {roll.Trouble.Second.Who.Look}. Wants: {text roll.Trouble.Second.Wants}"
+      $"- There: {roll.First}, {roll.Trouble.First.Who.Look}. Wants: {text roll.Trouble.First.Wants}"
+      $"- There: {roll.Second}, {roll.Trouble.Second.Who.Look}. Wants: {text roll.Trouble.Second.Wants}"
       match roll.Trouble.Thing with
       | Some(thing, _) -> $"- About: {thing}"
       | None -> ()

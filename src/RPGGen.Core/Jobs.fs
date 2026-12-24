@@ -36,11 +36,20 @@ module Jobs =
     let private placeNamed (place: Rows.Place) = "The " + place.Name
 
     /// Up to `count` jobs from the first of `places` that have a trouble. All the new people of one town have names of one
-    /// sound. No person and no place has a name in `taken`.
+    /// sound, and the three of one job have different first letters. No person and no place has a name in `taken`.
     let roll (rng: Rng) (troubles: Rows.Trouble list) (taken: string list) (count: int) (places: Rows.Place list) =
         let isFree name = not (taken |> List.exists (StoryArc.sameName name))
 
-        let names = pick rng PeopleNames.families |> Rows.names |> List.filter isFree |> shuffled rng
+        // Dealt letter by letter, round after round: a reader mixes up a Tharahan and a Tharennow.
+        let names =
+            pick rng PeopleNames.families
+            |> Rows.names
+            |> List.filter isFree
+            |> shuffled rng
+            |> List.groupBy Seq.head
+            |> List.collect (snd >> List.indexed)
+            |> List.sortBy fst
+            |> List.map snd
 
         places
         |> List.filter (placeNamed >> isFree)
