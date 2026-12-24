@@ -1,0 +1,2 @@
+# Built from web/src/*.ts by `npm run build`: GitHub folds them in diffs and leaves them out of the language count.
+web/*.js linguist-generated=true
