@@ -51,3 +51,15 @@ Leaving at once, against two wolves: 28% get away now, 66% with Disengage. Over 
 - **D3, the new words work.** On `fight-orders-leaving`, at least 12 of 14 items have every label right in 2 of 3 answers. The old build is shown beside it.
 
 The 14 items are seen and written by the prompt's author, so D3 shows that the line works at all, not how well it does on fresh words. The skirmish cassette is recorded again with the others.
+
+**Result (24 Dec; runs `20261224-012211-397-old-a`, `-012333-397-new`, `-012458-397-old-b`, `-012655-397-leaving-old`, `-012742-397-leaving-new`; no errors).**
+
+| Mark | Old | New | |
+|---|---|---|---|
+| D1 right labels of 128, and no label lost | 116 and 121 | 123, none lost | pass |
+| D2 leaving unasked | 0 items | 0 items | pass |
+| D3 leaving items right in 2 of 3 | 5 of 14 | 13 of 14 | pass |
+
+**One order is lost all the same, outside D1's set.** "Mira runs for the ferry landing. Bram stays behind and fights the wolves." is right 3 of 3 on the old build and wrong 3 of 3 on the new: the model fills in `Leave` although the prompt says not to, and code takes Bram out of the fight against the player's words. "Ysolde ... is not going anywhere" also has one wrong answer in 3: Fenn leaves alone in the orders, which takes Ysolde too. It must be fixed before this lands.
+
+**Proposed fix, not built:** when the party leaves and a hero has another act, ask one closed question, two orders: does this hero go with the others or stay behind? If one stays, nobody leaves. The question is asked only on such rounds.
