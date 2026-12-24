@@ -211,7 +211,7 @@ The blind half did not run. Causes, from the odds of each order (`spikes/stat-bl
 | C2 well served stays right, 95% | 20 of 20 | 20 of 20: pass |
 | C3 fits none, 80% | 11 of 11 | 10 of 10: pass |
 | C4 trapped words, at most 1 | | 0: pass. The two wrong answers (c092, c152) are spider against centipede for a thing of many legs |
-| C5 0.6 s for a creature | 0.70 s | 0.596 s: **not settled**. Three runs in eval mode gave 0.49, 0.70 and 0.60; the mark needs a play-mode reading |
+| C5 0.6 s for a creature | 0.70 s | **0.45 s in play mode, alone on the GPU: pass** (`20261224-043239-406-speed`, the tuning half twice). Eval mode gave 0.49, 0.70 and 0.60 |
 | C6 people, 0 | 0 of 27 | 0 of 27: pass |
 | C7 written creatures, 85% | 33 of 34 | 33 of 34: pass |
 
@@ -231,7 +231,7 @@ The 56 creatures that today's blocks get wrong, on the saved pages that made the
 Most saved parties are weak: a ghoul, moving armour or a giant spider is 200 XP, more than two first-level heroes may meet at Normal. So a new player on Normal sees the change for about a third of these creatures.
 The dev stories have no difficulty, so a dev A/B shows the High row, the largest effect.
 
-Not measured: the time in play mode, and stories (the dev A/B of section 5). The two cassettes hold no answer to the new question; they replay because a missing answer keeps the block.
+Not measured yet: stories (the dev A/B of section 5). The two cassettes hold no answer to the new question; they replay because a missing answer keeps the block.
 
 ### The dev A/B (marks committed 24 Dec, before either arm ran)
 
