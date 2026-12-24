@@ -1,0 +1,89 @@
+[
+  {
+    "Id": "dunes",
+    "Title": "The Glass Caravan",
+    "Genre": "desert caravan road across salt flats and dune seas",
+    "Tone": "sun-bleached, dry-humoured and wary, with long silences and sudden storms",
+    "Magic": "thin and bargained for; wind-spirits and well-spirits answer small favours at a price",
+    "Limits": "no cities in the deep sand; no rain-calling; water is never conjured",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Dry Well Halt",
+    "StartDescription": "A ring of mud-brick walls stands around a well whose rope has rotted through. Tethering posts lean in the sand, and a faded awning flaps over a trader's empty stall. Beyond the walls the dunes roll away in every direction, ribbed by the wind.",
+    "StartVisual": "ring of crumbling mud-brick walls around an old well, leaning tethering posts, faded awning, endless rippled dunes under a pale sky",
+    "Weather": "blazing noon heat with a hot, gritty wind",
+    "Party": [
+      {
+        "Name": "Tamsin",
+        "Concept": "a lean human ranger and caravan scout who owes a water-merchant for a lost camel train",
+        "Visual": "sun-browned woman with a long black braid, a wide linen headcloth, sand-coloured cloak, a short bow and a coil of rope",
+        "Description": "squinting at the horizon, tasting the wind",
+        "Class": "ranger"
+      },
+      {
+        "Name": "Oduya",
+        "Concept": "a broad human cleric of the well-spirits who wants to be forgiven for a promise he broke",
+        "Visual": "heavy-set man with a shaved head, indigo robes gone pale with dust, a copper bowl at his belt, a heavy mace",
+        "Description": "kneeling by the well, listening to the stone",
+        "Class": "cleric"
+      }
+    ]
+  },
+  {
+    "Id": "canopy",
+    "Title": "The Thousand Rungs",
+    "Genre": "high-canopy exploration among giant trees and rope-bridge villages",
+    "Tone": "green, wondering and playful, with a steady drop beneath every step",
+    "Magic": "common and homely; sap-songs, bird-speech and living-wood shaping are everyday crafts",
+    "Limits": "no flight by magic; nobody goes to the forest floor and returns; no metal tools in the old groves",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "Hollow Crown Landing",
+    "StartDescription": "A wide platform of lashed boughs circles the trunk of a giant tree, hung with lanterns and drying nets. Rope bridges sag away into the green in three directions. Far below, mist hides the forest floor.",
+    "StartVisual": "wooden platform lashed around a colossal tree trunk, hanging lanterns, rope bridges stretching into dense green foliage, mist far below",
+    "Weather": "warm drizzle dripping through the leaves",
+    "Party": [
+      {
+        "Name": "Wren",
+        "Concept": "a nimble gnome wizard of the sap-songs who wants to find the tree her teacher once sang to",
+        "Visual": "small gnome woman with bark-brown skin, leaf-green hair tied up with twine, a patchwork coat full of pockets, a carved wooden staff",
+        "Description": "humming softly, one hand on the trunk",
+        "Class": "wizard"
+      },
+      {
+        "Name": "Kasimir",
+        "Concept": "a stubborn half-orc fighter, a bridge-warden suspended from his post for a debt of honour",
+        "Visual": "tall half-orc with grey-green skin, one tusk chipped, a leather harness hung with climbing hooks, a battered round shield and a hand axe",
+        "Description": "testing a rope with his full weight",
+        "Class": "fighter"
+      }
+    ]
+  },
+  {
+    "Id": "glacier",
+    "Title": "The Lamps of Ninth Terrace",
+    "Genre": "stepped mountain city carved into a great glacier, lit by lamps and frozen waterfalls",
+    "Tone": "hushed, clever and cold-bright, with quiet courtesy and sharp bargains",
+    "Magic": "learned and disciplined; light and heat are crafted in guild workshops, and nothing else is cheap",
+    "Limits": "no fire outside licensed hearths; no summoning; the ice keeps what it takes",
+    "ArtStyle": "hand-coloured woodcut engraving, bold ink linework, cross-hatching, limited earthy palette, old fairy-tale book plate",
+    "StartName": "The Lamplighters' Stair",
+    "StartDescription": "A steep stair of blue-white ice climbs between rows of glowing lamps set in the cliff face. A tiny shrine to the thaw-saints sits at a landing, and a rope lift creaks up toward the next terrace. Beneath the stair, a frozen waterfall hangs in the dark like a curtain of glass.",
+    "StartVisual": "steep ice stair between glowing lamps in a glacier wall, small shrine on a landing, rope lift, frozen waterfall glinting in shadow",
+    "Weather": "still, bitter cold with slow-falling snow",
+    "Party": [
+      {
+        "Name": "Ilsabet",
+        "Concept": "a poised human paladin sworn to the thaw-saints who owes her order a year of service",
+        "Visual": "upright woman with a silver-streaked auburn braid, white-trimmed plate under a fur cloak, a lantern-topped spear, a round shield painted with a sun",
+        "Description": "walking carefully, one gloved hand on the rail",
+        "Class": "paladin"
+      },
+      {
+        "Name": "Dov",
+        "Concept": "a sharp-eyed halfling rogue who wants to buy back his late mother's guild licence",
+        "Visual": "small halfling man with a pointed nose, dark curls under a fur-lined cap, a patched blue parka, a pouch of picks and a curved knife",
+        "Description": "blowing on his fingers and watching the crowd",
+        "Class": "rogue"
+      }
+    ]
+  }
+]

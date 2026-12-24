@@ -27,7 +27,7 @@ let private scenario: Runner.Scenario =
     { Name = "unreachable"
       Opening = "compass"
       Setup = []
-      Player = Runner.Scripted [ "Mira looks around."; "Bram waits." ]
+      Player = Runner.Scripted [ Runner.Say "Mira looks around."; Runner.Say "Bram waits." ]
       From = None
       UntilFightEnds = false }
 
@@ -71,7 +71,7 @@ let tests =
 
               let scripted =
                   { bot with
-                      Player = Runner.Scripted [ "a"; "b" ] }
+                      Player = Runner.Scripted [ Runner.Say "a"; Runner.Say "b" ] }
 
               Expect.equal (Runner.withTurns (Some 45) bot).Player.Turns 45 "the bot plays 45"
               Expect.equal (Runner.withTurns None bot).Player.Turns 24 "its own"
@@ -344,6 +344,138 @@ let tests =
                       Expect.isTrue scenario.UntilFightEnds $"{scenario.Name} stops"
                       Expect.isSome scenario.From $"{scenario.Name} starts from a page"
                       Expect.isLessThanOrEqual scenario.Player.Turns 6 $"{scenario.Name} plays at most six rounds"
+          }
+
+          test "the roads set (#451): its places are on the map, and the button takes the party there and on" {
+              let scenarios = Runner.loadScenarios (Path.Combine(Context.repoRoot, "evals", "scenarios", "roads"))
+
+              Expect.equal
+                  (scenarios |> List.map _.Opening |> List.sort)
+                  (Samples.openings |> Map.keys |> Seq.sort |> Seq.toList)
+                  "every opening"
+
+              for scenario in scenarios do
+                  Expect.equal scenario.Player.Turns 12 scenario.Name
+
+                  let presses =
+                      match scenario.Player with
+                      | Runner.Scripted lines -> lines |> List.filter _.IsPress |> List.length
+                      | Runner.Bot _ -> 0
+
+                  Expect.equal presses 6 $"{scenario.Name}: every other line"
+
+                  let start =
+                      opening (
+                          Setup.opening Samples.openings[scenario.Opening]
+                          |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+                      )
+                      |> Runner.withSetup scenario.Setup
+                      |> Result.defaultWith failtest
+
+                  Expect.isNone (Runner.press [ start ]) $"{scenario.Name}: no road before the ways have a length"
+
+                  // As the plot step measures them.
+                  let ways =
+                      Road.newWays Evolve.empty (Evolve.ofPages [ start ])
+                      |> List.map (fun (from, exit) ->
+                          WayMeasured
+                              { One = from
+                                Other = exit.To
+                                Miles = 9
+                                Terrain = Terrain.Open })
+
+                  Expect.hasLength ways 3 $"{scenario.Name}: three ways"
+                  let measured = { start with Arced = Some ways }
+
+                  // Six presses, a day apart, each page as code makes it.
+                  let step pages _ =
+                      match Runner.press pages with
+                      | None -> pages
+                      | Some sent ->
+                          let world = Evolve.ofPages pages
+                          let journey = Expect.wantSome (Road.alone pages world sent.Toward.Value) "a road"
+                          let page, _ = JourneyStep.draft (Runner.header None scenario 1) pages sent.Input journey
+
+                          pages
+                          @ [ { page with
+                                  Events = page.Events @ [ TimeAdvanced(24 * 60) ]
+                                  Timings = Map [ "total", 2.0 ] } ]
+
+                  let pages = List.fold step [ measured ] [ 1..6 ]
+                  let roads = Expect.wantSome (RoadMetrics.ofStories [ pages; [ start ] ]) "counted"
+                  Expect.isGreaterThanOrEqual roads.Journeys 1 $"{scenario.Name}: at least one"
+                  Expect.equal (roads.Stories, roads.WithJourney, roads.Measured) (2, 1, 3) "one story of two"
+
+                  Expect.equal
+                      roads.JourneySeconds
+                      { Pages = roads.Journeys
+                        P50 = 2.0
+                        P95 = 2.0 }
+                      "their time"
+
+                  // Stopped on the way, the next press goes on to the same place.
+                  for before, after in List.pairwise [ for count in 1 .. pages.Length -> List.truncate count pages ] do
+                      let going = (Evolve.ofPages after).Going
+
+                      match going, Runner.press after with
+                      | Some goal, Some sent ->
+                          Expect.equal sent.Toward (Some goal) "on to where they were going"
+                          Expect.stringStarts sent.Input "We go on to " "as the page's button says it"
+                          Expect.isLessThan before.Length after.Length "a page further"
+                      | _ -> ()
+          }
+
+          testTask "a press is played as a journey; with no road its words are played (#451)" {
+              let roads =
+                  Runner.loadScenarios (Path.Combine(Context.repoRoot, "evals", "scenarios", "roads")) |> List.head
+
+              let press =
+                  { roads with
+                      Player = Runner.Scripted [ Runner.Press "We ask which road leads on." ] }
+
+              let start =
+                  opening (
+                      Setup.opening Samples.openings[press.Opening]
+                      |> Result.defaultWith (fun errors -> failtest $"%A{errors}")
+                  )
+                  |> Runner.withSetup press.Setup
+                  |> Result.defaultWith failtest
+
+              let ways =
+                  Road.newWays Evolve.empty (Evolve.ofPages [ start ])
+                  |> List.map (fun (from, exit) ->
+                      WayMeasured
+                          { One = from
+                            Other = exit.To
+                            Miles = 40
+                            Terrain = Terrain.Open })
+
+              let http = new HttpClient(new Unreachable())
+
+              let engine =
+                  { Shared.create http Llm.defaults with
+                      Notebook = false }
+
+              // Forty miles are a night on the road, which code tells: no model is needed for the page.
+              let! (pages: Page list, failures: int, _) =
+                  Runner.playOneFrom [ { start with Arced = Some ways } ] engine None press 1 ignore
+
+              Expect.equal failures 0 "played"
+              let page = List.last pages
+              Expect.isTrue (RoadMetrics.isJourney page) "a journey"
+              Expect.stringStarts page.Input "We go to " "in the button's words"
+
+              let logged = System.Collections.Concurrent.ConcurrentQueue<string>()
+
+              let! (pages: Page list, failures: int, _) =
+                  Runner.playOneFrom [ start ] engine None press 1 logged.Enqueue
+
+              Expect.equal (pages.Length, failures) (1, 1) "words need the model, which is away"
+              Expect.exists logged _.Contains("NO ROAD") "and the log says why"
+          }
+
+          test "a run without a journey reports no roads (#451)" {
+              Expect.isNone (RoadMetrics.ofStories [ [ opening Builders.compass.Value ] ]) "omitted"
           }
 
           test "the dev and heldout scenarios have no setup" {

@@ -22,10 +22,16 @@ let reportOptions =
         NumberHandling = Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals
     )
 
+/// A line of a script.
+type Line =
+    | Say of string
+    /// The map's button (#348, #451), for a place that the map offers (`press`); the words, when it offers none.
+    | Press of otherwise: string
+
 /// Who plays a scenario's turns: a fixed list of inputs, or the player-bot with a persona for a number of turns
 /// (docs/PLAN.md "Scenarios"; #122).
 type Player =
-    | Scripted of string list
+    | Scripted of Line list
     | Bot of persona: EvalPrompts.Persona * turns: int
 
     /// How many turns the scenario plays after its opening.
@@ -48,7 +54,7 @@ type Scenario =
         /// Ops applied after the opening, onto page 0's events (#105: fight scenarios open with foes present).
         /// Missing = none, so the dev and heldout scenarios are unchanged.
         Setup: Op list
-        /// "script" (a list of inputs), or "persona" and "turns" for the player-bot.
+        /// "script" (a list of inputs; `{ "Press": "words" }` presses the map's button), or "persona" and "turns" for the player-bot.
         Player: Player
         /// "from": play on from this saved page instead of writing an opening. None in the sets that play whole
         /// stories. The runs are not committed, so such a set plays only where its runs are.
@@ -75,7 +81,13 @@ let loadScenarios (folder: string) =
 
         let player =
             match root with
-            | Prop "script" lines -> Scripted [ for line in lines.EnumerateArray() -> line.GetString() |> string ]
+            | Prop "script" lines ->
+                Scripted
+                    [ for line in lines.EnumerateArray() ->
+                          match line.ValueKind, line with
+                          | JsonValueKind.Object, Prop "Press" otherwise -> Press(otherwise.GetString() |> string)
+                          | JsonValueKind.String, _ -> Say(line.GetString() |> string)
+                          | _ -> failwith $"{file}: a script line is words or {{ \"Press\": words }}" ]
             | Prop "persona" name ->
                 match EvalPrompts.persona (name.GetString() |> string), root with
                 | Ok persona, Prop "turns" turns when turns.GetInt32() > 0 -> Bot(persona, turns.GetInt32())
@@ -368,14 +380,44 @@ let plotted (telling: Telling) (pages: Page list) =
             | [] -> return pages
     }
 
-/// One input played as the server plays it: its page, then the chronicle entry when one is due (#29), then the plot
+/// The map's button (#348) as a player may press it now, for a place with a road to it, in the words that the page sends
+/// (`web/src/main.ts`): on to where they were going, else the place they have been to least. None: the map offers no road.
+let press (pages: Page list) : Shared.PlayerTurn option =
+    let world = Evolve.ofPages pages
+
+    let offered =
+        (Chart.ofPages pages world).Places
+        |> List.filter (fun place ->
+            place.MaySetOut && not (World.isRoadside world place.Id) && (Road.alone pages world place.Id).IsSome)
+
+    let toward (words: string) (place: Chart.Place) =
+        { Shared.PlayerTurn.first $"{words} {place.Name}." with
+            Toward = Some place.Id }
+
+    match offered |> List.tryFind (fun place -> world.Going = Some place.Id) with
+    | Some place -> Some(toward "We go on to" place)
+    | None ->
+        offered
+        |> List.sortBy (fun place -> place.Pages.Length, place.Name)
+        |> List.tryHead
+        |> Option.map (fun place -> toward (if place.State.IsVisited then "We go back to" else "We go to") place)
+
+/// One turn played as the server plays it: its page, then the chronicle entry when one is due (#29), then the plot
 /// step (#30). The pages with it, or why there is no page; and whether the turn was retried.
-let playInput (telling: Telling) (pages: Page list) (input: string) =
+let playTurn (telling: Telling) (pages: Page list) (sent: Shared.PlayerTurn) =
     task {
-        let! outcome, retried =
-            withRetry (fun () ->
-                underPage telling pages.Length (fun () ->
-                    Pipeline.turn telling.Engine telling.Header pages input ignoreEvent CancellationToken.None))
+        let write () =
+            match sent.Toward with
+            | None -> Pipeline.turn telling.Engine telling.Header pages sent.Input ignoreEvent CancellationToken.None
+            | Some _ ->
+                Pipeline.turnOrAsk telling.Engine telling.Header pages sent ignoreEvent CancellationToken.None
+                |> Task.map (
+                    Result.bind (function
+                        | Shared.Written page -> Ok page
+                        | Shared.DmAsks(question, _) -> Error $"the DM asked of a journey: {question}")
+                )
+
+        let! outcome, retried = withRetry (fun () -> underPage telling pages.Length write)
 
         match outcome with
         | Error error -> return Error error, retried
@@ -389,6 +431,9 @@ let playInput (telling: Telling) (pages: Page list) (input: string) =
             let! pages = plotted telling pages
             return Ok pages, retried
     }
+
+/// The player's own words, played.
+let playInput telling pages input = playTurn telling pages (Shared.PlayerTurn.first input)
 
 /// Play one scenario with one seed: its pages, failed turns and transport retries. A story whose opening fails
 /// (after the retry) has no pages, and counts the opening and every turn as failed turns; the run goes on. A
@@ -424,7 +469,18 @@ let playOneFrom
         // scenario makes the extra call, so scripted runs send the same requests as before.
         let inputFor =
             match scenario.Player with
-            | Scripted inputs -> fun (_: Page list) (index: int) -> Threading.Tasks.Task.FromResult(Ok inputs[index])
+            | Scripted lines ->
+                fun (pages: Page list) (index: int) ->
+                    match lines[index] with
+                    | Say words -> Shared.PlayerTurn.first words
+                    | Press otherwise ->
+                        match press pages with
+                        | Some sent -> sent
+                        | None ->
+                            telling.Log pages.Length "NO ROAD: the map offers none, so words are played"
+                            Shared.PlayerTurn.first otherwise
+                    |> Ok
+                    |> Threading.Tasks.Task.FromResult
             | Bot(persona, _) ->
                 let bot =
                     Llm.agent
@@ -448,7 +504,10 @@ let playOneFrom
                                 result
                                 |> Result.map (fun move -> move.Input.Trim())
                                 |> Result.bind (fun input ->
-                                    if input = "" then Error "the player-bot wrote nothing" else Ok input)
+                                    if input = "" then
+                                        Error "the player-bot wrote nothing"
+                                    else
+                                        Ok(Shared.PlayerTurn.first input))
                         with error ->
                             return Error $"transport: {error.Message}"
                     }
@@ -484,8 +543,8 @@ let playOneFrom
                         return
                             { progress with
                                 Failures = progress.Failures + 1 }
-                    | Ok input ->
-                        let! outcome, retried = playInput telling progress.Pages input
+                    | Ok sent ->
+                        let! outcome, retried = playTurn telling progress.Pages sent
 
                         let progress =
                             if retried then
@@ -591,7 +650,9 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         // Each story's spans in stories/<story>/calls.jsonl (#259), as the Server records them (DmScreen.listen): a
         // story folder holds only its story.json and calls.jsonl; the pages stay in the run's pages.jsonl.
         let stories = Store.StoriesRoot(Path.Combine(folder, "stories"))
-        use _calls = RPGGen.Server.DmScreen.listen stories (fun problem -> log $"calls.jsonl: {problem}")
+
+        use _calls =
+            RPGGen.Server.DmScreen.listen stories (fun problem -> log $"calls.jsonl: {Log.text problem}")
 
         let! mode = ModelGuard.detect "before the run"
 
@@ -664,6 +725,8 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
                Notebook = arm.Notebook
                // #154: omitted when the run had no `--difficulty`.
                Difficulty = arm.Difficulty
+               // #451: omitted when no story had a journey.
+               Roads = RoadMetrics.ofStories (played |> List.map snd)
                Overall = overall runs
                ByScenario =
                 runs
@@ -677,6 +740,10 @@ let run (root: string) (set: string) (seeds: int) (label: string) (arm: Arm) =
         File.WriteAllText(Path.Combine(folder, "scorecard.json"), json)
         let summary = JsonSerializer.Serialize(scorecard.Overall, reportOptions)
         File.WriteAllText(Path.Combine(folder, "report.html"), html $"RPGGen eval {runId}" summary samples)
+
+        scorecard.Roads
+        |> Option.iter (fun roads -> log $"\nROADS\n{JsonSerializer.Serialize(roads, reportOptions)}")
+
         log $"\nOVERALL\n{summary}\nwritten: {folder}"
         return if scorecard.Overall.InvariantViolations.IsEmpty then 0 else 1
     }

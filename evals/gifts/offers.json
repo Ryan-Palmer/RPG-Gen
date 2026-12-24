@@ -102,7 +102,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 800,
+       "gold": 8,
        "item": null,
        "reason": "clearing the rats out of the granary"
       }
@@ -113,7 +113,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 800,
+     "gold": 8,
      "item": null,
      "reason": "clearing the rats out of the granary"
     }
@@ -145,7 +145,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 1000,
+       "gold": 10,
        "item": null,
        "reason": "finding out what is in the cellar"
       }
@@ -156,7 +156,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 1000,
+     "gold": 10,
      "item": null,
      "reason": "finding out what is in the cellar"
     }
@@ -188,7 +188,7 @@
      {
       "PromiseReward": {
        "who": "harbourmaster-corvo",
-       "cp": 1500,
+       "gold": 15,
        "item": null,
        "reason": "finding out who rang the bell"
       }
@@ -199,7 +199,7 @@
    "gain": {
     "PromiseReward": {
      "who": "harbourmaster-corvo",
-     "cp": 1500,
+     "gold": 15,
      "item": null,
      "reason": "finding out who rang the bell"
     }
@@ -309,7 +309,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 3000,
+       "gold": 30,
        "item": null,
        "reason": "bringing back his grey mare"
       }
@@ -320,7 +320,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 3000,
+     "gold": 30,
      "item": null,
      "reason": "bringing back his grey mare"
     }
@@ -391,7 +391,7 @@
      {
       "PromiseReward": {
        "who": "sister-maud",
-       "cp": 600,
+       "gold": 6,
        "item": null,
        "reason": "a basket of woundwort from the north wood"
       }
@@ -402,7 +402,7 @@
    "gain": {
     "PromiseReward": {
      "who": "sister-maud",
-     "cp": 600,
+     "gold": 6,
      "item": null,
      "reason": "a basket of woundwort from the north wood"
     }
@@ -512,7 +512,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 8000,
+       "gold": 80,
        "item": null,
        "reason": "clearing the rats out of the granary"
       }
@@ -523,7 +523,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 8000,
+     "gold": 80,
      "item": null,
      "reason": "clearing the rats out of the granary"
     }
@@ -594,7 +594,7 @@
      {
       "PromiseReward": {
        "who": "harbourmaster-corvo",
-       "cp": 1500,
+       "gold": 15,
        "item": null,
        "reason": "finding out who rang the bell"
       }
@@ -605,7 +605,7 @@
    "gain": {
     "PromiseReward": {
      "who": "harbourmaster-corvo",
-     "cp": 1500,
+     "gold": 15,
      "item": null,
      "reason": "finding out who rang the bell"
     }
@@ -637,7 +637,7 @@
      {
       "PromiseReward": {
        "who": "duke-alderan",
-       "cp": 3000,
+       "gold": 30,
        "item": null,
        "reason": "bringing back his grey mare"
       }
@@ -648,7 +648,7 @@
    "gain": {
     "PromiseReward": {
      "who": "duke-alderan",
-     "cp": 3000,
+     "gold": 30,
      "item": null,
      "reason": "bringing back his grey mare"
     }

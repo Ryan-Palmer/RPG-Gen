@@ -246,7 +246,7 @@ test.describe("the book", () => {
     await expect(mira.locator(".ability")).toHaveCount(6);
     await expect(mira.locator(".item.equipped")).toHaveCount(2);
     await expect(mira.locator(".item", { hasText: "Dagger" })).not.toHaveClass(/equipped/);
-    await expect(mira.locator(".purse")).toHaveText("8 gp");
+    await expect(mira.locator(".purse")).toHaveText("8 gold");
     await expect(page.locator(".panel .bust").first()).toBeVisible();
     await snap(page, "party");
 

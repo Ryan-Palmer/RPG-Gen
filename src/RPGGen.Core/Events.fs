@@ -44,8 +44,8 @@ type Event =
     | PromiseMade of Promise
     /// A promise was paid in full (#245).
     | PromiseKept of promise: PromiseId
-    /// Part of a promise of coin was paid (#245): it owes `cp` less.
-    | PromisePaid of promise: PromiseId * cp: int
+    /// Part of a promise of coin was paid (#245): it owes that much less.
+    | PromisePaid of promise: PromiseId * gold: int
     /// A promise can no longer be kept (#251): its promiser died or the promised item left them. It stays closed.
     | PromiseLapsed of promise: PromiseId
     | TimeAdvanced of minutes: int
@@ -67,15 +67,19 @@ type Event =
     | FoesPaid of foes: CharacterId list
     | LevelGained of who: CharacterId * level: int * hp: Hp // hp after (a downed character gains only maximum)
     | Equipped of who: CharacterId * item: ItemId
+    /// What a commoner fights with from now on (#442).
+    | TookUp of who: CharacterId * thing: OwnThing
     | Unequipped of who: CharacterId * item: ItemId
     | ArmorClassSet of who: CharacterId * ac: int
     | ResourceSet of who: CharacterId * resource: string * current: int
     | HitDiceSet of who: CharacterId * remaining: int
-    | GoldChanged of who: CharacterId * cp: int
+    | GoldChanged of who: CharacterId * gold: int
     /// Part of a stack changed hands (#328): how many are left in it, or are in it now.
     | QuantitySet of item: ItemId * count: int
     /// A trader's shop as it is now (#328).
     | ShopSet of trader: CharacterId * shop: Shop
+    /// This person sells nothing as their trade (#328).
+    | SellsNothing of CharacterId
     | DescriptionUpdated of target: EntityRef * text: string
     /// The look written for something the DM's arc made (#243, docs/design/revealed-look.md): it replaces the plain
     /// public look it was made with (PlayersView.plain). Sets a person's or a place's `Visual` and `Description`, a
@@ -182,6 +186,13 @@ type Event =
     /// The job is settled, and only the reward is left.
     | SideQuestReturning of side: SideKey * page: int
     | SideQuestEnded of side: SideKey * how: SideEnd * page: int
+    // Events in the night (#338, docs/design/night-events.md). Night.fs decides each before it is made.
+    /// Those written for this act, once; none is an answer too.
+    | NightsWritten of act: int * nights: NightEvent list
+    /// The party has done what it waits for: a long rest may tell it.
+    | NightReady of night: NightKey * page: int
+    /// Told on this page, by the long rest that ends (or would) at `morning`.
+    | NightTold of night: NightKey * morning: GameTime
     // The web of links (#226, docs/design/story-arc.md section 14). Made by Links.change.
     | FactionFounded of Faction
     /// A link's record after a change, and why it changed.

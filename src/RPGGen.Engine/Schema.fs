@@ -51,6 +51,9 @@ type Ids =
         /// `HealerId` (#250): who here could tend a hurt member (`Care.healers`). Empty on most pages, which leaves
         /// `TendWound` out of the schema.
         Healers: string list
+        /// `ReplierId` (#379): who here can answer the party; the enum always ends with "nobody". Empty when nobody can,
+        /// and then the Resolver's `Reply` is left out of its object.
+        Repliers: string list
     }
 
     static member Empty =
@@ -69,7 +72,8 @@ type Ids =
           AttackTargets = []
           Wielded = []
           Promises = []
-          Healers = [] }
+          Healers = []
+          Repliers = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -178,6 +182,8 @@ let private idEnum (ids: Ids) (dataType: Type) =
         Some ids.Promises
     elif dataType = typeof<HealerId> then
         Some ids.Healers
+    elif dataType = typeof<ReplierId> then
+        Some(ids.Repliers @ [ Replies.nobody ])
     elif dataType = typeof<Place> then
         Some("here" :: ids.Locations)
     elif dataType = typeof<Destination> then
@@ -206,9 +212,11 @@ let private idEnum (ids: Ids) (dataType: Type) =
         None
 
 /// A field left out of its object when its id kind has no ids this turn, where any other field would take the whole
-/// case with it: an optional `ObstacleId` (#135). The object is then the one it was before the field existed, so the
+/// case with it: an optional `ObstacleId` (#135), or the Resolver's `Reply` (#379). The object is then the one it was before the field existed, so the
 /// schema text is unchanged, and the missing field reads as None (Json.options).
-let private leftOutWhenEmpty (ids: Ids) (dataType: Type) = dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty
+let private leftOutWhenEmpty (ids: Ids) (dataType: Type) =
+    dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty
+    || dataType = typeof<Reply option> && ids.Repliers.IsEmpty
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case
 /// name: StartFight on a round page, docs/combat-rounds.md §3.1).
@@ -236,8 +244,8 @@ let private keyField (field: Reflection.PropertyInfo) =
         |> List.tryPick (fun ((keyOwner, name), keys) ->
             if keyOwner = owner && name = field.Name then Some keys else None)
 
-/// A field whose None only means "written before it existed" (#311): the model always chooses.
-let private alwaysChosen (dataType: Type) = dataType = typeof<Pronouns option>
+/// A field whose None only means "written before it existed" (#311) or "not asked for" (#379): the model always chooses.
+let private alwaysChosen (dataType: Type) = dataType = typeof<Pronouns option> || dataType = typeof<Reply option>
 
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16
@@ -611,6 +619,13 @@ let arcRoutes (beats: string list) (sites: string list) =
     |> enumAt [ "Beats"; "Beat" ] beats
     |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
     |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
+
+/// An act's events in the night (#338): each After from this list, each Who one of these people or nobody.
+let nights (afters: string list) (people: string list) =
+    forType<Night.NightDraft.Nights> Ids.Empty
+    |> sizeAt [ "Nights" ] 1 Night.maxNights
+    |> enumAt [ "Nights"; "After" ] afters
+    |> enumAt [ "Nights"; "Who" ] (people @ [ StoryArc.nobody ])
 
 /// The words a reviser's fields may hold (§8), built by code from the arc and the world.
 type ReviseIds =

@@ -11,7 +11,7 @@ open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine
 
-/// The library's clips, each from its mood's own words.
+/// The library's clips.
 let clips (moods: MusicMoods.MusicMood list) (takes: int) (seconds: int) : Music.Clip list =
     [ for take in 1..takes do
           for mood in moods do

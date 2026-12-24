@@ -44,6 +44,10 @@ type Destination = Destination of string
 [<Struct>]
 type OwnerId = OwnerId of string
 
+/// Who answers the party on a page (#379, `Replies`): the id of someone here outside the party who can talk, or "nobody".
+[<Struct>]
+type ReplierId = ReplierId of string
+
 /// Whom an attack is aimed at, in the attack question (#180, `AttackChoice`): the id of someone here other than the
 /// attacker, or "NOBODY". Its own type, so its enum is not the Interpreter's every-character list.
 [<Struct>]

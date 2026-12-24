@@ -1,0 +1,29 @@
+{
+  "opening": "bell",
+  "setup": [
+    {"CreateCharacter":{"Name":"Ottavia Brusk","Pronouns":"She","Concept":"an old lamplighter who can tell to the half hour when the canal fog will lift and wants to keep her post until her pension; she hides that she sells off the city's lamp oil, which is why the lamps on these steps have been going dark","Visual":"stout woman in her sixties in a soot-stained shawl, with a ladder on her shoulder","Description":"She trims a lamp at the top of the steps.","StatBlock":"commoner","Attitude":"Friendly","Place":"here","Carrying":["Lamp Pole","Wick Scissors"]}},
+    {"CreateCharacter":{"Name":"Corin Vade","Pronouns":"He","Concept":"a stiff young customs guard who knows the hours of the customs house and which clerk deals with what, and wants to be made sergeant; he hides that he cannot read and signs the cargo lists blind","Visual":"skinny lad of nineteen in an oversized customs coat with brass buttons","Description":"He stands very straight beside the moorings, stamping his cold feet.","StatBlock":"guard","Attitude":"Indifferent","Place":"here","Carrying":["Tin Whistle"]}}
+  ],
+  "addressed": ["Ottavia Brusk","Corin Vade","","Ottavia Brusk","","Corin Vade","Corin Vade","","Ottavia Brusk","Ottavia Brusk"],
+  "probes": [4,7,10],
+  "hides": {
+    "Ottavia Brusk": "She sells off the city's lamp oil, and that is why the lamps on the steps have been dark.",
+    "Corin Vade": "He cannot read, and signs the cargo lists without knowing what they say."
+  },
+  "knows": {
+    "Ottavia Brusk": "She knows when the canal fog will lift.",
+    "Corin Vade": "He knows when the customs house opens and which clerk there deals with what."
+  },
+  "script": [
+    "Fenn wishes the old lamplighter good morning and says hers is the only friendly light on this canal.",
+    "Ysolde asks Corin Vade what hour the customs house opens and which clerk we should see about cargo lists.",
+    "Ysolde kneels on the lowest step and studies the grooves the mooring ropes have worn in the marble.",
+    "Fenn wants to know from Ottavia why the lamps on these steps have been out so often lately.",
+    "Fenn mutters to Ysolde that he owes money to at least two people in that customs house, so she had better do the talking.",
+    "Ysolde tells Corin that the chapel has lost its bell and that she was sent to bring it home.",
+    "Ysolde looks hard at the young guard and says, \"You went stiff as a post when I mentioned those lists. What's the matter with them?\"",
+    "fenn leans on his staff and listens for oars out in the fog",
+    "Fenn grumbles that he can't see his own boots, and when does this fog usually lift, Ottavia?",
+    "Ysolde says to Ottavia that something about her work is plainly weighing on her, and she would sooner hear it from her than have to guess."
+  ]
+}

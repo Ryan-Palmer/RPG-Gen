@@ -195,7 +195,7 @@ let tests =
                   played
                       [ Damage(CharacterId "mira", "rocks", Nuisance, Cold)
                         AddCondition(CharacterId "bram", Poisoned, None)
-                        ChangeGold(CharacterId "mira", 500)
+                        ChangeGold(CharacterId "mira", 5)
                         AwardXp("deeds", High) ]
 
               let before = Evolve.fold world events
@@ -205,7 +205,7 @@ let tests =
 
               for id in world.Party do
                   let was, now = before.Characters[id], next.Characters[id]
-                  Expect.equal now.Gold was.Gold "gold"
+                  Expect.equal now.Purse was.Purse "gold"
                   Expect.equal (now.Xp, now.Level) (was.Xp, was.Level) "xp and level"
                   Expect.equal now.Hp.Current now.Hp.Max "whole"
                   Expect.isEmpty now.Conditions "nothing in effect"
@@ -392,10 +392,10 @@ let tests =
           }
 
           test "what code wrote about the last book names nothing of this one" {
-              let ledger =
+              let bell =
                   { (Seq.head world.Items.Values) with
-                      Id = ItemId "drowned-ledger"
-                      Name = "The Drowned Ledger"
+                      Id = ItemId "drowned-bell"
+                      Name = "The Drowned Bell"
                       Holder = InLocation(LocationId "bell-cellar") }
 
               let cellar =
@@ -412,19 +412,22 @@ let tests =
                         Narration = $"{recall}\n\n{rest}" }
                     { blank with
                         Number = 1
-                        Arced = Some [ ItemCreated ledger; LocationCreated cellar ] } ]
+                        Arced = Some [ ItemCreated bell; LocationCreated cellar ] } ]
 
               let unknown pages = PlayersView.unrevealed pages "" (Evolve.ofPages pages)
               let began = [ SequelBegan("a sickness", [], recall) ]
-              let made = set [ Item ledger.Id; Location cellar.Id ]
+              let made = set [ Item bell.Id; Location cellar.Id ]
               Expect.equal (unknown (pages began "They came to an inn.")) made "both unmet"
 
               Expect.equal
                   (unknown (pages began "They came to an inn, and a cellar under it, the Bell Cellar."))
-                  (set [ Item ledger.Id ])
+                  (set [ Item bell.Id ])
                   "the storyteller's own words do name it"
 
-              Expect.isEmpty (unknown (pages [] "They came to an inn.")) "without the event, as any page's words"
+              Expect.equal
+                  (unknown (pages [] "They came to an inn."))
+                  (set [ Location cellar.Id ])
+                  "without the event, as any page's words"
           }
 
           test "the kinds of threat of every earlier book are ruled out, while a kind is left" {
@@ -477,7 +480,7 @@ let tests =
                   PromiseMade
                       { Id = PromiseId "old-tam-1"
                         From = tam
-                        Cp = 2000
+                        Amount = 20
                         Item = None
                         For = "the boat"
                         Made = world.Clock
@@ -736,7 +739,7 @@ let tests =
                     PromiseMade
                         { Id = PromiseId "old-tam-1"
                           From = tam
-                          Cp = 2000
+                          Amount = 20
                           Item = None
                           For = "bringing Pell home"
                           Made = world.Clock
@@ -771,12 +774,12 @@ let tests =
               Expect.equal next.Quests[job].Status Active "the quest itself goes on"
 
               let owed = Promises.opened next |> List.exactlyOne
-              let paid, _ = apply next [ PayPromise(owed.Id, next.Party.Head, owed.Cp, []) ]
+              let paid, _ = apply next [ PayPromise(owed.Id, next.Party.Head, owed.Amount, []) ]
               Expect.isEmpty (Promises.opened paid) "paid"
 
               Expect.equal
-                  (paid.Characters[next.Party.Head].Gold - next.Characters[next.Party.Head].Gold)
-                  owed.Cp
+                  (paid.Characters[next.Party.Head].Purse - next.Characters[next.Party.Head].Purse)
+                  owed.Amount
                   "the whole reward"
 
               // Killed by a round's dice, with no accepted op after it to record the lapse.

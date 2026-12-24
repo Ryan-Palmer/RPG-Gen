@@ -145,7 +145,7 @@ let score (label: string) (all: Event list) (fromOps: Event list) (asked: Op lis
     | [ "pay"; who ] ->
         all
         |> List.exists (function
-            | GoldChanged(character, copper) -> Id.character character = who && copper < 0
+            | GoldChanged(character, gold) -> Id.character character = who && gold < 0
             | _ -> false)
     | [ "carried"; who ] ->
         let wanted = ids who
@@ -243,6 +243,7 @@ let run
                                 None
                                 None
                                 None
+                                false
                                 Encounter.defaultTier
                                 engine
                                 world
@@ -329,6 +330,7 @@ let rescore (outcomes: Outcome list) =
                 { Beat = outcome.Beat
                   Time = Moments 6
                   Ops = outcome.Ops
+                  Reply = None
                   Illustration = { Shot = ""; Mood = "" }
                   Summary = "" }
 

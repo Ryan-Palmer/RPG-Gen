@@ -4,9 +4,7 @@
 //   dotnet fsi spikes/new-music-320/measure.fsx <story folder> <new folder>
 // Needs Gemma in play mode (dev.ps1 up lmstudio), ComfyUI and the voice sidecar. Build RPGGen.slnx first. About 10 minutes.
 // It ends at the first reading over 30,500 MiB.
-//   dotnet fsi spikes/new-music-320/measure.fsx words <new folder>
-// The listening test of section 5: for Calm and Tension three clips with today's words and three with mixed words, under
-// shuffled letters; key.json says which is which. About 1 minute.
+// The clips of the listening test (section 5) came from this script at 51702a94; that part went with the varied words.
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/FSharp.Control.TaskSeq.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Core.dll"
 #r "../../src/RPGGen.Eval/bin/Debug/net11.0/RPGGen.Engine.dll"
@@ -31,7 +29,7 @@ module Music = RPGGen.Engine.Music
 let source, folder =
     match fsi.CommandLineArgs |> List.ofArray with
     | [ _; source; folder ] -> source, Path.GetFullPath folder
-    | _ -> failwith "say the story folder (or words) and a new folder"
+    | _ -> failwith "say the story folder and a new folder"
 
 if Directory.Exists folder then
     failwith $"{folder} is there already"
@@ -124,60 +122,6 @@ let failed (reason: string) =
 
 let http = new HttpClient(Timeout = Timeout.InfiniteTimeSpan)
 let speaker = Speech.sidecar http Speech.defaultAddress
-
-// ---------- The listening test ----------
-
-if source = "words" then
-    speaker.Park CancellationToken.None
-    |> wait
-    |> Result.defaultWith (fun error -> failed $"the voice is not parked ({error})")
-
-    Thread.Sleep 1000
-
-    if (now ()).MiB + Music.neededMiB > Gpu.targetMiB then
-        failed $"{(now ()).MiB} MiB in use: no room for a clip"
-
-    let shuffle = Random 320
-
-    let key =
-        [ for mood in [ MusicMoods.Calm; MusicMoods.Tension ] do
-              let mixed = Music.mixes mood |> List.randomSampleWith shuffle 3
-
-              // Numbers the library has not used.
-              let todays = [ for take in 81..83 -> "today", Music.clip mood take ]
-
-              let varied =
-                  mixed
-                  |> List.mapi (fun index words ->
-                      "mixed",
-                      { Music.clip mood (91 + index) with
-                          Words = words })
-
-              for index, (arm, clip) in todays @ varied |> List.randomShuffleWith shuffle |> List.indexed do
-                  let name = $"{MusicMoods.key mood}-{char (int 'a' + index)}.mp3"
-
-                  let made, seconds, peak =
-                      measured (fun () ->
-                          Music.make
-                              client
-                              Gpu.used
-                              Gpu.targetMiB
-                              (Path.Combine(clips, name))
-                              (Music.graph clip)
-                              over.Token
-                          |> wait)
-
-                  made |> Result.map ignore |> Result.defaultWith (fun error -> failed $"{name}: {error}")
-
-                  printfn "%s: %.1f s, peak %d" name seconds peak
-
-                  {| Name = name
-                     Arm = arm
-                     Words = clip.Words
-                     Seed = Music.seed mood clip.Take |} ]
-
-    File.WriteAllText(Path.Combine(folder, "key.json"), Json.serialize key)
-    finish 0
 
 // ---------- The server's parts, on a copy of the story ----------
 

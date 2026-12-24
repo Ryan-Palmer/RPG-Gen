@@ -253,10 +253,15 @@ type Shot =
     { Shot: string // one line for the illustrator: who does what, where, from what angle
       Mood: string }
 
+/// The words of the person the party speaks to (#379, `Replies`), one or two sentences.
+type Reply = { Who: ReplierId; Says: string }
+
 /// Field order is the reasoning order: decide what happened, then the state changes that follow from it.
 type Resolution =
     {
         Beat: string // what happened, plainly, for the narrator
+        /// Asked for only when somebody here can answer (`Schema.Ids.Repliers`).
+        Reply: Reply option
         /// How long the page takes, picked every page like a tabletop DM (#1); code works out the clock
         /// (`Clock.pageTime`), and ignores it on a rest page or in a fight.
         Time: TimePassed

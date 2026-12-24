@@ -41,7 +41,7 @@ let page0 =
                     Attitude = Friendly
                     Place = Place "here"
                     Carrying = [ "Fishing Knife" ] }
-              PromiseReward(tamId, 2000, None, "carrying his nets") ]
+              PromiseReward(tamId, 20, None, "carrying his nets") ]
 
     Expect.isEmpty rejected "Old Tam is here"
 
@@ -233,8 +233,8 @@ let tests =
               for part in
                   [ "You are Old Tam. an old fisherman. He mends nets."
                     "Friendly"
-                    "You have with you: Club, Fishing Knife."
-                    "You promised the party 20 gp for carrying his nets"
+                    "You have with you: Fishing Knife."
+                    "You promised the party 20 gold for carrying his nets"
                     "- They met Old Tam."
                     "What you saw last:\nThe tide turns behind him."
                     "(their side only): May I have the knife?"
@@ -242,7 +242,12 @@ let tests =
                   Expect.stringContains question part part
 
               Expect.isFalse (question.Contains "They talked of the tide.") "the newest page is told, not summed up"
-              Expect.isFalse (question.Contains " cp") "no purse"
+
+              Expect.isFalse (question.Replace("the party 20 gold", "").Contains " gold") "no purse"
+          }
+
+          test "the person is told no rule about coins: told one, healers refused offered silver (#329)" {
+              Expect.isFalse (AskedPrompts.personRule.Contains "silver") "the person sets no price"
           }
 
           test "the Resolver's note: a fact about what was asked, and nothing without an answer" {
@@ -325,6 +330,7 @@ let private resolution ops : Resolution =
     { Beat = "beat"
       Time = Moments 6
       Ops = ops
+      Reply = None
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 

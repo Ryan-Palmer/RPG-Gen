@@ -144,7 +144,7 @@ let private view (story: Store.Story) (trader: CharacterId) =
 
             { Id = Id.character member'.Id
               Name = member'.Name
-              Purse = Trade.purse member'
+              Purse = member'.Purse
               MayCarry = Trade.mayCarry member'
               Goods =
                 Trade.pack world member'

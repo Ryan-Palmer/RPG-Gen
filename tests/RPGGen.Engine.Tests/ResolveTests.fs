@@ -24,6 +24,7 @@ let resolution: Resolution =
     { Beat = "beat"
       Time = Moments 6
       Ops = []
+      Reply = None
       Illustration = { Shot = "shot"; Mood = "mood" }
       Summary = "summary" }
 
@@ -32,7 +33,9 @@ let private applied: Resolve.Attempt =
       World = Evolve.empty
       Events = []
       Rejected = []
-      Dropped = [] }
+      Dropped = []
+      SumChanged = false
+      Untold = [] }
 
 let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
     { Resolution = resolution
@@ -40,6 +43,7 @@ let resolved (repairCall: Llm.CallRecord option) : Resolve.Resolved =
       Events = []
       Rejected = []
       Dropped = []
+      SumChanged = false
       Repaired = repairCall.IsSome
       FirstOps = []
       First = applied
@@ -82,7 +86,7 @@ let attempt context (world: World) (rested: bool) raw =
 
     Resolve.attempt context world mechanics [] "" raw
 
-/// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gp when `promised`.
+/// The compass opening with Old Tam (friendly) on the beach, and his promise of 20 gold when `promised`.
 let withTam (promised: bool) =
     let tam =
         CreateCharacter
@@ -96,7 +100,7 @@ let withTam (promised: bool) =
               Place = Place "here"
               Carrying = [] }
 
-    let promise = PromiseReward(CharacterId "old-tam", 2000, None, "carrying his nets")
+    let promise = PromiseReward(CharacterId "old-tam", 20, None, "carrying his nets")
 
     let after, _, rejected =
         Decide.applyOps (context ()) world (tam :: (if promised then [ promise ] else []))
@@ -129,6 +133,7 @@ let tests =
               let raw = answer [ finished; ChangeGold(mira, most * 20) ]
               let paid = attempt (onPage ()) started false raw
               Expect.isEmpty paid.Rejected "nothing is refused, so no repair is asked for"
+              Expect.isTrue paid.SumChanged "so the reply (#379) is not told"
 
               Expect.equal
                   paid.Resolution.Ops
@@ -137,7 +142,7 @@ let tests =
 
               Expect.equal
                   paid.Resolution.Beat
-                  $"{raw.Beat} The coin and treasure the party gains here come to {Text.money most} in all, and no larger sum is paid."
+                  $"{raw.Beat} The coin and treasure the party gains here come to {Gold.words most} in all, and no larger sum is paid."
                   "the beat"
 
               Expect.stringStarts paid.Resolution.Summary "The party finished \"The Nets\"." "the summary"
@@ -153,8 +158,9 @@ let tests =
               Expect.equal (idleOf both).Length 1 "the look is dropped"
               Expect.isFalse (List.contains look both.Resolution.Ops) "and gone from the page"
 
-              let fair = answer [ finished; ChangeGold(mira, 5000) ]
+              let fair = answer [ finished; ChangeGold(mira, 50) ]
               Expect.equal (attempt (onPage ()) started false fair).Resolution fair "a fair reward changes nothing"
+              Expect.isFalse (attempt (onPage ()) started false fair).SumChanged "nor the reply"
           }
 
           test "resampled counts the repair call too" {
@@ -295,6 +301,82 @@ let tests =
               Expect.equal timings["idledropped"] 6.0 "the count marker"
           }
 
+          test "a hero's thing that nobody spoke of stays theirs: no repair, and shown with the rejected ops (#284)" {
+              let take = TransferItem(ItemId "mira-dagger", Destination "old-tam")
+              let words = answer [ SetFact("tide", "out"); take ]
+
+              let shared =
+                  attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { words with
+                          Beat = "Mira breaks her bread and hands Old Tam the bigger half." }
+
+              Expect.isEmpty shared.Rejected "nothing to repair"
+              Expect.equal shared.Resolution.Ops [ SetFact("tide", "out") ] "not among the ops that stand"
+              Expect.equal (shared.Untold |> List.map _.Op) [ take ] "left out, with its reason"
+              Expect.stringContains shared.Untold.Head.Errors.Head "Dagger" "the reason names the thing"
+              Expect.equal shared.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "mira")) "still hers"
+              Expect.equal (Nets.droppedAs "untolddropped" shared.Dropped) [ take ] "counted"
+
+              let given =
+                  attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { words with
+                          Beat = "Mira hands Old Tam her dagger." }
+
+              Expect.isEmpty given.Untold "told, so it goes"
+              Expect.equal given.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "old-tam")) "his now"
+          }
+
+          test "a summary that tells of a hero's thing that stayed theirs is put right (#468)" {
+              let summary ops beat text =
+                  (attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { answer ops with
+                          Beat = beat
+                          Summary = text })
+                      .Resolution.Summary
+
+              let bread = "Mira breaks her bread and hands on the bigger half."
+              let tells = "Mira handed over her dagger."
+
+              for target in [ "old-tam"; "bram" ] do
+                  let take = TransferItem(ItemId "mira-dagger", Destination target)
+                  let name = world.Items[ItemId "mira-dagger"].Name
+                  Expect.equal (summary [ take ] bread tells) $"{tells} Mira keeps {name}." target
+                  Expect.equal (summary [ take ] bread "They ate.") "They ate." "nothing to put right"
+                  Expect.equal (summary [ take ] "Mira hands over her dagger." tells) tells "it was told, so it went"
+          }
+
+          test "nor does it go to another hero: asked for bread, she keeps her dagger (#457)" {
+              let take = TransferItem(ItemId "mira-dagger", Destination "bram")
+
+              let handed beat =
+                  attempt
+                      (context ())
+                      (withTam false)
+                      false
+                      { answer [ SetFact("tide", "out"); take ] with
+                          Beat = beat }
+
+              let shared = handed "Mira breaks her bread and hands Bram the bigger half."
+              Expect.isEmpty shared.Rejected "nothing to repair"
+              Expect.equal shared.Resolution.Ops [ SetFact("tide", "out") ] "not among the ops that stand"
+              Expect.equal (shared.Untold |> List.map _.Op) [ take ] "left out, with its reason"
+              Expect.equal shared.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "mira")) "still hers"
+              Expect.equal (Nets.droppedAs "untolddropped" shared.Dropped) [ take ] "counted"
+
+              let given = handed "Mira hands Bram her dagger."
+              Expect.isEmpty given.Untold "told, so it goes"
+              Expect.equal given.World.Items[ItemId "mira-dagger"].Holder (HeldBy(CharacterId "bram")) "his now"
+          }
+
           test "a thing taken and made again is dropped once, under its own counter (#411)" {
               let horn destination =
                   CreateItem
@@ -302,7 +384,7 @@ let tests =
                         Description = "A brass horn."
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination destination
                         Quantity = 1 }
 
@@ -330,7 +412,7 @@ let tests =
                         Description = "A brass horn."
                         Category = ItemCategory.Gear
                         SrdKey = None
-                        ValueCp = None
+                        Worth = None
                         Destination = Destination destination
                         Quantity = 1 }
 
@@ -364,7 +446,7 @@ let tests =
                         Description = "A few silver coins in the sand."
                         Category = ItemCategory.Treasure
                         SrdKey = None
-                        ValueCp = Some 300
+                        Worth = Some 3
                         Destination = Destination "here"
                         Quantity = 1 }
 
@@ -375,9 +457,9 @@ let tests =
                   { context () with
                       Denials = Some(Denials.ofPage before []) }
 
-              let first = attempt exploring before false (answer [ take; ChangeGold(mira, 300) ])
+              let first = attempt exploring before false (answer [ take; ChangeGold(mira, 3) ])
               Expect.isEmpty first.Rejected "nothing to repair"
-              Expect.equal (Nets.droppedAs "moneydropped" first.Dropped) [ ChangeGold(mira, 300) ] "the coin"
+              Expect.equal (Nets.droppedAs "moneydropped" first.Dropped) [ ChangeGold(mira, 3) ] "the coin"
               Expect.isEmpty (idleOf first) "under its own counter"
               Expect.equal first.Resolution.Ops [ take ] "the page asks for the silver alone"
 
@@ -387,8 +469,8 @@ let tests =
 
               let facts = told first.Events
               Expect.stringContains facts "Dropped Silver" "the storyteller reads of the silver"
-              Expect.isFalse (facts.Contains "3 gp") "and of no coin"
-              Expect.stringContains (told [ GoldChanged(mira, 300) ]) "3 gp" "as it would of coin that stood"
+              Expect.isFalse (facts.Contains "3 gold") "and of no coin"
+              Expect.stringContains (told [ GoldChanged(mira, 3) ]) "3 gold" "as it would of coin that stood"
           }
 
           test "the same lore again is dropped, not stored and not repaired (#394)" {
@@ -414,7 +496,7 @@ let tests =
                         "A scrap of parchment here tells of 'the drum-beat of the dead' rising from the depths"
                     )
                     RemoveCondition(bram, Unconscious)
-                    ChangeGold(mira, -1000000)
+                    ChangeGold(mira, -10000)
                     RemoveCondition(CharacterId "nobody", Prone) ]
 
               let first = attempt (context ()) dead false (answer telling)
@@ -552,8 +634,8 @@ let tests =
                   { context () with
                       Denials = Some(Denials.ofPage promised []) }
 
-              let pay = PayPromise(PromiseId "old-tam-1", CharacterId "mira", 2000, [])
-              let loose = ChangeGold(CharacterId "mira", 2000)
+              let pay = PayPromise(PromiseId "old-tam-1", CharacterId "mira", 20, [])
+              let loose = ChangeGold(CharacterId "mira", 20)
               let kept = attempt context promised false (answer [ pay; loose ])
               Expect.equal (kept.Rejected |> List.map _.Op) [ loose ] "the loose coin is rejected"
               Expect.contains kept.Events (PromiseKept(PromiseId "old-tam-1")) "the payment stands"
@@ -592,7 +674,7 @@ let tests =
           test "care refused costs nothing: neither the first answer nor its repair charges, though he walks off (#250)" {
               let mira = CharacterId "mira"
               let tam = CharacterId "old-tam"
-              let gold (attempt: Resolve.Attempt) = attempt.World.Characters[mira].Gold
+              let gold (attempt: Resolve.Attempt) = attempt.World.Characters[mira].Purse
 
               let scene =
                   let here = withTam false
@@ -621,15 +703,15 @@ let tests =
                               { Denials.ofPage scene [] with
                                   Answer = Some no } }
 
-              let pay = ChangeGold(mira, -20)
-              let tend = TendWound(HealerId "old-tam", CharacterId "bram", mira, 20)
+              let pay = ChangeGold(mira, -1)
+              let tend = TendWound(HealerId "old-tam", CharacterId "bram", mira, 1)
               let leaves = MoveCharacter(tam, Place "ledge-cave")
               let first = attempt context scene false (answer (Care.once [ pay; tend; leaves ]))
-              Expect.equal (gold first) (scene.Characters[mira].Gold) "the first answer charges nothing"
+              Expect.equal (gold first) (scene.Characters[mira].Purse) "the first answer charges nothing"
 
               for name, ops in [ "drops both", [ leaves ]; "the same again", Care.once [ pay; tend; leaves ] ] do
                   let repair = attempt context scene false (answer ops)
-                  Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Gold) name
+                  Expect.equal (gold (Resolve.better first repair)) (scene.Characters[mira].Purse) name
           }
 
           test "a repair the rules accept more of is kept" {
@@ -725,6 +807,81 @@ let tests =
               Expect.hasLength failed 1 "the first gave no odds"
           }
 
+          testTask
+              "an op that takes a thing nobody spoke of asks for no repair, and is on the page with its reason (#284)" {
+              let take = TransferItem(ItemId "mira-dagger", Destination "here")
+              let sent = System.Collections.Concurrent.ConcurrentQueue<unit>()
+
+              // The answer leaves Mira's dagger on the ground, and no words say so; every later call is an HTTP error.
+              let http =
+                  new HttpClient(
+                      { new HttpMessageHandler() with
+                          override _.SendAsync(_, _) =
+                              sent.Enqueue()
+
+                              let content = Json.serialize (answer [ AddLore "The rope is sound."; take ])
+
+                              let completion =
+                                  Json.serialize
+                                      {| id = "x"
+                                         ``object`` = "chat.completion"
+                                         created = 0
+                                         model = Llm.defaults.Model
+                                         choices =
+                                          [ {| index = 0
+                                               finish_reason = "stop"
+                                               message =
+                                                {| role = "assistant"
+                                                   content = content |} |} ] |}
+
+                              let status, body =
+                                  if sent.Count = 1 then
+                                      HttpStatusCode.OK, completion
+                                  else
+                                      HttpStatusCode.BadRequest, "{}"
+
+                              Task.FromResult(
+                                  new HttpResponseMessage(
+                                      status,
+                                      Content = new StringContent(body, Encoding.UTF8, "application/json")
+                                  )
+                              ) }
+                  )
+
+              let mechanics: Mechanics.Outcome =
+                  { World = world
+                    Rolls = []
+                    Events = []
+                    Attacked = Set.empty
+                    Rested = false
+                    Played = [] }
+
+              let! kept =
+                  Resolve.resolveStep
+                      (Shared.create http Llm.defaults)
+                      world
+                      mechanics
+                      []
+                      "Mira coils the rope"
+                      [ { Actor = world.Party.Head
+                          Intent = "coils the rope"
+                          Kind = NoRoll "easy" } ]
+                      (Rng.fixedRolls [ 4 ])
+                      ignore
+                      CancellationToken.None
+
+              let (page: Resolve.Resolved) = Expect.wantOk kept "the page is kept"
+              Expect.equal sent.Count 1 "one call: no repair"
+              Expect.isFalse page.Repaired "not marked as repaired"
+              Expect.equal (page.Rejected |> List.map _.Op) [ take ] "the DM screen's list of rejected ops has it"
+              Expect.contains page.Resolution.Ops take "beside the ops asked for"
+
+              Expect.equal
+                  page.World.Items[ItemId "mira-dagger"].Holder
+                  (HeldBy(CharacterId "mira"))
+                  "and it stays hers"
+          }
+
           testTask "a repair call that throws keeps the first answer (#341)" {
               let sent = System.Collections.Concurrent.ConcurrentQueue<unit>()
 
@@ -737,7 +894,7 @@ let tests =
 
                               let content =
                                   Json.serialize (
-                                      answer [ AddLore "The rope is sound."; ChangeGold(world.Party.Head, -999999) ]
+                                      answer [ AddLore "The rope is sound."; ChangeGold(world.Party.Head, -10000) ]
                                   )
 
                               let completion =

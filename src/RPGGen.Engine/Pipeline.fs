@@ -230,6 +230,10 @@ let private openingFrom
                               "arc", arcSeconds
                           "total", seconds total ] }
 
+        let page =
+            { page with
+                Summary = ArcPrompts.openingRecord world page }
+
         emit (PageReady page)
         return page
     }
@@ -288,10 +292,19 @@ let sequel (engine: Engine) (seed: uint64) (sequel: Sequel.Sequel) (emit: TurnEv
 /// The Interpreter's place in a command turn's timings: no call, no seconds.
 let private commandCall = marker "command"
 
+/// Why a turn writes no page: the DM asks the player first (#224, whom the words may invite to join; #297, what the
+/// heroes do), or it failed.
+type private Unwritten =
+    | Asks of question: string * invites: CharacterId option
+    | Broke of error: string
+
 /// Stage 1, Interpret; a slash command (Core/Commands.fs, #89) is parsed by code instead, with no model call, and a
 /// command that does not fit the world fails the turn with its reason. The Resolver and Narrator read a
 /// command as its actions' intents; the page keeps what was typed. While a fight runs (#99), the player's
-/// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line.
+/// words are this round's orders (the combat Interpreter); a command line is parsed as a fight line. Words that give
+/// nobody anything to do stop the turn with the DM's question (#297), and so does a command that leaves a hero out, whose
+/// line can hold an order for each (`/attack wolf; bram: /dodge`). Once asked, the words are played: code's defaults act
+/// for those left out (`CombatOrders.withDefaults`), as they do for a hero whom other words leave out.
 /// The Interpreter's DCs then take the story's bias (#154, `Mechanics.biasDc`); a command's fixed Medium is kept.
 /// Returns the actions, the Interpreter's call, the extra calls, the words the page keeps and the Interpreter's raw
 /// answer with its checks' verdicts (#259; None for a command).
@@ -301,7 +314,7 @@ let private interpretStage
     (before: World)
     (players: World)
     (view: Interpret.View)
-    (input: string)
+    ({ Input = input; Answering = answering }: PlayerTurn)
     (span: Telemetry.Span)
     (emit: TurnEvent -> unit)
     ct
@@ -319,22 +332,43 @@ let private interpretStage
                 interpreted
                 |> withExtras
                 |> Result.map (fun ((actions, trace), call, extra) -> biased actions, call, extra, input, Some trace)
+                |> Result.mapError Broke
         }
     | None, Some fight ->
         task {
             emit (Stage "interpreting")
-            let! result, call, extra = interpretOrders engine before fight view input ct
+            let! read = readFightWords engine before fight view input ct
 
             return
-                result
-                |> Result.map (fun (actions, trace) ->
-                    biased actions, call |> Option.defaultValue commandCall, extra, input, trace)
+                read
+                |> Result.mapError Broke
+                |> Result.bind (fun words ->
+                    if answering || words.AskAbout.IsEmpty then
+                        Ok(
+                            biased words.Orders,
+                            words.Call |> Option.defaultValue commandCall,
+                            words.Extra,
+                            input,
+                            words.Trace
+                        )
+                    else
+                        Error(Asks(CombatOrders.question before words.AskAbout, None)))
         }
     | Some parsed, _ ->
         span.Tag("rpggen.command", parsed |> Result.either Json.serialize id)
 
         parsed
-        |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions, None)
+        |> Result.mapError Broke
+        |> Result.bind (fun actions ->
+            let leftOut =
+                match before.Combat with
+                | Some fight when not answering -> CombatOrders.leftOutByCommand before fight actions
+                | _ -> []
+
+            if leftOut.IsEmpty then
+                Ok(actions, commandCall, [], Commands.said actions, None)
+            else
+                Error(Asks(CombatOrders.question before leftOut, None)))
         |> Threading.Tasks.Task.FromResult
 
 /// The foes a party attack brings into a new fight on this page (round 1); none when a fight runs or nothing starts one.
@@ -480,10 +514,16 @@ let private closeStage
     let events = mechanics.Events @ resolverStep.Events @ closing
     closing @ Obstacles.forgotten (Evolve.fold resolved closing) events, ambushRolls
 
+/// The Resolver's words that a page is told from: what they name, the players may know.
+let private writing (resolution: Resolution) =
+    String.concat "\n" [ resolution.Beat; resolution.Summary; resolution.Illustration.Shot ]
+
 /// The Narrator's request for the page. It sees the page as the players will (#239, `PlayersView.seen`): what the
 /// page's beat, summary or shot names is shown, and nothing hidden, unknown or arc-secret beyond it. `said`: the words it
 /// reads; `given`: whom the player gave an act.
+/// `hidden`: places that the request may not hold, though the players know of them (a journey's page, #348).
 let private narrationRequest
+    (hidden: Set<LocationId>)
     (before: World)
     (after: World)
     (pages: Page list)
@@ -493,8 +533,11 @@ let private narrationRequest
     (allEvents: Event list)
     (play: RoundPlay option)
     =
-    let writing = String.concat "\n" [ resolution.Beat; resolution.Summary; resolution.Illustration.Shot ]
-    let seen = PlayersView.seenOn pages allEvents writing after
+    let seen =
+        let seen = PlayersView.seenOn pages allEvents (writing resolution) after
+
+        { seen with
+            Unknown = Set.union seen.Unknown hidden }
 
     // The next round's start is the next page's business, not a fact of this one. A round's own events are in its beat.
     let factsOf (start: World) (events: Event list) =
@@ -607,11 +650,9 @@ let private timingsStage
         |> Map.add "lossmissed" (float ending.Missed)
         |> Map.add "losscoded" (float ending.Coded)
         |> Map.add "closing" (Math.Round(ending.Seconds, 2))
-
-/// Why a turn writes no page: the DM asks the player first (#224), or it failed.
-type private Unwritten =
-    | Asks of question: string * invites: CharacterId
-    | Broke of error: string
+        // The act question (#297): its seconds, and whether the words gave nobody an act.
+        |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
+        |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)
 
 let private writeTurn
     (engine: Engine)
@@ -643,7 +684,7 @@ let private writeTurn
         let! actions, interpretCall, extraCalls, said, interpreted =
             match fallen with
             | Some _ -> TaskResult.ok ([], marker "aftermath", [], input, None)
-            | None -> interpretStage engine header before players view input span emit ct |> TaskResult.mapError Broke
+            | None -> interpretStage engine header before players view sent span emit ct
 
         let arriving = startingFoes header number before actions
         let! answers, rulingCalls = rulingsStage engine arriving before players input actions ct
@@ -669,7 +710,7 @@ let private writeTurn
         // Nothing is rolled yet, so the page written once the player has answered has the same dice.
         do!
             match joining.Asking with
-            | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), who))
+            | JoinStep.Offers who -> Error(Asks(CompanionPrompts.offer (Slice.name before who), Some who))
             | _ -> Ok()
 
         let actions, asked = joining.Actions, joining.Asked
@@ -707,6 +748,7 @@ let private writeTurn
                     asked.Answer
                     asked.Told
                     joinAnswer
+                    (AskPerson.dealing before asked)
                     (Encounter.tierFor header.Difficulty)
                     engine
                     before
@@ -742,29 +784,56 @@ let private writeTurn
             else
                 closeStage header number pages before resolved resolverStep mechanics play
 
+        // The first page to walk a way as a journey gives it its length (#348).
+        let closing =
+            if play.IsSome || fallen.IsSome then
+                closing
+            else
+                closing @ Road.measured before answered.Time (mechanics.Events @ resolverStep.Events)
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
         // it to the beat and the summary (#290): the Narrator, the plate's caption and every later page read them.
         let died = Deaths.between before after
 
+        let allEvents = mechanics.Events @ resolverStep.Events @ closing
+
+        // The words of the person spoken to (#379), checked against what the page tells without them.
+        let reply =
+            let told = writing answered
+
+            Replies.check after (PlayersView.seenOn pages allEvents told after) told answered.Reply
+            |> Option.map (
+                Result.bind (fun line -> if resolverStep.SumChanged then Error Replies.SumChanged else Ok line)
+            )
+
+        let line = reply |> Option.bind Result.toOption
+
+        match reply with
+        | Some(Error why) -> Nets.replyDropped (string why) answered.Reply
+        | _ -> ()
+
         let resolution =
             { answered with
-                Beat = Deaths.toldAfter died answered.Beat
+                Beat = answered.Beat |> Replies.toldAfter line |> Deaths.toldAfter died
                 Summary = Deaths.toldAfter died answered.Summary }
 
         emit (Resolved(resolution.Beat, resolution.Summary, rejected.Length, Some resolution.Illustration))
 
         // 4. Narrate
         emit (Stage "narrating")
-        let allEvents = mechanics.Events @ resolverStep.Events @ closing
 
-        // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `requestFor`
+        // On a turn page the words go only when they gave an act to somebody who could not act (#385), as `resolveWith`
         // has it for the Resolver.
         let told =
             match play with
             | Some _ -> said
             | None -> Commands.turnSaid before mechanics actions said
+
+        // A look that found nothing (#382), in the same words as the Resolver read. An aftermath has its own note.
+        let outcomeNote =
+            if play.IsSome || fallen.IsSome then "" else OutcomePrompts.note before after mechanics pages
 
         // Code's own words on what the player wrote (#389), above the storyteller's.
         let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
@@ -775,9 +844,20 @@ let private writeTurn
         let! narration, narrateCall =
             narrate
                 engine
-                (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
+                (narrationRequest
+                    Set.empty
+                    before
+                    after
+                    pages
+                    told
+                    (played |> List.map _.Actor)
+                    resolution
+                    allEvents
+                    play
+                 + outcomeNote
                  + CompanionPrompts.joinNote after joinAnswer
-                 + aftermathNote)
+                 + aftermathNote
+                 + Prompts.lineNote line)
                 emit
                 ct
             |> TaskResult.map (fun (narration, call) -> above + narration, call)
@@ -790,12 +870,31 @@ let private writeTurn
 
         let narration = narration + ending.Added
 
+        // A line the storyteller left out follows the page's text.
+        let missing = line |> Option.filter (Replies.isOnPage narration >> not) |> Option.map Replies.paragraph
+
+        missing |> Option.iter (NarrationDelta >> emit)
+        let narration = narration + Option.defaultValue "" missing
+
+        // The storyteller tells a death as an image ("the light left her eyes"): code says it plainly under the page when
+        // the page has not (#296), and the voice reads it with the rest.
+        let below =
+            Deaths.lastWord header.Seed pages died narration
+            |> Option.map (fun sentence -> "\n\n" + sentence)
+            |> Option.defaultValue ""
+
+        if below <> "" then
+            emit (NarrationDelta below)
+
+        let narration = narration + below
+
         // The picture cast (#183): who the picture's shot shows, kept on the page.
         // Asked of the people the players can see once this page is read (PlayersView.worldWith, #238): its narration,
         // summary and shot.
         let seen =
             PlayersView.worldWith
                 pages
+                allEvents
                 (String.concat "\n" [ narration; resolution.Summary; resolution.Illustration.Shot ])
                 after
 
@@ -813,6 +912,10 @@ let private writeTurn
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
             |> Map.add "tiebreakoverturned" (float castCounts.Overturned)
+            // The reply (#379): told, dropped by code's check, and added by code.
+            |> Map.add "replied" (if line.IsSome then 1.0 else 0.0)
+            |> Map.add "replydropped" (if reply |> Option.exists _.IsError then 1.0 else 0.0)
+            |> Map.add "replyadded" (if missing.IsSome then 1.0 else 0.0)
 
         let page =
             { Number = number
@@ -849,8 +952,100 @@ let private writeTurn
         return page
     }
 
+/// A page that is only a journey (#348): code makes it, the Narrator tells it.
+let private journeyPage
+    (engine: Engine)
+    (header: StoryHeader)
+    (pages: Page list)
+    (input: string)
+    (journey: Road.Journey)
+    (emit: TurnEvent -> unit)
+    (ct: CancellationToken)
+    =
+    taskResult {
+        let total = Stopwatch.StartNew()
+        use span = Telemetry.span "turn"
+        span.Tag("rpggen.story", header.Id)
+        span.Tag("rpggen.page", pages.Length)
+        span.Tag("rpggen.input", input)
+        emit (Stage "rolling")
+        let page, note = JourneyStep.draft header pages input journey
+        let before = Evolve.ofPages pages
+        let after = Evolve.fold before page.Events
+        emit (Resolved(page.Beat, page.Summary, 0, page.Shot))
+        emit (Stage "narrating")
+
+        let! narration, call =
+            match note with
+            | None ->
+                emit (NarrationDelta page.Narration)
+                TaskResult.ok (page.Narration, None)
+            | Some note ->
+                let resolution =
+                    { Beat = page.Beat
+                      Reply = None
+                      Time = Moments 1
+                      Ops = []
+                      Illustration = page.Shot |> Option.defaultValue { Shot = ""; Mood = "" }
+                      Summary = page.Summary }
+
+                // The Narrator is given no place that the journey is not about.
+                let hidden =
+                    let about =
+                        page.Events
+                        |> List.collect (function
+                            | RoadTaken(through, _) -> through
+                            | _ -> [])
+
+                    Set.difference
+                        (Set.ofSeq after.Locations.Keys)
+                        (Set.ofList ([ before.PartyLocation; after.PartyLocation; journey.Goal ] @ about))
+
+                let request =
+                    narrationRequest hidden before after pages input [] resolution (JourneyStep.told page.Events) None
+
+                narrate engine (request + note) emit ct
+
+        let shot = page.Shot |> Option.map _.Shot |> Option.defaultValue ""
+        let settingClock = Stopwatch.StartNew()
+
+        let seen =
+            PlayersView.worldWith pages page.Events (String.concat "\n" [ narration; page.Summary; shot ]) after
+
+        let! setting = askSetting (settingOdds engine) seen shot ct
+
+        let page =
+            { page with
+                Narration = narration
+                Setting = setting
+                Timings =
+                    Map
+                        [ "narrate", call |> Option.map _.Seconds |> Option.defaultValue 0.0
+                          "narrate_first", call |> Option.bind _.FirstTokenSeconds |> Option.defaultValue 0.0
+                          "setting", seconds settingClock
+                          "total", seconds total ] }
+
+        emit (PageReady page)
+        return page
+    }
+
+/// The journey that this turn is by itself (#348): the map's button was pressed for a place that the party may set out
+/// for, and a road leads there. Error: it may not. None: words like any others, also for a place a few steps away.
+let journeyOf (pages: Page list) (sent: PlayerTurn) : Result<Road.Journey option, string> =
+    match sent.Toward with
+    | None -> Ok None
+    | Some toward ->
+        let world = Evolve.ofPages pages
+        let seen = PlayersView.seen pages "" world
+        // As the map has it (`Chart.ofPages`), so that nothing it offers is refused.
+        let visited = pages |> Seq.collect _.Events |> Evolve.visited
+
+        match Travel.maySetOut seen visited toward with
+        | Ok() -> Ok(Road.alone pages world toward)
+        | Error _ -> Error "the party cannot set out for there now"
+
 /// Take a turn on a story: the finished page (not yet stored), or the DM's question to the player, with nothing rolled
-/// (#224: whether they mean to ask someone into the party).
+/// (#224: whether they mean to ask someone into the party; #297: what the heroes do in a fight).
 let turnOrAsk
     (engine: Engine)
     (header: StoryHeader)
@@ -860,10 +1055,15 @@ let turnOrAsk
     ct
     =
     task {
-        match! writeTurn engine header pages sent emit ct with
-        | Ok page -> return Ok(Written page)
-        | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
-        | Error(Broke error) -> return Error error
+        match journeyOf pages sent with
+        | Error reason -> return Error reason
+        | Ok(Some journey) ->
+            return! journeyPage engine header pages sent.Input journey emit ct |> TaskResult.map Written
+        | Ok None ->
+            match! writeTurn engine header pages sent emit ct with
+            | Ok page -> return Ok(Written page)
+            | Error(Asks(question, invites)) -> return Ok(DmAsks(question, invites))
+            | Error(Broke error) -> return Error error
     }
 
 /// A turn by a player who means what they type (the evals and tests): always a page, or an error.
@@ -879,7 +1079,8 @@ let turn (engine: Engine) (header: StoryHeader) (pages: Page list) (input: strin
                 send
                     { Input = input
                       Answering = true
-                      Invites = Some invites }
+                      Invites = invites
+                      Toward = None }
             | written -> Threading.Tasks.Task.FromResult written
 
         match turned with

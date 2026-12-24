@@ -387,6 +387,19 @@ let askRulings (engine: Engine) (world: World) (actions: PlannedAction list) (ct
 /// id is an enum value).
 let copierSchema (ids: Schema.Ids) = Schema.forType<CopiedObjects> ids
 
+/// The lack question (#456) about the thing an act is about to be refused for, in both orders. `carries`: the names of what
+/// the hero holds.
+let askLack (engine: Engine) (hero: string) (carries: string list) (intent: string) (words: string) (input: string) ct =
+    askClosed
+        engine
+        "lackcheck"
+        QuestionPrompts.lackRule
+        Objects.lackAnswers
+        everyOrder
+        (QuestionPrompts.lackQuestion hero carries intent (Objects.bare words) input)
+        QuestionPrompts.lackOrders
+        ct
+
 /// The object check (Core/Objects.fs): the player gave the actor something nobody has. The words are copied by their
 /// own call; inside the Interpreter the extra field shifted roll choices (DECISIONS 8 Dec). Returns the checked
 /// actions and the calls (the copier, then the owner questions). `ids`: what the copier's schema may name.
@@ -472,22 +485,43 @@ let checkObjects
 
         let copied = copied |> Map.filter (fun actor _ -> not (othersThings.Contains actor))
 
-        let checkedActions =
+        // The lack question (#456): before the check refuses an act for a thing the player gave the hero, is it one that
+        // the act needs and the hero has not got? Any failure keeps the refusal.
+        let! judged =
             actions
-            |> List.map (fun action ->
-                if action.Kind.IsImpossible then
-                    action
-                else
-                    match
-                        Objects.checkAction
-                            world
-                            world.Characters[action.Actor]
-                            input
-                            action
-                            (copied.TryFind action.Actor)
-                    with
-                    | Some reason -> { action with Kind = Impossible reason }
-                    | None -> action)
+            |> inOrder (fun action ->
+                task {
+                    let actor = world.Characters[action.Actor]
+                    let words = copied.TryFind action.Actor
+
+                    let refusal =
+                        if action.Kind.IsImpossible then None else Objects.checkAction world actor input action words
+
+                    match refusal, words with
+                    | Some reason, Some words when Objects.asksLack actor words reason ->
+                        let carries = World.itemsHeldBy actor.Id world |> List.map _.Name
+                        let! answers = askLack engine actor.Name carries action.Intent words input ct
+                        let kept = if Objects.notLacking (answers |> List.map fst) then None else refusal
+                        return kept, Some answers
+                    | _ -> return refusal, None
+                })
+
+        let checkedActions =
+            List.zip actions judged
+            |> List.map (fun (action, (refusal, _)) ->
+                match refusal with
+                | Some reason -> { action with Kind = Impossible reason }
+                | None -> action)
+
+        let lacks =
+            judged
+            |> List.choose (fun (refusal, answers) -> answers |> Option.map (fun asked -> refusal, asked))
+
+        // Counted in the page timings (#259): lack questions asked, and those that let the refusal go.
+        let lackCalls =
+            (lacks |> List.collect (snd >> List.map snd))
+            @ markers "lackasked" lacks.Length
+            @ markers "lackfreed" (lacks |> List.filter (fst >> Option.isNone) |> List.length)
 
         // Counted in the page timings as "objectrefused" (#259): actions the object check refused.
         let refused =
@@ -495,7 +529,7 @@ let checkObjects
             |> List.filter (fun (before, after) -> before <> after)
             |> List.length
 
-        return checkedActions, Option.toList objectsCall @ ownerCalls @ markers "objectrefused" refused
+        return checkedActions, Option.toList objectsCall @ ownerCalls @ lackCalls @ markers "objectrefused" refused
     }
 
 /// The target question (#135, docs/design/sticky-dcs.md) for one action: for a skill or ability check, which of the
@@ -692,6 +726,48 @@ let askCasts
         }
 
     CastChoice.missedCasts world input actions |> TaskSeq.ofList |> TaskSeq.foldAsync ask (actions, [])
+
+/// Who of `company` may answer the player's words (#379): all of them, or nobody when the words clearly speak to none of
+/// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `odds` asks one question
+/// (`askOdds`, or a fake in tests). The odds in each order asked, and the calls with their markers.
+let spokenTo
+    (odds:
+        string
+            -> string
+            -> string list
+            -> CancellationToken
+            -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
+    (world: World)
+    (pages: Page list)
+    (input: string)
+    (company: Character list)
+    (ct: CancellationToken)
+    =
+    task {
+        if company.IsEmpty then
+            return [], [], []
+        else
+            let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+            let party = world.Party |> List.map (Slice.name world)
+
+            let question = AskedPrompts.spokenToQuestion page input party (company |> List.map _.Name)
+
+            let! answers =
+                QuestionPrompts.yesNoOrders
+                |> untilShort Asked.nobodySpokenTo (fun order ->
+                    odds AskedPrompts.spokenToRule (question order) Asked.words ct)
+
+            let answered = answers |> List.map fst
+            let nobody = Asked.nobodySpokenTo answered
+
+            return
+                (if nobody then [] else company),
+                answered,
+                [ yield! answers |> List.map snd
+                  yield marker "spokenasked"
+                  if nobody then
+                      yield marker "spokennobody" ]
+    }
 
 /// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in the option orders asked
 /// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a

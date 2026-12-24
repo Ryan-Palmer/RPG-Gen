@@ -555,6 +555,26 @@ let private lineTests =
                   "a flight, with no word of where"
           }
 
+          test "a breath to come is told as the round ends (#443)" {
+              let sign =
+                  ResourceGranted(
+                      wolfId,
+                      Srd.BreathSign,
+                      { Current = 1
+                        Max = 1
+                        Recharge = Never }
+                  )
+
+              Expect.equal
+                  (linesFrom world [] (act None [] [ sign ]))
+                  [ "Wolf draws in a long, deep breath and holds it." ]
+                  "the sign"
+
+              Expect.isEmpty
+                  (linesFrom world [] (act None [] [ ResourceSet(wolfId, Srd.BreathSign, 0) ]))
+                  "a sign that goes is no news"
+          }
+
           test "no line of a real round holds a number, an id or a bare break, whatever the dice" {
               for seed in 1UL .. 60UL do
                   let play =
