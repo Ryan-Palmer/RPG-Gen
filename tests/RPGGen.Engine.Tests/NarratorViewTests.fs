@@ -118,6 +118,31 @@ let tests =
                   "an older log: the slice alone"
           }
 
+          test "both writers read the last page's words, the Narrator only if they name nothing hidden (#393)" {
+              let told narration =
+                  pages
+                  @ [ { blank 1 with
+                          Narration = "An older page." }
+                      { blank 2 with Narration = narration } ]
+
+              let states narration =
+                  let pages = told narration
+                  Slice.resolversState hidden pages, Slice.narratorsState (PlayersView.seen pages "" hidden) pages
+
+              let line = "What happened on page 2, just before this one: The shield fell.\n\nMira ran.\n"
+              let resolver, narrator = states "The shield fell.\n\nMira ran.\n"
+
+              for state in [ resolver; narrator ] do
+                  Expect.stringContains state line "the whole last page"
+                  Expect.isFalse (state.Contains "An older page.") "and no page before it"
+
+              let resolver, narrator = states "Below the mill, the Cellar Guard yawned."
+              Expect.stringContains resolver "the Cellar Guard yawned" "the Resolver sees everything"
+              Expect.isFalse (narrator.Contains "yawned") "a page that names someone hidden is left out"
+              Expect.isFalse (narrator.Contains "just before this one") "with its heading"
+              Expect.isFalse ((fst (states "")).Contains "just before this one") "no words, no line"
+          }
+
           test "what the world hides, and a place found only by a hidden way, never reach the Narrator's slice" {
               let full = Slice.stateSlice hidden pages
 

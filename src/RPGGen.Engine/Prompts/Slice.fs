@@ -313,13 +313,26 @@ let private bookOpened (world: World) (pages: Page list) =
         $"\nAS THE BOOK OPENED, on page 0 (the pages above tell what has happened since): {arc.Opening.Situation}\n"
     | _ -> ""
 
-/// The Resolver's state: the slice, then its people's pronouns.
-let resolversState (world: World) (pages: Page list) =
-    stateSlice world pages + bookOpened world pages + pronounLine (fun _ -> true) world
+/// The last page's words (#393), after its one line in the story so far, so what they told stays true. A page that names
+/// what `tells` refuses is left out whole.
+let private lastPage (tells: string -> bool) (pages: Page list) =
+    match List.tryLast pages with
+    | Some page when not (String.IsNullOrWhiteSpace page.Narration) && tells page.Narration ->
+        $"What happened on page {page.Number}, just before this one: {page.Narration.Trim()}\n"
+    | _ -> ""
 
-/// The Narrator's: the players' slice, then the pronouns of the people it shows.
+/// The Resolver's state: the slice, the last page, then its people's pronouns.
+let resolversState (world: World) (pages: Page list) =
+    stateSlice world pages
+    + lastPage (fun _ -> true) pages
+    + bookOpened world pages
+    + pronounLine (fun _ -> true) world
+
+/// The Narrator's: the players' slice, the last page unless it names what the players may not know, then the pronouns of
+/// the people it shows.
 let narratorsState (seen: PlayersView.Seen) (pages: Page list) =
     playersSlice seen pages
+    + lastPage (PlayersView.namesHidden seen >> not) pages
     + pronounLine (fun character -> PlayersView.showsCharacter seen character.Id) seen.World
 
 let name (world: World) id = world.Characters.TryFind id |> Option.map _.Name |> Option.defaultValue (Id.character id)
