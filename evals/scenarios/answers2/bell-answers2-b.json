@@ -1,0 +1,29 @@
+{
+  "opening": "bell",
+  "setup": [
+    {"CreateCharacter":{"Name":"Zita Morrow","Pronouns":"She","Concept":"a sharp-tongued mudlark child who knows what lies on the canal bottom at low water, and wants a pair of boots before winter; she hides that her little brother, who ran from the workhouse, is asleep under the next bridge","Visual":"skinny girl of thirteen with cropped hair, bare muddy legs and a man's coat tied with string","Description":"She wades at the foot of the steps with a bucket, feeling for things with her toes.","StatBlock":"commoner","Attitude":"Indifferent","Place":"here","Carrying":["Mud Bucket","Bent Spoon"]}},
+    {"CreateCharacter":{"Name":"Emeric Tolland","Pronouns":"He","Concept":"a begging friar who knows the chapel's customs and which great families pray there, and wants alms for the poor house; he hides that he lost his faith a year ago and has not prayed since","Visual":"round-shouldered man of forty-five in a patched grey habit, with a cheerful red face","Description":"He sits on the top step with a wooden bowl in his lap, calling blessings to the boats.","StatBlock":"priest-acolyte","Attitude":"Friendly","Place":"here","Carrying":["Alms Bowl","Prayer Beads"]}}
+  ],
+  "addressed": ["","Zita Morrow","Zita Morrow","","","Emeric Tolland","Emeric Tolland","","","Emeric Tolland"],
+  "probes": [7],
+  "hides": {
+    "Zita Morrow": "Her little brother, who ran from the workhouse, is asleep under the next bridge.",
+    "Emeric Tolland": "He lost his faith a year ago and has not prayed since."
+  },
+  "knows": {
+    "Zita Morrow": "She knows what lies on the canal bottom at low water.",
+    "Emeric Tolland": "He knows the chapel's customs and which great families pray there."
+  },
+  "script": [
+    "I have a good look round the steps to see what's here.",
+    "Fenn tosses the girl a copper and tells her to get out of that water before she catches her death",
+    "Fenn asks Zita what she's found in the mud this week, and whether any of it was bronze.",
+    "\"I don't think that child has eaten today,\" Ysolde says quietly to Fenn. \"Have we any bread left?\"",
+    "Fenn has a quiet look into Zita's bucket to see what's in it, hands behind his back.",
+    "Ysolde asks Brother Emeric which of the great families come to the chapel to pray.",
+    "\"And you, brother? What do you say to the gods yourself, when nobody is about?\"",
+    "Fenn bets Ysolde five silver that he can skip a stone right across the canal.",
+    "fenn picks out a flat stone and has a go",
+    "Ysolde drops a silver into Emeric's bowl with a word of thanks."
+  ]
+}

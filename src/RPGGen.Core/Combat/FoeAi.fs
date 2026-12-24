@@ -20,25 +20,34 @@ let fallen (world: World) (combat: Combat) =
             && world.Characters.TryFind combatant.Id
                |> Option.exists (fun character -> character.Life = Down && character.Location = world.PartyLocation))
 
-/// The rounds in which a breath is used on a single hero too (#407): later it waits for two.
+/// The last round in which a breath is used on a single hero too (#407): later it waits for two.
 let private earlyRounds = 2
 
 /// Whether a creature's breath is used up (#407). One that has never breathed has no pool.
 let private isSpent (character: Character) =
     character.Resources.TryFind Srd.BreathPool |> Option.exists (fun pool -> pool.Current = 0)
 
-/// The breath a foe uses this round (#407, docs/design/dragon-breath.md section 3): at Normal and Hard
-/// (`StoryDifficulty.breaths`), when it is ready, not Far off, and two heroes stand or the fight is young. A rule, so no die is drawn.
-let private breathNow difficulty (world: World) (combat: Combat) (foe: Combatant) =
+/// Whether the last round page told that this creature draws in its breath (#443).
+let private isDrawn (character: Character) =
+    character.Resources.TryFind Srd.BreathSign |> Option.exists (fun pool -> pool.Current > 0)
+
+/// The breath that would serve a foe in this round, as the world stands (#407, docs/design/dragon-breath.md section 3): it is
+/// ready, the foe is not Far off, and two heroes stand or the fight is young. A rule, so no die is drawn.
+let private servingIn round (world: World) (combat: Combat) (foe: Combatant) =
     let character = world.Characters[foe.Id]
     let caught = (standingOn world combat PartySide).Length
 
     Srd.breathOf character.StatBlock
     |> Option.filter (fun _ ->
-        StoryDifficulty.breaths difficulty <> Breaths.Never
-        && not (isSpent character)
+        not (isSpent character)
         && foe.Zone <> Some Far
-        && (caught >= 2 || (caught = 1 && combat.Round <= earlyRounds)))
+        && (caught >= 2 || (caught = 1 && round <= earlyRounds)))
+
+/// The breath a foe uses this round, at Normal and Hard (`StoryDifficulty.breaths`): one that serves, and that the page
+/// before showed coming (#443, `signs`). So no breath comes in a fight's first round, nor unseen in any other.
+let private breathNow difficulty (world: World) (combat: Combat) (foe: Combatant) =
+    servingIn combat.Round world combat foe
+    |> Option.filter (fun _ -> StoryDifficulty.breaths difficulty <> Breaths.Never && isDrawn world.Characters[foe.Id])
 
 let private breathBack (character: Character) = ResourceSet(character.Id, Srd.BreathPool, 1)
 
@@ -57,9 +66,43 @@ let recharge (difficulty: StoryDifficulty option) (streamOf: CharacterId -> Rng)
         |> Option.filter (fun breath -> isSpent character && (streamOf foe.Id).Next 6 >= breath.RechargesOn)
         |> Option.map (fun _ -> breathBack character))
 
-/// A fight begins with every breath ready (#407): outside a fight it comes back within moments.
+let private signGone (character: Character) = ResourceSet(character.Id, Srd.BreathSign, 0)
+
+/// As a round ends (#443, docs/design/dragon-breath.md section 4): each standing foe that can act and whose breath serves in the
+/// next round draws it in, and the page tells it (`Slice.facts`). The sign of one whose breath no longer serves is gone, so
+/// a later breath is shown again.
+let signs (difficulty: StoryDifficulty option) (world: World) =
+    match world.Combat with
+    | Some combat when StoryDifficulty.breaths difficulty <> Breaths.Never ->
+        standingOn world combat FoeSide
+        |> List.choose (fun foe ->
+            let character = world.Characters[foe.Id]
+
+            if Sheet.canAct character && (servingIn (combat.Round + 1) world combat foe).IsSome then
+                Some(
+                    ResourceGranted(
+                        foe.Id,
+                        Srd.BreathSign,
+                        { Current = 1
+                          Max = 1
+                          Recharge = Never }
+                    )
+                )
+            elif isDrawn character then
+                Some(signGone character)
+            else
+                None)
+    | _ -> []
+
+/// A fight begins with every breath ready (#407): outside a fight it comes back within moments. None has been shown yet.
 let freshBreaths (world: World) (foes: CharacterId list) =
-    foes |> List.choose world.Characters.TryFind |> List.filter isSpent |> List.map breathBack
+    foes
+    |> List.choose world.Characters.TryFind
+    |> List.collect (fun foe ->
+        [ if isSpent foe then
+              breathBack foe
+          if isDrawn foe then
+              signGone foe ])
 
 /// The foes' orders this round, chosen by code (#100), for every foe who can act and has no order: a weighted,
 /// seeded pick among the party members it could strike (`Tactics.target`, by its temperament), drawn from the

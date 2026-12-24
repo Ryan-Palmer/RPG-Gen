@@ -268,8 +268,8 @@ let private save (root: Store.StoriesRoot) story page (recording: Recording) =
 /// How many times a child's clip is made (#345): half the boys sounded grown up at one take, by chance.
 let private childTakes = 3
 
-/// Wait for `work` as a player who wants to go on: no extra take of a child's voice is begun meanwhile, and one being made
-/// stops. The voice is then the best of the takes there are.
+/// Wait for `work` as a player who wants to go on: no extra take of a child's voice is begun meanwhile, nor any voice made
+/// ahead (`makeAhead`), and one being made stops. The child's voice is then the best of the takes there are.
 let hurried (voice: Voice) (work: Task) =
     task {
         let key = Guid.NewGuid()
@@ -285,8 +285,9 @@ let hurried (voice: Voice) (work: Task) =
     }
 
 /// A new clip from a description, `takes` times at most: the highest voice of those that came out (`Pitch.highest`). Each
-/// take has a deadline of its own and frees the GPU lane after it. Error: none came out.
-let private designed (voice: Voice) (reader: Reader) (takes: int) (description: string) =
+/// take has a deadline of its own and frees the GPU lane after it. Error: none came out. `ahead`: nobody waits for it, so a
+/// player who goes on stops the first take too, and nothing is kept of it.
+let private designed (voice: Voice) (reader: Reader) (ahead: bool) (takes: int) (description: string) =
     task {
         use _span = Telemetry.workSpan "newvoice"
         // Never disposed: it has no timer, and `hurried` may cancel it just as it ends.
@@ -313,35 +314,39 @@ let private designed (voice: Voice) (reader: Reader) (takes: int) (description: 
                     return Error error.Message
             }
 
+        // Asked after `extra` is in the list, so a player who comes at any moment ends it one way or the other.
+        let mayGoOn () = voice.Waiting.IsEmpty && not extra.IsCancellationRequested
+
         try
-            let! first = design CancellationToken.None
+            let! first =
+                if not ahead then design CancellationToken.None
+                elif mayGoOn () then design extra.Token
+                else Task.FromResult(Error "a player goes on")
 
             let! others =
                 [ 2..takes ]
                 |> TaskSeq.ofList
                 |> TaskSeq.mapAsync (fun _ ->
-                    task {
-                        // Asked after `extra` is in the list, so a player who comes at any moment ends it one way or the other.
-                        if voice.Waiting.IsEmpty && not extra.IsCancellationRequested then
-                            return! design extra.Token
-                        else
-                            return Error "no more takes"
-                    })
+                    task { if mayGoOn () then return! design extra.Token else return Error "no more takes" })
                 |> TaskSeq.toListAsync
 
             return
-                first :: others
-                |> List.choose Result.toOption
-                |> Pitch.highest
-                |> Option.map Ok
-                |> Option.defaultValue first
+                if ahead && extra.IsCancellationRequested then
+                    Error "stopped"
+                else
+                    first :: others
+                    |> List.choose Result.toOption
+                    |> Pitch.highest
+                    |> Option.map Ok
+                    |> Option.defaultValue first
         finally
             voice.Extra.TryRemove key |> ignore
     }
 
 /// A person's frozen voice (#46): their clip in the story folder, designed from their look and kept the first time they
-/// speak. Error: they have none, and the narrator speaks for them on this page (the next page tries again).
-let private clipOf (voice: Voice) (reader: Reader) story (sounds: Pronouns option) (person: Character) =
+/// speak, or before (`makeAhead`). Error: they have none, and the narrator speaks for them on this page (the next page
+/// tries again).
+let private clipOf (voice: Voice) (reader: Reader) story ahead (sounds: Pronouns option) (person: Character) =
     task {
         let path = fileOf reader.Root story (Clips.path person)
         let clip wav : Speech.Clip = { Text = Clips.words; Wav = wav }
@@ -351,7 +356,7 @@ let private clipOf (voice: Voice) (reader: Reader) story (sounds: Pronouns optio
             | _ when File.Exists path -> return Ok(clip (File.ReadAllBytes path))
             | None -> return Error "no look to make a voice from yet"
             | Some description ->
-                let! made = designed voice reader (if Portraits.isChild person then childTakes else 1) description
+                let! made = designed voice reader ahead (if Portraits.isChild person then childTakes else 1) description
 
                 return
                     made
@@ -403,7 +408,7 @@ let private linesOf (voice: Voice) (reader: Reader) story (narration: string) sp
                     let person = snd lines.Head
                     let sounds = lines |> List.tryPick (fst >> Speakers.sounds narration)
 
-                    match! clipOf voice reader story sounds person with
+                    match! clipOf voice reader story false sounds person with
                     | Ok clip -> return Some(path, (path, clip))
                     | Error error ->
                         reader.Log(
@@ -479,6 +484,34 @@ let readPage (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
 
                             reader.Log(Log.because $"story {story}, page {page.Number}: no audio" error)
                     })
+        }
+
+/// Make a voice for everybody here after the last of `pages` who has none (#445), one at a time, so that few pages wait for
+/// one. The server calls this last of a page's steps. A player who goes on (`hurried`) ends it at once: the one being made is
+/// thrown away, and the next page begins it again. Nobody without recorded pronouns: only a page's words can say how they
+/// sound (Speakers.sounds).
+let makeAhead (voice: Voice) (story: string) (pages: Page list) : Task<unit> =
+    match voice.Reader with
+    | None -> Task.FromResult()
+    | Some reader ->
+        task {
+            let party = (Evolve.ofPages pages).Party
+
+            let without =
+                Speakers.here pages
+                |> List.filter (fun person ->
+                    not (List.contains person.Id party)
+                    && person.Life <> Life.Dead
+                    && person.Pronouns.IsSome
+                    && (Clips.description None person).IsSome
+                    && not (File.Exists(fileOf reader.Root story (Clips.path person))))
+
+            for person in without do
+                if voice.Waiting.IsEmpty then
+                    match! clipOf voice reader story true None person with
+                    | Error error when voice.Waiting.IsEmpty ->
+                        reader.Log(Log.because $"story {story}: no voice yet for {Id.character person.Id}" error)
+                    | _ -> ()
         }
 
 /// Say one line of the DM's (#224) in the narrator's voice, whatever page is on view. Live only, never saved; a

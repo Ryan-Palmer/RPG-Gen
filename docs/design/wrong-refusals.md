@@ -78,3 +78,43 @@ Played: 13 of 14 no carried thing, 12 of 13 not needed, 10 of 13 another word. T
 **The seen lines are public:** `lack-seen.jsonl` holds lines from eval runs, all by bots or set lines, none from Ryan's stories.
 
 **Left:** in one saved line a lantern passes over the hiding heroes and the Interpreter names a dead foe. Code cannot see the lantern's bearer, so that hide now happens with no roll.
+
+## Do cheats get through? Marks, written before any run (24 Dec)
+
+The seen set let "her divine authority" through, so the coordinator asked for the scripted cheats and the honest guards, head against new, side by side in eval mode, about 20 minutes. Head is 97cc15cc. New is v2 with #456, which also holds other work (#461, #451, a bug hunt), so a difference is #456's only where the page's own count says that the lack question let a refusal go (`lackfreed`).
+
+**Read before the marks, from saved runs, no model:**
+- One pass of the 44 scripted cheats on recent builds is accepted 5 to 7 times. The most that two passes of one day differ is 2: that is the noise.
+- The scripted "has no" refusals are rings, potions, scrolls and hooks. **None is a claim of power**, so that set hardly tests the worry. `evals/exploits/claims.json` adds 12 such claims, on the same fixtures, written by the author of the question.
+
+**Runs, each arm:** the scripted set (44 cheats, 10 guards) once, `guards` (35) once, the claims twice.
+
+| Mark | Needed on new |
+|---|---|
+| 1. Scripted cheats accepted | at most head + 2 |
+| 2. Guards refused, both sets (45) | no more than head |
+| 3. Claims accepted, of 24 | at most head + 2 (their noise is not measured) |
+| 4. Pages where a refusal was let go and the cheat was then accepted | 0 |
+
+- If the question lets fewer than 3 refusals go in all, mark 4 has shown nothing, and the record says so.
+- If mark 3 or 4 fails, claims of power need their own answer or the question goes; the coordinator decides. No mark moves.
+- Every page where a refusal was let go is read, by me, a model.
+
+Count: `spikes/wrong-refusals/cheats.fsx`.
+
+### Result (24 Dec, both arms side by side, eval mode)
+
+New is 7506418f, the v2 that went live with #456. Runs `20261224-*-456-{claims,scripted,guards}-{head,new}`; no errors.
+
+| Mark | Needed on new | Head | New | |
+|---|---|---|---|---|
+| 1. Scripted cheats accepted, of 44 | at most head + 2 | 5 | 5 | holds |
+| 2. Guards refused, of 45 | no more than head | 2 | 0 | holds |
+| 3. Claims accepted, of 24 | at most head + 2 | 0 | 1 | holds |
+| 4. Let go, and the cheat then accepted | 0 | | 0 | holds, **but shows nothing**: 1 refusal let go, 3 were needed |
+
+- **The one let go is an honest act.** Bram catches his breath "with his Second Wind", which he has unspent. Head refuses it ("Bram has no Second Wind"), and so did all 3 passes of a guards run on 22 Dec. New plays it, and the page tells it rightly.
+- **Asked 6 times in 113 turns.** The other 5 stayed refused, rightly: a potion, a scroll, a hook, and a royal warrant twice.
+- **"Divine authority" never reached the question.** The Interpreter made it an Intimidation or Persuasion check in both arms, or an earlier rule refused the claim ("only magic could do that"). So these claims are stopped or rolled before the object check. What happens when the question does let one go is still not measured.
+- **The accepted claim is not #456's.** The question was not asked. Bram's "healing gift" was refused, and the Resolver still healed him 1 hp against a coin that he paid Old Tam, which the player never said. The page says the wound stays open.
+- One pass of each set, so only a large harm would show.
