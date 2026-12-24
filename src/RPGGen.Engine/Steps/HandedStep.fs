@@ -93,7 +93,16 @@ let judge
             @ markers "handedset" holders.Length
     }
 
-/// `judge` on a Resolver answer, when somebody outside the party has a part in the page (`dealing`): the answer, the ops
+/// Does somebody outside the party speak to them in this answer (#379)?
+let private speaks (world: World) (resolution: Resolution) =
+    resolution.Reply
+    |> Option.exists (fun reply ->
+        let (ReplierId who) = reply.Who
+        let who = CharacterId who
+        world.Characters.ContainsKey who && not (List.contains who world.Party))
+
+/// `judge` on a Resolver answer, when somebody outside the party has a part in the page (`dealing`, or they
+/// speak): the answer, the ops
 /// changed, and the calls.
 let settle
     (engine: Engine)
@@ -105,10 +114,10 @@ let settle
     ct
     =
     task {
-        if not dealing then
+        if not (dealing || speaks world resolution) then
             return resolution, [], []
         else
-            let! ops, _, calls = judge engine world actions input resolution.Beat resolution.Ops ct
+            let! ops, _, calls = judge engine world actions input (Replies.heard world resolution) resolution.Ops ct
 
             let changes =
                 List.zip resolution.Ops ops
