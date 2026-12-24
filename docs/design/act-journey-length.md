@@ -31,3 +31,9 @@
 
 **It falls about 2 pages short of ten.** A party that walks past the outer event gets there in about 6. The one turn I would pull if ten is firm: the lead takes two hands (the first one knows who knows), 1 to 2 pages more; its loss heals the same way.
 I would build (a) and (b), play six stories straight, and pull that only if the count says so. #337's own marks (20 openings; act 1 over before page 6 in none; about 53 GPU minutes) come on top of #469's run.
+
+## As built (24 December, coordinator: go)
+
+(b) is simpler than above: **no inner place.** The turning point has a `Barrier` line, written by the arc writer. While the party is at the place and has not tried, another of the act's events is under way there and the note says the way is barred.
+One question after each page asks "did they try to get in?"; a yes, failed or not, opens the turning point. No page is counted. If no other event is left, the barrier still stands. The redraft also fires when the opening names a place.
+(a) is 81bc27bb's, not merged yet.

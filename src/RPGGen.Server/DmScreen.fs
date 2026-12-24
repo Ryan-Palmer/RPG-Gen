@@ -251,6 +251,7 @@ let words (world: World) (event: Event) : string =
     | BookClosed _
     | BeatOpened _
     | BeatPushed _
+    | GoalEntered _
     | BeatReached _
     | BeatGone _
     | CastBound _

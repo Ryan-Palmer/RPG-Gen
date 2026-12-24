@@ -58,6 +58,8 @@ module ArcDraft =
             Needs: string list
             /// The cast name of the place where it happens (#469).
             Place: string
+            /// One sentence: what keeps people out of that place when the party arrives.
+            Barrier: string
         }
 
     type Act =
@@ -302,6 +304,19 @@ module StoryArc =
             | _ -> None
         | _ -> None
 
+    /// The turning point whose place the party stands at and has not got into yet (#469): one of the act's other events
+    /// is under way outside, and any try to get past what bars the way gets them in.
+    let atGate (world: World) : Beat option =
+        match world.Arc with
+        | Some arc when arc.Closed.IsNone ->
+            current arc
+            |> Option.bind (fun act -> turnOf act.Number arc)
+            |> Option.filter (fun turn ->
+                waiting turn
+                && turn.Goal |> Option.exists (fun goal -> goal.Barrier <> "" && goal.Entered.IsNone)
+                && waitsAt world turn = Some world.PartyLocation)
+        | _ -> None
+
     /// The turning point is in reach after `nodesForTurn` node beats, once it has been opened (the push), or when the
     /// party has come to the place it waits at (#469): whatever else of the act they have not seen stays missed.
     let turnInReach (world: World) (number: int) (arc: Arc) =
@@ -329,15 +344,20 @@ module StoryArc =
         |> Option.bind (fun arc ->
             current arc
             |> Option.bind (fun act ->
-                if turnInReach world act.Number arc then
-                    turnOf act.Number arc |> Option.filter waiting
-                else
+                let node =
                     beatsOf act.Number arc
                     |> List.filter (fun beat -> not beat.Turn && waiting beat)
                     |> List.indexed
                     |> List.sortBy (fun (index, beat) -> -(foundRoutes world beat), index)
                     |> List.tryHead
-                    |> Option.map snd))
+                    |> Option.map snd
+
+                let turn () = turnOf act.Number arc |> Option.filter waiting
+
+                // Outside the turning point's place (#469), another of the act's events is what meets them there.
+                if (atGate world).IsSome then node |> Option.orElseWith turn
+                elif turnInReach world act.Number arc then turn ()
+                else node))
 
     /// The book still takes turns: an act is in play and it is not closed.
     let inPlay (world: World) = world.Arc |> Option.exists (fun arc -> arc.Closed.IsNone && (current arc).IsSome)
@@ -482,9 +502,19 @@ module StoryArc =
                 tryCast goal.Place arc |> Option.filter _.Bound.IsNone |> Option.map (fun entry -> entry, goal))
         | _ -> None
 
-    /// The acts whose turning point has no place to wait at.
-    let placeless (arc: Arc) : int list =
-        arc.Beats |> List.filter (fun beat -> beat.Turn && beat.Goal.IsNone) |> List.map _.Act
+    /// What is wrong with the places of a drafted arc (#469), one line each: a turning point with none, and one that the
+    /// opening names already, which the party is to learn of on the way.
+    let placeFaults (start: string) (arc: Arc) : string list =
+        let bare (name: string) =
+            if name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) then name.Substring 4 else name
+
+        [ for beat in arc.Beats |> List.filter _.Turn do
+              match beat.Goal |> Option.bind (fun goal -> tryCast goal.Place arc) with
+              | None ->
+                  $"act {beat.Act}: Place must be the exact name of a Place in your Cast, not {start}, and no other act's."
+              | Some entry when arc.Opening.Situation.Contains(bare entry.Name, StringComparison.OrdinalIgnoreCase) ->
+                  $"the opening's Situation names {entry.Name}, act {beat.Act}'s Place: leave it out, the party learns of it later."
+              | Some _ -> () ]
 
     /// The aim beat when its "next turn" line is due on the next page (§7): opened, every needed entry bound and with
     /// the party. The only line that makes a beat happen. A beat that waits at a place (#469) asks for the party there
@@ -496,7 +526,9 @@ module StoryArc =
             // can never be bound by name (a guild, a crowd: smoke run, 17 Dec).
             let ready =
                 match waitsAt world beat with
-                | Some place -> place = world.PartyLocation
+                | Some place -> place = world.PartyLocation && (atGate world).IsNone
+                // The event outside the gate is under way there, whoever it needs.
+                | None when (atGate world).IsSome && not beat.Turn -> true
                 | None ->
                     beat.Pushed.IsSome
                     || beat.Needs
@@ -811,7 +843,9 @@ module StoryArc =
                         && not (startEntry |> List.exists (fun held -> held.Key = entry.Key)))
                     |> Option.map (fun entry ->
                         { Place = entry.Key
-                          Far = far world number })
+                          Far = far world number
+                          Barrier = words world cast draft.TurningPoint.Barrier
+                          Entered = None })
 
                 let turn =
                     { Key = BeatKey $"{actLetter number}1"
@@ -1561,6 +1595,7 @@ module StoryArc =
             beat.Opened.IsNone
             && (pushedHome
                 || waitsAt world beat = Some world.PartyLocation
+                || (not beat.Turn && (atGate world).IsSome)
                 || secretOf world.Notebook beat |> Option.exists Notebook.earned))
 
     // ---------- Revisions (§8) ----------

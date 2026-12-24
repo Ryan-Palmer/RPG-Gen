@@ -345,24 +345,21 @@ let draftWith
                         return Ok kept
                     }
 
-            // A turning point with no good place (#469): one more draft. The arc is kept either way, and such an act is
-            // told as before.
+            // A turning point with no good place, or one the opening names (#469): one more draft. The arc is kept either
+            // way, and an act with no place is told as before.
             let! spine =
                 match spine with
-                | Ok arc when not (StoryArc.placeless arc).IsEmpty ->
+                | Ok arc when not (StoryArc.placeFaults place.Name arc).IsEmpty ->
                     task {
+                        let faults = StoryArc.placeFaults place.Name arc
                         calls.Noted "place fired"
 
                         let note =
-                            "\n\nSOME TURNING POINTS OF YOUR LAST DRAFT HAD NO GOOD PLACE; WRITE THE WHOLE DRAFT AGAIN:\n"
-                            + String.concat
-                                "\n"
-                                (StoryArc.placeless arc
-                                 |> List.map (fun number ->
-                                     $"- act {number}: Place must be the exact name of a Place in your Cast, not {place.Name}, and no other act's."))
+                            "\n\nTHE PLACES OF YOUR LAST DRAFT HAD THESE FAULTS; WRITE THE WHOLE DRAFT AGAIN:\n"
+                            + String.concat "\n" (faults |> List.map (fun fault -> $"- {fault}"))
 
                         match! twice calls.Spine spineCheck (spinePrompt + note) ct with
-                        | Ok remade when (StoryArc.placeless remade).Length < (StoryArc.placeless arc).Length ->
+                        | Ok remade when (StoryArc.placeFaults place.Name remade).Length < faults.Length ->
                             calls.Noted "place fixed"
                             return Ok remade
                         | _ ->
@@ -653,6 +650,20 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
 
             let world = Evolve.fold world reached
 
+            // Any try to get past what bars a turning point's place gets them in (#469).
+            let! entered =
+                match StoryArc.atGate shown with
+                | Some turn when turnPage ->
+                    task {
+                        let barrier = turn.Goal |> Option.map _.Barrier |> Option.defaultValue ""
+                        let question = ArcPrompts.entryQuestion barrier last.Input last.Beat
+                        let! tried = calls.Ask "entrycheck" ArcPrompts.entryRule question
+                        return if tried then [ GoalEntered(turn.Key, last.Number) ] else []
+                    }
+                | _ -> Task.FromResult []
+
+            let world = Evolve.fold world entered
+
             let closed = if turnPage && StoryArc.closing shown then [ BookClosed last.Number ] else []
 
             let world = Evolve.fold world closed
@@ -690,7 +701,8 @@ let before (calls: Calls) (pages: Page list) (ct: CancellationToken) : Task<Even
                     }
                 | _ -> Task.FromResult([], [])
 
-            let events = drafted @ bound @ judged @ reached @ closed @ lost @ detailed @ settled @ taken @ seeded
+            let events =
+                drafted @ bound @ judged @ reached @ entered @ closed @ lost @ detailed @ settled @ taken @ seeded
 
             let served =
                 if turnPage && not world.Sides.IsEmpty then
@@ -742,6 +754,7 @@ let after (pages: Page list) (notebook: DmNotebook) : Event list * DmNotebook =
                 && outside
                 && drift >= 2 * StoryArc.driftAfter
                 && not (StoryArc.aim world |> Option.exists (StoryArc.elsewhere world))
+                && (StoryArc.atGate world).IsNone
 
             let opened =
                 StoryArc.toOpen world home

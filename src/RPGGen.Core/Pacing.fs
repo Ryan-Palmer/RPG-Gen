@@ -147,6 +147,7 @@ let substantive (event: Event) =
     | BookClosed _
     | BeatOpened _
     | BeatPushed _
+    | GoalEntered _
     | BeatReached _
     | BeatGone _
     | CastBound _

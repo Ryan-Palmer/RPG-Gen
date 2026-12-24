@@ -64,7 +64,8 @@ let private act question front owner what needs : ArcDraft.Act =
         { What = what
           Lead = $"the way to: {what}"
           Needs = needs
-          Place = "" } }
+          Place = ""
+          Barrier = "" } }
 
 let spine: ArcDraft.Spine =
     { Throughline = "A fence ships the drowned bell out of Cliff Foot."
@@ -972,8 +973,27 @@ let private journeyTests =
         [ test "a cast place that is not the start, one for each act; else the act has none" {
               let goals = journeyArc.Beats |> List.map _.Goal
               let foundry = journeyArc.Cast |> List.find (fun entry -> entry.Name = "Tallow Foundry")
-              Expect.equal goals [ Some { Place = foundry.Key; Far = false }; None; None ] "goals"
-              Expect.equal (StoryArc.placeless journeyArc) [ 2; 3 ] "the start and a taken place"
+
+              Expect.equal
+                  goals
+                  [ Some
+                        { Place = foundry.Key
+                          Far = false
+                          Barrier = ""
+                          Entered = None }
+                    None
+                    None ]
+                  "goals"
+
+              Expect.equal (StoryArc.placeFaults "Cliff Foot" journeyArc).Length 2 "the start and a taken place"
+
+              let named =
+                  { journeyArc with
+                      Opening =
+                          { journeyArc.Opening with
+                              Situation = "Smoke rises from the tallow foundry." } }
+
+              Expect.equal (StoryArc.placeFaults "Cliff Foot" named).Length 3 "and the opening names one"
               Expect.isFalse ((StoryArc.unused journeyArc).Contains foundry.Key) "kept in the cast"
           }
 
@@ -1010,6 +1030,47 @@ let private journeyTests =
 
               let there = Evolve.fold made [ PartyMoved(LocationId "tallow-foundry", world.Party) ]
               Expect.equal (StoryArc.toOpen there false |> Option.map _.Turn) (Some true) "here"
+          }
+
+          test
+              "a barred way: another event of the act meets them outside, and the turning point is not told until they try" {
+              let barred =
+                  { journeyArc with
+                      Beats =
+                          journeyArc.Beats
+                          |> List.map (fun beat ->
+                              { beat with
+                                  Goal =
+                                      beat.Goal
+                                      |> Option.map (fun goal ->
+                                          { goal with
+                                              Barrier = "The gate is shut." }) }) }
+
+              let beats, added = Expect.wantOk (StoryArc.ofDetail world 0 1 barred detail) "detail"
+              let turn = barred.Beats.Head
+
+              let outside =
+                  Evolve.fold
+                      (journeyMade [])
+                      [ ArcDrafted barred
+                        ActDetailed(1, beats, added)
+                        CastBound(turn.Goal.Value.Place, Location(LocationId "tallow-foundry"), 0)
+                        PartyMoved(LocationId "tallow-foundry", world.Party) ]
+
+              Expect.equal (StoryArc.atGate outside |> Option.map _.Key) (Some turn.Key) "outside"
+              let door = StoryArc.toOpen outside false
+              Expect.equal (door |> Option.map _.Turn) (Some false) "another event opens"
+
+              let under = Evolve.fold outside [ BeatOpened(door.Value.Key, 1) ]
+              Expect.equal (StoryArc.nextTurn under |> Option.map _.Turn) (Some false) "and is under way"
+
+              let inside = Evolve.fold under [ GoalEntered(turn.Key, 2) ]
+              Expect.isNone (StoryArc.atGate inside) "in"
+              let opened = StoryArc.toOpen inside false
+              Expect.equal (opened |> Option.map _.Key) (Some turn.Key) "the turning point opens"
+
+              let told = Evolve.fold inside [ BeatOpened(turn.Key, 2) ]
+              Expect.equal (StoryArc.nextTurn told |> Option.map _.Key) (Some turn.Key) "and is told"
           }
 
           test "no open way there: the turning point is told as any other" {

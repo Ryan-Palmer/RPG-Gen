@@ -112,7 +112,8 @@ let private arcOf (world: World) (situation: Situation) : Event list =
                 { What = what
                   Lead = $"the answer to: {question}"
                   Needs = needs
-                  Place = "" } }
+                  Place = ""
+                  Barrier = "" } }
 
         { Throughline = situation.Main.Throughline
           Ending = situation.Main.Question

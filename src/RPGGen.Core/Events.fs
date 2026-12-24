@@ -150,6 +150,8 @@ type Event =
     | BeatOpened of beat: BeatKey * page: int
     /// The push brought the aim to the party (§7): its line no longer waits for its cast.
     | BeatPushed of beat: BeatKey * page: int
+    /// The party tried to get past what bars the turning point's place (#469), and so is in.
+    | GoalEntered of beat: BeatKey * page: int
     | BeatReached of beat: BeatKey * page: int
     /// A needed cast entry died or was destroyed: the beat stays as history.
     | BeatGone of beat: BeatKey * page: int

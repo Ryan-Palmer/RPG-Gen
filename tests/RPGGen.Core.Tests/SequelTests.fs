@@ -584,7 +584,8 @@ let tests =
                       { What = "The well runs black."
                         Lead = "a smell"
                         Needs = needs
-                        Place = "" } }
+                        Place = ""
+                        Barrier = "" } }
 
               let spine cast present : ArcDraft.Spine =
                   { Throughline = "a fever"

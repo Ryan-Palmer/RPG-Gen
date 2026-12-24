@@ -97,7 +97,7 @@ let spineUser (about: string option) (world: World) (pages: Page list) (start: L
           yield
               $"- Opening: the story starts at {start.Name}. Situation: one or two sentences saying what is already happening there as the book opens, in front of the party: someone in trouble, a threat arriving, a quarrel, a theft or a discovery under way. Weather, scenery and quiet study are not a situation. Present: the cast names of the people and creatures there."
           yield
-              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs), Place (the exact name of the Place in your Cast where it happens: a different one for each act, and never {start.Name})."
+              "- Acts: three, each building on the one before. Question: what the act is about, as a question. Front: Name (a few words), Owner (a person's or creature's cast name, or nobody for a danger that is no one's plan), Wants (one sentence), Steps (three to five, one sentence each, the outcome last), Pace (Fast, Steady or Slow). TurningPoint: What (the act's key event, one page-sized sentence: one thing that happens in one place, never what the party does, decides or chooses), Lead (what points the party there), Needs (the cast names it needs), Place (the exact name of the Place in your Cast where it happens: a different one for each act, and never {start.Name}), Barrier (one sentence: what keeps people out of that Place when the party arrives, something to talk, sneak or find a way past, never a fight that must be won)."
           // Rolled before the writer is asked (#469), so that what it writes fits the walk there.
           yield $"- How far each act's Place is from {start.Name}: {distances world}."
           yield
@@ -410,6 +410,25 @@ let underWayFailed =
 /// was in the page's note. YES in both orders at the threshold (StoryArc.beatThreshold).
 /// Step 3 wording round (18 Dec, tune half only): the first wording accepted pages that showed part of the event or
 /// something like it (a crate but not what was in it, the right thing in the wrong place).
+/// Whether a page's words were a try to get past what bars a turning point's place (#469).
+let entryRule =
+    "You help run a D&D storybook game. Judge only the words given, strictly by the question."
+
+let entryQuestion (barrier: string) (input: string) (told: string) (order: string list) =
+    let options =
+        Map
+            [ "YES", "they tried to get past it or round it, whether or not it worked"
+              "NO", "they did something else: looked, talked of it, rested, waited or went away" ]
+
+    String.concat
+        "\n"
+        [ yield $"What keeps people out: {barrier}"
+          yield $"The player wrote: {input}"
+          yield $"What happened: {told}"
+          yield "Did the party try to get in?"
+          yield! order |> List.map (fun word -> $"{word}: {options[word]}")
+          yield $"""Answer with one word: {String.Join(", ", order)}.""" ]
+
 let beatRule =
     "You help run a D&D storybook game. An event has happened only when the story plainly shows all of it happening as written: the same thing, in the same place. Part of it, something like it, a sign of it, plans, hints or talk about it are not enough."
 
@@ -554,6 +573,11 @@ let noteLines (world: World) (page: int) =
                       $"IF THE ACTION ALLOWS, THE STORY MAY BRING IN (use this exact name): {entry.Name}, {entry.Role}")
               match StoryArc.nextTurn world with
               | Some beat -> yield $"THE STORY'S NEXT TURN, if the party's action allows it here: {beat.What}"
+              | None -> ()
+              match StoryArc.atGate world |> Option.bind _.Goal with
+              | Some goal ->
+                  yield
+                      $"THE WAY IN IS BARRED: {goal.Barrier} Any real try to get past it, by talk, stealth or another way round, gets the party in; a try that fails still gets them in, at a price."
               | None -> ()
               yield! jobLines world page ]
 

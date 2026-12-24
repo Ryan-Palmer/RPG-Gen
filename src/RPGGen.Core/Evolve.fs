@@ -668,6 +668,11 @@ let evolve (world: World) (event: Event) : World =
     | BookClosed page -> world |> updateArc (fun arc -> { arc with Closed = Some page })
     | BeatOpened(key, page) -> world |> moveBeat key (fun beat -> { beat with Opened = Some page })
     | BeatPushed(key, page) -> world |> moveBeat key (fun beat -> { beat with Pushed = Some page })
+    | GoalEntered(key, page) ->
+        world
+        |> moveBeat key (fun beat ->
+            { beat with
+                Goal = beat.Goal |> Option.map (fun goal -> { goal with Entered = Some page }) })
     | BeatReached(key, page) -> world |> moveBeat key (fun beat -> { beat with Reached = Some page })
     | BeatGone(key, page) -> world |> updateArc (updateBeat key (fun beat -> { beat with Lost = Some page }))
     | CastBound(key, entity, page) ->
