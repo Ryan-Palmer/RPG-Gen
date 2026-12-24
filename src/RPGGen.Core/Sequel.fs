@@ -294,6 +294,12 @@ let private carried (title: string) (pages: Page list) : World * Set<EntityRef> 
             Judged = world.Judged |> Map.filter (fun id _ -> kept.Contains(Location id))
             Hubs = world.Hubs |> Map.filter (fun id _ -> kept.Contains(Location id))
             Kinds = world.Kinds |> Map.filter (fun id _ -> kept.Contains(Location id))
+            Regions =
+                world.Regions
+                |> List.map (fun region ->
+                    { region with
+                        Places = region.Places |> Set.filter (fun id -> kept.Contains(Location id)) })
+                |> List.filter (_.Places.IsEmpty >> not)
             Promises =
                 Promises.opened world
                 |> List.filter (fun promise ->

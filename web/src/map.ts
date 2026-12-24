@@ -41,8 +41,11 @@ function roadsOf(view: StoryView["Map"], places: Map<string, Placed>): Road[] {
 /** A name inside a sentence: "the High Moors". */
 const within = (name: string) => name.replace(/^The /, "the ");
 
+/** A road to another region, with its words and the room they take together. */
+interface Away extends Road { label: string; at: Point; anchor: string; box: number[] }
+
 /** A road to another region: straight to the nearest edge that no place or ornament is in the way of. None: the slips tell it. */
-function roadOut(from: Placed, region: string, places: Placed[], party: MapSpot | undefined): Road & { label: string; at: Point; anchor: string } | undefined {
+function roadOut(from: Placed, region: string, places: Placed[], party: MapSpot | undefined, others: Away[]): Away | undefined {
   const { X: x, Y: y } = from.At;
   const label = `to ${within(region)}`;
   const wide = label.length * 9.5;
@@ -60,19 +63,20 @@ function roadOut(from: Placed, region: string, places: Placed[], party: MapSpot 
   const taken = [
     ...places.filter((place) => place !== from).map((place) => [place.At.X - 96, place.At.Y - 70, place.At.X + 96, place.At.Y + 34 + 20 * broken(place.Name).length]),
     ...(party ? [[party.X - 30, party.Y - 50, party.X + 30, party.Y + 20]] : []),
+    ...others.map((other) => other.box),
     [0, 0, 480, 290],
     [1270, 680, WIDTH, HEIGHT],
   ];
+  const start = (way: (typeof ways)[number]) => (way.anchor === "end" ? way.at[0] - wide : way.at[0]);
   const free = (way: (typeof ways)[number]) => {
-    const start = way.anchor === "end" ? way.at[0] - wide : way.at[0];
     const boxes = [
       [Math.min(way.start[0], way.end[0]) - 8, Math.min(way.start[1], way.end[1]) - 8, Math.max(way.start[0], way.end[0]) + 8, Math.max(way.start[1], way.end[1]) + 8],
-      [start, way.at[1] - 20, start + wide, way.at[1] + 6],
+      [start(way), way.at[1] - 20, start(way) + wide, way.at[1] + 6],
     ];
     const apart = (box: number[], one: number[]) => box[2] < one[0] || box[0] > one[2] || box[3] < one[1] || box[1] > one[3];
     const long = Math.abs(way.end[0] - way.start[0]) + Math.abs(way.end[1] - way.start[1]);
     const outward = (way.end[0] - way.start[0]) * (way.start[0] - x) + (way.end[1] - way.start[1]) * (way.start[1] - y) > 0;
-    return outward && long > 36 && start > left && start + wide < right && apart(boxes[1], [x - 70, y - 62, x + 70, under]) && boxes.every((box) => taken.every((one) => apart(box, one)));
+    return outward && long > 36 && start(way) > left && start(way) + wide < right && apart(boxes[1], [x - 70, y - 62, x + 70, under]) && boxes.every((box) => taken.every((one) => apart(box, one)));
   };
   const [best] = ways.filter(free).sort((one, other) => far(one.start, one.end) - far(other.start, other.end));
   if (!best) return undefined;
@@ -82,7 +86,10 @@ function roadOut(from: Placed, region: string, places: Placed[], party: MapSpot 
     const [part, bow] = [index / 40, lean * Math.sin((Math.PI * index) / 40)];
     return [best.start[0] + (best.end[0] - best.start[0]) * part + (flat ? 0 : bow), best.start[1] + (best.end[1] - best.start[1]) * part + (flat ? bow : 0)];
   });
-  return { points, walked: true, passage: false, whole: true, label, at: best.at, anchor: best.anchor };
+  return { points, walked: true, passage: false, whole: true, label, at: best.at, anchor: best.anchor, box: [
+    Math.min(best.start[0], best.end[0], start(best)) - 8, Math.min(best.start[1], best.end[1], best.at[1] - 20) - 8,
+    Math.max(best.start[0], best.end[0], start(best) + wide) + 8, Math.max(best.start[1], best.end[1], best.at[1] + 6) + 8,
+  ] };
 }
 
 /** Most of the places whose kind is known lie under the ground. */
@@ -211,7 +218,11 @@ function way(road: Road): string {
 }
 
 function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefined, title: string): SVGSVGElement {
-  const out = places.flatMap((place) => view.Leaving.filter((way) => way.From === place.Id).flatMap((way) => roadOut(place, way.Region, places, party) ?? []));
+  const out = view.Leaving.reduce<Away[]>((all, way) => {
+    const from = places.find((place) => place.Id === way.From);
+    const road = from && roadOut(from, way.Region, places, party, all);
+    return road ? [...all, road] : all;
+  }, []);
   const roads = [...roadsOf(view, new Map(places.map((place) => [place.Id, place]))), ...out];
   const rock = below(places);
   const uncovered = places.filter((place) => place.State !== "heard");
@@ -349,7 +360,7 @@ function leafOf(leaf: NonNullable<MapPlace["Leaf"]>, setOut: () => void, shut: (
     { class: "map-veil" },
     el(
       "section",
-      { class: "map-leaf", role: "dialog", "aria-modal": "true", "aria-labelledby": "map-leaf-title" },
+      { class: "map-leaf", role: "dialog", tabindex: "-1", "aria-modal": "true", "aria-labelledby": "map-leaf-title" },
       el("h3", { id: "map-leaf-title", text: `Before you leave ${within(leaf.Leaving)}` }),
       el("p", { text: `${road} It stays open: you may come back the same way, and what waits here goes on waiting.` }),
       el("div", { class: "map-left" }, list("Still open here", leaf.Open), list("Seen, and not yet visited", leaf.Unseen)),
@@ -406,6 +417,7 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
     root.append(leafOf(place.Leaf!, setOut, shutLeaf));
     root.querySelector<HTMLElement>(".map-stay")!.focus();
   };
+  const told = before?.querySelector(".map-veil");
 
   const turnTo = (to: number) => {
     if (to === number) return;
@@ -515,6 +527,8 @@ export function mapPanel(view: StoryView, actions: MapActions): HTMLElement[] {
       if (open) show(open);
       pane.scrollTo({ left, top });
       spotAt(focused)?.focus();
+      // The leaf too, but only where there still is one: else the button would take a turn.
+      if (told && placed.find((place) => place.Id === open)?.Leaf) slip.querySelector<HTMLElement>(".map-go")?.click();
       return;
     }
     // On a narrow screen the sheet slides under the thumb: it opens where the party is, with their place's slip.

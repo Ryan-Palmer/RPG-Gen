@@ -236,6 +236,7 @@ let words (world: World) (event: Event) : string =
     | PlaceJudged _
     | HubJudged _
     | KindJudged _
+    | RegionOpened _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _
@@ -253,11 +254,8 @@ let words (world: World) (event: Event) : string =
     | QuestServed _
     | SideQuestReturning _
     | SideQuestEnded _ -> "the DM's side quests change"
-    | RegionOpened region -> $"a new map is ready: {region.Name}"
-    | MapDrawn(spots, _) ->
-        match spots |> List.map (fun (id, _, _) -> id) with
-        | [] -> "a road is drawn on the map"
-        | gained -> $"""on the map: {String.Join(", ", gained |> List.map place)}"""
+    // It may hold the spots of places that no page has shown yet (#327).
+    | MapDrawn _ -> "the map is drawn further"
     | SequelBegan _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"

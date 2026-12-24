@@ -450,6 +450,123 @@ let tests =
                     Expect.equal (find "ford" later).Spot (find "ford" before).Spot "nothing moves"
                 }
 
+                test "a region of 14 places made at once: one sheet, and nothing told of what is still hidden (#365)" {
+                    let id number = $"moor-{number}"
+
+                    let ways number =
+                        [ if number > 0 then
+                              id ((number - 1) / 2), []
+                          for next in [ 2 * number + 1; 2 * number + 2 ] do
+                              if next < 14 then
+                                  id next, [] ]
+
+                    let places = [ for number in 0..13 -> LocationId(id number) ]
+
+                    let region name places =
+                        RegionOpened
+                            { Name = name
+                              Places = Set.ofList places }
+
+                    let road =
+                        ExitAdded(
+                            LocationId "inn",
+                            { To = LocationId(id 0)
+                              Label = "the long road"
+                              Tags = Set.empty }
+                        )
+
+                    // Code may lay out the whole map before anybody has seen it.
+                    let letters = Map.ofList [ for place in places -> place, 12 ]
+
+                    let joined =
+                        Set.ofList
+                            [ for number in 1..13 ->
+                                  Layout.way (LocationId(id number)) (LocationId(id ((number - 1) / 2))) ]
+
+                    let laid = Layout.add ignore 5 letters joined Map.empty
+                    Expect.equal laid.Count 1 "14 places have room on one sheet"
+
+                    let spots = [ for KeyValue(place, spot) in laid[1].Spots -> place, 2, spot ]
+
+                    let made known =
+                        [ for number in 0..13 -> location (id number) $"Moor Place {number}" (ways number) ]
+                        @ [ if known then
+                                road ]
+                        @ [ region "The High Moors" places; MapDrawn(spots, []) ]
+
+                    let first =
+                        pages
+                        |> List.map (fun page ->
+                            if page.Number = 0 then
+                                { page with
+                                    Events =
+                                        page.Events
+                                        @ [ region
+                                                "The Low Country"
+                                                (List.map LocationId [ "ford"; "inn"; "mill"; "crypt"; "fort"; "farm" ]) ] }
+                            else
+                                page)
+
+                    // As in play: each page is kept with what it adds to the map.
+                    let first =
+                        ([], first)
+                        ||> List.fold (fun before page ->
+                            let drawn = Chart.drawn (before @ [ page ]) |> Option.toList
+
+                            before
+                            @ [ { page with
+                                    Events = page.Events @ drawn } ])
+
+                    let hidden = chartOf (first @ [ page 2 "The act ends." (made false) ])
+                    Expect.equal hidden.Regions (Map [ 1, "The Low Country" ]) "no name of a region nobody knows"
+
+                    Expect.isFalse
+                        (hidden.Places |> List.exists (fun place -> List.contains place.Id places))
+                        "nor of its places"
+
+                    let there =
+                        first
+                        @ [ page 2 "The act ends." (made true)
+                            page 3 "Snow." [ PartyMoved(LocationId(id 0), [ mira ]) ] ]
+
+                    let chart = chartOf there
+                    Expect.equal chart.Regions (Map [ 1, "The Low Country"; 2, "The High Moors" ]) "both"
+
+                    let known =
+                        chart.Places
+                        |> List.filter (fun place -> List.contains place.Id places)
+                        |> List.map (fun place -> place.Id, Option.map fst place.Spot)
+
+                    Expect.equal
+                        (Set.ofList known)
+                        (Set.ofList [ for number in 0..2 -> LocationId(id number), Some 2 ])
+                        "the first place and the two next to it"
+
+                    Expect.equal
+                        ((find (id 0) chart).Spot |> Option.map snd)
+                        (Some laid[1].Spots[LocationId(id 0)])
+                        "where it was laid out"
+
+                    // A stop on the crossing is not there yet, and the leaf has been read.
+                    let stop =
+                        match location "stop" "Roadside" [ "inn", []; id 0, [] ] with
+                        | LocationCreated place ->
+                            LocationCreated
+                                { place with
+                                    Tags = Set.singleton World.roadside }
+                        | other -> other
+
+                    let halted =
+                        first
+                        @ [ page 2 "The act ends." (made true)
+                            page 3 "A cart." [ stop; PartyMoved(LocationId "stop", [ mira ]) ] ]
+
+                    Expect.isNone (find (id 0) (chartOf halted)).Leaf "none on the road"
+
+                    let back = halted @ [ page 4 "Back." [ PartyMoved(LocationId "inn", [ mira ]) ] ]
+                    Expect.isSome (find (id 0) (chartOf back)).Leaf "they turned back: they have not been there"
+                }
+
                 test "a place gone past is in sight, by its road, and tells nothing of itself (#348)" {
                     let ride = [ RoadTaken([ LocationId "mill" ], 60); PartyMoved(LocationId "fort", [ mira ]) ]
                     let chart = chartOf (pages @ [ page 2 "The cart rattles on." ride ])

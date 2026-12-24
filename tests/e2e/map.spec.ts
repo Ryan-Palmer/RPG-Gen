@@ -151,6 +151,8 @@ test("the first way to another region opens a leaf that tells what stays behind 
   await expect(leaf).toContainText("takes four days");
   await expect(leaf.locator("li")).toHaveText(["The miller's son", "Osier Fen"]);
   await expect(leaf.getByRole("button", { name: "Not yet" })).toBeFocused();
+  // A click on its words keeps the keys with the leaf.
+  await leaf.locator("li").first().click();
 
   // Not yet, and Escape: the leaf goes, the map stays, and no turn is taken.
   await page.keyboard.press("Escape");
