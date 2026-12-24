@@ -44,7 +44,9 @@ test("words that give nobody an act: the DM asks beside the book, once, and the 
   await expect(asks.getByRole("button")).toHaveCount(0); // answered in the quill, not with a button
   await expect(page.locator("#input")).toHaveValue("We keep fighting.");
   await expect(page.locator("#input")).toBeFocused();
-  await expect(page.locator("#voice")).toHaveAttribute("data-state", "live"); // the question is read aloud
+  // The question is read aloud. Its sound is over in 0.4 s, so not "live", which may be missed: the pieces heard since the
+  // turn was sent, which stay.
+  await expect(page.locator("#voice")).toHaveAttribute("data-heard", /^[1-9]/);
   await shot(page, "fight-dm-asks");
 
   // A turn that fails leaves the question on the card: it still waits for its answer.
