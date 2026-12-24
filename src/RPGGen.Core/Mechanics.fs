@@ -27,8 +27,7 @@ let private commit (outcome: Outcome) roll events =
         Events = outcome.Events @ events }
 
 /// Does the text name this character (Cues.namesSomeone: the id, or a whole name word of 3+ letters)?
-let private names (character: Character) (text: string) =
-    Cues.namesSomeone character.Name (Id.character character.Id) text
+let names (character: Character) (text: string) = Cues.namesSomeone character.Name (Id.character character.Id) text
 
 /// How a hit that carried Sneak Attack is named in its damage's reason (the Resolver and Narrator read it).
 let private sneakMark = ", a Sneak Attack"
@@ -371,11 +370,10 @@ let readySwing
     |> Result.bind (fun _ -> swingWeapon world actor intent hit aimed)
     |> Result.mapError (notCast spell)
 
-/// In a round whose Bonus Action a feature has taken (#405): the spell of this order that needs one too, and the plain
-/// blow that is left. True Strike is the action itself.
+/// The spell that this order's blow carries (#405), and the same blow without it.
 let plainBlow (world: World) (order: PlannedAction) =
     match order.Kind with
-    | Cast(SpellId(Spells.Carried(spell, hit)), target :: _) when spell.CastingTime = Spells.BonusAction ->
+    | Cast(SpellId(Spells.Carried(spell, hit)), target :: _) ->
         let weapon =
             world.Characters.TryFind order.Actor
             |> Option.bind (fun actor -> swingWeapon world actor order.Intent hit (Some target) |> Result.toOption)

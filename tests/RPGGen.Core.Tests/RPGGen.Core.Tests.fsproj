@@ -27,6 +27,7 @@
     <Compile Include="JumpsTests.fs" />
     <Compile Include="HostilityTests.fs" />
     <Compile Include="EncounterTests.fs" />
+    <Compile Include="CreatureChoiceTests.fs" />
     <Compile Include="CompletionTests.fs" />
     <Compile Include="SlipsTests.fs" />
     <Compile Include="CommandsTests.fs" />
@@ -53,6 +54,7 @@
     <Compile Include="ObstaclesTests.fs" />
     <Compile Include="ConditionTests.fs" />
     <Compile Include="FoeAiTests.fs" />
+    <Compile Include="EdgeTests.fs" />
     <Compile Include="SrdKeyTests.fs" />
     <Compile Include="GoldPricesTests.fs" />
     <Compile Include="TradeTests.fs" />

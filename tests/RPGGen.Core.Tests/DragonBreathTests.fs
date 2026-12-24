@@ -9,7 +9,7 @@ let private miraId = CharacterId "mira"
 let private bramId = CharacterId "bram"
 let private dragonId = CharacterId "young-white-dragon"
 let private wolfId = CharacterId "wolf"
-let private normal = Some StoryDifficulty.Normal
+let private hard = Some StoryDifficulty.Hard
 
 let private change id (alter: Character -> Character) (current: World) =
     { current with
@@ -48,7 +48,8 @@ let private fightWith others round zone (current: World) =
                   @ ([ miraId; bramId ] |> List.map (combatant PartySide 5 None))
                 Timers = []
                 StartedOnPage = 3
-                Fled = None } ]
+                Fled = None
+                Edges = None } ]
 
 let private fight round zone current = fightWith [] round zone current
 
@@ -66,15 +67,22 @@ let private spent current = Evolve.fold current [ ResourceGranted(dragonId, Srd.
 let private poolOf (current: World) =
     current.Characters[dragonId].Resources.TryFind Srd.BreathPool |> Option.map _.Current
 
-/// What the dragon does, as a word.
-let private chosen (current: World) =
-    FoeAi.foeOrders (fun _ -> Rng.fixedRolls [ 1 ]) current (combatOf current) [] []
+/// What the dragon does at this difficulty, as a word.
+let private chosenAt difficulty (current: World) =
+    FoeAi.foeOrders difficulty (fun _ -> Rng.fixedRolls [ 1 ]) current (combatOf current) [] []
     |> List.tryFind (fun order -> order.Actor = dragonId)
     |> Option.map (fun order ->
         match order.Kind with
         | Breathe breath -> breath
         | Attack _ -> "claws"
         | other -> failtestf "unexpected %A" other)
+
+let private chosen = chosenAt hard
+
+let private dodge id : PlannedAction =
+    { Actor = id
+      Intent = "keeps on guard"
+      Kind = Dodge "on guard" }
 
 let private breath: PlannedAction =
     { Actor = dragonId
@@ -119,7 +127,19 @@ let data =
 let choice =
     testList
         "when a dragon breathes (#407)"
-        [ test "with two heroes standing it breathes, early or late, Close or Near" {
+        [ test "it breathes at Hard only, as #346 does with Multiattack; without a difficulty it claws" {
+              for difficulty in [ None; Some StoryDifficulty.Gentle; Some StoryDifficulty.Normal ] do
+                  let current = lair |> fight 1 Close
+                  Expect.equal (chosenAt difficulty current) (Some "claws") $"{difficulty}"
+
+                  let played = Combat.playRoundWith difficulty 11UL 1 lair [ dragonId, Close ] [] []
+
+                  Expect.isFalse
+                      (played |> Option.exists (fun round -> round.Orders |> List.exists _.Kind.IsBreathe))
+                      $"{difficulty}, in a whole round"
+          }
+
+          test "with two heroes standing it breathes, early or late, Close or Near" {
               for round in [ 1; 2; 7 ] do
                   for zone in [ Close; Near ] do
                       Expect.equal (lair |> fight round zone |> chosen) (Some "Cold Breath") $"round {round}, {zone}"
@@ -141,7 +161,7 @@ let choice =
               let streams id =
                   if id = dragonId then { Next = fun _ -> failtest "the dragon drew a die" } else Rng.fixedRolls [ 1 ]
 
-              let orders = FoeAi.foeOrders streams current (combatOf current) [] []
+              let orders = FoeAi.foeOrders hard streams current (combatOf current) [] []
               Expect.equal (orders |> List.map _.Kind.IsBreathe) [ true; false ] "the dragon, then the wolf"
           } ]
 
@@ -257,7 +277,7 @@ let returning =
 
           test "stays spent from page to page until the die says so, in a whole fight" {
               let step (current: World, last, seen) page =
-                  match Combat.playRoundWith normal 11UL page current [ dragonId, Close ] last [] with
+                  match Combat.playRoundWith hard 11UL page current [ dragonId, Close ] last [] with
                   | None -> current, last, seen
                   | Some round ->
                       let breathed = round.Orders |> List.exists _.Kind.IsBreathe
@@ -278,13 +298,36 @@ let returning =
               Expect.isTrue (seen |> List.exists (fst >> (=) (Some 1))) "it came back"
           }
 
+          test "counts when code asks whether the fight is won (#401): not while a breath can still fell a hero" {
+              let current hp dragonHp =
+                  lair
+                  |> withHp miraId hp
+                  |> withHp bramId hp
+                  |> change dragonId (fun dragon ->
+                      { dragon with
+                          Hp = { dragon.Hp with Current = dragonHp } })
+                  |> fight 3 Close
+
+              let decided difficulty world = Combat.decided difficulty 7UL 9 world []
+              Expect.isFalse (decided hard (current 40 12)) "its breath is ready"
+              Expect.isTrue (decided None (current 40 12)) "it never breathes below Hard"
+
+              let play =
+                  Combat.playRoundWith hard 7UL 9 (current 200 1) [] [] [ dodge miraId; dodge bramId ] |> Option.get
+
+              let after = play.Outcome.World
+              Expect.exists play.Orders _.Kind.IsBreathe "it breathes"
+              Expect.isTrue (decided hard (current 200 1)) "and is beaten all the same"
+              Expect.isSome (Combat.ending after after.Combat.Value) "the fight ends on that page"
+          }
+
           test "is ready again when a new fight begins" {
               let began =
-                  fst (Combat.ambushWith normal 7UL 3 (spent lair) [ StartFight([ dragonId ], false, "it lands") ])
+                  fst (Combat.ambushWith hard 7UL 3 (spent lair) [ StartFight([ dragonId ], false, "it lands") ])
 
               Expect.equal (poolOf (Evolve.fold (spent lair) began)) (Some 1) "ambush"
 
-              let attacked = Combat.playRoundWith normal 7UL 4 (spent lair) [ dragonId, Close ] [] []
+              let attacked = Combat.playRoundWith hard 7UL 4 (spent lair) [ dragonId, Close ] [] []
 
               Expect.isTrue
                   (attacked |> Option.exists (fun round -> round.Orders |> List.exists _.Kind.IsBreathe))

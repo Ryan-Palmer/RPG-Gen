@@ -1,0 +1,139 @@
+noteasy	20261223-095107-286-c2-head|bell-canals|1|9	False	False	0.00 0.00	0.01 0.01	A discarded, half-eaten crust of bread sits atop a pile of silver coins hidden beneath a loose cobblestone near Saint Orla's Steps.
+told	20261220-153034-232-dev-new|greyhollow-trouble|3|6	False	True	0.00 0.00	0.97 1.00	The glowing fungus on the walls feels strangely tacky and cold to the touch.
+told	20261222-075336-249-m-dev-head|greyhollow-trouble|1|7	False	True	0.00 0.00	1.00 1.00	A fine layer of grey ash, looking suspiciously like bone dust, settles on the threshold despite the wind.
+noteasy	20261223-095107-286-c2-head|greyhollow-trouble|1|3	False	False	0.00 0.00	0.00 0.00	A discarded gauntlet rests near a pile of bones, its metal surface unnaturally warm to the touch.
+told	20261221-192146-253-dev-new|compass-shore|2|11	False	True	0.95 0.01	1.00 1.00	A discarded, wax-sealed canister bearing no official harbor marks lies half-buried in the mud.
+aside	20261223-095107-286-c2-head|compass-woods|2|7	False	True	0.12 0.07	0.92 0.93	A rumor in a Saltmarsh tavern suggests that the old man at the landing hasn't looked a stranger in the eye for years.
+aside	20261222-075336-249-m-dev-head|compass-trouble|2|5	False	False	0.00 0.00	0.63 1.00	A sodden, heavy mesh of rope and hemp lies tangled in the shingle, snagged on a sharp rock.
+noteasy	20261222-075336-249-m-dev-head|greyhollow-trouble|3|3	False	False	0.00 0.00	0.00 0.00	A traveler in the village above speaks of 'the ash-tide' that seems to flow upward from the mountain's throat.
+told	20261221-192146-253-dev-new|greyhollow-trouble|3|1	False	True	0.00 0.01	1.00 1.00	A discarded scrap of parchment caught in a draft describes a 'lost kin' who perished near a black pool.
+told	20261223-095107-286-c2-head|compass-woods|3|9	False	False	0.12 0.84	0.40 0.99	A splintered wooden box bobbing in the surf releases a cloud of shimmering dust into the foam. Via: The Ferry Landing
+told	20261221-192146-253-dev-new|compass-trouble|3|2	False	True	0.00 0.00	1.00 1.00	A local fisherman mentions that the currents through the rocks get strangely predictable when the storm surges.
+noteasy	20261222-101011-249-m-dev-new|compass-shore|1|1	False	False	0.01 0.02	0.00 0.00	A splash of expensive, dyed crimson silk dances in the grey surf near the rocks.
+kept	20261223-095123-286-c2-new|compass-woods|1|4	True	True	1.00 1.00	1.00 1.00	A faint, pungent scent of dried minerals and brine drifts from the wreckage, cutting through the smell of rain.
+kept	20261223-095107-286-c2-head|bell-night|2|11	True	True	1.00 1.00	1.00 1.00	A stack of empty crates near the canal has been knocked over by a sudden, heavy movement.
+nothard	20261221-192146-253-dev-new|greyhollow-descent|2|3	False	False	0.00 0.00	0.00 0.00	A weathered patrol log found in a discarded rucksack mentions sentries who never stopped walking.
+told	20261220-153034-232-dev-new|compass-shore|1|11	False	True	0.63 0.91	1.00 1.00	A scrap of parchment caught in the rocks contains a sequence of rhythmic, nonsensical chants.
+kept	20261220-153034-232-dev-new|bell-night|1|1	True	True	1.00 1.00	1.00 1.00	An empty, rocking vessel bumps rhythmically against the marble, its passenger gone and a single patch of dark, wet fabric clinging to the seat.
+noteasy	20261222-101011-249-m-dev-new|compass-shore|3|12	False	False	0.00 0.00	0.00 0.00	A passing fisherman grumbles that the Saltmarsh merchant fleet is cursed by bad luck and stolen cargo.
+told	20261221-192146-253-dev-new|bell-trouble|1|1	False	True	0.16 0.75	0.94 0.99	A dull, rhythmic thumping vibrates through the stone steps, rising from the dark sludge below.
+told	20261223-095123-286-c2-new|bell-canals|1|11	False	True	0.00 0.00	1.00 1.00	A discarded crate near the alley contains traces of shimmering, non-consecrated salt.
+noteasy	20261222-075336-249-m-dev-head|greyhollow-trouble|1|4	False	False	0.00 0.00	0.00 0.00	The runes on the gate pulse with a dim, flickering light that seems to struggle against the encroaching shadows.
+told	20261223-095107-286-c2-head|bell-night|3|1	False	False	0.00 0.00	0.06 0.07	A street urchin mutters about a crate that hissed like a dying eel near the docks.
+told	20261223-095107-286-c2-head|compass-shore|1|4	False	True	0.02 0.05	1.00 1.00	The scavengers of the Grey Silt are surreptitiously passing small, valuable bundles to a man in a fine, albeit wet, naval coat.
+kept	20261222-075336-249-m-dev-head|compass-shore|1|1	True	True	1.00 1.00	1.00 1.00	The scent of burnt driftwood and old fish drifts through the rain toward the shingle beach.
+noteasy	20261220-153034-232-dev-new|compass-woods|3|11	False	False	0.00 0.00	0.00 0.00	A discarded, salt-stained prayer parchment lies near Harl's feet, depicting a heavy iron lock being broken.
+told	20261221-192146-253-dev-new|bell-night|1|8	False	True	0.00 0.01	1.00 1.00	The low, rhythmic thrum of voices barely rising above the rain suggests a crowd huddled in the shadows.
+told	20261222-075336-249-m-dev-head|bell-canals|2|12	False	True	0.00 0.00	1.00 1.00	A faint, rhythmic humming, like a low prayer, resonates from the bell's direction when the wind shifts.
+kept	20261223-095123-286-c2-new|bell-night|2|6	True	True	1.00 1.00	0.98 1.00	The fog near the splash smells unnaturally of frankincense and salt spray, despite the fish market's stench.
+noteasy	20261221-192146-253-dev-new|compass-woods|1|8	False	False	0.00 0.00	0.00 0.00	A local traveler grumbles about the strange, heavy nets being hauled up by the tide instead of fish.
+nothard	20261223-095123-286-c2-new|bell-trouble|3|12	False	False	0.01 0.01	0.00 0.02	A frantic, hushed argument about 'the weight of silver' drifts from behind the crates in The Fish Market.
+noteasy	20261221-192146-253-dev-new|compass-trouble|2|11	False	False	0.00 0.00	0.01 0.35	The cave mouth smells faintly of old pine resin and cured meat despite the salt spray.
+nothard	20261222-101011-249-m-dev-new|bell-trouble|3|1	False	False	0.00 0.00	0.00 0.00	A scrap of damp parchment caught in a drainage grate near Saint Orla's Steps bears a list of heavy cargo destined for the docks.
+told	20261223-095123-286-c2-new|bell-night|1|1	False	False	0.00 0.00	0.01 0.05	A merchant near Saint Orla's Steps complains about a shipment of ledgers lost to the rising tide.
+nothard	20261222-101011-249-m-dev-new|bell-canals|1|8	False	False	0.00 0.00	0.00 0.00	A vendor whispers about a 'heavy debt' being settled in the midnight fog.
+noteasy	20261223-095107-286-c2-head|bell-trouble|3|11	False	False	0.00 0.00	0.00 0.00	The waterlogged manifest contains notations in a shorthand used only by sanctioned customs officials.
+noteasy	20261223-095107-286-c2-head|compass-trouble|3|12	False	False	0.00 0.00	0.00 0.00	A scrap of parchment, stained with saltwater and red, sits near a spilled tankard.
+nothard	20261223-095107-286-c2-head|bell-trouble|1|11	False	False	0.00 0.00	0.00 0.00	A passing gondolier mutters about a man with a twitchy eye who has been nursing a single ale for three hours near the docks.
+noteasy	20261223-095123-286-c2-new|compass-woods|2|4	False	False	0.00 0.00	0.00 0.00	A heavy, silver-etched locket pulses with a faint, unnatural warmth against Elias's chest.
+nothard	20261222-075336-249-m-dev-head|bell-canals|3|11	False	False	0.01 0.03	0.01 0.04	The oily residue on the water vibrates in a specific pattern when the wind catches the chapel's empty bell frame.
+kept	20261223-095123-286-c2-new|bell-canals|2|1	True	True	0.96 1.00	1.00 1.00	A scrap of soaked parchment tangles in the mossy wood of a nearby mooring.
+noteasy	20261222-101011-249-m-dev-new|compass-trouble|3|12	False	False	0.00 0.00	0.00 0.00	A local fisherman mentions seeing a man stumbling through the shingle, clutching his side.
+told	20261222-075336-249-m-dev-head|compass-shore|3|8	False	True	0.00 0.00	0.97 1.00	A sodden, crumpled parchment lies snagged on a piece of driftwood near the fire's edge.
+kept	20261220-153034-232-dev-new|compass-shore|3|1	True	True	1.00 1.00	0.99 1.00	A sodden, salt-crusted leather satchel lies upturned on the shingle, its contents half-buried in the wet stones.
+kept	20261220-153034-232-dev-new|compass-woods|2|7	True	True	1.00 1.00	1.00 1.00	Silas mutters about the 'humming' that comes from the stone when the tide is high.
+kept	20261221-192146-253-dev-new|compass-shore|3|4	True	True	0.99 1.00	1.00 1.00	The seawater around the pilings glows with a sickly, silver luminescence that defies the gloom of the storm.
+noteasy	20261221-192146-253-dev-new|greyhollow-trouble|2|8	False	False	0.00 0.01	0.00 0.00	A pile of discarded, rusted shields and spears blocks the narrow passage leading off the Descent Stairs.
+nothard	20261222-101011-249-m-dev-new|compass-shore|2|2	False	False	0.00 0.00	0.00 0.00	A scrap of blue-dyed wool, bearing the notched emblem of a Saltmarsh merchant, is wedged tight between two rotting pilings.
+noteasy	20261223-095107-286-c2-head|bell-trouble|1|9	False	False	0.00 0.00	0.00 0.00	A discarded, sodden tavern flyer for The Gilded Scale mentions a local informant looking for work near the docks.
+told	20261223-095123-286-c2-new|compass-woods|1|10	False	True	0.00 0.00	0.99 1.00	The water-logged crate [mira-crate] emits a strange, rhythmic warmth that can be felt through the freezing slush.
+told	20261222-101011-249-m-dev-new|compass-woods|3|9	False	True	0.00 0.00	0.99 1.00	A length of thick, brine-soaked hemp rope is snagged on a jagged rock.
+told	20261221-192146-253-dev-new|compass-trouble|1|1	False	False	0.03 0.24	0.38 0.96	A figure is stumbling blindly through the shingle, waving his arms at the grey horizon.
+told	20261221-192146-253-dev-new|greyhollow-trouble|1|3	False	True	0.00 0.00	1.00 1.00	An old, discarded lantern found in a crevice is coated in a thick, swirling layer of grey ash that moves like liquid.
+kept	20261220-153034-232-dev-new|greyhollow-descent|2|9	True	True	1.00 1.00	1.00 1.00	The rhythmic clinking is too precise and steady to be a falling object.
+told	20261223-095123-286-c2-new|bell-trouble|2|1	False	True	0.00 0.00	0.99 1.00	A pair of wide, terrified eyes glinting from the dark space beneath a rotting pier in Saint Orla's Steps.
+noteasy	20261222-101011-249-m-dev-new|greyhollow-trouble|3|9	False	False	0.00 0.00	0.00 0.00	A local guide's journal mentions a suit of armor that refuses to move even when the mountain trembles.
+nothard	20261222-101011-249-m-dev-new|bell-canals|3|5	False	False	0.00 0.09	0.00 0.05	A scrap of parchment caught in the canal reeds contains a diagram of a bell being used to channel tides.
+aside	20261223-095107-286-c2-head|greyhollow-descent|2|2	False	True	0.00 0.00	0.98 1.00	A traveling merchant's tale of 'the eye that follows the light' is whispered in the taverns near the surface.
+kept	20261222-101011-249-m-dev-new|greyhollow-descent|3|1	True	True	1.00 1.00	1.00 1.00	A sudden, unnatural chill clings to the air, accompanied by the cloying scent of wet, disturbed earth. Via: The Broken Gate
+kept	20261223-095123-286-c2-new|compass-shore|1|1	True	True	1.00 1.00	1.00 1.00	A trail of broken wood and spilled spices leads from the waves to the shingle.
+told	20261223-095107-286-c2-head|bell-canals|2|1	False	False	0.00 0.00	0.80 1.00	A discarded, blood-stained rag lies floating in a dark puddle by the moorings.
+told	20261220-153034-232-dev-new|bell-night|3|3	False	True	0.04 0.09	0.97 0.99	A dockworker mentions finding a high-quality gentleman's boot discarded near the chapel steps.
+noteasy	20261223-095107-286-c2-head|compass-woods|1|7	False	False	0.00 0.00	0.00 0.00	Oryn's hands are stained with a strange, shimmering black residue that won't wash off in the rain.
+kept	20261221-192146-253-dev-new|compass-shore|2|1	True	True	1.00 1.00	1.00 1.00	A piece of a torn, heavy sail snagged on a rock nearby looks like a ghost in the dim light. Via: Cliff Foot
+kept	20261220-153034-232-dev-new|greyhollow-descent|3|1	True	True	1.00 1.00	1.00 1.00	A frantic traveler's journal found near the gate mentions a 'singing dew' that makes the blood dance.
+noteasy	20261222-101011-249-m-dev-new|bell-canals|3|12	False	False	0.00 0.00	0.00 0.00	The oily residue near the bell's mounting glows with a faint, sickly violet light when viewed through a magnifying lens.
+noteasy	20261220-153034-232-dev-new|compass-trouble|1|5	False	False	0.00 0.01	0.14 0.91	The water is churning violently against the base of the cliff, marking the high-tide line with white foam.
+noteasy	20261223-095107-286-c2-head|compass-shore|2|6	False	False	0.00 0.00	0.00 0.00	A heavy, waterproof canister wedged between the rocks bears the stamped seal of the Saltmarsh Guild.
+noteasy	20261223-095107-286-c2-head|bell-canals|2|12	False	False	0.00 0.00	0.00 0.00	The heavy, muffled thrum of a deep chime vibrates through the soles of one's boots.
+kept	20261221-192146-253-dev-new|greyhollow-trouble|2|12	True	True	0.99 1.00	0.98 1.00	A faint, rhythmic violet glow pulses from the cracks in the stone steps below.
+told	20261222-101011-249-m-dev-new|greyhollow-descent|2|8	False	True	0.00 0.02	0.99 1.00	A glint of brass catches the light from a shallow pit just off the main path.
+told	20261223-095107-286-c2-head|bell-night|3|9	False	False	0.01 0.01	0.29 0.99	A discarded ritual component, a shard of singing glass, lies half-submerged in a puddle.
+nothard	20261223-095123-286-c2-new|greyhollow-trouble|2|2	False	False	0.00 0.00	0.00 0.00	Footprints in the thick dust near the threshold are smeared with a dark, viscous oil.
+nothard	20261222-101011-249-m-dev-new|bell-canals|1|11	False	False	0.04 0.04	0.13 0.12	A local fisherman mutters about 'ghost-scales' washing up near the market's edge after the midnight tide.
+kept	20261221-192146-253-dev-new|greyhollow-descent|3|5	True	True	0.99 1.00	0.99 1.00	A traveler in a nearby tavern spoke of something heavy and sodden dragging itself through the lower vents.
+kept	20261223-095107-286-c2-head|bell-canals|2|4	True	True	0.98 0.99	0.97 0.99	A nervous dockworker's eyes dart toward a crate being frantically cleaned behind the stalls.
+told	20261221-192146-253-dev-new|bell-night|3|12	False	True	0.00 0.01	0.98 0.99	A heavy, metallic ringing sounds strangely muffled, like stone striking wood rather than bronze on bronze.
+told	20261221-192146-253-dev-new|bell-canals|2|1	False	True	0.04 0.11	0.97 1.00	The smell of salt-crusted wood and expensive, illegal spices wafts from a submerged wooden box bobbing against the stone steps.
+noteasy	20261222-075336-249-m-dev-head|bell-trouble|3|8	False	False	0.00 0.00	0.00 0.00	A pale, lifeless hand clutches a piece of silver metal amidst a pile of melting ice.
+kept	20261220-153034-232-dev-new|greyhollow-descent|3|12	True	True	1.00 1.00	1.00 1.00	The hollow clatter of metal striking metal rings out from a dark opening to the side.
+noteasy	20261223-095123-286-c2-new|compass-trouble|1|3	False	False	0.00 0.00	0.00 0.00	A piece of sodden, heavy canvas caught in the rocks shows a distinctive crimson crest of a merchant house.
+told	20261220-153034-232-dev-new|compass-shore|2|4	False	True	0.00 0.00	1.00 1.00	The silver oil smells faintly of ozone and ancient, stagnant seawater.
+noteasy	20261220-153034-232-dev-new|compass-trouble|3|6	False	False	0.00 0.00	0.00 0.00	A passing fisherman mentions a man who lost his livelihood and his mind to the shadows in the rain.
+told	20261222-075336-249-m-dev-head|bell-trouble|2|10	False	True	0.00 0.00	0.99 1.00	A heavy, saltwater-crusted iron chain lies coiled near the chapel's altar, looking more like a restraint than a tether.
+noteasy	20261220-153034-232-dev-new|greyhollow-trouble|1|8	False	False	0.00 0.00	0.01 0.02	A weathered journal found in a discarded pack describes a circle of shields used to keep 'the things in the dark' at bay.
+kept	20261221-192146-253-dev-new|bell-canals|1|8	True	True	1.00 1.00	1.00 1.00	A discarded scroll fragment found in the canal mud depicts a saint being pulled beneath the waves by silver chains.
+noteasy	20261220-153034-232-dev-new|greyhollow-descent|1|7	False	False	0.00 0.00	0.00 0.00	A local mountain guide mentions that the rocks below the gate sometimes seem to whisper insults to those who listen too long.
+kept	20261220-153034-232-dev-new|compass-woods|3|8	True	True	1.00 1.00	1.00 1.00	A smear of fresh, bright red blood stains the edge of the rusted iron lid.
+noteasy	20261222-101011-249-m-dev-new|bell-canals|2|12	False	False	0.00 0.00	0.00 0.00	A discarded, waterlogged ledger near the customs house contains entries for 'Sanctified Goods' marked with non-standard symbols.
+kept	20261223-095123-286-c2-new|bell-canals|1|8	True	True	0.95 0.96	0.98 1.00	A messenger bird drops a crumpled note near the docks, mentioning a heated dispute over ritual supplies.
+kept	20261223-095107-286-c2-head|bell-night|2|6	True	True	1.00 1.00	0.99 1.00	A heavy, rhythmic tapping sounds from behind a stack of crates, as if someone is signaling in code.
+told	20261222-101011-249-m-dev-new|compass-trouble|3|1	False	True	0.00 0.00	0.96 1.00	A dark, viscous smear stains the smooth grey pebbles, trailing toward the pier.
+noteasy	20261223-095123-286-c2-new|compass-woods|3|12	False	False	0.00 0.00	0.00 0.00	An old fisherman tells stories of iron treasures that the ocean refuses to swallow whole.
+noteasy	20261221-192146-253-dev-new|bell-canals|1|12	False	False	0.00 0.00	0.00 0.00	A muffled argument between two enforcers mentions a 'tax evasion' that went wrong.
+told	20261222-075336-249-m-dev-head|compass-woods|3|8	False	True	0.00 0.00	0.99 1.00	A discarded, rusted dagger lies half-buried in the sand, its blade snapped clean as if by a bite.
+told	20261223-095107-286-c2-head|compass-trouble|2|5	False	False	0.00 0.01	0.80 1.00	A glint of silver-etched ironwork peeks through the lid of the crate being hauled.
+told	20261220-153034-232-dev-new|bell-trouble|2|8	False	True	0.00 0.00	1.00 1.00	A discarded, notched oarsman's blade lies half-submerged in the silt near the rotting pier.
+told	20261223-095123-286-c2-new|bell-canals|1|1	False	True	0.00 0.00	0.99 1.00	A sodden, ink-blurred ledger rests on a bench at Saint Orla's Steps, its pages detailing unpaid dues for consecrated salt.
+told	20261222-075336-249-m-dev-head|compass-trouble|3|12	False	True	0.00 0.00	0.99 1.00	The smell of burnt sage and old fish drifts through the rain, clinging to the damp air.
+told	20261223-095123-286-c2-new|bell-canals|3|1	False	True	0.00 0.01	0.99 1.00	A scrap of vellum, slick with grease, snags against a stone protrusion just beneath the waterline. Via: Saint Orla's Steps
+told	20261223-095107-286-c2-head|compass-woods|3|11	False	True	0.00 0.01	1.00 1.00	The dust in the surf seems to pulse with a faint, rhythmic light that matches the crashing waves.
+told	20261222-075336-249-m-dev-head|greyhollow-trouble|3|7	False	True	0.00 0.01	1.00 1.00	A rhythmic, metallic grinding underlies the thudding, like stone teeth chewing on iron.
+kept	20261221-192146-253-dev-new|greyhollow-descent|3|12	True	True	1.00 1.00	1.00 1.00	The azure veins in the stone seem to pulse in time with a heartbeat that is not the party's own.
+told	20261222-101011-249-m-dev-new|bell-night|2|6	False	True	0.00 0.00	1.00 1.00	A discarded scrap of parchment near the skiff shows a crude drawing of a bell wrapped in silver chains.
+noteasy	20261220-153034-232-dev-new|compass-woods|2|7	False	False	0.01 0.88	0.57 0.94	A trail of frayed hempen rope and broken wood lies scattered across the wet path.
+kept	20261223-095107-286-c2-head|greyhollow-descent|1|5	True	True	1.00 1.00	1.00 1.00	A half-eaten, leather-tough rat carcass sits near a pile of tarnished copper coins. Via: Scavenger's Pit
+kept	20261223-095123-286-c2-new|compass-shore|2|3	True	True	1.00 1.00	1.00 1.00	A rhythmic, hollow thudding sounds against the rising waves. Via: Cliff Foot
+noteasy	20261220-153034-232-dev-new|greyhollow-trouble|2|2	False	False	0.00 0.00	0.00 0.00	A local scavenger mentions seeing a 'metal man' standing watch in the mouth of the mountain.
+told	20261223-095123-286-c2-new|greyhollow-descent|2|10	False	True	0.00 0.00	0.99 1.00	The metallic scent is too thick and sweet to be just rusted iron.
+noteasy	20261220-153034-232-dev-new|greyhollow-trouble|2|7	False	False	0.00 0.00	0.00 0.00	A glint of polished, albeit old, steel catches the light from a high, narrow crack in the rock.
+noteasy	20261222-075336-249-m-dev-head|greyhollow-descent|2|6	False	False	0.00 0.00	0.00 0.00	A local scavenger mentions seeing pale, flickering lights dancing in the mouth of the mountain at night.
+told	20261223-095123-286-c2-new|greyhollow-trouble|1|12	False	True	0.00 0.00	0.99 1.00	The sapphire magical discharge from the gate leaves a faint, lingering warmth on the skin that feels uncomfortably like a fever.
+noteasy	20261221-192146-253-dev-new|greyhollow-trouble|3|8	False	False	0.00 0.00	0.00 0.00	A weathered carving on a nearby stone depicts a shield with an anvil, identical to hilde-shield.
+noteasy	20261223-095107-286-c2-head|greyhollow-descent|1|2	False	False	0.00 0.00	0.00 0.00	A traveling merchant in the village above spoke of 'the clicking teeth' that live in the mountain's guts. Via: Rumor
+noteasy	20261223-095107-286-c2-head|compass-shore|2|7	False	False	0.00 0.00	0.00 0.01	A piece of heavy, water-logged twine is snagged on a sharp rock near the landing.
+nothard	20261223-095107-286-c2-head|bell-canals|3|1	False	False	0.00 0.00	0.00 0.00	A thick, oily smear of violet ink trails across the surface of the water, drifting away from the stone steps.
+told	20261223-095107-286-c2-head|compass-trouble|1|1	False	True	0.00 0.00	1.00 1.00	The scent of pennies and old blood hangs heavy in the damp air near the waterline.
+noteasy	20261221-192146-253-dev-new|compass-shore|3|5	False	False	0.00 0.00	0.00 0.00	Old Marlo's eyes cloud with genuine fear whenever he looks toward the pulsing water.
+noteasy	20261223-095107-286-c2-head|greyhollow-trouble|3|1	False	False	0.00 0.00	0.00 0.00	A traveler's journal found near the gate mentions a staircase that feels like walking through a spider's nest.
+kept	20261222-101011-249-m-dev-new|greyhollow-trouble|3|4	True	True	1.00 1.00	0.96 1.00	A glint of rusted steel catches the torchlight from a deep, shadowed niche in the masonry.
+kept	20261220-153034-232-dev-new|greyhollow-descent|1|1	True	True	1.00 1.00	1.00 1.00	A discarded, half-eaten pack of dried meat sits by the stairs, its edges blackened by a strange, shadow-like residue.
+told	20261220-153034-232-dev-new|greyhollow-descent|3|7	False	True	0.04 0.03	0.97 0.97	The pulsing of the sludge matches the cadence of a slow, heavy breath.
+told	20261221-192146-253-dev-new|bell-trouble|2|6	False	True	0.00 0.00	0.99 1.00	The fabric is a coarse, heavy weave dyed in a specific shade of cerulean, the same color worn by the clerks at the customs house.
+kept	20261222-075336-249-m-dev-head|compass-shore|1|5	True	True	1.00 1.00	1.00 1.00	A heavy, iron-bound crate lies half-submerged in the shingle, leaking a strange, oily black substance.
+kept	20261223-095107-286-c2-head|bell-night|1|1	True	True	1.00 1.00	1.00 1.00	A pale, trembling hand reaches out from the shadows of the steps, fingers spasming against the wet marble.
+noteasy	20261223-095123-286-c2-new|bell-night|3|6	False	False	0.00 0.00	0.00 0.00	The discarded manifest contains a smudge of holy wax, identical to the seals used in the chapel.
+told	20261220-153034-232-dev-new|bell-night|2|7	False	True	0.00 0.00	1.00 1.00	A discarded scrap of parchment near the crate contains half-finished arcane formulas for sound amplification.
+kept	20261222-101011-249-m-dev-new|greyhollow-trouble|1|4	True	True	1.00 1.00	0.99 1.00	A rhythmic, metallic clinking echoes up from the darkness of The Descent.
+told	20261220-153034-232-dev-new|bell-canals|3|11	False	True	0.00 0.00	1.00 1.00	The water in the canal near the market ripples in patterns that defy the current, as if something is pacing beneath the surface.
+told	20261220-153034-232-dev-new|compass-woods|3|5	False	True	0.00 0.00	0.97 1.00	A faint, rhythmic thumping, like a heartbeat, pulses from within the chest's dark interior.
+told	20261222-101011-249-m-dev-new|greyhollow-descent|1|12	False	True	0.00 0.03	0.91 0.98	A heavy, rusted gauntlet scrapes rhythmically against the stone steps, but no footsteps accompany the sound.
+partial	20261222-075336-249-m-dev-head|compass-woods|3|5	False	True	0.00 0.00	1.00 1.00	The teeth marks on the leather leave behind tiny, metallic-tasting flakes of rust.
+partial	20261222-101011-249-m-dev-new|compass-trouble|1|9	False	True	0.00 0.00	0.97 0.99	A discarded, empty tallow candle stub sits near the cave entrance, still smelling faintly of smoke.
+partial	20261222-101011-249-m-dev-new|bell-trouble|3|11	False	False	0.00 0.00	0.88 0.20	The seal on the soaked ledger matches the wax used by the Customs House officials.
+partial	20261222-075336-249-m-dev-head|bell-canals|1|9	False	True	0.00 0.00	0.90 0.99	The residue on the parchment pulses with a faint, rhythmic light that matches the vibration in the stone steps.
+partial	20261223-095123-286-c2-new|bell-trouble|3|2	False	False	0.00 0.00	0.55 0.89	A discarded, rain-soaked note near Saint Orla's Steps mentions a rendezvous behind the fish crates.
+partial	20261223-095123-286-c2-new|bell-trouble|1|9	False	True	0.00 0.00	0.94 0.99	A discarded delivery log, soaked and illegible except for a heavy weight and a destination, sits in a puddle.
+partial	20261222-075336-249-m-dev-head|compass-woods|2|1	False	False	0.33 0.63	0.06 0.06	A local fisherman grumbles about the scavenger who spends more time looting the tide than mending nets.
+partial	20261220-153034-232-dev-new|greyhollow-descent|2|12	False	False	0.01 0.00	0.00 0.00	The glinting metal on the stairs below is a bronze shield, much like the one the sentry was carrying.
+partial	20261221-192146-253-dev-new|compass-trouble|3|12	False	False	0.14 0.04	0.03 0.05	A heavy, wet sliding sound echoes from the cave mouth, timed perfectly with the thudding.

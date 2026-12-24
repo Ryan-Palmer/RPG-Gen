@@ -30,7 +30,13 @@ let private built =
       "still here", PartyMove.stillWords
       "gone", PartyMove.goneWords
       "where", PartyMove.placeWords @ [ PartyMove.somewhereNew ]
-      "blow", AttackChoice.blowWords ]
+      "blow", AttackChoice.blowWords
+      "edge", List.map fst (QuestionPrompts.edgeOptions "Mira" "the wolf")
+      "leave", List.map fst (QuestionPrompts.leaveOptions "Bram")
+      "kind of creature", Creatures.letters Creatures.kinds.Length
+      yield!
+          Creatures.kinds
+          |> List.map (fun kind -> $"which creature: {kind}", Creatures.letters (Creatures.within kind).Length) ]
 
 [<Tests>]
 let tests =

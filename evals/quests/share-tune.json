@@ -1,0 +1,134 @@
+{
+  "about": "#350, the reward question: nine lines by the author of its wording, to check the words before the blind set.",
+  "items": [
+    {
+      "id": "st-1",
+      "kind": "whole",
+      "title": "The Miller's Cat",
+      "goal": "Find Miller Agna's cat and bring it home; she offers 12 gold",
+      "members": [
+        "Tove",
+        "Wat"
+      ],
+      "giver": "",
+      "sum": 12,
+      "input": "We give Agna her cat back.",
+      "beat": "Agna hugs the cat to her apron and laughs. She counts the gold out on the flour bin and pushes it across."
+    },
+    {
+      "id": "st-2",
+      "kind": "whole",
+      "title": "Wolves at the Fold",
+      "goal": "Drive the wolves from Corrin's sheepfold for a purse of 50 gold",
+      "members": [
+        "Ysolde",
+        "Fenn",
+        "Hilde"
+      ],
+      "giver": "",
+      "sum": 50,
+      "input": "\"It's done, Corrin. The wolves won't be back.\"",
+      "beat": "Corrin breathes out and shakes every hand in turn. He fetches the purse from under the hearthstone as he said he would."
+    },
+    {
+      "id": "st-3",
+      "kind": "whole",
+      "title": "The Lost Ledger",
+      "goal": "Return the guild's ledger to Clerk Osric, who pays 80 gold on delivery",
+      "members": [
+        "Mira",
+        "Bram"
+      ],
+      "giver": "",
+      "sum": 80,
+      "input": "hand him the ledger and wait for the money",
+      "beat": "Osric turns the pages, nods, and unlocks a drawer. The promised gold is in Mira's and Bram's hands a moment later."
+    },
+    {
+      "id": "st-4",
+      "kind": "each",
+      "title": "The Night Watch",
+      "goal": "Guard the salt barge until dawn; the bargeman pays 5 gold a head",
+      "members": [
+        "Mira",
+        "Bram"
+      ],
+      "giver": "",
+      "sum": 5,
+      "input": "Morning at last. We go and find the bargeman for our wages.",
+      "beat": "The bargeman yawns, pats the untouched barrels and opens his tin. Mira and Bram are paid."
+    },
+    {
+      "id": "st-5",
+      "kind": "each",
+      "title": "The Bridge Toll",
+      "goal": "Clear the troll from Hob's bridge",
+      "members": [
+        "Tove",
+        "Wat",
+        "Runa"
+      ],
+      "giver": "",
+      "sum": 20,
+      "input": "Tell Hob the troll is gone.",
+      "beat": "Hob whoops and pulls three small bags from his cart. \"Twenty for you, twenty for you, and twenty for you,\" he says."
+    },
+    {
+      "id": "st-6",
+      "kind": "each",
+      "title": "Bitter Herbs",
+      "goal": "Bring Sister Anwen a basket of marsh-herb; everyone who helps gets 10 gold",
+      "members": [
+        "Ysolde",
+        "Fenn"
+      ],
+      "giver": "",
+      "sum": 10,
+      "input": "Ysolde sets the basket on the table.",
+      "beat": "Anwen sniffs the leaves and smiles. She pays Ysolde and Fenn from the alms box, as she told them she would."
+    },
+    {
+      "id": "st-7",
+      "kind": "divided",
+      "title": "The Miller's Cat",
+      "goal": "Find Miller Agna's cat and bring it home; she offers 12 gold",
+      "members": [
+        "Tove",
+        "Wat"
+      ],
+      "giver": "",
+      "sum": 6,
+      "input": "We give Agna her cat back and split what she pays.",
+      "beat": "Agna hugs the cat to her apron. Tove and Wat share her coins on the doorstep."
+    },
+    {
+      "id": "st-8",
+      "kind": "divided",
+      "title": "Wolves at the Fold",
+      "goal": "Drive the wolves from Corrin's sheepfold for a purse of 60 gold",
+      "members": [
+        "Ysolde",
+        "Fenn",
+        "Hilde"
+      ],
+      "giver": "",
+      "sum": 20,
+      "input": "\"It's done, Corrin.\"",
+      "beat": "Corrin fetches the purse from under the hearthstone. The three of them empty it on the grass and deal it out like cards."
+    },
+    {
+      "id": "st-9",
+      "kind": "divided",
+      "title": "The Lost Ledger",
+      "goal": "Return the guild's ledger to Clerk Osric, who pays 80 gold on delivery",
+      "members": [
+        "Mira",
+        "Bram"
+      ],
+      "giver": "",
+      "sum": 40,
+      "input": "hand him the ledger and wait for the money",
+      "beat": "Osric turns the pages, nods, and unlocks a drawer. He counts the gold out in two even stacks."
+    }
+  ]
+}

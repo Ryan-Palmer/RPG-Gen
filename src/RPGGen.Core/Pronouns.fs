@@ -32,6 +32,14 @@ module Pronouns =
         | Pronouns.They -> "they/them"
         | Pronouns.It -> "it/its"
 
+    /// The pronouns of the next nine people made up, in a shuffled order: 4 she, 4 he and 1 they (#323). A hand and not single
+    /// rolls, so the people of one plan are a mix. The shares are here and nowhere else.
+    let deal (rng: Rng) : Pronouns list =
+        [ yield! List.replicate 4 Pronouns.She; yield! List.replicate 4 Pronouns.He; yield Pronouns.They ]
+        |> List.map (fun pronouns -> rng.Next 1_000_000, pronouns)
+        |> List.sortBy fst
+        |> List.map snd
+
     /// Every subject word and every possessive.
     let subjects = [ "she"; "he"; "they"; "it" ]
 
