@@ -171,4 +171,9 @@ dropped. Of the rest, the first 27 getting ready, 18 attacks, 15 moves and 10 de
 exactly those of section 4: **B1 25 of 27**, B2 at most 1, B3 none lost, B4 at most 1, B5 at most 1, B6 none. The number of moves
 that come back as a check for "striking a thing" is reported beside B4.
 
+**The set as frozen (24 Dec):** 80 written, 4 dropped because the reader doubted one hero (3 getting ready, 1 move), none read
+otherwise; 70 kept by the rule above. Two limits, both from the commit titles that every agent is shown at its start: the author
+saw the first set's result and #416's title, not the wording; the reader saw the title that sums up the third wording, so a
+line on bracing or guarding may have been doubted less than it should.
+
 **If a mark fails,** the change does not land and #322 goes back to the backlog with what was found.
