@@ -3,7 +3,7 @@
 23 December 2026. The cause, a proposal and its marks, all written before any run. Counts are over the 65 stories of #358 (1,091 turn
 pages), by `spikes/same-images-381/trace.fsx` and `shape.fsx`. No model was used.
 
-**Next step:** when probe `381-tune1` finishes, record its result here, pick the wording, then ask the coordinator for run 1b (it needs a new script).
+**Next step:** run 1b (`beats.fsx`, label `381-beats1`): the Resolver's beat line. Then the last page's beat (section 7), on the wording that wins.
 
 ## 1. In short
 
@@ -98,7 +98,30 @@ facts. Arms: head twice (noise); the sense line taken out; the new people line i
 change 1 whole. It has no pass mark: it picks the wording. **Guesses, written first:** `nosense` moves `HouseRate` by less than 5; `short` moves the share and not the
 rate; `ending` lowers `DarkEndings` by 10 points or more.
 
+**What run 1 said** (`20261224-005637-381-tune1`, 72 pages; the counts by `carried.fsx`). **Change 1 alone would fail the gate.** Head is the mean of two heads.
+
+| Mark | Needed | `all` | |
+|---|---|---|---|
+| G1 `HouseShare` | at most 31.7, and 3 under cut (27.9) | 30.4 | fails: a head page that is only cut does better |
+| G2 `HouseRate` | at most 38.7 (head 48.4) | 45.9 | fails |
+| G4 `DarkEndings` | at most 38% (head 57%) | 49% | fails |
+
+- **It makes pages shorter, and hardly any less stock in what is left.** With the house words frozen from head, `all` changes the rate by -2.7 (95% of draws of stories: -6.6 to 1.0). `people` gives -4.0
+  (-6.1 to -1.9) and `nosense` -3.8 (-6.0 to -1.4): small and real. `short` raises it by 7.2 (1.8 to 12.6).
+- **The rest comes from the beat.** What `all` does by itself has fallen: where the beat has no "rhythm", 21% of its pages have it (head 59% and 67%); thuds 11% (35% and 48%); "shadow" 17%
+  (48% and 38%). Where the beat has the word, 71 to 100% of the pages still do. The dark ending follows the beat's last sentence too: 76% if that is dark and 30% if not.
+- **`all` is close to the beat put into the past tense:** 19% of its four-word phrases are the beat's (head 3%). A page that is only shorter and plainer is no win, and no mark guards against it. To be
+  proposed to the coordinator before the gate.
+- **The guesses.** `nosense` under 5: right. `short` moves the share and not the rate: wrong, the rate rises. `ending` lowers dark endings by 10 or more: not shown (-6, from -25 to 10).
+- **Nothing shown** for `ending`, `noworn` and `hot`. The ending line and "plain" leave change 1. What stays (the people line and the length) is the arm `lean`.
+- **The 11 quiet pages with a refusal or a failed roll:** read beside head by the author, none lost its failure or its reason. The length rule stays as it is. These requests have no note of #392's yet.
+
 **Run 1b, the Resolver's side** (its own request): the Resolver and then the Narrator, for change 2's line and for section 7. At most two rounds of tuning in all.
+
+**Run 1b, written before it runs** (`beats.fsx play tune`). The Resolver step is the app's own, with its notes, repair and side questions, on the saved dice (all 72 pages roll the same again). Beats: today's
+line twice (noise); `deeds` ("who does what, who answers and how it turns out, with no scenery"); `notes` (the beat as notes for the storyteller, who adds the place, the sounds and the weather).
+Each beat is told by `head` and by `lean`. **A beat line is taken** if with `lean` it lowers `HouseRate` by more than chance (the 95% range is under 0), and if ops for each page and first
+rejections stay within twice the gap of the two heads. **Guess:** `notes` beats `deeds`, with `HouseRate` 8 to 12 under head.
 
 **Run 2, the gate,** wording frozen, once. 120 turns from 39 other stories. They share no scenario and no player's line with the tuning pages (the first split shared
 both). The Resolver and the Narrator write each page again. Arms: head, head2, change 1, changes 1 and 2, changes 1 to 3. "Head" below is the mean of the two heads,
