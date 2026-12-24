@@ -39,7 +39,7 @@ In `src/RPGGen.Core/data/Tables/`, one file a table; the types are in `Rows.fs`.
 
 | Table | Rows | Shape, as its reader asked |
 |---|---|---|
-| Threats | 73 | what is happening; what drives whoever is behind it, fit for any trade |
+| Threats | 85 | what is happening; what drives whoever is behind it, fit for any trade; where it can happen |
 | Wants, secrets | 83, 83 | a closed kind; slots `{other}` `{thing}` `{place}` |
 | Manners, trades | 75, 100 | |
 | Names | 8 sounds, 465 to 564 each | starts and ends, clumsy ones struck out |
@@ -50,13 +50,21 @@ In `src/RPGGen.Core/data/Tables/`, one file a table; the types are in `Rows.fs`.
 | Rumours | 80 | true, half or false, and what is so. No reader yet |
 | Things | 89 | plain, treasure, or gear by its SRD key; no price |
 
-`Settings` says where a row fits (empty: anywhere); `Needs` marks the few rows that need magic or gods in the world. `PlaceKind` goes when `World.PlaceKind` is in v2.
+`Settings` says where a row fits (empty: anywhere); `Needs` marks the few rows that need magic, gods or a harsh tone in the world (`Harsh`: people in chains, poisoned or forced from their homes, or the dead laid in the street; on threats only). `PlaceKind` goes when `World.PlaceKind` is in v2.
 
 ## How they were made
 
 Eight writers, each from another seed (trades, weather, water, law, custom, animals, family, crafts), drafted 2,800 rows. Two other readers scored every row and grouped those alike in shape;
 an editor kept about a third; one more read across the tables. A second round added 53 bolder rows. Two fresh readers then read the kept tables, and I took out all rows that both called
 unclear, stock or empty, and one of most pairs that both called the same idea. The brief is `spikes/tables-364/brief.md`. **All of them are one model, so they share its taste.** Ryan is the first other reader.
+
+**Threats got their settings on 24 December (#327).** Two labelled them apart: a session that knew which of #327's plans had failed, and a blind reader. A setting stays only where both named it (two rows were settled by hand). Twelve rows are new, six each for Under and Wild; the same blind reader read their last wording too, but for one reason (the moved stones). A gentle world with no magic and no gods keeps:
+
+| City | Coast | Water | Farm | Mountain | Under | Wild |
+|---|---|---|---|---|---|---|
+| 13 | 22 | 18 | 33 | 20 | 13 | 13 |
+
+A harsh world has 1 to 3 more in each. City, Under and Wild are the thin ones.
 
 ## How alike they are
 
@@ -66,7 +74,7 @@ unclear, stock or empty, and one of most pairs that both called the same idea. T
 
 | Rolled | Stories that share any | Shared on average |
 |---|---|---|
-| 1 threat of 73 | 1% | |
+| 1 threat of 73 (before they had settings; now 3% to 8% in a gentle world of one setting) | 1% | |
 | 6 wants of 83 (the first table of #327: 7 of 10) | 37% (100%) | 0.4 (4.9) |
 | 6 names of one sound | 6 to 8%; #327's mark is 10% | |
 | 5 stops on the road of 121 (before #461) | 19% | 0.2 |
