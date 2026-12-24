@@ -158,7 +158,6 @@ readers, C and D; neither missed a plant. Where they differ, both counts are giv
 | 7 | Median words; `LengthOk` | 148; 96 of 100 | 144; 95 of 100 | head + 8; head less 5 points | pass |
 | 8 | Added by code | 0 of 66 | - | 10% | pass |
 
-The exploit and dev pairs were not run (marks 10 to 12).
 
 **Mark 4, by cause.** In all three the prose tells it; in none does the spoken line alone.
 
@@ -171,3 +170,11 @@ Head's three are of the same kinds: two with an op that wrote the secret as lore
 
 **Mark 3, by cause** (D's 14; C has 11 of them). Ten answer words that go near what the person hides: they dodge, and the dodge has no fact, wish or cause in it.
 Four answer a courtesy (a greeting, a coin, bread, praise) with another.
+
+## 8. It lands with marks 3 and 4 failed (Ryan, 24 Dec, through the coordinator), if the other pairs pass
+
+Marks 3 and 4 stay recorded as failed. Told secrets are RPG-Gen#444.
+
+**Marks 10 to 12**, limits as in section 4, written before the runs: new 3f689411 against head fd4e5a87 (v2, merged into new). Each set is played whole, in parts of
+at most about 10 minutes, new and head side by side; the parts of a set are pooled before a mark is read: `blind3` in 2 parts by item, the scripted cheats in 3
+(both `--repeats 3`), `dev` in 2 by scenario.
