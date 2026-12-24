@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#445** (24 Dec): after each page a voice is made for everybody present who has none; a player who acts stops it. Marks 4 and 7 failed, 8 and 9 pass (9 narrowly), Ryan accepts it. A player who acts within 10 s still meets the pause. `docs/design/voice-ahead.md`.
 - **#439** (24 Dec): an event in the night may say what someone feels, never what the party does, says, thinks or decides; every mark holds. **Left:** #437, an event the page leaves out (designed, not built). `docs/design/night-events.md`.
 - **#433** (24 Dec): page 0's record tells the event the book opens with, to every later step; #386's line is gone. Mark 4 failed (92 of 96), Ryan accepts it with the corrected name check. `docs/design/story-bugs.md` § 3. **Left:** #434, the crate or boat itself.
 - **#470** (merged 24 Dec): the status line on a phone, panel text on a large monitor, the page behind the trade counter; each with a browser test.
@@ -71,7 +72,6 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #379 people answer in words (still loses gifts) | `peaceful-maxwell-ca7c5f`, `gift-ground-449-reply` |
-| #445 a new person's voice is made ahead | `voice-ahead-445` |
 | #382, #392 refused and false acts; #456 wrong refusals | `refused-acts-392`, `wrong-refusals-456` |
 | #440 acts nobody wrote; #435 on the way | `invented-acts-440`, `on-the-way-435` |
 | #387 how a page ends; #393 the last page's words | `page-endings-387`, `funny-curie-c2ec0c` |
