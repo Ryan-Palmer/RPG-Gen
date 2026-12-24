@@ -50,7 +50,7 @@ The 119 pages in `stories/` have no page of the first kind and 20 of the second.
 | Talk pairs, where players speak to people | 0 of 190 | 6 of 190 (3 per 100) |
 | `blind3`, both pairs (made of such lines) | 9 of 210 | 14 of 210 |
 
-- **It misses no gift in those runs:** I read every page with a new thing here that it leaves out. All are finds, wreckage, fires or loot.
+- **It misses no gift in #379's pairs:** I read every page there with a new thing here that it leaves out (for the other story runs, only the 60 drawn in section 1). All are finds, wreckage, fires or loot.
 - **The reply alone does not show a gift.** On all 6 talk pages the new thing is something washed up or lying about while somebody talks. So the reply says when to ask, and the question decides.
 
 **The question** is put in `Settle`, after the sale check and before the party's move. It reads the player's words, the beat, the reply (already joined to the beat there) and one line from code: what the party pays on this page, or that it pays nothing.
