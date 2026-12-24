@@ -88,7 +88,6 @@
     <Compile Include="Commands\CastsCommand.fs" />
     <Compile Include="Commands\JobsCommand.fs" />
     <Compile Include="Commands\GearCommand.fs" />
-    <Compile Include="Commands\AllThereCommand.fs" />
     <Compile Include="HandedSet.fs" />
     <Compile Include="Commands\HandedCommand.fs" />
     <Compile Include="Commands\UnclearCommand.fs" />

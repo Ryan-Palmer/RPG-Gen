@@ -249,27 +249,6 @@ let private newPlace (engine: Engine) (here: Location) (input: string) (beat: st
 let moveOdds (engine: Engine) agent (words: string list) (prompt: string list -> string) ct =
     askClosed engine agent QuestionPrompts.moveRule words everyOrder prompt (QuestionPrompts.moveOrders words) ct
 
-/// Did they all go (Core/AllThere.fs, #435)? Each hero in both option orders. Returns whether the waiting event is held, the odds
-/// for each hero, and the calls. Any failure tells the event. Public for the set (Eval AllThereCommand), so it measures this code.
-let askAllThere (engine: Engine) (question: AllThere.Question) ct =
-    task {
-        let! heroes =
-            question.Walking
-            |> inOrder (fun hero ->
-                askClosed
-                    engine
-                    "alltherecheck"
-                    QuestionPrompts.allThereRule
-                    AllThere.answers
-                    everyOrder
-                    (QuestionPrompts.allThereQuestion question hero)
-                    (QuestionPrompts.moveOrders AllThere.answers)
-                    ct)
-
-        let odds = heroes |> List.map (List.map fst)
-        return AllThere.holds odds, odds, heroes |> List.collect (List.map snd)
-    }
-
 /// The party-move questions for an asked Question (Core/PartyMove.fs, #182, #188): is any member still at
 /// `hereName`; when none is, have they gone or only planned; then, when gone with places made, where is it now. Returns the choice, the check (Moved false: the caller sets it) and
 /// the calls. Public for the move set (Eval MoveSet), so it measures this code.

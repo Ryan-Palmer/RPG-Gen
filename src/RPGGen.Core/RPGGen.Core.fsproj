@@ -103,7 +103,6 @@
     <Compile Include="LetGo.fs" />
     <Compile Include="BetweenHeroes.fs" />
     <Compile Include="PartyMove.fs" />
-    <Compile Include="AllThere.fs" />
     <Compile Include="CompanionCheck.fs" />
     <Compile Include="Pay.fs" />
     <Compile Include="Commands.fs" />

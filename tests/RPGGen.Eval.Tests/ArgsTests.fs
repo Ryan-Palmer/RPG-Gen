@@ -70,8 +70,6 @@ let documented =
       "sales --set blind --check"
       "gear --repeats 3 --label L"
       "gear --set blind --check"
-      "all-there --check"
-      "all-there --label L"
       "unclear --repeats 3 --label L"
       "unclear --set orders --check"
       "speakers --check"
