@@ -109,3 +109,25 @@ let unearned (denials: Denials.Denials) (accepted: (int * Op * World) list) (rej
                     | _ -> giver start world suspects op
 
                 from |> Option.bind (fun who -> reason world who op) |> Option.map (fun why -> index, why))
+
+/// The coin the members pay, and the seller gets, for a thing that was refused (#465), by position, each with its reason: nothing
+/// is bought, so nothing is paid. Only in an answer of which nothing but this coin stands: whatever else it does, a passage
+/// or a promise, may be what was paid for. `accepted` and `rejected`: as `unearned` takes them.
+let paidForNothing (denials: Denials.Denials) (accepted: (int * Op * World) list) (rejected: Op list) =
+    match accepted with
+    | [] -> []
+    | (_, _, start) :: _ ->
+        let asked = denials.Answer |> Option.map _.Ask.Person |> Option.toList
+        let sellers = rejected |> List.choose (giver start start asked)
+
+        let isPrice (_, op, _) =
+            match op with
+            | ChangeGold(who, gold) -> if gold < 0 then party start who else List.contains who sellers
+            | _ -> false
+
+        if not sellers.IsEmpty && List.forall isPrice accepted then
+            accepted
+            |> List.map (fun (index, _, _) ->
+                index, "the thing this pays for was refused, so no coin changes hands: write both or neither")
+        else
+            []

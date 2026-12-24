@@ -168,3 +168,10 @@ let takeUp (world: World) (fighters: CharacterId list) : Event list =
             let thing, made = choose now person
             events @ (made |> Option.map ItemCreated |> Option.toList) @ [ TookUp(id, thing) ]
         | _ -> events)
+
+/// Somebody just made whose look names a thing: it is theirs from the start (#467), so that when the party gets it before
+/// their first fight, no second one is made. `world`: with them and their things in it.
+let settled (world: World) (id: CharacterId) : Event list =
+    match world.Characters.TryFind id with
+    | Some person when (withLook person []).IsSome -> takeUp world [ id ]
+    | _ -> []

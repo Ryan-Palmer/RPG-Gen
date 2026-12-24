@@ -250,6 +250,20 @@ let private buys (denials: Denials) (who: CharacterId) =
         | ChangeGold(payer, gold) -> payer = who && gold < 0
         | _ -> false)
 
+/// What the members gain on the page is the very sum the others pay, `who`'s own payments aside (Mira gives Bram 5 gold,
+/// #465), but for what goes to anybody else.
+let private shared (denials: Denials) (world: World) (who: CharacterId) =
+    let gains, paid =
+        ((0L, 0L), denials.Ops)
+        ||> List.fold (fun (gains, paid) op ->
+            match op with
+            | ChangeGold(taker, gold) when gold > 0 && party world taker -> gains + int64 gold, paid
+            | ChangeGold(_, gold) when gold > 0 -> gains, paid - int64 gold
+            | ChangeGold(payer, gold) when party world payer && payer <> who -> gains, paid - int64 gold
+            | _ -> gains, paid)
+
+    gains = paid
+
 /// The page completes an open quest: its reward may be paid.
 let private completesQuest (denials: Denials) =
     denials.Ops
@@ -351,8 +365,9 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         Some $"{noAct denials world [ who ]}: no promise is made; leave the PromiseReward out"
     // A promise's payment (#251) is not judged here (#270): the promise is open in Core, whoever's act was refused and
     // whoever the words acted for.
-    // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for.
-    | ChangeGold(who, gold) when gold > 0 ->
+    // Coin for a member whose own claim was refused, or paid by a non-player the player tried to act for; not what
+    // another member gives them.
+    | ChangeGold(who, gold) when gold > 0 && not (shared denials world who) ->
         unearnedCoin denials world who
         |> Option.map (fun why -> $"{why}: no coin is gained; leave the ChangeGold out")
     | _ -> None

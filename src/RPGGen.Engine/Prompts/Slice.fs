@@ -455,6 +455,12 @@ let facts (before: World) (after: World) (events: Event list) =
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
           | Equipped(who, item) -> $"{characterName who} readies {itemName item}"
+          // Somebody made on this page may have their thing from the start (#467): told only when they fight at once.
+          | TookUp(who, _) when
+              not (before.Characters.ContainsKey who)
+              && not (after.Combat |> Option.exists (_.Order >> List.exists (fun fighter -> fighter.Id = who)))
+              ->
+              ()
           | TookUp(who, OwnThing.Thing item) -> $"{characterName who} fights with {itemName item}"
           | TookUp(who, OwnThing.BareHands) -> $"{characterName who} fights with bare hands"
           | GoldChanged(who, gold) when gold > 0 -> $"{characterName who} gains {Gold.words gold}"
