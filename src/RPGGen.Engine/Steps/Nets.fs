@@ -123,6 +123,8 @@ let all: Net list =
       acts "madeTaken" None None (drops "madetaken")
       acts "hostile" (count "hostileasked") (seconds "hostilecheck") (kept "hostiledemoted")
       acts "quest" (count "questasked") (seconds "questcheck") (kept "questheld")
+      // A reward given whole to each member (#350).
+      acts "reward" None None (kept "rewardshared")
       acts "slip" (count "slipasked") (seconds "slipcheck") (kept "slipchanged")
       // #274, #280.
       acts "sale" (count "saleasked") (seconds "salecheck") (kept "saleturned")

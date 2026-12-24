@@ -72,6 +72,7 @@
     <Compile Include="Rules/Companions.fs" />
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
+    <Compile Include="Rules/Rewards.fs" />
     <Compile Include="Rules/Decide.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Trade.fs" />
@@ -86,6 +87,7 @@
     <Compile Include="Mechanics.fs" />
     <Compile Include="Hostility.fs" />
     <Compile Include="Completion.fs" />
+    <Compile Include="HandIn.fs" />
     <Compile Include="Slips.fs" />
     <Compile Include="Sales.fs" />
     <Compile Include="PayerGear.fs" />
