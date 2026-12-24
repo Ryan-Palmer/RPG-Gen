@@ -38,7 +38,8 @@ let private sets =
       "resolver-falls"
       "resolver-conditions"
       "resolver-conditions-blind"
-      "resolver-people" ]
+      "resolver-people"
+      "resolver-people-blind" ]
 
 let private setPath (name: string) = Path.Combine(Context.repoRoot, "evals", "labelled", name + ".json")
 
@@ -196,6 +197,7 @@ let tests =
               Expect.equal (ResolverSet.setName (Some "confirm")) (Ok "resolver-confirm") "confirm"
               Expect.equal (ResolverSet.setName (Some "falls")) (Ok "resolver-falls") "falls"
               Expect.equal (ResolverSet.setName (Some "people")) (Ok "resolver-people") "people"
+              Expect.equal (ResolverSet.setName (Some "people-blind")) (Ok "resolver-people-blind") "people, unseen"
               Expect.equal (ResolverSet.setName (Some "conditions")) (Ok "resolver-conditions") "conditions (#281)"
 
               Expect.equal

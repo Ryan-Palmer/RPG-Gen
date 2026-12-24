@@ -50,11 +50,12 @@ let setName (set: string option) =
     | Some "conditions" -> Ok "resolver-conditions"
     | Some "conditions-blind" -> Ok "resolver-conditions-blind"
     | Some "people" -> Ok "resolver-people"
+    | Some "people-blind" -> Ok "resolver-people-blind"
     | Some "play" -> Ok "resolver-play"
     | Some "play-confirm" -> Ok "resolver-play-confirm"
     | Some other ->
         Error
-            $"unknown set '{other}' (use confirm, falls, conditions, conditions-blind, people, play or play-confirm, or no --set for the main set)"
+            $"unknown set '{other}' (use confirm, falls, conditions, conditions-blind, people, people-blind, play or play-confirm, or no --set for the main set)"
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)

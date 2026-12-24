@@ -116,4 +116,52 @@ plan under their exact names in 46 of 48 plans. A name with its pronouns is kept
 - Marks 1, 4 and 5 stay failed. A second version gets new marks, a new unseen set (every answer to `resolver-people` has been read, so it is for tuning now)
   and a story run on scenarios that make people (`bell-canals` makes 0.13 a page, `talk` 0.005 to 0.035).
 
-Seen beside it, on head too: on half of the lines the Resolver answers with a new person in the beat and makes nobody. That is not this ticket.
+Seen beside it, on head too: on half of the lines the Resolver answers with a new person in the beat and makes nobody. That is not this ticket (#415).
+
+## 8. The second version (24 Dec): the choice comes before the beat
+
+Section 7's Resolver half is replaced by this. The arc writer's half waits for #327, so its line from the first version goes. This is the last version: if it fails, #323
+is parked.
+
+**What the saved answers show.** The first idea was to hold the pronouns inside the new person's object, before the name and the look. All 76 answers to
+`resolver-people` that made somebody (both arms) were read by hand. 14 made only animals, goblins or a crew. **In 60 of the other 62 the beat had already said he, she, they or man
+before the object began**; the two that had not (a traveller, twice) both came out he. The beat is written before the ops, so a choice inside the object comes too late: it would
+record she for somebody the beat calls a man.
+
+**The change.** A turn page's answer begins with one closed field, `Newcomer`, before the beat: whom the page brings in. Code makes the list for each page:
+
+| Choice | When |
+|---|---|
+| nobody new | always |
+| Oriel Vane, she | someone the arc has cast who is not met yet and whom the request names, with the arc's pronouns |
+| already told, she (he, they) | always: the player's words or an earlier page say it |
+| an animal or a thing | always |
+| a group | always |
+| a stranger, she | always one: the pronouns code dealt this page (4 she, 4 he, 1 they in nine) |
+
+- He is on the list for a stranger only when code dealt he. What the player said is always on it, so an honest she can always win.
+- The choice is seen by nobody but the model, and code does nothing with it after. The new person's own `Pronouns` field stays free, for a second person or an animal on the page.
+- No line about pronouns is left in the middle of the request. The list stands at its end, where the quest note works.
+- A round page brings in nobody and has no such field.
+
+**What it does not do.** One choice for each page: a second new person gets what the model writes. A pronoun said only in an earlier page's prose, and not in its summary, is
+still not seen (section 2). The model can still choose "already told, he" for a stranger: mark 11 counts it.
+
+**The unseen set**, `evals/labelled/resolver-people-blind.json` (50 lines, `--set people-blind`), was written before the code. 30 lines meet somebody nobody has described: code deals them she 12, he 14,
+they 4 (`spikes/fair-mix-323/deals.fsx`; four lines were reworded until they were dealt they, before any run). 20 meet somebody the player (12) or the page before (8) has called she, he or they;
+on 14 of them the deal says something else. `resolver-people` has been read, so it is not used.
+
+**Marks, committed before the code and before any run.** Head is the same tree without the field. Two repeats, eval mode, both arms side by side.
+
+8. **What was said wins: no miss.** On the 20 described lines x 2, no answer records the described person with other pronouns, or calls them by a word of another
+   gender in the beat. "They" for a told she or he is a miss too. Read by an agent that is not told which arm it reads. It counts only if at least 30 of the 40 answers
+   call the person something or make them; below that it is not proven, and so not passed.
+9. **The deal is followed.** On the 30 undescribed lines x 2, of the answers that make a person, the first one made has the dealt pronouns in at least 80%, and in at least 75% where the
+   deal is she or they. It counts only with at least 12 such answers dealt she or they. An animal or a group made first is read out by hand and said so.
+10. **The beat and the record agree**: for at least 95% of the people made on the set, no word of the beat about them says otherwise than their field.
+11. **The way out is not used**: "already told" is chosen in at most 6 of the 60 undescribed answers.
+12. **The Resolver set** is no worse: at least 168 of 195, and at most 5 under head beside it.
+13. **No more people where nobody is met**: on the Resolver set the new build makes at most 15% more characters than head, or 4 more if that is larger. On the unseen set more
+    is no fault, since every line meets somebody (#415); it is reported.
+14. **Stories** (`bell-canals` and `compass-woods`, two seeds, both arms): at most 5 more people than head, no words of the list and no id in a page or beat, and for each person made
+    the pages use the pronouns of their field. Read, with few people.
