@@ -64,7 +64,11 @@ let turns =
         let pages = List.take number story.Pages
         way, row[5], $"{run}/{scenario}/{seed}/{number}/{row[4]}", row[7], (if way = "set" then withoutClubs pages else pages))
 
+// "four": only the four real cases, as the server plays them (the replay with the fix).
+let turns = if args[0] = "four" then List.truncate 4 turns else turns
+
 match args[0] with
+| "four"
 | "play" ->
     let spans = Collections.Concurrent.ConcurrentQueue<string * (string * string) list>()
 
