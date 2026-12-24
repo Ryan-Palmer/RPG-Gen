@@ -646,7 +646,8 @@ let tests =
                   "he is the one the party knows"
 
               let detail: ArcDraft.Detail =
-                  { Cast = [ entry "Rocco" ArcDraft.Person; entry oldTam ArcDraft.Person ]
+                  { Obstacle = None
+                    Cast = [ entry "Rocco" ArcDraft.Person; entry oldTam ArcDraft.Person ]
                     Beats =
                       [ { What = "He coughs."
                           Lead = "a cough"

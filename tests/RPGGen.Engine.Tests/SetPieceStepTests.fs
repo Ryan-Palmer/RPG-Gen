@@ -1,5 +1,5 @@
 /// Set pieces in play (#275): the turn's questions with fake odds, what the Resolver is told, the guards' arrival, the
-/// choice of a shape and the plot step's part, on the drowned choir.
+/// writing of an act with a set piece and the plot step's part, on the drowned choir.
 module RPGGen.Engine.Tests.SetPieceStepTests
 
 open System.Collections.Concurrent
@@ -215,7 +215,7 @@ let private turnTests =
               Expect.isEmpty outcome.Events "nothing"
           } ]
 
-// ---------- The choice of a shape ----------
+// ---------- An act written with a set piece ----------
 
 let private place key name bound : CastEntry =
     { Key = CastKey key
@@ -239,90 +239,164 @@ let private plain =
                   SetPiece = None } ] }
 
 let private choice: ArcDraft.Obstacle =
-    { Choice = "a1 chapel"
+    { Shape = "chapel"
       Setting = "chapel"
       Feature = "saint"
-      Guard = "warden" }
+      Guard = "warden"
+      Beat = "1" }
 
-/// `suits`: whether a place suits a shape, by the question asked.
-let private withFits (suits: string -> bool) (choices: Result<ArcDraft.Obstacle, string> list) (arc: Arc) =
+let private act = (StoryArc.tryAct 1 plain).Value
+
+/// An act of three beats, the first at a new place, with this obstacle.
+let private drafted (obstacle: ArcDraft.Obstacle) : ArcDraft.Detail =
+    let beat what needs : ArcDraft.NodeBeat =
+        { What = what
+          Lead = $"a sign of {what}"
+          Needs = needs }
+
+    { Obstacle = Some obstacle
+      Cast =
+        [ { Name = "Reed Church"
+            Role = "a church in the reeds"
+            Kind = ArcDraft.Place
+            Wants = ""
+            Safety = ArcDraft.Dangerous
+            Hub = ArcDraft.NotHub
+            Pronouns = None } ]
+      Beats = [ beat "a book lies open" [ "Reed Church" ]; beat "a boat drifts in" []; beat "a horn sounds" [] ] }
+
+/// The act written from these answers in turn (the last repeats). `suits`: the answer about the place, by its question.
+let private writeWith (suits: string -> bool) (answers: Result<ArcDraft.Detail, string> list) shapes =
     let prompts = ConcurrentQueue<string>()
     let noted = ConcurrentQueue<string>()
-    let allowed = ConcurrentQueue<string list>()
+    let asked = ConcurrentQueue<string>()
 
     let writer =
         { (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer with
-            Obstacle =
-                fun offered prompt _ ->
-                    allowed.Enqueue(offered |> List.map SetPieces.choiceKey)
-                    let index = min prompts.Count (choices.Length - 1)
+            Detail =
+                fun _ _ prompt _ ->
+                    let index = min prompts.Count (answers.Length - 1)
                     prompts.Enqueue prompt
-                    Task.FromResult choices[index]
+                    Task.FromResult answers[index]
             Odds =
-                fun _ _ question _ ->
+                fun agent _ question _ ->
+                    asked.Enqueue agent
+
                     QuestionPrompts.yesNoOrders
-                    |> List.map (fun order -> Some(Map [ (if suits (question order) then "YES" else "NO"), 1.0 ]))
+                    |> List.map (fun order ->
+                        let yes = agent <> "fitcheck" || suits (question order)
+                        Some(Map [ (if yes then "YES" else "NO"), 1.0 ]))
                     |> Task.FromResult
             Noted = noted.Enqueue }
 
-    let beats, guards =
-        (ArcStep.withObstacle None writer world [] 0 arc arc.Beats CancellationToken.None).Result
+    let written = (ArcStep.writeAct None writer world [] 0 plain act shapes CancellationToken.None).Result
 
-    beats, guards, List.ofSeq prompts, List.ofSeq noted, List.concat allowed
+    written, List.ofSeq prompts, List.ofSeq noted, asked |> Seq.filter ((=) "fitcheck") |> Seq.length
 
-let private withChoices choices arc =
-    let beats, guards, prompts, noted, _ = withFits (fun _ -> true) choices arc
-    beats, guards, prompts, noted
+let private write = writeWith (fun _ -> true)
 
-let private choiceTests =
+let private pieces (written: ArcStep.ActWritten) = written.Beats |> List.choose _.SetPiece
+
+let private actTests =
     testList
-        "the choice of a shape"
-        [ test "a good choice is kept; a bad one is asked once more; two bad ones leave the plain act" {
-              let kept, guards, prompts, noted = withChoices [ Ok choice ] plain
-              Expect.isSome kept.Head.SetPiece "kept"
-              Expect.equal (guards.Length, prompts.Length, noted) (1, 1, [ "setPiece drafted" ]) "one call"
+        "an act written with a set piece"
+        [ test "a good obstacle bars its beat, with its guard apart from the cast, in one call" {
+              let written, prompts, noted, fits = write [ Ok(drafted choice) ] Shapes.all
+              let written = Expect.wantOk written "an act"
+              Expect.isSome written.Beats.Head.SetPiece "at the first beat"
+              Expect.equal (pieces written).Length 1 "one"
+              Expect.equal (written.Cast |> List.map _.Name) [ "Reed Church" ] "the cast"
+              Expect.equal (written.Guards |> List.map _.Key) (pieces written).Head.Guards "its guard"
 
-              let bad =
-                  Ok
-                      { choice with
-                          Setting = "a mill, long shut" }
+              Expect.equal
+                  (prompts.Length, noted, fits)
+                  (1, [ "setPiece drafted" ], 1)
+                  "one call, one place asked about"
+          }
 
-              let again, _, prompts, _ = withChoices [ bad; Ok choice ] plain
-              Expect.isSome again.Head.SetPiece "the retry passes"
+          test "a bad obstacle is asked for once more; the act is kept without one that is still bad" {
+              let bad = Ok(drafted { choice with Setting = "mill" })
+              let written, prompts, _, _ = write [ bad; Ok(drafted choice) ] Shapes.all
+              Expect.equal (pieces (Expect.wantOk written "an act")).Length 1 "the retry passes"
               Expect.equal prompts.Length 2 "two calls"
               Expect.stringContains prompts[1] "the Setting of chapel is one of" "told why"
 
-              for failing in [ bad; Error "no answer" ] do
-                  let beats, guards, prompts, noted = withChoices [ failing ] plain
-                  Expect.equal (beats, guards, prompts.Length) (plain.Beats, [], 2) "a plain act"
+              // A second draft that is no act at all: the first one's act still stands.
+              for second in [ bad; Error "no answer" ] do
+                  let written, prompts, noted, _ = write [ bad; second ] Shapes.all
+                  let written = Expect.wantOk written "an act"
+                  Expect.equal (written.Beats.Length, prompts.Length) (3, 2) "its beats"
+                  Expect.isEmpty (pieces written) "no obstacle"
+                  Expect.isEmpty written.Guards "nor a guard"
                   Expect.stringStarts noted.Head "setPiece dropped" "noted"
           }
 
-          test "the model chooses only among the shapes that suit the place; with none, nothing is asked of it" {
-              let sceneOf key = Shapes.scene (Shapes.tryShape key).Value
-              let suits (question: string) = question.Contains(sceneOf "chapel") || question.Contains(sceneOf "thorns")
-              let kept, _, _, _, allowed = withFits suits [ Ok choice ] plain
-              Expect.isSome kept.Head.SetPiece "kept"
-              Expect.equal allowed [ "a1 chapel"; "a1 thorns" ] "the two that suit"
-
-              let beats, guards, prompts, noted, _ = withFits (fun _ -> false) [ Ok choice ] plain
-              Expect.equal (beats, guards, prompts) (plain.Beats, [], []) "a plain act, and no call"
-              Expect.equal noted [ "setPiece none fits" ] "noted"
+          test "an act whose beats fail twice is still no act" {
+              let broken = Ok { drafted choice with Beats = [] }
+              let written, prompts, _, _ = write [ broken ] Shapes.all
+              Expect.isError written "none"
+              Expect.equal prompts.Length 2 "two calls"
           }
 
-          test "at most one a story, and none without a place for it" {
-              let _, _, prompts, _ = withChoices [ Ok choice ] chapel.Arc.Value
-              Expect.isEmpty prompts "it has one"
-              let beat = { plain.Beats.Head with Needs = [] }
-              let _, _, prompts, _ = withChoices [ Ok choice ] { plain with Beats = [ beat ] }
-              Expect.isEmpty prompts "nowhere to stand"
+          test "a place of another kind is written again once, then the act goes without its obstacle" {
+              let other =
+                  { drafted choice with
+                      Cast =
+                          [ { (drafted choice).Cast.Head with
+                                Name = "Reed Hut" } ]
+                      Beats =
+                          (drafted choice).Beats
+                          |> List.map (fun beat ->
+                              { beat with
+                                  Needs = beat.Needs |> List.map (fun _ -> "Reed Hut") }) }
+
+              let suits (question: string) = question.Contains "Reed Church"
+              let written, prompts, noted, _ = writeWith suits [ Ok other; Ok(drafted choice) ] Shapes.all
+              Expect.equal (pieces (Expect.wantOk written "an act")).Length 1 "the new place suits"
+              Expect.stringContains prompts[1] "Reed Hut is not one" "told why"
+              Expect.equal noted [ "suits fired"; "suits fixed"; "setPiece drafted" ] "noted"
+
+              let written, prompts, noted, _ = writeWith suits [ Ok other ] Shapes.all
+              let written = Expect.wantOk written "an act"
+              Expect.equal (written.Beats.Length, prompts.Length) (3, 2) "its beats"
+              Expect.isEmpty (pieces written) "no obstacle"
+              Expect.equal (List.last noted) "setPiece dropped: its place is of another kind" "noted"
           }
 
-          test "the prompt shows what each shape needs and never how it is solved" {
-              let _, _, prompts, _ = withChoices [ Ok choice ] plain
+          test "with no shape on offer nothing is said of an obstacle, and none is kept" {
+              let written, prompts, noted, fits = write [ Ok(drafted choice) ] []
+              Expect.isEmpty (pieces (Expect.wantOk written "an act")) "none"
+              Expect.isEmpty noted "nothing noted"
+              Expect.equal fits 0 "nothing asked"
+              Expect.isFalse (prompts.Head.Contains "Obstacle") "not in the prompt"
+              Expect.isFalse ((Schema.arcDetail 3 []).Contains "Obstacle") "nor in the schema"
+          }
+
+          test "a story has one set piece at most" {
+              let detailed (arc: Arc) =
+                  let offered = ConcurrentQueue<int>()
+
+                  let writer =
+                      { (ArcStepTests.fakeWriter [ ArcStepTests.spine ]).Writer with
+                          Detail =
+                              fun _ shapes _ _ ->
+                                  offered.Enqueue shapes.Length
+                                  Task.FromResult(Ok(drafted choice)) }
+
+                  let world = { world with Arc = Some arc }
+                  (ArcStep.detailAct writer world [] 1 0 CancellationToken.None).Result |> ignore
+                  Seq.head offered
+
+              Expect.equal (detailed plain) Shapes.all.Length "every shape, for the first"
+              Expect.equal (detailed chapel.Arc.Value) 0 "none for a second"
+          }
+
+          test "the prompt says what each shape needs and never how it is solved" {
+              let _, prompts, _, _ = write [ Ok(drafted choice) ] Shapes.all
 
               for shape in Shapes.all do
                   Expect.stringContains prompts.Head (Shapes.gaps shape) shape.Key
+                  Expect.stringContains prompts.Head shape.MustSetting shape.Key
 
                   for part in shape.Parts do
                       Expect.isFalse (prompts.Head.Contains part.Part.Note) "not how it works"
@@ -330,28 +404,25 @@ let private choiceTests =
           }
 
           test "the schema's lists are code's, and an answer in its shape reads" {
-              let fits: SetPieces.Fit list =
-                  [ for key in [ "chapel"; "quay" ] do
-                        ({ Beat = plain.Beats.Head
-                           Shape = (Shapes.tryShape key).Value }
-                        : SetPieces.Fit) ]
+              let shapes = [ "chapel"; "quay" ] |> List.choose Shapes.tryShape
+              let text = Schema.arcDetail 3 shapes
 
-              let text = Schema.arcObstacle fits
-
-              for word in [ "a1 chapel"; "a1 quay"; "temple"; "jetty"; "saint"; "swan"; "warden"; "ferryman" ] do
+              for word in [ "chapel"; "quay"; "temple"; "jetty"; "saint"; "swan"; "warden"; "ferryman"; "3" ] do
                   Expect.stringContains text $"\"{word}\"" word
 
-              for word in [ "a1 market"; "alley"; "giant"; "porter" ] do
-                  Expect.isFalse (text.Contains $"\"{word}\"") $"{word}: of a shape that does not fit"
+              for word in [ "market"; "alley"; "porter"; "4" ] do
+                  Expect.isFalse (text.Contains $"\"{word}\"") $"{word}: not offered"
 
-              Expect.equal (Json.deserialize<ArcDraft.Obstacle>(Json.serialize choice)) (Ok choice) "round trip"
+              let detail = drafted choice
+              Expect.equal (Json.deserialize<ArcDraft.Detail>(Json.serialize detail)) (Ok detail) "round trip"
           } ]
 
 // ---------- The plot step ----------
 
 /// The story's arc with the chosen set piece, its place not in the world yet.
 let private storyArc =
-    let beats, guards, _, _ = withChoices [ Ok choice ] plain
+    let beats, guards =
+        Expect.wantOk (SetPieces.ofDraft world 0 plain.Cast plain.Beats Shapes.all choice) "a set piece"
 
     { plain with
         Beats = beats
@@ -434,4 +505,4 @@ let private plotTests =
           } ]
 
 [<Tests>]
-let tests = testList "set pieces in play (#275)" [ turnTests; choiceTests; plotTests ]
+let tests = testList "set pieces in play (#275)" [ turnTests; actTests; plotTests ]

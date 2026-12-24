@@ -53,6 +53,9 @@ type Ids =
         /// `HealerId` (#250): who here could tend a hurt member (`Care.healers`). Empty on most pages, which leaves
         /// `TendWound` out of the schema.
         Healers: string list
+        /// The shapes offered to the writer of an act (#275). Empty for most acts, which leaves `Obstacle` out of the
+        /// schema.
+        Shapes: Shapes.Shape list
     }
 
     static member Empty =
@@ -72,7 +75,8 @@ type Ids =
           Wielded = []
           Turns = []
           Promises = []
-          Healers = [] }
+          Healers = []
+          Shapes = [] }
 
     /// The spells these characters know, each once, sorted.
     static member spellsOf (world: World) (casters: CharacterId list) =
@@ -211,9 +215,11 @@ let private idEnum (ids: Ids) (dataType: Type) =
         None
 
 /// A field left out of its object when its id kind has no ids this turn, where any other field would take the whole
-/// case with it: an optional `ObstacleId` (#135). The object is then the one it was before the field existed, so the
+/// case with it: an optional `ObstacleId` (#135), an act's obstacle (#275). The object is then the one it was before the field existed, so the
 /// schema text is unchanged, and the missing field reads as None (Json.options).
-let private leftOutWhenEmpty (ids: Ids) (dataType: Type) = dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty
+let private leftOutWhenEmpty (ids: Ids) (dataType: Type) =
+    (dataType = typeof<ObstacleId option> && ids.Obstacles.IsEmpty)
+    || (dataType = typeof<ArcDraft.Obstacle option> && ids.Shapes.IsEmpty)
 
 /// The ids of one call and the union cases it hides on top of the `[<ModelHidden>]` ones (a union type and a case
 /// name: StartFight on a round page, docs/combat-rounds.md §3.1).
@@ -241,8 +247,9 @@ let private keyField (field: Reflection.PropertyInfo) =
         |> List.tryPick (fun ((keyOwner, name), keys) ->
             if keyOwner = owner && name = field.Name then Some keys else None)
 
-/// A field whose None only means "written before it existed" (#311): the model always chooses.
-let private alwaysChosen (dataType: Type) = dataType = typeof<Pronouns option>
+/// A field whose None only means "written before it existed" (#311) or "not asked for" (#275): the model always chooses.
+let private alwaysChosen (dataType: Type) =
+    dataType = typeof<Pronouns option> || dataType = typeof<ArcDraft.Obstacle option>
 
 /// Largest list the model may write (ops per page, actions, items carried by a new character).
 let maxItems = 16
@@ -619,9 +626,17 @@ let arcSpine =
 /// The places a sequel may start at (#223).
 let newPlaces = forType<ArcDraft.NewPlaces> Ids.Empty |> sizeAt [ "Places" ] 6 6
 
-/// Call 2, one act's detail: `nodes` node beats (StoryArc.nodesOf) and at most one more new cast entry than that.
-let arcDetail (nodes: int) =
-    forType<ArcDraft.Detail> Ids.Empty
+/// Call 2, one act's detail: `nodes` node beats (StoryArc.nodesOf) and at most one more new cast entry than that. With
+/// `shapes`, also the obstacle at one of the beats (#275), its nouns from their lists; without, nothing about one.
+let arcDetail (nodes: int) (shapes: Shapes.Shape list) =
+    let nouns (listOf: Shapes.Shape -> string list) = shapes |> List.collect listOf |> List.distinct
+
+    forType<ArcDraft.Detail> { Ids.Empty with Shapes = shapes }
+    |> enumAt [ "Obstacle"; "Shape" ] (shapes |> List.map _.Key)
+    |> enumAt [ "Obstacle"; "Setting" ] (nouns _.Settings)
+    |> enumAt [ "Obstacle"; "Feature" ] (nouns _.Features)
+    |> enumAt [ "Obstacle"; "Guard" ] (nouns (_.Guards >> List.map _.Noun))
+    |> enumAt [ "Obstacle"; "Beat" ] [ for number in 1..nodes -> string number ]
     |> sizeAt [ "Beats" ] nodes nodes
     |> sizeAt [ "Cast" ] 0 (nodes + 1)
     |> sizeAt [ "Beats"; "Needs" ] 0 3
@@ -639,16 +654,6 @@ let arcRoutes (beats: string list) (sites: string list) =
     |> enumAt [ "Beats"; "Beat" ] beats
     |> sizeAt [ "Beats"; "Routes" ] StoryArc.routes StoryArc.routes
     |> enumAt [ "Beats"; "Routes"; "Via" ] (sites @ [ StoryArc.anywhere ])
-
-/// The act's set piece (#275): the beat with its shape, and its nouns, from the lists of the shapes that fit.
-let arcObstacle (fits: SetPieces.Fit list) =
-    let nouns (listOf: Shapes.Shape -> string list) = fits |> List.collect (_.Shape >> listOf) |> List.distinct
-
-    forType<ArcDraft.Obstacle> Ids.Empty
-    |> enumAt [ "Choice" ] (fits |> List.map SetPieces.choiceKey)
-    |> enumAt [ "Setting" ] (nouns _.Settings)
-    |> enumAt [ "Feature" ] (nouns _.Features)
-    |> enumAt [ "Guard" ] (nouns (_.Guards >> List.map _.Noun))
 
 /// The words a reviser's fields may hold (§8), built by code from the arc and the world.
 type ReviseIds =

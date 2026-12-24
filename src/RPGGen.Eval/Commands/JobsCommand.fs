@@ -255,9 +255,9 @@ let drafts (repeats: int) (label: string) =
                                     calls.Enqueue "spine"
                                     real.Spine prompt ct
                             Detail =
-                                fun prompt ct ->
+                                fun nodes shapes prompt ct ->
                                     calls.Enqueue "detail"
-                                    real.Detail prompt ct
+                                    real.Detail nodes shapes prompt ct
                             Routes =
                                 fun beats sites prompt ct ->
                                     calls.Enqueue "routes"

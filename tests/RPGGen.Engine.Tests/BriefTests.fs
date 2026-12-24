@@ -103,9 +103,9 @@ let tests =
               let world = worldOf Samples.compass
               let arc = arcOf world
               snapshot "arc-spine-compass.txt" (ArcPrompts.spineUser None world [] (place world))
-              snapshot "arc-detail-compass.txt" (ArcPrompts.detailUser None world [] arc arc.Acts.Head)
+              snapshot "arc-detail-compass.txt" (ArcPrompts.detailUser None world [] arc arc.Acts.Head [])
               snapshot "arc-spine.schema.json" Schema.arcSpine
-              snapshot "arc-detail.schema.json" (Schema.arcDetail 3)
+              snapshot "arc-detail.schema.json" (Schema.arcDetail 3 [])
           }
 
           test "a brief: the spine's request ends with what was asked for, and the detail asks for the scale's beats" {
@@ -125,7 +125,11 @@ let tests =
                   Expect.stringContains (after.Substring before.Length) words "asked for"
 
               let arc = arcOf world
-              Expect.stringContains (ArcPrompts.detailUser None world [] arc arc.Acts.Head) "five node beats" "campaign"
+
+              Expect.stringContains
+                  (ArcPrompts.detailUser None world [] arc arc.Acts.Head [])
+                  "five node beats"
+                  "campaign"
           }
 
           test

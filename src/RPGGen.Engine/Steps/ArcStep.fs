@@ -6,6 +6,7 @@ module RPGGen.Engine.ArcStep
 open System
 open System.Threading
 open System.Threading.Tasks
+open FsToolkit.ErrorHandling
 open FSharp.Control
 open RPGGen.Core
 open RPGGen.Engine.Shared
@@ -17,12 +18,10 @@ type ArcWriter =
         /// Where a sequel may start (#223).
         Places: string -> CancellationToken -> Task<Result<ArcDraft.NewPlaces, string>>
         Spine: string -> CancellationToken -> Task<Result<ArcDraft.Spine, string>>
-        /// The act's node beats (StoryArc.nodesOf).
-        Detail: int -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
+        /// The act's node beats (StoryArc.nodesOf), and the shapes one of them may be written for (#275).
+        Detail: int -> Shapes.Shape list -> string -> CancellationToken -> Task<Result<ArcDraft.Detail, string>>
         /// The beat keys and the sites (cast names) the routes may use.
         Routes: string list -> string list -> string -> CancellationToken -> Task<Result<ArcDraft.Routes, string>>
-        /// What a set piece may be chosen from (a beat with a shape), and the prompt (#275).
-        Obstacle: SetPieces.Fit list -> string -> CancellationToken -> Task<Result<ArcDraft.Obstacle, string>>
         Revise: Schema.ReviseIds -> string -> CancellationToken -> Task<Result<ArcDraft.Revision, string>>
         /// Jobs for the hub the party is in, held by one of these ids. None: no place is asked whether it is a hub, and
         /// no job is written (#272: play has none until slice 4, when this is no longer an option).
@@ -62,10 +61,10 @@ let private run<'T> (engine: Engine) (name: string) (schema: string) (prompt: st
 let writer (engine: Engine) : ArcWriter =
     { Places = fun prompt ct -> run<ArcDraft.NewPlaces> engine "places" Schema.newPlaces prompt ct
       Spine = fun prompt ct -> run<ArcDraft.Spine> engine "spine" Schema.arcSpine prompt ct
-      Detail = fun nodes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes) prompt ct
+      Detail =
+        fun nodes shapes prompt ct -> run<ArcDraft.Detail> engine "detail" (Schema.arcDetail nodes shapes) prompt ct
       Routes =
         fun beats sites prompt ct -> run<ArcDraft.Routes> engine "routes" (Schema.arcRoutes beats sites) prompt ct
-      Obstacle = fun fits prompt ct -> run<ArcDraft.Obstacle> engine "obstacle" (Schema.arcObstacle fits) prompt ct
       Revise = fun ids prompt ct -> run<ArcDraft.Revision> engine "revise" (Schema.arcRevision ids) prompt ct
       Hooks = None
       Odds =
@@ -87,8 +86,10 @@ let writer (engine: Engine) : ArcWriter =
 let hookWriter (engine: Engine) (holders: string list) (prompt: string) (ct: CancellationToken) =
     run<SideDraft.Hooks> engine "hooks" (Schema.jobHooks holders) prompt ct
 
-/// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems.
-let twice
+/// A call checked by code, tried once more on a failure or a refusal (§6), the second time with code's problems. When
+/// that fails too, the first of the two drafts, the later first, that `settle` takes (an act without its obstacle, #275).
+let private twiceOr
+    (settle: 'draft -> Result<'made, string list>)
     (call: string -> CancellationToken -> Task<Result<'draft, string>>)
     (check: 'draft -> Result<'made, string list>)
     (prompt: string)
@@ -97,26 +98,29 @@ let twice
     let once (prompt: string) =
         task {
             let! drafted = call prompt ct
-
-            return
-                match drafted with
-                | Error error -> Error [ error ]
-                | Ok draft -> check draft
+            return drafted, drafted |> Result.mapError List.singleton |> Result.bind check
         }
 
     task {
         match! once prompt with
-        | Ok made -> return Ok made
-        | Error problems ->
+        | _, Ok made -> return Ok made
+        | first, Error problems ->
             let again =
                 prompt
                 + "\n\nYOUR LAST DRAFT HAD THESE PROBLEMS; WRITE IT AGAIN WITHOUT THEM:\n"
                 + String.concat "\n" (problems |> List.map (fun problem -> $"- {problem}"))
 
             match! once again with
-            | Ok made -> return Ok made
-            | Error problems -> return Error(String.concat "; " problems)
+            | _, Ok made -> return Ok made
+            | second, Error problems ->
+                return
+                    [ second; first ]
+                    |> List.tryPick (Result.toOption >> Option.bind (settle >> Result.toOption))
+                    |> Result.requireSome (String.concat "; " problems)
     }
+
+/// `twiceOr` with nothing to settle for.
+let twice call (check: 'draft -> Result<'made, string list>) prompt ct = twiceOr check call check prompt ct
 
 // ---------- The draft's checks (Ryan, 17 Dec: "Add beat checks") ----------
 
@@ -125,12 +129,15 @@ type Check =
     | OnePlace
     | Situation
     | UnderWay
+    /// The place written for an obstacle is of the kind it needs (#275).
+    | Suits of place: CastEntry * shape: Shapes.Shape
 
 let checkName (check: Check) =
     match check with
     | OnePlace -> "onePlace"
     | Situation -> "situation"
     | UnderWay -> "underWay"
+    | Suits _ -> "suits"
 
 /// Each check's YES threshold (both orders), from the tune set of step 1's reads (docs/design/story-arc-step1.md,
 /// spikes/phase7/beat_checks_20261217.txt), by the notebook's rule: 0.8 unless a NO is accepted there. One place:
@@ -141,25 +148,30 @@ let threshold (check: Check) =
     | OnePlace -> 0.9
     | Situation -> 0.8
     | UnderWay -> 0.8
+    | Suits _ -> SetPieces.fitThreshold
 
+/// A check's agent, rule and question.
 let private question (check: Check) (text: string) =
     match check with
-    | OnePlace -> ArcPrompts.onePlaceQuestion text
-    | Situation -> ArcPrompts.situationQuestion text
-    | UnderWay -> ArcPrompts.underWayQuestion text
+    | OnePlace -> "arccheck", ArcPrompts.checkRule, ArcPrompts.onePlaceQuestion text
+    | Situation -> "arccheck", ArcPrompts.checkRule, ArcPrompts.situationQuestion text
+    | UnderWay -> "arccheck", ArcPrompts.checkRule, ArcPrompts.underWayQuestion text
+    | Suits(place, shape) -> "fitcheck", SetPiecePrompts.fitRule, SetPiecePrompts.fitQuestion place shape
 
 let private failedWords (check: Check) =
     match check with
     | OnePlace -> ArcPrompts.onePlaceFailed
     | Situation -> ArcPrompts.situationFailed
     | UnderWay -> ArcPrompts.underWayFailed
+    | Suits(place, shape) -> ArcPrompts.suitsFailed place shape
 
 /// Whether a part passes a check: YES in both orders at the check's threshold. A failed call passes it (the draft is
 /// never held back by a check that could not be asked).
 let passes (calls: ArcWriter) (check: Check) (text: string) (ct: CancellationToken) =
     task {
         try
-            let! odds = calls.Odds "arccheck" ArcPrompts.checkRule (question check text) ct
+            let agent, rule, asked = question check text
+            let! odds = calls.Odds agent rule asked ct
             return Odds.allAtLeast (threshold check) [ "YES"; "NO" ] "YES" odds
         with
         | :? OperationCanceledException when ct.IsCancellationRequested -> return raise (OperationCanceledException ct)
@@ -195,8 +207,8 @@ let nodeParts (beats: Beat list) =
           yield name, Situation, beat.What ]
 
 /// The draft after its checks: a part that fails is redrafted once (the whole call, with the failed question named);
-/// the redraft is kept if it passes code's checks, whether or not its parts pass now (no loop). Every check that
-/// fired is noted, and whether the redraft fixed it.
+/// the redraft is kept if it passes code's checks, whether or not its parts pass now (no loop), with the checks it still
+/// fails. Every check that fired is noted, and whether the redraft fixed it.
 let private checkedDraft
     (calls: ArcWriter)
     (parts: 'made -> (string * Check * string) list)
@@ -211,7 +223,7 @@ let private checkedDraft
             calls.Noted $"{checkName check} fired"
 
         if failed.IsEmpty then
-            return made
+            return made, []
         else
             let note =
                 "\n\nSOME PARTS OF YOUR LAST DRAFT FAILED A CHECK; WRITE THE WHOLE DRAFT AGAIN WITH THEM FIXED:\n"
@@ -222,90 +234,118 @@ let private checkedDraft
                 for _, check in failed do
                     calls.Noted $"{checkName check} kept"
 
-                return made
+                return made, List.map snd failed
             | Ok remade ->
                 let! still = failures calls (parts remade) ct
-                let count check (list: (string * Check) list) = list |> List.filter (snd >> (=) check) |> List.length
 
-                for check in failed |> List.map snd |> List.distinct do
-                    let fixedCount = max 0 (count check failed - count check still)
+                let count name (list: (string * Check) list) =
+                    list |> List.filter (snd >> checkName >> (=) name) |> List.length
+
+                for name in failed |> List.map (snd >> checkName) |> List.distinct do
+                    let fixedCount = max 0 (count name failed - count name still)
 
                     for _ in 1..fixedCount do
-                        calls.Noted $"{checkName check} fixed"
+                        calls.Noted $"{name} fixed"
 
-                    for _ in 1 .. (count check failed - fixedCount) do
-                        calls.Noted $"{checkName check} kept"
+                    for _ in 1 .. (count name failed - fixedCount) do
+                        calls.Noted $"{name} kept"
 
-                return remade
+                return remade, List.map snd still
     }
 
-/// The shapes that suit each beat's place (#275): one yes/no question for each place and shape, the clear yeses kept.
-let fits (calls: ArcWriter) (arc: Arc) (beats: Beat list) (shapes: Shapes.Shape list) (ct: CancellationToken) =
-    task {
-        let placed =
-            beats
-            |> List.choose (fun beat -> StoryArc.obstaclePlace arc beat |> Option.map (fun place -> beat, place))
-
-        let! suited =
-            List.allPairs (placed |> List.map snd |> List.distinctBy _.Key) shapes
-            |> inOrder (fun (place, shape) ->
-                task {
-                    let! odds =
-                        calls.Odds "fitcheck" SetPiecePrompts.fitRule (SetPiecePrompts.fitQuestion place shape) ct
-
-                    return if SetPieces.fits odds then Some(place.Key, shape.Key) else None
-                })
-
-        return
-            [ for beat, place in placed do
-                  for shape in shapes do
-                      if List.contains (Some(place.Key, shape.Key)) suited then
-                          ({ Beat = beat; Shape = shape }: SetPieces.Fit) ]
+/// An act's node beats, as written and checked.
+type ActWritten =
+    {
+        /// One of them with the obstacle, when there is one.
+        Beats: Beat list
+        /// The new cast the beats need.
+        Cast: CastEntry list
+        /// The obstacle's guards. Not in `Cast`: no route leads to them.
+        Guards: CastEntry list
+        /// Why the act has no obstacle, when one was asked for.
+        Dropped: string option
     }
 
-/// The story's one set piece (#275), at one of these beats: the beats with it, and the cast with its guard. The beats and
-/// cast as they were when the story has one already, no beat has room for one, no shape is left for the party, no
-/// shape suits a place, or the choice fails twice: the act is then a plain one. `arc`: with the act's beats and cast in it.
-/// `about` as for `detailWith`.
-let withObstacle
+let private withoutObstacle (why: string) (written: ActWritten) =
+    { written with
+        Beats = written.Beats |> List.map (fun beat -> { beat with SetPiece = None })
+        Guards = []
+        Dropped = Some why }
+
+/// An act's node beats and their new cast (call 2), with an obstacle at one of them when `shapes` are offered (#275). An
+/// obstacle still wrong after the retry, or at a place still of the wrong kind after the checks' redraft, is dropped: an
+/// act is never lost to one.
+let writeAct
     (about: string option)
     (calls: ArcWriter)
     (world: World)
     (pages: Page list)
     (page: int)
     (arc: Arc)
-    (beats: Beat list)
+    (act: Act)
+    (shapes: Shapes.Shape list)
     (ct: CancellationToken)
-    =
-    task {
-        let sites = SetPieces.sites arc.Cast beats
-        let shapes = SetPieces.shapesFor world
+    : Task<Result<ActWritten, string>> =
+    let plain (detail: ArcDraft.Detail) =
+        StoryArc.ofDetail world page act.Number arc detail
+        |> Result.map (fun (beats, cast) ->
+            { Beats = beats
+              Cast = cast
+              Guards = []
+              Dropped = None })
 
-        if arc.Beats |> List.exists _.SetPiece.IsSome || sites.IsEmpty || shapes.IsEmpty then
-            return beats, []
-        else
-            match! fits calls arc sites shapes ct with
-            | [] ->
-                calls.Noted "setPiece none fits"
-                return beats, []
-            | fits ->
-                let! chosen =
-                    twice
-                        (calls.Obstacle fits)
-                        (SetPieces.ofDraft world page arc.Cast beats fits)
-                        (ArcPrompts.obstacleUser about world pages arc fits)
-                        ct
+    let barred (detail: ArcDraft.Detail) (written: ActWritten) =
+        match detail.Obstacle with
+        | _ when shapes.IsEmpty -> Ok written
+        // The schema always asks for one.
+        | None -> Ok(withoutObstacle "none was written" written)
+        | Some draft ->
+            SetPieces.ofDraft world page (arc.Cast @ written.Cast) written.Beats shapes draft
+            |> Result.map (fun (beats, guards) ->
+                { written with
+                    Beats = beats
+                    Guards = guards })
 
-                match chosen with
-                | Ok kept ->
-                    calls.Noted "setPiece drafted"
-                    return kept
-                | Error problem ->
-                    calls.Noted $"setPiece dropped: {problem}"
-                    return beats, []
+    let check detail = plain detail |> Result.bind (barred detail)
+
+    let settle detail =
+        plain detail
+        |> Result.map (fun written ->
+            match barred detail written with
+            | Ok written -> written
+            | Error problems -> withoutObstacle (String.concat "; " problems) written)
+
+    let write = twiceOr settle (calls.Detail (StoryArc.nodesOf world) shapes) check
+    let prompt = ArcPrompts.detailUser about world pages arc act shapes
+
+    let parts (written: ActWritten) =
+        nodeParts written.Beats
+        @ [ for beat in written.Beats do
+                match beat.SetPiece |> Option.bind _.Shape |> Option.bind Shapes.tryShape with
+                | Some shape ->
+                    for place in SetPieces.barred (arc.Cast @ written.Cast) beat |> Option.toList do
+                        "the obstacle's place", Suits(place, shape), beat.What
+                | None -> () ]
+
+    taskResult {
+        let! first = write prompt ct
+        let! written, failed = checkedDraft calls parts (fun note -> write (prompt + note) ct) first ct
+
+        let written =
+            if failed |> List.exists _.IsSuits then
+                withoutObstacle "its place is of another kind" written
+            else
+                written
+
+        if not shapes.IsEmpty then
+            match written.Dropped with
+            | Some why -> calls.Noted $"setPiece dropped: {why}"
+            | None -> calls.Noted "setPiece drafted"
+
+        return written
     }
 
-/// An act's node beats and routes (calls 2 and 3) and the story's set piece, as one `ActDetailed`. `about`: what a sequel's opening tells the
+/// An act's node beats (with the story's set piece, if it has none yet) and routes (calls 2 and 3), as one `ActDetailed`. `about`: what a sequel's opening tells the
 /// writer in place of the world's state (ArcPrompts.sequelAbout).
 let private detailWith
     (about: string option)
@@ -320,39 +360,24 @@ let private detailWith
         match world.Arc |> Option.bind (fun arc -> StoryArc.tryAct number arc |> Option.map (fun act -> arc, act)) with
         | None -> return Error $"there is no act {number}"
         | Some(arc, act) ->
-            let detailPrompt = ArcPrompts.detailUser about world pages arc act
-            let detailCheck = StoryArc.ofDetail world page number arc
-            let write = calls.Detail(StoryArc.nodesOf world)
-            let! first = twice write detailCheck detailPrompt ct
+            let hasOne = arc.Beats |> List.exists _.SetPiece.IsSome
+            let shapes = if hasOne then [] else SetPieces.shapesFor world
 
-            let! detailed =
-                match first with
-                | Error error -> Task.FromResult(Error error)
-                | Ok made ->
-                    task {
-                        let! kept =
-                            checkedDraft
-                                calls
-                                (fst >> nodeParts)
-                                (fun note -> twice write detailCheck (detailPrompt + note) ct)
-                                made
-                                ct
-
-                        return Ok kept
-                    }
-
-            match detailed with
+            match! writeAct about calls world pages page arc act shapes ct with
             | Error error -> return Error $"act {number}'s beats: {error}"
-            | Ok(nodes, added) ->
-                let cast = arc.Cast @ added
-                let beats = nodes @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
+            | Ok written ->
+                let cast = arc.Cast @ written.Cast
+
+                let beats =
+                    written.Beats @ (StoryArc.turnOf number arc |> Option.filter StoryArc.waiting |> Option.toList)
+
                 let keys = beats |> List.map (_.Key >> StoryArc.beatKey)
                 let sites = cast |> List.map _.Name
 
                 let shown =
                     { arc with
                         Cast = cast
-                        Beats = arc.Beats @ nodes }
+                        Beats = arc.Beats @ written.Beats }
 
                 let! routed =
                     twice
@@ -363,9 +388,7 @@ let private detailWith
 
                 match routed with
                 | Error error -> return Error $"act {number}'s routes: {error}"
-                | Ok beats ->
-                    let! beats, guards = withObstacle about calls world pages page shown beats ct
-                    return Ok(ActDetailed(number, beats, added @ guards))
+                | Ok beats -> return Ok(ActDetailed(number, beats, written.Cast @ written.Guards))
     }
 
 let detailAct (calls: ArcWriter) = detailWith None calls
@@ -407,7 +430,7 @@ let draftWith
                                 made
                                 ct
 
-                        return Ok kept
+                        return Ok(fst kept)
                     }
 
             match spine with
@@ -487,7 +510,8 @@ let holding (picks: Sequel.Picks) (sequel: Sequel.Sequel) (calls: ArcWriter) : A
 
     { calls with
         Spine = fun prompt ct -> calls.Spine prompt ct |> held (Sequel.heldSpine picks sequel)
-        Detail = fun nodes prompt ct -> calls.Detail nodes prompt ct |> held (Sequel.heldDetail picks sequel) }
+        Detail =
+            fun nodes shapes prompt ct -> calls.Detail nodes shapes prompt ct |> held (Sequel.heldDetail picks sequel) }
 
 /// The op that makes a cast entry (#238). The arc writer wrote its role in secret, so the role stays on the DM's side:
 /// in the cast entry and a person's Concept, which only the DM's prompts read. What the players see, its description

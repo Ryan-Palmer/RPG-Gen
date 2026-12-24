@@ -55,7 +55,8 @@ let private node what needs : ArcDraft.NodeBeat =
       Needs = needs }
 
 let private detail: ArcDraft.Detail =
-    { Cast = []
+    { Obstacle = None
+      Cast = []
       Beats =
         [ node "node-one-event" []
           node "node-two-event" [ "Salt Ledger" ]
@@ -108,17 +109,13 @@ let fakeWriter (spines: ArcDraft.Spine list) =
                 count.Value <- count.Value + 1
                 Task.FromResult(Ok spines[index])
           Detail =
-            fun _ prompt _ ->
+            fun _ _ prompt _ ->
                 asked.Enqueue("detail", prompt)
                 Task.FromResult(Ok detail)
           Routes =
             fun beats _ prompt _ ->
                 asked.Enqueue("routes", prompt)
                 Task.FromResult(Ok(routes beats))
-          Obstacle =
-            fun _ prompt _ ->
-                asked.Enqueue("obstacle", prompt)
-                Task.FromResult(Error "no obstacle here")
           Revise =
             fun _ prompt _ ->
                 asked.Enqueue("revise", prompt)
@@ -307,7 +304,11 @@ let tests =
               let again = fake.Asked |> Seq.filter (fst >> (=) "spine") |> Seq.item 1 |> snd
               Expect.stringContains again "FAILED A CHECK" "told"
               Expect.stringContains again ArcPrompts.underWayFailed "the question named"
-              Expect.equal (List.ofSeq noted) [ "underWay fired"; "underWay kept" ] "noted"
+
+              Expect.equal
+                  (noted |> Seq.filter _.StartsWith("underWay") |> List.ofSeq)
+                  [ "underWay fired"; "underWay kept" ]
+                  "noted"
           }
 
           test "the reviser's schema keeps every field outside an act break, so a reply to it reads (smoke run fault)" {

@@ -724,18 +724,13 @@ let private beats =
       beatAt "a4" false [] ]
 
 let private choice: ArcDraft.Obstacle =
-    { Choice = "a2 chapel"
+    { Shape = "chapel"
       Setting = "temple"
       Feature = "king"
-      Guard = "warden" }
+      Guard = "warden"
+      Beat = "2" }
 
-/// Every shape that the party may have, at the one beat with a place for it.
-let private fits (world: World) : SetPieces.Fit list =
-    [ for beat in SetPieces.sites cast beats do
-          for shape in SetPieces.shapesFor world do
-              ({ Beat = beat; Shape = shape }: SetPieces.Fit) ]
-
-let private made world choice = SetPieces.ofDraft world 0 cast beats (fits world) choice
+let private made world choice = SetPieces.ofDraft world 0 cast beats (SetPieces.shapesFor world) choice
 
 /// The shape with its usual nouns.
 let private usual (shape: Shapes.Shape) = Shapes.dress shape shape.Usual (CastKey "s2") "skeleton"
@@ -780,7 +775,10 @@ let private shapeTests =
     testList
         "shapes"
         [ test "an obstacle stands only at a node beat with one place, one the party has not come to" {
-              Expect.equal (SetPieces.sites cast beats |> List.map _.Key) [ BeatKey "a2" ] "only a2"
+              Expect.equal
+                  (beats |> List.map (SetPieces.barred cast >> Option.map _.Name))
+                  [ None; Some "Salt Mill"; None; None ]
+                  "only the second"
           }
 
           test "every shape is whole: sound rules, no gap left, texts of a length, its keys its own" {
@@ -905,8 +903,9 @@ let private shapeTests =
                   let problems = Expect.wantError (made Fixture.world choice) what
                   Expect.isTrue (problems |> List.exists _.Contains(words)) $"{what}: %A{problems}"
 
-              refused "another beat" "no choice 'a3 chapel'" { choice with Choice = "a3 chapel" }
-              refused "no such shape" "no choice 'a2 nope'" { choice with Choice = "a2 nope" }
+              refused "a beat at an old place" "a new one from Cast" { choice with Beat = "3" }
+              refused "no such beat" "a new one from Cast" { choice with Beat = "9" }
+              refused "no such shape" "no obstacle 'nope'" { choice with Shape = "nope" }
               refused "another shape's guard" "the Guard of chapel is one of" { choice with Guard = "wolf" }
               refused "another shape's setting" "the Setting of chapel is one of" { choice with Setting = "forest" }
               refused "a noun of its own" "the Feature of chapel is one of" { choice with Feature = "the Abbot" }

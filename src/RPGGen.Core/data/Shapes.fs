@@ -64,9 +64,7 @@ type ShapePart =
 type Shape =
     {
         Key: string
-        /// The places and stories it fits, for the model's choice.
-        Suits: string
-        /// What the place must be, for the question whether it suits a place.
+        /// What the place must be: told to the writer, and asked of the place written.
         MustSetting: string
         /// The nouns its gaps may have: the model picks one of each.
         Settings: string list
@@ -104,8 +102,6 @@ let private way deed needs words =
 /// A lamp to light under a drip, then a bell to ring and a wheel to hold at the same moment, by two people.
 let private chapel =
     { Key = "chapel"
-      Suits =
-        "Any old built place with a high roof that water has got into: a chapel, temple, tomb, guildhall or castle hall; stories of floods, drowned towns, rivers and the sea.. It needs two people to act together"
       MustSetting =
         "one large, long room or hall, with a roof well over twelve feet high and only one storey: a chapel, a temple, a great hall; not a cave, a cellar, a ship or a building of many rooms"
       Settings = [ "chapel"; "temple"; "church"; "hall" ]
@@ -201,8 +197,6 @@ let private chapel =
 /// A wall of thorns that shrinks from a statue's gaze and drinks from a basin: two lasting changes, by anybody, outdoors.
 let private thorns =
     { Key = "thorns"
-      Suits =
-        "Any outdoor journey: forest, moor, mountains, coast; stories of a fey, cursed, hidden or long-forgotten place beyond the thorns"
       MustSetting =
         "a wide outdoor place that people travel through, one that could have cliffs in it: a forest, a moor, a valley; not a building, a road or open water"
       Settings = [ "forest"; "wood"; "moor"; "valley" ]
@@ -279,8 +273,6 @@ let private thorns =
 /// A guard that follows the brightest light and will not pass under ringing chimes: its habits open the gate, indoors.
 let private draught =
     { Key = "draught"
-      Suits =
-        "Any built or dug place with a long room: crypt, temple, cellar, castle, mine, wizard's tower; stories of a vault, a prison, a tomb or a secret way in"
       MustSetting =
         "one long indoor or underground room or passage with walls, a floor and a roof: a crypt, a cellar, a throne room; not a whole building"
       Settings = [ "crypt"; "cellar"; "hall"; "chamber"; "cavern"; "passage"; "tunnel" ]
@@ -355,8 +347,6 @@ let private draught =
 /// A frozen pulley to thaw and a dish to weigh down, by anybody: a door off a street or market.
 let private market =
     { Key = "market"
-      Suits =
-        "any built-up place in the open air in a town or village: a street, market, alley, square or yard; stories of a hidden yard, a back way, a secret house or a thief's trail. Not a room, a cellar, open country or a waterside"
       MustSetting =
         "an open-air place between buildings in a town: a market, an alley, a square; not a building, a room, a whole town or a waterside"
       Settings = [ "market"; "street"; "lane"; "alley"; "square"; "yard" ]
@@ -430,8 +420,6 @@ let private market =
 /// A sleeping figurehead to wake and an eel to get off the rudder, by anybody: a barge at a quay or pier.
 let private quay =
     { Key = "quay"
-      Suits =
-        "any open-air place where a boat can tie up, of wood or stone: a quay, pier, wharf, landing, jetty or canal side; stories of smugglers, ferries, islands, rivers and the sea. Not a ship at sea, a cave, a building, or a street away from the water"
       MustSetting =
         "an open-air place where a boat can tie up: a wharf, a pier, a landing; not a boat, a building, a street or the water itself"
       Settings = [ "wharf"; "quay"; "pier"; "jetty"; "landing"; "dock" ]

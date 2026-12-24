@@ -741,7 +741,8 @@ let heldSpine (picks: Picks) (sequel: Sequel) (spine: ArcDraft.Spine) : ArcDraft
 let heldDetail (picks: Picks) (sequel: Sequel) (detail: ArcDraft.Detail) : ArcDraft.Detail =
     let back = returning picks sequel
 
-    { Cast = newCast back sequel detail.Cast
+    { Obstacle = detail.Obstacle
+      Cast = newCast back sequel detail.Cast
       Beats =
         detail.Beats
         |> List.map (fun beat ->

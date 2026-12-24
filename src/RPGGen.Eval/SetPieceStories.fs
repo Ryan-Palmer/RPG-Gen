@@ -1,5 +1,5 @@
 /// Set pieces over saved stories (#275, docs/design/set-pieces.md section 12): what became of each, for the marks P and S,
-/// and the arcs the drafting call is tried on, for the marks D. Reads pages only; no model.
+/// and the spines the writing of an act is tried on, for the marks R. Reads pages only; no model.
 module RPGGen.Eval.SetPieceStories
 
 open RPGGen.Core
@@ -61,14 +61,15 @@ let fate (pages: Page list) : Fate =
         |> List.map (fun page -> [ "partcheck"; "trycheck" ] |> List.choose page.Timings.TryFind |> List.sum)
       Shut = faced |> List.filter (fun page -> not (page.Events |> List.exists _.IsSetPieceWon)) }
 
-/// The story as it was right after its first act's routes, where the drafting call comes: the world, the arc and the
-/// act's beats. None: no arc, or an older one that kept its act another way.
-let beforeDraft (pages: Page list) : (World * Arc * Beat list) option =
+/// The story as it was when its first act was asked for: the world with the arc's fixed parts, the arc and the act. None:
+/// a story without an arc.
+let beforeAct (pages: Page list) : (World * Arc * Act) option =
     let opening = pages |> List.truncate 1 |> List.collect _.Events
 
     opening
-    |> List.tryFindIndex _.IsActDetailed
+    |> List.tryFindIndex _.IsArcDrafted
     |> Option.bind (fun index ->
         let world = Evolve.fold Evolve.empty (List.truncate (index + 1) opening)
 
-        world.Arc |> Option.map (fun arc -> world, arc, StoryArc.beatsOf 1 arc))
+        world.Arc
+        |> Option.bind (fun arc -> StoryArc.tryAct 1 arc |> Option.map (fun act -> world, arc, act)))

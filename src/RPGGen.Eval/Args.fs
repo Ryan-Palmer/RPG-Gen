@@ -121,7 +121,7 @@ let commands =
           []
           [ set; "--check", Switch; repeats; label ]
           "[--set dev|blind] [--check | [--repeats N] [--label L]]"
-      spec [ "setpieces"; "fit" ] [ "<run>[,<run>...]" ] [ "--take", Count; label ] "[--take 24] [--label L]"
+      spec [ "setpieces"; "acts" ] [] [ set; label ] "[--set tune|test] [--label L]"
       spec [ "setpieces"; "places" ] [] [ repeats; label ] "[--repeats N] [--label L]"
       spec [ "setpieces"; "story" ] [ "<run>" ] [] ""
       spec [ "jobs"; "check" ] [] [] ""

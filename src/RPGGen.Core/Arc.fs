@@ -95,10 +95,27 @@ module ArcDraft =
           Lead: string
           Needs: string list }
 
+    /// The act's set piece (#275): closed choices, from enums of code's lists.
+    type Obstacle =
+        {
+            /// A shape's key.
+            Shape: string
+            /// Three nouns of the shape's written lists.
+            Setting: string
+            Feature: string
+            Guard: string
+            /// The beat it bars, by its number in the draft: "1" is the first.
+            Beat: string
+        }
+
     /// Call 2: one act's node beats and the new cast they need.
     type Detail =
-        { Cast: Cast list
-          Beats: NodeBeat list }
+        {
+            /// Asked for only when shapes are offered. Before the beats, so that one of them is written for it.
+            Obstacle: Obstacle option
+            Cast: Cast list
+            Beats: NodeBeat list
+        }
 
     type Route =
         {
@@ -108,17 +125,6 @@ module ArcDraft =
         }
 
     type BeatRoutes = { Beat: string; Routes: Route list }
-
-    /// The act's set piece (#275): closed choices, and a noun for each gap of the shape.
-    type Obstacle =
-        {
-            /// A beat and a shape that suits its place (`SetPieces.choiceKey`), from an enum.
-            Choice: string
-            /// Three nouns of the shape's written lists, from enums.
-            Setting: string
-            Feature: string
-            Guard: string
-        }
 
     /// Call 3: routes for each beat of the act (field Beat is a beat key, from an enum).
     type Routes = { Beats: BeatRoutes list }

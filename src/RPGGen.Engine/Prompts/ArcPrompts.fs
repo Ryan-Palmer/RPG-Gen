@@ -223,8 +223,29 @@ let private countWord (count: int) =
     | 5 -> "five"
     | other -> string other
 
+/// What an act's writer is told of the obstacles on offer (#275, docs/design/set-pieces.md section 14): nothing when
+/// there are none, so the request is then the one it was.
+let private obstacleLines (shapes: Shapes.Shape list) =
+    let oneOf = String.concat ", "
+
+    [ if not shapes.IsEmpty then
+          "- Obstacle: a ready-made obstacle that bars the way at the place of one beat; the party must get past it to reach what the beat holds. Shape: the one that belongs best in this story, of these:"
+
+          for shape in shapes do
+              $"  - {shape.Key}. It needs this kind of place: {shape.MustSetting}. What the party sees there: {Shapes.gaps shape} Setting, one of: {oneOf shape.Settings}. Feature, one of: {oneOf shape.Features}. Guard, one of: {oneOf (shape.Guards |> List.map _.Noun)}."
+
+          "  Setting: the word that says best what the place is. Feature and Guard: the ones that belong best at the place and in the story. Beat: the number of the beat whose place it bars, 1 for the first."
+          "  Write that beat for it. Its Needs names exactly one place: a new one in Cast, of the kind the obstacle needs, that belongs in this story as much as every other place. The beat says what waits there, past the obstacle; neither the beat nor the place's Role tells of the obstacle." ]
+
 /// Call 2, one act's node beats, with the story so far and the arc's fixed parts in view.
-let detailUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (act: Act) =
+let detailUser
+    (about: string option)
+    (world: World)
+    (pages: Page list)
+    (arc: Arc)
+    (act: Act)
+    (shapes: Shapes.Shape list)
+    =
     let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue "(none yet)"
 
     String.concat
@@ -238,7 +259,8 @@ let detailUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield
               $"- Beats: {countWord (StoryArc.nodesOf world)} node beats, different from each other, each a way toward the turning point that does not need the others. What: one page-sized sentence saying what happens or what is there, in one place; never what the party does, finds, discovers or decides. Lead: what points the party there. Needs: the cast names it needs (a person, a creature, a place, a thing)."
           yield
-              "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none." ]
+              "- Cast: only new people, creatures, places and things the beats need that the cast does not hold yet (Name, Role, Kind, Wants, Safety, Hub, Pronouns as before); an empty list if none."
+          yield! obstacleLines shapes ]
 
 /// Call 3, routes: three for each of these beats, each sited on a cast name or anywhere.
 let routesUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (beats: Beat list) =
@@ -253,44 +275,6 @@ let routesUser (about: string option) (world: World) (pages: Page list) (arc: Ar
           yield! beats |> List.map (fun beat -> $"- [{StoryArc.beatKey beat.Key}] {beat.What} (lead: {beat.Lead})")
           yield
               "Each route: Text, one sentence saying what the party could see, hear, find or be told that points toward the beat without stating it; Via, the cast name where the clue is, or anywhere for a rumour, a letter or a sign that can reach the party wherever they are. Put the three routes of a beat in different places, at least one of them anywhere or where the party already is." ]
-
-/// The set-piece call (#275, docs/design/set-pieces.md section 13), after an act's routes: which beat with which hand-made
-/// shape, of those that suit each other, and which of its listed nouns make it part of the story.
-let obstacleUser (about: string option) (world: World) (pages: Page list) (arc: Arc) (fits: SetPieces.Fit list) =
-    String.concat
-        "\n"
-        [ yield! knownWithParty about world pages
-          yield ""
-          yield "THE STORY'S SHAPE:"
-          yield arcText arc
-          yield ""
-          yield
-              "WRITE NOW: choose an obstacle that bars the way to one of these beats, at the beat's place. The choices:"
-
-          for fit in fits do
-              let place =
-                  StoryArc.obstaclePlace arc fit.Beat
-                  |> Option.map (fun place -> $"{place.Name} ({place.Role})")
-                  |> Option.defaultValue ""
-
-              yield $"- [{SetPieces.choiceKey fit}] the {fit.Shape.Key} obstacle at {place}. Behind it: {fit.Beat.What}"
-
-          yield ""
-          yield "The obstacles, with gaps for you to fill:"
-
-          for shape in fits |> List.map _.Shape |> List.distinctBy _.Key do
-              let oneOf = String.concat ", "
-              yield $"- {shape.Key}. It suits {shape.Suits}. What the party sees: {Shapes.gaps shape}"
-              yield $"  Setting, one of: {oneOf shape.Settings}."
-              yield $"  Feature, one of: {oneOf shape.Features}."
-              yield $"  Guard, one of: {oneOf (shape.Guards |> List.map _.Noun)}."
-
-          yield ""
-          yield "Choice: the one that belongs best in this story."
-          yield
-              "Setting: the one of that obstacle's settings that says best what the beat's place is, by its description."
-          yield "Feature: the one of that obstacle's features that belongs best at the place and in the story."
-          yield "Guard: the one of that obstacle's guards who belongs best at the place and in the story." ]
 
 /// Jobs for the hub the party is in (#272, docs/design/side-quests-in-play.md section 5). Words only, until the party
 /// takes one.
@@ -429,6 +413,10 @@ let situationFailed =
 
 let underWayFailed =
     "nothing is already under way: write something happening in front of the party (someone in trouble, a threat arriving, a quarrel, a theft)"
+
+/// What the redraft is told when the place written for an obstacle is of another kind (#275).
+let suitsFailed (place: CastEntry) (shape: Shapes.Shape) =
+    $"the {shape.Key} obstacle needs this kind of place: {shape.MustSetting}. {place.Name} is not one: give that beat a new place that is, or choose another obstacle"
 
 // ---------- Side questions ----------
 

@@ -231,10 +231,14 @@ let private work (parsed: Args.Parsed) : Result<unit -> int, string> =
             Ok(fun () -> SetPiecesCommand.check set)
         | _, true -> Error "--check asks nothing: no --repeats or --label"
         | set, false -> Ok(fun () -> Context.wait (SetPiecesCommand.run set (count "--repeats" 3) label))
-    // Set pieces in play (#275): the choice of a shape on a saved run's arcs, and what became of each in a run (no model).
-    | [ "setpieces"; "fit" ], [ run ] ->
-        let label = text "--label" |> Option.defaultValue "setpieces-fit"
-        Ok(fun () -> Context.wait (SetPiecesCommand.fit run (count "--take" 24) label))
+    // Set pieces in play (#275): first acts written with and without one, and what became of each in a run (no model).
+    | [ "setpieces"; "acts" ], [] ->
+        let label = text "--label" |> Option.defaultValue "setpieces-acts"
+
+        match text "--set" |> Option.defaultValue "tune" with
+        | "tune"
+        | "test" as set -> Ok(fun () -> Context.wait (SetPiecesCommand.acts set label))
+        | other -> Error $"unknown set of spines '{other}' (tune or test)"
     | [ "setpieces"; "places" ], [] ->
         let label = text "--label" |> Option.defaultValue "setpieces-places"
         Ok(fun () -> Context.wait (SetPiecesCommand.places (count "--repeats" 1) label))

@@ -95,7 +95,8 @@ let private node what needs : ArcDraft.NodeBeat =
       Needs = needs }
 
 let private detail: ArcDraft.Detail =
-    { Cast = [ cast "Customs Ledger" ArcDraft.Thing "a ledger with a false entry" ]
+    { Obstacle = None
+      Cast = [ cast "Customs Ledger" ArcDraft.Thing "a ledger with a false entry" ]
       Beats =
         [ node "Old Tam admits he saw a barge at night." [ "Old Tam" ]
           node "The ledger shows a false entry." [ "Customs Ledger" ]

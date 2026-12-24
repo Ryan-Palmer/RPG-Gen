@@ -422,17 +422,16 @@ let shapesFor (world: World) : Shapes.Shape list =
     | [] -> able |> List.sortBy (fun shape -> used |> List.findIndexBack ((=) shape.Key)) |> List.truncate 1
     | fresh -> fresh
 
-/// The beats an obstacle may stand at: waiting node beats with exactly one place among their needs, one that is not in the
-/// world yet, so that the party meets it as they arrive. Another beat may need the place too: it happens in front of the shut way.
-let sites (cast: CastEntry list) (beats: Beat list) : Beat list =
-    beats
-    |> List.filter (fun beat ->
-        not beat.Turn
-        && StoryArc.waiting beat
-        && beat.SetPiece.IsNone
-        && (match cast |> List.filter (fun entry -> entry.Kind = CastPlace && List.contains entry.Key beat.Needs) with
-            | [ place ] -> place.Bound.IsNone
-            | _ -> false))
+/// The place an obstacle at this beat would bar: the one place a waiting node beat needs, not in the world yet, so that
+/// the party meets the obstacle as they arrive. This is the only rule about where such a place comes from (#327).
+let barred (cast: CastEntry list) (beat: Beat) : CastEntry option =
+    if beat.Turn || not (StoryArc.waiting beat) then
+        None
+    else
+        cast
+        |> List.filter (fun entry -> entry.Kind = CastPlace && List.contains entry.Key beat.Needs)
+        |> List.tryExactlyOne
+        |> Option.filter _.Bound.IsNone
 
 /// A guard's stat block: the strongest of its kind whose XP fits a moderate fight for this party.
 let blockFor (world: World) (kind: Shapes.GuardKind) : string option =
@@ -445,36 +444,39 @@ let blockFor (world: World) (kind: Shapes.GuardKind) : string option =
     let fitting = Encounter.fitting (Encounter.budget Moderate world) |> List.map _.Key
     blocks |> List.tryFind (fun block -> List.contains block fitting)
 
-/// A shape that suits the place of a beat (`SetPiecePrompts.fitQuestion`).
-type Fit = { Beat: Beat; Shape: Shapes.Shape }
-
-let choiceKey (fit: Fit) = $"{StoryArc.beatKey fit.Beat.Key} {fit.Shape.Key}"
-
-/// The writer's choice among `fits` as its beat's set piece, with the guard it adds to the cast. Every problem is a line, for the retry.
+/// The writer's obstacle (one of `shapes`) as its beat's set piece, with the guard it adds to the cast. Every problem is
+/// a line, for the retry. `beats`: the act's node beats, as drafted.
 let ofDraft
     (world: World)
     (page: int)
     (cast: CastEntry list)
     (beats: Beat list)
-    (fits: Fit list)
+    (shapes: Shapes.Shape list)
     (draft: ArcDraft.Obstacle)
     : Result<Beat list * CastEntry list, string list> =
-    /// The listed noun chosen for a gap of this shape.
-    let listed (shape: Shapes.Shape) gap nouns chosen =
-        let all = String.concat ", " nouns
-
-        List.contains chosen nouns |> Result.requireTrue $"the {gap} of {shape.Key} is one of: {all}"
-
     validation {
-        let! fit =
-            fits
-            |> List.tryFind (fun fit -> choiceKey fit = draft.Choice)
-            |> Result.requireSome $"there is no choice '{draft.Choice}'"
+        let! shape =
+            shapes
+            |> List.tryFind (fun shape -> shape.Key = draft.Shape)
+            |> Result.requireSome $"there is no obstacle '{draft.Shape}'"
 
-        let shape = fit.Shape
-        let! _ = listed shape "Setting" shape.Settings draft.Setting
-        and! _ = listed shape "Feature" shape.Features draft.Feature
-        and! _ = listed shape "Guard" (shape.Guards |> List.map _.Noun) draft.Guard
+        /// The listed noun chosen for a gap of this shape.
+        let listed gap nouns chosen =
+            let all = String.concat ", " nouns
+
+            List.contains chosen nouns |> Result.requireTrue $"the {gap} of {shape.Key} is one of: {all}"
+
+        let! _ = listed "Setting" shape.Settings draft.Setting
+        and! _ = listed "Feature" shape.Features draft.Feature
+        and! _ = listed "Guard" (shape.Guards |> List.map _.Noun) draft.Guard
+
+        and! beat =
+            List.indexed beats
+            |> List.tryFind (fun (index, _) -> string (index + 1) = draft.Beat)
+            |> Option.map snd
+            |> Option.filter (barred cast >> Option.isSome)
+            |> Result.requireSome
+                $"the obstacle is at beat {draft.Beat}, so that beat's Needs must name exactly one place, a new one from Cast"
 
         let guard = shape.Guards |> List.find (fun guard -> guard.Noun = draft.Guard)
         let! block = blockFor world guard.Kind |> Result.requireSome $"no {guard.Noun} fits this party"
@@ -511,6 +513,6 @@ let ofDraft
 
         return
             beats
-            |> List.map (fun beat -> if beat.Key = fit.Beat.Key then { beat with SetPiece = Some piece } else beat),
+            |> List.map (fun other -> if other.Key = beat.Key then { other with SetPiece = Some piece } else other),
             [ entry ]
     }

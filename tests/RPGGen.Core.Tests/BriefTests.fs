@@ -52,7 +52,8 @@ let spine: ArcDraft.Spine =
       Acts = [ act 1; act 2; act 3 ] }
 
 let private detail count : ArcDraft.Detail =
-    { Cast = []
+    { Obstacle = None
+      Cast = []
       Beats =
         [ for number in 1..count do
               { What = $"beat {number}"

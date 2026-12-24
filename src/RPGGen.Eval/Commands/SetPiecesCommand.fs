@@ -179,29 +179,6 @@ let story (run: string) =
         printfn "%d pages with the way shut: %s" sheet.Length file
         0
 
-/// The set piece as a reader sees it: what the players may read first, then the DM's notes.
-let private sheetOf (story: string) (arc: Arc) (beats: Beat list) =
-    match beats |> List.tryPick (fun beat -> beat.SetPiece |> Option.map (fun piece -> beat, piece)) with
-    | None -> $"## {story}\n\nNo obstacle.\n"
-    | Some(beat, piece) ->
-        let place = StoryArc.obstaclePlace arc beat
-
-        String.concat
-            "\n"
-            [ yield $"## {story}\n\n**The story:** {arc.Throughline}"
-              yield! place |> Option.map (fun place -> $"\n**The place:** {place.Name}, {place.Role}") |> Option.toList
-              yield $"\n**What waits behind the obstacle:** {beat.What}"
-              yield $"\n**What the party sees:** {piece.Situation}\n\n**Clues at the place:**"
-              yield! piece.Parts |> List.collect (fun part -> part.Hint.Clues |> List.map (fun clue -> $"- {clue}"))
-              yield "\n**The DM's notes:**"
-
-              for part in piece.Parts do
-                  yield $"- To be true: {part.Effect}. {part.Note} (Lesson: {part.Hint.Lesson})"
-
-              yield $"- Together, by two people: {not piece.Teams.IsEmpty}"
-              yield! piece.Alarm |> List.mapi (fun index step -> $"- Alarm {index + 1}: {step}")
-              yield "" ]
-
 /// One place of the fit question's tuning set (`evals/setpieces/places.json`), as the cast has it, and whether each shape
 /// suits it: YES, NO or EITHER (not scored).
 type private PlaceItem =
@@ -215,32 +192,6 @@ let private placeItems () =
     |> File.ReadAllText
     |> Json.deserialize<PlaceItem list>
     |> Result.defaultWith failwith
-
-/// A name's or a description's words, to compare: no case, punctuation or articles.
-let private wordsOf (text: string) =
-    text.ToLowerInvariant()
-    |> String.map (fun letter -> if System.Char.IsLetterOrDigit letter then letter else ' ')
-    |> _.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)
-    |> Array.filter (fun word -> not (List.contains word [ "a"; "an"; "the" ]))
-    |> String.concat " "
-
-/// The first acts that are new to the fit question: no place of theirs shares its name or its description with the tuning
-/// set or with an act before it (section 13: the first fit test ran on the tuning places by mistake).
-let private unseen (acts: (string * (World * Arc * Beat list)) list) =
-    let tuned = placeItems () |> List.collect (fun item -> [ wordsOf item.Place; wordsOf item.Role ])
-
-    ((Set.ofList tuned, []), acts)
-    ||> List.fold (fun (seen, kept) (story, (world, arc, beats)) ->
-        let texts =
-            SetPieces.sites arc.Cast beats
-            |> List.choose (StoryArc.obstaclePlace arc)
-            |> List.collect (fun place -> [ wordsOf place.Name; wordsOf place.Role ])
-
-        if texts |> List.exists seen.Contains then
-            seen, kept
-        else
-            Set.union seen (Set.ofList texts), kept @ [ story, (world, arc, beats) ])
-    |> snd
 
 /// `setpieces places`: the question whether a shape suits a place (section 13), on the tuning set, `repeats` times.
 let places (repeats: int) (label: string) =
@@ -335,32 +286,108 @@ let places (repeats: int) (label: string) =
         return 0
     }
 
-/// `setpieces fit <run>[,<run>...]`: the choice of a shape for the first act of the runs' first `take` stories that have a
-/// place for a set piece, once each, as play makes it (marks F1b and F5; `fits.md` for the reader of F2b to F4b).
-let fit (runs: string) (take: int) (label: string) =
+// ---------- `setpieces acts`: the last test (section 14) ----------
+
+/// One story of `evals/setpieces/spines.json`.
+type private Spine =
+    { Set: string
+      Run: string
+      Story: string
+      World: string }
+
+/// One act as written by one side: "head" (no shape on offer, which is head's own request) or "new".
+type private Written =
+    {
+        Story: string
+        Arm: string
+        /// None: no act after the retry.
+        Act: ArcStep.ActWritten option
+        Error: string option
+        /// Each answer of the detail call, in order, and what head's own checks said of it.
+        Replies:
+            {| Draft: ArcDraft.Detail option
+               Problems: string list |} list
+        Noted: string list
+        Seconds: float
+    }
+
+/// Accepted by head's own checks within two tries (mark R6).
+let private accepted (written: Written) = written.Replies |> List.truncate 2 |> List.exists _.Problems.IsEmpty
+
+let private shapeOf (written: Written) =
+    written.Act |> Option.bind (_.Beats >> List.tryPick (_.SetPiece >> Option.bind _.Shape))
+
+/// An act for a reader who is told nothing of obstacles or builds: its beats and their places.
+let private plainSheet (arc: Arc) (written: Written) =
+    match written.Act with
+    | None -> "(no act)"
+    | Some act ->
+        let cast = arc.Cast @ act.Cast
+
+        [ for index, beat in List.indexed act.Beats do
+              $"{index + 1}. {beat.What}"
+
+              for entry in cast do
+                  if entry.Kind = CastPlace && List.contains entry.Key beat.Needs then
+                      $"   - Place: {entry.Name}. {entry.Role}" ]
+        |> String.concat "\n"
+
+/// The set piece as a reader sees it: what the players may read first, then the DM's notes.
+let private obstacleSheet (world: World) (arc: Arc) (act: ArcStep.ActWritten) =
+    [ for beat in act.Beats do
+          match beat.SetPiece with
+          | None -> ()
+          | Some piece ->
+              $"**The world:** {world.Bible.Title}. {world.Bible.Genre}\n\n**The story:** {arc.Throughline}\n"
+
+              for entry in arc.Cast @ act.Cast do
+                  if entry.Kind = CastPlace && List.contains entry.Key beat.Needs then
+                      $"**The place:** {entry.Name}, {entry.Role}\n"
+
+              $"**What waits behind the obstacle:** {beat.What}\n\n**What the party sees:** {piece.Situation}\n\n**Clues at the place:**"
+
+              for part in piece.Parts do
+                  for clue in part.Hint.Clues do
+                      $"- {clue}"
+
+              "\n**The DM's notes:**"
+
+              for part in piece.Parts do
+                  $"- To be true: {part.Effect}. {part.Note} (Lesson: {part.Hint.Lesson})"
+
+              $"- Together, by two people: {not piece.Teams.IsEmpty}" ]
+    |> String.concat "\n"
+
+/// `setpieces acts [--set tune|test]`: each story's first act written twice from its spine, once with no obstacle asked
+/// for and once with one, for the marks R1 to R6. `blind.md` has both acts of each story in a random order (which is
+/// which: `key.json`), `obstacles.md` the obstacles.
+let acts (set: string) (label: string) =
     task {
+        let spines =
+            Path.Combine(Context.repoRoot, "evals", "setpieces", "spines.json")
+            |> File.ReadAllText
+            |> Json.deserialize<Spine list>
+            |> Result.defaultWith failwith
+            |> List.filter (fun spine -> spine.Set = set)
+
         let read =
-            runs.Split ','
-            |> Array.toList
-            |> List.traverseResultM (fun run ->
-                storiesOf run |> Result.map (List.map (fun (story, pages) -> $"{run} {story}", pages)))
-            |> Result.map List.concat
+            spines
+            |> List.map _.Run
+            |> List.distinct
+            |> List.traverseResultM (fun run -> storiesOf run |> Result.map (fun stories -> run, Map.ofList stories))
 
         match read with
         | Error error ->
             eprintfn "%s" error
             return 2
-        | Ok stories ->
-            let ready =
-                stories
-                |> List.choose (fun (story, pages) ->
-                    SetPieceStories.beforeDraft pages
-                    |> Option.filter (fun (_, arc, beats) -> not (SetPieces.sites arc.Cast beats).IsEmpty)
-                    |> Option.map (fun start -> story, start))
-                |> unseen
-                |> List.truncate take
+        | Ok runs ->
+            let runs = Map.ofList runs
 
-            printfn "%d first acts with places new to the question" ready.Length
+            let starts =
+                spines
+                |> List.map (fun spine ->
+                    let pages = runs[spine.Run] |> Map.find spine.Story
+                    spine.Story, (SetPieceStories.beforeAct pages).Value)
 
             use http = Cassette.httpClient Cassette.Live
             let engine = Shared.create http Llm.defaults
@@ -368,88 +395,137 @@ let fit (runs: string) (take: int) (label: string) =
             Directory.CreateDirectory folder |> ignore
             let! mode = ModelGuard.detect "before the run"
 
-            let! drafts =
-                ready
+            let write (story: string) (world: World, arc: Arc, act: Act) (arm: string) (shapes: Shapes.Shape list) =
+                task {
+                    let replies = ConcurrentQueue<Result<ArcDraft.Detail, string>>()
+                    let noted = ConcurrentQueue<string>()
+                    let play = ArcStep.writer engine
+
+                    let writer =
+                        { play with
+                            Detail =
+                                fun nodes shapes prompt ct ->
+                                    task {
+                                        let! reply = play.Detail nodes shapes prompt ct
+                                        replies.Enqueue reply
+                                        return reply
+                                    }
+                            Noted = noted.Enqueue }
+
+                    let clock = System.Diagnostics.Stopwatch.StartNew()
+                    let! made = ArcStep.writeAct None writer world [] 0 arc act shapes CancellationToken.None
+
+                    let written =
+                        { Story = story
+                          Arm = arm
+                          Act = Result.toOption made
+                          Error =
+                            match made with
+                            | Ok _ -> None
+                            | Error error -> Some error
+                          Replies =
+                            replies
+                            |> List.ofSeq
+                            |> List.map (fun reply ->
+                                {| Draft = Result.toOption reply
+                                   Problems =
+                                    match
+                                        reply
+                                        |> Result.mapError List.singleton
+                                        |> Result.bind (StoryArc.ofDetail world 0 act.Number arc)
+                                    with
+                                    | Ok _ -> []
+                                    | Error problems -> problems |})
+                          Noted = List.ofSeq noted
+                          Seconds = clock.Elapsed.TotalSeconds }
+
+                    Jsonl.append (Path.Combine(folder, "acts.jsonl")) written
+                    let shape = shapeOf written |> Option.defaultValue "-"
+
+                    printfn
+                        "%s %s: %s, %d calls, %.1f s %A"
+                        story
+                        arm
+                        shape
+                        written.Replies.Length
+                        written.Seconds
+                        written.Noted
+
+                    return written
+                }
+
+            let! written =
+                starts
                 |> TaskSeq.ofList
-                |> TaskSeq.mapAsync (fun (story, (world, arc, beats)) ->
+                |> TaskSeq.mapAsync (fun (story, start) ->
                     task {
                         do! ModelGuard.ensure (ModelGuard.live mode) $"before {story}"
-                        let clock = System.Diagnostics.Stopwatch.StartNew()
-
-                        let play = ArcStep.writer engine
-                        // Every reply and why it was refused, a dropped draft's too (22 Dec: they had to be read from
-                        // LM Studio's log).
-                        let replies = ConcurrentQueue<Result<ArcDraft.Obstacle, string>>()
-                        let noted = ConcurrentQueue<string>()
-                        let offered = ConcurrentQueue<string list>()
-
-                        let writer =
-                            { play with
-                                Obstacle =
-                                    fun fits prompt ct ->
-                                        task {
-                                            offered.Enqueue(fits |> List.map SetPieces.choiceKey)
-                                            let! reply = play.Obstacle fits prompt ct
-                                            replies.Enqueue reply
-                                            return reply
-                                        }
-                                Noted =
-                                    fun line ->
-                                        printfn "%s: %s" story line
-                                        noted.Enqueue line }
-
-                        // Every pair counts as offered here: the schema already kept the reply to those that were.
-                        let all: SetPieces.Fit list =
-                            [ for beat in beats do
-                                  for shape in Shapes.all do
-                                      ({ Beat = beat; Shape = shape }: SetPieces.Fit) ]
-
-                        let problemsOf reply =
-                            match reply with
-                            | Error error -> [ error ]
-                            | Ok draft ->
-                                match SetPieces.ofDraft world 0 arc.Cast beats all draft with
-                                | Ok _ -> []
-                                | Error problems -> problems
-
-                        let! drafted, _ = ArcStep.withObstacle None writer world [] 0 arc beats CancellationToken.None
-                        let seconds = clock.Elapsed.TotalSeconds
-                        let shape = drafted |> List.tryPick (_.SetPiece >> Option.bind _.Shape)
-
-                        Jsonl.append
-                            (Path.Combine(folder, "fits.jsonl"))
-                            {| Story = story
-                               Shape = shape
-                               Seconds = seconds
-                               SetPiece = drafted |> List.tryPick _.SetPiece
-                               Noted = List.ofSeq noted
-                               Offered = offered |> List.ofSeq |> List.tryHead |> Option.defaultValue []
-                               Replies =
-                                replies
-                                |> List.ofSeq
-                                |> List.map (fun reply ->
-                                    {| Draft = Result.toOption reply
-                                       Problems = problemsOf reply |}) |}
-
-                        File.AppendAllText(Path.Combine(folder, "fits.md"), sheetOf story arc drafted + "\n")
-
-                        let outcome =
-                            match shape with
-                            | Some shape -> shape
-                            | None when noted |> Seq.exists _.Contains("dropped") -> "dropped"
-                            | None -> "none"
-
-                        return outcome, seconds
+                        let world, _, _ = start
+                        let! head = write story start "head" []
+                        let! made = write story start "new" (SetPieces.shapesFor world)
+                        return story, start, head, made
                     })
                 |> TaskSeq.toListAsync
 
-            let seconds = drafts |> List.map snd
+            let order = System.Random 275
 
-            for outcome, count in drafts |> List.countBy fst do
-                printfn "%-10s %d of %d" outcome count drafts.Length
+            let sheets =
+                [ for index, (story, (world, arc, act), head, made) in List.indexed written do
+                      let first, second = if order.Next 2 = 0 then head, made else made, head
+                      let turn = StoryArc.turnOf act.Number arc |> Option.map _.What |> Option.defaultValue ""
 
-            if not seconds.IsEmpty then
-                printfn "seconds: p50 %.1f, longest %.1f" (Stats.median seconds) (List.max seconds)
+                      let sheet =
+                          String.concat
+                              "\n"
+                              [ $"## Story {index + 1}\n"
+                                $"**The world:** {world.Bible.Title}. {world.Bible.Genre}"
+                                $"**The story:** {arc.Throughline}"
+                                $"**The act's question:** {act.Question}"
+                                $"**The act's turning point:** {turn}"
+                                $"\n### Act A\n\n{plainSheet arc first}\n\n### Act B\n\n{plainSheet arc second}\n" ]
+
+                      sheet,
+                      {| Number = index + 1
+                         Story = story
+                         A = first.Arm
+                         B = second.Arm |} ]
+
+            File.WriteAllText(Path.Combine(folder, "blind.md"), sheets |> List.map fst |> String.concat "\n")
+            File.WriteAllText(Path.Combine(folder, "key.json"), Json.serialize (List.map snd sheets))
+
+            let obstacles =
+                written
+                |> List.choose (fun (_, (world, arc, _), _, made) ->
+                    made.Act |> Option.filter (fun _ -> (shapeOf made).IsSome) |> Option.map (obstacleSheet world arc))
+
+            File.WriteAllText(
+                Path.Combine(folder, "obstacles.md"),
+                obstacles
+                |> List.mapi (fun index sheet -> $"## Case {index + 1}\n\n{sheet}\n")
+                |> String.concat "\n"
+            )
+
+            let heads, news =
+                written |> List.map (fun (_, _, head, _) -> head), written |> List.map (fun (_, _, _, made) -> made)
+
+            let count test acts = acts |> List.filter test |> List.length
+            printfn "R5, obstacles placed: %d of %d" obstacles.Length news.Length
+
+            for shape, many in news |> List.countBy (shapeOf >> Option.defaultValue "none") do
+                printfn "  %-8s %d" shape many
+
+            printfn
+                "R6, accepted within two tries: head %d, new %d of %d"
+                (count accepted heads)
+                (count accepted news)
+                news.Length
+
+            for name, acts in [ "head", heads; "new", news ] do
+                printfn
+                    "%s: p50 %.1f s, %d calls"
+                    name
+                    (acts |> List.map _.Seconds |> Stats.median)
+                    (acts |> List.sumBy _.Replies.Length)
 
             printfn "written: %s (mode %s)" folder (ModelGuard.modeName mode)
             return 0
