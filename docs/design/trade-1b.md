@@ -93,3 +93,5 @@ Question A, eval mode, build `22acac05`, wording not changed after the first try
 The blind set is spent; `blind2` was not needed and is unread. 0 of 40 says that the true rate is below about 9%. The author of the sets says that most of the traders' concepts name the trade plainly, so **this is an easy set**. It does not show how the question judges a trader who is known only by their look or their place.
 
 Marks 7 and 8 hold in tests (`ShopStepTests`, `TradeTests`, both cassettes). Marks 3 to 6 are open: 3 to 5 need the GPU and a new yes, 6 comes with words at the counter's prices, after #329.
+
+**Marks 3 to 5 have not run (24 December).** The three smoke scenes (`20261224-025445-328-deals-smoke`, frozen build `9946c7e3`) showed that the command works. They also showed the fault of mark 3: after a deal for torches, "I pay her and take the torches" took the 1 gold a second time, although the page was told of the deal. Mark 3 allows none in 40, so the unseen set was kept. The proposal is to build question B first.
