@@ -20,6 +20,7 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 
 ## Last done
 
+- **#433** (24 Dec): page 0's record tells the event the book opens with, to every later step; #386's line is gone. Mark 4 failed (92 of 96), Ryan accepts it with the corrected name check. `docs/design/story-bugs.md` § 3. **Left:** #434, the crate or boat itself.
 - **#470** (merged 24 Dec): the status line on a phone, panel text on a large monitor, the page behind the trade counter; each with a browser test.
 - **#461** (merged 24 Dec): 179 things to meet on the road, more ways to tell a journey; blind readers 6 to 7, before 4 to 5. Not seen in play. `docs/design/travel.md`.
 - **Bug hunt 2** (merged 24 Dec): 14 bugs in travel, nights, trade and rewards, each with a test. #464 to #468 followed the same day. Left: in #465, goods newly made and refused are still paid for.
@@ -30,9 +31,9 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). **Left:** 20 fight openings on the GPU.
 - #435 moved, but still on the way (24 Dec; `docs/design/on-the-way.md`). The line for the Storyteller is on its branch, not run.
 - #436 small acts the player writes that no page tells (24 Dec, counted, nothing built; `docs/design/lost-acts.md`). A third of the lines with several acts lose one. Proposed: one closed check between the beat and the page.
-- #434 the opening's crate or boat is not in the state (24 Dec, counted; `docs/design/opening-thing.md`). **Next:** when #433 is in or out, replay the 39 tries (`spikes/opening-thing-434/replay.fsx`, 35 min GPU).
+- #434 the opening's crate or boat is not in the state (24 Dec, counted; `docs/design/opening-thing.md`). **Next:** replay the 39 tries (`spikes/opening-thing-434/replay.fsx`, 35 min GPU).
 - #414, #362 smaller web page, Core and Engine (24 Dec; two parts of #414 and groups 1 and 2 of #362 are live). The rest waits for #328, #329, #433 and the branches that change `Resolve.fs`.
-- #328 trade screen, step 1a (23 Dec, live with the fake engine only; `docs/design/trade-screen.md`). Write "We go into Hesper Pell's shop". **Next:** Ryan tries it, then step 1b.
+- #328 trade in real stories, step 1b and step 3 (24 Dec; `docs/design/trade-1b.md`). The plot step asks what a new person sells; the next page is told of the deals; a finished deal is not charged again; a sale in words to a shopkeeper pays what the counter pays. Marks 1 to 5 pass, mark 4 on its limit; mark 6 holds for priced things. **Next:** Ryan tries the screen; the deal's line could say plainly who paid.
 - #365 a map for each act (24 Dec, live; `docs/design/map-acts.md`). Nothing opens a second map until #327 does.
 - #381, #387, #393 why every page sounds the same (23 Dec, offline part live; `docs/design/same-pages.md`). `RPGGen.Eval sameness <run>` measures it. The wordings are being tried on the branches below.
 
@@ -66,12 +67,11 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #327 the world first | `world-first-327-60f3ed` |
 | #335 the turning point at its place; #336 events that wait; #337 a wrong belief; #339 no clocks | `act-one-arrival-288`, `events-336`, `belief-337`, `clocks-go-339` |
 | #272, #334 side jobs | `side-jobs-272` |
-| #328 the trader in real stories | `trade-real-stories-328` |
 | #319 animal companions | `animals-319-74497b` |
 | #379 people answer in words (still loses gifts) | `peaceful-maxwell-ca7c5f`, `gift-ground-449-reply` |
 | #445 a new person's voice is made ahead | `voice-ahead-445` |
 | #382, #392 refused and false acts; #456 wrong refusals | `refused-acts-392`, `wrong-refusals-456` |
-| #440 acts nobody wrote; #435 on the way; #433 page 0's record | `invented-acts-440`, `on-the-way-435`, `page0-record-433` |
+| #440 acts nobody wrote; #435 on the way | `invented-acts-440`, `on-the-way-435` |
 | #387 how a page ends; #393 the last page's words | `page-endings-387`, `funny-curie-c2ec0c` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
 | #371, #372 the shot line | `shot-line-371`, `pictures-act-371-f1e670` |
