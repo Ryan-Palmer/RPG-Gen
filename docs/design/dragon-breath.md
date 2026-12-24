@@ -38,7 +38,10 @@ the dragon breathes, with results after it. **Each hero's line is the result, an
 
 ## 3. When it breathes
 
-When the breath is ready, the dragon is not Far off, and **either two or more heroes stand, or it is round 1 or 2**. Otherwise it claws. No die is drawn for the choice.
+**At Hard only**, by the switch of Multiattack and Pack Tactics (#346, `StoryDifficulty.foesPressHome`). At Gentle, at Normal and in a story without a difficulty it fights
+with claws. This is the coordinator's default until Ryan answers, not Ryan's decision.
+
+At Hard, when the breath is ready, the dragon is not Far off, and **either two or more heroes stand, or it is round 1 or 2**. Otherwise it claws. No die is drawn for the choice.
 A breath is the whole turn: no Multiattack with it.
 
 ## 4. How deadly
@@ -50,17 +53,23 @@ round and never heal, flee, cast or use a feature, so read the change and not th
 |---|---|---|---|---|
 | Level 6 | claws only | 44 / 0 | 28 / 41 | 0 / 23 |
 | | one breath a fight | 13 / 0 | 5 / 60 | 0 / 34 |
-| | **breath, back on 5-6 (built)** | 2 / 14 | 1 / 45 | 0 / 29 |
+| | breath, back on 5-6 | 2 / 14 | 1 / 45 | **0 / 29** |
+| | claws, its own targets | **67 / 0** | **45 / 60** | |
 | Level 8 | claws only | 78 / 0 | 65 / 30 | 1 / 32 |
 | | one breath a fight | 45 / 0 | 25 / 62 | 1 / 44 |
-| | **breath, back on 5-6 (built)** | 12 / 1 | 5 / 45 | 0 / 34 |
+| | breath, back on 5-6 | 12 / 1 | 5 / 45 | **0 / 34** |
+| | claws, its own targets | **92 / 0** | **79 / 36** | |
 | Level 10 | claws only | 97 / 0 | 94 / 12 | 7 / 38 |
 | | one breath a fight | 84 / 0 | 67 / 43 | 8 / 51 |
-| | **breath, back on 5-6 (built)** | 36 / 0 | 22 / 50 | 4 / 41 |
+| | breath, back on 5-6 | 36 / 0 | 22 / 50 | **4 / 41** |
+| | claws, its own targets | **100 / 0** | **97 / 11** | |
+
+Bold is what is played. "Claws only" sends the dragon at the weakest hero every time; "its own targets" is the game's choice, which spreads its blows and may strike the fallen,
+so it loses more often. The breath figures at Gentle and Normal are from `75cd0f06`, before the breath was at Hard only.
 
 - The dragon fits two heroes' budget from level 7 at Normal, 6 at Hard and 9 at Gentle.
-- **At Normal this is a bigger step than the one that put Multiattack at Hard only** (#346: 65% to 44% at its worst). It is built for every difficulty, as asked.
-  It is for Ryan: keep it, one breath a fight below Hard, or Hard only. More hero deaths come with "one breath" at Normal, since the fight goes on longer and fewer
+- **At Normal this is a bigger step than the one that put Multiattack at Hard only** (#346: 65% to 44% at its worst). So the breath is at Hard only.
+  For Ryan: keep that, one breath a fight below Hard, or the breath everywhere. More hero deaths come with "one breath" at Normal, since the fight goes on longer and fewer
   of them are lost early.
 - **A story can meet the dragon once #406 is merged**, and only when the budget allows it: two heroes of level 6 at Hard or with no difficulty, 7 at Normal, 9 at Gentle.
 

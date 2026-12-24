@@ -142,7 +142,7 @@ module Combat =
             |> Option.map (fun fight ->
                 // One set of streams for the page: the foes' choices draw first, then their turns go on from there.
                 let streamOf = streams storySeed page fight
-                let chosen = foeOrders streamOf begun fight lastRound orders
+                let chosen = foeOrders difficulty streamOf begun fight lastRound orders
                 let all, defaulted = withDefaults begun fight lastRound (orders @ chosen)
                 let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) begun all
                 let saves, broke = moraleWith difficulty streamOf begun played.World
