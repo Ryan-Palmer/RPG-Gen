@@ -1,5 +1,5 @@
 // #426: marks 1 and 2, and the sheet for the blind readers (docs/design/local-names.md section 5). No model.
-// dotnet fsi spikes/local-names-426/score.fsx <run folder> <out folder> [<page>: judge this page, not the last]
+// dotnet fsi spikes/local-names-426/score.fsx <run folder>[,<run folder>] <out folder> [<page>: judge this page, not the last]
 #r "../../.run/eval-426/RPGGen.Core.dll"
 #r "../../.run/eval-426/RPGGen.Engine.dll"
 #r "../../.run/eval-426/RPGGen.Eval.dll"
@@ -11,11 +11,11 @@ open RPGGen.Core
 open RPGGen.Engine
 open RPGGen.Eval
 
-let run, out = fsi.CommandLineArgs[1], fsi.CommandLineArgs[2]
+let runs, out = fsi.CommandLineArgs[1].Split ',' |> Array.toList, fsi.CommandLineArgs[2]
 
 /// The lines that code dropped: (scenario, seed, page) -> "why: who says: words".
 let dropped =
-    [ for story in Directory.GetDirectories(Path.Combine(run, "stories")) do
+    [ for story in runs |> Seq.collect (fun run -> Directory.GetDirectories(Path.Combine(run, "stories"))) do
           let calls = Path.Combine(story, "calls.jsonl")
 
           if File.Exists calls then
@@ -27,7 +27,8 @@ let dropped =
     |> Map.ofList
 
 let stories =
-    File.ReadLines(Path.Combine(run, "pages.jsonl"))
+    runs
+    |> Seq.collect (fun run -> File.ReadLines(Path.Combine(run, "pages.jsonl")))
     |> Seq.choose (fun line ->
         match Json.deserialize<Scorecard.SavedPage> line with
         | Ok saved -> Some saved
