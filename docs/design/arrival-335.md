@@ -5,6 +5,9 @@
 **Of 697 saved stories, 3 ever reached act 1's turning point; by this rule 153 would have had it told** (offline,
 below).
 
+**Not on `v2`** (24 December: #335 and #336 are in the Backlog). This is the record. The code and scripts it names are on
+branch `claude/events-336` at `0ff5dd6b`.
+
 ## What is built
 
 The act's turning point is told when the party arrives at its place. No clue, count of pages or push opens or delivers

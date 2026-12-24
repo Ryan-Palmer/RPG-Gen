@@ -374,7 +374,8 @@ trigger. 4 comes last, because until 2 the clues are the only pointer to anywher
 ### Slice 1: events you can miss
 
 **Not on `v2`** (24 December: #335 and #336 are in the Backlog). This section is their record. The code, and every script
-and labelled set named below except `spikes/events-336/next-page/`, is on branch `claude/events-336` at `0ff5dd6b`.
+and labelled set that this page names (`spikes/player-paced/`, `spikes/arrival-335/` and `spikes/events-336/` except
+`next-page/`), is on branch `claude/events-336` at `0ff5dd6b`.
 
 A **waiting event** is a record of the arc, apart from beats: key, act, place (a cast place), what happens (one visible
 happening the party must answer), the people and things it needs and the page that told it. After the act's detail
