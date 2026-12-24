@@ -106,7 +106,8 @@ never comes to the party. A party that looks nowhere finds nothing.
 
 ## 4. How it fits the others
 
-**The borders** (sent to both sessions; #347's agrees, 7b1623e6 has not answered yet):
+**The borders** (both sessions agree). The act's place is `Beat.Goal = { Place; Far }` on the turning point; its id and name come
+from that cast entry once it is bound. The people the turn needs will be made there, so they carry no clue.
 
 | Who | What |
 |---|---|
