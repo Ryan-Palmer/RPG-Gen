@@ -617,7 +617,7 @@ let askAttack (engine: Engine) (world: World) (input: string) (action: PlannedAc
                 let (WieldId weapon) = reply.Weapon
                 span.Tag("rpggen.attack.target", target)
                 span.Tag("rpggen.attack.weapon", weapon)
-                let settled = AttackChoice.settle world action target weapon
+                let settled = AttackChoice.settle world input action target weapon
 
                 if target <> AttackChoice.Nobody then
                     return settled, [ call ]
@@ -735,6 +735,48 @@ let askCasts
     CastChoice.missedCasts world input (List.filter isOpen actions)
     |> TaskSeq.ofList
     |> TaskSeq.foldAsync ask (actions, [])
+
+/// Who of `company` may answer the player's words (#379): all of them, or nobody when the words clearly speak to none of
+/// them. Any doubt lets them answer: a person spoken to who stays silent is the worse fault. `odds` asks one question
+/// (`askOdds`, or a fake in tests). The odds in each order asked, and the calls with their markers.
+let spokenTo
+    (odds:
+        string
+            -> string
+            -> string list
+            -> CancellationToken
+            -> Threading.Tasks.Task<Map<string, float> option * Llm.CallRecord>)
+    (world: World)
+    (pages: Page list)
+    (input: string)
+    (company: Character list)
+    (ct: CancellationToken)
+    =
+    task {
+        if company.IsEmpty then
+            return [], [], []
+        else
+            let page = pages |> List.tryLast |> Option.map _.Narration |> Option.defaultValue ""
+            let party = world.Party |> List.map (Slice.name world)
+
+            let question = AskedPrompts.spokenToQuestion page input party (company |> List.map _.Name)
+
+            let! answers =
+                QuestionPrompts.yesNoOrders
+                |> untilShort Asked.nobodySpokenTo (fun order ->
+                    odds AskedPrompts.spokenToRule (question order) Asked.words ct)
+
+            let answered = answers |> List.map fst
+            let nobody = Asked.nobodySpokenTo answered
+
+            return
+                (if nobody then [] else company),
+                answered,
+                [ yield! answers |> List.map snd
+                  yield marker "spokenasked"
+                  if nobody then
+                      yield marker "spokennobody" ]
+    }
 
 /// The speaker question (#46, docs/design/npc-voices.md) for each quote of `narration`: its odds in the option orders asked
 /// and the person whose voice it gets (Speakers.verdict; None: the narrator). `odds` asks one question (askOdds, or a

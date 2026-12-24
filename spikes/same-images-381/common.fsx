@@ -72,6 +72,9 @@ let narratorParts (turn: Turn) =
     {| Slice = Slice.narratorsState seen turn.Previous
        State = Slice.narratorsState seen []
        Summaries = Slice.storySoFar turn.Previous |> String.concat "\n"
+       // The words play sends, and its note on who could not act (#385).
+       Said = Commands.pageSaid turn.Before page
+       Unable = Prompts.unableNote turn.Before after (page.Actions |> List.map _.Actor)
        Beat = page.Beat
        Facts = Slice.playersFacts seen turn.Before after (page.Events |> List.filter (fun event -> not event.IsRoundBegan))
        Worn = Prompts.wornPhrases (turn.Previous |> List.map _.Narration) |}

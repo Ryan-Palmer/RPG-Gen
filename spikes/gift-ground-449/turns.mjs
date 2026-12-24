@@ -16,7 +16,7 @@ for(const spec of rest.filter(x=>x.includes('='))){const [arm,runs]=spec.split('
     // Corrected after the first count: a hero's own thing that another hero takes is no gift (their things' ids start with their names).
     if(e.ItemTransferred&&!heroes.has(e.ItemTransferred.item.split('-')[0]))at[e.ItemTransferred.item]=[e.ItemTransferred.toward,at[e.ItemTransferred.item]?.[1]??e.ItemTransferred.item];
     if(e.ItemDestroyed)delete at[e.ItemDestroyed.item];
-    if(e.GoldChanged&&heroes.has(e.GoldChanged.who)&&e.GoldChanged.cp<0)paid=true}
+    if(e.GoldChanged&&heroes.has(e.GoldChanged.who)&&(e.GoldChanged.gold??e.GoldChanged.cp)<0)paid=true}
    const who=h=>heroes.has(by(h))||(inside(h)&&at[inside(h)]&&who(at[inside(h)][0]));
    const held=Object.entries(at).filter(([,x])=>who(x[0])).map(([,x])=>x[1]),ground=[...fresh].filter(i=>at[i]&&!who(at[i][0])&&!by(at[i][0])).map(i=>at[i][1]);
    if(held.length)t.heroHolds++;if(held.length&&!paid)t.heroHoldsUnpaid++;if(ground.length)t.onGround++;

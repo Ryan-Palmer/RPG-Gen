@@ -42,9 +42,9 @@ let rolls (set: Set) (situations: SideQuestSet.Situation list) =
           let places =
               Places.places
               |> List.filter (fun place -> List.contains place.Name town.Places)
-              |> Jobs.places rng (Set.ofList town.Settings)
+              |> Jobs.places rng (Set.ofList town.Settings) Troubles.troubles
 
-          situation, Jobs.roll rng Troubles.troubles (Jobs.taken (world situation)) set.Jobs places ]
+          situation, Jobs.roll rng (Jobs.taken (world situation)) set.Jobs places ]
 
 let private told (roll: JobRoll) =
     Jobs.filled roll roll.Trouble.Title, Jobs.filled roll roll.Trouble.Goal, Jobs.filled roll roll.Trouble.Why

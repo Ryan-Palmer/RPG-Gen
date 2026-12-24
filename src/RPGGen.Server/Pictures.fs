@@ -236,9 +236,9 @@ let none () =
 /// own (suggested moves); a player waits on `settled`.
 let idle (engraver: Engraver) : Task = Task.WhenAll engraver.Drawing.Values
 
-/// `idle` for a player who wants to go on: the extra takes of a child's voice give way (Voice.hurried, #345). A turn, an
-/// opening or a tear-out waits on this before it begins. Within a story that keeps model calls and pictures apart (the picture's
-/// turn holds the pen); across stories a picture does not wait for another story's turn already running.
+/// `idle` for a player who wants to go on: the extra takes of a child's voice and the voices made ahead give way
+/// (Voice.hurried, #345, #445). A turn, an opening or a tear-out waits on this before it begins. Within a story that
+/// keeps model calls and pictures apart (the picture's turn holds the pen); across stories a picture does not wait for another story's turn already running.
 /// A wait there is, is a span (#463): `rpggen.waited_from` is the step the page was at, and it waits for that one and those after it.
 let settled (engraver: Engraver) : Task =
     if engraver.Drawing.IsEmpty then
@@ -292,8 +292,8 @@ let private afterStored
     }
 
 /// The last steps of a stored page (`page`, the last of `pages`): its picture, its reading if it is `readAloud`, the
-/// chronicle entry when one is due (#29), then the plot step (#30). Each on the server's own time (a reader who leaves
-/// does not cancel it; ComfyUI's own timeouts bound the picture, Chronicles.recorder and Plots.recorder the rest). A
+/// chronicle entry when one is due (#29), the plot step (#30), then the voices of new people (#445).
+/// Each on the server's own time (a reader who leaves does not cancel it; ComfyUI's own timeouts bound the picture, Chronicles.recorder and Plots.recorder the rest). A
 /// step that fails is logged, and the steps after it still run.
 let private lastSteps
     (engraver: Engraver)
@@ -424,6 +424,20 @@ let private lastSteps
                     | Some plotter -> do! plotter header chronicled
                     | None -> ()
                 })
+
+        // The voices of new people (#445), last: the plot step may have written the look a voice is made from, so the pages
+        // are read as they are stored now. A player who goes on ends this at once.
+        if readAloud && Voice.isOn engraver.Voice then
+            at "new voices"
+
+            do!
+                after "making voices" (fun () ->
+                    task {
+                        match Store.load root header.Id with
+                        | Ok stored -> do! Voice.makeAhead engraver.Voice header.Id stored.Pages
+                        | Error error ->
+                            engraver.Log(Log.because $"story {header.Id}, page {page.Number}: no voices made" error)
+                    })
     }
 
 /// `work` with everyone in `settled` waiting for it. Registered before it starts. It must not itself wait in `settled`.

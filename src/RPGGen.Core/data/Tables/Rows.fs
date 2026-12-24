@@ -23,6 +23,9 @@ type Setting =
 type Need =
     | Magic
     | Gods
+    /// A tone that holds people in chains, poisoned or forced from their homes, or the dead laid in the street. A gentle
+    /// world has none of it.
+    | Harsh
 
 /// Whether a row fits a place with these settings.
 let suits (rowSettings: Setting list) (settings: Set<Setting>) =
@@ -32,10 +35,11 @@ let suits (rowSettings: Setting list) (settings: Set<Setting>) =
 let allowed (needs: Need list) (world: Set<Need>) = needs |> List.forall world.Contains
 
 /// The trouble at the heart of a story. `Driver` starts with "to" or "because" and suits anybody: who is behind it is
-/// rolled apart.
+/// rolled apart. `Settings`: where all that it speaks of can be found, such as a sea or farms.
 type Threat =
     { What: string
       Driver: string
+      Settings: Setting list
       Needs: Need list }
 
 /// What somebody could do about a want for them. `Private`: nobody can do it for them.
@@ -252,6 +256,9 @@ type Trouble =
     {
         /// A place's `Name`.
         Place: string
+        /// The land of the towns that can offer it: where all that it speaks of can be found, such as salt pans or a court.
+        /// Empty: wherever its place is.
+        Settings: Setting list
         Title: string
         /// Somebody in the town, whom the trouble touches.
         Asker: Met

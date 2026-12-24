@@ -1,5 +1,6 @@
 // Draws places without a trouble for the second blind set's towns (#272, docs/design/jobs-place.md section 11). No model.
 // dotnet fsi spikes/side-quests-272/draw-places.fsx
+// History: it ran at 63d159a5. `Jobs.places` takes the troubles too since then.
 #r "../../src/RPGGen.Core/bin/Debug/net11.0/RPGGen.Core.dll"
 
 open RPGGen.Core
