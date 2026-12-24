@@ -210,3 +210,17 @@ the widened one for both arms. If the pair fails after this step, #400 goes to t
 
 `unseen.fsx` drew c and d from every run since 16 December but the ones the wording or the check was tuned on. Most of the ten false alarms are a foe called by a word the check does not know ("the crossbowman lunged, his scimitar") beside a hero whose
 pronouns the old story does not hold. The check stays as it was read; it is not tuned on these.
+
+**Built, 24 Dec.** `Mending.fs` in Core finds the sentence and judges the new one; `Pipeline.mendBlow` makes the one call. The old sentence stays when:
+- it is on the page twice, somebody says it, or it holds speech;
+- the call fails, or the answer is not one plain sentence, or it is code's own line;
+- the page would still tell a blow nobody rolled there;
+- it told a true blow, a wound, or who fell, died, gave up or ran, and the new one does not. A wound counts as true when anybody was hurt in the round, so some sentences that could be told again are left.
+
+Counted on every round page: `toldchecked`, `toldfound`, `toldswapped`, `toldrefused` and the seconds in `mending` (`Nets.fs`: `toldBlow`). A page with a loss left out has had its one call, so its told blow is found and stays.
+The finished page used to jump to its top whenever a turn ended. It now keeps the place of a reader who has scrolled (`tests/e2e/mended.spec.ts`).
+
+Offline (`mendable.fsx`), on the 44 blows the blind reader called true: all 44 have a sentence that can be told again, and 9 of them hold a wound or a fall that must stay.
+
+**Before the pair, one look at the call itself** (`mendprobe.fsx`, these 44, one call each, about 2 minutes of Gemma). The prompt has never been asked, and the 43 fresh fights can be used only once. Written before it runs: at least 30 of the 44 are
+swapped, and reading all of them, at most 3 of the new sentences say something false. The wording may be changed on these pages; the marks of the pair do not move.
