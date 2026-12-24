@@ -153,7 +153,7 @@ the line, who told them, the red ring on the map, and the truth behind the DM Sc
 - **When the lead tells**: Core says the party is with them, or, once a page has sent the party there, the player's own words
   name them. Core's place alone is often a page late (#435).
 - **The words are checked by one yes/no question**, not by a choice of four places: would somebody who knows nothing else go to
-  this place next? Sure in both orders, or the draft is refused. Its threshold is the arc checks' 0.8. **Neither is measured**: #337's six labelled leads are the first check, before the run.
+  this place next? Sure in both orders, or the draft is refused. Its threshold is the arc checks' 0.8. A smoke test (24 Dec, `spikes/lead-486/sends-run-1.txt`, 12 labelled clues, each asked twice): it let through 6 of 6 good clues (mark: at least 5) and 2 of 6 bad ones (mark: at most 2), so it passes with nothing to spare. The two: a clue that lies at the place itself, and one that lies at a third place. A third bad one, a place only spoken of, came within 0.01 of the threshold in one order. It stops clues that point the wrong way; it is no proof for the rest.
 - **No plain words of code's** after two refused drafts: it is asked again after the next page. A failure is in the page's log.
 - **The carriers' list gives no reasons** for each, and not "who has been at the act's place". What the party finds where it was
   sent always includes that place itself, so the list for a lost lead is never empty.
