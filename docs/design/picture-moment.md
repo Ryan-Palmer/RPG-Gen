@@ -160,7 +160,7 @@ Wording A, unchanged, on v2 with #432. Out: wording B, the hands question and th
 - **"Unconscious" and "dead"** no longer stand after a name in the request. They made "Hilde lies unconscious" and "Pip lies there" on pages that do not say so.
 - With them goes a third, small thing: someone down whom the page passes over is not on the list (`ShotStep.people`), so the picture does not stand them up beside the others.
 
-Checked without a model on the 80 tuning pages (`spikes/shots-371/people.fsx`): the Smugglers are off the list of the page that had them, and one page loses a hero it passes over (Ysolde, bell-bandits seed 1, page 9). The other 78 lists are as they were.
+Checked without a model on the 80 tuning pages (`spikes/shots-371/people.fsx`): the Smugglers are off the list of the page that had them, and one page loses a hero it passes over (Ysolde, bell-bandits seed 1, page 9). No other list loses anyone who is down; 65 lists could be set beside the request that round 4 sent, and but for one more, which the first version of this rule changed and the last does not, they are the same.
 
 The rule that no two pages running have the same distance (it began with #378) is in arm A as it was marked, so it stays.
 
