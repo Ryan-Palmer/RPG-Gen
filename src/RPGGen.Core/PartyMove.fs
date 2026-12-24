@@ -13,7 +13,8 @@ let still = "HERE"
 let gone = "GONE"
 let stillWords = [ still; gone ]
 let somewhereNew = "NEW"
-let private numbers = [ "ONE"; "TWO"; "THREE"; "FOUR"; "FIVE"; "SIX"; "SEVEN"; "EIGHT" ]
+// Not EIGHT: its first token is the single letter E, so its odds are lost (#417).
+let private numbers = [ "ONE"; "TWO"; "THREE"; "FOUR"; "FIVE"; "SIX"; "SEVEN" ]
 
 /// A place somebody may have got to.
 type Place =

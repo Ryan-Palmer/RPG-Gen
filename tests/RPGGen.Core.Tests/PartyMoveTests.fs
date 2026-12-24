@@ -76,7 +76,7 @@ let tests =
               Expect.equal (names [ joined (Some(Place "ledge-cave")) ]) [ "Ledge Cave" ] "its route may fail"
 
               let many = [ 1..12 ] |> List.map (fun number -> seen $"Hut {number}" false)
-              Expect.equal (asked many).Places.Length 8 "as many as there are words"
+              Expect.equal (asked many).Places.Length 7 "as many as there are words"
           }
 
           test "no two words of one question share a two-letter prefix" {
