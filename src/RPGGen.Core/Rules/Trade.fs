@@ -45,6 +45,13 @@ type Good =
         Barred: string option
     }
 
+let private listing (item: Item) =
+    match item.Kind with
+    | Weapon key
+    | Armor key -> Srd.listedKey key
+    | Gear -> Srd.listed item.Name
+    | Treasure _ -> None
+
 let private good (item: Item) =
     let whole worth =
         { Item = item
@@ -55,14 +62,7 @@ let private good (item: Item) =
           Dear = false
           Barred = None }
 
-    let price =
-        match item.Kind with
-        | Weapon key
-        | Armor key -> Srd.listedKey key
-        | Gear -> Srd.listed item.Name
-        | Treasure _ -> None
-
-    match item.Kind, price with
+    match item.Kind, listing item with
     // One worth for the stack, however many pieces.
     | Treasure worth, _ -> whole (max 1 worth)
     | _, Some price ->
@@ -563,6 +563,35 @@ let takeBack (before: World) (deal: CounterEntry) : CounterEntry =
         [ match deal.Roll, before.Shops.TryFind deal.Trader with
           | Some _, Some shop -> ShopSet(deal.Trader, { shop with Haggled = Some(day before) })
           | _ -> () ] }
+
+// ---------- A sale in words ----------
+
+/// The most the trader gives for these things when they are sold in the player's words: what the counter gives, and at a
+/// `won` bargaining roll what the best offer there brings. A thing that no list prices brings what the story says, but
+/// never more than the till holds.
+let mostInWords (world: World) (shop: Shop) (won: bool) (items: Item list) =
+    if items |> List.exists (fun item -> not item.Kind.IsTreasure && (listing item).IsNone) then
+        shop.Till
+    else
+        let sold =
+            items
+            |> List.map (fun item ->
+                let good = good item
+                item.Id, good, good.Lots)
+
+        let terms = termsOf world shop ([], [], sold)
+        -(if won then terms.Offers |> List.head |> fst else terms.Fair)
+
+/// The shop after a sale in words that brought `gold`: the till is lighter, the things stand on the shelf and a `won` roll
+/// was the day's bargaining. A thing that no list prices stays off the shelf: it would be sold back for 1 gold.
+let afterWords (world: World) (shop: Shop) (won: bool) (items: Item list) (gold: int) =
+    { shop with
+        Till = max 0 (shop.Till - gold)
+        Goods =
+            shop.Goods
+            @ (items |> List.filter (fun item -> item.Kind.IsTreasure || (listing item).IsSome) |> List.map _.Id)
+            |> List.distinct
+        Haggled = if won then Some(day world) else shop.Haggled }
 
 // ---------- A new shop ----------
 

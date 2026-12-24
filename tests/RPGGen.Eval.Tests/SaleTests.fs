@@ -222,7 +222,9 @@ let tests =
           } ]
 
 let private words = "Fenn sells his quarterstaff to the chandler."
-let private capped world input ops = Sales.capped world input ops |> Option.map (fun sale -> sale.Ops, sale.Changed)
+
+let private capped world input ops =
+    Sales.capped world false input ops |> Option.map (fun sale -> sale.Ops, sale.Changed)
 
 [<Tests>]
 let cap =
@@ -239,7 +241,7 @@ let cap =
                   Expect.containsAll (sale 40) changed "what the Resolver wrote"
                   Expect.hasLength changed 2 "both sums"
 
-              let told = Sales.capped market words (sale 40) |> Option.get
+              let told = Sales.capped market false words (sale 40) |> Option.get
               Expect.equal told.Told "The sale brings 1 gold in all, and no more." "told"
           }
 
@@ -341,7 +343,7 @@ let cap =
                               Items = market.Items.Add(id, ware) }
 
                       let ops = [ TransferItem(id, Destination "chandler-ilse"); ChangeGold(fenn, 100_000) ]
-                      let sold = Sales.capped world $"Fenn sells the {name}." ops
+                      let sold = Sales.capped world false $"Fenn sells the {name}." ops
 
                       let brought =
                           (sold |> Option.map _.Ops |> Option.defaultValue ops)

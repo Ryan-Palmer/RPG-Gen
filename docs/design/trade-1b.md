@@ -92,7 +92,7 @@ Question A, eval mode, build `22acac05`, wording not changed after the first try
 
 The blind set is spent; `blind2` was not needed and is unread. 0 of 40 says that the true rate is below about 9%. The author of the sets says that most of the traders' concepts name the trade plainly, so **this is an easy set**. It does not show how the question judges a trader who is known only by their look or their place.
 
-Marks 7 and 8 hold in tests (`ShopStepTests`, `TradeTests`, both cassettes). Marks 3 to 6 are open: 3 to 5 need the GPU and a new yes, 6 comes with words at the counter's prices, after #329.
+Marks 7 and 8 hold in tests (`ShopStepTests`, `TradeTests`, both cassettes). Mark 6 holds too (section 10). Marks 3 to 5 are open.
 
 **Marks 3 to 5 have not run (24 December).** The three smoke scenes (`20261224-025445-328-deals-smoke`, frozen build `9946c7e3`) showed that the command works. They also showed the fault of mark 3: after a deal for torches, "I pay her and take the torches" took the 1 gold a second time, although the page was told of the deal. Mark 3 allows none in 40, so the unseen set was kept. The proposal is to build question B first.
 
@@ -116,3 +116,22 @@ The coordinator said yes on 24 December: build B, tune it, then run marks 3 to 5
 | `20261224-103426-328-talk-3C` (2) | A and one more line about the same goods | 0 of 18 | 1 of 20 | 1 of 10 |
 
 An item counts as wrong if any repeat is wrong. What helped was to tell the model why the player speaks of a deal that is done: the story has not told it yet. The scenes of the marks hold no deals where the party sold, so only two finished sales have ever tested that side.
+
+## 10. A sale in words at the counter's prices (step 3)
+
+Built on 24 December, after gold only (#329). Code only: no prompt changes, so no GPU.
+
+- **The most a shopkeeper pays in words is what their counter pays.** `Sales.capped` asks `Trade.mostInWords`, which uses the counter's own terms: half the price for each whole lot, a treasure's worth, a tenth more for a friend's gear, never more than the till. A larger sum is brought down and the page is told, as in #329. Somebody without a shop pays at most the list price, as before.
+- **A won bargaining roll** on the page adds what the best offer at the counter would (a fifth, on gear over 1 gold), and it is the day's one bargain for both roads.
+- **What the counter does not buy is not sold in words:** 3 torches when they go by 10, or anything when the till is empty. The goods and the gold both stay where they are, and the page is told.
+- **The shop remembers.** The gold leaves the till and the thing stands on the shelf (`ShopSet` on the page).
+- **A thing that no list prices** (a letter, a whistle) brings what the story says, up to the till. It does not go on the shelf, because the counter would sell it back for 1 gold.
+- **Mark 6 passes:** 5,000 random series of 40 steps, with sales in words for any sum, list-price purchases in words, deals at the counter and won rolls. The party never gets richer. Things without a list price are left out of it, by the point above.
+
+**Not covered:**
+
+- **Buying in words for less than the counter asks.** `Rulings.fixPrices` leaves a charge alone if the player names a sum, a price was agreed or a bargaining roll was won. So the Resolver can still let plate armour go for 5 gold, and the counter then gives half its price for it. This is older than the counter; selling it in words brought even more before.
+- A purchase in words does not empty the shelf or fill the till.
+- A sale mixed with something else (a trade, a promise, a delivery for a quest) is left as written, as in #329.
+
+**Marks 3 to 5** run on a build from after gold only, `9569e84a`, before this step. Their scenes hold no sale by the party, so this step does not touch what they measure.

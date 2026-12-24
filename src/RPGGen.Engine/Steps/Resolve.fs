@@ -90,7 +90,8 @@ let attempt
     let afterFall, fallDropped = Mechanics.fallDamage unstarted
     let shaped, shapeDropped, companionHeld = Mechanics.shapeMoves world afterFall
     let priced, priceFixed = Rulings.fixPrices world (Rulings.lastTold pages) mechanics.Played input shaped
-    let sale = Sales.capped world input priced
+    let won = Rulings.haggled world mechanics.Played
+    let sale = Sales.capped world won input priced
     let sold = sale |> Option.map _.Ops |> Option.defaultValue priced
     let sourced, conditionsDropped = Rulings.dropHeroConditions world sold
     let unapplied, appliedDropped = Rulings.dropApplied world mechanics.Events sourced
@@ -119,6 +120,9 @@ let attempt
 
             kept, told raw.Beat, told raw.Summary
 
+    // What a shopkeeper bought in words is in their shop, and its gold out of the till (#328).
+    let shop = sale |> Option.map (Sales.shopAfter won paid.World paid.Events) |> Option.defaultValue []
+
     let copies, idle =
         paid.Idle |> List.map snd |> List.partition (fun refused -> refused.Errors = [ FoundTwice.reason ])
 
@@ -129,8 +133,8 @@ let attempt
             Beat = beat
             Summary = summary
             Ops = requested |> List.filter (fun op -> not (List.contains op lateDropped)) }
-      World = paid.World
-      Events = time @ paid.Events @ paid.OvercomeXp
+      World = Evolve.fold paid.World shop
+      Events = time @ paid.Events @ paid.OvercomeXp @ shop
       Rejected = paid.Rejected
       Dropped =
         under "falldropped" (fallDropped |> List.map _.Op)
