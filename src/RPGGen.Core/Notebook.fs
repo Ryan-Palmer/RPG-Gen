@@ -56,9 +56,6 @@ module Notebook =
 
     let maxRunningClocks = 2
 
-    /// Turn pages after which a scene has run long.
-    let sceneLong = 6
-
     /// Turn pages in a row with none of a secret's unfound clues on offer, after which those clues can turn up
     /// anywhere (#163): a clue at a place the party never goes back to must not hold the secret, and every secret
     /// after it, for the rest of the story.
@@ -182,10 +179,6 @@ module Notebook =
         |> List.filter (fun character -> character.Kind = NonPlayer && character.Life <> Dead)
         |> List.choose (fun character ->
             world.Notebook.Agendas.TryFind character.Id |> Option.map (fun wants -> character, wants))
-
-    /// Turn pages played since the scene was written.
-    let sceneAge (pages: Page list) (scene: Scene) =
-        pages |> List.filter (fun page -> page.Number > scene.Began && page.Round.IsNone) |> List.length
 
     let private newest (count: int) (entries: 'entry list) = entries |> List.skip (max 0 (entries.Length - count))
 

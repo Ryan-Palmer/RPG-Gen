@@ -496,17 +496,6 @@ let tests =
               Expect.equal after pending "unchanged"
           }
 
-          test "a scene's age counts turn pages only" {
-              let pages = story notebook (quiet 4)
-
-              let withRound =
-                  pages |> List.map (fun page -> if page.Number = 2 then { page with Round = Some 1 } else page)
-
-              Expect.equal (Notebook.sceneAge pages scene) 4 "four turn pages"
-              Expect.equal (Notebook.sceneAge withRound scene) 3 "the round page is not counted"
-              Expect.equal (Notebook.sceneAge pages { scene with Began = 3 }) 1 "pages after it was written"
-          }
-
           test "an empty notebook needs everything, and the plan fills it within code's limits" {
               Expect.equal (Notebook.needs Set.empty DmNotebook.Empty) wantAll "everything"
               let merged = Notebook.merge world 0 wantAll [] plan DmNotebook.Empty
