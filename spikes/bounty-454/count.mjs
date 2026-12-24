@@ -19,7 +19,7 @@ const seen = new Set();
 let pages = 0, treasures = 0, refused = 0;
 for (const run of readdirSync(runs).filter((name) => /^202612\d\d-\d{6}/.test(name) && (name.slice(0, 15) >= cut) === (which === "fresh")).sort()) {
   let rows;
-  try { rows = pagesOf(run); } catch { console.error(`not read: ${run}`); continue; }
+  try { rows = pagesOf(run); } catch (error) { console.error(`not read: ${run} (${error.message.slice(0, 80)})`); continue; }
   for (const [tag, page] of rows) {
     const key = (page.Narration ?? "").slice(0, 300);
     if (seen.has(key)) continue;
