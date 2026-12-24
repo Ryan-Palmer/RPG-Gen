@@ -305,6 +305,7 @@ let stepTests =
 
               let broken: PlotStep.Plotter =
                   { Odds = fun _ _ _ _ -> failwith "the model is away"
+                    Ask = fun _ _ _ _ _ -> failwith "the model is away"
                     Plan = fun _ _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                     Scene = fun _ _ -> System.Threading.Tasks.Task.FromResult(Error "the model is away")
                     Arc = None

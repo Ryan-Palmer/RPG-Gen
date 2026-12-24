@@ -23,6 +23,14 @@ type Plotter =
                 -> (string list -> string)
                 -> CancellationToken
                 -> Threading.Tasks.Task<Map<string, float> option list>
+        /// A closed question about a new place, in one order of its answers (PlaceStep.Ask).
+        Ask:
+            string
+                -> string
+                -> string
+                -> string list
+                -> CancellationToken
+                -> Threading.Tasks.Task<Map<string, float> option>
         /// The plotter's whole plan for a world, from NotebookPrompts.plotUser.
         Plan: World -> string -> CancellationToken -> Threading.Tasks.Task<Result<Plot.Plan, string>>
         /// The plotter's next scene alone, from NotebookPrompts.plotUser.
@@ -36,6 +44,12 @@ type Plotter =
 /// The plot step's calls against the model. Never part of a turn: none is queued in `engine.Calls`.
 let plotter (engine: Engine) : Plotter =
     { Odds = fun agent rule question ct -> yesNoOdds engine agent rule question ct
+      Ask =
+        fun agent rule question words ct ->
+            task {
+                let! odds, _ = askOdds engine agent rule question words ct
+                return odds
+            }
       Plan =
         fun world prompt ct ->
             task {
@@ -77,6 +91,7 @@ let private lookDeadline = TimeSpan.FromSeconds 45.0
 /// 1. After a turn page with a notebook in play, three narrow questions about the page (the scene answered, each clue
 ///    that was on offer found, each running clock's plan hindered); YES needs both option orders (Notebook.yes), and
 ///    any failure answers no. The hinder question has its own, higher threshold (Notebook.hindered).
+///    Before them, each new place is asked what it is (PlaceStep).
 /// 2. Code moves the notebook (Notebook.advance): no model, no dice.
 ///    Then the danger on its way to the party moves (#286, DangerStep): at most two questions.
 /// 3. If something is now missing (Notebook.needs: on the opening page, everything), the plotter writes it and code
@@ -150,6 +165,20 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let pages = withArc arcBefore pages
             let world = Evolve.ofPages pages
+
+            // What the new places are, for the map (#349). After a failed call they are asked about again on the next page.
+            let! places =
+                task {
+                    try
+                        let ask agent rule question words = (calls.Ask agent rule question words ct).WaitAsync ct
+
+                        return! PlaceStep.after ask world last
+                    with _ ->
+                        return []
+                }
+
+            let pages = withArc places pages
+            let world = Evolve.fold world places
 
             let! advanced =
                 if last.Number = 0 || last.Round.IsSome || Notebook.isEmpty before then
@@ -249,7 +278,7 @@ let plotStepWithin (planDeadline: TimeSpan) (calls: Plotter) (pages: Page list) 
 
             let advanced = { advanced with Danger = danger }
             let pages = withArc dangerEvents pages
-            let arcEvents = arcBefore @ arcAfter @ revised @ dangerEvents
+            let arcEvents = arcBefore @ places @ arcAfter @ revised @ dangerEvents
             let world = Evolve.ofPages pages
             let wanted = Notebook.needs (World.parked world) advanced
 

@@ -235,6 +235,7 @@ let words (world: World) (event: Event) : string =
     | ActEnded _
     | PlaceJudged _
     | HubJudged _
+    | KindJudged _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _

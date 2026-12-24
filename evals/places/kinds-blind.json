@@ -1,0 +1,941 @@
+{
+  "items": [
+    {
+      "id": "b01",
+      "name": "The Orchard Path",
+      "description": "A narrow, dirt track winding between rows of heavy-laden apple trees and the edge of the wilder woods.",
+      "kinds": [
+        "WOOD",
+        "ROAD"
+      ],
+      "near": []
+    },
+    {
+      "id": "b02",
+      "name": "Pine Trail",
+      "description": "A narrow, muddy path cutting through the dense, salt-crusted pines.",
+      "kinds": [
+        "WOOD",
+        "ROAD"
+      ],
+      "near": [
+        {
+          "name": "Edge of the Woods",
+          "description": "The threshold where the shingle beach meets the dense, salt-crusted pine thicket."
+        }
+      ]
+    },
+    {
+      "id": "b03",
+      "name": "The Chapel Alcove",
+      "description": "A cramped, damp alcove tucked behind a stack of salt-stained crates, providing a narrow view of the canal steps.",
+      "kinds": [
+        "BUILDING",
+        "TOWN",
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b04",
+      "name": "The Salty Crust",
+      "description": "A bustling tavern near the docks known for hearty stews and thick bread.",
+      "kinds": [
+        "BUILDING"
+      ],
+      "near": []
+    },
+    {
+      "id": "b05",
+      "name": "Hidden Camp",
+      "description": "A small, sheltered nook beneath a rocky overhang near the cave mouth, containing a dying fire and scattered supplies.",
+      "kinds": [
+        "CAMP"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b06",
+      "name": "Alcove of Saint Orla",
+      "description": "A narrow, shadowed recess under the stone arches of the steps, shielded from the direct rain but damp and smelling of salt.",
+      "kinds": [
+        "BUILDING",
+        "TOWN"
+      ],
+      "near": [
+        {
+          "name": "The Black Gondola",
+          "description": "A narrow, dark-wood gondola that sits heavy in the water, its hull stained by canal grime."
+        }
+      ]
+    },
+    {
+      "id": "b07",
+      "name": "The Pine Woods",
+      "description": "A dense, dark thicket of salt-stunted pines that crowds the edge of the beach.",
+      "kinds": [
+        "WOOD"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b08",
+      "name": "The Jagged Stair",
+      "description": "A treacherous, winding path of natural stone ledges cut into the face of the cliff, slick with sea spray and rain.",
+      "kinds": [
+        "HEIGHT",
+        "ROAD"
+      ],
+      "near": [
+        {
+          "name": "Old Ferry Landing",
+          "description": "A weathered wooden pier and landing stage jutting into the cold sea, partially reclaimed by salt and rot."
+        }
+      ]
+    },
+    {
+      "id": "b09",
+      "name": "The Hidden Passage",
+      "description": "A narrow, rectangular corridor carved into the rock, revealed by the shifting stone. It smells of stale air and old copper.",
+      "kinds": [
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "The Broken Gate",
+          "description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "name": "Damp Storage Room",
+      "description": "A cramped, claustrophobic space filled with the smell of salt and rotting scales. The floorboards are uneven and damp.",
+      "kinds": [
+        "BUILDING"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b11",
+      "name": "The Silt-Road",
+      "description": "A narrow, muddy track that hugs the riverbank, winding through reeds and low-lying marshland.",
+      "kinds": [
+        "ROAD",
+        "WATER"
+      ],
+      "near": []
+    },
+    {
+      "id": "b12",
+      "name": "Shore Path",
+      "description": "A narrow, winding track of wet stone and mud hugging the base of the cliffs.",
+      "kinds": [
+        "ROAD",
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b13",
+      "name": "The Pillar Alcove",
+      "description": "A narrow, cramped space tucked behind several massive, fallen stone pillars.",
+      "kinds": [
+        "RUIN"
+      ],
+      "near": [
+        {
+          "name": "The Lower Landing",
+          "description": "A wide, circular stone platform at the base of the stairs, littered with ancient dust and the remains of long-dead sentries."
+        }
+      ]
+    },
+    {
+      "id": "b14",
+      "name": "Scavenger's Camp",
+      "description": "A messy collection of driftwood shelters and drying nets near the shore path.",
+      "kinds": [
+        "CAMP",
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b15",
+      "name": "Traveler's Camp",
+      "description": "A cramped, damp hollow sheltered by large rocks and pine branches, centered around a small, smoky fire.",
+      "kinds": [
+        "CAMP"
+      ],
+      "near": [
+        {
+          "name": "Smoldering Hollow",
+          "description": "A small, natural depression in the forest floor, partially shielded by large rocks and dense pine branches."
+        }
+      ]
+    },
+    {
+      "id": "b16",
+      "name": "Chapel of the Drowned Saint",
+      "description": "A small, salt-worn stone chapel overlooking the Black Canal, its windows frosted with brine and its bell tower silent.",
+      "kinds": [
+        "BUILDING"
+      ],
+      "near": [
+        {
+          "name": "The Black Canal",
+          "description": "A narrow waterway choked with fog and the smell of salt and rot."
+        }
+      ]
+    },
+    {
+      "id": "b17",
+      "name": "Widow Dunn's Orchard",
+      "description": "A sprawling, slightly overgrown collection of apple trees that borders the village. The air is thick with the sweet, heavy scent of fallen fruit and fermentation.",
+      "kinds": [
+        "WOOD"
+      ],
+      "near": []
+    },
+    {
+      "id": "b18",
+      "name": "The Fissure",
+      "description": "A narrow, vertical crack in the cavern ceiling that allows a sliver of moonlight to penetrate the gloom.",
+      "kinds": [
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "The Descent",
+          "description": "A steep, winding stone staircase leading down into the bowels of the mountain. The air is colder here, smelling of wet flint and ancient dust."
+        }
+      ]
+    },
+    {
+      "id": "b19",
+      "name": "Chapel Cellar Entrance",
+      "description": "A narrow, stone-rimmed opening beneath the chapel's waterline, partially obscured by thick, black weeds.",
+      "kinds": [
+        "UNDER",
+        "WATER",
+        "BUILDING"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b20",
+      "name": "The Silt-Walkers' Camp",
+      "description": "Damp, worn marble steps descend into black canal water, where mist clings to the stone and gondolas knock rhythmically against their moorings. A heavy wooden crate bobs violently in the dark wake of a passing boat, creating ripples amidst a thick, grey drizzle.",
+      "kinds": [
+        "WATER",
+        "CAMP"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b21",
+      "name": "The Shadowed Nook",
+      "description": "A small, recessed alcove just off the landing, partially obscured by a fallen pillar and thick, unnatural cobwebs.",
+      "kinds": [
+        "RUIN",
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "The Descent Landing",
+          "description": "A wide, circular stone platform at the base of the stairs, slick with condensation and littered with ancient, broken pottery."
+        }
+      ]
+    },
+    {
+      "id": "b22",
+      "name": "Fish Market Alleyway End",
+      "description": "A dead-end pocket of the alley choked with overturned crates and the stench of old brine.",
+      "kinds": [
+        "TOWN"
+      ],
+      "near": [
+        {
+          "name": "Fish Market Alley",
+          "description": "A narrow, winding passage choked with the smell of rotting scales and brine. Slick cobblestones and discarded crates make the footing treacherous in the heavy fog."
+        }
+      ]
+    },
+    {
+      "id": "b23",
+      "name": "The Ledge Path",
+      "description": "A treacherous, narrow route up the cliffside, utilizing natural rock steps and thick, wet roots.",
+      "kinds": [
+        "HEIGHT",
+        "ROAD"
+      ],
+      "near": [
+        {
+          "name": "The Ferry Landing",
+          "description": "The Ferry Landing"
+        }
+      ]
+    },
+    {
+      "id": "b24",
+      "name": "Back Alley",
+      "description": "A narrow, damp passage between fish stalls, choked with refuse and smelling of brine.",
+      "kinds": [
+        "TOWN"
+      ],
+      "near": [
+        {
+          "name": "Fish Market",
+          "description": "A chaotic expanse of wet cobblestones, wooden stalls, and the overwhelming scent of salt and gutting-knives. The fog clings to the hanging nets and the scales of silver-finned fish."
+        }
+      ]
+    },
+    {
+      "id": "b25",
+      "name": "The Shingle Path",
+      "description": "A narrow, winding trail of wet pebbles and driftwood that hugs the base of the black cliffs.",
+      "kinds": [
+        "ROAD",
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b26",
+      "name": "Ferry Landing Interior",
+      "description": "The sheltered, dark inside of the dilapidated landing, smelling of wet wood and old fish.",
+      "kinds": [
+        "BUILDING",
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Old Ferry Landing",
+          "description": "A dilapidated landing with a rotting wooden pier and a narrow stone slipway. The wood is slick with algae and salt."
+        }
+      ]
+    },
+    {
+      "id": "b27",
+      "name": "Hollow Cave",
+      "description": "A dark, damp cave mouth set into the cliffside, smelling of salt and old rot.",
+      "kinds": [
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b28",
+      "name": "The Fissure Path",
+      "description": "A narrow, steep crack in the black cliff, slick with salt spray and rain, leading toward the ledge.",
+      "kinds": [
+        "HEIGHT",
+        "ROAD"
+      ],
+      "near": [
+        {
+          "name": "Old Ferry Landing",
+          "description": "A derelict landing with crumbling wooden pilings and a salt-stained stone pier. The tide is coming in, making the lower steps treacherous."
+        }
+      ]
+    },
+    {
+      "id": "b29",
+      "name": "Rocky Ledge",
+      "description": "A narrow, stable shelf of stone protruding from the cliff face, safe from the spray of the rising tide.",
+      "kinds": [
+        "HEIGHT"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b30",
+      "name": "Sunken Ruin",
+      "description": "A collection of ancient, salt-encrusted stone walls and pillars rising from the dark water of the fissure.",
+      "kinds": [
+        "RUIN",
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Narrow Fissure",
+          "description": "A tight, jagged crack in the cave wall where the rock seems to bow inward, partially obscured by shadows."
+        }
+      ]
+    },
+    {
+      "id": "b31",
+      "name": "The Customs House",
+      "description": "A massive, salt-stained stone edifice that looms over the canal, its windows like hollow eyes watching the water.",
+      "kinds": [
+        "BUILDING"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b32",
+      "name": "Rocky Nook",
+      "description": "A small, shallow depression between two large boulders, offering a brief respite from the wind and rain.",
+      "kinds": [
+        "CAMP"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b33",
+      "name": "Thicket Path",
+      "description": "A dense, muddy stretch of pine needles and low shrubs leading away from the beach.",
+      "kinds": [
+        "WOOD",
+        "ROAD"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b34",
+      "name": "Saint Orla's Canal",
+      "description": "A narrow, dark waterway cutting through the city, filled with brackish water and the shadows of moored gondolas.",
+      "kinds": [
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b35",
+      "name": "The Broken Gate",
+      "description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below.",
+      "kinds": [
+        "RUIN",
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "The Stair Down",
+          "description": "Worn steps descend into the dark below the gate."
+        }
+      ]
+    },
+    {
+      "id": "b36",
+      "name": "The Jagged Shore",
+      "description": "A treacherous stretch of coastline where the sea crashes violently against black, razor-sharp rocks and slick tide pools. The air is thick with salt spray and the rhythmic, heavy thudding of debris against stone.",
+      "kinds": [
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "The Iron Anchor",
+          "description": "The Iron Anchor"
+        }
+      ]
+    },
+    {
+      "id": "b37",
+      "name": "Submerged Iron Grate",
+      "description": "A heavy, rusted iron grate set into the canal floor, vibrating with rhythmic, unnatural force.",
+      "kinds": [
+        "OTHER",
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Customs House Wharf",
+          "description": "A stone landing used for unloading heavy cargo, currently slick with rain and vibrating with a deep, rhythmic thudding."
+        }
+      ]
+    },
+    {
+      "id": "b38",
+      "name": "Canal Bottom",
+      "description": "The silty, dark floor of the canal, obscured by murky water and debris.",
+      "kinds": [
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b39",
+      "name": "Collapsed Shed",
+      "description": "A small, derelict structure made of salt-bleached wood and rotting beams, partially crushed by the weight of the cliffside debris.",
+      "kinds": [
+        "RUIN"
+      ],
+      "near": [
+        {
+          "name": "The Old Ferry Landing",
+          "description": "A crumbling stone pier stretching into the grey surf, flanked by rotting wooden pilings and a collapsed shed. The path here is wide but choked with driftwood and tangled kelp."
+        }
+      ]
+    },
+    {
+      "id": "b40",
+      "name": "The Foggy Docks",
+      "description": "A labyrinth of narrow, slippery cobblestone alleys and salt-crusted piers choked by a thick, grey morning mist. The air smells of brine, rotting fish, and woodsmoke.",
+      "kinds": [
+        "TOWN",
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b41",
+      "name": "The Stable Ledge",
+      "description": "A narrow, narrow path carved into the side of the staircase, bypassing the loose stones and the rusted mine cart.",
+      "kinds": [
+        "UNDER",
+        "HEIGHT"
+      ],
+      "near": [
+        {
+          "name": "The Echoing Descent",
+          "description": "A steep, winding stone staircase that leads deep into the mountain. The air is stagnant and smells of old dust."
+        }
+      ]
+    },
+    {
+      "id": "b42",
+      "name": "Pine Treeline",
+      "description": "A dense, dark thicket of salt-sprayed pines that looms over the beach.",
+      "kinds": [
+        "WOOD"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b43",
+      "name": "The Shadowed Bend",
+      "description": "A narrow section of the landing where the rock curves sharply, creating a pocket of deep shadow.",
+      "kinds": [
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "The First Landing",
+          "description": "A wide, flat shelf carved into the staircase, slick with moisture and smelling of old dust. A single, flickering torchlight reveals the stairs continuing downward into oppressive shadow."
+        }
+      ]
+    },
+    {
+      "id": "b44",
+      "name": "the-lower-chamber",
+      "description": "A vast, echoing void beneath the scavenger-pit, filled with the scent of oxidized metal and the sound of distant, rhythmic clicking.",
+      "kinds": [
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "the-scavenger-pit",
+          "description": "A narrow, debris-choked ledge overlooking the stairs"
+        }
+      ]
+    },
+    {
+      "id": "b45",
+      "name": "The Fallen Guard",
+      "description": "A cluster of ancient, rusted armor pieces and bone fragments that twitch when footsteps grow too loud.",
+      "kinds": [
+        "OTHER"
+      ],
+      "near": [
+        {
+          "name": "The Descent",
+          "description": "The Descent"
+        }
+      ]
+    },
+    {
+      "id": "b46",
+      "name": "Customs House Docks",
+      "description": "A bustling, salt-slicked pier dominated by the massive, stone-faced Customs House. The air is thick with the smell of brine and drying fish.",
+      "kinds": [
+        "WATER",
+        "TOWN"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b47",
+      "name": "Pilgrims' Kitchen",
+      "description": "A rustic, stone-walled room filled with the steam of cooking and the smell of hearty vegetable stew.",
+      "kinds": [
+        "BUILDING"
+      ],
+      "near": []
+    },
+    {
+      "id": "b48",
+      "name": "Saint Orla's Chapel Interior",
+      "description": "The inside of the chapel is dim and smells of stale incense and damp stone. Faint light filters through high, grime-covered windows.",
+      "kinds": [
+        "BUILDING"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b49",
+      "name": "The Ledge",
+      "description": "A narrow, wet shelf of rock halfway up the cliff, providing a temporary reprieve from the spray.",
+      "kinds": [
+        "HEIGHT"
+      ],
+      "near": [
+        {
+          "name": "Old Ferry Landing",
+          "description": "A decaying wooden pier jutting into the grey sea, flanked by two rotting pylons."
+        }
+      ]
+    },
+    {
+      "id": "b50",
+      "name": "Cliff Shelter",
+      "description": "A shallow, rocky overhang at the base of the cliff, providing a dry spot away from the direct rain.",
+      "kinds": [
+        "CAMP",
+        "HEIGHT"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b51",
+      "name": "The Side-Passage Rubble",
+      "description": "A narrow, choked passage branching off the stairs, blocked by a heap of rusted martial gear.",
+      "kinds": [
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "The Descent Stairs",
+          "description": "A steep, winding stone staircase carved directly into the mountain's roots. The steps are slick with condensation and choked with ancient dust."
+        }
+      ]
+    },
+    {
+      "id": "b52",
+      "name": "Old Campsite",
+      "description": "A small, messy clearing in the undergrowth, marked by a ring of charred stones and flattened grass.",
+      "kinds": [
+        "CAMP"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b53",
+      "name": "Pine Canopy Camp",
+      "description": "A small, sheltered clearing amidst the thick branches, protected from the worst of the rain.",
+      "kinds": [
+        "CAMP",
+        "WOOD"
+      ],
+      "near": [
+        {
+          "name": "Pine Canopy",
+          "description": "A tangle of thick, wet branches high above the forest floor, offering a view of the coastline."
+        }
+      ]
+    },
+    {
+      "id": "b54",
+      "name": "The Suspicious Gondola",
+      "description": "A heavily laden gondola, its cargo obscured by wet canvas and the thick fog.",
+      "kinds": [
+        "WATER",
+        "OTHER"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b55",
+      "name": "Fish Market Alleys",
+      "description": "Narrow, slick passages between warehouses, choked with the smell of brine and rotting scales.",
+      "kinds": [
+        "TOWN"
+      ],
+      "near": [
+        {
+          "name": "The Customs House",
+          "description": "The Customs House"
+        }
+      ]
+    },
+    {
+      "id": "b56",
+      "name": "Customs House Quay",
+      "description": "A slick, stone landing outside the customs house, currently wet from the splash and shrouded in thick fog.",
+      "kinds": [
+        "WATER",
+        "TOWN"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b57",
+      "name": "The Old Mill Slope",
+      "description": "A gentle, grassy incline rising away from the village, dotted with wildflowers and ancient, weathered wooden structures.",
+      "kinds": [
+        "OPEN",
+        "HEIGHT"
+      ],
+      "near": []
+    },
+    {
+      "id": "b58",
+      "name": "The Ledge of Echoes",
+      "description": "A narrow, precarious stone shelf that juts out from the side of the chasm, half-hidden by shadow.",
+      "kinds": [
+        "HEIGHT",
+        "UNDER"
+      ],
+      "near": [
+        {
+          "name": "The Descent Stair",
+          "description": "The Descent Stair"
+        }
+      ]
+    },
+    {
+      "id": "b59",
+      "name": "Deep Pine Thicket",
+      "description": "A dense patch of ancient pines where the ground is thick with needles and the light is dim.",
+      "kinds": [
+        "WOOD"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b60",
+      "name": "Sheltered Cove",
+      "description": "A small, crescent-shaped pocket of beach tucked between two large boulders, offering some protection from the wind and rain.",
+      "kinds": [
+        "WATER",
+        "CAMP"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b61",
+      "name": "Salt-Cured Alcove",
+      "description": "A cramped, damp alcove tucked behind heavy crates, smelling of brine and old wood.",
+      "kinds": [
+        "BUILDING",
+        "OTHER"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b62",
+      "name": "The Broken Barrel Interior",
+      "description": "A dim, salt-scented room filled with the smell of peat smoke and stale ale. It is crowded with heavy timber beams and low-hanging rafters.",
+      "kinds": [
+        "BUILDING"
+      ],
+      "near": [
+        {
+          "name": "The Broken Barrel",
+          "description": "The Broken Barrel"
+        }
+      ]
+    },
+    {
+      "id": "b63",
+      "name": "Camp Site",
+      "description": "A small, sheltered clearing within the pine woods, protected from the worst of the rain by a dense canopy of salt-stunted pines. A small, crackling fire provides the only light.",
+      "kinds": [
+        "CAMP",
+        "WOOD"
+      ],
+      "near": [
+        {
+          "name": "Pine Woods",
+          "description": "A dense thicket of salt-stunted pines, their needles damp and heavy with rain."
+        }
+      ]
+    },
+    {
+      "id": "b64",
+      "name": "The Black Tide Shore",
+      "description": "A stretch of shingle beach where the tide brings in rhythmic, oily swells. The shoreline is littered with driftwood and strange, dark residue.",
+      "kinds": [
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Cliff Foot",
+          "description": "A shingle beach under a slick black cliff. A ledge and a dark cave mouth sit forty feet up. An old ferry landing lies along the shore path; pine woods crowd the top of the beach."
+        }
+      ]
+    },
+    {
+      "id": "b65",
+      "name": "The Chapel Landing",
+      "description": "A small, slippery stone platform at the water's edge, partially obscured by rotting wooden pilings.",
+      "kinds": [
+        "WATER"
+      ],
+      "near": [
+        {
+          "name": "Saint Orla's Steps",
+          "description": "Worn marble steps run down into black canal water beside a shuttered chapel. Gondolas knock at their moorings. Across the water stands the customs house; an alley leads off toward the fish market."
+        }
+      ]
+    },
+    {
+      "id": "b66",
+      "name": "Frost-Meadow",
+      "description": "A collection of sturdy, low-slung farmsteads situated in a wide, wind-swept basin. The inhabitants raise hardy mountain goats and hardy grains despite the biting frost.",
+      "kinds": [
+        "TOWN",
+        "OPEN"
+      ],
+      "near": []
+    },
+    {
+      "id": "b67",
+      "name": "Collapsed Pillar",
+      "description": "A heavy stone pillar has fallen, creating a small, hollow alcove amidst the rubble.",
+      "kinds": [
+        "RUIN"
+      ],
+      "near": [
+        {
+          "name": "The Broken Gate",
+          "description": "A great stone gate carved with runes stands half fallen at the mouth of the mountain. Beyond it a stair descends into the dark. Bones and rusted helmets lie among the rubble; cold air breathes up from below."
+        }
+      ]
+    }
+  ]
+}

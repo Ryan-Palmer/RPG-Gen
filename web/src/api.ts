@@ -121,11 +121,16 @@ export interface MapSpot {
   Y: number;
 }
 
+/** What a place is (#349); "other" is drawn as an unknown one. */
+export type PlaceKind = "building" | "town" | "wood" | "under" | "ruin" | "water" | "road" | "camp" | "height" | "open" | "other";
+
 /** A place on the book's map (#340). The server sends only what the party knows of it. */
 export interface MapPlace {
   Id: string;
   Name: string;
   State: "visited" | "sight" | "heard";
+  /** Left out while the party does not know it. */
+  Kind?: PlaceKind;
   Here: boolean;
   /** Its spot, on one of the map's sheets (numbered from 1). */
   At?: MapSpot;

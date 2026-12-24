@@ -2,6 +2,8 @@
 // uncovered (Chart.ofPages) and where each place stands; everything here is drawn by code from that, so neither the hills
 // nor the clouds can tell what is still hidden. Names are model output: they are set as text, never as markup.
 import type { MapPlace, MapSpot, StoryView } from "./api.js";
+import { far, groundOf, line, lot, mark, path, seeded, seedOf, short, travellers } from "./engrave.js";
+import type { Point, Random } from "./engrave.js";
 import { el, svg, type Child } from "./dom.js";
 
 export interface MapActions {
@@ -15,64 +17,10 @@ const WIDTH = 1500;
 const HEIGHT = 940;
 const EDGE = 46;
 
-type Point = [number, number];
-type Random = () => number;
-
-// ---------- Small tools ----------
-
-function seeded(seed: number): Random {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const seedOf = (text: string) => [...text].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) | 0, 7);
-const short = (value: number) => Math.round(value * 10) / 10;
-const line = (points: Point[], close = false) => `M${points.map(([x, y]) => `${short(x)} ${short(y)}`).join("L")}${close ? "Z" : ""}`;
-const far = (one: Point, other: Point) => Math.hypot(one[0] - other[0], one[1] - other[1]);
-const path = (name: string, d: string, more = "") => `<path class="${name}" d="${d}"${more}/>`;
-/** Ink on paper, then its colour a little off the line, as a hand-coloured print has it. */
-const inked = (d: string, colour: string, strength: number) =>
-  path("map-shape", d) + path("map-wash", d, ` fill="${colour}" fill-opacity="${strength}" transform="translate(1 .8)"`);
-
-// ---------- What an engraver draws ----------
-
-/** Stones and pen strokes: ground of any kind, above or below it. */
-function ground(x: number, y: number, random: Random): string {
-  if (random() < 0.55)
-    return path("map-ink fine soft", [0, 1, 2].map((row) => `M${short(x - 9 + row * 3 + random() * 4)} ${short(y - 6 + row * 4)}h${short(9 + random() * 9)}`).join(""));
-  return [0, 1, 2]
-    .slice(random() < 0.4 ? 1 : 0)
-    .map((index) => {
-      const [wide, high] = [4 + random() * 4, 3 + random() * 2.5];
-      const left = x - 12 + index * 9;
-      return path("map-shape map-stone", `M${short(left)} ${short(y)}q${short(wide * 0.1)} ${short(-high * 1.5)} ${short(wide)} ${short(-high * 1.4)}t${short(wide)} ${short(high * 1.4)}Z`);
-    })
-    .join("");
-}
-
-/** The mark of a place whose kind the log does not tell (map.md, section 6): old maps use it for any place. */
-const mark = '<circle class="map-shape map-mark" cy="4" r="15"/><circle class="map-mark-heart" cy="4" r="7.500"/>';
-
-/** The party: two travellers, one with a staff. They stand in the room of Layout.figures. */
-const travellers =
-  path("map-ink fine", "M-20 15h42M-10 18h26") +
-  inked("M4 14q-2-26 7-30q10 4 9 30Z", "#3f6076", 0.95) +
-  '<circle class="map-shape" cx="11" cy="-20" r="5.600"/>' +
-  path("map-solid", "M5-22q1-7 7-7t6 8q-5-4-13-1Z") +
-  inked("M-20 15q-1-28 9-33q11 5 10 33Z", "#b8402a", 0.95) +
-  '<circle class="map-shape" cx="-11" cy="-23" r="6"/>' +
-  path("map-solid", "M-21-24h20l-4-3q-1-8-6-8t-6 8Z") +
-  path("map-ink", "M-24 16v-44", ' style="stroke-width:2"') +
-  path("map-ink fine", "M-11-14q4 14 3 27M-7-12q5 12 4 25M13-12q3 12 3 25");
-
 // ---------- The land, the roads and the clouds ----------
 
 type Placed = MapPlace & { At: MapSpot };
-interface Road { points: Point[]; walked: boolean }
+interface Road { points: Point[]; walked: boolean; passage: boolean }
 
 /** A road as Layout.road has it: it leans to one side, most in the middle. */
 function roadsOf(view: StoryView["Map"], places: Map<string, Placed>): Road[] {
@@ -86,12 +34,18 @@ function roadsOf(view: StoryView["Map"], places: Map<string, Placed>): Road[] {
       const lean = road.Bend * 4 * part * (1 - part);
       return [from.At.X + across * part - down * lean, from.At.Y + 14 + down * part + across * lean];
     });
-    return [{ points, walked: from.State === "visited" && to.State === "visited" }];
+    return [{ points, walked: from.State === "visited" && to.State === "visited", passage: from.Kind === "under" && to.Kind === "under" }];
   });
 }
 
-/** The ground round a place, from its own name: it says nothing about it. */
-function land(place: Placed, places: Placed[], roads: Road[]): { y: number; drawing: string }[] {
+/** Most of the places whose kind is known lie under the ground. */
+const below = (places: Placed[]) => {
+  const told = places.filter((place) => place.Kind && place.Kind !== "other");
+  return told.length > 0 && told.filter((place) => place.Kind === "under").length * 2 > told.length;
+};
+
+/** The ground round a place, from its own name and its kind. */
+function land(place: Placed, places: Placed[], roads: Road[], rock: boolean): { y: number; drawing: string }[] {
   const random = seeded(seedOf(place.Id));
   const wanted = place.State === "visited" ? 20 : 9;
   const put: Point[] = [];
@@ -111,7 +65,7 @@ function land(place: Placed, places: Placed[], roads: Road[]): { y: number; draw
   const thin = place.State === "visited" ? "" : " thin";
   return put.map(([x, y]) => ({
     y,
-    drawing: `<g class="map-lot${thin}">${ground(x, y, random)}</g>`,
+    drawing: `<g class="map-lot${thin}">${groundOf(place.Kind, rock, x, y, random)}</g>`,
   }));
 }
 
@@ -202,13 +156,21 @@ function compass(): string {
   );
 }
 
+/** A road, or a passage between two places under the ground: its walls, then its floor. */
+function way(road: Road): string {
+  const between = line(road.points.slice(1, -1).filter((at) => far(at, road.points[0]) > 40 && far(at, road.points[40]) > 40));
+  const walls = road.passage ? path("map-passage", between) + path("map-passage floor", between) : "";
+  return walls + path(`map-road${road.walked ? " walked" : ""}`, between);
+}
+
 function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefined, title: string): SVGSVGElement {
   const roads = roadsOf(view, new Map(places.map((place) => [place.Id, place])));
+  const rock = below(places);
   const uncovered = places.filter((place) => place.State !== "heard");
   const drawings = uncovered
     .flatMap((place) => [
-      ...land(place, places, roads),
-      { y: place.At.Y + 12, drawing: `<g class="map-lot${place.State === "visited" ? "" : " thin"}" transform="translate(${place.At.X} ${place.At.Y})">${mark}</g>` },
+      ...land(place, places, roads, rock),
+      { y: place.At.Y + 12, drawing: `<g class="map-lot${place.State === "visited" ? "" : " thin"}" transform="translate(${place.At.X} ${place.At.Y})">${lot(place.Kind)}</g>` },
     ])
     .sort((one, other) => one.y - other.y);
   const map = svg(`<svg viewBox="0 0 ${WIDTH} ${HEIGHT}" class="map-sheet" role="group" aria-label="The map, as far as the party knows it">
@@ -218,7 +180,7 @@ function sheet(view: StoryView["Map"], places: Placed[], party: MapSpot | undefi
       <clipPath id="map-inside"><rect x="${EDGE}" y="${EDGE}" width="${WIDTH - EDGE * 2}" height="${HEIGHT - EDGE * 2}"/></clipPath>
     </defs>
     <g clip-path="url(#map-inside)">
-      <g filter="url(#map-hand)">${roads.map((road) => path(`map-road${road.walked ? " walked" : ""}`, line(road.points.slice(1, -1).filter((at) => far(at, road.points[0]) > 40 && far(at, road.points[40]) > 40)))).join("")}${drawings.map((one) => one.drawing).join("")}</g>
+      <g filter="url(#map-hand)">${roads.map(way).join("")}${drawings.map((one) => one.drawing).join("")}</g>
       ${shroud(places, roads)}
     </g>
     ${frame()}<g transform="translate(66 64)">${scroll}</g><g transform="translate(1352 786)">${compass()}</g>

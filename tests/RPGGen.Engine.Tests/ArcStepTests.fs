@@ -164,6 +164,7 @@ let private plotter (answer: string -> bool) (fake: Fake) : PlotStep.Plotter =
             fake.Asked.Enqueue(agent, question [ "YES"; "NO" ])
             let odds = if answer agent then Map [ "YES", 1.0; "NO", 0.0 ] else Map [ "YES", 0.0; "NO", 1.0 ]
             Task.FromResult [ Some odds; Some odds ]
+      Ask = fun _ _ _ _ _ -> Task.FromResult None
       Plan =
         fun _ _ _ ->
             Task.FromResult(

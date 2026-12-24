@@ -122,3 +122,23 @@ test("a map of two sheets: the reader turns between them, and a way leads from o
   await expect(map.locator(".map-which")).toHaveText("Sheet 1 of 2");
   await expect(map.locator(".map-slip .map-when")).toContainText("We are here");
 });
+
+test("a place is drawn by its kind, two under the ground are joined by a passage, and an unknown one keeps the plain mark", async ({ page }) => {
+  let kind: string | undefined = "under";
+  await page.route(`**/api/stories/${story}`, async (route) => {
+    const response = await route.fetch();
+    const view = await response.json();
+    for (const place of view.Map.Places) place.Kind = kind;
+    await route.fulfill({ response, json: view });
+  });
+  await openMap(page, story);
+  await expect(panel(page).locator(".map-passage.floor")).toHaveCount(1);
+  const marks = await panel(page).locator(".map-mark").count();
+  expect(marks, "the two marks of the title's key only").toBe(2);
+
+  kind = undefined;
+  await page.reload();
+  await openMap(page, story);
+  await expect(panel(page).locator(".map-passage")).toHaveCount(0);
+  await expect(panel(page).locator(".map-mark")).toHaveCount(4);
+});
