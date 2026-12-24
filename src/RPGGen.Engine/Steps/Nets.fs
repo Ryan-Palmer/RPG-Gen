@@ -165,6 +165,11 @@ let all: Net list =
       // The words of the person spoken to (#379): told, and added to the page by code.
       net "reply" None None (elsewhere "replied") (elsewhere "replyadded")
       acts "foeOrders" None None (elsewhere "foefallbacks")
+      // A blow a round page tells that nobody rolled (#400, `ToldBlows`): it fires when one is found, and changes the page
+      // when its sentence is told again. "toldrefused": the page kept the old sentence.
+      net "toldBlow" (elsewhere "toldchecked") (elsewhere "mending") (elsewhere "toldfound") (elsewhere "toldswapped")
+      // The extra call for a loss the page left out (#400), and code's own sentence for one it still leaves out.
+      net "toldLoss" None (elsewhere "closing") (elsewhere "lossmissed") (elsewhere "losscoded")
       acts "fightHarm" None None (elsewhere harmDropped)
       acts "fightXp" None None (elsewhere xpDropped)
       acts "fightProne" None None (elsewhere proneDropped) ]

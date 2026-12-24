@@ -601,6 +601,15 @@ let lines (before: World) (outcome: RoundOutcome) =
     openingLine before begun outcome.Opening @ turns @ endingLine finish outcome.Ending
     |> List.filter ((<>) "")
 
+/// What one combatant did in the round: the line of their turn, if it has one.
+let lineOf (before: World) (outcome: RoundOutcome) (who: CharacterId) =
+    let begun = Evolve.fold before outcome.Opening
+    let turns, _ = outcome.Turns |> List.mapFold (turnLine begun) begun
+
+    List.zip outcome.Turns turns
+    |> List.filter (fun (turn, line) -> turn.Who = who && line <> "")
+    |> List.map snd
+
 let private listed (lines: string list) = lines |> List.map (fun line -> "- " + line) |> String.concat "\n"
 
 /// The Resolver's request on a round page: the beat is written, so the Resolver writes only what the dice do not cover.
@@ -617,3 +626,9 @@ let narrateUser (slice: string) (round: int) (lines: string list) (facts: string
 /// The one call for a page that leaves a loss out: a sentence or two to follow it.
 let missingUser (narration: string) (missing: string list) =
     $"THE PAGE SO FAR:\n{narration}\n\nIt does not say this, and the reader must know it:\n{listed missing}\n\nWrite one or two short sentences that follow the page's last sentence and say it plainly, in the same voice and tense. Write only those sentences."
+
+/// The one call for a page that tells a blow nobody rolled: its sentence, told again. `did`: that person's own line.
+let mendUser (narration: string) (sentence: string) (who: string) (did: string list) =
+    let truth = if did.IsEmpty then [ $"{who} does nothing in this round." ] else did
+
+    $"THE PAGE:\n{narration}\n\nOne sentence of it is not true, for {who} struck no blow in this round:\n{listed [ sentence ]}\n\nThis is what {who} did, and it is all:\n{listed truth}\n\nWrite that sentence again, so that it is true and stands in the same place, in the same voice and tense. {who} swings, stabs, shoots and strikes at nobody in it, and no weapon of theirs moves. Keep whatever else the sentence tells: anyone else's blow, a wound, a fall, a death. Use your own words, never the words of the line above, and no speech. Write only that one sentence."

@@ -735,5 +735,54 @@ let private pageTests =
               Expect.isTrue (play.IsCanceled || play.IsFaulted) "no page is written"
           } ]
 
+let private blowTests =
+    let told = "Mira slumped into the mud. Bram swung his longsword at the wolf. The rain fell."
+
+    testList
+        "a blow nobody rolled is told again"
+        [ testTask "its one sentence is replaced on the stored page, after the text has streamed" {
+              let! (page: Page), (streamed: string), (calls: int) =
+                  fallingPage [ told; "Bram kept his shield high and waited." ]
+
+              Expect.equal calls 2 "asked once more"
+              Expect.equal streamed told "the reader first sees what the storyteller wrote"
+
+              Expect.equal
+                  page.Narration
+                  "Mira slumped into the mud. Bram kept his shield high and waited. The rain fell."
+                  "the stored page"
+
+              Expect.equal page.Timings["toldchecked"] 1.0 "read"
+              Expect.equal page.Timings["toldfound"] 1.0 "found"
+              Expect.equal page.Timings["toldswapped"] 1.0 "swapped"
+              Expect.equal page.Timings["toldrefused"] 0.0 "not refused"
+          }
+
+          testTask "a new sentence that still tells it, or a call that fails, leaves the page" {
+              for replies in [ [ told; "Bram struck at the wolf again." ]; [ told ] ] do
+                  let! (page: Page), (_: string), (_: int) = fallingPage replies
+                  Expect.equal page.Narration told "as it was written"
+                  Expect.equal page.Timings["toldswapped"] 0.0 "not swapped"
+                  Expect.equal page.Timings["toldrefused"] 1.0 "counted"
+          }
+
+          testTask "a loss left out goes first: one extra call a page" {
+              let! (page: Page), (_: string), (calls: int) =
+                  fallingPage [ "Bram swung his longsword at the wolf."; "Mira slumped into the mud." ]
+
+              Expect.equal calls 2 "the call for the loss, and no more"
+              Expect.stringContains page.Narration "Bram swung his longsword" "the blow stays"
+              Expect.equal page.Timings["toldfound"] 1.0 "found"
+              Expect.equal (page.Timings["toldswapped"], page.Timings["toldrefused"]) (0.0, 0.0) "and not tried"
+          }
+
+          testTask "a true page is left alone" {
+              let! (page: Page), (_: string), (calls: int) =
+                  fallingPage [ "Mira slumped into the mud. The rain fell." ]
+
+              Expect.equal calls 1 "nothing more is asked"
+              Expect.equal (page.Timings["toldchecked"], page.Timings["toldfound"]) (1.0, 0.0) "read, and nothing found"
+          } ]
+
 [<Tests>]
-let tests = testList "the round's beat (#400)" [ lineTests; pageTests ]
+let tests = testList "the round's beat (#400)" [ lineTests; pageTests; blowTests ]

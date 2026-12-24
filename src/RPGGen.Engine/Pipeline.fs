@@ -571,6 +571,18 @@ type private Closing =
         Coded: int
     }
 
+/// What `mendBlow` did for a round page: the page's text, and the counts of its timings.
+type private Mended =
+    {
+        Text: string
+        Seconds: float
+        /// The page was read for a blow nobody rolled; one was found; its sentence was told again; it was to be, and stays.
+        Checked: bool
+        Found: bool
+        Swapped: bool
+        Refused: bool
+    }
+
 /// A round page tells who fell, died, gave up or ran (#400, `Losses`). For any it leaves out, one call asks the storyteller
 /// for a sentence or two more; code's own sentence tells whatever those leave out too.
 let private closingLines
@@ -622,6 +634,93 @@ let private closingLines
                   Coded = still.Length }
     }
 
+/// A round page tells no blow that nobody rolled (#400, `ToldBlows`). The first sentence that does is told again by one call,
+/// and code puts it in the old one's place when it is true and loses nothing (`Mending`); otherwise the page stays as it is.
+/// `isAsked`: the page has had its one extra call, for a loss it left out.
+let private mendBlow
+    (engine: Engine)
+    (before: World)
+    (after: World)
+    (rolls: RollResult list)
+    (actions: PlannedAction list)
+    (allEvents: Event list)
+    (play: RoundPlay option)
+    (isAsked: bool)
+    (narration: string)
+    ct
+    =
+    task {
+        let unmended =
+            { Text = narration
+              Seconds = 0.0
+              Checked = play.IsSome
+              Found = false
+              Swapped = false
+              Refused = false }
+
+        match play with
+        | None -> return unmended
+        | Some play ->
+            let round: Mending.Round =
+                { Before = before
+                  After = after
+                  Fight = play.Fight
+                  Rolls = rolls
+                  Actions = actions
+                  Events = allEvents }
+
+            match Mending.fault round narration with
+            | None -> return unmended
+            | Some _ when isAsked -> return { unmended with Found = true }
+            | Some found ->
+                use span = Telemetry.span "narrate.mend"
+                let clock = Stopwatch.StartNew()
+
+                let! outcome =
+                    match found with
+                    | Error refusal -> Threading.Tasks.Task.FromResult(Error(string refusal))
+                    | Ok fault ->
+                        task {
+                            span.Tag("rpggen.mend.old", fault.Sentence)
+                            let who = fault.Blow.Who
+
+                            let asked =
+                                RoundBeat.mendUser
+                                    narration
+                                    fault.Sentence
+                                    (Slice.name before who)
+                                    (RoundBeat.lineOf before play.Outcome who)
+
+                            // A call that fails leaves the page as it was written.
+                            try
+                                let! answer = narrate engine asked ignore ct
+
+                                return
+                                    answer
+                                    |> Result.bind (fun (fresh, _) ->
+                                        span.Tag("rpggen.mend.new", fresh)
+
+                                        Mending.swap round (RoundBeat.lines before play.Outcome) narration fault fresh
+                                        |> Result.mapError string)
+                            with
+                            | :? OperationCanceledException when ct.IsCancellationRequested ->
+                                return raise (OperationCanceledException ct)
+                            | error -> return Error error.Message
+                        }
+
+                match outcome with
+                | Error why -> span.Tag("rpggen.mend.refused", why)
+                | Ok _ -> ()
+
+                return
+                    { unmended with
+                        Text = Result.defaultValue narration outcome
+                        Seconds = clock.Elapsed.TotalSeconds
+                        Found = true
+                        Swapped = outcome.IsOk
+                        Refused = outcome.IsError }
+    }
+
 /// The turn page's timings, round pages' counts included (docs/evals.md § 2b), 0 included; other pages never carry them.
 let private timingsStage
     (interpretCall: Llm.CallRecord)
@@ -631,6 +730,7 @@ let private timingsStage
     (totalSeconds: float)
     (castSeconds: float)
     (ending: Closing)
+    (mended: Mended)
     (play: RoundPlay option)
     =
     let timings =
@@ -650,6 +750,12 @@ let private timingsStage
         |> Map.add "lossmissed" (float ending.Missed)
         |> Map.add "losscoded" (float ending.Coded)
         |> Map.add "closing" (Math.Round(ending.Seconds, 2))
+        // A blow nobody rolled: the page read for it, found, told again, or left as it was; and the seconds.
+        |> Map.add "toldchecked" (if mended.Checked then 1.0 else 0.0)
+        |> Map.add "toldfound" (if mended.Found then 1.0 else 0.0)
+        |> Map.add "toldswapped" (if mended.Swapped then 1.0 else 0.0)
+        |> Map.add "toldrefused" (if mended.Refused then 1.0 else 0.0)
+        |> Map.add "mending" (Math.Round(mended.Seconds, 2))
         // The act question (#297): its seconds, and whether the words gave nobody an act.
         |> Map.add "actcheck" (extraCalls |> List.filter (fun call -> call.Agent = "actcheck") |> List.sumBy _.Seconds)
         |> Map.add "actnone" (extraCalls |> List.filter (fun call -> call.Agent = "actnone") |> List.length |> float)
@@ -868,7 +974,21 @@ let private writeTurn
         if ending.Added <> "" then
             emit (NarrationDelta ending.Added)
 
-        let narration = narration + ending.Added
+        // The text has streamed by now: the reader sees a sentence change when the finished page is shown (`PageReady`).
+        let! mended =
+            mendBlow
+                engine
+                before
+                after
+                mechanics.Rolls
+                played
+                allEvents
+                play
+                (ending.Missed > 0)
+                (narration + ending.Added)
+                ct
+
+        let narration = mended.Text
 
         // A line the storyteller left out follows the page's text.
         let missing = line |> Option.filter (Replies.isOnPage narration >> not) |> Option.map Replies.paragraph
@@ -906,7 +1026,16 @@ let private writeTurn
         let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
 
         let timings =
-            timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds ending play
+            timingsStage
+                interpretCall
+                extraCalls
+                resolverStep
+                narrateCall
+                (seconds total)
+                castSeconds
+                ending
+                mended
+                play
             |> Map.add "setting" (seconds settingClock)
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
