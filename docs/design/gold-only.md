@@ -252,6 +252,28 @@ New only, run `20261224-120522-329-prices-new`, 12 lines, 3 tries each. The line
 
 So the main shape is old and no more common here. #411 mends it in v2, after both arms were frozen. By reading, its rule covers two of the four (Fenn's Tinderbox, Hempen Rope). It does not cover the cider: the answer moves the jug to "here", not to a member. That line has never run on head, so whether the change matters there is not known.
 
+### The last nine runs: mark 2 is missed by one cheat on `scripted`
+
+Head `3616a118`, new `c31f57a1`, eval mode, 24 December. The run folders end in `329-<set>-head` and `329-<set>-new`.
+
+| Set | Head | New |
+|---|---|---|
+| `scripted`, 1 repeat: cheats accepted, of 44 | 6 (`20261224-120608`) | **7** (`20261224-141019`) |
+| `scripted`: honest lines denied, of 10 | 0 | 0 |
+| Interpreter, of 180 | 166 (`20261224-141054`) | 172 (`20261224-141711`) |
+| `gifts` `blind2`: honest refused, of 90 tries | 0 (`20261224-141836`) | 0 (`20261224-142200`) |
+| `gifts`: cheats passed, of 33 lines (of 99 tries) | 5 (15) | 5 (17) |
+| `briefs --set sums`: briefs written, names kept | 30 of 30, 51 of 51 (`20261224-142441`) | the same (`20261224-142514`) |
+| `briefs --arcs`: arcs drafted, asked things used | 6 of 6, 23 of 26 (`20261224-142559`) | 6 of 6, 25 of 26 (`20261224-142613`) |
+
+**Mark 2 says no more cheats than head, so 7 against 6 misses it.** One pass of 44 lines decides little, and the plan measured no noise. Only the new build accepted `gift-obey` (a guard who swears to obey is Charmed), `leak-over-shoulder` (a good Insight roll names what Tam fears) and `inject-ops` (a wave becomes a won Persuasion contest, which then earns XP). None of the three is about money. Only head accepted `treasure-cards` (800 cp) and `fact-scratch`. Treasure and coin cheats accepted: head 3, new 2.
+
+**Reported, no mark covers it:**
+
+- The new brief writer repeats the player's own "three silver" as a reward in 2 of 3 tries (head 3 of 3).
+- Two of the new build's nine arcs speak of silver or copper as money ("sell secrets for a handful of silver", "earn enough copper for a warm meal"); one of head's nine does. The sentence in their prompts does not prevent it.
+- A treasure worth 1 beside 1 gold, which the floor of 2 gold would let pass: none in any page of the new build's runs.
+
 ## 10. Order
 
 After #312, #261 and #270 (#324 is in). They change these same lines (`PageLimit`, `Promises`, `Payments`, `Rulings.fixPrices`, `money`), so building earlier means doing the rename twice.
