@@ -130,7 +130,41 @@ rule asks for the party, so either answer can be defended.
 **GPU:** about 250 clues, two wordings, two orders: some 1,000 short questions, within the 10 minutes. The cassettes hold no clue
 question, so nothing is recorded again. No story run: what the Resolver and Narrator read on the page itself does not change.
 
-## 7. Fit with #288
+## 7. Result (24 December): four marks pass, mark 3 fails
+
+**Seen set** (108 clues, two wordings, `seen-result-1.tsv` and `seen-result-2.tsv`). The second wording was frozen: "what happened, or
+the page, plainly gives the party this clue".
+
+| | Head | First wording | Second wording |
+|---|---|---|---|
+| told: YES | 0 or 1 of 53 | 40 | **45** |
+| not told: YES | 0 of 30 | 0 | 0 |
+| kept: YES | 25 of 25 | 25 | 25 |
+
+**Blind set, run once** (`blind-result.tsv`, `beatonly-result.tsv`):
+
+| Mark | Pass | Head | New | |
+|---|---|---|---|---|
+| 1. `told` | at least 38 of 47 | 0 | 40 | pass |
+| 2. `noteasy`, `nothard` | 0 of 39, at most 1 of 11 | 0, 0 | 0, 0 | pass |
+| 3. `partial` | at most 2 of 9 | 0 | **4** | **fail** |
+| 4. `kept` | at least 29 of 30 | 30 | 30 | pass |
+| 5. `reworded` | at least 12 of 13 | 13 | 13 | pass |
+
+Reported only: `aside`, 2 of 3 YES.
+
+**The four wrong finds.** Both readers of each said "in part". The labels stand.
+
+- A drifting smell of burnt tallow, for a candle stub at the cave entrance. Plainly wrong: nobody saw a stub.
+- A pulsing glow and a shaking stone, for a residue on a parchment. The parchment is missing.
+- Shredded leather that weeps dark flakes, for teeth marks that leave rust. The teeth are missing.
+- A sodden delivery log in a puddle, its ink gone, for one that still shows a weight and a destination.
+
+**What it means.** The question tells a page with the clue from one without it. It does not hold the line between a clue and a hint of
+it. The set was picked for likely pages, so in it 40 right finds come with 4 wrong ones. Nine items are few: the true rate of this fault
+could be well under or well over the mark. A third wording would need a new blind set, because this one is spent.
+
+## 8. Fit with #288
 
 My reading of `player-paced.md`: slice 4 takes the arc's route clues away and keeps the notebook's own secrets and clues, so the clue
 check stays. The change touches neither where clues are placed nor what is on offer.
