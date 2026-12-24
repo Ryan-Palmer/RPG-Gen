@@ -13,7 +13,7 @@ To open a name to the players, the words must mean this one (`opens`). To keep a
 
 | | Opens the name | Does not |
 |---|---|---|
-| Anything | the whole name, without its "the": "Slop-Bucket Alley" | one of its words in another name: "the Silver Scale guild" for the Gilded Scale |
+| Anything | the whole name, without its "the": "Slop-Bucket Alley"; a role in small letters: "the Saltmarsh messenger" | one of its words in another name: "the Silver Scale guild" for the Gilded Scale |
 | A person's last word | "the Sentinel" (the Silent Sentinel), "the ferryman" (Joss the ferryman), "a lone Silt-Walker" (the Silt-Walkers) | a last word that another person has too: "Vane", with a Silas Vane and a Captain Vane |
 | A person's first name | "This is Silas", "his brother Silas" (Silas the Mute); "Mirelle" (Captain Mirelle Voss) | right after "the" or "a", after "in", "into", "across", or before another name: "the Saltmarsh guild", "back in Saltmarsh"; a title alone: "Captain!"; a word of a place on the map |
 | A place or a thing | "the Foundry", when no other place or thing ends in that word | "an old foundry" |
@@ -22,6 +22,8 @@ To open a name to the players, the words must mean this one (`opens`). To keep a
 - **Only a person's own name has a first name.** A name that ends in a role, a trade or a group ("Saltmarsh Smugglers", "Shadowy Figure") does not: "They sail for Saltmarsh" opens no gang.
 - **A name that is open stays open.** Each page is read against the names there were when it was written, so a second Silas who turns up later takes nothing back.
 - **`mayTell` is wider:** a shared word and a word of place count too. "Vane murdered the harbourmaster" stays out of the prompts while one Vane is a secret.
+
+`Night.met` (#338) reads whom the party has met by `opens` too: on the saved stories the one word counted 11 meetings that were none, of 681.
 
 Every reader asks `unrevealed`, which uses `opens`: the picture, the quill, the book, Ask the DM, the map, the Narrator and the Interpreter. `mayTell` decides which facts, lore and quests the prompts leave out
 (`namesHidden`), which words the look writer reads (`lookAsk`) and what the next book keeps back (`Sequel`). `named`, one word, stays where someone known is meant: the player's words for a companion, a foe next door.

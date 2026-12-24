@@ -22,7 +22,7 @@ type TurnEvent =
     | ChronicleReady of Store.ChronicleLine
     /// The DM asks the player first (#224): do they mean to ask `invites` to join the party? No page was written, and the
     /// turn is still theirs.
-    | Questioned of question: string * invites: CharacterId
+    | Questioned of question: string * invites: CharacterId option
     | Failed of error: string
 
 /// What the player sent for a turn. `Answering`: the DM has asked about these words already (#224), so their page is
@@ -45,7 +45,7 @@ module PlayerTurn =
 /// What a turn came to (#224): its page, or the DM's question, with nothing rolled and nothing to store.
 type Turned =
     | Written of Page
-    | DmAsks of question: string * invites: CharacterId
+    | DmAsks of question: string * invites: CharacterId option
 
 /// The object copier's reply: for each actor, the object words copied from the player's text ("" for none).
 type CopiedObject = { Actor: CharacterId; Words: string }

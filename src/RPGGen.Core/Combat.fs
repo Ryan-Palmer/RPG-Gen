@@ -199,7 +199,7 @@ module Combat =
         let played = roundAnswered answers difficulty streamOf (lastDodgers lastRound) world all
         let saves, broke = moraleWith difficulty streamOf played.Demanded world played.World
         let steadied = Evolve.fold played.World broke
-        let recharged = recharge streamOf steadied
+        let recharged = recharge difficulty streamOf steadied
 
         all,
         defaulted,

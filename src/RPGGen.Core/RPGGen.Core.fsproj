@@ -29,6 +29,7 @@
     <Compile Include="Events.fs" />
     <Compile Include="Turn.fs" />
     <Compile Include="Cues.fs" />
+    <Compile Include="Arms.fs" />
     <Compile Include="Objects.fs" />
     <Compile Include="Targets.fs" />
     <Compile Include="Obstacles.fs" />

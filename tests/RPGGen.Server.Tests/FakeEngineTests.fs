@@ -171,6 +171,30 @@ let tests =
               Expect.equal (List.last events) (Shared.PageReady page) "ends with the page"
           }
 
+          testTask "in the canned fight \"keep fighting\" is questioned once, then played (#297)" {
+              let fighting =
+                  match FakeFight.next (Evolve.ofPages [ canned.Head ]) 1 "Wolves come" with
+                  | Some(Ok round) -> [ canned.Head; round ]
+                  | other -> failtest $"no fight: {other}"
+
+              let send answering =
+                  record (
+                      instant.Turn
+                          Fixture.story.Header
+                          fighting
+                          { Shared.PlayerTurn.first "We keep fighting." with
+                              Answering = answering }
+                  )
+
+              let! asked, events = send false
+              Expect.equal asked (Ok(Shared.DmAsks("What do Mira and Bram do?", None))) "both are asked about"
+              Expect.equal (events |> List.map shape) [ "Stage interpreting" ] "nothing rolled, no page"
+
+              match! send true with
+              | Ok(Shared.Written page), _ -> Expect.equal page.Round (Some 2) "the next round"
+              | other, _ -> failtest $"no page: {other}"
+          }
+
           testTask "an opening streams narration then the canned opening page" {
               let! outcome, events = record (instant.Opening (Backend.FromTale "canned") Fixture.story.Header)
               let page: Page = Expect.wantOk outcome "the fake opening succeeds"

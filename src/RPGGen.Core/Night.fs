@@ -63,7 +63,8 @@ let people (world: World) (arc: Arc) (act: Act) =
 
         StoryArc.canAct entry.Kind && not hostile && (entry.Bound.IsSome || (waitingFor arc entry).IsEmpty))
 
-/// The party has stood with this person on a page whose words name them.
+/// The party has stood with this person on a page whose words name them, and not by a word that means another
+/// (`PlayersView.opens`): "the Saltmarsh guild" is no meeting with the Saltmarsh Smugglers.
 let private met (pages: Page list) (entry: CastEntry) =
     match StoryArc.entityOf entry with
     | Some(Character id) ->
@@ -73,7 +74,7 @@ let private met (pages: Page list) (entry: CastEntry) =
             | Some someone ->
                 someone.Location = world.PartyLocation
                 && not (someone.Tags.Contains "hidden")
-                && PlayersView.named someone.Name page.Narration
+                && PlayersView.opensPerson world someone page.Narration
             | None -> false)
     | _ -> false
 
