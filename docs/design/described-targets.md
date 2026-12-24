@@ -1,6 +1,6 @@
 # An attack on somebody the player only describes (#478)
 
-**24 Dec. A design for review: nothing is built and no model was run.** It follows #477, which trusts the player's own name for somebody.
+**24 Dec. Parked before any run (the coordinator): 3 lines in 2,832 stories do not pay for a new question. It opens again if Ryan meets it in play. Nothing is built and no model was run.** It follows #477, which trusts the player's own name for somebody.
 
 ## Can the attack question be trusted alone? No
 
