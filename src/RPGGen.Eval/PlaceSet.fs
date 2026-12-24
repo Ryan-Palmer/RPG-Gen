@@ -14,9 +14,18 @@ type Item =
         Id: string
         Name: string
         Description: string
+        /// The places its ways led to when it was made: name and description.
+        Near: (string * string) list
         /// The kinds a reader accepts, the best first.
         Kinds: PlaceKind list
     }
+
+/// The sets name a kind by its case, so that a change of the question's answer words leaves the files alone.
+let private kindNamed =
+    PlacePrompts.kindOf
+    |> Map.toList
+    |> List.map (fun (_, kind) -> (string kind).ToUpperInvariant(), kind)
+    |> Map.ofList
 
 let load (path: string) =
     use doc = JsonDocument.Parse(File.ReadAllText path)
@@ -27,9 +36,10 @@ let load (path: string) =
           { Id = text "id"
             Name = text "name"
             Description = text "description"
-            Kinds =
-              [ for word in entry.GetProperty("kinds").EnumerateArray() ->
-                    PlacePrompts.kindOf[word.GetString() |> string] ] } ]
+            Near =
+              [ for near in entry.GetProperty("near").EnumerateArray() ->
+                    string (near.GetProperty("name").GetString()), string (near.GetProperty("description").GetString()) ]
+            Kinds = [ for word in entry.GetProperty("kinds").EnumerateArray() -> kindNamed[word.GetString() |> string] ] } ]
 
 let setName =
     function
