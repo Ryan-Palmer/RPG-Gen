@@ -207,15 +207,28 @@ The blind half did not run. Causes, from the odds of each order (`spikes/stat-bl
 | Mark | Tuning, `20261224-020213-406-tune2` | Blind, `20261224-020557-406-blind` |
 |---|---|---|
 | C0 no odds | 0 of 360 | 0 of 357: pass |
-| C1 right block, 85% | 45 of 48 | 41 of 48 (85.4%, 95% CI 73 to 93): **pass by no item to spare**; today 20 of 48 |
+| C1 right block, 85% | 45 of 48 | 41 of 48 (85.4%, 95% CI 73 to 93): **pass with no item to spare**, and one of the 41 (c200) by two repeats of three; today 20 of 48 |
 | C2 well served stays right, 95% | 20 of 20 | 20 of 20: pass |
 | C3 fits none, 80% | 11 of 11 | 10 of 10: pass |
 | C4 trapped words, at most 1 | | 0: pass. The two wrong answers (c092, c152) are spider against centipede for a thing of many legs |
-| C5 0.6 s for a creature | 0.70 s | 0.596 s: pass, just. Eval mode, beside another run; one call 0.15 s |
+| C5 0.6 s for a creature | 0.70 s | 0.596 s: **not settled**. Three runs in eval mode gave 0.49, 0.70 and 0.60; the mark needs a play-mode reading |
 | C6 people, 0 | 0 of 27 | 0 of 27: pass |
 | C7 written creatures, 85% | 33 of 34 | 33 of 34: pass |
 
 Both halves are now seen; the blind half is spent. Five of the seven blind misses keep today's block, so they are no worse than now. Three of them are ghouls: a gaunt, pale, long-limbed figure is often called an animal,
 where no ghoul is listed, or gets a 0.47 for "none".
 
-Not measured: how often the budget lets the right block through, the time in play mode, and stories. That is the dev A/B of section 5.
+### What the budget lets through (offline, `spikes/stat-blocks-367/budget.fsx`)
+
+The 56 creatures that today's blocks get wrong, on the saved pages that made them, with the readers' word in place of the question:
+
+| Budget of the story | Right block | Weaker stand-in | Unchanged |
+|---|---|---|---|
+| Gentle (Low) | 14 | 5 | 37 |
+| Normal (Moderate) | 15 | 5 | 36 |
+| Hard, or no difficulty (High) | 40 | 10 | 6 |
+
+Most saved parties are weak: a ghoul, moving armour or a giant spider is 200 XP, more than two first-level heroes may meet at Normal. So a new player on Normal sees the change for about a third of these creatures.
+The dev stories have no difficulty, so a dev A/B shows the High row, the largest effect.
+
+Not measured: the time in play mode, and stories (the dev A/B of section 5). The two cassettes hold no answer to the new question; they replay because a missing answer keeps the block.
