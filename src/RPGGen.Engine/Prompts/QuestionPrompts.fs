@@ -232,19 +232,30 @@ let stillHereQuestion
     (away: string option)
     (input: string)
     (beat: string)
+    (question: PartyMove.Question)
     (hero: string)
     (order: string list)
     =
-    let options =
-        Map
-            [ PartyMove.still, $"{hero} is still there"
-              PartyMove.gone, $"{hero} is somewhere else, or on the way to somewhere else" ]
+    // Named, so that a place the description of `here` speaks of is not taken for `here` (tuning round 2, 24 Dec).
+    let others =
+        [ yield! question.Moved |> Option.map snd |> Option.toList
+          for _, _, name in question.Places -> name ]
+        |> List.distinct
+
+    let elsewhere =
+        match question.Moved with
+        | Some(_, place) -> $"{hero} is at {place}, on the way there, or somewhere else"
+        | None -> $"{hero} is somewhere else, or on the way to somewhere else"
+
+    let options = Map [ PartyMove.still, $"{hero} is still there"; PartyMove.gone, elsewhere ]
 
     String.Join(
         "\n",
         [ yield! moveLines here earlier away input beat
           yield
               $"{here.Name} is that place and everything within a few steps of it. Another room, a building, a cave, a boat that has put off, the top of a cliff or a road is somewhere else."
+          if not others.IsEmpty then
+              yield $"""Other places, not part of {here.Name}: {String.Join(", ", others)}."""
           yield $"At the end of what happened, is {hero} still at {here.Name}?"
           yield! order |> List.map (fun word -> $"{word}: {options[word]}")
           yield answerLine order ]

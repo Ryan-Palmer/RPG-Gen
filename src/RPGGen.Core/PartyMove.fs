@@ -26,8 +26,8 @@ type Question =
         Here: LocationId
         /// The members who can walk. The fallen are carried.
         Walking: (CharacterId * string) list
-        /// Where the answer's own moves take the party.
-        Moved: LocationId option
+        /// Where the answer's own moves take the party, and its name.
+        Moved: (LocationId * string) option
         /// Places to choose from, each with its answer word and name.
         Places: (string * Place * string) list
         /// The hero who was away already.
@@ -55,7 +55,7 @@ let private isMemberMove (world: World) (op: Op) =
 let private isMove (world: World) (op: Op) = op.IsMoveParty || isMemberMove world op
 
 /// Where the answer's own moves leave the party, by the rules; None when it stays.
-let private movedTo (world: World) (ops: Op list) =
+let private moved (world: World) (ops: Op list) =
     let shaped, _, _ = Mechanics.shapeMoves world ops
 
     let context: Decide.Context =
@@ -79,7 +79,12 @@ let private movedTo (world: World) (ops: Op list) =
                  || op.IsCreateItem
                  || op.IsCreateCharacter))
 
-    Some after.PartyLocation |> Option.filter (fun place -> place <> world.PartyLocation)
+    if after.PartyLocation = world.PartyLocation then
+        None
+    else
+        Some(after.PartyLocation, after.Locations[after.PartyLocation].Name)
+
+let private movedTo world ops = moved world ops |> Option.map fst
 
 /// Places with their answer words, as many as there are words.
 let withWords (places: (Place * string) list) =
@@ -135,7 +140,7 @@ let question (world: World) (ops: Op list) =
         Some
             { Here = here
               Walking = walking
-              Moved = movedTo world ops
+              Moved = moved world ops
               Places = withWords (made @ known)
               Apart = world.Apart }
 
@@ -238,7 +243,7 @@ let choose (question: Question) (who: Who) (whereOdds: Map<string, float> option
 
             // The answer's own move, else the second question's, else where they were already.
             match question.Moved, place with
-            | Some moved, _ -> Ahead(hero, Some(Known moved))
+            | Some(moved, _), _ -> Ahead(hero, Some(Known moved))
             | None, Some chosen -> Ahead(hero, chosen)
             | None, None -> Ahead(hero, known)
         | Everyone when question.Moved.IsSome -> Leave

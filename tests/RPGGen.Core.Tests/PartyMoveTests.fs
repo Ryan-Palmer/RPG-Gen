@@ -48,9 +48,18 @@ let tests =
           }
 
           test "where the answer's own ops take the party" {
-              Expect.equal (asked [ MoveParty cave ]).Moved (Some cave) "a MoveParty"
-              Expect.equal (asked [ MoveCharacter(mira, Place "ledge-cave") ]).Moved (Some cave) "a member's own move"
-              Expect.equal (asked [ seen "Old Ferry" true ]).Moved (Some(LocationId "old-ferry")) "a place entered"
+              Expect.equal (asked [ MoveParty cave ]).Moved (Some(cave, "Ledge Cave")) "a MoveParty"
+
+              Expect.equal
+                  (asked [ MoveCharacter(mira, Place "ledge-cave") ]).Moved
+                  (Some(cave, "Ledge Cave"))
+                  "a member's own move"
+
+              Expect.equal
+                  (asked [ seen "Old Ferry" true ]).Moved
+                  (Some(LocationId "old-ferry", "Old Ferry"))
+                  "a place entered"
+
               Expect.isNone (asked [ MoveParty beach ]).Moved "a move to here is none"
               Expect.isNone (asked [ seen "Old Ferry" false ]).Moved "a place only seen"
           }

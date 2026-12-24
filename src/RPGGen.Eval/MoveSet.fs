@@ -103,7 +103,7 @@ let question (item: Item) : PartyMove.Question =
 
     { Here = LocationId item.Here
       Walking = item.Party |> List.map (fun name -> CharacterId name, name)
-      Moved = answersMove item |> Option.map LocationId
+      Moved = answersMove item |> Option.map (fun place -> LocationId place, place)
       Places = PartyMove.withWords places
       Apart = None }
 

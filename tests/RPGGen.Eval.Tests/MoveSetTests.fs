@@ -54,7 +54,7 @@ let tests =
           test "an item is asked as the app would ask it" {
               let question = MoveSet.question (item "a" "ALL" (Some "Cave") (Some "Cave"))
               Expect.equal (question.Walking |> List.map snd) [ "Mira"; "Bram" ] "the heroes"
-              Expect.equal question.Moved (Some(LocationId "Cave")) "the state's own move"
+              Expect.equal question.Moved (Some(LocationId "Cave", "Cave")) "the state's own move"
 
               Expect.equal
                   (question.Places |> List.map (fun (word, _, name) -> word, name))

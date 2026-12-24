@@ -41,7 +41,15 @@ let tests =
 
           test "the first question is about one hero, and shows the last pages and who was away" {
               let ask earlier away =
-                  QuestionPrompts.stillHereQuestion here earlier away "We go." "They go." "Bram" [ "GONE"; "HERE" ]
+                  QuestionPrompts.stillHereQuestion
+                      here
+                      earlier
+                      away
+                      "We go."
+                      "They go."
+                      question
+                      "Bram"
+                      [ "GONE"; "HERE" ]
 
               let text = ask [] None
               has text "The notes have the heroes at: The Cliff Foot. A shingle beach."
@@ -51,6 +59,23 @@ let tests =
               has text "HERE: Bram is still there"
               Expect.stringEnds text "Answer with one word: GONE, HERE." "the words, order kept"
               Expect.isFalse (text.Contains "The pages before") "no page before"
+
+              has text "Other places, not part of The Cliff Foot: Old Ferry, Pine Woods."
+
+              let sent =
+                  QuestionPrompts.stillHereQuestion
+                      here
+                      []
+                      None
+                      "x"
+                      "x"
+                      { question with
+                          Moved = Some(LocationId "cave", "Cave") }
+                      "Bram"
+                      PartyMove.stillWords
+
+              has sent "GONE: Bram is at Cave, on the way there, or somewhere else"
+              has sent "Other places, not part of The Cliff Foot: Cave, Old Ferry, Pine Woods."
 
               let later = ask [ "They climbed."; "They found a cave." ] (Some "APART: x")
               has later "The pages before: They climbed. They found a cave."

@@ -244,7 +244,7 @@ let askMove
                             QuestionPrompts.moveRule
                             PartyMove.stillWords
                             (List.exists (PartyMove.settles question) >> not)
-                            (QuestionPrompts.stillHereQuestion here earlier away input beat name)
+                            (QuestionPrompts.stillHereQuestion here earlier away input beat question name)
                             (QuestionPrompts.moveOrders PartyMove.stillWords)
                             ct
 
