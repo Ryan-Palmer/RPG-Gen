@@ -319,7 +319,8 @@ module Combat =
 
                 let angered = Evolve.fold world hostile
                 let began, rolls = start storySeed page angered false foes
-                let ready = freshBreaths angered (foes |> List.map fst)
+                let ids = foes |> List.map fst
+                let ready = freshBreaths angered ids @ Arms.takeUp angered ids
                 Some(hostile @ began :: mercy difficulty @ atInitiative storySeed page angered @ ready, rolls)
 
         started
@@ -437,7 +438,11 @@ module Combat =
             let began, rolls =
                 start storySeed page world (starts |> List.exists snd) (foes |> List.map (fun id -> id, Near))
 
-            began :: mercy difficulty @ atInitiative storySeed page world @ freshBreaths world foes, rolls
+            began :: mercy difficulty
+            @ atInitiative storySeed page world
+            @ freshBreaths world foes
+            @ Arms.takeUp world foes,
+            rolls
 
     /// `ambushWith` a story that has no difficulty.
     let ambush storySeed page world ops = ambushWith None storySeed page world ops

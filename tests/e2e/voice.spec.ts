@@ -2,7 +2,7 @@
 // live as it is spoken, then saved; a page turned back to is read from its saved audio; "Read again" reads the page
 // on view; mute is remembered. Playwright cannot hear, so the player's state on #voice is what is checked.
 import { expect, test } from "@playwright/test";
-import { newStory, viewOf, write } from "./helpers.js";
+import { fork, newStory, viewOf, write } from "./helpers.js";
 
 test("a page is saved with its audio, served as a WAV", async ({ request }) => {
   const id = await newStory(request, {});
@@ -45,7 +45,7 @@ test("a new page is heard live, read again, and read from its saved audio when t
 });
 
 test("mute is remembered, and a muted page still plays on silently", async ({ page, request }) => {
-  const id = await newStory(request, {});
+  const id = await fork(request, 0);
   await page.goto(`/#/${id}`);
   const voice = page.locator("#voice");
   const mute = page.getByRole("button", { name: "Mute" });

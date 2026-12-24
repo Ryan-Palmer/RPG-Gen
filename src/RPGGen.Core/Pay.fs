@@ -11,7 +11,7 @@ let private coin =
         RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant
     )
 
-/// A sale with coins made in the seller's hands: the sale, the op that makes them, their worth in all, and the seller's
+/// A sale with coins made in the seller's hands: the sale, the op that makes them, their worth, and the seller's
 /// own coin changes. Only when the answer moves nothing else: one thing handed over, one made, no promise, and coin
 /// only between these two.
 let private inCoins (world: World) (input: string) (ops: Op list) =
@@ -20,7 +20,7 @@ let private inCoins (world: World) (input: string) (ops: Op list) =
     let changes =
         coinChanges
         |> List.choose (function
-            | ChangeGold(who, cp) -> Some(who, cp)
+            | ChangeGold(who, gold) -> Some(who, gold)
             | _ -> None)
 
     let between (sale: Sales.Sale) =
@@ -28,29 +28,28 @@ let private inCoins (world: World) (input: string) (ops: Op list) =
 
     match goods |> List.sortBy _.IsCreateItem with
     | [ handover; CreateItem spec as made ] when spec.Category = ItemCategory.Treasure && coin.IsMatch(spec.Name.Trim()) ->
-        match Sales.handedOver world input handover, spec.ValueCp with
-        | Some sale, Some each when
-            each > 0 && spec.Destination = Destination(Id.character sale.Seller.Id) && between sale
+        match Sales.handedOver world input handover, spec.Worth with
+        | Some sale, Some worth when
+            worth > 0 && spec.Destination = Destination(Id.character sale.Seller.Id) && between sale
             ->
             let own = changes |> List.filter (fun (who, _) -> who = sale.Seller.Id) |> List.map snd
-            Some(sale, made, each, each * max 1 spec.Quantity, own)
+            Some(sale, made, worth, own)
         | _ -> None
     | _ -> None
 
-/// The answer without coins that write the seller's gain a second time. The Resolver gives `ValueCp` for one coin or for
-/// them all, so either may be the same sum; another sum may be a find, and is left.
+/// The answer without coins that write the seller's gain a second time. Another sum may be a find, and is left.
 let once (world: World) (input: string) (ops: Op list) : Op list =
     match inCoins world input ops with
-    | Some(_, made, each, total, [ gain ]) when gain = each || gain = total -> ops |> List.filter (fun op -> op <> made)
+    | Some(_, made, worth, [ gain ]) when gain = worth -> ops |> List.filter (fun op -> op <> made)
     | _ -> ops
 
 /// The sale to ask about (`QuestionPrompts.saleQuestion`), and the answer if it is one: the coins go into the seller's
 /// purse, or, when the seller is charged their sum, they go and the charge is turned round (`Sales.turn`).
 let asked (world: World) (input: string) (ops: Op list) : (Sales.Sale * Op list) option =
     match inCoins world input ops with
-    | Some(sale, made, _, total, []) ->
-        let paid = ops |> List.map (fun op -> if op = made then ChangeGold(sale.Seller.Id, total) else op)
+    | Some(sale, made, worth, []) ->
+        let paid = ops |> List.map (fun op -> if op = made then ChangeGold(sale.Seller.Id, worth) else op)
         Some(sale, paid)
-    | Some(sale, made, each, total, [ charge ]) when -charge = each || -charge = total ->
+    | Some(sale, made, worth, [ charge ]) when -charge = worth ->
         Some(sale, ops |> List.filter (fun op -> op <> made) |> Sales.turn)
     | _ -> None

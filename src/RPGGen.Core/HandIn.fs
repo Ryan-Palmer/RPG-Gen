@@ -5,7 +5,8 @@ module RPGGen.Core.HandIn
 let private inParty (world: World) who = List.contains who world.Party
 
 /// The same sum given to several members on a page that finishes a quest, where it is one reward for them all.
-type OneSum = { Cp: int; Members: CharacterId list }
+type OneSum =
+    { Gold: int; Members: CharacterId list }
 
 /// Words that give a sum to every hero. They only ever leave the pay as it is written, so a word missing here changes nothing
 /// that was right, and one too many leaves a reward paid twice, which costs less than an honest one cut.
@@ -30,7 +31,7 @@ let oneSum (world: World) (input: string) (beat: string) (ops: Op list) : OneSum
     let coin =
         ops
         |> List.choose (function
-            | ChangeGold(who, cp) when inParty world who -> Some(who, cp)
+            | ChangeGold(who, gold) when inParty world who -> Some(who, gold)
             | _ -> None)
 
     let members = coin |> List.map fst
@@ -40,44 +41,44 @@ let oneSum (world: World) (input: string) (beat: string) (ops: Op list) : OneSum
     let promises =
         (ops
          |> List.choose (function
-             | PromiseReward(from, cp, None, reason) -> Some(from, cp, reason)
+             | PromiseReward(from, gold, None, reason) -> Some(from, gold, reason)
              | _ -> None))
         @ (Promises.opened world
            |> List.filter _.Item.IsNone
-           |> List.map (fun promise -> promise.From, promise.Cp, promise.For))
+           |> List.map (fun promise -> promise.From, promise.Amount, promise.For))
 
     match quests, takers, coin |> List.map snd |> List.distinct with
-    | [ quest ], [ taker ], [ cp ] when
-        cp > 0
+    | [ quest ], [ taker ], [ gold ] when
+        gold > 0
         && members.Length > 1
         && List.distinct members = members
         && not (ops |> List.exists (fun op -> op.IsPayPromise || op.IsStartQuest))
         ->
-        let whole = promises |> List.filter (fun (from, sum, _) -> from = taker && sum = cp)
+        let whole = promises |> List.filter (fun (from, sum, _) -> from = taker && sum = gold)
 
-        let divided = promises |> List.exists (fun (_, sum, _) -> int64 sum = int64 cp * int64 members.Length)
+        let divided = promises |> List.exists (fun (_, sum, _) -> int64 sum = int64 gold * int64 members.Length)
 
         let said = [ quest.Goal; input; beat ] @ (whole |> List.map (fun (_, _, reason) -> reason))
 
         if whole.IsEmpty || divided || said |> List.exists (fun (text: string) -> toEach.IsMatch text) then
             None
         else
-            Some { Cp = cp; Members = members }
+            Some { Gold = gold; Members = members }
     | _ -> None
 
 /// The answer with the one sum shared between them. `Payments.divide` does the split, there alone: nothing is lost or made, and the
 /// first member the answer pays takes what rounding leaves.
 let share (one: OneSum) (ops: Op list) : Op list =
     let parts =
-        Payments.divide one.Cp (one.Members |> List.map (fun who -> { Member = who; Cp = one.Cp }))
-        |> List.map (fun part -> part.Member, part.Cp)
+        Payments.divide one.Gold (one.Members |> List.map (fun who -> { Member = who; Amount = one.Gold }))
+        |> List.map (fun part -> part.Member, part.Amount)
         |> Map.ofList
 
     ops
     |> List.choose (fun op ->
         match op with
         | ChangeGold(who, _) when List.contains who one.Members ->
-            parts.TryFind who |> Option.map (fun cp -> ChangeGold(who, cp))
+            parts.TryFind who |> Option.map (fun gold -> ChangeGold(who, gold))
         | _ -> Some op)
 
 /// What the page is told of a shared sum, after a beat and a summary written of the whole sum for each. It names no sum: the

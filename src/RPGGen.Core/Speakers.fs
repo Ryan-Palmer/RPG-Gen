@@ -39,11 +39,14 @@ let talkers (people: Character list) =
     |> List.filter (fun person -> Srd.talks person.StatBlock)
     |> List.distinctBy (fun person -> Names.nameKey person.Name, person.Pronouns)
 
+let private presentAfter (pages: Page list) = Evolve.ofPages pages |> PlayersView.world pages |> PlayersView.present
+
+/// Everyone the players can see after the last page, and who can talk (`talkers`).
+let here (pages: Page list) : Character list = presentAfter pages |> talkers
+
 /// Everyone the players could see before the last page or after it (a person can come or go on the page itself), and
 /// who can talk (`talkers`).
 let people (pages: Page list) : Character list =
-    let presentAfter (pages: Page list) = Evolve.ofPages pages |> PlayersView.world pages |> PlayersView.present
-
     presentAfter pages @ presentAfter (List.truncate (pages.Length - 1) pages) |> talkers
 
 /// The answer words of the speaker question: a number for each person, then 0 for anyone else. Not names: the odds are

@@ -176,7 +176,7 @@ let tests =
                       let next, setup =
                           begun stories story style [ Expect.wantOk (Creation.pc hero) "the rules take them" ]
 
-                      CharacterStore.carryPortraits failwith root stories story setup
+                      CharacterStore.carryPortraits (Log.text >> failwith) root stories story setup
                       let id = next.World.Party.Head
 
                       next.World.Characters[id],
@@ -244,7 +244,13 @@ let tests =
                   Store.writeWhole (Path.Combine(folder, "ferry.png")) (png 7uy)
                   let given = Expect.wantOk (CharacterLibrary.people [] [ drawn ]) "given"
                   let story, setup = begun stories "first" "woodcut" Samples.compass.Party
-                  CharacterStore.carryPortraits failwith root stories "first" (setup @ [ PeopleGiven given ])
+
+                  CharacterStore.carryPortraits
+                      (Log.text >> failwith)
+                      root
+                      stories
+                      "first"
+                      (setup @ [ PeopleGiven given ])
 
                   Expect.equal
                       (File.ReadAllBytes(Path.Combine(Store.folder stories "first", "portraits", "tamsin-reed.png")))

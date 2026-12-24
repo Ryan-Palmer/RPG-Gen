@@ -49,7 +49,7 @@ let private story =
          let events number =
              match number with
              | 1 -> [ CharacterCreated(tamsin "tamsin") ] // new: not a re-creation
-             | 3 -> [ GoldChanged(world.Party.Head, -1_000_000) ] // a lasting break: counts once, here
+             | 3 -> [ GoldChanged(world.Party.Head, -10000) ] // a lasting break: counts once, here
              | 15 -> [ CharacterCreated(tamsin "tamsin-2") ] // Tamsin is still here: a re-creation
              | _ -> []
 

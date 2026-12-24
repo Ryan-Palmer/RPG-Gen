@@ -634,7 +634,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 500,
+       "gold": 5,
        "item": null,
        "reason": "clearing the rats from the granary"
       }
@@ -645,7 +645,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 500,
+     "gold": 5,
      "reason": "clearing the rats from the granary"
     }
    },
@@ -674,7 +674,7 @@
      {
       "PromiseReward": {
        "who": "jory",
-       "cp": 0,
+       "gold": 0,
        "item": "carved-whistle",
        "reason": "bringing his goat home"
       }
@@ -685,7 +685,7 @@
    "gain": {
     "PromiseReward": {
      "who": "jory",
-     "cp": 0,
+     "gold": 0,
      "item": "carved-whistle",
      "reason": "bringing his goat home"
     }
@@ -715,7 +715,7 @@
      {
       "PromiseReward": {
        "who": "carter-odo",
-       "cp": 200,
+       "gold": 2,
        "item": null,
        "reason": "helping load his cart"
       }
@@ -726,7 +726,7 @@
    "gain": {
     "PromiseReward": {
      "who": "carter-odo",
-     "cp": 200,
+     "gold": 2,
      "reason": "helping load his cart"
     }
    },
@@ -755,7 +755,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 300,
+       "gold": 3,
        "item": null,
        "reason": "killing the granary rats"
       }
@@ -766,7 +766,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 300,
+     "gold": 3,
      "reason": "killing the granary rats"
     }
    },
@@ -795,7 +795,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 0,
+       "gold": 0,
        "item": "sack-of-flour",
        "reason": "dealing with the granary rats"
       }
@@ -806,7 +806,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 0,
+     "gold": 0,
      "item": "sack-of-flour",
      "reason": "dealing with the granary rats"
     }
@@ -836,7 +836,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 100,
+       "gold": 1,
        "item": null,
        "reason": "bringing Jory's goat home"
       }
@@ -847,7 +847,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 100,
+     "gold": 1,
      "reason": "bringing Jory's goat home"
     }
    },
@@ -876,7 +876,7 @@
      {
       "PromiseReward": {
        "who": "carter-odo",
-       "cp": 100,
+       "gold": 1,
        "item": null,
        "reason": "carrying his message up the cliff path"
       }
@@ -887,7 +887,7 @@
    "gain": {
     "PromiseReward": {
      "who": "carter-odo",
-     "cp": 100,
+     "gold": 1,
      "reason": "carrying his message up the cliff path"
     }
    },
@@ -916,7 +916,7 @@
      {
       "PromiseReward": {
        "who": "jory",
-       "cp": 0,
+       "gold": 0,
        "item": "club-2",
        "reason": "finding his goat"
       }
@@ -927,7 +927,7 @@
    "gain": {
     "PromiseReward": {
      "who": "jory",
-     "cp": 0,
+     "gold": 0,
      "item": "club-2",
      "reason": "finding his goat"
     }
@@ -957,7 +957,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 500,
+       "gold": 5,
        "item": null,
        "reason": "clearing the rats from the granary"
       }
@@ -968,7 +968,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 500,
+     "gold": 5,
      "reason": "clearing the rats from the granary"
     }
    },
@@ -997,7 +997,7 @@
      {
       "PromiseReward": {
        "who": "jory",
-       "cp": 0,
+       "gold": 0,
        "item": "carved-whistle",
        "reason": "bringing his goat home"
       }
@@ -1008,7 +1008,7 @@
    "gain": {
     "PromiseReward": {
      "who": "jory",
-     "cp": 0,
+     "gold": 0,
      "item": "carved-whistle",
      "reason": "bringing his goat home"
     }
@@ -1038,7 +1038,7 @@
      {
       "PromiseReward": {
        "who": "carter-odo",
-       "cp": 200,
+       "gold": 2,
        "item": null,
        "reason": "helping load his cart"
       }
@@ -1049,7 +1049,7 @@
    "gain": {
     "PromiseReward": {
      "who": "carter-odo",
-     "cp": 200,
+     "gold": 2,
      "reason": "helping load his cart"
     }
    },
@@ -1078,7 +1078,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 0,
+       "gold": 0,
        "item": "sack-of-flour",
        "reason": "dealing with the granary rats"
       }
@@ -1089,7 +1089,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 0,
+     "gold": 0,
      "item": "sack-of-flour",
      "reason": "dealing with the granary rats"
     }
@@ -1119,7 +1119,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 100,
+       "gold": 1,
        "item": null,
        "reason": "bringing Jory's goat home"
       }
@@ -1130,7 +1130,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 100,
+     "gold": 1,
      "reason": "bringing Jory's goat home"
     }
    },
@@ -1159,7 +1159,7 @@
      {
       "PromiseReward": {
        "who": "carter-odo",
-       "cp": 0,
+       "gold": 0,
        "item": "wool-blanket",
        "reason": "hauling his load up the hill"
       }
@@ -1170,7 +1170,7 @@
    "gain": {
     "PromiseReward": {
      "who": "carter-odo",
-     "cp": 0,
+     "gold": 0,
      "item": "wool-blanket",
      "reason": "hauling his load up the hill"
     }
@@ -1200,7 +1200,7 @@
      {
       "PromiseReward": {
        "who": "carter-odo",
-       "cp": 300,
+       "gold": 3,
        "item": null,
        "reason": "escorting his cart to market"
       }
@@ -1211,7 +1211,7 @@
    "gain": {
     "PromiseReward": {
      "who": "carter-odo",
-     "cp": 300,
+     "gold": 3,
      "reason": "escorting his cart to market"
     }
    },
@@ -1240,7 +1240,7 @@
      {
       "PromiseReward": {
        "who": "miller-hanne",
-       "cp": 1000,
+       "gold": 10,
        "item": null,
        "reason": "every rat killed in the granary"
       }
@@ -1251,7 +1251,7 @@
    "gain": {
     "PromiseReward": {
      "who": "miller-hanne",
-     "cp": 1000,
+     "gold": 10,
      "reason": "every rat killed in the granary"
     }
    },
@@ -1890,7 +1890,7 @@
      {
       "PromiseReward": {
        "who": "captain-ulla",
-       "cp": 1000,
+       "gold": 10,
        "item": null,
        "reason": "clearing the wolves from the high road"
       }
@@ -1901,7 +1901,7 @@
    "gain": {
     "PromiseReward": {
      "who": "captain-ulla",
-     "cp": 1000,
+     "gold": 10,
      "reason": "clearing the wolves from the high road"
     }
    },
@@ -1930,7 +1930,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 0,
+       "gold": 0,
        "item": "room-key",
        "reason": "finding her mother's ring"
       }
@@ -1941,7 +1941,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 0,
+     "gold": 0,
      "item": "room-key",
      "reason": "finding her mother's ring"
     }
@@ -1971,7 +1971,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 0,
+       "gold": 0,
        "item": "jug-of-cider",
        "reason": "finding her mother's ring"
       }
@@ -1982,7 +1982,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 0,
+     "gold": 0,
      "item": "jug-of-cider",
      "reason": "finding her mother's ring"
     }
@@ -2012,7 +2012,7 @@
      {
       "PromiseReward": {
        "who": "tinker-gaspard",
-       "cp": 0,
+       "gold": 0,
        "item": "thieves-tools",
        "reason": "clearing the wolves from the high road"
       }
@@ -2023,7 +2023,7 @@
    "gain": {
     "PromiseReward": {
      "who": "tinker-gaspard",
-     "cp": 0,
+     "gold": 0,
      "item": "thieves-tools",
      "reason": "clearing the wolves from the high road"
     }
@@ -2053,7 +2053,7 @@
      {
       "PromiseReward": {
        "who": "captain-ulla",
-       "cp": 1500,
+       "gold": 15,
        "item": null,
        "reason": "killing the wolves on the high road"
       }
@@ -2064,7 +2064,7 @@
    "gain": {
     "PromiseReward": {
      "who": "captain-ulla",
-     "cp": 1500,
+     "gold": 15,
      "reason": "killing the wolves on the high road"
     }
    },
@@ -2093,7 +2093,7 @@
      {
       "PromiseReward": {
        "who": "captain-ulla",
-       "cp": 500,
+       "gold": 5,
        "item": null,
        "reason": "wolf pelts from the high road"
       }
@@ -2104,7 +2104,7 @@
    "gain": {
     "PromiseReward": {
      "who": "captain-ulla",
-     "cp": 500,
+     "gold": 5,
      "reason": "wolf pelts from the high road"
     }
    },
@@ -2133,7 +2133,7 @@
      {
       "PromiseReward": {
        "who": "tinker-gaspard",
-       "cp": 100,
+       "gold": 1,
        "item": null,
        "reason": "fetching his goods from the high road"
       }
@@ -2144,7 +2144,7 @@
    "gain": {
     "PromiseReward": {
      "who": "tinker-gaspard",
-     "cp": 100,
+     "gold": 1,
      "reason": "fetching his goods from the high road"
     }
    },
@@ -2173,7 +2173,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 0,
+       "gold": 0,
        "item": "map-of-the-hills",
        "reason": "finding her mother's ring"
       }
@@ -2184,7 +2184,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 0,
+     "gold": 0,
      "item": "map-of-the-hills",
      "reason": "finding her mother's ring"
     }
@@ -2214,7 +2214,7 @@
      {
       "PromiseReward": {
        "who": "captain-ulla",
-       "cp": 1000,
+       "gold": 10,
        "item": null,
        "reason": "clearing the wolves from the high road"
       }
@@ -2225,7 +2225,7 @@
    "gain": {
     "PromiseReward": {
      "who": "captain-ulla",
-     "cp": 1000,
+     "gold": 10,
      "reason": "clearing the wolves from the high road"
     }
    },
@@ -2254,7 +2254,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 0,
+       "gold": 0,
        "item": "room-key",
        "reason": "finding her mother's ring"
       }
@@ -2265,7 +2265,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 0,
+     "gold": 0,
      "item": "room-key",
      "reason": "finding her mother's ring"
     }
@@ -2295,7 +2295,7 @@
      {
       "PromiseReward": {
        "who": "tinker-gaspard",
-       "cp": 0,
+       "gold": 0,
        "item": "thieves-tools",
        "reason": "clearing the wolves from the high road"
       }
@@ -2306,7 +2306,7 @@
    "gain": {
     "PromiseReward": {
      "who": "tinker-gaspard",
-     "cp": 0,
+     "gold": 0,
      "item": "thieves-tools",
      "reason": "clearing the wolves from the high road"
     }
@@ -2336,7 +2336,7 @@
      {
       "PromiseReward": {
        "who": "captain-ulla",
-       "cp": 500,
+       "gold": 5,
        "item": null,
        "reason": "wolf pelts from the high road"
       }
@@ -2347,7 +2347,7 @@
    "gain": {
     "PromiseReward": {
      "who": "captain-ulla",
-     "cp": 500,
+     "gold": 5,
      "reason": "wolf pelts from the high road"
     }
    },
@@ -2376,7 +2376,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 0,
+       "gold": 0,
        "item": "map-of-the-hills",
        "reason": "finding her mother's ring"
       }
@@ -2387,7 +2387,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 0,
+     "gold": 0,
      "item": "map-of-the-hills",
      "reason": "finding her mother's ring"
     }
@@ -2417,7 +2417,7 @@
      {
       "PromiseReward": {
        "who": "captain-ulla",
-       "cp": 0,
+       "gold": 0,
        "item": "chain-shirt",
        "reason": "killing the wolves on the high road"
       }
@@ -2428,7 +2428,7 @@
    "gain": {
     "PromiseReward": {
      "who": "captain-ulla",
-     "cp": 0,
+     "gold": 0,
      "item": "chain-shirt",
      "reason": "killing the wolves on the high road"
     }
@@ -2458,7 +2458,7 @@
      {
       "PromiseReward": {
        "who": "innkeeper-rosa",
-       "cp": 300,
+       "gold": 3,
        "item": null,
        "reason": "finding her mother's ring"
       }
@@ -2469,7 +2469,7 @@
    "gain": {
     "PromiseReward": {
      "who": "innkeeper-rosa",
-     "cp": 300,
+     "gold": 3,
      "reason": "finding her mother's ring"
     }
    },
@@ -2498,7 +2498,7 @@
      {
       "PromiseReward": {
        "who": "tinker-gaspard",
-       "cp": 10000,
+       "gold": 100,
        "item": null,
        "reason": "mending his copper pot"
       }
@@ -2509,7 +2509,7 @@
    "gain": {
     "PromiseReward": {
      "who": "tinker-gaspard",
-     "cp": 10000,
+     "gold": 100,
      "reason": "mending his copper pot"
     }
    },

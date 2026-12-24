@@ -5,6 +5,11 @@ open System
 open System.Text
 open RPGGen.Core
 
+/// What every writer of prices or prose is told of money (#329, docs/design/gold-only.md). Silver a player offers is
+/// good money, at the worth `Rulings` counts it; told that there is none, healers refused it.
+let goldOnly =
+    "Every sum is in gold, in whole pieces, and the least is 1 gold. Silver or copper coins the player offers are good money: count them as gold, 10 silver or 100 copper to 1 gold, rounded up."
+
 let private clock (GameTime minutes) =
     let day = minutes / 1440 + 1
     let hour = (minutes % 1440) / 60
@@ -40,7 +45,7 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
         match item.Kind with
         | Weapon key -> $" (weapon: {key})"
         | Armor key -> $" (armour: {key})"
-        | Treasure value -> $" (worth {Gold.words value})"
+        | Treasure worth -> $" (worth {Gold.words worth})"
         | Gear -> ""
 
     let inside =
@@ -91,7 +96,7 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
         | Down -> conditions character, character.Description
 
     $"""- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
-  Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Gold}
+  Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Purse}
   Looks: {character.Visual}. Now: {now}{talk world character}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
@@ -138,6 +143,20 @@ let storySoFar (pages: Page list) : string list =
               ""
               "SINCE THEN (one line per page):"
               yield! lines since ]
+
+/// The deals made at a trader's counter since the last page was written (#328), or nothing: the page before does not tell
+/// of them, and nobody may charge for them or hand the goods over again.
+let private settled (world: World) (pages: Page list) : string list =
+    match Trade.settledSince pages with
+    | [] -> []
+    | deals ->
+        [ ""
+          "SINCE THE LAST PAGE, bought and sold (settled: paid and handed over, and the purses and packs above already show it):"
+          for trader, line in deals do
+              let from = world.Characters.TryFind trader |> Option.map _.Name |> Option.defaultValue "a trader"
+              // The ledger speaks to the reader: "You paid 1 gold, and Bram came away with some rope."
+              let told = if line.StartsWith "You " then "The party " + line.Substring 4 else line
+              $"- With {from}: {told}" ]
 
 /// The slice over `world`, everything in it (`seen` None) or only what the players may see (`seen`, #239).
 let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page list) =
@@ -237,7 +256,7 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
                         let what =
                             match promise.Item |> Option.bind world.Items.TryFind with
                             | Some found -> found.Name
-                            | None -> Text.money promise.Cp
+                            | None -> Gold.words promise.Amount
 
                         let promiser =
                             world.Characters.TryFind promise.From
@@ -257,7 +276,8 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
               [ for lore in world.Lore do
                     if tells lore then
                         $"- {lore}" ]
-      yield! storySoFar pages ]
+      yield! storySoFar pages
+      yield! settled world pages ]
     // AppendLine's ending after every line, the last included: the prompts (and cassette keys) stay byte-identical.
     |> List.map (fun line -> line + Environment.NewLine)
     |> String.concat ""
@@ -299,23 +319,8 @@ let private pronounLine (shown: Character -> bool) (world: World) =
     | [] -> ""
     | lines -> "\nPRONOUNS, always: " + String.concat " " lines + "\n"
 
-/// The event the book opens with (#386), on pages 1 and 2: only the opening's storyteller was told of it. An arc drafted
-/// after page 0 has an opening that no page told, and a fight is no place for it. Not in the players' view, nor in the
-/// summary, since the page may not have said all of it.
-let private bookOpened (world: World) (pages: Page list) =
-    match pages, world.Arc with
-    | first :: later, Some arc when
-        later.Length < 2
-        && world.Combat.IsNone
-        && first.Events |> List.exists _.IsArcDrafted
-        && arc.Opening.Situation <> ""
-        ->
-        $"\nAS THE BOOK OPENED, on page 0 (the pages above tell what has happened since): {arc.Opening.Situation}\n"
-    | _ -> ""
-
 /// The Resolver's state: the slice, then its people's pronouns.
-let resolversState (world: World) (pages: Page list) =
-    stateSlice world pages + bookOpened world pages + pronounLine (fun _ -> true) world
+let resolversState (world: World) (pages: Page list) = stateSlice world pages + pronounLine (fun _ -> true) world
 
 /// The Narrator's: the players' slice, then the pronouns of the people it shows.
 let narratorsState (seen: PlayersView.Seen) (pages: Page list) =
@@ -416,6 +421,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
           | ItemDestroyed(_, why) when why = Promises.paidOut -> ()
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
+          | QuantitySet(item, count) -> $"{itemName item}: one is used up, {count} left"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->
               let state =
@@ -450,8 +456,16 @@ let facts (before: World) (after: World) (events: Event list) =
           | WeatherSet weather -> $"the weather turns: {weather}"
           | LevelGained(who, level, _) -> $"{characterName who} grows stronger (level {level})"
           | Equipped(who, item) -> $"{characterName who} readies {itemName item}"
-          | GoldChanged(who, cp) when cp > 0 -> $"{characterName who} gains {Gold.words cp}"
-          | GoldChanged(who, cp) -> $"{characterName who} pays {Gold.words -cp}"
+          // Somebody made on this page may have their thing from the start (#467): told only when they fight at once.
+          | TookUp(who, _) when
+              not (before.Characters.ContainsKey who)
+              && not (after.Combat |> Option.exists (_.Order >> List.exists (fun fighter -> fighter.Id = who)))
+              ->
+              ()
+          | TookUp(who, OwnThing.Thing item) -> $"{characterName who} fights with {itemName item}"
+          | TookUp(who, OwnThing.BareHands) -> $"{characterName who} fights with bare hands"
+          | GoldChanged(who, gold) when gold > 0 -> $"{characterName who} gains {Gold.words gold}"
+          | GoldChanged(who, gold) -> $"{characterName who} pays {Gold.words -gold}"
           | DescriptionUpdated(_, text) -> text
           // Combat (#95); nothing emits these yet. Timers show as ConditionAdded/Removed.
           | FightBegan combat ->
@@ -535,7 +549,8 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | ExitAdded(from, way) -> place from && PlayersView.showsExit seen from way
     | CharacterMoved(who, toward) -> person who && place toward
     | ItemTransferred(item, toward) -> thing item && holder toward
-    | ItemDestroyed(item, _) -> thing item
+    | ItemDestroyed(item, _)
+    | QuantitySet(item, _) -> thing item
     | DescriptionUpdated(EntityRef.Character id, _) -> person id
     | DescriptionUpdated(EntityRef.Item id, _) -> thing id
     | DescriptionUpdated(EntityRef.Location id, _) -> place id
@@ -548,6 +563,7 @@ let private shownEvent (seen: PlayersView.Seen) (event: Event) =
     | AttitudeChanged(who, _)
     | LevelGained(who, _, _)
     | Equipped(who, _)
+    | TookUp(who, _)
     | GoldChanged(who, _)
     | CombatantLeft(who, _)
     | CompanionLeft(who, _, _)

@@ -202,7 +202,7 @@ let tests =
           testTask "a clip that could not begin is tried after the next request, and one that failed is not" {
               let studio = Studio()
               let logged = ConcurrentQueue<string>()
-              let maker = maker studio.Compose logged.Enqueue
+              let maker = maker studio.Compose (RPGGen.Engine.Log.text >> logged.Enqueue)
               want Calm maker
               let! _, (ending: TaskCompletionSource<Outcome>) = studio.Next()
               ending.SetResult(NotNow "no room")
