@@ -17,7 +17,8 @@ macro to micro".
 - **Wait at the start:** about 18 s today; the same with step 1; about 24 s with step 2, by estimate. If #288 removes the beats,
   step 2 takes about 16 s.
 - **First experiment (run 1, 23 December): the short roll makes different stories, but it did not pass.** Plans that are the same story fell from 63% to 1%, and both
-  readers would rather play them. But fewer hang together: 36 of 48, against 43 today; 42 was the mark. By the rule fixed before the run: one round of tuning, then one more test.
+  readers would rather play them. But fewer hang together: 36 of 48, against 43 today; 42 was the mark. One round of tuning (24 December) changed
+  nothing: 37 of 48. By the rule fixed before the run, the short roll stops as it is. It also leaves the story with few places to visit.
 - **Also proposed:** a character library in local files (section 8). It is worth building whatever the experiment says.
 
 ## 2. How alike the plans are
@@ -478,6 +479,40 @@ arm). It is reported and does not count. If it turns the order of the arms round
 
 *Also reported, not marks:* how often the model keeps the owner in all three acts, and ten pairs read as a slow explorer would: are the rolled plans more fun, or only more different?
 
+**Tuning, result: mark 2 is not met again** (`20261224-002334-327-tune`, 24 December; eval mode; 48 plans, all usable; judged beside run 1's H)
+
+| # | Mark | H | S, run 1 | S, tuned | Pass at | |
+|---|---|---|---|---|---|---|
+| 1 | Same story | 62% | 1% | 2% | 20 points lower | **met** |
+| 2 | Hangs together, both readers | 40 of 48 | 36 | 37 | 42, and 3 fewer than H at most | **not met** (the first half) |
+| 3 | Suits | 45 of 48 | 47 | 44 | 44 | **met**, with none to spare |
+| 3 | Keeps what was asked (run 1's plans, judged again) | | 6 of 6 | 6 of 6 | 6 | **met** |
+| 4 | Rather play S (reader 1, reader 2) | | 36, 35 | 33, 32 | 31 | **met**, just |
+| 5 | Exact names | | 46 | 47 | 42 | **met** |
+| 6 | Shares a person's name word | 50% | 1.8% | 1.8% | 10% | **met** |
+
+By the rule written before the run, the short roll stops here as it is, and the final test is not run.
+
+- **The change did nothing that can be measured.** 36 to 37 is noise: H's plans are the very same ones as in run 1, and new readers moved them from 43 to 40.
+- **The cause given after run 1 was wrong.** One owner for all acts does not help. Of tuned plans with one owner in all, 6 of 25 fail; with three, 1 of 6. The model kept the rolled owner in all three acts in only 18 of 48
+  plans, but those 18 fail as often as the rest (3 of 18; one act kept, 2 of 12).
+- **H does not reach 42 with these readers either** (40). So the fixed number asks more than today's method gives. That was seen only after the run, so the mark is not changed here.
+- One doubt: LM Studio's runtime was 2.89.0 for H and 2.90.0 for the tuned S.
+
+- **The third reader, of another model,** read three of the worlds (the first, third and fifth) and turns nothing round: rather S in 17 of 24 pairs (the first two: 19 and 19). On hanging together it sees no gap at all: 21 of 24 in both arms (the first two: 18 and 20 for S, 20 and 20 for H).
+
+**What the failed plans look like.** In 5 of S's 11 the rolled *stake* is named and then never used: a child in the ending question who is in no act, a mother and child in a story of licences, a bond between two people nobody meets. H's 8 fail in
+another way: a vague threat for each act. This too was read after the run, and the last such reading was wrong.
+
+**The rolled people push the places out.** A plan of H names 2.1 places besides the start; a plan of S 0.5, and 26 of 48 name none. In run 1 it was the same (0.7). S has 6 people for H's 1.9. No mark looked at this.
+
+**Ten pairs read as a slow explorer would** (every fifth pair; by the author of this note, who knew which was which, so an opinion only). I would rather play the rolled plan in 7 of 10.
+
+- *More fun, not only different:* somebody is behind the trouble, and it is an odd somebody with a reason. A cook lets a fungus spread, to have a reason to hoard the food. A shepherd wants the dead to mind his flock. A clock maker baits a beast with clockwork, and a trapper
+  breaks his machines. One can talk to these people, take a side, or be wrong about them. H's trouble is mostly a rot, a tide or a shadow.
+- *Less fun:* there is nowhere to go. Two of H's three wins are for their places: a flooded cellar and a counting house, a tavern and a town. The third just holds together better. And many of the six rolled people do nothing: a fletcher who wants to sell arrows.
+- So for this player the rolled plans are better in people and worse in places. The full world gives places by its own roll; the short roll alone takes them away.
+
 **Run 2: L against S** (S's plans are used again if its request has not changed). The tables of the layers are written before it, not before run 1.
 
 - Marks 2, 3, 5 and 6 for L, as above. Mark 1: L at most 10 points *above* S.
@@ -492,7 +527,7 @@ having for exploring alone, run 2 cannot see that. Then it is Ryan's call after 
 
 ## 10. The order of work
 
-1. Run 1: done, one mark not met. One round of tuning and one more test. If that passes: the short roll, with names and pronouns.
+1. Run 1 and its tuning: done, mark 2 not met twice. The short roll stops as it is; names and pronouns may still be rolled for their own sake. What comes next is the coordinator's and Ryan's choice.
 2. The character library, at any time.
 3. #288's first step (option D). It needs nothing from here, and the layers need it.
 4. The tables, then run 2. If it passes: the layers, real on page 0, with `Within`.
