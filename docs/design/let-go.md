@@ -16,8 +16,8 @@ committed before. The state is only compared afterwards.
 | no held thing named | 2,356 | 35 | 0 |
 | an op took a thing or was refused | 11 | 11 | 1 |
 
-About 25 pages in 4,311, one in 170. This is rough: it rests on six pages, and 0 of 70 in the two large groups does not rule out a few percent there. Nine more
-were "unclear" and still held (an eel eaten, a mace the player drops and the page forgets, a thrown dagger).
+About 25 pages in 4,311, one in 170. This is rough: it rests on six pages, and 0 of 70 in the two large groups does not rule out a few percent there. Eleven more
+things were "unclear" and still held (an eel eaten, a mace the player drops and the page forgets, a thrown dagger).
 
 **Does it matter later?** Not seen in these stories: three of the six have later pages and none contradicts the loss, but most stories are 12 pages long. The 27 long
 stories of #368 say more. Of the 25 rows filed under this ticket, 7 are this fault with a later page that goes against it: **6 things in 5 of 27 stories**
