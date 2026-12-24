@@ -142,6 +142,21 @@ plain miss: a hit told as a blow on the guard.
     A contest or check told as its own words say is not such a blow; a refused act told as a blow struck is.
   - *Limits:* if new tells such a blow on at most 1 turn in 20, and no larger a share than head, the pair starts with the fault recorded and no more tuning. Otherwise code gets a check for it, held against these same labelled pages, false
     alarms included, and that is the last design step for #400.
+- **Result: the design step.** New (`20261224-191252-400-replay`) tells such a blow on 4 of 102 turns (3.9%, and 1 the reader was unsure of), head on 2 of 123 (1.6%, and 1 unsure). The first limit holds (1 in 20); the second does not: new's share is
+  larger than head's. With so few the difference may be chance, but the limit was set before the reading and does not move. By kind of turn, wrong of all:
+
+  | Kind of turn | Head | New |
+  |---|---|---|
+  | check lost | 0 of 23 | 2 of 25 |
+  | check won | 0 of 23 | 1 of 18 |
+  | contest lost | 2 of 14 | 1 of 13 |
+  | contest won | 0 of 7 | 0 of 8 |
+  | refused | 0 of 26 | 0 of 20 |
+  | waited or guarded | 0 of 16 | 0 of 12 |
+  | no foe left | 0 of 12 (1 unsure) | 0 of 4 (1 unsure) |
+  | moved in, feature | 0 of 2 | 0 of 2 |
+
+  All four of new's are heroes, and three of them had a dagger in the order's words ("Fenn draws his dagger").
 - **No breath in the fresh fights** (#407). None of the saved fights they start from holds a creature that breathes, they are played with no difficulty set, and in both builds (v2 `f0d5428f`) a creature breathes at Hard only.
   So the pair says nothing of a page with a breath, and no model has written one yet. The marks stay as they are. The breath's two lines ("takes the full force of it", "takes half the force of it") are
   in `RoundBeat.fs` with a test; that test must still pass after the merge that lets a dragon breathe at Normal.
