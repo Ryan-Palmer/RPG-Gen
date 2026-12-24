@@ -55,6 +55,14 @@ let private itemLine (shows: ItemId -> bool) (world: World) (owner: Character op
 
 let private tags (tagSet: Set<string>) = if tagSet.IsEmpty then "" else $""" <{String.Join(", ", tagSet)}>"""
 
+/// How someone given to the arc talks (#331): their own way, whatever a page has made of them since. Nothing for the dead.
+let private talk (world: World) (character: Character) =
+    StoryArc.given world character.Name
+    |> Option.filter (fun _ -> character.Life <> Dead)
+    |> Option.bind _.Talk
+    |> Option.map (fun words -> $"; how they talk, answering in their own quoted words when spoken to: {words}")
+    |> Option.defaultValue ""
+
 let private sheet (shows: ItemId -> bool) (world: World) (character: Character) =
     let classLevel =
         character.Class
@@ -84,7 +92,7 @@ let private sheet (shows: ItemId -> bool) (world: World) (character: Character) 
 
     $"""- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {character.Concept}; {classLevel}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {state}{tags character.Tags}
   Str {abilities.Str} Dex {abilities.Dex} Con {abilities.Con} Int {abilities.Int} Wis {abilities.Wis} Cha {abilities.Cha}; skilled: {skills}; {Gold.words character.Gold}
-  Looks: {character.Visual}. Now: {now}
+  Looks: {character.Visual}. Now: {now}{talk world character}
   Carrying: {(if held.IsEmpty then "nothing" else String.Join("; ", held))}"""
 
 /// `concept`: whether the line shows the person's Concept (never an arc-made person's in the players' view: it is the
@@ -98,7 +106,7 @@ let private npcLine (shows: ItemId -> bool) (concept: bool) (world: World) (char
     let carrying = if held.IsEmpty then "" else $"""; carrying {String.Join(", ", held)}"""
     let concept = if concept then $"{character.Concept}; " else ""
 
-    $"- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}"
+    $"- {character.Name} [{Id.character character.Id}]{bracket character.Pronouns}: {concept}{character.Attitude}; HP {character.Hp.Current}/{character.Hp.Max}; AC {character.ArmorClass}; conditions: {conditions character}{tags character.Tags}{carrying}. {character.Description}{talk world character}"
 
 /// The latest page with a chronicle entry (#29), and the entry.
 let latestChronicle (pages: Page list) : (Page * Chronicle) option =
@@ -146,6 +154,8 @@ let private slice (seen: PlayersView.Seen option) (world: World) (pages: Page li
 
     let concept (character: Character) =
         seen |> Option.forall (fun seen -> not (seen.ArcMade.Contains(EntityRef.Character character.Id)))
+        // Someone the player picked is who the player says, not the arc's secret (#331).
+        || (StoryArc.given world character.Name).IsSome
 
     let bible = world.Bible
     let here = world.Locations[world.PartyLocation]
@@ -258,7 +268,7 @@ let stateSlice (world: World) (pages: Page list) = slice None world pages
 
 /// The Narrator's slice (#239): the state slice as the players may see it (`PlayersView.seen`, over the world the page is
 /// told in): no one and nothing hidden, no way that is hidden, no place they do not know (nor who is there), and no
-/// arc-made person's Concept, which is the arc's secret role.
+/// arc-made person's Concept, which is the arc's secret role (but for those given to the arc, #331).
 let playersSlice (seen: PlayersView.Seen) (pages: Page list) = slice (Some seen) seen.World pages
 
 /// After the slice of the steps that write prose (#311): whom to call he, she or they, the party first, then who is here and
@@ -392,6 +402,7 @@ let facts (before: World) (after: World) (events: Event list) =
           | CompanionLeft(who, _, _) -> $"{characterName who} parts from the party and no longer goes with them"
           | JoinRefused(who, _) -> $"{characterName who} will not join the party"
           | ItemTransferred(item, toward) -> $"{itemName item}: {holder toward}"
+          | ItemDestroyed(_, why) when why = Promises.paidOut -> ()
           | ItemDestroyed(item, why) -> $"{itemName item} is destroyed ({why})"
           | Damaged(who, 0, _, why, _) -> $"{characterName who} is not hurt by {why}"
           | Damaged(who, amount, damageType, why, hp) ->

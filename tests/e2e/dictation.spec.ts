@@ -3,17 +3,11 @@
 // a sidecar that is off and a page being written are each answered.
 import { expect, test } from "@playwright/test";
 import type { APIRequestContext, Page as BrowserPage } from "@playwright/test";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-/** Screenshots for review in tests/e2e/screens/, only with RPGGEN_SCREENS=1 (as book.spec.ts). */
-const screens = path.join(path.dirname(fileURLToPath(import.meta.url)), "screens");
-const takeScreens = process.env.RPGGEN_SCREENS === "1";
+import { fork, quill, shot, write } from "./helpers.js";
 
 /** Server Dictation.fakeText. */
 const heard = "We follow the tracks along the shore";
 
-const quill = (page: BrowserPage) => page.locator("#input");
 const speak = (page: BrowserPage) => page.locator("#dictate");
 const note = (page: BrowserPage) => page.locator("#status");
 
@@ -50,16 +44,9 @@ async function talk(page: BrowserPage) {
     .toBeGreaterThan(10);
 }
 
-/** A story of the test's own, open at its opening page. */
-async function newStory(request: APIRequestContext): Promise<string> {
-  const begun = await request.post("/api/stories/silver-compass/fork", { data: { Page: 0 } });
-  expect(begun.ok()).toBe(true);
-  return ((await begun.json()) as { Id: string }).Id;
-}
-
 /** A new story, opened; what the page posts is noted. */
-async function open(page: BrowserPage, request: APIRequestContext) {
-  const id = await newStory(request);
+async function openNew(page: BrowserPage, request: APIRequestContext) {
+  const id = await fork(request, 0);
   const posted: string[] = [];
   page.on("request", (sent) => {
     if (sent.method() === "POST") posted.push(new URL(sent.url()).pathname);
@@ -80,12 +67,12 @@ async function holdKey(page: BrowserPage): Promise<void> {
 }
 
 test("holding F2 writes the words after what was typed, and sends nothing", async ({ page, request }) => {
-  const posted = await open(page, request);
+  const posted = await openNew(page, request);
   await quill(page).fill("Bram says:");
   await page.keyboard.down("F2");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
   await expect(page.locator("#voice")).toHaveAttribute("data-hushed", "true");
-  if (takeScreens) await page.screenshot({ path: path.join(screens, "dictation-listening.png") });
+  await shot(page, "dictation-listening");
   await talk(page);
   await page.keyboard.up("F2");
 
@@ -94,12 +81,12 @@ test("holding F2 writes the words after what was typed, and sends nothing", asyn
   await expect(speak(page)).toHaveAttribute("data-state", "idle");
   await expect(page.locator("#voice")).toHaveAttribute("data-hushed", "false");
   await expect(note(page)).toHaveText("Read your words, then turn the page.");
-  if (takeScreens) await page.screenshot({ path: path.join(screens, "dictation-written.png") });
+  await shot(page, "dictation-written");
   expect(sentTurns(posted)).toEqual([]);
 });
 
 test("holding the Speak button does the same, and keeps the focus in the quill", async ({ page, request }) => {
-  const posted = await open(page, request);
+  const posted = await openNew(page, request);
   await quill(page).focus();
   await speak(page).hover();
   await page.mouse.down();
@@ -112,7 +99,7 @@ test("holding the Speak button does the same, and keeps the focus in the quill",
 });
 
 test("a slip of a press records nothing", async ({ page, request }) => {
-  const posted = await open(page, request);
+  const posted = await openNew(page, request);
   // Let go as the recording begins, from inside the page: a press timed from here is long on a busy machine.
   await speak(page).evaluate((button) =>
     new MutationObserver((_, watching) => {
@@ -131,7 +118,7 @@ test("a slip of a press records nothing", async ({ page, request }) => {
 
 test("silence writes no words", async ({ page, request }) => {
   await microphone(page, 0);
-  await open(page, request);
+  await openNew(page, request);
   await holdKey(page);
   await expect(note(page)).toContainText("I heard no words");
   await expect(quill(page)).toHaveValue("");
@@ -143,7 +130,7 @@ test("a refused microphone is said in words", async ({ page, request }) => {
       throw new DOMException("Permission denied", "NotAllowedError");
     };
   });
-  await open(page, request);
+  await openNew(page, request);
   await page.keyboard.down("F2");
   await page.keyboard.up("F2");
   await expect(note(page)).toContainText("may not use your microphone");
@@ -158,7 +145,7 @@ test("a voice service that is off is said, and the typed words are kept", async 
       body: JSON.stringify({ error: "your words could not be heard: the voice service is not answering" }),
     }),
   );
-  await open(page, request);
+  await openNew(page, request);
   await quill(page).fill("We wait");
   await holdKey(page);
   await expect(note(page)).toContainText("the voice service is not answering");
@@ -166,9 +153,8 @@ test("a voice service that is off is said, and the typed words are kept", async 
 });
 
 test("while a page is being written the microphone rests", async ({ page, request }) => {
-  const posted = await open(page, request);
-  await quill(page).fill("We look for tracks");
-  await quill(page).press("Enter");
+  const posted = await openNew(page, request);
+  await write(page, "We look for tracks");
   await expect(speak(page)).toBeDisabled();
   await page.keyboard.down("F2");
   await page.keyboard.up("F2");
@@ -178,7 +164,7 @@ test("while a page is being written the microphone rests", async ({ page, reques
 });
 
 test("sending the quill's words while still speaking drops the recording", async ({ page, request }) => {
-  const posted = await open(page, request);
+  const posted = await openNew(page, request);
   await quill(page).fill("We look for tracks");
   await page.keyboard.down("F2");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
@@ -220,13 +206,13 @@ async function endedBy(page: BrowserPage, meanwhile: () => Promise<unknown>): Pr
 
 test("the window losing the reader ends the recording", async ({ page, request }) => {
   await watchTracks(page);
-  await open(page, request);
+  await openNew(page, request);
   await endedBy(page, () => page.evaluate(() => window.dispatchEvent(new Event("blur"))));
 });
 
 test("switching to another tab ends the recording", async ({ page, request }) => {
   await watchTracks(page);
-  await open(page, request);
+  await openNew(page, request);
   await endedBy(page, () =>
     page.evaluate(() => {
       Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
@@ -238,13 +224,13 @@ test("switching to another tab ends the recording", async ({ page, request }) =>
 test("a recording stops by itself after 30 seconds", async ({ page, request }) => {
   await watchTracks(page);
   await page.clock.install();
-  await open(page, request);
+  await openNew(page, request);
   await endedBy(page, () => page.clock.fastForward(30_000));
 });
 
 test("Escape drops the recording", async ({ page, request }) => {
   await watchTracks(page);
-  const posted = await open(page, request);
+  const posted = await openNew(page, request);
   await page.keyboard.down("F2");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
   await page.keyboard.press("Escape");
@@ -255,8 +241,8 @@ test("Escape drops the recording", async ({ page, request }) => {
 });
 
 test("words for a story the reader has left are not written", async ({ page, request }) => {
-  await open(page, request);
-  const other = await newStory(request);
+  await openNew(page, request);
+  const other = await fork(request, 0);
   await page.route("**/api/dictation", async (route) => {
     await page.evaluate((id) => (location.hash = `#/${id}`), other);
     await expect(page).toHaveURL(new RegExp(`${other}/0$`));
@@ -269,7 +255,7 @@ test("words for a story the reader has left are not written", async ({ page, req
 
 test("clicking Speak starts, and clicking again stops", async ({ page, request }) => {
   await watchTracks(page);
-  await open(page, request);
+  await openNew(page, request);
   await speak(page).click();
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
   await talk(page);
@@ -279,7 +265,7 @@ test("clicking Speak starts, and clicking again stops", async ({ page, request }
 });
 
 test("a screen reader's click, with no pointer, starts and stops", async ({ page, request }) => {
-  await open(page, request);
+  await openNew(page, request);
   await speak(page).dispatchEvent("click");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
   await talk(page);
@@ -289,7 +275,7 @@ test("a screen reader's click, with no pointer, starts and stops", async ({ page
 
 test("tabbing away from a held Speak button ends the recording", async ({ page, request }) => {
   await watchTracks(page);
-  await open(page, request);
+  await openNew(page, request);
   await speak(page).focus();
   await page.keyboard.down("Space");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
@@ -302,7 +288,7 @@ test("tabbing away from a held Speak button ends the recording", async ({ page, 
 
 test("a microphone taken away mid-recording is said, and closed", async ({ page, request }) => {
   await watchTracks(page);
-  const posted = await open(page, request);
+  const posted = await openNew(page, request);
   await page.keyboard.down("F2");
   await expect(speak(page)).toHaveAttribute("data-state", "recording");
   await page.evaluate(() => (window as unknown as { tracks: MediaStreamTrack[] }).tracks[0]!.dispatchEvent(new Event("ended")));
@@ -320,7 +306,7 @@ test("a recorder that cannot start leaves the microphone closed", async ({ page,
       throw new DOMException("no", "NotSupportedError");
     };
   });
-  await open(page, request);
+  await openNew(page, request);
   await page.keyboard.down("F2");
   await expect(note(page)).toContainText("could not be opened");
   await page.keyboard.up("F2");

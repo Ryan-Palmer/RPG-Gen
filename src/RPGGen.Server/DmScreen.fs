@@ -235,6 +235,8 @@ let words (world: World) (event: Event) : string =
     | ActEnded _
     | PlaceJudged _
     | HubJudged _
+    | KindJudged _
+    | RegionOpened _
     | BookClosed _
     | BeatOpened _
     | BeatPushed _
@@ -255,13 +257,14 @@ let words (world: World) (event: Event) : string =
     | NightsWritten _
     | NightReady _ -> "the DM's plans for the nights change"
     | NightTold _ -> "an event in the night is told"
-    | MapDrawn(spots, _) ->
-        match spots |> List.map (fun (id, _, _) -> id) with
-        | [] -> "a road is drawn on the map"
-        | gained -> $"""on the map: {String.Join(", ", gained |> List.map place)}"""
+    // It may hold the spots of places that no page has shown yet (#327).
+    | MapDrawn _ -> "the map is drawn further"
     | SequelBegan _ -> "the DM settles what the new book is about"
     | ArcRevised _ -> "the DM looks over the arc"
     | BriefGiven brief -> $"The tale asked for: {brief.MainQuest}"
+    | PeopleGiven people -> $"""Picked from the library: {people |> List.map _.Name |> String.concat ", "}"""
+    | PeopleKept people ->
+        $"""From the library, met in an earlier book: {people |> List.map _.Name |> String.concat ", "}"""
     | ScaleKept _ -> "The tale is as long as the earlier book was asked to be"
     | SecretsCarried _ -> "the DM keeps some secrets of the earlier book"
     // A link may be one the players do not know, or a lie they believe (#226): one neutral line, as for the arc.
