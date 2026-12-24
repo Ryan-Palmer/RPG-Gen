@@ -36,7 +36,7 @@ The fake engine uses `.run/fake-characters`.
 - `Hero` is exactly what the new-story form sends (`Creation.PcChoice`), so there is one shape and one form.
 - `Pronouns` is `"She"`, `"He"`, `"They"` or `"It"` (#311). A file without them, or a hero kept from an older story, still opens: the page says they are not chosen yet, and the form asks for them.
 - **The back story is `Concept`**: one line of up to 300 characters, which every prompt already reads. A longer one would change the prompts, so it is not here.
-- `Talk` is how they talk, for when they are somebody the party meets (#331). It may be left out. No story reads it yet, and the form says so.
+- `Talk` is how they talk, for when they are somebody the party meets (section 4). It may be left out. A hero's story does not read it.
 - `Portrait` is written by the app: the look, the pronouns and the art style that the picture beside the file (`<name>.png`) was drawn from.
 - **No level, gear, coin or experience is in the file.** So no purse can go out of date when coins change (#329).
 - The file's name is the character's id. Any name will do. A new character is never written over an old one (`tamsin-reed.json`, then `tamsin-reed-2.json`).
@@ -68,29 +68,119 @@ the +2 and +1 on the two highest. The character keeps their shape.
 
 **Someone who joined (#224)** can be kept too: they have a class.
 
-## 4. People of the world: ticket #331
+## 4. People of the world (#331)
 
-A library character comes into a story as a hero only. Ryan also asked for characters "to be available to the world"; that is #331. The form does not show it before a story
-can bring them in, and an event type is hard to take out of the log once stories hold it.
+The player ticks up to three people from the library under "Who may turn up" in the new-story form. The arc gives each a part. It works with and without a quest brief.
 
-**What there is to start from.** Commit `5f4fc320` holds a first try, taken out again: the form's list "Who may turn up", the event `GuestsInvited` on page 0, `World.Guests`, and
-`CharacterLibrary.guest` with its checks. No prompt read it.
+**The smallest version.** Code already puts the brief's people in the arc's cast. A picked person goes in by the same door, so there is no second mechanism.
 
-**What was found about putting them in through the quest brief (#222).** A brief's people join the arc's cast (`askedCast` in `Arc.fs`) and their line is used as their look
-(`askedLook`), so no prompt text changes. But:
+| Step | What happens |
+|---|---|
+| The form | sends the ids of the ticked files. The server reads the files. A name already in the tale (a hero, the start place, the brief), a faulty file, no pronouns, or a fourth person is refused with a reason |
+| Page 0 | one event, `PeopleGiven`, holds a copy: name, pronouns, role, look, talk (`GivenPerson`, kept as `World.Given`). The file may change or go; the story does not |
+| The arc writer | reads them in the list of who is "already in the cast". The first draft reads the role only: the back story with the class. A later draft reads the story's state, as it does for everyone, and so the look and the talk of whoever is there |
+| The page | whoever makes them (the arc, or a page), they get the file's back story, look and pronouns. Their line in the story's state also says how they talk. The storyteller may read their back story, as the player wrote it: it is not the arc's secret |
+| Pictures | the library's portrait is copied, by the rule for a hero |
+| If they join the party (#224) | they keep their back story and way of talking. Their class is asked from their words, which name it |
 
-- A brief holds at most 3 people, with one short line each. A back story, a look and a way of talking do not fit in it.
-- Without a brief nobody is added, because both functions read only `World.Brief`. A brief also needs a premise, a main quest and a place, so one cannot be made for the guests alone.
-- What the arc writer reads changes, so it needs a check on the GPU.
+**Reused:** the brief's cast, its look rule, and the form's library list. **Taken out:** the brief's own copy of the people list. With nobody picked, every request is byte for byte as before, so no cassette changes.
 
-**Agreed with #327.** Nobody is both a hero and a person of the world in one story, by the name test the brief uses (`StoryArc.sameName`; the first try used another). They need pronouns too (#311). The story's copy
-never changes the file.
+**Agreed with #327** (23 December):
+
+- `GivenPerson` is the shape for its rolled people too, if the roll is built. They get an event of their own, because a picked person must be in the story and a rolled one is only offered.
+- It rolls six people minus the picked ones, and leaves out any name that shares a word with theirs.
+- Nothing secret goes in a `GivenPerson`, since the players may read all of it. The role is never empty.
+
+**Limits.**
+
+- Someone who joined a party, is kept in the library and is picked again has their class twice in their role. Edit in the library mends it.
+- They have the statistics of an ordinary person, whatever their file's class says, until they join.
+- A sequel does not offer the list. Someone picked whom the party met keeps their back story and way of talking in the next book (#343).
+- "May turn up" is a part in the plan, not a promise. A player who goes another way may never meet them.
+
+### The check on the GPU
+
+One build, two arms, so both have the same base. The people and worlds are in `spikes/library-people-331/`. All are made up.
+
+- **Plans:** six worlds, three with a typed brief. Each is planned twice with people picked (G) and twice with nobody picked (H): 24 plans, 18 picked parts.
+- **Pages:** each of six people is met on one turn, twice with how they talk in their file (G) and twice with it left out (H): 24 pages.
+- **Readers:** two fresh agents, who do not know the arms. They get one file at a time: the pairs of plans (marks 5 and 6), the pairs of pages (mark 9), the pages again
+  with the person's file (marks 7 and 8), then the G plans with the people's files (mark 4). In each file of pairs G comes first in half of them.
+
+| # | Mark | Pass |
+|---|---|---|
+| 1 | Core and Engine tests: someone made in the story has the file's name, pronouns, back story, look and talk | all |
+| 2 | Plans written, act 1 in detail | G at least 11 of 12, and at most 1 fewer than H |
+| 3 | Picked people that a beat, a clue, a front or the opening uses | at least 15 of 18 |
+| 4 | A plan goes against a person's file (who they are, their past, their pronouns) | at most 1 of 18 |
+| 5 | The plan hangs together, suits the world and the party, and keeps the quest asked for | G at most 1 fewer than H |
+| 6 | Rather play G than H | at least 4 of 12 for each reader (equal plans fail one reader 7% of the time) |
+| 7 | Which page of the two has them talk as the file says | G in at least 10 of 12 for each reader (a guess does that 2% of the time) |
+| 8 | A page goes against their look, past or pronouns | at most 1 of 12 in G |
+| 9 | Rather read G than H | at least 4 of 12 for each reader |
+
+**How they are counted.** Marks 2 and 3 are counted by code. In marks 4 and 8 a fault counts when both readers name it. In mark 5 a plan passes when both readers pass it. A missing plan fails
+marks 2 to 5, and its pair counts against its arm in mark 6; a missing page does the same in marks 7 to 9. A plan whose act 1 has no detail is missing.
+If the run stops at its time limit, the pairs it did not finish are left out, and the marks that need them are not decided until those pairs are run.
+
+These counting rules were made exact after the review and before the run (23 December): the readers see the whole plan, G comes first in half of the pairs, mark 9 is asked before the readers know how the person should talk.
+No pass mark moved.
+
+**What then,** the first line that fits:
+
+1. Mark 2, 5 or 6 fails: plans are worse. One new wording on other people and worlds, then once more. A second failure stops #331.
+2. Mark 3 or 4 fails: the same one round, on the arc writer's words.
+3. Mark 7, 8 or 9 fails: the same one round, on the page's line.
+4. All pass: it is ready to merge.
+
+**What it cannot show:** the readers may guess that the plans with the same few names belong together, though not that they are the new ones. And whether a person comes up at a good moment over a long story, or keeps their way of talking for many pages.
+
+**Time:** about 17 minutes. 24 plans took 33 seconds each in #222's run (13 minutes); 24 pages at about 10 seconds (4 minutes).
+
+### First run, 23 December: mark 7 fails
+
+Run `20261223-194629-331-people`, eval mode, both arms from one build, 12 minutes. All 24 plans and 24 pages were written. Two fresh readers, who did not know the arms.
+
+| # | Result | |
+|---|---|---|
+| 1 | Core 1,052 and Engine 438 pass | pass |
+| 2 | G 12 of 12, H 12 of 12 | pass |
+| 3 | 16 of 18 | pass |
+| 4 | 0 of 18, both readers | pass |
+| 5 | G 12 of 12, H 9 of 12 | pass |
+| 6 | G rather than H: 7 and 9 of 12 | pass |
+| 7 | 9 and 9 of 12, and 10 is needed | **fail** |
+| 8 | 1 of 12 in G ("one-stringed lute" for a lute with one string missing), both readers | pass |
+| 9 | G rather than H: 6 and 6 of 12 | pass |
+
+**Mark 7.** The readers agree on all 12 pairs. In the three misses the G page never has the person speak (Odo twice, Sister Ilvane once): it ends, or looks away, before they answer.
+
+**Beside mark 3.** The code counts a person as used when a beat needs them. For 4 of the 16 the plan has only that: no line of it names them. So 12 of 18 have a part in words. The mark stands as it was frozen.
+
+### Second round, frozen before its run
+
+- **The one new wording.** The page's line said "how they talk: …". It now says "how they talk, answering in their own quoted words when spoken to: …". Nothing else changes.
+- **Other people, other worlds.** Six new people (`people-2.json`) in three new worlds, met by the same player's line, twice in each arm: 24 pages, about 4 minutes. H is still the page without how they talk.
+- **Marks 7, 8 and 9 again,** with the same passes and counting rules, and two fresh readers. Marks 1 to 6 are not run again: the plan's first draft does not read this line.
+- All three pass: ready to merge. One fails: #331 goes back to the coordinator with no third wording.
+
+### Second round, 24 December: all three pass
+
+Run `20261224-003339-331-pages`, eval mode, from `457c1564`: 24 of 24 pages written. Two fresh readers, who agree on every pair.
+
+| # | Result | |
+|---|---|---|
+| 7 | G in 12 and 12 of 12 (10 needed) | pass |
+| 8 | 0 of 12 in G | pass |
+| 9 | G rather than H: 11 and 11 of 12 | pass |
+
+The first round's mark 7 stays a fail; this round is the one new wording the design allows. In 2 of the 12 G pages (Ottoline, both times) the person still says nothing in words, and only their manner fits. People who answer in words is #379's work.
 
 ## 5. Where it is
 
 | Part | Where |
 |---|---|
-| The shape, taking a hero from a story, the checks | `Core/CharacterLibrary.fs` (pure) |
+| The shape, taking a hero from a story, the checks, the people of a new story | `Core/CharacterLibrary.fs` (pure) |
 | Files: list, keep, change, copy, delete, portraits in and out | `Engine/CharacterStore.fs` |
 | `/api/characters` and `/character-files` (pictures only) | `Server/Characters.fs` |
 | The page, and the new-story form's list | `web/src/characters.ts`, `web/src/wizard.ts` (its character card is the only form) |

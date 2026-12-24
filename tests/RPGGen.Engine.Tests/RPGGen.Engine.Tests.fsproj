@@ -12,12 +12,14 @@
     <Compile Include="CopperLogsTests.fs" />
     <Compile Include="SchemaTests.fs" />
     <Compile Include="FightSchemaTests.fs" />
+    <Compile Include="LeavingTests.fs" />
     <Compile Include="StickyDcTests.fs" />
     <Compile Include="FeatureSchemaTests.fs" />
     <Compile Include="FeatureFactsTests.fs" />
     <Compile Include="CastSchemaTests.fs" />
     <Compile Include="CassetteTests.fs" />
     <Compile Include="LineBreakTests.fs" />
+    <Compile Include="AnswerWordsTests.fs" />
     <Compile Include="ReloadRetryTests.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="SkirmishTests.fs" />
@@ -25,6 +27,7 @@
     <Compile Include="ComfyTests.fs" />
     <Compile Include="IllustrateTests.fs" />
     <Compile Include="ResolveTests.fs" />
+    <Compile Include="CreatureStepTests.fs" />
     <Compile Include="CompanionStepTests.fs" />
     <Compile Include="NarrationTests.fs" />
     <Compile Include="LoopTests.fs" />
@@ -46,9 +49,11 @@
     <Compile Include="BlowTests.fs" />
     <Compile Include="CastQuestionTests.fs" />
     <Compile Include="JoinStepTests.fs" />
+    <Compile Include="EdgeStepTests.fs" />
     <Compile Include="FallenWordsTests.fs" />
     <Compile Include="DeathsTests.fs" />
     <Compile Include="DangerStepTests.fs" />
+    <Compile Include="AfterPageWordsTests.fs" />
     <None Include="cassettes\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="snapshots\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="loops\*.json" CopyToOutputDirectory="PreserveNewest" />

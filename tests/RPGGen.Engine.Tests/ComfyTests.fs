@@ -47,14 +47,24 @@ type FakeComfy(respond: Seen -> Seen list -> int * byte array) =
 
 let utf8 (text: string) = Encoding.UTF8.GetBytes text
 
-/// Polls fast. An image has long enough on the busiest machine; a test of the timeout itself sets `impatient`.
+/// Polls fast. An image and the memory's return have long enough on the busiest machine, and /free is sent again only
+/// after a second (#361). Where one of them never comes, use `hasty`.
 let quick =
     { defaults with
         Poll = TimeSpan.FromMilliseconds 5.0
         ImageTimeout = TimeSpan.FromSeconds 30.0
-        FreeTimeout = TimeSpan.FromMilliseconds 300.0 }
+        FreeTimeout = TimeSpan.FromSeconds 30.0 }
 
 let clientOf (fake: FakeComfy) = client (new HttpClient(fake)) quick
+
+/// `clientOf` for a ComfyUI that never finishes an image or never gives the memory back (or a GPU nobody can read): the
+/// waits are over in seconds, and still long enough for what does come.
+let hasty (fake: FakeComfy) =
+    { clientOf fake with
+        Settings =
+            { quick with
+                ImageTimeout = TimeSpan.FromSeconds 3.0
+                FreeTimeout = TimeSpan.FromSeconds 3.0 } }
 
 /// `clientOf` with a wait for the image that is soon over.
 let private impatient (fake: FakeComfy) =
@@ -309,6 +319,29 @@ let tests =
               let cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds 100.0)
               let! made = run comfy tinyGraph cancel.Token
               Expect.equal made (Error "cancelled") "cancelled"
+          }
+
+          testTask "a cancel while the prompt is being queued still reaches ComfyUI, and is over once it has let go" {
+              let cancel = new CancellationTokenSource()
+
+              let slowToStop (request: Seen) (earlier: Seen list) =
+                  match request.Path, request.Method with
+                  | "/prompt", _ ->
+                      cancel.Cancel()
+                      200, utf8 """{"prompt_id":"x"}"""
+                  | "/queue", "GET" when count "/queue" earlier < 3 ->
+                      200, utf8 $"""{{"queue_running":[[1,"{promptIdIn earlier}"]],"queue_pending":[]}}"""
+                  | "/queue", "GET" -> 200, utf8 """{"queue_running":[],"queue_pending":[]}"""
+                  | _ -> 200, utf8 "{}"
+
+              let fake = new FakeComfy(slowToStop)
+              let! made = run (clientOf fake) tinyGraph cancel.Token
+              Expect.equal made (Error "cancelled") "cancelled"
+              Expect.equal (count "/interrupt" fake.Seen) 3 "interrupted each time, in case one was lost"
+              Expect.equal (count "/queue" fake.Seen) 4 "dropped, then asked until it had gone"
+              let! made = run (clientOf fake) tinyGraph cancel.Token
+              Expect.equal made (Error "cancelled") "cancelled before it began"
+              Expect.equal (count "/prompt" fake.Seen) 1 "and never queued"
           }
 
           testTask "ComfyUI not running is an Error, not an exception" {

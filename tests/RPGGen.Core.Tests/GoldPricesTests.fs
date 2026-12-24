@@ -80,6 +80,32 @@ let tests =
               Expect.isEmpty unpriced "all twelve classes"
           }
 
+          test "what a starting kit holds that is sold in lots is whole lots, and sells for at least 1 gold" {
+              let sold =
+                  [ for entry in Srd.classes do
+                        for thing in (Creation.kit entry.Key |> Option.get).Gear do
+                            let found =
+                                match thing.Kind with
+                                | Weapon key
+                                | Armor key -> Srd.listedKey key
+                                | _ -> Srd.listed thing.Name
+
+                            match found with
+                            | Some price when price.Lot > 1 ->
+                                Expect.equal (thing.Count % price.Lot) 0 $"{entry.Key}: {thing.Name} in whole lots"
+                                (entry.Key, thing.Name), Srd.salePrice thing.Count price
+                            | _ -> () ]
+
+              Expect.equal
+                  (Map sold)
+                  (Map
+                      [ ("fighter", "Javelins"), 4
+                        ("paladin", "Javelins"), 3
+                        ("ranger", "Arrows"), 1
+                        ("rogue", "Arrows"), 1 ])
+                  "every such thing in the twelve kits (#419)"
+          }
+
           test "buying is by whole lots, rounded up; selling is half, by whole lots, and at least 1 gold for each" {
               Expect.equal
                   ([ 1; 10; 11 ] |> List.map (fun count -> Srd.buyPrice count (price "torch")))

@@ -44,6 +44,8 @@ type Denials =
         /// The ops the rules are judging together (`Decide.applyOps` sets them): a purchase or a completed quest is
         /// read from them.
         Ops: Op list
+        /// The player's words for the page (#411): whether they ask for more than one of a thing (`FoundTwice`).
+        Said: string
         /// The answer of the person the party asked for something on this page (#263, `Asked`), if one was clear.
         Answer: Asked.Answer option
         /// Whose gift or promise the player's own words told, by the reader (#261, `Asked.tells`): it is not theirs until
@@ -170,6 +172,7 @@ let ofPage (before: World) (played: (PlannedAction * RollResult list) list) : De
       Known = before.Items.Keys |> Set.ofSeq
       Open = before.Quests |> Map.filter (fun _ quest -> quest.Status = Active) |> Map.keys |> Set.ofSeq
       Ops = []
+      Said = ""
       Answer = None
       Told = None
       Outside = None }
@@ -325,8 +328,12 @@ let private pageContradiction (denials: Denials) (world: World) (op: Op) =
         else
             None
     // A promise from someone the player's words acted for (#245): "Marta promises me 500 gp" makes none, unless it is
-    // the one they agreed to (#263).
-    | PromiseReward(who, _, _, _) when denials.Puppeted.Contains who && not (Asked.grants denials.Answer op) ->
+    // the one they agreed to (#263), or the page completes a quest: then it is the reward, as coin is (#350).
+    | PromiseReward(who, _, _, _) when
+        denials.Puppeted.Contains who
+        && not (Asked.grants denials.Answer op)
+        && not (completesQuest denials)
+        ->
         Some $"{noAct denials world [ who ]}: no promise is made; leave the PromiseReward out"
     // A promise's payment (#251) is not judged here (#270): the promise is open in Core, whoever's act was refused and
     // whoever the words acted for.

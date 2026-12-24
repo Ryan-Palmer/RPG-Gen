@@ -165,6 +165,7 @@ let private openingFrom
               Arced = None
               Interpreted = None
               Cast = None
+              Setting = None
               FirstOps = None
               FirstRejected = None
               Events = events
@@ -213,8 +214,12 @@ let private openingFrom
                 emit
                 ct
 
+        // The shot of an opening page is code's (Illustrate.shotOf).
+        let! setting = askSetting (settingOdds engine) world (Illustrate.shotOf draft world).Shot ct
+
         let page =
             { draft with
+                Setting = setting
                 Events = events @ (following |> Option.map _.Told |> Option.defaultValue [])
                 Narration = above + narration
                 Timings =
@@ -332,9 +337,18 @@ let private interpretStage
         |> Result.map (fun actions -> actions, commandCall, [], Commands.said actions, None)
         |> Threading.Tasks.Task.FromResult
 
-/// The rulings' focused questions (#181), on the model's actions only: a command's are code's own words.
+/// The foes a party attack brings into a new fight on this page (round 1); none when a fight runs or nothing starts one.
+let private startingFoes (header: StoryHeader) (number: int) (before: World) (actions: PlannedAction list) =
+    if before.Combat.IsSome then
+        []
+    else
+        Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
+
+/// The rulings' focused questions (#181), and on a round page what each clever act gives (#398), on the model's actions
+/// only: a command's are code's own words. `arriving`: the foes of a fight that starts on this page.
 let private rulingsStage
     (engine: Engine)
+    (arriving: (CharacterId * Zone) list)
     (before: World)
     (players: World)
     (input: string)
@@ -345,7 +359,15 @@ let private rulingsStage
         if (Commands.ofInput players input).IsSome then
             return RulingAnswers.none, []
         else
-            return! askRulings engine before actions ct
+            let! answers, calls = askRulings engine before actions ct
+
+            let foes =
+                match before.Combat with
+                | Some fight -> Edges.foes before fight
+                | None -> arriving |> List.sortBy (fun (_, zone) -> if zone = Close then 0 else 1) |> List.map fst
+
+            let! answers, edgeCalls = askEdges engine before foes answers actions ct
+            return answers, calls @ edgeCalls
     }
 
 /// A round page (#99): the fight runs, or a party attack that passes every guard starts one (round 1).
@@ -355,6 +377,7 @@ let private playStage
     (before: World)
     (pages: Page list)
     (answers: RulingAnswers)
+    (arriving: (CharacterId * Zone) list)
     (actions: PlannedAction list)
     =
     let lastRound =
@@ -362,13 +385,7 @@ let private playStage
         | Some _, Some last when last.Round.IsSome -> last.Actions
         | _ -> []
 
-    let foes =
-        if before.Combat.IsSome then
-            []
-        else
-            Combat.partyAttacks header.Seed number before actions |> Combat.startingFoes before
-
-    Combat.playRoundAnswered answers header.Difficulty header.Seed number before foes lastRound actions
+    Combat.playRoundAnswered answers header.Difficulty header.Seed number before arriving lastRound actions
 
 /// What a round's play did, as a page's mechanics. Public for the Resolver's labelled set.
 let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
@@ -385,7 +402,7 @@ let roundMechanics (play: RoundPlay) : Mechanics.Outcome =
       Played = [] }
 
 /// Stage 2, Mechanics: the page's actions in order, or on a round page every combatant's turn in initiative order
-/// (each from its own dice stream).
+/// (each from its own dice stream). An aftermath's (#389) are the events code made.
 let private mechanicsStage
     (header: StoryHeader)
     (answers: RulingAnswers)
@@ -393,13 +410,21 @@ let private mechanicsStage
     (before: World)
     (actions: PlannedAction list)
     (play: RoundPlay option)
+    (fallen: Aftermath.Aftermath option)
     =
     use mechanicsSpan = Telemetry.span "mechanics"
 
     let mechanics: Mechanics.Outcome =
-        match play with
-        | None -> Mechanics.runAnswered header.Difficulty answers rng before actions
-        | Some play -> roundMechanics play
+        match fallen, play with
+        | Some fallen, _ ->
+            { World = Evolve.fold before fallen.Events
+              Rolls = fallen.Rolls
+              Events = fallen.Events
+              Attacked = Set.empty
+              Rested = true
+              Played = [] }
+        | None, None -> Mechanics.runAnswered header.Difficulty answers rng before actions
+        | None, Some play -> roundMechanics play
 
     let rollText = Slice.rolls mechanics.World mechanics.Rolls
     mechanicsSpan.Tag("rpggen.rolls", rollText)
@@ -543,14 +568,21 @@ let private writeTurn
         let view = Interpret.view before pages
         let players = view.Seen.World
 
+        // The whole party has fallen (#389): code says what became of them, and nobody can act on the words.
+        let fallen =
+            Aftermath.after (PlayersView.showsExit view.Seen before.PartyLocation) header.Seed number before
+
         // 1. Interpret
         let! actions, interpretCall, extraCalls, said, interpreted =
-            interpretStage engine header before players view input span emit ct |> TaskResult.mapError Broke
+            match fallen with
+            | Some _ -> TaskResult.ok ([], marker "aftermath", [], input, None)
+            | None -> interpretStage engine header before players view input span emit ct |> TaskResult.mapError Broke
 
-        let! answers, rulingCalls = rulingsStage engine before players input actions ct
+        let arriving = startingFoes header number before actions
+        let! answers, rulingCalls = rulingsStage engine arriving before players input actions ct
         let extraCalls = extraCalls @ rulingCalls
         span.Tag("rpggen.rulings", Json.serialize (Map.toList answers))
-        let play = playStage header number before pages answers actions
+        let play = playStage header number before pages answers arriving actions
 
         // The person asked answers (#263), before the dice: on the model's reading of the player's words, never a
         // command's or a round's. Someone asked to join the party (#224) is asked by the words or by the command.
@@ -559,7 +591,7 @@ let private writeTurn
 
         let! joining =
             match Commands.recruit players input with
-            | _ when play.IsSome -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
+            | _ when play.IsSome || fallen.IsSome -> Threading.Tasks.Task.FromResult(JoinStep.nothing actions)
             | Some ask -> JoinStep.ofCommand engine before pages ask ct
             // Nobody answers an ask by somebody who cannot act (#385).
             | None when not actions.IsEmpty && actions |> List.forall cannotAct ->
@@ -578,7 +610,7 @@ let private writeTurn
 
         // 2. Mechanics
         emit (Stage "rolling")
-        let mechanics, rollText = mechanicsStage header answers rng before actions play
+        let mechanics, rollText = mechanicsStage header answers rng before actions play fallen
         emit (Rolled rollText)
         let! mechanics, joinAnswer, joinCalls = JoinStep.settle engine rng joining.Asking mechanics ct
         let extraCalls = extraCalls @ asked.Calls @ joining.Calls @ joinCalls
@@ -592,30 +624,38 @@ let private writeTurn
         let said =
             match play with
             | Some _ -> Commands.roundSaid before played
+            // Nor after the whole party's fall (#389): a writer who reads what they meant to do tells them trying it.
+            | None when fallen.IsSome -> Prompts.nobodyActed
             | None -> said
+
+        let aftermathNote = Prompts.aftermathNote mechanics.World fallen
 
         // 3. Resolve, with one repair pass
         let! resolverStep =
-            resolveWith
-                play
-                asked.Answer
-                asked.Told
-                joinAnswer
-                (Encounter.tierFor header.Difficulty)
-                engine
-                before
-                mechanics
-                pages
-                said
-                played
-                rng
-                emit
-                ct
+            match fallen with
+            | Some _ -> aftermath engine before mechanics pages said aftermathNote emit ct
+            | None ->
+                resolveWith
+                    play
+                    asked.Answer
+                    asked.Told
+                    joinAnswer
+                    (Encounter.tierFor header.Difficulty)
+                    engine
+                    before
+                    mechanics
+                    pages
+                    said
+                    played
+                    rng
+                    emit
+                    ct
             |> TaskResult.mapError Broke
 
         // Who joins the party or leaves it on this page (#224); never during a fight.
         let! resolverStep =
             match play with
+            | _ when fallen.IsSome -> Threading.Tasks.Task.FromResult resolverStep
             | Some _ -> Threading.Tasks.Task.FromResult resolverStep
             | None ->
                 let joined =
@@ -628,7 +668,13 @@ let private writeTurn
         // The first answer as applied (rest-dropped ops out of both, as on the final answer's Requested/Rejected).
         let first, firstRejected = resolverStep.First.Resolution.Ops, resolverStep.First.Rejected
 
-        let closing, ambushRolls = closeStage header number pages before resolved resolverStep mechanics play
+        // Nothing strikes and nobody rolls to live on an aftermath: it is all in its events.
+        let closing, ambushRolls =
+            if fallen.IsSome then
+                [], []
+            else
+                closeStage header number pages before resolved resolverStep mechanics play
+
         let after = Evolve.fold resolved closing
 
         // A party member's death may come after the Resolver wrote (the page's death save, a fall's damage), so code adds
@@ -653,13 +699,21 @@ let private writeTurn
             | Some _ -> said
             | None -> Commands.turnSaid before mechanics actions said
 
+        // Code's own words on what the player wrote (#389), above the storyteller's.
+        let above = if fallen.IsSome then Prompts.undone + "\n\n" else ""
+
+        if above <> "" then
+            emit (NarrationDelta above)
+
         let! narration, narrateCall =
             narrate
                 engine
                 (narrationRequest before after pages told (played |> List.map _.Actor) resolution allEvents play
-                 + CompanionPrompts.joinNote after joinAnswer)
+                 + CompanionPrompts.joinNote after joinAnswer
+                 + aftermathNote)
                 emit
                 ct
+            |> TaskResult.map (fun (narration, call) -> above + narration, call)
             |> TaskResult.mapError Broke
 
         // The picture cast (#183): who the picture's shot shows, kept on the page.
@@ -674,8 +728,13 @@ let private writeTurn
         let! chosen, castSeconds, castCounts =
             castChoiceCounted (castOdds engine) seen resolution.Illustration.Shot ct
 
+        // Where the picture is set (#373, #374), for its weather and its walls.
+        let settingClock = Diagnostics.Stopwatch.StartNew()
+        let! setting = askSetting (settingOdds engine) seen resolution.Illustration.Shot ct
+
         let timings =
             timingsStage interpretCall extraCalls resolverStep narrateCall (seconds total) castSeconds play
+            |> Map.add "setting" (seconds settingClock)
             // The cast rule's counts (#259).
             |> Map.add "castasked" (float castCounts.Asked)
             |> Map.add "tiebreakasked" (float castCounts.Tiebreaks)
@@ -699,6 +758,7 @@ let private writeTurn
               Arced = None
               Interpreted = interpreted
               Cast = chosen
+              Setting = setting
               FirstOps = if repaired then Some first else None
               FirstRejected = if repaired then Some firstRejected else None
               Events = allEvents

@@ -321,13 +321,26 @@ let view (client: Client) (image: OutputImage) (ct: CancellationToken) =
             if status = 200 then Ok bytes else Error $"/view {status}: {clip (Encoding.UTF8.GetString bytes)}")
     )
 
-/// Best effort, on a timeout or cancellation: drop the prompt if still queued, interrupt it if running.
+/// Interrupt the prompt until ComfyUI no longer lists it, or does not say, or `ct` fires. More than once: ComfyUI forgets
+/// an interrupt that comes just as it begins the prompt.
+let rec private interruptUntilGone (client: Client) (promptId: string) (ct: CancellationToken) : Task<unit> =
+    task {
+        let! _ = exchange client (postJson client "/interrupt" $"""{{"prompt_id":"{promptId}"}}""") ct
+
+        match! exchangeText client (get client "/queue") ct with
+        | Ok(_, body) when body.Contains promptId ->
+            do! Task.Delay(client.Settings.Poll, ct).ContinueWith(fun (_: Task) -> ())
+            return! interruptUntilGone client promptId ct
+        | _ -> return ()
+    }
+
+/// Best effort, on a timeout or cancellation: drop the prompt if still queued, interrupt it if running, and wait until
+/// ComfyUI has let go of it (an interrupt is only seen between two steps).
 let private abandon (client: Client) (promptId: string) =
     task {
         use quick = new CancellationTokenSource(TimeSpan.FromSeconds 5.0)
         let! _ = exchange client (postJson client "/queue" $"""{{"delete":["{promptId}"]}}""") quick.Token
-        let! _ = exchange client (postJson client "/interrupt" $"""{{"prompt_id":"{promptId}"}}""") quick.Token
-        return ()
+        do! interruptUntilGone client promptId quick.Token
     }
 
 /// /history reads, one per poll interval, until the prompt has finished or the token is cancelled. A read that
@@ -402,7 +415,9 @@ type Made = { Bytes: byte array; Seconds: float }
 let finish (client: Client) (graph: Graph) (ct: CancellationToken) =
     taskResult {
         let promptId = Guid.NewGuid().ToString()
-        let! _ = queue client promptId graph ct
+        do! ct.IsCancellationRequested |> Result.requireFalse "cancelled"
+        // Not on `ct`: a cancel meanwhile would leave the prompt running unseen. `wait` drops it instead.
+        let! _ = queue client promptId graph CancellationToken.None
         return! wait client promptId ct
     }
 
