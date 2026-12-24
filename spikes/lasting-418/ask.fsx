@@ -35,9 +35,9 @@ let rule =
 let options =
     Map
         [ lasting,
-          "it may still matter once the party has left this place: a death, an injury, a loss, a promise or a debt, what somebody is, wants or knows, what was found out, a clue, a lasting change"
+          "it is still true and worth knowing days later, somewhere else: a death, a lasting injury, a loss, a promise or a debt, who somebody is, what they want or know, a fact or secret found out, a lasting change to a place"
           now,
-          "it only tells of the scene at this moment: what somebody is doing or feeling, where a loose thing lies, a sound, the weather, a danger on its way" ]
+          "it tells how the scene stands at this moment and will soon be over: what somebody is doing, how they look or feel, that they are stunned, bound, running or being followed, a loose thing or a trail somebody sees, a sound, the tide or the weather, a danger on its way" ]
 
 let question (item: Item) (order: string list) =
     String.concat
@@ -48,7 +48,7 @@ let question (item: Item) (order: string list) =
           ""
           $"THE LINE: {item.line}"
           ""
-          "Is this line lasting, or only for now? When in doubt, it is lasting."
+          "Is this line lasting, or only for now? Judge what the line says, not what it is called: a line named a clue may be only for now. When in doubt, it is lasting."
           yield! QuestionPrompts.optionLines options order
           QuestionPrompts.oneWord order ]
 
