@@ -40,6 +40,8 @@ jobs (#272) bring more people.
 
 ## 3. Which tie: code or a question
 
+*As designed before the first run; section 7 has what tuning changed.*
+
 - **Code alone:** the first person on the list, always "old friends". No model.
 - **A question:** for each of up to three people, one word: FAMILY, FRIENDS, NEIGHBOURS or NONE, in two orders, read from odds.
   It sees the two people's names, roles and aims and nothing else. NONE with a share over 0.2 in either order means no tie. The first
@@ -102,34 +104,31 @@ moment, on the head build and on the new one. Two fresh readers, not told the ar
 
 Reported: *talk* pairs, which page a reader likes better for its people; seconds; kinds; NONE.
 
-## 7. Tuning, and why the blind set was not run (24 Dec)
+## 7. Tuning on seen moments (24 Dec); the blind set is unspent
 
-Three rounds on the 29 seen tuning moments. After the third, two fresh readers judged that run with `evals/ties/reader.md` as a rehearsal of
-the blind run (`spikes/ties-276/marks.fsx`). They gave the same yes and no answers throughout.
+Three rounds on the 29 seen tuning moments. Two fresh readers judged round 3's run, and two others round 2's, with `evals/ties/reader.md`, as
+rehearsals of the blind run (`spikes/ties-276/marks.fsx`). Round 1's was not judged.
 
 | Round | Run | Change | Ties |
 |---|---|---|---|
-| 1 | `20261223-134933-276-tune-1` | the wording of section 3 | 13, two of them to groups |
-| 2 | `20261223-190838-276-tune-2` | GROUP as an answer of its own | 14; GROUP was hardly ever given, and one group was refused by 0.01 |
-| 3 | `20261224-000851-276-tune-3` | first a yes/no question for each: is this one living person? | 9 |
+| 1 | `20261223-134933-276-tune-1` | one question; NONE also stands for groups | 13, two of them to groups |
+| 2 | `20261223-190838-276-tune-2` | GROUP as an answer of its own | 14 |
+| 3 | `20261224-000851-276-tune-3` | GROUP out; first a yes/no question for both: is this one living person? | 9 |
 
-| Mark (rehearsal on round 3) | The question | Code alone |
-|---|---|---|
-| 1. Fits, 90% or more | 9 of 9 | **22 of 29 (76%): fails** |
-| 2. Gives away, 5% or less | 0 of 9 | 0 of 29 |
-| 3. One where one could be, 50% or more | **9 of 24 (38%): fails** | 24 of 24 |
+| Mark (rehearsal) | Round 2 | Round 3 | Code alone (round 2's readers; round 3's) |
+|---|---|---|---|
+| 1. Fits, 90% or more | 13 of 14 (93%) | 9 of 9 | **21 of 29 (72%); 22 of 29 (76%)** |
+| 2. Gives away, 5% or less | 0 of 14 | 0 of 9 | 0 of 29; 0 of 29 |
+| 3. One where one could be, 50% or more | 14 of 23 (61%) | **9 of 24 (38%)** | all |
 
-**Neither arm holds all three marks on moments it was tuned on, so the blind set was not run and is unspent.** Step 2 was not reached: nothing is known about how a
-page uses a tie. The readers judged only round 3's ties, so rounds 1 and 2 have no marks 1 and 2.
+**Round 2 holds all three; round 3 fails mark 3; code alone fails mark 1.** One fault more in round 2 would be 12 of 14 (86%), a fail. The two readers of a
+run agreed on nearly every answer, so take each rehearsal as little more than one reading.
 
-**What was learned**
+- Code's choice of the two people does what #266 could not: no reader found a tie, of either arm, that gives the plot away.
+- Round 2 refused every group, but one by only 0.01: GROUP was hardly ever given. Round 3's question refuses clear groups, spirits and automatons
+  outright (YES at most 0.03), but asked of the person met it also doubts one with only a bare role ("Messenger: messenger").
+- **The two together:** round 2's question, after round 3's asked of the *other* person only. By the saved odds, that keeps at least 13 of round 2's 14 ties
+  (one was never asked) and refuses the groups by far. It needs no new wording, but no run has played it as one.
+- Round 3's question and then code alone ("old friends") gives 20 ties. 18 fit by round 3's readers, 17 by round 2's: not good enough.
 
-- Code's choice of the two people does what #266 could not: no reader found a tie, of either arm, that gives the plot away (0 of 37 statements).
-- The living-person question refuses clear groups, spirits and automatons outright (YES at most 0.03). It also doubts a person with only a bare role
-  ("Messenger: messenger").
-- The kind question is what loses ties. NONE moves with the order of the answers (0.03 one way, 0.83 the other for one pair), so asking that no order doubts it
-  refuses pairs that both readers accept.
-
-**Not tried as an arm:** the living-person question, then code alone (the first person, "old friends"). Worked out from round 3's saved
-answers, with no new run: 20 ties, 18 fit (90%), none gives anything away, and 20 of the 24 moments have one. It is also simpler, since the kind
-question goes. But it was found by looking at these same moments, and it sits exactly on mark 1's limit, so only the blind set can say whether it holds.
+Step 2 was not reached: nothing is known about how a page uses a tie. The branch's code is still round 3's: **not for merge**.
