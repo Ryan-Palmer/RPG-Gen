@@ -728,7 +728,12 @@ let evolve (world: World) (event: Event) : World =
     | NightsWritten(act, nights) ->
         { world with
             Nights = world.Nights.Add(act, nights) }
-    | NightReady(key, page) -> world |> updateNight key (fun night -> { night with Ready = Some page })
+    | NightReady(key, page) ->
+        world
+        |> updateNight key (fun night ->
+            { night with
+                Ready = Some page
+                Told = None })
     | NightTold(key, morning) -> world |> updateNight key (fun night -> { night with Told = Some morning })
     | WayMeasured way ->
         { world with
