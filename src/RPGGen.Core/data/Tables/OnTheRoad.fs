@@ -38,10 +38,10 @@ let met: OnRoad list =
         Land = Some Terrain.Open
         Ends = []
         Text =
-          "A jetty begins in dry grass, far from the lake that has shrunk away from it. It has been made longer again and again to reach the boats, and the last stretch is built of front doors."
+          "A jetty begins in the grass, far from the lake that has shrunk away from it. It has been made longer again and again to reach the boats, and the last stretch is built of front doors."
         Told =
           Some
-              "Beside the road a jetty began in dry grass, far from the lake that had shrunk away from it. It had been made longer again and again to reach the boats, and the last stretch of it was built of front doors."
+              "Beside the road a jetty began in the grass, far from the lake that had shrunk away from it. It had been made longer again and again to reach the boats, and the last stretch of it was built of front doors."
         Choice = "It is a dry walk to the water, over other people's front doors."
         People = []
         Ride = false
@@ -277,10 +277,10 @@ let met: OnRoad list =
         Land = Some Terrain.Open
         Ends = []
         Text =
-          "Beside the road a bridge with three good arches stands in a dry field, where the river used to run. The toll box is still nailed to it, and there are bright new coins inside."
+          "Beside the road a bridge with three good arches stands in a field, where the river used to run. The toll box is still nailed to it, and there are bright new coins inside."
         Told =
           Some
-              "A bridge with three good arches stood in a dry field, where the river used to run. The toll box was still nailed to it, and there were bright new coins inside."
+              "A bridge with three good arches stood in a field, where the river used to run. The toll box was still nailed to it, and there were bright new coins inside."
         Choice = "Who empties the box, and why do people still pay?"
         People = []
         Ride = false
@@ -1575,10 +1575,10 @@ let met: OnRoad list =
           "A cook was dismissed when a wedding party fell ill, and she carries the last of the pie in a cloth to prove it was not the pie. She offers everybody a slice."
         Told =
           Some
-              "A cook in a clean apron stood holding out a dish with the last of a wedding pie. She had been dismissed when the wedding party fell ill, and she offered everybody a slice to prove that the pie was not to blame."
+              "A cook in a clean apron stood holding out the last of a wedding pie in a cloth. She had been dismissed when the wedding party fell ill, and she offered everybody a slice to prove that the pie was not to blame."
         Choice = "One slice may clear her name, and may put the eater to bed."
         People =
-          [ { Look = "a cook in a clean apron, holding out a pie dish"
+          [ { Look = "a cook in a clean apron, holding out a piece of pie in a cloth"
               Pronouns = Pronouns.She } ]
         Ride = false
         Risk = true
@@ -1792,10 +1792,10 @@ let met: OnRoad list =
         Land = Some Terrain.Open
         Ends = []
         Text =
-          "A young woman slows a racing cart so that people can jump on. The dust behind her is four uncles on horseback, who say that the horse is theirs, and her father's will says otherwise."
+          "A young woman slows a racing cart so that people can jump on. Four uncles are after her on horseback. They say that the horse is theirs, and her father's will says otherwise."
         Told =
           Some
-              "A young woman with a will in her teeth stood at the reins of a racing cart, and slowed it so that people could jump on. The dust behind her was four uncles on horseback, who said that the horse was theirs; her father's will said otherwise."
+              "A young woman with a will in her teeth stood at the reins of a racing cart, and slowed it so that people could jump on. Four uncles were after her on horseback, and said that the horse was theirs; her father's will said otherwise."
         Choice = "A wild ride with her, or a talk with four angry uncles."
         People =
           [ { Look = "a young woman standing up at the reins with a will in her teeth"

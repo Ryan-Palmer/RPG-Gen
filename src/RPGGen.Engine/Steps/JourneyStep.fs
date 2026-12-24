@@ -208,7 +208,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
             match way % 3 with
             | 0 -> $"{party} took the road from {from} to {inside goal}."
             | 1 -> $"{party} left {from} for {inside goal}."
-            | _ -> $"The road from {from} to {inside goal} was longer than a day."
+            | _ -> $"For {party}, the road from {from} to {inside goal} was longer than a day."
 
         $"{setOut}{weather} {nightsTold way firstDay nights}"
 
@@ -270,7 +270,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                         |> listed
 
                     $"{summary} {text}",
-                    $"{there} There was danger on the road ahead: {foes}. It was seen in time and was still some way off, with room to turn aside, hide, talk or go round.",
+                    $"{there} There was danger on the road ahead: {foes}. It was seen in time, and was still some way off.",
                     None
 
             $"The party leaves {start} on the road to {goal}.{past}{camped} {onTheWay} {stopped}",
@@ -299,7 +299,7 @@ let draft (header: StoryHeader) (pages: Page list) (input: string) (journey: Roa
                     match way % 3 with
                     | 0 -> $"The {day} day's walk was {lastWalk} long, and it ended at {there}{atHour}."
                     | 1 -> $"The day after had {lastWalk} of walking in it, and brought {party} to {there}{atHour}."
-                    | _ -> $"After {lastWalk} of the {day} day's walk{atHour}, the road came to {there}."
+                    | _ -> $"After {lastWalk} of the {day} day's walk{atHour}, the road brought {party} to {there}."
 
                 let further =
                     if journey.Goal = after.PartyLocation then
