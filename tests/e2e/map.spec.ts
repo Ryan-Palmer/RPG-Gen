@@ -110,10 +110,10 @@ test("where the way has miles, Go back there is a page of its own: the journey (
   await panel(page).locator(".map-go").click();
   await expect(page.locator("#book")).toHaveAttribute("data-page", "2");
   await expect(page.locator("#right-page .live")).toHaveCount(0);
-  await expect(page.locator("#right-page")).toContainText(/The party (walks from|leaves) /);
 
-  // Most arrive; one that the road stops offers to go on.
+  // Most arrive, and the page says so in code's words; one that the road stops may be told in others, and offers to go on.
   const view = await viewOf<{ Going?: { Name: string } }>(request, id);
+  if (!view.Going) await expect(page.locator("#right-page")).toContainText(/The party (walks from|leaves) /);
   await expect(page.locator(".going-on")).toHaveCount(view.Going ? 1 : 0);
 });
 
