@@ -290,6 +290,8 @@ let drafts (repeats: int) (label: string) =
 
 /// `jobs drafts-compare`: H2 from two saved runs.
 let compareDrafts (head: string) (now: string) =
+    [ head; now ] |> List.map (RunsRoot.resolve Context.repoRoot) |> SameEngine.warn SameEngine.runFiles
+
     let read (run: string) =
         Path.Combine(RunsRoot.resolve Context.repoRoot run, "outcomes.jsonl")
         |> Jsonl.read<JobSets.DraftOutcome>

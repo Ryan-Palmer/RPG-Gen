@@ -1,4 +1,4 @@
-import { el, svg } from "./dom.js";
+import { button as made, el, svg } from "./dom.js";
 import { icons } from "./icons.js";
 export function createTalk(offer, actions) {
     let answers = [];
@@ -9,11 +9,7 @@ export function createTalk(offer, actions) {
     const said = el("ol", { class: "talk-said" });
     const now = el("div", { class: "talk-now" });
     const status = el("p", { class: "wizard-hint talk-status", role: "status" });
-    const button = (text, act, main = false) => {
-        const made = el("button", { type: "button", class: main ? "surprise talk-main" : "talk-choice", text });
-        made.addEventListener("click", act);
-        return made;
-    };
+    const button = (text, act, main = false) => made({ class: main ? "surprise talk-main" : "talk-choice", text }, act);
     /** The talk's next view; what was said of the last one (a failure, perhaps) goes with it. */
     const show = (...parts) => {
         status.textContent = "";

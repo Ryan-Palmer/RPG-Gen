@@ -716,10 +716,10 @@ let roundSaid (world: World) (orders: PlannedAction list) =
     |> fun party -> Mechanics.hideFallen world party [] |> fst
     |> said
 
-/// The words the Resolver and Narrator read for a turn page (#385): `words` (what the player wrote), unless they gave an
+/// A turn page's words without the acts nobody did (#385): `words` (what the player wrote), unless they gave an
 /// act to a member who could not act (`Mechanics.hideUnable`); then the party's acts that are left, as `said` writes them,
-/// each with its actor's name. Only for the writers: the checks on the player's words read the words.
-let turnSaid (world: World) (outcome: Mechanics.Outcome) (actions: PlannedAction list) (words: string) =
+/// each with its actor's name.
+let private wordsFor (world: World) (shown: PlannedAction list) (actions: PlannedAction list) (words: string) =
     let withName (action: PlannedAction) =
         let actor = world.Characters[action.Actor]
 
@@ -729,8 +729,6 @@ let turnSaid (world: World) (outcome: Mechanics.Outcome) (actions: PlannedAction
             { action with
                 Intent = $"{actor.Name}: {action.Intent}" }
 
-    let shown = Mechanics.hideUnable world outcome actions |> fst
-
     if shown.Length = actions.Length then
         words
     else
@@ -739,6 +737,19 @@ let turnSaid (world: World) (outcome: Mechanics.Outcome) (actions: PlannedAction
             "Nothing for those who can act."
         | [] -> "Nobody in the party can act."
         | acts -> acts |> List.map withName |> said
+
+/// The words the Resolver and Narrator read for a turn page (#385, `wordsFor`). The checks made while the page is
+/// written read the player's words.
+let turnSaid (world: World) (outcome: Mechanics.Outcome) (actions: PlannedAction list) (words: string) =
+    wordsFor world (Mechanics.hideUnable world outcome actions |> fst) actions words
+
+/// The words the Narrator read for a stored page (#408), for the questions asked after it. `world`: the world before it.
+let pageSaid (world: World) (page: Page) =
+    match page.Round with
+    | Some _ -> roundSaid world page.Actions
+    | None ->
+        let words = if isCommand page.Input then said page.Actions else page.Input
+        wordsFor world (Mechanics.shownActs world page) page.Actions words
 
 // ---------- Completions ----------
 

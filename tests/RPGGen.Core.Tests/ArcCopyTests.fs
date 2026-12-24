@@ -196,6 +196,48 @@ let tests =
                   "his arrival is the one over the budget"
           }
 
+          test "the creature question leaves them alone, and the budget counts them as they are (#406)" {
+              let it =
+                  { spec with
+                      Pronouns = Some Pronouns.It
+                      StatBlock = Some "giant-rat" }
+
+              Expect.isNone (Creatures.asked parted it) "he has a block already"
+              Expect.isSome (Creatures.asked parted { it with Name = "Wolf" }) "a wolf has none"
+
+              let tier = Encounter.defaultTier
+
+              let settledBeside block =
+                  let known =
+                      { parted with
+                          Characters =
+                              parted.Characters.Add(
+                                  tam,
+                                  { parted.Characters[tam] with
+                                      StatBlock = Some block }
+                              ) }
+
+                  let thing =
+                      { it with
+                          Name = "Thing"
+                          Attitude = Hostile }
+
+                  let shadow = Creatures.all |> List.find (fun creature -> creature.Word = "shadow")
+
+                  [ CreateCharacter it; CreateCharacter thing ]
+                  |> Creatures.settle tier known (fun one -> if one.Name = "Thing" then Some shadow else None)
+                  |> List.choose (function
+                      | CreateCharacter made when made.Name = "Thing" -> made.StatBlock
+                      | _ -> None)
+
+              Expect.equal (settledBeside "commoner") [ "shadow" ] "beside a weak man"
+
+              Expect.equal
+                  (settledBeside "bandit-captain")
+                  [ "giant-rat" ]
+                  "beside a strong one, whatever the op calls him"
+          }
+
           test "the dead, a crowd's name, and somebody outside the arc are made as before" {
               let made world' spec =
                   Decide.decide (ctx [ 4 ]) world' (CreateCharacter spec)

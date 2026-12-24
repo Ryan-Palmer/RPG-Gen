@@ -47,7 +47,6 @@
     <Compile Include="Graph.fs" />
     <Compile Include="PlayersView.fs" />
     <Compile Include="Travel.fs" />
-    <Compile Include="Chart.fs" />
     <Compile Include="Sheet.fs" />
     <Compile Include="Dangers.fs" />
     <Compile Include="AttackChoice.fs" />
@@ -66,17 +65,20 @@
     <Compile Include="Rules/Denials.fs" />
     <Compile Include="Rules/Promises.fs" />
     <Compile Include="Rules/Gifts.fs" />
+    <Compile Include="Rules/FoundTwice.fs" />
     <Compile Include="Rules/TreasureCoin.fs" />
     <Compile Include="Payments.fs" />
     <Compile Include="Setup.fs" />
     <Compile Include="Creation.fs" />
-    <Compile Include="CharacterLibrary.fs" />
     <Compile Include="Rules/Companions.fs" />
     <Compile Include="Rules/Recruit.fs" />
     <Compile Include="Rules/PageLimit.fs" />
     <Compile Include="Rules/Decide.fs" />
+    <Compile Include="Creatures.fs" />
     <Compile Include="Rules/Trade.fs" />
+    <Compile Include="Aftermath.fs" />
     <Compile Include="Road.fs" />
+    <Compile Include="Chart.fs" />
     <Compile Include="Rules/CastSpell.fs" />
     <Compile Include="Rules/UseFeature.fs" />
     <Compile Include="Rulings.fs" />
@@ -95,6 +97,7 @@
     <Compile Include="Ask.fs" />
     <Compile Include="MusicMoods.fs" />
     <Compile Include="Brief.fs" />
+    <Compile Include="CharacterLibrary.fs" />
     <Compile Include="Sequel.fs" />
     <Compile Include="Invariants.fs" />
     <Compile Include="Tactics.fs" />

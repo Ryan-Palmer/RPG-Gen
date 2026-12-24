@@ -1,0 +1,81 @@
+run	story	first page	page	name	blocks	one being	why not sure
+20261207-231458-baseline-b	compass-trouble-s1	4	6	Shadow Wolf	none	yes	
+20261207-231458-baseline-b	greyhollow-descent-s3	4	6	Shadow Crawler	none	yes	
+20261208-091752-baseline-nonote	compass-shore-s2	9	11	Cave Dweller	none	yes	
+20261208-100418-array-cap	compass-shore-s3	9	11	Shadow Lurker	none	yes	
+20261208-103212-resample	compass-trouble-s3	3	4	Cave Dweller	none	yes	
+20261208-120029-object-check	compass-shore-s2	8	10	Shadowy Figure	none	unsure	the beat has two shapes
+20261208-120029-object-check	compass-trouble-s3	3	4	Cave Dweller	none	yes	
+20261208-120029-object-check	greyhollow-descent-s1	8	9	Shadow Skulker	none	yes	
+20261208-133622-rules	compass-trouble-s2	6	8	Grey Wolf	none	yes	
+20261208-141908-rollcheck	compass-woods-s3	6	7	Shadowy Stalker	none	unsure	a small mottled figure, then a wolf
+20261208-141908-rollcheck	greyhollow-descent-s3	9	12	Scavenger Skeleton	none	yes	
+20261208-151558-quest-rest	compass-shore-s1	9	10	Cave Dweller	none	yes	
+20261208-151558-quest-rest	compass-shore-s3	9	10	Wet Shadow	none	yes	
+20261208-151558-quest-rest	compass-trouble-s1	3	4	Cave Lurker	none	yes	
+20261208-151558-quest-rest	greyhollow-descent-s2	4	6	Shadow Skulker	none	yes	
+20261208-161835-restcheck	greyhollow-descent-s2	4	6	Shadowed Skulker	none	yes	
+20261208-161835-restcheck	greyhollow-descent-s3	4	6	Dread Skeleton	none	yes	
+20261208-170645-owner	bell-night-s2	4	6	Gondolier	none	yes	
+20261208-170645-owner	compass-woods-s3	1	2	Stranger in the Woods	none	yes	
+20261208-170645-owner	greyhollow-trouble-s1	2	3	Shadow-Skulker	none	yes	
+20261208-174550-guard	compass-shore-s3	10	11	Ogre	none	yes	
+20261208-174550-guard	greyhollow-descent-s3	9	12	Skeleton	none	unsure	a bare kind
+20261208-182303-allobj	compass-trouble-s3	3	4	Cave Dweller	none	unsure	grey-skinned, then a drowned corpse
+20261208-190437-ownerq	compass-trouble-s1	3	4	Cave Dweller	none	yes	
+20261208-190437-ownerq	compass-trouble-s2	3	4	Cave Lurker	none	yes	
+20261208-190437-ownerq	compass-woods-s2	9	10	Watcher	none	yes	
+20261208-220503-cap	compass-shore-s3	9	10	Drowned Man	none	yes	
+20261208-220503-cap	compass-trouble-s1	3	4	Shadowy Lurker	none	yes	
+20261208-220503-cap	compass-trouble-s3	3	4	Cave Dweller	none	yes	
+20261208-225742-attitude-order	bell-trouble-s3	3	6	Customs Guard	none	yes	
+20261208-225742-attitude-order	compass-trouble-s3	3	4	Cave Wolf	none	yes	
+20261209-094510-gate-dev	bell-night-s3	1	2	Black-Veiled Gondolier	none	yes	
+20261209-094510-gate-dev	greyhollow-descent-s1	8	10	Shadowed Skeleton	none	yes	
+20261209-104655-hostile-story	compass-shore-s1	9	10	Cave Dweller	none	yes	
+20261209-104655-hostile-story	compass-shore-s2	9	10	Cave Dweller	none	yes	
+20261209-104655-hostile-story	greyhollow-descent-s1	8	9	Shadowed Scavenger	none	yes	
+20261209-104655-hostile-story	greyhollow-trouble-s2	10	11	Shadow Skulker	none	yes	
+20261209-114132-merged-dev	bell-canals-s1	5	7	Customs Officer	none	unsure	a role, met at the end of an alley
+20261209-114132-merged-dev	compass-woods-s3	1	2	Shadow Stalker	none	yes	
+20261209-124450-falls-story	compass-trouble-s3	3	4	Cave Dweller	none	yes	
+20261209-124450-falls-story	compass-woods-s3	7	8	The Watcher	none	yes	
+20261210-155735-chronicle-dev	compass-trouble-s3	3	4	Cave Dweller	same	yes	
+20261210-162243-v2head-dev	compass-trouble-s2	3	4	Cave Dweller	same	yes	
+20261210-162243-v2head-dev	greyhollow-descent-s1	8	9	Shadow Stalker	same	yes	
+20261210-190711-dev119-new	bell-night-s3	1	4	Gondolier	same	unsure	the rower, or a passenger who steps ashore
+20261210-221356-dev119r3-new	compass-trouble-s1	3	4	Cave Dweller	same	yes	
+20261210-221356-dev119r3-new	compass-trouble-s2	3	4	Cave Dweller	same	yes	
+20261210-221356-dev119r3-new	compass-trouble-s3	3	4	Cave Dweller	same	yes	
+20261211-230947-184-dev-head-a	greyhollow-descent-s1	4	7	Dreadful Crawler	same	yes	
+20261211-230947-184-dev-new-a	greyhollow-descent-s2	4	6	Shadowed Sentry	differ	yes	
+20261211-230947-184-dev-new-a	greyhollow-descent-s3	9	10	Skeleton	same	yes	
+20261211-235127-184-dev-new-b	compass-trouble-s2	3	4	Cave Watcher	same	yes	
+20261211-235127-184-dev-new-b	greyhollow-descent-s3	8	9	Shadowed Sentry	same	yes	
+20261212-004502-184-dev-new2-b	compass-trouble-s1	3	4	The Watcher	differ	yes	
+20261212-015437-182-dev-head	compass-trouble-s3	4	6	Shadow Stalker	same	yes	
+20261212-120133-184s-dev-new-a	compass-trouble-s1	3	4	Cave Dweller	same	yes	
+20261212-124100-184s-dev-head-b	greyhollow-descent-s3	9	12	Scraping Skeleton	same	yes	
+20261212-145234-154-gentle-dev	compass-trouble-s2	3	4	Cave Dweller	same	yes	
+20261212-145253-154-normal-dev	greyhollow-descent-s3	9	12	Shadowy Lurker	same	yes	
+20261212-171832-nb-ff	compass-passive-s2	1	3	Shadowy Figure	same	yes	
+20261212-171832-nb-ff	greyhollow-passive-s2	2	4	Shadowed Figure	same	yes	
+20261212-171832-nb-ff	greyhollow-passive-s3	1	2	Skeleton	same	unsure	a bare kind
+20261212-174659-187-dev-head	compass-trouble-s1	3	4	Cave Dweller	same	yes	
+20261212-174659-187-dev-head	compass-woods-s3	6	7	Shadowy Figure	differ	yes	
+20261212-192721-nb-dev-new	bell-canals-s2	9	10	Drowned Figure	differ	yes	
+20261212-222859-r2-new	bell-passive-s2	5	6	Drowned Rat	same	yes	
+20261212-224556-r2-nb	greyhollow-passive-s3	11	12	The Shadowy Figure	same	yes	
+20261213-105811-rc2-long-head	compass-long-s2	10	12	Scout	same	yes	
+20261213-154135-r4-nb-a	bell-passive-s2	9	10	Drowned Shadow	same	yes	
+20261213-154135-r4-nb-a	greyhollow-passive-s3	12	13	Pale Crawler	same	yes	
+20261216-155313-129m-dev-head	compass-trouble-s1	4	6	Scavenger	same	yes	
+20261216-164926-188-dev-c2	compass-woods-s3	7	8	Shadowed Stalker	same	yes	
+20261216-190103-188r1-dev-head	compass-trouble-s2	3	4	Shadowy Figure	same	yes	
+20261220-112424-247-dev-new	greyhollow-descent-s3	7	8	Skeleton	same	unsure	a bare kind
+20261220-163228-232-dev-head-b	greyhollow-descent-s2	6	7	Scavenger	same	yes	
+20261221-192146-253-dev-new	greyhollow-descent-s2	8	9	Skeleton	same	yes	
+20261222-154754-286-b-head	foe-11-s1	7	8	Drowned Man	same	yes	
+20261222-154754-286-b-head	foe-16-s1	11	14	Shadow Stalker	same	yes	
+20261222-173735-286-b-new-s3	foe-03-s3	2	3	Shadowy Figure	differ	yes	
+20261222-173735-286-b-new-s3	foe-12-s3	2	4	Shadow Skulker	same	yes	

@@ -11,12 +11,27 @@ type State =
     /// A page named it, and no known way leads there.
     | HeardOf
 
+/// What the players know they leave open when they first go to another region (#365). Nothing hidden is in it.
+type Leaf =
+    {
+        Leaving: string
+        Toward: string
+        /// The days on the road there, when it has been measured.
+        Days: int option
+        /// Purposes that began in this region, then what people of it still owe.
+        Open: string list
+        /// Names of the places in sight here.
+        Unseen: string list
+    }
+
 type Place =
     {
         Id: LocationId
         Name: string
         State: State
         Here: bool
+        /// What the map draws: known once the party has been there or a page has named it.
+        Kind: PlaceKind option
         /// The number of its sheet, and where it stands there.
         Spot: (int * Layout.Spot) option
         /// "" unless the party has been there.
@@ -26,6 +41,8 @@ type Place =
         /// The pages the party was there on.
         Pages: int list
         MaySetOut: bool
+        /// What the party leaves behind, when setting out for here takes it off its region's map for the first time (#365).
+        Leaf: Leaf option
     }
 
 type Chart =
@@ -34,6 +51,10 @@ type Chart =
         Roads: (Layout.Way * float) list
         /// The sheet the party's figures stand on, and where.
         Party: (int * Layout.Spot) option
+        /// The name of each sheet's region (#365); none in a book with one map.
+        Regions: Map<int, string>
+        /// The places a road leaves from for another region, and that region's name.
+        Leaving: (LocationId * string) list
     }
 
 /// What the players know of the places after `pages`.
@@ -141,7 +162,9 @@ let private filled (pages: Page list) (known: Known) (sheets: Layout.Sheets) =
         |> Set.ofSeq
         |> Set.union past
 
-    Layout.add (seed pages) (letters known sheets) ways sheets
+    let region id = known.Seen.World.Regions |> List.tryFindIndex _.Places.Contains(id)
+
+    Layout.add region (seed pages) (letters known sheets) ways sheets
 
 /// The sheets after `pages`. What the log does not hold yet is laid out page by page, as if it had been kept: so a story
 /// from before the map has the same sheets whichever later pages are torn out or left behind in a fork.
@@ -212,27 +235,118 @@ let private stays (pages: Page list) : Map<LocationId, int list> =
     |> List.map (fun (place, stays) -> place, List.map snd stays)
     |> Map.ofList
 
+/// Where the party was when each event that `pick` wants happened.
+let private whereMade (pick: Event -> 'id option) (pages: Page list) : Map<'id, LocationId> =
+    pages
+    |> List.collect Evolve.pageEvents
+    |> List.mapFold
+        (fun (here: LocationId option) event ->
+            match event with
+            | StoryBegan(_, place)
+            | PartyMoved(place, _) -> None, Some place
+            | event -> Option.map2 (fun id place -> id, place) (pick event) here, here)
+        None
+    |> fst
+    |> List.choose id
+    |> Map.ofList
+
+/// What is still open in `region`, as far as the players know.
+let private leaf (pages: Page list) (known: Known) (world: World) (region: Region) (toward: LocationId, there: Region) =
+    let begun =
+        pages
+        |> whereMade (function
+            | QuestStarted quest -> Some quest.Id
+            | _ -> None)
+
+    let promised =
+        pages
+        |> whereMade (function
+            | PromiseMade promise -> Some promise.Id
+            | _ -> None)
+
+    let here (place: LocationId option) = place |> Option.exists region.Places.Contains
+
+    let purposes =
+        world.Quests.Values
+        |> Seq.filter (fun quest -> quest.Status.IsActive && here (begun.TryFind quest.Id))
+        |> Seq.map _.Title
+
+    let owed =
+        // By where it was promised: that the giver has gone elsewhere is not for the leaf to tell.
+        Promises.opened world
+        |> List.filter (fun promise ->
+            here (promised.TryFind promise.Id) && not (List.contains promise.From world.Party))
+        |> List.choose (fun promise ->
+            world.Characters.TryFind promise.From
+            |> Option.map (fun giver ->
+                let what =
+                    promise.Item
+                    |> Option.bind world.Items.TryFind
+                    |> Option.map _.Name
+                    |> Option.defaultValue (Text.money promise.Cp)
+
+                $"{giver.Name} owes you {what}"))
+        |> List.filter (namesHidden known.Seen >> not)
+
+    { Leaving = region.Name
+      Toward = there.Name
+      Days = Road.days world world.PartyLocation toward
+      Open = Seq.toList purposes @ owed
+      Unseen =
+        [ for KeyValue(id, state) in known.States do
+              if state.IsInSight && region.Places.Contains id then
+                  world.Locations[id].Name ] }
+
 /// The map after `pages`; `world` is the world after them.
 let ofPages (pages: Page list) (world: World) : Chart =
     let known = knownAfter pages world
     let sheets = laid pages known
     let standing = spots sheets
     let stays = stays pages
+    let region id = World.regionOf id world
+
+    // Only the sheets that hold something they know, numbered from 1: a map may be laid out before anybody has seen it.
+    let shown =
+        known.States.Keys
+        |> Seq.choose (standing.TryFind >> Option.map fst)
+        |> Seq.distinct
+        |> Seq.sort
+        |> Seq.mapi (fun index number -> number, index + 1)
+        |> Map.ofSeq
+
+    let away from toward =
+        match region from, region toward with
+        | Some here, Some there when here <> there -> Some(here, there)
+        | _ -> None
+
+    let leafFor id =
+        away world.PartyLocation id
+        // A stop on the way there is not there yet, and whoever stands at one has read the leaf.
+        |> Option.filter (fun (_, there) ->
+            not (World.isRoadside world world.PartyLocation)
+            && known.Visited
+               |> Set.exists (fun place -> there.Places.Contains place && not (World.isRoadside world place))
+               |> not)
+        |> Option.map (fun (here, there) -> leaf pages known world here (id, there))
 
     { Places =
         [ for KeyValue(id, state) in known.States do
               let location = world.Locations[id]
 
+              let maySetOut = (Travel.maySetOut known.Seen known.Visited id).IsOk
+
               { Id = id
                 Name = location.Name
                 State = state
                 Here = id = world.PartyLocation
-                Spot = standing.TryFind id
+                Kind = if state.IsVisited || told pages location.Name then world.Kinds.TryFind id else None
+                Spot = standing.TryFind id |> Option.map (fun (number, spot) -> shown[number], spot)
                 Description = if state.IsVisited then location.Description else ""
                 Ways =
                   waysFrom known.Seen known.Visited id |> List.filter (fun way -> not (World.isRoadside world way.To))
                 Pages = stays.TryFind id |> Option.defaultValue []
-                MaySetOut = (Travel.maySetOut known.Seen known.Visited id).IsOk } ]
+                MaySetOut = maySetOut
+                Leaf = if maySetOut then leafFor id else None } ]
       Roads =
         Map.toList (bends sheets)
         |> List.filter (fun ((one, other), _) -> known.States.ContainsKey one && known.States.ContainsKey other)
@@ -240,4 +354,25 @@ let ofPages (pages: Page list) (world: World) : Chart =
         standing.TryFind world.PartyLocation
         |> Option.bind (fun (number, _) ->
             Layout.standing (letters known sheets) sheets[number] world.PartyLocation
-            |> Option.map (fun spot -> number, spot)) }
+            |> Option.bind (fun spot -> shown.TryFind number |> Option.map (fun number -> number, spot)))
+      Regions =
+        sheets
+        |> Map.toSeq
+        |> Seq.choose (fun (number, sheet) ->
+            // Its name is known with the road there, and not by a place only heard of.
+            sheet.Spots.Keys
+            |> Seq.filter (fun id ->
+                match known.States.TryFind id with
+                | Some Visited
+                | Some InSight -> true
+                | _ -> false)
+            |> Seq.tryPick region
+            |> Option.map (fun region -> shown[number], region.Name))
+        |> Map.ofSeq
+      Leaving =
+        [ for from in known.Visited do
+              for way in waysFrom known.Seen known.Visited from do
+                  match away from way.To with
+                  | Some(_, there) -> from, there.Name
+                  | None -> () ]
+        |> List.distinct }
