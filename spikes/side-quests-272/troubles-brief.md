@@ -74,3 +74,42 @@ The first ten rows of `src/RPGGen.Core/data/Tables/Troubles.fs`.
 
 Used up as clues and looks: chalk strokes that count years, "to the elbows", brick dust or mortar in the hair, a row of the same thing with one missing, somebody who goes red when asked, words on a sign that say the secret.
 Seen too often: somebody whom people blame does a secret kindness and would sooner be blamed than explain. No more of these. Also no more graves, no more sealed things with something false inside, no more hidden cracks in a building.
+
+**Used up by the second set (24 Dec), truth | choice:**
+
+- a captain's black stones are the last of his island, and its people keep rights only while it stands dry | an island, or a hill that shelters the town
+- a witness's memory comes back with each foreign dish | a false name now, or let him eat on
+- two women made up a sailor and go to sea as him in turn | let him drown, sail, or be told
+- wages run while the sails are up, so a crew keep a wreck's sails set | the fleet's pay, or forty men's
+- an island allows ninety-one people, and one place is free | the bride, or an old man's way home
+- the flood boats cannot leave the loft, because the doorway was let as homes | homes, or boats
+- a lead coin goes round nine shops that owe one another | break the ring or not
+- the only living tenant of a vault has voted to end all rent | a dry niche, or his peace
+- the pillar holds up nothing and stops short of the roof | open the court, or not
+- a prompter sells each caller the ending they hope for | the true ending, or everybody's own
+- the healing crutches make people lame, being cut too short | bring the harmful thing or refuse
+- a bear sleeps behind the block of ice | the flowers, or the bear
+- two boats are held down over a hole that waters the next valley | mend it, or leave them the water
+- the dam is sound and the mountain moves, and the glass warns the mine | calm, or the warning
+- a landlady forgives rents asleep | does her sleeping word count
+- the pledged cheese is a champion of the cheese race | supper, or a champion
+- people of the next valley dig from the far side | a road through, or the mule drivers' living
+- a couple each believe that they have won a silent bet | name a loser, or tell
+- a mill owner has learnt to weave and is happy | send him back, or make a weaver the owner
+- a dance is a secret flood drill for herds | one woman's cows, or everybody's
+- a landing fee may only be used to bring the river back | ships, or grass
+- a shearer asked for the beginners' rate, since the beginner keeps the sweepings | raise her, or share
+- an owner must stamp an insult to himself on each load, or lose his field | the builder's pay, or the field
+- four farmers want more of a story, not of the water | let the teller rest, or keep the story going
+- a village still slides towards rent-free land, and is helped along | drain it, or let it slide
+- the green on the walls is a mould that eats the poison | clean sheets, or the cure
+- a ring was buried to end a marriage, and a pig dug it up | put it on, or bury it
+- chair legs are sold as skittles | one real chair, or better money
+- a furnace burns only trees with a killing beetle | the inn's wood, or the forest
+- a keeper rubs aniseed on her mares, so that foals bound for the mines run to them | the owners' right, or the foals
+- coffins are built with keels, because only six families may own a boat | repay one woman, or keep everybody's boat
+- the hut's walls are the only chart of the river | let it be copied, or keep the pilots' living
+- a man goes through the ice on purpose, so that the fish can breathe | the fish, or the ice road
+- a mender sells the clay under his road to pay for mending its top | the digging, or the road penny
+- no oak may be felled while somebody hunts truffles under it, so a father sends half the town | the wood, or oaks fairly paid for
+- a swarm in the keeper's walls robs the hives, and he blames a bear | the owners' honey, or his house and sleep

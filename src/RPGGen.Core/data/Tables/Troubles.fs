@@ -1322,10 +1322,10 @@ let troubles: Trouble list =
             Wants = "To have no cross touched, and to whisper something useful in the ear of every visitor." }
         Second =
           { Who =
-              { Look = "a boat builder, with her axe still in its cloth"
+              { Look = "a wagon builder, with her axe still in its cloth"
                 Pronouns = Pronouns.She }
             Wants =
-              "To have everybody go home, and to fell the oaks that she has paid for. Eleven families fish from boats that she has patched too often." }
+              "To have everybody go home, and to fell the oaks that she has paid for. Eleven farms bring in their harvest on wagons that she has patched too often." }
         Really =
           "{first} is not muddled at all. The wood has been sold to {second} for timber, but by custom no oak is felled while somebody hunts truffles under it. So he has told half the town, one by one and in private, which oak is the best. Each of them believes that nobody else knows."
         Shown =
