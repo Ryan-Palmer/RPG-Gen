@@ -34,7 +34,6 @@ The storybook can be played in full: pictures, voices, music, fights, spells, tr
 - #329 gold only, 1 gold is the smallest, with #382's part: a failed look gives no clue (24 Dec; mark 2 failed, Ryan accepts it). **Left:** #328 step 3, #414's panels, #382's refused acts.
 - #272 side jobs from the place: 58 of 149 places have a trouble, all marks of the second blind set pass (24 Dec, not in play; `docs/design/jobs-place.md`). **Next:** Ryan reads six jobs; one job in play and paid, first run (`docs/design/jobs-in-play.md`).
 - #442 people fight with their own things, or bare hands (24 Dec, live; `docs/design/own-things.md`). Last set: no stray club in 20; the thing is named on 8 of 20 (15 needed, failed), as only 9 fights began.
-- #435 moved, but still on the way: the line for the Storyteller failed 3 of 5 marks and is taken out (24 Dec; `docs/design/on-the-way.md` § 7, `on-the-way-cause.md`). **Next:** one pass of the question "did they all go?", for #336.
 - #436 small acts the player writes that no page tells (24 Dec, counted, nothing built; `docs/design/lost-acts.md`). A third of the lines with several acts lose one. Proposed: one closed check between the beat and the page.
 - #434 the opening's crate or boat: closed, nothing built; on today's build a player could notice something wrong in 3.5 of 39 tries, 13 before (24 Dec; `docs/design/opening-thing.md`).
 - #414, #362 smaller web page, Core and Engine (24 Dec; two parts of #414 and groups 1 and 2 of #362 are live). The rest waits for #328, #329, #433 and the branches that change `Resolve.fs`.
@@ -78,7 +77,7 @@ The board has the order (`gh project view 1 --owner Ryan-Palmer --web`). Work in
 | #272, #334 side jobs | `side-jobs-272` |
 | #319 animal companions | `animals-319-74497b` |
 | #382, #392 refused and false acts | `refused-acts-392` |
-| #440 acts nobody wrote; #435 on the way | `invented-acts-440`, `on-the-way-435-cause` |
+| #440 acts nobody wrote | `invented-acts-440` |
 | #393 the last page's words | `funny-curie-c2ec0c` |
 | #399, #400 fights on the page | `round-pages-400-224423` |
 | In progress with no branch pushed yet | #441 |
