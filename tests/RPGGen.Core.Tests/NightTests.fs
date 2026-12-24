@@ -479,6 +479,14 @@ let private readyTests =
                   [ NightReady(NightKey "n2", 41) ]
                   "met, once a page has them there"
 
+              let captain =
+                  CharacterCreated
+                      { world.Characters[tam] with
+                          Id = CharacterId "captain-tam"
+                          Name = "Captain Tam" }
+
+              Expect.isEmpty (readied (idle @ [ page 41 "Tam nods." [ captain ] ])) "which Tam? no meeting (#432)"
+
               let moved = idle @ [ page 41 "The inn." [ PartyMoved(cave, world.Party) ] ]
               Expect.equal (readied moved) [ NightReady(NightKey "n1", 41) ] "been there"
 
